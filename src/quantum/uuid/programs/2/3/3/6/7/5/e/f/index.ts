@@ -3,7 +3,7 @@
 // prior publication can state. A search finds resemblance, never the same claim: "recognised" is set only by a confirmation recorded in the
 // docket (a reader who read the work), "unrecognised" when no candidate is found. Pure: the client asks OpenAlex and hands the answers back.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
+import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { getStatement } from '../../../../../../../4/6/5/f/6/3/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { createVerifyRequests } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
@@ -11,8 +11,23 @@ import { answerText } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) ?? [])
+/** A kernel statement as Lean source: its leading ∀ binders moved before the colon, where getStatement reads a theorem's variables, so a
+ *  statement over variables is read general and a closed one own, exactly as the textbook's own source is read. */
+const leanOf = (key: string, statement: string): string => {
+  if (!statement.startsWith('∀')) return `theorem ${key} : ${statement} := by`
+  let depth = 0, at = -1
+  for (let i = 1; i < statement.length; i++) { const c = statement[i]; if ('([{'.includes(c!)) depth++; else if (')]}'.includes(c!)) depth--; else if (c === ',' && depth === 0) { at = i; break } }
+  return at < 0 ? `theorem ${key} : ${statement} := by` : `theorem ${key} ${statement.slice(1, at).trim()} : ${statement.slice(at + 1).trim()} := by`
+}
+/** Every theorem the kernel holds, as the claims read it: the textbook's own with its sentence and source, then every other kernel
+ *  theorem with its docstring as its sentence and its statement as its source. */
+export const CLAIMABLE: readonly { key: string; says: string; lean: string }[] = (() => {
+  const textbook = TEXTBOOK_KEYS
+  return [...TEXTBOOK_THEOREMS.map((t) => ({ key: t.key, says: t.says, lean: t.lean })), ...THEOREMS.filter((t) => !textbook.has(t.key)).map((t) => ({ key: t.key, says: (t.doc ?? '').trim() || t.key, lean: leanOf(t.key, t.statement) }))]
+})()
 const classifyClaim = (lean: string): 'general' | 'own' => (getStatement(lean).variables.length > 0 ? 'general' : 'own')
 /** A name read in its standard words: a code span, a Lean or Mathlib identifier, a file name or a path says what its parts say, so it is
  *  split where its own convention joins words (camelCase, dots, underscores, slashes, hyphens) and kept. What carries no standard meaning
@@ -41,11 +56,11 @@ export const queryOf = (t: { key: string; says: string }) => meaningsOf(t).map((
  *  three fields the reading below uses, so every answer the runner hands back fits in one string. OpenAlex caps a page at 100
  *  works; the key it asks agents for, when the runner holds one under OPENALEX_API_KEY, is sent as a bearer token by the runner, never by
  *  the door (help.openalex.org/api/authentication: no key $0.10 a day, a free key $1, a search $0.001). */
-export const planClaims = () => TEXTBOOK_THEOREMS.filter((t) => classifyClaim(t.lean) === 'general').map((t) => ({ id: t.key, query: queryOf(t), url: `https://api.openalex.org/works?search=${encodeURIComponent(queryOf(t))}&filter=has_doi:true&per-page=100&select=doi,title,publication_date`, accept: 'application/json', bearer: 'OPENALEX_API_KEY' }))
+export const planClaims = () => CLAIMABLE.filter((t) => classifyClaim(t.lean) === 'general').map((t) => ({ id: t.key, query: queryOf(t), url: `https://api.openalex.org/works?search=${encodeURIComponent(queryOf(t))}&filter=has_doi:true&per-page=100&select=doi,title,publication_date`, accept: 'application/json', bearer: 'OPENALEX_API_KEY' }))
 /**
- * The author's claim on each theorem, as far as the law carries it and in the author's interest. Formally, for every theorem t of the textbook:
+ * The author's claim on each theorem, as far as the law carries it and in the author's interest. Formally, for every theorem t the kernel holds:
  *
- *   authorship(t)  ⇔  t ∈ TEXTBOOK_THEOREMS
+ *   authorship(t)  ⇔  t ∈ CLAIMABLE, every theorem the kernel holds
  *   precedence(t)  ⇔  kind(t) = own  ∨  (kind(t) = general ∧ searched(t) ∧ ¬confirmed(t))
  *   pending(t)     ⇔  kind(t) = general ∧ ¬searched(t)
  *   object(t)      =  the expression of t (its Lean statement and its sentence) with the date of its record, never the idea it states
@@ -102,7 +117,7 @@ const disclosure = (precedence: Precedence, record: VerifiedRecord | null): Disc
 const holds = (cites: readonly string[], record: VerifiedRecord | null): Precedence => (record ? { holds: true, record: record.doi, date: record.date, cites, grounds: PRECEDENCE_GROUNDS } : { holds: null, pending: 'record' })
 /** The answers read: a work is a candidate when it has a DOI, appeared before the date OpenAlex gives the author's record (any date, while no
  *  record is verified) and shares, with the meaning it resembles most, three distinctive words or more with the theorem's sentence, at least half of its title's (two words matched medical imaging to the fold mirror: measured); a recorded confirmation makes the theorem recognised. */
-export const listClaims = (answers: readonly { id: string; status: number; text: string }[], confirmations: readonly { theorem: string; doi: string; by: string }[] = [], record: VerifiedRecord | null = null): Claim[] => TEXTBOOK_THEOREMS.map((t): Omit<Claim, 'disclosure'> => {
+export const listClaims = (answers: readonly { id: string; status: number; text: string }[], confirmations: readonly { theorem: string; doi: string; by: string }[] = [], record: VerifiedRecord | null = null): Claim[] => CLAIMABLE.map((t): Omit<Claim, 'disclosure'> => {
   const kind = classifyClaim(t.lean)
   if (kind === 'own') return { theorem: t.key, kind, status: 'own', candidates: [], recognisedBy: null, query: null, authorship: authorship(), precedence: holds([], record) }
   const a = answers.find((x) => x.id === t.key)
@@ -211,7 +226,7 @@ export const runClaims = (answers?: readonly ClaimAnswer[], attempt = 0, refresh
   const works = claimWorks(found.works), concept = found.works.find((w) => w.doi === UNIT_CONCEPT_DOI)
   const record: VerifiedRecord | null = concept ? { doi: concept.doi!, openalex: concept.openalex, date: concept.date, verifiedBy: 'openalex' } : null
   const fresh = new Map(listClaims([...got.values()].filter((a) => !a.id.startsWith('works:')), confirmations, record).map((c) => [c.theorem, c]))
-  const claims = TEXTBOOK_THEOREMS.map((t) => (got.has(t.key) ? fresh.get(t.key)! : sealed.has(t.key) ? carried(sealed.get(t.key)!, record) : fresh.get(t.key)!))
+  const claims = CLAIMABLE.map((t) => (got.has(t.key) ? fresh.get(t.key)! : sealed.has(t.key) ? carried(sealed.get(t.key)!, record) : fresh.get(t.key)!))
   const counts = claims.reduce<Record<string, number>>((n, c) => ({ ...n, [c.status]: (n[c.status] ?? 0) + 1 }), {})
   const precedence = { holds: claims.filter((c) => c.precedence.holds === true).length, yielded: claims.filter((c) => c.precedence.holds === false).length, pending: claims.filter((c) => c.precedence.holds === null).length }
   const text = `// GENERATED by textbook { scripts: { claims } } from OpenAlex and the docket's confirmations. Do not edit: the search and the readers decide.\nimport type { Claim, WorkClaim } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'\nexport const CLAIMS: readonly Claim[] = ${JSON.stringify(claims)}\nexport const WORKS: readonly WorkClaim[] = ${JSON.stringify(works)}\nexport const RECORD = ${JSON.stringify(record)} as const\nexport const CONNECTIONS = ${JSON.stringify(connectWorks(found.works))} as const\n`

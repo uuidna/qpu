@@ -134,7 +134,7 @@ export const orcidCheckValid = (raw: string): boolean => {
   return digits[15] === (expected === 10 ? 'X' : String(expected))
 }
 
-export type IsoBlock = { kind: 'h1' | 'h2' | 'h3' | 'p' | 'code' | 'table'; text?: string; head?: string[]; rows?: string[][] }
+export type IsoBlock = { kind: 'h1' | 'h2' | 'h3' | 'p' | 'code' | 'table' | 'details'; text?: string; head?: string[]; rows?: string[][]; /** a details block's folded content, its text the summary */ blocks?: IsoBlock[] }
 
 /** Canonical ISO/IEC/IEEE 15289:2019 document sections shared by README, Zenodo and disclosure generators. */
 export const isoDocument = (o: {

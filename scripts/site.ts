@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { TOOLBOXES, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { ISO_CLAUSES, ISO_GROUPS, ISO_STANDARDS, ISO_VOCABULARY } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
-import { page } from './oneText.ts'
+import { abstractRegister, page, pkg } from './oneText.ts'
 import { listEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { catalogProduct } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { SDK_API_PREFIX, SDK_COLLECTIONS, sdkSummary, type VitePressSidebarGroup } from '../src/quantum/uuid/programs/sdk/index.ts'
@@ -112,5 +112,9 @@ write(join(out, 'catalog', 'index.md'), ['---', 'title: "Products"', `descriptio
 write(join(out, 'catalog', '[product].md'), ['---', 'layout: doc', '---', '', '# {{ $params.theorem }}', '', '<!-- @content -->', ''].join('\n'))
 write(join(out, 'catalog', '[product].paths.ts'), "export { default } from '../.vitepress/catalog-routes.ts'\n")
 // the home page is the one text the build writes (scripts/oneText.ts): the same as the README, the npm README and the Zenodo record
-write(join(out, 'index.md'), ['---', 'title: "Quantum Processing Unit"', PROSE.scriptsSite_s2, '---', '', '::: v-pre', '', page, '', ':::', ''].join('\n'))
+// its title the package's own description, its search description the abstract's first two sentences with the build's numbers and without
+// their theorem citations, so what a search result shows is what the text states and neither can drift from it
+const homeTitle = pkg.description
+const homeDescription = abstractRegister.split(/(?<=\.)\s+/).slice(0, 2).join(' ').replace(/\s*\([^)]*\)/g, '')
+write(join(out, 'index.md'), ['---', `title: ${yaml(homeTitle)}`, `description: ${yaml(homeDescription)}`, '---', '', '::: v-pre', '', page, '', ':::', ''].join('\n'))
 console.log(JSON.stringify({ pages, proofs, sections: sections.length, tools: tools.length, out }))

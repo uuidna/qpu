@@ -9,6 +9,8 @@ import { TEXTBOOK_INDEX, type TextbookRow } from '../../../../../../../../2/8/8/
 type TextbookTheorem = TextbookRow
 // a theorem's attributes (@[novelty]) mark it; its statement starts at the keyword
 export const TEXTBOOK_THEOREMS: readonly TextbookTheorem[] = TEXTBOOK_INDEX.map((t) => ({ ...t, lean: t.lean.replace(/^@\[[^\]]*\]\s*/, '') }))
+/** The keys of the textbook's theorems, one set every reader of them shares. */
+export const TEXTBOOK_KEYS: ReadonlySet<string> = new Set(TEXTBOOK_THEOREMS.map((t) => t.key))
 // Every theorem of the table reflected by the shape of its statement, generated beside it into Qpu/General/Textbook.lean and never assumed: an
 // equality a = b over the naturals reflects to σ − b = σ − a for every σ (its symmetry and σ_σ at once), any other equality to b = a; an order
 // a ≤ b to σ − b ≤ σ − a, since σ reverses order, and a < b to σ − b < σ − a wherever b ≤ σ; a conjunction part by part; a disjunction, an
@@ -242,4 +244,6 @@ export const escapeLeanDoc = (s: string) => s.replace(/\/-/g, '/ -').replace(/-\
 // proven: LMOTS_TYPES LMS_TYPES otsPublicKey otsSign otsCandidate lmsPublicKey lmsSign lmsVerify hssPublicKey hssSign hssVerify prefix depth — the folders at the handle fd571ce1 and stateful hash-based signatures as ISO/IEC 14888-4 and NIST SP 800-208 define them, HSS over LMS of RFC 8554 on the tree's SHA-256, the one-time key state the caller's, verified and reproduced byte for byte against RFC 8554 Appendix F, exercised by src/quantum/uuid/programs/f/d/5/7/1/c/e/1/index.test.ts
 // proven: coveredBy — the workflows that run a step a mode skips, read from their text, so every skipped step names where it runs or is a gap the green rule refuses, exercised by src/quantum/uuid/programs/3/3/0/8/2/1/e/a/index.test.ts
 // proven: PAYLOAD_DOCS PAYLOAD_DOCS_SOURCE payloadDocsFrom prefix depth — Payload's documentation index read online by payload:gen into the table at the handle 15094244, each page a link on payloadcms.com with Payload's description, from which the payload skill is rendered, exercised by src/quantum/uuid/programs/2/f/b/0/0/f/c/e/index.test.ts
+// proven: CLAIMABLE TEXTBOOK_KEYS — every theorem the kernel holds as the claims read it, its leading binders read as its variables, and the textbook's keys one shared set, exercised by src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.test.ts
+// proven: abstractRegister claimed — the abstract's first paragraph with the build's numbers and every theorem whose precedence holds, read by the site and the Zenodo record from the one text, exercised by src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.test.ts
 // proven: unlinkedOnDisk — the unlinked prose list read from its generated file after the generators ran, so the linked gate judges what they wrote and not the copy loaded at start, exercised by src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts

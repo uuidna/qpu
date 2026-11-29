@@ -10,13 +10,15 @@ import { readFileSync, statfsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import * as os from 'node:os'
 const started = performance.now()
-import { GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
+import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
 import { catalogSummary } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
+import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
+import { AUTHORSHIP_GROUNDS, CLAIMABLE, CLAIM_LIMITS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS } from '../src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts'
 import { uuid, uuidQubits, handleOf, LEAN_REGISTER } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
@@ -113,8 +115,8 @@ const inlineMarkdown = (s: string) => tokens(s).map((t) => t.kind === 'code' ? `
 // a bar inside a code span or a formula would end the cell: it is escaped, as a table reads it back
 const barred = (s: string) => s.split('|').join('\\|') // GFM: in a code span or a formula only the bar is escaped; a backslash there is literal ($\\forall$)
 const cellMarkdown = (s: string) => tokens(s).map((t) => t.kind === 'code' ? `\`${barred(t.text)}\`` : t.kind === 'math' ? `$${barred(t.text)}$` : inlineMarkdown(t.text)).join('').replace(/\n/g, ' ')
-const blockMarkdown = (b: Block) => b.kind === 'p' ? inlineMarkdown(b.text!) : b.kind === 'code' ? ['```json', b.text!, '```'].join('\n') : b.kind === 'h2' ? `## ${inlineMarkdown(b.text!)}` : b.kind === 'h3' ? `### ${inlineMarkdown(b.text!)}` : [`| ${b.head!.map(cellMarkdown).join(' | ')} |`, `|${b.head!.map(() => ' --- ').join('|')}|`, ...b.rows!.map((r) => `| ${r.map(cellMarkdown).join(' | ')} |`)].join('\n')
-const blockHtml = (b: Block) => b.kind === 'p' ? `<p>${inlineHtml(b.text!)}</p>` : b.kind === 'code' ? `<pre><code>${escapeHtml(b.text!)}</code></pre>` : b.kind === 'h2' ? `<h2>${inlineHtml(b.text!)}</h2>` : b.kind === 'h3' ? `<h3>${inlineHtml(b.text!)}</h3>` : `<table><thead><tr>${b.head!.map((c) => `<th>${inlineHtml(c)}</th>`).join('')}</tr></thead><tbody>${b.rows!.map((r) => `<tr>${r.map((c) => `<td>${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+const blockMarkdown = (b: Block): string => b.kind === 'details' ? ['<details>', `<summary>${escapeHtml(b.text!)}</summary>`, '', ...(b.blocks ?? []).map(blockMarkdown).flatMap((x) => [x, '']), '</details>'].join('\n') : b.kind === 'p' ? inlineMarkdown(b.text!) : b.kind === 'code' ? ['```json', b.text!, '```'].join('\n') : b.kind === 'h2' ? `## ${inlineMarkdown(b.text!)}` : b.kind === 'h3' ? `### ${inlineMarkdown(b.text!)}` : [`| ${b.head!.map(cellMarkdown).join(' | ')} |`, `|${b.head!.map(() => ' --- ').join('|')}|`, ...b.rows!.map((r) => `| ${r.map(cellMarkdown).join(' | ')} |`)].join('\n')
+const blockHtml = (b: Block): string => b.kind === 'details' ? `<details><summary>${escapeHtml(b.text!)}</summary>${(b.blocks ?? []).map(blockHtml).join('')}</details>` : b.kind === 'p' ? `<p>${inlineHtml(b.text!)}</p>` : b.kind === 'code' ? `<pre><code>${escapeHtml(b.text!)}</code></pre>` : b.kind === 'h2' ? `<h2>${inlineHtml(b.text!)}</h2>` : b.kind === 'h3' ? `<h3>${inlineHtml(b.text!)}</h3>` : `<table><thead><tr>${b.head!.map((c) => `<th>${inlineHtml(c)}</th>`).join('')}</tr></thead><tbody>${b.rows!.map((r) => `<tr>${r.map((c) => `<td>${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 
 export const title = `${pkg.name} v${pkg.version}: ${pkg.description}`
 // what the text states first: the summary in the numbers Lean wrote, every statement the parts prove with the line of its proof, the kernel
@@ -184,12 +186,57 @@ const connect = [
 // the key Payload's MCP plugin reads, named where the bindings registry names it
 const payloadKey = BINDINGS.find((row) => row.provider === 'payload-mcp')!.names[0]!
 const receiptOfText = { uuid: mergedItem!.address, sha256: mergedItem!.sha256 }
+// the abstract's figures measured: the register from the code that builds it, the kernel from its own counts, the 1000-bit integer from the
+// factor door's answer on this build, the verification counts from their closed form
+const { spaces: space, perHandle } = quantumCapacity() as unknown as { spaces: { handles: string; programs: string; addressable: string; onEveryHandle: string }; perHandle: number }
+// the exponent of an exact power, read from the integer itself: its bit length less one, and a quarter of that for base 16
+const log2 = (n: string) => BigInt(n).toString(2).length - 1, log16 = (n: string) => log2(n) / 4
+// a Hadamard on one qubit, computed by the circuit door on this build: its amplitudes, the superposition measured
+const hadamard = EXAMPLES.find((e) => e.id === 'circuit-hadamard-amplitudes')!
+const hadamardAnswer = await answered(hadamard.tool, hadamard.arguments as object)
+const hadamardAmplitudes = ((hadamardAnswer.amplitudes ?? []) as { re: number; im: number }[]).map((a, i) => `${a.re.toFixed(4)}${a.im ? ` ${a.im < 0 ? '−' : '+'} ${Math.abs(a.im).toFixed(4)}i` : ''} |${i}⟩`).join(' + ')
+const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-integer')!.arguments as { integer: string }).integer
+const factored = await answered('algorithm', { name: 'factor', integer: testInteger })
+const measured: string[][] = [
+  ['register qubits', String(qubits), `$${digits} \\cdot ${width} - ${version} - ${variant} = ${qubits}$`],
+  ['register bytes', String(uuidBytes), `$${digits} \\cdot ${width} / 8 = ${uuidBytes}$`],
+  ['capacity per further bit', '×2', '$2^{q+1} = 2 \\cdot 2^{q}$'],
+  // the space, not one register: every handle the UUID's hexbits address, the qubits on all of them, the programs, the addressable whole
+  ['handles in the UUID space', space.handles, `$16^{${log16(space.handles)}} = 2^{${log2(space.handles)}} = ${space.handles}$`],
+  ['qubits across every handle', space.onEveryHandle, `$2^{${log2(space.handles)}} \\cdot ${perHandle} = ${space.onEveryHandle}$`],
+  ['programs', space.programs, `$16^{${log16(space.programs)}} = 2^{${log2(space.programs)}} = ${space.programs}$`],
+  ['addressable registers', space.addressable, `$2^{${log2(space.handles)}} \\cdot 2^{${log2(space.programs)}} = 2^{${log2(space.addressable)}} = ${space.addressable}$`],
+  ['each further hex digit', '×16 handles', '$16^{d+1} = 16 \\cdot 16^{d}$, no ceiling'],
+  // what a qubit is, and the state space the register and the whole space span, each as the formula the kernel's definitions give
+  ['a qubit', 'two orthonormal states', '$\\langle 0|0\\rangle = \\langle 1|1\\rangle = 1,\\ \\langle 0|1\\rangle = 0$'],
+  ['basis states one register names', `$2^{${qubits}}$`, `$|\\{0,1\\}^{${qubits}}| = 2^{${qubits}}$, one UUID each`],
+  ['state space over every handle', `$2^{${space.onEveryHandle}}$`, `$2^{2^{${log2(space.handles)}} \\cdot ${perHandle}}$`],
+  ['superposition, computed', hadamardAmplitudes, '$H|0\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2}$'],
+  ['declared theorems', String(THEOREMS.length), `$${KERNEL_THEOREMS} - ${GENERATED_LEMMAS} = ${THEOREMS.length}$`],
+  ['sorry', String(SORRIED), `$${SORRIED} = 0$`],
+  ['worked examples', String(EXAMPLES.length), `$${EXAMPLES.length}$`],
+  ['1000-bit integer', `${factored.bits} bits, complete: ${factored.complete}, factors ${((factored.factors ?? []) as unknown[]).length}`, `$${String((factored.left ?? [testInteger])[0]).length}$ digits left`],
+  ['verify against recompute at 4096 leaves', '12 : 4095', '$\\log_2 4096 = 12,\\ 2^{12} - 1 = 4095$'],
+]
+/** The abstract's first paragraph with the build's numbers: the register, its capacity and the kernel, as the site's description reads it. */
+export const abstractRegister = proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED)
+// what the literature records of each theorem a claim names, from the committed OpenAlex search; a theorem the search did not ask reads '—'
+const literatureOf = new Map(CLAIMS.map((c) => [c.theorem, c.status]))
+const claimTheorems = new Set(AUTHOR_CLAIMS.flatMap((c) => c.theorems as readonly string[]))
+const claimsRecognised = [...claimTheorems].filter((k) => literatureOf.get(k) === 'recognised').length
+const theoremOf = (k: string) => kernelOf.get(k) ?? THEOREMS.find((x) => x.key.endsWith('.' + k))
+// every theorem whose precedence the claims door finds to hold, with the dated record it rests on: what the author claims, all of it
+/** Every theorem whose precedence the claims door finds to hold, by name: what the author claims, read by every copy and the record. */
+export const claimed = CLAIMS.filter((c) => c.precedence?.holds === true).sort((a, b) => a.theorem.localeCompare(b.theorem))
 const lead: IsoBlock[] = [
   // the abstract first: the register and its capacity, the author's thesis, and what this build proves beside what stays open
   { kind: 'h2', text: 'Abstract' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED) },
   { kind: 'p', text: PROSE.scriptsDoiRecord_abstractThesis },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length) },
+  // every figure the abstract states, measured on this build beside the formula that yields it: what a sceptic checks first
+  { kind: 'p', text: PROSE.scriptsDoiRecord_measured },
+  { kind: 'table', head: ['figure', 'measured', 'formula'], rows: measured },
   ...iso.identification,
   ...iso.legal,
   { kind: 'h2', text: `3. Scope and invention specification: 128-bit folding into ${LEAN_REGISTER}-qubit UUIDs` },
@@ -221,6 +268,42 @@ const lead: IsoBlock[] = [
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_toolboxes, TOOLBOXES.length, TOOLBOXES.reduce((n, b) => n + b.tools.length, 0)) },
   { kind: 'table', head: ['toolbox', 'tools', 'what it serves'], rows: TOOLBOXES.map((b) => [code(b.name), b.tools.map((t) => code(typeof t === "string" ? t : t.name)).join(', '), b.idea]) },
   { kind: 'h2', text: '7. Cryptographic and quantum receipts' },
+]
+// the author's claims, below the mark beside the challenges: they name theorems the NIST and CERN doors do not both verify, so they stand
+// outside the one text the verified rule reads, in every copy all the same. Each claim beside what the kernel proves for it and what the
+// literature records of it; then every theorem whose precedence holds, claimed by name, with the claims door's own grounds and limits
+// every kernel theorem by its module, in the order Lean lists them
+const byModule = [...THEOREMS.reduce((m, t) => m.set(t.module, [...(m.get(t.module) ?? []), t.key]), new Map<string, string[]>())].sort(([a], [b]) => a.localeCompare(b))
+// the module pivot: each module's theorems counted by what the literature search found and by the worked examples that recompute them
+const statusOf = new Map(CLAIMS.map((c) => [c.theorem, c.status as string]))
+const examplesOf = new Map<string, number>(); for (const e of EXAMPLES) if (e.theorem) examplesOf.set(e.theorem, (examplesOf.get(e.theorem) ?? 0) + 1)
+// one row of counts for a set of theorems: how many, by what the search found, unsearched, and with a worked example
+const pivotOf = (keys: readonly string[]) => { const count = (s: string) => keys.filter((k) => statusOf.get(k) === s).length; return [String(keys.length), String(count('own')), String(count('unrecognised')), String(count('candidate')), String(keys.filter((k) => !statusOf.has(k)).length), String(keys.filter((k) => examplesOf.has(k)).length)] }
+const modulePivot = byModule.map(([module, keys]) => [code(module), ...pivotOf(keys), sourceOf(module)])
+// the namespace pivot, a fold of the module pivot by the first two parts of each module's name
+const namespacePivot = [...byModule.reduce((m, [module, keys]) => { const ns = module.split('.').slice(0, 2).join('.'); return m.set(ns, [...(m.get(ns) ?? []), ...keys]) }, new Map<string, string[]>())].sort(([a], [b]) => a.localeCompare(b)).map(([ns, keys]) => [code(ns), ...pivotOf(keys)])
+const PIVOT_HEAD = ['theorems', 'own', 'unrecognised', 'candidate', 'unsearched', 'with examples']
+// what a qubit is here, in the kernel's own definitions: a two-level state, n of them spanning 2^n basis states, the register's free bits
+// naming exactly those states, and the physical qubits the tree models by formula; each theorem with its statement
+const QUBIT_THEOREMS = ['Vocabulary.basis_orthonormal', 'Vocabulary.basis_length', 'Qpu.Verify.Uuid.free_is_122', 'Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed']
+const physical = THEOREMS.filter((t) => t.module.includes('PhysicalQubit'))
+const claimBlocks: IsoBlock[] = [
+  { kind: 'h2', text: 'Qubits, as the kernel defines them' },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_qubitsDefined, qubits, physical.length) },
+  { kind: 'table', head: ['theorem', 'states'], rows: QUBIT_THEOREMS.map((k) => { const t = theoremOf(k); return [code(k), t ? '$' + t.tex + '$' : PROSE.scriptsDoiRecord_claimUnheld] }) },
+  { kind: 'details', text: `${physical.length} theorems on physical qubits`, blocks: [{ kind: 'table', head: ['theorem', 'states'], rows: physical.map((t) => [code(t.key), '$' + t.tex + '$']) }] },
+  { kind: 'h2', text: 'Claims and kernel proofs' },
+  // the claims in the author's words, then every theorem each names with the formula it proves, both visible: the evidence is never folded
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_claimsIntro, AUTHOR_CLAIMS.length, claimTheorems.size, claimsRecognised) },
+  { kind: 'table', head: ['claim', 'in the author’s words', 'theorems'], rows: AUTHOR_CLAIMS.map((c) => [code(c.name), c.claim, String(c.theorems.length)]) },
+  { kind: 'table', head: ['claim', 'theorem', 'proves', 'literature (OpenAlex)'], rows: AUTHOR_CLAIMS.flatMap((c) => c.theorems.map((k) => { const t = theoremOf(k); return [code(c.name), code(k), t ? '$' + t.tex + '$' : PROSE.scriptsDoiRecord_claimUnheld, literatureOf.get(t?.key ?? k) ?? '—'] })) },
+  // every theorem claimed: the module pivot in view, each theorem with its formula and precedence folded beneath it
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_claimsHeld, claimed.length, PRECEDENCE_GROUNDS.join(', '), AUTHORSHIP_GROUNDS.join(', '), DISCLOSURE_GROUNDS.join(', '), CLAIM_LIMITS.join(', ')) },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_authorship, THEOREMS.length, byModule.length, SORRIED, AUTHORSHIP_GROUNDS.join(', ')) },
+  { kind: 'table', head: ['namespace', ...PIVOT_HEAD], rows: namespacePivot },
+  { kind: 'details', text: `${byModule.length} modules, each with its source`, blocks: [{ kind: 'table', head: ['module', ...PIVOT_HEAD, 'source'], rows: modulePivot }] },
+  { kind: 'details', text: `${claimed.length} theorems claimed with precedence`, blocks: [{ kind: 'table', head: ['claimed', 'proves', 'literature (OpenAlex)', 'precedence'], rows: claimed.map((c) => { const t = theoremOf(c.theorem), p = c.precedence as { record?: string; date?: string }; return [code(c.theorem), t ? '$' + t.tex + '$' : PROSE.scriptsDoiRecord_claimUnheld, c.status, `${p.record ?? ''} (${p.date ?? ''})`] }) }] },
+  { kind: 'details', text: `${THEOREMS.length} theorems by module`, blocks: [{ kind: 'table', head: ['module', 'theorems'], rows: byModule.map(([module, keys]) => [code(module), keys.map((k) => code(k)).join(', ')]) }] },
 ]
 // the links the NIST and CERN doors probe, each table as the receipt carries it, so the one text names every link a door reads
 const probeBlocks = (rs: readonly Json[]): Block[] => rs.flatMap((r) => { const bs = tablesOf(String(r.alternateName ?? r.name), (r.variableMeasured ?? []) as Property[]); return bs.flatMap((b, i) => (b.kind === 'h3' && b.text!.endsWith('.probes') ? [b, bs[i + 1]!] : [])) })
@@ -256,7 +339,44 @@ const challengeBodies = solved.map((c) => ({ kind: String(c.id), technique: aske
 const challengeItems = await sealAll(challengeBodies.map((b) => receiptText(b.kind, b.body)))
 /** The challenges as receipts, each with its solution, its formulas and its ISO/IEC 4879 terms, sealed like every receipt. */
 export const challenges = challengeBodies.map((b, i) => receiptJsonLd({ ...b, ...place, address: challengeItems[i]!.address, sha256: challengeItems[i]!.sha256 }))
-const challengeBlocks = challenges.flatMap((r) => blocksOf(r))
+// the challenges solved, one row each before their receipts: the door that solves it, the theorem that makes it true, and whether it holds
+const challengeSummary: IsoBlock[] = [
+  { kind: 'h2', text: 'Challenges solved' },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_challengesSolved, solved.filter((c) => c.holds === true).length, solved.length) },
+  { kind: 'table', head: ['challenge', 'door', 'theorem', 'holds'], rows: solved.map((c) => [code(String(c.id)), code(String((c.door as { tool?: string } | undefined)?.tool ?? '')), code(String(c.theorem)), String(c.holds)]) },
+]
+// the prizes and the funding, judged against this tree's evidence by the compete door: each competition's prize as its rules page states
+// it, its entry, how many of its conditions hold, and every condition not yet met as an open lead with the act that meets it
+const compete = await answered('compete', {})
+const competitions = (compete.competitions ?? []) as { id: string; name: string; kind: string; prize: string; entry: string; satisfied: string; rules?: { rule: string; act?: string; status?: string }[] }[]
+const prizeBlocks: IsoBlock[] = [
+  { kind: 'h2', text: 'Prizes and funding' },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_prizes, competitions.length, ((compete.enterable ?? []) as unknown[]).length, String((compete.prizeTotals as { says?: string } | undefined)?.says ?? '')) },
+  { kind: 'table', head: ['competition', 'kind', 'prize', 'entry', 'conditions held', 'open leads'], rows: competitions.map((c) => [c.name, c.kind, c.prize, c.entry, c.satisfied, (c.rules ?? []).filter((r) => r.status !== 'met' && r.status !== 'holds').map((r) => `${r.rule}: ${r.act ?? r.status ?? ''}`).join('; ')]) },
+]
+// what cannot be done yet and why, last: the leads the tree records blocked with their dated reasons, the partial ones with what remains,
+// the open ones by the door that serves them, and the precedence searches still queued in the research pipeline
+type LeadRow = { id: string; tool?: string; reason?: string }
+// every lead of a status, page after page from the offset the last page ended at, until the summary's count is read: no cap
+const leadsOf = async (status: string): Promise<LeadRow[]> => {
+  const total = Number((await answered('leads', { status, summary: true })).matching ?? 0), rows: LeadRow[] = []
+  while (rows.length < total) { const page = ((await answered('leads', { status, offset: rows.length })).leads ?? []) as LeadRow[]; if (!page.length) break; rows.push(...page) }
+  return rows
+}
+const blocked = await leadsOf('blocked'), partial = await leadsOf('partial')
+const openByTool = Object.entries(((await answered('leads', { status: 'open', summary: true })).matchingByTool ?? {}) as Record<string, number>).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+const searched = new Set(CLAIMS.map((c) => c.theorem)), unsearched = CLAIMABLE.filter((t) => !searched.has(t.key)).length
+const doors = [...new Set([...blocked, ...partial].map((l) => l.tool ?? '').concat(openByTool.map(([t]) => t)))].sort()
+const doorPivot = doors.map((d) => [d ? code(d) : '—', String(blocked.filter((l) => (l.tool ?? '') === d).length), String(partial.filter((l) => (l.tool ?? '') === d).length), String(openByTool.find(([t]) => t === d)?.[1] ?? 0)])
+const priorityBlocks: IsoBlock[] = [
+  { kind: 'h2', text: 'Next priorities' },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_priorities, blocked.length, partial.length, openByTool.reduce((n, [, k]) => n + k, 0), unsearched) },
+  // the pivot by door: how much waits at each, in view; the blocked with why in view, since each waits on an act; the rest folded
+  { kind: 'table', head: ['door', 'blocked', 'partial', 'open'], rows: doorPivot },
+  { kind: 'table', head: ['blocked', 'why'], rows: blocked.map((l) => [code(l.id), l.reason ?? '']) },
+  { kind: 'details', text: `${partial.length} partial leads and what remains`, blocks: [{ kind: 'table', head: ['partial', 'door', 'what remains'], rows: partial.map((l) => [code(l.id), l.tool ? code(l.tool) : '', l.reason ?? '']) }] },
+]
+const challengeBlocks = [...challengeSummary, { kind: 'details' as const, text: `the ${challenges.length} challenge receipts`, blocks: challenges.flatMap((r) => blocksOf(r)) }, ...prizeBlocks, ...priorityBlocks]
 const register = (await answered('metrics', {})).quantumCapacity.register as { free: number; bits: number }
 const lean = readFileSync('lean-toolchain', 'utf8').trim()
 const memoryBytes = os.totalmem(), cpus = os.cpus(), used = process.memoryUsage(), spent = process.resourceUsage(), disk = statfsSync('.')
@@ -296,9 +416,9 @@ const issuedOf = (device: Json): Block => {
   return { kind: 'table', head: ['copy', 'value'], rows: [['issued', String(read.at)], ['hardware', String(id.uuid)]] }
 }
 /** The text as HTML with a device receipt below the mark: the Zenodo description and the release note. */
-export const htmlWithDevice = (device: Json) => `${html}${HARDWARE_MARK}${blockHtml(issuedOf(device))}<details><summary>hardware</summary>${blocksOf(device, 'additionalProperty').map(blockHtml).join('')}</details>${challengeBlocks.map(blockHtml).join('')}`
+export const htmlWithDevice = (device: Json) => `${html}${HARDWARE_MARK}${blockHtml(issuedOf(device))}<details><summary>hardware</summary>${blocksOf(device, 'additionalProperty').map(blockHtml).join('')}</details>${claimBlocks.map(blockHtml).join('')}${challengeBlocks.map(blockHtml).join('')}`
 /** The page every Markdown copy is with a device receipt: the title, the text, the receipt under a rule, and the device below the mark. */
-export const pageWithDevice = (device: Json) => `${above}---\n\n${blockMarkdown(signed)}\n\n${HARDWARE_MARK}\n\n${blockMarkdown(issuedOf(device))}\n\n<details>\n<summary>hardware</summary>\n\n${blocksOf(device, 'additionalProperty').map(blockMarkdown).join('\n\n')}\n\n</details>\n\n${challengeBlocks.map(blockMarkdown).join('\n\n')}\n`
+export const pageWithDevice = (device: Json) => `${above}---\n\n${blockMarkdown(signed)}\n\n${HARDWARE_MARK}\n\n${blockMarkdown(issuedOf(device))}\n\n<details>\n<summary>hardware</summary>\n\n${blocksOf(device, 'additionalProperty').map(blockMarkdown).join('\n\n')}\n\n</details>\n\n${claimBlocks.map(blockMarkdown).join('\n\n')}\n\n${challengeBlocks.map(blockMarkdown).join('\n\n')}\n`
 /** A device receipt verified by its own content: its UUID is the address, and its SHA-256 the digest, of the body its properties carry. */
 export const deviceVerifies = (device: Json) => {
   const id = Object.fromEntries((device.identifier as { name: string; value: string }[]).map((p) => [p.name, p.value])), text = receiptText(String(device.name), receiptBody(device.additionalProperty))

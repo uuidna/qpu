@@ -5430,8 +5430,8 @@
   ],
   "proof": {
     "receipt": {
-      "uuid": "999bc724-85bf-74b0-a91d-0fadb139eecd",
-      "sha256": "0d4073ce69cb6c41820a5550ec5211367adbfa26da7dd6d48698b059fe091c88",
+      "uuid": "1dd6960c-e560-66e1-9195-78bbaa6bb39d",
+      "sha256": "38981f5ea13f2e0832f560305083cb6e4a4193dee837a95dd56272be6eab2f8f",
       "resource": "receipt://qpu"
     },
     "merge": {
@@ -5449,7 +5449,7 @@
     "verify": {
       "tool": "verify",
       "arguments": {
-        "uuid": "999bc724-85bf-74b0-a91d-0fadb139eecd"
+        "uuid": "1dd6960c-e560-66e1-9195-78bbaa6bb39d"
       },
       "content": "receipt://qpu"
     },

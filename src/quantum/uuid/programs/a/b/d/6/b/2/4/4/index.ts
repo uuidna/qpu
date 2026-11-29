@@ -8,7 +8,7 @@ import type { Rpc } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { extractFacts, createVerifyRequests, type VerifyRequest } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { LOCALES, listNumerals, translate } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
+import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { closedOf, evaluate, evaluateTheorem, getStatement, numbers, sides } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { listFactors, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
@@ -27,7 +27,7 @@ const namedOf = (examples: readonly Example[]) => { let named = namedBy.get(exam
 export const routedStrongly = (x: { r: ReturnType<typeof routeStatement> }): boolean => x.r.routed && (x.r.theorems[0]?.shared.length ?? 0) >= 2
 export const routeStatement = (statement: string, examples: readonly Example[], top?: number) => {
   if (!routeIndex || !routeIdf) {
-    const textbook = new Set(TEXTBOOK_THEOREMS.map((t) => t.key))
+    const textbook = TEXTBOOK_KEYS
     // a textbook theorem routes by its key and what it says, any other by its key and its module; the examples naming it are its routes
     const key = (k: string) => routeStems(k.replace(/^textbook_/, '').replace(/^Qpu\./, ''))
     routeIndex = [
