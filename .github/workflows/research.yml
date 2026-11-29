@@ -19,6 +19,8 @@ jobs:
   research:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # the key OpenAlex gives agents is a secret of the production environment, which only a protected branch (main) may use
+    environment: production
     env:
       OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
       GH_TOKEN: ${{ github.token }}

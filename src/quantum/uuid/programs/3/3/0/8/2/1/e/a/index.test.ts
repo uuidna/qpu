@@ -53,4 +53,6 @@ test('research commits only the programs it generates, and only when something c
   assert.ok(!/git add (-A|\.)/.test(research))
   assert.match(research, /contents: write/)
   assert.match(research, /OPENALEX_API_KEY: \$\{\{ secrets\.OPENALEX_API_KEY \}\}/)
+  // the key is a secret of the production environment, so the job runs in it
+  assert.match(research, /^ {4}environment: production$/m)
 })
