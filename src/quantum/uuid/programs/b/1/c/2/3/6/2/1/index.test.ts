@@ -157,3 +157,30 @@ test('the page\'s instance: the first twelve sorted Sycamore qubits, their 15 co
   assert.equal(graph.edges.length, 15)
   assert.deepEqual([graph.edges[0]!.weight, graph.edges[1]!.weight], [4.09, 1.91])
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Lucas–Lehmer decides a Mersenne number for certain, prime or composite. */
+test('Lucas–Lehmer decides a Mersenne number for certain, prime or composite', async () => {
+  const { lucasLehmer, testPrimality } = await import('./index.ts')
+  assert.equal(lucasLehmer((1n << 127n) - 1n), true)
+  assert.equal(lucasLehmer((1n << 1279n) - 1n), true)
+  assert.equal(lucasLehmer((1n << 1277n) - 1n), false)
+  assert.equal(lucasLehmer(1000003n), null)
+  assert.deepEqual(testPrimality((1n << 1279n) - 1n), { prime: true, certain: true })
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: rho and p − 1 split what they can and return the state to continue from, never a guess. */
+test('rho and p − 1 split what they can and return the state to continue from, never a guess', async () => {
+  const { pollardRho, pollardPm1, deepen } = await import('./index.ts')
+  const n = 1000003n * 1000033n
+  const rho = pollardRho(n, 100000n)
+  assert.ok(rho.factor === 1000003n || rho.factor === 1000033n)
+  assert.equal(pollardPm1(299n * 1000003n, 1000n).factor, 299n)
+  const short = pollardRho(n, 1n)
+  assert.equal(short.factor, null)
+  assert.equal(short.state.done, 1n)
+  const later = pollardRho(n, 100000n, short.state)
+  assert.ok(later.factor === 1000003n || later.factor === 1000033n)
+  const d = deepen([1000003n * 1000033n * 999983n])
+  assert.deepEqual(d.factors, [999983n, 1000003n, 1000033n])
+  assert.deepEqual(d.left, [])
+})

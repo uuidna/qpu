@@ -35,4 +35,5 @@ def quantumProcessingMatch_says29 : String := "⟦0⟧: ⟦1⟧ solved news item
 
 def quantumProcessingMatch_answeredFor : String := "⟦1⟧: the call ⟦2⟧ answered for ⟦3⟧ ⟦4⟧, not ⟦5⟧"
 
+def quantumProcessingMatch_incomplete : String := "the door answered without completing: ⟦0⟧ searched, every factor it claims divides (textbook_factors_divide), and the rest is its lead, not a solution"
 end Prose

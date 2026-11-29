@@ -481,7 +481,14 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   return { match, judge }
 }
 
-export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = createMatcher(handle, allExamples, leads)(statement, locale); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
+// an answer that did not complete (a factoring that left a part, a search that ran out of reflections) is not a solution: it is unknown, and the
+// door's own continuation is its lead, so the work goes on from where it stopped and never counts as served
+const incomplete = (m: Match): Match => {
+  const r = m.result as { complete?: unknown; searched?: unknown; continue?: { lead?: Lead } } | undefined
+  if (m.verdict !== 'served' || !r || typeof r !== 'object' || r.complete !== false) return m
+  return { ...m, verdict: 'unknown', evidence: [...m.evidence, proseFill(PROSE.quantumProcessingMatch_incomplete, String(r.searched ?? 0))], lead: r.continue?.lead ?? m.lead }
+}
+export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = incomplete(createMatcher(handle, allExamples, leads)(statement, locale)); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
 /** The news as problems: every item's title matched, so a served item carries its solution, an impossible one its proof and an unknown one a
  *  lead; the three make the items (textbook_news_problems). The client fetches the news; the match is pure. */
 export const matchNews = (items: readonly { title: string; source?: string; url?: string }[], handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string) => {

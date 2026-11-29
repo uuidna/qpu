@@ -34,6 +34,10 @@ translate takes text, from and to and answers by vocabulary; call it without tex
 
 Run `translate { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
 
+## When a test fails
+
+The examples are this toolbox's tests, its tools reflected. A failing test names its fix as a door call (FIX); the runner's fix action makes each call and runs the tests again, and fix --watch does so while the code changes, so a failure is debugged and repaired by the tools it tests (textbook_court_audits_repo).
+
 ## Vocabulary (ISO/IEC 4879:2024)
 
 No term of ISO/IEC 4879:2024 is named by this toolbox: it is a classical gate of the QPU, addressed like every other.

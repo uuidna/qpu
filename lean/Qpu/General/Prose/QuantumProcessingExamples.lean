@@ -546,4 +546,7 @@ def quantumProcessingExamples_showsEvaluated : String := "⟦0⟧ evaluated at t
 def quantumProcessingExamples_showsLiterals : String := "The literals of a file audited: of two URLs taken from the licence table, the one its registry holds is clean and the other is found outside it, priced to the tree and never blocking; the two make all the literals (textbook_literal_in_registry)."
 def quantumProcessingExamples_showsKernelEvaluated : String := "⟦0⟧ evaluated at the first values that meet its premises, over the constants of the lattice and the definitions the clay register ports one for one (textbook_expressions_evaluate): its example is made from the statement Lean printed."
 
+def quantumProcessingExamples_showsRho : String := "Pollard's rho with Brent's cycle splits a product of two primes near a million into those primes, each dividing it (textbook_factors_divide)."
+def quantumProcessingExamples_showsPm1 : String := "Pollard's p − 1 from its starting state splits 299 · 1000003, the factor 299 found because its prime factors' p − 1 are smooth (textbook_factors_divide)."
+def quantumProcessingExamples_showsReferrer : String := "A factoring asked by a referrer completes as any other: the referrer changes only where the vortex reading counts from (textbook_factors_divide)."
 end Prose

@@ -8,6 +8,27 @@ export const HELD_FACTORS: Readonly<Record<string, { factors: readonly string[];
     "reached": null,
     "searched": "0"
   },
+  "1000": {
+    "factors": [
+      "2",
+      "2",
+      "2",
+      "5",
+      "5",
+      "5"
+    ],
+    "reached": null,
+    "searched": "0"
+  },
+  "299000897": {
+    "factors": [
+      "13",
+      "23",
+      "1000003"
+    ],
+    "reached": null,
+    "searched": "0"
+  },
   "5357543035931336604742125245300009052807024058527668037218751941851755255624680612465991894078479290637973364587765734125935726428461570217992288787349287401967283887412115492710537302531185570938977091076523237491790970633699383779582771973038531457285598238843271083830214915826312193418602834034689": {
     "factors": [
       "3",
@@ -40,5 +61,13 @@ export const HELD_FACTORS: Readonly<Record<string, { factors: readonly string[];
     ],
     "reached": null,
     "searched": "0"
+  },
+  "1000036000099": {
+    "factors": [
+      "1000003",
+      "1000033"
+    ],
+    "reached": null,
+    "searched": "1"
   }
 }

@@ -8,11 +8,13 @@ license: CC-BY-NC-ND-4.0
 
 The quantum processing unit as skills: one per toolbox, generated from the toolbox itself by `payload { scripts: { skills: true } }`. Every capability is a tool called over the MCP door (`POST /api/mcp`, JSON-RPC 2.0: initialize, tools/list, tools/call); the hosted door is https://qpu.uuidna.com/api/mcp, the local app's is http://localhost:3000/api/mcp. Nothing runs by shell: the developer machine is the `machine` tool (next, status, commit, push under the workflow rules), long actions queued as jobs.
 
+The examples are this toolbox's tests, its tools reflected. A failing test names its fix as a door call (FIX); the runner's fix action makes each call and runs the tests again, and fix --watch does so while the code changes, so a failure is debugged and repaired by the tools it tests (textbook_court_audits_repo).
+
 ## Toolboxes
 
 | Skill | Idea | Tools | Examples | ISO/IEC 4879 terms | UUID |
 | --- | --- | --- | --- | --- | --- |
-| `qpu-google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories. | 14 | 77 | 86 | `e04e7ffc-7a3a-3465-84e3-0cf0367a88d8` |
+| `qpu-google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories. | 14 | 80 | 86 | `e04e7ffc-7a3a-3465-84e3-0cf0367a88d8` |
 | `qpu-tree` | the tree knows itself: its leads, its self-audit, any statement matched or proved impossible, the Clay register recomputed, any UUID verified cheaply, its metrics in real time. | 11 | 453 | 10 | `bd3ff308-ac68-2fc9-86f5-64c708f79457` |
 | `qpu-flow` | the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes. | 6 | 22 | 6 | `c5f961f7-be55-3b7e-a4f7-8c80971a92af` |
 | `qpu-language` | any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill. | 2 | 2 | 0 | `49c73d75-4b4e-25cd-bfff-bdcf7e939669` |

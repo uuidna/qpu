@@ -9,4 +9,6 @@ def quantumProcessingMachineRun_error2 : String := "⟦0⟧ does not answer tool
 def quantumProcessingMachineRun_s3 : String := "next: ⟦0⟧ green, ⟦1⟧ red, ⟦2⟧ skipped in ⟦3⟧ s (⟦4⟧ lanes, speedup ⟦5⟧)"
 def quantumProcessingMachineRun_s4 : String := "⟦0⟧: step <tool> <json> [--write] | next [--offline] [--fast] [--generators] | hook <pre-commit|commit-msg|pre-push> [git's arguments] | ⟦1⟧"
 
+def quantumProcessingMachineRun_fixNone : String := "red, and no failure names a fix: read the failures for how to proceed (textbook_court_audits_repo)"
+def quantumProcessingMachineRun_fixStill : String := "still red after ⟦0⟧ fix(es): what stands needs more than a door call (textbook_court_audits_repo)"
 end Prose

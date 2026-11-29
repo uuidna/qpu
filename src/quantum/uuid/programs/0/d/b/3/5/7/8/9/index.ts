@@ -591,7 +591,53 @@ const runIntake = async (roots: readonly string[], cwd: string): Promise<number>
   return 0
 }
 
-// the runner from the command line: `step <tool> <json> [--write]` (the child of a door step), `next [--offline] [--fast]`, or any allowed action
+/** The fixes a test failure names: each line `FIX {"tool": …, "arguments": {…}}` a test writes into its failure is a door call that repairs what
+ *  it found. Only a tool and an arguments object are taken: a fix is a call to one of the tree's own doors, never a shell command. */
+export const fixesIn = (output: string): { tool: string; arguments: Record<string, unknown> }[] => {
+  const seen = new Set<string>()
+  return [...output.matchAll(/FIX (\{[^\n]*\})/g)].flatMap((m) => {
+    try { const f = JSON.parse(m[1]!) as { tool?: unknown; arguments?: unknown }; const key = JSON.stringify(f); if (typeof f.tool !== 'string' || !/^[a-z][a-z0-9-]*$/.test(f.tool) || !f.arguments || typeof f.arguments !== 'object' || seen.has(key)) return []; seen.add(key); return [{ tool: f.tool, arguments: f.arguments as Record<string, unknown> }] } catch { return [] }
+  })
+}
+/** `fix [test…]`: the tests run; every fix their failures name is made as a door call that writes what it returns (the child a generator step
+ *  runs); the tests run again. Green before or after is status 0; still red after the fixes is status 1, with what was fixed and what stands. */
+const runFix = async (files: readonly string[], cwd: string) => {
+  const tests = files.length ? [...files] : ['src/quantum/**/*_test.ts', 'src/quantum/**/*.test.ts']
+  const first = await spawnRun(process.execPath, ['--test', ...tests], { cwd, budgetMs: 1_800_000 })
+  if (first.status === 0) { console.log('green: nothing to fix'); return 0 }
+  const fixes = fixesIn(`${first.stdout}\n${first.stderr}`)
+  if (!fixes.length) { console.log(PROSE.quantumProcessingMachineRun_fixNone); return 1 }
+  for (const f of fixes) { const r = await spawnRun(process.execPath, [SELF, 'step', f.tool, JSON.stringify(f.arguments), '--write'], { cwd, budgetMs: 600_000 }); console.log(`fix ${f.tool} ${JSON.stringify(f.arguments)}: ${r.status === 0 ? 'applied' : `failed (${(r.stderr || r.stdout).trim().split('\n').at(-1) ?? ''})`}`) }
+  const again = await spawnRun(process.execPath, ['--test', ...tests], { cwd, budgetMs: 1_800_000 })
+  console.log(again.status === 0 ? `green after ${fixes.length} fix(es)` : proseFill(PROSE.quantumProcessingMachineRun_fixStill, fixes.length))
+  return again.status === 0 ? 0 : 1
+}
+
+/** `fix --watch [test…]`: the fix run once, then again on every change under src/quantum and lean, a burst of saves taken as one (a quiet
+ *  half second), so a failure is shown, fixed by the door call it names and shown green while the code is written. The files a fix writes are
+ *  not taken as a change of their own, so a fix never starts another. */
+const watchFix = async (files: readonly string[], cwd: string) => {
+  const { watch } = await import('node:fs')
+  let timer: ReturnType<typeof setTimeout> | null = null, running = false, again = false, quietUntil = 0
+  const run = async () => {
+    if (running) { again = true; return }
+    running = true
+    console.log(`— ${stamp()} running`)
+    await runFix(files, cwd)
+    quietUntil = Date.parse(stamp()) + 1000
+    running = false
+    if (again) { again = false; void run() }
+  }
+  for (const dir of ['src/quantum', 'lean']) watch(join(cwd, dir), { recursive: true }, (_, name) => {
+    if (!name || !/\.(ts|lean)$/.test(String(name)) || Date.parse(stamp()) < quietUntil) return
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => void run(), 500)
+  })
+  await run()
+  await new Promise(() => {})
+}
+
+// the runner from the command line: `step <tool> <json> [--write]` (the child of a door step), `next [--offline] [--fast]`, `fix [--watch] [test…]`, or any allowed action
 if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://')) ) {
   const [, , action, ...rest] = process.argv
   // the arguments as JSON, or @<file> holding the JSON (a list of texts outgrows an argument)
@@ -599,6 +645,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   // `staged <cmd> [args…]`: the command run in a checkout of the index (inStagedTree), its status the runner's
   else if (action === 'staged') process.exitCode = (await inStagedTree(process.cwd(), rest[0]!, rest.slice(1), (l) => console.log(l))).status ?? 1
   // `fakes`: every fake the table's finders name in the tracked tree, one a line; status 1 when any stands
+  else if (action === 'fix') { if (rest.includes('--watch')) await watchFix(rest.filter((r) => r !== '--watch'), process.cwd()); else process.exitCode = await runFix(rest, process.cwd()) }
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
   else if (action === 'hook') process.exitCode = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? '') ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd())
   else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); process.exitCode = r.red ? 1 : 0 }

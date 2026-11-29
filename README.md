@@ -51,13 +51,13 @@ One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant q
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
 | 1 · kernel | Lean 4 theorems (0 sorry) | 1677 declared / 2519 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1677 products / 25282 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1754 edges / 25282 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 2 · catalog | Payload products & variants | 1677 products / 25324 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1754 edges / 25324 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 30 standards (30 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
-The computer these registers make is every circuit its quantum doors build: 55 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
+The computer these registers make is every circuit its quantum doors build: 58 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
 265 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 692 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
@@ -165,7 +165,7 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | door | count | theorems | examples |
 | --- | --- | --- | --- |
-| `algorithm` | 42 | 31 | `algorithm-factor-observe`, `algorithm-factor-1000-bit`, `algorithm-shor-reduction`, `algorithm-shor-beyond-bound`, `algorithm-factor-test-integer`, `algorithm-impossible-create`, `algorithm-impossible-decode`, `algorithm-discover`, `algorithm-one-door`, `algorithm-order`, `algorithm-factor-find`, `algorithm-shor-odd-order`, `algorithm-shor-91`, `algorithm-factor-mersenne`, `algorithm-factor-15`, `algorithm-factor-minus`, `algorithm-factor-continues`, `algorithm-factor-seed-continues`, `algorithm-factor-word`, `algorithm-shor-15`, `algorithm-handle-capacity`, `algorithm-qft-3`, `algorithm-grover`, `algorithm-teleportation`, `algorithm-phase-estimation`, `algorithm-qaoa`, `algorithm-deutsch-jozsa`, `algorithm-bernstein-vazirani`, `algorithm-simon`, `algorithm-vqe`, `algorithm-chsh`, `algorithm-trotter`, `algorithm-xeb`, `algorithm-no-cloning`, `algorithm-holevo`, `algorithm-gottesman-knill`, `algorithm-eastin-knill`, `algorithm-solovay-kitaev`, `algorithm-steane`, `algorithm-impossible-decode-small`, `algorithm-impossible-decode-wrong-witness`, `algorithm-factor-order-composite` |
+| `algorithm` | 45 | 31 | `algorithm-factor-observe`, `algorithm-factor-1000-bit`, `algorithm-shor-reduction`, `algorithm-shor-beyond-bound`, `algorithm-factor-test-integer`, `algorithm-impossible-create`, `algorithm-impossible-decode`, `algorithm-discover`, `algorithm-one-door`, `algorithm-order`, `algorithm-factor-find`, `algorithm-shor-odd-order`, `algorithm-shor-91`, `algorithm-factor-mersenne`, `algorithm-factor-15`, `algorithm-factor-minus`, `algorithm-factor-rho`, `algorithm-factor-pm1`, `algorithm-factor-referrer`, `algorithm-factor-continues`, `algorithm-factor-seed-continues`, `algorithm-factor-word`, `algorithm-shor-15`, `algorithm-handle-capacity`, `algorithm-qft-3`, `algorithm-grover`, `algorithm-teleportation`, `algorithm-phase-estimation`, `algorithm-qaoa`, `algorithm-deutsch-jozsa`, `algorithm-bernstein-vazirani`, `algorithm-simon`, `algorithm-vqe`, `algorithm-chsh`, `algorithm-trotter`, `algorithm-xeb`, `algorithm-no-cloning`, `algorithm-holevo`, `algorithm-gottesman-knill`, `algorithm-eastin-knill`, `algorithm-solovay-kitaev`, `algorithm-steane`, `algorithm-impossible-decode-small`, `algorithm-impossible-decode-wrong-witness`, `algorithm-factor-order-composite` |
 | `circuit` | 6 | 6 | `circuit-unlimited`, `circuit-hadamard-amplitudes`, `circuit-engine-receipt`, `circuit-phased-xz`, `circuit-hadamard-sampled`, `circuit-bit-flip-noise` |
 | `processor` | 4 | 4 | `processor-unlimited`, `processor-willow`, `processor-sycamore`, `processor-register` |
 | `quantum-error-correction` | 1 | 1 | `qec-bit-flip-0.1` |
@@ -334,18 +334,18 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | text | value |
 | --- | --- |
-| uuid | c331df08-3871-3a91-af3f-5b98e302d852 |
-| sha256 | 5838afe81e78633b022094e6b4f02771215f8e6c6b701a1b9083b4acf83472a7 |
+| uuid | 230fb560-9de7-3684-be42-7500d296b57c |
+| sha256 | c1448e3f5dbce4daea13abb6bb9b9cc448d387e09749634e9eab4469fb2d1f68 |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"c331df08-3871-3a91-af3f-5b98e302d852","content":"text"}` |
+| verify | `verify {"uuid":"230fb560-9de7-3684-be42-7500d296b57c","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-29T09:05:44.678Z |
-| hardware | 1d9a70de-4aa5-4a83-91f8-ed9ae787859a |
+| issued | 2026-11-29T10:35:14.337Z |
+| hardware | 53f008ba-21be-2359-ac50-760cfdeeefcc |
 
 <details>
 <summary>hardware</summary>
@@ -354,24 +354,24 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | 1d9a70de-4aa5-4a83-91f8-ed9ae787859a |
-| handle | `1d9a70de` |
-| sha256 | 504751a7cf00406367679743c932d8bcc72a57e79d440221596284e3f0670620 |
+| uuid | 53f008ba-21be-2359-ac50-760cfdeeefcc |
+| handle | `53f008ba` |
+| sha256 | e2f38715cb8e60ecb4bf0e26be4c6817ea9f858183e1ed0d87fdc18ddaf29b01 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-29T09:05:44.678Z |
+| issued | 2026-11-29T10:35:14.337Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 270567424 |
-| freeMemoryQubits | 33009225728 |
-| usedMemoryRegisters | 1876916224 |
-| usedMemoryQubits | 228983779328 |
-| memoryUtilisationPct | 87.4 |
-| processRssRegisters | 25297920 |
-| processRssQubits | 3086346240 |
+| freeMemoryRegisters | 194410496 |
+| freeMemoryQubits | 23718080512 |
+| usedMemoryRegisters | 1953073152 |
+| usedMemoryQubits | 238274924544 |
+| memoryUtilisationPct | 90.95 |
+| processRssRegisters | 25991168 |
+| processRssQubits | 3170922496 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -383,42 +383,42 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 685425880 |
+| cpuUserMs | 697638010 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 323621780 |
-| cpuIdleMs | 3484540730 |
+| cpuSysMs | 326643090 |
+| cpuIdleMs | 3522828070 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 4329078784 |
-| load1 | 4.55859375 |
-| load5 | 6.48291015625 |
-| load15 | 5.48046875 |
-| uptimeS | 490742 |
+| freeMemoryBytes | 3110567936 |
+| load1 | 2.7861328125 |
+| load5 | 3.8740234375 |
+| load15 | 4.55078125 |
+| uptimeS | 496112 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 817178460160 |
-| diskAvailableBytes | 817178460160 |
+| diskFreeBytes | 815302787072 |
+| diskAvailableBytes | 815302787072 |
 | diskBlockBytes | 4096 |
-| inodes | 7992685672 |
-| inodesFree | 7980258400 |
+| inodes | 7974783762 |
+| inodesFree | 7961941280 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 404766720 |
-| heapTotalBytes | 212860928 |
-| heapUsedBytes | 120801528 |
-| externalBytes | 6774711 |
-| arrayBuffersBytes | 357999 |
-| processUserMicros | 6652173 |
-| processSystemMicros | 136447 |
-| maxRssKb | 395296 |
-| pageFaults | 25369 |
+| rssBytes | 415858688 |
+| heapTotalBytes | 225869824 |
+| heapUsedBytes | 120935304 |
+| externalBytes | 7071557 |
+| arrayBuffersBytes | 654845 |
+| processUserMicros | 7271561 |
+| processSystemMicros | 151945 |
+| maxRssKb | 406128 |
+| pageFaults | 26173 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 5232 |
+| contextSwitches | 5313 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, dbbc4fe8, 1feb6648, 52a07646, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 4996 |
-| at | 2026-11-29T09:05:44.678Z |
+| buildMs | 5912 |
+| at | 2026-11-29T10:35:14.337Z |
 
 | hardware.versions | value |
 | --- | --- |

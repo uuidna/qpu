@@ -177,3 +177,17 @@ test('each test file a package script names is a step of its own kept under the 
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'back to the green content: its receipt is read again')
   } finally { rmSync(repo, { recursive: true, force: true }) }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a failure's FIX lines are read as door calls only, each once, and nothing else is taken as a fix. */
+test("a failure's FIX lines are read as door calls only, each once, and nothing else is taken as a fix", async () => {
+  const { fixesIn } = await import('./index.ts')
+  const out = [
+    'not ok 1 - the table is stale; fix it: FIX {"tool":"textbook","arguments":{"scripts":{"kernelBindings":true}}}',
+    'again: FIX {"tool":"textbook","arguments":{"scripts":{"kernelBindings":true}}}',
+    'FIX {"tool":"rm -rf /","arguments":{}}',
+    'FIX {"cmd":"sh","args":["-c","echo"]}',
+    'FIX {"tool":"textbook"}',
+    'FIX {not json}',
+  ].join('\n')
+  assert.deepEqual(fixesIn(out), [{ tool: 'textbook', arguments: { scripts: { kernelBindings: true } } }])
+})

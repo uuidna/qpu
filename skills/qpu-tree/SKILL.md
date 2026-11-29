@@ -493,6 +493,10 @@ audit replays every example and every toolbox selftest; match decides any statem
 
 Run `clone { toolbox: 'tree' }`; the answer is `{ selftestPassed, tools, examples }`, and the audit replays it.
 
+## When a test fails
+
+The examples are this toolbox's tests, its tools reflected. A failing test names its fix as a door call (FIX); the runner's fix action makes each call and runs the tests again, and fix --watch does so while the code changes, so a failure is debugged and repaired by the tools it tests (textbook_court_audits_repo).
+
 ## Vocabulary (ISO/IEC 4879:2024)
 
 | Clause | Term |

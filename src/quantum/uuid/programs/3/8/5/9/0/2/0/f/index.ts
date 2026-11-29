@@ -24,7 +24,7 @@ import { crossVerifiedFormula, developViaHooks, serveViaHooks } from '../../../.
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
 import { processorsForRole, mayUseProcessor, type CryptoProcessorName } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { askPayloadRbac } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
-import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba, sequenceUuid, isUuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { capabilities } from '../../../../../../../../b/f/6/7/0/2/c/f/index.ts'
 import { listAlpine, portAlpine } from '../../../../../../../../b/f/9/0/a/a/1/b/index.ts'
 import { pageSeed } from '../../../../../../../9/4/0/5/6/c/e/index.ts'
@@ -64,7 +64,7 @@ import { WILLOW as WILLOW_PROC, ALL_PROCESSORS, QUANTUM_HARDWARE_STACK, DEVICES,
 import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
 import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, echoWidget, errorCorrectionWidget, leadsWidget, entropyWidget, processorWidget, quantumlibWidget, repositoriesWidget, resourcesWidget, roadmapWidget, softwareWidget, statementsWidget, auditWidget, apisWidget, matchWidget, clayWidget, verifyWidget, seoWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
-import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1 } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
 import { LEADS, leadCounts, combineLeads, listRunnableLeads, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -353,13 +353,39 @@ const continuationOf = (n: bigint, reached: bigint | null, left: readonly bigint
   const lead = { id: `factor-${uuid(`factor\n${n}\n${reached}`)}`, statement: proseFill(PROSE.quantumProcessingMcp_statement5, n.toString(2).length, uuid(n.toString()), reached, reflections), status: 'open' as const, tool: 'algorithm', theorem: 'textbook_search_resumes', run }
   return { continue: { run, lead } }
 }
-const answerFactor = (n: bigint, via?: string, reflections = 1n << 12n, from?: bigint) => {
+// the calls that carry a part further, each from where its method stopped: the σ-reflection on, Pollard's rho and p − 1 from their states, and
+// order-finding; an answer that leaves a part names every one of them, so a reader proceeds instead of stopping at incomplete
+const nextCalls = (n: bigint, reached: bigint | null, reflections: bigint, left: readonly { part: bigint; rho: { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }; pm1: { k: bigint; a: bigint } }[], referrer?: string) => left.flatMap((l) => [
+  ...(reached !== null && l.part === n ? [{ method: 'σ-reflection', tool: 'algorithm', arguments: { name: 'factor', integer: n.toString(), from: reached.toString(), reflections: (reflections * 16n).toString() } }] : []),
+  { method: 'rho', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'rho', iterations: '1048576', state: { x: l.rho.x.toString(), y: l.rho.y.toString(), c: l.rho.c.toString(), q: l.rho.q.toString(), done: l.rho.done.toString() } } },
+  { method: 'p-1', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'pm1', bound: (l.pm1.k * 64n).toString(), state: { k: l.pm1.k.toString(), a: l.pm1.a.toString() } } },
+  { method: 'order', tool: 'algorithm', arguments: { name: 'order', N: l.part.toString(), a: '2' } },
+  vortexOf(l.part, referrer),
+])
+/** When every method above is spent, the sequence: the part read on the vortex, computed from it. Its binary dimension is the coin polarity,
+ *  0 or 1, the part's parity; its analog dimension is its digital root on the circuit 1 2 4 8 7 5 (the powers of 2 modulo 9) or the court
+ *  3 6 9, and that root's σ₁₀ reflection on the mirror 9 8 6 2 3 5 · 7 4 1; the call verifies the sequence UUID that seals the circle
+ *  0 1 2 4 8 7 5 3 6 9 0 1 and its reflection. A reading, not a factor: it decides divisibility by 3 and 9, and points on. With a referrer
+ *  the same part is read from the referrer's angle: the digital root of the referrer's handle on the circuit, and the part's place counted
+ *  from it, so the reading, 0 on the court among it, is the referrer's as well as the part's (referrer-based superposition). */
+const vortexOf = (n: bigint, referrer?: string) => {
+  const seq = sequenceUuid(), digits = (x: bigint) => (x === 0n ? 0 : Number((x - 1n) % 9n) + 1), root = digits(n), sigma = (d: number) => (d === 0 ? 0 : 10 - d)
+  const cycle = seq.circuit as readonly number[], circuit = cycle.indexOf(root), court = (seq.court as readonly number[]).indexOf(root)
+  const angle = referrer && isUuid(referrer) ? digits(BigInt(`0x${handleOf(referrer)}`)) : null, from = angle === null ? -1 : cycle.indexOf(angle)
+  const relative = angle === null ? null : { referrer, angle, place: circuit >= 0 && from >= 0 ? { circuit: ((circuit - from + cycle.length) % cycle.length) + 1 } : { court: court >= 0 ? court + 1 : 0, through: angle } }
+  return { method: 'vortex', tool: 'verify', arguments: { uuid: seq.uuid }, reading: { polarity: Number(n % 2n), root, place: circuit >= 0 ? { circuit: circuit + 1 } : { court: court + 1 }, reflected: sigma(root), sequence: seq.sequence, mirror: seq.reflected, ...(relative ? { relative } : {}) } }
+}
+const answerFactor = (n: bigint, via?: string, reflections = 1n << 12n, from?: bigint, deep = true, referrer?: string) => {
   const bits = n.toString(2).length, p = testPrimality(n)
-  const f = p.prime ? { factors: [n], left: [] as bigint[], reached: null as bigint | null, searched: 0n, verified: true } : listFactors(n, reflections, from)
+  const searched0 = p.prime ? { factors: [n], left: [] as bigint[], reached: null as bigint | null, searched: 0n, verified: true } : listFactors(n, reflections, from)
+  // every part the σ-reflection left is carried by rho and p − 1 before the answer is given
+  const deeper = deep && searched0.left.length ? deepen(searched0.left) : null
+  const f = deeper ? { ...searched0, factors: [...searched0.factors, ...deeper.factors].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)), left: deeper.left.map((l) => l.part), verified: [...searched0.factors, ...deeper.factors, ...deeper.left.map((l) => l.part)].reduce((x, y) => x * y, 1n) === n } : searched0
+  const next = deeper ? nextCalls(n, f.reached, reflections, deeper.left, referrer) : []
   const primality = n < 2n ? `${n}, neither prime nor composite` : p.prime ? (p.certain ? 'prime' : PROSE.quantumProcessingMcp_s6) : 'composite'
   // a part no reflection splits is the order door's: algorithm { name: "order" } returns the least r, the powers and r = m·i − j when the order fits the budget (textbook_order_finding)
   const quantumOrder = f.left.length ? { needs: 'order-finding', the: PROSE.quantumProcessingMcp_the7, door: f.left.map((m) => ({ tool: 'algorithm', arguments: { name: 'order', N: m.toString(), a: '2' } })), backend: PROSE.quantumProcessingMcp_backend8, bound: 'textbook_rsa_beyond_bound', theorem: 'textbook_order_finding' } : null
-  return { name: 'factor', integer: n.toString(), bits, prime: p.prime, certain: p.certain, factors: f.factors.map(String), left: f.left.map(String), complete: f.left.length === 0 && (!p.prime || p.certain), verified: f.verified, searched: f.searched.toString(), reached: f.reached === null ? null : f.reached.toString(), ...continuationOf(n, f.reached, f.left, reflections), ...(quantumOrder ? { quantumOrder } : {}), theorem: 'textbook_factors_divide',
+  return { name: 'factor', integer: n.toString(), bits, prime: p.prime, certain: p.certain, factors: f.factors.map(String), left: f.left.map(String), complete: f.left.length === 0 && (!p.prime || p.certain), verified: f.verified, ...(next.length ? { next } : {}), searched: f.searched.toString(), reached: f.reached === null ? null : f.reached.toString(), ...continuationOf(n, f.reached, f.left, reflections), ...(quantumOrder ? { quantumOrder } : {}), theorem: 'textbook_factors_divide',
     says: proseFill(PROSE.quantumProcessingMcp_says9, bits, primality, p.prime ? '' : `: ${f.factors.length} prime factor(s) found${f.left.length ? proseFill(PROSE.quantumProcessingMcp_s10, f.left.length, f.searched, f.reached, f.reached) : ''}`, f.verified),
     ...(via ? { via } : {}), summary: [['Bits', String(bits)], ['Primality', primality], ['Prime factors found', String(f.factors.length)], ['Under σ-reflection search', String(f.left.length)], ['Reflections searched', f.searched.toString()], ['Product checked', f.verified ? 'yes' : 'no']], header: ['part', 'bits', 'kind'], rows: [...f.factors.map((x) => [x.toString(), String(x.toString(2).length), 'prime']), ...f.left.map((x) => [x.toString(), String(x.toString(2).length), 'composite, under σ-reflection search'])] }
 }
@@ -770,9 +796,9 @@ const challengeInvariants = (n: bigint) => {
     opened: opened.leads.length, ideas: opened.leads.map((lead) => ({ id: lead.id, path: lead.path, status: lead.status, documented: lead.developed.iso?.documented === true })),
   }
 }
-const finishFactor = (n: bigint, a?: bigint, reflections = 1n << 12n, from?: bigint, budget?: bigint) => {
+const finishFactor = (n: bigint, a?: bigint, reflections = 1n << 12n, from?: bigint, budget?: bigint, referrer?: string) => {
   const reading = serveViaHooks()
-  const base = answerFactor(n, undefined, reflections, from)
+  const base = answerFactor(n, undefined, reflections, from, true, referrer)
   if (base.left.length === 0) return { ...base, open: !base.complete, closed: base.complete, status: base.complete ? 'factored' as const : 'open' as const, exit: factorExit(base.complete), served: reading, cover: coverLeftovers([]), shadow: factorShadow(n, base.factors, []), time: timeCover(n, true, base.searched, base.reached, base.factors), invariants: challengeInvariants(n), gateways: foldZero(n, reflections), quantum: { ...quantumFold(n.toString(2).length), hexbit: hexbitRegister(n) }, utilisation: imprintRegister(n) }
   const factors = base.factors.map((x) => BigInt(x))
   const left: bigint[] = []
@@ -1404,6 +1430,11 @@ const OWN: Tool[] = [
         steps: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description115 },
         integer: { type: 'string', description: PROSE.quantumProcessingMcp_description116 },
         reflections: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description117 },
+        method: { type: 'string', enum: ['rho', 'pm1'] },
+        iterations: { type: 'string', pattern: '^[0-9]+$' },
+        bound: { type: 'string', pattern: '^[0-9]+$' },
+        state: { type: 'object' },
+        referrer: { type: 'string' },
         from: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description118 },
         create: { type: 'object', description: PROSE.quantumProcessingMcp_description119, properties: { p: { type: 'string', pattern: '^[0-9]+$' }, q: { type: 'string', pattern: '^[0-9]+$' }, bits: { type: 'integer', minimum: 16 }, gapBits: { type: 'integer', minimum: 1 }, seed: { type: 'string', pattern: '^[0-9]+$' } } },
         witness: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description120 },
@@ -1688,14 +1719,26 @@ const OWN: Tool[] = [
           const primes = [2, 3, 5, 7, 11, 13], exposed = primes.filter((p) => nibbles.includes(p)), divides = exposed.filter((p) => n % BigInt(p) === 0n)
           const factors: bigint[] = []; let rest = n
           for (const p of divides) { const q = BigInt(p); while (rest % q === 0n) { factors.push(q); rest /= q } }
-          const left = rest > 1n ? [rest] : [], verified = [...factors, ...left].reduce((a, b) => a * b, 1n) === n
+          // what the exposed primes leave is factored in full, so an observation never stops at a part it could split
+          const rest2 = rest > 1n ? listFactors(rest, 1n << 12n) : null, deeper2 = rest2?.left.length ? deepen(rest2.left) : null
+          if (rest2) factors.push(...rest2.factors, ...(deeper2?.factors ?? []))
+          const left = deeper2 ? deeper2.left.map((l) => l.part) : [], verified = [...factors, ...left].reduce((a, b) => a * b, 1n) === n
           const witnessed = aspects(address)
           return { name: 'factor', mode: 'observation' as const, integer: n.toString(), bits: n.toString(2).length, address, sealed: seal(address).valid, exposed, divides, factors: factors.map(String), left: left.map(String), complete: left.length === 0, verified, searched: '0', brute: false as const, utilisation: imprintRegister(n), ...witnessed, theorem: 'textbook_factors_divide', says: proseFill(PROSE.quantumProcessingMcp_says142, exposed.length, divides.length, witnessed.aspects.length, verified), summary: [['Bits', String(n.toString(2).length)], ['Primes exposed', exposed.join(' ') || 'none'], ['Of them divide', divides.join(' ') || 'none'], ['Reflections searched', '0'], ['Aspects', String(witnessed.aspects.length)], ['Product checked', verified ? 'yes' : 'no']], header: ['part', 'kind'], rows: [...factors.map((x) => [x.toString(), PROSE.quantumProcessingMcp_s143]), ...left.map((x) => [x.toString(), 'not exposed, not claimed'])] } as never
+        }
+        // a method of its own, carried from the state it returned: Pollard's rho for more steps, p − 1 to a higher bound
+        if (args.method === 'rho' || args.method === 'pm1') {
+          const mN = pasted.magnitude, st = isObj(args.state) ? args.state as Record<string, string> : null
+          const r = args.method === 'rho' ? pollardRho(mN, optInteger(args.iterations, 'iterations') ?? 1n << 20n, st ? { x: BigInt(st.x!), y: BigInt(st.y!), c: BigInt(st.c!), q: BigInt(st.q!), done: BigInt(st.done!) } : undefined) : pollardPm1(mN, optInteger(args.bound, 'bound') ?? 1n << 20n, st ? { k: BigInt(st.k!), a: BigInt(st.a!) } : undefined)
+          const state = Object.fromEntries(Object.entries(r.state).map(([k, v]) => [k, String(v)]))
+          const factors = r.factor ? [r.factor, mN / r.factor].map(String) : []
+          return { name: 'factor', method: args.method, integer: mN.toString(), bits: mN.toString(2).length, factors, left: factors.length ? [] : [mN.toString()], complete: factors.length > 0, summary: [['Method', String(args.method)], ['Bits', String(mN.toString(2).length)], ['Factors found', String(factors.length)]], header: ['part', 'bits', 'kind'], rows: (factors.length ? factors : [mN.toString()]).map((x) => [x, String(BigInt(x).toString(2).length), factors.length ? 'factor' : 'left']), verified: factors.length ? r.factor! * (mN / r.factor!) === mN : true, state, next: factors.length ? [] : [{ method: args.method, tool: 'algorithm', arguments: { name: 'factor', integer: mN.toString(), method: args.method, ...(args.method === 'rho' ? { iterations: '1048576' } : { bound: (BigInt(state.k!) * 64n).toString() }), state } }] } as never
         }
         // find: complete order-finding over the UUID/RAID space for a part reflection leaves, then reduce it to factors — one call end to end
         if (args.find) {
           const fN = pasted.magnitude, budget = optInteger(args.budget, 'budget')
-          const base = answerFactor(fN, undefined, optInteger(args.reflections, 'reflections'))
+          // find is order-finding on the part the σ-reflection leaves, so the part is taken before rho and p − 1 would split it
+          const base = answerFactor(fN, undefined, optInteger(args.reflections, 'reflections'), undefined, false)
           const part = base.left.length ? getInteger(base.left[0]!, 'left') : null
           if (part === null) return { ...base, find: PROSE.quantumProcessingMcp_find144, utilisation: imprintRegister(fN) } as never
           const fA = args.a === undefined ? leastUnit(part) : getInteger(args.a, 'a')
@@ -1707,7 +1750,7 @@ const OWN: Tool[] = [
             says: proseFill(PROSE.quantumProcessingMcp_says147, o.via, fA, part.toString(2).length, o.order, o.equation, red.factors ? `splits it into ${r.factors.join(' × ')}` : `does not split it (${red.why})`, r.receipt, r.sha256),
             summary: [['Bits', String(fN.toString(2).length)], ['Order', o.order], ['Equation', o.equation ?? ''], ['Least', o.least ? 'yes' : 'no'], ['Factors', r.factors.join(' × ') || red.why], ['Receipt SHA-256', r.sha256]] } as never
         }
-        const factored = finishFactor(pasted.magnitude, args.a === undefined ? undefined : getInteger(args.a, 'a'), optInteger(args.reflections, 'reflections') ?? (1n << 12n), optInteger(args.from, 'from'), optInteger(args.budget, 'budget'))
+        const factored = finishFactor(pasted.magnitude, args.a === undefined ? undefined : getInteger(args.a, 'a'), optInteger(args.reflections, 'reflections') ?? (1n << 12n), optInteger(args.from, 'from'), optInteger(args.budget, 'budget'), typeof args.referrer === 'string' ? args.referrer : undefined)
         return beside ? { ...factored, integer: pasted.integer, sign: pasted.sign, rest: pasted.rest, ...beside, says: `${factored.says} ${pasted.meaning} is realised by imagination; nothing is refused` } : factored
       }
       if (name === 'shor') {
