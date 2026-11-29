@@ -344,8 +344,8 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-28T15:40:50.239Z |
-| hardware | 87215fc4-5ea5-59fa-a6ff-85003989e234 |
+| issued | 2026-11-29T09:05:44.678Z |
+| hardware | 1d9a70de-4aa5-4a83-91f8-ed9ae787859a |
 
 <details>
 <summary>hardware</summary>
@@ -354,24 +354,24 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | 87215fc4-5ea5-59fa-a6ff-85003989e234 |
-| handle | `87215fc4` |
-| sha256 | 44b6c5ef7a79af81e49a29448c5e1620289c77a1a654c035ba89683f3a994dd5 |
+| uuid | 1d9a70de-4aa5-4a83-91f8-ed9ae787859a |
+| handle | `1d9a70de` |
+| sha256 | 504751a7cf00406367679743c932d8bcc72a57e79d440221596284e3f0670620 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-28T15:40:50.239Z |
+| issued | 2026-11-29T09:05:44.678Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 341200896 |
-| freeMemoryQubits | 41626509312 |
-| usedMemoryRegisters | 1806282752 |
-| usedMemoryQubits | 220366495744 |
-| memoryUtilisationPct | 84.11 |
-| processRssRegisters | 25862144 |
-| processRssQubits | 3155181568 |
+| freeMemoryRegisters | 270567424 |
+| freeMemoryQubits | 33009225728 |
+| usedMemoryRegisters | 1876916224 |
+| usedMemoryQubits | 228983779328 |
+| memoryUtilisationPct | 87.4 |
+| processRssRegisters | 25297920 |
+| processRssQubits | 3086346240 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -383,42 +383,42 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 635833420 |
+| cpuUserMs | 685425880 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 284881290 |
-| cpuIdleMs | 3026529930 |
+| cpuSysMs | 323621780 |
+| cpuIdleMs | 3484540730 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 5459214336 |
-| load1 | 2.91162109375 |
-| load5 | 3.87744140625 |
-| load15 | 3.8974609375 |
-| uptimeS | 428048 |
+| freeMemoryBytes | 4329078784 |
+| load1 | 4.55859375 |
+| load5 | 6.48291015625 |
+| load15 | 5.48046875 |
+| uptimeS | 490742 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 796942405632 |
-| diskAvailableBytes | 796942405632 |
+| diskFreeBytes | 817178460160 |
+| diskAvailableBytes | 817178460160 |
 | diskBlockBytes | 4096 |
-| inodes | 7797880192 |
-| inodesFree | 7782640680 |
+| inodes | 7992685672 |
+| inodesFree | 7980258400 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 413794304 |
-| heapTotalBytes | 221102080 |
-| heapUsedBytes | 107776872 |
-| externalBytes | 6801904 |
-| arrayBuffersBytes | 385192 |
-| processUserMicros | 6525854 |
-| processSystemMicros | 157243 |
-| maxRssKb | 404112 |
-| pageFaults | 26149 |
+| rssBytes | 404766720 |
+| heapTotalBytes | 212860928 |
+| heapUsedBytes | 120801528 |
+| externalBytes | 6774711 |
+| arrayBuffersBytes | 357999 |
+| processUserMicros | 6652173 |
+| processSystemMicros | 136447 |
+| maxRssKb | 395296 |
+| pageFaults | 25369 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6187 |
+| contextSwitches | 5232 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, dbbc4fe8, 1feb6648, 52a07646, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 4921 |
-| at | 2026-11-28T15:40:50.239Z |
+| buildMs | 4996 |
+| at | 2026-11-29T09:05:44.678Z |
 
 | hardware.versions | value |
 | --- | --- |

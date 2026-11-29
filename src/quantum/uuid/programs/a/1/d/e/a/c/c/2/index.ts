@@ -78,9 +78,10 @@ const reasonOf = (text = '') => { try { return String((JSON.parse(text) as { rea
  *  (help.openalex.org/api/errors); an OpenAlex answer that holds but lacks the author's ORCID on the author's own record is not linked. */
 export const handleResult = (r: Pick<WaveResult, 'verifier' | 'status' | 'ok' | 'text' | 'check'>): Handling | null => {
   if (r.ok) {
-    if (r.verifier !== 'openalex' || r.text === undefined || !r.check.includes('ORCID') && !r.check.includes('orcid.org')) return null
-    const orcid = /\((https:\/\/orcid\.org\/[^)]+)\)/.exec(r.check)?.[1]
-    try { return orcid && !readOpenAlex(r.text).orcids.includes(orcid) ? { kind: 'not-linked', remedy: proseFill(PROSE.quantumProcessingWave_handleNotLinked, orcid) } : null } catch { return { kind: 'retry', remedy: PROSE.quantumProcessingWave_handleUnread } }
+    // the author's own records name the author's ORCID in their check, parsed whole as a URL: an answer holds the record only with that ORCID on it
+    const orcid = r.verifier === 'openalex' && r.text !== undefined ? /\((https:\/\/orcid\.org\/[0-9X-]+)\)/.exec(r.check)?.[1] : undefined
+    if (!orcid) return null
+    try { return !readOpenAlex(r.text!).orcids.includes(orcid) ? { kind: 'not-linked', remedy: proseFill(PROSE.quantumProcessingWave_handleNotLinked, orcid) } : null } catch { return { kind: 'retry', remedy: PROSE.quantumProcessingWave_handleUnread } }
   }
   const s = r.status
   if (s === 0) return { kind: 'retry', remedy: PROSE.quantumProcessingWave_handleRetry }
