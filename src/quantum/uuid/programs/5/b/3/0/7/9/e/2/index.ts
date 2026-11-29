@@ -9,7 +9,7 @@ import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { uuid, seal, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, handleOf, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
@@ -184,7 +184,15 @@ export const listRemedies = (errors: readonly string[]) => {
 }
 /** The repair of a vulnerable system from the advisories a client reads (npm audit --json, an NVD/CVE feed): a patched version yields its override,
  *  one with no patch a lead, never a false upgrade (textbook_repair_partitions: the repaired and the unrepairable make the advisories). Pure. */
-export const repair = (advisories: readonly { module: string; severity?: string; vulnerable?: string; patched?: string; title?: string; cve?: string; kind?: 'kernel' | 'os' | 'npm' }[]) => {
+// a version inside the range an advisory states: its comparators, joined by spaces or commas, each holding, the versions compared part by part
+const versionParts = (v: string) => v.replace(/^[^\d]*/, '').split(/[.+-]/).map((p) => Number.parseInt(p, 10) || 0)
+const compareVersions = (a: string, b: string) => { const x = versionParts(a), y = versionParts(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? 0) - (y[i] ?? 0); if (d) return Math.sign(d) } return 0 }
+const inRange = (version: string, range: string) => range.replace(/(<=|>=|<|>|=)\s+/g, '$1').split(/[\s,]+/).filter(Boolean).every((c) => { const [, op = '=', at = ''] = /^(<=|>=|<|>|=)?(.+)$/.exec(c) ?? []; const d = compareVersions(version, at); return op === '<' ? d < 0 : op === '<=' ? d <= 0 : op === '>' ? d > 0 : op === '>=' ? d >= 0 : d === 0 })
+/** What the client installed before the patch and after it, and the downtime it measured: each inventory sealed by its content address
+ *  with the advisories it is still exposed to; verified when nothing stays exposed after, uninterrupted only when the measured downtime
+ *  is zero (textbook_exploit_refuses_to_patch: served + downtime = served exactly when downtime = 0). */
+export type RepairInventory = { installed?: Record<string, string>; after?: Record<string, string>; downtime?: number }
+export const repair = (advisories: readonly { module: string; severity?: string; vulnerable?: string; patched?: string; title?: string; cve?: string; kind?: 'kernel' | 'os' | 'npm' }[], inventory: RepairInventory = {}) => {
   const has = (p?: string) => !!p && /\d/.test(p) && !/^\s*<\s*0\.0\.0\s*$/.test(p)
   // a kernel or OS advisory outranks any package one (its compromise is of everything above it) and is live-patched with no reboot;
   // kind infers the kernel from the module name, so a plain NVD/CVE feed still sorts it first
@@ -200,7 +208,11 @@ export const repair = (advisories: readonly { module: string; severity?: string;
   // live: the patched version is verified beside the running one, then cut over by address (textbook_binding_zero_hex_path)
   const sla = { uptime: '100%', downtime: 0, how: PROSE.quantumProcessingAudit_how19 }
   const commands = [...(livepatch.length ? [PROSE.quantumProcessingAudit_s20] : []), ...(Object.keys(overrides).length ? [PROSE.quantumProcessingAudit_s21, 'pnpm install / npm install (the patched version resolves beside the running one)'] : []), ...(fixable.length ? [PROSE.quantumProcessingAudit_s22] : [])]
-  return { phase: 'repair' as const, advisories: advisories.length, fixable: fixable.length, unfixable: leads.length, topPriority, livepatch, overrides, commands, severityCounts, sla, leads, theorems: ['textbook_repair_partitions', 'textbook_repair_live_sla', 'textbook_repair_kernel_top'], says: proseFill(PROSE.quantumProcessingAudit_says23, fixable.length, advisories.length, advisories.length === 1 ? 'y' : 'ies', topPriority.length, leads.length) }
+  const exposed = (versions: Record<string, string>) => advisories.filter((a) => versions[a.module] !== undefined && !!a.vulnerable && inRange(versions[a.module]!, a.vulnerable)).map((a) => a.cve ?? a.module)
+  const sealed = (versions: Record<string, string>) => ({ address: uuid(canonicalText(versions)), exposed: exposed(versions) })
+  const before = inventory.installed ? sealed(inventory.installed) : null, after = inventory.after ? sealed(inventory.after) : null
+  const patch = before || after ? { before, after, closed: before && after ? before.exposed.filter((x) => !after.exposed.includes(x)) : [], open: after?.exposed ?? before?.exposed ?? [], verified: after ? after.exposed.length === 0 : null, downtime: inventory.downtime ?? null, uninterrupted: inventory.downtime === undefined ? null : inventory.downtime === 0, theorem: 'textbook_exploit_refuses_to_patch' } : null
+  return { phase: 'repair' as const, advisories: advisories.length, patch, fixable: fixable.length, unfixable: leads.length, topPriority, livepatch, overrides, commands, severityCounts, sla, leads, theorems: ['textbook_repair_partitions', 'textbook_repair_live_sla', 'textbook_repair_kernel_top'], says: proseFill(PROSE.quantumProcessingAudit_says23, fixable.length, advisories.length, advisories.length === 1 ? 'y' : 'ies', topPriority.length, leads.length) }
 }
 /** The fallbacks: correction and handling fall back to each other (σ∘σ = id), and every adapter names the one it falls back to. */
 export const FALLBACKS = TABLES.FALLBACKS as readonly { failure: string; correction: string; handling: string; involution: string }[]

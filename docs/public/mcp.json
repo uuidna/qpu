@@ -109,7 +109,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -218,7 +218,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -389,7 +389,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -456,7 +456,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -808,7 +808,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1051,7 +1051,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1098,7 +1098,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1151,7 +1151,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1439,7 +1439,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1486,7 +1486,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1580,7 +1580,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1632,7 +1632,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1688,7 +1688,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1775,7 +1775,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1872,7 +1872,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1955,7 +1955,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2018,7 +2018,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2156,7 +2156,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2222,12 +2222,24 @@
           "fallbacks": {
             "type": "boolean",
             "description": "the fallback combinations (correction ↔ handling, the involution) and the adapters each falls back to"
+          },
+          "installed": {
+            "type": "object",
+            "description": "with repair: { module: version } the client read on its own host before the patch, sealed by its content address with every advisory it is exposed to (textbook_repair_partitions)."
+          },
+          "after": {
+            "type": "object",
+            "description": "with repair: { module: version } the client read on the same host after the patch, sealed the same way; the patch is verified when no advisory stays exposed (textbook_repair_partitions)."
+          },
+          "downtime": {
+            "type": "number",
+            "description": "with repair: the downtime in milliseconds the client measured while patching; the patch is uninterrupted exactly when it is zero (textbook_exploit_refuses_to_patch)."
           }
         }
       },
       "outputSchema": {
         "type": "object",
-        "description": "An object of 80 key(s); tools/list with tools naming audit states them (textbook_context_balanced)."
+        "description": "An object of 81 key(s); tools/list with tools naming audit states them (textbook_context_balanced)."
       },
       "annotations": {
         "title": "audit",
@@ -2256,7 +2268,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2303,7 +2315,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2480,7 +2492,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2550,7 +2562,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2603,7 +2615,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2659,7 +2671,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2742,7 +2754,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2818,7 +2830,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2891,7 +2903,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2974,7 +2986,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3063,7 +3075,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3134,7 +3146,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3205,7 +3217,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3292,7 +3304,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3370,7 +3382,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3477,7 +3489,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3653,7 +3665,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3743,7 +3755,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3829,7 +3841,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3911,7 +3923,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4001,7 +4013,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4150,7 +4162,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4417,7 +4429,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4486,7 +4498,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4548,7 +4560,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4662,7 +4674,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -5031,7 +5043,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -5332,7 +5344,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -5425,15 +5437,15 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "eac9cd32-b472-205e-a2f6-9d55f9e79767"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     }
   ],
   "proof": {
     "receipt": {
-      "uuid": "da5378d3-1882-514a-bebf-ef4822de91ef",
-      "sha256": "61b6b55504b329365eb6b582480ed232e46902d239877f180c68f636b01762ca",
+      "uuid": "5f3368a4-a8f5-14bc-9149-8d621d7447aa",
+      "sha256": "bbc288d66be39055fdfe6055fdf03f13cf057bc9f25ceebb7addc274f8a59685",
       "resource": "receipt://qpu"
     },
     "merge": {
@@ -5451,7 +5463,7 @@
     "verify": {
       "tool": "verify",
       "arguments": {
-        "uuid": "da5378d3-1882-514a-bebf-ef4822de91ef"
+        "uuid": "5f3368a4-a8f5-14bc-9149-8d621d7447aa"
       },
       "content": "receipt://qpu"
     },

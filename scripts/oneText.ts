@@ -214,7 +214,7 @@ const factored = await sealedAnswer('algorithm', { name: 'factor', integer: test
 // family formula below the bound counted by Lean; the factoring search beside it carries on by the calls it names, each resumable
 const walk = await sealedAnswer('clay', { walk: true }), thousand = await sealedAnswer('clay', { thousand: true })
 const resumes = ((factored.s.next ?? []) as { method: string; arguments: Record<string, string> }[]).map((n) => [n.method, ...Object.entries(n.arguments).filter(([, v]) => /^\d{1,9}$/.test(String(v))).map(([k, v]) => `${k} ${v}`)].join(' ')).join('; ')
-const exponent = (bound: unknown) => String(bound).replace(/\s*\^\s*(\d+)/, '^{$1}')
+const exponent = (bound: unknown) => { const [base = '', power] = String(bound).split('^').map((x) => x.trim()); return power ? `${base}^{${power}}` : base }
 // the sources the QPU verifies through, each asked through its own door on this build: the NIST and CERN probes through the seal door,
 // Cirq through the quantumlib door, the literature through OpenAlex by the claims door, and Mathlib's foundations in the kernel's axioms
 const nistSeal = await sealedAnswer('seal', { nist: true }), cernSeal = await sealedAnswer('seal', { nist: { reverse: true, via: 'cern' } })
