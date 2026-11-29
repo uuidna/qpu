@@ -1,5 +1,13 @@
 # @uuidna/qpu v1.1.1: An exact quantum processing unit served over MCP
 
+## Abstract
+
+QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1678 theorems hold in the Lean 4 kernel with 0 sorry.
+
+The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
+
+What this build proves, and what stays open: no theorem of its kernel states a Clay problem, so none is solved here; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with no factor found (complete: false), the search carried on by the next call it names; and the advantage the hosted uuidna server measures, a Merkle verification against a recomputation (verify\_beats\_recompute\_by\_magnitudes, no hardware speedup by its own account), is a theorem this kernel does not hold yet, a lead to prove here. Whoever doubts it has the same test as the author: 1678 kernel theorems and 797 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+
 ## 1. Document identification
 
 | document | value |
@@ -265,18 +273,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 75ad56df-2547-5136-af37-58a8166806a6 |
-| sha256 | 6f612bfa2012bcf6cf0f53921e21eaa9636e3445bbbe2b55fe56643fe3da6053 |
+| uuid | 999bc724-85bf-74b0-a91d-0fadb139eecd |
+| sha256 | 0d4073ce69cb6c41820a5550ec5211367adbfa26da7dd6d48698b059fe091c88 |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"75ad56df-2547-5136-af37-58a8166806a6","content":"text"}` |
+| verify | `verify {"uuid":"999bc724-85bf-74b0-a91d-0fadb139eecd","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-29T14:36:29.547Z |
-| hardware | 3338d5ab-02af-2e6a-91c8-b9c960c2901c |
+| issued | 2026-11-29T14:58:54.880Z |
+| hardware | 9d9bb1b2-2ada-77d0-bc98-0fca96e9acbc |
 
 <details>
 <summary>hardware</summary>
@@ -285,24 +293,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 3338d5ab-02af-2e6a-91c8-b9c960c2901c |
-| handle | `3338d5ab` |
-| sha256 | 1040fc70828786458e84b0ccd803bb62e0c77366a0de6abe6437eb788acce954 |
+| uuid | 9d9bb1b2-2ada-77d0-bc98-0fca96e9acbc |
+| handle | `9d9bb1b2` |
+| sha256 | 9af80d02c68b7eb652ce5dfa98f50f377d52e78477a3173c1d9c1e07ecaa16d7 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-29T14:36:29.547Z |
+| issued | 2026-11-29T14:58:54.880Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 393082880 |
-| freeMemoryQubits | 47956111360 |
-| usedMemoryRegisters | 1754400768 |
-| usedMemoryQubits | 214036893696 |
-| memoryUtilisationPct | 81.7 |
-| processRssRegisters | 26366976 |
-| processRssQubits | 3216771072 |
+| freeMemoryRegisters | 267056128 |
+| freeMemoryQubits | 32580847616 |
+| usedMemoryRegisters | 1880427520 |
+| usedMemoryQubits | 229412157440 |
+| memoryUtilisationPct | 87.56 |
+| processRssRegisters | 26001408 |
+| processRssQubits | 3172171776 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -314,42 +322,42 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 733590470 |
+| cpuUserMs | 737041160 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 333940930 |
-| cpuIdleMs | 3623919560 |
+| cpuSysMs | 334666280 |
+| cpuIdleMs | 3633152130 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 6289326080 |
-| load1 | 3.525390625 |
-| load5 | 4.2978515625 |
-| load15 | 4.49951171875 |
-| uptimeS | 510587 |
+| freeMemoryBytes | 4272898048 |
+| load1 | 3.3291015625 |
+| load5 | 3.90185546875 |
+| load15 | 4.400390625 |
+| uptimeS | 511932 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 814566969344 |
-| diskAvailableBytes | 814566969344 |
+| diskFreeBytes | 814627594240 |
+| diskAvailableBytes | 814627594240 |
 | diskBlockBytes | 4096 |
-| inodes | 7967629508 |
-| inodesFree | 7954755560 |
+| inodes | 7968218521 |
+| inodesFree | 7955347600 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 421871616 |
-| heapTotalBytes | 226344960 |
-| heapUsedBytes | 107637536 |
-| externalBytes | 10079105 |
-| arrayBuffersBytes | 3663494 |
-| processUserMicros | 9822907 |
-| processSystemMicros | 176616 |
-| maxRssKb | 412000 |
-| pageFaults | 26428 |
+| rssBytes | 416022528 |
+| heapTotalBytes | 228409344 |
+| heapUsedBytes | 112899512 |
+| externalBytes | 9084493 |
+| arrayBuffersBytes | 2668882 |
+| processUserMicros | 9598935 |
+| processSystemMicros | 162001 |
+| maxRssKb | 406288 |
+| pageFaults | 26077 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6030 |
+| contextSwitches | 5691 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8449 |
-| at | 2026-11-29T14:36:29.547Z |
+| buildMs | 8265 |
+| at | 2026-11-29T14:58:54.880Z |
 
 | hardware.versions | value |
 | --- | --- |

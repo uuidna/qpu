@@ -185,6 +185,11 @@ const connect = [
 const payloadKey = BINDINGS.find((row) => row.provider === 'payload-mcp')!.names[0]!
 const receiptOfText = { uuid: mergedItem!.address, sha256: mergedItem!.sha256 }
 const lead: IsoBlock[] = [
+  // the abstract first: the register and its capacity, the author's thesis, and what this build proves beside what stays open
+  { kind: 'h2', text: 'Abstract' },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED) },
+  { kind: 'p', text: PROSE.scriptsDoiRecord_abstractThesis },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length) },
   ...iso.identification,
   ...iso.legal,
   { kind: 'h2', text: `3. Scope and invention specification: 128-bit folding into ${LEAN_REGISTER}-qubit UUIDs` },
