@@ -310,13 +310,36 @@ const readNumber = (text: string) => Number(text.replace('−', '-'))
  *  differs from it, and a result stated to three or more places (an energy, a fidelity, a percentage) that no computed number matches at
  *  the precision printed. Short constants of the arithmetic (0.9 in 0.1² + 0.9²) state no result. Empty when the formula says what was
  *  computed. */
+/** A formula read once, left to right, into the tokens the rules need: a name, a number (its sign, its decimals, a percent), = and /. */
+type FormulaToken = { kind: 'name' | 'number' | '=' | '/' | 'other'; text: string; value?: number; decimals?: number; percent?: boolean }
+const formulaTokens = (formula: string): FormulaToken[] => {
+  const out: FormulaToken[] = [], digit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9', letter = (c: string | undefined) => c !== undefined && /[A-Za-z_]/.test(c)
+  for (let i = 0; i < formula.length;) {
+    const c = formula[i]!
+    if (letter(c)) { let j = i + 1; while (j < formula.length && letter(formula[j])) j++; out.push({ kind: 'name', text: formula.slice(i, j) }); i = j; continue }
+    const signed = (c === '-' || c === '−') && digit(formula[i + 1]) && !(out.at(-1)?.kind === 'number' || out.at(-1)?.kind === 'name')
+    if (digit(c) || signed) {
+      let j = signed ? i + 1 : i; while (j < formula.length && digit(formula[j])) j++
+      let decimals = 0; if (formula[j] === '.' && digit(formula[j + 1])) { j++; const from = j; while (j < formula.length && digit(formula[j])) j++; decimals = j - from }
+      const percent = formula[j] === '%', text = formula.slice(i, j + (percent ? 1 : 0))
+      out.push({ kind: 'number', text, value: Number(formula.slice(i, j).replace('−', '-')), decimals, percent }); i = j + (percent ? 1 : 0); continue
+    }
+    out.push({ kind: c === '=' ? '=' : c === '/' ? '/' : 'other', text: c }); i++
+  }
+  return out.filter((t) => t.kind !== 'other' || t.text.trim() !== '')
+}
+/** What a formula states that its value contradicts: a number named after a key of the value (Cirq_exports = n against cirqExports) that
+ *  differs from it, and a result stated to three or more places or as a percentage that no computed number matches at the precision printed.
+ *  Short constants of the arithmetic (0.9 in 0.1² + 0.9²) state no result. Read in one pass, so no formula costs more than its length. */
 export const formulaDisagrees = (formula: string, value: Record<string, unknown>): string[] => {
   const numbers = valueNumbers(value), named = new Map(Object.entries(value).flatMap(([k, v]) => (typeof v === 'number' ? [[keyOf(k), v] as const] : [])))
-  const precise = [...formula.matchAll(/([−-]?\d+\.(\d{3,}|\d+(?=%)))(%?)/g)].filter((m) => {
-    const x = readNumber(m[1]!) / (m[3] ? 100 : 1), digits = m[2]!.length + (m[3] ? 2 : 0)
-    return !numbers.some((n) => Math.abs(x - n) <= 0.5 * 10 ** -digits + 1e-12)
-  }).map((m) => m[0])
-  const wrong = [...formula.matchAll(/([A-Za-z][A-Za-z_]*)\s*=\s*([−-]?\d+(?:\.\d+)?)(?![\d./])/g)].filter((m) => { const v = named.get(keyOf(m[1]!)); return v !== undefined && v !== readNumber(m[2]!) }).map((m) => m[0])
+  const tokens = formulaTokens(formula), wrong: string[] = [], precise: string[] = []
+  tokens.forEach((t, i) => {
+    if (t.kind !== 'number') return
+    if (t.decimals! >= 3 || t.percent) { const x = t.value! / (t.percent ? 100 : 1), digits = t.decimals! + (t.percent ? 2 : 0); if (!numbers.some((n) => Math.abs(x - n) <= 0.5 * 10 ** -digits + 1e-12)) precise.push(t.text) }
+    const eq = tokens[i - 1], name = tokens[i - 2]
+    if (eq?.kind === '=' && name?.kind === 'name' && tokens[i + 1]?.kind !== '/') { const v = named.get(keyOf(name.text)); if (v !== undefined && v !== t.value) wrong.push(`${name.text} = ${t.text}`) }
+  })
   return [...wrong, ...precise]
 }
 

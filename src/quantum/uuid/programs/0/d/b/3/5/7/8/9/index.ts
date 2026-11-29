@@ -15,7 +15,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, 
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
+import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -155,7 +155,7 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
     const fetchAll = async (requests: Asked[], afresh = false) => { const list = [...requests], answers: unknown[] = []; await Promise.all(Array.from({ length: 8 }, async () => { for (let q = list.shift(); q; q = list.shift()) { const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, sealed: held.address }); continue } const t0 = performance.now(); try { const res = await fetch(q.url, { method: q.method, headers: { 'content-type': 'application/json', accept: q.accept, ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) }); const answer = { status: res.status, text: await res.text(), etag: res.headers.get('etag') }; sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')); answers.push({ ...q, ...answer, ms: performance.now() - t0 }) } catch (e) { answers.push({ ...q, status: 0, ms: performance.now() - t0, text: String(e) }) } } })); return answers }
     let answers = await fetchAll(s.requestList as Asked[])
     // in this process: the door's wrapper re-serialises e2e's bodies past a string's length
-    if (tool === 'e2e') { const d = (await import('../../../../../../../../f/4/1/9/b/9/0/e/index.ts')).decodeE2e(answers as never); s = { phase: 'decoded', ...d.outcomes, combos: d.combos, copies: d.copies, uncorrectableLeads: d.leads.filter((l) => l.id.startsWith('e2e-uncorrectable')).map((l) => l.id).join(' ') } }
+    if (tool === 'e2e') { const d = (await import('../../../../../../../../f/4/1/9/b/9/0/e/index.ts')).decodeE2e(answers as never); if (Number((d.outcomes as { uncorrectable?: number }).uncorrectable ?? 0) > 0) process.exitCode = 1; s = { phase: 'decoded', ...d.outcomes, combos: d.combos, copies: d.copies, uncorrectableLeads: d.leads.filter((l) => l.id.startsWith('e2e-uncorrectable')).map((l) => l.id).join(' ') } }
     else {
       // a door that answers the answers with requests again says why (retry), is waited for, and is asked once more with what it kept and the new answers
       for (let attempt = 1; ; attempt++) {
@@ -194,7 +194,7 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
 export const readJson = <T>(path: string): T | null => { try { return JSON.parse(readFileSync(path, 'utf8')) as T } catch { return null } }
 export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * freemem()) / totalmem())))
 
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { name: string; status: 'green' | 'red' | 'skipped'; ms: number; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
 /** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -278,10 +278,12 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   }
   await read(); index()
   const steps = (await expand()).filter((s) => !o.generators || s.via === 'generator' || s.name === 'lean').flatMap(perFile)
+  const flows = join(o.cwd, '.github/workflows'), workflows: Record<string, string> = existsSync(flows) ? Object.fromEntries(readdirSync(flows).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(join(flows, f), 'utf8')])) : {}
   const receipt: Receipt = { date: stamp(), head, runner: MACHINE_RUNNER, offline: o.offline === true, fast: o.fast === true, lanes, steps: [], green: 0, red: 0, skipped: 0, wallMs: 0, sumMs: 0, speedup: null }
   const run = async (s: NextStep, attempt: number): Promise<boolean> => {
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
-    if (skip) { receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt }); say(`· ${s.name}: ${skip}`); return true }
+    // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
+    if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
     const t0 = clock(), at = kept(s)
     if (existsSync(at)) { receipt.steps.push({ ...readJson<any>(at), attempt }); say(`✓ ${s.name} (receipt ${at.slice(-41, -5)})`); return true }
     const r = s.via === 'process' ? await spawnRun(s.cmd!, s.args!, { cwd: o.cwd, budgetMs: s.budgetMs }) : await spawnRun(process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])], { cwd: o.cwd, budgetMs: s.budgetMs })

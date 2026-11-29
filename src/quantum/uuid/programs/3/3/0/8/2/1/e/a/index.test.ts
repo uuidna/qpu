@@ -80,3 +80,17 @@ test('a generator runs in a wave after every generator whose file its answers re
   // the commit example decides the linked gate, which reads the unlinked list prose:links writes
   assert.ok(wave('prose:links') < wave('outputs:gen'), `prose:links ${wave('prose:links')} before outputs:gen ${wave('outputs:gen')}`)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every step a mode skips is run by a pipeline, so a run that skips it leaves nothing undone. */
+test('every step a mode skips is run by a pipeline, so a run that skips it leaves nothing undone', async () => {
+  const { coveredBy } = await import('./index.ts')
+  const dir = '.github/workflows', flows = Object.fromEntries(readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(`${dir}/${f}`, 'utf8')]))
+  const skippable = NEXT_STEPS.filter((s) => s.long || s.needs === 'online')
+  assert.ok(skippable.length > 0)
+  assert.deepEqual(skippable.filter((s) => coveredBy(s, flows).length === 0).map((s) => s.name), [], 'each skippable step names a workflow that runs it')
+  // the end-to-end decode runs on every pull request, the online leads in research, the long steps in the daily run
+  assert.ok(coveredBy(NEXT_STEPS.find((s) => s.name === 'e2e')!, flows).includes('test.yml'))
+  assert.ok(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, flows).includes('cron.yml'))
+  // a next run with the flag that skips a step does not cover it
+  assert.deepEqual(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, { 'x.yml': 'run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast' }), [])
+})

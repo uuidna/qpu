@@ -32,7 +32,8 @@ import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { leanPath, proofLines } from '../../../../../../../../e/1/c/6/d/e/b/3/index.ts'
-import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { TABLE_ESCAPES, escapeTable, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { PAYLOAD_DOCS, type PayloadDocs } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
 
 /** Qpu/General/Textbook.lean is written in Lean. This door renders nothing: it names the file and counts what the index read from it. */
 const textbookLean = () => {
@@ -120,6 +121,51 @@ export const handleCatalog = (catalogue: readonly { name: string; toolbox: strin
   const products = skills.map((s) => catalogDoc('products', { title: s.name, slug: s.name, enableVariants: true, variantTypes: [type.id], _status: 'published', quantum: { receipt: s.uuid, program: { toolbox: s.toolbox, root: s.root, rfc: 6962 }, outcome: { parts: s.parts!.length } } }))
   const variants = skills.flatMap((s, i) => s.parts!.map((p) => catalogDoc('variants', { title: `${s.name} / ${p.handle}`, product: products[i]!.id, options: [options.get(p.handle)!.id], _status: 'published', quantum: { receipt: p.uuid, program: { handle: p.handle, kind: p.kind, name: p.name }, outcome: { hour12: p.hour12, hour24: p.hour24, ...utilisationOf(p.text) } } })))
   return { phase: 'seeds' as const, standard: '@payloadcms/plugin-ecommerce' as const, order: ['variantTypes', 'variantOptions', 'products', 'variants'] as const, collections: { variantTypes: [type], variantOptions: [...options.values()], products, variants }, handles: named.size, unique: named.size === skills.reduce((n, s) => n + s.parts!.length, 0) }
+}
+/** Where Payload publishes the index of its stable documentation for agents, and the table the index is kept in. */
+export const PAYLOAD_DOCS_SOURCE = 'https://payloadcms.com/docs/v3/llms.txt'
+const PAYLOAD_DOCS_FILE = 'src/quantum/uuid/programs/1/5/0/9/4/2/4/4/index.ts'
+/** Payload's documentation index read line by line: its title, each part (##) and topic (###), and each page a link on payloadcms.com
+ *  with Payload's own description; a link to any other host is not Payload's page and is left out. */
+export const payloadDocsFrom = (text: string, source: string): PayloadDocs => {
+  const docs: PayloadDocs = { title: null, source, parts: [] }
+  for (const line of text.split('\n')) {
+    if (line.startsWith('# ')) docs.title = line.slice(2).trim()
+    else if (line.startsWith('## ')) docs.parts.push({ part: line.slice(3).trim(), topics: [] })
+    else if (line.startsWith('### ')) docs.parts.at(-1)?.topics.push({ topic: line.slice(4).trim(), pages: [] })
+    else if (line.startsWith('- [')) {
+      const close = line.indexOf(']('), end = close >= 0 ? line.indexOf(')', close) : -1
+      if (close < 0 || end < 0) continue
+      const title = line.slice(3, close), url = line.slice(close + 2, end)
+      if (!hostIs(url, 'payloadcms.com')) continue
+      docs.parts.at(-1)?.topics.at(-1)?.pages.push({ title, url })
+    }
+  }
+  return docs
+}
+const payloadDocsText = (docs: PayloadDocs) => [
+  `// ${PROSE.quantumProcessingScriptDoors_payloadGenerated}`,
+  `/** ${PROSE.quantumProcessingScriptDoors_payloadPageDoc} */`,
+  'export type PayloadPage = { title: string; url: string }',
+  `/** ${PROSE.quantumProcessingScriptDoors_payloadDocsDoc} */`,
+  'export type PayloadDocs = { title: string | null; source: string | null; parts: { part: string; topics: { topic: string; pages: PayloadPage[] }[] }[] }',
+  `export const PAYLOAD_DOCS: PayloadDocs = ${JSON.stringify(docs)}`,
+  '',
+].join('\n')
+/** The Payload skill, rendered from Payload's own documentation index: every part, topic and page with Payload's description, and how
+ *  this tree reaches Payload; none while the index has not been read. */
+const payloadSkill = (docs: PayloadDocs) => {
+  const pages = docs.parts.flatMap((p) => p.topics.flatMap((t) => t.pages))
+  if (!pages.length || !docs.source) return null
+  const address = uuid(canonicalText({ skill: 'payload', source: docs.source, pages: pages.map((p) => p.url) }))
+  const text = [
+    ...frontmatter('payload', proseFill(PROSE.quantumProcessingScriptDoors_payloadSkill, docs.title ?? 'Payload')),
+    `# ${docs.title ?? 'Payload'}`, '', proseFill(PROSE.quantumProcessingScriptDoors_payloadIntro, pages.length, docs.parts.length, docs.source), '',
+    '## In this tree', '', PROSE.quantumProcessingScriptDoors_payloadHere, '',
+    ...docs.parts.flatMap((p) => [`## ${p.part}`, '', ...p.topics.flatMap((t) => [`### ${t.topic}`, '', ...t.pages.map((g) => `- [${g.title}](${g.url})`), ''])]),
+    '## Licence', '', PROSE.quantumProcessingScriptDoors_payloadLicence, '',
+  ].join('\n')
+  return { name: 'payload', toolbox: null, path: `${SKILL_ROOT}/payload/SKILL.md`, links: skillLinks('payload'), uuid: address, sealed: seal(address).valid, complete: true, pages: pages.length, text }
 }
 export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause: string; name: string }[] = QUANTUM_TERMS, allExamples: readonly { id: string; shows?: string; tool?: string }[] = [], checked: readonly CheckedTerm[] = quantumVocabulary()) => {
   const register = uuidQubits(4), qubits = register.effective, qubitsFormula = `32 × 4 − 4 − 2 = ${qubits}`
@@ -493,7 +539,7 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
   return { files }
 }
 
-export type ScriptsArgs = {
+export type ScriptsArgs = { /** Payload's documentation index, read online into the table the payload skill renders */ payloadDocs?: boolean; /** the payload skill rendered from that table, offline */ payloadSkill?: boolean;
   catalog?: boolean
   clay?: { lean?: string }
   leadsIndex?: { rows?: LeadRow[]; add?: LeadRow[] }
@@ -523,6 +569,17 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.textbookLean === true) return textbookLean()
   if (args.blueprint) return blueprint()
   if (args.skills === true) return qpuSkills(TOOLBOXES, QUANTUM_TERMS, ctx?.examples ?? [])
+  // the payload skill rendered from the committed index, offline, so it is never stale beside the table it reads
+  if (args.payloadSkill) { const p = payloadSkill(PAYLOAD_DOCS); return { phase: 'scripts-payload-skill' as const, pages: p?.pages ?? 0, uuid: p?.uuid ?? null, sealed: p?.sealed ?? false, files: p ? [{ path: p.path, text: p.text }] : [], links: p?.links ?? [] } }
+  // Payload's documentation index read online: asked for once, then parsed from the answer into the table the Payload skill renders
+  if (args.payloadDocs) {
+    const answer = (Array.isArray(args.answers) ? (args.answers as { url?: string; status?: number; text?: string }[]) : []).find((a) => a.url === PAYLOAD_DOCS_SOURCE)
+    if (!answer) return { phase: 'scripts-payload-docs' as const, requestList: [{ url: PAYLOAD_DOCS_SOURCE, method: 'GET', accept: 'text/plain' }] }
+    if (answer.status !== 200 || typeof answer.text !== 'string') throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, String(answer.status)))
+    const docs = payloadDocsFrom(answer.text, PAYLOAD_DOCS_SOURCE), pages = docs.parts.reduce((n, p) => n + p.topics.reduce((m, t) => m + t.pages.length, 0), 0)
+    if (!pages) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, 'no page'))
+    return { phase: 'scripts-payload-docs' as const, path: PAYLOAD_DOCS_FILE, text: payloadDocsText(docs), pages, parts: docs.parts.length }
+  }
   if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call })
   if (args.factors === true && ctx?.examples) return factorsIndex(ctx.examples)
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })

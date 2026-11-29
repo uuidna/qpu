@@ -119,6 +119,18 @@ export const machineStatus = (s: { events: readonly StreamEvent[]; times?: Recor
 // that command over the script text another door answers. `{ tool: '*', arguments: { selftest: true } }` is one tool of each toolbox whose
 // schema names selftest, expanded at run time from tools/list. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
 export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number }
+/** Where a step a mode skips runs instead, read from the workflows' text: every workflow with a next run that keeps the step (no flag that
+ *  skips it) or the step's own door call with its arguments. Empty is a gap: nothing runs the step, so a run that skipped it left it undone. */
+export const coveredBy = (step: NextStep, workflows: Readonly<Record<string, string>>): string[] => {
+  const same = (a: unknown, b: unknown): boolean => JSON.stringify(a, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v)) === JSON.stringify(b, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v))
+  const runs = (line: string): boolean => {
+    if (/index\.ts next\b/.test(line)) return !(step.long && /--fast\b/.test(line)) && !(step.needs === 'online' && /--offline\b/.test(line)) && !/--generators\b/.test(line)
+    const m = /index\.ts step (\S+) '([^']*)'/.exec(line)
+    if (!m || m[1] !== step.tool) return false
+    try { return same(JSON.parse(m[2]!), step.arguments ?? {}) } catch { return false }
+  }
+  return Object.entries(workflows).filter(([, text]) => text.split('\n').some(runs)).map(([file]) => file).sort()
+}
 export const NEXT_STEPS: readonly NextStep[] = [
   { name: 'clay:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { clay: { lean: { $file: 'lean/Qpu/General/Clay.lean' } } } } },
   { name: 'docs:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { textbookLean: true } } },
@@ -150,6 +162,9 @@ export const NEXT_STEPS: readonly NextStep[] = [
   // the claims searched for every theorem: online, so it is skipped offline and in the fast hooks; the index it writes is committed
   // every lead and tree fact verified across every source that can see it, OpenAlex among them: each failure has its handling or the step is red
   { name: 'wave', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'wave', arguments: {}, needs: 'online', long: true },
+  // the payload skill from the committed index, every run, so a change of its template or prose is never left stale
+  { name: 'payload:skill', wave: 1.9, budgetMs: 60_000, via: 'generator', tool: 'textbook', arguments: { scripts: { payloadSkill: true } } },
+  { name: 'payload:gen', wave: 3, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { payloadDocs: true } }, needs: 'online', long: true },
   { name: 'claims:gen', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { claims: true } }, needs: 'online', long: true },
   { name: 'e2e', wave: 3, budgetMs: 300_000, via: 'door', tool: 'e2e', arguments: { hosts: ['http://localhost:3000/api/mcp'] }, needs: 'online', long: true },
   { name: 'metrics', wave: 5, budgetMs: 300_000, via: 'door', tool: 'metrics', arguments: {}, long: true },

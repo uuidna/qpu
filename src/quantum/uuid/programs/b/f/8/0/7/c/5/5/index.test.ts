@@ -21,3 +21,13 @@ test('every one of the 14 Google challenges holds and its formula states what it
     assert.equal(c.holds, true, c.id)
   }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a formula is read in time linear in its length, however many digits or letters it repeats. */
+test('a formula is read in time linear in its length, however many digits or letters it repeats', () => {
+  const t0 = performance.now()
+  assert.equal(formulaDisagrees('0'.repeat(200_000) + '.' + '0'.repeat(10), {}).length, 1, 'a precise result no value computes is reported')
+  assert.deepEqual(formulaDisagrees('A'.repeat(200_000) + ' = 1', { a: 2 }), [])
+  assert.ok(performance.now() - t0 < 1000, 'a hostile formula is read once')
+  // a ratio is no named value: emulated = 15/15 states two counts, not emulated = 15
+  assert.deepEqual(formulaDisagrees('emulated = 15/15', { emulated: 14 }), [])
+})

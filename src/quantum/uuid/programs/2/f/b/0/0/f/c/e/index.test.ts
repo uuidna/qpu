@@ -121,3 +121,12 @@ test('the factor chain carries every incomplete factoring on from where the last
   const two = read(factorChain(EXAMPLES, one as never, small).text)
   for (const c of two) { const was = one.find((x) => x.integer === c.integer)!; assert.equal(c.runs, 2); assert.equal(BigInt(c.rho.done), BigInt(was.rho.done) + small.rho); assert.ok(BigInt(c.pm1.k) > BigInt(was.pm1.k)) }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload's documentation index is read into parts, topics and pages, and a link off payloadcms.com is left out. */
+test('Payload\'s documentation index is read into parts, topics and pages, and a link off payloadcms.com is left out', async () => {
+  const { payloadDocsFrom } = await import('./index.ts')
+  const docs = payloadDocsFrom(['# Payload 3.x Documentation', '', '## Basics', '', '### Getting Started', '', '- [What is Payload?](https://payloadcms.com/docs/v3/getting-started/what-is-payload.md): Payload is a framework.', '- [Elsewhere](https://evil.example/payloadcms.com.md): not Payload', '', '### Configuration', '', '- [The Payload Config](https://payloadcms.com/docs/v3/configuration/overview.md)', '', '## Ecosystem', '', '### Plugins', '', '- [MCP](https://payloadcms.com/docs/v3/plugins/mcp.md): MCP plugin.'].join('\n'), 'https://payloadcms.com/docs/v3/llms.txt')
+  assert.equal(docs.title, 'Payload 3.x Documentation')
+  assert.deepEqual(docs.parts.map((p) => [p.part, p.topics.map((t) => [t.topic, t.pages.map((g) => g.title)])]), [['Basics', [['Getting Started', ['What is Payload?']], ['Configuration', ['The Payload Config']]]], ['Ecosystem', [['Plugins', ['MCP']]]]])
+  assert.deepEqual(docs.parts[0]!.topics[0]!.pages[0], { title: 'What is Payload?', url: 'https://payloadcms.com/docs/v3/getting-started/what-is-payload.md' })
+})

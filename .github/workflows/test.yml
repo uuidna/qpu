@@ -27,3 +27,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node --test "src/quantum/**/*_test.ts" "src/quantum/**/*.test.ts"
+      # the end-to-end decode every pull request runs, not only the machine that pushed: the runner serves the Worker on the port itself
+      - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step e2e '{"hosts":["http://localhost:3000/api/mcp"]}'

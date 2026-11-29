@@ -1266,7 +1266,7 @@ export const ledgerCheck = (rows: readonly unknown[]) => {
   const checked = rows.map((row) => {
     const r = (typeof row === 'string' ? { witness: row } : row ?? {}) as { witness?: unknown; claimed?: unknown }
     const witness = typeof r.witness === 'string' ? r.witness : null, claimed = typeof r.claimed === 'string' ? r.claimed : null
-    const parts = witness ? witness.split(/\s*\/\s*/).filter(Boolean) : []
+    const parts = witness ? witness.split('/').map((p) => p.trim()).filter(Boolean) : []
     const aspects = [
       ...parts.flatMap((p) => { const t = known(p); return t ? [{ via: 'kernel' as const, name: p, theorem: t.key, statement: t.statement, example: null }] : [] }),
       ...parts.flatMap((p) => witnessing(p).map((x) => ({ via: 'example' as const, name: p, theorem: x.theorem!, statement: known(x.theorem!)?.statement ?? null, example: x.id }))),
