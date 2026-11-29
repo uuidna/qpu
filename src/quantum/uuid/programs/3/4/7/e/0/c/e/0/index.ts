@@ -9,6 +9,8 @@ import { TEXTBOOK_INDEX, type TextbookRow } from '../../../../../../../../2/8/8/
 type TextbookTheorem = TextbookRow
 // a theorem's attributes (@[novelty]) mark it; its statement starts at the keyword
 export const TEXTBOOK_THEOREMS: readonly TextbookTheorem[] = TEXTBOOK_INDEX.map((t) => ({ ...t, lean: t.lean.replace(/^@\[[^\]]*\]\s*/, '') }))
+/** The keys of the textbook's theorems, one set every reader of them shares. */
+export const TEXTBOOK_KEYS: ReadonlySet<string> = new Set(TEXTBOOK_THEOREMS.map((t) => t.key))
 // Every theorem of the table reflected by the shape of its statement, generated beside it into Qpu/General/Textbook.lean and never assumed: an
 // equality a = b over the naturals reflects to σ − b = σ − a for every σ (its symmetry and σ_σ at once), any other equality to b = a; an order
 // a ≤ b to σ − b ≤ σ − a, since σ reverses order, and a < b to σ − b < σ − a wherever b ≤ σ; a conjunction part by part; a disjunction, an
@@ -32,8 +34,17 @@ const reflection = (t: TextbookTheorem): Reflection => {
   const contra = (premises: string[], concl: string, f: (h: string) => string) => ({ s: `¬ ${parens(concl)} → ¬ ${parens(premises.map(parens).join(' ∧ '))}`, p: `fun hc hh => hc ${parens(f('hh'))}` })
   const applied = (proof: string, premises: string[]) => (h: string) => [proof, ...premises.map((_, k, a) => proj(h, k, a.length))].join(' ')
   // one statement by its shape, its proof given: a ∀ kept and applied, an implication by its contrapositive, a relation as above
+  // a ∀ read by hand, as the pattern it replaces read it: the names up to the first comma, a type after the first colon among them, the
+  // body after the comma; every name an identifier, so the read is linear and nothing backtracks
+  const binderOf = (t: string): [string, string, string | undefined, string] | null => {
+    if (!t.startsWith('∀')) return null
+    const rest = t.slice(1), comma = rest.indexOf(','); if (comma < 0) return null
+    const head = rest.slice(0, comma), colon = head.indexOf(':'), names = (colon >= 0 ? head.slice(0, colon) : head).trim(), body = rest.slice(comma + 1).trim()
+    const each = names.split(/\s+/); if (!names || !body || !each.every((n) => /^[A-Za-z_][\w']*$/.test(n))) return null
+    return [t, each.join(' '), colon >= 0 ? head.slice(colon).trim() : undefined, body]
+  }
   const part = (text: string, proof: string): { s: string; p: string } | null => {
-    const t = bare(text), q = /^∀\s*((?:[A-Za-z_][\w']*\s*)+?)\s*(:[^,]*)?,\s*([\s\S]+)$/.exec(t), im = parts(t, '→')
+    const t = bare(text), q = binderOf(t), im = parts(t, '→')
     if (q) { const r = part(q[3]!, `(${proof} ${q[1]})`); return r && { s: `∀ ${q[1]}${q[2] ? ` ${q[2]}` : ''}, ${r.s}`, p: `fun ${q[1]} => ${r.p}` } }
     if (im.length > 1) return contra(im.slice(0, -1), im.at(-1)!, applied(proof, im.slice(0, -1)))
     for (const op of ['≠', '≤', '≥', '<', '>', '=']) {
@@ -215,3 +226,24 @@ export const escapeLeanDoc = (s: string) => s.replace(/\/-/g, '/ -').replace(/-\
 // proven: trimTrailingSlashes — an origin or path without its trailing slashes, read from the end in one pass and linear in its length, exercised by src/quantum/uuid/programs/sdk/path/index.test.ts
 // proven: AUTHORSHIP_GROUNDS PRECEDENCE_GROUNDS DISCLOSURE_GROUNDS CLAIM_LIMITS Authorship Precedence Disclosure VerifiedRecord AuthorWork WorkClaim standardWords meaningsOf queryOf planDiscovery readDiscovery connectWorks claimWorks claimLeads CLAIMS_PATH runClaims — the author's claim on every theorem in three layers (authorship, precedence of the verified record, disclosure), every meaning of each theorem searched in one OpenAlex request, the author's works discovered under the ORCID and claimed, and the leads they open, exercised by src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.test.ts
 // proven: Handling Verified VERIFIED_PATH readOpenAlex handleResult toAskAgain asRequest verifiedLeads addressOf isFinal unsealed verifiedIndex prefix depth — the prefix depth of the folders holding the verified index at its handle, and every verification read for its meaning, every failure given its handling, the handled ones asked again, and what is final sealed by the hexbit address of its request so no source is asked twice, exercised by src/quantum/uuid/programs/a/1/d/e/a/c/c/2/index.test.ts
+// proven: lucasLehmer pollardPm1 pollardRho deepen — Lucas–Lehmer deciding a Mersenne number for certain, Pollard's p − 1 and rho resumable from the state they return, and every part a search leaves carried by them before an answer is given, exercised by src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.test.ts and src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.test.ts
+// proven: kernelBindingsIndex KERNEL_BINDINGS prefix depth — the kernel bindings computed at build time into a committed table, so the examples registry reads them instead of computing them at startup, exercised by src/quantum/uuid/programs/2/4/6/5/f/6/3/f/index.test.ts
+// proven: fixesIn — the fixes a test failure names, read as door calls only (a tool and an arguments object, never a shell command), which the runner's fix action makes and then runs the tests again, exercised by src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts
+// proven: factorChain CHAIN_BUDGET FACTOR_CHAIN ChainCase prefix depth — every incomplete factoring carried on each run from where the last stopped (σ-reflection, rho, p − 1), timed per method and committed, exercised by src/quantum/uuid/programs/2/f/b/0/0/f/c/e/index.test.ts
+// proven: ecm — Lenstra's elliptic-curve method, stage one, curve after curve and resumable from the curve, k and point it returns, exercised by src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.test.ts
+// proven: nativeScheme — the runtime's post-quantum crypto (node:crypto, OpenSSL 3.5: ML-KEM FIPS 203, ML-DSA FIPS 204) behind the QPU's crypto door, taken only after its seeded keys match the library's, each implementation verifying and decapsulating the other's, exercised by src/quantum/uuid/programs/4/3/a/3/9/a/e/6/index.test.ts
+// proven: BYPASSES — the commands that skip or tamper with a gate (a skipped hook, the hooks moved, a running hook stopped, its lock taken, the remote rewritten, the chain held), refused by the unbypassed pre-tool rule before the agent's shell runs them, exercised by src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.test.ts
+// proven: writtenState — the files a run writes, read off the tree as each changed or untracked path with its content hash, so the pre-commit stage step stages every generator output whatever its format (.tex, SKILL.md, settings JSON) and none is left stale, exercised by src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts
+// proven: SECRET_NAMES — every name the bindings registry holds, composed from its rows, none of which may be read where a handler's text is published, exercised by src/quantum/uuid/programs/1/4/e/7/5/1/4/a/index.ts
+// proven: formulaDisagrees — what a Google challenge's formula states that its computed value contradicts, a named number or a precise result, so a typed formula that drifts from its value does not hold, exercised by src/quantum/uuid/programs/b/f/8/0/7/c/5/5/index.test.ts
+// proven: startChain resumeAction chainVerdict — the push detached from the session that committed, the starting session's decision to push a commit the remote lacks or wait for one running, and the last chain's verdict handed to it, exercised by src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts
+// proven: ledgerCheck — a ledger of claimed witnesses read the way the QPU proves through verify { ledger }: held by a kernel theorem, witnessed by a computation its example proves, or an underclaim carried on to the leads door, never called false, exercised by src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.test.ts
+// proven: ledgerWidget — the ledger answer drawn as its counts and one row per witness, kernel and claim side by side, exercised by src/quantum/uuid/programs/5/4/d/4/3/b/3/1/index.test.ts
+// proven: RECEIPT_RESOURCE — the resource the server serves its receipt's text at, read by the one text so the README names the same resource the server does, exercised by src/quantum/uuid/programs/5/4/d/4/3/b/3/1/index.test.ts
+// proven: TABLE_ESCAPES escapeTable stripTags decodeEntities escapeRegExp hostIs urlsIn trimChar — the shared escapes every table, page, pattern and URL check reads through, each read once: a cell's backslash and bar, every tag, entities with &amp; last, a literal pattern, a parsed host, exercised by src/quantum/uuid/programs/3/2/b/b/2/3/c/c/index.test.ts
+// proven: LMOTS_TYPES LMS_TYPES otsPublicKey otsSign otsCandidate lmsPublicKey lmsSign lmsVerify hssPublicKey hssSign hssVerify prefix depth — the folders at the handle fd571ce1 and stateful hash-based signatures as ISO/IEC 14888-4 and NIST SP 800-208 define them, HSS over LMS of RFC 8554 on the tree's SHA-256, the one-time key state the caller's, verified and reproduced byte for byte against RFC 8554 Appendix F, exercised by src/quantum/uuid/programs/f/d/5/7/1/c/e/1/index.test.ts
+// proven: coveredBy — the workflows that run a step a mode skips, read from their text, so every skipped step names where it runs or is a gap the green rule refuses, exercised by src/quantum/uuid/programs/3/3/0/8/2/1/e/a/index.test.ts
+// proven: PAYLOAD_DOCS PAYLOAD_DOCS_SOURCE payloadDocsFrom prefix depth — Payload's documentation index read online by payload:gen into the table at the handle 15094244, each page a link on payloadcms.com with Payload's description, from which the payload skill is rendered, exercised by src/quantum/uuid/programs/2/f/b/0/0/f/c/e/index.test.ts
+// proven: CLAIMABLE TEXTBOOK_KEYS — every theorem the kernel holds as the claims read it, its leading binders read as its variables, and the textbook's keys one shared set, exercised by src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.test.ts
+// proven: abstractRegister claimed — the abstract's first paragraph with the build's numbers and every theorem whose precedence holds, read by the site and the Zenodo record from the one text, exercised by src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.test.ts
+// proven: unlinkedOnDisk — the unlinked prose list read from its generated file after the generators ran, so the linked gate judges what they wrote and not the copy loaded at start, exercised by src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts

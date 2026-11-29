@@ -1,5 +1,5 @@
 /-! # Qpu.General.Prose.SiteVitepressConfig
-The prose of `site/.vitepress/config.ts`. Each definition is one sentence, read in TypeScript by its name from prose-index.ts;
+The prose of `docs/.vitepress/config.ts`. Each definition is one sentence, read in TypeScript by its name from prose-index.ts;
 `⟦n⟧` marks where the nth computed value goes. -/
 
 namespace Prose

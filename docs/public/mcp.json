@@ -1,4 +1,6 @@
 {
+  "live": "POST /api/mcp",
+  "says": "what tools/list answers, served statically; a static site answers no tools/call",
   "tools": [
     {
       "name": "clay",
@@ -107,7 +109,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -216,7 +218,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -226,6 +228,11 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "ledger": {
+            "type": "array",
+            "items": {},
+            "description": "a ledger of claimed witnesses, each row { witness, claimed? } or a theorem key, read the way the QPU proves: held by a kernel theorem, witnessed by a computation its example proves, or an underclaim carried on to the leads door, never called false (textbook_court_audits_repo)"
+          },
           "theorem": {
             "type": "string",
             "description": "a theorem key: whether the kernel accepts it, its statement, and the examples it proves"
@@ -303,6 +310,12 @@
           "oneOf": [
             {
               "inputs": [
+                "ledger"
+              ],
+              "with": []
+            },
+            {
+              "inputs": [
                 "numerology"
               ],
               "with": []
@@ -348,7 +361,7 @@
       },
       "outputSchema": {
         "type": "object",
-        "description": "An object of 63 key(s); tools/list with tools naming verify states them (textbook_context_balanced)."
+        "description": "An object of 68 key(s); tools/list with tools naming verify states them (textbook_context_balanced)."
       },
       "annotations": {
         "title": "verify",
@@ -376,7 +389,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -443,7 +456,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -795,7 +808,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1038,7 +1051,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1085,7 +1098,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1138,7 +1151,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1206,6 +1219,32 @@
             "type": "string",
             "pattern": "^[0-9]+$",
             "description": "factor: σ-reflection centres to search this call from ⌈√N⌉ (no ceiling; default 4096), resumable"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rho",
+              "pm1",
+              "ecm"
+            ]
+          },
+          "curves": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "iterations": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "bound": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "state": {
+            "type": "object"
+          },
+          "referrer": {
+            "type": "string"
           },
           "from": {
             "type": "string",
@@ -1364,15 +1403,15 @@
           }
         },
         "x-harmonic": {
-          "combinations": "22",
-          "index": "14",
+          "combinations": "66",
+          "index": "36",
           "from": "a432",
           "unlimited": true
         }
       },
       "outputSchema": {
         "type": "object",
-        "description": "An object of 146 key(s); tools/list with tools naming algorithm states them (textbook_context_balanced)."
+        "description": "An object of 148 key(s); tools/list with tools naming algorithm states them (textbook_context_balanced)."
       },
       "annotations": {
         "title": "algorithm",
@@ -1400,7 +1439,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1447,7 +1486,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1541,7 +1580,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1593,7 +1632,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1649,7 +1688,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1736,7 +1775,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1833,7 +1872,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1916,7 +1955,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -1979,7 +2018,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2117,7 +2156,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2183,12 +2222,24 @@
           "fallbacks": {
             "type": "boolean",
             "description": "the fallback combinations (correction ↔ handling, the involution) and the adapters each falls back to"
+          },
+          "installed": {
+            "type": "object",
+            "description": "with repair: { module: version } the client read on its own host before the patch, sealed by its content address with every advisory it is exposed to (textbook_repair_partitions)."
+          },
+          "after": {
+            "type": "object",
+            "description": "with repair: { module: version } the client read on the same host after the patch, sealed the same way; the patch is verified when no advisory stays exposed (textbook_repair_partitions)."
+          },
+          "downtime": {
+            "type": "number",
+            "description": "with repair: the downtime in milliseconds the client measured while patching; the patch is uninterrupted exactly when it is zero (textbook_exploit_refuses_to_patch)."
           }
         }
       },
       "outputSchema": {
         "type": "object",
-        "description": "An object of 80 key(s); tools/list with tools naming audit states them (textbook_context_balanced)."
+        "description": "An object of 81 key(s); tools/list with tools naming audit states them (textbook_context_balanced)."
       },
       "annotations": {
         "title": "audit",
@@ -2217,7 +2268,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2264,7 +2315,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2413,7 +2464,7 @@
       },
       "outputSchema": {
         "type": "object",
-        "description": "An object of 153 key(s); tools/list with tools naming textbook states them (textbook_context_balanced)."
+        "description": "An object of 155 key(s); tools/list with tools naming textbook states them (textbook_context_balanced)."
       },
       "annotations": {
         "title": "textbook",
@@ -2441,7 +2492,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2511,7 +2562,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2564,7 +2615,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2620,7 +2671,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2703,7 +2754,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2779,7 +2830,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2852,7 +2903,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -2935,7 +2986,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3024,7 +3075,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3095,7 +3146,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3166,7 +3217,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3253,7 +3304,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3331,7 +3382,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3438,7 +3489,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3614,7 +3665,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3704,7 +3755,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3790,7 +3841,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3872,7 +3923,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -3962,7 +4013,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4026,7 +4077,7 @@
               "mcp"
             ],
             "description": "mcp: the three facts through GitHub's MCP doors (list_branches, list_tags, list_releases) with the tenant's token in the client's request; default rest",
-            "default": "rest"
+            "default": "mcp"
           },
           "local": {
             "type": "object",
@@ -4056,10 +4107,11 @@
               "prepare-commit-msg",
               "ci",
               "pre-deploy",
-              "pre-tool"
+              "pre-tool",
+              "session-start"
             ],
             "description": "the git hook or the CI as a client MCP workflow: its steps, strictness and what each does; machine-run.ts hook <name> walks them",
-            "default": "pre-commit"
+            "default": "pre-push"
           },
           "offline": {
             "type": "boolean",
@@ -4074,8 +4126,8 @@
           }
         },
         "x-harmonic": {
-          "combinations": "18",
-          "index": "0",
+          "combinations": "20",
+          "index": "12",
           "from": "a432"
         }
       },
@@ -4110,7 +4162,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4377,7 +4429,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4446,7 +4498,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4508,7 +4560,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4622,7 +4674,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -4991,7 +5043,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -5263,7 +5315,7 @@
       },
       "outputSchema": {
         "type": "object",
-        "description": "An object of 103 key(s); tools/list with tools naming seal states them (textbook_context_balanced)."
+        "description": "An object of 105 key(s); tools/list with tools naming seal states them (textbook_context_balanced)."
       },
       "annotations": {
         "title": "seal",
@@ -5292,7 +5344,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     },
@@ -5385,15 +5437,15 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "509bc77d-9644-7e03-8fcf-9a600c86a12c"
+          "address": "c021d795-6eac-39b1-aede-77036b86cbba"
         }
       }
     }
   ],
   "proof": {
     "receipt": {
-      "uuid": "c331df08-3871-3a91-af3f-5b98e302d852",
-      "sha256": "5838afe81e78633b022094e6b4f02771215f8e6c6b701a1b9083b4acf83472a7",
+      "uuid": "5f3368a4-a8f5-14bc-9149-8d621d7447aa",
+      "sha256": "bbc288d66be39055fdfe6055fdf03f13cf057bc9f25ceebb7addc274f8a59685",
       "resource": "receipt://qpu"
     },
     "merge": {
@@ -5411,7 +5463,7 @@
     "verify": {
       "tool": "verify",
       "arguments": {
-        "uuid": "c331df08-3871-3a91-af3f-5b98e302d852"
+        "uuid": "5f3368a4-a8f5-14bc-9149-8d621d7447aa"
       },
       "content": "receipt://qpu"
     },

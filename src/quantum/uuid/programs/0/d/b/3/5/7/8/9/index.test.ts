@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { lanesNow, runNext } from './index.ts'
+import { chainVerdict, lanesNow, resumeAction, runNext, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -176,4 +176,58 @@ test('each test file a package script names is a step of its own kept under the 
     write('data/b.txt', 'two\n')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'back to the green content: its receipt is read again')
   } finally { rmSync(repo, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a failure's FIX lines are read as door calls only, each once, and nothing else is taken as a fix. */
+test("a failure's FIX lines are read as door calls only, each once, and nothing else is taken as a fix", async () => {
+  const { fixesIn } = await import('./index.ts')
+  const out = [
+    'not ok 1 - the table is stale; fix it: FIX {"tool":"textbook","arguments":{"scripts":{"kernelBindings":true}}}',
+    'again: FIX {"tool":"textbook","arguments":{"scripts":{"kernelBindings":true}}}',
+    'FIX {"tool":"rm -rf /","arguments":{}}',
+    'FIX {"cmd":"sh","args":["-c","echo"]}',
+    'FIX {"tool":"textbook"}',
+    'FIX {not json}',
+  ].join('\n')
+  assert.deepEqual(fixesIn(out), [{ tool: 'textbook', arguments: { scripts: { kernelBindings: true } } }])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the files a run writes are read off the tree whatever their format, new ones included, and an untouched edit is not among them. */
+test('the files a run writes are read off the tree whatever their format, new ones included, and an untouched edit is not among them', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-tree-'))
+  try {
+    const g = (...a: string[]) => execFileSync('git', a, { cwd: dir, env: { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined, GIT_WORK_TREE: undefined } })
+    g('init', '-q'); writeFileSync(join(dir, 'Config.tex'), 'a\n'); writeFileSync(join(dir, 'kept.md'), 'a\n'); g('add', '.'); g('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base')
+    writeFileSync(join(dir, 'kept.md'), 'hand edit\n')
+    const before = await writtenState(dir)
+    writeFileSync(join(dir, 'Config.tex'), 'b\n'); mkdirSync(join(dir, 'skills')); writeFileSync(join(dir, 'skills', 'SKILL.md'), 'new\n')
+    const after = await writtenState(dir)
+    assert.deepEqual([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p).sort(), ['Config.tex', 'skills/SKILL.md'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a starting session pushes a commit the remote lacks, waits for a push still running, and leaves main alone. */
+test('a starting session pushes a commit the remote lacks, waits for a push still running, and leaves main alone', () => {
+  assert.equal(resumeAction({ branch: 'claude/x', ahead: 2, running: false }), 'push')
+  assert.equal(resumeAction({ branch: 'claude/x', ahead: 2, running: true }), 'running')
+  assert.equal(resumeAction({ branch: 'claude/x', ahead: 0, running: false }), 'none')
+  assert.equal(resumeAction({ branch: 'main', ahead: 3, running: false }), 'none')
+  assert.equal(resumeAction({ branch: '', ahead: 3, running: false }), 'none')
+  assert.deepEqual(chainVerdict('noise\n✗ green: red\nhook pre-push: refused\nFIX {"tool":"x"}\nmore'), ['✗ green: red', 'hook pre-push: refused', 'FIX {"tool":"x"}'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the gate after the generators reads the unlinked list from disk, as the run left it. */
+test('the gate after the generators reads the unlinked list from disk, as the run left it', async () => {
+  const { PROSE_UNLINKED } = await import('../../../../../../../../3/7/2/f/3/1/1/5/index.ts')
+  assert.deepEqual(unlinkedOnDisk(process.cwd()), [...PROSE_UNLINKED])
+  assert.equal(unlinkedOnDisk(tmpdir()), null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the fixes a test names are read in time linear in its output, however many FIX openings one line repeats. */
+test('the fixes a test names are read in time linear in its output, however many FIX openings one line repeats', async () => {
+  const { fixesIn } = await import('./index.ts')
+  const t0 = performance.now()
+  assert.deepEqual(fixesIn('FIX {{'.repeat(200_000)), [])
+  assert.ok(performance.now() - t0 < 1000, 'a hostile line is read once')
+  assert.deepEqual(fixesIn('noise\nFIX {"tool":"textbook","arguments":{"a":1}}\nFIX {"tool":"textbook","arguments":{"a":1}}'), [{ tool: 'textbook', arguments: { a: 1 } }])
 })

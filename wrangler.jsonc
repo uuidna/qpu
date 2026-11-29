@@ -26,6 +26,6 @@
  "compatibility_date": "2025-08-15",
  "assets":
  {"run_worker_first": ["/", "/mcp", "/api/*"],
-  "directory": "site/.vitepress/dist",
+  "directory": "docs/.vitepress/dist",
   "binding": "ASSETS"},
  "$schema": "node_modules/wrangler/config-schema.json"}

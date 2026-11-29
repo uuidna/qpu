@@ -4,6 +4,7 @@
 
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { runClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
+import { kernelBindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
@@ -21,7 +22,8 @@ import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { TOOLBOXES } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, NOVELTIES, THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
-import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { listFactors, pollardPm1, pollardRho, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { FACTOR_CHAIN, type ChainCase } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { gateProseLinks, nextUnlinked } from '../../../../../../7/1/0/4/b/e/index.ts'
 import { PROSE_UNLINKED } from '../../../../../../../../3/7/2/f/3/1/1/5/index.ts'
@@ -30,6 +32,8 @@ import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { leanPath, proofLines } from '../../../../../../../../e/1/c/6/d/e/b/3/index.ts'
+import { TABLE_ESCAPES, escapeTable, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { PAYLOAD_DOCS, type PayloadDocs } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
 
 /** Qpu/General/Textbook.lean is written in Lean. This door renders nothing: it names the file and counts what the index read from it. */
 const textbookLean = () => {
@@ -62,8 +66,8 @@ const clayStatements = (lean: string) => {
     for (let j = i - 1; j >= Math.max(0, i - 6) && !docLine.includes('/--'); j--) {
       docLine = (lines[j - 1] ?? '') + ' ' + docLine
     }
-    const doc = /\/--\s*([^\n]+?) meet at/.exec(docLine)
-    const families = doc ? doc[1]!.split(/,\s*|\s+and\s+/).map((s) => s.trim()).filter(Boolean) : []
+    const opened = docLine.indexOf('/--'), met = opened >= 0 ? docLine.indexOf(' meet at', opened) : -1, doc = met > opened ? docLine.slice(opened + 3, met).trim() : null
+    const families = doc ? doc.replace(/\s+/g, ' ').split(/, ?| and /).map((s) => s.trim()).filter(Boolean) : []
     rawRelations.push({ name: m[1]!, statement: m[2]!.trim(), families })
   }
   const r7 = rawRelations.find((r) => r.name === 'relation_7')
@@ -96,7 +100,7 @@ const SKILL_ROOT = 'skills', SKILL_LINK_ROOTS = ['.claude/skills', '.agents/skil
 const skillLinks = (slug: string) => SKILL_LINK_ROOTS.map((root) => ({ path: `${root}/${slug}`, target: `../../${SKILL_ROOT}/${slug}` }))
 const termRe = (name: string) => new RegExp(`\\b${name.replace(/, (adjective|noun)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
 const sentence = (s: string) => { const m = /^(.+?[.!?])(\s|$)/.exec(s.trim()); const one = (m ? m[1]! : s.trim()).replace(/\s+/g, ' '); return /[.!?]$/.test(one) ? one : one + '.' }
-const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ')
+const cell = (s: string) => s.replace(TABLE_ESCAPES, escapeTable).replace(/\n+/g, ' ')
 const frontmatter = (name: string, description: string) => ['---', `name: ${name}`, `description: ${description.replace(/\n+/g, ' ')}`, `license: ${SKILL_LICENSE}`, '---', '']
 /** A part's coin sealed in the post-quantum witness ring: its fourteen witnesses each encrypted to the next (ML-KEM-768) and signed (ML-DSA-65), from
  *  the seed of the Lean algebra, so the ring is remade by anyone from the algebra and tells a changed part by comparison (textbook_tamper_detected). A
@@ -117,6 +121,51 @@ export const handleCatalog = (catalogue: readonly { name: string; toolbox: strin
   const products = skills.map((s) => catalogDoc('products', { title: s.name, slug: s.name, enableVariants: true, variantTypes: [type.id], _status: 'published', quantum: { receipt: s.uuid, program: { toolbox: s.toolbox, root: s.root, rfc: 6962 }, outcome: { parts: s.parts!.length } } }))
   const variants = skills.flatMap((s, i) => s.parts!.map((p) => catalogDoc('variants', { title: `${s.name} / ${p.handle}`, product: products[i]!.id, options: [options.get(p.handle)!.id], _status: 'published', quantum: { receipt: p.uuid, program: { handle: p.handle, kind: p.kind, name: p.name }, outcome: { hour12: p.hour12, hour24: p.hour24, ...utilisationOf(p.text) } } })))
   return { phase: 'seeds' as const, standard: '@payloadcms/plugin-ecommerce' as const, order: ['variantTypes', 'variantOptions', 'products', 'variants'] as const, collections: { variantTypes: [type], variantOptions: [...options.values()], products, variants }, handles: named.size, unique: named.size === skills.reduce((n, s) => n + s.parts!.length, 0) }
+}
+/** Where Payload publishes the index of its stable documentation for agents, and the table the index is kept in. */
+export const PAYLOAD_DOCS_SOURCE = 'https://payloadcms.com/docs/v3/llms.txt'
+const PAYLOAD_DOCS_FILE = 'src/quantum/uuid/programs/1/5/0/9/4/2/4/4/index.ts'
+/** Payload's documentation index read line by line: its title, each part (##) and topic (###), and each page a link on payloadcms.com
+ *  with Payload's own description; a link to any other host is not Payload's page and is left out. */
+export const payloadDocsFrom = (text: string, source: string): PayloadDocs => {
+  const docs: PayloadDocs = { title: null, source, parts: [] }
+  for (const line of text.split('\n')) {
+    if (line.startsWith('# ')) docs.title = line.slice(2).trim()
+    else if (line.startsWith('## ')) docs.parts.push({ part: line.slice(3).trim(), topics: [] })
+    else if (line.startsWith('### ')) docs.parts.at(-1)?.topics.push({ topic: line.slice(4).trim(), pages: [] })
+    else if (line.startsWith('- [')) {
+      const close = line.indexOf(']('), end = close >= 0 ? line.indexOf(')', close) : -1
+      if (close < 0 || end < 0) continue
+      const title = line.slice(3, close), url = line.slice(close + 2, end)
+      if (!hostIs(url, 'payloadcms.com')) continue
+      docs.parts.at(-1)?.topics.at(-1)?.pages.push({ title, url })
+    }
+  }
+  return docs
+}
+const payloadDocsText = (docs: PayloadDocs) => [
+  `// ${PROSE.quantumProcessingScriptDoors_payloadGenerated}`,
+  `/** ${PROSE.quantumProcessingScriptDoors_payloadPageDoc} */`,
+  'export type PayloadPage = { title: string; url: string }',
+  `/** ${PROSE.quantumProcessingScriptDoors_payloadDocsDoc} */`,
+  'export type PayloadDocs = { title: string | null; source: string | null; parts: { part: string; topics: { topic: string; pages: PayloadPage[] }[] }[] }',
+  `export const PAYLOAD_DOCS: PayloadDocs = ${JSON.stringify(docs)}`,
+  '',
+].join('\n')
+/** The Payload skill, rendered from Payload's own documentation index: every part, topic and page with Payload's description, and how
+ *  this tree reaches Payload; none while the index has not been read. */
+const payloadSkill = (docs: PayloadDocs) => {
+  const pages = docs.parts.flatMap((p) => p.topics.flatMap((t) => t.pages))
+  if (!pages.length || !docs.source) return null
+  const address = uuid(canonicalText({ skill: 'payload', source: docs.source, pages: pages.map((p) => p.url) }))
+  const text = [
+    ...frontmatter('payload', proseFill(PROSE.quantumProcessingScriptDoors_payloadSkill, docs.title ?? 'Payload')),
+    `# ${docs.title ?? 'Payload'}`, '', proseFill(PROSE.quantumProcessingScriptDoors_payloadIntro, pages.length, docs.parts.length, docs.source), '',
+    '## In this tree', '', PROSE.quantumProcessingScriptDoors_payloadHere, '',
+    ...docs.parts.flatMap((p) => [`## ${p.part}`, '', ...p.topics.flatMap((t) => [`### ${t.topic}`, '', ...t.pages.map((g) => `- [${g.title}](${g.url})`), ''])]),
+    '## Licence', '', PROSE.quantumProcessingScriptDoors_payloadLicence, '',
+  ].join('\n')
+  return { name: 'payload', toolbox: null, path: `${SKILL_ROOT}/payload/SKILL.md`, links: skillLinks('payload'), uuid: address, sealed: seal(address).valid, complete: true, pages: pages.length, text }
 }
 export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause: string; name: string }[] = QUANTUM_TERMS, allExamples: readonly { id: string; shows?: string; tool?: string }[] = [], checked: readonly CheckedTerm[] = quantumVocabulary()) => {
   const register = uuidQubits(4), qubits = register.effective, qubitsFormula = `32 × 4 − 4 − 2 = ${qubits}`
@@ -149,6 +198,7 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
       '## Tools', '', '| Handle | Tool | Does | Arguments |', '| --- | --- | --- | --- |', ...b.tools.map((t) => `| \`${handleOf('tool', t.name)}\` | \`${t.name}\` | ${cell(sentence(t.description))} | ${Object.keys(t.inputSchema?.properties ?? {}).map((k) => `\`${k}\``).join(', ') || '—'} |`), '',
       '## Examples', '', ...b.examples.map((e) => `- \`${handleOf('example', e.id)}\` \`${e.id}\`${e.shows ? `: ${cell(sentence(e.shows))}` : ''}`), '',
       '## Directions it tests itself in', '', ...b.skill.directions.map((d) => `- ${d}`), '', proseFill(PROSE.quantumProcessingScriptDoors_s11, selftestCall, selftestAnswer), '',
+      '## When a test fails', '', PROSE.quantumProcessingScriptDoors_skillFix, '',
       '## Vocabulary (ISO/IEC 4879:2024)', '', ...(checks.length ? [proseFill(PROSE.quantumProcessingScriptDoors_s12, checks.filter((c) => c.holds).length, checks.length), '', '| Clause | Term | Holds | UUID |', '| --- | --- | --- | --- |', ...checks.map((c) => `| ${c.clause} | ${c.name} | ${c.holds ? 'yes' : 'no'} | \`${c.uuid}\` |`)] : named.length ? ['| Clause | Term |', '| --- | --- |', ...named.map((t) => `| ${t.clause} | ${t.name} |`)] : [PROSE.quantumProcessingScriptDoors_s13]), '',
       '## Register', '', proseFill(PROSE.quantumProcessingScriptDoors_s14, address, qubits, qubitsFormula), '',
     ].join('\n')
@@ -158,7 +208,7 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
   const indexAddress = uuid(canonicalText({ skill: 'qpu', skills: rows.map((r) => r.uuid) }))
   const index = { name: 'qpu', toolbox: null, path: `${SKILL_ROOT}/qpu/SKILL.md`, links: skillLinks('qpu'), uuid: indexAddress, sealed: seal(indexAddress).valid, qubits, terms: [...namedClauses], tools: rows.reduce((n, r) => n + r.tools, 0), examples: rows.reduce((n, r) => n + r.examples, 0), directions: rows.reduce((n, r) => n + r.directions, 0), complete: rows.every((r) => r.complete), text: [
     ...frontmatter('qpu', proseFill(PROSE.quantumProcessingScriptDoors_s15, boxes.length)),
-    '# QPU', '', PROSE.quantumProcessingScriptDoors_s16, '',
+    '# QPU', '', PROSE.quantumProcessingScriptDoors_s16, '', PROSE.quantumProcessingScriptDoors_skillFix, '',
     '## Toolboxes', '', PROSE.quantumProcessingScriptDoors_s17, '| --- | --- | --- | --- | --- | --- |', ...rows.map((r) => `| \`${r.name}\` | ${cell(sentence(boxes.find((b) => b.name === r.toolbox)!.idea))} | ${r.tools} | ${r.examples} | ${r.terms.length} | \`${r.uuid}\` |`), '',
     '## Vocabulary coverage (ISO/IEC 4879:2024)', '', proseFill(PROSE.quantumProcessingScriptDoors_s18, namedClauses.size, terms.length, checked.filter((c) => c.holds).length, processor ? `qpu-${processor}` : 'no toolbox', rows.reduce((n, r) => n + r.byText, 0)), '', ...(unnamed.length ? [PROSE.quantumProcessingScriptDoors_s19, '', ...unnamed.map((u) => `- ${u}`)] : [PROSE.quantumProcessingScriptDoors_s24]), '',
     '## Register', '', proseFill(PROSE.quantumProcessingScriptDoors_s20, qubits, qubitsFormula, indexAddress, rows.length), '',
@@ -171,6 +221,38 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
 }
 
 type LeadRow = Record<string, unknown>
+/** The factor chain: every incomplete factoring carried on each run from where it stopped, the σ-reflection from its centre, Pollard's rho and
+ *  p − 1 from their states, by a fixed budget each, with what the run did per method (steps, milliseconds, rate) kept beside the state. Nothing
+ *  restarts and nothing is searched twice; a factor found is kept only when it divides. Seeded from the worked examples left incomplete. */
+export const CHAIN_BUDGET = { sigma: 1n << 21n, rho: 1n << 22n, pm1: 1n << 16n } as const
+export const factorChain = (examples: readonly { id: string; arguments?: unknown }[], held: readonly ChainCase[] = FACTOR_CHAIN, budget = CHAIN_BUDGET) => {
+  const seeds = examples.flatMap((e) => { const a = e.arguments as { name?: unknown; integer?: unknown } | undefined; return a?.name === 'factor' && typeof a.integer === 'string' && /^[0-9]{60,}$/.test(a.integer) && !testPrimality(BigInt(a.integer)).prime ? [a.integer] : [] })
+  const known = new Map(held.map((c) => [c.integer, c]))
+  for (const n of seeds) if (!known.has(n)) known.set(n, { integer: n, bits: BigInt(n).toString(2).length, from: null, rho: { x: '2', y: '2', c: '1', q: '1', done: '0' }, pm1: { k: '1', a: '2' }, factors: [], runs: 0, total: { sigma: '0', rho: '0', pm1: '0' }, last: null })
+  const timed = <T,>(f: () => T) => { const t = performance.now(); const r = f(); return { r, ms: Math.max(1, Math.round(performance.now() - t)) } }
+  const rate = (steps: bigint, ms: number) => Math.round(Number(steps) / (ms / 1000))
+  const cases = [...known.values()].map((c): ChainCase => {
+    if (c.factors.length) return c
+    const n = BigInt(c.integer)
+    const sigma = timed(() => listFactors(n, budget.sigma, c.from === null ? undefined : BigInt(c.from)))
+    const rho = timed(() => pollardRho(n, budget.rho, { x: BigInt(c.rho.x!), y: BigInt(c.rho.y!), c: BigInt(c.rho.c!), q: BigInt(c.rho.q!), done: BigInt(c.rho.done!) }))
+    const k0 = BigInt(c.pm1.k!), pm1 = timed(() => pollardPm1(n, k0 + budget.pm1, { k: k0, a: BigInt(c.pm1.a!) }))
+    const found = [...sigma.r.factors.filter((f) => f > 1n && f < n), ...(rho.r.factor ? [rho.r.factor] : []), ...(pm1.r.factor ? [pm1.r.factor] : [])].find((f) => n % f === 0n)
+    const str = (o: Record<string, bigint>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.toString()]))
+    return { integer: c.integer, bits: c.bits, from: sigma.r.reached === null ? c.from : sigma.r.reached.toString(), rho: str(rho.r.state), pm1: str(pm1.r.state), factors: found ? [found, n / found].map(String) : [], runs: c.runs + 1,
+      total: { sigma: (BigInt(c.total.sigma) + sigma.r.searched).toString(), rho: rho.r.state.done.toString(), pm1: pm1.r.state.k.toString() },
+      last: { sigma: { steps: sigma.r.searched.toString(), ms: sigma.ms, perS: rate(sigma.r.searched, sigma.ms) }, rho: { steps: (rho.r.state.done - BigInt(c.rho.done!)).toString(), ms: rho.ms, perS: rate(rho.r.state.done - BigInt(c.rho.done!), rho.ms) }, pm1: { steps: (pm1.r.state.k - k0).toString(), ms: pm1.ms, perS: rate(pm1.r.state.k - k0, pm1.ms) } } }
+  })
+  const text = `// GENERATED by textbook { scripts: { factorChain } }, each run carrying every incomplete factoring on from where it stopped. Do not edit: the search decides.\nexport type ChainCase = { integer: string; bits: number; from: string | null; rho: Record<string, string>; pm1: Record<string, string>; factors: string[]; runs: number; total: { sigma: string; rho: string; pm1: string }; last: { sigma: { steps: string; ms: number; perS: number }; rho: { steps: string; ms: number; perS: number }; pm1: { steps: string; ms: number; perS: number } } | null }\nexport const FACTOR_CHAIN: readonly ChainCase[] = ${JSON.stringify(cases)}\n`
+  return { phase: 'scripts-factor-chain' as const, path: 'src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts', text, cases: cases.length, complete: cases.filter((c) => c.factors.length).length }
+}
+/** The kernel bindings, computed here at build time: for every kernel theorem, the first values meeting its premises (kernelBindingFor),
+ *  so the examples registry reads them instead of computing them while a Worker starts (Cloudflare refuses a startup past its CPU limit). */
+export const kernelBindingsIndex = () => {
+  const rows = Object.fromEntries(THEOREMS.flatMap((t) => { const v = kernelBindingFor(t.key); return v ? [[t.key, v]] : [] }))
+  const text = `// GENERATED by textbook { scripts: { kernelBindings } } from the kernel's theorems. Do not edit: the kernel decides.\n/** The first values meeting each kernel theorem's premises, computed once at build time by kernelBindingFor so a Worker never computes them at startup. */\nexport const KERNEL_BINDINGS: Readonly<Record<string, Readonly<Record<string, string>>>> = ${JSON.stringify(rows)}\n`
+  return { phase: 'scripts-kernel-bindings' as const, path: 'src/quantum/uuid/programs/f/6/9/8/0/c/0/0/index.ts', text, bindings: Object.keys(rows).length }
+}
 /** New leads merged into the record this build holds; a lead already recorded is kept as it is, since a lead changes only by its own row. */
 const addLeads = (add: readonly LeadRow[]) => {
   const known = new Set(LEAD_ROWS.map((l) => l.id)), fresh = add.filter((l) => typeof l.id === 'string' && typeof l.statement === 'string' && typeof l.status === 'string' && !known.has(l.id) && known.add(l.id))
@@ -457,7 +539,7 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
   return { files }
 }
 
-export type ScriptsArgs = {
+export type ScriptsArgs = { /** Payload's documentation index, read online into the table the payload skill renders */ payloadDocs?: boolean; /** the payload skill rendered from that table, offline */ payloadSkill?: boolean;
   catalog?: boolean
   clay?: { lean?: string }
   leadsIndex?: { rows?: LeadRow[]; add?: LeadRow[] }
@@ -473,6 +555,8 @@ export type ScriptsArgs = {
   moduleTex?: { lean?: Record<string, string> }
   disclosure?: { lean?: Record<string, string> }
   claims?: boolean | { refresh?: boolean }
+  kernelBindings?: boolean
+  factorChain?: boolean
   // what the runner hands back to a door that answered with requests: the answers, and which attempt this is
   answers?: { id: string; status: number; text: string }[]
   attempt?: number
@@ -485,6 +569,17 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.textbookLean === true) return textbookLean()
   if (args.blueprint) return blueprint()
   if (args.skills === true) return qpuSkills(TOOLBOXES, QUANTUM_TERMS, ctx?.examples ?? [])
+  // the payload skill rendered from the committed index, offline, so it is never stale beside the table it reads
+  if (args.payloadSkill) { const p = payloadSkill(PAYLOAD_DOCS); return { phase: 'scripts-payload-skill' as const, pages: p?.pages ?? 0, uuid: p?.uuid ?? null, sealed: p?.sealed ?? false, files: p ? [{ path: p.path, text: p.text }] : [], links: p?.links ?? [] } }
+  // Payload's documentation index read online: asked for once, then parsed from the answer into the table the Payload skill renders
+  if (args.payloadDocs) {
+    const answer = (Array.isArray(args.answers) ? (args.answers as { url?: string; status?: number; text?: string }[]) : []).find((a) => a.url === PAYLOAD_DOCS_SOURCE)
+    if (!answer) return { phase: 'scripts-payload-docs' as const, requestList: [{ url: PAYLOAD_DOCS_SOURCE, method: 'GET', accept: 'text/plain' }] }
+    if (answer.status !== 200 || typeof answer.text !== 'string') throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, String(answer.status)))
+    const docs = payloadDocsFrom(answer.text, PAYLOAD_DOCS_SOURCE), pages = docs.parts.reduce((n, p) => n + p.topics.reduce((m, t) => m + t.pages.length, 0), 0)
+    if (!pages) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, 'no page'))
+    return { phase: 'scripts-payload-docs' as const, path: PAYLOAD_DOCS_FILE, text: payloadDocsText(docs), pages, parts: docs.parts.length }
+  }
   if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call })
   if (args.factors === true && ctx?.examples) return factorsIndex(ctx.examples)
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
@@ -493,6 +588,8 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])
   // the claims index, and the leads it found deposited into the lead record beside it (a lead already recorded is kept as it is)
   if (args.claims) { const r = runClaims(args.answers, args.attempt ?? 0, typeof args.claims === 'object' && args.claims.refresh === true); const found = (r as { leads?: readonly LeadRow[] }).leads; return Array.isArray(found) ? { ...r, leads: found.length, files: [addLeads(found)] } : r }
+  if (args.kernelBindings === true) return kernelBindingsIndex()
+  if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
   if (args.theoremsIndex && typeof args.theoremsIndex === 'object') return theoremsIndex()
   if (args.leadsIndex && Array.isArray(args.leadsIndex.rows)) return leadsIndex(args.leadsIndex.rows)
   // new leads merged into the record this build holds, so one call of the runner deposits a lead; a lead already recorded is kept as it is,

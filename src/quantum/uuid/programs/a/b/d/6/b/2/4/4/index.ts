@@ -8,7 +8,7 @@ import type { Rpc } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { extractFacts, createVerifyRequests, type VerifyRequest } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { LOCALES, listNumerals, translate } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
+import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { closedOf, evaluate, evaluateTheorem, getStatement, numbers, sides } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { listFactors, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
@@ -27,7 +27,7 @@ const namedOf = (examples: readonly Example[]) => { let named = namedBy.get(exam
 export const routedStrongly = (x: { r: ReturnType<typeof routeStatement> }): boolean => x.r.routed && (x.r.theorems[0]?.shared.length ?? 0) >= 2
 export const routeStatement = (statement: string, examples: readonly Example[], top?: number) => {
   if (!routeIndex || !routeIdf) {
-    const textbook = new Set(TEXTBOOK_THEOREMS.map((t) => t.key))
+    const textbook = TEXTBOOK_KEYS
     // a textbook theorem routes by its key and what it says, any other by its key and its module; the examples naming it are its routes
     const key = (k: string) => routeStems(k.replace(/^textbook_/, '').replace(/^Qpu\./, ''))
     routeIndex = [
@@ -69,6 +69,7 @@ const CLAIM = new RegExp(`(${VERB}\\s*(?:to\\s+|about\\s+|exactly\\s+)?|=\\s*)?(
 const RELATION = /(?<![\w.])[\d(][\d\s().,+\-*/%^×·−]*?(?:=|≠|≤|≥|<|>)[\d\s().,+\-*/%^×·−]*\d\)*/g
 import { uuid, navigate } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { trimChar } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type Verdict = 'served' | 'impossible' | 'unknown'
 /** The unit's verdict vocabularies mapped onto this tree's, so a verdict crossing the border is translated, never guessed.
@@ -130,7 +131,7 @@ type Match = { /** the content address of the recognised call: a recognition is 
 /** The surface's own names: they name where, never what, so they count for nothing in coverage. */
 const BRAND = new Set(['qpu', 'uuidna', 'mcp', 'tool', 'tools'])
 const STOP = new Set(['the', 'a', 'an', 'of', 'per', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'it', 'its', 'with', 'as', 'by', 'at', 'from', 'this', 'that', 'be', 'can', 'do', 'does', 'what', 'how', 'me', 'i', 'you', 'we', 'please', 'show', 'give', 'run', 'use', 'using', 'now', 'today', 'here', 'there', 'then', 'just', 'also', 'very', 'any', 'all', 'some', 'one', 'two', 'not', 'no', 'yes', 'has', 'have', 'had', 'was', 'were', 'will', 'would', 'should', 'may', 'might', 'into', 'over', 'under', 'than', 'when', 'where', 'which', 'who', 'why'])
-export const tokens = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9.\s_-]/g, ' ').split(/[\s_-]+/).map((t) => t.replace(/^\.+|\.+$/g, '')).filter((t) => t.length > 1 && !STOP.has(t))
+export const tokens = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9.\s_-]/g, ' ').split(/[\s_-]+/).map((t) => trimChar(t, '.')).filter((t) => t.length > 1 && !STOP.has(t))
 
 /** The words two texts share, each counted by its weight: one, the surface's own names none. */
 const overlap = (a: string[], b: string[], w: (t: string) => number = (t) => (BRAND.has(t) ? 0 : 1)): number => {
@@ -481,7 +482,14 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   return { match, judge }
 }
 
-export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = createMatcher(handle, allExamples, leads)(statement, locale); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
+// an answer that did not complete (a factoring that left a part, a search that ran out of reflections) is not a solution: it is unknown, and the
+// door's own continuation is its lead, so the work goes on from where it stopped and never counts as served
+const incomplete = (m: Match): Match => {
+  const r = m.result as { complete?: unknown; searched?: unknown; continue?: { lead?: Lead } } | undefined
+  if (m.verdict !== 'served' || !r || typeof r !== 'object' || r.complete !== false) return m
+  return { ...m, verdict: 'unknown', evidence: [...m.evidence, proseFill(PROSE.quantumProcessingMatch_incomplete, String(r.searched ?? 0))], lead: r.continue?.lead ?? m.lead }
+}
+export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = incomplete(createMatcher(handle, allExamples, leads)(statement, locale)); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
 /** The news as problems: every item's title matched, so a served item carries its solution, an impossible one its proof and an unknown one a
  *  lead; the three make the items (textbook_news_problems). The client fetches the news; the match is pure. */
 export const matchNews = (items: readonly { title: string; source?: string; url?: string }[], handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string) => {

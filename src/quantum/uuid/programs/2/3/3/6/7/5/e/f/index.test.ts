@@ -2,7 +2,7 @@
 // every theorem claimed in the author's interest as far as the law carries it, and every work under the author's ORCID discovered and claimed.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { AUTHORSHIP_GROUNDS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS, claimLeads, claimWorks, connectWorks, listClaims, meaningsOf, planDiscovery, queryOf, readDiscovery, runClaims, standardWords, type VerifiedRecord } from './index.ts'
+import { CLAIMABLE, AUTHORSHIP_GROUNDS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS, claimLeads, claimWorks, connectWorks, listClaims, meaningsOf, planDiscovery, queryOf, readDiscovery, runClaims, standardWords, type VerifiedRecord } from './index.ts'
 import { CLAIMS, CONNECTIONS, RECORD, WORKS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 
@@ -95,7 +95,8 @@ test('code and file names are read in their standard words, and only custom entr
 test('every claim records the query it was searched with, so only a changed meaning is asked again', () => {
   const r = runClaims() as { requestList: { id: string }[] }
   const changed = r.requestList.filter((q) => q.id !== 'works:1')
-  for (const q of changed) assert.notEqual(CLAIMS.find((c) => c.theorem === q.id)?.query, queryOf(TEXTBOOK_THEOREMS.find((t) => t.key === q.id)!))
+  // a theorem the kernel holds is asked when its query changed or it was never searched: every claimable theorem, not the textbook's alone
+  for (const q of changed) assert.notEqual(CLAIMS.find((c) => c.theorem === q.id)?.query, queryOf(CLAIMABLE.find((t) => t.key === q.id)!))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the leads are found from what the source returned, one per unnamed work and per candidate. */

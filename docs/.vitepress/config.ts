@@ -10,6 +10,7 @@ import { LICENSE, PRECEDENCE } from '../../src/quantum/uuid/programs/a/f/3/d/e/a
 import { PROSE, proseFill } from '../../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { TENANTS } from '../../src/quantum/uuid/programs/3/a/4/f/9/2/3/c/index.ts'
+import { WEBSITE_ORIGIN } from '../../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
 import { coilColour, rgbOfHsl, toFrames } from '../../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
 import { style } from '../../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import type { CatalogRouteParams } from '../../src/quantum/uuid/programs/sdk/schema/index.ts'
@@ -21,9 +22,11 @@ import { FOLD } from './theme/fold-index.ts'
 // (./theme) registers the Vue components the generated pages use — the live MCP console and the qubit-price
 // widget — so the static VitePress site and the live /api/mcp endpoint it is deployed with are one surface.
 const sidebar = readJson(fileURLToPath(new URL('./sidebar.json', import.meta.url)))
-const HOST = 'https://qpu.uuidna.com'
-const NAME = 'Quantum Processing Unit'
-const DESCRIPTION = 'The QPU pages and MCP catalogue, served from the same seeds Lean proves — and the live MCP beside them'
+// the origin, the name and the description are the tree's own: the website the tenants serve, the work the licence names, and the
+// abstract's first sentence, so no copy of them is typed here to drift
+const HOST = WEBSITE_ORIGIN
+const NAME = LICENSE.work
+const DESCRIPTION = PROSE.scriptsDoiRecord_abstractRegister.split(/(?<=\.)\s+/)[0]!
 const MCP = `${HOST}/api/mcp`
 // the domains bound to the Worker are the tenants' hosts, and a call on one of them is free (serveMcp)
 const HOSTS = new Intl.ListFormat('en').format(Object.keys(TENANTS))

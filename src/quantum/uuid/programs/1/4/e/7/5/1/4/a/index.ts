@@ -1,6 +1,7 @@
 // The legal toolbox: a legal and security audit of this MCP through MCP. Phase one gathers the author's claims and plans the calls (forensic,
 // verification, legal facts, licence, prior art, due process, security doors chosen from discovery); phase two reads the answers into verdicts,
 // drift and findings beside the tree's own security checks. Pure; the client fetches. Recomputable facts, not legal advice.
+import { SECRET_NAMES } from '../../../../../../../../1/f/e/f/1/5/d/d/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { defineTool, isObj, createChecks, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
@@ -18,6 +19,7 @@ import { competeProgramNeighbours } from '../../../../../../../../index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
 import type { TheoremTally } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { assertRead } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { TABLE_ESCAPES, escapeTable, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type Claim = { id: string; source: string; text: string }
 type Call = { door: string; host: string; arguments: Record<string, unknown>; purpose: 'forensics' | 'verify' | 'legal' | 'security' | 'due-process' | 'prior-art' | 'licence' }
@@ -98,7 +100,7 @@ const checkLegalSecurity = (texts: Texts): { id: string; passed: boolean; eviden
   check('security:writes-need-a-role', /overrideAccess: false/.test(w) && /qpuEditor|qpuSuperAdmin|ACCESS\.groups|isAdmin/.test(w), PROSE.quantumProcessingToolboxesLegal_s25)
   check('security:tenant-isolation', /multiTenantPlugin/.test(w), PROSE.quantumProcessingToolboxesLegal_s26)
   check('security:webhook-verified-before-write', /stripeAdapter/.test(w) && /webhookSecret/.test(w), PROSE.quantumProcessingToolboxesLegal_s27)
-  check('security:keys-stay-in-the-handler', !/STRIPE_SECRET_KEY|QPU_DATA_KEY|QPU_WRITE_TOKEN|PAYLOAD_SECRET/.test(m), PROSE.quantumProcessingToolboxesLegal_s28)
+  check('security:keys-stay-in-the-handler', !SECRET_NAMES.some((name) => m.includes(name)), PROSE.quantumProcessingToolboxesLegal_s28)
   check('security:secrets-from-env', /process\.env/.test(w), PROSE.quantumProcessingToolboxesLegal_s29)
   check('security:cors-configured', /cors:/.test(w), PROSE.quantumProcessingToolboxesLegal_s30)
   check('security:timeouts-on-outbound', /AbortSignal\.timeout\(/.test(w), PROSE.quantumProcessingToolboxesLegal_s31)
@@ -173,11 +175,11 @@ const auditClaims = (claims: readonly Claim[], given: readonly Answer[], securit
 const getLegalPage = (a: ReturnType<typeof auditClaims>, plan: { agents: string[]; by: string; absent: string[] }, date: string): string => ['---', 'title: Legal', 'order: 56', '---', '', '# The legal and security audit, through MCP', '',
   `> ${(a.legalFacts as { disclaimer?: string } | null)?.disclaimer ?? LICENSE.disclaimer}`, '', proseFill(PROSE.quantumProcessingToolboxesLegal_s34, date, plan.agents.join(', '), plan.by, plan.absent.length ? `; absent: ${plan.absent.join(', ')}` : '', LICENSE.disclaimer), '',
   `## Claims: ${a.claims}; verdicts ${Object.entries(a.verdicts).map(([k, v]) => `${k} ${v}`).join(', ')}; violations ${a.violations}; refusals ${a.refusals}`, '',
-  PROSE.quantumProcessingToolboxesLegal_s35, '|---|---|---|---|---:|---|---|', ...a.findings.map((f) => `| ${f.claim} | ${f.door} | ${f.verdict ?? '—'} | ${f.clean === null ? '—' : f.clean} | ${f.violations} | ${f.receipt ?? '—'} | ${(f.note || f.refusal || '').replace(/\|/g, '\\|')} |`), '',
+  PROSE.quantumProcessingToolboxesLegal_s35, '|---|---|---|---|---:|---|---|', ...a.findings.map((f) => `| ${f.claim} | ${f.door} | ${f.verdict ?? '—'} | ${f.clean === null ? '—' : f.clean} | ${f.violations} | ${f.receipt ?? '—'} | ${(f.note || f.refusal || '').replace(TABLE_ESCAPES, escapeTable)} |`), '',
   '## Rights and drift', '', a.rights ? proseFill(PROSE.quantumProcessingToolboxesLegal_s36, a.rights.holder, a.rights.license, a.rights.licenseAddress, a.rights.imprint, a.rights.receipt, a.drift.length ? `Drift against this tree: ${a.drift.join('; ')}.` : PROSE.quantumProcessingToolboxesLegal_s37) : PROSE.quantumProcessingToolboxesLegal_s38, '',
   '## Licence, prior art, due process', '', proseFill(PROSE.quantumProcessingToolboxesLegal_s39, a.licence ? `${a.licence.scope}, ${a.licence.spdx}, free ${a.licence.free}` : 'not reached', a.priorArt ? proseFill(PROSE.quantumProcessingToolboxesLegal_s40, a.priorArt.exhibits, a.priorArt.missing, a.priorArt.author) : 'not reached', a.dueProcess ? proseFill(PROSE.quantumProcessingToolboxesLegal_s41, a.dueProcess.allGuaranteesSealed, a.dueProcess.docket, a.dueProcess.gaps, a.dueProcess.traitors) : 'not reached'), '',
-  '## Security doors of the unit', '', PROSE.quantumProcessingToolboxesLegal_s42, '|---|---|---:|---|---|', ...a.securityDoors.map((d) => `| ${d.door} | ${d.refusal ? `refused: ${d.refusal}` : d.clean === null ? '—' : d.clean} | ${d.failed ?? '—'} | ${d.receipt ?? '—'} | ${d.honest.replace(/\|/g, '\\|')} |`), '',
-  `## This tree's security checks: ${a.securityPassed} of ${a.securityTotal}`, '', '| Check | Passed | Evidence |', '|---|---|---|', ...a.security.map((c) => `| ${c.id} | ${c.passed ? '✓' : '✗'} | ${c.evidence.replace(/\|/g, '\\|')} |`), ''].join('\n')
+  '## Security doors of the unit', '', PROSE.quantumProcessingToolboxesLegal_s42, '|---|---|---:|---|---|', ...a.securityDoors.map((d) => `| ${d.door} | ${d.refusal ? `refused: ${d.refusal}` : d.clean === null ? '—' : d.clean} | ${d.failed ?? '—'} | ${d.receipt ?? '—'} | ${d.honest.replace(TABLE_ESCAPES, escapeTable)} |`), '',
+  `## This tree's security checks: ${a.securityPassed} of ${a.securityTotal}`, '', '| Check | Passed | Evidence |', '|---|---|---|', ...a.security.map((c) => `| ${c.id} | ${c.passed ? '✓' : '✗'} | ${c.evidence.replace(TABLE_ESCAPES, escapeTable)} |`), ''].join('\n')
 
 /** Ancient law fused into the court: the foundational codes and Roman maxims, each by name (no URL), mapped to the court mechanism this tree
  *  enacts and the theorem that is its law; the earliest attested dates are given. */
@@ -322,7 +324,7 @@ const listPatents = (text: string): { total: number; patents: Patent[] } | { err
   try {
     const j = JSON.parse(text.replace(/^\)\]\}'\n?/, '')) as { results?: { total_num_results?: number; cluster?: { result?: { patent?: Record<string, string> }[] }[] } }
     const r = j.results ?? {}
-    const patents: Patent[] = (r.cluster ?? []).flatMap((c) => c.result ?? []).map((x) => x.patent).filter((p): p is Record<string, string> => !!p).map((p) => { const n = getPatentNumber(p.publication_number ?? ''); return { number: p.publication_number ?? '', title: (p.title ?? '').replace(/<[^>]+>/g, '').trim(), priority: p.priority_date || null, filing: p.filing_date || null, publication: p.publication_date || null, grant: p.grant_date || null, assignee: p.assignee || null, inventor: p.inventor || null, office: n.office, kind: n.kind } })
+    const patents: Patent[] = (r.cluster ?? []).flatMap((c) => c.result ?? []).map((x) => x.patent).filter((p): p is Record<string, string> => !!p).map((p) => { const n = getPatentNumber(p.publication_number ?? ''); return { number: p.publication_number ?? '', title: stripTags(p.title ?? '').trim(), priority: p.priority_date || null, filing: p.filing_date || null, publication: p.publication_date || null, grant: p.grant_date || null, assignee: p.assignee || null, inventor: p.inventor || null, office: n.office, kind: n.kind } })
     return { total: r.total_num_results ?? 0, patents }
   } catch (e) { return { error: (e as Error).message } }
 }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { handle, type Reply } from './index.ts'
+import { handle, ledgerCheck, type Reply } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
@@ -640,4 +640,18 @@ test('the algorithm door\'s QFT and inverse QFT of |x> are the states Cirq\'s ow
       assert.ok(Math.abs(z.re - want.re) < 5e-5 && Math.abs(z.im - want.im) < 5e-5, `${c.transform} n=${c.qubits} x=${c.input} at ${k}: ${amplitude} against ${want.re} ${want.im}`)
     })
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a ledger is read with every aspect exposed: held by the kernel, witnessed by a computation its example proves, or an underclaim carried on, and never called false. */
+test('a ledger is read with every aspect exposed: held by the kernel, witnessed by a computation its example proves, or an underclaim carried on, and never called false', () => {
+  const s = ledgerCheck([{ witness: 'groverSize_eq_two_pow', claimed: 'Kernel Accepted' }, { witness: 'cloningFidelity', claimed: 'Kernel Accepted' }, { witness: 'vqeAnsatz_eq_mul', claimed: 'Kernel Accepted' }, { witness: 'relation_7 / groverSize_eq_two_pow' }, { claimed: 'Repository Source' }, { witness: 'cliffordOrder' }])
+  assert.deepEqual([s.total, s.held, s.witnessed, s.underclaimed], [6, 2, 2, 1])
+  assert.deepEqual(s.rows.map((r) => r.status), ['held', 'witnessed', 'underclaimed', 'held', 'unnamed', 'witnessed'])
+  // a claim of kernel acceptance for a computation is shown as what it is: witnessed through its example's theorem, the name itself no theorem
+  assert.deepEqual([s.rows[1].kernel, s.rows[1].aspects.map((a) => [a.via, a.theorem, a.example])], [false, [['example', 'textbook_no_cloning', 'algorithm-no-cloning']]])
+  // every aspect, not the first: cliffordOrder is witnessed by Eastin-Knill and by its own clay walk
+  assert.deepEqual(s.rows[5].aspects.map((a) => a.example).sort(), ['algorithm-eastin-knill', 'clay-walk-cliffordorder'])
+  // text that merely names a witness binds nothing: the ledger example's own words do not witness vqeAnsatz_eq_mul
+  assert.deepEqual([s.rows[2].aspects, s.rows[2].next?.tool], [[], 'leads'])
+  assert.ok(!s.rows.some((r) => 'misclaimed' in r), 'no row is called false')
 })

@@ -9,12 +9,13 @@ import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { uuid, seal, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, handleOf, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
 import { quantumTermNames } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { callEnvelope, listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { escapeRegExp, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 export type Check = { id: string; passed: boolean; evidence: string; /** milliseconds since the previous check: where the audit's time goes */ ms?: number }
 type Audit = { /** the share this run replayed: index mod n = i (n = 1 is the whole audit) */ shard: { i: number; n: number }; /** example key → the integers its confirmed pass folded to: the next run decides by them */ integers: Record<string, string>; /** how many examples the integers decided and how many the text confirmed */ decided: { bySeal: number; byInteger: number; byText: number; sealed: boolean; theorem: string }; /** the eight slowest checks, with their milliseconds: where the audit's time goes */ slowest: string[]; total: number; passed: number; failed: number; tools: number; examples: number; leads: number; checks: Check[] }
@@ -183,7 +184,15 @@ export const listRemedies = (errors: readonly string[]) => {
 }
 /** The repair of a vulnerable system from the advisories a client reads (npm audit --json, an NVD/CVE feed): a patched version yields its override,
  *  one with no patch a lead, never a false upgrade (textbook_repair_partitions: the repaired and the unrepairable make the advisories). Pure. */
-export const repair = (advisories: readonly { module: string; severity?: string; vulnerable?: string; patched?: string; title?: string; cve?: string; kind?: 'kernel' | 'os' | 'npm' }[]) => {
+// a version inside the range an advisory states: its comparators, joined by spaces or commas, each holding, the versions compared part by part
+const versionParts = (v: string) => v.replace(/^[^\d]*/, '').split(/[.+-]/).map((p) => Number.parseInt(p, 10) || 0)
+const compareVersions = (a: string, b: string) => { const x = versionParts(a), y = versionParts(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? 0) - (y[i] ?? 0); if (d) return Math.sign(d) } return 0 }
+const inRange = (version: string, range: string) => range.replace(/(<=|>=|<|>|=)\s+/g, '$1').split(/[\s,]+/).filter(Boolean).every((c) => { const [, op = '=', at = ''] = /^(<=|>=|<|>|=)?(.+)$/.exec(c) ?? []; const d = compareVersions(version, at); return op === '<' ? d < 0 : op === '<=' ? d <= 0 : op === '>' ? d > 0 : op === '>=' ? d >= 0 : d === 0 })
+/** What the client installed before the patch and after it, and the downtime it measured: each inventory sealed by its content address
+ *  with the advisories it is still exposed to; verified when nothing stays exposed after, uninterrupted only when the measured downtime
+ *  is zero (textbook_exploit_refuses_to_patch: served + downtime = served exactly when downtime = 0). */
+export type RepairInventory = { installed?: Record<string, string>; after?: Record<string, string>; downtime?: number }
+export const repair = (advisories: readonly { module: string; severity?: string; vulnerable?: string; patched?: string; title?: string; cve?: string; kind?: 'kernel' | 'os' | 'npm' }[], inventory: RepairInventory = {}) => {
   const has = (p?: string) => !!p && /\d/.test(p) && !/^\s*<\s*0\.0\.0\s*$/.test(p)
   // a kernel or OS advisory outranks any package one (its compromise is of everything above it) and is live-patched with no reboot;
   // kind infers the kernel from the module name, so a plain NVD/CVE feed still sorts it first
@@ -199,7 +208,11 @@ export const repair = (advisories: readonly { module: string; severity?: string;
   // live: the patched version is verified beside the running one, then cut over by address (textbook_binding_zero_hex_path)
   const sla = { uptime: '100%', downtime: 0, how: PROSE.quantumProcessingAudit_how19 }
   const commands = [...(livepatch.length ? [PROSE.quantumProcessingAudit_s20] : []), ...(Object.keys(overrides).length ? [PROSE.quantumProcessingAudit_s21, 'pnpm install / npm install (the patched version resolves beside the running one)'] : []), ...(fixable.length ? [PROSE.quantumProcessingAudit_s22] : [])]
-  return { phase: 'repair' as const, advisories: advisories.length, fixable: fixable.length, unfixable: leads.length, topPriority, livepatch, overrides, commands, severityCounts, sla, leads, theorems: ['textbook_repair_partitions', 'textbook_repair_live_sla', 'textbook_repair_kernel_top'], says: proseFill(PROSE.quantumProcessingAudit_says23, fixable.length, advisories.length, advisories.length === 1 ? 'y' : 'ies', topPriority.length, leads.length) }
+  const exposed = (versions: Record<string, string>) => advisories.filter((a) => versions[a.module] !== undefined && !!a.vulnerable && inRange(versions[a.module]!, a.vulnerable)).map((a) => a.cve ?? a.module)
+  const sealed = (versions: Record<string, string>) => ({ address: uuid(canonicalText(versions)), exposed: exposed(versions) })
+  const before = inventory.installed ? sealed(inventory.installed) : null, after = inventory.after ? sealed(inventory.after) : null
+  const patch = before || after ? { before, after, closed: before && after ? before.exposed.filter((x) => !after.exposed.includes(x)) : [], open: after?.exposed ?? before?.exposed ?? [], verified: after ? after.exposed.length === 0 : null, downtime: inventory.downtime ?? null, uninterrupted: inventory.downtime === undefined ? null : inventory.downtime === 0, theorem: 'textbook_exploit_refuses_to_patch' } : null
+  return { phase: 'repair' as const, advisories: advisories.length, patch, fixable: fixable.length, unfixable: leads.length, topPriority, livepatch, overrides, commands, severityCounts, sla, leads, theorems: ['textbook_repair_partitions', 'textbook_repair_live_sla', 'textbook_repair_kernel_top'], says: proseFill(PROSE.quantumProcessingAudit_says23, fixable.length, advisories.length, advisories.length === 1 ? 'y' : 'ies', topPriority.length, leads.length) }
 }
 /** The fallbacks: correction and handling fall back to each other (σ∘σ = id), and every adapter names the one it falls back to. */
 export const FALLBACKS = TABLES.FALLBACKS as readonly { failure: string; correction: string; handling: string; involution: string }[]
@@ -309,7 +322,7 @@ const checkAccessibility = (html: string): string[] => {
   const unheaded = tables.filter((t) => !/<th\b/i.test(t)).length
   if (unheaded) misses.push(`${unheaded} table(s) without a header cell`)
   const links: string[] = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? []
-  const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && a.replace(/<[^>]*>/g, '').trim() === '').length
+  const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && stripTags(a).trim() === '').length
   if (wordless) misses.push(`${wordless} link(s) without words`)
   if (!/<h[1-6]\b|role="heading"/i.test(html)) misses.push('no heading to land on')
   return misses
@@ -415,7 +428,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
       const at = importAt(i)
       if (f.code === '6192' && at === i) { const end = statementEnd(lines.map((x) => x ?? ''), i); for (let k = i; k <= end; k++) lines[k] = null; fixed++; continue }
       if (f.name && at >= 0) {
-        const n = f.name.replace(/[$]/g, '\\$'), next = l.replace(new RegExp(`\\b(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*,\\s*`), '').replace(new RegExp(`\\s*,\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\b`), '')
+        const n = escapeRegExp(f.name), next = l.replace(new RegExp(`\\b(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*,\\s*`), '').replace(new RegExp(`\\s*,\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\b`), '')
         const only = new RegExp(`^import\\s*(?:type\\s+)?\\{\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*\\}\\s*from`).test(l)
         if (only) { lines[i] = null; fixed++ } else if (next !== l) { lines[i] = /^import\s*\{\s*\}\s*from/.test(next) ? null : next; fixed++ }
         continue

@@ -9,9 +9,13 @@ import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { TOOLBOXES } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
-import { HARDWARE_MARK, above, deviceVerifies, hardware, htmlWithDevice, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
+import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
 import { RECEIPT_DEVICE } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
 import type { Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
+import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
+
+// the literature OpenAlex matched to the theorems, each work once, from the committed claims search
+const literature = [...new Map(CLAIMS.flatMap((c) => c.candidates).filter((w) => w.doi).map((w) => [w.doi, w] as const)).values()].sort((a, b) => a.doi.localeCompare(b.doi))
 
 // every copy with a device receipt below its mark: this build's when writing, the committed one when checking
 const copiesOf = (device: Json): readonly [string, string][] => {
@@ -28,6 +32,8 @@ const copiesOf = (device: Json): readonly [string, string][] => {
     notes: [
       `receipt ${receipt.uuid}`, `sha256 ${receipt.sha256}`, `merge ${receipt.merge.uuid}`, `root ${receipt.merge.root}`, `rfc ${receipt.merge.rfc}`,
       ...receipt.parts.map((p) => `part ${p.kind} ${p.uuid}`), `verify ${JSON.stringify({ uuid: receipt.uuid, content: 'text' })}`, `mcp ${receipt.mcp}`,
+      // every theorem the author claims, its precedence holding: the theorem, the dated record it rests on, and its date
+      ...claimed.map((c) => { const p = c.precedence as { record?: string; date?: string }; return `claim ${c.theorem} ${p.record ?? ''} ${p.date ?? ''}` }),
       HARDWARE_MARK, `hardware ${deviceUuid}`, `hardware.sha256 ${deviceSha256}`,
     ].join('\n'),
     // what a search for the work asks for, then the toolboxes it is served by
@@ -37,7 +43,16 @@ const copiesOf = (device: Json): readonly [string, string][] => {
       { identifier: UNIT_CONCEPT_DOI, relation: 'isVersionOf', scheme: 'doi' },
       ...PRECEDENCE.filter((p) => p.doi !== UNIT_CONCEPT_DOI).map((p) => ({ identifier: p.doi, relation: 'references', scheme: 'doi' })),
       { identifier: `https://github.com/${RELEASE_REPOSITORY}`, relation: 'isSupplementTo', scheme: 'url' },
+      // the literature OpenAlex matched to the theorems by meaning: works the record is compared with, referenced (DataCite References),
+      // not cited, since no theorem's literature is recognised as its source
+      ...literature.map((w) => ({ identifier: w.doi, relation: 'references', scheme: 'doi', resource_type: 'publication' })),
     ],
+    // the same works as ISO 690 references: the author's dated records first, whose dates are the precedence, then the matched literature
+    references: [
+      ...PRECEDENCE.map((p) => `${LICENSE.author} (${p.year}). ${p.title}. Zenodo. https://doi.org/${p.doi}`),
+      ...literature.map((w) => `${w.title} (${w.date.slice(0, 4)}). https://doi.org/${w.doi}`),
+    ],
+    language: 'eng',
   }
   // the receipt as the server reads it at run time, so initialize welcomes every client with the same receipt and serves the text it addresses
   const runtime = [

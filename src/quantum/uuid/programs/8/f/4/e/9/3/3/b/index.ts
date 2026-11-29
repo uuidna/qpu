@@ -2,6 +2,7 @@
 // read into doors that join this catalogue (the same door reading discovery uses), and a foreign door is served by one
 // request the client fetches, the answer read back whether JSON or an event stream. Outward, this catalogue is expressed as
 // the registration any MCP client mounts (tools/list as every client receives it, the mcpServers fragment). Pure: no fetch.
+import { hostIs, urlsIn } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ADAPTED_CONNECTORS, QPU_CONNECTOR, WEBSITE_CLIENT, WEBSITE_ROUTES, llmTools } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -63,7 +64,7 @@ const quantumConnector = (asked?: string) => {
   return { phase: 'connector' as const, name: 'qpu' as const, plugin: 'qpuMcpPlugin' as const, url: WEBSITE_CLIENT, routes: WEBSITE_ROUTES, outbound: 0 as const, waited: false as const, slower: false as const, one, models, connectors, any: restMount('any', 'any'), says: PROSE.quantumProcessingToolboxesExtension_says2 }
 }
 
-const mapOutward = (ctx: Context, at: string, statement?: string) => { const tools = mine(ctx); return { ...(statement ? { scoped: balanceDoors(ctx, at, statement) } : {}), tools, routes: WEBSITE_ROUTES, mcpServers: { qpu: { url: WEBSITE_CLIENT, transport: 'http', routes: WEBSITE_ROUTES.length, toolboxes: [...new Set(tools.map((t) => t._meta?.toolbox ?? 'none'))], server: 'payload-rbac' as const, one: true as const, first: true as const, managedBy: 'payload-mcp' as const, asked: 'QPU_RBAC_MCP' as const, tool: 'payload' as const } }, claude: { endpoint: CLAUDE_API.messages, betas: [CLAUDE_API.mcpConnector.beta], model: CLAUDE_API.model, mcp_servers: [{ type: 'url', url: WEBSITE_CLIENT, name: 'qpu' }], tools: [{ type: 'mcp_toolset', mcp_server_name: 'qpu' }, ...llmTools()], auth: proseFill(PROSE.quantumProcessingToolboxesExtension_auth3, CLAUDE_API.key, CLAUDE_API.version), note: PROSE.quantumProcessingToolboxesExtension_note4 }, connector: quantumConnector(), note: PROSE.quantumProcessingToolboxesExtension_note5 } }
+const mapOutward = (ctx: Context, at: string, statement?: string) => { const tools = mine(ctx); return { ...(statement ? { scoped: balanceDoors(ctx, at, statement) } : {}), tools, routes: WEBSITE_ROUTES, mcpServers: { qpu: { url: WEBSITE_CLIENT, transport: 'http', routes: WEBSITE_ROUTES.length, toolboxes: [...new Set(tools.map((t) => t._meta?.toolbox ?? 'none'))], server: 'payload-rbac' as const, one: true as const, first: true as const, managedBy: 'payload-mcp' as const } }, claude: { endpoint: CLAUDE_API.messages, betas: [CLAUDE_API.mcpConnector.beta], model: CLAUDE_API.model, mcp_servers: [{ type: 'url', url: WEBSITE_CLIENT, name: 'qpu' }], tools: [{ type: 'mcp_toolset', mcp_server_name: 'qpu' }, ...llmTools()], auth: proseFill(PROSE.quantumProcessingToolboxesExtension_auth3, CLAUDE_API.key, CLAUDE_API.version), note: PROSE.quantumProcessingToolboxesExtension_note4 }, connector: quantumConnector(), note: PROSE.quantumProcessingToolboxesExtension_note5 } }
 
 /** The Cursor TypeScript SDK (https://cursor.com/docs/sdk/typescript, read 2026-11-03): Agent.create sells this catalogue by mounting it as an HTTP MCP server. The key is named, never valued; the tree plans the module and never runs it. */
 const CURSOR_SDK = { docs: 'https://cursor.com/docs/sdk/typescript', read: '2026-11-03', package: '@cursor/sdk', install: 'npm install @cursor/sdk', key: 'CURSOR_API_KEY', model: 'composer-2.5', node: '>=22.13' } as const
@@ -160,7 +161,7 @@ const extend = defineTool('extension', {
       if (!name || !url.startsWith('https://')) throw new Error(PROSE.quantumProcessingToolboxesExtension_s23)
       const host = urlHost(url), held = Array.isArray(i.held) ? (i.held as { url?: unknown }[]).map((h) => String(h?.url ?? '')) : []
       const duplicate = held.includes(url), auth = i.auth === 'bearer' ? 'bearer' as const : 'none' as const
-      const token = auth === 'bearer' ? `QPU_MCP_TOKEN_${host.toUpperCase().replace(/[.-]/g, '_')}` : null
+      const token = auth === 'bearer' ? 'key' : null
       const row = { name, url, auth, token }
       const then = { id: `extend:${host}`, method: 'POST' as const, url, accept: PROSE.quantumProcessingToolboxesExtension_accept24, ...(token ? { headers: { authorization: `Bearer <${token}>` } } : {}), body: rpcBody('tools/list') }
       return { phase: 'install' as const, host, row, duplicate, rows: held.length + (duplicate ? 0 : 1), write: duplicate ? null : { collection: 'tenants', field: 'mcps', push: row }, then, theorem: 'textbook_mcp_install_rows', says: duplicate ? proseFill(PROSE.quantumProcessingToolboxesExtension_s25, host) : proseFill(PROSE.quantumProcessingToolboxesExtension_s26, host) } as never
@@ -304,12 +305,12 @@ export const EXTENSION: Toolbox = {
       check('extension:stream-list', stream.inward === 1 && stream.doors[0].as === inward.doors[0].as, PROSE.quantumProcessingToolboxesExtension_s69)
       const out = run({ direction: 'out' })
       const own = mine(ctx)
-      check('extension:outward', out.outward.tools.length === own.length && own.every((t) => t.inputSchema) && out.one === true && out.merged.server === 'payload-rbac' && out.outward.mcpServers.qpu.first === true && out.outward.mcpServers.qpu.server === 'payload-rbac' && out.outward.mcpServers.qpu.asked === 'QPU_RBAC_MCP', proseFill(PROSE.quantumProcessingToolboxesExtension_s70, out.outward.tools.length))
+      check('extension:outward', out.outward.tools.length === own.length && own.every((t) => t.inputSchema) && out.one === true && out.merged.server === 'payload-rbac' && out.outward.mcpServers.qpu.first === true && out.outward.mcpServers.qpu.server === 'payload-rbac', proseFill(PROSE.quantumProcessingToolboxesExtension_s70, out.outward.tools.length))
       check('extension:claude-mounts-both-halves', out.outward.claude.mcp_servers.length === 1 && out.outward.claude.mcp_servers[0].url === WEBSITE_CLIENT && out.outward.claude.tools[0].mcp_server_name === out.outward.claude.mcp_servers[0].name && out.outward.claude.tools.some((tool: { name?: string }) => tool.name === 'find_pages') && out.outward.claude.betas.includes('mcp-client-2025-11-20') && !JSON.stringify(out.outward.claude).includes('sk-ant'), PROSE.quantumProcessingToolboxesExtension_s71)
       const self = run({ direction: 'in', host: QPU_MCP, tools: out.outward.tools })
       check('extension:identity', self.inward === own.length && self.doors.every((d: Door & { as: string }) => own.some((t) => `qpu.uuidna.com:${t.name}` === d.as)), PROSE.quantumProcessingToolboxesExtension_s72)
       const served = run({ host: CLOUDFLARE_DOCS_MCP, call: { tool: 'search_cloudflare_documentation', arguments: { query: 'q' } }, answer: STREAM_FIXTURE })
-      check('extension:served', served.ok && String(served.result).includes('developers.cloudflare.com'), PROSE.quantumProcessingToolboxesExtension_s73)
+      check('extension:served', served.ok && urlsIn(String(served.result)).some((u) => hostIs(u, 'developers.cloudflare.com')), PROSE.quantumProcessingToolboxesExtension_s73)
       const refused = run({ host: 'https://x/mcp', call: { tool: 't' }, answer: JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'unknown tool' } }) })
       check('extension:refusal', !refused.ok && refused.error === 'unknown tool', PROSE.quantumProcessingToolboxesExtension_s74)
       const request = run({ direction: 'in', host: 'https://bindings.mcp.cloudflare.com/mcp' })

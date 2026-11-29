@@ -9,6 +9,7 @@ import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/ind
 import type { quantumCapacity } from '../../../../../../../8/7/0/6/d/2/8/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { decodeEntities, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 /** The ISO dimensions this tree names, as Lean lists them in Qpu.General.Iso. Quantum purity is gated on each of them. */
 export { ISO_DIMENSIONS }
@@ -133,7 +134,7 @@ export const orcidCheckValid = (raw: string): boolean => {
   return digits[15] === (expected === 10 ? 'X' : String(expected))
 }
 
-export type IsoBlock = { kind: 'h1' | 'h2' | 'h3' | 'p' | 'code' | 'table'; text?: string; head?: string[]; rows?: string[][] }
+export type IsoBlock = { kind: 'h1' | 'h2' | 'h3' | 'p' | 'code' | 'table' | 'details'; text?: string; head?: string[]; rows?: string[][]; /** a details block's folded content, its text the summary */ blocks?: IsoBlock[] }
 
 /** Canonical ISO/IEC/IEEE 15289:2019 document sections shared by README, Zenodo and disclosure generators. */
 export const isoDocument = (o: {
@@ -266,9 +267,10 @@ const isoKey = (dimension: string) => dimension.replace(/\s*\(.*$/, '').trim()
 const isoYear = (reference: string) => { const at = reference.lastIndexOf(':'); const digits = reference.slice(at + 1, at + 5); return /^\d{4}$/.test(digits) ? Number(digits) : 0 }
 const isoCurrent = (stage: number) => stage >= 6060 && stage < 9500
 const fileOnPage = (text: string): string | null => {
-  const href = text.match(/href=["']([^"']*iso_deliverables_metadata[^"']*\.jsonl)["']/)
-  if (!href?.[1]) return null
-  try { return new URL(href[1], ISO_OPEN_DATA).href } catch { return null }
+  // every href read once, then the one naming the deliverables metadata file: no pattern scans a value twice
+  const href = [...text.matchAll(/href=["']([^"']*)["']/g)].map((m) => m[1]!).find((h) => h.includes('iso_deliverables_metadata') && h.endsWith('.jsonl'))
+  if (!href) return null
+  try { return new URL(href, ISO_OPEN_DATA).href } catch { return null }
 }
 
 
@@ -291,7 +293,7 @@ export const isoResearch = () => ({
 })
 
 const isoPlain = (value: unknown): string => {
-  if (typeof value === 'string') return value.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim()
+  if (typeof value === 'string') return decodeEntities(stripTags(value, ' ')).replace(/\s+/g, ' ').trim()
   if (value && typeof value === 'object') { const row = value as { en?: unknown; text?: unknown }; if ('en' in row) return isoPlain(row.en); if (typeof row.text === 'string') return isoPlain(row.text) }
   return ''
 }

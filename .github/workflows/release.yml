@@ -21,6 +21,8 @@ on:
 permissions:
   contents: write
   actions: read
+  # npm's trusted publishing: the registry trusts this workflow's OIDC token, so no npm token is stored anywhere
+  id-token: write
 concurrency:
   group: release
   cancel-in-progress: false
@@ -53,9 +55,10 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 26
+          registry-url: https://registry.npmjs.org
       # stable is the capacity utilised in full and no entropy (repository { stable }): the runner lists the tracked sources, the door measures
       # them with the audit door's entropy, and a tree that is not stable is not released
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.34.9
       - run: pnpm install --frozen-lockfile
@@ -82,3 +85,13 @@ jobs:
         run: |
           jq -r .description .zenodo.json > "$RUNNER_TEMP/notes.html"
           gh release create "${{ steps.next.outputs.tag }}" --target "$GITHUB_SHA" --title "${{ steps.next.outputs.tag }}" --notes-file "$RUNNER_TEMP/notes.html"
+      # the same tag on npm, with provenance: published by npm's trusted publishing (the package's trusted publisher names this repository and
+      # this workflow). A package marked private, or a registry that does not trust this workflow, fails the step and says which.
+      - name: the package on npm
+        if: steps.next.outputs.tag != ''
+        working-directory: src/quantum
+        run: |
+          if [ "$(node -p "require('./package.json').private === true")" = "true" ]; then echo "::error::src/quantum/package.json is marked private: npm publishes no private package"; exit 1; fi
+          npm publish --provenance --access public || { echo "::error::npm refused the publish: the package's trusted publisher on npmjs.com must name uuidna/qpu and release.yml"; exit 1; }
+          # the registry answers the version it now holds: the publish is verified, not assumed
+          npm view "$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")" version

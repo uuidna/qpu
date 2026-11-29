@@ -37,7 +37,7 @@ export const planSources = (c: SourceContext): SourceRequest[] => {
   const repo = c.repository.replace(/\.git$/, '').replace(/^https:\/\/github\.com\//, '')
   const terms = [...new Set([c.owner, c.package.replace(/^@/, '').replace('/', ' '), repo.split('/')[1] ?? ''].filter(Boolean))]
   return [
-    req('npm-package', 'immutable', c.package, `https://registry.npmjs.org/${c.package.replace('/', '%2f')}`),
+    req('npm-package', 'immutable', c.package, `https://registry.npmjs.org/${c.package.replaceAll('/', '%2f')}`),
     req('swh-visits', 'immutable', repo, `https://archive.softwareheritage.org/api/1/origin/${c.repository.replace(/\.git$/, '')}/visits/?per_page=1000`),
     ...c.hosts.map((h) => req('wayback', 'immutable', h, `https://archive.org/wayback/available?url=${encodeURIComponent(h)}`)),
     ...PRECEDENCE.map((p) => req('datacite', 'immutable', p.doi, `https://api.datacite.org/dois/${p.doi}`)),

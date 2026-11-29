@@ -37,7 +37,7 @@ def wranglerText : String :=
   (obj [ ("$schema", "node_modules/wrangler/config-schema.json"), ("main", "src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts"), ("name", "qpu")
        , ("compatibility_date", "2025-08-15"), ("compatibility_flags", strs ["nodejs_compat", "global_fetch_strictly_public"])
        , ("routes", Json.arr (tenants.map fun (host, _) => obj [("pattern", host), ("custom_domain", true)]).toArray)
-       , ("assets", obj [("directory", "site/.vitepress/dist"), ("binding", "ASSETS"), ("run_worker_first", strs workerRoutes)])
+       , ("assets", obj [("directory", "docs/.vitepress/dist"), ("binding", "ASSETS"), ("run_worker_first", strs workerRoutes)])
        , ("migrations", Json.arr #[ obj [("tag", "v1"), ("new_sqlite_classes", strs ["DocketObject"])], obj [("tag", "v2"), ("deleted_classes", strs ["DocketObject"])]
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
@@ -51,8 +51,11 @@ def wranglerText : String :=
     tool and prints the decision. -/
 def agentSettingsText : String :=
   let obj := Json.mkObj
-  let hook (workflow : String) : Json := Json.arr #[obj [("matcher", Json.str ("|".intercalate (agentWriteTools ++ agentSpawnTools))), ("hooks", Json.arr #[obj [("type", Json.str "command"), ("command", Json.str s!"node \"$CLAUDE_PROJECT_DIR/src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts\" hook {workflow}")]])]]
-  (obj [("hooks", obj (agentEvents.map fun (workflow, event) => (event, hook workflow)))]).pretty ++ "\n"
+  let run (workflow : String) : Json := Json.arr #[obj [("type", Json.str "command"), ("command", Json.str s!"node \"$CLAUDE_PROJECT_DIR/src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts\" hook {workflow}")]]
+  -- a tool event is matched by the tools it names; every other event (a session starting) runs its workflow whole
+  let hook (workflow event : String) : Json :=
+    Json.arr #[obj ((if event == "PreToolUse" then [("matcher", Json.str ("|".intercalate (agentWriteTools ++ agentSpawnTools ++ agentShellTools)))] else []) ++ [("hooks", run workflow)])]
+  (obj [("hooks", obj (agentEvents.map fun (workflow, event) => (event, hook workflow event)))]).pretty ++ "\n"
 
 /-- Where the rendered index is written. -/
 def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
@@ -101,6 +104,8 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const AGENT_WRITE_TOOLS = {strings agentWriteTools} as const"
     , "/** The harness tools that spawn agents, from Config.agentSpawnTools. */"
     , s!"export const AGENT_SPAWN_TOOLS = {strings agentSpawnTools} as const"
+    , "/** The harness tool that runs a shell command, from Config.agentShellTools. */"
+    , s!"export const AGENT_SHELL_TOOLS = {strings agentShellTools} as const"
     , "/** The rules of an agent hook that ask the owner instead of refusing, from Config.agentConfirmRules. */"
     , s!"export const AGENT_CONFIRM_RULES = {strings agentConfirmRules} as const"
     , "/** The groups of a UUID as it is written, from Advantage.uuidGroups: the hexadecimal digits between its dashes. */"

@@ -103,7 +103,7 @@ theorem password_hash_fits :
     passwordHashIterations ≤ workerHashLimit ∧ workerHashLimit < passwordHashChoices.foldl max 0 := by decide
 
 /-- The workflows the repository tool serves: the points at which the tree checks itself. -/
-def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool"]
+def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool", "session-start"]
 
 /-- The workflows git itself starts. The others are started by CI and by the deploy. -/
 def gitHooks : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg"]
@@ -122,7 +122,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def agentEvents : List (String × String) := [("pre-tool", "PreToolUse")]
+def agentEvents : List (String × String) := [("pre-tool", "PreToolUse"), ("session-start", "SessionStart")]
 
 -- The harness tools that write a file. In the tree a file changes only through the machine door's patch, and
 -- nothing is written outside a repository.
@@ -149,6 +149,18 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def agentSpawnTools : List String := ["Agent", "Task", "Workflow"]
+
+-- The harness tool that runs a shell command; the agent hook refuses one that skips or tampers with a gate.
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def agentShellTools : List String := ["Bash"]
 
 -- The rules of an agent hook that ask the owner instead of refusing.
 /-- The list whose first element is `head`, where `tail` is the rest of the list.

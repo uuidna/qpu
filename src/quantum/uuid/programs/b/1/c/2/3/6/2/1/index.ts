@@ -497,14 +497,112 @@ export const writeInteger = (n: bigint): number | string => (n <= BigInt(Number.
 const gcdBig = (x: bigint, y: bigint): bigint => { while (y) [x, y] = [y, x % y]; return x }
 /** The integer square root ⌊√n⌋ over BigInt, by Newton's descent: exact at any size, the pivot the reflect-shift begins from. */
 export const sqrtBig = (n: bigint): bigint => { if (n < 2n) return n; let x = 1n << BigInt((n.toString(2).length >> 1) + 1), y = (x + n / x) >> 1n; while (y < x) { x = y; y = (x + n / x) >> 1n } return x }
-const SMALL_PRIMES = (() => { const s: number[] = []; for (let n = 2; n < 1 << 16; n++) if (s.every((p) => p * p > n || n % p)) s.push(n); return s })()
+// the primes below 2^16 by the sieve of Eratosthenes: the same list trial division gives, in linear time, so loading it costs a Worker no startup
+const SMALL_PRIMES = (() => { const n = 1 << 16, composite = new Uint8Array(n), s: number[] = []; for (let i = 2; i < n; i++) { if (composite[i]) continue; s.push(i); for (let j = i * i; j < n; j += i) composite[j] = 1 } return s })()
 /** Miller–Rabin over the first `rounds` primes as bases: certain below 3.3·10^24 (the first thirteen bases decide it), probable above it. */
 export const testPrimality = (n: bigint, rounds = 24): { prime: boolean; certain: boolean } => {
   if (n < 2n) return { prime: false, certain: true }
   for (const p of SMALL_PRIMES) { const q = BigInt(p); if (n === q) return { prime: true, certain: true }; if (n % q === 0n) return { prime: false, certain: true } }
   let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++ }
   for (const p of SMALL_PRIMES.slice(0, rounds)) { let x = powMod(BigInt(p), d, n), i = 1; if (x === 1n || x === n - 1n) continue; for (; i < s; i++) { x = (x * x) % n; if (x === n - 1n) break } if (i === s) return { prime: false, certain: true } }
+  // a Mersenne number 2^p − 1 is decided for certain by Lucas–Lehmer, whatever its size
+  const mersenne = lucasLehmer(n)
+  if (mersenne !== null) return { prime: mersenne, certain: true }
   return { prime: true, certain: n < 3317044064679887385961981n }
+}
+/** Lucas–Lehmer: for an odd prime p, the Mersenne number M = 2^p − 1 is prime exactly when s_{p−2} ≡ 0 (mod M), with s_0 = 4 and
+ *  s_{k+1} = s_k² − 2. Deterministic; each step is one squaring reduced by the shape of M (x mod M = (x & M) + (x >> p)). Null when n is
+ *  not 2^p − 1 for an odd prime p. */
+export const lucasLehmer = (n: bigint): boolean | null => {
+  if (n < 7n || (n & (n + 1n)) !== 0n) return null
+  const p = n.toString(2).length
+  if (!SMALL_PRIMES.includes(p) && !(p > SMALL_PRIMES[SMALL_PRIMES.length - 1]! && testPrimality(BigInt(p)).prime)) return null
+  const P = BigInt(p), mod = (x: bigint) => { while (x > n) x = (x & n) + (x >> P); return x === n ? 0n : x }
+  let s4 = 4n
+  for (let i = 0; i < p - 2; i++) s4 = mod(s4 * s4 + n - 2n)
+  return s4 === 0n
+}
+/** Pollard's p − 1, resumable: a = a^k (mod n) for every k from the state's k to `bound`, so a ≡ base^(bound!) and a prime p of n with
+ *  p − 1 dividing bound! shows in gcd(a − 1, n). Returns a factor, or the state to continue from with a higher bound; never a guess. */
+export const pollardPm1 = (n: bigint, bound: bigint, state: { k: bigint; a: bigint } = { k: 1n, a: 2n }) => {
+  let { k, a } = state
+  for (; k < bound; ) {
+    const stop = k + 1024n < bound ? k + 1024n : bound
+    for (k = k + 1n; k <= stop; k++) a = powMod(a, k, n)
+    k = stop
+    const g = gcdBig(a - 1n, n)
+    if (g === n) return { factor: null, state: { k, a }, exhausted: true as const }
+    if (g > 1n) return { factor: g, state: { k, a }, exhausted: false as const }
+  }
+  return { factor: null, state: { k, a }, exhausted: false as const }
+}
+/** Lenstra's elliptic-curve method, stage one, resumable: on the curve y² = x³ + a·x + b (mod n) through the point (x, y), the point is
+ *  multiplied by every k from the state's k to `bound`; an inverse that does not exist mod n is a factor of n (gcd of the denominator and n).
+ *  A curve spent at the bound moves to the next (a + 1, the point (2, 3) again), so curve after curve is tried, each a fresh group order.
+ *  Returns a factor, or the state (curve, k, point) to continue from; never a guess. */
+export const ecm = (n: bigint, bound: bigint, curves = 1n, state: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } = { a: 1n, k: 1n, x: 2n, y: 3n, tried: 0n }) => {
+  const mod = (v: bigint) => ((v % n) + n) % n
+  const inv = (v: bigint): { inverse: bigint } | { factor: bigint } => { let [r0, r1, s0, s1] = [mod(v), n, 1n, 0n]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] } return r0 === 1n ? { inverse: mod(s0) } : { factor: r0 } }
+  type Pt = { x: bigint; y: bigint } | null
+  let { a, k, x, y, tried } = state
+  const add = (p: Pt, q: Pt): { point: Pt } | { factor: bigint } => {
+    if (!p) return { point: q }; if (!q) return { point: p }
+    if (p.x === q.x && mod(p.y + q.y) === 0n) return { point: null }
+    const num = p.x === q.x ? mod(3n * p.x * p.x + a) : mod(q.y - p.y), den = p.x === q.x ? mod(2n * p.y) : mod(q.x - p.x)
+    const i = inv(den); if ('factor' in i) return { factor: i.factor }
+    const l = mod(num * i.inverse), x3 = mod(l * l - p.x - q.x)
+    return { point: { x: x3, y: mod(l * (p.x - x3) - p.y) } }
+  }
+  const mul = (m: bigint, p: Pt): { point: Pt } | { factor: bigint } => { let r: Pt = null, q = p; while (m > 0n) { if (m & 1n) { const s = add(r, q); if ('factor' in s) return s; r = s.point } m >>= 1n; if (m) { const d = add(q, q); if ('factor' in d) return d; q = d.point } } return { point: r } }
+  for (; tried < curves; ) {
+    let pt: Pt = { x, y }
+    for (; k < bound && pt; ) {
+      k += 1n
+      const r = mul(k, pt)
+      if ('factor' in r) { if (r.factor > 1n && r.factor < n) return { factor: r.factor, state: { a, k, x: pt.x, y: pt.y, tried } }; pt = null; break }
+      pt = r.point
+    }
+    if (pt && k < bound) { x = pt.x; y = pt.y; continue }
+    tried += 1n; a += 1n; k = 1n; x = 2n; y = 3n
+    if (pt && tried >= curves) return { factor: null, state: { a, k, x, y, tried } }
+  }
+  return { factor: null, state: { a, k, x, y, tried } }
+}
+type Pm1State = { k: bigint; a: bigint }
+type RhoState = { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }
+/** Every part a search left, carried further before an answer is given: each part is tried by Pollard's rho, then by p − 1, a split part
+ *  tried again until every piece is prime or no method splits it. What is left carries the state each method reached, to continue from. */
+export const deepen = (parts: readonly bigint[], budget = 1n << 14n) => {
+  const factors: bigint[] = [], left: { part: bigint; rho: RhoState; pm1: Pm1State; ecm: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } }[] = [], open = [...parts]
+  while (open.length) {
+    const m = open.pop()!
+    if (m < 2n) continue
+    if (testPrimality(m).prime) { factors.push(m); continue }
+    const rho = pollardRho(m, budget)
+    if (rho.factor) { open.push(rho.factor, m / rho.factor); continue }
+    const pm1 = pollardPm1(m, budget)
+    if (pm1.factor) { open.push(pm1.factor, m / pm1.factor); continue }
+    const curves = ecm(m, budget >> 6n, 4n)
+    if (curves.factor) { open.push(curves.factor, m / curves.factor); continue }
+    left.push({ part: m, rho: rho.state, pm1: pm1.state, ecm: curves.state })
+  }
+  return { factors: factors.sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)), left }
+}
+/** Pollard's rho with Brent's cycle detection, resumable: x ↦ x² + c (mod n), the differences multiplied and checked by gcd every 128
+ *  steps. Returns a factor, or the state (x, y, c, product, steps) to continue for more steps; a cycle with no factor moves to c + 1. */
+export const pollardRho = (n: bigint, steps: bigint, state: { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint } = { x: 2n, y: 2n, c: 1n, q: 1n, done: 0n }) => {
+  if (n % 2n === 0n) return { factor: 2n, state }
+  let { x, y, c, q, done } = state
+  const f = (v: bigint) => (v * v + c) % n
+  for (let s = 0n; s < steps; s++) {
+    x = f(x); y = f(f(y)); q = (q * (x > y ? x - y : y - x)) % n; done++
+    if (done % 128n === 0n || s === steps - 1n) {
+      const g = gcdBig(q, n)
+      if (g > 1n && g < n) return { factor: g, state: { x, y, c, q: 1n, done } }
+      if (g === n) { c += 1n; x = 2n; y = 2n; q = 1n }
+    }
+  }
+  return { factor: null, state: { x, y, c, q, done } }
 }
 /** One factor by the σ-involution reflection (computed, never declined): a centre a runs from ⌈√N⌉ up; when a² − N is a square b², p = a − b, q = a + b = σ_{2a}(p),
  *  N = (a − b)(a + b) checked. Searches `reflections` centres from `from`, unbounded and resumable from `reached`; the σ_N form on a root of unity is shorReduction. */

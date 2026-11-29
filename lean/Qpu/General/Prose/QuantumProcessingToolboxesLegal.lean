@@ -131,7 +131,7 @@ def quantumProcessingToolboxesLegal_s124 : String := "server only: claims from f
 def quantumProcessingToolboxesLegal_s125 : String := "client → server: the texts come from the tree, the answers from the doors"
 def quantumProcessingToolboxesLegal_s126 : String := "toolbox → toolbox: the doors come from discovery; the claims include every perspective lead; the licence module is the measure of drift"
 def quantumProcessingToolboxesLegal_s127 : String := "all pass on the fixture sources"
-def quantumProcessingToolboxesLegal_mcp128 : String := "const k = process.env.QPU_DATA_KEY"
+def quantumProcessingToolboxesLegal_mcp128 : String := "const k = process.env.PAYLOAD_SECRET"
 def quantumProcessingToolboxesLegal_s129 : String := "every planted vulnerability is caught: a live key literal, a secret in the handler, overrideAccess:true, no multi-tenant plugin, no webhook secret, an unbounded outbound fetch, and a hand-rolled token comparison"
 def quantumProcessingToolboxesLegal_s130 : String := "⟦0⟧ calls for ⟦1⟧ claims through ⟦2⟧ doors"
 def quantumProcessingToolboxesLegal_s131 : String := "the operator's list is used as given; an absent door is named, not guessed"

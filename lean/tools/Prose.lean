@@ -13,7 +13,7 @@ reads a sentence from that index and types none of its own. `⟦n⟧` in a sente
 
 Run from the repository root: `lake env lean lean/tools/Prose.lean`.
 The index is written to `.lake/build/prose-index.ts`; `lake run index` installs it and `lake run check` compares it.
-The same sentences are written for the site: `site/prose/` and `site/public/prose.json`. -/
+The same sentences are written for the site: `docs/prose/` and `docs/public/prose.json`. -/
 
 open Lean Meta
 
@@ -51,7 +51,7 @@ def proseOut : System.FilePath := ".lake" / "build" / "prose-index.ts"
   let unitOf := fun (key : String) =>
     let stem := "_".intercalate ((key.splitOn "_").dropLast)
     String.ofList (match stem.toList with | [] => [] | first :: rest => first.toUpper :: rest)
-  let site : System.FilePath := "site"
+  let site : System.FilePath := "docs"
   IO.FS.createDirAll (site / "prose")
   IO.FS.createDirAll (site / "public")
   let entries := sorted.toList.map fun (key, text) =>

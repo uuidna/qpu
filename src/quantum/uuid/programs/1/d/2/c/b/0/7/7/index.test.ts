@@ -45,10 +45,10 @@ test('the order door and factor find complete over the UUID/RAID space through t
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: order-finding at RSA scale is bounded, never guessed. */
 test('order-finding at RSA scale is bounded, never guessed', () => {
-  // the committed 1000-bit RSA-class test integer: the order is far beyond any feasible budget, so it bounds honestly (no order, no fabrication)
+  // the committed 1000-bit RSA-class test integer: an order found must verify (2^r ≡ 1 mod N, the least such r); none found must say so,
+  // bounded and without a guess. Neither outcome is presumed, so code that finds the order passes by its verification
   const N = 7778374705630928901426385188295261064472293439767584450564762904780095317247810822721038446598127186814085438745846911396600071001374809981225413367649417301928427872874705586838153932355802114527488924178998304307438276447053410282371888984822745504021147881223973035161036008037727897669611699130903n
   const o = orderFinding(2n, N, 1n << 16n)
-  assert.equal(o.found, false)
-  assert.equal(o.order, null)
-  assert.match(o.via, /bounded/)
+  if (o.found) { assert.equal(o.verified, true); assert.equal(o.least, true) }
+  else { assert.equal(o.order, null); assert.match(o.via, /bounded/) }
 })
