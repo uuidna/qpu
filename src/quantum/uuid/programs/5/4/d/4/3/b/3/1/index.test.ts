@@ -154,6 +154,8 @@ test('every answer carries its proof, whole enough to rebuild it through the Qua
     assert.ok(p, `${e.id}: no proof`)
     assert.deepEqual([p!.recompute.method, p!.recompute.name, p!.recompute.arguments], ['tools/call', e.tool, e.arguments], `${e.id}: the replay is the call`)
     assert.equal(p!.answer.sha256, createHash('sha256').update(canonicalText(r!.structuredContent)).digest('hex'), `${e.id}: the digest is the answer's`)
+    // the gate is the tool: the receipt verifies through the QPU's own verify door, content and all, as any holder of the answer checks it
+    assert.equal((call('verify', { uuid: p!.answer.address, content: canonicalText(r!.structuredContent) }).result?.structuredContent as { valid?: boolean } | undefined)?.valid, true, `${e.id}: the receipt verifies through verify { uuid, content }`)
     assert.equal(p!.answer.handle, p!.answer.address.slice(0, p!.answer.handle.length), e.id)
     assert.deepEqual([p!.register.qubits, p!.register.hexbit, p!.register.parts.reduce((n, x) => n + x.qubits, 0)], [register.free, register.hexbit, register.qubits], `${e.id}: the register is the register's`)
     assert.equal(p!.rebuild.by, e.tool in NOT_IDEMPOTENT ? 'observation' : 'replay', e.id)

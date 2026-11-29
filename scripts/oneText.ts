@@ -19,7 +19,7 @@ import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/p
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
 import { AUTHORSHIP_GROUNDS, CLAIMABLE, CLAIM_LIMITS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS } from '../src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts'
-import { uuid, uuidQubits, handleOf, LEAN_REGISTER } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
+import { uuid, uuidQubits, handleOf, LEAN_REGISTER, canonicalText } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
@@ -186,37 +186,65 @@ const connect = [
 // the key Payload's MCP plugin reads, named where the bindings registry names it
 const payloadKey = BINDINGS.find((row) => row.provider === 'payload-mcp')!.names[0]!
 const receiptOfText = { uuid: mergedItem!.address, sha256: mergedItem!.sha256 }
-// the abstract's figures measured: the register from the code that builds it, the kernel from its own counts, the 1000-bit integer from the
-// factor door's answer on this build, the verification counts from their closed form
-const { spaces: space, perHandle } = quantumCapacity() as unknown as { spaces: { handles: string; programs: string; addressable: string; onEveryHandle: string }; perHandle: number }
+// what was verified, read only from the QPU's sealed answers: each figure from a door's answer on this build, beside the receipt that
+// answer is sealed under (its UUID, the address of its canonical text), so every value is checked with verify { uuid, content }
+const sealedAnswer = async (name: string, args: object) => {
+  const r = (await handle(callEnvelope(name, args, 0))) as { result?: { structuredContent?: Record<string, any>; _meta?: { proof?: { answer?: { address?: string } } } } }
+  return { s: r.result?.structuredContent ?? {}, receipt: code(String(r.result?._meta?.proof?.answer?.address ?? '')) }
+}
+// a door whose answer also reports the moment (load, timings, counters) is read by the part that does not move, addressed by its own
+// content, so verify { uuid, content } decides the part and every render of the text agrees
+const partOf = (answer: { s: Record<string, any> }, keys: readonly string[]) => {
+  const s = Object.fromEntries(keys.map((k) => [k, answer.s[k]]))
+  return { s, receipt: code(uuid(canonicalText(s))) }
+}
+const metricsAnswer = await sealedAnswer('metrics', {}), capacityAnswer = { s: metricsAnswer.s.quantumCapacity as Record<string, any> }
+const capacity = partOf(capacityAnswer, Object.keys(capacityAnswer.s))
+const metrics = partOf(metricsAnswer, ['theoremsKernel', 'lemmasGenerated', 'theoremsHandWritten', 'examples'])
+const q = capacity.s as { register: { bits: number; free: number; formula: string }; spaces: { handles: string; programs: string; addressable: string; onEveryHandle: string }; perHandle: number; scales: { handles: string }[]; receipt: { coin: string; debits: number; credits: number; balanced: boolean; sealed: boolean } }
 // the exponent of an exact power, read from the integer itself: its bit length less one, and a quarter of that for base 16
 const log2 = (n: string) => BigInt(n).toString(2).length - 1, log16 = (n: string) => log2(n) / 4
-// a Hadamard on one qubit, computed by the circuit door on this build: its amplitudes, the superposition measured
+const growth = q.scales.length > 1 ? String(BigInt(q.scales[1]!.handles) / BigInt(q.scales[0]!.handles)) : '1'
 const hadamard = EXAMPLES.find((e) => e.id === 'circuit-hadamard-amplitudes')!
-const hadamardAnswer = await answered(hadamard.tool, hadamard.arguments as object)
-const hadamardAmplitudes = ((hadamardAnswer.amplitudes ?? []) as { re: number; im: number }[]).map((a, i) => `${a.re.toFixed(4)}${a.im ? ` ${a.im < 0 ? '−' : '+'} ${Math.abs(a.im).toFixed(4)}i` : ''} |${i}⟩`).join(' + ')
+const superposition = await sealedAnswer(hadamard.tool, hadamard.arguments as object)
+const amplitudes = ((superposition.s.amplitudes ?? []) as { re: number; im: number }[]).map((a, i) => `${a.re.toFixed(4)}${a.im ? ` ${a.im < 0 ? '−' : '+'} ${Math.abs(a.im).toFixed(4)}i` : ''} |${i}⟩`).join(' + ')
 const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-integer')!.arguments as { integer: string }).integer
-const factored = await answered('algorithm', { name: 'factor', integer: testInteger })
+const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger })
+// the sources the QPU verifies through, each asked through its own door on this build: the NIST and CERN probes through the seal door,
+// Cirq through the quantumlib door, the literature through OpenAlex by the claims door, and Mathlib's foundations in the kernel's axioms
+const nistSeal = await sealedAnswer('seal', { nist: true }), cernSeal = await sealedAnswer('seal', { nist: { reverse: true, via: 'cern' } })
+const quantumlib = await sealedAnswer('quantumlib', {}), literature = await sealedAnswer('textbook', { scripts: { claims: true } })
+const axiomBase = new Set(THEOREMS.flatMap((t) => t.axioms ?? []))
+// the probes' coverage: each door's theorems, those both doors verify, and every kernel theorem neither probes, a gap shown, not hidden
+const nistTheorems = (nistSeal.s.theorems ?? []) as string[], cernTheorems = (cernSeal.s.theorems ?? []) as string[]
+const byBoth = nistTheorems.filter((t) => cernTheorems.includes(t)), unprobed = THEOREMS.filter((t) => !nistTheorems.includes(t.key) && !cernTheorems.includes(t.key)).length
+// Mathlib's meaning, as the kernel's own gate measures it: the definitions bound to a Mathlib notion, and the standing violations its
+// baseline names (generated by Lean, never by hand), each a lead; the baseline is addressed by its content, so verify checks it too
+const baselineText = readFileSync('lean/GateBaseline.lean', 'utf8'), baseline = [...baselineText.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]!)
+const unbound = baseline.filter((x) => x.includes('no Mathlib meaning')).length, notFromMathlib = baseline.filter((x) => x.includes('meaning not from Mathlib')).length
+const bound = THEOREMS.filter((t) => t.module === 'Qpu.General.Meaning').length
+const verifiedThrough: string[][] = [
+  ['NIST', 'probes per theorem', `holds ${nistSeal.s.holds}, ${nistTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, nistSeal.receipt],
+  ['CERN', 'theorems read back via CERN', `holds ${cernSeal.s.holds}, ${cernTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, cernSeal.receipt],
+  ['quantumlib', 'Cirq and quantumlib emulated', `${quantumlib.s.emulated} of ${quantumlib.s.total}`, quantumlib.receipt],
+  ['OpenAlex', 'literature per claimed theorem', `${CLAIMS.length} searched, ${((literature.s.requestList ?? []) as unknown[]).length} queued in research`, literature.receipt],
+  ['Mathlib', 'meaning bound to Mathlib', `${bound} bindings; ${unbound} definitions and ${notFromMathlib} statements unbound; axioms ${[...axiomBase].sort().join(', ')}`, code(uuid(baselineText))],
+]
 const measured: string[][] = [
-  ['register qubits', String(qubits), `$${digits} \\cdot ${width} - ${version} - ${variant} = ${qubits}$`],
-  ['register bytes', String(uuidBytes), `$${digits} \\cdot ${width} / 8 = ${uuidBytes}$`],
-  ['capacity per further bit', '×2', '$2^{q+1} = 2 \\cdot 2^{q}$'],
-  // the space, not one register: every handle the UUID's hexbits address, the qubits on all of them, the programs, the addressable whole
-  ['handles in the UUID space', space.handles, `$16^{${log16(space.handles)}} = 2^{${log2(space.handles)}} = ${space.handles}$`],
-  ['qubits across every handle', space.onEveryHandle, `$2^{${log2(space.handles)}} \\cdot ${perHandle} = ${space.onEveryHandle}$`],
-  ['programs', space.programs, `$16^{${log16(space.programs)}} = 2^{${log2(space.programs)}} = ${space.programs}$`],
-  ['addressable registers', space.addressable, `$2^{${log2(space.handles)}} \\cdot 2^{${log2(space.programs)}} = 2^{${log2(space.addressable)}} = ${space.addressable}$`],
-  ['each further hex digit', '×16 handles', '$16^{d+1} = 16 \\cdot 16^{d}$, no ceiling'],
-  // what a qubit is, and the state space the register and the whole space span, each as the formula the kernel's definitions give
-  ['a qubit', 'two orthonormal states', '$\\langle 0|0\\rangle = \\langle 1|1\\rangle = 1,\\ \\langle 0|1\\rangle = 0$'],
-  ['basis states one register names', `$2^{${qubits}}$`, `$|\\{0,1\\}^{${qubits}}| = 2^{${qubits}}$, one UUID each`],
-  ['state space over every handle', `$2^{${space.onEveryHandle}}$`, `$2^{2^{${log2(space.handles)}} \\cdot ${perHandle}}$`],
-  ['superposition, computed', hadamardAmplitudes, '$H|0\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2}$'],
-  ['declared theorems', String(THEOREMS.length), `$${KERNEL_THEOREMS} - ${GENERATED_LEMMAS} = ${THEOREMS.length}$`],
-  ['sorry', String(SORRIED), `$${SORRIED} = 0$`],
-  ['worked examples', String(EXAMPLES.length), `$${EXAMPLES.length}$`],
-  ['1000-bit integer', `${factored.bits} bits, complete: ${factored.complete}, factors ${((factored.factors ?? []) as unknown[]).length}`, `$${String((factored.left ?? [testInteger])[0]).length}$ digits left`],
-  ['verify against recompute at 4096 leaves', '12 : 4095', '$\\log_2 4096 = 12,\\ 2^{12} - 1 = 4095$'],
+  ['register qubits', String(q.register.free), `$${q.register.formula.replace(/\*/g, '\\cdot')}$`, capacity.receipt],
+  ['register bytes', String(q.register.bits / 8), `$${q.register.bits} / 8 = ${q.register.bits / 8}$`, capacity.receipt],
+  ['capacity ledger', `${q.receipt.debits} = ${q.receipt.credits}, balanced ${q.receipt.balanced}, sealed ${q.receipt.sealed}`, `coin ${code(q.receipt.coin)}`, capacity.receipt],
+  ['handles in the UUID space', q.spaces.handles, `$16^{${log16(q.spaces.handles)}} = 2^{${log2(q.spaces.handles)}}$`, capacity.receipt],
+  ['qubits across every handle', q.spaces.onEveryHandle, `$2^{${log2(q.spaces.handles)}} \\cdot ${q.perHandle}$`, capacity.receipt],
+  ['programs', q.spaces.programs, `$16^{${log16(q.spaces.programs)}} = 2^{${log2(q.spaces.programs)}}$`, capacity.receipt],
+  ['addressable registers', q.spaces.addressable, `$2^{${log2(q.spaces.handles)}} \\cdot 2^{${log2(q.spaces.programs)}} = 2^{${log2(q.spaces.addressable)}}$`, capacity.receipt],
+  ['each further hex digit', `×${growth} handles`, `$16^{d+1} = ${growth} \\cdot 16^{d}$`, capacity.receipt],
+  ['basis states one register names', `$2^{${q.register.free}}$`, `$|\\{0,1\\}^{${q.register.free}}| = 2^{${q.register.free}}$`, capacity.receipt],
+  ['state space over every handle', `$2^{${q.spaces.onEveryHandle}}$`, `$2^{2^{${log2(q.spaces.handles)}} \\cdot ${q.perHandle}}$`, capacity.receipt],
+  ['superposition, computed', amplitudes, '$H|0\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2}$', superposition.receipt],
+  ['kernel theorems', String(metrics.s.theoremsHandWritten), `$${metrics.s.theoremsKernel} - ${metrics.s.lemmasGenerated} = ${metrics.s.theoremsHandWritten}$`, metrics.receipt],
+  ['worked examples', String(metrics.s.examples), `$${metrics.s.examples}$`, metrics.receipt],
+  ['1000-bit integer', `${factored.s.bits} bits, complete: ${factored.s.complete}, factors ${((factored.s.factors ?? []) as unknown[]).length}`, `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left`, factored.receipt],
 ]
 /** The abstract's first paragraph with the build's numbers: the register, its capacity and the kernel, as the site's description reads it. */
 export const abstractRegister = proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED)
@@ -236,7 +264,9 @@ const lead: IsoBlock[] = [
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length) },
   // every figure the abstract states, measured on this build beside the formula that yields it: what a sceptic checks first
   { kind: 'p', text: PROSE.scriptsDoiRecord_measured },
-  { kind: 'table', head: ['figure', 'measured', 'formula'], rows: measured },
+  { kind: 'table', head: ['figure', 'measured', 'formula', 'receipt'], rows: measured },
+  // what the QPU verifies through, each source read through the door that asks it, with that answer's receipt
+  { kind: 'table', head: ['verified through', 'what', 'measured', 'receipt'], rows: verifiedThrough },
   ...iso.identification,
   ...iso.legal,
   { kind: 'h2', text: `3. Scope and invention specification: 128-bit folding into ${LEAN_REGISTER}-qubit UUIDs` },
