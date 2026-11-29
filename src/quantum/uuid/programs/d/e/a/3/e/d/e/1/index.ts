@@ -33,6 +33,8 @@ export const AGENT_HOOKS = ["pre-tool"] as const
 export const AGENT_WRITE_TOOLS = ["Edit","Write","MultiEdit","NotebookEdit"] as const
 /** The harness tools that spawn agents, from Config.agentSpawnTools. */
 export const AGENT_SPAWN_TOOLS = ["Agent","Task","Workflow"] as const
+/** The harness tool that runs a shell command, from Config.agentShellTools. */
+export const AGENT_SHELL_TOOLS = ["Bash"] as const
 /** The rules of an agent hook that ask the owner instead of refusing, from Config.agentConfirmRules. */
 export const AGENT_CONFIRM_RULES = ["timed"] as const
 /** The groups of a UUID as it is written, from Advantage.uuidGroups: the hexadecimal digits between its dashes. */

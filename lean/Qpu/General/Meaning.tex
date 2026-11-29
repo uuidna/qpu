@@ -18,12 +18,17 @@ Computes the greatest common divisor of two natural numbers. The GCD of two natu
 \paragraph{\texttt{agentConfirmRules\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.agentConfirmRules} = \mathrm{Config.agentConfirmRules.headD}\ \mathrm{default} :: \mathrm{Config.agentConfirmRules.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L616}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L627}
 
 \paragraph{\texttt{agentEvents\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.agentEvents} = \mathrm{Config.agentEvents.headD}\ \mathrm{default} :: \mathrm{Config.agentEvents.tail} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L583}
+
+\paragraph{\texttt{agentShellTools\_eq\_cons}}
+The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
+\[ \mathrm{Config.agentShellTools} = \mathrm{Config.agentShellTools.headD}\ \mathrm{default} :: \mathrm{Config.agentShellTools.tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L616}
 
 \paragraph{\texttt{agentSpawnTools\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
@@ -38,12 +43,12 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{catalogCollections\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.catalogCollections} = \mathrm{Config.catalogCollections.headD}\ \mathrm{default} :: \mathrm{Config.catalogCollections.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L627}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L638}
 
 \paragraph{\texttt{catalogVariantTypes\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.catalogVariantTypes} = \mathrm{Config.catalogVariantTypes.headD}\ \mathrm{default} :: \mathrm{Config.catalogVariantTypes.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L638}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L649}
 
 \paragraph{\texttt{chimera\_eq\_mul}}
 `a * b` computes the product of `a` and `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `*` in identifiers is `mul`.
@@ -163,7 +168,7 @@ Every 3-qubit GHZ trinity spans `mint 3 = 2 \^{} 3` Hilbert-space amplitudes and
 \paragraph{\texttt{limbs16\_cover}}
 Minimal 16-bit Pravets limb cover for any `b`-bit integer: `⌈b / 16⌉` limbs cover `b` bits tightly (`Nat.div\_add\_mod`).
 \[ \forall (b : \mathbb{N}), 16 \cdot ((b + 15) / 16) \ge b \land (b > 0 \to 16 \cdot ((b + 15) / 16 - 1) < b) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L733}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L744}
 
 \paragraph{\texttt{mint\_eq\_two\_pow}}
 `a \^{} b` computes `a` to the power of `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `\^{}` in identifiers is `pow`.
@@ -183,7 +188,7 @@ Every pair lies in the trinities it forms with each other member: among `t` memb
 \paragraph{\texttt{payloadUiPossibilities\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.payloadUiPossibilities} = \mathrm{Config.payloadUiPossibilities.headD}\ \mathrm{default} :: \mathrm{Config.payloadUiPossibilities.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L682}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L693}
 
 \paragraph{\texttt{pegasus\_eq\_mul}}
 `a * b` computes the product of `a` and `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `*` in identifiers is `mul`.
@@ -193,7 +198,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{pegasus\_ne\_two\_pow}}
 Every Pegasus size is divisible by 3, so `pegasus m` never equals `2 \^{} k` (`pegasus\_eq\_mul`, `Nat.pow\_succ`).
 \[ \forall (m\ k : \mathbb{N}), \mathrm{pegasus}\ m \ne 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L707}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L718}
 
 \paragraph{\texttt{powModAux\_eq}}
 The modular-power loop multiplies its accumulator by `a \^{} k`, reduced mod `m`.
@@ -208,12 +213,12 @@ The modular-power loop multiplies its accumulator by `a \^{} k`, reduced mod `m`
 \paragraph{\texttt{pqcAlgorithms\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.pqcAlgorithms} = \mathrm{Config.pqcAlgorithms.headD}\ \mathrm{default} :: \mathrm{Config.pqcAlgorithms.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L693}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L704}
 
 \paragraph{\texttt{proverDualities\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.proverDualities} = \mathrm{Config.proverDualities.headD}\ \mathrm{default} :: \mathrm{Config.proverDualities.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L704}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L715}
 
 \paragraph{\texttt{qaoaParams\_eq\_mul}}
 `a * b` computes the product of `a` and `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `*` in identifiers is `mul`.
@@ -253,12 +258,12 @@ Full 122-qubit UUID register trinity entanglement balance: every Bell pair of th
 \paragraph{\texttt{sdkCollections\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.sdkCollections} = \mathrm{Config.sdkCollections.headD}\ \mathrm{default} :: \mathrm{Config.sdkCollections.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L649}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L660}
 
 \paragraph{\texttt{sdkGlobals\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.sdkGlobals} = \mathrm{Config.sdkGlobals.headD}\ \mathrm{default} :: \mathrm{Config.sdkGlobals.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L660}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L671}
 
 \paragraph{\texttt{six\_mul\_choose\_three\_eq\_trinities}}
 Mixing textbooks in trinities, three at a time: six times the trinities of `t` textbooks is `t * (t - 1) * (t - 2)`, for every `t`. The count the nested catalogue states for its textbooks is this law at their number.
@@ -318,7 +323,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{thermal\_ne\_two\_pow}}
 Every thermal energy value is divisible by 5, so `thermal m` never equals `2 \^{} k` (`thermal\_eq\_mul`, `Nat.pow\_succ`).
 \[ \forall (m\ k : \mathbb{N}), \mathrm{thermal}\ m \ne 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L720}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L731}
 
 \paragraph{\texttt{totient\_eq\_nat\_totient}}
 Euler's totient function. This counts the number of naturals strictly less than `n` which are coprime with `n`.
@@ -353,5 +358,5 @@ Twice the pairs of `t` things is `t * (t - 1)`, for every `t`: no division.
 \paragraph{\texttt{workerRoutes\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.workerRoutes} = \mathrm{Config.workerRoutes.headD}\ \mathrm{default} :: \mathrm{Config.workerRoutes.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L671}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L682}
 \end{document}

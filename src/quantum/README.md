@@ -43,23 +43,23 @@ This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and 
 
 ## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs
 
-One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1677 declared theorems, 2519 in the Lean 4 kernel, rest on 0 sorry, 985 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
+One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1678 declared theorems, 2520 in the Lean 4 kernel, rest on 0 sorry, 985 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
 
 ### 3.1 Quantum OS fractal pivot
 
 | scale | entity | count | surface | endpoint |
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
-| 1 · kernel | Lean 4 theorems (0 sorry) | 1677 declared / 2519 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1677 products / 25338 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1754 edges / 25338 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 1 · kernel | Lean 4 theorems (0 sorry) | 1678 declared / 2520 kernel | `lean/Qpu` | `/api/products` |
+| 2 · catalog | Payload products & variants | 1678 products / 25340 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1754 edges / 25340 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 30 standards (30 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
 The computer these registers make is every circuit its quantum doors build: 59 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
-265 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 692 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+265 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 693 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
 ## 4. Qubit capacity & utilisation
 
@@ -143,8 +143,8 @@ This repository conforms to 30 normative ISO standards registered in Lean (30 wi
 
 | kernel | value |
 | --- | --- |
-| declared theorems | 1677 |
-| kernel theorems | 2519 |
+| declared theorems | 1678 |
+| kernel theorems | 2520 |
 | generated lemmas | 842 |
 | sorry | 0 |
 | recomputed by an example | 985 |
@@ -334,18 +334,18 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | text | value |
 | --- | --- |
-| uuid | 676c9aea-3735-6c93-aa7c-c1b6b8ac21ff |
-| sha256 | f6982a2989f77c23cc09df0fe28f8cecf0b5f1bba9b041dbaab4a50ab0b1e482 |
+| uuid | 4449cbbc-0d94-49e7-b0b9-25061fffe7ce |
+| sha256 | ad4e7d3f478a5801105af579bd717ccc204bc8d540585abc15aea98901d9954a |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"676c9aea-3735-6c93-aa7c-c1b6b8ac21ff","content":"text"}` |
+| verify | `verify {"uuid":"4449cbbc-0d94-49e7-b0b9-25061fffe7ce","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-29T11:00:12.112Z |
-| hardware | 5da60f44-46b3-85ec-980f-0eaacd63669b |
+| issued | 2026-11-29T11:25:10.970Z |
+| hardware | b1b168f3-2e4d-7603-80d0-5b9c06e978f8 |
 
 <details>
 <summary>hardware</summary>
@@ -354,24 +354,24 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | 5da60f44-46b3-85ec-980f-0eaacd63669b |
-| handle | `5da60f44` |
-| sha256 | 964a4cd161b2d3009557312b7700cf1777dc00e7c6400a2ee90b01900e268612 |
+| uuid | b1b168f3-2e4d-7603-80d0-5b9c06e978f8 |
+| handle | `b1b168f3` |
+| sha256 | 5dff5989fcb5dd3677071b67483858987fb3ec7b29b2a701a36b921076d6f62c |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-29T11:00:12.112Z |
+| issued | 2026-11-29T11:25:10.970Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 454933504 |
-| freeMemoryQubits | 55501887488 |
-| usedMemoryRegisters | 1692550144 |
-| usedMemoryQubits | 206491117568 |
-| memoryUtilisationPct | 78.82 |
-| processRssRegisters | 25916416 |
-| processRssQubits | 3161802752 |
+| freeMemoryRegisters | 535301120 |
+| freeMemoryQubits | 65306736640 |
+| usedMemoryRegisters | 1612182528 |
+| usedMemoryQubits | 196686268416 |
+| memoryUtilisationPct | 75.07 |
+| processRssRegisters | 25878528 |
+| processRssQubits | 3157180416 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -383,42 +383,42 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 702419790 |
+| cpuUserMs | 708074670 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 327541590 |
-| cpuIdleMs | 3532072520 |
+| cpuSysMs | 328666030 |
+| cpuIdleMs | 3540226490 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 7278936064 |
-| load1 | 1.88427734375 |
-| load5 | 4.1455078125 |
-| load15 | 5.150390625 |
-| uptimeS | 497610 |
+| freeMemoryBytes | 8564817920 |
+| load1 | 6.56103515625 |
+| load5 | 7.2587890625 |
+| load15 | 7.7509765625 |
+| uptimeS | 499108 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 815079751680 |
-| diskAvailableBytes | 815079751680 |
+| diskFreeBytes | 814840999936 |
+| diskAvailableBytes | 814840999936 |
 | diskBlockBytes | 4096 |
-| inodes | 7972618393 |
-| inodesFree | 7959763200 |
+| inodes | 7970291764 |
+| inodesFree | 7957431640 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 414662656 |
-| heapTotalBytes | 226918400 |
-| heapUsedBytes | 110188896 |
-| externalBytes | 6806159 |
-| arrayBuffersBytes | 390548 |
-| processUserMicros | 9225437 |
-| processSystemMicros | 170160 |
-| maxRssKb | 404960 |
-| pageFaults | 26001 |
+| rssBytes | 414056448 |
+| heapTotalBytes | 228081664 |
+| heapUsedBytes | 110933640 |
+| externalBytes | 6806537 |
+| arrayBuffersBytes | 390926 |
+| processUserMicros | 10025955 |
+| processSystemMicros | 158856 |
+| maxRssKb | 404368 |
+| pageFaults | 25938 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 5955 |
+| contextSwitches | 6876 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, dbbc4fe8, 1feb6648, 52a07646, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 7911 |
-| at | 2026-11-29T11:00:12.112Z |
+| buildMs | 8611 |
+| at | 2026-11-29T11:25:10.970Z |
 
 | hardware.versions | value |
 | --- | --- |

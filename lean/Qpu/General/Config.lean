@@ -150,6 +150,18 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def agentSpawnTools : List String := ["Agent", "Task", "Workflow"]
 
+-- The harness tool that runs a shell command; the agent hook refuses one that skips or tampers with a gate.
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def agentShellTools : List String := ["Bash"]
+
 -- The rules of an agent hook that ask the owner instead of refusing.
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.

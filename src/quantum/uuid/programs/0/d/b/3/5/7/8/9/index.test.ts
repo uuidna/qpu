@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { lanesNow, runNext } from './index.ts'
+import { lanesNow, runNext, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -190,4 +190,18 @@ test("a failure's FIX lines are read as door calls only, each once, and nothing 
     'FIX {not json}',
   ].join('\n')
   assert.deepEqual(fixesIn(out), [{ tool: 'textbook', arguments: { scripts: { kernelBindings: true } } }])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the files a run writes are read off the tree whatever their format, new ones included, and an untouched edit is not among them. */
+test('the files a run writes are read off the tree whatever their format, new ones included, and an untouched edit is not among them', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-tree-'))
+  try {
+    const g = (...a: string[]) => execFileSync('git', a, { cwd: dir, env: { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined, GIT_WORK_TREE: undefined } })
+    g('init', '-q'); writeFileSync(join(dir, 'Config.tex'), 'a\n'); writeFileSync(join(dir, 'kept.md'), 'a\n'); g('add', '.'); g('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base')
+    writeFileSync(join(dir, 'kept.md'), 'hand edit\n')
+    const before = await writtenState(dir)
+    writeFileSync(join(dir, 'Config.tex'), 'b\n'); mkdirSync(join(dir, 'skills')); writeFileSync(join(dir, 'skills', 'SKILL.md'), 'new\n')
+    const after = await writtenState(dir)
+    assert.deepEqual([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p).sort(), ['Config.tex', 'skills/SKILL.md'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

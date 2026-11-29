@@ -14,7 +14,7 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 
 | Skill | Idea | Tools | Examples | ISO/IEC 4879 terms | UUID |
 | --- | --- | --- | --- | --- | --- |
-| `qpu-google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories. | 14 | 80 | 86 | `e04e7ffc-7a3a-3465-84e3-0cf0367a88d8` |
+| `qpu-google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories. | 14 | 81 | 86 | `e04e7ffc-7a3a-3465-84e3-0cf0367a88d8` |
 | `qpu-tree` | the tree knows itself: its leads, its self-audit, any statement matched or proved impossible, the Clay register recomputed, any UUID verified cheaply, its metrics in real time. | 11 | 453 | 10 | `bd3ff308-ac68-2fc9-86f5-64c708f79457` |
 | `qpu-flow` | the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes. | 6 | 22 | 6 | `c5f961f7-be55-3b7e-a4f7-8c80971a92af` |
 | `qpu-language` | any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill. | 2 | 2 | 0 | `49c73d75-4b4e-25cd-bfff-bdcf7e939669` |

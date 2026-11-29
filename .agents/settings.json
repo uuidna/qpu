@@ -1,6 +1,6 @@
 {"hooks":
  {"PreToolUse":
-  [{"matcher": "Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow",
+  [{"matcher": "Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow|Bash",
     "hooks":
     [{"type": "command",
       "command":

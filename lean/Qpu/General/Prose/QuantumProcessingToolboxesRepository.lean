@@ -179,4 +179,7 @@ def quantumProcessingToolboxesRepository_chainShip : String := "the push starts 
 
 def quantumProcessingToolboxesRepository_noCoAuthor : String := "a message naming a co-author or a generator in a trailer or a footer, a Co-Authored-By line or a Generated with Claude Code footer, is refused, however well described: the author alone signs the work (textbook_cl_described)"
 
+def quantumProcessingToolboxesRepository_unbypassed : String := "no agent skips or tampers with a gate: a command that skips a hook, moves the hooks, stops a running hook, takes its lock, rewrites the remote or holds the chain is refused (textbook_google_one_door)"
+def quantumProcessingToolboxesRepository_unbypassedHolds : String := "the command skips no gate and tampers with none (textbook_google_one_door)"
+def quantumProcessingToolboxesRepository_unbypassedRefused : String := "refused: the command matches ⟦0⟧, which skips or tampers with a gate; let the gate run and act on what it names (textbook_google_one_door)"
 end Prose
