@@ -138,8 +138,8 @@ def rendered : List (String × System.FilePath × System.FilePath) :=
   , (isoFile, ".lake" / "build" / "iso-index.ts", "src" / "quantum" / "uuid" / "programs" / "b" / "4" / "2" / "5" / "4" / "0" / "d" / "7" / "index.ts")
   , (configFile, ".lake" / "build" / "config-index.ts", "src" / "quantum" / "uuid" / "programs" / "d" / "e" / "a" / "3" / "e" / "d" / "e" / "1" / "index.ts")
   , (sdkFile, ".lake" / "build" / "sdk-index.ts", "src" / "quantum" / "uuid" / "programs" / "sdk" / "schema" / "index.ts")
-  , (cssFile, ".lake" / "build" / "advantage.css", "site" / ".vitepress" / "theme" / "advantage.css")
-  , (foldFile, ".lake" / "build" / "fold-index.ts", "site" / ".vitepress" / "theme" / "fold-index.ts")
+  , (cssFile, ".lake" / "build" / "advantage.css", "docs" / ".vitepress" / "theme" / "advantage.css")
+  , (foldFile, ".lake" / "build" / "fold-index.ts", "docs" / ".vitepress" / "theme" / "fold-index.ts")
   , (addressFile, ".lake" / "build" / "address-core.ts", "src" / "quantum" / "uuid" / "programs" / "7" / "b" / "5" / "e" / "2" / "f" / "f" / "f" / "index.ts") ]
 
 /-- What a tool reads: its source, the dependency hash Lake's trace keeps for every module it imports, which covers their imports
@@ -283,7 +283,7 @@ script hooks do
 script prose do
   steps [("node", #["scripts/proseCheck.ts"])]
 
-/-- `lake run applications`: Lean writes one draft application per theoretical use into `site/patents`. -/
+/-- `lake run applications`: Lean writes one draft application per theoretical use into `docs/patents`. -/
 script applications do
   steps [("lake", #["build"]), ("lake", #["env", "lean", applicationsFile])]
 
@@ -332,7 +332,7 @@ script seed do
 
 /-- `lake run site`: write the pages, then build the VitePress site. -/
 script site do
-  steps [("lake", #["run", "seed"]), ("pnpm", #["exec", "vitepress", "build", "site"])]
+  steps [("lake", #["run", "seed"]), ("pnpm", #["exec", "vitepress", "build", "docs"])]
 
 /-- `lake run test`: the TypeScript tests of the quantum tree, which read the files rendered from Lean. -/
 script test do

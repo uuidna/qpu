@@ -21,5 +21,5 @@ def pages : List (String × String × String × Option String × String) :=
         s!"---\ntitle: {title.quote}\ndescription: {description.quote}\nlayout: {l}\n---\n\n<{component} />\n"
       | none =>
         s!"---\ntitle: {title.quote}\ndescription: {description.quote}\n---\n\n# {title}\n\n{description}\n\n<{component} />\n"
-    IO.FS.writeFile ("site" / path) text
+    IO.FS.writeFile ("docs" / path) text
   IO.println s!"{pages.length} page(s) written"

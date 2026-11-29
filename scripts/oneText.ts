@@ -108,7 +108,7 @@ const blocksOf = (r: Json, variables: 'variableMeasured' | 'additionalProperty' 
   ]
 }
 type Token = { kind: 'code' | 'math' | 'url' | 'text'; text: string }
-const tokens = (s: string): Token[] => s.split(/(`[^`]+`|\$[^$\n]+\$|https?:\/\/[^\s)]+[^\s).,;:])/).filter(Boolean).map((t) => t.startsWith('`') ? { kind: 'code', text: t.slice(1, -1) } : t.length > 2 && t.startsWith('$') && t.endsWith('$') ? { kind: 'math', text: t.slice(1, -1) } : /^https?:/.test(t) ? { kind: 'url', text: t } : { kind: 'text', text: t })
+const tokens = (s: string): Token[] => s.split(/(`[^`]+`|\$[^$\n]+\$|https?:\/\/[^\s)<>]+[^\s).,;:<>])/).filter(Boolean).map((t) => t.startsWith('`') ? { kind: 'code', text: t.slice(1, -1) } : t.length > 2 && t.startsWith('$') && t.endsWith('$') ? { kind: 'math', text: t.slice(1, -1) } : /^https?:/.test(t) ? { kind: 'url', text: t } : { kind: 'text', text: t })
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const inlineHtml = (s: string) => tokens(s).map((t) => t.kind === 'code' || t.kind === 'math' ? `<code>${escapeHtml(t.text)}</code>` : t.kind === 'url' ? `<a href="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)).join('')
 const inlineMarkdown = (s: string) => tokens(s).map((t) => t.kind === 'code' ? `\`${t.text}\`` : t.kind === 'math' ? `$${t.text}$` : t.kind === 'url' ? `<${t.text}>` : t.text.replace(/([\\*_[\]<>|#{}])/g, '\\$1')).join('')
@@ -210,6 +210,11 @@ const superposition = await sealedAnswer(hadamard.tool, hadamard.arguments as ob
 const amplitudes = ((superposition.s.amplitudes ?? []) as { re: number; im: number }[]).map((a, i) => `${a.re.toFixed(4)}${a.im ? ` ${a.im < 0 ? '−' : '+'} ${Math.abs(a.im).toFixed(4)}i` : ''} |${i}⟩`).join(' + ')
 const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-integer')!.arguments as { integer: string }).integer
 const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger })
+// the thousand-bit register through the clay door: every qubit count whose superposition lies below its bound walked and claimed, and every
+// family formula below the bound counted by Lean; the factoring search beside it carries on by the calls it names, each resumable
+const walk = await sealedAnswer('clay', { walk: true }), thousand = await sealedAnswer('clay', { thousand: true })
+const resumes = ((factored.s.next ?? []) as { method: string; arguments: Record<string, string> }[]).map((n) => [n.method, ...Object.entries(n.arguments).filter(([, v]) => /^\d{1,9}$/.test(String(v))).map(([k, v]) => `${k} ${v}`)].join(' ')).join('; ')
+const exponent = (bound: unknown) => String(bound).replace(/\s*\^\s*(\d+)/, '^{$1}')
 // the sources the QPU verifies through, each asked through its own door on this build: the NIST and CERN probes through the seal door,
 // Cirq through the quantumlib door, the literature through OpenAlex by the claims door, and Mathlib's foundations in the kernel's axioms
 const nistSeal = await sealedAnswer('seal', { nist: true }), cernSeal = await sealedAnswer('seal', { nist: { reverse: true, via: 'cern' } })
@@ -244,7 +249,9 @@ const measured: string[][] = [
   ['superposition, computed', amplitudes, '$H|0\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2}$', superposition.receipt],
   ['kernel theorems', String(metrics.s.theoremsHandWritten), `$${metrics.s.theoremsKernel} - ${metrics.s.lemmasGenerated} = ${metrics.s.theoremsHandWritten}$`, metrics.receipt],
   ['worked examples', String(metrics.s.examples), `$${metrics.s.examples}$`, metrics.receipt],
-  ['1000-bit integer', `${factored.s.bits} bits, complete: ${factored.s.complete}, factors ${((factored.s.factors ?? []) as unknown[]).length}`, `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left`, factored.receipt],
+  ['qubits the clay walk claims', `${walk.s.claimed} of ${walk.s.qubits}, ${walk.s.held} of ${walk.s.members} held, discovered ${walk.s.discovered}`, `$2^{k} < ${exponent(walk.s.bound)}$`, walk.receipt],
+  ['family formulas below the bound', `${(thousand.s.formulas as unknown[]).length} in ${(thousand.s.families as unknown[]).length} families, ${(thousand.s.shared as unknown[]).length} shared`, `$f(n) < ${exponent(thousand.s.bound)}$`, thousand.receipt],
+  ['1000-bit integer', `${factored.s.bits} bits, complete: ${factored.s.complete}, factors ${((factored.s.factors ?? []) as unknown[]).length}`, `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left; next ${resumes}`, factored.receipt],
 ]
 /** The abstract's first paragraph with the build's numbers: the register, its capacity and the kernel, as the site's description reads it. */
 export const abstractRegister = proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED)

@@ -25,7 +25,9 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `5d4244b7-5200-2ff1-9b86-1f1cbba67a18` |
 | kernel theorems | 1678 | $2520 - 842 = 1678$ | `b7b8781d-660c-45ff-bd87-5953a2c93f6c` |
 | worked examples | 797 | $797$ | `b7b8781d-660c-45ff-bd87-5953a2c93f6c` |
-| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left | `cde4d1b1-bc19-6e1d-a5ad-7c2887b7dcfa` |
+| qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
+| family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
+| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `cde4d1b1-bc19-6e1d-a5ad-7c2887b7dcfa` |
 
 | verified through | what | measured | receipt |
 | --- | --- | --- | --- |
@@ -300,18 +302,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | b650af21-9a39-83f6-95bf-1379b9ad41fb |
-| sha256 | 5214374b63017231d177b0442caaaa7b4f8947752a0621b6f803985668d297d2 |
+| uuid | da5378d3-1882-514a-bebf-ef4822de91ef |
+| sha256 | 61b6b55504b329365eb6b582480ed232e46902d239877f180c68f636b01762ca |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"b650af21-9a39-83f6-95bf-1379b9ad41fb","content":"text"}` |
+| verify | `verify {"uuid":"da5378d3-1882-514a-bebf-ef4822de91ef","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-29T16:04:27.009Z |
-| hardware | 6c1dd7c7-2b03-890a-980f-48e439a767ca |
+| issued | 2026-11-29T16:35:29.889Z |
+| hardware | ab0ba362-8d65-876b-974e-85a2ef7f6625 |
 
 <details>
 <summary>hardware</summary>
@@ -320,24 +322,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 6c1dd7c7-2b03-890a-980f-48e439a767ca |
-| handle | `6c1dd7c7` |
-| sha256 | 0447751bc75fdf9a88914d7bed43d283815bfc1545274ef4183449f12959884e |
+| uuid | ab0ba362-8d65-876b-974e-85a2ef7f6625 |
+| handle | `ab0ba362` |
+| sha256 | 4e90f9f122d4498007710ab442668b29e2f566c6dcbed264538c33b0da4b623a |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-29T16:04:27.009Z |
+| issued | 2026-11-29T16:35:29.889Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 101137408 |
-| freeMemoryQubits | 12338763776 |
-| usedMemoryRegisters | 2046346240 |
-| usedMemoryQubits | 249654241280 |
-| memoryUtilisationPct | 95.29 |
-| processRssRegisters | 26896384 |
-| processRssQubits | 3281358848 |
+| freeMemoryRegisters | 374914048 |
+| freeMemoryQubits | 45739513856 |
+| usedMemoryRegisters | 1772569600 |
+| usedMemoryQubits | 216253491200 |
+| memoryUtilisationPct | 82.54 |
+| processRssRegisters | 27215872 |
+| processRssQubits | 3320336384 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -349,42 +351,42 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 746720430 |
+| cpuUserMs | 750993920 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 336898690 |
-| cpuIdleMs | 3660480470 |
+| cpuSysMs | 337683110 |
+| cpuIdleMs | 3674009320 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 1618198528 |
-| load1 | 5.14306640625 |
-| load5 | 4.21533203125 |
-| load15 | 4.3671875 |
-| uptimeS | 515865 |
+| freeMemoryBytes | 5998624768 |
+| load1 | 8.39013671875 |
+| load5 | 5.2998046875 |
+| load15 | 4.22607421875 |
+| uptimeS | 517727 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 812869070848 |
-| diskAvailableBytes | 812869070848 |
+| diskFreeBytes | 812339089408 |
+| diskAvailableBytes | 812339089408 |
 | diskBlockBytes | 4096 |
-| inodes | 7951418447 |
-| inodesFree | 7938174520 |
+| inodes | 7946255038 |
+| inodesFree | 7932998920 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 430342144 |
-| heapTotalBytes | 235438080 |
-| heapUsedBytes | 125171024 |
-| externalBytes | 11466026 |
-| arrayBuffersBytes | 5050415 |
-| processUserMicros | 9430100 |
-| processSystemMicros | 160586 |
-| maxRssKb | 420272 |
-| pageFaults | 26984 |
+| rssBytes | 435453952 |
+| heapTotalBytes | 239697920 |
+| heapUsedBytes | 133594712 |
+| externalBytes | 11626870 |
+| arrayBuffersBytes | 5211259 |
+| processUserMicros | 9965629 |
+| processSystemMicros | 151734 |
+| maxRssKb | 425264 |
+| pageFaults | 27313 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 5762 |
+| contextSwitches | 5913 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8076 |
-| at | 2026-11-29T16:04:27.009Z |
+| buildMs | 8479 |
+| at | 2026-11-29T16:35:29.889Z |
 
 | hardware.versions | value |
 | --- | --- |
@@ -1840,7 +1842,7 @@ What cannot be done yet, and why, in the order it is to be solved: 13 leads are 
 | `chat-textbook-coverage` | `match` | the three unanswered need a routed example or an evaluable form; the sweep wants its own next step |
 | `rbac-payload-mcp` | `audit` | the door is wired and tested (roleAt, QPU\_RBAC\_MCP, QPU\_RBAC\_TOOL; discovery lists rbac doors as a capability: token in, role out); no Payload MCP host exists yet, so every live role today comes from the tenant secrets and every answer says so (rolesBy) |
 | `edge-heavy-phases` | `textbook` | measured on 2026-10-25 after the deploy; the textbook tool takes example: \<id\> with verify so a device walks the textbook within the edge's budget; the flow's client runs the whole wave locally; the balancer keeps a warm isolate's answers but a cold one recomputes |
-| `stripe-per-tenant` | `stripe` | the toolbox and the Worker routes are measured by the billing selftest and the worker tests; no tenant has STRIPE\_SECRET\_KEY\_\<TENANT\> or STRIPE\_WEBHOOK\_SECRET\_\<TENANT\> set yet, so every live plan is returned with its procedure and every live webhook answers 503 until the author sets the two secrets per tenant and registers <https://<host>/docket/stripe> at Stripe |
+| `stripe-per-tenant` | `stripe` | the toolbox and the Worker routes are measured by the billing selftest and the worker tests; no tenant has STRIPE\_SECRET\_KEY\_\<TENANT\> or STRIPE\_WEBHOOK\_SECRET\_\<TENANT\> set yet, so every live plan is returned with its procedure and every live webhook answers 503 until the author sets the two secrets per tenant and registers https://\<host\>/docket/stripe at Stripe |
 | `language-speech` | `prose` | the Speak component reads the prose tool's sentences aloud in the locale through the browser's speech synthesis where the device has a voice for it; which voices a device has is the device's, measured at run time and reported on the page; no server speaks |
 | `worlds-linked` | `translate` | the vocabulary translates both ways and prose is programmed per locale; two tenants exist; a world's dialect is one more table (LOCALES marks the unfilled ones), and the relations between worlds are docket links the raid toolbox already keeps; the tables beyond Bulgarian are the leads to fill |
 | `toolbox-remaining-scripts` | `audit` | the pure halves (purity checks over texts, the receipt chain, the docket entries, the pages) are the next toolboxes; their clients hand in the file texts, the git facts and the ledger rows the same way the flow clients hand in fetched bodies |

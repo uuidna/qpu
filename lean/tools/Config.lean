@@ -37,7 +37,7 @@ def wranglerText : String :=
   (obj [ ("$schema", "node_modules/wrangler/config-schema.json"), ("main", "src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts"), ("name", "qpu")
        , ("compatibility_date", "2025-08-15"), ("compatibility_flags", strs ["nodejs_compat", "global_fetch_strictly_public"])
        , ("routes", Json.arr (tenants.map fun (host, _) => obj [("pattern", host), ("custom_domain", true)]).toArray)
-       , ("assets", obj [("directory", "site/.vitepress/dist"), ("binding", "ASSETS"), ("run_worker_first", strs workerRoutes)])
+       , ("assets", obj [("directory", "docs/.vitepress/dist"), ("binding", "ASSETS"), ("run_worker_first", strs workerRoutes)])
        , ("migrations", Json.arr #[ obj [("tag", "v1"), ("new_sqlite_classes", strs ["DocketObject"])], obj [("tag", "v2"), ("deleted_classes", strs ["DocketObject"])]
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])

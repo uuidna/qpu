@@ -14,11 +14,6 @@
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "dev": "wrangler dev --port 3000",
     "deploy": "node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts fakes && lake run site && wrangler deploy",
-    "lean:check": "lake run check",
-    "lean:index": "lake run index",
-    "site:seed": "lake run seed",
-    "site:build": "lake run site",
-    "site:dev": "lake run seed && vitepress dev site",
     "test": "node --test \"src/quantum/**/*_test.ts\" \"src/quantum/**/*.test.ts\"",
     "typecheck": "wrangler types && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json"
   },

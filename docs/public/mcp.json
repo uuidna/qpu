@@ -1,4 +1,6 @@
 {
+  "live": "POST /api/mcp",
+  "says": "what tools/list answers, served statically; a static site answers no tools/call",
   "tools": [
     {
       "name": "clay",
@@ -5430,8 +5432,8 @@
   ],
   "proof": {
     "receipt": {
-      "uuid": "b650af21-9a39-83f6-95bf-1379b9ad41fb",
-      "sha256": "5214374b63017231d177b0442caaaa7b4f8947752a0621b6f803985668d297d2",
+      "uuid": "da5378d3-1882-514a-bebf-ef4822de91ef",
+      "sha256": "61b6b55504b329365eb6b582480ed232e46902d239877f180c68f636b01762ca",
       "resource": "receipt://qpu"
     },
     "merge": {
@@ -5449,7 +5451,7 @@
     "verify": {
       "tool": "verify",
       "arguments": {
-        "uuid": "b650af21-9a39-83f6-95bf-1379b9ad41fb"
+        "uuid": "da5378d3-1882-514a-bebf-ef4822de91ef"
       },
       "content": "receipt://qpu"
     },
