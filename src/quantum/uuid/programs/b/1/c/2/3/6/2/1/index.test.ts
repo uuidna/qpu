@@ -184,3 +184,14 @@ test('rho and p − 1 split what they can and return the state to continue from,
   assert.deepEqual(d.factors, [999983n, 1000003n, 1000033n])
   assert.deepEqual(d.left, [])
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: ECM finds a factor curve after curve and resumes from the curve, k and point it returns. */
+test('ECM finds a factor curve after curve and resumes from the curve, k and point it returns', async () => {
+  const { ecm } = await import('./index.ts')
+  assert.equal(ecm((2n ** 61n - 1n) * 1000003n, 2000n, 10n).factor, 1000003n)
+  const n = 1000003n * 1000033n, first = ecm(n, 5n, 1n)
+  assert.equal(first.factor, null)
+  assert.equal(first.state.tried, 1n)
+  const later = ecm(n, 2000n, 20n, first.state)
+  assert.ok(later.factor === 1000003n || later.factor === 1000033n)
+})

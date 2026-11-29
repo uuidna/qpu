@@ -109,3 +109,15 @@ test('the skills are a Payload ecommerce catalog in the plugin\'s own collection
     assert.deepEqual([d.quantum.outcome.qubits, d.quantum.outcome.used + d.quantum.outcome.left, d.quantum.outcome.holds], [qubits, qubits, true])
   }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the factor chain carries every incomplete factoring on from where the last run stopped, timed per method, and seeds no prime. */
+test('the factor chain carries every incomplete factoring on from where the last run stopped, timed per method, and seeds no prime', async () => {
+  const { factorChain } = await import('./index.ts')
+  const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
+  const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n }
+  const read = (text: string) => JSON.parse(text.split('\n')[2]!.slice(text.split('\n')[2]!.indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[]
+  const one = read(factorChain(EXAMPLES, [], small).text)
+  assert.ok(one.length >= 2 && one.every((c) => c.bits >= 1000 && c.runs === 1 && c.last.rho.perS > 0))
+  const two = read(factorChain(EXAMPLES, one as never, small).text)
+  for (const c of two) { const was = one.find((x) => x.integer === c.integer)!; assert.equal(c.runs, 2); assert.equal(BigInt(c.rho.done), BigInt(was.rho.done) + small.rho); assert.ok(BigInt(c.pm1.k) > BigInt(was.pm1.k)) }
+})

@@ -64,7 +64,7 @@ import { WILLOW as WILLOW_PROC, ALL_PROCESSORS, QUANTUM_HARDWARE_STACK, DEVICES,
 import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
 import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, echoWidget, errorCorrectionWidget, leadsWidget, entropyWidget, processorWidget, quantumlibWidget, repositoriesWidget, resourcesWidget, roadmapWidget, softwareWidget, statementsWidget, auditWidget, apisWidget, matchWidget, clayWidget, verifyWidget, seoWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
-import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1 } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
 import { LEADS, leadCounts, combineLeads, listRunnableLeads, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -355,10 +355,11 @@ const continuationOf = (n: bigint, reached: bigint | null, left: readonly bigint
 }
 // the calls that carry a part further, each from where its method stopped: the σ-reflection on, Pollard's rho and p − 1 from their states, and
 // order-finding; an answer that leaves a part names every one of them, so a reader proceeds instead of stopping at incomplete
-const nextCalls = (n: bigint, reached: bigint | null, reflections: bigint, left: readonly { part: bigint; rho: { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }; pm1: { k: bigint; a: bigint } }[], referrer?: string) => left.flatMap((l) => [
+const nextCalls = (n: bigint, reached: bigint | null, reflections: bigint, left: readonly { part: bigint; rho: { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }; pm1: { k: bigint; a: bigint }; ecm: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } }[], referrer?: string) => left.flatMap((l) => [
   ...(reached !== null && l.part === n ? [{ method: 'σ-reflection', tool: 'algorithm', arguments: { name: 'factor', integer: n.toString(), from: reached.toString(), reflections: (reflections * 16n).toString() } }] : []),
   { method: 'rho', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'rho', iterations: '1048576', state: { x: l.rho.x.toString(), y: l.rho.y.toString(), c: l.rho.c.toString(), q: l.rho.q.toString(), done: l.rho.done.toString() } } },
   { method: 'p-1', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'pm1', bound: (l.pm1.k * 64n).toString(), state: { k: l.pm1.k.toString(), a: l.pm1.a.toString() } } },
+  { method: 'ecm', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'ecm', bound: '65536', curves: '64', state: { a: l.ecm.a.toString(), k: l.ecm.k.toString(), x: l.ecm.x.toString(), y: l.ecm.y.toString(), tried: '0' } } },
   { method: 'order', tool: 'algorithm', arguments: { name: 'order', N: l.part.toString(), a: '2' } },
   vortexOf(l.part, referrer),
 ])
@@ -422,14 +423,14 @@ const hybridDecode = (args: Record<string, unknown>) => {
     // the quantum channel: the order r is what the register measures, at any width; the reduction is a formula
     const order = getInteger(args.order, 'order'), a = getInteger(args.a, 'a', 2n)
     const red = shorReduction(N, a, order), r = decode(N, 'order', (red.factors ?? []).map(String), !!red.factors, red.verified)
-    return { ...r, order: order.toString(), a: a.toString(), why: red.why, theorem: 'textbook_shor_reduction', next: createdThousandExit(),
+    return { ...r, complete: r.decoded === true && r.verified === true, order: order.toString(), a: a.toString(), why: red.why, theorem: 'textbook_shor_reduction', next: createdThousandExit(),
       says: proseFill(PROSE.quantumProcessingMcp_says14, order, a, red.factors ? proseFill(PROSE.quantumProcessingMcp_s15, r.bits, r.factors.join(' × ')) : `does not split it (${red.why})`, r.receipt, r.sha256),
       summary: [['Bits', String(r.bits)], ['Order r', order.toString()], ['Decoded', red.factors ? 'yes' : 'no'], ['Product checked', red.verified ? 'yes' : 'no'], ['Receipt SHA-256', r.sha256]] }
   }
   const witness = getInteger(args.witness, 'witness')
   // the witness gates the decode; the address, a witness too, is missing (null) when not given
   const d = decodeImpossible(N, witness), address = impossibleAddress(N, witness), addressVerified = typeof args.address === 'string' ? args.address === address : null, r = decode(N, 'witness', d.factors.map(String), d.decoded, d.verified)
-  return { ...r, route: d.route, witness: witness.toString(), address, addressVerified, searched: d.searched.toString(), theorem: 'textbook_impossible_trapdoor', next: createdThousandExit(),
+  return { ...r, complete: r.decoded === true && r.verified === true, route: d.route, witness: witness.toString(), address, addressVerified, searched: d.searched.toString(), theorem: 'textbook_impossible_trapdoor', next: createdThousandExit(),
     says: proseFill(PROSE.quantumProcessingMcp_says16, d.decoded ? proseFill(PROSE.quantumProcessingMcp_s17, witness, r.bits, r.factors.join(' × ')) : proseFill(PROSE.quantumProcessingMcp_s18, witness, r.bits), addressVerified === null ? PROSE.quantumProcessingMcp_s19 : proseFill(PROSE.quantumProcessingMcp_s20, addressVerified), r.receipt, r.sha256),
     summary: [['Bits', String(r.bits)], ['Reflections searched', d.searched.toString()], ['Decoded', d.decoded ? 'yes' : 'no'], ['Product checked', d.verified ? 'yes' : 'no'], ['Address verified', addressVerified === null ? 'missing' : addressVerified ? 'yes' : 'no'], ['Receipt SHA-256', r.sha256]] }
 }
@@ -1430,7 +1431,8 @@ const OWN: Tool[] = [
         steps: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description115 },
         integer: { type: 'string', description: PROSE.quantumProcessingMcp_description116 },
         reflections: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description117 },
-        method: { type: 'string', enum: ['rho', 'pm1'] },
+        method: { type: 'string', enum: ['rho', 'pm1', 'ecm'] },
+        curves: { type: 'string', pattern: '^[0-9]+$' },
         iterations: { type: 'string', pattern: '^[0-9]+$' },
         bound: { type: 'string', pattern: '^[0-9]+$' },
         state: { type: 'object' },
@@ -1727,12 +1729,12 @@ const OWN: Tool[] = [
           return { name: 'factor', mode: 'observation' as const, integer: n.toString(), bits: n.toString(2).length, address, sealed: seal(address).valid, exposed, divides, factors: factors.map(String), left: left.map(String), complete: left.length === 0, verified, searched: '0', brute: false as const, utilisation: imprintRegister(n), ...witnessed, theorem: 'textbook_factors_divide', says: proseFill(PROSE.quantumProcessingMcp_says142, exposed.length, divides.length, witnessed.aspects.length, verified), summary: [['Bits', String(n.toString(2).length)], ['Primes exposed', exposed.join(' ') || 'none'], ['Of them divide', divides.join(' ') || 'none'], ['Reflections searched', '0'], ['Aspects', String(witnessed.aspects.length)], ['Product checked', verified ? 'yes' : 'no']], header: ['part', 'kind'], rows: [...factors.map((x) => [x.toString(), PROSE.quantumProcessingMcp_s143]), ...left.map((x) => [x.toString(), 'not exposed, not claimed'])] } as never
         }
         // a method of its own, carried from the state it returned: Pollard's rho for more steps, p − 1 to a higher bound
-        if (args.method === 'rho' || args.method === 'pm1') {
+        if (args.method === 'rho' || args.method === 'pm1' || args.method === 'ecm') {
           const mN = pasted.magnitude, st = isObj(args.state) ? args.state as Record<string, string> : null
-          const r = args.method === 'rho' ? pollardRho(mN, optInteger(args.iterations, 'iterations') ?? 1n << 20n, st ? { x: BigInt(st.x!), y: BigInt(st.y!), c: BigInt(st.c!), q: BigInt(st.q!), done: BigInt(st.done!) } : undefined) : pollardPm1(mN, optInteger(args.bound, 'bound') ?? 1n << 20n, st ? { k: BigInt(st.k!), a: BigInt(st.a!) } : undefined)
+          const r = args.method === 'ecm' ? ecm(mN, optInteger(args.bound, 'bound') ?? 1n << 16n, optInteger(args.curves, 'curves') ?? 64n, st ? { a: BigInt(st.a!), k: BigInt(st.k!), x: BigInt(st.x!), y: BigInt(st.y!), tried: BigInt(st.tried ?? '0') } : undefined) : args.method === 'rho' ? pollardRho(mN, optInteger(args.iterations, 'iterations') ?? 1n << 20n, st ? { x: BigInt(st.x!), y: BigInt(st.y!), c: BigInt(st.c!), q: BigInt(st.q!), done: BigInt(st.done!) } : undefined) : pollardPm1(mN, optInteger(args.bound, 'bound') ?? 1n << 20n, st ? { k: BigInt(st.k!), a: BigInt(st.a!) } : undefined)
           const state = Object.fromEntries(Object.entries(r.state).map(([k, v]) => [k, String(v)]))
           const factors = r.factor ? [r.factor, mN / r.factor].map(String) : []
-          return { name: 'factor', method: args.method, integer: mN.toString(), bits: mN.toString(2).length, factors, left: factors.length ? [] : [mN.toString()], complete: factors.length > 0, summary: [['Method', String(args.method)], ['Bits', String(mN.toString(2).length)], ['Factors found', String(factors.length)]], header: ['part', 'bits', 'kind'], rows: (factors.length ? factors : [mN.toString()]).map((x) => [x, String(BigInt(x).toString(2).length), factors.length ? 'factor' : 'left']), verified: factors.length ? r.factor! * (mN / r.factor!) === mN : true, state, next: factors.length ? [] : [{ method: args.method, tool: 'algorithm', arguments: { name: 'factor', integer: mN.toString(), method: args.method, ...(args.method === 'rho' ? { iterations: '1048576' } : { bound: (BigInt(state.k!) * 64n).toString() }), state } }] } as never
+          return { name: 'factor', method: args.method, integer: mN.toString(), bits: mN.toString(2).length, factors, left: factors.length ? [] : [mN.toString()], complete: factors.length > 0, summary: [['Method', String(args.method)], ['Bits', String(mN.toString(2).length)], ['Factors found', String(factors.length)]], header: ['part', 'bits', 'kind'], rows: (factors.length ? factors : [mN.toString()]).map((x) => [x, String(BigInt(x).toString(2).length), factors.length ? 'factor' : 'left']), verified: factors.length ? r.factor! * (mN / r.factor!) === mN : true, state, next: factors.length ? [] : [{ method: args.method, tool: 'algorithm', arguments: { name: 'factor', integer: mN.toString(), method: args.method, ...(args.method === 'rho' ? { iterations: '1048576' } : args.method === 'ecm' ? { bound: optInteger(args.bound, 'bound')?.toString() ?? '65536', curves: '64', state: { ...state, tried: '0' } } : { bound: (BigInt(state.k!) * 64n).toString() }), ...(args.method === 'ecm' ? {} : { state }) } }] } as never
         }
         // find: complete order-finding over the UUID/RAID space for a part reflection leaves, then reduce it to factors — one call end to end
         if (args.find) {

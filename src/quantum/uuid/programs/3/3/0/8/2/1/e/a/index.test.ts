@@ -44,6 +44,9 @@ test('research runs the online steps of next, and cron stays offline', () => {
   assert.match(cron, /next --offline/)
   for (const s of online) assert.ok(!cron.includes(`step ${s.tool} '${JSON.stringify(s.arguments)}'`), `cron runs ${s.name}`)
   assert.ok(triggers(research).includes('schedule') && triggers(research).includes('workflow_dispatch'))
+  // the factor chain is long, so the hooks skip it; research runs it every day and commits what it reached
+  const chain = NEXT_STEPS.find((s) => s.name === 'chain:gen')!
+  assert.ok(chain.long && research.includes(`step ${chain.tool} '${JSON.stringify(chain.arguments)}' --write`))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: research commits only the programs it generates, and only when something changed. */
@@ -55,4 +58,18 @@ test('research commits only the programs it generates, and only when something c
   assert.match(research, /OPENALEX_API_KEY: \$\{\{ secrets\.OPENALEX_API_KEY \}\}/)
   // the key is a secret of the production environment, so the job runs in it
   assert.match(research, /^ {4}environment: production$/m)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the pipeline writes the receipt then the manifest itself, stages every copy, and serves the local host its e2e gate reaches. */
+test('the pipeline writes the receipt then the manifest itself, stages every copy, and serves the local host its e2e gate reaches', async () => {
+  // nothing is left to a hand: before this, the receipt and the manifest were written by running scripts by hand, and the pre-push e2e gate
+  // needed a server started by hand. If this fails, put the step back in NEXT_STEPS, its copy back in the stage list, or serveLocally back in e2e.
+  const step = (name: string) => NEXT_STEPS.find((s) => s.name === name)!
+  const doi = step('doi:gen'), site = step('site:gen'), outputs = step('outputs:gen'), tests = NEXT_STEPS.filter((s) => s.name === 'test')
+  assert.deepEqual([doi.args, site.args], [['scripts/doiRecord.ts'], ['scripts/site.ts']])
+  assert.ok(outputs.wave < doi.wave && doi.wave < site.wave && tests.every((t) => site.wave < t.wave))
+  const repository = readFileSync('src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts', 'utf8')
+  for (const copy of ['README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', 'docs/public/mcp.json']) assert.ok(repository.includes(`'${copy}'`), copy)
+  const runner = readFileSync('src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts', 'utf8')
+  assert.match(runner, /const ok = \(await answers\(\)\) \|\| \(await serveLocally\(url, cwd, answers\)\)/)
 })

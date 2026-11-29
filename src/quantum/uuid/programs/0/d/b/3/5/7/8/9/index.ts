@@ -122,13 +122,29 @@ const readDevice = async (cwd: string) => {
   return { id: uuid(`device\n${raw}`), platform: os.platform(), arch: os.arch(), cpu: os.cpus()[0]?.model ?? '', cores: os.cpus().length, memoryBytes: os.totalmem(), sensors: { load1: os.loadavg()[0], freeMemoryBytes: os.freemem(), uptimeS: os.uptime(), cpuMHz: os.cpus()[0]?.speed, batteryMillivolts: gauge('Voltage'), batteryCycles: gauge('CycleCount') }, at: stamp() }
 }
 
+/** A local host the e2e gate must reach is served by the step itself: when http://localhost:<port> does not answer, the runner starts the
+ *  tree's own Worker there (wrangler dev, the dev script of the package) with the asset folder it needs (empty and ignored, made only if absent),
+ *  waits until tools/list answers (two minutes at most), and stops it, removing what it made, when the step ends. A remote host is never started. */
+const serveLocally = async (url: string, cwd: string, answers: () => Promise<boolean>): Promise<boolean> => {
+  const u = new URL(url)
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return false
+  const assets = join(cwd, 'site', '.vitepress', 'dist'), made = !existsSync(assets)
+  if (made) mkdirSync(assets, { recursive: true })
+  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
+  const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
+  process.once('exit', stop)
+  console.log(JSON.stringify({ served: url, by: 'wrangler dev', pid: server.pid }))
+  for (const t0 = clock(); clock() - t0 < 120_000; ) { if (await answers()) return true; await new Promise((r) => setTimeout(r, 2000)) }
+  stop()
+  return false
+}
 const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
   const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
   const memory = memoryOf(cwd)
   balancerLoad(memory.read())
   const args = await resolveArgs(JSON.parse(argsJson), cwd, call)
   // e2e asks each host once before it replays a single example: a host that does not answer tools/list as JSON-RPC is named
-  if (tool === 'e2e') for (const url of new Set((args as { hosts?: string[] }).hosts ?? [])) { const ok = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: PROSE.quantumProcessingMachineRun_accept1 }, body: '{"jsonrpc":"2.0","id":0,"method":"tools/list"}', signal: within(20000) }).then((r) => /json|event-stream/.test(r.headers.get('content-type') ?? ''), () => false); if (!ok) { console.log(JSON.stringify({ error: proseFill(PROSE.quantumProcessingMachineRun_error2, url) })); process.exitCode = 1; return } }
+  if (tool === 'e2e') for (const url of new Set((args as { hosts?: string[] }).hosts ?? [])) { const answers = () => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: PROSE.quantumProcessingMachineRun_accept1 }, body: '{"jsonrpc":"2.0","id":0,"method":"tools/list"}', signal: within(20000) }).then((r) => /json|event-stream/.test(r.headers.get('content-type') ?? ''), () => false); const ok = (await answers()) || (await serveLocally(url, cwd, answers)); if (!ok) { console.log(JSON.stringify({ error: proseFill(PROSE.quantumProcessingMachineRun_error2, url) })); process.exitCode = 1; return } }
   const r = call(tool, args)
   if (r.error) { console.log(JSON.stringify({ error: r.error.message })); process.exitCode = 1; return }
   let s = r.result?.structuredContent ?? null

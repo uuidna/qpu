@@ -107,7 +107,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -216,7 +216,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -376,7 +376,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -443,7 +443,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -795,7 +795,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1038,7 +1038,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1085,7 +1085,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1138,7 +1138,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1211,8 +1211,13 @@
             "type": "string",
             "enum": [
               "rho",
-              "pm1"
+              "pm1",
+              "ecm"
             ]
+          },
+          "curves": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
           },
           "iterations": {
             "type": "string",
@@ -1385,7 +1390,7 @@
           }
         },
         "x-harmonic": {
-          "combinations": "44",
+          "combinations": "66",
           "index": "36",
           "from": "a432",
           "unlimited": true
@@ -1421,7 +1426,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1468,7 +1473,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1562,7 +1567,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1614,7 +1619,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1670,7 +1675,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1757,7 +1762,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1854,7 +1859,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -1937,7 +1942,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2000,7 +2005,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2138,7 +2143,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2238,7 +2243,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2285,7 +2290,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2462,7 +2467,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2532,7 +2537,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2585,7 +2590,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2641,7 +2646,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2724,7 +2729,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2800,7 +2805,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2873,7 +2878,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -2956,7 +2961,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3045,7 +3050,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3116,7 +3121,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3187,7 +3192,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3274,7 +3279,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3352,7 +3357,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3459,7 +3464,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3635,7 +3640,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3725,7 +3730,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3811,7 +3816,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3893,7 +3898,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -3983,7 +3988,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -4131,7 +4136,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -4398,7 +4403,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -4467,7 +4472,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -4529,7 +4534,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -4643,7 +4648,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -5012,7 +5017,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -5313,7 +5318,7 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     },
@@ -5406,15 +5411,15 @@
         },
         "contract": {
           "version": "1.1.1",
-          "address": "59e474eb-f77e-2b1b-9c1d-ea2358f054f1"
+          "address": "3feb63da-fbd8-7c2f-903f-4235cf104dda"
         }
       }
     }
   ],
   "proof": {
     "receipt": {
-      "uuid": "230fb560-9de7-3684-be42-7500d296b57c",
-      "sha256": "c1448e3f5dbce4daea13abb6bb9b9cc448d387e09749634e9eab4469fb2d1f68",
+      "uuid": "676c9aea-3735-6c93-aa7c-c1b6b8ac21ff",
+      "sha256": "f6982a2989f77c23cc09df0fe28f8cecf0b5f1bba9b041dbaab4a50ab0b1e482",
       "resource": "receipt://qpu"
     },
     "merge": {
@@ -5432,7 +5437,7 @@
     "verify": {
       "tool": "verify",
       "arguments": {
-        "uuid": "230fb560-9de7-3684-be42-7500d296b57c"
+        "uuid": "676c9aea-3735-6c93-aa7c-c1b6b8ac21ff"
       },
       "content": "receipt://qpu"
     },

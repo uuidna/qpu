@@ -43,3 +43,32 @@ test('every RSA case is one uuid program and factors the primes it was created w
   }
   assert.equal(/[0-9a-f]{8}-[0-9a-f]{4}-/.test(programs.says), false)
 })
+
+// ISO/IEC/IEEE 29119-4 combinatorial testing over the Clay 1000-bit cases: every combination of the case (three seeded mints), the route
+// (the witness decode, the σ-reflection resumed from the witness) and the referrer (none, two angles) runs through the algorithm door, and
+// every case through the match door, all of them complete, verified and exactly the mint's primes. A combination that breaks is named with
+// the calls that carry it on, so the failure says where and how to proceed.
+const CLAY_SEEDS = [1n, 2n, 3n], ROUTES = ['witness', 'σ-reflection'] as const, REFERRERS = [undefined, '10000000-0000-4000-8000-000000000000', '20000000-0000-4000-8000-000000000000']
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every combination of Clay 1000-bit case, route and referrer completes with exactly the mint's primes. */
+test("every combination of Clay 1000-bit case, route and referrer completes with exactly the mint's primes", async () => {
+  const { call } = await import('../3/8/5/9/0/2/0/f/index.ts')
+  const { seededTrapdoor } = await import('../b/1/c/2/3/6/2/1/index.ts')
+  const broken: string[] = []
+  let runs = 0
+  for (const seed of CLAY_SEEDS) {
+    const c = seededTrapdoor(1000, seed)
+    for (const route of ROUTES) for (const referrer of REFERRERS) {
+      const args = { name: 'factor', integer: c.N.toString(), ...(route === 'witness' ? { witness: c.witness.toString() } : { from: (c.witness - 1n).toString(), reflections: '4' }), ...(referrer ? { referrer } : {}) }
+      const s = call('algorithm', args).result?.structuredContent as { complete?: boolean; verified?: boolean; factors?: string[]; next?: unknown }
+      runs++
+      const primes = [...(s?.factors ?? [])].sort().join()
+      if (s?.complete !== true || s.verified !== true || primes !== [c.p, c.q].map(String).sort().join()) broken.push(`seed ${seed}, ${route}, referrer ${referrer ?? 'none'}: complete ${s?.complete}, verified ${s?.verified}, factors ${s?.factors?.length ?? 0}; carry on with ${JSON.stringify(s?.next ?? args)}`)
+    }
+    const m = call('match', { statement: `factor ${c.N} with witness ${c.witness}` }).result?.structuredContent as { verdict?: string; result?: { complete?: boolean; verified?: boolean } }
+    runs++
+    if (m?.verdict !== 'served' || m.result?.complete !== true || m.result?.verified !== true) broken.push(`seed ${seed}, match: verdict ${m?.verdict}, complete ${m?.result?.complete}`)
+  }
+  assert.equal(runs, CLAY_SEEDS.length * (ROUTES.length * REFERRERS.length + 1))
+  assert.deepEqual(broken, [], `\n${broken.join('\n')}`)
+})

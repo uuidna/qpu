@@ -14,7 +14,7 @@ test('an incomplete factoring always names its next calls, one per method, each 
   const s = call('algorithm', { name: 'factor', integer: N }).result?.structuredContent as Answer & { factors: string[] }
   if (s.complete !== false) return
   assert.deepEqual(s.factors, [])
-  assert.deepEqual([...new Set(s.next!.map((n) => n.method))].sort(), ['order', 'p-1', 'rho', 'vortex', 'σ-reflection'])
+  assert.deepEqual([...new Set(s.next!.map((n) => n.method))].sort(), ['ecm', 'order', 'p-1', 'rho', 'vortex', 'σ-reflection'])
   // when every method is spent, the last way on is the vortex: the coin polarity, the digital root on the circuit or the court, its reflection
   const v = s.next!.at(-1)! as Next & { reading: { polarity: number; root: number; reflected: number; sequence: string; mirror: string } }
   assert.equal(v.method, 'vortex')
