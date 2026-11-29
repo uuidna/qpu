@@ -2983,7 +2983,8 @@ export const handleBatch = (messages: readonly Rpc[]): (Reply | Promise<Reply>)[
 
 export const caller = (name: string) => (args: Record<string, unknown> = {}): any => { const r = call(name, args); if (r.error) throw new Error(r.error.message); return r.result!.structuredContent }
 /** The one text this build is, served as a resource: its receipt is the address of exactly this text. */
-const RECEIPT_RESOURCE = 'receipt://qpu'
+/** The resource the server serves its receipt's text at. */
+export const RECEIPT_RESOURCE = 'receipt://qpu'
 // the proof that rides with the tools: the build's receipt, the call that verifies it, the theorems it states and the exact links the NIST and
 // CERN doors probe, read from the sealed receipts alone, so one tools/list over npm or over the hosted door gives the tools and their proof
 const PROOF = (() => {

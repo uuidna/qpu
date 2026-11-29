@@ -222,3 +222,12 @@ test('the gate after the generators reads the unlinked list from disk, as the ru
   assert.deepEqual(unlinkedOnDisk(process.cwd()), [...PROSE_UNLINKED])
   assert.equal(unlinkedOnDisk(tmpdir()), null)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the fixes a test names are read in time linear in its output, however many FIX openings one line repeats. */
+test('the fixes a test names are read in time linear in its output, however many FIX openings one line repeats', async () => {
+  const { fixesIn } = await import('./index.ts')
+  const t0 = performance.now()
+  assert.deepEqual(fixesIn('FIX {{'.repeat(200_000)), [])
+  assert.ok(performance.now() - t0 < 1000, 'a hostile line is read once')
+  assert.deepEqual(fixesIn('noise\nFIX {"tool":"textbook","arguments":{"a":1}}\nFIX {"tool":"textbook","arguments":{"a":1}}'), [{ tool: 'textbook', arguments: { a: 1 } }])
+})

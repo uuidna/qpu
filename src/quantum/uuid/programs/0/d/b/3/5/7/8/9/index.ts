@@ -676,8 +676,10 @@ const runIntake = async (roots: readonly string[], cwd: string): Promise<number>
  *  it found. Only a tool and an arguments object are taken: a fix is a call to one of the tree's own doors, never a shell command. */
 export const fixesIn = (output: string): { tool: string; arguments: Record<string, unknown> }[] => {
   const seen = new Set<string>()
-  return [...output.matchAll(/FIX (\{[^\n]*\})/g)].flatMap((m) => {
-    try { const f = JSON.parse(m[1]!) as { tool?: unknown; arguments?: unknown }; const key = JSON.stringify(f); if (typeof f.tool !== 'string' || !/^[a-z][a-z0-9-]*$/.test(f.tool) || !f.arguments || typeof f.arguments !== 'object' || seen.has(key)) return []; seen.add(key); return [{ tool: f.tool, arguments: f.arguments as Record<string, unknown> }] } catch { return [] }
+  // each line read once: the text from its first FIX { to its last }, so no pattern backtracks over a long line (linear in the output)
+  const asked = output.split('\n').flatMap((line) => { const at = line.indexOf('FIX {'), end = line.lastIndexOf('}'); return at >= 0 && end > at ? [line.slice(at + 4, end + 1)] : [] })
+  return asked.flatMap((text) => {
+    try { const f = JSON.parse(text) as { tool?: unknown; arguments?: unknown }; const key = JSON.stringify(f); if (typeof f.tool !== 'string' || !/^[a-z][a-z0-9-]*$/.test(f.tool) || !f.arguments || typeof f.arguments !== 'object' || seen.has(key)) return []; seen.add(key); return [{ tool: f.tool, arguments: f.arguments as Record<string, unknown> }] } catch { return [] }
   })
 }
 /** `fix [test…]`: the tests run; every fix their failures name is made as a door call that writes what it returns (the child a generator step

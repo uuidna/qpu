@@ -15,10 +15,12 @@ import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/i
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
 import { catalogSummary } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
-import { call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
+import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
+import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
 import { uuid, uuidQubits, handleOf, LEAN_REGISTER } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
+import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
@@ -173,6 +175,15 @@ const doorSummaryRows = (cases: readonly { e: (typeof EXAMPLES)[number] }[]) =>
     const group = cases.filter((c) => c.e.tool === door)
     return [code(door), String(group.length), String(new Set(group.map((g) => g.e.theorem).filter(Boolean)).size), group.map((g) => code(g.e.id)).join(', ')]
   })
+// how any client connects, composed from the one MCP address: a client's configuration, Claude Code's command, and the bare request
+const connect = [
+  ['any MCP client', code(JSON.stringify({ mcpServers: { qpu: { type: 'http', url: MCP } } }))],
+  ['Claude Code', code(['claude', 'mcp', 'add', '--transport', 'http', 'qpu', MCP].join(' '))],
+  ['HTTP', code(['curl', '-s', MCP, '-H', "'content-type: application/json'", '-H', "'accept: application/json, text/event-stream'", '-d', `'${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}'`].join(' '))],
+]
+// the key Payload's MCP plugin reads, named where the bindings registry names it
+const payloadKey = BINDINGS.find((row) => row.provider === 'payload-mcp')!.names[0]!
+const receiptOfText = { uuid: mergedItem!.address, sha256: mergedItem!.sha256 }
 const lead: IsoBlock[] = [
   ...iso.identification,
   ...iso.legal,
@@ -192,14 +203,29 @@ const lead: IsoBlock[] = [
   { kind: 'h3', text: '6.3 Executable quantum test cases (ISO/IEC/IEEE 29119-3)' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_teleport, teleport.qubits, teleport.bits, teleport.corrections) },
   { kind: 'table', head: ['door', 'count', 'theorems', 'examples'], rows: doorSummaryRows(computer) },
-  { kind: 'h3', text: '6.4 Protocol & online autonomous interface' },
+  { kind: 'h3', text: '6.4 Use' },
+  // what the server tells every client, said here in the same words: verify this text, then call, then improve through the author
+  { kind: 'p', text: proseFill(PROSE.quantumProcessingMcp_welcome, receiptOfText.uuid, receiptOfText.sha256, RECEIPT_RESOURCE) },
+  { kind: 'p', text: PROSE.quantumProcessingMcp_use },
+  { kind: 'table', head: ['client', 'connect'], rows: connect },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_auth, payloadKey) },
   { kind: 'code', text: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'metrics', arguments: {} } }) },
   { kind: 'table', head: ['surface', 'endpoint'], rows: [['mcp', MCP], ['studio', `${SITE}/studio`], ['payload-ui', `${SITE}/api/globals/payload-ui`], ['pipeline', `${SITE}/api/globals/pipeline`], ['google', `${SITE}/api/globals/google`]] },
+  { kind: 'p', text: proseFill(PROSE.quantumProcessingMcp_improve, SITE, LICENSE.spdx) },
+  { kind: 'h3', text: '6.5 Toolboxes' },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_toolboxes, TOOLBOXES.length, TOOLBOXES.reduce((n, b) => n + b.tools.length, 0)) },
+  { kind: 'table', head: ['toolbox', 'tools', 'what it serves'], rows: TOOLBOXES.map((b) => [code(b.name), b.tools.map((t) => code(typeof t === "string" ? t : t.name)).join(', '), b.idea]) },
   { kind: 'h2', text: '7. Cryptographic and quantum receipts' },
 ]
 // the links the NIST and CERN doors probe, each table as the receipt carries it, so the one text names every link a door reads
 const probeBlocks = (rs: readonly Json[]): Block[] => rs.flatMap((r) => { const bs = tablesOf(String(r.alternateName ?? r.name), (r.variableMeasured ?? []) as Property[]); return bs.flatMap((b, i) => (b.kind === 'h3' && b.text!.endsWith('.probes') ? [b, bs[i + 1]!] : [])) })
-const probes = probeBlocks(receipts)
+const probed = new Map<string, { id: string; url: string; doors: Set<string>; theorems: Set<string> }>()
+const probeList = probeBlocks(receipts)
+for (let i = 0; i < probeList.length; i += 2) {
+  const [theorem, door] = probeList[i]!.text!.replace(/\.probes$/, '').split(/\.(?=[^.]+$)/)
+  for (const [id, url] of (probeList[i + 1]!.rows ?? []) as string[][]) { const at = probed.get(url!) ?? { id: id!, url: url!, doors: new Set(), theorems: new Set() }; at.doors.add(door!); at.theorems.add(theorem!); probed.set(url!, at) }
+}
+const probes: Block[] = probed.size ? [{ kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_probes, probed.size) }, { kind: 'table', head: ['id', 'url', 'doors', 'theorems'], rows: [...probed.values()].map((p) => [p.id, p.url, [...p.doors].join(', '), [...p.theorems].map((t) => code(t.replace(/\\_/g, '_'))).join(', ')]) }] : []
 const blocks = [...lead, ...compactReceipts(combination, parts), ...(probes.length ? [{ kind: 'h3' as const, text: '7.3 Verification probes' }, ...probes] : [])]
 /** The text as Markdown, the content its receipt addresses. */
 export const markdown = blocks.map(blockMarkdown).join('\n\n') + '\n'

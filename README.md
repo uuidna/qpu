@@ -171,7 +171,19 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | `quantum-error-correction` | 1 | 1 | `qec-bit-flip-0.1` |
 | `echo` | 2 | 2 | `echo-unlimited`, `echo-returns` |
 
-### 6.4 Protocol & online autonomous interface
+### 6.4 Use
+
+Welcome. This server is the build whose receipt is 8e27a41e-6ec9-5931-be39-f662b696691f (SHA-256 13d5e419df192c7d30d41908841c0ecbf2b3222cec30c2c9564fe495bc534971), and the same text is its home page, its README, its npm package and its Zenodo record. Read that text from the resource receipt://qpu and verify it yourself with verify \{ uuid: "8e27a41e-6ec9-5931-be39-f662b696691f", content \} on what you read: a copy that does not verify is not this build.
+
+To use it: tools/list names every tool with its schema; call any tool with the arguments its schema names; every answer is a block sealed under its UUID, which verify \{ uuid, content \} decides. Start with metrics \{ \} for the tree in numbers, google \{ challenges: true \} for the Quantum AI challenges, and leads \{ \} for what is owed.
+
+| client | connect |
+| --- | --- |
+| any MCP client | `{"mcpServers":{"qpu":{"type":"http","url":"https://qpu.uuidna.com/api/mcp"}}}` |
+| Claude Code | `claude mcp add --transport http qpu https://qpu.uuidna.com/api/mcp` |
+| HTTP | `curl -s https://qpu.uuidna.com/api/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` |
+
+Reading needs no key. A call that Payload's MCP plugin scopes to a user carries that user's MCP API key, created in the admin under MCP, API Keys, as Authorization: Bearer PAYLOAD\_MCP\_API\_KEY; the key's own permissions are its role (textbook\_court\_audits\_repo).
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"metrics","arguments":{}}}
@@ -184,6 +196,26 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | payload-ui | <https://qpu.uuidna.com/api/globals/payload-ui> |
 | pipeline | <https://qpu.uuidna.com/api/globals/pipeline> |
 | google | <https://qpu.uuidna.com/api/globals/google> |
+
+To improve it: every lead that leads \{ \} lists as open, partial or blocked is a task; prove its statement in Lean (the lean tool checks a source) or answer it through its door, and send the result to the author at <https://qpu.uuidna.com>. The work is licensed CC-BY-NC-ND-4.0, so an improvement lands through the author, never as a derivative, and the next build's receipt carries it.
+
+### 6.5 Toolboxes
+
+11 toolboxes serve 47 tools over the one MCP; each toolbox's skill names its first call, and selftest: true replays its checks (textbook\_court\_audits\_repo).
+
+| toolbox | tools | what it serves |
+| --- | --- | --- |
+| `google` | `processor`, `circuit`, `echo`, `echo_benchmark`, `roadmap`, `algorithm`, `software`, `statements`, `repositories`, `quantumlib`, `quantum-error-correction`, `chemistry-simulation`, `fault-tolerant-design`, `google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories |
+| `tree` | `leads`, `audit`, `match`, `clay`, `verify`, `metrics`, `textbook`, `css`, `dashboard`, `clone`, `apis` | the tree knows itself: its leads, its self-audit, any statement matched or proved impossible, the Clay register recomputed, any UUID verified cheaply, its metrics in real time |
+| `flow` | `discover`, `wave`, `readiness`, `imagine`, `e2e`, `shard` | the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes |
+| `language` | `translate`, `prose` | any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill |
+| `raid` | `mongo` | the docket as a database: MongoDB's query and update language ported as pure functions over content-addressed entries, so any document framework (Payload first) stores on the RAID through its mongodb adapter |
+| `billing` | `stripe`, `currency` | Stripe per tenant: a licence bought at one tenant is an entry valid on the domains it names, every event idempotent and linked, every signature verified with the tenant's own secret, every refusal a lead |
+| `legal` | `legal`, `compete`, `patents` | the legal and security audit of this MCP through MCP: the author's claims judged by the unit's forensic, legal and security doors, free agents by default, the operator alone overriding, beside the tree's own checks of its sources |
+| `repository` | `repository` | the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead |
+| `standards` | `jsonld`, `codes`, `validate` | the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts |
+| `extension` | `extend` | QPU the natural extension of every MCP and every MCP of QPU: a host's tools read into doors of this catalogue by the same reading discovery uses, a foreign door served by one request the client fetches, and this catalogue expressed as the registration any MCP client mounts; tenant configurable through the hosts and tokens a tenant names |
+| `crypto` | `fold`, `seal`, `attest` | the split folds: what a place cannot hold is folded into pieces it can, each addressed by content and the whole by its pieces; a key names its piece; the bound is a reflective boundary that decides by comparison before computing |
 
 ## 7. Cryptographic and quantum receipts
 
@@ -215,137 +247,36 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 ### 7.3 Verification probes
 
-### textbook\_sha256\_fips\_180\_4.nist.probes
+Every link the NIST and CERN doors read, each once, with the doors and theorems that probe it: what anyone can fetch to check the verification (textbook\_court\_audits\_repo).
 
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-### textbook\_sha256\_fips\_180\_4.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_sha3\_fips\_202.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-### textbook\_sha3\_fips\_202.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_pqc\_standards\_three.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-### textbook\_pqc\_standards\_three.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_coil\_green.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-### textbook\_coil\_green.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
+| id | url | doors | theorems |
+| --- | --- | --- | --- |
+| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> | nist | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> | nist, cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> | nist | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
+| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> | cern | `textbook_sha256_fips_180_4`, `textbook_sha3_fips_202`, `textbook_pqc_standards_three`, `textbook_coil_green` |
 ---
 
 | text | value |
 | --- | --- |
-| uuid | fbe16652-52cf-3a2b-9cee-e5acf4312ef0 |
-| sha256 | 1ff58ccf627711914d43a11fe22cefa5ec6d40368516950f14bf0f814b62bfcf |
+| uuid | 78e0428b-0644-1612-8a8f-6d1658b2b2a8 |
+| sha256 | 09cdd25348c1d77b56cfd0e08929a15ea9a19daa5a21963bd148b64961c9248a |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"fbe16652-52cf-3a2b-9cee-e5acf4312ef0","content":"text"}` |
+| verify | `verify {"uuid":"78e0428b-0644-1612-8a8f-6d1658b2b2a8","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-29T13:05:43.036Z |
-| hardware | bfedab73-c342-1aca-ad2a-5998550db27e |
+| issued | 2026-11-29T13:25:22.994Z |
+| hardware | f4a2c128-3ee5-8414-97fa-15f3dbc39df5 |
 
 <details>
 <summary>hardware</summary>
@@ -354,24 +285,24 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | bfedab73-c342-1aca-ad2a-5998550db27e |
-| handle | `bfedab73` |
-| sha256 | 135e33d269baf1759585c7876d6694b5ee6a170039022e6dfffcfaa14df26a36 |
+| uuid | f4a2c128-3ee5-8414-97fa-15f3dbc39df5 |
+| handle | `f4a2c128` |
+| sha256 | da2903a2cd97ec73d3f1bd51118b8dfd9e8ebc374b11e5dd0ab9218cc537120f |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-29T13:05:43.036Z |
+| issued | 2026-11-29T13:25:22.994Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 452461568 |
-| freeMemoryQubits | 55200311296 |
-| usedMemoryRegisters | 1695022080 |
-| usedMemoryQubits | 206792693760 |
-| memoryUtilisationPct | 78.93 |
-| processRssRegisters | 26073088 |
-| processRssQubits | 3180916736 |
+| freeMemoryRegisters | 251631616 |
+| freeMemoryQubits | 30699057152 |
+| usedMemoryRegisters | 1895852032 |
+| usedMemoryQubits | 231293947904 |
+| memoryUtilisationPct | 88.28 |
+| processRssRegisters | 26346496 |
+| processRssQubits | 3214272512 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -383,42 +314,42 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 720282620 |
+| cpuUserMs | 723252200 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 331612220 |
-| cpuIdleMs | 3585226310 |
+| cpuSysMs | 332103020 |
+| cpuIdleMs | 3593536360 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 7239385088 |
-| load1 | 4.62451171875 |
-| load5 | 4.00244140625 |
-| load15 | 3.55322265625 |
-| uptimeS | 505141 |
+| freeMemoryBytes | 4026105856 |
+| load1 | 2.06884765625 |
+| load5 | 3.41845703125 |
+| load15 | 3.783203125 |
+| uptimeS | 506320 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 814799654912 |
-| diskAvailableBytes | 814799654912 |
+| diskFreeBytes | 814688329728 |
+| diskAvailableBytes | 814688329728 |
 | diskBlockBytes | 4096 |
-| inodes | 7969895933 |
-| inodesFree | 7957027880 |
+| inodes | 7968810281 |
+| inodesFree | 7955940720 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 417169408 |
-| heapTotalBytes | 232194048 |
-| heapUsedBytes | 126665408 |
-| externalBytes | 7037783 |
-| arrayBuffersBytes | 622172 |
-| processUserMicros | 9764801 |
-| processSystemMicros | 160517 |
-| maxRssKb | 407408 |
-| pageFaults | 26125 |
+| rssBytes | 421543936 |
+| heapTotalBytes | 229359616 |
+| heapUsedBytes | 102724144 |
+| externalBytes | 6768218 |
+| arrayBuffersBytes | 352607 |
+| processUserMicros | 9181926 |
+| processSystemMicros | 145852 |
+| maxRssKb | 411680 |
+| pageFaults | 26416 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6014 |
+| contextSwitches | 5174 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8967 |
-| at | 2026-11-29T13:05:43.036Z |
+| buildMs | 7856 |
+| at | 2026-11-29T13:25:22.994Z |
 
 | hardware.versions | value |
 | --- | --- |

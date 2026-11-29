@@ -17,4 +17,7 @@ def scriptsDoiRecord_legal : String := "This ISO/IEC/IEEE 15289:2019 technical d
 def scriptsDoiRecord_capacity : String := "Computational qubit capacity and utilisation are derived directly from the quantum receipt metadata (Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed, textbook_capacity_conserved): ⟦0⟧ free qubits of ⟦1⟧ total bits per ⟦2⟧-byte UUID register (⟦3⟧ used, ⟦4⟧ left, ⟦5⟧% utilisation, balanced and sealed at coin ⟦6⟧, ISO 4217 currency ⟦7⟧). Host memory capacity and live utilisation appear in the sealed hardware receipt below the hardware mark."
 def scriptsDoiRecord_standards : String := "This repository conforms to ⟦0⟧ normative ISO standards registered in Lean (⟦1⟧ witnessed by kernel-checked theorems, Iso.standards_count) and ⟦2⟧ of ⟦2⟧ terms of ISO/IEC 4879:2024 (Iso.vocabulary_whole)."
 
+def scriptsDoiRecord_auth : String := "Reading needs no key. A call that Payload's MCP plugin scopes to a user carries that user's MCP API key, created in the admin under MCP, API Keys, as Authorization: Bearer ⟦0⟧; the key's own permissions are its role (textbook_court_audits_repo)."
+def scriptsDoiRecord_toolboxes : String := "⟦0⟧ toolboxes serve ⟦1⟧ tools over the one MCP; each toolbox's skill names its first call, and selftest: true replays its checks (textbook_court_audits_repo)."
+def scriptsDoiRecord_probes : String := "Every link the NIST and CERN doors read, each once, with the doors and theorems that probe it: what anyone can fetch to check the verification (textbook_court_audits_repo)."
 end Prose
