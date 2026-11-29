@@ -62,7 +62,7 @@ import { CNOT, CZ, type Channel, Circuit, DensityMatrixSimulator, GridQubit, H, 
 import { echoCircuit, echoProbability, QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { WILLOW as WILLOW_PROC, ALL_PROCESSORS, QUANTUM_HARDWARE_STACK, DEVICES, PROCESSORS, toDevice, willowNoise, getAverageConnectivity, isBelowThreshold } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
-import { ledgerWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { decodeEntities, ledgerWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, echoWidget, errorCorrectionWidget, leadsWidget, entropyWidget, processorWidget, quantumlibWidget, repositoriesWidget, resourcesWidget, roadmapWidget, softwareWidget, statementsWidget, auditWidget, apisWidget, matchWidget, clayWidget, verifyWidget, seoWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
 import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
@@ -2952,7 +2952,7 @@ updateTheoremSources({ toolboxes: TOOLBOXES, call, googleMcps: GOOGLE_MCPS, get 
 // a lexical neighbour, not an answer, so it stays a lead with the others (textbook_questions_matched)
 type QuestionSource = { id: string; site: string; method: 'GET'; url: string; keyVar: string; quota: number; licence: string; backoff: string }
 const QUESTION_SOURCES = TABLES.QUESTION_SOURCES as unknown as readonly QuestionSource[]
-const unescape = (s: string) => s.replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+const unescape = (s: string) => decodeEntities(s)
 const matchQuestions = (q: unknown) => {
   if (q === true) return { phase: 'requests' as const, requests: QUESTION_SOURCES.map((s) => ({ id: s.id, method: s.method, url: s.url, keyVar: s.keyVar })), sources: QUESTION_SOURCES, theorem: 'textbook_questions_matched' }
   const answers = (Array.isArray(q) ? q : []) as { source: string; text: string }[]

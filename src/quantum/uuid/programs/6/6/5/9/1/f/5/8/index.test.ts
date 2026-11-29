@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { nextTag, planRelease, postRelease, publishesNow, UNIT_CONCEPT_DOI } from './index.ts'
+import { urlsIn } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 const post = { title: 'The register is one UUID', slug: 'the-register-is-one-uuid', description: 'What changed.', status: 'published', previousStatus: 'draft' }
 const stub = (answers: Record<string, { ok: boolean; status: number; body: unknown }>) => {
@@ -46,7 +47,7 @@ test('a published post posts one release named after it, under the concept DOI',
   assert.equal(created.length, 1)
   assert.equal(created[0]!.authorization, 'Bearer named-not-real')
   assert.deepEqual({ tag: created[0]!.body.tag_name, name: created[0]!.body.name, target: created[0]!.body.target_commitish, draft: created[0]!.body.draft }, { tag: 'v1.1.1', name: post.title, target: 'main', draft: false })
-  assert.equal(created[0]!.body.body.includes('https://qpu.uuidna.com/posts/the-register-is-one-uuid'), true)
+  assert.equal(urlsIn(created[0]!.body.body).includes('https://qpu.uuidna.com/posts/the-register-is-one-uuid'), true)
   assert.equal(created[0]!.body.body.includes(UNIT_CONCEPT_DOI), true)
   assert.equal(net.calls.filter((c) => c.method === 'GET').every((c) => c.authorization === undefined), true)
   assert.deepEqual(planRelease(post, ['v1.0.1', '1.1.0'], 'https://qpu.uuidna.com').request.body, created[0]!.body)

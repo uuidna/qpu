@@ -11,6 +11,7 @@ import { textbookLogicalError } from '../../../../../../../../4/5/c/9/9/3/0/e/in
 import { handleOrCorrect } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { listTools, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type E2eRequest = { id: string; combo: string; tool: string; toolbox: string; from: 'example' | 'cell'; arguments: Record<string, unknown>; host: string; url: string; method: 'POST'; accept: string; headers: Record<string, string>; body: unknown; local: string; localError?: string }
 export type E2eAnswer = E2eRequest & { status: number; ms: number; text: string; etag?: string | null; address?: string | null; version?: string | null }
@@ -173,5 +174,5 @@ export const getE2ePage = (r: ReturnType<typeof decodeE2e>, date: string, hosts:
   '## By toolbox', '', PROSE.quantumProcessingE2e_s23, '|---|---:|---:|---:|---:|', ...Object.entries(r.byToolbox).map(([b, x]) => `| ${b} | ${x.agree} | ${x.corrected} | ${x.erased} | ${x.uncorrectable} |`), '',
   '## Errors, as blocks in the stream', '', PROSE.quantumProcessingE2e_s24, '',
   PROSE.quantumProcessingE2e_s25, '|---|---|---|---|---|---|---|', ...r.errors.map((e) => `| ${e.uuid} | ${e.kind} | ${e.host} | ${e.tool} | ${e.expected.slice(0, 8)} | ${e.got.slice(0, 8)} | ${e.syndrome.join(' ')} |`), '',
-  '## Leads', '', '| Lead | Statement | Reason |', '|---|---|---|', ...r.leads.map((l) => `| ${l.id} | ${l.statement.replace(/\|/g, '\\|')} | ${l.reason} |`), '',
+  '## Leads', '', '| Lead | Statement | Reason |', '|---|---|---|', ...r.leads.map((l) => `| ${l.id} | ${l.statement.replace(TABLE_ESCAPES, escapeTable)} | ${l.reason} |`), '',
 ].join('\n')

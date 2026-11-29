@@ -32,8 +32,17 @@ const reflection = (t: TextbookTheorem): Reflection => {
   const contra = (premises: string[], concl: string, f: (h: string) => string) => ({ s: `¬ ${parens(concl)} → ¬ ${parens(premises.map(parens).join(' ∧ '))}`, p: `fun hc hh => hc ${parens(f('hh'))}` })
   const applied = (proof: string, premises: string[]) => (h: string) => [proof, ...premises.map((_, k, a) => proj(h, k, a.length))].join(' ')
   // one statement by its shape, its proof given: a ∀ kept and applied, an implication by its contrapositive, a relation as above
+  // a ∀ read by hand, as the pattern it replaces read it: the names up to the first comma, a type after the first colon among them, the
+  // body after the comma; every name an identifier, so the read is linear and nothing backtracks
+  const binderOf = (t: string): [string, string, string | undefined, string] | null => {
+    if (!t.startsWith('∀')) return null
+    const rest = t.slice(1), comma = rest.indexOf(','); if (comma < 0) return null
+    const head = rest.slice(0, comma), colon = head.indexOf(':'), names = (colon >= 0 ? head.slice(0, colon) : head).trim(), body = rest.slice(comma + 1).trim()
+    const each = names.split(/\s+/); if (!names || !body || !each.every((n) => /^[A-Za-z_][\w']*$/.test(n))) return null
+    return [t, each.join(' '), colon >= 0 ? head.slice(colon).trim() : undefined, body]
+  }
   const part = (text: string, proof: string): { s: string; p: string } | null => {
-    const t = bare(text), q = /^∀\s*((?:[A-Za-z_][\w']*\s*)+?)\s*(:[^,]*)?,\s*([\s\S]+)$/.exec(t), im = parts(t, '→')
+    const t = bare(text), q = binderOf(t), im = parts(t, '→')
     if (q) { const r = part(q[3]!, `(${proof} ${q[1]})`); return r && { s: `∀ ${q[1]}${q[2] ? ` ${q[2]}` : ''}, ${r.s}`, p: `fun ${q[1]} => ${r.p}` } }
     if (im.length > 1) return contra(im.slice(0, -1), im.at(-1)!, applied(proof, im.slice(0, -1)))
     for (const op of ['≠', '≤', '≥', '<', '>', '=']) {
@@ -229,4 +238,5 @@ export const escapeLeanDoc = (s: string) => s.replace(/\/-/g, '/ -').replace(/-\
 // proven: ledgerCheck — a ledger of claimed witnesses read the way the QPU proves through verify { ledger }: held by a kernel theorem, witnessed by a computation its example proves, or an underclaim carried on to the leads door, never called false, exercised by src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.test.ts
 // proven: ledgerWidget — the ledger answer drawn as its counts and one row per witness, kernel and claim side by side, exercised by src/quantum/uuid/programs/5/4/d/4/3/b/3/1/index.test.ts
 // proven: RECEIPT_RESOURCE — the resource the server serves its receipt's text at, read by the one text so the README names the same resource the server does, exercised by src/quantum/uuid/programs/5/4/d/4/3/b/3/1/index.test.ts
+// proven: TABLE_ESCAPES escapeTable stripTags decodeEntities escapeRegExp hostIs urlsIn trimChar — the shared escapes every table, page, pattern and URL check reads through, each read once: a cell's backslash and bar, every tag, entities with &amp; last, a literal pattern, a parsed host, exercised by src/quantum/uuid/programs/3/2/b/b/2/3/c/c/index.test.ts
 // proven: unlinkedOnDisk — the unlinked prose list read from its generated file after the generators ran, so the linked gate judges what they wrote and not the copy loaded at start, exercised by src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts

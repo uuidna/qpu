@@ -7,7 +7,22 @@ import type { WILLOW } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 /** A markdown table cell is text, never markup or a link: the characters a table, Vue or a link would read are escaped, and a URL to a
  *  local host is never linkable, so no generated page carries a dead link. The one escaper every page writer folds onto. */
-export const cell = (t: unknown): string => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '\\|').replace(/\n/g, ' ').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;').replace(/\]\(/g, () => '&#93;(').replace(/:\/\/(localhost|127\.0\.0\.1)/g, (_m, h: string) => `:&#47;&#47;${h}`)
+/** A table cell's escapes: every backslash and every bar, so a cell ending in a backslash cannot unescape the bar that follows it. */
+export const TABLE_ESCAPES = /[\\|]/g
+export const escapeTable = (c: string): string => `\\${c}`
+/** Text with every tag removed in one pass: an unclosed < drops the rest, so no < survives to open an element (linear, no backtracking). */
+export const stripTags = (text: string, by = ''): string => { let out = '', inTag = false; for (const ch of text) { if (inTag) { if (ch === '>') { inTag = false; out += by } } else if (ch === '<') inTag = true; else out += ch } return out }
+/** The HTML entities a page writes, decoded with &amp; last, so an entity spelled out (&amp;lt;) is never decoded twice. */
+export const decodeEntities = (text: string): string => text.replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n))).replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+/** A string read literally inside a regular expression. */
+export const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')
+/** Whether a URL's host is one of these: the host parsed, never a substring of the text. */
+export const hostIs = (url: string, ...hosts: string[]): boolean => { try { return hosts.includes(new URL(url).hostname) } catch { return false } }
+/** The URLs a text names. */
+export const urlsIn = (text: string): string[] => (text.match(/https?:\/\/[^\s"'<>)\]]+/g) ?? []).map((u) => { let end = u.length; while (end > 0 && '.,;:'.includes(u[end - 1]!)) end--; return u.slice(0, end) })
+/** Text with a character trimmed from both ends, read once from each end. */
+export const trimChar = (text: string, ch: string): string => { let a = 0, b = text.length; while (a < b && text[a] === ch) a++; while (b > a && text[b - 1] === ch) b--; return text.slice(a, b) }
+export const cell = (t: unknown): string => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(TABLE_ESCAPES, escapeTable).replace(/\n/g, ' ').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;').replace(/\]\(/g, () => '&#93;(').replace(/:\/\/(localhost|127\.0\.0\.1)/g, (_m, h: string) => `:&#47;&#47;${h}`)
 
 const escape = (text: string): string => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 

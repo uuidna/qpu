@@ -25,6 +25,7 @@ const GOOGLE_MCP = TABLES.GOOGLE_MCP as readonly { host: string; url: string; ab
 /** Google Workspace's nine MCP servers (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, People, Classroom): the institution's doors, each landing in the docket. */
 import { WORKSPACE_MCP } from '../../../../../../../../1/8/5/3/8/b/4/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 export { WORKSPACE_MCP }
 /** Google's MCP toolboxes in the registry (local servers): proposed, never called. */
 /** Google reached by one door, the qpu-google-call job of the Payload app: a GOOGLE_HOST is called by that job alone, which reads the API's
@@ -72,7 +73,7 @@ type Host = { host: string; kind: 'mcp' | 'api' | 'well-known'; contract: string
 export type Discovery = { hosts: Host[]; doors: (Door & { host: string; url: string })[]; capabilities: { statementVerdict: string[]; signing: string[]; readiness: string[]; addressing: string[]; rbac: string[]; metaphysics: string[] }; leads: { id: string; source: string; statement: string; status: 'open'; reason: string }[]; sitemap: { index: string; sitemaps: Loc[]; urls: Loc[] }; lead: LeadDecode; upgrade: TextbookUpgrade }
 // a sitemap read as sitemaps.org defines it: each <sitemap> of an index and each <url> of a urlset, its loc and its lastmod
 type Loc = { loc: string; lastmod?: string }
-const listLocs = (xml: string, tag: 'sitemap' | 'url'): Loc[] => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => { const lastmod = /<lastmod>\s*([^<]+?)\s*<\/lastmod>/.exec(m[1]!)?.[1]; return { loc: /<loc>\s*([^<]+?)\s*<\/loc>/.exec(m[1]!)?.[1] ?? '', ...(lastmod ? { lastmod } : {}) } })
+const listLocs = (xml: string, tag: 'sitemap' | 'url'): Loc[] => [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => { const lastmod = /<lastmod>([^<]*)<\/lastmod>/.exec(m[1]!)?.[1]?.trim() || undefined; return { loc: /<loc>([^<]*)<\/loc>/.exec(m[1]!)?.[1]?.trim() ?? '', ...(lastmod ? { lastmod } : {}) } })
 const SITEMAP = { host: 'quantumai.google', url: 'https://quantumai.google/sitemap.xml' }
 
 /** What a client can fill from a theorem, a statement or a value, and what an answer may carry. */
@@ -174,7 +175,8 @@ const getResult = (a: Answer): { result?: any; error?: string } => {
 export const toDoor = (t: { name: string; description?: string; inputSchema?: { properties?: Record<string, unknown>; required?: string[] }; outputSchema?: { properties?: Record<string, unknown> }; annotations?: { readOnlyHint?: boolean } }, contract: Door['contract']): Door => {
   const props = Object.keys(t.inputSchema?.properties ?? {})
   const outKeys = Object.keys(t.outputSchema?.properties ?? {})
-  const fromText = (/Returns \{([^}]*)\}/.exec(t.description ?? '')?.[1] ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const described = t.description ?? '', opened = described.indexOf('Returns {'), closed = opened >= 0 ? described.indexOf('}', opened) : -1
+    const fromText = (closed > opened ? described.slice(opened + 'Returns {'.length, closed) : '').split(',').map((s) => s.trim()).filter(Boolean)
   const answers = [...new Set([...outKeys, ...fromText])].filter((k) => (ANSWERS as readonly string[]).includes(k))
   return { name: t.name, description: t.description ?? '', takes: props.filter((p) => (TAKES as readonly string[]).includes(p)), required: t.inputSchema?.required ?? [], answers, readOnly: t.annotations?.readOnlyHint ?? null, contract }
 }
@@ -290,7 +292,7 @@ export const getDiscovery = (answers: readonly Answer[], verifiers: readonly Ver
 export const getDiscoveryPage = (d: Discovery, date: string): string => ['---', 'title: Discovery', 'order: 46', '---', '', '# Discovery before use', '',
   proseFill(PROSE.quantumProcessingDiscovery_s12, d.lead.seed, d.lead.searched, d.lead.blind, d.upgrade.kernel, d.upgrade.opendata.covered, d.upgrade.nist.covered, d.upgrade.awaiting, d.upgrade.uncovered, d.upgrade.novelties, date), '',
   proseFill(PROSE.quantumProcessingDiscovery_s13, date), '',
-  PROSE.quantumProcessingDiscovery_s14, '|---|---|---|---:|---|---|', ...d.hosts.map((h) => `| ${h.host} | ${h.kind} | ${h.contract} | ${h.status || '—'} | ${h.detected} | ${h.note.replace(/\|/g, '\\|')} |`), '',
+  PROSE.quantumProcessingDiscovery_s14, '|---|---|---|---:|---|---|', ...d.hosts.map((h) => `| ${h.host} | ${h.kind} | ${h.contract} | ${h.status || '—'} | ${h.detected} | ${h.note.replace(TABLE_ESCAPES, escapeTable)} |`), '',
   '## Capabilities found', '', proseFill(PROSE.quantumProcessingDiscovery_s15, d.capabilities.statementVerdict.join(', ') || 'none', d.capabilities.signing.join(', ') || 'none', d.capabilities.readiness.join(', ') || 'none', d.capabilities.addressing.join(', ') || 'none', d.capabilities.rbac.join(', ') || PROSE.quantumProcessingDiscovery_s16, d.capabilities.metaphysics.join(', ') || 'none'), '',
   '## Doors', '', `${d.doors.length} doors across ${d.hosts.filter((h) => h.kind === 'mcp').length} MCP host(s).`, '',
   PROSE.quantumProcessingDiscovery_s17, '|---|---|---|---|---|---|---|', ...d.doors.map((x) => `| ${x.host} | ${x.name} | ${x.takes.join(', ') || '—'} | ${x.required.join(', ') || '—'} | ${x.answers.join(', ') || '—'} | ${x.readOnly === null ? '?' : x.readOnly} | ${x.contract} |`), '',

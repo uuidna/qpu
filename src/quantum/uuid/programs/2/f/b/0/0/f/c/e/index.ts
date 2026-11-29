@@ -32,6 +32,7 @@ import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { leanPath, proofLines } from '../../../../../../../../e/1/c/6/d/e/b/3/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 /** Qpu/General/Textbook.lean is written in Lean. This door renders nothing: it names the file and counts what the index read from it. */
 const textbookLean = () => {
@@ -64,8 +65,8 @@ const clayStatements = (lean: string) => {
     for (let j = i - 1; j >= Math.max(0, i - 6) && !docLine.includes('/--'); j--) {
       docLine = (lines[j - 1] ?? '') + ' ' + docLine
     }
-    const doc = /\/--\s*([^\n]+?) meet at/.exec(docLine)
-    const families = doc ? doc[1]!.split(/,\s*|\s+and\s+/).map((s) => s.trim()).filter(Boolean) : []
+    const opened = docLine.indexOf('/--'), met = opened >= 0 ? docLine.indexOf(' meet at', opened) : -1, doc = met > opened ? docLine.slice(opened + 3, met).trim() : null
+    const families = doc ? doc.replace(/\s+/g, ' ').split(/, ?| and /).map((s) => s.trim()).filter(Boolean) : []
     rawRelations.push({ name: m[1]!, statement: m[2]!.trim(), families })
   }
   const r7 = rawRelations.find((r) => r.name === 'relation_7')
@@ -98,7 +99,7 @@ const SKILL_ROOT = 'skills', SKILL_LINK_ROOTS = ['.claude/skills', '.agents/skil
 const skillLinks = (slug: string) => SKILL_LINK_ROOTS.map((root) => ({ path: `${root}/${slug}`, target: `../../${SKILL_ROOT}/${slug}` }))
 const termRe = (name: string) => new RegExp(`\\b${name.replace(/, (adjective|noun)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
 const sentence = (s: string) => { const m = /^(.+?[.!?])(\s|$)/.exec(s.trim()); const one = (m ? m[1]! : s.trim()).replace(/\s+/g, ' '); return /[.!?]$/.test(one) ? one : one + '.' }
-const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ')
+const cell = (s: string) => s.replace(TABLE_ESCAPES, escapeTable).replace(/\n+/g, ' ')
 const frontmatter = (name: string, description: string) => ['---', `name: ${name}`, `description: ${description.replace(/\n+/g, ' ')}`, `license: ${SKILL_LICENSE}`, '---', '']
 /** A part's coin sealed in the post-quantum witness ring: its fourteen witnesses each encrypted to the next (ML-KEM-768) and signed (ML-DSA-65), from
  *  the seed of the Lean algebra, so the ring is remade by anyone from the algebra and tells a changed part by comparison (textbook_tamper_detected). A

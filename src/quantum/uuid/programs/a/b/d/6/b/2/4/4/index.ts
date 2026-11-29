@@ -69,6 +69,7 @@ const CLAIM = new RegExp(`(${VERB}\\s*(?:to\\s+|about\\s+|exactly\\s+)?|=\\s*)?(
 const RELATION = /(?<![\w.])[\d(][\d\s().,+\-*/%^×·−]*?(?:=|≠|≤|≥|<|>)[\d\s().,+\-*/%^×·−]*\d\)*/g
 import { uuid, navigate } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { trimChar } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type Verdict = 'served' | 'impossible' | 'unknown'
 /** The unit's verdict vocabularies mapped onto this tree's, so a verdict crossing the border is translated, never guessed.
@@ -130,7 +131,7 @@ type Match = { /** the content address of the recognised call: a recognition is 
 /** The surface's own names: they name where, never what, so they count for nothing in coverage. */
 const BRAND = new Set(['qpu', 'uuidna', 'mcp', 'tool', 'tools'])
 const STOP = new Set(['the', 'a', 'an', 'of', 'per', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'it', 'its', 'with', 'as', 'by', 'at', 'from', 'this', 'that', 'be', 'can', 'do', 'does', 'what', 'how', 'me', 'i', 'you', 'we', 'please', 'show', 'give', 'run', 'use', 'using', 'now', 'today', 'here', 'there', 'then', 'just', 'also', 'very', 'any', 'all', 'some', 'one', 'two', 'not', 'no', 'yes', 'has', 'have', 'had', 'was', 'were', 'will', 'would', 'should', 'may', 'might', 'into', 'over', 'under', 'than', 'when', 'where', 'which', 'who', 'why'])
-export const tokens = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9.\s_-]/g, ' ').split(/[\s_-]+/).map((t) => t.replace(/^\.+|\.+$/g, '')).filter((t) => t.length > 1 && !STOP.has(t))
+export const tokens = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9.\s_-]/g, ' ').split(/[\s_-]+/).map((t) => trimChar(t, '.')).filter((t) => t.length > 1 && !STOP.has(t))
 
 /** The words two texts share, each counted by its weight: one, the surface's own names none. */
 const overlap = (a: string[], b: string[], w: (t: string) => number = (t) => (BRAND.has(t) ? 0 : 1)): number => {

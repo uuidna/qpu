@@ -15,6 +15,7 @@ import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4
 import { clock } from '../../../../../../../../clock/index.ts'
 import { quantumTermNames } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { callEnvelope, listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { escapeRegExp, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 export type Check = { id: string; passed: boolean; evidence: string; /** milliseconds since the previous check: where the audit's time goes */ ms?: number }
 type Audit = { /** the share this run replayed: index mod n = i (n = 1 is the whole audit) */ shard: { i: number; n: number }; /** example key → the integers its confirmed pass folded to: the next run decides by them */ integers: Record<string, string>; /** how many examples the integers decided and how many the text confirmed */ decided: { bySeal: number; byInteger: number; byText: number; sealed: boolean; theorem: string }; /** the eight slowest checks, with their milliseconds: where the audit's time goes */ slowest: string[]; total: number; passed: number; failed: number; tools: number; examples: number; leads: number; checks: Check[] }
@@ -309,7 +310,7 @@ const checkAccessibility = (html: string): string[] => {
   const unheaded = tables.filter((t) => !/<th\b/i.test(t)).length
   if (unheaded) misses.push(`${unheaded} table(s) without a header cell`)
   const links: string[] = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? []
-  const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && a.replace(/<[^>]*>/g, '').trim() === '').length
+  const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && stripTags(a).trim() === '').length
   if (wordless) misses.push(`${wordless} link(s) without words`)
   if (!/<h[1-6]\b|role="heading"/i.test(html)) misses.push('no heading to land on')
   return misses
@@ -415,7 +416,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
       const at = importAt(i)
       if (f.code === '6192' && at === i) { const end = statementEnd(lines.map((x) => x ?? ''), i); for (let k = i; k <= end; k++) lines[k] = null; fixed++; continue }
       if (f.name && at >= 0) {
-        const n = f.name.replace(/[$]/g, '\\$'), next = l.replace(new RegExp(`\\b(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*,\\s*`), '').replace(new RegExp(`\\s*,\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\b`), '')
+        const n = escapeRegExp(f.name), next = l.replace(new RegExp(`\\b(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*,\\s*`), '').replace(new RegExp(`\\s*,\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\b`), '')
         const only = new RegExp(`^import\\s*(?:type\\s+)?\\{\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*\\}\\s*from`).test(l)
         if (only) { lines[i] = null; fixed++ } else if (next !== l) { lines[i] = /^import\s*\{\s*\}\s*from/.test(next) ? null : next; fixed++ }
         continue

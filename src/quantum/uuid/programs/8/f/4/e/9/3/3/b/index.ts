@@ -2,6 +2,7 @@
 // read into doors that join this catalogue (the same door reading discovery uses), and a foreign door is served by one
 // request the client fetches, the answer read back whether JSON or an event stream. Outward, this catalogue is expressed as
 // the registration any MCP client mounts (tools/list as every client receives it, the mcpServers fragment). Pure: no fetch.
+import { hostIs, urlsIn } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ADAPTED_CONNECTORS, QPU_CONNECTOR, WEBSITE_CLIENT, WEBSITE_ROUTES, llmTools } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -309,7 +310,7 @@ export const EXTENSION: Toolbox = {
       const self = run({ direction: 'in', host: QPU_MCP, tools: out.outward.tools })
       check('extension:identity', self.inward === own.length && self.doors.every((d: Door & { as: string }) => own.some((t) => `qpu.uuidna.com:${t.name}` === d.as)), PROSE.quantumProcessingToolboxesExtension_s72)
       const served = run({ host: CLOUDFLARE_DOCS_MCP, call: { tool: 'search_cloudflare_documentation', arguments: { query: 'q' } }, answer: STREAM_FIXTURE })
-      check('extension:served', served.ok && String(served.result).includes('developers.cloudflare.com'), PROSE.quantumProcessingToolboxesExtension_s73)
+      check('extension:served', served.ok && urlsIn(String(served.result)).some((u) => hostIs(u, 'developers.cloudflare.com')), PROSE.quantumProcessingToolboxesExtension_s73)
       const refused = run({ host: 'https://x/mcp', call: { tool: 't' }, answer: JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'unknown tool' } }) })
       check('extension:refusal', !refused.ok && refused.error === 'unknown tool', PROSE.quantumProcessingToolboxesExtension_s74)
       const request = run({ direction: 'in', host: 'https://bindings.mcp.cloudflare.com/mcp' })
