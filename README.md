@@ -51,8 +51,8 @@ One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant q
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
 | 1 · kernel | Lean 4 theorems (0 sorry) | 1678 declared / 2520 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1678 products / 25340 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1754 edges / 25340 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 2 · catalog | Payload products & variants | 1678 products / 25354 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1754 edges / 25354 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 30 standards (30 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
@@ -334,18 +334,18 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | text | value |
 | --- | --- |
-| uuid | 4449cbbc-0d94-49e7-b0b9-25061fffe7ce |
-| sha256 | ad4e7d3f478a5801105af579bd717ccc204bc8d540585abc15aea98901d9954a |
+| uuid | fbe16652-52cf-3a2b-9cee-e5acf4312ef0 |
+| sha256 | 1ff58ccf627711914d43a11fe22cefa5ec6d40368516950f14bf0f814b62bfcf |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"4449cbbc-0d94-49e7-b0b9-25061fffe7ce","content":"text"}` |
+| verify | `verify {"uuid":"fbe16652-52cf-3a2b-9cee-e5acf4312ef0","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-29T11:25:10.970Z |
-| hardware | b1b168f3-2e4d-7603-80d0-5b9c06e978f8 |
+| issued | 2026-11-29T13:05:43.036Z |
+| hardware | bfedab73-c342-1aca-ad2a-5998550db27e |
 
 <details>
 <summary>hardware</summary>
@@ -354,24 +354,24 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | b1b168f3-2e4d-7603-80d0-5b9c06e978f8 |
-| handle | `b1b168f3` |
-| sha256 | 5dff5989fcb5dd3677071b67483858987fb3ec7b29b2a701a36b921076d6f62c |
+| uuid | bfedab73-c342-1aca-ad2a-5998550db27e |
+| handle | `bfedab73` |
+| sha256 | 135e33d269baf1759585c7876d6694b5ee6a170039022e6dfffcfaa14df26a36 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-29T11:25:10.970Z |
+| issued | 2026-11-29T13:05:43.036Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 535301120 |
-| freeMemoryQubits | 65306736640 |
-| usedMemoryRegisters | 1612182528 |
-| usedMemoryQubits | 196686268416 |
-| memoryUtilisationPct | 75.07 |
-| processRssRegisters | 25878528 |
-| processRssQubits | 3157180416 |
+| freeMemoryRegisters | 452461568 |
+| freeMemoryQubits | 55200311296 |
+| usedMemoryRegisters | 1695022080 |
+| usedMemoryQubits | 206792693760 |
+| memoryUtilisationPct | 78.93 |
+| processRssRegisters | 26073088 |
+| processRssQubits | 3180916736 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -383,42 +383,42 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 708074670 |
+| cpuUserMs | 720282620 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 328666030 |
-| cpuIdleMs | 3540226490 |
+| cpuSysMs | 331612220 |
+| cpuIdleMs | 3585226310 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 8564817920 |
-| load1 | 6.56103515625 |
-| load5 | 7.2587890625 |
-| load15 | 7.7509765625 |
-| uptimeS | 499108 |
+| freeMemoryBytes | 7239385088 |
+| load1 | 4.62451171875 |
+| load5 | 4.00244140625 |
+| load15 | 3.55322265625 |
+| uptimeS | 505141 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 814840999936 |
-| diskAvailableBytes | 814840999936 |
+| diskFreeBytes | 814799654912 |
+| diskAvailableBytes | 814799654912 |
 | diskBlockBytes | 4096 |
-| inodes | 7970291764 |
-| inodesFree | 7957431640 |
+| inodes | 7969895933 |
+| inodesFree | 7957027880 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 414056448 |
-| heapTotalBytes | 228081664 |
-| heapUsedBytes | 110933640 |
-| externalBytes | 6806537 |
-| arrayBuffersBytes | 390926 |
-| processUserMicros | 10025955 |
-| processSystemMicros | 158856 |
-| maxRssKb | 404368 |
-| pageFaults | 25938 |
+| rssBytes | 417169408 |
+| heapTotalBytes | 232194048 |
+| heapUsedBytes | 126665408 |
+| externalBytes | 7037783 |
+| arrayBuffersBytes | 622172 |
+| processUserMicros | 9764801 |
+| processSystemMicros | 160517 |
+| maxRssKb | 407408 |
+| pageFaults | 26125 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6876 |
-| challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, dbbc4fe8, 1feb6648, 52a07646, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
+| contextSwitches | 6014 |
+| challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8611 |
-| at | 2026-11-29T11:25:10.970Z |
+| buildMs | 8967 |
+| at | 2026-11-29T13:05:43.036Z |
 
 | hardware.versions | value |
 | --- | --- |
@@ -694,10 +694,10 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | dbbc4fe8-23c8-725d-bfed-8cb41f8a755f |
-| handle | `dbbc4fe8` |
-| sha256 | 4e4bc8da59d266ba1598293bc310985f938433e34b72f3fdf34e1cb6b9c480b7 |
-| coin | 00000299-23c8-425d-8fed-8cb41f8a755f |
+| uuid | 7f33b047-ffb3-54a5-bd5c-7ac9bab98085 |
+| handle | `7f33b047` |
+| sha256 | aa3636bf9a86fa7825dfd0a56d9379398e7561fb284a8d3fc2ec397b82bc55fb |
+| coin | 00000299-ffb3-34a5-8d5c-7ac9bab98085 |
 | currency | XXX |
 | bytes / B | 665 |
 | bits / bit | 5320 |
@@ -712,14 +712,14 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | category | quantum-hardware |
 | theorem | `textbook_cirq_exports` |
 | relatedTheorems | `textbook_cirq_exports` |
-| formula | Tr(ρ) = 1 ∧ Tr(ρ²) = 0.1² + 0.9² = 0.82 ∧ Cirq\_exports = 28 ∧ emulated = 15/15 |
+| formula | Tr(ρ) = 1 ∧ Tr(ρ²) = 0.1² + 0.9² = 0.82 ∧ Cirq\_exports = 36 ∧ emulated = 15/15 |
 | holds | true |
 | kernelAccepted | true |
 
 | cirq-qvm-simulation.solution | value |
 | --- | --- |
-| uuid | b5648eb8-bf19-3908-8554-99c47b81f759 |
-| sha256 | 39d3179c515b65df95ad87a66da9843e77b6bd203b6463e504f83b4fc6846e85 |
+| uuid | cd022053-16fe-16db-af62-76127d8c7f1a |
+| sha256 | 112a01371bacf693bb42f1e9abffbae41c398f7f6c6fa496c4f5c0d0e5b7b8d4 |
 
 ### cirq-qvm-simulation.iso
 
@@ -784,10 +784,10 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 
 | receipt | value |
 | --- | --- |
-| uuid | 52a07646-5bee-37e3-b414-a1df0afd26f8 |
-| handle | `52a07646` |
-| sha256 | 1eaace8c611720c5cf1cf0d2e5b5042aaea02828e556db1a3a00887cbdd298ae |
-| coin | 000003d5-5bee-17e3-8414-a1df0afd26f8 |
+| uuid | de5ee8e0-fc22-36e8-8b15-0539adb71086 |
+| handle | `de5ee8e0` |
+| sha256 | a4041de31295e36fedb14efaf5bc02a4a7ea3960bc52bf38a361b117bd984609 |
+| coin | 000003d5-fc22-56e8-8b15-0539adb71086 |
 | currency | XXX |
 | bytes / B | 981 |
 | bits / bit | 7848 |
@@ -802,14 +802,14 @@ For example, teleportation sends a message qubit across 3 qubits with 2 classica
 | category | quantum-algorithms |
 | theorem | `textbook_h2_below_hartree_fock` |
 | relatedTheorems | `textbook_h2_below_hartree_fock` |
-| formula | E\_VQE(θ\*) = min\_θ ⟨00\|exp(iθ Y⊗X) H exp(−iθ Y⊗X)\|00⟩ = E\_FCI = −1.137284 Ha \< E\_HF = −1.116759 Ha |
+| formula | E\_VQE(θ\*) = min\_θ ⟨00\|exp(iθ Y⊗X) H exp(−iθ Y⊗X)\|00⟩ = E\_FCI = −1.137270 Ha \< E\_HF = −1.116684 Ha |
 | holds | true |
 | kernelAccepted | true |
 
 | openfermion-chemistry-h2.solution | value |
 | --- | --- |
-| uuid | fb5f1d3a-d8b3-50d2-ae4c-2a8882bdd2e1 |
-| sha256 | 6503673075fce3fbe2b92cba04776955a933ca6f5ff7685e0725d26824d1db48 |
+| uuid | 9bfb185f-c097-87b5-8d88-a86e1e864aab |
+| sha256 | c6823464be3fcfe8e65f3c9a0a904a8ae54bb6fe54bf03aaab685303a3b82d1e |
 
 ### openfermion-chemistry-h2.iso
 

@@ -1,6 +1,7 @@
 // The legal toolbox: a legal and security audit of this MCP through MCP. Phase one gathers the author's claims and plans the calls (forensic,
 // verification, legal facts, licence, prior art, due process, security doors chosen from discovery); phase two reads the answers into verdicts,
 // drift and findings beside the tree's own security checks. Pure; the client fetches. Recomputable facts, not legal advice.
+import { SECRET_NAMES } from '../../../../../../../../1/f/e/f/1/5/d/d/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { defineTool, isObj, createChecks, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
@@ -98,7 +99,7 @@ const checkLegalSecurity = (texts: Texts): { id: string; passed: boolean; eviden
   check('security:writes-need-a-role', /overrideAccess: false/.test(w) && /qpuEditor|qpuSuperAdmin|ACCESS\.groups|isAdmin/.test(w), PROSE.quantumProcessingToolboxesLegal_s25)
   check('security:tenant-isolation', /multiTenantPlugin/.test(w), PROSE.quantumProcessingToolboxesLegal_s26)
   check('security:webhook-verified-before-write', /stripeAdapter/.test(w) && /webhookSecret/.test(w), PROSE.quantumProcessingToolboxesLegal_s27)
-  check('security:keys-stay-in-the-handler', !/STRIPE_SECRET_KEY|QPU_DATA_KEY|QPU_WRITE_TOKEN|PAYLOAD_SECRET/.test(m), PROSE.quantumProcessingToolboxesLegal_s28)
+  check('security:keys-stay-in-the-handler', !SECRET_NAMES.some((name) => m.includes(name)), PROSE.quantumProcessingToolboxesLegal_s28)
   check('security:secrets-from-env', /process\.env/.test(w), PROSE.quantumProcessingToolboxesLegal_s29)
   check('security:cors-configured', /cors:/.test(w), PROSE.quantumProcessingToolboxesLegal_s30)
   check('security:timeouts-on-outbound', /AbortSignal\.timeout\(/.test(w), PROSE.quantumProcessingToolboxesLegal_s31)

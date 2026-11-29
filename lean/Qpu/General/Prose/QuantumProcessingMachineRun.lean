@@ -11,4 +11,5 @@ def quantumProcessingMachineRun_s4 : String := "⟦0⟧: step <tool> <json> [--w
 
 def quantumProcessingMachineRun_fixNone : String := "red, and no failure names a fix: read the failures for how to proceed (textbook_court_audits_repo)"
 def quantumProcessingMachineRun_fixStill : String := "still red after ⟦0⟧ fix(es): what stands needs more than a door call (textbook_court_audits_repo)"
+def quantumProcessingMachineRun_pushedUnread : String := "hook pre-push: refused: HEAD could not be read into an index of its own, so the commit it pushes cannot be checked out and judged apart from the tree (textbook_court_audits_repo)"
 end Prose

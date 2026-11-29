@@ -490,4 +490,5 @@ def quantumProcessingMcp_qasmText : String := "the circuit in OpenQASM 2.0 exact
 
 def quantumProcessingMcp_recirqProblem : String := "a ReCirq QAOA problem: its graph exactly as networkx's node_link_data writes it, nodes by id and edges by source, target and weight, with ReCirq's angles gamma and beta, answered by the energy ReCirq reports, the expected value of the sum of w Z_i Z_j, which is the total weight less twice the expected cut (RecirqBridge.ising_cut)"
 
+def quantumProcessingMcp_ledger : String := "a ledger of claimed witnesses, each row { witness, claimed? } or a theorem key, read the way the QPU proves: held by a kernel theorem, witnessed by a computation its example proves, or an underclaim carried on to the leads door, never called false (textbook_court_audits_repo)"
 end Prose

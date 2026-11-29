@@ -182,4 +182,5 @@ def quantumProcessingToolboxesRepository_noCoAuthor : String := "a message namin
 def quantumProcessingToolboxesRepository_unbypassed : String := "no agent skips or tampers with a gate: a command that skips a hook, moves the hooks, stops a running hook, takes its lock, rewrites the remote or holds the chain is refused (textbook_google_one_door)"
 def quantumProcessingToolboxesRepository_unbypassedHolds : String := "the command skips no gate and tampers with none (textbook_google_one_door)"
 def quantumProcessingToolboxesRepository_unbypassedRefused : String := "refused: the command matches ⟦0⟧, which skips or tampers with a gate; let the gate run and act on what it names (textbook_google_one_door)"
+def quantumProcessingToolboxesRepository_sessionStart : String := "a session starts by finishing what the last one left: a commit the remote does not hold is pushed again through its hooks, detached so no session ends it, and the last chain's verdict is handed to the new session (textbook_court_audits_repo)"
 end Prose

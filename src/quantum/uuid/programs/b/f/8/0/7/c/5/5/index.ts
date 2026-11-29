@@ -302,6 +302,24 @@ const getToolResult = (tool: string, args: Record<string, unknown> = {}): Record
   return (r.result?.structuredContent ?? {}) as Record<string, any>
 }
 
+/** The numbers a value computes, at any depth. */
+const valueNumbers = (v: unknown): number[] => (typeof v === 'number' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(valueNumbers) : [])
+const keyOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
+const readNumber = (text: string) => Number(text.replace('−', '-'))
+/** What a formula states that its value contradicts: a number named after a key of the value (Cirq_exports = n against cirqExports) that
+ *  differs from it, and a result stated to three or more places (an energy, a fidelity, a percentage) that no computed number matches at
+ *  the precision printed. Short constants of the arithmetic (0.9 in 0.1² + 0.9²) state no result. Empty when the formula says what was
+ *  computed. */
+export const formulaDisagrees = (formula: string, value: Record<string, unknown>): string[] => {
+  const numbers = valueNumbers(value), named = new Map(Object.entries(value).flatMap(([k, v]) => (typeof v === 'number' ? [[keyOf(k), v] as const] : [])))
+  const precise = [...formula.matchAll(/([−-]?\d+\.(\d{3,}|\d+(?=%)))(%?)/g)].filter((m) => {
+    const x = readNumber(m[1]!) / (m[3] ? 100 : 1), digits = m[2]!.length + (m[3] ? 2 : 0)
+    return !numbers.some((n) => Math.abs(x - n) <= 0.5 * 10 ** -digits + 1e-12)
+  }).map((m) => m[0])
+  const wrong = [...formula.matchAll(/([A-Za-z][A-Za-z_]*)\s*=\s*([−-]?\d+(?:\.\d+)?)(?![\d./])/g)].filter((m) => { const v = named.get(keyOf(m[1]!)); return v !== undefined && v !== readNumber(m[2]!) }).map((m) => m[0])
+  return [...wrong, ...precise]
+}
+
 const createReceipt = (spec: {
   id: GoogleChallengeId
   category: GoogleChallengeCategory
@@ -315,6 +333,7 @@ const createReceipt = (spec: {
   holds: boolean
 }): GoogleChallengeReceipt => {
   const relatedTheorems = spec.relatedTheorems ?? [spec.theorem]
+  const disagrees = formulaDisagrees(spec.formula, spec.value)
   const kernelAccepted = THEOREM_KEYS.has(spec.theorem) && relatedTheorems.every((t) => THEOREM_KEYS.has(t))
   const core = canonicalText({
     id: spec.id,
@@ -344,7 +363,8 @@ const createReceipt = (spec: {
     kernelAccepted,
     formula: spec.formula,
     value: spec.value,
-    holds: spec.holds && kernelAccepted,
+    holds: spec.holds && kernelAccepted && disagrees.length === 0,
+    ...(disagrees.length ? { disagrees } : {}),
     address,
     hex: address.replace(/-/g, ''),
     sha256: digest,
@@ -580,7 +600,7 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi23,
       door,
       theorem: 'textbook_cirq_exports',
-      formula: 'Tr(ρ) = 1 ∧ Tr(ρ²) = 0.1² + 0.9² = 0.82 ∧ Cirq_exports = 28 ∧ emulated = 15/15',
+      formula: `Tr(ρ) = ${Number(noisy.trace.toFixed(6))} ∧ Tr(ρ²) = ${Number(noisy.probabilities[0].toFixed(6))}² + ${Number((1 - noisy.probabilities[0]).toFixed(6))}² = ${Number(noisy.purity.toFixed(6))} ∧ Cirq_exports = ${cirqExports} ∧ emulated = ${qlib.emulated}/${qlib.total}`,
       value: {
         bitFlipP0: Number(noisy.probabilities[0].toFixed(6)),
         bitFlipPurity: Number(noisy.purity.toFixed(6)),
@@ -656,7 +676,7 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi26,
       door,
       theorem: 'textbook_h2_below_hartree_fock',
-      formula: PROSE.quantumProcessingToolboxesGoogle_formula27,
+      formula: proseFill(PROSE.quantumProcessingToolboxesGoogle_formula27, fci.toFixed(6).replace('-', '−'), hf.toFixed(6).replace('-', '−')),
       value: {
         bondLengthAngstrom: chem.molecule.bondLength,
         hartreeFockHa: Number(hf.toFixed(6)),

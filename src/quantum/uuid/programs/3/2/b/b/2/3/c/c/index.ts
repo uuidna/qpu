@@ -300,6 +300,13 @@ export const clayWidget = (d: { phase?: string; products?: readonly unknown[]; t
       ])
 
 /** One UUID's cheap checks, each with its evidence. */
+/** A ledger read: its counts, then each row's witness, how the tree holds it, every theorem and example behind it, and the call that carries the rest on. */
+export const ledgerWidget = (d: { total: number; held: number; witnessed: number; underclaimed: number; cost: string; rows: readonly { witness: string | null; claimed: string | null; status: string; aspects: readonly { via: string; theorem: string; example: string | null }[]; next: { tool: string } | null }[] }): string =>
+  stack([
+    cards([['Rows', String(d.total)], ['Held', String(d.held)], ['Witnessed', String(d.witnessed)], ['Underclaimed', String(d.underclaimed)]]),
+    table(['Witness', 'Claimed', 'Status', 'Aspects', 'Next'], d.rows.map((r) => [r.witness ?? '', r.claimed ?? '', r.status, r.aspects.map((a) => (a.example ? `${a.theorem} (${a.example})` : a.theorem)).join(', '), r.next?.tool ?? ''])),
+    table(['Cost'], [[d.cost]]),
+  ])
 export const verifyWidget = (d: { uuid: string; valid: boolean; decided: number; cost: string; checks: readonly { check: string; passed: boolean | null; evidence: string }[] }): string =>
   stack([
     cards([['UUID', d.uuid], ['Valid', mark(d.valid)], ['Checks decided', String(d.decided)]]),

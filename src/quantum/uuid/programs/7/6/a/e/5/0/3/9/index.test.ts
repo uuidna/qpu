@@ -19,9 +19,9 @@ test('serveMcp serves the kernel\'s tools through the Agents SDK, acknowledges a
   const note = await post({ jsonrpc: '2.0', method: 'notifications/initialized' })
   assert.equal(note.status, 202, 'a notification is answered with 202 and no body')
 
-  const call = { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'clay', arguments: {} } }, env = { QPU_X402_RECIPIENT: '0x0000000000000000000000000000000000000001', QPU_MCP_HOSTS: 'qpu.test' }
+  const call = { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'clay', arguments: {} } }, env = { QPU_X402_RECIPIENT: '0x0000000000000000000000000000000000000001' }
   assert.ok(!(await read(await post(call, env))).result._meta['x402/error'], 'free')
-  const ask = async (body: unknown, e: object) => (await read(await post(body, e, 'qpu.test'))).result, none = { QPU_MCP_HOSTS: 'qpu.test' }
+  const ask = async (body: unknown, e: object) => (await read(await post(body, e, 'qpu.test'))).result, none = {}
   const free = await ask(call, none), { url, request } = free._meta.donation, paid = await ask(call, env), required = paid._meta['x402/error']
   assert.ok(free.content && url === 'https://revolut.me/ceccec' && request.includes(url), 'no wallet: a donation is asked beside the answer')
   assert.ok(!(await ask(initialize, none)).instructions.includes(url), 'and never in the instructions, where a payment request reads as an injection')
@@ -40,7 +40,7 @@ test('serveMcp serves the kernel\'s tools through the Agents SDK, acknowledges a
 })
 
 const site = () => Promise.resolve(new Response('<html>site</html>', { headers: { 'content-type': 'text/html' } }))
-const worker = (r: Request) => (isMcp(r) ? serveMcp(r, { QPU_MCP_HOSTS: 'qpu.test' }) : site())
+const worker = (r: Request) => (isMcp(r) ? serveMcp(r, {}) : site())
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: an agent harness pointed at the domain, /mcp or /api/mcp initializes, lists and calls. */
 test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, lists and calls', async () => {
@@ -56,7 +56,7 @@ test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, list
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a browser at / and /mcp still gets the site, and a browser-based client from another origin is served. */
 test('a browser at / and /mcp still gets the site, and a browser-based client from another origin is served', async () => {
   for (const p of ['/', '/mcp']) assert.equal(isMcp(new Request(`https://qpu.test${p}`, { headers: { accept: 'text/html,*/*' } })), false, p)
-  const r = await serveMcp(rpc('https://qpu.test/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { origin: 'https://inspector.example' }), { QPU_MCP_HOSTS: 'qpu.test' })
+  const r = await serveMcp(rpc('https://qpu.test/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { origin: 'https://inspector.example' }), {})
   assert.equal(r.status, 200, await r.clone().text())
 })
 

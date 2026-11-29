@@ -550,4 +550,5 @@ def quantumProcessingExamples_showsRho : String := "Pollard's rho with Brent's c
 def quantumProcessingExamples_showsPm1 : String := "Pollard's p − 1 from its starting state splits 299 · 1000003, the factor 299 found because its prime factors' p − 1 are smooth (textbook_factors_divide)."
 def quantumProcessingExamples_showsReferrer : String := "A factoring asked by a referrer completes as any other: the referrer changes only where the vortex reading counts from (textbook_factors_divide)."
 def quantumProcessingExamples_showsEcm : String := "Lenstra's elliptic-curve method splits (2^61 − 1) · 1000003, trying curve after curve until one's group order is smooth modulo the factor it finds (textbook_factors_divide)."
+def quantumProcessingExamples_showsLedger : String := "A ledger read in one call: groverSize_eq_two_pow is held by the kernel, cloningFidelity is witnessed by the no-cloning example its theorem proves, and vqeAnsatz_eq_mul, held by neither yet, is an underclaim carried on to the leads door rather than refused (textbook_court_audits_repo)."
 end Prose

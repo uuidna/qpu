@@ -73,3 +73,10 @@ test('the pipeline writes the receipt then the manifest itself, stages every cop
   const runner = readFileSync('src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts', 'utf8')
   assert.match(runner, /const ok = \(await answers\(\)\) \|\| \(await serveLocally\(url, cwd, answers\)\)/)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a generator runs in a wave after every generator whose file its answers read, so no two race for one file. */
+test('a generator runs in a wave after every generator whose file its answers read, so no two race for one file', () => {
+  const wave = (name: string) => NEXT_STEPS.find((s) => s.name === name)!.wave
+  // the commit example decides the linked gate, which reads the unlinked list prose:links writes
+  assert.ok(wave('prose:links') < wave('outputs:gen'), `prose:links ${wave('prose:links')} before outputs:gen ${wave('outputs:gen')}`)
+})

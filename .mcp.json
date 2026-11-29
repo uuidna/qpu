@@ -3,12 +3,9 @@
     "qpu": {
       "type": "http",
       "url": "https://qpu.uuidna.com/api/mcp",
-      "headers": { "Authorization": "users API-Key ${QPU_MCP_TOKEN_QPU_UUIDNA_COM}" }
-    },
-    "qpu-local": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["scripts/stdio.ts"]
+      "headers": {
+        "Authorization": "Bearer ${PAYLOAD_MCP_API_KEY}"
+      }
     }
   }
 }

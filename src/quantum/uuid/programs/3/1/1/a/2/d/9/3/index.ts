@@ -37,7 +37,7 @@ export const ALTERNATIVES: Readonly<Record<string, readonly Alternative[]>> = {
     { keys: ['text'], with: ['brief', 'fips180', 'sha3', 'shake', 'ecdsa', 'entropy', 'key', 'sign', 'referer'] },
   ],
   verify: [
-    { keys: ['numerology'] }, { keys: ['move'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
+    { keys: ['ledger'] }, { keys: ['numerology'] }, { keys: ['move'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
   ],
 }
 /** Inputs every tool reads beside any alternative. */

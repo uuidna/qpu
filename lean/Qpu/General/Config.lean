@@ -103,7 +103,7 @@ theorem password_hash_fits :
     passwordHashIterations ≤ workerHashLimit ∧ workerHashLimit < passwordHashChoices.foldl max 0 := by decide
 
 /-- The workflows the repository tool serves: the points at which the tree checks itself. -/
-def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool"]
+def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool", "session-start"]
 
 /-- The workflows git itself starts. The others are started by CI and by the deploy. -/
 def gitHooks : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg"]
@@ -122,7 +122,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def agentEvents : List (String × String) := [("pre-tool", "PreToolUse")]
+def agentEvents : List (String × String) := [("pre-tool", "PreToolUse"), ("session-start", "SessionStart")]
 
 -- The harness tools that write a file. In the tree a file changes only through the machine door's patch, and
 -- nothing is written outside a repository.

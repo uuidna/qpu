@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { lanesNow, runNext, writtenState } from './index.ts'
+import { chainVerdict, lanesNow, resumeAction, runNext, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -204,4 +204,21 @@ test('the files a run writes are read off the tree whatever their format, new on
     const after = await writtenState(dir)
     assert.deepEqual([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p).sort(), ['Config.tex', 'skills/SKILL.md'])
   } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a starting session pushes a commit the remote lacks, waits for a push still running, and leaves main alone. */
+test('a starting session pushes a commit the remote lacks, waits for a push still running, and leaves main alone', () => {
+  assert.equal(resumeAction({ branch: 'claude/x', ahead: 2, running: false }), 'push')
+  assert.equal(resumeAction({ branch: 'claude/x', ahead: 2, running: true }), 'running')
+  assert.equal(resumeAction({ branch: 'claude/x', ahead: 0, running: false }), 'none')
+  assert.equal(resumeAction({ branch: 'main', ahead: 3, running: false }), 'none')
+  assert.equal(resumeAction({ branch: '', ahead: 3, running: false }), 'none')
+  assert.deepEqual(chainVerdict('noise\n✗ green: red\nhook pre-push: refused\nFIX {"tool":"x"}\nmore'), ['✗ green: red', 'hook pre-push: refused', 'FIX {"tool":"x"}'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the gate after the generators reads the unlinked list from disk, as the run left it. */
+test('the gate after the generators reads the unlinked list from disk, as the run left it', async () => {
+  const { PROSE_UNLINKED } = await import('../../../../../../../../3/7/2/f/3/1/1/5/index.ts')
+  assert.deepEqual(unlinkedOnDisk(process.cwd()), [...PROSE_UNLINKED])
+  assert.equal(unlinkedOnDisk(tmpdir()), null)
 })
