@@ -14,6 +14,7 @@ import { diffMembers, listRemedies, GENERATOR_REMEDIES } from '../../../../../..
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { seconds } from '../../../../../../../../clock/index.ts'
 import { handleOfBytes } from '../../../../../../../../e/3/3/2/3/2/9/c/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 type Checkout = { tenant: string; host: string; subject: string; domains: string[]; mode: 'payment' | 'subscription'; price?: string; amount?: number; currency: string; successUrl: string; cancelUrl: string; customerEmail?: string }
 type StripeEvent = { id: string; type: string; created?: number; data?: { object?: Record<string, unknown> } }
@@ -599,7 +600,7 @@ const QUBIT_SHOTS = [{ id: 'iqm', perQubitShotUSD: 7.25e-5 }, { id: 'quera', per
 export const market = (rows = QUBIT_SHOTS, rate = { source: 'ECB', date: '2026-11-09', usdPerEur: 1.1193 } as const) => {
   const used = [...rows].sort((a, b) => a.perQubitShotUSD - b.perQubitShotUSD)
   const mid = used.length % 2 ? used[(used.length - 1) / 2]!.perQubitShotUSD : (used[used.length / 2 - 1]!.perQubitShotUSD + used[used.length / 2]!.perQubitShotUSD) / 2
-  return { unit: 'per qubit per shot' as const, currencies: ['USD', 'EUR'] as const, standard: 'ISO 4217' as const, usd: mid, eur: mid / rate.usdPerEur, rate, from: used, forged: { code: 'QPU' as const, iso4217: false as const, refused: true as const, reason: 'not ISO 4217' } }
+  return { unit: 'per qubit per shot' as const, currencies: ['USD', 'EUR'] as const, standard: ISO.iso4217, usd: mid, eur: mid / rate.usdPerEur, rate, from: used, forged: { code: 'QPU' as const, iso4217: false as const, refused: true as const, reason: 'not ISO 4217' } }
 }
 /** The usage bill as the ecommerce plugin's own order, strictly the upstream shape (textbook_billing_complete). Pure. */
 export const orderUsage = (calls: number, currency = 'eur', energy?: { kWh: number; tariffEurPerKwh: number | null }, split?: { free: number; coils: number; commercial?: boolean; delivered?: number; readings?: number }) => {
@@ -685,7 +686,7 @@ export const BILLING: Toolbox = {
   tools: [stripe, currency],
   examples: [
     { id: 'currency-plan', tool: 'currency', theorem: 'textbook_peg_is_fixed', arguments: { op: 'plan' }, shows: PROSE.quantumProcessingToolboxesBilling_shows109, expect: (s) => (s.requests.length === 5 && s.pegs.BGN.perEur === 1.95583 && s.relatedMcps.length === 9 && s.forged.refused === true && s.forged.code === 'QPU' ? null : JSON.stringify(s.requests)) },
-    { id: 'currency-market', tool: 'currency', theorem: 'textbook_market_iso_4217', arguments: { op: 'market' }, shows: PROSE.quantumProcessingToolboxesBilling_shows110, expect: (s) => (s.op === 'market' && s.standard === 'ISO 4217' && s.usd > 0 && s.eur === s.usd / s.rate.usdPerEur && s.forged.refused ? null : JSON.stringify(s)) },
+    { id: 'currency-market', tool: 'currency', theorem: 'textbook_market_iso_4217', arguments: { op: 'market' }, shows: PROSE.quantumProcessingToolboxesBilling_shows110, expect: (s) => (s.op === 'market' && s.standard === ISO.iso4217 && s.usd > 0 && s.eur === s.usd / s.rate.usdPerEur && s.forged.refused ? null : JSON.stringify(s)) },
     { id: 'currency-refuse-qpu', tool: 'currency', theorem: 'textbook_peg_is_fixed', arguments: { op: 'harmonise', answers: [{ source: 'ecb', text: ECB_FIXTURE }], symbols: ['EUR', 'QPU', 'USD'] }, shows: PROSE.quantumProcessingToolboxesBilling_shows111, expect: (s) => (s.forged?.[0]?.code === 'QPU' && !s.rates.QPU ? null : JSON.stringify(s.forged)) },
     { id: 'currency-harmonise', tool: 'currency', theorem: 'textbook_peg_is_fixed', arguments: { op: 'harmonise', answers: [{ source: 'ecb', text: ECB_FIXTURE }, { source: 'er-api', text: ERAPI_FIXTURE }, { source: 'frankfurter', text: FRANKFURTER_FIXTURE }], symbols: ['EUR', 'USD', 'BGN', 'GBP'], amounts: { 'qpu-domain-yearly': 43200 }, tenant: 'psg', domain: 'qpu.psg.bg' }, shows: PROSE.quantumProcessingToolboxesBilling_shows112, expect: (s) => (s.rates.USD.outcome === 'agree' && s.rates.USD.rate === 1.1193 && s.rates.BGN.outcome === 'peg' && s.amounts['qpu-domain-yearly'].bgn === 84491.86 && s.domain.currency === 'EUR' ? null : JSON.stringify(s.rates)) },
     { id: 'stripe-fusion', tool: 'stripe', theorem: 'textbook_double_torus', arguments: { op: 'fusion', tools: ['css', 'fold', 'verify', 'clay', 'processor', 'payload', 'seal', 'currency'] }, shows: PROSE.quantumProcessingToolboxesBilling_shows113, expect: (s) => (s.coins === 4 && s.coils === 4 && s.tools.every((r: { side: string; tool: string }) => (r.side === 'coin') === ['css', 'fold', 'verify', 'clay'].includes(r.tool)) && s.theorems.includes('textbook_double_torus') ? null : JSON.stringify(s.tools.map((r: { tool: string; side: string }) => r.tool + ':' + r.side))) },
@@ -736,7 +737,7 @@ export const BILLING: Toolbox = {
       check('billing:amounts-in-every-currency', convertAmounts(43200, h).usd === 48353.76 && convertAmounts(43200, h).bgn === 84491.86 && convertAmounts(43200, h).eur === 43200, PROSE.quantumProcessingToolboxesBilling_s141)
       check('billing:tenant-and-domain-currency', TENANT_CURRENCY.psg === 'EUR' && DOMAIN_CURRENCY.bg === 'EUR' && DOMAIN_CURRENCY.com === 'USD', PROSE.quantumProcessingToolboxesBilling_s142)
       const m = market()
-      check('billing:market-iso-4217', m.usd > 0 && m.eur === m.usd / m.rate.usdPerEur && m.standard === 'ISO 4217' && m.forged.refused && m.from.length === 3 && !CATALOGUE.some((v) => 'qpu' in v.amounts), 'market ISO 4217; QPU refused')
+      check('billing:market-iso-4217', m.usd > 0 && m.eur === m.usd / m.rate.usdPerEur && m.standard === ISO.iso4217 && m.forged.refused && m.from.length === 3 && !CATALOGUE.some((v) => 'qpu' in v.amounts), 'market ISO 4217; QPU refused')
       return done()
     },
   },

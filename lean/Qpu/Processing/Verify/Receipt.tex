@@ -34,4 +34,9 @@ Control: the fold is order-dependent, so swapping two leaves changes the root �
 \~{}30× speedup: 15·30 ≤ 459 < 15·31, so the ledger factor is bracketed between 30 and 31 for the reference bundle.
 \[ 30 \cdot \mathrm{Qpu.Verify.Receipt.checkDs} \le \mathrm{Qpu.Verify.Receipt.evalDs} \land \mathrm{Qpu.Verify.Receipt.evalDs} < 31 \cdot \mathrm{Qpu.Verify.Receipt.checkDs} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Receipt.lean\#L31}
+
+\paragraph{\texttt{Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes}}
+Verifying one of `2 \^{} n` Merkle leaves by its path takes `n` merges, one per level; recomputing the root takes `2 \^{} n - 1`, one per internal node. Verification beats recomputation once the tree has two levels, `n < 2 \^{} n - 1` for every `n ≥ 2`, and the gap doubles with each level (12 against 4095 at 4096 leaves). By induction on the levels above two, from `Nat.pow\_succ` and linear arithmetic (`omega`).
+\[ \forall (n : \mathbb{N}), 2 \le n \to n < 2 ^{n} - 1 \]
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Receipt.lean\#L50}
 \end{document}

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 const page = (d: { _status: string; hero: { type: string }; title: string; slug: string; layout: { blockType: string; contentFields: { layout: string; columnOne: { root: { children: { children: { text: string }[] }[] } } } }[]; meta: { title: string }; breadcrumbs: { url: string }[] }) => d._status === 'draft' && d.hero.type === 'default' && d.layout.length === 1 && d.layout[0]!.blockType === 'content' && d.layout[0]!.contentFields.layout === 'oneColumn' && d.meta.title === d.title && d.breadcrumbs[0]!.url === `/${d.slug}`
 
@@ -13,7 +14,7 @@ test('quantum standard leads are pages seeds through the MCP e2e door', () => {
   assert.equal(s.phase, 'seed')
   assert.equal(s.collection, 'pages')
   assert.equal(s.schema, 'pages')
-  assert.equal(s.standard, 'ISO/IEC 4879:2024')
+  assert.equal(s.standard, ISO.iso4879)
   assert.equal(s.bijective, true)
   assert.equal(s.pairs, (s.standards * (s.standards - 1)) / 2)
   assert.equal(s.count, s.docs.length)

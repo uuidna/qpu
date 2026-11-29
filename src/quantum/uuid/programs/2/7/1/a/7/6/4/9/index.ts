@@ -41,6 +41,7 @@ export { uuid, stamp }
 export { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss }
 export const stylesheet = getCss
 import { LICENSE, attributionHtml } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 export type Block = { id: string; html: string; theme: { key: number; hue: number; cmyk: { c: number; m: number; y: number; k: number }; accent: string; create: 'https://ui.shadcn.com/create' }; openGraph: OpenGraph; shadcn: RegistryItem; tests: BlockTests }
 
@@ -390,8 +391,8 @@ const countQubits = (width: number) => {
     id: coin, coin, kind: 'iso-quantum' as const,
     isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit' as const,
     postulate: PROSE.quantumUuidIndex_postulate8,
-    module: 'uuid' as const, process: 'ISO 9001' as const, documented: formula.length > 0, formula,
-    standards: ['ISO/IEC 4879:2024', 'ISO/IEC 9834-8', 'ISO 9001'] as const,
+    module: 'uuid' as const, process: ISO.iso9001, documented: formula.length > 0, formula,
+    standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001] as const,
     line, debits: line.amount, credits: line.amount, balanced, sealed: stamped.valid, holds,
     theorem: 'textbook_hexbit_gateway_ftl' as const,
   }
@@ -466,9 +467,9 @@ const quantumRadar = (address: string) => {
   const posted = digits.reduce((sum, row) => sum + row.line.count + -row.line.count, 0)
   const parity = (coinsBooked - coinsBooked) + (coinsBooked - coinsBooked)
   const chain = { id: chainId, sealed: seal(chainId).valid, blocks: digits.length, links: digits.length - 1, genesis: digits[0]?.serial ?? null, head: digits[digits.length - 1]?.serial ?? null, linked: links === digits.length, entangled: digits.every((row) => row.entangled), cross: { directions: 6 as const, reflections: 2 as const, mirror: sent.mirror } }
-  const standards = ['ISO/IEC 9834-8', 'ISO 22739:2024', 'ISO 23257:2022', 'ISO 20022', 'ISO 4217'] as const
+  const standards = [ISO.iso9834_8, ISO.iso22739, ISO.iso23257, ISO.iso20022, ISO.iso4217] as const
   const books = `${coinsBooked} = ${coinsBooked}`
-  const iso = { process: 'ISO 9001' as const, standards, address: 'ISO/IEC 9834-8' as const, ledger: 'ISO 22739:2024' as const, architecture: 'ISO 23257:2022' as const, message: 'ISO 20022' as const, currency: 'ISO 4217' as const, documented: books.length > 0, formula: books }
+  const iso = { process: ISO.iso9001, standards, address: ISO.iso9834_8, ledger: ISO.iso22739, architecture: ISO.iso23257, message: ISO.iso20022, currency: ISO.iso4217, documented: books.length > 0, formula: books }
   const ledger = { lines: digits.length, coins: coinsBooked, coils: 0 as const, debits: coinsBooked, credits: coinsBooked, net: coinsBooked - coinsBooked, parity, amount: { debits: amountMoved, credits: amountMoved, net: amountMoved - amountMoved }, syndrome: { amount: amountMoved + -amountMoved, count: posted }, balanced: coinsBooked === coinsBooked && posted === 0 && parity === 0 && amountMoved === 0 && digits.every((row) => row.line.debit !== row.line.credit && row.line.amount === 0 && row.line.count === 1) }
   const formula = `${address}\n${sent.mirror}\n${neighboursMet.join('\n')}\n${digits.map((row) => row.serial).join('\n')}\n${books}`
   const coin = uuid(formula)

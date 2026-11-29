@@ -3,7 +3,7 @@
 // One computation and collection layer serves Payload SDK clients, VitePress static builds and Cloudflare Workers identically.
 import { trimTrailingSlashes } from './path/index.ts'
 import { EXAMPLES } from '../9/d/4/f/e/4/4/2/index.ts'
-import { ISO_CLAUSES, ISO_STANDARDS, ISO_VOCABULARY } from '../b/4/2/5/4/0/d/7/index.ts'
+import { ISO_CLAUSES, ISO_STANDARDS, ISO_VOCABULARY, ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES, handle } from '../3/8/5/9/0/2/0/f/index.ts'
 import { callEnvelope, listTools } from '../d/e/7/d/b/7/1/6/index.ts'
@@ -723,7 +723,7 @@ export const payloadUiManifest = (origin = 'https://qpu.uuidna.com') => {
     blocks: [
       { slug: 'pqc-workbench', label: 'PQC Lab', standard: 'FIPS 203/204/205' },
       { slug: 'theorem-entangler', label: 'Theorem Entangler', standard: 'Lean 4' },
-      { slug: 'register-telemetry', label: `${LEAN_REGISTER}-Qubit Register`, standard: 'ISO/IEC 4879:2024' },
+      { slug: 'register-telemetry', label: `${LEAN_REGISTER}-Qubit Register`, standard: ISO.iso4879 },
       { slug: 'circuit-echoes', label: 'Circuit Echoes', standard: 'Cirq / Willow' },
       { slug: 'iso-matrix', label: 'ISO Matrix', standard: '30 Standards' },
       { slug: 'mcp-playground', label: 'MCP Playground', standard: 'Streamable HTTP' },

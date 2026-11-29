@@ -68,6 +68,7 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { canonicalCoilUuid, fuseCoinsToCoilInfinityInOneUuid, mintTokenCoil, type TokenCoil } from '../../../../../../../3/6/0/3/d/2/0/index.ts'
 import { near } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 export const STANDARDS = TABLES.STANDARDS as readonly { id: string; name: string; contract: string; kind: 'vocabulary' | 'codes' | 'reference' }[]
 
@@ -498,7 +499,7 @@ export const verifyIsoQuantumEquivalence = () => {
   const mixedRefused = near(noisyBellRho.trace, 1) && noisyBellRho.purity < 1
   const purityGuards: IsoQuantumSoundnessGuard[] = [{
     id: 'purity-iso-iec-4879-2024',
-    isoClause: 'ISO/IEC 4879:2024',
+    isoClause: ISO.iso4879,
     guard: PROSE.quantumProcessingStandards_guard25,
     module: 'cirq.ts',
     holds: purityAdmitted && mixedRefused,
@@ -602,7 +603,7 @@ export const verifyIsoQuantumEquivalence = () => {
       },
     },
     {
-      standard: 'ISO 22739:2024',
+      standard: ISO.iso22739,
       title: PROSE.quantumProcessingStandards_title33,
       programmability: 'Dig.watch 99+0+0 closed; wallet 3.100',
       holds: ['textbook_iso_22739_terms_read','textbook_iso_22739_wallet','textbook_iso_22739_orphan_blocks','textbook_iso_22739_hash_function','textbook_blockchain_hash_links','textbook_blockchain_tamper_evident','textbook_blockchain_transfer_once'].every((k) => THEOREMS.some((t) => t.key === k)),
@@ -654,7 +655,7 @@ export const verifyIsoQuantumEquivalence = () => {
   const bijective = noLessQuantum && noMoreQuantum && isoBlockchainProgrammable && vocabularyHolds
 
   const canonical = canonicalText({
-    standard: 'ISO/IEC 4879:2024',
+    standard: ISO.iso4879,
     noLessQuantum,
     noMoreQuantum,
     isoBlockchainProgrammable,
@@ -669,8 +670,8 @@ export const verifyIsoQuantumEquivalence = () => {
 
   return {
     phase: 'iso-quantum-equivalence' as const,
-    standard: 'ISO/IEC 4879:2024' as const,
-    companionStandards: isoDimensions.filter((standard) => standard !== 'ISO/IEC 4879:2024'),
+    standard: ISO.iso4879,
+    companionStandards: isoDimensions.filter((standard) => standard !== ISO.iso4879),
     noLessQuantum,
     noMoreQuantum,
     isoBlockchainProgrammable,

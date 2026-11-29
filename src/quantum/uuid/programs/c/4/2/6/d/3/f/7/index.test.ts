@@ -1,3 +1,4 @@
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -48,7 +49,7 @@ void test('extract ISO standards from NIST and CERN producing, Clay unlocks pers
   assert.equal(plan.requestList.length >= 5, true)
 
   const text = 'See ISO/IEC 9834-8:2014 and ISO 80000-10:2019 beside ISO 22739:2024.'
-  assert.deepEqual(extractIsoRefs(text), ['ISO/IEC 9834-8:2014', 'ISO 80000-10:2019', 'ISO 22739:2024'])
+  assert.deepEqual(extractIsoRefs(text), ['ISO/IEC 9834-8:2014', 'ISO 80000-10:2019', ISO.iso22739])
 
   const answers: Record<string, string> = {}
   for (const req of plan.requestList) answers[req.id] = text

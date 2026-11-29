@@ -28,6 +28,7 @@ import { HEXBIT_LAW } from '../../../../../../../6/4/6/e/a/0/1/index.ts'
 // the handler's call, bound by mcp.ts once it is defined: a toolbox imports nothing from the handler, so the chooser's import of raid
 // (raid → payload → google) no longer pulls the handler and its examples in while raid is still loading (the cycle that threw on RAID)
 import type { Call } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { ISO } from '../../../../../../../4/2/5/4/0/d/7/index.ts'
 let boundCall: Call | null = null
 export const bindGoogleCall = (c: Call): void => { boundCall = c }
 const call: Call = (name, args) => { if (!boundCall) throw new Error(PROSE.quantumProcessingToolboxesGoogle_s1); return boundCall(name, args) }
@@ -228,7 +229,7 @@ const crossCapacity = (handles: number, qubits: number, perHandle: number, regis
   const oneRegister = agrees(THEOREMS.find((row) => row.key === 'textbook_coin_lean_sot')?.statement.split('∧')[0] ?? '', register)
   const digestBytes = readSide('256 / 8')
   const nistKernel = kernelHolds('textbook_sha256_fips_180_4')
-  const quantum = ISO_OPEN_DEFINITIONS.find((row) => row.reference === 'ISO/IEC 4879:2024')
+  const quantum = ISO_OPEN_DEFINITIONS.find((row) => row.reference === ISO.iso4879)
   const uuidStandard = ISO_OPEN_DEFINITIONS.find((row) => row.reference === 'ISO/IEC 9834-8:2014')
   const lean = { handles: 'relation_4294967296', width: 'textbook_clay_register_width', nist: 'textbook_sha256_fips_180_4', kernel: clayHandles && width && nistKernel }
   const clay = { relation: 'relation_4294967296', handles: clayHandles, capacity, shares, prices, register: oneRegister }

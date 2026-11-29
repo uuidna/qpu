@@ -5,6 +5,7 @@ import { market } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 export const REGISTER = (() => { const n = uuidQubits(4).effective; if (n !== LEAN_REGISTER) throw new Error(`register ${n}≠${LEAN_REGISTER}`); return n })()
 
@@ -42,12 +43,12 @@ export const cross = (coin: string) => {
 
 export const price = (qubits: number, m = market()) => {
   const usd = qubits * m.usd!, eur = qubits * m.eur!
-  return { usd, eur, bgn: eur * 1.95583, currencies: ['USD', 'EUR', 'BGN'] as const, standard: 'ISO 4217' as const, forged: m.forged }
+  return { usd, eur, bgn: eur * 1.95583, currencies: ['USD', 'EUR', 'BGN'] as const, standard: ISO.iso4217, forged: m.forged }
 }
 
 export const catalog = (cases: readonly { key: string; module: string; uuid: string; qubits?: number }[]) => {
   const coins = pack(cases), m = market()
-  if (!(REGISTER === LEAN_REGISTER && m.forged.refused && m.standard === 'ISO 4217')) throw new Error(PROSE.quantumProcessingCatalogIndex_s1)
+  if (!(REGISTER === LEAN_REGISTER && m.forged.refused && m.standard === ISO.iso4217)) throw new Error(PROSE.quantumProcessingCatalogIndex_s1)
   return {
     register: REGISTER, market: m, holds: true as const,
     products: coins.map((c) => ({ coin: c.uuid, module: c.module, used: c.used, keys: c.cases.map((x) => x.key), handle: channel(c.uuid).handle, amounts: price(c.used, m) })),

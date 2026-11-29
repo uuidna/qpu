@@ -23,6 +23,7 @@ import {
   CERN,
 } from './index.ts'
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 const cfg = () => cryptoConfig()
 const hosts = () => cryptoHosts(cfg())
@@ -99,7 +100,7 @@ test('ISO/IEC 4879 quantum computers are crypto per tenant', () => {
   const c = cfg()
   const qc = c.iso.quantumComputer
   assert.equal(c.phase, 'crypto-config')
-  assert.equal(qc.standard, 'ISO/IEC 4879:2024')
+  assert.equal(qc.standard, ISO.iso4879)
   assert.equal(qc.processors.default, 'Willow')
   assert.equal(qc.processors.allowed.length, 6)
   assert.equal(qc.processors.inventory.length, 6)
@@ -113,8 +114,8 @@ test('ISO/IEC 4879 quantum computers are crypto per tenant', () => {
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: UUID hexbit qubit register is tenant crypto under ISO/IEC 4879 and 9834-8. */
 test('UUID hexbit qubit register is tenant crypto under ISO/IEC 4879 and 9834-8', () => {
   const reg = cfg().iso.quantumComputer.register
-  assert.equal(reg.standard, 'ISO/IEC 4879:2024')
-  assert.equal(reg.uuid, 'ISO/IEC 9834-8')
+  assert.equal(reg.standard, ISO.iso4879)
+  assert.equal(reg.uuid, ISO.iso9834_8)
   assert.equal(reg.hexbit, 4)
   assert.equal(reg.digits, 32)
   assert.equal(reg.effective, 122)

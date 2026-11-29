@@ -6,6 +6,7 @@ import { hexbit, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { competeProgramNeighbours, program } from '../index.ts'
 import { physics } from '../physics/index.ts'
 import { ENTROPY_LAW, ENTROPY_MEANS, HEXBIT_LAW, PHYSICS_CONCEPT } from '../b/6/4/6/e/a/0/1/index.ts'
+import { ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 
 const CONCEPT = PHYSICS_CONCEPT, LAW = HEXBIT_LAW
 
@@ -70,7 +71,7 @@ export const challenge = () => {
     law: ENTROPY_LAW,
     dictionary: ENTROPY_MEANS,
     verified: {
-      standard: 'ISO 80000-5:2019' as const,
+      standard: ISO.iso80000_5,
       definition: 'S = k ln W' as const,
       W: ordered ? 1 : 2,
       S: ordered ? 0 : Math.LN2,

@@ -8,6 +8,7 @@ import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT_DEVICE } from '../2/b/c/0/d/1/3/d/index.ts'
 import { receiptBody } from '../c/6/6/e/6/f/2/6/index.ts'
 import { quantumCapacity } from '../0/8/7/0/6/d/2/8/index.ts'
+import { ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 
 const auditedFiles = () => {
   const testFiles = execFileSync('git', ['ls-files', '*_test.ts', '*.test.ts'], { encoding: 'utf8' }).split('\n').filter(Boolean)
@@ -59,7 +60,7 @@ test('the repository conforms to every ISO standard checked by isoConformance, a
   })
   assert.deepEqual(
     broken.filter((r) => !r.holds).map((r) => r.standard),
-    ['ISO/IEC/IEEE 29119-3', 'ISO/IEC/IEEE 15289', 'ISO 8601', 'ISO 639-1', 'ISO 4217', 'ISO/IEC 80000', 'ISO 27729', 'ISO/IEC 5962', 'ISO 690 / ISO 26324', 'ISO 56005', 'ISO/IEC 9834-8'],
+    ['ISO/IEC/IEEE 29119-3', 'ISO/IEC/IEEE 15289', ISO.iso8601, ISO.iso639_1, ISO.iso4217, 'ISO/IEC 80000', 'ISO 27729', 'ISO/IEC 5962', 'ISO 690 / ISO 26324', 'ISO 56005', ISO.iso9834_8],
   )
 })
 
