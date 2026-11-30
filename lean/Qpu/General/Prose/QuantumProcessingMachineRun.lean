@@ -15,4 +15,5 @@ def quantumProcessingMachineRun_pushedUnread : String := "hook pre-push: refused
 def quantumProcessingMachineRun_uncovered : String := "no pipeline runs it: a gap left undone (textbook_commit_green)"
 def quantumProcessingMachineRun_uncoveredSteps : String := "skipped and run by no pipeline: ⟦0⟧ (textbook_commit_green)"
 def quantumProcessingMachineRun_greenCovered : String := "⟦0⟧ green, ⟦1⟧ skipped, 0 red; each skipped step run by a pipeline that names it (textbook_commit_green)"
+def quantumProcessingMachineRun_spawnTruncated : String := "… ⟦0⟧ character(s) of this output not kept: its head and its newest tail are, so the runner holds what the command said last (textbook_shards_cover)"
 end Prose

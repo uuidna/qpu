@@ -13,7 +13,7 @@ import QPU_PACKAGE from '../../../../../../../../../../package.json' with { type
 type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
-import { canonicalText, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
+import { canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -29,6 +29,7 @@ import { gateProseLinks, nextUnlinked } from '../../../../../../7/1/0/4/b/e/inde
 import { PROSE_UNLINKED } from '../../../../../../../../3/7/2/f/3/1/1/5/index.ts'
 import { RECEIPT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { eslintRuleAddress, eslintRuleRows, validateEslintRules } from '../../../../../../../../2/2/3/5/f/b/e/d/index.ts'
+import { shadcnStage, spaceSize } from '../../../../../../../../shadcn/create/index.ts'
 import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
@@ -428,6 +429,29 @@ const eslintOptions = () => {
   return { phase: 'scripts-eslint-options' as const, path: ESLINT_OPTIONS_FILE, text, address, valid: sealed.valid, rules: rows.length }
 }
 
+/** shadcn's design system and registry, learnt from shadcn's own answers stage by stage (shadcnStage) into the tables every case's design is
+ *  composed from: the design at the handle of its name, each base and style's registry at the handle of its own, and every folder between
+ *  holding its prefix and depth, as the programs tree asks. */
+const programIndex = (hex: string) => `src/quantum/uuid/programs/${[...hex].join('/')}/index.ts`
+export const SHADCN_DESIGN_HANDLE = handleOf(uuid('shadcn design'))
+export const shadcnRegistryHandle = (style: string) => handleOf(uuid(`shadcn registry ${style}`))
+const shadcnTables = (answers: readonly { url: string; status?: number; text?: string }[]) => {
+  const s = shadcnStage(answers)
+  if (s.stage !== 'done') return { phase: 'scripts-shadcn' as const, ...s }
+  const types = "'../../../../../../../../shadcn/create/index.ts'"
+  const tables = [
+    { handle: SHADCN_DESIGN_HANDLE, text: `// ${PROSE.quantumProcessingScriptDoors_shadcnDesignHeader}\nimport type { ShadcnDesign } from ${types}\nexport const SHADCN_DESIGN: ShadcnDesign = ${JSON.stringify(s.design)}\n` },
+    ...Object.entries(s.registry).map(([style, items]) => ({ handle: shadcnRegistryHandle(style), text: `// ${PROSE.quantumProcessingScriptDoors_shadcnRegistryHeader}\nimport type { ShadcnItem } from ${types}\nexport const SHADCN_STYLE = ${JSON.stringify(style)}\nexport const SHADCN_REGISTRY: readonly ShadcnItem[] = ${JSON.stringify(items)}\n` })),
+  ]
+  const folders = new Map(tables.flatMap((t) => [...t.handle].slice(0, -1).map((_, k) => { const prefix = t.handle.slice(0, k + 1); return [programIndex(prefix), `export const prefix = '${prefix}'\nexport const depth = ${k + 1}\nexport default { prefix, depth }\n`] as const })))
+  return {
+    phase: 'scripts-shadcn' as const, stage: 'done' as const,
+    files: [...[...folders].map(([path, text]) => ({ path, text })), ...tables.map((t) => ({ path: programIndex(t.handle), text: t.text }))],
+    space: spaceSize(s.design).toString(), styles: Object.keys(s.registry).length, items: Object.values(s.registry).reduce((n, list) => n + list.length, 0),
+    verified: s.design.verified.length, holds: s.design.verified.every((x) => x.holds),
+  }
+}
+
 /** factors-index.ts: the complete prime list of each integer a factoring example names, factored once and held, so a later process checks
  *  the product and each prime in milliseconds where the curves took seconds; listFactors factors afresh any row that no longer checks. */
 const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown }[]) => {
@@ -564,6 +588,7 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   status?: boolean
   factors?: boolean
   eslintOptions?: boolean
+  shadcn?: boolean
   outputs?: boolean
   proseLinks?: boolean | { seed?: boolean }
   moduleTex?: { lean?: Record<string, string> }
@@ -597,6 +622,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call })
   if (args.factors === true && ctx?.examples) return factorsIndex(ctx.examples)
   if (args.eslintOptions === true) return eslintOptions()
+  if (args.shadcn === true) return shadcnTables(Array.isArray(args.answers) ? args.answers as unknown as { url: string; status?: number; text?: string }[] : [])
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
   if (args.proseLinks !== undefined && args.proseLinks !== false) { const names = nextUnlinked(PROSE_UNLINKED, typeof args.proseLinks === 'object' && args.proseLinks.seed === true), gate = gateProseLinks(names); return { phase: 'scripts-prose-links' as const, path: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', text: [PROSE.quantumProcessingScriptDoors_unlinkedHead, `export const PROSE_UNLINKED: readonly string[] = ${JSON.stringify(names)}`, ''].join('\n'), sentences: gate.sentences, linked: gate.linked, listed: names.length, entering: gate.entering.length, holds: gate.holds } }
   if (args.moduleTex && typeof args.moduleTex.lean === 'object') return moduleTex(args.moduleTex.lean)

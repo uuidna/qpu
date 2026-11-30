@@ -166,6 +166,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
   // the payload skill from the committed index, every run, so a change of its template or prose is never left stale
   { name: 'payload:skill', wave: 1.9, budgetMs: 60_000, via: 'generator', tool: 'textbook', arguments: { scripts: { payloadSkill: true } } },
   { name: 'payload:gen', wave: 3, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { payloadDocs: true } }, needs: 'online', long: true },
+  { name: 'shadcn:gen', wave: 3, budgetMs: 1_800_000, via: 'generator', tool: 'textbook', arguments: { scripts: { shadcn: true } }, needs: 'online', long: true },
   { name: 'claims:gen', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { claims: true } }, needs: 'online', long: true },
   { name: 'e2e', wave: 3, budgetMs: 300_000, via: 'door', tool: 'e2e', arguments: { hosts: ['http://localhost:3000/api/mcp'] }, needs: 'online', long: true },
   { name: 'metrics', wave: 5, budgetMs: 300_000, via: 'door', tool: 'metrics', arguments: {}, long: true },

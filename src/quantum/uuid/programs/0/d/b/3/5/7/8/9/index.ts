@@ -38,8 +38,16 @@ export const spawnRun = (cmd: string, args: readonly string[], o: { cwd: string;
     if (cmd === 'lake') for (const k of Object.keys(env)) if (/^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)) delete env[k]
     const child = spawn(cmdOf(cmd), [...args], { cwd: o.cwd, shell: false, detached: process.platform !== 'win32', env })
     let stdout = '', stderr = '', timedOut = false
+    // the whole is kept up to SPAWN_KEPT characters a stream; past it the head and the newest tail are kept with the count between them, so no
+    // child's output can end the runner (a string has a length the engine bounds) and what it said last, the verdict, is never lost
+    const counted = { stdout: 0, stderr: 0 }
+    const keep = (held: string, s: string, total: number) => {
+      if (total <= SPAWN_KEPT) return held + s
+      const head = held.slice(0, SPAWN_HEAD), tail = (held.slice(SPAWN_HEAD) + s).slice(-(SPAWN_KEPT - SPAWN_HEAD))
+      return `${head}\n${proseFill(PROSE.quantumProcessingMachineRun_spawnTruncated, total - SPAWN_KEPT)}\n${tail}`
+    }
     const lineOf = (stream: 'stdout' | 'stderr') => { let rest = ''; return (chunk: Buffer) => {
-      const s = chunk.toString('utf8'); if (stream === 'stdout') stdout += s; else stderr += s
+      const s = chunk.toString('utf8'); counted[stream] += s.length; if (stream === 'stdout') stdout = keep(stdout, s, counted.stdout); else stderr = keep(stderr, s, counted.stderr)
       const lines = (rest + s).split('\n'); rest = lines.pop() ?? ''
       for (const line of lines) if (line.trim()) o.onLine?.(line)
     } }
@@ -139,6 +147,11 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   stop()
   return false
 }
+/** The rounds a door learning in stages may ask for: each stage it names, and each round of throttled answers it asks again. */
+const STAGED_ROUNDS = 256
+/** The characters of a child's stream kept whole (2^26), and of its head kept once the whole is past it (2^20): the rest of it is its newest tail. */
+const SPAWN_KEPT = 2 ** 26
+const SPAWN_HEAD = 2 ** 20
 const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
   const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
   const memory = memoryOf(cwd)
@@ -162,7 +175,8 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
       for (let attempt = 1; ; attempt++) {
         const again = call(tool, { ...(args as object), answers, attempt }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return }
         s = again.result?.structuredContent ?? null
-        if (!Array.isArray(s?.requestList) || !Array.isArray(s?.retry) || attempt >= 8) break
+        // a door learning in stages names the stage it asks for: its rounds are planned, not retries, and run to the larger cap
+        if (!Array.isArray(s?.requestList) || !Array.isArray(s?.retry) || attempt >= (typeof s?.stage === 'string' ? STAGED_ROUNDS : 8)) break
         for (const r of s.retry as { says?: string }[]) console.log(`retry ${r.says ?? JSON.stringify(r)}`)
         await new Promise((done) => setTimeout(done, typeof s.waitMs === 'number' ? s.waitMs : 0))
         answers = [...(Array.isArray(s.kept) ? s.kept : []), ...await fetchAll(s.requestList as Asked[], true)]
