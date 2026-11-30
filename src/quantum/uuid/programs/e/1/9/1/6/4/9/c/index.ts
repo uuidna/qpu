@@ -11,6 +11,7 @@ import { isObj } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { kemRound, dsaRound } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import type { TheoremTally } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** Tenant / Payload MCP crypto config: handed by `payload { cryptoConfig: true }` or merged from `tenants.settings.arguments`. Pure crypto never reads TABLES or the tenants collection itself. */
 /** The 32 hex digits of one UUID register (ISO/IEC 9834-8): the width of the DNA read, a field of the construction, not a cap. */
@@ -31,9 +32,9 @@ export type CryptoProcessorRow = {
 }
 /** UUID-as-qubit-register (ISO/IEC 4879 logical qubit + ISO/IEC 9834-8 UUID): register `hexbit` parameter, effective width, delivery leads. */
 export type CryptoUuidRegister = {
-  standard: 'ISO/IEC 4879:2024'
-  uuid: 'ISO/IEC 9834-8'
-  quality: 'ISO 9001'
+  standard: typeof ISO.iso4879
+  uuid: typeof ISO.iso9834_8
+  quality: typeof ISO.iso9001
   /** Register parameter `hexbit`: qubits per hex digit (default 4). Not ISO/IEC 4879 vocabulary — feeds the UUID width the standard describes. */
   hexbit: number
   digits: 32
@@ -47,7 +48,7 @@ export type CryptoUuidRegister = {
   doors: { fold: 'qubits' | 'exchange' | 'organise' | 'superpositions'; via: 'qpuMcpPlugin' }
 }
 type CryptoQuantumComputer = {
-  standard: 'ISO/IEC 4879:2024'
+  standard: typeof ISO.iso4879
   vocabulary: { reference: string; id: number; title: string; scope: string }
   companions: readonly string[]
   processors: {

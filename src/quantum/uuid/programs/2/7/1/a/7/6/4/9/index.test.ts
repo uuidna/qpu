@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits } from './index.ts'
 import { numerology } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: uuid is deterministic, RFC-shaped, and the seal it mints holds (version decided, variant 8..b). */
 test('uuid is deterministic, RFC-shaped, and the seal it mints holds (version decided, variant 8..b)', () => {
@@ -205,7 +206,7 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.handles.scales.length, 8)
   assert.equal(counted.handles.scales.every((row, i, rows) => i === 0 ? row.handles === '16' && row.qubits === 4 : BigInt(row.handles) === BigInt(rows[i - 1]!.handles) * 16n && row.qubits === rows[i - 1]!.qubits + 4), true)
   assert.equal(counted.receipt.kind, 'iso-quantum')
-  assert.equal(counted.receipt.process, 'ISO 9001')
+  assert.equal(counted.receipt.process, ISO.iso9001)
   assert.equal(counted.receipt.documented, true)
   assert.equal(counted.receipt.balanced, true)
   assert.equal(counted.receipt.debits, counted.receipt.credits)

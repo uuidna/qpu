@@ -3,12 +3,13 @@
 
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { ISO_CLAUSES, ISO_DIMENSIONS, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO_CLAUSES, ISO_DIMENSIONS, ISO_STANDARDS, ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { ENTROPY_LAW } from '../../../../../../../../b/6/4/6/e/a/0/1/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import type { quantumCapacity } from '../../../../../../../8/7/0/6/d/2/8/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
-import { LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, canonicalText, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { decodeEntities, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 /** The ISO dimensions this tree names, as Lean lists them in Qpu.General.Iso. Quantum purity is gated on each of them. */
@@ -28,7 +29,7 @@ export const ISO_ENTROPY = {
     information: PROSE.quantumProcessingIsoDeliverables_s19,
   },
   /** Step 2 — verification of that meaning under ISO 80000-5. */
-  standard: 'ISO 80000-5:2019' as const,
+  standard: ISO.iso80000_5,
   dimension: 'ISO 80000-5' as const,
   catalogue: 64976 as const,
   quantity: 'entropy' as const,
@@ -67,7 +68,7 @@ export const isoEntropyOf = (W: number) => {
  * Dig.watch publishes the full public text (3.1–3.99 and 3.100 wallet); the iteh sample once cut at 3.46.
  */
 export const ISO_22739 = {
-  standard: 'ISO 22739:2024' as const,
+  standard: ISO.iso22739,
   source: 'https://dig.watch/resource/iso-227392020-blockchain-and-distributed-ledger-technologies-vocabulary' as const,
   sampleWas: 'https://cdn.standards.iteh.ai/samples/82208/bf874d948e6e4ce9a07a73f4ddfee75e/ISO-22739-2024.pdf' as const,
   terms: 99 as const,
@@ -97,7 +98,7 @@ export const ISO_22739 = {
  * Catalogue coins are sealed UUID registers of 122 qubits — never Capacity 29/232 or a forged QPU code.
  */
 export const ISO_4217_COIN = {
-  standard: 'ISO 4217' as const,
+  standard: ISO.iso4217,
   currencies: ['EUR', 'USD', 'BGN'] as const,
   register: LEAN_REGISTER,
   theorem: 'textbook_coin_lean_sot' as const,
@@ -153,8 +154,8 @@ export const isoDocument = (o: {
     { kind: 'table', head: ['document', 'value'], rows: [
       ['identifier', o.identifier],
       ['version', o.version],
-      ['standard', 'ISO/IEC/IEEE 15289:2019'],
-      ['disclosure', 'ISO 56005:2020'],
+      ['standard', ISO.iso15289],
+      ['disclosure', ISO.iso56005],
       ['author', LICENSE.author],
       ['orcid', LICENSE.orcid],
       ['licence', LICENSE.spdx],
@@ -178,7 +179,7 @@ export const isoDocument = (o: {
       ['donation', LICENSE.donation],
       ['terms', LICENSE.terms],
       ['attribution', LICENSE.attribution],
-      ['disclosure', 'ISO 56005:2020'],
+      ['disclosure', ISO.iso56005],
     ] },
     { kind: 'h3', text: '2.1 Prior-art precedence' },
     { kind: 'table', head: ['doi', 'year', 'title', 'states'], rows: PRECEDENCE.map((p) => [p.doi, String(p.year), p.title, p.states]) },
@@ -239,18 +240,18 @@ export const isoConformance = (files: Readonly<Record<string, string>>) => {
       ...docs.flatMap(([p, t]) => ['standard', 'author', 'orcid', 'licence', 'conceptDoi', 'language'].filter((f) => !field(t, f)).map((f) => `${p}: ${f}`)),
       ...releaseDocs.flatMap(([p, t]) => ['identifier', 'version', 'issued'].filter((f) => !field(t, f)).map((f) => `${p}: ${f}`)),
     ]),
-    row('ISO 8601', [
+    row(ISO.iso8601, [
       ...releaseDocs.flatMap(([p, t]) => [field(t, 'issued') ?? ''].filter((d) => !ISO_8601_DATE.test(d)).map((d) => `${p}: ${d || 'no issue date'}`)),
       ...docs.flatMap(([p, t]) => [...t.matchAll(/(?<![0-9a-f/-])\d{1,4}[-/]\d{1,2}[-/]\d{1,4}(?![0-9a-f/-])/g)].map((m) => m[0]).filter((d) => !ISO_8601_DATE.test(d)).map((d) => `${p}: ${d}`)),
     ]),
-    row('ISO 639-1', docs.flatMap(([p, t]) => { const l = field(t, 'language') ?? ''; return /^[a-z]{2}$/.test(l) && cldrNames('language', l) ? [] : [`${p}: ${l || 'no language'}`] })),
-    row('ISO 4217', docs.flatMap(([p, t]) => [...(count(t, /^\| coin \|/gm) === count(t, /^\| currency \|/gm) ? [] : [`${p}: coin without currency`]), ...[...t.matchAll(/^\| currency \| ([^|]+) \|$/gm)].map((m) => m[1]!.trim()).filter((c) => !/^[A-Z]{3}$/.test(c) || !cldrNames('currency', c)).map((c) => `${p}: ${c}`)])),
+    row(ISO.iso639_1, docs.flatMap(([p, t]) => { const l = field(t, 'language') ?? ''; return /^[a-z]{2}$/.test(l) && cldrNames('language', l) ? [] : [`${p}: ${l || 'no language'}`] })),
+    row(ISO.iso4217, docs.flatMap(([p, t]) => [...(count(t, /^\| coin \|/gm) === count(t, /^\| currency \|/gm) ? [] : [`${p}: coin without currency`]), ...[...t.matchAll(/^\| currency \| ([^|]+) \|$/gm)].map((m) => m[1]!.trim()).filter((c) => !/^[A-Z]{3}$/.test(c) || !cldrNames('currency', c)).map((c) => `${p}: ${c}`)])),
     row('ISO/IEC 80000', docs.flatMap(([p, t]) => [...t.matchAll(new RegExp(`\\| (${Object.keys(ISO_80000_UNITS).join('|')}) \\|`, 'g'))].map((m) => `${p}: ${m[1]} unit`))),
     row('ISO 27729', [...docs, ...manifests].flatMap(([p, t]) => { const ids = [...t.matchAll(ORCID_RE)].map((m) => m[1]!); return ids.length === 0 ? [`${p}: no orcid`] : ids.filter((id) => !orcidCheckValid(id)).map((id) => `${p}: ${id}`) })),
     row('ISO/IEC 5962', [...docs, ...manifests].flatMap(([p, t]) => (/CC-BY-NC-ND-4\.0/i.test(t) ? [] : [`${p}: no spdx`]))),
     row('ISO 690 / ISO 26324', [...docs, ...citationManifests].flatMap(([p, t]) => (/10\.5281\/zenodo\.22700098/.test(t) ? [] : [`${p}: no doi`]))),
     row('ISO 56005', docs.flatMap(([p, t]) => (/ISO 56005/.test(t) && /128/.test(t) && new RegExp(`${LEAN_REGISTER}`).test(t) ? [] : [`${p}: no disclosure`]))),
-    row('ISO/IEC 9834-8', releaseDocs.flatMap(([p, t]) => (new RegExp(`${LEAN_REGISTER} qubits in 16 bytes`).test(t) && /65536/.test(t) && /106/.test(t) ? [] : [`${p}: no register`]))),
+    row(ISO.iso9834_8, releaseDocs.flatMap(([p, t]) => (new RegExp(`${LEAN_REGISTER} qubits in 16 bytes`).test(t) && /65536/.test(t) && /106/.test(t) ? [] : [`${p}: no register`]))),
   ]
 }
 
@@ -570,4 +571,54 @@ export const extractIsoFromProducers = (raw: unknown = true) => {
         : proseFill(PROSE.quantumProcessingIsoDeliverables_s17, trinity.most.unlocked.length))
       : PROSE.quantumProcessingIsoDeliverables_s18,
   }
+}
+
+/** The text of every string token on a line, a template with a substitution aside, a comment after the code ending the line. */
+const stringTokens = (line: string): string[] => {
+  const out: string[] = []
+  for (let i = 0; i < line.length; i += 1) {
+    const quote = line[i]!
+    if (quote === '/' && line[i + 1] === '/') break
+    if (quote !== "'" && quote !== '"' && quote !== '`') continue
+    let j = i + 1, text = '', plain = true
+    while (j < line.length && line[j] !== quote) {
+      if (line[j] === '\\') { text += line[j + 1] ?? ''; j += 2; continue }
+      if (quote === '`' && line[j] === '$' && line[j + 1] === '{') plain = false
+      text += line[j]
+      j += 1
+    }
+    if (plain) out.push(text)
+    i = j
+  }
+  return out
+}
+
+/** Every hand-typed reference to a standard the tree names: a string token whose whole text is a reference Lean writes into ISO, in a file no
+ *  generator wrote. Each carries its key, the remedy ISO.<key>, and the theorem that witnesses its standard. */
+export const isoLiterals = (files: Readonly<Record<string, string>>) => {
+  const keyOf = new Map<string, string>(Object.entries(ISO).map(([key, reference]) => [reference, key]))
+  const witnessOf = new Map(ISO_STANDARDS.map((s) => [s.reference, s.witness]))
+  const found: { path: string; line: number; reference: string; key: string; witness: string | null }[] = []
+  for (const [path, text] of Object.entries(files)) {
+    if (/^\/\/ GENERATED/.test(text)) continue
+    text.split('\n').forEach((line, index) => {
+      for (const token of stringTokens(line)) {
+        const key = keyOf.get(token)
+        if (key) found.push({ path, line: index + 1, reference: token, key, witness: witnessOf.get(token) ?? null })
+      }
+    })
+  }
+  return found
+}
+
+/** The ISO verdict as an ISO 9001 exit: exit 0 when no standard is hand-typed, a nonconforming exit otherwise. The receipt is the address of what
+ *  was found, bound to the theorems that witness every standard, so the verdict, its error and its correction each carry the same receipt. */
+export const isoCompliance = (found: ReturnType<typeof isoLiterals>) => {
+  const theorems = ISO_STANDARDS.flatMap((s) => (s.witness ? [s.witness] : []))
+  const receipt = uuid(canonicalText(found))
+  const row = ISO_EXIT.exits[found.length === 0 ? 0 : 1]!
+  const formula = theorems.join(' ∧ ')
+  const bound = `${receipt}\n${formula}`
+  const id = uuid(bound)
+  return { standard: ISO.iso9001, code: row.code, strategy: row.strategy, says: row.says, holds: found.length === 0 && theorems.length === ISO_STANDARDS.length, found: found.length, standards: ISO_STANDARDS.length, witnessed: theorems.length, theorems, receipt, formula, bound, id, sealed: seal(id).valid, remedy: found.map((f) => `${f.path}:${f.line} ISO.${f.key}`) }
 }

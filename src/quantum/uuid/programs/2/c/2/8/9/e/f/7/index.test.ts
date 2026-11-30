@@ -4,6 +4,7 @@ import { recomputeClay, reflectionOfRegister, evaluate, mint, choose, powMod, mu
 import { compositions } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
 import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts'
 import { handle, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the lattice constants recompute as the Lean definitions state them. */
 test('the lattice constants recompute as the Lean definitions state them', () => {
@@ -103,7 +104,7 @@ test('the axioms compute the parameters, and the parameters compute the products
   assert.equal(variant?.variant, 'pascal-rule-28')
   assert.equal(variant?.value, s.params.plane)
   assert.equal(variant?.holds, true)
-  assert.equal(variant?.iso.standard, 'ISO 9001')
+  assert.equal(variant?.iso.standard, ISO.iso9001)
   assert.equal(variant?.iso.documented, true)
   assert.equal(variant?.iso.theorem, 'textbook_pascal_rule')
   assert.equal(variant?.docs.text, variant?.formula)
@@ -114,7 +115,7 @@ test('the axioms compute the parameters, and the parameters compute the products
   assert.ok(s.depth > 1)
   assert.ok(s.products.every((p) => p.variants.every((v) => v.crossVerified && v.docs.text === v.formula && v.iso.formula === v.formula)))
   assert.deepEqual(variant?.params.map((p) => p.name), ['coins', 'plane', 'vertices'])
-  assert.equal(s.hooks.iso, 'ISO 9001')
+  assert.equal(s.hooks.iso, ISO.iso9001)
   assert.equal(s.hooks.validated, true)
   assert.equal(s.hooks.proved, true)
   assert.ok(s.axioms.every((a) => a.proved))

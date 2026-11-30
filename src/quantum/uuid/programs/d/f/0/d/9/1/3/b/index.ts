@@ -2,7 +2,7 @@
 // A term holds when the behaviour it names runs here. Device terms name a tangible device;
 // this program is the simulator of that behaviour, not the device.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { ISO_CLAUSES, ISO_VOCABULARY } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO_CLAUSES, ISO_VOCABULARY, ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import {
   CNOT,
   Circuit,
@@ -77,7 +77,7 @@ type Check =
 const TERMS: readonly (readonly [string, string, Check])[] = ISO_CLAUSES.map((row) => [row.clause, row.name, row.check as Check] as const)
 
 /** The clause and the name, without running the check. A gate is named by these terms when its text contains the name. */
-export const QUANTUM_TERMS: readonly { clause: string; name: string; standard: 'ISO/IEC 4879:2024' }[] = TERMS.map(([clause, name]) => ({ clause, name, standard: 'ISO/IEC 4879:2024' as const }))
+export const QUANTUM_TERMS: readonly { clause: string; name: string; standard: typeof ISO.iso4879 }[] = TERMS.map(([clause, name]) => ({ clause, name, standard: ISO.iso4879 }))
 
 type QuantumTerm = { clause: string; name: string; holds: boolean; uuid: string; sealed: boolean }
 

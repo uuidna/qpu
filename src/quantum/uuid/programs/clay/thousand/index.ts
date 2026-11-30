@@ -9,6 +9,7 @@ import { hex, sha256, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
 import { canonicalText, seal, uuid, handleOf } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { recomputeClayPravets } from '../index.ts'
 import { trimTrailingSlashes } from '../../sdk/path/index.ts'
+import { ISO } from '../../b/4/2/5/4/0/d/7/index.ts'
 
 const MASK16 = 0xffffn
 const RADIX16 = 0x10000n
@@ -219,7 +220,7 @@ export const clay1000Research = (origin = 'https://qpu.uuidna.com') => {
     handle: handleOf(address),
     sha256: hex(sha256(utf8(canonical))),
     sealed: seal(address).valid,
-    standard: 'ISO/IEC 4879:2024' as const,
+    standard: ISO.iso4879,
     licence: LICENSE.spdx,
     verify: { method: 'tools/call' as const, params: { name: 'verify' as const, arguments: { uuid: address, content: canonical } } },
   }

@@ -5,6 +5,7 @@
 import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import type { WILLOW } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 /** A markdown table cell is text, never markup or a link: the characters a table, Vue or a link would read are escaped, and a URL to a
  *  local host is never linkable, so no generated page carries a dead link. The one escaper every page writer folds onto. */
 /** A table cell's escapes: every backslash and every bar, so a cell ending in a backslash cannot unescape the bar that follows it. */
@@ -280,7 +281,7 @@ const isClayProduct = (p: unknown): p is ClayProduct => typeof p === 'object' &&
 export const clayWidget = (d: { phase?: string; products?: readonly unknown[]; total?: number; holding?: number; solved?: number; open?: readonly unknown[]; families?: number; hz?: number; relationCount?: number; categories?: readonly { name: string }[]; variants?: readonly { product: string; variant: string; relation: string }[]; maxBits?: number; space?: string; crossVerified?: boolean; depth?: number; axioms?: readonly { name: string; formula: string; value: number; proved?: boolean }[]; hooks?: { iso: string; validated: boolean; proved: boolean }; rows?: readonly { problem?: string; products?: number; combinations?: string; solved: boolean; family?: string; relations?: number; own?: readonly string[]; next?: string | null; handle?: string; hz?: number }[]; relations?: readonly { name: string; statement: string; sides: readonly { expression: string; value: number }[]; holds: boolean; bits: number }[]; teams?: number; players?: number; against?: number; plays?: number; combinations?: number; productCount?: number; squares?: number; period?: number; roster?: readonly { family: string; piece: string; formulas: readonly unknown[]; players: readonly unknown[] }[]; nist?: { pieces?: number }; cern?: { pieces?: number }; scenarios?: readonly { nist: { formula: string; seed: number }; cern: { formula: string; seed: number }; mover: string | null; piece: string | null; product: string }[] }): string =>
   d.phase === 'combinations'
     ? stack([
-        cards([['Axioms', String(d.axioms?.length ?? 0)], ['ISO 9001', d.hooks?.validated ? 'yes' : ''], ['Cross-verified', d.crossVerified ? 'yes' : ''], ['Depth', String(d.depth ?? 0)], ['Proved', d.hooks?.proved ? 'yes' : ''], ['Combinations', d.space ?? '0']]),
+        cards([['Axioms', String(d.axioms?.length ?? 0)], [ISO.iso9001, d.hooks?.validated ? 'yes' : ''], ['Cross-verified', d.crossVerified ? 'yes' : ''], ['Depth', String(d.depth ?? 0)], ['Proved', d.hooks?.proved ? 'yes' : ''], ['Combinations', d.space ?? '0']]),
         table(['Axiom', 'Formula', 'Parameter', 'Proved'], (d.axioms ?? []).map((a) => [a.name, a.formula, String(a.value), a.proved ? 'yes' : ''])),
         table(['Problem', 'Products', 'Combinations', 'Solved'], (d.rows ?? []).map((r) => [r.problem ?? '', String(r.products ?? 0), r.combinations ?? '', r.solved ? 'yes' : ''])),
       ])

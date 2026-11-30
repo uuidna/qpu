@@ -5,6 +5,7 @@ import { verifyIsoQuantumEquivalence } from '../../../../../../../../0/1/7/0/5/2
 import { pageSeed } from '../../../../../../../../3/9/4/0/5/6/c/e/index.ts'
 import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { quantumStandardLeads } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 type Row = { id: string; name: string; holds: boolean }
 
@@ -17,7 +18,7 @@ const rows = (eq: ReturnType<typeof verifyIsoQuantumEquivalence>): Row[] => {
     seen.add(key)
     rows.push({ id: key, name: name.trim() || key, holds })
   }
-  add('ISO/IEC 4879:2024', PROSE.quantumProcessingStandardsE2e_s1, eq.bijective)
+  add(ISO.iso4879, PROSE.quantumProcessingStandardsE2e_s1, eq.bijective)
   for (const p of eq.noLessPostulates) add(p.id, p.isoClause, p.holds)
   for (const g of eq.noMoreGuards) add(g.id, g.isoClause, g.holds)
   for (const l of eq.isoBlockchainLayers) add(l.standard, `${l.standard}. ${l.title}`, l.holds)

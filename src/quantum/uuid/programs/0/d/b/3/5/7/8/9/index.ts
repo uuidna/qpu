@@ -54,6 +54,7 @@ export const spawnRun = (cmd: string, args: readonly string[], o: { cwd: string;
 // A door step's arguments resolved in the child: { $file } is that file's text, { $exec } the output of the command over the script text a door answers.
 import type { Call } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { callEnvelope, headOf, listEnvelope, within } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 const resolveArgs = async (x: unknown, cwd: string, call: Call): Promise<unknown> => {
   if (Array.isArray(x)) return Promise.all(x.map((v) => resolveArgs(v, cwd, call)))
   if (!x || typeof x !== 'object') return x
@@ -468,6 +469,8 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   facts.workflows = existsSync(flows) ? Object.fromEntries(readdirSync(flows).filter((f) => /\.ya?ml$/.test(f)).map((f) => [`.github/workflows/${f}`, readFileSync(join(flows, f), 'utf8')])) : null
   facts.fakes = await findFakes(cwd)
   facts.unlinked = unlinkedOnDisk(cwd)
+  // the whole tree, not the staged diff: every tracked source read for a standard typed instead of named by its key
+  facts.iso = isoLiterals(Object.fromEntries((await git('ls-files', '--', 'src/quantum/uuid/programs', 'scripts')).split('\n').filter((p) => p.endsWith('.ts')).map((p) => [p, readFileSync(join(cwd, p), 'utf8')])))
   if (name === 'commit-msg') facts.message = readFileSync(rest[0]!, 'utf8')
   if (name === 'pre-commit') {
     const diff = await git('diff', '--cached', '-U0', '--no-color', '--no-renames', '--', ...LITERAL_ROOTS), generated: string[] = []

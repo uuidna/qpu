@@ -9,7 +9,7 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { routeStatement } from '../../../../../../../b/d/6/b/2/4/4/index.ts'
 import { DECODE_THEOREMS, ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { ISO_DIMENSIONS, verifyIsoOnline } from '../../../../../../../../0/1/7/0/5/2/4/8/index.ts'
-import { ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO_STANDARDS, ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { ISO_OPEN_DEFINITIONS } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { COIN_STANDARDS } from '../../../../../../../../0/3/6/0/3/d/2/0/index.ts'
 
@@ -23,9 +23,9 @@ const isoRows = (formula: string, documented: boolean, read: boolean, hz?: numbe
     const title = defined?.title.en ?? (witnessed ? dimension : '')
     const scope = defined?.scope.en ?? (witnessed?.says ?? '')
     const named = title.length > 0 && scope.length > 0
-    const quality = dimension !== 'ISO 9001' || (documented && read)
-    const calendar = dimension !== 'ISO 8601' || datesHold
-    const pitch = dimension === 'ISO 16'
+    const quality = dimension !== ISO.iso9001 || (documented && read)
+    const calendar = dimension !== ISO.iso8601 || datesHold
+    const pitch = dimension === ISO.iso16
     const computes = pitch ? 432 : null
     const definition = pitch ? `The note A computes at ${computes} Hz.` : scope
     return { dimension, reference: defined?.reference ?? witnessed?.reference ?? null, title, definition, example: pitch ? scope : null, computes, hz: computes, unlimited: pitch && typeof hz !== 'number', holds: named && quality && calendar && definition.length > 0 }
@@ -36,12 +36,12 @@ const isoAudit = (data: Record<string, unknown>) => {
   const iso = isObj(data.iso) ? data.iso : null
   const docs = isObj(data.docs) ? data.docs : null
   const formula = typeof iso?.formula === 'string' ? iso.formula : ''
-  const documented = formula.length > 0 && iso?.documented === true && iso?.standard === 'ISO 9001'
+  const documented = formula.length > 0 && iso?.documented === true && iso?.standard === ISO.iso9001
   const read = typeof docs?.text === 'string' && docs.text === formula
   const hz = typeof data.hz === 'number' ? data.hz : null
   const rows = isoRows(formula, documented, read, hz)
   const holds = documented && read && rows.length === ISO_DIMENSIONS.length && rows.every((row) => row.holds)
-  return { phase: 'audit' as const, process: 'ISO 9001' as const, clause: 'ISO 9001:2015, 9.2' as const, formula, documented, read, rows, dimensions: rows.length, of: ISO_DIMENSIONS.length, holds, theorem: 'textbook_standards_sliced' as const }
+  return { phase: 'audit' as const, process: ISO.iso9001, clause: 'ISO 9001:2015, 9.2' as const, formula, documented, read, rows, dimensions: rows.length, of: ISO_DIMENSIONS.length, holds, theorem: 'textbook_standards_sliced' as const }
 }
 
 const saveNext = (audit: { holds: boolean; formula: string }) => {
@@ -51,7 +51,7 @@ const saveNext = (audit: { holds: boolean; formula: string }) => {
   const bound = `${clause}\n${audit.formula}\n${says}`
   const id = uuid(bound)
   const sealed = seal(id).valid
-  return { phase: 'next' as const, process: 'ISO 9001' as const, clause, decision, formula: audit.formula, says, id, sealed, holds: sealed && id.length === 36 && uuid(bound) === id && (audit.holds ? decision === 'accept' : decision === 'nonconformity') }
+  return { phase: 'next' as const, process: ISO.iso9001, clause, decision, formula: audit.formula, says, id, sealed, holds: sealed && id.length === 36 && uuid(bound) === id && (audit.holds ? decision === 'accept' : decision === 'nonconformity') }
 }
 
 const planChange = (audit: { holds: boolean; formula: string; rows: readonly { holds: boolean }[] }, review: { holds: boolean; decision: string; clause: string; id: string }) => {
@@ -64,7 +64,7 @@ const planChange = (audit: { holds: boolean; formula: string; rows: readonly { h
   const id = uuid(bound)
   const sealed = seal(id).valid
   const holds = integrity && sealed && id.length === 36 && uuid(bound) === id
-  return { phase: 'next' as const, process: 'ISO 9001' as const, clause, purpose, integrity, formula: audit.formula, says, id, sealed, holds }
+  return { phase: 'next' as const, process: ISO.iso9001, clause, purpose, integrity, formula: audit.formula, says, id, sealed, holds }
 }
 
 const controlProcess = (audit: { holds: boolean; formula: string }, change: { holds: boolean; integrity: boolean; clause: string; id: string }) => {
@@ -76,7 +76,7 @@ const controlProcess = (audit: { holds: boolean; formula: string }, change: { ho
   const id = uuid(bound)
   const sealed = seal(id).valid
   const holds = planned && formula.length > 0 && formula === audit.formula && sealed && id.length === 36 && uuid(bound) === id
-  return { phase: 'control' as const, process: 'ISO 9001' as const, clause, operated: planned, formula, says, id, sealed, holds }
+  return { phase: 'control' as const, process: ISO.iso9001, clause, operated: planned, formula, says, id, sealed, holds }
 }
 
 const releaseOutput = (audit: { holds: boolean; formula: string }, control: { holds: boolean; operated: boolean; clause: string; formula: string; id: string }) => {
@@ -88,21 +88,21 @@ const releaseOutput = (audit: { holds: boolean; formula: string }, control: { ho
   const id = uuid(bound)
   const sealed = seal(id).valid
   const holds = carried && formula.length > 0 && formula === audit.formula && sealed && id.length === 36 && uuid(bound) === id
-  return { phase: 'release' as const, process: 'ISO 9001' as const, clause, released: carried, formula, says, id, sealed, holds }
+  return { phase: 'release' as const, process: ISO.iso9001, clause, released: carried, formula, says, id, sealed, holds }
 }
 
 const monitorOutput = (release: { holds: boolean; released: boolean; formula: string; id: string }, rows: readonly { dimension: string; verified: boolean; current: boolean; successor: { reference: string; catalogue: number; current: boolean } | null }[]) => {
   const leanWitnessed = new Set(ISO_STANDARDS.filter((s) => s.witness !== null).map((s) => s.reference))
   const watched = release.holds === true && release.released === true && release.formula.length > 0 && rows.length === ISO_DIMENSIONS.length && rows.every((row) => row.verified || leanWitnessed.has(row.dimension))
   const withdrawn = rows.filter((row) => row.verified && row.current === false)
-  const language = withdrawn.length === 1 && withdrawn[0]!.dimension === 'ISO 639-1' && withdrawn[0]!.successor?.reference === 'ISO 639:2023' && withdrawn[0]!.successor.catalogue === 74575 && withdrawn[0]!.successor.current === true
+  const language = withdrawn.length === 1 && withdrawn[0]!.dimension === ISO.iso639_1 && withdrawn[0]!.successor?.reference === 'ISO 639:2023' && withdrawn[0]!.successor.catalogue === 74575 && withdrawn[0]!.successor.current === true
   const clause = 'ISO 9001:2015, 9.1' as const
   const says = watched && language ? PROSE.quantumProcessingIsoDevelop_s10 : PROSE.quantumProcessingIsoDevelop_s11
   const bound = `${clause}\n${release.formula}\n${release.id}\n${says}`
   const id = uuid(bound)
   const sealed = seal(id).valid
   const holds = watched && language && sealed && id.length === 36 && uuid(bound) === id
-  return { phase: 'monitor' as const, process: 'ISO 9001' as const, clause, measured: rows.length, withdrawn: withdrawn.length, successor: withdrawn[0]?.successor ?? null, says, id, sealed, holds }
+  return { phase: 'monitor' as const, process: ISO.iso9001, clause, measured: rows.length, withdrawn: withdrawn.length, successor: withdrawn[0]?.successor ?? null, says, id, sealed, holds }
 }
 
 const hookExit = (code: number, answer?: { status?: number; text?: string }) => {
@@ -137,8 +137,8 @@ export const developViaHooks = (input: { formula?: string; product?: string; var
   const lean = { autonomous: true as const, taken: taken?.theorem ?? null, text: taken?.lean ?? null, possible: taken ? [taken.theorem, ...routes.filter((row) => row.theorem !== taken.theorem).slice(0, 7).map((row) => row.theorem)] : [], impossible }
   const data = { title: input.title ?? input.variant ?? input.product ?? '', product: input.product ?? null, variant: input.variant ?? null, iso: { formula: stated, theorem }, lean }
   // one iso shape for both branches: documented and its standard appear once the formula is recorded
-  type Iso = { standard?: 'ISO 9001'; formula: string; documented?: true; theorem: typeof theorem; lean?: string | null }
-  const changed: Omit<typeof data, 'iso'> & { iso: Iso } = data.iso.formula ? { ...data, iso: { standard: 'ISO 9001' as const, formula: data.iso.formula, documented: true as const, theorem: data.iso.theorem, lean: taken?.lean ?? null } } : data
+  type Iso = { standard?: typeof ISO.iso9001; formula: string; documented?: true; theorem: typeof theorem; lean?: string | null }
+  const changed: Omit<typeof data, 'iso'> & { iso: Iso } = data.iso.formula ? { ...data, iso: { standard: ISO.iso9001, formula: data.iso.formula, documented: true as const, theorem: data.iso.theorem, lean: taken?.lean ?? null } } : data
   const written = { ...changed, docs: { method: 'docs.documents.batchUpdate' as const, text: changed.iso.formula } }
   const served = written
   const documented = served.iso.documented === true
@@ -153,7 +153,7 @@ export const developViaHooks = (input: { formula?: string; product?: string; var
   const complete = documented && audit.holds === true && review.holds === true && review.decision === 'accept' && change.holds === true && control.holds === true && control.operated === true && release.holds === true && release.released === true && monitor.holds === true
   const end = { complete, fetched: false as const, written: false as const, audit, next: review, change, control, release, monitor }
   const { lean: _lean, ...record } = served
-  return { phase: 'develop' as const, via: 'hooks' as const, process: 'ISO 9001' as const, framework: COIN_STANDARDS, params, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, lean, exit, ...record, served, end }
+  return { phase: 'develop' as const, via: 'hooks' as const, process: ISO.iso9001, framework: COIN_STANDARDS, params, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, lean, exit, ...record, served, end }
 }
 
 
@@ -166,7 +166,7 @@ export const serveViaHooks = (theorems: readonly string[] = DECODE_THEOREMS) => 
   const served = developViaHooks({ formula, product: 'factor', variant: 'combination', title: 'factor', theorem: theorems[0] })
   const recorded = (iso: { formula: string }) => 'documented' in iso && iso.documented === true
   return {
-    via: 'hooks' as const, manual: false as const, process: 'ISO 9001' as const, hooks: served.hooks,
+    via: 'hooks' as const, manual: false as const, process: ISO.iso9001, hooks: served.hooks,
     ...HOOK_STEPS,
     documented: recorded(served.iso) && developed.every((row) => recorded(row.iso)),
     developed: developed.map((row) => ({ theorem: row.iso.theorem, documented: recorded(row.iso), formula: row.iso.formula })),

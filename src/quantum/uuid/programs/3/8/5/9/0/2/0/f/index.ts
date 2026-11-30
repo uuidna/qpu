@@ -84,11 +84,11 @@ export type Reply =
  *  doors that verify online (the others answer offline, formulated). */
 const ISO_QUANTUM_AI = {
   experience: 'iso-quantum-ai' as const,
-  vocabulary: 'ISO/IEC 4879:2024' as const,
+  vocabulary: ISO.iso4879,
   entropy: {
     law: ENTROPY_LAW,
     dictionary: 'disorder; unpredictability; unavailable energy or information' as const,
-    verified: { standard: 'ISO 80000-5:2019' as const, definition: 'S = k ln W' as const },
+    verified: { standard: ISO.iso80000_5, definition: 'S = k ln W' as const },
   },
   online: ['validate', 'codes', 'attest', 'repository', 'discover', 'wave', 'e2e', 'verify'] as const,
 } as const
@@ -354,6 +354,10 @@ const continuationOf = (n: bigint, reached: bigint | null, left: readonly bigint
   const lead = { id: `factor-${uuid(`factor\n${n}\n${reached}`)}`, statement: proseFill(PROSE.quantumProcessingMcp_statement5, n.toString(2).length, uuid(n.toString()), reached, reflections), status: 'open' as const, tool: 'algorithm', theorem: 'textbook_search_resumes', run }
   return { continue: { run, lead } }
 }
+// every factor example asked of an integer alone is replayed when the runnable leads are asked: a part it leaves is the continuation lead the
+// door names, run by next as qpu-lead-run, and the lead is gone the call the door completes it (textbook_search_resumes); nothing typed keeps it
+const searchLeads = (): Lead[] => EXAMPLES.filter((e) => e.tool === 'algorithm' && isObj(e.arguments) && Object.keys(e.arguments).sort().join() === 'integer,name' && (e.arguments as { name?: unknown }).name === 'factor')
+  .flatMap((e) => { const lead = (call(e.tool, e.arguments).result?.structuredContent as { continue?: { lead?: Omit<Lead, 'source'> } } | undefined)?.continue?.lead; return lead ? [{ ...lead, source: e.id }] : [] })
 // the calls that carry a part further, each from where its method stopped: the σ-reflection on, Pollard's rho and p − 1 from their states, and
 // order-finding; an answer that leaves a part names every one of them, so a reader proceeds instead of stopping at incomplete
 const nextCalls = (n: bigint, reached: bigint | null, reflections: bigint, left: readonly { part: bigint; rho: { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }; pm1: { k: bigint; a: bigint }; ecm: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } }[], referrer?: string) => left.flatMap((l) => [
@@ -502,7 +506,7 @@ const factorExit = (complete: boolean, receipt?: string, digest?: string, leftov
   return { ...row, closed: complete, open: !complete, status: complete ? 'factored' as const : 'open' as const, ...(receipt ? { receipt, readingSha256: digest } : {}), next }
 }
 
-const FORMULA_HOOKS = { manual: false as const, process: 'ISO 9001' as const, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, beforeChange: 'the formula is recorded' as const, afterChange: 'the formula is handed to the docs door' as const, afterRead: 'the documented formula is served' as const }
+const FORMULA_HOOKS = { manual: false as const, process: ISO.iso9001, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, beforeChange: 'the formula is recorded' as const, afterChange: 'the formula is handed to the docs door' as const, afterRead: 'the documented formula is served' as const }
 const coverLeftovers = (left: readonly bigint[]) => {
   const developed = left.map((part) => {
     const width = part.toString(2).length
@@ -511,9 +515,9 @@ const coverLeftovers = (left: readonly bigint[]) => {
     const documented = 'documented' in served.iso && served.iso.documented === true
     return { from: uuid(part.toString()), width, formula, served, documented }
   })
-  const cover = entriesCover(developed.map((row) => ({ from: row.from, body: { code: 1, strategy: 'nonconforming', standard: 'ISO 9001', bits: row.width, formula: row.formula, iso: row.served.iso, docs: row.served.docs } })))
+  const cover = entriesCover(developed.map((row) => ({ from: row.from, body: { code: 1, strategy: 'nonconforming', standard: ISO.iso9001, bits: row.width, formula: row.formula, iso: row.served.iso, docs: row.served.docs } })))
   return {
-    ...cover, via: 'hooks' as const, manual: false as const, process: 'ISO 9001' as const, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const,
+    ...cover, via: 'hooks' as const, manual: false as const, process: ISO.iso9001, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const,
     ...HOOK_STEPS,
     documented: developed.every((row) => row.documented),
     developed: developed.map((row) => ({ from: row.from, bits: row.width, formula: row.formula, documented: row.documented })),
@@ -904,6 +908,7 @@ import { cell } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { ENTROPY_LAW } from '../../../../../../../../b/6/4/6/e/a/0/1/index.ts'
 import { HOOK_STEPS } from '../../../../../../../../a/d/e/f/a/3/2/5/index.ts'
 import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 export { cell }
 export { redact } from '../../../../../../../3/0/8/2/1/e/a/index.ts' // the leak table's redaction, for the generated plugin
 
@@ -1056,7 +1061,7 @@ const productCombinations = () => {
   const variants = products.reduce((n, p) => n + p.variants.length, 0)
   const crossVerified = products.every((p) => p.variants.every((v) => v.crossVerified))
   const depth = products.reduce((d, p) => p.variants.reduce((n, v) => Math.max(n, v.depth), d), 0)
-  const hooks = { collection: 'products' as const, iso: 'ISO 9001' as const, beforeChange: PROSE.quantumProcessingMcp_beforeChange45, afterChange: PROSE.quantumProcessingMcp_afterChange46, afterRead: PROSE.quantumProcessingMcp_afterRead47, validated: products.every((p) => p.variants.every((v) => v.iso.documented && v.holds && v.crossVerified)), proved: proved.every((a) => a.proved) }
+  const hooks = { collection: 'products' as const, iso: ISO.iso9001, beforeChange: PROSE.quantumProcessingMcp_beforeChange45, afterChange: PROSE.quantumProcessingMcp_afterChange46, afterRead: PROSE.quantumProcessingMcp_afterRead47, validated: products.every((p) => p.variants.every((v) => v.iso.documented && v.holds && v.crossVerified)), proved: proved.every((a) => a.proved) }
   return { phase: 'combinations' as const, verified, crossVerified, depth, axioms: proved, params, products, hooks, problems: problems.length, solved, space: space.toString(), radices, rows: problems, theorems: ['textbook_mixed_radix', 'textbook_plugin_combinations', 'textbook_standards_sliced'] as const, says: proseFill(PROSE.quantumProcessingMcp_says48, proved.length, proved.length, products.length, variants, depth, solved, problems.length, space.toString()) }
 }
 
@@ -1077,7 +1082,7 @@ const portToZero = (parts: readonly bigint[]) => {
     theorems: combos.products.length, axioms: combos.axioms.length, crossVerified: combos.crossVerified, verified: combos.verified, combinations: combos.space, problems: combos.problems, solved: combos.solved, depth: combos.depth,
     rows,
     hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, ...HOOK_STEPS,
-    manual: false as const, process: 'ISO 9001' as const, documented,
+    manual: false as const, process: ISO.iso9001, documented,
     open: true as const, closed: false as const, status: 'open' as const,
     holds: false as const,
   }
@@ -1931,7 +1936,7 @@ const OWN: Tool[] = [
       if (args.develop !== undefined) return { ...developViaHooks(typeof args.develop === 'string' ? { formula: args.develop } : isObj(args.develop) ? args.develop as Parameters<typeof developViaHooks>[0] : {}), leads: [], counts: leadCounts([]), total: 0 } as never
       if (args.ideas !== undefined) { const given = args.ideas === true ? true : args.ideas; const walking = isObj(given) && 'next' in given; const raw = walking ? ((given as { next: unknown }).next === true ? true : (given as { next: unknown }).next) : given; const askedAll = given === true || (walking && (given as { next: unknown }).next === true); const found = askedAll ? ideaFilesFromLeads(LEADS) : []; const gaps = raw === 'quantum-leads' ? { files: placeInIdea(raw, LEADS) } : null; const input = gaps ?? (found.length === 0 ? raw : { files: [...placeInIdea(raw), ...found] }); const developed = walking ? nextIdeas(input, developViaHooks) : developIdeas(input, developViaHooks); const wave = processPhysics(followWave(developed.leads)); return { ...developed, wave } as never }
       if (isObj(args.client)) { const c = args.client as { namespace?: string; ideas?: { statement: string }[] }; const owner = String(c.namespace ?? ''); if (!/^[a-z][a-z0-9-]{1,62}$/.test(owner)) throw new Error(PROSE.quantumProcessingMcp_s182); const rows = (c.ideas ?? []).map((i) => { const a = chat(String(i.statement ?? ''), { run: false }) as { by?: string; call?: { name: string; arguments: Record<string, unknown> }; routed?: string[] }; return { owner, id: uuid(JSON.stringify({ owner, statement: i.statement })), statement: i.statement, status: a.call ? (a.by === PROSE.quantumProcessingMcp_s183 ? 'served' : 'routed') : 'open', by: a.by ?? null, call: a.call ?? null, theorems: a.routed ?? [] } }); const counts = rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.status]: (acc[r.status] ?? 0) + 1 }), {}); return { owner, leads: rows.map((r) => ({ id: r.id, status: r.status, statement: r.statement })), rows, counts, total: rows.length, mixed: false, cost: PROSE.quantumProcessingMcp_cost184, says: owner + ': ' + rows.length + ' idea(s), ' + (Object.entries(counts).map(([k, v]) => v + ' ' + k).join(', ') || 'none') + PROSE.quantumProcessingMcp_s185 } as never }
-      if (isObj(args.runnable)) { const r = args.runnable as { leads?: Lead[] }; const pool = Array.isArray(r.leads) ? r.leads : LEADS, runs = listRunnableLeads(pool); const followed = runs.flatMap((run) => { const lead = pool.find((row) => row.id === run.lead); return lead ? [{ id: lead.id, statement: lead.statement }] : [] }); return { phase: 'runnable' as const, runs, wave: processPhysics(followWave(followed)), leads: pool, counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_says186, runs.length) } as never }
+      if (isObj(args.runnable)) { const r = args.runnable as { leads?: Lead[] }; const pool = Array.isArray(r.leads) ? r.leads : [...LEADS, ...searchLeads()], runs = listRunnableLeads(pool); const followed = runs.flatMap((run) => { const lead = pool.find((row) => row.id === run.lead); return lead ? [{ id: lead.id, statement: lead.statement }] : [] }); return { phase: 'runnable' as const, runs, wave: processPhysics(followWave(followed)), leads: pool, counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_says186, runs.length) } as never }
       if (args.domains !== undefined) { const page = isObj(args.domains) && isObj((args.domains as { page?: unknown }).page) ? (args.domains as { page: { meta?: { count?: number }; results?: readonly { id?: string; display_name?: string; fields?: readonly { id?: string; display_name?: string }[] }[] } }).page : undefined; const cover = scientificDomains(page); const status = cover.whole ? 'served' as const : 'open' as const; return { ...cover, leads: [{ id: 'scientific-domains', status, tool: 'leads', statement: cover.says }], counts: leadCounts([{ status } as Lead]), total: 1 } as never }
       if (isObj(args.sitemap)) { const s = sitemapLeads(((args.sitemap as { urls?: unknown }).urls ?? []) as { loc: string; lastmod?: string }[]); return { ...s, counts: leadCounts(s.leads), total: s.leads.length } }
       if (args.collide === true) { const c = listCollisions(LEADS, EXAMPLES); return { ...c, counts: leadCounts(c.leads as Lead[]), total: c.leads.length } }
@@ -2518,14 +2523,14 @@ const textbook = defineTool('tree', {
       const witnessedAspects = Object.keys(qpuHooks({}).pairs)
       const used = new Set<string>()
       const claim = (raw: string) => { const base = raw.toLowerCase().replace(/[^a-z0-9]+/g, ''); let w = base, n = 2; while (!/^[a-z][a-z0-9]*$/.test(w) || used.has(w)) { w = `${base || 'w'}${n}`; n++ } used.add(w); return w }
-      const meaning = (word: string) => { const address = uuid(canonicalText(word)), program = uuidChannel(address).program.map((n) => n.toString(16)).join(''), aspects = witnessedAspects.map((aspect) => ({ aspect, address })); return { word, address, program, programmable: program.length === 10, aspects, witnessed: aspects.length >= 4 && aspects.every((a) => a.address === address), iso: { standard: 'ISO 9001' as const, ready: program.length === 10 && aspects.length >= 4, documented: true } } }
+      const meaning = (word: string) => { const address = uuid(canonicalText(word)), program = uuidChannel(address).program.map((n) => n.toString(16)).join(''), aspects = witnessedAspects.map((aspect) => ({ aspect, address })); return { word, address, program, programmable: program.length === 10, aspects, witnessed: aspects.length >= 4 && aspects.every((a) => a.address === address), iso: { standard: ISO.iso9001, ready: program.length === 10 && aspects.length >= 4, documented: true } } }
       type Crumb = { doc: string; url: string; label: string }
-      type Page = { slug: string; parent: string | null; depth: number; type: 'root' | 'cluster' | 'product' | 'variant'; path: string; theorem: string | null; relation: string | null; trinity: number[]; cluster: string | null; interacts: string[]; meaning: ReturnType<typeof meaning>; seo: { title: string; description: string; image: string | null; optimised: boolean; place: number; seam: number; greatest: boolean; fields: readonly ['title', 'description', 'image']; iso: { standard: 'ISO 9001'; documented: boolean; formula: string }; chain: string[]; coins: number; prev: string | null; followed: boolean; next: string; nextKept: boolean; nextBack: boolean; nextAround: boolean; nextAll: boolean }; breadcrumbs: Crumb[]; call?: ReturnType<typeof createCreateCall> }
+      type Page = { slug: string; parent: string | null; depth: number; type: 'root' | 'cluster' | 'product' | 'variant'; path: string; theorem: string | null; relation: string | null; trinity: number[]; cluster: string | null; interacts: string[]; meaning: ReturnType<typeof meaning>; seo: { title: string; description: string; image: string | null; optimised: boolean; place: number; seam: number; greatest: boolean; fields: readonly ['title', 'description', 'image']; iso: { standard: typeof ISO.iso9001; documented: boolean; formula: string }; chain: string[]; coins: number; prev: string | null; followed: boolean; next: string; nextKept: boolean; nextBack: boolean; nextAround: boolean; nextAll: boolean }; breadcrumbs: Crumb[]; call?: ReturnType<typeof createCreateCall> }
       const pages: Page[] = []
       const add = (slug: string, parent: string | null, type: Page['type'], title: string, description: string, trinity: number[], theorem: string | null, relation: string | null, cluster: string | null): Page => {
         const above = parent ? pages.find((n) => n.slug === parent) : undefined
         const breadcrumbs = [...(above?.breadcrumbs ?? []), { doc: slug, url: '/' + [...(above?.breadcrumbs.map((b) => b.doc) ?? []), slug].join('/'), label: title }]
-        const page: Page = { slug, parent, depth: breadcrumbs.length, type, path: breadcrumbs.map((b) => b.doc).join('/'), theorem, relation, trinity, cluster, interacts: [], meaning: meaning(slug), seo: { title, description, image: null, optimised: false, place: 0, seam: 0, greatest: false, fields: ['title', 'description', 'image'], iso: { standard: 'ISO 9001', documented: false, formula: '' }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }, breadcrumbs }
+        const page: Page = { slug, parent, depth: breadcrumbs.length, type, path: breadcrumbs.map((b) => b.doc).join('/'), theorem, relation, trinity, cluster, interacts: [], meaning: meaning(slug), seo: { title, description, image: null, optimised: false, place: 0, seam: 0, greatest: false, fields: ['title', 'description', 'image'], iso: { standard: ISO.iso9001, documented: false, formula: '' }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }, breadcrumbs }
         pages.push(page)
         return page
       }
@@ -2561,7 +2566,7 @@ const textbook = defineTool('tree', {
           const opt = round.get(page.slug)!
           held.set(page.slug, opt.kept)
           trail.get(page.slug)!.push(opt.kept)
-          page.seo = { title: page.seo.title, description: page.seo.description, image: opt.kept, optimised: true, place: opt.place, seam: opt.seam, greatest: opt.greatest, fields: ['title', 'description', 'image'], iso: { standard: 'ISO 9001', documented: opt.formula.length > 0, formula: opt.formula }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }
+          page.seo = { title: page.seo.title, description: page.seo.description, image: opt.kept, optimised: true, place: opt.place, seam: opt.seam, greatest: opt.greatest, fields: ['title', 'description', 'image'], iso: { standard: ISO.iso9001, documented: opt.formula.length > 0, formula: opt.formula }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }
         }
       }
       const parts = ['quantum', 'processing', 'unit'].length, seed = mint(parts - parts), theory = seed, practice = seed, coins = theory + practice
@@ -2588,9 +2593,9 @@ const textbook = defineTool('tree', {
       const formulas = new Map(rows.map((r) => [r.theorem, r.formula]))
       const products = catalog.products.map((p) => {
         const stated = formulas.get(p.product) ?? p.variants.map((v) => v.relation).join(', ')
-        return { collection: 'products' as const, title: p.title, theorem: p.product, variants: p.variants.length, iso: { standard: 'ISO 9001' as const, documented: stated.length > 0, formula: stated }, call: createCreateCall('products', { title: p.title, _status: 'published', licence: { product: p.product, variant: String(p.variants.length), unit: 'case', interval: 'once', domains: p.taxonomy.join(',') || '*' }, iso: { standard: 'ISO 9001', formula: stated, documented: stated.length > 0 } }) }
+        return { collection: 'products' as const, title: p.title, theorem: p.product, variants: p.variants.length, iso: { standard: ISO.iso9001, documented: stated.length > 0, formula: stated }, call: createCreateCall('products', { title: p.title, _status: 'published', licence: { product: p.product, variant: String(p.variants.length), unit: 'case', interval: 'once', domains: p.taxonomy.join(',') || '*' }, iso: { standard: ISO.iso9001, formula: stated, documented: stated.length > 0 } }) }
       })
-      const hooks = { collection: 'products' as const, iso: 'ISO 9001' as const, via: 'hooks' as const, beforeChange: PROSE.quantumProcessingMcp_beforeChange359, afterChange: PROSE.quantumProcessingMcp_afterChange360, afterRead: PROSE.quantumProcessingMcp_afterRead361, documented: products.filter((p) => p.iso.documented).length, of: products.length }
+      const hooks = { collection: 'products' as const, iso: ISO.iso9001, via: 'hooks' as const, beforeChange: PROSE.quantumProcessingMcp_beforeChange359, afterChange: PROSE.quantumProcessingMcp_afterChange360, afterRead: PROSE.quantumProcessingMcp_afterRead361, documented: products.filter((p) => p.iso.documented).length, of: products.length }
       const urls = pages.map((p) => ({ url: `/${p.path}`, keyword: p.slug, words: p.path.split('/'), similar: [...new Set(p.interacts)].filter((w) => w !== p.slug), cluster: p.cluster }))
       const oneWord = urls.every((u) => u.words.every((w) => /^[a-z][a-z0-9]*$/.test(w)) && u.url === `/${u.words.join('/')}`)
       const searched = isObj(args.google) && Array.isArray((args.google as { searched?: unknown }).searched) ? (args.google as { searched: { query?: string; clicks?: number; impressions?: number }[] }).searched : null
@@ -2605,7 +2610,7 @@ const textbook = defineTool('tree', {
         return { from: `/${slug}`, keyword: slug, catchAll: 'afterError' as const, status: 404 as const, handled: true as const, thrown: false as const, written: false as const, hook: 'afterError' as const, plugin: '@payloadcms/plugin-redirects' as const, rbac: { read: 'everyone' as const, create: 'admin' as const, role: 'reader' as const, may: 'find' as const }, fallback: { bit: 0 as const, forth, back, closed: back === 0 && 0 < forth, theorem: 'textbook_double_torus' as const }, beyond: true as const, unhandled: 0 as const, possible: true as const }
       })
       const seoFields = ['title', 'description', 'image'] as const
-      const seo = { plugin: '@payloadcms/plugin-seo' as const, indexed: pages.length, fields: seoFields, folder: true as const, oneWord, urls, optimise: { all: pages.every((p) => p.seo.optimised && p.seo.greatest && p.seo.iso.documented && seoFields.every((f) => typeof p.seo[f] === 'string' && p.seo[f].length > 0)), pages: pages.length, fields: seoFields, iso: 'ISO 9001' as const, documented: pages.filter((p) => p.seo.iso.documented).length, by: 'greatest seam' as const, passes, went: passes === 2 }, follow, next, compare: { by: 'similar-keywords' as const, planned: most?.allowed === true, request: most?.request ?? null, mostSearched: PROSE.quantumProcessingMcp_mostSearched362, similar: urls.reduce((n, u) => n + u.similar.length, 0), joined, redirects } }
+      const seo = { plugin: '@payloadcms/plugin-seo' as const, indexed: pages.length, fields: seoFields, folder: true as const, oneWord, urls, optimise: { all: pages.every((p) => p.seo.optimised && p.seo.greatest && p.seo.iso.documented && seoFields.every((f) => typeof p.seo[f] === 'string' && p.seo[f].length > 0)), pages: pages.length, fields: seoFields, iso: ISO.iso9001, documented: pages.filter((p) => p.seo.iso.documented).length, by: 'greatest seam' as const, passes, went: passes === 2 }, follow, next, compare: { by: 'similar-keywords' as const, planned: most?.allowed === true, request: most?.request ?? null, mostSearched: PROSE.quantumProcessingMcp_mostSearched362, similar: urls.reduce((n, u) => n + u.similar.length, 0), joined, redirects } }
       const nestedDocs = { plugin: '@payloadcms/plugin-nested-docs' as const, recursive: true as const, pages: pages.length }
       const documentId = isObj(args.google) && typeof (args.google as { documentId?: unknown }).documentId === 'string' ? (args.google as { documentId: string }).documentId : null
       const natural = { phase: 'rewrite' as const, natural: true as const, dry: true as const, prose: false as const, materialised: false as const, bits: 1000 as const, theorems: rows.length, width: width?.formula ?? null, address, hex: hexDigits, sealed: seal(address).valid, addressable: /^[0-9a-f]{32}$/.test(hexDigits) && seal(address).valid, clay, clusters, products, hooks, nested: pages, seo, nestedDocs, theorem: 'textbook_google_one_door' as const }

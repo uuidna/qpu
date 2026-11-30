@@ -12,6 +12,7 @@ import { utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { HARMONICS, KEY } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { DEPLOY_STAGES, type DeployStage } from '../../../../../../../../9/6/9/4/a/5/e/4/index.ts'
 import { handleOfBytes } from '../../../../../../../../e/3/3/2/3/2/9/c/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 export { DEPLOY_STAGES }
 
@@ -57,7 +58,7 @@ export const waveDiscovery = (examples: readonly string[] = []) => ({
   examples: examples.length,
   requestList: [
     ...leadResearch().map((row) => ({ id: row.id, method: row.method, url: row.url, accept: row.name === 'cern-opendata' ? 'application/json' as const : row.name === 'nist-codata' ? 'text/plain' as const : 'text/html' as const })),
-    ...driftResearch([{ stated: STANDARD_HZ, source: 'ISO 16' }]),
+    ...driftResearch([{ stated: STANDARD_HZ, source: ISO.iso16 }]),
     { id: 'github-workflows', method: 'GET' as const, url: 'https://api.github.com/repos/uuidna/qpu/actions/workflows', accept: 'application/json' as const },
   ],
 })
@@ -75,7 +76,7 @@ export const seedWaves = (examples: readonly string[] = []) => {
   const homeProgram = programWays(homeText)
   const home = {
     name: 'home',
-    standard: 'ISO/IEC 4879:2024' as const,
+    standard: ISO.iso4879,
     improves: improves('home'),
     discovered: 1,
     compute: homeProgram,
@@ -91,7 +92,7 @@ export const seedWaves = (examples: readonly string[] = []) => {
     discovered: ISO_DIMENSIONS.length,
     compute: programWays(ISO_DIMENSIONS.join('\n')),
     pages: [
-      ...ISO_DIMENSIONS.map((dimension) => pageSeed(dimension, dimension === 'ISO 16'
+      ...ISO_DIMENSIONS.map((dimension) => pageSeed(dimension, dimension === ISO.iso16
         ? proseFill(PROSE.quantumPayloadWaves_s6, drift.because, drift.harmonics.join(', '), improves('standards'))
         : proseFill(PROSE.quantumPayloadWaves_s7, dimension, improves('standards')))),
       pageSeed('A432 drift', proseFill(PROSE.quantumPayloadWaves_s8, drift.because, drift.harmonics.join(', '))),
@@ -104,7 +105,7 @@ export const seedWaves = (examples: readonly string[] = []) => {
     const compute = programWays(text)
     return {
       name: section,
-      standard: 'ISO/IEC 4879:2024' as const,
+      standard: ISO.iso4879,
       improves: improves(section),
       discovered: terms.length,
       compute,

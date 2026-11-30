@@ -8,9 +8,10 @@ import { channel, reflection, seal, uuidFromParts } from '../../../../../../../.
 import { coins, rays } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { mintWitnessCoins } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** The ISO list the coin ledger already uses. It is the fusion reactor's framework: a name for the books, not a physics claim. */
-export const COIN_STANDARDS = ['ISO/IEC 9834-8', 'ISO 22739:2024', 'ISO 23257:2022', 'ISO 20022', 'ISO 4217'] as const
+export const COIN_STANDARDS = [ISO.iso9834_8, ISO.iso22739, ISO.iso23257, ISO.iso20022, ISO.iso4217] as const
 
 const reflectNibble = (handle: string, i: number) =>
   handle.slice(0, i) + (15 - parseInt(handle[i]!, 16)).toString(16) + handle.slice(i + 1)

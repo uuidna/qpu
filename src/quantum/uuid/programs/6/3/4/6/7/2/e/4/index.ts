@@ -7,6 +7,7 @@ import { getAdvantage } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { ALL_PROCESSORS, DEVICES } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { CLAUDE_API, GEMINI_API } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { entriesOf } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** The Schema fields the Gemini API publishes for a function declaration. A keyword outside this set is dropped and its meaning is kept in the description. */
 const GEMINI_SCHEMA = new Set(['type', 'format', 'description', 'nullable', 'enum', 'items', 'maxItems', 'minItems', 'properties', 'required', 'minimum', 'maximum', 'minLength', 'maxLength', 'pattern', 'example', 'anyOf', 'propertyOrdering', 'title'])
@@ -315,13 +316,13 @@ const storeReceipt = (formula: string, compatible: boolean) => {
   const standards = ISO_DIMENSIONS.map((dimension) => ({
     dimension,
     stored: id,
-    computes: dimension === 'ISO 16' ? 432 as const : null,
+    computes: dimension === ISO.iso16 ? 432 as const : null,
     holds: compatible && stamped.valid && again,
   }))
   const certified = formula.length > 0 && standards.length === ISO_DIMENSIONS.length && standards.every((row) => row.holds)
   return {
     kind: 'iso-quantum' as const,
-    process: 'ISO 9001' as const,
+    process: ISO.iso9001,
     clause: certified ? 'ISO 9001:2015, 8.6' as const : 'ISO 9001:2015, 10.2' as const,
     id,
     coin: id,

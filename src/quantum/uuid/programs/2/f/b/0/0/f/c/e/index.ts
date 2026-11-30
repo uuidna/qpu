@@ -34,6 +34,7 @@ import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/ind
 import { leanPath, proofLines } from '../../../../../../../../e/1/c/6/d/e/b/3/index.ts'
 import { TABLE_ESCAPES, escapeTable, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { PAYLOAD_DOCS, type PayloadDocs } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** Qpu/General/Textbook.lean is written in Lean. This door renders nothing: it names the file and counts what the index read from it. */
 const textbookLean = () => {
@@ -217,7 +218,7 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
   const plugin = qpuPlugin(all)
   const files = [...all.map((r) => ({ path: r.path, text: r.text })), ...plugin.files], links = all.flatMap((r) => r.links)
   const checkedHold = checked.filter((c) => c.holds).length
-  return { phase: 'scripts-skills' as const, standard: 'ISO/IEC 4879:2024' as const, register: 'ISO/IEC 9834-8 UUID at hexbit width 4' as const, toolboxes: boxes.length, skills: all.length, files, links, catalogue: all.map(({ text: _t, ...r }) => r), complete: rows.length === boxes.length && rows.every((r) => r.complete) && checkedHold === terms.length, qubits, qubitsFormula, coverage: { terms: terms.length, named: namedClauses.size, unnamed, checked: checkedHold, checkedBy: processor ? `qpu-${processor}` : null, byText: rows.reduce((n, r) => n + r.byText, 0) }, theorems: ['textbook_skills_complete'], says: proseFill(PROSE.quantumProcessingScriptDoors_says21, all.length, boxes.length, rows.every((r) => r.complete) ? 'all complete' : `${rows.filter((r) => !r.complete).length} incomplete`, namedClauses.size, terms.length, checkedHold, qubits) }
+  return { phase: 'scripts-skills' as const, standard: ISO.iso4879, register: 'ISO/IEC 9834-8 UUID at hexbit width 4' as const, toolboxes: boxes.length, skills: all.length, files, links, catalogue: all.map(({ text: _t, ...r }) => r), complete: rows.length === boxes.length && rows.every((r) => r.complete) && checkedHold === terms.length, qubits, qubitsFormula, coverage: { terms: terms.length, named: namedClauses.size, unnamed, checked: checkedHold, checkedBy: processor ? `qpu-${processor}` : null, byText: rows.reduce((n, r) => n + r.byText, 0) }, theorems: ['textbook_skills_complete'], says: proseFill(PROSE.quantumProcessingScriptDoors_says21, all.length, boxes.length, rows.every((r) => r.complete) ? 'all complete' : `${rows.filter((r) => !r.complete).length} incomplete`, namedClauses.size, terms.length, checkedHold, qubits) }
 }
 
 type LeadRow = Record<string, unknown>

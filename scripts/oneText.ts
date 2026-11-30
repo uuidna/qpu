@@ -260,6 +260,11 @@ const literatureOf = new Map(CLAIMS.map((c) => [c.theorem, c.status]))
 const claimTheorems = new Set(AUTHOR_CLAIMS.flatMap((c) => c.theorems as readonly string[]))
 const claimsRecognised = [...claimTheorems].filter((k) => literatureOf.get(k) === 'recognised').length
 const theoremOf = (k: string) => kernelOf.get(k) ?? THEOREMS.find((x) => x.key.endsWith('.' + k))
+// what stays open is the replayed answer's, never a sentence: the 1000-bit test integer as the factor door left it, and the Merkle theorem as the kernel holds it
+const factorParts = (k: string) => ((factored.s[k] ?? []) as unknown[]).length
+const factorState = factored.s.complete === true ? proseFill(PROSE.scriptsDoiRecord_factorWhole, factorParts('factors')) : proseFill(PROSE.scriptsDoiRecord_factorLeft, factorParts('factors'), factorParts('left'))
+const merkle = theoremOf('verify_beats_recompute_by_magnitudes')
+const merkleState = merkle ? PROSE.scriptsDoiRecord_merkleHeld : PROSE.scriptsDoiRecord_merkleOwed
 // every theorem whose precedence the claims door finds to hold, with the dated record it rests on: what the author claims, all of it
 /** Every theorem whose precedence the claims door finds to hold, by name: what the author claims, read by every copy and the record. */
 export const claimed = CLAIMS.filter((c) => c.precedence?.holds === true).sort((a, b) => a.theorem.localeCompare(b.theorem))
@@ -268,7 +273,7 @@ const lead: IsoBlock[] = [
   { kind: 'h2', text: 'Abstract' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED) },
   { kind: 'p', text: PROSE.scriptsDoiRecord_abstractThesis },
-  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length) },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState) },
   // every figure the abstract states, measured on this build beside the formula that yields it: what a sceptic checks first
   { kind: 'p', text: PROSE.scriptsDoiRecord_measured },
   { kind: 'table', head: ['figure', 'measured', 'formula', 'receipt'], rows: measured },

@@ -5,6 +5,7 @@ import leafModule from '../8/3/b/4/a/0/c/1/index.ts'
 import { program } from '../index.ts'
 import { ENTROPY_LAW, ENTROPY_MEANS, HEXBIT_LAW, PHYSICS_CONCEPT } from '../b/6/4/6/e/a/0/1/index.ts'
 import { handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 
 export type PhysicsArgs = { ftl: boolean; gateway: number; walked: boolean }
 
@@ -26,7 +27,7 @@ export const physics = (args: PhysicsArgs) => {
     law: ENTROPY_LAW,
     dictionary: ENTROPY_MEANS,
     verified: {
-      standard: 'ISO 80000-5:2019' as const,
+      standard: ISO.iso80000_5,
       definition: 'S = k ln W' as const,
       W: ordered ? 1 : 2,
       S: ordered ? 0 : Math.LN2,
