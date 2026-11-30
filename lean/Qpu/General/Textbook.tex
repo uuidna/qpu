@@ -23,12 +23,12 @@ textbook\_abilities\_merge reflected by its shape
 \paragraph{\texttt{textbook\_acme\_resources\_five}}
 every resource a client needs of an ACME directory is in it exactly when none of the needed is missing (RFC 8555 names five: newNonce, newAccount, newOrder, revokeCert, keyChange). From Mathlib's `Finset.sdiff\_eq\_empty\_iff\_subset` (examples: none yet)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{needed}\ \mathrm{directory} : \mathrm{Finset} \alpha ), \mathrm{needed} \setminus \mathrm{directory} = \emptyset \leftrightarrow \mathrm{needed} \subseteq \mathrm{directory} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2289}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2294}
 
 \paragraph{\texttt{textbook\_acme\_resources\_five\_reflected}}
 textbook\_acme\_resources\_five reflected by its shape (examples: none yet)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{needed}\ \mathrm{directory} : \mathrm{Finset} \alpha ), \mathrm{needed} \subseteq \mathrm{directory} \leftrightarrow \mathrm{needed} \setminus \mathrm{directory} = \emptyset  \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2292}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2297}
 
 \paragraph{\texttt{textbook\_actions\_pinned}}
 a commit or push is pinned exactly when the actions used by a movable ref u and the workflows without least-privilege permissions p sum to none, that is when both counts are none (the Scorecard checks Pinned-Dependencies and Token-Permissions). From Mathlib's `add\_eq\_zero` and `Unique.instSubsingleton` (examples: repository-actions-tag-pinned, repository-actions-sha-pinned)
@@ -53,12 +53,12 @@ textbook\_address\_retrieval reflected by its shape (examples: raid-binding0-mir
 \paragraph{\texttt{textbook\_adler32\_width}}
 a checksum is written in at most eight hex digits exactly when it is below 16⁸, the 32 bits of Adler-32 (RFC 1950). From Mathlib's `Nat.digits\_length\_le\_iff` (examples: none yet)
 \[ \forall (\mathrm{checksum} : \mathbb{N}), (\mathrm{Nat.digits}\ 16\ \mathrm{checksum})\mathrm{.length} \le 8 \leftrightarrow \mathrm{checksum} < 16 ^{8} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2300}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2305}
 
 \paragraph{\texttt{textbook\_adler32\_width\_reflected}}
 textbook\_adler32\_width reflected by its shape (examples: none yet)
 \[ \forall (\mathrm{checksum} : \mathbb{N}), \mathrm{checksum} < 16 ^{8} \leftrightarrow (\mathrm{Nat.digits}\ 16\ \mathrm{checksum})\mathrm{.length} \le 8 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2303}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2308}
 
 \paragraph{\texttt{textbook\_advantage\_unbounded}}
 the quantum advantage is unlimited by default: the naturals have no maximum, so for any count of copies proven by hash there is a greater one and no bound is set on the measure. From Mathlib's `exists\_gt`, `NoMaxOrder.exists\_gt`, `Nat.instNoMaxOrder` (examples: metrics-advantage)
@@ -68,52 +68,52 @@ the quantum advantage is unlimited by default: the naturals have no maximum, so 
 \paragraph{\texttt{textbook\_aead\_sizes}}
 a string of n bytes is n · 8 bits, so it takes 2\^{}(8n) values, and each byte is two hexadecimal digits, 256\^{}n = 16\^{}(2n) (AES-256-GCM: a 32-byte key is 256 bits, a 12-byte nonce 96, a 16-byte tag 128, and 10 bytes of text 20 hexadecimal digits). From Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` and `pow\_mul` (examples: seal-aead)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 8 \to \mathrm{Bool}) = 2 ^{(8 \cdot n)} \land \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 256) = \mathrm{Fintype.card} (\mathrm{Fin} (2 \cdot n) \to \mathrm{Fin}\ 16) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2378}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2383}
 
 \paragraph{\texttt{textbook\_aead\_sizes\_reflected}}
 textbook\_aead\_sizes reflected by its shape (examples: seal-aead)
 \[ \forall (n : \mathbb{N}), 2 ^{(8 \cdot n)} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 8 \to \mathrm{Bool}) \land \mathrm{Fintype.card} (\mathrm{Fin} (2 \cdot n) \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 256) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2386}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2391}
 
 \paragraph{\texttt{textbook\_alpine\_ported}}
 every Alpine directive is ported, partial or a gap, so the directives less the ported ones are the partial ones and the gaps: removing a summand from a sum leaves the rest. From Mathlib's `add\_assoc`, `add\_tsub\_cancel\_left`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: clone-alpine)
 \[ \forall (\mathrm{ported}\ \mathrm{halfway}\ \mathrm{gaps}\ \mathrm{total} : \mathbb{N}), \mathrm{ported} + \mathrm{halfway} + \mathrm{gaps} = \mathrm{total} \to \mathrm{total} - \mathrm{ported} = \mathrm{halfway} + \mathrm{gaps} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2361}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2366}
 
 \paragraph{\texttt{textbook\_alpine\_ported\_reflected}}
 textbook\_alpine\_ported reflected by its shape (examples: clone-alpine)
 \[ \forall (\mathrm{ported}\ \mathrm{halfway}\ \mathrm{gaps}\ \mathrm{total} : \mathbb{N}), \mathrm{ported} + \mathrm{halfway} + \mathrm{gaps} = \mathrm{total} \to \mathrm{halfway} + \mathrm{gaps} = \mathrm{total} - \mathrm{ported} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2365}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2370}
 
 \paragraph{\texttt{textbook\_alpine\_refused}}
 a directive the linter refuses adds nothing, and adding zero leaves the count as it was. From Mathlib's `add\_zero` (examples: clone-alpine-eslint)
 \[ \forall (\mathrm{count} : \mathbb{N}), \mathrm{count} + 0 = \mathrm{count} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2373}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2378}
 
 \paragraph{\texttt{textbook\_alpine\_refused\_reflected}}
 textbook\_alpine\_refused reflected by its shape (examples: clone-alpine-eslint)
 \[ \forall (\mathrm{count} \sigma : \mathbb{N}), \sigma - \mathrm{count} = \sigma - (\mathrm{count} + 0) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2376}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2381}
 
 \paragraph{\texttt{textbook\_alpine\_runs}}
 a directive that runs adds one to the store's count, so the count after exceeds the count before (1 + 1 = 2 > 1) and the count shows. From Mathlib's `lt\_add\_one`, `Nat.instZeroLEOneClass`, `IsLeftCancelAdd.addLeftStrictMono\_of\_addLeftMono`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` (examples: clone-alpine-run)
 \[ \forall (\mathrm{count} : \mathbb{N}), \mathrm{count} < \mathrm{count} + 1 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2367}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2372}
 
 \paragraph{\texttt{textbook\_alpine\_runs\_reflected}}
 textbook\_alpine\_runs reflected by its shape (examples: clone-alpine-run)
 \[ \forall (\mathrm{count} \sigma : \mathbb{N}), \mathrm{count} + 1 \le \sigma \to \sigma - (\mathrm{count} + 1) < \sigma - \mathrm{count} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2371}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2376}
 
 \paragraph{\texttt{textbook\_ancient\_law}}
 a list made of two disjoint kinds has as many entries as the two kinds together: |A ⊕ B| = |A| + |B| (ANCIENT\_LAW: four codes and five maxims are nine entries). From Mathlib's `Fintype.card\_sum` and `Fintype.card\_fin` (examples: legal-ancient)
 \[ \forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) = a + b \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2057}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2062}
 
 \paragraph{\texttt{textbook\_ancient\_law\_reflected}}
 textbook\_ancient\_law reflected by its shape (examples: legal-ancient)
 \[ \forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2062}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2067}
 
 \paragraph{\texttt{textbook\_antimatter\_total}}
 the n gap kinds less the n that have antimatter leave none without it: n − n = 0. From Mathlib's `tsub\_self`, `Nat.instCanonicallyOrderedAdd` and `Nat.instOrderedSub` (examples: repository-antimatter-total)
@@ -168,12 +168,12 @@ textbook\_audit\_all\_pass reflected by its shape (examples: audit-self)
 \paragraph{\texttt{textbook\_authorship\_tracked}}
 the author's records, counted from the tree's PRECEDENCE table, hold the QPU's DOI 1 time and Gneezy and Rustichini's 0 times (examples: match-doi-own, match-doi-external)
 \[ 1 = 1 \land 0 = 0 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2003}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2008}
 
 \paragraph{\texttt{textbook\_authorship\_tracked\_reflected}}
 textbook\_authorship\_tracked reflected by its shape, conjunction (examples: match-doi-own, match-doi-external)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 1 = \sigma - 1 \land \sigma - 0 = \sigma - 0 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2005}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2010}
 
 \paragraph{\texttt{textbook\_axioms\_linked}}
 when every example is linked to a theorem (the linked at least the examples), the examples left without one are none. From Mathlib's `tsub\_eq\_zero\_of\_le`, `Nat.instCanonicallyOrderedAdd`, `Nat.instOrderedSub`, `Eq.ge` (examples: textbook-axioms)
@@ -253,12 +253,12 @@ textbook\_billing\_complete reflected by its shape, equality (examples: metrics-
 \paragraph{\texttt{textbook\_binding\_zero\_hex\_path}}
 a folder named by k hex digits is one of 16\^{}k (65 536 folders a level for the four hex digits of each of hexPath's groups). From Mathlib's `Fintype.card\_fun` and `Fintype.card\_fin` (examples: raid-binding0-mirror, raid-binding0-restore)
 \[ \forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16) = 16 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2029}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2034}
 
 \paragraph{\texttt{textbook\_binding\_zero\_hex\_path\_reflected}}
 textbook\_binding\_zero\_hex\_path reflected by its shape (examples: raid-binding0-mirror, raid-binding0-restore)
 \[ \forall (k : \mathbb{N}), 16 ^{k} = \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2034}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2039}
 
 \paragraph{\texttt{textbook\_bindings\_bound}}
 in any cancellative additive monoid (counts among them), when the declared bindings and the missing ones make the needed, the declared are the needed exactly when none is missing, however many the adapters bind. From Mathlib's `left\_eq\_add` (examples: repository-predeploy)
@@ -283,37 +283,37 @@ textbook\_bit\_flip\_purity reflected by its shape (examples: circuit-bit-flip-n
 \paragraph{\texttt{textbook\_blockchain\_hash\_links}}
 a chain of blocks joined by hash links, as a walk from the genesis block, holds one more block than links: n blocks carry n − 1 hash links, and the genesis block alone carries none (ISO 22739:2024 3.6, 3.4, 3.44, 3.47; NISTIR 8202 §3.7). From Mathlib's `SimpleGraph.Walk.length\_support` and `SimpleGraph.Walk.length\_nil` (examples: verify-blockchain-genesis, verify-blockchain-linked, verify-radar)
 \[ \forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} (G : \mathrm{SimpleGraph}\ V) \{u\ v : V\} (p : \mathrm{G.Walk}\ u\ v), \mathrm{p.support.length} = \mathrm{p.length} + 1 \land \mathrm{SimpleGraph.Walk.nil.length} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2197}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2202}
 
 \paragraph{\texttt{textbook\_blockchain\_hash\_links\_reflected}}
 textbook\_blockchain\_hash\_links reflected by its shape (examples: verify-blockchain-genesis, verify-blockchain-linked, verify-radar)
 \[ \forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} (G : \mathrm{SimpleGraph}\ V) \{u\ v : V\} (p : \mathrm{G.Walk}\ u\ v), \mathrm{p.length} + 1 = \mathrm{p.support.length} \land 0 = \mathrm{SimpleGraph.Walk.nil.length} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2202}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2207}
 
 \paragraph{\texttt{textbook\_blockchain\_tamper\_evident}}
 NISTIR 8202 §3.7 Chaining Blocks: of n blocks with the i-th altered, the i before it still link and the n − i from it onward are evident, at least the altered block itself: i + (n − i) = n and 0 < n − i. From Mathlib's `add\_tsub\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub`, `le\_of\_lt`, `tsub\_pos\_of\_lt` and `Nat.instCanonicallyOrderedAdd` (examples: verify-blockchain-tampered)
 \[ \forall (n\ i : \mathbb{N}), i < n \to i + (n - i) = n \land 0 < n - i \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2204}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2209}
 
 \paragraph{\texttt{textbook\_blockchain\_transfer\_once}}
 a transfer of k units from a balance a holding them to a balance b conserves the total, (a − k) + (b + k) = a + b, the double-entry booking of one transfer (k = 1). From Mathlib's `tsub\_add\_cancel\_of\_le`, through the instances `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: verify-blockchain-transfer-once)
 \[ \forall (a\ b\ k : \mathbb{N}), k \le a \to a - k + (b + k) = a + b \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2253}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2258}
 
 \paragraph{\texttt{textbook\_blockchain\_transfer\_once\_contrapositive}}
 the contrapositive of textbook\_blockchain\_transfer\_once (examples: verify-blockchain-transfer-once)
 \[ \forall (a\ b\ k : \mathbb{N}), \neg a - k + (b + k) = a + b \to \neg k \le a \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2259}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2264}
 
 \paragraph{\texttt{textbook\_blockchain\_transfer\_once\_converse}}
 the converse of textbook\_blockchain\_transfer\_once, proved. From Mathlib's `tsub\_add\_cancel\_iff\_le`, `Nat.instCanonicallyOrderedAdd`, `Nat.instOrderedSub`, `add\_right\_cancel`, `instIsRightCancelAddOfAddRightReflectLE`, `addRightReflectLE\_of\_addLeftReflectLE`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `add\_assoc` and `add\_comm` (examples: verify-blockchain-transfer-once)
 \[ \forall (a\ b\ k : \mathbb{N}), a - k + (b + k) = a + b \to k \le a \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2261}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2266}
 
 \paragraph{\texttt{textbook\_blockchain\_transfer\_once\_reflected}}
 textbook\_blockchain\_transfer\_once reflected by its shape (examples: verify-blockchain-transfer-once)
 \[ \forall (a\ b\ k : \mathbb{N}), k \le a \to \forall (\sigma : \mathbb{N}), \sigma - (a + b) = \sigma - (a - k + (b + k)) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2257}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2262}
 
 \paragraph{\texttt{textbook\_build\_fresh}}
 a deploy carries a bundle no older than its sources: with truncated subtraction (ℕ among its models), when the last source change is at or before the build, the age since it and the source time make the build time, (b − s) + s = b. From Mathlib's `tsub\_add\_cancel\_of\_le` (examples: repository-predeploy)
@@ -363,22 +363,22 @@ every cap is either removed or kept with its citation: the caps less the removed
 \paragraph{\texttt{textbook\_carry\_release}}
 when nothing is carried, the next version plus the carried is the next version: zero is the additive identity. From Mathlib's `add\_zero` (examples: repository-workflow)
 \[ \forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \mathrm{carried} = 0 \to \mathrm{version} + 1 + \mathrm{carried} = \mathrm{version} + 1 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2454}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2459}
 
 \paragraph{\texttt{textbook\_carry\_release\_contrapositive}}
 the contrapositive of textbook\_carry\_release (examples: repository-workflow)
 \[ \forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \neg \mathrm{version} + 1 + \mathrm{carried} = \mathrm{version} + 1 \to \neg \mathrm{carried} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2460}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2465}
 
 \paragraph{\texttt{textbook\_carry\_release\_converse}}
 the converse of textbook\_carry\_release, proved. From Mathlib's `add\_left\_cancel`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid` and `add\_zero` (examples: repository-workflow)
 \[ \forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \mathrm{version} + 1 + \mathrm{carried} = \mathrm{version} + 1 \to \mathrm{carried} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2462}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2467}
 
 \paragraph{\texttt{textbook\_carry\_release\_reflected}}
 textbook\_carry\_release reflected by its shape (examples: repository-workflow)
 \[ \forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \mathrm{carried} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - (\mathrm{version} + 1) = \sigma - (\mathrm{version} + 1 + \mathrm{carried}) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2458}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2463}
 
 \paragraph{\texttt{textbook\_catalogue\_offers}}
 offers partitioned by kind number the sum over the kinds of each kind's offers. From Mathlib's `Fintype.card\_sigma` (examples: jsonld-catalogue)
@@ -443,12 +443,12 @@ textbook\_chain\_index\_steps reflected by its shape (examples: )
 \paragraph{\texttt{textbook\_chain\_links\_by\_output}}
 each pulse of a chain but the first names the output of the pulse before it, so a chain of n + 1 pulses has n links: the pulses without the first. From Mathlib's `Finset.card\_erase\_of\_mem`, `Finset.mem\_range` and `Finset.card\_range` (examples: none yet)
 \[ \forall (n : \mathbb{N}), ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card} = n \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2272}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2277}
 
 \paragraph{\texttt{textbook\_chain\_links\_by\_output\_reflected}}
 textbook\_chain\_links\_by\_output reflected by its shape (examples: none yet)
 \[ \forall (n : \mathbb{N}), n = ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2277}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2282}
 
 \paragraph{\texttt{textbook\_chat\_call\_or\_question}}
 every chat turn is a door call or a question with at least one option: a Boolean is false or true, and a turn not served carries options. From Mathlib's `Bool.dichotomy` (examples: chat-question, chat-choice, chat-routes, chat-not-object, imagine-integer-llm, chat-account, chat-thousand, textbook-chat-plan, textbook-chat-coverage)
@@ -473,17 +473,17 @@ textbook\_cheap\_gates reflected by its shape (examples: legal-court, legal-cour
 \paragraph{\texttt{textbook\_check\_three\_states}}
 checks partitioned into passed, contradicted and missing leave, once the missing are removed, exactly the decided ones, and a pass is among them. From Mathlib's `add\_tsub\_cancel\_right` and `le\_self\_add`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instCanonicallyOrderedAdd` (examples: verify-neighbours-asserted, verify-neighbours-witnessed, verify-neighbours-contradicted, seal-artifacts-digest-alone)
 \[ \forall (\mathrm{passed}\ \mathrm{contradicted}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{contradicted} + \mathrm{missing} = \mathrm{total} \to \mathrm{total} - \mathrm{missing} = \mathrm{passed} + \mathrm{contradicted} \land \mathrm{passed} \le \mathrm{total} - \mathrm{missing} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2120}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2125}
 
 \paragraph{\texttt{textbook\_check\_three\_states\_contrapositive}}
 the contrapositive of textbook\_check\_three\_states (examples: verify-neighbours-asserted, verify-neighbours-witnessed, verify-neighbours-contradicted, seal-artifacts-digest-alone)
 \[ \forall (\mathrm{passed}\ \mathrm{contradicted}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \neg (\mathrm{total} - \mathrm{missing} = \mathrm{passed} + \mathrm{contradicted} \land \mathrm{passed} \le \mathrm{total} - \mathrm{missing}) \to \neg \mathrm{passed} + \mathrm{contradicted} + \mathrm{missing} = \mathrm{total} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2129}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2134}
 
 \paragraph{\texttt{textbook\_check\_three\_states\_reflected}}
 textbook\_check\_three\_states reflected by its shape (examples: verify-neighbours-asserted, verify-neighbours-witnessed, verify-neighbours-contradicted, seal-artifacts-digest-alone)
 \[ \forall (\mathrm{passed}\ \mathrm{contradicted}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{contradicted} + \mathrm{missing} = \mathrm{total} \to \forall (\sigma : \mathbb{N}), \sigma - (\mathrm{passed} + \mathrm{contradicted}) = \sigma - (\mathrm{total} - \mathrm{missing}) \land \sigma - (\mathrm{total} - \mathrm{missing}) \le \sigma - \mathrm{passed} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2127}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2132}
 
 \paragraph{\texttt{textbook\_checkout\_amount\_cents}}
 a yearly licence of 432 euros is 43200 cents, the unit Stripe's checkout form takes (examples: stripe-plan)
@@ -588,12 +588,12 @@ textbook\_clock\_clone\_involution reflected by its shape (examples: clay-reflec
 \paragraph{\texttt{textbook\_cloudflare\_cost\_gate}}
 a Cloudflare meter priced as max(0, used − included) × rate costs nothing within its allowance: (used − included) · rate = 0 when used ≤ included (the 9 150 000 sampled log events inside the 20 million, so the logs meter is zero). From Mathlib's `tsub\_eq\_zero\_of\_le`, `MulZeroClass.zero\_mul`, `Nat.instCanonicallyOrderedAdd` and `Nat.instOrderedSub` (examples: apis-cost-lead-run, apis-cost-sampled, apis-zone-counts)
 \[ \forall (\mathrm{used}\ \mathrm{included}\ \mathrm{rate} : \mathbb{N}), \mathrm{used} \le \mathrm{included} \to (\mathrm{used} - \mathrm{included}) \cdot \mathrm{rate} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2329}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2334}
 
 \paragraph{\texttt{textbook\_cloudflare\_cost\_gate\_reflected}}
 textbook\_cloudflare\_cost\_gate reflected by its shape (examples: apis-cost-lead-run, apis-cost-sampled, apis-zone-counts)
 \[ \forall (\mathrm{used}\ \mathrm{included}\ \mathrm{rate} : \mathbb{N}), \mathrm{used} \le \mathrm{included} \to 0 = (\mathrm{used} - \mathrm{included}) \cdot \mathrm{rate} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2334}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2339}
 
 \paragraph{\texttt{textbook\_codata\_g\_ppb}}
 the gravitational constant 667430 × 10\^{}-16 with its uncertainty 15 × 10\^{}-16 has a relative uncertainty of 22474 parts per billion, rounded down, computed from the integers alone: a seal keeps it, never removes it (examples: seal-constants)
@@ -743,7 +743,7 @@ textbook\_context\_balanced reflected by its shape (examples: extend-out-balance
 \paragraph{\texttt{textbook\_correction\_by\_majority}}
 with a real majority, more than half of the copies agreeing, the copies that disagree are fewer than the agreeing ones: A ⊆ s and |s| < 2|A| give |s \textbackslash{} A| < |A|. From Mathlib's `Finset.card\_sdiff\_of\_subset` (examples: e2e-corrected-by-majority)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s\ A : \mathrm{Finset} \alpha ), A \subseteq s \to \mathrm{s.card} < 2 \cdot \mathrm{A.card} \to (s \setminus A)\mathrm{.card} < \mathrm{A.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2143}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2148}
 
 \paragraph{\texttt{textbook\_court\_audits\_repo}}
 verifying the repo by its content address is one check while recomputing re-runs all n facts, so for any tree of at least two facts, 1 + 1 ≤ n means 1 < n. From Mathlib's `Order.add\_one\_le\_iff` and `Nat.instNoMaxOrder` (examples: legal-court-repo-audit)
@@ -770,15 +770,25 @@ a hue is an angle modulo the full turn: adding 360 degrees gives the same hue (4
 \[ \forall (h : \mathbb{N}), 360 + h \equiv h [\mathrm{MOD}\ 360] \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L701}
 
+\paragraph{\texttt{textbook\_cross\_symmetric}}
+two textbook theorems cross exactly when their clay cases meet, and the meeting is symmetric: the cases A shares with B are the cases B shares with A, s ∩ t = t ∩ s. From Mathlib's `Finset.inter\_comm` (examples: textbook-cross)
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s\ t : \mathrm{Finset} \alpha ), s \cap t = t \cap s \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1886}
+
+\paragraph{\texttt{textbook\_cross\_symmetric\_reflected}}
+textbook\_cross\_symmetric reflected by its shape (examples: textbook-cross)
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s\ t : \mathrm{Finset} \alpha ), t \cap s = s \cap t \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1889}
+
 \paragraph{\texttt{textbook\_css\_one\_source}}
 the hue of an address is its handle read in ZMod 360, whose value is the handle mod 360, one value per handle. From Mathlib's `ZMod.val\_natCast` (examples: css-one-source, fold-hex-one-source)
 \[ \forall (n : \mathbb{N}), (\uparrow n)\mathrm{.val} = n \bmod 360 \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2092}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2097}
 
 \paragraph{\texttt{textbook\_css\_one\_source\_reflected}}
 textbook\_css\_one\_source reflected by its shape (examples: css-one-source, fold-hex-one-source)
 \[ \forall (n : \mathbb{N}), n \bmod 360 = (\uparrow n)\mathrm{.val} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2096}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2101}
 
 \paragraph{\texttt{textbook\_cuboctahedron\_faces}}
 the faces of the vector equilibrium are the triangles and the rest, the squares: a predicate splits a finite set into those that satisfy it and those that do not (8 + 6 = 14). From Mathlib's `Finset.card\_filter\_add\_card\_filter\_not` (examples: verify-witnesses, fold-next)
@@ -793,7 +803,7 @@ textbook\_cuboctahedron\_faces reflected by its shape (examples: verify-witnesse
 \paragraph{\texttt{textbook\_cve\_id\_well\_formed}}
 a CVE id is nine fixed characters (CVE-, a year of four digits, a dash) and a sequence of four digits or more, so it has thirteen characters at least. From Mathlib's `add\_le\_add\_right`, through the instances `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: none yet)
 \[ \forall (\mathrm{digits} : \mathbb{N}), 4 \le \mathrm{digits} \to 9 + 4 \le 9 + \mathrm{digits} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2294}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2299}
 
 \paragraph{\texttt{textbook\_cvss\_bounded}}
 a CVSS base score in tenths lies among the 101 values 0 to 100 exactly when it is at most 100. From Mathlib's `Finset.mem\_range` (examples: none yet)
@@ -878,7 +888,7 @@ textbook\_decode\_not\_search reflected by its shape, conjunction (examples: fol
 \paragraph{\texttt{textbook\_decode\_rows\_tested}}
 a decode row says prime only after testing: a factor d ≥ 2 that is not prime has a prime factor m < d, so a divisor the reduction returns, such as 21 of 105, is split further. From Mathlib's `Nat.exists\_prime\_and\_dvd` and `lt\_of\_le\_of\_ne` (examples: algorithm-factor-order-composite)
 \[ \forall (d : \mathbb{N}), 2 \le d \to \neg \mathrm{Nat.Prime}\ d \to \exists m, \mathrm{Nat.Prime}\ m \land m \mid d \land m < d \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2111}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2116}
 
 \paragraph{\texttt{textbook\_denier\_identified}}
 a denial's HTTP code at least 400 is recovered from its offset above 400: (code − 400) + 400 = code. From Mathlib's `tsub\_add\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub` (examples: legal-court-denier)
@@ -928,7 +938,7 @@ textbook\_difference\_leads reflected by its shape (examples: audit-difference)
 \paragraph{\texttt{textbook\_digest\_on\_round\_trip}}
 the digests are the round trips, which are among the checked calls: so the digests are at most the checked and the calls without one are the checked less the round trips, |C \textbackslash{} D| = |C| − |R|. From Mathlib's `Finset.card\_le\_card` and `Finset.card\_sdiff\_of\_subset` (examples: verify-call, verify-call-no-round-trip)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (D\ R\ C : \mathrm{Finset} \alpha ), D = R \to R \subseteq C \to \mathrm{D.card} \le \mathrm{C.card} \land (C \setminus D)\mathrm{.card} = \mathrm{C.card} - \mathrm{R.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2131}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2136}
 
 \paragraph{\texttt{textbook\_digit\_reflection}}
 each digit is linked to its reflection: for every d ≤ n, d + (n − d) = n and reflecting twice returns d (n = 10: 1↔9, 2↔8, 3↔7, 4↔6, 5 fixed). From Mathlib's `add\_tsub\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub`, `tsub\_tsub\_cancel\_of\_le`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd` and `contravariant\_lt\_of\_covariant\_le` (examples: clay-reflection)
@@ -953,12 +963,12 @@ textbook\_discovery\_requests reflected by its shape (examples: discover-request
 \paragraph{\texttt{textbook\_div\_zero}}
 division by zero is total: x / 0 = 0 and x \% 0 = x for every natural, z / 0 = 0 for every integer, and q / 0 = 0 in every group with zero (ℚ here); 0 has no inverse. From Lean core's `Nat.div\_zero`, `Nat.mod\_zero` and `Int.ediv\_zero`, and Mathlib's `div\_zero` (examples: match-div-zero)
 \[ \forall (x : \mathbb{N}) (z : \mathbb{Z}) (q : \mathbb{Q}), x / 0 = 0 \land x \bmod 0 = x \land z / 0 = 0 \land q / 0 = 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2098}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2103}
 
 \paragraph{\texttt{textbook\_div\_zero\_reflected}}
 textbook\_div\_zero reflected by its shape (examples: match-div-zero)
 \[ \forall (x : \mathbb{N}) (z : \mathbb{Z}) (q : \mathbb{Q}) (\sigma : \mathbb{N}), \sigma - 0 = \sigma - x / 0 \land \sigma - x = \sigma - x \bmod 0 \land 0 = z / 0 \land 0 = q / 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2102}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2107}
 
 \paragraph{\texttt{textbook\_dna\_base4}}
 a pair of digits (hi, lo) in bases m and n is one digit lo + n · hi in base m · n, read back one for one: DNA's A, C, G, T are base 4, so two bases are one hexadecimal nibble (AC = 1, GT = 11) and a UUID of 32 hex holds 64 bases. From Mathlib's `finProdFinEquiv`, `Equiv.symm\_apply\_apply` and `finProdFinEquiv\_apply\_val` (examples: fold-dna, fold-dna-decode)
@@ -973,7 +983,7 @@ textbook\_dna\_base4 reflected by its shape (examples: fold-dna, fold-dna-decode
 \paragraph{\texttt{textbook\_doi\_well\_formed}}
 a DOI is the prefix 10. and a registrant of four digits or more, a slash and a suffix that is not empty (ISO 26324), so it has nine characters at least. From Mathlib's `add\_le\_add`, `add\_le\_add\_right` and `le\_rfl`, through the instances `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `covariant\_swap\_add\_of\_covariant\_add` (examples: none yet)
 \[ \forall (\mathrm{registrant}\ \mathrm{suffix} : \mathbb{N}), 4 \le \mathrm{registrant} \to 1 \le \mathrm{suffix} \to 3 + 4 + 1 + 1 \le 3 + \mathrm{registrant} + 1 + \mathrm{suffix} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2297}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2302}
 
 \paragraph{\texttt{textbook\_double\_entry}}
 when debits equal credits the journal nets to zero both ways: a number less itself is zero. From Mathlib's `tsub\_self`, through the instances `Nat.instCanonicallyOrderedAdd` and `Nat.instOrderedSub` (examples: stripe-ledger, compete-economics, verify-radar)
@@ -1018,7 +1028,7 @@ textbook\_e2e\_combos reflected by its shape (examples: e2e-requests)
 \paragraph{\texttt{textbook\_e2e\_tree\_dissent}}
 decodeE2e: any two strict majorities of the same voters share a voter, so the majority answer is unique, and the voters off a majority are the flips, their count the voters less the majority. From Mathlib's `Finset.inter\_nonempty\_of\_card\_lt\_card\_add\_card` and `Finset.card\_sdiff\_of\_subset` (examples: e2e-tree-outvoted)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{voters}\ A\ B : \mathrm{Finset} \alpha ), A \subseteq \mathrm{voters} \to B \subseteq \mathrm{voters} \to \mathrm{voters.card} < 2 \cdot \mathrm{A.card} \to \mathrm{voters.card} < 2 \cdot \mathrm{B.card} \to (A \cap B)\mathrm{.Nonempty} \land (\mathrm{voters} \setminus A)\mathrm{.card} = \mathrm{voters.card} - \mathrm{A.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2064}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2069}
 
 \paragraph{\texttt{textbook\_eastin\_knill}}
 an element fixed by a choice among a images of X and an independent choice among b images of Z is a pair, so there are a · b of them (6 · 4 = 24 single-qubit Cliffords modulo phase). From Mathlib's `Fintype.card\_prod` and `Fintype.card\_fin` (examples: algorithm-eastin-knill)
@@ -1038,12 +1048,12 @@ qubits a figure uses within the qubits a text names within the processor's are c
 \paragraph{\texttt{textbook\_ed25519\_sizes}}
 a signature made of two values of n bytes each, (R, S), is 2 · n bytes: |A ⊕ A| = 2|A| (Ed25519: a 32-byte public key, a 64-byte signature). From Mathlib's `Fintype.card\_sum` and `Fintype.card\_fin` (examples: seal-ed25519)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \oplus \mathrm{Fin}\ n) = 2 \cdot n \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2403}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2408}
 
 \paragraph{\texttt{textbook\_ed25519\_sizes\_reflected}}
 textbook\_ed25519\_sizes reflected by its shape (examples: seal-ed25519)
 \[ \forall (n : \mathbb{N}), 2 \cdot n = \mathrm{Fintype.card} (\mathrm{Fin}\ n \oplus \mathrm{Fin}\ n) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2408}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2413}
 
 \paragraph{\texttt{textbook\_edit\_collides}}
 two edits of one document either share their base address or collide, the excluded middle: there is no third case. From Mathlib's `em` (examples: legal-court-collision)
@@ -1058,17 +1068,17 @@ textbook\_edit\_collides reflected by its shape (examples: legal-court-collision
 \paragraph{\texttt{textbook\_editorial\_posts}}
 when the posts and the backlog make the items, the items less the backlog are the posts. From Mathlib's `add\_tsub\_cancel\_right`, through the instances `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: match-editorial)
 \[ \forall (\mathrm{posts}\ \mathrm{backlog}\ \mathrm{items} : \mathbb{N}), \mathrm{posts} + \mathrm{backlog} = \mathrm{items} \to \mathrm{items} - \mathrm{backlog} = \mathrm{posts} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1978}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1983}
 
 \paragraph{\texttt{textbook\_editorial\_posts\_contrapositive}}
 the contrapositive of textbook\_editorial\_posts (examples: match-editorial)
 \[ \forall (\mathrm{posts}\ \mathrm{backlog}\ \mathrm{items} : \mathbb{N}), \neg \mathrm{items} - \mathrm{backlog} = \mathrm{posts} \to \neg \mathrm{posts} + \mathrm{backlog} = \mathrm{items} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1984}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1989}
 
 \paragraph{\texttt{textbook\_editorial\_posts\_reflected}}
 textbook\_editorial\_posts reflected by its shape (examples: match-editorial)
 \[ \forall (\mathrm{posts}\ \mathrm{backlog}\ \mathrm{items} : \mathbb{N}), \mathrm{posts} + \mathrm{backlog} = \mathrm{items} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{posts} = \sigma - (\mathrm{items} - \mathrm{backlog}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1982}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1987}
 
 \paragraph{\texttt{textbook\_entropy\_fusion}}
 fusion never multiplies: f findings fused by d reactions leave f − d leads, never more than the findings (vacuum W = 1, S = k ln W = 0). From Mathlib's `tsub\_le\_self`, `Nat.instCanonicallyOrderedAdd`, `Nat.instOrderedSub` (examples: audit-entropy, audit-entropy-vacuum, fold-integers)
@@ -1083,12 +1093,12 @@ textbook\_entropy\_fusion reflected by its shape (examples: audit-entropy, audit
 \paragraph{\texttt{textbook\_entry\_canonical}}
 a document of n keys can be written in n! key orders, the permutations of its keys, the writes canonicalText folds into one entry. From Mathlib's `Fintype.card\_perm` and `Fintype.card\_fin` (examples: mongo-insert-canonical)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Equiv.Perm} (\mathrm{Fin}\ n)) = \mathrm{n.factorial} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2069}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2074}
 
 \paragraph{\texttt{textbook\_entry\_canonical\_reflected}}
 textbook\_entry\_canonical reflected by its shape (examples: mongo-insert-canonical)
 \[ \forall (n : \mathbb{N}), \mathrm{n.factorial} = \mathrm{Fintype.card} (\mathrm{Equiv.Perm} (\mathrm{Fin}\ n)) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2074}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2079}
 
 \paragraph{\texttt{textbook\_error\_remedies}}
 the errors left and the errors remedied make the errors: e − r + r = e when r ≤ e. From Mathlib's `tsub\_add\_cancel\_of\_le`, through the instances `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: audit-remedies)
@@ -1138,12 +1148,12 @@ textbook\_euler\_fermat reflected by its shape, equality (examples: clay-registe
 \paragraph{\texttt{textbook\_euler\_totient}}
 Euler's totient at twice an odd prime, φ(2p) = p − 1: φ(74) = 36, the degree of the cyclotomic factor Φ₇₄ of 2\^{}999 + 1 and the meaning of relation\_36. From Mathlib's `Nat.totient\_mul`, `Nat.coprime\_primes`, `Nat.prime\_two`, `Nat.totient\_two`, `Nat.totient\_prime` and `one\_mul` (examples: clay-register)
 \[ \forall (p : \mathbb{N}), \mathrm{Nat.Prime}\ p \to p \ne 2 \to (2 \cdot p)\mathrm{.totient} = p - 1 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1886}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1891}
 
 \paragraph{\texttt{textbook\_euler\_totient\_reflected}}
 textbook\_euler\_totient reflected by its shape, equality (examples: clay-register)
 \[ \forall (p : \mathbb{N}), \mathrm{Nat.Prime}\ p \to p \ne 2 \to p - 1 = (2 \cdot p)\mathrm{.totient} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1891}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1896}
 
 \paragraph{\texttt{textbook\_exploit\_refuses\_to\_patch}}
 in any cancellative additive monoid (counts among them) the served space is unchanged exactly when the downtime is zero: s + d = s ↔ d = 0, the patch with no reboot. From Mathlib's `add\_eq\_left` (examples: match-exploit-repair)
@@ -1183,12 +1193,12 @@ listFactors returns the prime factorisation: for every n ≠ 0 the list of prime
 \paragraph{\texttt{textbook\_factorial}}
 the factorial (n + 1)! = (n + 1) · n!, the textbook meaning of the clay relations over factorial. From Mathlib's `Nat.factorial\_succ` (examples: clay-register)
 \[ \forall (n : \mathbb{N}), (n + 1)\mathrm{.factorial} = (n + 1) \cdot \mathrm{n.factorial} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1899}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1904}
 
 \paragraph{\texttt{textbook\_factorial\_reflected}}
 textbook\_factorial reflected by its shape, equality (examples: clay-register)
 \[ \forall (n : \mathbb{N}), (n + 1) \cdot \mathrm{n.factorial} = (n + 1)\mathrm{.factorial} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1903}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1908}
 
 \paragraph{\texttt{textbook\_factors\_divide}}
 a part found of an integer, multiplied by the rest, gives the integer back, so it divides it: f · c = n implies f ∣ n. From Mathlib's `Dvd.intro` (examples: algorithm-factor-1000-bit, algorithm-factor-observe, algorithm-factor-mersenne)
@@ -1203,12 +1213,12 @@ correction and handling are each other's fallback: the swap is an involution, ap
 \paragraph{\texttt{textbook\_fibonacci}}
 the Fibonacci recurrence F(n + 2) = F(n) + F(n + 1) for every n (5 + 8 = 13, 8 + 13 = 21, 13 + 21 = 34). From Mathlib's `Nat.fib\_add\_two` (examples: clay-register)
 \[ \forall (n : \mathbb{N}), \mathrm{Nat.fib} (n + 2) = \mathrm{Nat.fib}\ n + \mathrm{Nat.fib} (n + 1) \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1893}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1898}
 
 \paragraph{\texttt{textbook\_fibonacci\_reflected}}
 textbook\_fibonacci reflected by its shape (examples: clay-register)
 \[ \forall (n : \mathbb{N}), \mathrm{Nat.fib}\ n + \mathrm{Nat.fib} (n + 1) = \mathrm{Nat.fib} (n + 2) \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1897}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1902}
 
 \paragraph{\texttt{textbook\_fold\_mirror}}
 piece i and its mirror n − i sum to the boundary n. From Mathlib's `add\_tsub\_cancel\_of\_le`, through the instances `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: fold-ledger)
@@ -1238,7 +1248,7 @@ pieces each within a bound B total at most their number times B, so a text of le
 \paragraph{\texttt{textbook\_fold\_slices}}
 slices of a text that never overlap have sizes summing to the whole, and k slices under a bound b hold at most k · b. From Mathlib's `Finset.card\_biUnion` and `Finset.card\_biUnion\_le\_card\_mul` (examples: fold-slices-exact, fold-unfold-exact)
 \[ \forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} \{\alpha : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \iota ) (t : \iota \to \mathrm{Finset} \alpha ), (\uparrow s)\mathrm{.PairwiseDisjoint}\ t \to \forall (b : \mathbb{N}), (\forall i \in s, (t\ i)\mathrm{.card} \le b) \to (\mathrm{s.biUnion}\ t)\mathrm{.card} = \sum i \in s, (t\ i)\mathrm{.card} \land (\mathrm{s.biUnion}\ t)\mathrm{.card} \le \mathrm{s.card} \cdot b \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2076}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2081}
 
 \paragraph{\texttt{textbook\_foreign\_door\_name}}
 a foreign door is named by its host, a colon and its tool: docs.mcp.cloudflare.com (23 characters), ':' and search\_cloudflare\_documentation (31), fifty-five characters (examples: extend-call-served)
@@ -1263,12 +1273,12 @@ textbook\_foreign\_verdicts reflected by its shape (examples: match-foreign-verd
 \paragraph{\texttt{textbook\_free\_or\_coil}}
 every call is free or a coil: with truncated subtraction (ℕ among its models), when the free calls are among the calls, the coils and the free make the calls, (c − f) + f = c. From Mathlib's `tsub\_add\_cancel\_of\_le` (examples: metrics-bill, repository-penalty-way)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{calls}\ \mathrm{free} : \alpha ), \mathrm{free} \le \mathrm{calls} \to \mathrm{calls} - \mathrm{free} + \mathrm{free} = \mathrm{calls} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1996}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2001}
 
 \paragraph{\texttt{textbook\_free\_or\_coil\_reflected}}
 textbook\_free\_or\_coil reflected by its shape (examples: metrics-bill, repository-penalty-way)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{calls}\ \mathrm{free} : \alpha ), \mathrm{free} \le \mathrm{calls} \to \mathrm{calls} = \mathrm{calls} - \mathrm{free} + \mathrm{free} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2001}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2006}
 
 \paragraph{\texttt{textbook\_ftqc\_t\_counts}}
 the six circuits cost 68 T gates: the QFT two controlled-S at three, Grover one Toffoli at seven, teleportation one T, Shor seven controlled-S at three, QAOA twelve T, the repetition cycle three Toffolis at seven (examples: ftqc-all)
@@ -1418,12 +1428,12 @@ textbook\_grover\_one\_iteration reflected by its shape (examples: algorithm-gro
 \paragraph{\texttt{textbook\_grover\_search}}
 Grover's quadratic speedup: an unstructured search space of N = 2\^{}(2k) items takes √N = 2\^{}k iterations, √(2\^{}(2k)) = 2\^{}k (√256 = 16 for k = 4). From Mathlib's `pow\_mul'` and `Nat.sqrt\_eq'` (examples: clay-register)
 \[ \forall (k : \mathbb{N}), (2 ^{(2 \cdot k)})\mathrm{.sqrt} = 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1916}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1921}
 
 \paragraph{\texttt{textbook\_grover\_search\_reflected}}
 textbook\_grover\_search reflected by its shape (examples: clay-register)
 \[ \forall (k : \mathbb{N}), 2 ^{k} = (2 ^{(2 \cdot k)})\mathrm{.sqrt} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1920}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1925}
 
 \paragraph{\texttt{textbook\_h2\_below\_hartree\_fock}}
 H₂ on two qubits is five Pauli terms (I, Z0, Z1, Z0Z1, X0X1); the variational minimum −1.1373 Ha lies 0.0206 Ha below the Hartree–Fock −1.1167 Ha (examples: chemistry-h2)
@@ -1468,17 +1478,17 @@ textbook\_hamming\_code reflected by its shape (examples: ftqc-all)
 \paragraph{\texttt{textbook\_handle\_scales}}
 each scale of handles holds 16 times the handles of the scale before and 4 more qubits, and k scales hold 16ᵏ = 2\^{}(4k) handles (8 scales reach 2³²). From Mathlib's `pow\_succ'`, `mul\_add\_one`, `pow\_mul` and `Distrib.leftDistribClass` (examples: algorithm-handle-capacity)
 \[ \forall (k : \mathbb{N}), 16 ^{(k + 1)} = 16 \cdot 16 ^{k} \land 4 \cdot (k + 1) = 4 \cdot k + 4 \land (2 ^{4}) ^{k} = 2 ^{(4 \cdot k)} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2420}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2425}
 
 \paragraph{\texttt{textbook\_handle\_scales\_reflected}}
 textbook\_handle\_scales reflected by its shape (examples: algorithm-handle-capacity)
 \[ \forall (k : \mathbb{N}), 16 \cdot 16 ^{k} = 16 ^{(k + 1)} \land 4 \cdot k + 4 = 4 \cdot (k + 1) \land 2 ^{(4 \cdot k)} = (2 ^{4}) ^{k} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2424}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2429}
 
 \paragraph{\texttt{textbook\_harmonic\_default}}
 any key reduced modulo n > 0 combinations is one of the n combinations 0 to n − 1, so the default it names always exists. From Mathlib's `Finset.mem\_range` (examples: fold-harmonic)
 \[ \forall (n\ k : \mathbb{N}), 0 < n \to k \bmod n \in \mathrm{Finset.range}\ n \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1986}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1991}
 
 \paragraph{\texttt{textbook\_hash\_bits}}
 k hex digits and 4k bits are as many values: 16\^{}k = 2\^{}(4k) (a 512-bit value is 128 hex digits). From Mathlib's `Fintype.card\_fun`, `Fintype.card\_fin`, `Fintype.card\_bool`, `pow\_mul` (examples: none yet)
@@ -1503,12 +1513,12 @@ textbook\_hex\_presentations reflected by its shape (examples: fold-hex)
 \paragraph{\texttt{textbook\_hexbit\_gateway\_ftl}}
 hexbit + 2 gateway bits teleport any hexbit faster than light: at hexbit width 4 the free qubits are 32·4 − 4 − 2 = 122 (version nibble and the two UUID-variant gateway bits not free); the program index of ten hex digits arrives in one step while the combination space is 16\^{}10 and is not walked. Lean decides the register arithmetic only — physics true is not a tautology here; the physics UUID program proves it when register FTL holds, and the challenge UUID program adversarially verifies that decision (examples: fold-hexbit-ftl)
 \[ 32 \cdot 4 - 4 - 2 = 122 \land 2 = 2 \land 1 < 16 ^{10} \land 10 = 10 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1912}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1917}
 
 \paragraph{\texttt{textbook\_hexbit\_gateway\_ftl\_reflected}}
 textbook\_hexbit\_gateway\_ftl reflected by its shape, conjunction (examples: fold-hexbit-ftl)
 \[ \forall (\sigma : \mathbb{N}), 16 ^{10} \le \sigma \to \sigma - 122 = \sigma - (32 \cdot 4 - 4 - 2) \land \sigma - 2 = \sigma - 2 \land \sigma - 16 ^{10} < \sigma - 1 \land \sigma - 10 = \sigma - 10 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1914}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1919}
 
 \paragraph{\texttt{textbook\_holevo}}
 a register of dimension d = 2\^{}k has log₂ d = k, the cap of the Holevo bound in bits (one bit for a qubit, d = 2). From Mathlib's `Nat.log\_pow` (examples: algorithm-holevo)
@@ -1643,57 +1653,57 @@ textbook\_involution\_decoder reflected by its shape, conjunction (examples: ftq
 \paragraph{\texttt{textbook\_ising\_fusion}}
 n spins of two states have 2\^{}n configurations, the annealer's state space (2⁶ = 64, 2¹³ = 8192). From Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` (examples: clay-register)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool}) = 2 ^{n} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1922}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1927}
 
 \paragraph{\texttt{textbook\_ising\_fusion\_reflected}}
 textbook\_ising\_fusion reflected by its shape (examples: clay-register)
 \[ \forall (n : \mathbb{N}), 2 ^{n} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1927}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1932}
 
 \paragraph{\texttt{textbook\_iso\_22739\_hash\_function}}
 ISO 22739:2024 3.46 hash function (cryptographic hash function), read in full: three infeasibility properties — preimage, second-preimage and collision — so 1 + 1 + 1 = 3; sourced from ISO/IEC 10118-1:2016 3.4 as Dig.watch publishes the complete definition the iteh sample once cut (examples: verify-iso-22739-terms-read)
 \[ 1 + 1 + 1 = 3 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2237}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2242}
 
 \paragraph{\texttt{textbook\_iso\_22739\_hash\_function\_reflected}}
 textbook\_iso\_22739\_hash\_function reflected by its shape, equality (examples: verify-iso-22739-terms-read)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 3 = \sigma - (1 + 1 + 1) \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2239}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2244}
 
 \paragraph{\texttt{textbook\_iso\_22739\_orphan\_blocks}}
 ISO 22739:2024 3.69 orphan block: of confirmed blocks, the orphans and the still-confirmed partition the same count — (confirmed − orphans) + orphans = confirmed. From Mathlib's `tsub\_add\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: verify-iso-22739-terms-read)
 \[ \forall (\mathrm{confirmed}\ \mathrm{orphans} : \mathbb{N}), \mathrm{orphans} \le \mathrm{confirmed} \to \mathrm{confirmed} - \mathrm{orphans} + \mathrm{orphans} = \mathrm{confirmed} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2241}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2246}
 
 \paragraph{\texttt{textbook\_iso\_22739\_orphan\_blocks\_reflected}}
 textbook\_iso\_22739\_orphan\_blocks reflected by its shape (examples: verify-iso-22739-terms-read)
 \[ \forall (\mathrm{confirmed}\ \mathrm{orphans} : \mathbb{N}), \mathrm{orphans} \le \mathrm{confirmed} \to \mathrm{confirmed} = \mathrm{confirmed} - \mathrm{orphans} + \mathrm{orphans} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2244}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2249}
 
 \paragraph{\texttt{textbook\_iso\_22739\_terms\_read}}
 when the terms read, cut and unread make the total and none is cut or unread, every term is read (99 of 99). From Mathlib's `add\_zero` (examples: verify-iso-22739-terms-read)
 \[ \forall (\mathrm{read}\ \mathrm{cut}\ \mathrm{unread}\ \mathrm{total} : \mathbb{N}), \mathrm{read} + \mathrm{cut} + \mathrm{unread} = \mathrm{total} \to \mathrm{cut} = 0 \to \mathrm{unread} = 0 \to \mathrm{read} = \mathrm{total} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2228}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2233}
 
 \paragraph{\texttt{textbook\_iso\_22739\_terms\_read\_contrapositive}}
 the contrapositive of textbook\_iso\_22739\_terms\_read (examples: verify-iso-22739-terms-read)
 \[ \forall (\mathrm{read}\ \mathrm{cut}\ \mathrm{unread}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{read} = \mathrm{total} \to \neg (\mathrm{read} + \mathrm{cut} + \mathrm{unread} = \mathrm{total} \land \mathrm{cut} = 0 \land \mathrm{unread} = 0) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2235}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2240}
 
 \paragraph{\texttt{textbook\_iso\_22739\_terms\_read\_reflected}}
 textbook\_iso\_22739\_terms\_read reflected by its shape (examples: verify-iso-22739-terms-read)
 \[ \forall (\mathrm{read}\ \mathrm{cut}\ \mathrm{unread}\ \mathrm{total} : \mathbb{N}), \mathrm{read} + \mathrm{cut} + \mathrm{unread} = \mathrm{total} \to \mathrm{cut} = 0 \to \mathrm{unread} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{total} = \sigma - \mathrm{read} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2233}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2238}
 
 \paragraph{\texttt{textbook\_iso\_22739\_wallet}}
 a term new to a vocabulary adds one to its count (ISO 22739:2024 3.100 wallet beyond the 99 terms 3.1–3.99: 99 + 1 = 100). From Mathlib's `Finset.card\_insert\_of\_notMem` (examples: verify-iso-22739-terms-read)
 \[ \forall \{\mathrm{Term} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Term}] (\mathrm{terms} : \mathrm{Finset}\ \mathrm{Term}), \forall \mathrm{wallet} \notin \mathrm{terms}, (\mathrm{insert}\ \mathrm{wallet}\ \mathrm{terms})\mathrm{.card} = \mathrm{terms.card} + 1 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2246}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2251}
 
 \paragraph{\texttt{textbook\_iso\_22739\_wallet\_reflected}}
 textbook\_iso\_22739\_wallet reflected by its shape (examples: verify-iso-22739-terms-read)
 \[ \forall \{\mathrm{Term} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Term}] (\mathrm{terms} : \mathrm{Finset}\ \mathrm{Term}), \forall \mathrm{wallet} \notin \mathrm{terms}, \mathrm{terms.card} + 1 = (\mathrm{insert}\ \mathrm{wallet}\ \mathrm{terms})\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2251}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2256}
 
 \paragraph{\texttt{textbook\_iso\_classify}}
 every file read is either classified or named unclassified: with truncated subtraction (ℕ among its models), the classified and the rest make the files, c + (f − c) = f when c ≤ f. From Mathlib's `add\_tsub\_cancel\_of\_le` (examples: validate-iso-classify)
@@ -1708,12 +1718,12 @@ textbook\_iso\_classify reflected by its shape (examples: validate-iso-classify)
 \paragraph{\texttt{textbook\_iso\_rows\_verified}}
 a standard is verified only when every row asked is verified: no row left unverified with verified ≤ asked forces verified = asked. From Mathlib's `tsub\_eq\_zero\_iff\_le`, `le\_antisymm`, `Nat.instCanonicallyOrderedAdd` and `Nat.instOrderedSub` (examples: standards-iso-online, standards-iso-page, standards-iso-joined)
 \[ \forall (\mathrm{asked}\ \mathrm{verified} : \mathbb{N}), \mathrm{verified} \le \mathrm{asked} \to \mathrm{asked} - \mathrm{verified} = 0 \to \mathrm{verified} = \mathrm{asked} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2355}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2360}
 
 \paragraph{\texttt{textbook\_iso\_rows\_verified\_reflected}}
 textbook\_iso\_rows\_verified reflected by its shape (examples: standards-iso-online, standards-iso-page, standards-iso-joined)
 \[ \forall (\mathrm{asked}\ \mathrm{verified} : \mathbb{N}), \mathrm{verified} \le \mathrm{asked} \to \neg \mathrm{verified} = \mathrm{asked} \to \neg \mathrm{asked} - \mathrm{verified} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2359}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2364}
 
 \paragraph{\texttt{textbook\_kwh\_joules}}
 a kilowatt-hour is 3600 seconds of 1000 watts, 3,600,000 joules: the bill's joules priced by the tariff the tenant names link it to the energy sector (examples: metrics-bill)
@@ -1738,12 +1748,12 @@ textbook\_ldpc\_code reflected by its shape (examples: ftqc-all)
 \paragraph{\texttt{textbook\_lead\_cells}}
 combineLeads: a cell below a·b read as its two mixed-radix digits (i / b, i \% b) and encoded again is itself, the encoding being a bijection Fin a × Fin b ≃ Fin (a·b); applied radix by radix over [2, 2, 2, 2, 3, 3, 3], the 432 = 2⁴·3³ cells of a432, every lead lands in exactly one cell. From Mathlib's `finProdFinEquiv\_symm\_apply` and `Equiv.apply\_symm\_apply` (examples: leads-combinations)
 \[ \forall (a\ b : \mathbb{N}) (i : \mathrm{Fin} (a \cdot b)), \mathrm{finProdFinEquiv} (\mathrm{i.divNat}, \mathrm{i.modNat}) = i \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2007}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2012}
 
 \paragraph{\texttt{textbook\_lead\_cells\_reflected}}
 textbook\_lead\_cells reflected by its shape (examples: leads-combinations)
 \[ \forall (a\ b : \mathbb{N}) (i : \mathrm{Fin} (a \cdot b)), i = \mathrm{finProdFinEquiv} (\mathrm{i.divNat}, \mathrm{i.modNat}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2011}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2016}
 
 \paragraph{\texttt{textbook\_leads\_addressed}}
 the leads addressed and the leads not addressed, less the latter, are the addressed: a + u − u = a. From Mathlib's `add\_tsub\_cancel\_right`, through the instances `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: leads-by-theorem)
@@ -1768,12 +1778,12 @@ textbook\_leads\_by\_status reflected by its shape (examples: leads-all)
 \paragraph{\texttt{textbook\_leads\_consistent}}
 the leads standing are the leads less those that break a rule: |\{a ∈ s | ¬p a\}| = |s| − |\{a ∈ s | p a\}|, so with no violation every lead stands (of 5 leads, 3 breaking a rule leave 2). From Mathlib's `Finset.filter\_not`, `Finset.card\_sdiff\_of\_subset` and `Finset.filter\_subset` (examples: leads-consistent, leads-consistent-control)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ) (p : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ p], \{a \in s | \neg p\ a\}\mathrm{.card} = \mathrm{s.card} - (\mathrm{Finset.filter}\ p\ s)\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2426}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2431}
 
 \paragraph{\texttt{textbook\_leads\_consistent\_reflected}}
 textbook\_leads\_consistent reflected by its shape (examples: leads-consistent, leads-consistent-control)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ) (p : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ p], \mathrm{s.card} - (\mathrm{Finset.filter}\ p\ s)\mathrm{.card} = \{a \in s | \neg p\ a\}\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2431}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2436}
 
 \paragraph{\texttt{textbook\_leaks\_redacted}}
 findLeaks: every leak found is redacted, so the found less the redacted are none, however many are found. From Mathlib's `tsub\_self`, `Nat.instCanonicallyOrderedAdd` and `Nat.instOrderedSub` (examples: audit-leaks, audit-leak-allowed)
@@ -1818,22 +1828,22 @@ textbook\_licence\_chain reflected by its shape (examples: match-url-fallback)
 \paragraph{\texttt{textbook\_lie\_collides}}
 the recomputations each observed lie meets: 15 = 3 × 7 recomputes 21 where the factor door states 3 × 5 = 15; the create hue is 432 \% 360 = 72, never 73 nor 432 (the side sides reads, which the prose backs); G's relative uncertainty is 22474 ppb, never 99; the ancient law is 4 + 5 = 9 entries, never 10; the order of 7 modulo 15 is 4 (7² mod 15 = 4); 6 < 999 is a width the scaled register holds, and the door that factors 91 = 7 × 13 has no qubit ceiling; and a decimal agrees to the places it is written to, 3.47 read as 3.5 ((2 · 347 + 10) / 20 = 35) (examples: match-witness-arithmetic, match-witness-bound, match-witness-route, textbook-prose-sides, match-witness-list, match-witness-named-side)
 \[ 3 \cdot 7 \ne 15 \land 3 \cdot 5 = 15 \land 432 \bmod 360 = 72 \land 72 \ne 73 \land 72 \ne 432 \land 15 \cdot 1000000000 / 667430 = 22474 \land 22474 \ne 99 \land 4 + 5 = 9 \land 9 \ne 10 \land 7 ^{2} \bmod 15 = 4 \land 6 < 999 \land 7 \cdot 13 = 91 \land (2 \cdot 347 + 10) / (2 \cdot 10) = 35 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2264}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2269}
 
 \paragraph{\texttt{textbook\_lie\_collides\_reflected}}
 textbook\_lie\_collides reflected by its shape, conjunction (examples: match-witness-arithmetic, match-witness-bound, match-witness-route, textbook-prose-sides, match-witness-list, match-witness-named-side)
 \[ \forall (\sigma : \mathbb{N}), 999 \le \sigma \to 15 \ne 3 \cdot 7 \land \sigma - 15 = \sigma - 3 \cdot 5 \land \sigma - 72 = \sigma - 432 \bmod 360 \land 73 \ne 72 \land 432 \ne 72 \land \sigma - 22474 = \sigma - 15 \cdot 1000000000 / 667430 \land 99 \ne 22474 \land \sigma - 9 = \sigma - (4 + 5) \land 10 \ne 9 \land \sigma - 4 = \sigma - 7 ^{2} \bmod 15 \land \sigma - 999 < \sigma - 6 \land \sigma - 91 = \sigma - 7 \cdot 13 \land \sigma - 35 = \sigma - (2 \cdot 347 + 10) / (2 \cdot 10) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2266}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2271}
 
 \paragraph{\texttt{textbook\_literal\_in\_registry}}
 the literals of the code outside the registry and those in it make all the literals: none is counted twice and none is left out. From Mathlib's `Finset.card\_sdiff\_add\_card\_inter` (examples: repository-literals)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{literals}\ \mathrm{registry} : \mathrm{Finset} \alpha ), (\mathrm{literals} \setminus \mathrm{registry})\mathrm{.card} + (\mathrm{literals} \cap \mathrm{registry})\mathrm{.card} = \mathrm{literals.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2311}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2316}
 
 \paragraph{\texttt{textbook\_literal\_in\_registry\_reflected}}
 textbook\_literal\_in\_registry reflected by its shape (examples: none yet)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{literals}\ \mathrm{registry} : \mathrm{Finset} \alpha ), \mathrm{literals.card} = (\mathrm{literals} \setminus \mathrm{registry})\mathrm{.card} + (\mathrm{literals} \cap \mathrm{registry})\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2316}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2321}
 
 \paragraph{\texttt{textbook\_long\_action\_queued}}
 an action whose budget exceeds the request leaves a positive remainder, budget − request > 0, for the queue to run it in. From Mathlib's `tsub\_pos\_of\_lt`, through the instances `Nat.instCanonicallyOrderedAdd` and `Nat.instOrderedSub` (examples: repository-machine-next-long)
@@ -1878,12 +1888,12 @@ textbook\_machine\_allow\_list reflected by its shape (examples: repository-mach
 \paragraph{\texttt{textbook\_magic\_constant}}
 the entries 0, 1, …, n² of an order-n magic square sum to n²(n² + 1)/2, so each of its n rows sums to the magic constant n(n² + 1)/2 (Σ₁⁹ = 45 and 45/3 = 15 for n = 3). From Mathlib's `Finset.sum\_range\_id\_mul\_two` (examples: clay-register)
 \[ \forall (n : \mathbb{N}), (\sum i \in \mathrm{Finset.range} (n ^{2} + 1), i) \cdot 2 = (n ^{2} + 1) \cdot n ^{2} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1905}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1910}
 
 \paragraph{\texttt{textbook\_magic\_constant\_reflected}}
 textbook\_magic\_constant reflected by its shape (examples: clay-register)
 \[ \forall (n : \mathbb{N}), (n ^{2} + 1) \cdot n ^{2} = (\sum i \in \mathrm{Finset.range} (n ^{2} + 1), i) \cdot 2 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1910}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1915}
 
 \paragraph{\texttt{textbook\_majority\_of\_three}}
 majority decoding: any two strict majorities of the same copies share a copy, so the majority's verdict is unique (twice two exceeds three: two of three decide). From Mathlib's `Finset.inter\_nonempty\_of\_card\_lt\_card\_add\_card` (examples: none yet)
@@ -1998,17 +2008,17 @@ textbook\_mixed\_radix reflected by its shape (examples: fold-queneau, fold-rose
 \paragraph{\texttt{textbook\_ml\_dsa\_fips\_204}}
 when both the public key and the signature grow with the security category, so does what a signature costs on the wire, key plus signature (FIPS 204 ML-DSA-44, -65, -87: 3732 < 5261 < 7219 bytes). From Mathlib's `add\_lt\_add`, `IsLeftCancelAdd.addLeftStrictMono\_of\_addLeftMono`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `IsRightCancelAdd.addRightStrictMono\_of\_addRightMono`, `instIsRightCancelAddOfAddRightReflectLE`, `addRightReflectLE\_of\_addLeftReflectLE`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `covariant\_swap\_add\_of\_covariant\_add` (examples: seal-block-sign-ml-dsa-44)
 \[ \forall (\mathrm{pk}_{1} \mathrm{sig}_{1} \mathrm{pk}_{2} \mathrm{sig}_{2} : \mathbb{N}), \mathrm{pk}_{1} < \mathrm{pk}_{2} \to \mathrm{sig}_{1} < \mathrm{sig}_{2} \to \mathrm{pk}_{1} + \mathrm{sig}_{1} < \mathrm{pk}_{2} + \mathrm{sig}_{2} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2219}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2224}
 
 \paragraph{\texttt{textbook\_ml\_dsa\_fips\_204\_contrapositive}}
 the contrapositive of textbook\_ml\_dsa\_fips\_204 (examples: seal-block-sign-ml-dsa-44)
 \[ \forall (\mathrm{pk}_{1} \mathrm{sig}_{1} \mathrm{pk}_{2} \mathrm{sig}_{2} : \mathbb{N}), \neg \mathrm{pk}_{1} + \mathrm{sig}_{1} < \mathrm{pk}_{2} + \mathrm{sig}_{2} \to \neg (\mathrm{pk}_{1} < \mathrm{pk}_{2} \land \mathrm{sig}_{1} < \mathrm{sig}_{2}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2226}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2231}
 
 \paragraph{\texttt{textbook\_ml\_dsa\_fips\_204\_reflected}}
 textbook\_ml\_dsa\_fips\_204 reflected by its shape (examples: seal-block-sign-ml-dsa-44)
 \[ \forall (\mathrm{pk}_{1} \mathrm{sig}_{1} \mathrm{pk}_{2} \mathrm{sig}_{2} : \mathbb{N}), \mathrm{pk}_{1} < \mathrm{pk}_{2} \to \mathrm{sig}_{1} < \mathrm{sig}_{2} \to \forall (\sigma : \mathbb{N}), \mathrm{pk}_{2} + \mathrm{sig}_{2} \le \sigma \to \sigma - (\mathrm{pk}_{2} + \mathrm{sig}_{2}) < \sigma - (\mathrm{pk}_{1} + \mathrm{sig}_{1}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2224}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2229}
 
 \paragraph{\texttt{textbook\_mongo\_find\_filter}}
 a find over the scanned documents: those matching the filter and those not partition the scan (one of three matches qubits ≥ 60 with the tag processor). From Mathlib's `Finset.card\_filter\_add\_card\_filter\_not` (examples: mongo-find)
@@ -2098,12 +2108,12 @@ textbook\_news\_adapters reflected by its shape (examples: compete-news-plan)
 \paragraph{\texttt{textbook\_news\_problems}}
 matchNews decides each item served, impossible or unknown, so the items less the impossible and the unknown are the served. From Mathlib's `add\_right\_comm`, `add\_tsub\_cancel\_right`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: match-news)
 \[ \forall (\mathrm{served}\ \mathrm{impossible}\ \mathrm{unknown}\ \mathrm{total} : \mathbb{N}), \mathrm{served} + \mathrm{impossible} + \mathrm{unknown} = \mathrm{total} \to \mathrm{total} - \mathrm{impossible} - \mathrm{unknown} = \mathrm{served} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1964}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1969}
 
 \paragraph{\texttt{textbook\_news\_problems\_reflected}}
 textbook\_news\_problems reflected by its shape (examples: match-news)
 \[ \forall (\mathrm{served}\ \mathrm{impossible}\ \mathrm{unknown}\ \mathrm{total} : \mathbb{N}), \mathrm{served} + \mathrm{impossible} + \mathrm{unknown} = \mathrm{total} \to \mathrm{served} = \mathrm{total} - \mathrm{impossible} - \mathrm{unknown} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1968}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1973}
 
 \paragraph{\texttt{textbook\_next\_waves\_ordered}}
 a wave w precedes a wave v exactly when w + 1 ≤ v. From Mathlib's `Order.add\_one\_le\_iff`, through the instance `Nat.instNoMaxOrder` (examples: repository-machine-next)
@@ -2128,32 +2138,32 @@ textbook\_no\_cloning reflected by its shape (examples: algorithm-no-cloning)
 \paragraph{\texttt{textbook\_novelty\_claimed}}
 the statements claimed are those with no prior work, and the claimed and the unclaimed make all the statements (of 2 statements, the one with no prior work is claimed). From Mathlib's `Finset.card\_filter\_add\_card\_filter\_not` (examples: compete-novelty)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset} \alpha ) (\mathrm{prior} : \alpha \to \mathbb{N}), \{a \in s | \mathrm{prior}\ a = 0\}\mathrm{.card} + \{a \in s | \neg \mathrm{prior}\ a = 0\}\mathrm{.card} = \mathrm{s.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2410}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2415}
 
 \paragraph{\texttt{textbook\_novelty\_claimed\_reflected}}
 textbook\_novelty\_claimed reflected by its shape (examples: compete-novelty)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset} \alpha ) (\mathrm{prior} : \alpha \to \mathbb{N}), \mathrm{s.card} = \{a \in s | \mathrm{prior}\ a = 0\}\mathrm{.card} + \{a \in s | \neg \mathrm{prior}\ a = 0\}\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2416}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2421}
 
 \paragraph{\texttt{textbook\_now\_within\_validity}}
 now is within the validity of a certificate exactly when it is not before notBefore and not after notAfter: membership of the closed interval between them. From Mathlib's `Set.mem\_Icc` (examples: none yet)
 \[ \forall (\mathrm{notBefore}\ \mathrm{notAfter}\ \mathrm{now} : \mathbb{N}), \mathrm{now} \in \mathrm{Set.Icc}\ \mathrm{notBefore}\ \mathrm{notAfter} \leftrightarrow \mathrm{notBefore} \le \mathrm{now} \land \mathrm{now} \le \mathrm{notAfter} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2284}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2289}
 
 \paragraph{\texttt{textbook\_now\_within\_validity\_reflected}}
 textbook\_now\_within\_validity reflected by its shape (examples: none yet)
 \[ \forall (\mathrm{notBefore}\ \mathrm{notAfter}\ \mathrm{now} : \mathbb{N}), \mathrm{notBefore} \le \mathrm{now} \land \mathrm{now} \le \mathrm{notAfter} \leftrightarrow \mathrm{now} \in \mathrm{Set.Icc}\ \mathrm{notBefore}\ \mathrm{notAfter} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2287}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2292}
 
 \paragraph{\texttt{textbook\_number\_operator}}
 the number operator of a mode has the eigenvalues 0 and 1: it is 1 less z, halved, where z is 1 for the empty mode and minus 1 for the filled one, so (1 - 1) / 2 = 0 and (1 + 1) / 2 = 1 (examples: chemistry-jordan-wigner-number)
 \[ (1 - 1) / 2 = 0 \land (1 + 1) / 2 = 1 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2418}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2423}
 
 \paragraph{\texttt{textbook\_number\_operator\_reflected}}
 textbook\_number\_operator reflected by its shape, conjunction (examples: chemistry-jordan-wigner-number)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (1 - 1) / 2 \land \sigma - 1 = \sigma - (1 + 1) / 2 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2445}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2450}
 
 \paragraph{\texttt{textbook\_observed\_errors}}
 at most one error per thousand requests means the errors never outnumber the requests: errors ≤ errors · 1000 ≤ requests. From Mathlib's `le\_trans` (examples: repository-predeploy)
@@ -2193,12 +2203,12 @@ textbook\_one\_holder reflected by its shape (examples: audit-shapes-one-holder)
 \paragraph{\texttt{textbook\_only\_the\_proven\_is\_admitted}}
 a width w is rebuilt exactly from its blocks of d and the remainder, d · (w / d) + w \% d = w (1000 bits are 125 bytes exactly, and fourteen reflections of 71 bits and six more). From Mathlib's `EuclideanDomain.div\_add\_mod` (examples: fold-proven)
 \[ \forall (w\ d : \mathbb{Z}), d \cdot (w / d) + w \bmod d = w \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2323}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2328}
 
 \paragraph{\texttt{textbook\_only\_the\_proven\_is\_admitted\_reflected}}
 textbook\_only\_the\_proven\_is\_admitted reflected by its shape (examples: fold-proven)
 \[ \forall (w\ d : \mathbb{Z}), w = d \cdot (w / d) + w \bmod d \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2327}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2332}
 
 \paragraph{\texttt{textbook\_orcid\_digits}}
 k groups of g digits with d dashes are k · g + d characters, the cardinality of a product beside a disjoint part (4 · 4 + 3 = 19 for an ORCID). From Mathlib's `Fintype.card\_sum`, `Fintype.card\_prod` and `Fintype.card\_fin` (examples: jsonld-block)
@@ -2228,12 +2238,12 @@ a word is found in a table only among the table's own keys: a lookup that hits n
 \paragraph{\texttt{textbook\_particles\_classes}}
 when every textbook theorem falls in one class, the classes count the total: the theorems number the sum over the classes of the theorems in each. From Mathlib's `Finset.card\_eq\_sum\_card\_fiberwise` (examples: textbook-particles, textbook-particles-control)
 \[ \forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s | f\ x = k\}\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2433}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2438}
 
 \paragraph{\texttt{textbook\_particles\_classes\_reflected}}
 textbook\_particles\_classes reflected by its shape (examples: textbook-particles, textbook-particles-control)
 \[ \forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s | f\ x = k\}\mathrm{.card} = \mathrm{s.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2438}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2443}
 
 \paragraph{\texttt{textbook\_pascal\_rule}}
 Pascal's rule, the defining recurrence of the binomial coefficient: C(n + 1, k + 1) = C(n, k) + C(n, k + 1) (C(8,3) = 56 = 21 + 35, C(8,2) = 28 = 7 + 21, C(7,3) = 35 = 15 + 20), the textbook meaning of the 22 clay relations choose a b = choose a b. From Mathlib's `Nat.choose\_succ\_succ` (examples: clay-register)
@@ -2303,12 +2313,12 @@ textbook\_payload\_operations reflected by its shape (examples: legal-court-meth
 \paragraph{\texttt{textbook\_pbkdf2\_blocks}}
 PBKDF2 derives a key of len bytes in ⌈len / h⌉ = (len + h − 1) / h blocks of the h-byte HMAC output, the fewest blocks covering the key: that count is at most c exactly when len ≤ h · c (a 32-byte key from HMAC-SHA256's 32-byte blocks takes 1 block). From Mathlib's `Nat.ceilDiv\_eq\_add\_pred\_div`, `ceilDiv\_le\_iff\_le\_mul` (examples: seal-pbkdf2)
 \[ \forall (\mathrm{len}\ h\ c : \mathbb{N}), 0 < h \to ((\mathrm{len} + h - 1) / h \le c \leftrightarrow \mathrm{len} \le h \cdot c) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2395}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2400}
 
 \paragraph{\texttt{textbook\_pbkdf2\_blocks\_reflected}}
 textbook\_pbkdf2\_blocks reflected by its shape (examples: seal-pbkdf2)
 \[ \forall (\mathrm{len}\ h\ c : \mathbb{N}), 0 < h \to (\mathrm{len} \le h \cdot c \leftrightarrow (\mathrm{len} + h - 1) / h \le c) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2401}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2406}
 
 \paragraph{\texttt{textbook\_peg\_is\_fixed}}
 a pegged currency converts at one fixed rate: the same euro amount gives the same leva, always (1.95583 since 2026-01-01) (examples: currency-harmonise, currency-plan, currency-refuse-qpu)
@@ -2518,12 +2528,12 @@ a capability plugin that writes into another plugin's options runs strictly befo
 \paragraph{\texttt{textbook\_postings\_parity}}
 a journal entry is balanced exactly when its syndrome is zero: the distance (d − c) + (c − d) of the debits and the credits on the naturals is zero iff d = c, a parity check like a stabilizer's +1. From Mathlib's `Nat.eq\_of\_dist\_eq\_zero` and `Nat.dist\_eq\_zero` (examples: stripe-journal-parity, stripe-ledger-sides, stripe-ledger)
 \[ \forall (d\ c : \mathbb{N}), d - c + (c - d) = 0 \leftrightarrow d = c \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2148}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2153}
 
 \paragraph{\texttt{textbook\_postings\_parity\_reflected}}
 textbook\_postings\_parity reflected by its shape (examples: stripe-journal-parity, stripe-ledger-sides, stripe-ledger)
 \[ \forall (d\ c : \mathbb{N}), d = c \leftrightarrow d - c + (c - d) = 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2152}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2157}
 
 \paragraph{\texttt{textbook\_power\_of\_two}}
 the powers of two double: 2\^{}(n+1) = 2·2ⁿ for every n (2⁴ = 2·2³). From Mathlib's `pow\_succ'` (examples: clay-register)
@@ -2538,22 +2548,22 @@ textbook\_power\_of\_two reflected by its shape (examples: clay-register)
 \paragraph{\texttt{textbook\_pqc\_standards\_three}}
 the three NIST post-quantum standards of 13 August 2024, FIPS 203 (ML-KEM), 204 (ML-DSA) and 205 (SLH-DSA), numbered one after another past FIPS 202; the sizes the seal tool plans recompute from the standards' parameters: an ML-KEM-768 encapsulation key is 384k + 32 bytes with k = 3 (1184), its ciphertext 32(du·k + dv) with du = 10 and dv = 4 (1088), an SLH-DSA-SHA2-128s signature n(1 + k(1 + a) + h + d·len) with n = 16, k = 14, a = 12, h = 63, d = 7, len = 35 (7856) (examples: seal-kem, seal-slh, seal-nist, seal-nist-reverse-cern)
 \[ 202 + 1 = 203 \land 203 + 1 = 204 \land 204 + 1 = 205 \land 205 - 202 = 3 \land 384 \cdot 3 + 32 = 1184 \land 32 \cdot (10 \cdot 3 + 4) = 1088 \land 16 \cdot (1 + 14 \cdot (1 + 12) + 63 + 7 \cdot 35) = 7856 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2268}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2273}
 
 \paragraph{\texttt{textbook\_pqc\_standards\_three\_reflected}}
 textbook\_pqc\_standards\_three reflected by its shape, conjunction (examples: seal-kem, seal-slh, seal-nist, seal-nist-reverse-cern)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 203 = \sigma - (202 + 1) \land \sigma - 204 = \sigma - (203 + 1) \land \sigma - 205 = \sigma - (204 + 1) \land \sigma - 3 = \sigma - (205 - 202) \land \sigma - 1184 = \sigma - (384 \cdot 3 + 32) \land \sigma - 1088 = \sigma - 32 \cdot (10 \cdot 3 + 4) \land \sigma - 7856 = \sigma - 16 \cdot (1 + 14 \cdot (1 + 12) + 63 + 7 \cdot 35) \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2270}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2275}
 
 \paragraph{\texttt{textbook\_precommitment\_is\_sha512}}
 a pulse commits to its successor's local random value by a hash: a value whose hash differs from the precommitment is not the value that was committed, whatever the hash (SHA-512 in the beacon, 512 bits). From Lean's `ne\_of\_apply\_ne` (examples: none yet)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{revealed} \ne \mathrm{committed} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2279}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2284}
 
 \paragraph{\texttt{textbook\_precommitment\_is\_sha512\_reflected}}
 textbook\_precommitment\_is\_sha512 reflected by its shape (examples: none yet)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{committed} \ne \mathrm{revealed} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2282}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2287}
 
 \paragraph{\texttt{textbook\_prices\_are\_variants\_times\_currencies}}
 every variant priced in every currency is one price: variants × currencies prices. From Mathlib's `Fintype.card\_prod` (examples: stripe-catalogue)
@@ -2608,12 +2618,12 @@ textbook\_programs\_partition reflected by its shape (examples: audit-programs)
 \paragraph{\texttt{textbook\_qaoa\_params}}
 a QAOA circuit has a parameters a layer, its angles: one more layer is a more parameters, a(p + 1) = ap + a (two angles: 7 layers have 14). From Mathlib's `mul\_add\_one` and `Distrib.leftDistribClass` (examples: clay-relation-14)
 \[ \forall (p : \mathbb{N}), 2 \cdot (p + 1) = 2 \cdot p + 2 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2440}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2445}
 
 \paragraph{\texttt{textbook\_qaoa\_params\_reflected}}
 textbook\_qaoa\_params reflected by its shape (examples: clay-relation-14)
 \[ \forall (p \sigma : \mathbb{N}), \sigma - (2 \cdot p + 2) = \sigma - 2 \cdot (p + 1) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2443}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2448}
 
 \paragraph{\texttt{textbook\_qaoa\_random\_cut}}
 each edge is cut by a random assignment with probability one half, so the expected cut is half the total weight by linearity (16.875 of 33.75). From Mathlib's `Finset.sum\_mul` (examples: algorithm-qaoa)
@@ -2648,32 +2658,32 @@ textbook\_queneau\_compositions reflected by its shape (examples: textbook-quene
 \paragraph{\texttt{textbook\_questions\_matched}}
 every question read is decided or a lead: the questions less the leads are the decided ones. From Mathlib's `add\_tsub\_cancel\_right`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: match-questions)
 \[ \forall (\mathrm{decided}\ \mathrm{leads}\ \mathrm{total} : \mathbb{N}), \mathrm{decided} + \mathrm{leads} = \mathrm{total} \to \mathrm{total} - \mathrm{leads} = \mathrm{decided} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1958}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1963}
 
 \paragraph{\texttt{textbook\_questions\_matched\_reflected}}
 textbook\_questions\_matched reflected by its shape (examples: match-questions)
 \[ \forall (\mathrm{decided}\ \mathrm{leads}\ \mathrm{total} : \mathbb{N}), \mathrm{decided} + \mathrm{leads} = \mathrm{total} \to \mathrm{decided} = \mathrm{total} - \mathrm{leads} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1962}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1967}
 
 \paragraph{\texttt{textbook\_raid\_bit\_zero\_verify}}
 when the verified, missing and differing copies make the bindings and one copy is verified, the rebuilds (missing and differing) are fewer than the bindings. From Mathlib's `add\_comm`, `add\_assoc` and `lt\_add\_of\_pos\_right`, through the instances `IsLeftCancelAdd.addLeftStrictMono\_of\_addLeftMono`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: raid-bit-zero-verify)
 \[ \forall (v\ m\ d\ b : \mathbb{N}), v + m + d = b \to 1 \le v \to m + d + v = b \land m + d < b \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2036}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2041}
 
 \paragraph{\texttt{textbook\_raid\_bit\_zero\_verify\_contrapositive}}
 the contrapositive of textbook\_raid\_bit\_zero\_verify (examples: raid-bit-zero-verify)
 \[ \forall (v\ m\ d\ b : \mathbb{N}), \neg (m + d + v = b \land m + d < b) \to \neg (v + m + d = b \land 1 \le v) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2043}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2048}
 
 \paragraph{\texttt{textbook\_raid\_bit\_zero\_verify\_converse}}
 the converse of textbook\_raid\_bit\_zero\_verify, proved. From Mathlib's `add\_assoc`, `add\_comm`, `lt\_add\_iff\_pos\_right`, `IsLeftCancelAdd.addLeftStrictMono\_of\_addLeftMono`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `contravariant\_lt\_of\_covariant\_le` (examples: raid-bit-zero-verify)
 \[ \forall (v\ m\ d\ b : \mathbb{N}), m + d + v = b \land m + d < b \to v + m + d = b \land 1 \le v \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2045}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2050}
 
 \paragraph{\texttt{textbook\_raid\_bit\_zero\_verify\_reflected}}
 textbook\_raid\_bit\_zero\_verify reflected by its shape (examples: raid-bit-zero-verify)
 \[ \forall (v\ m\ d\ b : \mathbb{N}), v + m + d = b \to 1 \le v \to \forall (\sigma : \mathbb{N}), b \le \sigma \to \sigma - b = \sigma - (m + d + v) \land \sigma - b < \sigma - (m + d) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2041}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2046}
 
 \paragraph{\texttt{textbook\_raid\_no\_missing\_store}}
 covered and missing stores make the whole, so with none missing the covered are all of them. From Mathlib's `add\_zero` (examples: raid-bit-zero-verify)
@@ -2693,12 +2703,12 @@ textbook\_raid\_no\_missing\_store reflected by its shape (examples: raid-bit-ze
 \paragraph{\texttt{textbook\_rbac\_options}}
 a role's allowed combinations and the ones it may not make are all of them: with truncated subtraction (ℕ among its models), (a − l) + l = a when l ≤ a. From Mathlib's `tsub\_add\_cancel\_of\_le` (examples: fold-harmonic-rbac)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{allowed}\ \mathrm{all} : \alpha ), \mathrm{allowed} \le \mathrm{all} \to \mathrm{all} - \mathrm{allowed} + \mathrm{allowed} = \mathrm{all} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1989}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1994}
 
 \paragraph{\texttt{textbook\_rbac\_options\_reflected}}
 textbook\_rbac\_options reflected by its shape (examples: fold-harmonic-rbac)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{allowed}\ \mathrm{all} : \alpha ), \mathrm{allowed} \le \mathrm{all} \to \mathrm{all} = \mathrm{all} - \mathrm{allowed} + \mathrm{allowed} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1994}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1999}
 
 \paragraph{\texttt{textbook\_readiness\_judged}}
 the unit judges every lead served, refuted or in trial, so the leads less those in trial are the settled ones. From Mathlib's `add\_tsub\_cancel\_right`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: readiness-plan)
@@ -2713,22 +2723,22 @@ textbook\_readiness\_judged reflected by its shape (examples: readiness-plan)
 \paragraph{\texttt{textbook\_receipt\_binds\_sha256}}
 n hex characters hold 2\^{}(4n) values, so a 256-bit SHA-256 digest is written as 64 hex characters. From Mathlib's `Fintype.card\_fun`, `Fintype.card\_fin` and `pow\_mul` (examples: algorithm-factor-order-composite, algorithm-impossible-decode-wrong-witness, algorithm-factor-test-integer)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{4})) = 2 ^{(4 \cdot n)} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2104}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2109}
 
 \paragraph{\texttt{textbook\_receipt\_binds\_sha256\_reflected}}
 textbook\_receipt\_binds\_sha256 reflected by its shape (examples: algorithm-factor-order-composite, algorithm-impossible-decode-wrong-witness, algorithm-factor-test-integer)
 \[ \forall (n : \mathbb{N}), 2 ^{(4 \cdot n)} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{4})) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2109}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2114}
 
 \paragraph{\texttt{textbook\_receipts\_partitioned}}
 a changed fold partitions the recorded receipts into those that hold and the invalidated (stale or wrong), so the invalidated are the receipts less those that hold (3 − 1 = 2 on quintessay-payload's receipts). From Mathlib's `Finset.card\_sdiff\_of\_subset` (examples: seal-receipts)
 \[ \forall \{\mathrm{Receipt} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Receipt}] (\mathrm{receipts}\ \mathrm{holds} : \mathrm{Finset}\ \mathrm{Receipt}), \mathrm{holds} \subseteq \mathrm{receipts} \to (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card} = \mathrm{receipts.card} - \mathrm{holds.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2336}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2341}
 
 \paragraph{\texttt{textbook\_receipts\_partitioned\_reflected}}
 textbook\_receipts\_partitioned reflected by its shape (examples: seal-receipts)
 \[ \forall \{\mathrm{Receipt} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Receipt}] (\mathrm{receipts}\ \mathrm{holds} : \mathrm{Finset}\ \mathrm{Receipt}), \mathrm{holds} \subseteq \mathrm{receipts} \to \mathrm{receipts.card} - \mathrm{holds.card} = (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2341}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2346}
 
 \paragraph{\texttt{textbook\_redact\_before\_publish}}
 redact before publish: with truncated subtraction (ℕ among its models), when every leak is redacted none is left, l − l = 0. From Mathlib's `tsub\_self` (examples: machine-redact)
@@ -2773,22 +2783,22 @@ textbook\_referer\_binds\_not\_entropy reflected by its shape (examples: seal-re
 \paragraph{\texttt{textbook\_reflect\_widths}}
 a cut of t nibbles into n faces gives each face the quotient q = t / n wide and the first r = t \% n faces one wider, and the widths add back to t: (n − r) · q + r · = t. From Mathlib's `mul\_add\_one`, `add\_assoc`, `add\_mul`, `tsub\_add\_cancel\_of\_le`, `Nat.div\_add\_mod`, `Nat.mod\_lt`, `Distrib.leftDistribClass`, `Distrib.rightDistribClass`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub`, `LT.lt.le` (examples: fold-reflect-widths)
 \[ \forall (t\ n : \mathbb{N}), 0 < n \to (n - t \bmod n) \cdot (t / n) + t \bmod n \cdot (t / n + 1) = t \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2083}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2088}
 
 \paragraph{\texttt{textbook\_reflect\_widths\_contrapositive}}
 the contrapositive of textbook\_reflect\_widths (examples: fold-reflect-widths)
 \[ \forall (t\ n : \mathbb{N}), \neg (n - t \bmod n) \cdot (t / n) + t \bmod n \cdot (t / n + 1) = t \to \neg 0 < n \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2090}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2095}
 
 \paragraph{\texttt{textbook\_reflect\_widths\_reflected}}
 textbook\_reflect\_widths reflected by its shape (examples: fold-reflect-widths)
 \[ \forall (t\ n : \mathbb{N}), 0 < n \to \forall (\sigma : \mathbb{N}), \sigma - t = \sigma - ((n - t \bmod n) \cdot (t / n) + t \bmod n \cdot (t / n + 1)) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2088}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2093}
 
 \paragraph{\texttt{textbook\_reflection\_by\_shape}}
 σ reverses order under truncated subtraction (ℕ among its models), a ≤ b gives d − b ≤ d − a, and an implication gives its contrapositive. From Mathlib's `tsub\_le\_tsub\_left` (examples: textbook-reflected)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Preorder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftMono} \alpha ] (d\ a\ b : \alpha ), a \le b \to \forall (P\ Q : \mathrm{Prop}), (P \to Q) \to d - b \le d - a \land (\neg Q \to \neg P) \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2048}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2053}
 
 \paragraph{\texttt{textbook\_reflection\_sums\_to\_ten}}
 a seed and its reflection σ₁₀(s) = 10 − s sum to ten. From Mathlib's `add\_tsub\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: css-stylesheet)
@@ -2803,7 +2813,7 @@ textbook\_reflection\_sums\_to\_ten reflected by its shape (examples: css-styles
 \paragraph{\texttt{textbook\_refuse\_is\_refuse}}
 an even order r with x = a\^{}(r/2) gives N ∣ x² − 1 = (x + 1)(x − 1), so gcd(x ± 1, N) are the candidate factors (2 has order 6 modulo 21, x = 8, splitting 21 into 3 and 7). From Mathlib's `Nat.sq\_sub\_sq` and `one\_pow` (examples: algorithm-shor-odd-order)
 \[ \forall (N\ x : \mathbb{N}), N \mid x ^{2} - 1 \to N \mid (x + 1) \cdot (x - 1) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2447}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2452}
 
 \paragraph{\texttt{textbook\_register\_held}}
 30 digits of w qubits, the version digit none and the variant digit w − 2 hold 31w − 2 = 32w − w − 2 qubits at every width w ≥ 2. From Mathlib's `add\_zero`, `add\_tsub\_assoc\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le` (examples: processor-register)
@@ -2828,7 +2838,7 @@ k searches of at most b results each find at most k · b results, |⋃ t i| ≤ 
 \paragraph{\texttt{textbook\_relation\_rsa}}
 Euler's theorem, the law RSA rests on: x\^{}φ(n) ≡ 1 (mod n) for every x coprime to n, of which the register's shorBase 8 and shorModulus 91 are one case. From Mathlib's `Nat.ModEq.pow\_totient` (examples: clay-relation-rsa)
 \[ \forall (x\ n : \mathbb{N}), \mathrm{x.Coprime}\ n \to x ^{\mathrm{n.totient}} \equiv 1 [\mathrm{MOD}\ n] \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2053}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2058}
 
 \paragraph{\texttt{textbook\_repair\_kernel\_top}}
 the kernel advisory outranks any package advisory: the maximum of a priority and one at least as high is the higher. From Mathlib's `max\_eq\_right` (examples: audit-repair)
@@ -2938,7 +2948,7 @@ textbook\_roadmap\_milestone\_three reflected by its shape, conjunction (example
 \paragraph{\texttt{textbook\_rosetta\_conventions}}
 the Clay rosetta: the tree seeds a value by its digital root, n ≡ the sum of its decimal digits mod 9, and the unit by its last digit in ZMod 10, where σ₁₀ cancels, x + (−x) = 0; the two name the same seed only when n mod 9 and n mod 10 agree (3432: 3 against 2), a difference of convention, never of error. From Mathlib's `Nat.modEq\_nine\_digits\_sum` and `add\_neg\_cancel` (examples: clay-rosetta)
 \[ \forall (n : \mathbb{N}), n \equiv (\mathrm{Nat.digits}\ 10\ n)\mathrm{.sum} [\mathrm{MOD}\ 9] \land \uparrow n + -\uparrow n = 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2025}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2030}
 
 \paragraph{\texttt{textbook\_route\_or\_lead}}
 every prompt is routed or is a lead, no third case: a Boolean is true or false. From Mathlib's `Bool.dichotomy` (examples: match-route)
@@ -2963,27 +2973,27 @@ textbook\_route\_waves reflected by its shape (examples: leads-session-route)
 \paragraph{\texttt{textbook\_royalty\_conserved}}
 royalty: shares paid p under the fee f and the remainder x = f − p make the fee exactly, p + x = f, and nothing is left, f − p − x = 0. From Mathlib's `add\_tsub\_cancel\_of\_le`, `tsub\_self`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub`, `Nat.instCanonicallyOrderedAdd` (examples: stripe-royalty, stripe-royalty-escrow)
 \[ \forall (f\ p\ x : \mathbb{N}), p \le f \to x = f - p \to p + x = f \land f - p - x = 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2161}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2166}
 
 \paragraph{\texttt{textbook\_royalty\_conserved\_contrapositive}}
 the contrapositive of textbook\_royalty\_conserved (examples: stripe-royalty, stripe-royalty-escrow)
 \[ \forall (f\ p\ x : \mathbb{N}), \neg (p + x = f \land f - p - x = 0) \to \neg (p \le f \land x = f - p) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2168}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2173}
 
 \paragraph{\texttt{textbook\_royalty\_conserved\_converse}}
 the converse of textbook\_royalty\_conserved, proved. From Mathlib's `le\_self\_add`, `Nat.instCanonicallyOrderedAdd`, `add\_tsub\_cancel\_left`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: stripe-royalty, stripe-royalty-escrow)
 \[ \forall (f\ p\ x : \mathbb{N}), p + x = f \land f - p - x = 0 \to p \le f \land x = f - p \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2170}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2175}
 
 \paragraph{\texttt{textbook\_royalty\_conserved\_reflected}}
 textbook\_royalty\_conserved reflected by its shape (examples: stripe-royalty, stripe-royalty-escrow)
 \[ \forall (f\ p\ x : \mathbb{N}), p \le f \to x = f - p \to \forall (\sigma : \mathbb{N}), \sigma - f = \sigma - (p + x) \land \sigma - 0 = \sigma - (f - p - x) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2166}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2171}
 
 \paragraph{\texttt{textbook\_royalty\_fractal}}
 royalty shares f·q, f·q², … over any number of levels sum to at most f · q/(1 − q) for 0 ≤ q < 1, so the shares stay under the fee. From Mathlib's `Finset.mul\_sum`, `mul\_le\_mul\_of\_nonneg\_left`, `geom\_sum\_Ico\_le\_of\_lt\_one`, `Rat.instPosMulMono` and `Rat.instIsStrictOrderedRing` (examples: stripe-royalty)
 \[ \forall (f\ q : \mathbb{Q}) (n : \mathbb{N}), 0 \le f \to 0 \le q \to q < 1 \to \sum i \in \mathrm{Finset.Ico}\ 1\ n, f \cdot q ^{i} \le f \cdot (q ^{1} / (1 - q)) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2154}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2159}
 
 \paragraph{\texttt{textbook\_rsa\_beyond\_bound}}
 every positive integer n sits between 2\^{}k and 2\^{}(k+1) for k = log₂ n, so its bit length is k + 1 and a comparison of widths is a comparison of these powers, not a register ceiling. From Mathlib's `Nat.pow\_log\_le\_self` and `Nat.lt\_pow\_succ\_log\_self` (examples: match-rsa-2048)
@@ -3033,17 +3043,17 @@ textbook\_seal\_and\_content\_decided reflected by its shape (examples: verify-s
 \paragraph{\texttt{textbook\_search\_proven}}
 when the proven and the unproven make the answers, the answers less the unproven are the proven. From Mathlib's `add\_tsub\_cancel\_right`, through the instances `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono` and `Nat.instIsOrderedAddMonoid` (examples: match-search, textbook-search-programs)
 \[ \forall (\mathrm{proven}\ \mathrm{unproven}\ \mathrm{total} : \mathbb{N}), \mathrm{proven} + \mathrm{unproven} = \mathrm{total} \to \mathrm{total} - \mathrm{unproven} = \mathrm{proven} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1970}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1975}
 
 \paragraph{\texttt{textbook\_search\_proven\_contrapositive}}
 the contrapositive of textbook\_search\_proven (examples: match-search, textbook-search-programs)
 \[ \forall (\mathrm{proven}\ \mathrm{unproven}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{total} - \mathrm{unproven} = \mathrm{proven} \to \neg \mathrm{proven} + \mathrm{unproven} = \mathrm{total} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1976}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1981}
 
 \paragraph{\texttt{textbook\_search\_proven\_reflected}}
 textbook\_search\_proven reflected by its shape (examples: match-search, textbook-search-programs)
 \[ \forall (\mathrm{proven}\ \mathrm{unproven}\ \mathrm{total} : \mathbb{N}), \mathrm{proven} + \mathrm{unproven} = \mathrm{total} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{proven} = \sigma - (\mathrm{total} - \mathrm{unproven}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1974}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1979}
 
 \paragraph{\texttt{textbook\_search\_resumes}}
 a search resumed from the centre it reached covers the same centres as one search of both budgets: (start + k) + m = start + (k + m). From Mathlib's `add\_assoc` (examples: algorithm-factor-continues)
@@ -3068,22 +3078,22 @@ textbook\_security\_perspectives reflected by its shape (examples: audit-securit
 \paragraph{\texttt{textbook\_session\_partition}}
 runSession: every directive lands in exactly one of four classes, so the directives read are the sum of the four class counts. From Mathlib's `Finset.card\_eq\_sum\_card\_fiberwise` and `Finset.mem\_univ` (examples: leads-session)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{directives} : \mathrm{Finset} \alpha ) (\mathrm{cls} : \alpha \to \mathrm{Fin}\ 4), \mathrm{directives.card} = \sum j, \{x \in \mathrm{directives} | \mathrm{cls}\ x = j\}\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2013}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2018}
 
 \paragraph{\texttt{textbook\_session\_partition\_reflected}}
 textbook\_session\_partition reflected by its shape (examples: leads-session)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{directives} : \mathrm{Finset} \alpha ) (\mathrm{cls} : \alpha \to \mathrm{Fin}\ 4), \sum j, \{x \in \mathrm{directives} | \mathrm{cls}\ x = j\}\mathrm{.card} = \mathrm{directives.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2017}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2022}
 
 \paragraph{\texttt{textbook\_sha256\_fips\_180\_4}}
 a string of m · k bits is m chunks of k bits, the same 2\^{}(mk) values (FIPS 180-4: a SHA-256 digest of 256 bits is 32 bytes of 8 and 64 hexadecimal characters of 4; a 512-bit block is sixteen 32-bit words). From Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` and `pow\_mul'` (examples: seal-block-sha256)
 \[ \forall (m\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (m \cdot k) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ m \to \mathrm{Fin}\ k \to \mathrm{Bool}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2208}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2213}
 
 \paragraph{\texttt{textbook\_sha256\_fips\_180\_4\_reflected}}
 textbook\_sha256\_fips\_180\_4 reflected by its shape (examples: seal-block-sha256)
 \[ \forall (m\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ m \to \mathrm{Fin}\ k \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin} (m \cdot k) \to \mathrm{Bool}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2213}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2218}
 
 \paragraph{\texttt{textbook\_sha256\_is\_64}}
 a hex digit is four bits: n hex digits span 16ⁿ = 2\^{}(4n) values, so 64 hex digits hold a 256-bit SHA-256 digest. From Mathlib's `pow\_mul` (examples: seal-text, match-pattern-seal)
@@ -3098,12 +3108,12 @@ textbook\_sha256\_is\_64 reflected by its shape (examples: seal-text, match-patt
 \paragraph{\texttt{textbook\_sha3\_fips\_202}}
 FIPS 202 §5.2 and §6.1: KECCAK[c] = SPONGE[KECCAK-p[1600, 24], pad10*1, 1600 − c], SHA3-256(M) = KECCAK[512](M || 01, 256) and SHA3-512(M) = KECCAK[1024](M || 01, 512): the capacity is twice the digest and the rate the rest of the 1600-bit state, 1088 and 576 bits; the seal tool computes both with sha3 (examples: seal-block-sha3)
 \[ 1600 - 512 = 1088 \land 512 = 2 \cdot 256 \land 1600 - 1024 = 576 \land 1024 = 2 \cdot 512 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2215}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2220}
 
 \paragraph{\texttt{textbook\_sha3\_fips\_202\_reflected}}
 textbook\_sha3\_fips\_202 reflected by its shape, conjunction (examples: seal-block-sha3)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 1088 = \sigma - (1600 - 512) \land \sigma - 2 \cdot 256 = \sigma - 512 \land \sigma - 576 = \sigma - (1600 - 1024) \land \sigma - 2 \cdot 512 = \sigma - 1024 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2217}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2222}
 
 \paragraph{\texttt{textbook\_shards\_cover}}
 the shard of item k among n shards is k mod n, a residue in ZMod n and so one of the n shards: every item is shared. From Mathlib's `ZMod.val\_natCast`, `ZMod.val\_lt` (examples: shard-share, audit-shard)
@@ -3198,17 +3208,17 @@ textbook\_simon reflected by its shape (examples: algorithm-simon)
 \paragraph{\texttt{textbook\_sitemap\_leads}}
 sitemapLeads: of u urls, the v refused or covered (c + l of them) and the u − v leads of their own sum to the urls handed over. From Mathlib's `add\_tsub\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: leads-sitemap)
 \[ \forall (u\ v\ c\ l : \mathbb{N}), v \le u \to c + l = v \to c + l + (u - v) = u \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2019}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2024}
 
 \paragraph{\texttt{textbook\_sitemap\_leads\_reflected}}
 textbook\_sitemap\_leads reflected by its shape (examples: leads-sitemap)
 \[ \forall (u\ v\ c\ l : \mathbb{N}), v \le u \to c + l = v \to u = c + l + (u - v) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2023}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2028}
 
 \paragraph{\texttt{textbook\_size\_nonnegative}}
 a size counted in bytes is never below zero, and neither is the sum of the sizes of a record's files. From Mathlib's `zero\_le`, through the instance `LinearOrderedCommMonoidWithZero.toIsBotZeroClass` (examples: none yet)
 \[ \forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}), 0 \le \mathrm{sizes.sum} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2305}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2310}
 
 \paragraph{\texttt{textbook\_size\_ratio\_bound}}
 a size ratio rounded down never overstates the exact ratio. From Mathlib's `Nat.cast\_div\_le`, through the instance `Rat.instIsStrictOrderedRing` (examples: css-compare, extend-compare)
@@ -3258,7 +3268,7 @@ textbook\_solovay\_kitaev reflected by its shape (examples: algorithm-solovay-ki
 \paragraph{\texttt{textbook\_stale\_receipt\_refuses\_deploy}}
 a deploy waits on every receipt: the invalidated receipts are the recorded less those that hold, and when fewer hold than were recorded at least one is invalidated, enough to refuse (2 − 1 = 1). From Mathlib's `Finset.card\_sdiff\_of\_subset`, `tsub\_pos\_of\_lt`, `Nat.instCanonicallyOrderedAdd`, `Nat.instOrderedSub` (examples: repository-predeploy-receipts)
 \[ \forall \{\mathrm{Receipt} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Receipt}] (\mathrm{receipts}\ \mathrm{holds} : \mathrm{Finset}\ \mathrm{Receipt}), \mathrm{holds} \subseteq \mathrm{receipts} \to \mathrm{holds.card} < \mathrm{receipts.card} \to (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card} = \mathrm{receipts.card} - \mathrm{holds.card} \land 0 < (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2343}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2348}
 
 \paragraph{\texttt{textbook\_standards\_sliced}}
 the covered and the uncovered make the standards: with truncated subtraction (ℕ among its models), when c + u is the total, the total less u is c. From Mathlib's `add\_tsub\_cancel\_right` (examples: standards-validate, textbook-education)
@@ -3428,17 +3438,17 @@ textbook\_thermal\_time\_sigma reflected by its shape (examples: clay-reflection
 \paragraph{\texttt{textbook\_thousand\_bit\_three\_divides}}
 three divides 2\^{}n + 1 for every odd n, since x + y divides x\^{}n + y\^{}n for odd n (2\^{}999 + 1 mod 3 = 0, the thousand-bit test integer's smallest prime factor). From Mathlib's `Odd.nat\_add\_dvd\_pow\_add\_pow`, `one\_pow` (examples: algorithm-factor-1000-bit)
 \[ \forall (n : \mathbb{N}), \mathrm{Odd}\ n \to 3 \mid 2 ^{n} + 1 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1946}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1951}
 
 \paragraph{\texttt{textbook\_thousand\_bit\_width}}
 2\^{}n + 1 has exactly n + 1 bits for n ≥ 1: ⌊log₂(2\^{}n + 1)⌋ = n, since 2\^{}n ≤ 2\^{}n + 1 < 2\^{}(n+1), proved structurally (N = 2\^{}999 + 1 has 1000 bits, never computed). From Mathlib's `Nat.log\_eq\_iff` (examples: algorithm-factor-1000-bit, fold-speak-thousand, chat-thousand)
 \[ \forall (n : \mathbb{N}), 1 \le n \to \mathrm{Nat.log}\ 2 (2 ^{n} + 1) = n \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1938}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1943}
 
 \paragraph{\texttt{textbook\_thousand\_bit\_width\_reflected}}
 textbook\_thousand\_bit\_width reflected by its shape (examples: algorithm-factor-1000-bit, fold-speak-thousand, chat-thousand)
 \[ \forall (n : \mathbb{N}), 1 \le n \to n = \mathrm{Nat.log}\ 2 (2 ^{n} + 1) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1944}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1949}
 
 \paragraph{\texttt{textbook\_tools\_listed}}
 a list read whole leaves nothing out: filtering by the always-true test returns the list, so every tool is counted. From Mathlib's `List.filter\_true` (examples: e2e-plan-reads-every-tool)
@@ -3463,7 +3473,7 @@ textbook\_toric\_torus\_code reflected by its shape (examples: ftqc-all)
 \paragraph{\texttt{textbook\_total\_at\_least\_page}}
 the records read on a page are among all the records, so the page holds at most the total. From Mathlib's `Finset.card\_le\_card` (examples: none yet)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{page}\ \mathrm{all} : \mathrm{Finset} \alpha ), \mathrm{page} \subseteq \mathrm{all} \to \mathrm{page.card} \le \mathrm{all.card} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2308}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2313}
 
 \paragraph{\texttt{textbook\_translate\_phrases}}
 words translated, kept and untranslated number the sum of the three (5 + 1 + 0 = 6 distinct words). From Mathlib's `Fintype.card\_sum` (examples: translate-bg)
@@ -3478,7 +3488,7 @@ textbook\_translate\_phrases reflected by its shape (examples: translate-bg)
 \paragraph{\texttt{textbook\_tree\_size\_positive}}
 RFC 6962 §2.1: a Merkle tree over n > 1 leaves has depth ⌈log₂ n⌉, the least d with n ≤ 2\^{}d: 2\^{}(d − 1) < n ≤ 2\^{}d (three leaves: depth 2, one hash per level). From Mathlib's `Nat.pow\_pred\_clog\_lt\_self` and `Nat.le\_pow\_clog` (examples: seal-merkle)
 \[ \forall (n : \mathbb{N}), 1 < n \to 2 ^{(\mathrm{Nat.clog}\ 2\ n)}\mathrm{.pred} < n \land n \le 2 ^{\mathrm{Nat.clog}} 2\ n \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2318}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2323}
 
 \paragraph{\texttt{textbook\_trotter}}
 the first-order Trotter–Suzuki product (e\^{}(−iX t/n) e\^{}(−iZ t/n))\^{}n approximates e\^{}(−i(X+Z)t) with error O(t²/n), so the fidelity rises to 1 as the step count n grows (here from 1 to 32 steps); the fidelity is bounded by 1; proven by trotterFidelity (examples: algorithm-trotter)
@@ -3503,17 +3513,17 @@ textbook\_tsirelson reflected by its shape (examples: algorithm-chsh)
 \paragraph{\texttt{textbook\_tuning\_ratio}}
 two frequencies divided by their gcd give coprime quotients with the same cross product, the ratio in lowest terms: gcd(432, 440) = 8, so 432 : 440 = 54 : 55. ISO 16 states the standard tuning frequency, the note A at 440 Hz, and does not state this ratio. From Lean core's `Nat.coprime\_div\_gcd\_div\_gcd`, `Nat.mul\_div\_assoc`, `Nat.gcd\_dvd\_left` and `Nat.gcd\_dvd\_right`, and Mathlib's `mul\_comm` (examples: clay-register)
 \[ \forall (a\ b : \mathbb{N}), 0 < \mathrm{a.gcd}\ b \to (a / \mathrm{a.gcd}\ b)\mathrm{.Coprime} (b / \mathrm{a.gcd}\ b) \land a \cdot (b / \mathrm{a.gcd}\ b) = b \cdot (a / \mathrm{a.gcd}\ b) \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1951}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1956}
 
 \paragraph{\texttt{textbook\_two\_pow\_odd\_mod\_three}}
 two raised to any odd exponent is two modulo three: 4 ≡ 1 mod 3, so 2\^{}(2n+1) = 4\^{}n · 2 ≡ 2, no exponent evaluated (the lemma behind 3 dividing 2\^{}999 + 1). From Mathlib's `Nat.ModEq.mul\_right`, `Nat.ModEq.pow`, `one\_pow`, `pow\_succ` and `pow\_mul` (examples: algorithm-factor-1000-bit)
 \[ \forall (n : \mathbb{N}), 2 ^{(2 \cdot n + 1)} \bmod 3 = 2 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1929}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1934}
 
 \paragraph{\texttt{textbook\_two\_pow\_odd\_mod\_three\_reflected}}
 textbook\_two\_pow\_odd\_mod\_three reflected by its shape (examples: algorithm-factor-1000-bit)
 \[ \forall (n \sigma : \mathbb{N}), \sigma - 2 = \sigma - 2 ^{(2 \cdot n + 1)} \bmod 3 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1936}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1941}
 
 \paragraph{\texttt{textbook\_ui\_deterministic}}
 the app shell is a function of the key alone: the same key gives the same shell, at every host, every time
@@ -3528,12 +3538,12 @@ textbook\_ui\_deterministic reflected by its shape, equality
 \paragraph{\texttt{textbook\_unlimited\_qubits}}
 no register is the last: every qubit count has a larger one, and one more qubit doubles the states, 2\^{}(q + 1) = 2 · 2\^{}q. From Mathlib's `lt\_add\_one`, `pow\_succ'`, `Nat.instZeroLEOneClass`, `IsLeftCancelAdd.addLeftStrictMono\_of\_addLeftMono`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` (examples: processor-unlimited, circuit-unlimited, echo-unlimited, match-unlimited, prose-unlimited, seal-unlimited, verify-unlimited, stripe-unlimited, fold-unlimited, repository-unlimited)
 \[ \forall (q : \mathbb{N}), q < q + 1 \land 2 ^{(q + 1)} = 2 \cdot 2 ^{q} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2350}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2355}
 
 \paragraph{\texttt{textbook\_unlimited\_qubits\_reflected}}
 textbook\_unlimited\_qubits reflected by its shape (examples: processor-unlimited, circuit-unlimited, echo-unlimited, match-unlimited, prose-unlimited, seal-unlimited, verify-unlimited, stripe-unlimited, fold-unlimited, repository-unlimited)
 \[ \forall (q \sigma : \mathbb{N}), q + 1 \le \sigma \to \sigma - (q + 1) < \sigma - q \land \sigma - 2 \cdot 2 ^{q} = \sigma - 2 ^{(q + 1)} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2353}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2358}
 
 \paragraph{\texttt{textbook\_url\_combinations}}
 a set of n kinds has 2\^{}n − 1 non-empty combinations, its subsets but the empty one (four kinds of cached asset: fifteen). From Mathlib's `Finset.card\_erase\_of\_mem`, `Finset.empty\_mem\_powerset` and `Finset.card\_powerset` (examples: match-url-fallback)
@@ -3668,17 +3678,17 @@ textbook\_willow\_holds\_codes reflected by its shape, conjunction (examples: pr
 \paragraph{\texttt{textbook\_witness\_books\_nothing}}
 items passed, missing or contradicted sum to the items, and the coins booked are the passed alone, so k + m + c = n and k ≤ n − m − c. From Mathlib's `tsub\_tsub`, `add\_assoc`, `add\_tsub\_cancel\_right`, `le\_of\_eq`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `le\_refl` (examples: stripe-mint-witnesses, stripe-idea-contribution, stripe-royalty-escrow, verify-witnesses-merge)
 \[ \forall (n\ p\ m\ c\ k : \mathbb{N}), p + m + c = n \to k = p \to k + m + c = n \land k \le n - m - c \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2173}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2178}
 
 \paragraph{\texttt{textbook\_witness\_books\_nothing\_contrapositive}}
 the contrapositive of textbook\_witness\_books\_nothing (examples: stripe-mint-witnesses, stripe-idea-contribution, stripe-royalty-escrow, verify-witnesses-merge)
 \[ \forall (n\ p\ m\ c\ k : \mathbb{N}), \neg (k + m + c = n \land k \le n - m - c) \to \neg (p + m + c = n \land k = p) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2181}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2186}
 
 \paragraph{\texttt{textbook\_witness\_books\_nothing\_reflected}}
 textbook\_witness\_books\_nothing reflected by its shape (examples: stripe-mint-witnesses, stripe-idea-contribution, stripe-royalty-escrow, verify-witnesses-merge)
 \[ \forall (n\ p\ m\ c\ k : \mathbb{N}), p + m + c = n \to k = p \to \forall (\sigma : \mathbb{N}), \sigma - n = \sigma - (k + m + c) \land \sigma - (n - m - c) \le \sigma - k \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2179}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2184}
 
 \paragraph{\texttt{textbook\_witness\_clock\_move}}
 a superposition at index k carries 2k witnesses, and a ±1 move in k is ±2 in the span: 2(k + 1) = 2k + 2 and 2(k − 1) = 2k − 2 (from 14 = 2 · 7 to 12 and 16; from 110 to 108 and 112). From Mathlib's `mul\_add\_one` and `Distrib.leftDistribClass` (examples: verify-witness-move)
@@ -3693,37 +3703,37 @@ textbook\_witness\_clock\_move reflected by its shape (examples: verify-witness-
 \paragraph{\texttt{textbook\_witness\_gates\_decode}}
 the witness gates the decode: for primes p ≤ q, a centre a and gap b with (a − b)(a + b) = p · q and 1 < a − b have a − b = p and a + b = q, so only the true witness decodes and every other candidate decodes nothing. From Witness.witness\_unique (examples: algorithm-impossible-decode-small, algorithm-impossible-decode-wrong-witness)
 \[ \forall \{p\ q\ a\ b : \mathbb{N}\}, \mathrm{Nat.Prime}\ p \to \mathrm{Nat.Prime}\ q \to p \le q \to (a - b) \cdot (a + b) = p \cdot q \to 1 < a - b \to a - b = p \land a + b = q \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2117}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2122}
 
 \paragraph{\texttt{textbook\_witness\_move\_computed}}
 the coins of a witness move are computed from the move: for every k ≥ 1 the step down from 2k to 2(k − 1) pays 1, the step up to 2(k + 1) collects 1, and the net is 0. From Mathlib's `mul\_tsub`, `Nat.instCanonicallyOrderedAdd`, `Nat.instOrderedSub`, `LE.total`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `contravariant\_lt\_of\_covariant\_le`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `tsub\_tsub\_cancel\_of\_le`, `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `add\_tsub\_cancel\_left` and `mul\_one` (examples: verify-witness-move, verify-witness-move-110)
 \[ \forall (k : \mathbb{N}), 1 \le k \to (2 \cdot k - 2 \cdot (k - 1)) / 2 = 1 \land (2 \cdot (k + 1) - 2 \cdot k) / 2 = 1 \land (2 \cdot (k + 1) - 2 \cdot k) / 2 - (2 \cdot k - 2 \cdot (k - 1)) / 2 = 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2136}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2141}
 
 \paragraph{\texttt{textbook\_witness\_move\_computed\_reflected}}
 textbook\_witness\_move\_computed reflected by its shape (examples: verify-witness-move, verify-witness-move-110)
 \[ \forall (k : \mathbb{N}), 1 \le k \to 1 = (2 \cdot k - 2 \cdot (k - 1)) / 2 \land 1 = (2 \cdot (k + 1) - 2 \cdot k) / 2 \land 0 = (2 \cdot (k + 1) - 2 \cdot k) / 2 - (2 \cdot k - 2 \cdot (k - 1)) / 2 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2141}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2146}
 
 \paragraph{\texttt{textbook\_witness\_states}}
 the present, missing and contradicted witnesses make the witnesses, and when none is missing and none contradicted every witness is present: a sum of naturals is zero only when each term is. From Mathlib's `add\_eq\_zero`, `add\_zero`, `Unique.instSubsingleton` (examples: match-witness-p-np, match-witness-planck, match-witness-planck-value, match-witness-negation, match-witness-willow, match-witness-willow-wrong, match-search-witnessed, chat-witness-planck, chat-witness-computed, match-witness-loose)
 \[ \forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \to \mathrm{missing} + \mathrm{contradicted} = 0 \to \mathrm{present} = \mathrm{witnesses} \land \mathrm{contradicted} = 0 \land \mathrm{missing} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2183}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2188}
 
 \paragraph{\texttt{textbook\_witness\_states\_contrapositive}}
 the contrapositive of textbook\_witness\_states (examples: match-witness-p-np, match-witness-planck, match-witness-planck-value, match-witness-negation, match-witness-willow, match-witness-willow-wrong, match-search-witnessed, chat-witness-planck, chat-witness-computed, match-witness-loose)
 \[ \forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \neg (\mathrm{present} = \mathrm{witnesses} \land \mathrm{contradicted} = 0 \land \mathrm{missing} = 0) \to \neg (\mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \land \mathrm{missing} + \mathrm{contradicted} = 0) \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2192}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2197}
 
 \paragraph{\texttt{textbook\_witness\_states\_converse}}
 the converse of textbook\_witness\_states, proved. From Mathlib's `add\_zero`, `add\_eq\_zero` and `Unique.instSubsingleton` (examples: match-witness-p-np, match-witness-planck, match-witness-planck-value, match-witness-negation, match-witness-willow, match-witness-willow-wrong, match-search-witnessed, chat-witness-planck, chat-witness-computed, match-witness-loose)
 \[ \forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \mathrm{present} = \mathrm{witnesses} \land \mathrm{contradicted} = 0 \land \mathrm{missing} = 0 \to \mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \land \mathrm{missing} + \mathrm{contradicted} = 0 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2194}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2199}
 
 \paragraph{\texttt{textbook\_witness\_states\_reflected}}
 textbook\_witness\_states reflected by its shape (examples: match-witness-p-np, match-witness-planck, match-witness-planck-value, match-witness-negation, match-witness-willow, match-witness-willow-wrong, match-search-witnessed, chat-witness-planck, chat-witness-computed, match-witness-loose)
 \[ \forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \to \mathrm{missing} + \mathrm{contradicted} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{witnesses} = \sigma - \mathrm{present} \land \sigma - 0 = \sigma - \mathrm{contradicted} \land \sigma - 0 = \sigma - \mathrm{missing} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2190}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2195}
 
 \paragraph{\texttt{textbook\_workspace\_coverage}}
 held plus missing are the kinds the Discovery documents define: with truncated subtraction (ℕ among its models), when h + m is the kinds, the kinds less the missing are the held. From Mathlib's `add\_tsub\_cancel\_right` (examples: google-workspace-coverage)
@@ -3778,12 +3788,12 @@ textbook\_workspace\_sets reflected by its shape (examples: textbook-sets, textb
 \paragraph{\texttt{textbook\_x25519\_sizes}}
 n bytes hold 2\^{}(8n) values: 32 bytes, 256 bits, hold the 2²⁵⁵ − 19 field elements of X25519. From Mathlib's `Fintype.card\_fun`, `Fintype.card\_fin` and `pow\_mul` (examples: seal-x25519)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{8})) = 2 ^{(8 \cdot n)} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2388}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2393}
 
 \paragraph{\texttt{textbook\_x25519\_sizes\_reflected}}
 textbook\_x25519\_sizes reflected by its shape (examples: seal-x25519)
 \[ \forall (n : \mathbb{N}), 2 ^{(8 \cdot n)} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{8})) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2393}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2398}
 
 \paragraph{\texttt{textbook\_xeb}}
 cross-entropy benchmarking: for D > 1, 2D > D + 1 > D, the inequality by which the random-circuit collision probability 2/(D + 1) exceeds the uniform 1/D (D = 16: 32 > 17 > 16). From Mathlib's `two\_mul`, `add\_lt\_add\_right`, `lt\_add\_one`, `Nat.instAtLeastTwoHAddOfNat`, `IsLeftCancelAdd.addLeftStrictMono\_of\_addLeftMono`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid`, `Nat.instZeroLEOneClass` (examples: algorithm-xeb)

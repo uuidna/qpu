@@ -1882,6 +1882,11 @@ example := @textbook_bilinear_symmetry
 example : 9 * 6 = 6 * 9 ∧ 7 * 4 = 4 * 7 := by decide
 /-- textbook_bilinear_symmetry reflected by its shape (examples: clay-register) -/
 @[reflection] theorem textbook_bilinear_symmetry_reflected (a b : Nat) (σ : Nat) : σ - (b * a) = σ - (a * b) := congrArg (σ - ·) (Eq.symm (textbook_bilinear_symmetry a b))
+/-- two textbook theorems cross exactly when their clay cases meet, and the meeting is symmetric: the cases A shares with B are the cases B shares with A, s ∩ t = t ∩ s. From Mathlib's `Finset.inter_comm` (examples: textbook-cross) -/
+theorem textbook_cross_symmetric {α : Type*} [DecidableEq α] (s t : Finset α) : s ∩ t = t ∩ s := Finset.inter_comm s t
+example := @textbook_cross_symmetric
+/-- textbook_cross_symmetric reflected by its shape (examples: textbook-cross) -/
+@[reflection] theorem textbook_cross_symmetric_reflected {α : Type*} [DecidableEq α] (s t : Finset α) : (t ∩ s) = (s ∩ t) := Eq.symm (textbook_cross_symmetric s t)
 /-- Euler's totient at twice an odd prime, φ(2p) = p − 1: φ(74) = 36, the degree of the cyclotomic factor Φ₇₄ of 2^999 + 1 and the meaning of relation_36. From Mathlib's `Nat.totient_mul`, `Nat.coprime_primes`, `Nat.prime_two`, `Nat.totient_two`, `Nat.totient_prime` and `one_mul` (examples: clay-register) -/
 theorem textbook_euler_totient (p : Nat) (hp : p.Prime) (h2 : p ≠ 2) : Nat.totient (2 * p) = p - 1 := by
   rw [Nat.totient_mul ((Nat.coprime_primes Nat.prime_two hp).mpr h2.symm), Nat.totient_two, Nat.totient_prime hp, one_mul]
