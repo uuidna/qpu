@@ -449,7 +449,7 @@ theorem textbook_chain_index_steps {α : Type*} [PartialOrder α] [AddCommSemigr
 example := @textbook_chain_index_steps
 /-- textbook_chain_index_steps reflected by its shape (examples: ) -/
 @[reflection] theorem textbook_chain_index_steps_reflected {α : Type*} [PartialOrder α] [AddCommSemigroup α] [Sub α] [OrderedSub α] [AddLeftReflectLE α] (i k : α) : (k) = (i + k - i) := Eq.symm (textbook_chain_index_steps i k)
-/-- a CVSS base score in tenths lies among the 101 values 0 to 100 exactly when it is at most 100. From Mathlib's `Finset.mem_range` (examples: none yet) -/
+/-- a CVSS base score in tenths lies among the 101 values 0 to 100 exactly when it is at most 100. From Mathlib's `Finset.mem_range` (examples: attest-read) -/
 theorem textbook_cvss_bounded (s : Nat) : s ∈ Finset.range 101 ↔ s ≤ 100 := by
   rw [Finset.mem_range]; exact Nat.lt_succ_iff
 example := @textbook_cvss_bounded
@@ -754,13 +754,13 @@ example := @textbook_shared_verbs
 example : 2 + 2 + 1 + 1 = 6 := by decide
 /-- textbook_shared_verbs reflected by its shape (examples: audit-declarations) -/
 @[reflection] theorem textbook_shared_verbs_reflected {α : Type*} {k : ℕ} (decls : Finset α) (kind : α → Fin k) : (∑ j : Fin k, (decls.filter (fun x => kind x = j)).card) = (decls.card) := Eq.symm (textbook_shared_verbs decls kind)
-/-- getAccess grants exactly when some can rule allows and no cannot rule denies: in any Boolean algebra of abilities, can ⊓ cannotᶜ = ⊤ forces can = ⊤ and cannot = ⊥ (the meet is the merge of CanCanCan's rules). From Mathlib's `inf_eq_top_iff` and `compl_eq_top` -/
+/-- getAccess grants exactly when some can rule allows and no cannot rule denies: in any Boolean algebra of abilities, can ⊓ cannotᶜ = ⊤ forces can = ⊤ and cannot = ⊥ (the meet is the merge of CanCanCan's rules). From Mathlib's `inf_eq_top_iff` and `compl_eq_top` (examples: google-challenge-rbac) -/
 theorem textbook_abilities_merge {α : Type*} [BooleanAlgebra α] (can cannot : α) : can ⊓ cannotᶜ = ⊤ → can = ⊤ ∧ cannot = ⊥ :=
   fun h => (inf_eq_top_iff.mp h).imp_right compl_eq_top.mp
 example := @textbook_abilities_merge
 /-- textbook_abilities_merge reflected by its shape -/
 @[reflection] theorem textbook_abilities_merge_reflected {α : Type*} [BooleanAlgebra α] (can cannot : α) : ¬ (can = ⊤ ∧ cannot = ⊥) → ¬ ((can ⊓ cannotᶜ = ⊤)) := fun hc hh => hc ((textbook_abilities_merge can cannot) hh)
-/-- a cannot binds whatever can allows: when the cannot is everything, can ⊓ cannotᶜ = ⊥ in any Boolean algebra (Bool's `can && !true = false` a case). From Mathlib's `compl_top` and `inf_bot_eq` -/
+/-- a cannot binds whatever can allows: when the cannot is everything, can ⊓ cannotᶜ = ⊥ in any Boolean algebra (Bool's `can && !true = false` a case). From Mathlib's `compl_top` and `inf_bot_eq` (examples: google-challenge-rbac) -/
 theorem textbook_cannot_binds {α : Type} [BooleanAlgebra α] (can cannot : α) (h : cannot = ⊤) : can ⊓ cannotᶜ = ⊥ := by
   rw [h, compl_top, inf_bot_eq]
 example := @textbook_cannot_binds
@@ -2273,24 +2273,24 @@ theorem textbook_lie_collides : 3 * 7 ≠ 15 ∧ 3 * 5 = 15 ∧ 432 % 360 = 72 �
 theorem textbook_pqc_standards_three : 202 + 1 = 203 ∧ 203 + 1 = 204 ∧ 204 + 1 = 205 ∧ 205 - 202 = 3 ∧ 384 * 3 + 32 = 1184 ∧ 32 * (10 * 3 + 4) = 1088 ∧ 16 * (1 + 14 * (1 + 12) + 63 + 7 * 35) = 7856 := by decide
 /-- textbook_pqc_standards_three reflected by its shape, conjunction (examples: seal-kem, seal-slh, seal-nist, seal-nist-reverse-cern) -/
 @[reflection] theorem textbook_pqc_standards_three_reflected (σ : Nat) : (σ - (203) = σ - (202 + 1)) ∧ (σ - (204) = σ - (203 + 1)) ∧ (σ - (205) = σ - (204 + 1)) ∧ (σ - (3) = σ - (205 - 202)) ∧ (σ - (1184) = σ - (384 * 3 + 32)) ∧ (σ - (1088) = σ - (32 * (10 * 3 + 4))) ∧ (σ - (7856) = σ - (16 * (1 + 14 * (1 + 12) + 63 + 7 * 35))) := ⟨congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.2.2.2)⟩
-/-- each pulse of a chain but the first names the output of the pulse before it, so a chain of n + 1 pulses has n links: the pulses without the first. From Mathlib's `Finset.card_erase_of_mem`, `Finset.mem_range` and `Finset.card_range` (examples: none yet) -/
+/-- each pulse of a chain but the first names the output of the pulse before it, so a chain of n + 1 pulses has n links: the pulses without the first. From Mathlib's `Finset.card_erase_of_mem`, `Finset.mem_range` and `Finset.card_range` (examples: attest-read-chain) -/
 theorem textbook_chain_links_by_output (n : ℕ) : ((Finset.range (n + 1)).erase 0).card = n := by
   rw [Finset.card_erase_of_mem (Finset.mem_range.mpr (Nat.succ_pos n)), Finset.card_range]
   rfl
 example := @textbook_chain_links_by_output
 /-- textbook_chain_links_by_output reflected by its shape (examples: none yet) -/
 @[reflection] theorem textbook_chain_links_by_output_reflected (n : ℕ) : (n) = (((Finset.range (n + 1)).erase 0).card) := Eq.symm (textbook_chain_links_by_output n)
-/-- a pulse commits to its successor's local random value by a hash: a value whose hash differs from the precommitment is not the value that was committed, whatever the hash (SHA-512 in the beacon, 512 bits). From Lean's `ne_of_apply_ne` (examples: none yet) -/
+/-- a pulse commits to its successor's local random value by a hash: a value whose hash differs from the precommitment is not the value that was committed, whatever the hash (SHA-512 in the beacon, 512 bits). From Lean's `ne_of_apply_ne` (examples: attest-read-chain) -/
 theorem textbook_precommitment_is_sha512 {α β : Type*} (hash : α → β) (committed revealed : α) (h : hash revealed ≠ hash committed) : revealed ≠ committed := ne_of_apply_ne hash h
 example := @textbook_precommitment_is_sha512
 /-- textbook_precommitment_is_sha512 reflected by its shape (examples: none yet) -/
 @[reflection] theorem textbook_precommitment_is_sha512_reflected {α β : Type*} (hash : α → β) (committed revealed : α) (h : hash revealed ≠ hash committed) : (committed) ≠ (revealed) := Ne.symm (textbook_precommitment_is_sha512 hash committed revealed h)
-/-- now is within the validity of a certificate exactly when it is not before notBefore and not after notAfter: membership of the closed interval between them. From Mathlib's `Set.mem_Icc` (examples: none yet) -/
+/-- now is within the validity of a certificate exactly when it is not before notBefore and not after notAfter: membership of the closed interval between them. From Mathlib's `Set.mem_Icc` (examples: attest-read) -/
 theorem textbook_now_within_validity (notBefore notAfter now : ℕ) : now ∈ Set.Icc notBefore notAfter ↔ notBefore ≤ now ∧ now ≤ notAfter := Set.mem_Icc
 example := @textbook_now_within_validity
 /-- textbook_now_within_validity reflected by its shape (examples: none yet) -/
 @[reflection] theorem textbook_now_within_validity_reflected (notBefore notAfter now : ℕ) : (notBefore ≤ now ∧ now ≤ notAfter) ↔ (now ∈ Set.Icc notBefore notAfter) := Iff.symm (textbook_now_within_validity notBefore notAfter now)
-/-- every resource a client needs of an ACME directory is in it exactly when none of the needed is missing (RFC 8555 names five: newNonce, newAccount, newOrder, revokeCert, keyChange). From Mathlib's `Finset.sdiff_eq_empty_iff_subset` (examples: none yet) -/
+/-- every resource a client needs of an ACME directory is in it exactly when none of the needed is missing (RFC 8555 names five: newNonce, newAccount, newOrder, revokeCert, keyChange). From Mathlib's `Finset.sdiff_eq_empty_iff_subset` (examples: attest-read-chain) -/
 theorem textbook_acme_resources_five {α : Type*} [DecidableEq α] (needed directory : Finset α) : needed \ directory = ∅ ↔ needed ⊆ directory := Finset.sdiff_eq_empty_iff_subset
 example := @textbook_acme_resources_five
 /-- textbook_acme_resources_five reflected by its shape (examples: none yet) -/
@@ -2301,7 +2301,7 @@ example := @textbook_cve_id_well_formed
 /-- a DOI is the prefix 10. and a registrant of four digits or more, a slash and a suffix that is not empty (ISO 26324), so it has nine characters at least. From Mathlib's `add_le_add`, `add_le_add_right` and `le_rfl`, through the instances `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `covariant_swap_add_of_covariant_add` (examples: none yet) -/
 theorem textbook_doi_well_formed (registrant suffix : ℕ) (hr : 4 ≤ registrant) (hs : 1 ≤ suffix) : 3 + 4 + 1 + 1 ≤ 3 + registrant + 1 + suffix := add_le_add (add_le_add (add_le_add_right hr 3) le_rfl) hs
 example := @textbook_doi_well_formed
-/-- a checksum is written in at most eight hex digits exactly when it is below 16⁸, the 32 bits of Adler-32 (RFC 1950). From Mathlib's `Nat.digits_length_le_iff` (examples: none yet) -/
+/-- a checksum is written in at most eight hex digits exactly when it is below 16⁸, the 32 bits of Adler-32 (RFC 1950). From Mathlib's `Nat.digits_length_le_iff` (examples: attest-read) -/
 theorem textbook_adler32_width (checksum : ℕ) : (Nat.digits 16 checksum).length ≤ 8 ↔ checksum < 16 ^ 8 := Nat.digits_length_le_iff (by decide) checksum
 example := @textbook_adler32_width
 /-- textbook_adler32_width reflected by its shape (examples: none yet) -/
@@ -2309,7 +2309,7 @@ example := @textbook_adler32_width
 /-- a size counted in bytes is never below zero, and neither is the sum of the sizes of a record's files. From Mathlib's `zero_le`, through the instance `LinearOrderedCommMonoidWithZero.toIsBotZeroClass` (examples: none yet) -/
 theorem textbook_size_nonnegative (sizes : List ℕ) : 0 ≤ sizes.sum := zero_le
 example := @textbook_size_nonnegative
-/-- the records read on a page are among all the records, so the page holds at most the total. From Mathlib's `Finset.card_le_card` (examples: none yet) -/
+/-- the records read on a page are among all the records, so the page holds at most the total. From Mathlib's `Finset.card_le_card` (examples: attest-read) -/
 theorem textbook_total_at_least_page {α : Type*} (page all : Finset α) (h : page ⊆ all) : page.card ≤ all.card := Finset.card_le_card h
 example := @textbook_total_at_least_page
 /-- the literals of the code outside the registry and those in it make all the literals: none is counted twice and none is left out. From Mathlib's `Finset.card_sdiff_add_card_inter` (examples: repository-literals) -/

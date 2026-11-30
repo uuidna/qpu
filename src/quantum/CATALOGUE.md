@@ -19,7 +19,7 @@
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1079 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 36 standards, 33 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -6207,7 +6207,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_abilities_merge`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: google-challenge-rbac.
 
 ```lean
 ∀ {α : Type u_1} [inst : BooleanAlgebra α] (can cannot : α), can ⊓ cannotᶜ = ⊤ → can = ⊤ ∧ cannot = ⊥
@@ -6223,7 +6223,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_acme_resources_five`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ {α : Type u_1} [inst : DecidableEq α] (needed directory : Finset α), needed \ directory = ∅ ↔ needed ⊆ directory
@@ -6271,7 +6271,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_adler32_width`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (checksum : ℕ), (Nat.digits 16 checksum).length ≤ 8 ↔ checksum < 16 ^ 8
@@ -6747,7 +6747,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_cannot_binds`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: google-challenge-rbac.
 
 ```lean
 ∀ {α : Type} [inst : BooleanAlgebra α] (can cannot : α), cannot = ⊤ → can ⊓ cannotᶜ = ⊥
@@ -6921,7 +6921,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_chain_links_by_output`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ (n : ℕ), ((Finset.range (n + 1)).erase 0).card = n
@@ -7522,7 +7522,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_cvss_bounded`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (s : ℕ), s ∈ Finset.range 101 ↔ s ≤ 100
@@ -9749,7 +9749,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_now_within_validity`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (notBefore notAfter now : ℕ), now ∈ Set.Icc notBefore notAfter ↔ notBefore ≤ now ∧ now ≤ notAfter
@@ -10430,7 +10430,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_precommitment_is_sha512`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ {α : Type u_1} {β : Type u_2} (hash : α → β) (committed revealed : α),
@@ -11957,7 +11957,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_total_at_least_page`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ {α : Type u_1} (page all : Finset α), page ⊆ all → page.card ≤ all.card

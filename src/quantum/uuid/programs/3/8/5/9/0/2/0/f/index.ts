@@ -2967,8 +2967,14 @@ const chatJoin = (parts: readonly { id?: unknown; rows?: unknown }[]) => {
 }
 const chatCoverage = (chatArg: unknown) => {
   if (chatArg === true) { const sentences = chatPlan().map((t) => ({ theorem: t.key, says: t.says })); return { phase: 'chat-plan' as const, theorems: sentences.length, share: CHAT_SHARE, sentences, says: proseFill(PROSE.quantumProcessingMcp_says417, sentences.length, CHAT_SHARE) } }
-  const c = chatArg as { theorem?: unknown; theorems?: unknown; parts?: unknown }
+  const c = chatArg as { theorem?: unknown; theorems?: unknown; parts?: unknown; all?: unknown }
   if (Array.isArray(c.parts)) return chatJoin(c.parts as { id?: unknown; rows?: unknown }[])
+  // the whole sweep in one call, as next runs it: every share of the plan sealed, then joined; it holds when none is unanswered
+  if (c.all === true) {
+    const keys = chatPlan().map((t) => t.key), parts = Array.from({ length: Math.ceil(keys.length / CHAT_SHARE) }, (_, i) => { const s = chatShare(keys.slice(i * CHAT_SHARE, (i + 1) * CHAT_SHARE)); return { id: s.id, rows: s.rows } })
+    const joined = chatJoin(parts)
+    return { ...joined, shares: parts.length, holds: joined.complete && joined.other === 0 }
+  }
   const keys = typeof c.theorem === 'string' ? [c.theorem] : Array.isArray(c.theorems) && c.theorems.every((k) => typeof k === 'string') ? c.theorems as string[] : null
   if (!keys) throw new Error(PROSE.quantumProcessingMcp_s418)
   return chatShare(keys)
