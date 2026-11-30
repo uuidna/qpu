@@ -318,8 +318,8 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | copy | value |
 | --- | --- |
-| issued | 2026-11-30T21:09:05.548Z |
-| hardware | 6dc6b014-7965-3597-ab6f-80f3e99a2230 |
+| issued | 2026-11-30T22:04:32.558Z |
+| hardware | 3ba472d1-08fd-6bf8-ad3e-b066ee449e23 |
 
 <details>
 <summary>hardware</summary>
@@ -328,24 +328,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 6dc6b014-7965-3597-ab6f-80f3e99a2230 |
-| handle | `6dc6b014` |
-| sha256 | 2cc7af26007e6106166c56775d36cc07d4e4aafdb9fd071e2fc583899e2a94d4 |
+| uuid | 3ba472d1-08fd-6bf8-ad3e-b066ee449e23 |
+| handle | `3ba472d1` |
+| sha256 | 41ac975a46fe9204c7dbb11e9893fd9f27eae69275eb963283851dd112165130 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-11-30T21:09:05.548Z |
+| issued | 2026-11-30T22:04:32.558Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 167151616 |
-| freeMemoryQubits | 20392497152 |
-| usedMemoryRegisters | 1980332032 |
-| usedMemoryQubits | 241600507904 |
-| memoryUtilisationPct | 92.22 |
-| processRssRegisters | 28559360 |
-| processRssQubits | 3484241920 |
+| freeMemoryRegisters | 54039552 |
+| freeMemoryQubits | 6592825344 |
+| usedMemoryRegisters | 2093444096 |
+| usedMemoryQubits | 255400179712 |
+| memoryUtilisationPct | 97.48 |
+| processRssRegisters | 28695552 |
+| processRssQubits | 3500857344 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -357,43 +357,43 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 873773250 |
+| cpuUserMs | 877711030 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 370535230 |
-| cpuIdleMs | 4451182540 |
+| cpuSysMs | 371481290 |
+| cpuIdleMs | 4465758780 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 2674425856 |
-| load1 | 5.41650390625 |
-| load5 | 5.33251953125 |
-| load15 | 5.033203125 |
-| uptimeS | 620543 |
+| freeMemoryBytes | 864632832 |
+| load1 | 3.4501953125 |
+| load5 | 4.77099609375 |
+| load15 | 4.6572265625 |
+| uptimeS | 623870 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 804758814720 |
-| diskAvailableBytes | 804758814720 |
+| diskFreeBytes | 804772192256 |
+| diskAvailableBytes | 804772192256 |
 | diskBlockBytes | 4096 |
-| inodes | 7872471994 |
-| inodesFree | 7858972800 |
-| networkInterfaces | 10 |
+| inodes | 7872598663 |
+| inodesFree | 7859103440 |
+| networkInterfaces | 9 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 456949760 |
-| heapTotalBytes | 237469696 |
-| heapUsedBytes | 115368616 |
-| externalBytes | 12631620 |
-| arrayBuffersBytes | 6010712 |
-| processUserMicros | 10004513 |
-| processSystemMicros | 212157 |
-| maxRssKb | 446256 |
-| pageFaults | 28795 |
+| rssBytes | 459128832 |
+| heapTotalBytes | 244580352 |
+| heapUsedBytes | 120613160 |
+| externalBytes | 12949141 |
+| arrayBuffersBytes | 6328233 |
+| processUserMicros | 9399135 |
+| processSystemMicros | 122583 |
+| maxRssKb | 448384 |
+| pageFaults | 28875 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 9154 |
+| contextSwitches | 4513 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 012a9b67, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8524 |
-| at | 2026-11-30T21:09:05.548Z |
-| head | 494dca17f |
+| buildMs | 7980 |
+| at | 2026-11-30T22:04:32.558Z |
+| head | a411914f0 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -3026,7 +3026,7 @@ The author claims authorship of all 1682 theorems the kernel holds, across 73 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 866 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 866 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
@@ -3049,7 +3049,7 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `processor` | 0 | 0 | 6 |
 | `prose` | 0 | 1 | 10 |
 | `readiness` | 0 | 1 | 1 |
-| `repository` | 4 | 2 | 8 |
+| `repository` | 4 | 1 | 8 |
 | `seal` | 0 | 0 | 3 |
 | `sources` | 0 | 0 | 1 |
 | `statements` | 0 | 4 | 40 |
@@ -3079,7 +3079,7 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `receipt-attestation` | 2026-11-30: no accredited certification body has certified the product; ISO's open data gives ISO/IEC 17065:2012 no English scope, at stage 90.92 with its next edition under publication |
 
 <details>
-<summary>32 partial leads and what remains</summary>
+<summary>31 partial leads and what remains</summary>
 
 | partial | door | what remains |
 | --- | --- | --- |
@@ -3113,7 +3113,6 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `integrator-items-8-12` | `translate` | items 9, 11 and 12 are served: the donation request is the resource donation://qpu and every tool's \_meta, never the instructions, and a paid tenant sees none; tools/list and every tool carry \_meta.contract (the package version and the content address of the tool contracts, derived), the SDK door names both counts (the kernel's tools and the tools it serves) and the one text states the served count as the kernel's plus the Worker's room and prover tools; every refusal is \{ error, code \} (invalid\_params, not\_found, refused) in structuredContent with isError over the SDK door and in the kernel's JSON-RPC error data. Open: item 8 (a caller glossary for translate, legal and administrative vocabulary), item 10 (privacy notice and terms), the SDK's own input-validation refusals (still text) and a result-level \_meta.contract on the Worker's tools/list, which the SDK builds |
 | `ml-kem-confidentiality` | `textbook` | textbook \{ theorem \} answers the kernel statements of Qpu.Verify.MlKem, which proves IND-CPA of the public-key encryption under ML-KEM (K-PKE) by reduction to Module-LWE, every game written out over the probability monad of Mathlib (PMF) and no hypothesis standing in for a game or a hop: ind\_cpa\_reduces\_to\_mlwe (for every adversary, its IND-CPA advantage over a coin flip is at most the Module-LWE advantage of the IND-CPA game run on the key sample plus that of the challenge-building distinguisher on the encryption problem whose matrix is the public key (A, t)), ind\_cpa\_of\_mlwe (Module-LWE hardness an explicit hypothesis, never an axiom) and ml\_kem\_768\_ind\_cpa\_reduces\_to\_mlwe (the FIPS 203 instance: k = 3, n = 256, q = 3329, the product of ZMod 3329\[X\]/(X^256 + 1), centred binomial noise with eta1 = eta2 = 2, the message bit encoded as 1665, the matrix uniform), all through the meaning gate; the earlier ind\_cca2\_reduces\_to\_mlwe, a triangle inequality over free games, is withdrawn; what remains for IND-CCA2: the Fujisaki-Okamoto transform with implicit rejection proved in the (quantum) random oracle model on top of this IND-CPA bound, the decryption failure bound, and the seed expansion of A modelled here as uniform |
 | `owner-lean-config-uuid` | `textbook` | the Lean-side commit of owner-work-integrated (2026-11-27) landed Config.lean, Meaning.lean (with the Meaning/Config theorems moved in), Verify/Uuid.lean, tools/Config.lean, tools/Catalogue.lean, tools/Theorems.lean (kernel deps per theorem) and AuthorClaims.lean: lake build and lake run index agree, theorems-index.ts, config-index.ts, wrangler.jsonc and every .tex are regenerated and the pre-commit gate held on the staged tree; open: the new Uuid and Iso theorems are not yet named in textbook-theorems.ts |
-| `owner-citation-metadata` | `repository` | owner-work-integrated-rest landed CITATION.cff, the author, homepage and repository of package.json and the sdk, sdk-index, gqai, clay and os exports of src/quantum/package.json on 2026-11-28, and the iso conformance test checks them against the one text; open: CITATION.cff is still written by hand, not generated by the receipt door (scripts/doiRecord.ts) from the one text as .zenodo.json is |
 | `owner-work-integrated` | `textbook` | step 1 landed as 980f9a471 on 2026-11-27; steps 2 and 3 (the SDK runtime, the studio and the .mdc rule) and the files of step 4 landed by owner-work-integrated-rest on 2026-11-28 in one commit passing the staged-tree gate; open: CITATION.cff generated by the receipt door (owner-citation-metadata) |
 
 </details>

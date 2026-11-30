@@ -3,7 +3,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
-import { RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, resolutionUncertainty, signReceipt } from './index.ts'
+import { RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, releaseConditions, resolutionUncertainty, signReceipt } from './index.ts'
+import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 
 const unbypassed = WORKFLOW_RULES.find((r) => r.rule === 'unbypassed')!
 const judge = (command?: string) => unbypassed.decide({ tool: { name: 'Bash', writes: null, ...(command === undefined ? {} : { command }) } })
@@ -68,4 +70,16 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   const held = gateReceipts()
   assert.ok(held.holds, held.evidence)
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'receipted' && r.appliesTo.includes('pre-commit') && r.appliesTo.includes('pre-push')))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits until the 1000-bit integer is factored through the QPU and a Clay problem is solved, both decided by the tree's own answers replayed now. */
+test('a release waits until the 1000-bit integer is factored through the QPU and a Clay problem is solved, both decided by the tree\'s own answers replayed now', () => {
+  const r = releaseConditions({ examples: EXAMPLES, call: (name, args = {}) => call(name, args).result?.structuredContent })
+  assert.equal(r.phase, 'releasable')
+  assert.equal(r.bits, 1000)
+  assert.equal(r.clay.rule, 'a solution of one of the seven problems')
+  assert.equal(r.holds, r.factored && r.solved)
+  // as the receipts state today: the integer is not factored and no Clay problem is solved, so the release waits
+  assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
+  assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
 })

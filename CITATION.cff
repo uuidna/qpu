@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "If you use or reference @uuidna/qpu or its Lean-verified 128-bit to 122-qubit UUID folding specification, please cite it using the metadata below (ISO 690:2021, ISO 26324:2025, ISO 27729:2012)."
+message: "If you use or reference @uuidna/qpu or its Lean-verified folding of 128 bits into a register of 122 qubits (Qpu.Verify.Uuid.free_is_122), please cite it using the metadata below (ISO 690:2021, ISO 26324:2025, ISO 27729:2012)."
 type: software
-title: "@uuidna/qpu: An exact quantum processing unit served over MCP"
+title: "@uuidna/qpu v1.1.1: An exact quantum processing unit served over MCP"
 version: 1.1.1
-date-released: "2026-11-27"
 doi: 10.5281/zenodo.22700098
 url: "https://qpu.uuidna.com"
 repository-code: "https://github.com/uuidna/qpu"
@@ -16,20 +15,30 @@ authors:
 keywords:
   - lean4
   - formal-verification
-  - quantum-computing
-  - uuid
-  - iso-iec-4879
-  - iso-iec-9834-8
-  - iso-iec-ieee-15289
-  - iso-56005
+  - theorem-proving
   - mcp
+  - model-context-protocol
+  - sha-3
+  - post-quantum-cryptography
+  - uuid
+  - google
+  - tree
+  - flow
+  - language
+  - raid
+  - billing
+  - legal
+  - repository
+  - standards
+  - extension
+  - crypto
 identifiers:
   - type: doi
     value: 10.5281/zenodo.22700098
-    description: "Concept DOI for all versions of @uuidna/qpu (ISO 26324)"
+    description: "Concept DOI for all versions of @uuidna/qpu (ISO 26324, textbook_novelty_claimed)"
   - type: doi
     value: 10.5281/zenodo.21781602
-    description: "Author record of precedence (ISO 26324)"
+    description: "Author record of precedence (ISO 26324, textbook_novelty_claimed)"
   - type: doi
     value: 10.5281/zenodo.23156998
-    description: "Author record of precedence (ISO 26324)"
+    description: "Author record of precedence (ISO 26324, textbook_novelty_claimed)"

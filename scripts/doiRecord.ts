@@ -1,10 +1,11 @@
-// Writes the one text (scripts/oneText.ts) everywhere it is read from the repository: the README, the npm package's README, the
+// Writes the one text (scripts/oneText.ts) everywhere it is read from the repository: the README, the npm package's README, CITATION.cff, the
 // receipt the MCP server welcomes every client with (receipt-index.ts) and the record Zenodo archives with every release, whose description is the release note. Zenodo's GitHub integration reads .zenodo.json at
 // the tagged commit, so the record a version carries is the build that version is; the site writes the same text as its home page.
 // Each copy ends with the hardware receipt of the build that wrote it, which differs from machine to machine. With --check nothing is
 // written and nothing is ignored: every copy is rendered again with the committed device receipt and must equal the committed copy byte for
 // byte, and the device receipt must verify by its own seal, so the public reads a build every part of which is recomputed or verified.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
@@ -35,6 +36,24 @@ const evidentOf = (device: Json) => {
     const signature = seed ? signReceipt(carried, seed) : committedSignatures.find((s) => receiptSigned({ ...carried, signature: s }))
     return signature ? { ...carried, signature } : carried
   }
+}
+
+// the citation GitHub and Zenodo read (CFF 1.2.0), written from the record .zenodo.json is written from: one title, version, author, licence,
+// keyword list and set of identifiers, held once; the release date is the version tag's, stated once the release exists
+const citationOf = (record: { title: string; version: string; keywords: string[] }) => {
+  const names = LICENSE.author.split(' '), family = names.pop()!, q = (s: string) => JSON.stringify(s)
+  // the release date is the date of the version's tag, once the release exists; before then there is none to state
+  const released = spawnSync('git', ['log', '-1', '--format=%cs', `refs/tags/v${record.version}`], { encoding: 'utf8' }).stdout.trim()
+  return [
+    'cff-version: 1.2.0', `message: ${q(PROSE.scriptsDoiRecord_citationMessage)}`, 'type: software',
+    `title: ${q(record.title)}`, `version: ${record.version}`, ...(/^\d{4}-\d{2}-\d{2}$/.test(released) ? [`date-released: ${q(released)}`] : []), `doi: ${UNIT_CONCEPT_DOI}`, `url: ${q(new URL(receipt.mcp).origin)}`,
+    `repository-code: ${q(`https://github.com/${RELEASE_REPOSITORY}`)}`, `license: ${LICENSE.spdx}`, `license-url: ${q(`${LICENSE.deed}legalcode`)}`,
+    'authors:', `  - family-names: ${family}`, `    given-names: ${names.join(' ')}`, `    orcid: ${q(LICENSE.orcid)}`,
+    'keywords:', ...record.keywords.map((k) => `  - ${k}`),
+    'identifiers:', `  - type: doi`, `    value: ${UNIT_CONCEPT_DOI}`, `    description: ${q(PROSE.scriptsDoiRecord_citationConcept)}`,
+    ...PRECEDENCE.filter((p) => p.doi !== UNIT_CONCEPT_DOI).flatMap((p) => ['  - type: doi', `    value: ${p.doi}`, `    description: ${q(PROSE.scriptsDoiRecord_citationPrecedence)}`]),
+    '',
+  ].join('\n')
 }
 
 // every copy with a device receipt below its mark: this build's when writing, the committed one when checking
@@ -89,6 +108,7 @@ const copiesOf = (device: Json): readonly [string, string][] => {
   return [
     ['src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', runtime],
     ['.zenodo.json', JSON.stringify(record, null, 2) + '\n'],
+    ['CITATION.cff', citationOf(record)],
     ['README.md', pageWithDevice(device)],
     ['src/quantum/README.md', pageWithDevice(device)],
   ]
