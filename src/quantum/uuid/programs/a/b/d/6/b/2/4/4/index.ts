@@ -298,7 +298,13 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   // an example's arguments enter the index by their words, never their keys (a key named `now` is no statement about now)
   const leaves = (v: unknown): string[] => (typeof v === 'string' ? [v] : typeof v === 'number' ? [String(v)] : Array.isArray(v) ? v.flatMap(leaves) : v && typeof v === 'object' ? Object.values(v as Record<string, unknown>).flatMap(leaves) : [])
   const exampleText = (e: Example) => `${e.tool} ${e.id} ${e.shows} ${leaves(e.arguments).join(' ')}`
-  const leadText = (l: Lead) => `${l.id} ${l.statement} ${l.source} ${l.tool ?? ''} ${l.reason ?? ''}`
+  // a lead found at an address (a DOI, a URL) names where by it, never what: the address's words, the numbers of a DOI among them, count for
+  // nothing in what the lead states, so a number in an address never matches a statement nor weighs the words the doors use
+  const leadText = (l: Lead) => {
+    const where = /^https?:\/\//.test(l.source ?? '') ? new Set(tokens(l.source!.replace(/[./:]/g, ' '))) : null
+    const words = tokens(`${l.id} ${l.statement} ${where ? '' : l.source} ${l.tool ?? ''} ${l.reason ?? ''}`)
+    return (where ? words.flatMap((w) => (w.includes('.') ? w.split('.') : [w])).filter((w) => w.length > 1 && !where.has(w)) : words).join(' ')
+  }
   const w = weighTerms([...tools.map(toolText), ...examples.map(exampleText), ...leads.map(leadText)])
   const toolTok = tools.map((t) => tokens(toolText(t)))
   const exTok = examples.map((e) => tokens(exampleText(e)))
@@ -452,7 +458,8 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     // a primality claim is recomputed, never taken from a door that answered about the number (91 is prime: 91 = 7 × 13)
     for (const p of plain.matchAll(/\b(\d+)\s+is\s+(?:an?\s+)?(prime|composite)\b/gi)) { const r = testPrimality(BigInt(p[1]!)); put((r.prime === (p[2]!.toLowerCase() === 'prime')) !== negated, `${p[1]} is ${p[2]}: recomputed, ${p[1]} is ${r.prime ? 'prime' : 'composite'}${r.certain ? '' : ' (probable)'}`) }
     if (served) put(true, proven ? `the kernel accepts ${m.theorem}` : `${m.tool} answered the call now${example ? `; example ${example.id} replays as documented` : ''}`)
-    else for (const e of m.evidence) if (!w.contradicted.includes(e)) put(m.verdict === 'impossible' ? false : null, e)
+    const courted = served || m.verdict === 'impossible' ? [] : m.evidence.filter((e) => !w.contradicted.includes(e))
+    if (!served) for (const e of m.evidence) if (!w.contradicted.includes(e)) put(m.verdict === 'impossible' ? false : null, e)
     // a named theorem witnesses only its own words (sigma reflect proves P equals NP)
     const words = (key = '', text = '') => new Set(stems(`${key.replace(/[_.]/g, () => ' ')} ${text} ${TEXTBOOK_THEOREMS.find((t) => t.key === key)?.says ?? ''}`)), own = words(m.theorem, `${theorem?.statement} ${theorem?.module}`), near = words(computed?.theorem)
     const uncovered = proven ? [...new Set(stems(plain))].filter((x) => !own.has(x)) : []
@@ -475,8 +482,12 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     // a number stated but neither an input nor a claim is witnessed only by a value equal to it (91 is prime, answered about another integer)
     for (const n of stated) if (served && !witnessed.some((v) => agree(n, v.n))) put(null, `${n}: no witness states it`)
     if (negated && served && !found.length && !relations.length) put(proven && !uncovered.length ? false : null, `the statement negates what ${proven ? `${m.theorem} proves` : `${m.tool} answers`}`)
-    const state = w.contradicted.length ? 'collision' : w.missing.length || !w.present.length ? 'gas' : KERNEL.has(m.theorem ?? example?.theorem ?? '') ? 'solid' : 'liquid'
-    const verdict = state === 'collision' ? 'impossible' : state === 'gas' && served ? 'unknown' : m.verdict, why = verdict === 'impossible' ? w.contradicted : w.missing
+    // the kernel computed it: when the routed theorem's own expression states every value the statement claims and nothing contradicts it,
+    // the theorem is the answer, and what the court said of the nearest example's share of the words no longer decides it
+    const kernel = !served && courted.length > 0 && computed !== null && found.length > 0 && !w.contradicted.length && w.present.some((p) => p.includes(`${computed.theorem} states`)) && w.missing.every((x) => courted.includes(x))
+    if (kernel) w.missing = []
+    const state = w.contradicted.length ? 'collision' : w.missing.length || !w.present.length ? 'gas' : KERNEL.has(m.theorem ?? example?.theorem ?? (kernel ? computed!.theorem : '')) ? 'solid' : 'liquid'
+    const verdict = state === 'collision' ? 'impossible' : state === 'gas' && served ? 'unknown' : kernel ? 'served' : m.verdict, why = verdict === 'impossible' ? w.contradicted : w.missing
     return { ...m, witnesses: w, state, ...(verdict === m.verdict ? {} : { verdict, evidence: [...new Set(verdict === 'impossible' ? [...why, ...m.evidence] : [...m.evidence, ...why])], lead: { ...m.lead, status: verdict === 'impossible' ? 'blocked' : 'open', reason: why.join('; ') } }) }
   }
   return { match, judge }

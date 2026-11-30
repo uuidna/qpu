@@ -11,8 +11,10 @@ type Answer = { complete?: unknown; next?: Next[]; continue?: { run?: { tool: st
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: an incomplete factoring always names its next calls, one per method, each callable. */
 test('an incomplete factoring always names its next calls, one per method, each callable', () => {
   const N = '7778374705630928901426385188295261064472293439767584450564762904780095317247810822721038446598127186814085438745846911396600071001374809981225413367649417301928427872874705586838153932355802114527488924178998304307438276447053410282371888984822745504021147881223973035161036008037727897669611699130903'
-  const s = call('algorithm', { name: 'factor', integer: N }).result?.structuredContent as Answer & { factors: string[] }
-  if (s.complete !== false) return
+  const s = call('algorithm', { name: 'factor', integer: N }).result?.structuredContent as Answer & { factors: string[]; left: string[] }
+  // the conclusive part, in both outcomes: the factors found and the part left multiply back to N (textbook_factors_divide)
+  assert.equal([...s.factors, ...s.left].reduce((a, b) => a * BigInt(b), 1n), BigInt(N))
+  if (s.complete) { assert.deepEqual(s.left, []); return }
   assert.deepEqual(s.factors, [])
   assert.deepEqual([...new Set(s.next!.map((n) => n.method))].sort(), ['ecm', 'order', 'p-1', 'rho', 'vortex', 'σ-reflection'])
   // when every method is spent, the last way on is the vortex: the coin polarity, the digital root on the circuit or the court, its reflection
