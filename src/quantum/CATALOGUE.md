@@ -19,7 +19,7 @@
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1081 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1079 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 36 standards, 33 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -7233,7 +7233,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_coil_green`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, css-resonance, algorithm-factor-test-integer.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, algorithm-factor-test-integer.
 
 ```lean
 432 % 360 + 432 / 9 = 120
@@ -7241,7 +7241,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_coil_green_reflected`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, css-resonance, algorithm-factor-test-integer.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, algorithm-factor-test-integer.
 
 ```lean
 ∀ (σ : ℕ), σ - 120 = σ - (432 % 360 + 432 / 9)

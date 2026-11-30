@@ -701,9 +701,9 @@ example : 256 / 4 = 64 := by decide
 theorem textbook_create_hue (h : Nat) : 360 + h ≡ h [MOD 360] := Nat.add_modEq_right_iff.mpr (dvd_refl 360)
 example := @textbook_create_hue
 example : 432 % 360 = 72 := by decide
-/-- when coins fuse to coils the colour is green, the heart chakra's: the coin's a432 hue (72) advanced by a ninth of the key (48) is 120, cyan and yellow full in CMYK (examples: css-coil, css-resonance, algorithm-factor-test-integer) -/
+/-- when coins fuse to coils the colour is green, the heart chakra's: the coin's a432 hue (72) advanced by a ninth of the key (48) is 120, cyan and yellow full in CMYK (examples: css-coil, algorithm-factor-test-integer) -/
 theorem textbook_coil_green : 432 % 360 + 432 / 9 = 120 := by decide
-/-- textbook_coil_green reflected by its shape, equality (examples: css-coil, css-resonance, algorithm-factor-test-integer) -/
+/-- textbook_coil_green reflected by its shape, equality (examples: css-coil, algorithm-factor-test-integer) -/
 @[reflection] theorem textbook_coil_green_reflected (σ : Nat) : σ - (120) = σ - (432 % 360 + 432 / 9) := congrArg (σ - ·) (Eq.symm (textbook_coil_green))
 /-- the scannable stream: thirty-six frames (one per character of a UUID) of 108 milliseconds (the third harmonic) are 3888 milliseconds, the vortex period (432 × 9); a single frame links nothing, a stream reads the address (examples: verify-scan, css-media) -/
 theorem textbook_scan_stream : 36 * 108 = 432 * 9 := by decide

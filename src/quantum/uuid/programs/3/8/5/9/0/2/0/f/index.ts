@@ -890,7 +890,7 @@ import { KERNEL_THEOREMS, GENERATED_LEMMAS, THEOREMS, THEOREM_KEYS } from '../..
 import { PATTERNS, getPattern } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { flowWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
-import { getCss, KEY, createTheme, coilColour, resonance, programHues, castRays, CSS_FRAMEWORKS, compareCss, media } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { getCss, KEY, createTheme, coilColour, programHues, castRays, CSS_FRAMEWORKS, compareCss, media } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { LANGUAGE } from '../../../../../../../../d/1/4/f/5/d/a/c/index.ts'
 import { RAID } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { BILLING, orderUsage, ALGEBRA_TOOLS, fuseCall, accountCoins, accountBytes, measureContext, CATALOGUE, mintWitnessCoins } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
@@ -1226,8 +1226,7 @@ const clayReadme = (m: ReadmeMeasured = {}) => {
   L.push(proseFill(PROSE.quantumProcessingMcp_s60, reg.total), '')
   L.push(PROSE.quantumProcessingMcp_s61, '')
   L.push(PROSE.quantumProcessingMcp_s62, '')
-  const res = resonance()
-  L.push(proseFill(PROSE.quantumProcessingMcp_s63, res.dimensions, res.dimensions, res.cmyk?.c, res.cmyk?.m, res.cmyk?.y, res.cmyk?.k, res.key, res.sum, res.quotient, res.hue, reg.holding, reg.total, reg.maxBits, reg.maxLimbs16), '')
+  L.push(proseFill(PROSE.quantumProcessingMcp_s63, coilColour().coil.hue, reg.holding, reg.total, reg.maxBits, reg.maxLimbs16), '')
   if (m.rows?.length) { L.push(proseFill(PROSE.quantumProcessingMcp_s64, date), '', `| Measure | Value |`, `|---|---:|`, ...m.rows.map(([k, v]) => `| ${k} | ${v} |`), '') }
   // §1 Clay
   L.push(`## 1. The Clay register — one σ-involution, recomputed by any client`, '')
@@ -2718,12 +2717,11 @@ const textbook = defineTool('tree', {
 const css = defineTool('tree', {
   name: 'css',
   description: PROSE.quantumProcessingMcp_description371,
-  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, resonance: { description: PROSE.quantumProcessingMcp_description377 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
+  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
   run: (args) => { const stylesheet = getCss()
     // the stylesheet measured against the frameworks: the files named for the client to fetch, then the sizes it hands back turned into ratios
     if (args.compare === true) return { phase: 'requests' as const, stylesheet, bytes: new TextEncoder().encode(stylesheet).length, frameworks: CSS_FRAMEWORKS, says: PROSE.quantumProcessingMcp_says379 } as never
     if (isObj(args.compare)) { const c = args.compare as { qpu?: { bytes: number; gzip: number }; answers?: { id: string; status: number; bytes: number; gzip: number }[] }; return { phase: 'compared' as const, ...compareCss(c.qpu ?? { bytes: new TextEncoder().encode(stylesheet).length, gzip: 0 }, c.answers ?? []) } as never }
-    if (args.resonance === true || isObj(args.resonance)) { const spec = args.resonance === true ? {} : args.resonance as { key?: number; uuid?: string }; const res = resonance(typeof spec.key === 'number' ? spec.key : KEY); const hex = typeof spec.uuid === 'string' ? spec.uuid.toLowerCase().replace(/-/g, '') : ''; const version = /^[0-9a-f]{32}$/.test(hex) ? parseInt(hex[12]!, 16) : null; const occupied = version !== null && version >= 1 && version <= 8 ? version : null; return { phase: 'resonance' as const, ...res, occupied, ink: occupied === null ? null : res.channels[(occupied - 1) % 4]!.ink } as never }
     if (typeof args.media === 'string') {
       const uuid = args.media.toLowerCase(), ch = uuidChannel(uuid), stamp = seal(uuid), m = media(ch.tail)
       const hex = uuid.replace(/-/g, ''), at = 20, fromN = parseInt(hex[at]!, 16), toN = (fromN + 1) % 16

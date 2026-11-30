@@ -33,19 +33,6 @@ export const cmykOfUuid = (uuid: string): Cmyk => {
  *  --qpu-coin and --qpu-coil carry both hues, the block rule turns green under data-coil. */
 const cmykOfRgb = ([r, g, b]: Rgb): Cmyk => { const k = 1 - Math.max(r, g, b) / 255; const f = (v: number) => (k === 1 ? 0 : Math.round(((1 - v / 255 - k) / (1 - k)) * 100) / 100); return { c: f(r), m: f(g), y: f(b), k: Math.round(k * 100) / 100 } }
 export const rgbOfHsl = (h: number, s: number, l: number): Rgb => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)] }
-/** The eight UUID versions are eight dimensions. Two versions a channel: 1 and 5 cyan, 2 and 6 magenta, 3 and 7 yellow, 4 and 8 black.
- *  The odd pairs are full and the even pairs are empty, which is the coil's CMYK. Their sum is 36, and 432 divides 36, so the a432 key opens it. */
-export const resonance = (key: number = KEY) => {
-  const versions = [1, 2, 3, 4, 5, 6, 7, 8] as const
-  const inks = ['c', 'm', 'y', 'k'] as const
-  const dimensions = versions.map((version) => ({ version, ink: inks[(version - 1) % 4]! }))
-  const channels = inks.map((ink) => { const held = versions.filter((v) => inks[(v - 1) % 4] === ink); return { ink, versions: [...held], value: held.every((v) => v % 2 === 1) ? 1 as const : 0 as const } })
-  const sum = versions.reduce((n, v) => n + v, 0)
-  const unlocked = key === KEY && KEY % sum === 0
-  const cmyk = unlocked ? { c: channels[0]!.value, m: channels[1]!.value, y: channels[2]!.value, k: channels[3]!.value } : null
-  const angle = unlocked ? hue(KEY) + KEY / sum * 4 : null
-  return { key, dimensions: dimensions.length, versions: [...versions], channels, sum, quotient: KEY / sum, unlocked, cmyk, hue: angle, theorem: 'textbook_coil_green' as const, says: unlocked ? proseFill(PROSE.quantumProcessingUnitTheme_s1, key, sum) : proseFill(PROSE.quantumProcessingUnitTheme_s2, key) }
-}
 export const coilColour = (key: number = KEY) => {
   const coin = hue(key), coil = coin + key / 9
   const rgb = rgbOfHsl(coil, 1, 0.5), cmyk = cmykOfRgb(rgb)

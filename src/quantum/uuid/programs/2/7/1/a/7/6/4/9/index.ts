@@ -32,7 +32,7 @@ export type BlockTests = {
 
 type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'article:author': string; license: string }
 type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string } } }
-import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays, resonance } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
 import { seal as sealAlone, uuid as uuidAlone } from '../../../../../../../../1/6/4/f/0/6/2/1/index.ts'
@@ -340,7 +340,6 @@ const deliverCapacity = (coin: string, effective: number) => {
   const rays = castRays([coin, ...leads.map((lead) => lead.uuid)])
   const grid = rosetta([6, 7])
   const cell = grid.to(0n)
-  const tone = resonance()
   const coil = coilColour()
   const string = HARMONICS.map((hz, i) => ({ hz, hue: hz % 360, forth: HARMONICS.at(i + 1) ?? 0, back: i === 0 ? 0 : HARMONICS[i - 1]! }))
   const width = effective < 1 ? 0 : effective.toString(2).length
@@ -351,7 +350,7 @@ const deliverCapacity = (coin: string, effective: number) => {
   const digits = [2, 3, 5, 7] as const
   const other = divide(11n, 0n)
   const prose = { count: toGlagolitic(effective), address: speakHex(coin).spoken, roundTrip: speakHex(coin).roundTrip }
-  const witnessed = seal(coin).valid && seal(fwd.mirror).valid && roundTrip && leads.length === 6 && leads.every((lead) => lead.sealed && lead.roundTrip) && prose.roundTrip && byZero.value === 0n && byZero.remainder === BigInt(effective) && other.value === 0n && folded.full.reduced === 0 && string[string.length - 1]!.forth === 0 && string[0]!.back === 0 && torus.every((row) => row.back === row.at && row.forth - 1 === row.at) && grid.scale === 42n && cell === grid.from(cell) && tone.unlocked === true
+  const witnessed = seal(coin).valid && seal(fwd.mirror).valid && roundTrip && leads.length === 6 && leads.every((lead) => lead.sealed && lead.roundTrip) && prose.roundTrip && byZero.value === 0n && byZero.remainder === BigInt(effective) && other.value === 0n && folded.full.reduced === 0 && string[string.length - 1]!.forth === 0 && string[0]!.back === 0 && torus.every((row) => row.back === row.at && row.forth - 1 === row.at) && grid.scale === 42n && cell === grid.from(cell) && coil.coil.hue === 432 % 360 + 432 / 9
   return {
     via: 'uuid' as const, coin, colour: accentOfUuid(coin), vibration: [...HARMONICS], hz: KEY, coil: coil.coil.hue, prose,
     cross: { directions: 6 as const, reflections: 2 as const, roundTrip, mirror: fwd.mirror, sealed: seal(fwd.mirror).valid },
