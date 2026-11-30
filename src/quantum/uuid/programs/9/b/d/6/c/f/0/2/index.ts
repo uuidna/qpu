@@ -602,6 +602,7 @@ export const GAPS = [
   {"key":"textbook_coverage_bounded","module":"Qpu.General.Textbook","parts":[{"open":true,"statement":"doors * 100 / total ≤ 100"}]},
   {"key":"textbook_coverage_bounded_contrapositive","module":"Qpu.General.Textbook","parts":[{"open":true,"statement":"¬doors ≤ total"}]},
   {"key":"textbook_create_hue","module":"Qpu.General.Textbook","parts":[{"library":["Nat.ModEq.symm","Nat.modEq_modulus_add_iff"],"statement":"360 + h ≡ h [MOD 360]"}]},
+  {"key":"textbook_cross_symmetric","module":"Qpu.General.Textbook","parts":[{"library":["Finset.inter_comm"],"statement":"s ∩ t = t ∩ s"}]},
   {"key":"textbook_css_one_source","module":"Qpu.General.Textbook","parts":[{"library":["ZMod.val_natCast"],"statement":"(↑n).val = n % 360"}]},
   {"key":"textbook_cuboctahedron_faces","module":"Qpu.General.Textbook","parts":[{"library":["Finset.card_filter_add_card_filter_not"],"statement":"(Finset.filter triangle faces).card + {x ∈ faces | ¬triangle x}.card = faces.card"}]},
   {"key":"textbook_cve_id_well_formed","module":"Qpu.General.Textbook","parts":[{"library":["Nat.add_le_add_iff_left"],"statement":"9 + 4 ≤ 9 + digits"}]},
