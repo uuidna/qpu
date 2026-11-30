@@ -8,7 +8,7 @@ alwaysApply: true
 Lessons encoded from verified runs on this repository:
 
 ## 1. Lean is the single author
-- Never hand-edit generated files (`wrangler.jsonc`, `README.md`, `src/quantum/README.md`, `src/quantum/CATALOGUE.md`, `.zenodo.json`, `*-index.ts`, `docs/public/mcp.json`, `.agents/skills/*`). Edit Lean (`lean/Qpu/General/Config.lean`, `lean/Qpu/General/Iso.lean`, `lean/tools/*.lean`) and run `lake run index` / `machine-run.ts settle`.
+- Never hand-edit generated files (`wrangler.jsonc`, `README.md`, `src/quantum/README.md`, `src/quantum/CATALOGUE.md`, `.zenodo.json`, `*-index.ts`, `.agents/skills/*`). Edit Lean (`lean/Qpu/General/Config.lean`, `lean/Qpu/General/Iso.lean`, `lean/tools/*.lean`) and run `lake run index` / `machine-run.ts settle`.
 - Every new `List` definition in `Qpu.General.Config` carries the verbatim `List.cons` docstring and a matching `_eq_cons` theorem in `lean/Qpu/General/Meaning.lean` so `Gate.lean` stays at zero new violations.
 - Import every new `lean/Qpu/**/*.lean` module in `lean/Qpu.lean`, and register every new `lean/tools/*.lean` generator in both `rendered` and `leanTools` in `lakefile.lean`.
 

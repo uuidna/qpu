@@ -756,6 +756,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
-  else if (action) { const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
+  // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag
+  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
   else console.log(proseFill(PROSE.quantumProcessingMachineRun_s4, MACHINE_RUNNER, MACHINE_ACTIONS.map((a) => a.id).join(' | ')))
 }

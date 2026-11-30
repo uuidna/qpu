@@ -268,7 +268,7 @@ export default defineConfig({
       repository: { url: REPOSITORY, source: 'github' },
       icons: [{ src: `${HOST}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }],
       remotes: [{ type: 'streamable-http', url: MCP, supportedProtocolVersions: [...SUPPORTED_PROTOCOL_VERSIONS] }],
-      _meta: { 'com.uuidna/x402': { x402Version: 2, free: Object.keys(TENANTS), catalogue: `${HOST}/mcp.json` } },
+      _meta: { 'com.uuidna/x402': { x402Version: 2, free: Object.keys(TENANTS), catalogue: MCP } },
     }
     out('api/mcp/server-card', `${JSON.stringify(card, null, 2)}\n`)
     out('.well-known/ai-catalog.json', `${JSON.stringify({
@@ -317,7 +317,6 @@ export default defineConfig({
       `- [Endpoint](${MCP}): ${proseFill(PROSE.siteVitepressConfig_endpoint, SUPPORTED_PROTOCOL_VERSIONS.join(', '), HOSTS)}`,
       `- [Server Card](${MCP}/server-card): MCP Server Card (SEP-2127), application/mcp-server-card+json`,
       `- [AI Catalog](${HOST}/.well-known/ai-catalog.json): domain-level discovery of the server card`,
-      `- [Tool catalogue](${HOST}/mcp.json): every tool with its input schema, as tools/list answers`,
       `- Connect: add a remote (Streamable HTTP) MCP server with the URL ${MCP} in any MCP client, e.g. \`claude mcp add --transport http qpu ${MCP}\``, '',
       ...[...sections].flatMap(([section, list]) => [`## ${section}`, '', ...list.map(([, p]) => `- [${p.title}](${p.url}): ${p.description}`), '']),
       '## Cite', '', `- [${AUTHOR.name}](${ORCID}): ${proseFill(PROSE.siteVitepressConfig_citeAuthor, AUTHOR.name, AUTHOR.identifier.value)}`, `- [${SOFTWARE.name}](${SOFTWARE.sameAs}): ${proseFill(PROSE.siteVitepressConfig_citeWork, UNIT_CONCEPT_DOI)}`,
@@ -342,7 +341,6 @@ export default defineConfig({
       { text: 'Prose', link: '/prose/' },
       { text: PROSE.siteVitepressConfig_possibilities, link: '/vitepress' },
       { text: 'MCP', items: [
-        { text: 'Catalogue (JSON)', link: '/mcp.json', target: '_blank' },
         { text: 'Live endpoint /api/mcp', link: '/api/mcp', target: '_blank' },
         { text: 'Server Card', link: '/api/mcp/server-card', target: '_blank' },
         { text: 'llms.txt', link: '/llms.txt', target: '_blank' },

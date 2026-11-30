@@ -3162,7 +3162,6 @@ const SENTENCES = {
   scriptsQueueLegacyLeads_s2: "⟦0⟧ is not an admin: name one with LEGACY_ADMIN_EMAIL",
   scriptsSite_proofs1: "The theorems below are stated in Lean 4 and were accepted by its kernel, each with the axioms it rests on; the page carries them as schema.org microdata an MCP client reads.",
   scriptsSite_s2: "description: \"The QPU pages and MCP catalogue, written by Lean and served beside /api/mcp\"",
-  scriptsSite_says1: "what tools/list answers, served statically; a static site answers no tools/call",
   scriptsStdio_action: "The action, one of the allow-list's ids: status, log, ahead and diff read; read takes files, search takes pattern (a regular expression), patch takes patch (a unified diff), lean takes file; build, check, index and gaps run lake; stage takes files, commit takes a message and may take files, push takes confirm.",
   scriptsStdio_confirm: "true when the person asked for this push or other confirmed action themselves.",
   scriptsStdio_files: "The paths to read, to stage, or the only paths to commit, each relative to the repository root.",

@@ -69,7 +69,7 @@ test('the pipeline writes the receipt then the manifest itself, stages every cop
   assert.deepEqual([doi.args, site.args], [['scripts/doiRecord.ts'], ['scripts/site.ts']])
   assert.ok(outputs.wave < doi.wave && doi.wave < site.wave && tests.every((t) => site.wave < t.wave))
   const repository = readFileSync('src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts', 'utf8')
-  for (const copy of ['README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', 'docs/public/mcp.json']) assert.ok(repository.includes(`'${copy}'`), copy)
+  for (const copy of ['README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts']) assert.ok(repository.includes(`'${copy}'`), copy)
   const runner = readFileSync('src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts', 'utf8')
   assert.match(runner, /const ok = \(await answers\(\)\) \|\| \(await serveLocally\(url, cwd, answers\)\)/)
 })
