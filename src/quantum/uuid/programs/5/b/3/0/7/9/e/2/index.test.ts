@@ -3,18 +3,25 @@ import assert from 'node:assert/strict'
 import { handle, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { ANSWERS } from '../../../../../../../../f/e/e/2/8/4/4/7/index.ts'
+import { answerProofFault } from './index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the MCP surface audits itself through tools/call and every check passes. */
 test('the MCP surface audits itself through tools/call and every check passes', () => {
-  // one audit run: it replays every example and checks each against its documented expectation, so no other test
-  // of this file replays them again
-  const r = call('audit', {})
+  // one audit run: it replays every example and checks each against its documented expectation and, for an idempotent tool, against the
+  // answer outputs:gen sealed in its own process, so no other test replays them again
+  const known = Object.fromEntries(Object.entries(ANSWERS).map(([id, d]) => [`answer:${id}`, d])), r = call('audit', { known })
   assert.ok('result' in r)
   const a = (r.result as { structuredContent: { total: number; failed: number; checks: { id: string; passed: boolean; evidence: string }[] } }).structuredContent
   const failing = a.checks.filter((c) => !c.passed).map((c) => `${c.id}: ${c.evidence}`)
   assert.deepEqual(failing, [])
   assert.ok(a.total >= 3 * EXAMPLES.length - 1)
   assert.equal(a.failed, 0)
+  assert.equal(a.checks.filter((c) => c.id.startsWith('idempotent:')).length, Object.keys(ANSWERS).filter((id) => EXAMPLES.find((e) => e.id === id)?.tool !== 'audit').length)
+  // every answer carries its proof, whole enough to rebuild it through the Quantum OS: the audit decides it on its replay of each example, and
+  // the audit's own answer is decided here
+  assert.equal(a.checks.filter((c) => c.id.startsWith('proof:')).length, EXAMPLES.filter((e) => e.tool !== 'audit').length)
+  assert.equal(answerProofFault('audit', { known }, r.result as never, (id, content) => (call('verify', { uuid: id, content }).result?.structuredContent as { valid?: boolean } | undefined)?.valid === true), null)
   // the audit's own example reads the same run
   assert.equal(EXAMPLES.find((e) => e.id === 'audit-self')!.expect(a), null)
 })

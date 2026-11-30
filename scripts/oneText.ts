@@ -7,6 +7,7 @@
 // no sentence is written here or filled in from a template. The text itself is one more receipt, the address of its Markdown, which
 // verify { uuid, content } decides over MCP.
 import { readFileSync, statfsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import * as os from 'node:os'
 const started = performance.now()
@@ -446,6 +447,8 @@ const facts = {
   processUserMicros: spent.userCPUTime, processSystemMicros: spent.systemCPUTime, maxRssKb: spent.maxRSS, pageFaults: spent.majorPageFault + spent.minorPageFault, fsReads: spent.fsRead, fsWrites: spent.fsWrite, contextSwitches: spent.voluntaryContextSwitches + spent.involuntaryContextSwitches,
   challenges: challengeItems.map((i) => handleOf(i.address)), isoHardwareTerms: physicalEvidence().terms.map((t) => `${t.clause} ${t.name}`), quantumBehaviour: physicalEvidence().quantumBehaviour,
   buildMs: Math.round(performance.now() - started), at: issued,
+  // the commit the build stood on, so each receipt it issues names the process record that made it
+  head: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(),
 }
 const [deviceItem] = await sealAll([receiptText('hardware', facts)])
 /** The device as a schema.org Product, sealed like every receipt, and its readings. */

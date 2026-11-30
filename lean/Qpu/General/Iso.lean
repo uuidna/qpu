@@ -200,6 +200,10 @@ theorem security_controls : 37 + 8 + 14 + 34 = 93 := by decide
 /-- ISO 9001:2015: of its 10 clauses the first 3 set no requirement, so 7 clauses carry the requirements. -/
 theorem quality_clauses : 10 - 3 = 7 := by decide
 
+/-- ISO/IEC Guide 98-3:2008, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, a rectangular distribution whose
+variance (δ/2)²/3 is δ²/2²/3 by `div_pow`, that is δ²/12, so its standard uncertainty is δ/(2√3). -/
+theorem gum_rectangular (δ : ℚ) : (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3 := by rw [div_pow]
+
 /-- ISO 20022: a message is named by four letters for its business area, three digits for the message, three for the
     variant and two for the version, as in `pacs.008.001.08`: twelve characters between the dots. -/
 theorem message_identifier : 4 + 3 + 3 + 2 = 12 ∧ "pacs.008.001.08".length = 12 + 3 := by decide
@@ -366,10 +370,20 @@ def standards : List Standard :=
   , ⟨"ISO/IEC/IEEE 42010:2022", some ``architecture_view_correspondences⟩
   , ⟨"ISO/IEC 25010:2023", some ``quality_characteristics⟩
   , ⟨"ISO/IEC 25051:2014", some ``rusp_quality_verdicts⟩
-  , ⟨"ISO/IEC 27001:2022", some ``security_controls⟩ ]
+  , ⟨"ISO/IEC 27001:2022", some ``security_controls⟩
+  -- the standards a receipt of physical evidence answers to: the digest (SHA-256 is one of 10118-3's dedicated hash-functions) and the
+  -- signature (ML-DSA, a signature with appendix) that make it integral and attributable, the uncertainty its measurement carries, and the
+  -- three a third party answers for, owed as leads: the time-stamp, the laboratory's calibration and the body that attests it
+  , ⟨"ISO/IEC 10118-3:2018", some ``textbook_sha256_fips_180_4⟩
+  , ⟨"ISO/IEC 14888-1:2008", some ``textbook_ml_dsa_fips_204⟩
+  , ⟨"ISO/IEC 18014-1:2008", none⟩
+  , ⟨"ISO/IEC 17025:2017", none⟩
+  , ⟨"ISO/IEC Guide 98-3:2008", some ``gum_rectangular⟩
+  , ⟨"ISO/IEC 17065:2012", none⟩ ]
 
-/-- The register names thirty standards, and all thirty of them have a witness. -/
+/-- The register names thirty-six standards, thirty-three of them with a witness: the time-stamp, calibration and attestation a third party
+answers for have none, and each is owed as an open lead. -/
 theorem standards_count :
-    standards.length = 30 ∧ (standards.filter (·.witness.isSome)).length = 30 := by decide
+    standards.length = 36 ∧ (standards.filter (·.witness.isSome)).length = 33 := by decide
 
 end Iso

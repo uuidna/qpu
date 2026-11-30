@@ -30,6 +30,9 @@ import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
 import { gateVerified } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
+import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 
 /** The theorems the one passable way rests on, and what the literature and the hosts say of them: each one's claim as the sealed OpenAlex search
@@ -175,11 +178,73 @@ const planSteps = (steps: readonly { name: string; key: string | null; outputs?:
   return { plan, run, reuse, steps: steps.length, says: proseFill(PROSE.quantumProcessingToolboxesRepository_says16, run.length, steps.length, reuse.length), theorem: 'textbook_hook_steps_monotone' }
 }
 export const GENERATED_FILES = TABLES.GENERATED_FILES
+/** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept
+ *  by the author outside the tree, so a signature that verifies under it was made by whoever holds that seed. */
+export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: 'ML-DSA-44'; fips: 204; key: string }
+/** The device readings a receipt records as its measurements, each with the resolution it is shown to. */
+const RECEIPT_READINGS = TABLES.RECEIPT_READINGS as readonly { fact: string; quantity: string; unit: string; resolution: number; method: string }[]
+/** The elements a third party answers for, each owed by the lead the docket holds for it while no receipt can carry it. */
+const RECEIPT_OWED = TABLES.RECEIPT_OWED as Readonly<Record<string, string>>
+type Receipt = Record<string, unknown>
+const field = (r: Receipt, name: string): unknown => r[name] ?? (Array.isArray(r.identifier) ? (r.identifier as { name?: string; value?: unknown }[]).find((p) => p?.name === name)?.value : undefined)
+const named = (x: unknown, keys: readonly string[]) => isObj(x) && keys.every((k) => typeof (x as Receipt)[k] === 'string' && ((x as Receipt)[k] as string).length > 0)
+const measured = (r: Receipt) => Array.isArray(r.measurement) && r.measurement.length > 0 ? (r.measurement as Receipt[]) : null
+const fromHex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (b) => parseInt(b, 16))
+const toHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+/** What a receipt's signature signs: its identifier and its digest, on one line. */
+export const receiptMessage = (r: Receipt): string => `${String(field(r, 'uuid'))} ${String(field(r, 'sha256'))}`
+/** A receipt signed with the seed, deterministically (no extra entropy), so the same seed signs the same receipt alike on every machine;
+ *  a seed whose public key is not the signer's is refused, never used. */
+export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
+  const k = ml_dsa44.keygen(fromHex(seed))
+  if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
+  const message = receiptMessage(r)
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(ml_dsa44.sign(new TextEncoder().encode(message), k.secretKey, { extraEntropy: false })) }
+}
+/** Whether a receipt's signature is the signer's over this receipt's identifier and digest. */
+export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
+  const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
+  if (!isObj(s) || s.algorithm !== RECEIPT_SIGNER.algorithm || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
+  try { return ml_dsa44.verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer)) } catch { return false }
+}
+/** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
+ *  (Iso.gum_rectangular), to four significant digits. */
+export const resolutionUncertainty = (delta: number): number => Number((delta / (2 * Math.sqrt(3))).toPrecision(4))
+/** A device's readings as the measurements of a receipt it issued: each quantity, value and unit, the instrument and method that read it,
+ *  and its standard uncertainty from its resolution; a reading the device did not record is left out. */
+export const measureDevice = (device: { uuid: string; facts: Readonly<Record<string, unknown>> }) =>
+  RECEIPT_READINGS.filter((r) => typeof device.facts[r.fact] === 'number').map((r) => ({ quantity: r.quantity, value: device.facts[r.fact] as number, unit: r.unit, uncertainty: resolutionUncertainty(r.resolution), method: r.method, instrument: device.uuid }))
+/** The lead owed for an element no receipt carries, while the docket holds it unserved; null when the element is not owed. */
+export const owedLead = (element: string): string | null => { const id = RECEIPT_OWED[element]; return id && LEAD_ROWS.some((l) => l.id === id && l.status !== 'served') ? id : null }
+/** What ISO asks of a receipt that is physical evidence, each element by the standard that asks it: the identifier and the digest that name it,
+ *  the signature and the time-stamp token that make it attributable and fixed in time, the measurement of the device with the uncertainty it
+ *  carries and the accredited calibration it is traceable to, the accredited body that attests it, and the controlled process that recorded it. */
+export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; holds: (r: Receipt, signer: string) => boolean }[] = [
+  { element: 'identifier', standard: ISO.iso9834_8, holds: (r) => typeof field(r, 'uuid') === 'string' },
+  { element: 'digest', standard: ISO.iso10118_3, holds: (r) => /^[0-9a-f]{64}$/.test(String(field(r, 'sha256') ?? '')) },
+  { element: 'signature', standard: ISO.iso14888_1, holds: (r, signer) => receiptSigned(r, signer) },
+  { element: 'time-stamp token', standard: ISO.iso18014_1, holds: (r) => named(r.timestamp, ['authority', 'token']) },
+  { element: 'measurement', standard: ISO.iso17025, holds: (r) => measured(r)?.every((m) => typeof m.quantity === 'string' && typeof m.value === 'number' && typeof m.unit === 'string') ?? false },
+  { element: 'uncertainty', standard: ISO.iso98_3, holds: (r) => measured(r)?.every((m) => typeof m.uncertainty === 'number' && m.uncertainty > 0) ?? false },
+  { element: 'calibration', standard: ISO.iso17025, holds: (r) => named(r.calibration, ['laboratory', 'accreditation', 'certificate']) },
+  { element: 'attestation', standard: ISO.iso17065, holds: (r) => named(r.attestation, ['body', 'accreditation', 'certificate']) },
+  { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']) },
+]
+/** Every receipt the tree holds, by the name a violation reports it under. */
+export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
+/** Each receipt held against every element ISO asks of physical evidence: an element holds when the receipt carries it, or, for one a third
+ *  party answers for, while its lead is owed; the gate holds only when no receipt lacks one, and names each that is lacking. */
+export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.key) => {
+  const owed = [...new Set(receipts.flatMap(({ receipt }) => RECEIPT_ELEMENTS.filter((e) => !e.holds(receipt, signer)).map((e) => owedLead(e.element)).filter((l): l is string => l !== null)))]
+  const violations = receipts.flatMap(({ name, receipt }) => RECEIPT_ELEMENTS.filter((e) => !e.holds(receipt, signer) && owedLead(e.element) === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, name, e.element, e.standard)))
+  return { holds: violations.length === 0, receipts: receipts.length, elements: RECEIPT_ELEMENTS.length, owed, violations, evidence: violations.length ? violations.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_receiptsWhole, receipts.length, RECEIPT_ELEMENTS.length, owed.join(', ') || '—') }
+}
 /** The standard whose process every gate runs, with the theorem that witnesses it. */
 const ISO_QUALITY = ISO_STANDARDS.find((s) => s.reference === ISO.iso9001)!
 export const WORKFLOW_RULES: readonly { rule: string; theorem: string; first?: true; appliesTo: readonly WorkflowName[]; says: string; decide: (f: WorkflowFacts) => { holds: boolean | null; evidence: string } }[] = [
   // first, and decided before any step runs: the one text states only theorems Lean holds that both the NIST door and the CERN door name
   { rule: 'verified', theorem: 'textbook_physical_evidence', first: true, appliesTo: WORKFLOWS, says: PROSE.quantumProcessingToolboxesRepository_verified, decide: () => { const g = gateVerified(); return { holds: g.holds, evidence: g.evidence } } },
+  { rule: 'receipted', theorem: 'textbook_physical_evidence', appliesTo: ['pre-commit', 'pre-push'], says: PROSE.quantumProcessingToolboxesRepository_receipted, decide: () => { const g = gateReceipts(); return { holds: g.holds, evidence: g.evidence } } },
   { rule: 'green', theorem: 'textbook_commit_green', appliesTo: ['pre-commit', 'pre-push', 'ci', 'pre-deploy'], says: PROSE.quantumProcessingToolboxesRepository_says17, decide: (f) => { if (!f.receipt?.steps) return { holds: null, evidence: 'no receipt' }; const steps = Object.values(Object.fromEntries(f.receipt.steps.map((s) => [s.name, s]))), red = steps.filter((s) => s.status === 'red').map((s) => s.name), uncovered = steps.filter((s) => s.status === 'skipped' && Array.isArray(s.covered) && s.covered.length === 0).map((s) => s.name); return { holds: red.length === 0 && uncovered.length === 0, evidence: red.length || uncovered.length ? [red.length ? `red: ${red.join(', ')}` : '', uncovered.length ? proseFill(PROSE.quantumProcessingMachineRun_uncoveredSteps, uncovered.join(', ')) : ''].filter(Boolean).join('; ') : proseFill(PROSE.quantumProcessingMachineRun_greenCovered, steps.filter((s) => s.status === 'green').length, steps.filter((s) => s.status === 'skipped').length) } } },
   { rule: 'decoded', theorem: 'textbook_majority_of_three', appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says18, decide: (f) => { const e = f.e2e; if (!e || typeof e.uncorrectable !== 'number') return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence19 }; return { holds: e.uncorrectable === 0, evidence: `agree ${e.agree ?? '?'}, erased ${e.erased ?? '?'}, uncorrectable ${e.uncorrectable}` } } },
   { rule: 'packaged', theorem: 'textbook_coverage_bounded', appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says20, decide: (f) => { if (!f.npm) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence21 }; const g = gateNpmRelease(f.npm); return { holds: g.tag && g.push, evidence: g.says } } },

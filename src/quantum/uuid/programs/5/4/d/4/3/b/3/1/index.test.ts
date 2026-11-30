@@ -2,7 +2,6 @@
 // refused by name, annotations that say what a second call answers, leads in pages, one count of tools, one shape of refusal, plain JSON.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { call, handle } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -10,6 +9,9 @@ import { callEnvelope, listEnvelope } from '../../../../../../../../d/e/7/d/b/7/
 import { jsonKind } from '../../../../../../../../2/f/b/0/0/f/c/e/index.ts'
 import { readJson } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { ANSWERS } from '../../../../../../../../f/e/e/2/8/4/4/7/index.ts'
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { answerProofFault } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { ALTERNATIVES, BOUND_TOOLS, ERROR_KINDS, NOT_IDEMPOTENT, codeOfThrown, findAmbiguity } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
@@ -49,10 +51,8 @@ test('tools/list alone is readable: every description is a whole sentence, every
   assert.ok(detailed.filter((t) => Object.keys(t.outputSchema!.properties ?? {}).length > 0).length >= 45)
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: the output schemas and input examples are the ones the worked examples witness today, and every example's answer has only stated types. */
-test('the output schemas and input examples are the ones the worked examples witness today, and every example\'s answer has only stated types', () => {
-  const written = call('textbook', { scripts: { outputs: true } }).result!.structuredContent as { path: string; text: string }
-  assert.equal(readFileSync(written.path, 'utf8'), written.text, 'run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook \'{"scripts":{"outputs":true}}\' --write')
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: an example's answer has only the types the output schema states; the schemas are outputs:gen's own output, written by the step and staged by the hook. */
+test('an example\'s answer has only the types the output schema states; the schemas are outputs:gen\'s own output, written by the step and staged by the hook', () => {
   const e = EXAMPLES.find((x) => x.id === 'seal-merkle') ?? EXAMPLES.find((x) => x.tool === 'seal')!, s = call(e.tool, e.arguments).result!.structuredContent as Record<string, unknown>
   const stated = detailed.find((t) => t.name === e.tool)!.outputSchema!.properties!
   for (const [k, v] of Object.entries(s)) { const t = [stated[k]?.type].flat(); assert.ok(t.includes(jsonKind(v)) || (jsonKind(v) === 'integer' && t.includes('number')), `${e.tool}.${k}: ${jsonKind(v)} not in ${t}`) }
@@ -81,12 +81,14 @@ test('alternatives named together are refused by name, an input beside an altern
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a tool annotated idempotent answers the same in another process, and the tools that do not are annotated so with the reason. */
 test('a tool annotated idempotent answers the same in another process, and the tools that do not are annotated so with the reason', () => {
-  const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v ?? null)).digest('hex').slice(0, 16)
-  const here = Object.fromEntries(EXAMPLES.map((e) => [e.id, digest(call(e.tool, e.arguments).result?.structuredContent)]))
-  const script = `const { call } = await import('./src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'), { EXAMPLES } = await import('./src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'), { createHash } = await import('node:crypto'); console.log(JSON.stringify(Object.fromEntries(EXAMPLES.map((e) => [e.id, createHash('sha256').update(JSON.stringify(call(e.tool, e.arguments).result?.structuredContent ?? null)).digest('hex').slice(0, 16)]))))`
-  const there = JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout) as Record<string, string>
-  const differing = [...new Set(EXAMPLES.filter((e) => here[e.id] !== there[e.id]).map((e) => e.tool))]
-  assert.deepEqual(differing.filter((tool) => !(tool in NOT_IDEMPOTENT)), [])
+  // every answer is computed once, by outputs:gen in its own process, and sealed in ANSWERS; the audit compares its own answer with each
+  // (idempotent:<example>), so here only the audit's examples the audit does not replay itself are asked again, the whole-surface ones aside
+  const idempotent = EXAMPLES.filter((e) => !(e.tool in NOT_IDEMPOTENT))
+  assert.deepEqual(Object.keys(ANSWERS).sort(), [...new Set(idempotent.map((e) => e.id))].sort())
+  const own = idempotent.filter((e) => e.tool === 'audit' && Object.keys(e.arguments).length > 0 && !('shard' in e.arguments))
+  const verify = (id: string, content: string) => (call('verify', { uuid: id, content }).result?.structuredContent as { valid?: boolean } | undefined)?.valid === true
+  // and their proofs, which the audit's replay does not reach either
+  assert.deepEqual(own.flatMap((e) => { const r = call(e.tool, e.arguments).result, fault = answerProofFault(e.tool, e.arguments, r, verify); return uuid(JSON.stringify(r?.structuredContent ?? null)) !== ANSWERS[e.id] || fault !== null ? [`${e.id}: ${fault ?? 'answers otherwise'}`] : [] }), [])
   for (const t of kernel) assert.deepEqual([t.annotations?.idempotentHint, t._meta?.state?.idempotent, t._meta?.state?.writes, t.annotations?.readOnlyHint], [!(t.name in NOT_IDEMPOTENT), !(t.name in NOT_IDEMPOTENT), false, true], t.name)
   // the one tool that writes says so
   const send = MESSAGING_TOOLS.find((t) => t.name === 'send')!
@@ -142,23 +144,3 @@ test('one count of tools everywhere, one version, and a client that accepts JSON
   assert.deepEqual([stream.headers.get('content-type'), refused.isError, refused.structuredContent.code, refused.structuredContent.kind], ['text/event-stream', true, 'ambiguous_arguments', 'validation'])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: every answer carries its proof, whole enough to rebuild it through the Quantum OS: the call that replays it, the SHA-256 of its canonical text, the register read from the register, and how it is rebuilt, by replay or, for a tool declared not idempotent, by the state it observed. */
-test('every answer carries its proof, whole enough to rebuild it through the Quantum OS: the call that replays it, the SHA-256 of its canonical text, the register read from the register, and how it is rebuilt, by replay or, for a tool declared not idempotent, by the state it observed', async () => {
-  const { canonicalText } = await import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts')
-  const { quantumCapacity } = await import('../../../../../../../../0/8/7/0/6/d/2/8/index.ts')
-  const register = quantumCapacity().register
-  type Proof = { rebuild: { by: string; because?: string; observed?: object }; recompute: { method: string; name: string; arguments: unknown }; answer: { address: string; handle: string; sha256: string }; theorems: string[]; register: { qubits: number; hexbit: number; parts: { qubits: number }[] } }
-  for (const e of EXAMPLES) {
-    const r = call(e.tool, e.arguments).result as { structuredContent?: unknown; _meta?: { proof?: Proof } } | undefined
-    const p = r?._meta?.proof
-    assert.ok(p, `${e.id}: no proof`)
-    assert.deepEqual([p!.recompute.method, p!.recompute.name, p!.recompute.arguments], ['tools/call', e.tool, e.arguments], `${e.id}: the replay is the call`)
-    assert.equal(p!.answer.sha256, createHash('sha256').update(canonicalText(r!.structuredContent)).digest('hex'), `${e.id}: the digest is the answer's`)
-    // the gate is the tool: the receipt verifies through the QPU's own verify door, content and all, as any holder of the answer checks it
-    assert.equal((call('verify', { uuid: p!.answer.address, content: canonicalText(r!.structuredContent) }).result?.structuredContent as { valid?: boolean } | undefined)?.valid, true, `${e.id}: the receipt verifies through verify { uuid, content }`)
-    assert.equal(p!.answer.handle, p!.answer.address.slice(0, p!.answer.handle.length), e.id)
-    assert.deepEqual([p!.register.qubits, p!.register.hexbit, p!.register.parts.reduce((n, x) => n + x.qubits, 0)], [register.free, register.hexbit, register.qubits], `${e.id}: the register is the register's`)
-    assert.equal(p!.rebuild.by, e.tool in NOT_IDEMPOTENT ? 'observation' : 'replay', e.id)
-    if (p!.rebuild.by === 'observation') assert.ok(p!.rebuild.because && p!.rebuild.observed, e.id)
-  }
-})

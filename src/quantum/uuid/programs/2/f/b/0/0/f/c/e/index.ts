@@ -14,6 +14,7 @@ type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
+import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -468,10 +469,12 @@ const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown
 export const jsonKind = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'number' ? (Number.isInteger(v) ? 'integer' : 'number') : typeof v)
 
 const outputs = (ctx: StatusContext) => {
-  const seen: Record<string, { examples: number; keys: Record<string, Set<string>> }> = {}, inputs: Record<string, Record<string, unknown>> = {}
+  const seen: Record<string, { examples: number; keys: Record<string, Set<string>> }> = {}, inputs: Record<string, Record<string, unknown>> = {}, answers: Record<string, string> = {}
   for (const e of ctx.examples) {
     if (!e.tool) continue
     const s = ctx.call(e.tool, e.arguments as Record<string, unknown>) as unknown
+    // the one replay: an idempotent tool's answer sealed by its address, so the audit's process compares its own answer with it
+    if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = uuid(JSON.stringify(s ?? null))
     if (s !== null && typeof s === 'object' && !Array.isArray(s)) { const row = (seen[e.tool] ??= { examples: 0, keys: {} }); row.examples += 1; for (const [k, v] of Object.entries(s)) if (v !== undefined) (row.keys[k] ??= new Set()).add(jsonKind(v)) }
     for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) { const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue; const held = (inputs[e.tool] ??= {}); if (!(k in held) || text.length < JSON.stringify(held[k]).length) held[k] = v }
   }
@@ -484,7 +487,9 @@ const outputs = (ctx: StatusContext) => {
     PROSE.quantumProcessingScriptDoors_outputsDoc,
     `export const OUTPUTS: Readonly<Record<string, { examples: number; properties: Record<string, { type: string | string[] }> }>> = ${JSON.stringify(OUTPUTS)}`,
     PROSE.quantumProcessingScriptDoors_inputsDoc,
-    `export const INPUT_EXAMPLES: Readonly<Record<string, Record<string, unknown>>> = ${JSON.stringify(INPUT_EXAMPLES)}`, ''].join('\n')
+    `export const INPUT_EXAMPLES: Readonly<Record<string, Record<string, unknown>>> = ${JSON.stringify(INPUT_EXAMPLES)}`,
+    PROSE.quantumProcessingScriptDoors_answersDoc,
+    `export const ANSWERS: Readonly<Record<string, string>> = ${JSON.stringify(sorted(answers))}`, ''].join('\n')
   return { phase: 'scripts-outputs' as const, path: 'src/quantum/uuid/programs/f/e/e/2/8/4/4/7/index.ts', text, tools: Object.keys(OUTPUTS).length, keys: Object.values(OUTPUTS).reduce((n, o) => n + Object.keys(o.properties).length, 0), inputs: Object.values(INPUT_EXAMPLES).reduce((n, o) => n + Object.keys(o).length, 0) }
 }
 

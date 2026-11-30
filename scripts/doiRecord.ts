@@ -4,22 +4,42 @@
 // Each copy ends with the hardware receipt of the build that wrote it, which differs from machine to machine. With --check nothing is
 // written and nothing is ignored: every copy is rendered again with the committed device receipt and must equal the committed copy byte for
 // byte, and the device receipt must verify by its own seal, so the public reads a build every part of which is recomputed or verified.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { homedir } from 'node:os'
 import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { TOOLBOXES } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
-import { RECEIPT_DEVICE } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
+import { measureDevice, receiptSigned, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+import { receiptBody } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import type { Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
 
 // the literature OpenAlex matched to the theorems, each work once, from the committed claims search
 const literature = [...new Map(CLAIMS.flatMap((c) => c.candidates).filter((w) => w.doi).map((w) => [w.doi, w] as const)).values()].sort((a, b) => a.doi.localeCompare(b.doi))
 
+// the seed of the receipt signer's key, kept by the author outside the tree: a machine that holds it signs every receipt, one that does not
+// carries the signatures already committed, each verified under the pinned key, so a check reproduces the copies without the seed
+const seedFile = process.env.QPU_RECEIPT_SEED_FILE ?? join(homedir(), '.qpu', 'receipt-signing.seed')
+const seed = existsSync(seedFile) ? readFileSync(seedFile, 'utf8').trim() : null
+const committedSignatures = [RECEIPT, ...RECEIPTS, RECEIPT_DEVICE].map((r) => (r as Json).signature).filter((s) => s !== undefined)
+// a receipt as the tree holds it: measured by the device that issued it, recorded by the step and commit that wrote it, and signed
+const evidentOf = (device: Json) => {
+  const facts = receiptBody(device.additionalProperty) as Record<string, unknown>, measurement = measureDevice({ uuid: deviceVerifies(device).uuid, facts })
+  const record = { record: `next doi:gen ${String(facts.head ?? facts.at)}` }
+  return (r: Json): Json => {
+    const carried: Json = { ...r, measurement, process: record }
+    const signature = seed ? signReceipt(carried, seed) : committedSignatures.find((s) => receiptSigned({ ...carried, signature: s }))
+    return signature ? { ...carried, signature } : carried
+  }
+}
+
 // every copy with a device receipt below its mark: this build's when writing, the committed one when checking
 const copiesOf = (device: Json): readonly [string, string][] => {
-  const { uuid: deviceUuid, sha256: deviceSha256 } = deviceVerifies(device)
+  const { uuid: deviceUuid, sha256: deviceSha256 } = deviceVerifies(device), evident = evidentOf(device)
   const record = {
     title,
     version: pkg.version,
@@ -58,12 +78,12 @@ const copiesOf = (device: Json): readonly [string, string][] => {
   const runtime = [
     `// ${PROSE.scriptsDoiRecord_generated}`,
     `/** ${PROSE.scriptsDoiRecord_receiptDoc} */`,
-    `export const RECEIPT = ${JSON.stringify({ uuid: receipt.uuid, sha256: receipt.sha256, title, version: pkg.version, mcp: receipt.mcp, merge: receipt.merge, parts: receipt.parts })} as const`,
+    `export const RECEIPT = ${JSON.stringify(evident({ uuid: receipt.uuid, sha256: receipt.sha256, title, version: pkg.version, mcp: receipt.mcp, merge: receipt.merge, parts: receipt.parts }))} as const`,
     `/** ${PROSE.scriptsDoiRecord_textDoc} */`,
     `export const RECEIPT_TEXT: string = ${JSON.stringify(above)}`,
-    `export const RECEIPTS: readonly Record<string, unknown>[] = ${JSON.stringify(receipts)}`,
+    `export const RECEIPTS: readonly Record<string, unknown>[] = ${JSON.stringify(receipts.map(evident))}`,
     `// ${HARDWARE_MARK}`,
-    `export const RECEIPT_DEVICE: Record<string, unknown> = ${JSON.stringify(device)}`,
+    `export const RECEIPT_DEVICE: Record<string, unknown> = ${JSON.stringify(evident(device))}`,
     '',
   ].join('\n')
   return [
