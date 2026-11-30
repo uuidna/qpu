@@ -499,7 +499,8 @@ export const sealJson = (value: unknown) => {
 
 export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[]; skill: { selftest: (ctx: Context) => { passed: boolean; checks: Check[] } } }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
   // split by the shard theorems: an example is replayed by the shard its index falls in (index mod n, textbook_shards_cover and
-  // textbook_shards_disjoint), and the checks made once for the whole surface run in shard 0 alone
+  // textbook_shards_disjoint), and so is each toolbox's selftest, the heaviest of the checks, so every share's work shrinks as n grows
+  // and a share fits where the whole does not; the light checks made once for the whole surface run in shard 0
   const n = shard && Number.isInteger(shard.n) && shard.n > 0 ? shard.n : 1, si = shard && Number.isInteger(shard.i) ? ((shard.i % n) + n) % n : 0
   const mine = (index: number) => index % n === si, once = si === 0
   // integers first: an example whose answer folds to integers a confirmed pass recorded is decided by them; the text checks run only for an
@@ -557,11 +558,13 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     byText++
     if (checks.slice(before).every((c) => c.passed)) integers[key] = integer
   }
-  // Toolboxes: every tool names one the host composes, every toolbox tests itself in its directions, every check is recorded.
-  if (toolboxes.length && once) {
+  // Toolboxes: every tool names one the host composes (shard 0), every toolbox tests itself in its directions in the share its index
+  // falls in, every check is recorded.
+  if (toolboxes.length) {
     const named = new Map(toolboxes.flatMap((b) => b.tools.map((t) => [t.name, b.name] as const)))
-    for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
-    for (const b of toolboxes) {
+    if (once) for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
+    for (const [index, b] of toolboxes.entries()) {
+      if (!mine(index)) continue
       try { const r = b.skill.selftest({ handle, examples, leads, call: (name, args = {}) => call(name, args).result?.structuredContent }); for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`) }
       catch (e) { check(`selftest:${b.name}`, false, `threw: ${(e as Error).message}`) }
     }

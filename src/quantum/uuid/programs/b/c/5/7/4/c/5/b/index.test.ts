@@ -2,7 +2,8 @@
 // the answers a process remembers.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { createHash } from 'node:crypto'
+import { balancerSnapshot, call, heldBytes, heldOf, unheld } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 
@@ -50,11 +51,32 @@ test('hundreds of agents on one list each have their own address and share, ever
 test('the answers a process remembers are bounded in bytes, and metrics states the bound and what is held', () => {
   for (let k = 0; k < 40; k++) call('seal', { text: `bounded-${k}`, brief: true })
   const m = call('metrics', {}).result!.structuredContent
-  assert.deepEqual([m.balancerBound, ANSWER_MEMORY_BYTES], [67108864, 67108864])
+  assert.deepEqual([m.balancerBound, ANSWER_MEMORY_BYTES], [16777216, 16777216])
   assert.ok(m.balancerBytes > 0 && m.balancerBytes <= m.balancerBound, `${m.balancerBytes}`)
   assert.ok(m.balancer >= 40 && Number.isInteger(m.balancerForgotten))
   // an answer asked again is still served from memory: between two readings of metrics, itself never remembered, nothing else is computed
   const before = call('metrics', {}).result!.structuredContent.toolMisses
   call('seal', { text: 'bounded-0', brief: true })
   assert.equal(call('metrics', {}).result!.structuredContent.toolMisses - before, 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: an answer is held as its text, deflated where zlib is at hand, and counted at the bytes its held form takes, so the bound holds in bytes. */
+test('an answer is held as its text, deflated where zlib is at hand, and counted at the bytes its held form takes, so the bound holds in bytes', () => {
+  const bytes = () => call('metrics', {}).result!.structuredContent as { balancerBytes: number; balancerBound: number; balancerForgotten: number }
+  const counted = () => balancerSnapshot().reduce((n, b) => n + heldBytes(heldOf(b)), 0)
+  // a text held as text counts two bytes a code unit, the most the engine takes for it, whatever its characters
+  assert.deepEqual([heldBytes('⟦⟦⟦'), heldBytes('abc')], [6, 6])
+  // the held form gives back the answer it holds, whole
+  const answer = { structured: { text: '⟦'.repeat(1000), n: 7 }, widget: '<p>⟦</p>' }
+  assert.deepEqual(unheld(heldOf(answer)), answer)
+  call('fold', { text: '⟦'.repeat(100000), bound: 1048576 })
+  // every answer held is counted at what its held form takes, and nothing else is counted
+  assert.equal(bytes().balancerBytes, counted())
+  // answers past the bound, of text deflation barely shortens (a SHA-256 chain from a fixed seed in base64, no entropy): the oldest are
+  // forgotten and what is counted stays within it
+  const walk = (k: number) => { let h = String(k), s = ''; while (s.length < 2_000_000) { h = createHash('sha256').update(h).digest('base64'); s += h } return s }
+  const forgotten = bytes().balancerForgotten
+  for (let k = 0; k < 12; k++) call('fold', { text: walk(k), bound: 4194304 })
+  const after = bytes()
+  assert.ok(after.balancerBytes <= after.balancerBound && after.balancerForgotten > forgotten, `${after.balancerBytes} of ${after.balancerBound}, ${after.balancerForgotten} forgotten`)
 })

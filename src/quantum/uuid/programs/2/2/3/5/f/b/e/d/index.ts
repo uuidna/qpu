@@ -5,6 +5,9 @@
 
 import js from '@eslint/js'
 import { Linter } from 'eslint/universal'
+import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { ESLINT_OPTIONS } from '../../../../../../../../7/7/3/0/8/4/e/5/index.ts'
 
 const linter = new Linter({ configType: 'flat' })
 
@@ -31,6 +34,38 @@ const on = (value: Linter.RuleEntry): boolean => {
   return severity !== 0 && severity !== 'off'
 }
 
+// The rule set, described as ESLint itself reads it: each rule's options schema in ESLint's normal form (getRuleOptionsSchema in
+// eslint/lib/config/config.js: absent or [] accepts no options, a list its items in order, an object as written, false nothing
+// to check), its default options and the options configured here. ESLint compiles each schema to a function before it lints,
+// which a Worker refuses, so the validation is done where code may be generated and sealed under the address of this description.
+const CORE = new Linter({ configType: 'eslintrc' }).getRules()
+const NO_OPTIONS = { type: 'array', minItems: 0, maxItems: 0 } as const
+const optionsSchema = (schema: unknown): unknown => (schema === undefined || (Array.isArray(schema) && schema.length === 0) ? NO_OPTIONS : schema === false ? null : Array.isArray(schema) ? { type: 'array', items: schema, minItems: 0, maxItems: schema.length } : schema)
+export const eslintRuleRows = () => Object.keys(rules).filter((name) => on(rules[name]!)).sort().map((rule) => {
+  const meta = CORE.get(rule)?.meta as { schema?: unknown; defaultOptions?: unknown } | undefined, entry = rules[rule]!
+  return { rule, core: meta !== undefined, schema: optionsSchema(meta?.schema), defaultOptions: meta?.defaultOptions ?? null, options: Array.isArray(entry) ? entry.slice(1) : [] }
+})
+export const eslintRuleAddress = () => uuid(canonicalText({ version: linter.version, rows: eslintRuleRows() }))
+/** ESLint's own validation of the rule set, as verify runs it before linting: run only where code may be generated (the build). */
+export const validateEslintRules = (): { valid: boolean; error: string | null } => { try { new Linter({ configType: 'flat' }).verify('', [{ rules }]); return { valid: true, error: null } } catch (e) { return { valid: false, error: e instanceof Error ? e.message : String(e) } } }
+
+// The rules linted with: ESLint's own, each carried with the verdict its validation was sealed under (meta.schema false says the options
+// were checked already, as ESLint's getRuleOptionsSchema reads it), and only while the rules held here have the sealed address; a rule
+// set that changed is refused by name until the build validates and seals it again. One path, in Node and in the Worker alike.
+const SEALED = 'sealed'
+let sealedRules: { plugin: { rules: Record<string, unknown> }; config: Linter.RulesRecord } | null = null
+const rulesSealed = () => {
+  if (sealedRules) return sealedRules
+  const address = eslintRuleAddress()
+  if (address !== ESLINT_OPTIONS.address || ESLINT_OPTIONS.valid !== true) throw new Error(proseFill(PROSE.quantumProcessingAlpine_eslintUnsealed, address, ESLINT_OPTIONS.address))
+  const names = eslintRuleRows().map((r) => r.rule)
+  sealedRules = {
+    plugin: { rules: Object.fromEntries(names.map((name) => { const rule = CORE.get(name)!; return [name, { ...rule, meta: { ...rule.meta, schema: false } }] })) },
+    config: Object.fromEntries(names.map((name) => [`${SEALED}/${name}`, rules[name]!])),
+  }
+  return sealedRules
+}
+
 /** Magics the OS implements. They stay readonly, even when the scope reuses the name. */
 const MAGICS = ['$data', '$dispatch', '$el', '$focus', '$id', '$nextTick', '$persist', '$refs', '$root', '$store', '$watch', 'Alpine'] as const
 
@@ -50,11 +85,12 @@ export const lintExpression = (code: string, names: readonly string[]) => {
     if (/^[A-Za-z_$][\w$]*$/.test(name) && !(MAGICS as readonly string[]).includes(name)) globals[name] = 'writable'
   }
   for (const name of MAGICS) globals[name] = 'readonly'
-  const messages = linter.verify(code, [{ languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals }, rules }])
+  const sealed = rulesSealed()
+  const messages = linter.verify(code, [{ plugins: { [SEALED]: sealed.plugin as never }, languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals }, rules: sealed.config }])
   const findings: EslintFinding[] = []
   for (const message of messages) {
     if (message.severity !== 2 && message.fatal !== true) continue
-    findings.push({ rule: message.ruleId, message: message.message, line: message.line, column: message.column, fatal: message.fatal === true })
+    findings.push({ rule: message.ruleId?.startsWith(`${SEALED}/`) ? message.ruleId.slice(SEALED.length + 1) : message.ruleId, message: message.message, line: message.line, column: message.column, fatal: message.fatal === true })
   }
   return { via: browserEslint.via, version: linter.version, clean: findings.length === 0, findings }
 }
