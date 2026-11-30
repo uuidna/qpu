@@ -28,6 +28,7 @@ import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { gateProseLinks, nextUnlinked } from '../../../../../../7/1/0/4/b/e/index.ts'
 import { PROSE_UNLINKED } from '../../../../../../../../3/7/2/f/3/1/1/5/index.ts'
 import { RECEIPT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { eslintRuleAddress, eslintRuleRows, validateEslintRules } from '../../../../../../../../2/2/3/5/f/b/e/d/index.ts'
 import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
@@ -416,6 +417,17 @@ const status = (ctx: StatusContext) => {
   return { phase: 'scripts-status' as const, path: 'src/quantum/STATUS.md', text, holds, receipt: receiptOf('status', text), says: proseFill(PROSE.quantumProcessingScriptDoors_says44, g.holding, g.total, c.holding, c.total, factored.length, AUTHOR_CLAIMS.length, holds) }
 }
 
+/** eslint-options: the rule set the browser OS lints with, validated by ESLint itself here, where its option schemas may compile to
+ *  functions, and sealed under the address of every rule's schema, default options and configured options; the Worker recomputes
+ *  that address from the rules it holds and lints on the sealed verdict, never without it. */
+export const ESLINT_OPTIONS_FILE = 'src/quantum/uuid/programs/7/7/3/0/8/4/e/5/index.ts'
+const eslintOptions = () => {
+  const rows = eslintRuleRows(), address = eslintRuleAddress(), verdict = validateEslintRules()
+  const sealed = { address, valid: verdict.valid && rows.every((r) => r.core), error: verdict.error, rules: rows.map((r) => r.rule) }
+  const text = `// ${PROSE.quantumProcessingScriptDoors_eslintHeader}\nexport const ESLINT_OPTIONS = ${JSON.stringify(sealed)} as const\n`
+  return { phase: 'scripts-eslint-options' as const, path: ESLINT_OPTIONS_FILE, text, address, valid: sealed.valid, rules: rows.length }
+}
+
 /** factors-index.ts: the complete prime list of each integer a factoring example names, factored once and held, so a later process checks
  *  the product and each prime in milliseconds where the curves took seconds; listFactors factors afresh any row that no longer checks. */
 const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown }[]) => {
@@ -551,6 +563,7 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   skills?: boolean
   status?: boolean
   factors?: boolean
+  eslintOptions?: boolean
   outputs?: boolean
   proseLinks?: boolean | { seed?: boolean }
   moduleTex?: { lean?: Record<string, string> }
@@ -583,6 +596,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   }
   if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call })
   if (args.factors === true && ctx?.examples) return factorsIndex(ctx.examples)
+  if (args.eslintOptions === true) return eslintOptions()
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
   if (args.proseLinks !== undefined && args.proseLinks !== false) { const names = nextUnlinked(PROSE_UNLINKED, typeof args.proseLinks === 'object' && args.proseLinks.seed === true), gate = gateProseLinks(names); return { phase: 'scripts-prose-links' as const, path: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', text: [PROSE.quantumProcessingScriptDoors_unlinkedHead, `export const PROSE_UNLINKED: readonly string[] = ${JSON.stringify(names)}`, ''].join('\n'), sentences: gate.sentences, linked: gate.linked, listed: names.length, entering: gate.entering.length, holds: gate.holds } }
   if (args.moduleTex && typeof args.moduleTex.lean === 'object') return moduleTex(args.moduleTex.lean)

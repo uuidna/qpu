@@ -2270,23 +2270,36 @@ const OWN: Tool[] = [
   }),
 ]
 
-const BALANCER = new Map<string, { structured: unknown; widget: string }>()
-// the answers remembered are bounded in bytes (ANSWER_MEMORY_BYTES, from Lean's Config): an answer is kept with its size, an answer asked again
-// becomes the newest, and past the bound the oldest is forgotten, so what the process remembers can never be what ends it
+// the answers remembered are bounded in bytes (ANSWER_MEMORY_BYTES, from Lean's Config): an answer is held as the one text it serializes to,
+// never as the objects it was computed as; where the runtime offers zlib (Node, a Worker under nodejs_compat) that text is held deflated and
+// counted at its exact length, elsewhere (a browser) it is held as text and counted at two bytes a code unit, the most a string takes in the
+// engine, so the bytes counted are never fewer than the bytes held; an answer asked again becomes the newest, and past the bound the oldest
+// is forgotten, so what the process remembers can never be what ends it
+type Held = Uint8Array | string
+const ZLIB = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process?.getBuiltinModule?.('node:zlib') as typeof import('node:zlib') | undefined
+const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
+/** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
+export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 1 })) : text }
+/** The bytes a held answer takes: the length of its deflated bytes, or two for each UTF-16 code unit of its text. */
+export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
+/** The answer a held form holds. */
+export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
 const remember = (address: string, answer: { structured: unknown; widget: string }): void => {
-  const size = answer.widget.length + (JSON.stringify(answer.structured)?.length ?? 0)
+  const held = heldOf(answer), size = heldBytes(held)
+  // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
+  const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address) }
   if (size > ANSWER_MEMORY_BYTES) return
   while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) { const oldest = BALANCER.keys().next().value as string; BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0; BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_FORGOTTEN += 1 }
-  BALANCER.set(address, answer); BALANCER_SIZE.set(address, size); BALANCER_BYTES += size
+  BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_BYTES += size
 }
-const recall = (address: string) => { const held = BALANCER.get(address); if (held) { BALANCER.delete(address); BALANCER.set(address, held) } return held }
+const recall = (address: string) => { const held = BALANCER.get(address); if (held === undefined) return undefined; BALANCER.delete(address); BALANCER.set(address, held); return unheld(held) }
 
 const TELEPORTED = new Set<string>(), TELEPORT_USED = new Set<string>()
 let TELEPORT_HITS = 0
 
-export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, v]) => ({ address, ...v }))
+export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, held]) => ({ address, ...unheld(held) }))
 
 export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }); TELEPORTED.add(b.address); n += 1 } return n }
 
@@ -3140,7 +3153,9 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       if (clash !== null) return fail(INVALID_PARAMS, clash, 'ambiguous_arguments')
       const account = accountCoins(found.name, args)
       const address = uuid(`${found.name}${canonicalText(args)}`)
-      const cached = found.name === 'metrics' ? undefined : recall(address)
+      // metrics reads this process as it is now, so its answer is never served from memory and never held there
+      const remembered = found.name !== 'metrics'
+      const cached = remembered ? recall(address) : undefined
       // exclusive time: a tool that calls tools (audit, metrics, match) is charged only for its own milliseconds; the nested ones are theirs
       const started = tick(); NESTED.push(0)
       const finish = (ran: { structured: unknown; widget: string }) => {
@@ -3150,7 +3165,7 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const structured = sealedBody ? sealedBody.value : ran.structured
       const widget = sealedWidget ? sealedWidget.text : ran.widget
       const carried = { found: (sealedBody?.found ?? 0) + (sealedWidget?.found ?? 0), redacted: (sealedBody?.redacted ?? 0) + (sealedWidget?.redacted ?? 0) }
-      if (!cached) remember(address, { structured, widget }); else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
+      if (!cached) { if (remembered) remember(address, { structured, widget }) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       const children = NESTED.pop() ?? 0; const elapsed = tick() - started
       if (NESTED.length) NESTED[NESTED.length - 1]! += elapsed
       const o = OBSERVED.get(found.name) ?? { calls: 0, misses: 0, ms: 0, bytes: 0, servedMs: 0 }
