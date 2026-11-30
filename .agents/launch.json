@@ -8,6 +8,18 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "qpu-3010",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "exec",
+        "wrangler",
+        "dev",
+        "--port",
+        "3010"
+      ],
+      "port": 3010
     }
   ]
 }

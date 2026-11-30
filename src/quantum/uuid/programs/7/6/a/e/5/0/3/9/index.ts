@@ -8,7 +8,7 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { createMcpHandler } from 'agents/mcp/server'
 import { withX402 } from 'agents/x402'
 import { z } from 'zod'
-import { handle, type Rpc } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { call, handle, type Rpc } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ERROR_KINDS, type ErrorCode } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -16,6 +16,11 @@ import { TENANTS } from '../../../../../../../../3/a/4/f/9/2/3/c/index.ts'
 import { MESSAGING_TOOLS, callMessaging, type MailboxNamespace } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { PROVER_TOOLS, callProver, type ProverNamespace } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
+import { heldReceipts, receiptEvidence } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
+import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
+import { accentOfUuid, getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 
 // The quantum market QPU is measured against, a sourced table: a real call pays the task fee and one shot.
 const USDC = 1_000_000
@@ -76,6 +81,35 @@ export const mcpServer = async (env: Env) => {
   for (const r of resources) base.registerResource(r.name, r.uri, { description: r.description, mimeType: r.mimeType }, async (uri: URL) => (await kernel('resources/read', { uri: uri.href })).result as never)
   if (!server) base.registerResource('qpu · donation', DONATION_RESOURCE, { description: donation.request, mimeType: 'text/plain', _meta: { donation } }, async (uri: URL) => ({ contents: [{ uri: uri.href, mimeType: 'text/plain', text: donation.request, _meta: { donation } }] }))
   return base
+}
+
+/** The receipt stream's path. */
+export const isReceipts = (request: Request): boolean => request.method === 'GET' && new URL(request.url).pathname === '/api/receipts'
+/** The receipts as they are made, one server-sent event each: every receipt the tree holds first, each element ISO asks of physical
+ *  evidence decided (textbook_physical_evidence), then the worked examples of the idempotent tools answered now, each answer's own receipt
+ *  (address, digest, proof) with its widget and the canonical text that verifies it; a client builds each one's widget as it arrives, with
+ *  the one stylesheet every widget is drawn by, sent first. The
+ *  stream yields after every event, so each reaches the client the moment it is sealed, and ends with the count. */
+export const serveReceipts = (request: Request): Response => {
+  const url = new URL(request.url), limit = Math.max(0, Math.min(Number(url.searchParams.get('limit') ?? 48) || 0, EXAMPLES.length)), tool = url.searchParams.get('tool')
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>(), writer = writable.getWriter(), encoder = new TextEncoder()
+  const send = async (event: string, data: unknown) => { await writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((r) => setTimeout(r, 0)) }
+  void (async () => {
+    await send('style', { css: getCss() })
+    const held = heldReceipts()
+    for (const { name, receipt } of held) { const e = receiptEvidence(name, receipt); await send('receipt', { ...e, accent: accentOfUuid(e.uuid) }) }
+    let answers = 0
+    for (const e of EXAMPLES.filter((x) => !(x.tool in NOT_IDEMPOTENT) && (!tool || x.tool === tool)).slice(0, limit)) {
+      const r = call(e.tool, e.arguments).result as { structuredContent?: unknown; _meta?: { widget?: string; proof?: { answer?: { address: string; handle: string; sha256: string }; rebuild?: { by?: string }; theorems?: string[] } } } | undefined, proof = r?._meta?.proof
+      if (!r || !proof?.answer) continue
+      const content = canonicalText(r.structuredContent)
+      await send('answer', { example: e.id, tool: e.tool, arguments: e.arguments, shows: e.shows, theorem: e.theorem ?? null, address: proof.answer.address, handle: proof.answer.handle, sha256: proof.answer.sha256, rebuild: proof.rebuild?.by ?? null, theorems: proof.theorems ?? [], accent: accentOfUuid(proof.answer.address), widget: r._meta?.widget ?? '', content: content.length <= 1 << 16 ? content : null })
+      answers++
+    }
+    await send('end', { receipts: held.length, answers })
+    await writer.close()
+  })()
+  return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } })
 }
 
 /** Where an agent harness may be pointed: the domain itself, the conventional /mcp, and /api/mcp. */

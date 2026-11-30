@@ -3201,6 +3201,8 @@ const SENTENCES = {
   siteVitepressConfig_llmsReliability: "- Reliability & verification: Every theorem is machine-checked by Lean 4.33.0 with 0 sorry, verified by automated tests and NIST FIPS 203/204/205 self-tests, and sealed as reproducible 122-qubit UUID receipts (textbook_capacity_conserved, textbook_pqc_standards_three).",
   siteVitepressConfig_possibilities: "VitePress possibilities",
   siteVitepressConfig_possibilitiesSays: "Every possibility the installed VitePress offers and how this site uses each, computed at build from the package's own types, exports and components and from this site's config and theme.",
+  siteVitepressConfig_receipts: "Receipts, live (textbook_physical_evidence)",
+  siteVitepressConfig_receiptsSays: "Every receipt the tree holds, then every answer the moment it is sealed, streamed from /api/receipts; each builds its own widget as it arrives: the elements ISO asks of physical evidence, carried or owed by their leads, its measurements with their uncertainty, and each answer verified through verify { uuid, content } (textbook_physical_evidence, textbook_court_audits_repo).",
   siteVitepressConfig_studio: "Post-Quantum Payload Studio (textbook_payload_operations)",
   siteVitepressConfig_studioSays: "Every Payload UI possibility unified with Lean-proved quantum registers, NIST FIPS 203/204/205 post-quantum cryptography, theorem entanglements, live preview, and Cloudflare edge computations (textbook_payload_operations, textbook_capacity_conserved).",
   siteVitepressConfig_webApi: "Model Context Protocol server over Streamable HTTP; every call is free on ⟦0⟧",

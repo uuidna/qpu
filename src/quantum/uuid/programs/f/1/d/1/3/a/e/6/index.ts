@@ -234,9 +234,17 @@ export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; hol
 export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
 /** Each receipt held against every element ISO asks of physical evidence: an element holds when the receipt carries it, or, for one a third
  *  party answers for, while its lead is owed; the gate holds only when no receipt lacks one, and names each that is lacking. */
+/** One receipt as evidence: its identifier and digest, and each element ISO asks of physical evidence decided, carried or owed by its lead,
+ *  with the measurements and the process record it carries; what the gate decides and what the receipt stream shows, held once. */
+export const receiptEvidence = (name: string, receipt: Receipt, signer = RECEIPT_SIGNER.key) => ({
+  name, uuid: String(field(receipt, 'uuid') ?? ''), sha256: String(field(receipt, 'sha256') ?? ''),
+  elements: RECEIPT_ELEMENTS.map((e) => { const holds = e.holds(receipt, signer); return { element: e.element, standard: e.standard, holds, owed: holds ? null : owedLead(e.element) } }),
+  measurement: measured(receipt) ?? [], process: named(receipt.process, ['record']) ? (receipt.process as { record: string }).record : null,
+})
 export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.key) => {
-  const owed = [...new Set(receipts.flatMap(({ receipt }) => RECEIPT_ELEMENTS.filter((e) => !e.holds(receipt, signer)).map((e) => owedLead(e.element)).filter((l): l is string => l !== null)))]
-  const violations = receipts.flatMap(({ name, receipt }) => RECEIPT_ELEMENTS.filter((e) => !e.holds(receipt, signer) && owedLead(e.element) === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, name, e.element, e.standard)))
+  const judged = receipts.map(({ name, receipt }) => receiptEvidence(name, receipt, signer))
+  const owed = [...new Set(judged.flatMap((j) => j.elements.flatMap((e) => (e.owed ? [e.owed] : []))))]
+  const violations = judged.flatMap((j) => j.elements.filter((e) => !e.holds && e.owed === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, j.name, e.element, e.standard)))
   return { holds: violations.length === 0, receipts: receipts.length, elements: RECEIPT_ELEMENTS.length, owed, violations, evidence: violations.length ? violations.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_receiptsWhole, receipts.length, RECEIPT_ELEMENTS.length, owed.join(', ') || '—') }
 }
 /** The standard whose process every gate runs, with the theorem that witnesses it. */
