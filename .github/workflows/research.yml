@@ -56,6 +56,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Payload docs (the index the payload skill renders)
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"payloadDocs":true}}' --write
+      - name: shadcn's design system and registry (the tables every case's design is composed from)
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"shadcn":true}}' --write
       - name: Search, discover and claim through OpenAlex
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"claims":true}}' --write
       - name: Verify every lead across every source
