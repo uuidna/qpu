@@ -1,6 +1,6 @@
 ---
 name: qpu-repository
-description: Use when the task needs the QPU's repository toolbox: the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run repository { selftest: true } first.
+description: Use when the task needs the QPU's repository toolbox: the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'repository' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,7 +18,7 @@ The client gathers with git: the remote url, HEAD, the branch, package.json's ve
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `4f02247d` | `repository` | Workspaces, branches, tags, releases, the registry and the workflows watched and verified online, pure. | `release`, `deployed`, `stable`, `status`, `plasma`, `penalties`, `steps`, `docs`, `capacity`, `e2e`, `penalty`, `via`, `local`, `contracts`, `answers`, `machine`, `workflow`, `offline`, `facts`, `selftest` |
+| `4f02247d` | `repository` | Workspaces, branches, tags, releases, the registry and the workflows watched and verified online, pure. | `release`, `deployed`, `stable`, `status`, `plasma`, `penalties`, `steps`, `docs`, `capacity`, `e2e`, `penalty`, `via`, `local`, `contracts`, `answers`, `machine`, `workflow`, `offline`, `facts` |
 
 ## Examples
 
@@ -32,7 +32,7 @@ The client gathers with git: the remote url, HEAD, the branch, package.json's ve
 - client → server: git facts in, GitHub and Zenodo bodies in
 - toolbox → toolbox: requests checked against the contracts discovery found; leads feed readiness
 
-Run `repository { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'repository' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

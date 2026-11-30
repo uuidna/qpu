@@ -73,7 +73,7 @@ export const createE2eRequests = (ctx: Context, hosts: readonly string[], only?:
   const tools = listTools(ctx)
   const box = new Map(tools.map((t) => [t.name, t._meta?.toolbox ?? 'none']))
   const combos = new Map<string, { tool: string; from: 'example' | 'cell'; arguments: Record<string, unknown> }>()
-  const add = (tool: string, args: Record<string, unknown>, from: 'example' | 'cell') => { if (E2E_SKIP.has(tool) || args.selftest || !box.has(tool) || (only && !only.includes(tool)) || executedAtEdge(tool, args)) return; const combo = uuid(`${tool}${JSON.stringify(args)}`); if (!combos.has(combo)) combos.set(combo, { tool, from, arguments: args }) }
+  const add = (tool: string, args: Record<string, unknown>, from: 'example' | 'cell') => { if (E2E_SKIP.has(tool) || !box.has(tool) || (only && !only.includes(tool)) || executedAtEdge(tool, args)) return; const combo = uuid(`${tool}${JSON.stringify(args)}`); if (!combos.has(combo)) combos.set(combo, { tool, from, arguments: args }) }
   for (const e of ctx.examples) add(e.tool, e.arguments, 'example')
   for (const t of tools) if (!E2E_SKIP.has(t.name) && (!only || only.includes(t.name))) { const d = ctx.call('dashboard', { tool: t.name }) as { cellList: { arguments: Record<string, unknown> }[] } | undefined; for (const c of d?.cellList ?? []) add(t.name, c.arguments, 'cell') }
   const out: E2eRequest[] = []

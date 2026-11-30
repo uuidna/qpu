@@ -13,7 +13,7 @@ test('started as a command, it initializes, lists every tool, answers a call, an
   send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'harness', version: '1' } } })
   send({ method: 'notifications/initialized' })
   send({ id: 2, method: 'tools/list' })
-  send({ id: 3, method: 'tools/call', params: { name: 'currency', arguments: { selftest: true } } })
+  send({ id: 3, method: 'tools/call', params: { name: 'clone', arguments: { toolbox: 'billing' } } })
   send({ id: 4, method: 'tools/call', params: { name: 'machine', arguments: { action: 'status' } } })
   send({ id: 5, method: 'tools/call', params: { name: 'machine', arguments: { action: 'push' } } })
   send({ id: 6, method: 'tools/call', params: { name: 'machine', arguments: { action: 'stage' } } })

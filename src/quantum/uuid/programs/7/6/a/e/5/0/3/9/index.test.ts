@@ -48,7 +48,7 @@ test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, list
     assert.equal((await worker(rpc(url, initialize))).status, 200, url)
     const list = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })))
     assert.ok(list.result.tools.length > 10, `${url}: ${list.result.tools.length} tools`)
-    const called = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'currency', arguments: { selftest: true } } })))
+    const called = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clone', arguments: { toolbox: 'billing' } } })))
     assert.ok(called.result?.content, `${url}: answered`)
   }
 })

@@ -3,7 +3,7 @@
 
 import { PROSE, proseFill } from '../../../../../../../9/e/4/9/1/a/4/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
-import { headOf, timedCheck, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { headOf, timedCheck } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
@@ -497,7 +497,7 @@ export const sealJson = (value: unknown) => {
   return { ...sealed, value: raw === '' ? value : JSON.parse(sealed.text) as unknown }
 }
 
-export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string; inputSchema?: { properties?: Record<string, unknown> } }[]; skill: { selftest: (ctx: Context) => { passed: boolean; checks: Check[] } } }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
+export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
   // split by the shard theorems: an example is replayed by the shard its index falls in (index mod n, textbook_shards_cover and
   // textbook_shards_disjoint), and so is each toolbox's selftest, the heaviest of the checks, so every share's work shrinks as n grows
   // and a share fits where the whole does not; the light checks made once for the whole surface run in shard 0
@@ -565,12 +565,11 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     if (once) for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
     for (const [index, b] of toolboxes.entries()) {
       if (!mine(index)) continue
-      // the selftest asked of the door through the toolbox's own selftest tool, as the pipeline's selftest steps ask it: an answer this process
-      // already holds is served by its address from the answer memory, verified rather than computed again; a toolbox with no such tool is asked directly
-      const viaDoor = b.tools.find((t) => t.inputSchema?.properties !== undefined && 'selftest' in t.inputSchema.properties)?.name
-      const answered = viaDoor ? (call(viaDoor, { selftest: true })?.result?.structuredContent as { passed?: boolean; checks?: Check[] } | undefined) : undefined
-      try { const r = answered && typeof answered.passed === 'boolean' && Array.isArray(answered.checks) ? { passed: answered.passed, checks: answered.checks } : b.skill.selftest({ handle, examples, leads, call: (name, args = {}) => call(name, args).result?.structuredContent }); for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`) }
-      catch (e) { check(`selftest:${b.name}`, false, `threw: ${(e as Error).message}`) }
+      // the selftest asked of its one door, clone { toolbox }, as the pipeline's selftest steps ask it: an answer this process already holds is
+      // served by its address from the answer memory, verified rather than computed again
+      const got = call('clone', { toolbox: b.name }), r = got?.result?.structuredContent as { passed?: boolean; checks?: Check[] } | undefined
+      if (!r || typeof r.passed !== 'boolean' || !Array.isArray(r.checks)) { check(`selftest:${b.name}`, false, got?.error?.message ?? 'clone answered no checks'); continue }
+      for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`)
     }
   }
   const backed = examples.filter((e) => e.theorem)

@@ -121,7 +121,7 @@ Call any tool with the arguments its schema names; every result is a block (widg
 
 - server only: every example replays as documented (the audit)
 
-Run `clone { toolbox: 'google' }`; the answer is `{ selftestPassed, tools, examples }`, and the audit replays it.
+Run `clone { toolbox: 'google' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

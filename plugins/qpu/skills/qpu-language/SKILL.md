@@ -1,6 +1,6 @@
 ---
 name: qpu-language
-description: Use when the task needs the QPU's language toolbox: any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run translate { selftest: true } first.
+description: Use when the task needs the QPU's language toolbox: any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'language' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,8 +18,8 @@ translate takes text, from and to and answers by vocabulary; call it without tex
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `41649f41` | `translate` | Translation by vocabulary, offline, both ways: text, from, to. | `text`, `from`, `to`, `selftest` |
-| `567f1c72` | `prose` | Programmable prose: call a tool with its arguments and render its result as sentences in a locale — the toolbox's idea, the tool's scalar answers, the toolbox's instructions — every word from the vocabulary, every number from the tool, every unknown word reported. | `tool`, `arguments`, `locale`, `verify`, `selftest` |
+| `41649f41` | `translate` | Translation by vocabulary, offline, both ways: text, from, to. | `text`, `from`, `to` |
+| `567f1c72` | `prose` | Programmable prose: call a tool with its arguments and render its result as sentences in a locale — the toolbox's idea, the tool's scalar answers, the toolbox's instructions — every word from the vocabulary, every number from the tool, every unknown word reported. | `tool`, `arguments`, `locale`, `verify` |
 
 ## Examples
 
@@ -32,7 +32,7 @@ translate takes text, from and to and answers by vocabulary; call it without tex
 - toolbox → toolbox: numerals read by the match toolbox's reader
 - client → server: the coverage phase hands the client the missing terms to fill
 
-Run `translate { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'language' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

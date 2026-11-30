@@ -181,9 +181,8 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
     const named = b.name === processor ? terms.filter((t) => checked.some((c) => c.clause === t.clause) || byText.some((x) => x.clause === t.clause)) : byText
     const address = uuid(canonicalText({ skill: b.name, idea: b.idea, instructions: b.skill.instructions, directions: b.skill.directions, tools: b.tools.map((t) => t.name), terms: named.map((t) => t.clause) }))
     const complete = b.skill.instructions.trim().length > 0 && b.skill.directions.length > 0 && b.tools.length > 0 && b.examples.length > 0
-    // the selftest a client runs first: the toolbox's tool whose schema names selftest, else the clone door, which runs the toolbox's selftest and answers selftestPassed
-    const slug = `qpu-${b.name}`, tested = b.tools.find((t) => 'selftest' in (t.inputSchema?.properties ?? {}))
-    const selftestCall = tested ? `${tested.name} { selftest: true }` : `clone { toolbox: '${b.name}' }`, selftestAnswer = tested ? '{ passed, checks }' : '{ selftestPassed, tools, examples }'
+    // the selftest a client runs first: clone, the one door of every toolbox's selftest, answering its checks
+    const slug = `qpu-${b.name}`, selftestCall = `clone { toolbox: '${b.name}' }`, selftestAnswer = '{ passed, checks }'
     // each part of the skill sealed as the catalogue seals its documents, the address of its collection and canonical data, a register of 122 qubits,
     // whose hexbit handle is its hexagon's: the six rotations of its program run over its tail, so the handle is its own and reads its hour on the
     // 12- and 24-hour clocks; the skill is the RFC 6962 root over its parts, so a changed part changes it

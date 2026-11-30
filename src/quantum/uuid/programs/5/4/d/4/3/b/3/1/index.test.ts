@@ -73,7 +73,7 @@ test('alternatives named together are refused by name, an input beside an altern
   assert.deepEqual(EXAMPLES.filter((e) => findAmbiguity(e.tool, e.arguments as Record<string, unknown>) !== null).map((e) => e.id), [])
   // every input of the three tools is placed: it selects an alternative, is read beside one, or is read beside any
   for (const [tool, alternatives] of Object.entries(ALTERNATIVES)) {
-    const listed = kernel.find((t) => t.name === tool)!, placed = new Set([...alternatives.flatMap((a) => [...a.keys, ...(a.with ?? [])]), 'selftest'])
+    const listed = kernel.find((t) => t.name === tool)!, placed = new Set([...alternatives.flatMap((a) => [...a.keys, ...(a.with ?? [])])])
     assert.deepEqual(Object.keys(listed.inputSchema.properties!).filter((k) => !placed.has(k)), [], tool)
     assert.equal(listed.inputSchema['x-alternatives']!.oneOf.length, alternatives.length)
   }

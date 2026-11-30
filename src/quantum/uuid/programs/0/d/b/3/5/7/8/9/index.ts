@@ -216,15 +216,14 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const wall0 = clock()
   const lanes = lanesNow()
   const head = (await spawnRun('git', ['rev-parse', '--short', 'HEAD'], { cwd: o.cwd })).stdout.trim()
-  // the wildcard step expanded from tools/list: one tool of each toolbox whose schema names selftest, since every tool of a toolbox
-  // answers the same toolbox selftest (toolbox.ts defineTool)
+  // the wildcard step expanded from tools/list: clone asked once for each toolbox the list names, the one door of a toolbox's selftest
   const expand = async (): Promise<NextStep[]> => {
     const out: NextStep[] = []
     for (const s of NEXT_STEPS.filter((n) => !o.only || o.only.includes(n.name))) {
-      if (s.tool !== '*') { out.push(s); continue }
-      const { handle } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { handle: (m: unknown) => { result?: { tools?: { name: string; inputSchema?: { properties?: Record<string, unknown> }; _meta?: { toolbox?: string } }[] } } }
-      const tools = handle(listEnvelope()).result?.tools ?? [], asked = new Set<string>()
-      for (const t of tools) { const box = t._meta?.toolbox ?? t.name; if (t.inputSchema?.properties && Object.keys(s.arguments ?? {}).every((k) => k in t.inputSchema!.properties!) && !asked.has(box)) out.push({ ...s, name: `${s.name}:${asked.add(box) && box}`, tool: t.name }) }
+      if (s.arguments?.toolbox !== '*') { out.push(s); continue }
+      const { handle } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { handle: (m: unknown) => { result?: { tools?: { _meta?: { toolbox?: string } }[] } } }
+      const boxes = new Set((handle(listEnvelope()).result?.tools ?? []).map((t) => t._meta?.toolbox).filter((b): b is string => typeof b === 'string'))
+      for (const box of boxes) out.push({ ...s, name: `${s.name}:${box}`, arguments: { toolbox: box } })
     }
     return out
   }
@@ -756,7 +755,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
-  // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag
-  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
+  // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
+  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
   else console.log(proseFill(PROSE.quantumProcessingMachineRun_s4, MACHINE_RUNNER, MACHINE_ACTIONS.map((a) => a.id).join(' | ')))
 }

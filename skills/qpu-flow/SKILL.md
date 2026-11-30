@@ -1,6 +1,6 @@
 ---
 name: qpu-flow
-description: Use when the task needs the QPU's flow toolbox: the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run discover { selftest: true } first.
+description: Use when the task needs the QPU's flow toolbox: the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'flow' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,12 +18,12 @@ Use the flow toolbox in phases. discover: call once for the request list, fetch 
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `c0df81c9` | `discover` | Discovery before use. | `search`, `lead`, `statement`, `mcpHosts`, `auth`, `answers`, `selftest` |
-| `8a35ede0` | `wave` | The verification wave. | `results`, `answers`, `refresh`, `contracts`, `leads`, `selftest` |
-| `0b29264e` | `readiness` | The unit judges the tree. | `verification`, `discovery`, `present`, `ledger`, `probeKey`, `border`, `unit`, `selftest` |
-| `0f7e0767` | `imagine` | Imagination leads all leads: every lead (or the subset named) matched with the reflection on — hidden factors, angles, mirror queries, cluster, verification requests — every reflection that finds something a new open lead, every untried enum value of every schema a lead, every application family an adaptor to build. | `leads`, `all`, `next`, `game`, `open`, `statements`, `clay`, `catalog`, `llm`, `selftest` |
-| `17648564` | `e2e` | The end-to-end gate as a repetition code. | `standards`, `hosts`, `tools`, `answers`, `selftest` |
-| `923eebf1` | `shard` | A long single task split into short multitasks: the share of a list among n shards (index, count) is every item whose position mod n is the shard's index — the shares cover the list exactly once, proven by the kernel (textbook_shards_cover, textbook_shards_disjoint). | `list`, `index`, `count`, `agents`, `secret`, `usage`, `selftest` |
+| `c0df81c9` | `discover` | Discovery before use. | `search`, `lead`, `statement`, `mcpHosts`, `auth`, `answers` |
+| `8a35ede0` | `wave` | The verification wave. | `results`, `answers`, `refresh`, `contracts`, `leads` |
+| `0b29264e` | `readiness` | The unit judges the tree. | `verification`, `discovery`, `present`, `ledger`, `probeKey`, `border`, `unit` |
+| `0f7e0767` | `imagine` | Imagination leads all leads: every lead (or the subset named) matched with the reflection on — hidden factors, angles, mirror queries, cluster, verification requests — every reflection that finds something a new open lead, every untried enum value of every schema a lead, every application family an adaptor to build. | `leads`, `all`, `next`, `game`, `open`, `statements`, `clay`, `catalog`, `llm` |
+| `17648564` | `e2e` | The end-to-end gate as a repetition code. | `standards`, `hosts`, `tools`, `answers` |
+| `923eebf1` | `shard` | A long single task split into short multitasks: the share of a list among n shards (index, count) is every item whose position mod n is the shard's index — the shares cover the list exactly once, proven by the kernel (textbook_shards_cover, textbook_shards_disjoint). | `list`, `index`, `count`, `agents`, `secret`, `usage` |
 
 ## Examples
 
@@ -57,7 +57,7 @@ Use the flow toolbox in phases. discover: call once for the request list, fetch 
 - client → server: answers read back into data and pages
 - toolbox → toolbox: discovery feeds wave and readiness, wave feeds readiness, match feeds imagine and the judge
 
-Run `discover { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'flow' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

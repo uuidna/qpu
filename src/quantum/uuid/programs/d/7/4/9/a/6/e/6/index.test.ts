@@ -265,8 +265,7 @@ test('every UUID superposition reverses through fold and develops through the ho
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the crypto toolbox selftest replays every crypto example through Payload MCP. */
 test('the crypto toolbox selftest replays every crypto example through Payload MCP', () => {
-  const s = invoke('seal', { selftest: true })
-  assert.equal(s.selftest, true)
+  const s = invoke('clone', { toolbox: 'crypto' })
   assert.equal(s.passed, true)
   assert.ok(s.checks.length >= CRYPTO.examples.length)
   assert.ok(s.checks.every((c: { passed: boolean }) => c.passed))

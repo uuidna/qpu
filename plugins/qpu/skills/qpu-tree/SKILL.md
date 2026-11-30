@@ -496,7 +496,7 @@ audit replays every example and every toolbox selftest; match decides any statem
 - server only: the audit audits the audit
 - toolbox → toolbox: match is the judge of readiness and the engine of imagine
 
-Run `clone { toolbox: 'tree' }`; the answer is `{ selftestPassed, tools, examples }`, and the audit replays it.
+Run `clone { toolbox: 'tree' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

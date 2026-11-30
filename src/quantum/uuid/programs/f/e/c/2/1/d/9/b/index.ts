@@ -1,7 +1,7 @@
 // The flow toolbox: what `npm run next` used to do in scripts, as tools. Each is two-phase and pure: called without answers
 // it says what to fetch; called with answers it reads them into data and a page. The client between the phases is thin and
-// host-agnostic: it fetches what it is told, asks the doors discovery found, and writes what comes back. Any flow tool
-// called with selftest runs the toolbox's cross-test.
+// host-agnostic: it fetches what it is told, asks the doors discovery found, and writes what comes back. clone { toolbox:
+// 'flow' } runs the toolbox's cross-test.
 import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { getInteger, writeInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
@@ -28,12 +28,11 @@ import { coordinate, usageReport } from '../../../../../../../../b/c/5/7/4/c/5/b
 const BLOCK_IDS = new WeakMap<readonly unknown[], { example: string; id: string | undefined }[]>()
 /** Every example's block address, once per examples registry: the core's pure function of tool and arguments, no replay. */
 const listBlockIds = (ctx: Context) => { const found = BLOCK_IDS.get(ctx.examples); if (found) return found; const ids = ctx.examples.filter((e) => e.tool !== 'audit' && !['readiness', 'imagine', 'discover', 'wave'].includes(e.tool)).map((e) => ({ example: e.id, id: block(e.tool, e.arguments, null, '', '').id })); BLOCK_IDS.set(ctx.examples, ids); return ids }
-const SELFTEST = { selftest: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description1 } }
 
 const discover = defineTool('flow', {
   name: 'discover',
   description: PROSE.quantumProcessingToolboxesFlow_description2,
-  inputSchema: { type: 'object', properties: { search: { type: 'object', description: '{ query, limit? }: the words a user types, asked of the official MCP registry online (one public GET, the limit within the registry\'s page of one hundred); with answers, the servers found, each installable one naming its install door, extend { install }' }, lead: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description3 }, statement: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description4 }, mcpHosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description5 }, auth: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description6 }, answers: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesFlow_description7 }, ...SELFTEST } },
+  inputSchema: { type: 'object', properties: { search: { type: 'object', description: '{ query, limit? }: the words a user types, asked of the official MCP registry online (one public GET, the limit within the registry\'s page of one hundred); with answers, the servers found, each installable one naming its install door, extend { install }' }, lead: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description3 }, statement: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description4 }, mcpHosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description5 }, auth: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description6 }, answers: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesFlow_description7 } } },
   run: (args, ctx) => {
     // a search typed by a user: the registry asked online by those words, then its answer read into servers, each installable one with its install door
     if (isObj(args.search)) {
@@ -65,7 +64,7 @@ const discover = defineTool('flow', {
 const e2e = defineTool('flow', {
   name: 'e2e',
   description: PROSE.quantumProcessingToolboxesFlow_description16,
-  inputSchema: { type: 'object', properties: { standards: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description17 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description18 }, tools: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description19 }, answers: { type: 'array', items: { type: 'object' } }, ...SELFTEST } },
+  inputSchema: { type: 'object', properties: { standards: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description17 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description18 }, tools: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description19 }, answers: { type: 'array', items: { type: 'object' } } } },
   run: (args, ctx) => {
     if (args.standards === true) return standardsSeeds() as never
     const hosts = Array.isArray(args.hosts) ? args.hosts.map(String) : [...Object.keys(TENANTS).map((h) => `https://${h}/api/mcp`), 'https://qpu.ceci.workers.dev/api/mcp']
@@ -81,7 +80,7 @@ const takeShare = <T>(list: readonly T[], index: number, count: number): T[] => 
 const shard = defineTool('flow', {
   name: 'shard',
   description: PROSE.quantumProcessingToolboxesFlow_description20,
-  inputSchema: { type: 'object', properties: { list: { type: 'array', description: 'the items (or their ids)' }, index: { type: 'integer', minimum: 0 }, count: { type: 'integer', minimum: 1 }, agents: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingAgents_agents }, secret: { type: 'string', description: PROSE.quantumProcessingAgents_secret }, usage: { type: 'object', description: PROSE.quantumProcessingAgents_usage }, ...SELFTEST } },
+  inputSchema: { type: 'object', properties: { list: { type: 'array', description: 'the items (or their ids)' }, index: { type: 'integer', minimum: 0 }, count: { type: 'integer', minimum: 1 }, agents: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingAgents_agents }, secret: { type: 'string', description: PROSE.quantumProcessingAgents_secret }, usage: { type: 'object', description: PROSE.quantumProcessingAgents_usage } } },
   run: (args, ctx) => {
     const list = Array.isArray(args.list) ? args.list : []
     if (isObj(args.usage)) return usageReport((args.usage as { calls?: unknown }).calls) as never
@@ -99,7 +98,7 @@ const shard = defineTool('flow', {
 const wave = defineTool('flow', {
   name: 'wave',
   description: PROSE.quantumProcessingToolboxesFlow_description23,
-  inputSchema: { type: 'object', properties: { results: { type: 'array', items: { type: 'object' } }, answers: { type: 'array', items: { type: 'object' } }, refresh: { type: 'boolean' }, contracts: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description24 }, leads: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description25 }, ...SELFTEST } },
+  inputSchema: { type: 'object', properties: { results: { type: 'array', items: { type: 'object' } }, answers: { type: 'array', items: { type: 'object' } }, refresh: { type: 'boolean' }, contracts: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description24 }, leads: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description25 } } },
   run: (args, ctx) => {
     const chosen = Array.isArray(args.leads) ? ctx.leads.filter((l) => (args.leads as string[]).includes(l.id)) : ctx.leads
     const waveAccount = processPhysics(followWave(chosen.map((lead) => ({ id: lead.id, statement: lead.statement }))))
@@ -120,7 +119,7 @@ const wave = defineTool('flow', {
 const readiness = defineTool('flow', {
   name: 'readiness',
   description: PROSE.quantumProcessingToolboxesFlow_description26,
-  inputSchema: { type: 'object', properties: { verification: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description27 }, discovery: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description28 }, present: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description29 }, ledger: { type: 'array', items: { type: 'object' }, description: 'theorem rows {key, statement} from the theorem ledger' }, probeKey: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description30 }, border: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesFlow_description31 }, unit: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description32 }, ...SELFTEST } },
+  inputSchema: { type: 'object', properties: { verification: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description27 }, discovery: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description28 }, present: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description29 }, ledger: { type: 'array', items: { type: 'object' }, description: 'theorem rows {key, statement} from the theorem ledger' }, probeKey: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description30 }, border: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesFlow_description31 }, unit: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description32 } } },
   run: (args, ctx) => {
     const verification = args.verification as { date?: string; results?: WaveResult[] } | undefined
     const discovery = (args.discovery as (Discovery & { date?: string }) | undefined) ?? null
@@ -165,7 +164,7 @@ const openOf = (open: unknown, leads: readonly { id: string; status: string }[],
 const imagine = defineTool('flow', {
   name: 'imagine',
   description: PROSE.quantumProcessingToolboxesFlow_description34,
-  inputSchema: { type: 'object', properties: { leads: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description35 }, all: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description36 }, next: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description37 }, game: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description38 }, open: { type: 'integer', description: PROSE.quantumProcessingToolboxesFlow_description39 }, statements: { type: 'array', items: { type: ['string', 'object'] }, description: PROSE.quantumProcessingToolboxesFlow_description40 }, clay: { description: PROSE.quantumProcessingToolboxesFlow_description42 }, catalog: { description: PROSE.quantumProcessingToolboxesFlow_catalog }, llm: { description: PROSE.quantumProcessingToolboxesFlow_description43 }, ...SELFTEST } },
+  inputSchema: { type: 'object', properties: { leads: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description35 }, all: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description36 }, next: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description37 }, game: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description38 }, open: { type: 'integer', description: PROSE.quantumProcessingToolboxesFlow_description39 }, statements: { type: 'array', items: { type: ['string', 'object'] }, description: PROSE.quantumProcessingToolboxesFlow_description40 }, clay: { description: PROSE.quantumProcessingToolboxesFlow_description42 }, catalog: { description: PROSE.quantumProcessingToolboxesFlow_catalog }, llm: { description: PROSE.quantumProcessingToolboxesFlow_description43 } } },
   run: (args, ctx) => {
     if (args.game === true) return imagineNilGame() as never
     if (args.catalog === true) return catalogSummary(ctx.examples) as never
