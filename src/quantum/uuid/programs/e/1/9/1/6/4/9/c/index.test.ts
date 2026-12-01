@@ -189,3 +189,10 @@ test('attestAnswers verifies fixtures and asks for the beacon previous pulse', (
   assert.equal(read.followUps[0]?.id, 'nist-beacon-previous')
   assert.ok(read.checked >= 10)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a CERN Open Data record is read by its own DOI and carries its file and event counts, as every CMS dataset states them. */
+test('a CERN Open Data record is read by its own DOI and carries its file and event counts, as every CMS dataset states them', () => {
+  const c = cernOpenData({ hits: { total: 1, hits: [{ id: '38', metadata: { title: '/SingleMu/Run2011A-v1/RAW', doi: '10.7483/OPENDATA.CMS.53FG.V2S9', distribution: { number_files: 116, number_events: 2079006 } } }] } })
+  assert.equal(c.holds, true)
+  assert.deepEqual([c.rows[0]?.doi, c.rows[0]?.doiHolds, c.rows[0]?.files, c.rows[0]?.events], ['10.7483/OPENDATA.CMS.53FG.V2S9', true, 116, 2079006])
+})

@@ -299,6 +299,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
     if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
     const t0 = clock(), at = kept(s)
+    ranOn.set(s.name, at)
     if (existsSync(at)) { receipt.steps.push({ ...readJson<any>(at), attempt }); say(`✓ ${s.name} (receipt ${at.slice(-41, -5)})`); return true }
     const r = s.via === 'process' ? await spawnRun(s.cmd!, s.args!, { cwd: o.cwd, budgetMs: s.budgetMs }) : await spawnRun(process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])], { cwd: o.cwd, budgetMs: s.budgetMs })
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
@@ -312,12 +313,24 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   }
   const pool = async <T,>(items: readonly T[], fn: (x: T) => Promise<boolean>, n: number) => { const out: boolean[] = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]!) } })); return out }
   const failed: NextStep[] = []
+  // the address of what each step read when it last ran: a later wave that rewrites it leaves the step one step behind
+  const ranOn = new Map<string, string>()
   for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
     await read(); index()
     const inWave = steps.filter((s) => s.wave === wave), results = await pool(inWave, (s) => run(s, 1), lanes)
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
   for (const s of failed) { say(`↻ retry ${s.name}`); await run(s, 2) }
+  // settle: a step that read what a later wave wrote ran on a tree that no longer stands, so every such step runs again, wave by wave, until
+  // a pass leaves what each step read as it found it (a fixed point, at most three passes); a step whose reads did not move is not asked again,
+  // and a step that measures the device is not asked again either: its readings are new on every run, so asking would never settle
+  for (let pass = 1; pass <= 3; pass++) {
+    await read(); index()
+    const stale = steps.filter((s) => !s.measures && ranOn.has(s.name) && ranOn.get(s.name) !== kept(s))
+    if (!stale.length) break
+    say(proseFill(PROSE.quantumProcessingMachineRun_settle, pass, stale.length))
+    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) { await read(); index(); await pool(stale.filter((s) => s.wave === wave), (s) => run(s, 2 + pass), lanes) }
+  }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
@@ -333,7 +346,22 @@ type Plan = { allowed: boolean; action: string; command: { cmd: string; args: st
 export const runMachine = async (args: Record<string, unknown>, cwd: string, onProgress: (p: MachineProgress) => void = () => {}, o: { facts?: Record<string, unknown>; times?: Record<string, readonly number[]> } = {}) => {
   const { caller } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { caller: (name: string) => (a: Record<string, unknown>) => any }
   const repository = caller('repository')
-  const plan = repository({ machine: { plan: { ...args, facts: o.facts ?? {} } } }) as Plan
+  let plan = repository({ machine: { plan: { ...args, facts: o.facts ?? {} } } }) as Plan
+  // a commit refused only by rules over what the generators write is repaired by them: the door runs them once, offline and fast, stages
+  // exactly the files that run changed, and plans the commit again; a rule with no repair, or one still violated, refuses as before
+  const violated = (plan as { violated?: readonly string[] }).violated ?? []
+  if (!plan.allowed && args.action === 'commit' && violated.length) {
+    const { WORKFLOW_RULES } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
+    if (violated.every((v) => WORKFLOW_RULES.some((w) => w.rule === v && w.repair === 'next'))) {
+      const changed = async () => new Map((await spawnRun('git', ['diff', '--name-only'], { cwd })).stdout.split('\n').filter(Boolean).map((p) => [p, existsSync(join(cwd, p)) ? readFileSync(join(cwd, p), 'utf8') : '']))
+      const before = await changed()
+      onProgress({ progress: 0, message: proseFill(PROSE.quantumProcessingMachineRun_repair, violated.join(', ')) })
+      await runNext({ cwd, offline: true, fast: true, onLine: (l) => onProgress({ progress: 0, message: l }) })
+      const wrote = [...(await changed())].filter(([p, text]) => before.get(p) !== text).map(([p]) => p)
+      if (wrote.length) await spawnRun('git', ['add', '--', ...wrote], { cwd })
+      plan = repository({ machine: { plan: { ...args, facts: o.facts ?? {} } } }) as Plan
+    }
+  }
   if (!plan.allowed) return { plan, answer: plan }
   const at = plan.worktree ? join(cwd, plan.worktree) : cwd
   const eta = forecastTimes(o.times?.[plan.action] ?? [])

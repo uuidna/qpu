@@ -118,7 +118,7 @@ export const machineStatus = (s: { events: readonly StreamEvent[]; times?: Recor
 // after the generators ran. `{ $file: path }` in a door's arguments is that file's text; `{ $exec: { cmd, args, script } }` is the output of
 // that command over the script text another door answers. `{ tool: 'clone', arguments: { toolbox: '*' } }` is clone asked for each toolbox
 // tools/list names, expanded at run time. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
-export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number }
+export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number; measures?: true }
 /** Where a step a mode skips runs instead, read from the workflows' text: every workflow with a next run that keeps the step (no flag that
  *  skips it) or the step's own door call with its arguments. Empty is a gap: nothing runs the step, so a run that skipped it left it undone. */
 export const coveredBy = (step: NextStep, workflows: Readonly<Record<string, string>>): string[] => {
@@ -147,8 +147,8 @@ export const NEXT_STEPS: readonly NextStep[] = [
   { name: 'kernel:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { kernelBindings: true } } },
   // the copies of the one text and the published manifest, written in their order by the pipeline itself, never by hand: the receipt and its
   // copies (doiRecord) after the prose and the outputs they read, then the site's manifest of tools/list, which carries the receipt's proof
-  { name: 'doi:gen', wave: 1.95, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/doiRecord.ts'] },
-  { name: 'site:gen', wave: 1.97, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/site.ts'] },
+  { name: 'doi:gen', wave: 1.95, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/doiRecord.ts'], measures: true },
+  { name: 'site:gen', wave: 1.97, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/site.ts'], measures: true },
   { name: 'tex:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { moduleTex: { lean: { $lean: true } } } } },
   { name: 'status:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { status: true } } },
   { name: 'blueprint:gen', wave: 1.8, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { blueprint: { lean: { $lean: true } } } } },

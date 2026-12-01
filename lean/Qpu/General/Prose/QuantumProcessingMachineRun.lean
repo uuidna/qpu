@@ -9,6 +9,8 @@ def quantumProcessingMachineRun_error2 : String := "⟦0⟧ does not answer tool
 def quantumProcessingMachineRun_s3 : String := "next: ⟦0⟧ green, ⟦1⟧ red, ⟦2⟧ skipped in ⟦3⟧ s (⟦4⟧ lanes, speedup ⟦5⟧)"
 def quantumProcessingMachineRun_s4 : String := "⟦0⟧: step <tool> <json> [--write] | next [--offline] [--fast] [--generators] | hook <pre-commit|commit-msg|pre-push> [git's arguments] | ⟦1⟧"
 
+def quantumProcessingMachineRun_settle : String := "↻ settle ⟦0⟧: ⟦1⟧ step(s) read what a later wave wrote, so each runs again on the tree it left (textbook_hook_steps_monotone)"
+def quantumProcessingMachineRun_repair : String := "↻ repair: ⟦0⟧ refused the commit over what the generators write, so they run once and the commit is planned again (textbook_hook_steps_monotone)"
 def quantumProcessingMachineRun_fixNone : String := "red, and no failure names a fix: read the failures for how to proceed (textbook_court_audits_repo)"
 def quantumProcessingMachineRun_fixStill : String := "still red after ⟦0⟧ fix(es): what stands needs more than a door call (textbook_court_audits_repo)"
 def quantumProcessingMachineRun_pushedUnread : String := "hook pre-push: refused: HEAD could not be read into an index of its own, so the commit it pushes cannot be checked out and judged apart from the tree (textbook_court_audits_repo)"
