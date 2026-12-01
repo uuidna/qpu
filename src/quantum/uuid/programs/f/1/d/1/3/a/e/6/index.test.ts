@@ -83,11 +83,13 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.ok(r.problems.every((p) => p.holds === (p.proved && p.verified) && (p.proved ? p.stated : true)))
   assert.equal(r.solved, r.problems.every((p) => p.holds))
   assert.equal(r.holds, r.factored && r.solved)
-  // as the receipts state today: four are stated in Lean (Riemann in Mathlib, three in Qpu.General.Millennium), three wait on foundations
+  // as the receipts state today: five are stated in Lean (Riemann in Mathlib, four in Qpu.General.Millennium), two wait on foundations
   // Mathlib lacks, no kernel theorem proves any of them, none is verified
   // by Clay's rules, and the integer is not factored, so the release waits
-  assert.deepEqual(r.problems.filter((p) => p.stated).map((p) => p.id), ['p-vs-np', 'riemann', 'navier-stokes', 'poincare'])
-  assert.deepEqual(r.problems.filter((p) => !p.stated).map((p) => p.lead), ['clay-statement-hodge', 'clay-statement-yang-mills', 'clay-statement-bsd'])
+  assert.deepEqual(r.problems.filter((p) => p.stated).map((p) => p.id), ['p-vs-np', 'riemann', 'navier-stokes', 'birch-swinnerton-dyer', 'poincare'])
+  assert.deepEqual(r.problems.filter((p) => !p.stated).map((p) => p.lead), ['clay-statement-hodge', 'clay-statement-yang-mills'])
+  // each formalisation a quantum program: addressed by its content, its fourteen witnesses each mapped back exactly
+  assert.ok(r.problems.filter((p) => p.stated).every((p) => p.program !== null && p.program.faces === 14 && p.program.exact && p.program.witnesses.length === 14))
   assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
   assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)

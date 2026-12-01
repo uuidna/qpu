@@ -148,6 +148,8 @@ export const NEXT_STEPS: readonly NextStep[] = [
   // the copies of the one text and the published manifest, written in their order by the pipeline itself, never by hand: the receipt and its
   // copies (doiRecord) after the prose and the outputs they read, then the site's manifest of tools/list, which carries the receipt's proof
   { name: 'doi:gen', wave: 1.95, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/doiRecord.ts'], measures: true },
+  // every Clay formalisation addressed by its algebra: its content read from the Lean that states it, after Lean has built it
+  { name: 'clay:content', wave: 1.86, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { clayContent: true } } },
   // every UUID program received as itself, its receipt a static file by address: the API the site serves without computing
   { name: 'receipts:gen', wave: 1.96, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { programReceipts: { list: { $run: { cmd: 'git', args: ['ls-files', 'src/quantum/uuid/programs'] } } } } } },
   { name: 'site:gen', wave: 1.97, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/site.ts'], measures: true },

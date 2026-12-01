@@ -15,6 +15,7 @@ type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { answerDigest, canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
@@ -331,6 +332,23 @@ const dryTables = (tables: IsoTables) => {
 }
 
 /** Tables from Payload page blocks → tables-index.ts. Formerly node scripts/mcp.ts tables-sync. With dry: true, folds ad-hoc crypto constants into ATTEST_APIS / STANDARDS / POST_QUANTUM first. */
+/** Each Clay formalisation's algebraic content, read from the Lean sources that state it: the statement with every name the tree chose
+ *  replaced by the address of its body, the Riemann hypothesis as Mathlib states it; written into CLAY_PROBLEMS through the tables index,
+ *  so the release gate addresses each formalisation by its algebra and witnesses it by that address, never by its name. */
+const CLAY_SOURCES = { millennium: 'lean/Qpu/General/Millennium.lean', riemann: '.lake/packages/mathlib/Mathlib/NumberTheory/LSeries/RiemannZeta.lean' } as const
+const CLAY_DEFS: Readonly<Record<string, string>> = { 'p-vs-np': 'PEqualsNP', 'navier-stokes': 'NavierStokesExistenceSmoothness', 'birch-swinnerton-dyer': 'BirchSwinnertonDyer', poincare: 'PoincareConjecture', hodge: 'HodgeConjectureFor', 'yang-mills': 'YangMillsMassGapFor' }
+export const clayContent = (files?: Readonly<Record<string, string>>) => {
+  if (!files) return { phase: 'clay-content-read' as const, readList: Object.values(CLAY_SOURCES) }
+  const src = (files[CLAY_SOURCES.millennium] ?? '').replace(/\/--[\s\S]*?-\//g, '')
+  const blocks = [...src.matchAll(/(?:noncomputable )?(?:def|structure) ([A-Za-z]+)([\s\S]*?)(?=\n(?:noncomputable )?(?:def|structure) |\nend Millennium)/g)].map((m) => ({ name: m[1]!, text: m[2]!.replace(/\s+/g, ' ').trim() }))
+  const names = blocks.map((b) => b.name), resolved = new Map<string, string>()
+  const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
+  const riemann = (files[CLAY_SOURCES.riemann] ?? '').match(/def RiemannHypothesis([\s\S]*?)\n\n/)?.[1]?.replace(/\s+/g, ' ').trim() ?? ''
+  const content = (id: string) => (id === 'riemann' ? riemann : CLAY_DEFS[id] ? resolve(CLAY_DEFS[id]!) : '')
+  const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)); return c ? { ...p, content: c } : p })
+  const written = tablesIndex({ CLAY_PROBLEMS: rows as unknown as Record<string, unknown>[] }, TABLES as Record<string, unknown>)
+  return { ...written, phase: 'scripts-clay-content' as const, contents: rows.filter((r) => typeof r.content === 'string').length }
+}
 export const tablesIndex = (
   tables: Record<string, unknown[] | Record<string, unknown>>,
   prior: Record<string, unknown> = {},
@@ -598,6 +616,7 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   outputs?: boolean
   proseLinks?: boolean | { seed?: boolean }
   programReceipts?: { list: string }
+  clayContent?: boolean
   files?: Readonly<Record<string, string>>
   moduleTex?: { lean?: Record<string, string> }
   disclosure?: { lean?: Record<string, string> }
@@ -633,6 +652,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.shadcn === true) return shadcnTables(Array.isArray(args.answers) ? args.answers as unknown as { url: string; status?: number; text?: string }[] : [])
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
   if (args.programReceipts) return programReceipts(args.programReceipts.list, args.files)
+  if (args.clayContent) return clayContent(args.files)
   if (args.proseLinks !== undefined && args.proseLinks !== false) { const names = nextUnlinked(PROSE_UNLINKED, typeof args.proseLinks === 'object' && args.proseLinks.seed === true), gate = gateProseLinks(names); return { phase: 'scripts-prose-links' as const, path: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', text: [PROSE.quantumProcessingScriptDoors_unlinkedHead, `export const PROSE_UNLINKED: readonly string[] = ${JSON.stringify(names)}`, ''].join('\n'), sentences: gate.sentences, linked: gate.linked, listed: names.length, entering: gate.entering.length, holds: gate.holds } }
   if (args.moduleTex && typeof args.moduleTex.lean === 'object') return moduleTex(args.moduleTex.lean)
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])

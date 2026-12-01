@@ -95,6 +95,11 @@ ISO 639-1: a language has a code of two letters.
 \[ \mathrm{Iso.letterCodes}\ 2 = 676 \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L189}
 
+\paragraph{\texttt{Iso.lead\_status\_clause\_injective}}
+The five statuses of a lead, in their order served, partial, blocked, out of scope, open, each bound to the ISO 9001:2015 clause that defines that state of a requirement: 8.6 (release of products and services), 8.7 (control of nonconforming outputs), 10.2 (nonconformity and corrective action, recorded with its date and evidence), 4.3 (determining the scope of the quality management system), 8.2.2 (determining the requirements for products and services). No two statuses share a clause: the clause vector has a left inverse, so it is injective. From Mathlib's `Function.LeftInverse.injective`.
+\[ \mathrm{Function.Injective} \neg ["\mathrm{8.6}", "\mathrm{8.7}", "\mathrm{10.2}", "\mathrm{4.3}", "\mathrm{8.2.2}"] \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L359}
+
 \paragraph{\texttt{Iso.lifecycle\_processes\_states}}
 ISO/IEC/IEEE 12207:2026: the thirty software life-cycle processes across four process groups span `2 \^{} 30` tailoring profiles (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 30 \to \mathrm{Bool}) = 2 ^{30} \]
@@ -158,7 +163,7 @@ ISO/IEC 5962:2021 (SPDX): the SPDX licence expression `"CC-BY-NC-ND-4.0"` has po
 \paragraph{\texttt{Iso.standards\_count}}
 The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers for have none, and each is owed as an open lead.
 \[ \mathrm{Iso.standards.length} = 39 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 37 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L402}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L411}
 
 \paragraph{\texttt{Iso.swid\_asset\_tags}}
 ISO/IEC 19770: classifying `n` software assets across the four SWID tag types (primary, patch, corpus, supplemental) spans `4 \^{} n` assignments (`Fintype.card\_fun`, `Fintype.card\_fin`).

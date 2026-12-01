@@ -6,6 +6,12 @@ import Mathlib.Analysis.InnerProductSpace.Laplacian
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+import Mathlib.Analysis.Analytic.Order
+import Mathlib.LinearAlgebra.TensorProduct.Basic
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Span.Defs
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-! # Qpu.General.Millennium
 The Clay Millennium problems stated in Lean on Mathlib's own notions: each a statement, none a proof. The release waits until a theorem the
@@ -64,5 +70,68 @@ def NavierStokesExistenceSmoothness : Prop :=
         ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
       (∀ t, 0 ≤ t → ∀ x, divergence (u t) x = 0) ∧
       ∃ C : ℝ, ∀ t, 0 ≤ t → MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) ∧ ∫ x, ‖u t x‖ ^ 2 ≤ C
+
+/-- The Birch and Swinnerton-Dyer conjecture as Clay states it: for every elliptic curve E over ℚ, the L-series of E continues to an
+entire function whose order of vanishing at s = 1 is the rank of the group E(ℚ) of its rational points. On Mathlib's
+`WeierstrassCurve.LFunction`, `LSeries`, `analyticOrderAt`, the group of points and `Module.finrank`. -/
+def BirchSwinnertonDyer : Prop :=
+  ∀ (W : WeierstrassCurve ℚ) [W.IsElliptic], ∃ f : ℂ → ℂ, Differentiable ℂ f ∧
+    (∀ s : ℂ, 3 / 2 < s.re → f s = LSeries (fun n => (W.LFunction n : ℂ)) s) ∧
+    analyticOrderAt f 1 = (Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point) : ℕ∞)
+
+/-- The data the Hodge conjecture speaks of, as an interface: the rational cohomology groups of a smooth complex projective variety, the
+Hodge pieces H^{p,q} of their complexifications, and the cycle class map from its algebraic cycles of codimension p into H^{2p}. Mathlib
+does not yet build these objects from a variety; until it does, the conjecture is stated relative to this interface and no proof of it
+can count, since nothing ties the interface to a genuine variety. -/
+structure HodgeInterface where
+  /-- the rational cohomology in degree k -/
+  H : ℕ → Type
+  [group : ∀ k, AddCommGroup (H k)]
+  [rational : ∀ k, Module ℚ (H k)]
+  /-- the Hodge piece H^{p,q} of degree p + q, as a ℚ-subspace's complex span is not yet available: the classes of type (p, q) -/
+  hodge : ∀ p q : ℕ, Set (H (p + q))
+  /-- the algebraic cycles of codimension p -/
+  cycles : ℕ → Type
+  [cycleGroup : ∀ p, AddCommGroup (cycles p)]
+  /-- the cycle class map into H^{2p} = H^{p + p} -/
+  cl : ∀ p, cycles p →+ H (p + p)
+
+attribute [instance] HodgeInterface.group HodgeInterface.rational HodgeInterface.cycleGroup
+
+/-- The Hodge conjecture for the data of one variety, an interface predicate: every rational class of type (p, p) is a rational
+combination of classes of algebraic cycles. On Mathlib's `Submodule.span`. Not a closed statement: it counts only once the interface is
+built from a genuine smooth complex projective variety. -/
+def HodgeConjectureFor (I : HodgeInterface) : Prop :=
+  ∀ (p : ℕ) (x : I.H (p + p)), x ∈ I.hodge p p → x ∈ Submodule.span ℚ (Set.range (fun c => (I.cl p c : I.H (p + p))))
+
+/-- The data Yang–Mills existence and mass gap speaks of, as an interface: a compact simple gauge group, the Hilbert space of a quantum
+field theory on ℝ⁴ satisfying the Wightman axioms for that group, its vacuum and the energy spectrum of its Hamiltonian. Neither Mathlib
+nor any paper yet defines quantum Yang–Mills theory rigorously; the correspondence is the field `isYangMills`, which no proof can
+supply, so the predicate is stated relative to it and cannot count as solved. -/
+structure YangMillsInterface where
+  /-- the gauge group -/
+  G : Type
+  [group : Group G]
+  [topology : TopologicalSpace G]
+  [compact : CompactSpace G]
+  /-- the Hilbert space of states -/
+  Hilb : Type
+  [normed : NormedAddCommGroup Hilb]
+  [inner : InnerProductSpace ℂ Hilb]
+  [complete : CompleteSpace Hilb]
+  /-- the vacuum -/
+  vacuum : Hilb
+  /-- the energy spectrum of the Hamiltonian -/
+  spectrum : Set ℝ
+  /-- that this theory is quantum Yang–Mills theory for G, the part no definition yet captures -/
+  isYangMills : Prop
+  /-- that the theory is not the free one -/
+  nontrivial : Prop
+
+/-- Yang–Mills existence and mass gap for one theory, an interface predicate: if the theory is quantum Yang–Mills for its group, it is
+nontrivial and its spectrum has a gap Δ > 0 above the vacuum energy 0. On Mathlib's ℝ and `Set`. Not a closed statement: it counts
+only once quantum Yang–Mills theory is defined. -/
+def YangMillsMassGapFor (I : YangMillsInterface) : Prop :=
+  I.isYangMills → I.nontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ ∀ E ∈ I.spectrum, E = 0 ∨ Δ ≤ E
 
 end Millennium

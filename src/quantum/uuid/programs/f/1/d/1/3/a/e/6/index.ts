@@ -23,6 +23,8 @@ import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
+import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
+import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { stamp } from '../../../../../../../../clock/index.ts'
 import { findStaleReceipts } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { createDeployedRequests, judgeDeployed, type DeployedAnswer } from '../../../../../../../7/8/4/5/6/e/5/index.ts'
@@ -186,7 +188,10 @@ export const GENERATED_FILES = TABLES.GENERATED_FILES
  *  Mathlib does not state has no statement to prove yet. Verified: every one of Clay's rules met as the compete door judges them
  *  against the tree's evidence. A release waits while any of them is open. */
 const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
-const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string }[]
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string; content?: string; interface?: boolean }[]
+/** A formalisation as a quantum program: addressed by its algebraic content (the statement with every name the tree chose replaced by the
+ *  address of its body), witnessed by that address's fourteen witnesses, each mapped back exactly; never by its name. */
+const formalisation = (content: string) => { const address = uuid(content), w = checkWitnesses(address); return { uuid: address, sha256: hex(sha256(utf8(content))), bytes: utf8(content).length, faces: w.faces, witnesses: w.witnesses.map((x) => x.uuid), exact: w.exact } }
 export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
@@ -196,7 +201,7 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const problems = CLAY_PROBLEMS.map((p) => {
     // a problem Clay answers either way (P versus NP, Navier-Stokes) is solved by a proof of its statement or of its negation
     const proof = p.statement === null ? undefined : THEOREMS.find((t) => (t.statement === p.statement || (p.either === true && t.statement === `¬${p.statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)))
-    return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
+    return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
   })
   const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
   const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds)
