@@ -21,6 +21,7 @@ import { checkAccess, type Ability, type ScopedRole } from '../../../../../../..
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { stamp } from '../../../../../../../../clock/index.ts'
 import { findStaleReceipts } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { createDeployedRequests, judgeDeployed, type DeployedAnswer } from '../../../../../../../7/8/4/5/6/e/5/index.ts'
@@ -178,18 +179,29 @@ const planSteps = (steps: readonly { name: string; key: string | null; outputs?:
   return { plan, run, reuse, steps: steps.length, says: proseFill(PROSE.quantumProcessingToolboxesRepository_says16, run.length, steps.length, reuse.length), theorem: 'textbook_hook_steps_monotone' }
 }
 export const GENERATED_FILES = TABLES.GENERATED_FILES
-/** The author's conditions on a release (2026-11-30), decided by the tree's own answers replayed now: the 1000-bit RSA-class test integer
- *  factored through the QPU, as algorithm { factor } answers it, complete, and a Clay problem solved technically, as the compete door judges
- *  the first of Clay's rules (a solution of one of the seven problems) against the tree's evidence. A release waits while either is open. */
+/** The author's conditions on a release (2026-11-30, widened 2026-12-01): the 1000-bit RSA-class test integer factored through the
+ *  QPU, as algorithm { factor } answers it, complete, and every one of the seven Clay problems both proved and verified. Proved: a
+ *  theorem the kernel accepts whose statement is the problem as Mathlib states it, resting on no axiom beyond Lean's three; a problem
+ *  Mathlib does not state has no statement to prove yet. Verified: every one of Clay's rules met as the compete door judges them
+ *  against the tree's evidence. A release waits while any of them is open. */
+const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null }[]
 export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
-  const clay = (ctx.call('compete', {}) as { competitions?: { id: string; satisfied?: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
-  const solution = clay?.rules?.[0], factored = f?.complete === true, solved = solution?.status === 'met' || solution?.status === 'holds'
+  const clay = (ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
+  const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'met' || r.status === 'holds' }))
+  const verified = rules.length > 0 && rules.every((r) => r.met)
+  const problems = CLAY_PROBLEMS.map((p) => {
+    const proof = p.statement === null ? undefined : THEOREMS.find((t) => t.statement === p.statement && t.axioms.every((x) => LEAN_AXIOMS.has(x)))
+    return { id: p.id, statement: p.statement, module: p.module, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
+  })
+  const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
+  const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds)
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
-    clay: { rule: solution?.rule ?? null, status: solution?.status ?? null, satisfied: clay?.satisfied ?? null }, solved, holds: factored && solved,
-    says: factored && solved ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, solution?.rule ?? '?', solution?.status ?? '?'),
+    problems, rules, solved, holds: factored && solved,
+    says: factored && solved ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }
 /** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept

@@ -38,6 +38,9 @@ import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
 import { seal as sealAlone, uuid as uuidAlone } from '../../../../../../../../1/6/4/f/0/6/2/1/index.ts'
 import { uuid, stamp, version } from '../../../../../../../../7/b/5/e/2/f/f/f/index.ts'
 export { uuid, stamp }
+/** An answer's address at the resolution an idempotent tool repeats on every machine: each number that is not an integer read to ten
+ *  significant digits, since the last bits of a transcendental function (exp, log) are the platform's, not the tool's. */
+export const answerDigest = (answer: unknown): string => uuid(JSON.stringify(answer ?? null, (_k, v: unknown) => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(10)) : v)))
 export { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss }
 export const stylesheet = getCss
 import { LICENSE, attributionHtml } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'

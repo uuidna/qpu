@@ -9,7 +9,7 @@ import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { uuid, seal, handleOf, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, handleOf, canonicalText, answerDigest } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
@@ -566,7 +566,7 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     // the answer this process computed is the one the generator's process sealed (outputs:gen ANSWERS, handed over as known answer:<id>):
     // a tool annotated idempotent answers the same in another process, decided on the replay the audit makes anyway
     const held = known[`answer:${e.id}`]
-    if (held !== undefined) check(`idempotent:${e.id}`, uuid(JSON.stringify(r.structuredContent ?? null)) === held, proseFill(PROSE.quantumProcessingAudit_idempotent, e.tool))
+    if (held !== undefined) check(`idempotent:${e.id}`, answerDigest(r.structuredContent) === held, proseFill(PROSE.quantumProcessingAudit_idempotent, e.tool))
     // the proof the answer carries, decided on the same replay
     const fault = answerProofFault(e.tool, e.arguments, r, (id, content) => call('verify', { uuid: id, content })?.result?.structuredContent?.valid === true)
     check(`proof:${e.id}`, fault === null, fault ?? proseFill(PROSE.quantumProcessingAudit_proof, e.tool))

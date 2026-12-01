@@ -13,7 +13,7 @@ import QPU_PACKAGE from '../../../../../../../../../../package.json' with { type
 type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
-import { canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
+import { answerDigest, canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
@@ -474,7 +474,7 @@ const outputs = (ctx: StatusContext) => {
     if (!e.tool) continue
     const s = ctx.call(e.tool, e.arguments as Record<string, unknown>) as unknown
     // the one replay: an idempotent tool's answer sealed by its address, so the audit's process compares its own answer with it
-    if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = uuid(JSON.stringify(s ?? null))
+    if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = answerDigest(s)
     if (s !== null && typeof s === 'object' && !Array.isArray(s)) { const row = (seen[e.tool] ??= { examples: 0, keys: {} }); row.examples += 1; for (const [k, v] of Object.entries(s)) if (v !== undefined) (row.keys[k] ??= new Set()).add(jsonKind(v)) }
     for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) { const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue; const held = (inputs[e.tool] ??= {}); if (!(k in held) || text.length < JSON.stringify(held[k]).length) held[k] = v }
   }

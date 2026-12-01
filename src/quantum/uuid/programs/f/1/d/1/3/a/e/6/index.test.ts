@@ -72,14 +72,20 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'receipted' && r.appliesTo.includes('pre-commit') && r.appliesTo.includes('pre-push')))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits until the 1000-bit integer is factored through the QPU and a Clay problem is solved, both decided by the tree's own answers replayed now. */
-test('a release waits until the 1000-bit integer is factored through the QPU and a Clay problem is solved, both decided by the tree\'s own answers replayed now', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits until the 1000-bit integer is factored through the QPU and every one of the seven Clay problems is proved in the kernel and verified by Clay's rules, all decided by the tree's own answers replayed now. */
+test('a release waits until the 1000-bit integer is factored through the QPU and every one of the seven Clay problems is proved in the kernel and verified by Clay\'s rules', () => {
   const r = releaseConditions({ examples: EXAMPLES, call: (name, args = {}) => call(name, args).result?.structuredContent })
   assert.equal(r.phase, 'releasable')
   assert.equal(r.bits, 1000)
-  assert.equal(r.clay.rule, 'a solution of one of the seven problems')
+  assert.deepEqual(r.problems.map((p) => p.id), ['p-vs-np', 'hodge', 'riemann', 'yang-mills', 'navier-stokes', 'birch-swinnerton-dyer', 'poincare'])
+  assert.equal(r.rules[0]?.rule, 'a solution of one of the seven problems')
+  assert.ok(r.problems.every((p) => p.holds === (p.proved && p.verified) && (p.proved ? p.stated : true)))
+  assert.equal(r.solved, r.problems.every((p) => p.holds))
   assert.equal(r.holds, r.factored && r.solved)
-  // as the receipts state today: the integer is not factored and no Clay problem is solved, so the release waits
+  // as the receipts state today: Mathlib states only the Riemann Hypothesis, no kernel theorem proves it or any other, none is verified
+  // by Clay's rules, and the integer is not factored, so the release waits
+  assert.deepEqual(r.problems.filter((p) => p.stated).map((p) => p.id), ['riemann'])
+  assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
   assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
 })
