@@ -9,6 +9,8 @@ import { kernelBindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
+import { AGENT_HOOKS, AGENT_SHELL_TOOLS, AGENT_SPAWN_TOOLS, AGENT_WRITE_TOOLS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { MACHINE_RUNNER } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { WEBSITE_CLIENT, WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import QPU_PACKAGE from '../../../../../../../../../../package.json' with { type: 'json' }
 type ClayRelation = { name: string; statement: string; families: string[] }
@@ -344,7 +346,10 @@ const between = (s: string, open: string, close: string) => { const a = s.indexO
 export const clayContent = (files?: Readonly<Record<string, string>>) => {
   if (!files) return { phase: 'clay-content-read' as const, readList: Object.values(CLAY_SOURCES) }
   const src = stripDocComments(files[CLAY_SOURCES.millennium] ?? '')
-  const blocks = [...src.matchAll(/(?:noncomputable )?(?:def|structure) ([A-Za-z]+)([\s\S]*?)(?=\n(?:noncomputable )?(?:def|structure) |\nend Millennium)/g)].map((m) => ({ name: m[1]!, text: m[2]!.replace(/\s+/g, ' ').trim() }))
+  // each definition read line by line up to the next or to the namespace's end, a linear scan (CodeQL js/polynomial-redos)
+  const head = /^(?:noncomputable )?(?:def|structure) ([A-Za-z]+)/, blocks: { name: string; text: string }[] = []
+  for (const line of src.split('\n')) { if (line.startsWith('end Millennium')) break; const h = head.exec(line); if (h) blocks.push({ name: h[1]!, text: line.slice(h[0].length) }); else if (blocks.length) blocks[blocks.length - 1]!.text += `\n${line}` }
+  for (const b of blocks) b.text = b.text.replace(/\s+/g, ' ').trim()
   const names = blocks.map((b) => b.name), resolved = new Map<string, string>()
   const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
   const riemann = between(files[CLAY_SOURCES.riemann] ?? '', 'def RiemannHypothesis', '\n\n')?.replace(/\s+/g, ' ').trim() ?? ''
@@ -600,8 +605,27 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
     { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, source: { source: 'local', path: './' }, policy: { installation: 'AVAILABLE' } }] }) },
     { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, source: './' }] }) },
     { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: name, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }] }) },
+    // THE PLUGIN INSTALLS ITSELF. Claude Code reads a project's .claude/settings.json: extraKnownMarketplaces registers this
+    // repository as a marketplace and enabledPlugins enables the plugin it lists, so opening the repository offers the
+    // plugin with no command typed. The hooks beside them are the harness gate, built from the Config constants (the
+    // hooks, and the write, spawn and shell tools a pre-tool hook reviews) and run by the machine runner.
+    { path: '.claude/settings.json', text: json(claudeSettings(name, owner)) },
   ]
   return { files }
+}
+/** Claude Code's own names for the events the agent hooks answer (its documented hook events) */
+const CLAUDE_HOOK_EVENTS = { 'session-start': 'SessionStart', 'pre-tool': 'PreToolUse' } as const satisfies Record<(typeof AGENT_HOOKS)[number], string>
+const claudeSettings = (name: string, owner: string) => {
+  const matcher = [...AGENT_WRITE_TOOLS, ...AGENT_SPAWN_TOOLS, ...AGENT_SHELL_TOOLS].join('|')
+  const hooks = Object.fromEntries(AGENT_HOOKS.map((hook) => [CLAUDE_HOOK_EVENTS[hook], [{
+    ...(hook === 'pre-tool' ? { matcher } : {}),
+    hooks: [{ type: 'command', command: `node "$CLAUDE_PROJECT_DIR/${MACHINE_RUNNER}" hook ${hook}` }],
+  }]]))
+  return {
+    hooks,
+    extraKnownMarketplaces: { [owner]: { source: { source: 'github', repo: RELEASE_REPOSITORY } } },
+    enabledPlugins: { [`${name}@${owner}`]: true },
+  }
 }
 
 export type ScriptsArgs = { /** Payload's documentation index, read online into the table the payload skill renders */ payloadDocs?: boolean; /** the payload skill rendered from that table, offline */ payloadSkill?: boolean;

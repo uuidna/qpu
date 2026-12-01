@@ -46,6 +46,13 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.deepEqual(read('mcp_config.json').mcpServers.qpu, { serverUrl: WEBSITE_CLIENT })
   assert.deepEqual(registry.remotes, [{ type: 'streamable-http', url: WEBSITE_CLIENT }])
   for (const m of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json', '.agents/plugins/marketplace.json']) assert.deepEqual(read(m).plugins.map((p: { name: string }) => p.name), ['qpu'], m)
+  // the plugin installs itself: the project settings register this repository's marketplace and enable the plugin it lists
+  const settings = read('.claude/settings.json'), market = read('.claude-plugin/marketplace.json')
+  assert.deepEqual(Object.keys(settings.extraKnownMarketplaces), [market.name])
+  assert.deepEqual(settings.enabledPlugins, { [`${market.plugins[0].name}@${market.name}`]: true })
+  // and keeps the harness gate: one hook per agent hook, the pre-tool hook reviewing every write, spawn and shell tool
+  assert.deepEqual(Object.keys(settings.hooks).sort(), ['PreToolUse', 'SessionStart'])
+  assert.equal(settings.hooks.PreToolUse[0].matcher, 'Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow|Bash')
   for (const s of skills.catalogue) { assert.match(s.path, /^skills\/qpu[^/]*\/SKILL\.md$/); assert.equal(lstatSync(join(root, s.path.replace(/\/SKILL\.md$/, ''))).isDirectory(), true, s.path); for (const l of s.links) assert.equal(readlinkSync(join(root, l.path)), l.target, l.path) }
   for (const f of files.filter((f) => !f.path.endsWith('/SKILL.md'))) assert.equal(readFileSync(join(root, f.path), 'utf8'), f.text, f.path)
 })
