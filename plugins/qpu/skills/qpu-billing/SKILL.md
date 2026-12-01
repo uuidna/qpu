@@ -1,6 +1,6 @@
 ---
 name: qpu-billing
-description: Use when the task needs the QPU's billing toolbox: Stripe per tenant: a licence bought at one tenant is an entry valid on the domains it names, every event idempotent and linked, every signature verified with the tenant's own secret, every refusal a lead. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run stripe { selftest: true } first.
+description: Use when the task needs the QPU's billing toolbox: Stripe per tenant: a licence bought at one tenant is an entry valid on the domains it names, every event idempotent and linked, every signature verified with the tenant's own secret, every refusal a lead. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'billing' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,8 +18,8 @@ Per tenant the author sets two wrangler secrets, STRIPE_SECRET_KEY_<TENANT> and 
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `d349dd06` | `stripe` | Stripe per tenant, pure, the QPU as a product with its variants. | `op`, `currency`, `calls`, `settled`, `journal`, `mint`, `ideas`, `royalty`, `tools`, `currencies`, `from`, `to`, `transactions`, `tenant`, `host`, `checkout`, `payload`, `signature`, `secret`, `now`, `entries`, `subject`, `domain`, `selftest` |
-| `6ab3c48b` | `currency` | Currency: plan free rate APIs; harmonise medians/pegs (BGN 1.95583); market qubit-shot USD/EUR/BGN (ISO 4217); forged QPU refused. | `op`, `answers`, `symbols`, `amounts`, `tenant`, `domain`, `selftest` |
+| `d349dd06` | `stripe` | Stripe per tenant, pure, the QPU as a product with its variants. | `op`, `currency`, `calls`, `settled`, `journal`, `mint`, `ideas`, `royalty`, `tools`, `currencies`, `from`, `to`, `transactions`, `tenant`, `host`, `checkout`, `payload`, `signature`, `secret`, `now`, `entries`, `subject`, `domain` |
+| `6ab3c48b` | `currency` | Currency: plan free rate APIs; harmonise medians/pegs (BGN 1.95583); market qubit-shot USD/EUR/BGN (ISO 4217); forged QPU refused. | `op`, `answers`, `symbols`, `amounts`, `tenant`, `domain` |
 
 ## Examples
 
@@ -41,7 +41,7 @@ Per tenant the author sets two wrangler secrets, STRIPE_SECRET_KEY_<TENANT> and 
 - client → server: the Worker hands the raw body, the header and the secret; the handler never holds a key
 - toolbox → toolbox: entries are addressed with the tree's uuid, kept in the raid docket, verified by the tree toolbox's verify
 
-Run `stripe { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'billing' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

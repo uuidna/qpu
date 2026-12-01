@@ -116,8 +116,8 @@ export const machineStatus = (s: { events: readonly StreamEvent[]; times?: Recor
 // tests, the Lean kernel). A wave waits for the one before it (textbook_next_waves_ordered); the lanes of a wave are bounded by the cores and
 // by the memory (lanes × heap ≤ capacity); a step past its budget is killed and recorded red, never waited for; a red step is retried once
 // after the generators ran. `{ $file: path }` in a door's arguments is that file's text; `{ $exec: { cmd, args, script } }` is the output of
-// that command over the script text another door answers. `{ tool: '*', arguments: { selftest: true } }` is one tool of each toolbox whose
-// schema names selftest, expanded at run time from tools/list. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
+// that command over the script text another door answers. `{ tool: 'clone', arguments: { toolbox: '*' } }` is clone asked for each toolbox
+// tools/list names, expanded at run time. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
 export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number }
 /** Where a step a mode skips runs instead, read from the workflows' text: every workflow with a next run that keeps the step (no flag that
  *  skips it) or the step's own door call with its arguments. Empty is a gap: nothing runs the step, so a run that skipped it left it undone. */
@@ -156,10 +156,12 @@ export const NEXT_STEPS: readonly NextStep[] = [
   { name: 'typecheck', wave: 2, budgetMs: 900_000, via: 'process', cmd: 'npx', args: ['tsc', '--noEmit', '-p', 'tsconfig.json'] },
   { name: 'prose', wave: 2, budgetMs: 300_000, via: 'process', cmd: 'lake', args: ['run', 'prose'] },
   { name: 'test', wave: 2, budgetMs: 600_000, via: 'process', cmd: 'npm', args: ['test'] },
-  { name: 'selftest', wave: 2, budgetMs: 300_000, via: 'door', tool: '*', arguments: { selftest: true } },
+  { name: 'selftest', wave: 2, budgetMs: 300_000, via: 'door', tool: 'clone', arguments: { toolbox: '*' } },
   { name: 'imagine', wave: 3, budgetMs: 300_000, via: 'door', tool: 'imagine', arguments: { open: 8 }, long: true },
   { name: 'leads', wave: 2, budgetMs: 300_000, via: 'door', tool: 'leads', arguments: { consistent: true } },
   { name: 'textbook', wave: 2, budgetMs: 300_000, via: 'door', tool: 'textbook', arguments: { particles: true } },
+  // every kernel textbook theorem put to the chat by its own sentence, the census sealed: red when one is left unanswered
+  { name: 'chat', wave: 2, budgetMs: 300_000, via: 'door', tool: 'textbook', arguments: { chat: { all: true } }, long: true },
   // the claims searched for every theorem: online, so it is skipped offline and in the fast hooks; the index it writes is committed
   // every lead and tree fact verified across every source that can see it, OpenAlex among them: each failure has its handling or the step is red
   { name: 'wave', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'wave', arguments: {}, needs: 'online', long: true },

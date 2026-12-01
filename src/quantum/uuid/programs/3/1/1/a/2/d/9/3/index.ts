@@ -41,7 +41,7 @@ export const ALTERNATIVES: Readonly<Record<string, readonly Alternative[]>> = {
   ],
 }
 /** Inputs every tool reads beside any alternative. */
-const FREE = new Set(['selftest', 'records', 'lead'])
+const FREE = new Set(['records', 'lead'])
 
 /** Why a call is ambiguous, or null: two alternatives named at once, or an input beside an alternative it does not combine with. Inputs the
  *  tool's schema does not name are not judged here. */

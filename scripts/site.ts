@@ -2,11 +2,10 @@
 import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { TOOLBOXES, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
+import { TOOLBOXES } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { ISO_CLAUSES, ISO_GROUPS, ISO_STANDARDS, ISO_VOCABULARY } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { abstractRegister, page, pkg } from './oneText.ts'
-import { listEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { catalogProduct } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { SDK_API_PREFIX, SDK_COLLECTIONS, sdkSummary, type VitePressSidebarGroup } from '../src/quantum/uuid/programs/sdk/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
@@ -83,9 +82,7 @@ for (const section of sections) {
 }
 
 write(join(out, 'catalogue.md'), ['---', 'title: "Catalogue of claims"', '---', '', readFileSync('src/quantum/CATALOGUE.md', 'utf8')].join('\n'))
-// one tools/list gives the tools and their proof, read from the sealed receipts: the page that fetches the manifest gets both in one request
-const listed = (handle(listEnvelope()) as { result: { tools: unknown[]; _meta: { proof: unknown } } }).result
-write(join(out, 'public', 'mcp.json'), JSON.stringify({ live: 'POST /api/mcp', says: PROSE.scriptsSite_says1, tools: listed.tools, proof: listed._meta.proof }, null, 2))
+// the tools and their proof are what tools/list answers on /api/mcp, live and sealed: the site holds no copy of them
 write(join(out, '.vitepress', 'sidebar.json'), JSON.stringify(sidebar))
 // the catalog's index: its count as the harmonized SDK states it, then every product by module, each a link to the page its route writes
 const counted = sdkSummary()
@@ -115,4 +112,4 @@ write(join(out, 'catalog', '[product].paths.ts'), "export { default } from '../.
 const homeTitle = pkg.description
 const homeDescription = abstractRegister.split(/(?<=\.)\s+/).slice(0, 2).join(' ').replace(/\s*\([^)]*\)/g, '')
 write(join(out, 'index.md'), ['---', `title: ${yaml(homeTitle)}`, `description: ${yaml(homeDescription)}`, '---', '', '::: v-pre', '', page, '', ':::', ''].join('\n'))
-console.log(JSON.stringify({ pages, proofs, sections: sections.length, tools: listed.tools.length, out }))
+console.log(JSON.stringify({ pages, proofs, sections: sections.length, out }))

@@ -9,7 +9,7 @@ import type { Rpc, Check } from '../../../../../../../../5/b/3/0/7/9/e/2/index.t
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { HARMONICS, hue } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 
-export type Context = { handle: (m: Rpc) => any; examples: readonly Example[]; leads: readonly Lead[]; /** a tool's structured content, undefined on an error */ call: (name: string, args?: Record<string, unknown>) => any; /** a toolbox's cross-test by its name, when the handler holds it */ selftest?: (toolbox: string, ctx: Context) => { passed: boolean } | undefined }
+export type Context = { handle: (m: Rpc) => any; examples: readonly Example[]; leads: readonly Lead[]; /** a tool's structured content, undefined on an error */ call: (name: string, args?: Record<string, unknown>) => any }
 type ToolResult = { structured: unknown; widget: string }
 export type Tool = { name: string; toolbox: string; description: string; inputSchema: object; call: (args: Record<string, unknown>, ctx: Context) => ToolResult | Promise<ToolResult> }
 type Skill = {
@@ -51,8 +51,8 @@ export const listEnvelope = (params?: Record<string, unknown>, id: number | stri
 export const within = (ms: number): AbortSignal => AbortSignal.timeout(ms)
 /** The head of a file, where a tool that wrote it says so: its first eight lines, as the entropy audit reads a head. */
 export const headOf = (text: string): string => text.split('\n').slice(0, 8).join('\n')
-/** A call that names nothing but selftest. */
-export const onlySelftest = (args: Readonly<Record<string, unknown>>): boolean => Object.keys(args).every((k) => k === 'selftest')
+/** A call that names nothing. */
+export const emptyCall = (args: Readonly<Record<string, unknown>>): boolean => Object.keys(args).length === 0
 export const createChecks = () => { const checks: Check[] = []; return { check: (id: string, passed: boolean, evidence: string) => { checks.push({ id, passed, evidence }) }, done: () => ({ passed: checks.every((c) => c.passed), checks }) } }
 /** The A432 series, each frequency reflected onto the hue circle. 432 reflects to 72. The rest sit on their own degrees. */
 const a432Harmonics = () => HARMONICS.map((hz) => ({ hz, hue: hue(hz) }))
@@ -73,10 +73,8 @@ export const unlimited = () => ({
 })
 export const defineTool = <T>(toolbox: string, spec: { name: string; description: string; inputSchema: object; run: (args: Record<string, unknown>, ctx: Context) => T; widget: (data: T) => string }): Tool => ({
   name: spec.name, toolbox, description: spec.description, inputSchema: spec.inputSchema,
-  // a selftest is the toolbox's cross-test, answered here for each of its tools, never by the tool
   call: (args, ctx) => {
-    const t = args.selftest ? ctx.selftest?.(toolbox, ctx) : undefined
-    const produced = (t ? { selftest: true, ...t } : spec.run(args, ctx)) as T | Promise<T>
+    const produced = spec.run(args, ctx) as T | Promise<T>
     const pack = (data: T) => {
       const row = data !== null && typeof data === 'object' ? data as { phase?: unknown; unlimited?: unknown } : null
       const quantum = toolbox === 'google' && row !== null && (row.phase === 'unlimited' || row.unlimited === true)

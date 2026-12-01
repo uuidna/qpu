@@ -1,6 +1,6 @@
 ---
 name: qpu-repository
-description: Use when the task needs the QPU's repository toolbox: the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run repository { selftest: true } first.
+description: Use when the task needs the QPU's repository toolbox: the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'repository' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,12 +18,12 @@ The client gathers with git: the remote url, HEAD, the branch, package.json's ve
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `4f02247d` | `repository` | Workspaces, branches, tags, releases, the registry and the workflows watched and verified online, pure. | `release`, `deployed`, `stable`, `status`, `plasma`, `penalties`, `steps`, `docs`, `capacity`, `e2e`, `penalty`, `via`, `local`, `contracts`, `answers`, `machine`, `workflow`, `offline`, `facts`, `selftest` |
+| `4f02247d` | `repository` | Workspaces, branches, tags, releases, the registry and the workflows watched and verified online, pure. | `releasable`, `release`, `deployed`, `stable`, `status`, `plasma`, `penalties`, `steps`, `docs`, `capacity`, `e2e`, `penalty`, `via`, `local`, `contracts`, `answers`, `machine`, `workflow`, `offline`, `facts` |
 
 ## Examples
 
 - `24ad553c` `repository-stable`: A tree of one source that reads the clock: the capacity is utilised in full, the clock is one entropy lead, so the tree is not stable and its release is refused (textbook_capacity_conserved).
-- `ff47b402` `repository-deployed-plan`: The gate after a deploy, planned: the twelve requests to make of the deployed server, Lean both ways, both selftest doors and the audit in eight shares that cover it once (textbook_shards_cover).
+- `52e17475` `repository-deployed-plan`: The gate after a deploy, planned: the eleven requests to make of the deployed server, Lean both ways, the crypto selftest through clone and the audit in eight shares that cover it once (textbook_shards_cover).
 - `0c2cf86c` `repository-watch`: Fixture facts against fixture answers: two local branches unpushed, one remote branch not here, a local tag not pushed, a remote tag not fetched, a moved tag, a release whose tag is gone, a version with a tag and no release, a Zenodo version without a release, a second workspace, the registry behind the tree, a red workflow at the remote, two workflows only at the remote: fourteen leads.
 
 ## Directions it tests itself in
@@ -32,7 +32,7 @@ The client gathers with git: the remote url, HEAD, the branch, package.json's ve
 - client → server: git facts in, GitHub and Zenodo bodies in
 - toolbox → toolbox: requests checked against the contracts discovery found; leads feed readiness
 
-Run `repository { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'repository' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

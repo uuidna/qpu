@@ -1,6 +1,6 @@
 ---
 name: qpu-standards
-description: Use when the task needs the QPU's standards toolbox: the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run jsonld { selftest: true } first.
+description: Use when the task needs the QPU's standards toolbox: the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'standards' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,9 +18,9 @@ jsonld needs no fetch. codes: the client fetches the three CLDR documents the pl
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `b9e13cdb` | `jsonld` | schema.org JSON-LD, pure: for a block (tool, id, description), a page (url, title, description, uuid?) or an offer of the catalogue (product, variant, currency). | `kind`, `tool`, `id`, `description`, `url`, `title`, `uuid`, `locale`, `author`, `publisher`, `isPartOf`, `license`, `product`, `variant`, `currency`, `item`, `items`, `seller`, `name`, `selftest` |
-| `daba13f2` | `codes` | The tree's ISO codes validated against the CLDR lists a client fetched (languages ISO 639, currencies ISO 4217, territories ISO 3166-1): every locale of the language toolbox, every currency of the catalogue, the tenants' countries. | `cldr`, `locales`, `currencies`, `territories`, `selftest` |
-| `809c5b2a` | `validate` | Validate against all standards via Payload's standard implementation, in the cheapest possible slices: every standard (the vocabularies, the ISO code lists, the references) with the Payload mechanism that validates it, split into content-addressed slices so validation, reindexing and cleanup run per slice (a page, a job) — the cheapest unit, an unchanged slice skipped by its address (the 304 involution), never the whole at once. | `bound`, `online`, `selftest`, `classify`, `files`, `physical` |
+| `b9e13cdb` | `jsonld` | schema.org JSON-LD, pure: for a block (tool, id, description), a page (url, title, description, uuid?) or an offer of the catalogue (product, variant, currency). | `kind`, `tool`, `id`, `description`, `url`, `title`, `uuid`, `locale`, `author`, `publisher`, `isPartOf`, `license`, `product`, `variant`, `currency`, `item`, `items`, `seller`, `name` |
+| `daba13f2` | `codes` | The tree's ISO codes validated against the CLDR lists a client fetched (languages ISO 639, currencies ISO 4217, territories ISO 3166-1): every locale of the language toolbox, every currency of the catalogue, the tenants' countries. | `cldr`, `locales`, `currencies`, `territories` |
+| `809c5b2a` | `validate` | Validate against all standards via Payload's standard implementation, in the cheapest possible slices: every standard (the vocabularies, the ISO code lists, the references) with the Payload mechanism that validates it, split into content-addressed slices so validation, reindexing and cleanup run per slice (a page, a job) — the cheapest unit, an unchanged slice skipped by its address (the 304 involution), never the whole at once. | `bound`, `online`, `classify`, `files`, `physical` |
 
 ## Examples
 
@@ -35,7 +35,7 @@ jsonld needs no fetch. codes: the client fetches the three CLDR documents the pl
 - client → server: the CLDR lists come from Unicode's repository
 - toolbox → toolbox: offers come from the billing catalogue, locales from the language toolbox, the contracts from discovery
 
-Run `jsonld { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'standards' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

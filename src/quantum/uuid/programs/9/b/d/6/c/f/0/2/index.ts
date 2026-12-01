@@ -36,6 +36,7 @@ export const GAPS = [
   {"key":"Iso.atomic_nucleon_states","module":"Qpu.General.Iso","parts":[{"statement":"Fintype.card (Fin z ⊕ Fin n → Bool) = 2 ^ (z + n)","undecided":true}]},
   {"key":"Iso.dlt_architecture_layers","module":"Qpu.General.Iso","parts":[{"statement":"Fintype.card (Fin 4 → Fin n) = n ^ 4","undecided":true}]},
   {"key":"Iso.doi_registrant_length","module":"Qpu.General.Iso","parts":[{"statement":"(\"10.5281/\" ++ s).length = 8 + s.length","undecided":true}]},
+  {"key":"Iso.gum_rectangular","module":"Qpu.General.Iso","parts":[{"decided":"grind","statement":"(δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3"}]},
   {"key":"Iso.ip_disclosure_complete","module":"Qpu.General.Iso","parts":[{"statement":"Fintype.card (Fin (claimed + open_) → Bool) = Fintype.card (Fin claimed → Bool) * Fintype.card (Fin open_ → Bool)","undecided":true}]},
   {"key":"Iso.octet_bits_card","module":"Qpu.General.Iso","parts":[{"statement":"Fintype.card (Fin b → Fin 8 → Bool) = 2 ^ (b * 8)","undecided":true}]},
   {"key":"Iso.rusp_quality_verdicts","module":"Qpu.General.Iso","parts":[{"statement":"Fintype.card (Fin 3 → Fin k) = k ^ 3","undecided":true}]},

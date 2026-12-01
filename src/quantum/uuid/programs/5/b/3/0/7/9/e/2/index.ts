@@ -3,19 +3,22 @@
 
 import { PROSE, proseFill } from '../../../../../../../9/e/4/9/1/a/4/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
-import { headOf, timedCheck, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { headOf, timedCheck } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { uuid, seal, handleOf, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, handleOf, canonicalText, answerDigest } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
 import { quantumTermNames } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { callEnvelope, listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { escapeRegExp, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
+import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 
 export type Check = { id: string; passed: boolean; evidence: string; /** milliseconds since the previous check: where the audit's time goes */ ms?: number }
 type Audit = { /** the share this run replayed: index mod n = i (n = 1 is the whole audit) */ shard: { i: number; n: number }; /** example key → the integers its confirmed pass folded to: the next run decides by them */ integers: Record<string, string>; /** how many examples the integers decided and how many the text confirmed */ decided: { bySeal: number; byInteger: number; byText: number; sealed: boolean; theorem: string }; /** the eight slowest checks, with their milliseconds: where the audit's time goes */ slowest: string[]; total: number; passed: number; failed: number; tools: number; examples: number; leads: number; checks: Check[] }
@@ -497,7 +500,25 @@ export const sealJson = (value: unknown) => {
   return { ...sealed, value: raw === '' ? value : JSON.parse(sealed.text) as unknown }
 }
 
-export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[]; skill: { selftest: (ctx: Context) => { passed: boolean; checks: Check[] } } }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
+type AnswerProof = { rebuild?: { by?: string; because?: string; observed?: object }; recompute?: { method?: string; name?: string; arguments?: unknown }; answer?: { address?: string; handle?: string; sha256?: string }; register?: { qubits?: number; hexbit?: number; parts?: { qubits: number }[] } }
+/** Why an answer's proof does not rebuild it, or null: the call that replays it, the SHA-256 (FIPS 180-4) of its canonical text, its receipt
+ *  verified through verify { uuid, content } as any holder checks it, the register read from the register, and how it is rebuilt, by replay
+ *  or, for a tool declared not idempotent, by the state it observed. */
+export const answerProofFault = (tool: string, args: unknown, r: { structuredContent?: unknown; _meta?: { proof?: AnswerProof } } | undefined, verify: (uuid: string, content: string) => boolean): string | null => {
+  const p = r?._meta?.proof, register = quantumCapacity().register
+  if (!p?.recompute || !p.answer || !p.register || !p.rebuild) return PROSE.quantumProcessingAudit_proofNone
+  if (p.recompute.method !== 'tools/call' || p.recompute.name !== tool || JSON.stringify(p.recompute.arguments) !== JSON.stringify(args)) return PROSE.quantumProcessingAudit_proofReplay
+  const text = canonicalText(r!.structuredContent), digest = Array.from(sha256(new TextEncoder().encode(text)), (b) => b.toString(16).padStart(2, '0')).join('')
+  if (p.answer.sha256 !== digest) return PROSE.quantumProcessingAudit_proofDigest
+  if (typeof p.answer.address !== 'string' || !verify(p.answer.address, text)) return PROSE.quantumProcessingAudit_proofReceipt
+  if (typeof p.answer.handle !== 'string' || p.answer.handle !== p.answer.address.slice(0, p.answer.handle.length)) return PROSE.quantumProcessingAudit_proofHandle
+  if (p.register.qubits !== register.free || p.register.hexbit !== register.hexbit || (p.register.parts ?? []).reduce((n, x) => n + x.qubits, 0) !== register.qubits) return PROSE.quantumProcessingAudit_proofRegister
+  const by = tool in NOT_IDEMPOTENT ? 'observation' : 'replay'
+  if (p.rebuild.by !== by || (by === 'observation' && !(p.rebuild.because && p.rebuild.observed))) return proseFill(PROSE.quantumProcessingAudit_proofRebuilt, String(p.rebuild.by), by)
+  return null
+}
+
+export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
   // split by the shard theorems: an example is replayed by the shard its index falls in (index mod n, textbook_shards_cover and
   // textbook_shards_disjoint), and so is each toolbox's selftest, the heaviest of the checks, so every share's work shrinks as n grows
   // and a share fits where the whole does not; the light checks made once for the whole surface run in shard 0
@@ -542,6 +563,13 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     const reply = call(e.tool, e.arguments)
     if ('error' in reply) { check(`example:${e.id}`, false, `${reply.error.code} ${reply.error.message}`); continue }
     const r = reply.result
+    // the answer this process computed is the one the generator's process sealed (outputs:gen ANSWERS, handed over as known answer:<id>):
+    // a tool annotated idempotent answers the same in another process, decided on the replay the audit makes anyway
+    const held = known[`answer:${e.id}`]
+    if (held !== undefined) check(`idempotent:${e.id}`, answerDigest(r.structuredContent) === held, proseFill(PROSE.quantumProcessingAudit_idempotent, e.tool))
+    // the proof the answer carries, decided on the same replay
+    const fault = answerProofFault(e.tool, e.arguments, r, (id, content) => call('verify', { uuid: id, content })?.result?.structuredContent?.valid === true)
+    check(`proof:${e.id}`, fault === null, fault ?? proseFill(PROSE.quantumProcessingAudit_proof, e.tool))
     const key = uuid(`${e.id}|${JSON.stringify(e.arguments)}|${e.expect.toString()}|${e.shows}`)
     // the theorem decides: equal integers from a deterministic check have an equal verdict (textbook_integers_first)
     const integer = `${e.theorem ?? ''}:${r._meta?.integrity?.sha256 ?? ''}:${uuid(r._meta?.widget ?? '')}`
@@ -565,8 +593,11 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     if (once) for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
     for (const [index, b] of toolboxes.entries()) {
       if (!mine(index)) continue
-      try { const r = b.skill.selftest({ handle, examples, leads, call: (name, args = {}) => call(name, args).result?.structuredContent }); for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`) }
-      catch (e) { check(`selftest:${b.name}`, false, `threw: ${(e as Error).message}`) }
+      // the selftest asked of its one door, clone { toolbox }, as the pipeline's selftest steps ask it: an answer this process already holds is
+      // served by its address from the answer memory, verified rather than computed again
+      const got = call('clone', { toolbox: b.name }), r = got?.result?.structuredContent as { passed?: boolean; checks?: Check[] } | undefined
+      if (!r || typeof r.passed !== 'boolean' || !Array.isArray(r.checks)) { check(`selftest:${b.name}`, false, got?.error?.message ?? 'clone answered no checks'); continue }
+      for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`)
     }
   }
   const backed = examples.filter((e) => e.theorem)

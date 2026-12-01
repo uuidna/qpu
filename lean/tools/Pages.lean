@@ -12,7 +12,8 @@ open Prose
 /-- A page whose body is one component: its path under `site`, title, description, optional layout and component name. -/
 def pages : List (String × String × String × Option String × String) :=
   [ ("vitepress.md", siteVitepressConfig_possibilities, siteVitepressConfig_possibilitiesSays, none, "VitePressPossibilities")
-  , ("studio.md", siteVitepressConfig_studio, siteVitepressConfig_studioSays, some "page", "PayloadQuantumStudio") ]
+  , ("studio.md", siteVitepressConfig_studio, siteVitepressConfig_studioSays, some "page", "PayloadQuantumStudio")
+  , ("receipts.md", siteVitepressConfig_receipts, siteVitepressConfig_receiptsSays, none, "ReceiptStream") ]
 
 #eval show IO Unit from do
   for (path, title, description, layout, component) in pages do

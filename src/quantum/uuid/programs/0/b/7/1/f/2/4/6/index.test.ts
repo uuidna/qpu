@@ -47,7 +47,7 @@ test('no tracked source types a standard\'s reference: each names it by its key,
   assert.deepEqual(verdict.remedy, [])
   assert.equal(verdict.code, 0)
   assert.equal(verdict.holds, true)
-  assert.equal(verdict.witnessed, verdict.standards)
+  assert.equal(verdict.witnessed + verdict.owed.length, verdict.standards)
   assert.equal(verdict.sealed, true)
 })
 

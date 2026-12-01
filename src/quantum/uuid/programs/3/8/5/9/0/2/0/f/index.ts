@@ -890,7 +890,7 @@ import { KERNEL_THEOREMS, GENERATED_LEMMAS, THEOREMS, THEOREM_KEYS } from '../..
 import { PATTERNS, getPattern } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { flowWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
-import { getCss, KEY, createTheme, coilColour, resonance, programHues, castRays, CSS_FRAMEWORKS, compareCss, media } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { getCss, KEY, createTheme, coilColour, programHues, castRays, CSS_FRAMEWORKS, compareCss, media } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { LANGUAGE } from '../../../../../../../../d/1/4/f/5/d/a/c/index.ts'
 import { RAID } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { BILLING, orderUsage, ALGEBRA_TOOLS, fuseCall, accountCoins, accountBytes, measureContext, CATALOGUE, mintWitnessCoins } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
@@ -1226,8 +1226,7 @@ const clayReadme = (m: ReadmeMeasured = {}) => {
   L.push(proseFill(PROSE.quantumProcessingMcp_s60, reg.total), '')
   L.push(PROSE.quantumProcessingMcp_s61, '')
   L.push(PROSE.quantumProcessingMcp_s62, '')
-  const res = resonance()
-  L.push(proseFill(PROSE.quantumProcessingMcp_s63, res.dimensions, res.dimensions, res.cmyk?.c, res.cmyk?.m, res.cmyk?.y, res.cmyk?.k, res.key, res.sum, res.quotient, res.hue, reg.holding, reg.total, reg.maxBits, reg.maxLimbs16), '')
+  L.push(proseFill(PROSE.quantumProcessingMcp_s63, coilColour().coil.hue, reg.holding, reg.total, reg.maxBits, reg.maxLimbs16), '')
   if (m.rows?.length) { L.push(proseFill(PROSE.quantumProcessingMcp_s64, date), '', `| Measure | Value |`, `|---|---:|`, ...m.rows.map(([k, v]) => `| ${k} | ${v} |`), '') }
   // §1 Clay
   L.push(`## 1. The Clay register — one σ-involution, recomputed by any client`, '')
@@ -2718,12 +2717,11 @@ const textbook = defineTool('tree', {
 const css = defineTool('tree', {
   name: 'css',
   description: PROSE.quantumProcessingMcp_description371,
-  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, resonance: { description: PROSE.quantumProcessingMcp_description377 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
+  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
   run: (args) => { const stylesheet = getCss()
     // the stylesheet measured against the frameworks: the files named for the client to fetch, then the sizes it hands back turned into ratios
     if (args.compare === true) return { phase: 'requests' as const, stylesheet, bytes: new TextEncoder().encode(stylesheet).length, frameworks: CSS_FRAMEWORKS, says: PROSE.quantumProcessingMcp_says379 } as never
     if (isObj(args.compare)) { const c = args.compare as { qpu?: { bytes: number; gzip: number }; answers?: { id: string; status: number; bytes: number; gzip: number }[] }; return { phase: 'compared' as const, ...compareCss(c.qpu ?? { bytes: new TextEncoder().encode(stylesheet).length, gzip: 0 }, c.answers ?? []) } as never }
-    if (args.resonance === true || isObj(args.resonance)) { const spec = args.resonance === true ? {} : args.resonance as { key?: number; uuid?: string }; const res = resonance(typeof spec.key === 'number' ? spec.key : KEY); const hex = typeof spec.uuid === 'string' ? spec.uuid.toLowerCase().replace(/-/g, '') : ''; const version = /^[0-9a-f]{32}$/.test(hex) ? parseInt(hex[12]!, 16) : null; const occupied = version !== null && version >= 1 && version <= 8 ? version : null; return { phase: 'resonance' as const, ...res, occupied, ink: occupied === null ? null : res.channels[(occupied - 1) % 4]!.ink } as never }
     if (typeof args.media === 'string') {
       const uuid = args.media.toLowerCase(), ch = uuidChannel(uuid), stamp = seal(uuid), m = media(ch.tail)
       const hex = uuid.replace(/-/g, ''), at = 20, fromN = parseInt(hex[at]!, 16), toN = (fromN + 1) % 16
@@ -2745,7 +2743,7 @@ const facets = (name: string): { facets: Facet[]; tool: Tool | undefined } => {
   if (!tool) return { facets: [], tool: undefined }
   const props = tool.inputSchema.properties ?? {}; const required = new Set(tool.inputSchema.required ?? [])
   const textbook = (prop: string): unknown[] => { const vals: unknown[] = []; for (const e of EXAMPLES) if (e.tool === name && prop in e.arguments) { const v = e.arguments[prop]; if (!vals.some((x) => JSON.stringify(x) === JSON.stringify(v))) vals.push(v) } return vals }
-  const facets: Facet[] = Object.entries(props).filter(([prop]) => prop !== 'selftest').map(([prop, spec]) => {
+  const facets: Facet[] = Object.entries(props).map(([prop, spec]) => {
     const tb = textbook(prop)
     if (Array.isArray(spec.enum)) return { property: prop, kind: 'enum' as const, required: required.has(prop), values: spec.enum, domain: `one of ${spec.enum.length}`, space: spec.enum.length }
     if (spec.type === 'boolean') return { property: prop, kind: 'boolean' as const, required: required.has(prop), values: [false, true], domain: 'false or true', space: 2 }
@@ -2822,7 +2820,7 @@ const clone = defineTool('tree', {
     const examples = EXAMPLES.filter((e) => box.tools.some((t) => t.name === e.tool)).map((e) => ({ id: e.id, tool: e.tool, arguments: e.arguments, shows: e.shows, theorem: e.theorem ?? null }))
     const selftest = box.skill.selftest(ctx)
     const doc = { name: typeof args.as === 'string' ? args.as : box.name, clonedFrom: box.name, idea: box.idea, toolset: box.tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })), skillset: { instructions: box.skill.instructions, directions: box.skill.directions, examples }, lean: toolboxLean(box), selftest: { passed: selftest.passed, checks: selftest.checks.length }, license: LICENSE.spdx, author: LICENSE.author, theorem: 'QuantumInformation.no_cloning' }
-    return { toolbox: box.name, as: doc.name, tools: box.tools.length, examples: examples.length, selftestPassed: selftest.passed, bytes: JSON.stringify(doc).length, id: uuid(`toolbox${JSON.stringify(doc)}`), noCloning: PROSE.quantumProcessingMcp_noCloning393, doc }
+    return { toolbox: box.name, as: doc.name, tools: box.tools.length, examples: examples.length, passed: selftest.passed, checks: selftest.checks, bytes: JSON.stringify(doc).length, id: uuid(`toolbox${JSON.stringify(doc)}`), noCloning: PROSE.quantumProcessingMcp_noCloning393, doc }
   },
   widget: flowWidget,
 })
@@ -2969,8 +2967,14 @@ const chatJoin = (parts: readonly { id?: unknown; rows?: unknown }[]) => {
 }
 const chatCoverage = (chatArg: unknown) => {
   if (chatArg === true) { const sentences = chatPlan().map((t) => ({ theorem: t.key, says: t.says })); return { phase: 'chat-plan' as const, theorems: sentences.length, share: CHAT_SHARE, sentences, says: proseFill(PROSE.quantumProcessingMcp_says417, sentences.length, CHAT_SHARE) } }
-  const c = chatArg as { theorem?: unknown; theorems?: unknown; parts?: unknown }
+  const c = chatArg as { theorem?: unknown; theorems?: unknown; parts?: unknown; all?: unknown }
   if (Array.isArray(c.parts)) return chatJoin(c.parts as { id?: unknown; rows?: unknown }[])
+  // the whole sweep in one call, as next runs it: every share of the plan sealed, then joined; it holds when none is unanswered
+  if (c.all === true) {
+    const keys = chatPlan().map((t) => t.key), parts = Array.from({ length: Math.ceil(keys.length / CHAT_SHARE) }, (_, i) => { const s = chatShare(keys.slice(i * CHAT_SHARE, (i + 1) * CHAT_SHARE)); return { id: s.id, rows: s.rows } })
+    const joined = chatJoin(parts)
+    return { ...joined, shares: parts.length, holds: joined.complete && joined.other === 0 }
+  }
   const keys = typeof c.theorem === 'string' ? [c.theorem] : Array.isArray(c.theorems) && c.theorems.every((k) => typeof k === 'string') ? c.theorems as string[] : null
   if (!keys) throw new Error(PROSE.quantumProcessingMcp_s418)
   return chatShare(keys)
@@ -2996,10 +3000,10 @@ const matchQuestions = (q: unknown) => {
   const leads = rows.filter((r) => !r.decided).map((r) => ({ id: `question-${r.source}-${r.id}`, source: r.link, statement: proseFill(PROSE.quantumProcessingMcp_statement419, r.tags.join(', ')), status: 'open' as const, reason: r.routed ? proseFill(PROSE.quantumProcessingMcp_s420, r.routed.shared.join(', '), r.routed.theorem) : PROSE.quantumProcessingMcp_s432 }))
   return { phase: 'matched' as const, questions: rows.length, byVerdict, decided: rows.filter((r) => r.decided).length, rows, leads, backoff: Math.max(0, ...read.map(({ j }) => j.backoff ?? 0)), quotaRemaining: Math.min(...read.map(({ j }) => j.quota_remaining ?? Infinity)), theorem: 'textbook_questions_matched' }
 }
-const CONTEXT: Context = { get handle() { return handle }, get examples() { return EXAMPLES }, get leads() { return LEADS }, call: (name, args = {}) => call(name, args).result?.structuredContent, selftest: (name, ctx) => TOOLBOXES.find((b) => b.name === name)?.skill.selftest(ctx) }
+const CONTEXT: Context = { get handle() { return handle }, get examples() { return EXAMPLES }, get leads() { return LEADS }, call: (name, args = {}) => call(name, args).result?.structuredContent }
 // the leads beyond the core, handed by a client or a page's hook as arguments (records, or one lead): the call's leads, the core's ids kept first
 const isLead = (l: unknown): l is Lead => isObj(l) && ['id', 'statement', 'status'].every((k) => typeof (l as Record<string, unknown>)[k] === 'string')
-const records = (args: Record<string, unknown>): Context => { const given = [...(Array.isArray(args.records) ? args.records : []), args.lead].filter(isLead), ids = new Set(LEADS.map((l) => l.id)); return given.length ? { handle, examples: EXAMPLES, leads: [...LEADS, ...given.filter((l) => !ids.has(l.id) && ids.add(l.id))], call: CONTEXT.call, selftest: CONTEXT.selftest } : CONTEXT }
+const records = (args: Record<string, unknown>): Context => { const given = [...(Array.isArray(args.records) ? args.records : []), args.lead].filter(isLead), ids = new Set(LEADS.map((l) => l.id)); return given.length ? { handle, examples: EXAMPLES, leads: [...LEADS, ...given.filter((l) => !ids.has(l.id) && ids.add(l.id))], call: CONTEXT.call } : CONTEXT }
 
 const keyOfQubit = (q: Qubit): string => (q.kind === 'grid' ? `grid:${q.row},${q.col}` : q.kind === 'line' ? `line:${q.x}` : `named:${q.name}`)
 

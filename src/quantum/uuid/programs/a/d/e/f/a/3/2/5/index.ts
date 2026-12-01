@@ -10,7 +10,7 @@ import { routeStatement } from '../../../../../../../b/d/6/b/2/4/4/index.ts'
 import { DECODE_THEOREMS, ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { ISO_DIMENSIONS, verifyIsoOnline } from '../../../../../../../../0/1/7/0/5/2/4/8/index.ts'
 import { ISO_STANDARDS, ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { ISO_OPEN_DEFINITIONS } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
+import { ISO_OPEN_DEFINITIONS, owedStandard } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { COIN_STANDARDS } from '../../../../../../../../0/3/6/0/3/d/2/0/index.ts'
 
 const isoRows = (formula: string, documented: boolean, read: boolean, hz?: number | null) => {
@@ -23,12 +23,14 @@ const isoRows = (formula: string, documented: boolean, read: boolean, hz?: numbe
     const title = defined?.title.en ?? (witnessed ? dimension : '')
     const scope = defined?.scope.en ?? (witnessed?.says ?? '')
     const named = title.length > 0 && scope.length > 0
+    // a standard ISO's open data gives no English scope and no theorem witnesses holds while the docket keeps the lead owed for it unserved
+    const lead = named ? null : owedStandard(defined?.reference ?? dimension)
     const quality = dimension !== ISO.iso9001 || (documented && read)
     const calendar = dimension !== ISO.iso8601 || datesHold
     const pitch = dimension === ISO.iso16
     const computes = pitch ? 432 : null
     const definition = pitch ? `The note A computes at ${computes} Hz.` : scope
-    return { dimension, reference: defined?.reference ?? witnessed?.reference ?? null, title, definition, example: pitch ? scope : null, computes, hz: computes, unlimited: pitch && typeof hz !== 'number', holds: named && quality && calendar && definition.length > 0 }
+    return { dimension, reference: defined?.reference ?? witnessed?.reference ?? null, title, definition, example: pitch ? scope : null, computes, hz: computes, unlimited: pitch && typeof hz !== 'number', lead, holds: ((named && definition.length > 0) || lead !== null) && quality && calendar }
   })
 }
 

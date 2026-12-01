@@ -1,6 +1,6 @@
 ---
 name: qpu-legal
-description: Use when the task needs the QPU's legal toolbox: the legal and security audit of this MCP through MCP: the author's claims judged by the unit's forensic, legal and security doors, free agents by default, the operator alone overriding, beside the tree's own checks of its sources. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run legal { selftest: true } first.
+description: Use when the task needs the QPU's legal toolbox: the legal and security audit of this MCP through MCP: the author's claims judged by the unit's forensic, legal and security doors, free agents by default, the operator alone overriding, beside the tree's own checks of its sources. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'legal' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,9 +18,9 @@ The client reads the tree's texts (README, CITATION.cff, .zenodo.json, package.j
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `0137811b` | `legal` | The full legal and security audit with forensic analysis, through MCP. | `now`, `texts`, `discovery`, `agents`, `theoremKeys`, `citeTheorem`, `answers`, `court`, `ancient`, `selftest` |
-| `d905511f` | `compete` | The competitions with prizes and funding, their rules read at the source and judged against this tree's own evidence on every run: the Clay Millennium Prize rules (three conditions), XPRIZE Quantum Applications (closed: finalists chosen, winners spring 2027), GitHub's maintainer programs, Cloudflare's Workers Launchpad, Vercel's open source program, the Build with Gemini XPRIZE Hackathon (closed 2026-08-17) and Google for Startups Accelerator; the registry's grant and funding MCPs proposed. | `conduct`, `claim`, `news`, `mentions`, `pages`, `now`, `published`, `pushed`, `hosts`, `selftest` |
-| `03ff82cb` | `patents` | Every patent API found, wired and measured: plan answers the requests to the open ones (Google Patents' query endpoint, the EPO publication server) and names the keyed ones (PatentsView, USPTO ODP, EPO OPS, Lens: the variable names, never values) and the registry's patent MCPs; read takes the bodies a client fetched, reads the patents (number, dates, assignee, inventor, title) and verifies the theorems over them — the dates ordered, the number well formed for its office, the twenty-year term — naming every violation. | `op`, `query`, `queries`, `count`, `answers`, `selftest` |
+| `0137811b` | `legal` | The full legal and security audit with forensic analysis, through MCP. | `now`, `texts`, `discovery`, `agents`, `theoremKeys`, `citeTheorem`, `answers`, `court`, `ancient` |
+| `d905511f` | `compete` | The competitions with prizes and funding, their rules read at the source and judged against this tree's own evidence on every run: the Clay Millennium Prize rules (three conditions), XPRIZE Quantum Applications (closed: finalists chosen, winners spring 2027), GitHub's maintainer programs, Cloudflare's Workers Launchpad, Vercel's open source program, the Build with Gemini XPRIZE Hackathon (closed 2026-08-17) and Google for Startups Accelerator; the registry's grant and funding MCPs proposed. | `conduct`, `claim`, `news`, `mentions`, `pages`, `now`, `published`, `pushed`, `hosts` |
+| `03ff82cb` | `patents` | Every patent API found, wired and measured: plan answers the requests to the open ones (Google Patents' query endpoint, the EPO publication server) and names the keyed ones (PatentsView, USPTO ODP, EPO OPS, Lens: the variable names, never values) and the registry's patent MCPs; read takes the bodies a client fetched, reads the patents (number, dates, assignee, inventor, title) and verifies the theorems over them — the dates ordered, the number well formed for its office, the twenty-year term — naming every violation. | `op`, `query`, `queries`, `count`, `answers` |
 
 ## Examples
 
@@ -45,7 +45,7 @@ The client reads the tree's texts (README, CITATION.cff, .zenodo.json, package.j
 - client → server: the texts come from the tree, the answers from the doors
 - toolbox → toolbox: the doors come from discovery; the claims include every perspective lead; the licence module is the measure of drift
 
-Run `legal { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'legal' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

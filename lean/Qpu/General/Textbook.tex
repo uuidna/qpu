@@ -11,7 +11,7 @@
 \noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean}
 
 \paragraph{\texttt{textbook\_abilities\_merge}}
-getAccess grants exactly when some can rule allows and no cannot rule denies: in any Boolean algebra of abilities, can ⊓ cannotᶜ = ⊤ forces can = ⊤ and cannot = ⊥ (the meet is the merge of CanCanCan's rules). From Mathlib's `inf\_eq\_top\_iff` and `compl\_eq\_top`
+getAccess grants exactly when some can rule allows and no cannot rule denies: in any Boolean algebra of abilities, can ⊓ cannotᶜ = ⊤ forces can = ⊤ and cannot = ⊥ (the meet is the merge of CanCanCan's rules). From Mathlib's `inf\_eq\_top\_iff` and `compl\_eq\_top` (examples: google-challenge-rbac)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{can} \sqcap \mathrm{cannot}^{c} = \top \to \mathrm{can} = \top \land \mathrm{cannot} = \bot  \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L758}
 
@@ -21,7 +21,7 @@ textbook\_abilities\_merge reflected by its shape
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L762}
 
 \paragraph{\texttt{textbook\_acme\_resources\_five}}
-every resource a client needs of an ACME directory is in it exactly when none of the needed is missing (RFC 8555 names five: newNonce, newAccount, newOrder, revokeCert, keyChange). From Mathlib's `Finset.sdiff\_eq\_empty\_iff\_subset` (examples: none yet)
+every resource a client needs of an ACME directory is in it exactly when none of the needed is missing (RFC 8555 names five: newNonce, newAccount, newOrder, revokeCert, keyChange). From Mathlib's `Finset.sdiff\_eq\_empty\_iff\_subset` (examples: attest-read-chain)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{needed}\ \mathrm{directory} : \mathrm{Finset} \alpha ), \mathrm{needed} \setminus \mathrm{directory} = \emptyset \leftrightarrow \mathrm{needed} \subseteq \mathrm{directory} \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2294}
 
@@ -51,7 +51,7 @@ textbook\_address\_retrieval reflected by its shape (examples: raid-binding0-mir
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1619}
 
 \paragraph{\texttt{textbook\_adler32\_width}}
-a checksum is written in at most eight hex digits exactly when it is below 16⁸, the 32 bits of Adler-32 (RFC 1950). From Mathlib's `Nat.digits\_length\_le\_iff` (examples: none yet)
+a checksum is written in at most eight hex digits exactly when it is below 16⁸, the 32 bits of Adler-32 (RFC 1950). From Mathlib's `Nat.digits\_length\_le\_iff` (examples: attest-read)
 \[ \forall (\mathrm{checksum} : \mathbb{N}), (\mathrm{Nat.digits}\ 16\ \mathrm{checksum})\mathrm{.length} \le 8 \leftrightarrow \mathrm{checksum} < 16 ^{8} \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2305}
 
@@ -336,7 +336,7 @@ textbook\_bulgarian\_statement\_words reflected by its shape, conjunction (examp
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1387}
 
 \paragraph{\texttt{textbook\_cannot\_binds}}
-a cannot binds whatever can allows: when the cannot is everything, can ⊓ cannotᶜ = ⊥ in any Boolean algebra (Bool's `can \&\& !true = false` a case). From Mathlib's `compl\_top` and `inf\_bot\_eq`
+a cannot binds whatever can allows: when the cannot is everything, can ⊓ cannotᶜ = ⊥ in any Boolean algebra (Bool's `can \&\& !true = false` a case). From Mathlib's `compl\_top` and `inf\_bot\_eq` (examples: google-challenge-rbac)
 \[ \forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{cannot} = \top \to \mathrm{can} \sqcap \mathrm{cannot}^{c} = \bot  \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L764}
 
@@ -441,7 +441,7 @@ textbook\_chain\_index\_steps reflected by its shape (examples: )
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L451}
 
 \paragraph{\texttt{textbook\_chain\_links\_by\_output}}
-each pulse of a chain but the first names the output of the pulse before it, so a chain of n + 1 pulses has n links: the pulses without the first. From Mathlib's `Finset.card\_erase\_of\_mem`, `Finset.mem\_range` and `Finset.card\_range` (examples: none yet)
+each pulse of a chain but the first names the output of the pulse before it, so a chain of n + 1 pulses has n links: the pulses without the first. From Mathlib's `Finset.card\_erase\_of\_mem`, `Finset.mem\_range` and `Finset.card\_range` (examples: attest-read-chain)
 \[ \forall (n : \mathbb{N}), ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card} = n \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2277}
 
@@ -631,12 +631,12 @@ textbook\_codes\_locales reflected by its shape (examples: codes-plan)
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1015}
 
 \paragraph{\texttt{textbook\_coil\_green}}
-when coins fuse to coils the colour is green, the heart chakra's: the coin's a432 hue (72) advanced by a ninth of the key (48) is 120, cyan and yellow full in CMYK (examples: css-coil, css-resonance, algorithm-factor-test-integer)
+when coins fuse to coils the colour is green, the heart chakra's: the coin's a432 hue (72) advanced by a ninth of the key (48) is 120, cyan and yellow full in CMYK (examples: css-coil, algorithm-factor-test-integer)
 \[ 432 \bmod 360 + 432 / 9 = 120 \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L705}
 
 \paragraph{\texttt{textbook\_coil\_green\_reflected}}
-textbook\_coil\_green reflected by its shape, equality (examples: css-coil, css-resonance, algorithm-factor-test-integer)
+textbook\_coil\_green reflected by its shape, equality (examples: css-coil, algorithm-factor-test-integer)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 120 = \sigma - (432 \bmod 360 + 432 / 9) \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L707}
 
@@ -806,7 +806,7 @@ a CVE id is nine fixed characters (CVE-, a year of four digits, a dash) and a se
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2299}
 
 \paragraph{\texttt{textbook\_cvss\_bounded}}
-a CVSS base score in tenths lies among the 101 values 0 to 100 exactly when it is at most 100. From Mathlib's `Finset.mem\_range` (examples: none yet)
+a CVSS base score in tenths lies among the 101 values 0 to 100 exactly when it is at most 100. From Mathlib's `Finset.mem\_range` (examples: attest-read)
 \[ \forall (s : \mathbb{N}), s \in \mathrm{Finset.range}\ 101 \leftrightarrow s \le 100 \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L453}
 
@@ -2146,7 +2146,7 @@ textbook\_novelty\_claimed reflected by its shape (examples: compete-novelty)
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2421}
 
 \paragraph{\texttt{textbook\_now\_within\_validity}}
-now is within the validity of a certificate exactly when it is not before notBefore and not after notAfter: membership of the closed interval between them. From Mathlib's `Set.mem\_Icc` (examples: none yet)
+now is within the validity of a certificate exactly when it is not before notBefore and not after notAfter: membership of the closed interval between them. From Mathlib's `Set.mem\_Icc` (examples: attest-read)
 \[ \forall (\mathrm{notBefore}\ \mathrm{notAfter}\ \mathrm{now} : \mathbb{N}), \mathrm{now} \in \mathrm{Set.Icc}\ \mathrm{notBefore}\ \mathrm{notAfter} \leftrightarrow \mathrm{notBefore} \le \mathrm{now} \land \mathrm{now} \le \mathrm{notAfter} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2289}
 
@@ -2556,7 +2556,7 @@ textbook\_pqc\_standards\_three reflected by its shape, conjunction (examples: s
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2275}
 
 \paragraph{\texttt{textbook\_precommitment\_is\_sha512}}
-a pulse commits to its successor's local random value by a hash: a value whose hash differs from the precommitment is not the value that was committed, whatever the hash (SHA-512 in the beacon, 512 bits). From Lean's `ne\_of\_apply\_ne` (examples: none yet)
+a pulse commits to its successor's local random value by a hash: a value whose hash differs from the precommitment is not the value that was committed, whatever the hash (SHA-512 in the beacon, 512 bits). From Lean's `ne\_of\_apply\_ne` (examples: attest-read-chain)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{revealed} \ne \mathrm{committed} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2284}
 
@@ -3471,7 +3471,7 @@ textbook\_toric\_torus\_code reflected by its shape (examples: ftqc-all)
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1738}
 
 \paragraph{\texttt{textbook\_total\_at\_least\_page}}
-the records read on a page are among all the records, so the page holds at most the total. From Mathlib's `Finset.card\_le\_card` (examples: none yet)
+the records read on a page are among all the records, so the page holds at most the total. From Mathlib's `Finset.card\_le\_card` (examples: attest-read)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{page}\ \mathrm{all} : \mathrm{Finset} \alpha ), \mathrm{page} \subseteq \mathrm{all} \to \mathrm{page.card} \le \mathrm{all.card} \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2313}
 

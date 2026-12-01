@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callPriceUsd, isMcp, sealSettlement, serveMcp } from './index.ts'
+import { callPriceUsd, isMcp, isReceipts, sealSettlement, serveMcp, serveReceipts } from './index.ts'
 
 // Node's Request carries no Host header: set it from the URL, as the Worker's runtime does
 const hosted = (url: string, init: RequestInit = {}) => { const r = new Request(url, init); const h = new Headers(r.headers); h.set('host', new URL(url).host); return new Request(r, { headers: h }) }
@@ -48,7 +48,7 @@ test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, list
     assert.equal((await worker(rpc(url, initialize))).status, 200, url)
     const list = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })))
     assert.ok(list.result.tools.length > 10, `${url}: ${list.result.tools.length} tools`)
-    const called = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'currency', arguments: { selftest: true } } })))
+    const called = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clone', arguments: { toolbox: 'billing' } } })))
     assert.ok(called.result?.content, `${url}: answered`)
   }
 })
@@ -99,4 +99,21 @@ test('a refusal is one shape at every door: { error, code, kind } in structuredC
   assert.deepEqual([answer.isError, answer.structuredContent, JSON.parse(answer.content[0].text)], [true, { error: thrown.message, code: 'invalid_params', kind: 'validation' }, { error: thrown.message, code: 'invalid_params', kind: 'validation' }])
   const ok = (await read(await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clay', arguments: {} } }))).result
   assert.ok(ok.isError === false && !('error' in ok.structuredContent), 'a successful answer keeps its own fields')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the receipts stream as server-sent events, every held receipt first with each element carried or owed, then each answer with its own receipt, widget and verifying text, then the count. */
+test('the receipts stream as server-sent events, every held receipt first with each element carried or owed, then each answer with its own receipt, widget and verifying text, then the count', async () => {
+  const url = 'https://qpu.uuidna.com/api/receipts?limit=3'
+  assert.deepEqual([isReceipts(new Request(url)), isReceipts(new Request(url, { method: 'POST' })), isMcp(new Request(url))], [true, false, false])
+  const res = serveReceipts(new Request(url))
+  assert.match(res.headers.get('content-type') ?? '', /text\/event-stream/)
+  const events = (await res.text()).split('\n\n').filter(Boolean).map((block) => ({ event: /^event: (.*)$/m.exec(block)![1]!, data: JSON.parse(/^data: (.*)$/m.exec(block)![1]!) }))
+  assert.deepEqual([events[0]!.event, events[0]!.data.css.includes('.qpu-block')], ['style', true])
+  const held = events.filter((e) => e.event === 'receipt'), answers = events.filter((e) => e.event === 'answer'), end = events.at(-1)!
+  assert.ok(held.length >= 7)
+  for (const { data } of held) assert.ok(data.elements.every((e: { holds: boolean; owed: string | null }) => e.holds || e.owed), data.name)
+  assert.equal(answers.length, 3)
+  for (const { data } of answers) assert.ok(/^[0-9a-f-]{36}$/.test(data.address) && /^[0-9a-f]{64}$/.test(data.sha256) && data.widget.length > 0 && typeof data.content === 'string', data.example)
+  assert.deepEqual([end.event, end.data.receipts, end.data.answers], ['end', held.length, 3])
+  assert.ok(events.findIndex((e) => e.event === 'answer') > events.findLastIndex((e) => e.event === 'receipt'))
 })

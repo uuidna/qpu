@@ -10,6 +10,7 @@ import type { quantumCapacity } from '../../../../../../../8/7/0/6/d/2/8/index.t
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { LEAN_REGISTER, canonicalText, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
+import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { decodeEntities, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 /** The ISO dimensions this tree names, as Lean lists them in Qpu.General.Iso. Quantum purity is gated on each of them. */
@@ -613,12 +614,15 @@ export const isoLiterals = (files: Readonly<Record<string, string>>) => {
 
 /** The ISO verdict as an ISO 9001 exit: exit 0 when no standard is hand-typed, a nonconforming exit otherwise. The receipt is the address of what
  *  was found, bound to the theorems that witness every standard, so the verdict, its error and its correction each carry the same receipt. */
+/** The lead owed for a standard no theorem witnesses, while the docket keeps it unserved: what a third party answers for. */
+export const owedStandard = (reference: string): string | null => { const id = (TABLES.ISO_OWED as Readonly<Record<string, string>>)[reference]; return id && LEAD_ROWS.some((l) => l.id === id && l.status !== 'served') ? id : null }
 export const isoCompliance = (found: ReturnType<typeof isoLiterals>) => {
   const theorems = ISO_STANDARDS.flatMap((s) => (s.witness ? [s.witness] : []))
+  const owed = ISO_STANDARDS.flatMap((s) => (s.witness ? [] : [owedStandard(s.reference)].filter((l): l is string => l !== null)))
   const receipt = uuid(canonicalText(found))
   const row = ISO_EXIT.exits[found.length === 0 ? 0 : 1]!
   const formula = theorems.join(' ∧ ')
   const bound = `${receipt}\n${formula}`
   const id = uuid(bound)
-  return { standard: ISO.iso9001, code: row.code, strategy: row.strategy, says: row.says, holds: found.length === 0 && theorems.length === ISO_STANDARDS.length, found: found.length, standards: ISO_STANDARDS.length, witnessed: theorems.length, theorems, receipt, formula, bound, id, sealed: seal(id).valid, remedy: found.map((f) => `${f.path}:${f.line} ISO.${f.key}`) }
+  return { standard: ISO.iso9001, code: row.code, strategy: row.strategy, says: row.says, holds: found.length === 0 && theorems.length + owed.length === ISO_STANDARDS.length, found: found.length, standards: ISO_STANDARDS.length, witnessed: theorems.length, owed, theorems, receipt, formula, bound, id, sealed: seal(id).valid, remedy: found.map((f) => `${f.path}:${f.line} ISO.${f.key}`) }
 }

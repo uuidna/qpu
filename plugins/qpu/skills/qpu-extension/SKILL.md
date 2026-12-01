@@ -1,6 +1,6 @@
 ---
 name: qpu-extension
-description: Use when the task needs the QPU's extension toolbox: QPU the natural extension of every MCP and every MCP of QPU: a host's tools read into doors of this catalogue by the same reading discovery uses, a foreign door served by one request the client fetches, and this catalogue expressed as the registration any MCP client mounts; tenant configurable through the hosts and tokens a tenant names. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run extend { selftest: true } first.
+description: Use when the task needs the QPU's extension toolbox: QPU the natural extension of every MCP and every MCP of QPU: a host's tools read into doors of this catalogue by the same reading discovery uses, a foreign door served by one request the client fetches, and this catalogue expressed as the registration any MCP client mounts; tenant configurable through the hosts and tokens a tenant names. Every capability is a tool called over the QPU MCP (tools/call on /api/mcp), never a shell; run clone { toolbox: 'extension' } first.
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -18,7 +18,7 @@ Inward: call extend with a host (direction in); fetch the one request it emits, 
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `bf6071f7` | `extend` | QPU as the natural extension of every MCP and every MCP of QPU. | `install`, `coverage`, `connector`, `gemini`, `claude`, `adapter`, `cursor`, `compare`, `statement`, `direction`, `host`, `tools`, `call`, `answer`, `selftest` |
+| `bf6071f7` | `extend` | QPU as the natural extension of every MCP and every MCP of QPU. | `install`, `coverage`, `connector`, `gemini`, `claude`, `adapter`, `cursor`, `compare`, `statement`, `direction`, `host`, `tools`, `call`, `answer` |
 
 ## Examples
 
@@ -49,7 +49,7 @@ Inward: call extend with a host (direction in); fetch the one request it emits, 
 - server → client: every answer the host gives is read the same way discovery reads it (JSON or event stream, error, refusal)
 - toolbox → toolbox: the door reading is discovery's own (door); the matcher never calls a foreign door to serve a statement; QPU extended by itself is the identity
 
-Run `extend { selftest: true }`; the answer is `{ passed, checks }`, and the audit replays it.
+Run `clone { toolbox: 'extension' }`; the answer is `{ passed, checks }`, and the audit replays it.
 
 ## When a test fails
 

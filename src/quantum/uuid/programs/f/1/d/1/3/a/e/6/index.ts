@@ -7,7 +7,7 @@
 import { AGENT_SPAWN_TOOLS, AGENT_WRITE_TOOLS, WORKFLOWS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { getAnswer } from '../../../../../../../../8/f/4/e/9/3/3/b/index.ts'
-import { defineTool, isObj, createChecks, unlimited, onlySelftest, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { defineTool, isObj, createChecks, unlimited, emptyCall, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { isContracted } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { verifyTheorems } from '../../../../../../../../d/5/2/5/1/2/a/3/index.ts'
@@ -21,6 +21,7 @@ import { checkAccess, type Ability, type ScopedRole } from '../../../../../../..
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { stamp } from '../../../../../../../../clock/index.ts'
 import { findStaleReceipts } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { createDeployedRequests, judgeDeployed, type DeployedAnswer } from '../../../../../../../7/8/4/5/6/e/5/index.ts'
@@ -30,6 +31,9 @@ import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
 import { gateVerified } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
+import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 
 /** The theorems the one passable way rests on, and what the literature and the hosts say of them: each one's claim as the sealed OpenAlex search
@@ -175,11 +179,106 @@ const planSteps = (steps: readonly { name: string; key: string | null; outputs?:
   return { plan, run, reuse, steps: steps.length, says: proseFill(PROSE.quantumProcessingToolboxesRepository_says16, run.length, steps.length, reuse.length), theorem: 'textbook_hook_steps_monotone' }
 }
 export const GENERATED_FILES = TABLES.GENERATED_FILES
+/** The author's conditions on a release (2026-11-30, widened 2026-12-01): the 1000-bit RSA-class test integer factored through the
+ *  QPU, as algorithm { factor } answers it, complete, and every one of the seven Clay problems both proved and verified. Proved: a
+ *  theorem the kernel accepts whose statement is the problem as Mathlib states it, resting on no axiom beyond Lean's three; a problem
+ *  Mathlib does not state has no statement to prove yet. Verified: every one of Clay's rules met as the compete door judges them
+ *  against the tree's evidence. A release waits while any of them is open. */
+const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null }[]
+export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
+  const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
+  const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
+  const clay = (ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
+  const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'met' || r.status === 'holds' }))
+  const verified = rules.length > 0 && rules.every((r) => r.met)
+  const problems = CLAY_PROBLEMS.map((p) => {
+    const proof = p.statement === null ? undefined : THEOREMS.find((t) => t.statement === p.statement && t.axioms.every((x) => LEAN_AXIOMS.has(x)))
+    return { id: p.id, statement: p.statement, module: p.module, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
+  })
+  const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
+  const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds)
+  return {
+    phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
+    problems, rules, solved, holds: factored && solved,
+    says: factored && solved ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
+  }
+}
+/** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept
+ *  by the author outside the tree, so a signature that verifies under it was made by whoever holds that seed. */
+export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: 'ML-DSA-44'; fips: 204; key: string }
+/** The device readings a receipt records as its measurements, each with the resolution it is shown to. */
+const RECEIPT_READINGS = TABLES.RECEIPT_READINGS as readonly { fact: string; quantity: string; unit: string; resolution: number; method: string }[]
+/** The elements a third party answers for, each owed by the lead the docket holds for it while no receipt can carry it. */
+const RECEIPT_OWED = TABLES.RECEIPT_OWED as Readonly<Record<string, string>>
+type Receipt = Record<string, unknown>
+const field = (r: Receipt, name: string): unknown => r[name] ?? (Array.isArray(r.identifier) ? (r.identifier as { name?: string; value?: unknown }[]).find((p) => p?.name === name)?.value : undefined)
+const named = (x: unknown, keys: readonly string[]) => isObj(x) && keys.every((k) => typeof (x as Receipt)[k] === 'string' && ((x as Receipt)[k] as string).length > 0)
+const measured = (r: Receipt) => Array.isArray(r.measurement) && r.measurement.length > 0 ? (r.measurement as Receipt[]) : null
+const fromHex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (b) => parseInt(b, 16))
+const toHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+/** What a receipt's signature signs: its identifier and its digest, on one line. */
+export const receiptMessage = (r: Receipt): string => `${String(field(r, 'uuid'))} ${String(field(r, 'sha256'))}`
+/** A receipt signed with the seed, deterministically (no extra entropy), so the same seed signs the same receipt alike on every machine;
+ *  a seed whose public key is not the signer's is refused, never used. */
+export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
+  const k = ml_dsa44.keygen(fromHex(seed))
+  if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
+  const message = receiptMessage(r)
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(ml_dsa44.sign(new TextEncoder().encode(message), k.secretKey, { extraEntropy: false })) }
+}
+/** Whether a receipt's signature is the signer's over this receipt's identifier and digest. */
+export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
+  const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
+  if (!isObj(s) || s.algorithm !== RECEIPT_SIGNER.algorithm || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
+  try { return ml_dsa44.verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer)) } catch { return false }
+}
+/** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
+ *  (Iso.gum_rectangular), to four significant digits. */
+export const resolutionUncertainty = (delta: number): number => Number((delta / (2 * Math.sqrt(3))).toPrecision(4))
+/** A device's readings as the measurements of a receipt it issued: each quantity, value and unit, the instrument and method that read it,
+ *  and its standard uncertainty from its resolution; a reading the device did not record is left out. */
+export const measureDevice = (device: { uuid: string; facts: Readonly<Record<string, unknown>> }) =>
+  RECEIPT_READINGS.filter((r) => typeof device.facts[r.fact] === 'number').map((r) => ({ quantity: r.quantity, value: device.facts[r.fact] as number, unit: r.unit, uncertainty: resolutionUncertainty(r.resolution), method: r.method, instrument: device.uuid }))
+/** The lead owed for an element no receipt carries, while the docket holds it unserved; null when the element is not owed. */
+export const owedLead = (element: string): string | null => { const id = RECEIPT_OWED[element]; return id && LEAD_ROWS.some((l) => l.id === id && l.status !== 'served') ? id : null }
+/** What ISO asks of a receipt that is physical evidence, each element by the standard that asks it: the identifier and the digest that name it,
+ *  the signature and the time-stamp token that make it attributable and fixed in time, the measurement of the device with the uncertainty it
+ *  carries and the accredited calibration it is traceable to, the accredited body that attests it, and the controlled process that recorded it. */
+export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; holds: (r: Receipt, signer: string) => boolean }[] = [
+  { element: 'identifier', standard: ISO.iso9834_8, holds: (r) => typeof field(r, 'uuid') === 'string' },
+  { element: 'digest', standard: ISO.iso10118_3, holds: (r) => /^[0-9a-f]{64}$/.test(String(field(r, 'sha256') ?? '')) },
+  { element: 'signature', standard: ISO.iso14888_1, holds: (r, signer) => receiptSigned(r, signer) },
+  { element: 'time-stamp token', standard: ISO.iso18014_1, holds: (r) => named(r.timestamp, ['authority', 'token']) },
+  { element: 'measurement', standard: ISO.iso17025, holds: (r) => measured(r)?.every((m) => typeof m.quantity === 'string' && typeof m.value === 'number' && typeof m.unit === 'string') ?? false },
+  { element: 'uncertainty', standard: ISO.iso98_3, holds: (r) => measured(r)?.every((m) => typeof m.uncertainty === 'number' && m.uncertainty > 0) ?? false },
+  { element: 'calibration', standard: ISO.iso17025, holds: (r) => named(r.calibration, ['laboratory', 'accreditation', 'certificate']) },
+  { element: 'attestation', standard: ISO.iso17065, holds: (r) => named(r.attestation, ['body', 'accreditation', 'certificate']) },
+  { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']) },
+]
+/** Every receipt the tree holds, by the name a violation reports it under. */
+export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
+/** Each receipt held against every element ISO asks of physical evidence: an element holds when the receipt carries it, or, for one a third
+ *  party answers for, while its lead is owed; the gate holds only when no receipt lacks one, and names each that is lacking. */
+/** One receipt as evidence: its identifier and digest, and each element ISO asks of physical evidence decided, carried or owed by its lead,
+ *  with the measurements and the process record it carries; what the gate decides and what the receipt stream shows, held once. */
+export const receiptEvidence = (name: string, receipt: Receipt, signer = RECEIPT_SIGNER.key) => ({
+  name, uuid: String(field(receipt, 'uuid') ?? ''), sha256: String(field(receipt, 'sha256') ?? ''),
+  elements: RECEIPT_ELEMENTS.map((e) => { const holds = e.holds(receipt, signer); return { element: e.element, standard: e.standard, holds, owed: holds ? null : owedLead(e.element) } }),
+  measurement: measured(receipt) ?? [], process: named(receipt.process, ['record']) ? (receipt.process as { record: string }).record : null,
+})
+export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.key) => {
+  const judged = receipts.map(({ name, receipt }) => receiptEvidence(name, receipt, signer))
+  const owed = [...new Set(judged.flatMap((j) => j.elements.flatMap((e) => (e.owed ? [e.owed] : []))))]
+  const violations = judged.flatMap((j) => j.elements.filter((e) => !e.holds && e.owed === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, j.name, e.element, e.standard)))
+  return { holds: violations.length === 0, receipts: receipts.length, elements: RECEIPT_ELEMENTS.length, owed, violations, evidence: violations.length ? violations.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_receiptsWhole, receipts.length, RECEIPT_ELEMENTS.length, owed.join(', ') || '—') }
+}
 /** The standard whose process every gate runs, with the theorem that witnesses it. */
 const ISO_QUALITY = ISO_STANDARDS.find((s) => s.reference === ISO.iso9001)!
 export const WORKFLOW_RULES: readonly { rule: string; theorem: string; first?: true; appliesTo: readonly WorkflowName[]; says: string; decide: (f: WorkflowFacts) => { holds: boolean | null; evidence: string } }[] = [
   // first, and decided before any step runs: the one text states only theorems Lean holds that both the NIST door and the CERN door name
   { rule: 'verified', theorem: 'textbook_physical_evidence', first: true, appliesTo: WORKFLOWS, says: PROSE.quantumProcessingToolboxesRepository_verified, decide: () => { const g = gateVerified(); return { holds: g.holds, evidence: g.evidence } } },
+  { rule: 'receipted', theorem: 'textbook_physical_evidence', appliesTo: ['pre-commit', 'pre-push'], says: PROSE.quantumProcessingToolboxesRepository_receipted, decide: () => { const g = gateReceipts(); return { holds: g.holds, evidence: g.evidence } } },
   { rule: 'green', theorem: 'textbook_commit_green', appliesTo: ['pre-commit', 'pre-push', 'ci', 'pre-deploy'], says: PROSE.quantumProcessingToolboxesRepository_says17, decide: (f) => { if (!f.receipt?.steps) return { holds: null, evidence: 'no receipt' }; const steps = Object.values(Object.fromEntries(f.receipt.steps.map((s) => [s.name, s]))), red = steps.filter((s) => s.status === 'red').map((s) => s.name), uncovered = steps.filter((s) => s.status === 'skipped' && Array.isArray(s.covered) && s.covered.length === 0).map((s) => s.name); return { holds: red.length === 0 && uncovered.length === 0, evidence: red.length || uncovered.length ? [red.length ? `red: ${red.join(', ')}` : '', uncovered.length ? proseFill(PROSE.quantumProcessingMachineRun_uncoveredSteps, uncovered.join(', ')) : ''].filter(Boolean).join('; ') : proseFill(PROSE.quantumProcessingMachineRun_greenCovered, steps.filter((s) => s.status === 'green').length, steps.filter((s) => s.status === 'skipped').length) } } },
   { rule: 'decoded', theorem: 'textbook_majority_of_three', appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says18, decide: (f) => { const e = f.e2e; if (!e || typeof e.uncorrectable !== 'number') return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence19 }; return { holds: e.uncorrectable === 0, evidence: `agree ${e.agree ?? '?'}, erased ${e.erased ?? '?'}, uncorrectable ${e.uncorrectable}` } } },
   { rule: 'packaged', theorem: 'textbook_coverage_bounded', appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says20, decide: (f) => { if (!f.npm) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence21 }; const g = gateNpmRelease(f.npm); return { holds: g.tag && g.push, evidence: g.says } } },
@@ -247,7 +346,7 @@ const getWorkflow = (name: WorkflowName, o: { offline?: boolean } = {}) => {
   // the act reported through the Payload app's MCP door: the same tool, asked there, answers the decision the app holds
   const report = (workflow: WorkflowName) => ({ id: 'report', kind: 'mcp' as const, tool: 'repository', url: QPU_MCP, arguments: { workflow }, says: PROSE.quantumProcessingToolboxesRepository_report })
   const by: Record<WorkflowName, { says: string; steps: { id: string; kind: 'run' | 'mcp' | 'raid' | 'imprint' | 'trailers' | 'stage'; strict?: boolean; detach?: boolean; cmd?: string; args?: string[]; tool?: string; arguments?: Record<string, unknown>; url?: string; auth?: string; files?: string[]; says: string }[] }> = {
-    'pre-commit': { says: PROSE.quantumProcessingToolboxesRepository_says54, steps: [next(['--offline', '--fast', '--strict']), { id: 'stage', kind: 'stage', files: ['docs/public/mcp.json', 'docs/mcp.md', 'docs/.vitepress/config.mts', 'src/quantum/uuid/programs/1/f/2/7/c/5/1/c/index.ts', 'src/quantum/STATUS.md', 'README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', 'docs/public/manifest.webmanifest', 'docs/public/configs.json'], says: PROSE.quantumProcessingToolboxesRepository_says55 }] },
+    'pre-commit': { says: PROSE.quantumProcessingToolboxesRepository_says54, steps: [next(['--offline', '--fast', '--strict']), { id: 'stage', kind: 'stage', files: ['docs/mcp.md', 'docs/.vitepress/config.mts', 'src/quantum/uuid/programs/1/f/2/7/c/5/1/c/index.ts', 'src/quantum/STATUS.md', 'README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', 'docs/public/manifest.webmanifest', 'docs/public/configs.json'], says: PROSE.quantumProcessingToolboxesRepository_says55 }] },
     'pre-tool': { says: PROSE.quantumProcessingToolboxesRepository_preTool, steps: [] },
     'session-start': { says: PROSE.quantumProcessingToolboxesRepository_sessionStart, steps: [] },
     'commit-msg': { says: PROSE.quantumProcessingToolboxesRepository_says56, steps: [] },
@@ -353,9 +452,10 @@ const getWatchPage = (w: Watch, date: string): string => ['---', 'title: Reposit
 const repository = defineTool('repository', {
   name: 'repository',
   description: PROSE.quantumProcessingToolboxesRepository_description107,
-  inputSchema: { type: 'object', properties: { release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { releasable: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_releasableArg }, release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 } } },
   run: (args, ctx) => {
-    if (onlySelftest(args)) return unlimited() as never
+    if (emptyCall(args)) return unlimited() as never
+    if (args.releasable === true) return releaseConditions(ctx) as never
     if (isObj(args.machine)) {
       const m = args.machine as { actions?: boolean; next?: boolean; plan?: MachineRequest; record?: MachineRun }
       if (m.next === true) return nextWaves()
@@ -402,7 +502,7 @@ export const REPOSITORY: Toolbox = {
   tools: [repository],
   examples: [
     { id: 'repository-stable', tool: 'repository', theorem: 'textbook_capacity_conserved', arguments: { stable: {}, files: { 'src/quantum/processing/pure.ts': 'export const at = () => Date.now()' } }, shows: PROSE.quantumProcessingToolboxesRepository_showsStable, expect: (s) => (s.phase === 'stable' && s.stable === false && s.release === 'refused' && s.capacity.full === true && s.entropy.leads === 1 && s.entropy.byKind.clock === 1 ? null : JSON.stringify(s.entropy)) },
-    { id: 'repository-deployed-plan', tool: 'repository', theorem: 'textbook_shards_cover', arguments: { deployed: {} }, shows: PROSE.quantumProcessingToolboxesRepository_showsDeployed, expect: (s) => (s.phase === 'requests' && s.requests === 12 && s.requestList.filter((q: { kind: string }) => q.kind === 'audit').length === 8 ? null : String(s.requests)) },
+    { id: 'repository-deployed-plan', tool: 'repository', theorem: 'textbook_shards_cover', arguments: { deployed: {} }, shows: PROSE.quantumProcessingToolboxesRepository_showsDeployed, expect: (s) => (s.phase === 'requests' && s.requests === 11 && s.requestList.filter((q: { kind: string }) => q.kind === 'audit').length === 8 ? null : String(s.requests)) },
     { id: 'repository-watch', tool: 'repository', theorem: 'textbook_repository_watch_leads', arguments: { local: LOCAL, answers: ANSWERS }, shows: PROSE.quantumProcessingToolboxesRepository_shows125, expect: (s) => (s.phase === 'watch' && s.leads === 14 && s.watch.npm.behind === true && s.watch.runs.red.join() === 'publish' && s.watch.workflows.onlyRemote.join() === 'publish.yml,codeql.yml' && s.watch.tags.mismatch.join() === 'v1.4.0' && s.watch.releases.withoutTag.join() === 'v0.9.0' && s.watch.zenodo.withoutRelease.join() === '1.1.1' ? null : `${s.phase} ${s.leads} leads: ${s.watch?.leads.map((l: { id: string }) => l.id).join(', ')}`) },
   ],
   skill: {

@@ -13,15 +13,15 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1681 |
-| standards | 30 (30 witnessed) |
+| products | 1682 |
+| standards | 36 (33 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1681 products, 2 under a declared claim context and 1679 as the author's own statement, with 1081 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 30 standards, 30 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 36 standards, 33 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -277,6 +277,42 @@ Witness: `Iso.security_controls`.
 ```lean
 37 + 8 + 14 + 34 = 93
 ```
+
+### ISO/IEC 10118-3:2018
+
+Witness: `textbook_sha256_fips_180_4`.
+
+```lean
+∀ (m k : ℕ), Fintype.card (Fin (m * k) → Bool) = Fintype.card (Fin m → Fin k → Bool)
+```
+
+### ISO/IEC 14888-1:2008
+
+Witness: `textbook_ml_dsa_fips_204`.
+
+```lean
+∀ (pk₁ sig₁ pk₂ sig₂ : ℕ), pk₁ < pk₂ → sig₁ < sig₂ → pk₁ + sig₁ < pk₂ + sig₂
+```
+
+### ISO/IEC 18014-1:2008
+
+Named by the tree.
+
+### ISO/IEC 17025:2017
+
+Named by the tree.
+
+### ISO/IEC Guide 98-3:2008
+
+Witness: `Iso.gum_rectangular`.
+
+```lean
+∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
+### ISO/IEC 17065:2012
+
+Named by the tree.
 
 ## Terms of ISO/IEC 4879:2024
 
@@ -2169,6 +2205,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Nat.log 2 1 = 0
 ```
 
+### `Iso.gum_rectangular`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
 ### `Iso.ip_disclosure_complete`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2280,7 +2324,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 30 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 30
+Iso.standards.length = 36 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 33
 ```
 
 ### `Iso.swid_asset_tags`
@@ -6163,7 +6207,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_abilities_merge`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: google-challenge-rbac.
 
 ```lean
 ∀ {α : Type u_1} [inst : BooleanAlgebra α] (can cannot : α), can ⊓ cannotᶜ = ⊤ → can = ⊤ ∧ cannot = ⊥
@@ -6179,7 +6223,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_acme_resources_five`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ {α : Type u_1} [inst : DecidableEq α] (needed directory : Finset α), needed \ directory = ∅ ↔ needed ⊆ directory
@@ -6227,7 +6271,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_adler32_width`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (checksum : ℕ), (Nat.digits 16 checksum).length ≤ 8 ↔ checksum < 16 ^ 8
@@ -6703,7 +6747,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_cannot_binds`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: google-challenge-rbac.
 
 ```lean
 ∀ {α : Type} [inst : BooleanAlgebra α] (can cannot : α), cannot = ⊤ → can ⊓ cannotᶜ = ⊥
@@ -6877,7 +6921,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_chain_links_by_output`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ (n : ℕ), ((Finset.range (n + 1)).erase 0).card = n
@@ -7189,7 +7233,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_coil_green`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, css-resonance, algorithm-factor-test-integer.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, algorithm-factor-test-integer.
 
 ```lean
 432 % 360 + 432 / 9 = 120
@@ -7197,7 +7241,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_coil_green_reflected`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, css-resonance, algorithm-factor-test-integer.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, algorithm-factor-test-integer.
 
 ```lean
 ∀ (σ : ℕ), σ - 120 = σ - (432 % 360 + 432 / 9)
@@ -7478,7 +7522,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_cvss_bounded`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (s : ℕ), s ∈ Finset.range 101 ↔ s ≤ 100
@@ -9705,7 +9749,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_now_within_validity`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (notBefore notAfter now : ℕ), now ∈ Set.Icc notBefore notAfter ↔ notBefore ≤ now ∧ now ≤ notAfter
@@ -10386,7 +10430,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_precommitment_is_sha512`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ {α : Type u_1} {β : Type u_2} (hash : α → β) (committed revealed : α),
@@ -11913,7 +11957,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_total_at_least_page`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ {α : Type u_1} (page all : Finset α), page ⊆ all → page.card ≤ all.card

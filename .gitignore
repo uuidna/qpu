@@ -87,7 +87,6 @@ docs/*
 docs/public/*
 !docs/public/configs.json
 !docs/public/manifest.webmanifest
-!docs/public/mcp.json
 !docs/public/receipt.json
 !docs/.vitepress/
 docs/.vitepress/*

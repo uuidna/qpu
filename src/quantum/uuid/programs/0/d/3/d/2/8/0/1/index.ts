@@ -34,7 +34,7 @@ const ITEM = { type: 'object', required: ['name'], properties: { name: { type: '
 const jsonld = defineTool('standards', {
   name: 'jsonld',
   description: PROSE.quantumProcessingToolboxesStandards_description1,
-  inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['block', 'page', 'offer', 'catalogue'] }, tool: { type: 'string' }, id: { type: 'string' }, description: { type: 'string' }, url: { type: 'string' }, title: { type: 'string' }, uuid: { type: 'string' }, locale: { type: 'string', description: PROSE.quantumProcessingToolboxesStandards_locale }, ...OWNER, product: { type: 'string' }, variant: { type: 'string' }, currency: { type: 'string' }, item: { ...ITEM, description: PROSE.quantumProcessingToolboxesStandards_item }, items: { type: 'array', items: ITEM, description: PROSE.quantumProcessingToolboxesStandards_items }, seller: { type: ['string', 'object'], description: PROSE.quantumProcessingToolboxesStandards_seller }, name: { type: 'string', description: PROSE.quantumProcessingToolboxesStandards_catalogueName }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['block', 'page', 'offer', 'catalogue'] }, tool: { type: 'string' }, id: { type: 'string' }, description: { type: 'string' }, url: { type: 'string' }, title: { type: 'string' }, uuid: { type: 'string' }, locale: { type: 'string', description: PROSE.quantumProcessingToolboxesStandards_locale }, ...OWNER, product: { type: 'string' }, variant: { type: 'string' }, currency: { type: 'string' }, item: { ...ITEM, description: PROSE.quantumProcessingToolboxesStandards_item }, items: { type: 'array', items: ITEM, description: PROSE.quantumProcessingToolboxesStandards_items }, seller: { type: ['string', 'object'], description: PROSE.quantumProcessingToolboxesStandards_seller }, name: { type: 'string', description: PROSE.quantumProcessingToolboxesStandards_catalogueName } } },
   run: (args, ctx) => {
     const kind = String(args.kind ?? 'block')
     if (kind === 'block') return { kind, jsonLd: blockJsonLd({ tool: String(args.tool ?? 'qpu'), id: String(args.id ?? ''), description: String(args.description ?? ''), url: typeof args.url === 'string' ? args.url : undefined, locale: typeof args.locale === 'string' ? args.locale : undefined, ...owner(args) }) }
@@ -53,7 +53,7 @@ const jsonld = defineTool('standards', {
 const codes = defineTool('standards', {
   name: 'codes',
   description: PROSE.quantumProcessingToolboxesStandards_description2,
-  inputSchema: { type: 'object', properties: { cldr: { type: 'object', description: '{ languages, currencies, territories }: the CLDR JSON documents as fetched' }, locales: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesStandards_locales }, currencies: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesStandards_currencies }, territories: { type: 'array', items: { type: 'string' } }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { cldr: { type: 'object', description: '{ languages, currencies, territories }: the CLDR JSON documents as fetched' }, locales: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesStandards_locales }, currencies: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesStandards_currencies }, territories: { type: 'array', items: { type: 'string' } } } },
   run: (args, ctx) => {
     const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : null)
     const mine = { locales: list(args.locales) ?? Object.keys(LOCALES), currencies: list(args.currencies) ?? [...new Set(CATALOGUE.flatMap((v) => Object.keys(v.amounts)))], territories: list(args.territories) ?? ['BG', 'US'] }
@@ -83,7 +83,7 @@ const classifyFiles = (paths: unknown, files?: Readonly<Record<string, string>>)
 const validate = defineTool('standards', {
   name: 'validate',
   description: PROSE.quantumProcessingToolboxesStandards_description8,
-  inputSchema: { type: 'object', properties: { bound: { type: 'integer', minimum: 1, description: 'standards per slice (default 6)' }, online: { description: PROSE.quantumProcessingToolboxesStandards_description9 }, selftest: { type: 'boolean' }, classify: { description: PROSE.quantumProcessingToolboxesStandards_description10 }, files: { type: 'object' }, physical: { description: '{ device }: the hardware ISO terms with the readings of the device the client runs on' } } },
+  inputSchema: { type: 'object', properties: { bound: { type: 'integer', minimum: 1, description: 'standards per slice (default 6)' }, online: { description: PROSE.quantumProcessingToolboxesStandards_description9 }, classify: { description: PROSE.quantumProcessingToolboxesStandards_description10 }, files: { type: 'object' }, physical: { description: '{ device }: the hardware ISO terms with the readings of the device the client runs on' } } },
   run: (args, ctx) => {
     if (isObj(args.physical)) return physicalEvidence((args.physical as { device?: DeviceReadings }).device) as never
     if (args.classify !== undefined) return classifyFiles(args.classify, isObj(args.files) ? args.files as Record<string, string> : undefined) as never
