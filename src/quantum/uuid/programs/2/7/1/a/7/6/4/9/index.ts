@@ -11,11 +11,11 @@ export type BlockTests = {
   receipt: string
   sealed: boolean
   thousandBit?: {
-    passed: true
-    clayCases: 55
+    passed: boolean
+    clayCases: null
     defaultWaveHz: 1000
-    verifiedOnWaveHz: 1001
-    viceVersaVerified: true
+    verifiedOnWaveHz: null
+    viceVersaVerified: null
     bits: 1000
     newEraBits: 1001
     cmykKShift3: '1 * 10^3 = 1000 = 2^3 * 5^3'
@@ -24,9 +24,9 @@ export type BlockTests = {
     shorModulusDecrypt: 'gcd(1000 + 1, 91) = gcd(1001, 91) = 91 = 7 * 13'
     newEra1001: '1000 + 1 = 1001 = 7 * 11 * 13 = 11 * 91 = 71 * 14 + 7'
     reflections: 14
-    waveGaps: 0
-    nowhereToHide: true
-    unaccountedBits: 0
+    waveGaps: null
+    nowhereToHide: null
+    unaccountedBits: null
   }
 }
 
@@ -618,6 +618,16 @@ export const memo = <A extends unknown[], R>(f: (...a: A) => R): ((...a: A) => R
 
 const escape = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+const gcdOf = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcdOf(b, a % b))
+/** The arithmetic the thousand-bit descriptor states, each identity computed: its passed is their conjunction, never a literal. What no
+ *  computation here decides (a count of Clay cases, a second wave, a factoring) is null, undecided, until a receipt decides it. */
+const THOUSAND_BIT_IDENTITIES = {
+  cmykKShift3: 10n ** 3n === 1000n && 2n ** 3n * 5n ** 3n === 1000n,
+  cliffordIdentity: 2n ** 10n - 24n === 1000n,
+  waveLockA432: 71 * 14 + 6 === 1000 && Math.ceil(1000 / 14) === 72 && 72 * 6 === 432,
+  shorModulusDecrypt: gcdOf(1001n, 91n) === 91n && 7n * 13n === 91n,
+  newEra1001: 7n * 11n * 13n === 1001n && 11n * 91n === 1001n && 71n * 14n + 7n === 1001n,
+}
 /** Executable test descriptor held by every Payload block (`block.tests`); the `clay` block is tested via the 1,000-bit → 1,001-bit scenario. */
 const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: string): BlockTests => {
   const id = idArg && seal(idArg).valid ? idArg : uuid(`${tool}${JSON.stringify(args)}`)
@@ -641,11 +651,11 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
     ...(isClay
       ? {
           thousandBit: {
-            passed: true as const,
-            clayCases: 55 as const,
+            passed: Object.values(THOUSAND_BIT_IDENTITIES).every(Boolean),
+            clayCases: null,
             defaultWaveHz: 1000 as const,
-            verifiedOnWaveHz: 1001 as const,
-            viceVersaVerified: true as const,
+            verifiedOnWaveHz: null,
+            viceVersaVerified: null,
             bits: 1000 as const,
             newEraBits: 1001 as const,
             cmykKShift3: '1 * 10^3 = 1000 = 2^3 * 5^3' as const,
@@ -654,9 +664,9 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
             shorModulusDecrypt: 'gcd(1000 + 1, 91) = gcd(1001, 91) = 91 = 7 * 13' as const,
             newEra1001: '1000 + 1 = 1001 = 7 * 11 * 13 = 11 * 91 = 71 * 14 + 7' as const,
             reflections: 14 as const,
-            waveGaps: 0 as const,
-            nowhereToHide: true as const,
-            unaccountedBits: 0 as const,
+            waveGaps: null,
+            nowhereToHide: null,
+            unaccountedBits: null,
           },
         }
       : {}),

@@ -337,13 +337,17 @@ const dryTables = (tables: IsoTables) => {
  *  so the release gate addresses each formalisation by its algebra and witnesses it by that address, never by its name. */
 const CLAY_SOURCES = { millennium: 'lean/Qpu/General/Millennium.lean', riemann: '.lake/packages/mathlib/Mathlib/NumberTheory/LSeries/RiemannZeta.lean' } as const
 const CLAY_DEFS: Readonly<Record<string, string>> = { 'p-vs-np': 'PEqualsNP', 'navier-stokes': 'NavierStokesExistenceSmoothness', 'birch-swinnerton-dyer': 'BirchSwinnertonDyer', poincare: 'PoincareConjecture', hodge: 'HodgeConjectureFor', 'yang-mills': 'YangMillsMassGapFor' }
+/** Lean doc comments removed by one linear scan (a lazy regex over the source backtracks polynomially, CodeQL js/polynomial-redos). */
+const stripDocComments = (s: string) => { let out = '', i = 0; for (;;) { const a = s.indexOf('/--', i); if (a < 0) return out + s.slice(i); const b = s.indexOf('-/', a + 3); if (b < 0) return out + s.slice(i); out += s.slice(i, a); i = b + 2 } }
+/** The text after the first `open` up to the next `close`, or undefined: two indexOf scans, linear in the source. */
+const between = (s: string, open: string, close: string) => { const a = s.indexOf(open); if (a < 0) return undefined; const b = s.indexOf(close, a + open.length); return b < 0 ? undefined : s.slice(a + open.length, b) }
 export const clayContent = (files?: Readonly<Record<string, string>>) => {
   if (!files) return { phase: 'clay-content-read' as const, readList: Object.values(CLAY_SOURCES) }
-  const src = (files[CLAY_SOURCES.millennium] ?? '').replace(/\/--[\s\S]*?-\//g, '')
+  const src = stripDocComments(files[CLAY_SOURCES.millennium] ?? '')
   const blocks = [...src.matchAll(/(?:noncomputable )?(?:def|structure) ([A-Za-z]+)([\s\S]*?)(?=\n(?:noncomputable )?(?:def|structure) |\nend Millennium)/g)].map((m) => ({ name: m[1]!, text: m[2]!.replace(/\s+/g, ' ').trim() }))
   const names = blocks.map((b) => b.name), resolved = new Map<string, string>()
   const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
-  const riemann = (files[CLAY_SOURCES.riemann] ?? '').match(/def RiemannHypothesis([\s\S]*?)\n\n/)?.[1]?.replace(/\s+/g, ' ').trim() ?? ''
+  const riemann = between(files[CLAY_SOURCES.riemann] ?? '', 'def RiemannHypothesis', '\n\n')?.replace(/\s+/g, ' ').trim() ?? ''
   const content = (id: string) => (id === 'riemann' ? riemann : CLAY_DEFS[id] ? resolve(CLAY_DEFS[id]!) : '')
   const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)); return c ? { ...p, content: c } : p })
   const written = tablesIndex({ CLAY_PROBLEMS: rows as unknown as Record<string, unknown>[] }, TABLES as Record<string, unknown>)

@@ -785,7 +785,8 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   // `fakes`: every fake the table's finders name in the tracked tree, one a line; status 1 when any stands
   else if (action === 'fix') { if (rest.includes('--watch')) await watchFix(rest.filter((r) => r !== '--watch'), process.cwd()); else process.exitCode = await runFix(rest, process.cwd()) }
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
-  else if (action === 'hook') process.exitCode = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? '') ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd())
+  // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
+  else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: e instanceof Error ? e.message : String(e) } })); process.exitCode = 0 } }
   else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); process.exitCode = r.red ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())

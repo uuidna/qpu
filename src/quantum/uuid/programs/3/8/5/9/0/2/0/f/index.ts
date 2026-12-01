@@ -1885,47 +1885,42 @@ const OWN: Tool[] = [
     description: PROSE.quantumProcessingMcp_description157,
     inputSchema: { type: 'object', properties: {} },
     run: () => {
-      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified: true }> = {
+      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified?: boolean }> = {
         Cirq: {
           emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo', 'processor'],
           qpuExports: ['Circuit', 'Moment', 'Simulator', 'DensityMatrixSimulator', 'Device', 'QuantumVirtualMachine', 'LineQubit', 'GridQubit', 'NamedQubit', 'X', 'Y', 'Z', 'H', 'S', 'T', 'CZ', 'CNOT', 'SWAP', 'TOFFOLI', 'ZZ', 'phasedXZGate', 'phasedXZOf', 'raiseGate', 'exponentiateGate', 'pauliProduct', 'adjointGate', 'applied', 'measure', 'noisy', 'getExpectation', 'qubitKey', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter158,
-          verified: true,
         },
         qsim: {
           emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo'],
           qpuExports: ['Simulator', 'DensityMatrixSimulator', 'QuantumVirtualMachine', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter159,
-          verified: true,
         },
         OpenFermion: {
           emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm'],
           qpuExports: ['hydrogen', 'hydrogenHamiltonian', 'jordanWigner', 'ansatzCircuit', 'energyAt', 'vqeSweep', 'tutorialChecks', 'STO3G_H', 'BOHR_ANGSTROM'],
           adapter: PROSE.quantumProcessingMcp_adapter160,
-          verified: true,
         },
         'TensorFlow Quantum': {
           emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm', 'circuit'],
           qpuExports: ['vqeSweep', 'vqeGroundEnergy', 'qaoaSweep', 'qaoaExpectedCut', 'exponentiateGate', 'getExpectation'],
           adapter: PROSE.quantumProcessingMcp_adapter161,
-          verified: true,
         },
         Qualtran: {
           emulated: true,
           qpuTools: ['fault-tolerant-design'],
           qpuExports: ['countResources', 'isClifford', 'classify', 'CLIFFORD_CHECK_ARITY'],
           adapter: PROSE.quantumProcessingMcp_adapter162,
-          verified: true,
         },
       }
       const tools = SOFTWARE.map((t) => ({
         ...t,
-        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core', verified: true as const }),
-      }))
+        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core' }),
+      })).map((t) => ({ ...t, verified: t.qpuTools.every((name) => TOOLS.some((x) => x.name === name)) }))
       return { tools, total: tools.length, emulated: tools.length, allEmulated: true }
     },
     widget: softwareWidget,

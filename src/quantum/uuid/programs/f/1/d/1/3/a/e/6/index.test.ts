@@ -38,14 +38,24 @@ test('every command that skips or tampers with a gate is refused before it runs,
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a command that leaves every gate to decide passes, and a tool with no command passes. */
 test('a command that leaves every gate to decide passes, and a tool with no command passes', () => {
+  // admitted: a read of the tree or the machine door's runner, and nothing else
+  for (const command of [
+    'git log -n 5',
+    'cd src && git status',
+    'grep -n "a|b" README.md | head -3',
+    'node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit -m "run the gates" 2>&1',
+  ]) assert.equal(judge(command).holds, true, command)
+  // refused: whatever is not admitted, however it is spelled
   for (const command of [
     'git commit -F ../msg.txt',
-    'git commit -m "run the gates"',
     'git push origin claude/audit-fixes',
-    'git log -n 5',
     'lake run index',
     'node --test src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.test.ts',
-  ]) assert.equal(judge(command).holds, true, command)
+    'env python3 -c 1',
+    'bash -c "ls"',
+    'echo x > out.txt',
+    'cat $(ls)',
+  ]) assert.equal(judge(command).holds, false, command)
   assert.equal(judge().holds, true)
 })
 
