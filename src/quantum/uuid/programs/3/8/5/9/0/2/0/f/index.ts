@@ -2539,7 +2539,7 @@ const textbook = defineTool('tree', {
     if (Array.isArray(args.mix)) return mixTextbooks(args.mix, args.page, args.receipt) as never
     if (args.nested === true || typeof args.nested === 'string') return nestedCatalogue(args.nested) as never
     if (typeof args.search === 'string') return searchTextbookPrograms(args.search, EXAMPLES) as never
-    if (args.cross === true || typeof args.cross === 'string') return textbookCross(args.cross) as never
+    if (args.cross === true || typeof args.cross === 'string') return textbookCross(args.cross === 'true' ? true : args.cross) as never
     if (isObj(args.evaluate)) { const e = args.evaluate as { theorem?: string; values?: Record<string, number | string> }; if (typeof e.theorem !== 'string') return listExpressions(); return TEXTBOOK_THEOREMS.some((t) => t.key === e.theorem) || !THEOREM_KEYS.has(e.theorem) ? evaluateTheorem(e.theorem, e.values ?? {}) : evaluateKernel(e.theorem, e.values ?? {}) }
     if (args.chat === true || isObj(args.chat)) return chatCoverage(args.chat)
     if (args.google === true || isObj(args.google)) {

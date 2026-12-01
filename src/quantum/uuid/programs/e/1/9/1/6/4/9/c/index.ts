@@ -861,19 +861,21 @@ export const cernOpenData = (raw: unknown = true, config?: CryptoConfig) => {
     if (!config) throw new Error(PROSE.quantumProcessingCryptoIndex_s92)
     return { phase: 'requests' as const, source: 'cern-opendata' as const, fetched: false as const, written: false as const, request: { id: 'cern-opendata' as const, method: 'GET' as const, url: cfgAttest(config, 'cern-opendata').url, accept: 'application/json' as const }, tools: ['kem', 'slh', 'ed25519', 'ecdsa', 'shake'] as const, says: PROSE.quantumProcessingCryptoIndex_says93 }
   }
-  type Body = { hits?: { total?: number; hits?: { id?: unknown; metadata?: { title?: unknown; relations?: { doi?: unknown }[] } }[] } }
+  type Body = { hits?: { total?: number; hits?: { id?: unknown; metadata?: { title?: unknown; doi?: unknown; relations?: { doi?: unknown }[]; distribution?: { number_files?: unknown; number_events?: unknown } } }[] } }
   let body: Body | null = null
   if (typeof raw === 'string') { try { body = JSON.parse(raw) as Body } catch { body = null } }
   else if (isObj(raw)) body = raw as Body
   const rows = Array.isArray(body?.hits?.hits) ? body.hits.hits : []
   const records = rows.map((row) => {
     const title = typeof row.metadata?.title === 'string' ? row.metadata.title : ''
-    const doiRaw = row.metadata?.relations?.find((r) => typeof r?.doi === 'string')?.doi
+    // the record's own DOI first, as every CMS dataset carries it; a related one only when the record names none of its own
+    const doiRaw = typeof row.metadata?.doi === 'string' ? row.metadata.doi : row.metadata?.relations?.find((r) => typeof r?.doi === 'string')?.doi
     const doi = String(doiRaw ?? '').replace(/^doi:/i, '')
     const id = String(row.id ?? '')
     const address = uuid(`cern-opendata\n${doi || id}\n${title}`)
     const doiHolds = doi ? /^10\.\d{4,}\/\S+$/.test(doi) : null
-    return { id, title, doi, address, sealed: uuidSeal(address).valid, doiHolds }
+    const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null)
+    return { id, title, doi, address, sealed: uuidSeal(address).valid, doiHolds, files: count(row.metadata?.distribution?.number_files), events: count(row.metadata?.distribution?.number_events) }
   })
   const total = typeof body?.hits?.total === 'number' ? body.hits.total : rows.length
   const withDoi = records.filter((row) => row.doiHolds !== null)

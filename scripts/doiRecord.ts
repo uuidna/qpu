@@ -9,12 +9,12 @@ import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
-import { TOOLBOXES } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
+import { TOOLBOXES, call } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
-import { measureDevice, receiptSigned, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+import { measureDevice, receiptSigned, receiptVerification, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { receiptBody } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import type { Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
@@ -31,8 +31,10 @@ const committedSignatures = [RECEIPT, ...RECEIPTS, RECEIPT_DEVICE].map((r) => (r
 const evidentOf = (device: Json) => {
   const facts = receiptBody(device.additionalProperty) as Record<string, unknown>, measurement = measureDevice({ uuid: deviceVerifies(device).uuid, facts })
   const record = { record: `next doi:gen ${String(facts.head ?? facts.at)}` }
+  // what NIST and CERN publish, verified once by the attest door and carried by every receipt
+  const verification = receiptVerification((name, args) => call(name, args).result?.structuredContent) as unknown as Json
   return (r: Json): Json => {
-    const carried: Json = { ...r, measurement, process: record }
+    const carried: Json = { ...r, measurement, process: record, verification }
     const signature = seed ? signReceipt(carried, seed) : committedSignatures.find((s) => receiptSigned({ ...carried, signature: s }))
     return signature ? { ...carried, signature } : carried
   }

@@ -245,6 +245,27 @@ export const owedLead = (element: string): string | null => { const id = RECEIPT
 /** What ISO asks of a receipt that is physical evidence, each element by the standard that asks it: the identifier and the digest that name it,
  *  the signature and the time-stamp token that make it attributable and fixed in time, the measurement of the device with the uncertainty it
  *  carries and the accredited calibration it is traceable to, the accredited body that attests it, and the controlled process that recorded it. */
+type ReceiptVerification = ReturnType<typeof receiptVerification>
+const verifiedBy = (r: Receipt) => (r as { verification?: ReceiptVerification }).verification
+/** The evidence NIST and CERN publish, fetched by the client and held in the registry, verified by the attest door: the NIST Randomness
+ *  Beacon's last pulse chained to the one before it (its output, period, index and SHA-512 precommitment), and every CERN Open Data record
+ *  the archive cites read by its own DOI, sealed, with the file and event counts the kernel's theorem cern states. */
+export const receiptVerification = (call: (name: string, args: Record<string, unknown>) => any) => {
+  const v = TABLES.RECEIPT_VERIFICATION as { read: string; nist: readonly { id: string; url: string; text: string }[]; cern: readonly { doi: string; url: string; text: string }[] }
+  const last = (JSON.parse(v.nist[0]?.text ?? '{}') as { pulse?: { chainIndex?: number; pulseIndex?: number; timeStamp?: string; outputValue?: string } }).pulse ?? {}
+  const read = call('attest', { op: 'read', now: Date.parse(last.timeStamp ?? ''), answers: v.nist.map((n) => ({ id: n.id, text: n.text })) }) as { sources?: Record<string, { verdicts?: { theorem: string; passed: boolean }[] }> } | undefined
+  const verdicts = (read?.sources?.['nist-beacon']?.verdicts ?? []).map((x) => ({ theorem: x.theorem, passed: x.passed === true }))
+  const stated = [...(THEOREMS.find((t) => t.key === 'cern')?.statement ?? '').matchAll(/(\d+) \* (\d+) \+ (\d+) = (\d+)/g)].map((m) => ({ files: Number(m[1]), events: Number(m[4]) }))
+  const records = v.cern.map((c) => {
+    const row = (call('attest', { op: 'experience', cern: c.text }) as { rows?: { id: string; title: string; doi: string; address: string; sealed: boolean; doiHolds: boolean | null; files: number | null; events: number | null }[] } | undefined)?.rows?.[0]
+    return { doi: c.doi, url: c.url, record: row?.id ?? null, title: row?.title ?? null, files: row?.files ?? null, events: row?.events ?? null, address: row?.address ?? null, sealed: row?.sealed === true, doiHolds: row?.doiHolds === true && row.doi === c.doi, kernel: stated.some((s) => s.files === row?.files && s.events === row?.events) }
+  })
+  return {
+    read: v.read,
+    nist: { source: 'nist-beacon', urls: v.nist.map((n) => n.url), chainIndex: last.chainIndex ?? null, pulseIndex: last.pulseIndex ?? null, timeStamp: last.timeStamp ?? null, outputValue: last.outputValue ?? null, checked: verdicts.length, passed: verdicts.filter((x) => x.passed).length, verdicts },
+    cern: { source: 'cern-opendata', theorem: 'cern', records },
+  }
+}
 export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; holds: (r: Receipt, signer: string) => boolean }[] = [
   { element: 'identifier', standard: ISO.iso9834_8, holds: (r) => typeof field(r, 'uuid') === 'string' },
   { element: 'digest', standard: ISO.iso10118_3, holds: (r) => /^[0-9a-f]{64}$/.test(String(field(r, 'sha256') ?? '')) },
@@ -255,6 +276,8 @@ export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; hol
   { element: 'calibration', standard: ISO.iso17025, holds: (r) => named(r.calibration, ['laboratory', 'accreditation', 'certificate']) },
   { element: 'attestation', standard: ISO.iso17065, holds: (r) => named(r.attestation, ['body', 'accreditation', 'certificate']) },
   { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']) },
+  { element: 'nist verification', standard: ISO.iso10118_3, holds: (r) => { const n = verifiedBy(r)?.nist; return !!n && n.checked > 0 && n.passed === n.checked } },
+  { element: 'cern verification', standard: ISO.iso26324, holds: (r) => { const c = verifiedBy(r)?.cern; return !!c && c.records.length > 0 && c.records.every((x) => x.sealed && x.doiHolds && x.kernel) } },
 ]
 /** Every receipt the tree holds, by the name a violation reports it under. */
 export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
@@ -275,10 +298,10 @@ export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.
 }
 /** The standard whose process every gate runs, with the theorem that witnesses it. */
 const ISO_QUALITY = ISO_STANDARDS.find((s) => s.reference === ISO.iso9001)!
-export const WORKFLOW_RULES: readonly { rule: string; theorem: string; first?: true; appliesTo: readonly WorkflowName[]; says: string; decide: (f: WorkflowFacts) => { holds: boolean | null; evidence: string } }[] = [
+export const WORKFLOW_RULES: readonly { rule: string; theorem: string; first?: true; repair?: 'next'; appliesTo: readonly WorkflowName[]; says: string; decide: (f: WorkflowFacts) => { holds: boolean | null; evidence: string } }[] = [
   // first, and decided before any step runs: the one text states only theorems Lean holds that both the NIST door and the CERN door name
   { rule: 'verified', theorem: 'textbook_physical_evidence', first: true, appliesTo: WORKFLOWS, says: PROSE.quantumProcessingToolboxesRepository_verified, decide: () => { const g = gateVerified(); return { holds: g.holds, evidence: g.evidence } } },
-  { rule: 'receipted', theorem: 'textbook_physical_evidence', appliesTo: ['pre-commit', 'pre-push'], says: PROSE.quantumProcessingToolboxesRepository_receipted, decide: () => { const g = gateReceipts(); return { holds: g.holds, evidence: g.evidence } } },
+  { rule: 'receipted', theorem: 'textbook_physical_evidence', repair: 'next', appliesTo: ['pre-commit', 'pre-push'], says: PROSE.quantumProcessingToolboxesRepository_receipted, decide: () => { const g = gateReceipts(); return { holds: g.holds, evidence: g.evidence } } },
   { rule: 'green', theorem: 'textbook_commit_green', appliesTo: ['pre-commit', 'pre-push', 'ci', 'pre-deploy'], says: PROSE.quantumProcessingToolboxesRepository_says17, decide: (f) => { if (!f.receipt?.steps) return { holds: null, evidence: 'no receipt' }; const steps = Object.values(Object.fromEntries(f.receipt.steps.map((s) => [s.name, s]))), red = steps.filter((s) => s.status === 'red').map((s) => s.name), uncovered = steps.filter((s) => s.status === 'skipped' && Array.isArray(s.covered) && s.covered.length === 0).map((s) => s.name); return { holds: red.length === 0 && uncovered.length === 0, evidence: red.length || uncovered.length ? [red.length ? `red: ${red.join(', ')}` : '', uncovered.length ? proseFill(PROSE.quantumProcessingMachineRun_uncoveredSteps, uncovered.join(', ')) : ''].filter(Boolean).join('; ') : proseFill(PROSE.quantumProcessingMachineRun_greenCovered, steps.filter((s) => s.status === 'green').length, steps.filter((s) => s.status === 'skipped').length) } } },
   { rule: 'decoded', theorem: 'textbook_majority_of_three', appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says18, decide: (f) => { const e = f.e2e; if (!e || typeof e.uncorrectable !== 'number') return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence19 }; return { holds: e.uncorrectable === 0, evidence: `agree ${e.agree ?? '?'}, erased ${e.erased ?? '?'}, uncorrectable ${e.uncorrectable}` } } },
   { rule: 'packaged', theorem: 'textbook_coverage_bounded', appliesTo: ['pre-push'], says: PROSE.quantumProcessingToolboxesRepository_says20, decide: (f) => { if (!f.npm) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence21 }; const g = gateNpmRelease(f.npm); return { holds: g.tag && g.push, evidence: g.says } } },
