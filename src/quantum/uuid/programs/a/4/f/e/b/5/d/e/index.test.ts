@@ -116,9 +116,11 @@ test('the stylesheet derives from the key 432 and each block takes its accent fr
   assert.ok(meta.widget.includes(meta.theme.accent))
   assert.ok(meta.widget.includes('--qpu-c:'))
   assert.ok(meta.widget.includes(`--qpu-hex: #${meta.block.meta.id.slice(0, 8)}`))
-  assert.ok(meta.widget.includes('data-qpu-temperature="0"'))
+  // the block measures no temperature: it is unmeasured, never claimed 0 K
+  assert.ok(meta.widget.includes('data-qpu-temperature="null"') && !meta.widget.includes('data-qpu-temperature="0"'))
   assert.ok(meta.widget.includes('data-qpu-left="0"'))
-  assert.ok(meta.widget.includes('data-qpu-landauer="0"'))
+  // nor is any heat claimed: the Landauer cost is the device receipt's measurement, unmeasured here
+  assert.ok(meta.widget.includes('data-qpu-landauer="null"') && !meta.widget.includes('data-qpu-landauer="0"'))
   assert.ok(meta.widget.includes('data-qpu-walked="false"'))
 })
 

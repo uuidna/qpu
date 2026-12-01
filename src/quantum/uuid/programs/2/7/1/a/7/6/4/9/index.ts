@@ -187,10 +187,11 @@ export const hexbit = (address: string, width = 4) => {
     return { trinity: [...trinity], reflected, arrives, glyphs: whole?.glyphs ?? '', places: rows.map((row) => row.at), qubits, teleported: tele, classical: qubits - tele, fingerprint, combination, tail, uuid: whole?.uuid ?? '', holds }
   })
   const trinityHolds = laid !== null && trinities.length === 3 && trinities.every((row) => row.holds) && trinities.reduce((sum, row) => sum + row.qubits, 0) === counted.effective && trinities.reduce((sum, row) => sum + row.teleported, 0) === teleported && trinities.reduce((sum, row) => sum + row.classical, 0) === idle && trinities.reduce((sum, row) => sum + row.combination.reads, 0) === 10 && trinities.reduce((sum, row) => sum + row.fingerprint.qubits, 0) === 8 * width && trinities.reduce((sum, row) => sum + row.combination.qubits, 0) === 10 * width && trinities.reduce((sum, row) => sum + row.tail.qubits, 0) === 12 * width
-  const zero = { temperatureK: 0 as const, landauer: '0' as const, says: PROSE.quantumUuidIndex_says3 }
+  // the address's arithmetic measures no temperature: what a device's sensors read is carried by its own receipt, so here it is unmeasured
+  const zero = { temperatureK: null, landauer: null, says: PROSE.quantumUuidIndex_says3 }
   const combinatorics = laid === null ? null : { fingerprint: laid.fingerprint.count, programs, addressable, index: index.toString(), digits: laid.combination.digits, qubits: laid.combination.qubits, reads: laid.combination.digits, walked: false as const, roundTrip, table: false as const, trinities: trinities.map((row) => row.combination) }
   const utilisation = { register: counted.effective, teleported, classical: classicalBits, signal: signalQubits, used, left: counted.effective - used, fractal: counted.handles.capacity, programs, addressable, table: false as const, holds: conserved && used === counted.effective && classicalBits === idle && roundTrip && laid?.holds === true && trinityHolds }
-  const speed = { temperatureK: 0 as const, landauer: '0' as const, teleport: 1 as const, trinities: trinities.length, signal: classicalBits, beside: steps, reads: combinatorics?.reads ?? 0, space: programs, walked: false as const }
+  const speed = { temperatureK: null, landauer: null, teleport: 1 as const, trinities: trinities.length, signal: classicalBits, beside: steps, reads: combinatorics?.reads ?? 0, space: programs, walked: false as const }
   const fwd = reflection(address)
   const back = reflection(fwd.mirror)
   const origin = channel(address)
@@ -405,8 +406,8 @@ const countQubits = (width: number) => {
   // Law and FTL are not constants: only the physics UUID program may prove them.
   const decided = physicsOf?.({ ftl: register, gateway, walked })
   const zero = {
-    temperatureK: 0 as const,
-    landauer: '0' as const,
+    temperatureK: null,
+    landauer: null,
     teleported,
     classical,
     used: teleported + classical,

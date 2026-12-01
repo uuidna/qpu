@@ -209,7 +209,8 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
 export const readJson = <T>(path: string): T | null => { try { return JSON.parse(readFileSync(path, 'utf8')) as T } catch { return null } }
 export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * freemem()) / totalmem())))
 
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
+/** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it. */
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
 /** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -301,12 +302,17 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const t0 = clock(), at = kept(s)
     ranAt.set(s.name, tick)
     if (existsSync(at)) { receipt.steps.push({ ...readJson<any>(at), attempt }); say(`✓ ${s.name} (receipt ${at.slice(-41, -5)})`); return true }
-    const r = s.via === 'process' ? await spawnRun(s.cmd!, s.args!, { cwd: o.cwd, budgetMs: s.budgetMs }) : await spawnRun(process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])], { cwd: o.cwd, budgetMs: s.budgetMs })
+    // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
+    // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
+    const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
+    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), withheld = cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}
+    const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env: withheld }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs })
+    const clocked = timed ? /\buser\s+([\d.]+)\s+sys\s+([\d.]+)/.exec(r.stderr) : null, cpuS = clocked ? Math.round((Number(clocked[1]) + Number(clocked[2])) * 1000) / 1000 : null
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
     const failing = [...new Set(out.split('\n').filter((l) => /^(✖|✗|not ok) |error TS\d+|^\s*AssertionError|^error:/.test(l)))]
     const tail = redact((failing.length ? failing.join('\n') + '\n' : '') + (r.timedOut ? `⏱ killed at its budget of ${s.budgetMs / 1000} s\n` : '') + out.trim().split('\n').slice(-8).join('\n'), o.cwd, homedir())
-    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, via: s.via, tail, attempt })
-    if (ok && s.needs !== 'online') { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: 'green', ms: clock() - t0, via: s.via, tail: `${tail}\nkept ${stamp()}`, device: await readDevice(o.cwd) })) }
+    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, cpuS, via: s.via, tail, attempt })
+    if (ok && s.needs !== 'online') { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: 'green', ms: clock() - t0, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, device: await readDevice(o.cwd) })) }
     say(`${ok ? '✓' : r.timedOut ? '⏱' : '✗'} ${s.name} (${((clock() - t0) / 1000).toFixed(1)} s)`)
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
     return ok

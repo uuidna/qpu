@@ -29,7 +29,7 @@ import { capabilities } from '../../../../../../../../b/f/6/7/0/2/c/f/index.ts'
 import { listAlpine, portAlpine } from '../../../../../../../../b/f/9/0/a/a/1/b/index.ts'
 import { pageSeed } from '../../../../../../../9/4/0/5/6/c/e/index.ts'
 import { INSTRUCTIONS, LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { RECEIPT, RECEIPTS, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { receiptBody } from '../../../../../../../../c/6/6/e/6/f/2/6/index.ts'
 import { QPU_ORIGIN, tenantAddress } from '../../../../../../../2/9/8/5/d/5/6/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
@@ -925,10 +925,16 @@ const witnessedByBoth = (asked: readonly string[]) => {
   const clauses = ISO_CLAUSES.map((c) => { const a = at(c.witness); return { clause: c.clause, witness: a, held: a !== null, verified: a !== null && both.has(a) } })
   const addresses = asked.length ? asked.map((x) => (byAddress.has(x) ? x : at(x) ?? x)) : [...new Set(clauses.flatMap((c) => (c.witness ? [c.witness] : [])))]
   const witnesses = addresses.map((a) => { const t = byAddress.get(a); return { address: a, held: t !== undefined, verifiedByBoth: both.has(a), witnessedBy: addressed(t?.deps ?? []).map((w) => ({ address: w, verifiedByBoth: both.has(w) })) } })
-  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, state = !computer ? 'absent' : computer.verified ? 'verified' : computer.held ? 'held, not verified' : 'not held'
+  // the device as its own sensors measured it, read from its sealed receipt: the design witness of clause 3.4.10 holds of a device only when the
+  // measured temperature is one the kernel decides, at most 10 mK for a qubit of at least 5 GHz (Cryostat.qubit_cold_below); a warmer reading
+  // is shown and left undecided, since no kernel theorem decides it, and with no sensor nothing is measured
+  const fact = (name: string) => (RECEIPT_DEVICE.additionalProperty as { name: string; value: unknown }[] | undefined)?.find((p) => p.name === name)?.value
+  const kelvin = typeof fact('temperatureK') === 'number' ? fact('temperatureK') as number : null, microkelvin = kelvin === null ? null : Math.round(kelvin * 1000000)
+  const measured = { kelvin, microkelvin, sensor: fact('temperatureSensor') ?? null, decidedBy: microkelvin !== null && microkelvin <= 10000 ? 'Cryostat.qubit_cold_below' : null }
+  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, state = kelvin === null ? PROSE.quantumProcessingMcp_witnessedUnmeasured : proseFill(measured.decidedBy ? PROSE.quantumProcessingMcp_witnessedCold : PROSE.quantumProcessingMcp_witnessedUndecided, kelvin)
   return {
     phase: 'witnessed' as const, doors: { nist: { holds: doors.nist.holds, addresses: addressed(doors.nist.theorems) }, cern: { holds: doors.cern.holds, addresses: addressed(doors.cern.theorems) } }, verifiedByBoth: [...both], witnesses, clauses,
-    isQuantumComputer: computer?.verified || null, quantumComputer: computer, theorem: 'textbook_physical_evidence' as const,
+    isQuantumComputer: (computer?.held && measured.decidedBy !== null) || null, quantumComputer: computer ? { ...computer, measured } : null, theorem: 'textbook_physical_evidence' as const,
     says: proseFill(PROSE.quantumProcessingMcp_witnessed, clauses.filter((c) => c.verified).length, clauses.length, state),
   }
 }

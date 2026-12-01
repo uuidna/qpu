@@ -205,4 +205,5 @@ def quantumProcessingToolboxesRepository_receiptLacks : String := "receipt ⟦0�
 def quantumProcessingToolboxesRepository_receiptsWhole : String := "⟦0⟧ receipt(s), each carrying the ⟦1⟧ element(s) ISO asks of physical evidence or owing one by its open lead (⟦2⟧) (textbook_physical_evidence)"
 def quantumProcessingToolboxesRepository_signerOther : String := "the seed's public key is not the receipt signer's key the registry pins, so it signs no receipt (textbook_physical_evidence)"
 def quantumProcessingToolboxesRepository_unbypassedUnadmitted : String := "refused: ⟦0⟧ is neither a read of the tree nor the machine door's runner; ask the door for what it needs (textbook_google_one_door)"
+def quantumProcessingToolboxesRepository_verifiedEvidence : String := "⟦0⟧ named; ⟦1⟧ verified by the kernel, ⟦2⟧ by NIST, ⟦3⟧ by CERN, ⟦4⟧ by both; +⟦5⟧ -⟦6⟧⟦7⟧ (textbook_physical_evidence)"
 end Prose

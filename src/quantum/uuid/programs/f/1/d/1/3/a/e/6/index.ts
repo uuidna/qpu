@@ -32,7 +32,7 @@ import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../..
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
-import { gateVerified } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { gateVerified, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
@@ -119,7 +119,7 @@ type Body = Record<string, unknown>
  *  quoted text set aside; a substitution, a redirect into a file, or a segment that is neither is refused. No route around the door is named,
  *  because none is admitted (textbook_google_one_door). */
 const SHELL_DOOR = /^node src[/]quantum[/]uuid[/]programs[/]0[/]d[/]b[/]3[/]5[/]7[/]8[/]9[/]index[.]ts( |$)/
-const SHELL_READS = /^(cd|pwd|ls|cat|head|tail|wc|sort|uniq|cut|tr|grep|rg|jq|date|ps|pgrep|stat|which|echo|printf|true|false|test|git (status|diff|log|show|grep|ls-files|ls-tree|rev-parse|blame|describe|branch --show-current|check-attr)|gh (pr (view|checks|list|diff)|run (view|list)|api))( |$)/
+const SHELL_READS = /^(cd|pwd|ls|cat|head|tail|wc|sort|uniq|cut|tr|grep|rg|jq|date|ps|pgrep|stat|which|echo|printf|true|false|test|ioreg|git (status|diff|log|show|grep|ls-files|ls-tree|rev-parse|blame|describe|branch --show-current|check-attr)|gh (pr (view|checks|list|diff)|run (view|list)|api))( |$)/
 const SHELL_QUOTED = /'[^']*'|"[^"]*"/g
 const SHELL_STREAMS = /( [0-9]?>&[0-9])|( [0-9]?> *[/]dev[/]null)/g
 const SHELL_WRITES = /`|[$][(]|[<>][(]|>|(^|[^A-Za-z0-9_])(eval|exec|source)( |$)|--output/
@@ -231,11 +231,16 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
     return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
   })
   const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
-  const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds)
+  // the release also waits for a theorem verified by both NIST and CERN in the fetched verdicts: a commit needs each theorem verified by its
+  // own source, a release needs the two sources to meet on one
+  const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds), doors = verifyingDoors(), both = verifiedByBoth(doors.nist, doors.cern)
+  // and every theorem the kernel's index holds verified by both NIST and CERN
+  const byBoth = new Set(both), unverified = THEOREMS.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
+  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
-    problems, rules, solved, holds: factored && solved,
-    says: factored && solved ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
+    problems, rules, solved, verifiedByBoth: both, unverified, holds: releasable,
+    says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }
 /** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept

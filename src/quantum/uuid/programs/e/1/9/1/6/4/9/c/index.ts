@@ -501,7 +501,7 @@ export const derivePbkdf2 = (raw: unknown) => {
 // one; reproduced by an earlier fold it is stale (the fold's history, reseal), by none wrong. uuidna's mint is ported, so nothing is fetched or read.
 const mul32 = (a: number, b: number): number => { a >>>= 0; b >>>= 0; return (((a & 0xffff) * b) + ((((a >>> 16) * b) & 0xffff) * 65536)) >>> 0 }
 const fmix32 = (h: number): number => { h = mul32(h ^ (h >>> 16), 0x85ebca6b); h = mul32(h ^ (h >>> 13), 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0 }
-/** uuidna's toUuid: FNV-1a over four 32-bit lanes seeded 0, φ, π, e, each finalised by fmix32, the RFC 4122 version and variant bits stamped (122 bits of the 128 carry entropy). toUuid('coins:2') = 1d258da4-cbdf-8e22-890e-a68b5592fe86. */
+/** uuidna's toUuid: FNV-1a over four 32-bit lanes seeded 0, φ, π, e, each finalised by fmix32, the RFC 4122 version and variant bits stamped (the layout as Qpu.Verify.Uuid.free_is_122 states it). toUuid('coins:2') = 1d258da4-cbdf-8e22-890e-a68b5592fe86. */
 const uuidnaAddress = (seed: string): string => {
   const lanes = [0, 0x9e3779b9, 0x243f6a88, 0xb7e15162].map((s) => (0x811c9dc5 ^ s) >>> 0)
   for (let i = 0; i < seed.length; i++) { const x = seed.charCodeAt(i); for (let l = 0; l < 4; l++) { const h = mul32(lanes[l]! ^ x, 0x01000193); lanes[l] = (h ^ (h >>> 13)) >>> 0 } }

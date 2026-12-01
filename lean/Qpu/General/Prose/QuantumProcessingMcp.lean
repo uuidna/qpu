@@ -497,4 +497,7 @@ def quantumProcessingMcp_ledger : String := "a ledger of claimed witnesses, each
 def quantumProcessingMcp_cross : String := "true, or a theorem key: the theorems its clay cases also instance and the cases each pair shares, the same both ways (textbook_cross_symmetric)"
 def quantumProcessingMcp_crossSays : String := "the cross-textbook use read from the clay register: each theorem the products whose cases it shares, each pair met by the same cases from either side (textbook_cross_symmetric)"
 def quantumProcessingMcp_witnessed : String := "⟦0⟧ of ⟦1⟧ ISO/IEC 4879 clause witnesses are verified by both NIST and CERN, each theorem witnessed through Lean by the theorems it rests on; the quantum computer of clause 3.4.10 is ⟦2⟧ (textbook_physical_evidence)"
+def quantumProcessingMcp_witnessedUnmeasured : String := "unmeasured, no device sensor having read its temperature (textbook_physical_evidence)"
+def quantumProcessingMcp_witnessedCold : String := "measured at ⟦0⟧ K, cold enough (Cryostat.qubit_cold_below)"
+def quantumProcessingMcp_witnessedUndecided : String := "measured at ⟦0⟧ K, a reading no kernel theorem decides (Cryostat.qubit_cold_below)"
 end Prose

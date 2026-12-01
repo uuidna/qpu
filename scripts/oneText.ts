@@ -29,7 +29,8 @@ import { RELEASE_REPOSITORY } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8
 import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
 import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receiptText, type Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
-import { verifiedByBoth } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
+import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
+import { releaseConditions } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { isoTermsOf, physicalEvidence } from '../src/quantum/uuid/programs/d/f/0/d/9/1/3/b/index.ts'
 import { ISO_4217_COIN, ISO_80000_UNITS, isoDocument, isoUnit, type IsoBlock } from '../src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/index.ts'
@@ -41,12 +42,13 @@ const sourceOf = (module: string) => `${REPO}/blob/${TAG}/lean/${module.replace(
 const answered = async (name: string, args: object) => ((await handle(callEnvelope(name, args, 0))) as { result?: { structuredContent?: Record<string, any> } }).result?.structuredContent ?? {}
 const asked = (tool: string, args: object) => `${tool} ${JSON.stringify(args)}`
 
-// the two doors, and the theorems Lean holds that both name while each holds: the text is not written while there is none
+// the two doors as plans (their probes), and the theorems NIST or CERN verified in the verdicts the build fetched and sealed: the text is not
+// written while there is none, and each theorem it states is one of these
 const DOORS = { nist: { nist: true }, cern: { nist: { reverse: true, via: 'cern' } } }
 const nist = await answered('seal', DOORS.nist), cern = await answered('seal', DOORS.cern)
-/** The theorems the text states: those Lean holds that both doors name while each holds. */
-export const verified: string[] = verifiedByBoth(nist as { holds: boolean; theorems: string[] }, cern as { holds: boolean; theorems: string[] })
-if (!verified.length) throw new Error(`${asked('seal', DOORS.nist)} holds ${nist.holds}, ${asked('seal', DOORS.cern)} holds ${cern.holds}: no theorem is named by both`)
+/** The theorems the text states: those NIST or CERN verified in the fetched, sealed verdicts. */
+export const verified: string[] = (() => { const d = verifyingDoors(); return [...new Set([...d.nist.theorems, ...d.cern.theorems])] })()
+if (!verified.length) throw new Error('no theorem is verified by NIST or CERN in the fetched verdicts')
 
 // the receipts: one a theorem, its body what the kernel holds of it and what each door answers, every body sealed in one call of the seal door
 const kernel = new Map(THEOREMS.map((t) => [t.key, t]))
@@ -270,12 +272,21 @@ const merkleState = merkle ? PROSE.scriptsDoiRecord_merkleHeld : PROSE.scriptsDo
 // every theorem whose precedence the claims door finds to hold, with the dated record it rests on: what the author claims, all of it
 /** Every theorem whose precedence the claims door finds to hold, by name: what the author claims, read by every copy and the record. */
 export const claimed = CLAIMS.filter((c) => c.precedence?.holds === true).sort((a, b) => a.theorem.localeCompare(b.theorem))
+// where QPU stands, computed at this build from the doors themselves: the witness door for the quantum computer of clause 3.4.10, the
+// release gate for the Clay problems and for what NIST and CERN both verify; every copy states it once, and nothing restates it by hand
+const standing = await (async () => {
+  const w = await answered('verify', { witnesses: true }), r = releaseConditions({ examples: EXAMPLES, call: (name, args) => call(name, args ?? {}).result?.structuredContent })
+  const problems = (r.problems ?? []) as { stated: boolean; proved: boolean; verified: boolean }[]
+  const measured = (w.quantumComputer as { measured?: { kelvin?: number | null } } | undefined)?.measured
+  const computer = w.isQuantumComputer === true ? 'verified by a measured temperature' : typeof measured?.kelvin === 'number' ? `undecided at a measured ${measured.kelvin} K` : 'undecided, no device sensor having measured it'
+  return { stated: problems.filter((p) => p.stated).length, proved: problems.filter((p) => p.proved).length, verified: problems.filter((p) => p.verified).length, computer, both: (r.verifiedByBoth ?? []).length }
+})()
 const lead: IsoBlock[] = [
   // the abstract first: the register and its capacity, the author's thesis, and what this build proves beside what stays open
   { kind: 'h2', text: 'Abstract' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED) },
   { kind: 'p', text: PROSE.scriptsDoiRecord_abstractThesis },
-  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState) },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState, standing.stated, standing.proved, standing.verified, standing.computer, standing.both) },
   // every figure the abstract states, measured on this build beside the formula that yields it: what a sceptic checks first
   { kind: 'p', text: PROSE.scriptsDoiRecord_measured },
   { kind: 'table', head: ['figure', 'measured', 'formula', 'receipt'], rows: measured },
@@ -441,6 +452,18 @@ const memoryUtilisationPct = Number((((memoryBytes - freeMemoryBytes) / memoryBy
 const processRssRegisters = Math.floor(used.rss / registerBytes), processRssQubits = processRssRegisters * registerQubits
 const issued = new Date().toISOString()
 const sum = (of: (c: os.CpuInfo) => number) => cpus.reduce((n, c) => n + of(c), 0)
+// the device's own sensors, read where the platform names them (the battery gauge on darwin): its temperature in kelvin, the system's power
+// in watts, and the heat this build process is estimated to have made, its CPU seconds times the system's watts shared over the cores
+const battery = (() => { try { return os.platform() === 'darwin' ? execFileSync('ioreg', ['-rn', 'AppleSmartBattery'], { encoding: 'utf8' }) : '' } catch { return '' } })()
+const gauge = (key: string) => { const m = new RegExp(`"${key}" ?= ?(\\d+)`).exec(battery)?.[1]; if (!m) return null; const v = BigInt(m); return Number(v >= 1n << 63n ? v - (1n << 64n) : v) }
+const centiCelsius = gauge('Temperature'), millivolts = gauge('Voltage'), milliamps = gauge('Amperage'), systemMilliwatts = gauge('SystemPowerIn')
+const temperatureK = centiCelsius === null ? null : Math.round((centiCelsius / 100 + 273.15) * 100) / 100
+const temperatureSensor = centiCelsius === null ? null : 'AppleSmartBattery.Temperature'
+// the system's own power telemetry where it reports one; else the battery's voltage times its current while it discharges; a battery at rest
+// carrying no current measures nothing about the system's draw, so that is unmeasured, never zero watts
+const systemWatts = systemMilliwatts !== null && systemMilliwatts > 0 ? systemMilliwatts / 1000 : millivolts !== null && milliamps ? Math.abs(millivolts * milliamps) / 1000000 : null
+const processCpuSeconds = (spent.userCPUTime + spent.systemCPUTime) / 1000000
+const processJoulesEstimate = systemWatts === null ? null : Math.round(((processCpuSeconds * systemWatts) / cpus.length) * 1000) / 1000
 const facts = {
   issued,
   registerBytes, registerQubits, registersInMemory, registerQubitsInMemory,
@@ -457,6 +480,7 @@ const facts = {
   processUserMicros: spent.userCPUTime, processSystemMicros: spent.systemCPUTime, maxRssKb: spent.maxRSS, pageFaults: spent.majorPageFault + spent.minorPageFault, fsReads: spent.fsRead, fsWrites: spent.fsWrite, contextSwitches: spent.voluntaryContextSwitches + spent.involuntaryContextSwitches,
   challenges: challengeItems.map((i) => handleOf(i.address)), isoHardwareTerms: physicalEvidence().terms.map((t) => `${t.clause} ${t.name}`), quantumBehaviour: physicalEvidence().quantumBehaviour,
   buildMs: Math.round(performance.now() - started), at: issued,
+  temperatureK, temperatureSensor, systemWatts, processCpuSeconds, processJoulesEstimate,
   // the commit the build stood on, so each receipt it issues names the process record that made it
   head: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(),
 }

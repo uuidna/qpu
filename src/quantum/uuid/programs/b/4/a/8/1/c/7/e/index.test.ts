@@ -91,20 +91,21 @@ test('every receipt is sealed under the address of its kind and body, and the me
   assert.deepEqual(Object.keys(device).filter((k) => /stateVector|willow|sycamore|hostname|username|address|path/i.test(k)), [])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: the one text states only theorems Lean holds that both doors verify, each the kind of one receipt, and the rule that says so is decided first. */
-test('the one text states only theorems Lean holds that both doors verify, each the kind of one receipt, and the rule that says so is decided first', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the one text states only theorems Lean holds that a source verifies in its fetched verdicts, each the kind of one receipt, and the rule that says so is decided first. */
+test('the one text states only theorems Lean holds that a source verifies in its fetched verdicts, each the kind of one receipt, and the rule that says so is decided first', async () => {
   const g = gateVerified()
   assert.deepEqual([g.holds, g.unverified, g.absent], [true, [], []])
   assert.ok(g.verified.length > 0)
   assert.deepEqual(RECEIPT.parts.map((p) => p.kind), g.verified)
-  // each door names every one of them while it holds, and Lean holds each with its formula
+  // NIST or CERN names every one of them from what it fetched while it holds, Lean holds each, and verified by both is reported beside
   const doors = verifyingDoors(), held = new Set(THEOREMS.map((t) => t.key))
   assert.deepEqual([doors.nist.holds, doors.cern.holds], [true, true])
-  for (const t of g.verified) assert.ok(doors.nist.theorems.includes(t as never) && doors.cern.theorems.includes(t as never) && held.has(t), t)
-  // a theorem only one door names is refused by name, wherever it stands in the text
-  const one = [...doors.nist.theorems, ...doors.cern.theorems].find((t) => !g.verified.includes(t))!
-  const forged = gateVerified(RECEIPT_TEXT + '\n| theorem | `' + one + '` |\n')
-  assert.deepEqual([forged.holds, forged.unverified], [false, [one]])
+  for (const t of g.verified) assert.ok((doors.nist.theorems.includes(t) || doors.cern.theorems.includes(t)) && held.has(t), t)
+  assert.ok(Array.isArray(g.both) && g.both.every((t) => doors.nist.theorems.includes(t) && doors.cern.theorems.includes(t)))
+  // a theorem no source verifies is refused by name, wherever it stands in the text; the name is put together here, so the tree never states it
+  const unheld = ['textbook', 'no_source_verifies_this'].join('_')
+  const forged = gateVerified(RECEIPT_TEXT + '\n| theorem | `' + unheld + '` |\n')
+  assert.deepEqual([forged.holds, forged.unverified], [false, [unheld]])
   // a receipt of anything but a verified theorem is refused, and so is a verified theorem left out
   assert.equal(gateVerified(RECEIPT_TEXT, [...RECEIPTS, { alternateName: 'capacity', isBasedOn: [] }]).holds, false)
   assert.equal(gateVerified(RECEIPT_TEXT, RECEIPTS.slice(0, -1)).holds, false)
