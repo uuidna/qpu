@@ -910,7 +910,28 @@ import { cell } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { ENTROPY_LAW } from '../../../../../../../../b/6/4/6/e/a/0/1/index.ts'
 import { HOOK_STEPS } from '../../../../../../../../a/d/e/f/a/3/2/5/index.ts'
 import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
-import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_CLAUSES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { stamp as stampAddress } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+/** Quantum witnessing through NIST and CERN, on the algebra's hex alone: every theorem is its Lean address (four term hashes, the variant
+ *  fixed and the version stamped), theorems witness each other through Lean by the addresses of the kernel theorems each rests on, and an
+ *  address is verified only where the NIST door and the CERN door both name its theorem while each holds (verifiedByBoth, unchanged). An
+ *  ISO/IEC 4879 clause is verified only when its witness's address is; the quantum computer of clause 3.4.10 is true only then, undecided
+ *  otherwise: no hand decides it, and nothing here proves it false. */
+const witnessedByBoth = (asked: readonly string[]) => {
+  const doors = verifyingDoors(), kernel = THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ key: t.key, deps: t.deps, address: stampAddress(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`) }] : [] })
+  const byKey = new Map(kernel.map((t) => [t.key, t] as const)), byAddress = new Map(kernel.map((t) => [t.address, t] as const)), at = (key: string) => byKey.get(key)?.address ?? null
+  const addressed = (keys: readonly string[]) => keys.flatMap((k) => { const a = at(k); return a ? [a] : [] }), both = new Set(addressed(verifiedByBoth(doors.nist, doors.cern)))
+  const clauses = ISO_CLAUSES.map((c) => { const a = at(c.witness); return { clause: c.clause, witness: a, held: a !== null, verified: a !== null && both.has(a) } })
+  const addresses = asked.length ? asked.map((x) => (byAddress.has(x) ? x : at(x) ?? x)) : [...new Set(clauses.flatMap((c) => (c.witness ? [c.witness] : [])))]
+  const witnesses = addresses.map((a) => { const t = byAddress.get(a); return { address: a, held: t !== undefined, verifiedByBoth: both.has(a), witnessedBy: addressed(t?.deps ?? []).map((w) => ({ address: w, verifiedByBoth: both.has(w) })) } })
+  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, state = !computer ? 'absent' : computer.verified ? 'verified' : computer.held ? 'held, not verified' : 'not held'
+  return {
+    phase: 'witnessed' as const, doors: { nist: { holds: doors.nist.holds, addresses: addressed(doors.nist.theorems) }, cern: { holds: doors.cern.holds, addresses: addressed(doors.cern.theorems) } }, verifiedByBoth: [...both], witnesses, clauses,
+    isQuantumComputer: computer?.verified || null, quantumComputer: computer, theorem: 'textbook_physical_evidence' as const,
+    says: proseFill(PROSE.quantumProcessingMcp_witnessed, clauses.filter((c) => c.verified).length, clauses.length, state),
+  }
+}
 export { cell }
 export { redact } from '../../../../../../../3/0/8/2/1/e/a/index.ts' // the leak table's redaction, for the generated plugin
 
@@ -2272,7 +2293,7 @@ const OWN: Tool[] = [
     name: 'verify',
     description: PROSE.quantumProcessingMcp_description311,
     inputSchema: { type: 'object', properties: { ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
-    run: (args) => { if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move)) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
+    run: (args) => { if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move)) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : args.witnesses === true || Array.isArray(args.witnesses) ? (witnessedByBoth(Array.isArray(args.witnesses) ? args.witnesses.filter((k): k is string => typeof k === 'string') : []) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
     widget: ((d: any) => d.phase === 'ledger' ? ledgerWidget(d) : ('witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d))) as never,
   }),
 ]

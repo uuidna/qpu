@@ -1788,6 +1788,7 @@ const SENTENCES = {
   quantumProcessingMcp_why28: "gcd(a, N) is a factor, so Euclid finishes before any order",
   quantumProcessingMcp_why405: "the ⟦0⟧ role may choose no value of ⟦1⟧: withheld",
   quantumProcessingMcp_why406: "the ⟦0⟧ role may not choose ⟦1⟧: its harmonic default within the values it may choose",
+  quantumProcessingMcp_witnessed: "⟦0⟧ of ⟦1⟧ ISO/IEC 4879 clause witnesses are verified by both NIST and CERN, each theorem witnessed through Lean by the theorems it rests on; the quantum computer of clause 3.4.10 is ⟦2⟧ (textbook_physical_evidence)",
   quantumProcessingPayloadVocabulary_mcp1: "tools/list, resources/list, resources/read, ping",
   quantumProcessingProcessor_crosstalkMitigation8: "tunable coupler zero-coupling parking + dynamic decoupling",
   quantumProcessingProcessor_layout2: "the printed device diagram on the Google devices page, and the grid in Cirq's known_devices source",
