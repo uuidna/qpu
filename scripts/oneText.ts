@@ -10,6 +10,7 @@ import { readFileSync, statfsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import * as os from 'node:os'
+import { hex as sealHex, sha256 as sealSha256, utf8 as sealUtf8 } from '../src/quantum/uuid/programs/9/e/8/6/7/0/6/8/index.ts'
 const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
@@ -422,6 +423,15 @@ const priorityBlocks: IsoBlock[] = [
 const challengeBlocks = [...challengeSummary, { kind: 'details' as const, text: `the ${challenges.length} challenge receipts`, blocks: challenges.flatMap((r) => blocksOf(r)) }, ...prizeBlocks, ...priorityBlocks]
 const register = (await answered('metrics', {})).quantumCapacity.register as { free: number; bits: number }
 const lean = readFileSync('lean-toolchain', 'utf8').trim()
+// every identifier the device holds, each pseudonymised as the SHA-256 of its value by the seal (ISO/IEC 20889; ISO/IEC 29100 names them
+// personally identifiable): the receipt binds the machine that issued it, and only who holds a value can show it is that machine's
+const committed = (v: string | null | undefined) => (v ? sealHex(sealSha256(sealUtf8(v))) : null)
+const registry = (key: string) => { try { return os.platform() === 'darwin' ? new RegExp(`"${key}" = "([^"]+)"`).exec(execFileSync('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice'], { encoding: 'utf8' }))?.[1] ?? null : null } catch { return null } }
+const machineId = () => { if (os.platform() === 'darwin') return registry('IOPlatformUUID'); try { return readFileSync('/etc/machine-id', 'utf8').trim() } catch { return null } }
+const identifiers = {
+  hostname: committed(os.hostname()), user: committed(os.userInfo().username), machine: committed(machineId()), serial: committed(registry('IOPlatformSerialNumber')),
+  macs: [...new Set(Object.values(os.networkInterfaces()).flatMap((list) => (list ?? []).map((i) => i.mac)).filter((m) => m && m !== '00:00:00:00:00:00'))].sort().map((m) => committed(m)),
+}
 const memoryBytes = os.totalmem(), cpus = os.cpus(), used = process.memoryUsage(), spent = process.resourceUsage(), disk = statfsSync('.')
 const registerQubits = Number(register.free), registerBytes = Number(register.bits) / 8
 const registersInMemory = Math.floor(memoryBytes / registerBytes), registerQubitsInMemory = registersInMemory * registerQubits
@@ -442,7 +452,7 @@ const facts = {
   memoryBytes, freeMemoryBytes, load1: os.loadavg()[0], load5: os.loadavg()[1], load15: os.loadavg()[2], uptimeS: Math.round(os.uptime()),
   diskBytes: disk.blocks * disk.bsize, diskFreeBytes: disk.bfree * disk.bsize, diskAvailableBytes: disk.bavail * disk.bsize, diskBlockBytes: disk.bsize, inodes: disk.files, inodesFree: disk.ffree,
   networkInterfaces: Object.keys(os.networkInterfaces()).length,
-  versions: { ...process.versions }, lean,
+  versions: { ...process.versions }, lean, identifiers,
   rssBytes: used.rss, heapTotalBytes: used.heapTotal, heapUsedBytes: used.heapUsed, externalBytes: used.external, arrayBuffersBytes: used.arrayBuffers,
   processUserMicros: spent.userCPUTime, processSystemMicros: spent.systemCPUTime, maxRssKb: spent.maxRSS, pageFaults: spent.majorPageFault + spent.minorPageFault, fsReads: spent.fsRead, fsWrites: spent.fsWrite, contextSwitches: spent.voluntaryContextSwitches + spent.involuntaryContextSwitches,
   challenges: challengeItems.map((i) => handleOf(i.address)), isoHardwareTerms: physicalEvidence().terms.map((t) => `${t.clause} ${t.name}`), quantumBehaviour: physicalEvidence().quantumBehaviour,

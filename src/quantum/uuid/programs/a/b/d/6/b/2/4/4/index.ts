@@ -425,7 +425,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
       if ('result' in reply) return { statement, verdict: 'served', evidence: [`lead ${lead.id} is served by ${lead.tool}; called it`], tool: lead.tool, call, result: reply.result.structuredContent, ...around, lead: { ...lead, statement } }
       return { statement, verdict: 'impossible', evidence: [`lead ${lead.id} names ${lead.tool}, which refused: ${reply.error.message}`], tool: lead.tool, call, ...around, lead: { ...lead, status: 'blocked', reason: reply.error.message } }
     }
-    return { statement, verdict: 'unknown', evidence: [`lead ${lead.id} is ${lead.status}: ${lead.reason ?? 'no reason recorded'}`], ...around, lead: { ...lead, statement } }
+    return { statement, verdict: 'unknown', evidence: [`lead ${lead.id} is ${lead.status}: ${lead.reason ?? 'no reason recorded'}`, proseFill(PROSE.quantumProcessingMatch_openLead, lead.id, lead.status)], ...around, lead: { ...lead, statement } }
   }
   const { example, tool, call, reply } = replay(top)
   if ('result' in reply) {

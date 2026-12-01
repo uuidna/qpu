@@ -2,11 +2,11 @@
 
 ## Abstract
 
-QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1682 theorems hold in the Lean 4 kernel with 0 sorry.
+QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1685 theorems hold in the Lean 4 kernel with 0 sorry.
 
 The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
 
-What this build proves, and what stays open: no theorem of its kernel states a Clay problem, so none is solved here; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1682 kernel theorems and 801 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+What this build proves, and what stays open: no theorem of its kernel states a Clay problem, so none is solved here; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1685 kernel theorems and 802 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
 
 Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
 
@@ -23,18 +23,18 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `bdf3e374-ec10-3f22-a0eb-32b83c64fba8` |
 | state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `bdf3e374-ec10-3f22-a0eb-32b83c64fba8` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `5d4244b7-5200-2ff1-9b86-1f1cbba67a18` |
-| kernel theorems | 1682 | $2526 - 844 = 1682$ | `defae9e2-1489-41f6-a5ed-d8e3c6207679` |
-| worked examples | 801 | $801$ | `defae9e2-1489-41f6-a5ed-d8e3c6207679` |
+| kernel theorems | 1685 | $2529 - 844 = 1685$ | `1f67b03d-5137-737e-b8e8-43a236d433f4` |
+| worked examples | 802 | $802$ | `1f67b03d-5137-737e-b8e8-43a236d433f4` |
 | qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
-| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `11bcf3df-1855-59bf-b7cf-cb9342e4f072` |
+| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `12b9d843-2263-7eef-a1ba-a6e362ebd44e` |
 
 | verified through | what | measured | receipt |
 | --- | --- | --- | --- |
-| NIST | probes per theorem | holds true, 5 theorems, 4 verified by both, 1675 unprobed | `8f88a1ed-e3d0-8ea2-97ec-94d59c21103b` |
-| CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1675 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
+| NIST | probes per theorem | holds true, 5 theorems, 4 verified by both, 1678 unprobed | `8f88a1ed-e3d0-8ea2-97ec-94d59c21103b` |
+| CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1678 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
 | quantumlib | Cirq and quantumlib emulated | 15 of 15 | `7364413b-c485-4e49-8d64-0a3484967b10` |
-| OpenAlex | literature per claimed theorem | 1682 searched, 1 queued in research | `96fee41d-465a-62dd-b91d-a078c6221458` |
+| OpenAlex | literature per claimed theorem | 1682 searched, 5 queued in research | `4936cdbe-1e41-1562-a6ac-1c8077e1639c` |
 | Mathlib | meaning bound to Mathlib | 70 bindings; 580 definitions and 817 statements unbound; axioms Classical.choice, Quot.sound, propext | `1fe95b1b-f6bc-8884-b2fa-f5c32d379bc1` |
 
 ## 1. Document identification
@@ -80,23 +80,23 @@ This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and 
 
 ## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs
 
-One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1682 declared theorems, 2526 in the Lean 4 kernel, rest on 0 sorry, 997 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
+One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1685 declared theorems, 2529 in the Lean 4 kernel, rest on 0 sorry, 998 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
 
 ### 3.1 Quantum OS fractal pivot
 
 | scale | entity | count | surface | endpoint |
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
-| 1 · kernel | Lean 4 theorems (0 sorry) | 1682 declared / 2526 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1682 products / 25546 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1756 edges / 25546 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 1 · kernel | Lean 4 theorems (0 sorry) | 1685 declared / 2529 kernel | `lean/Qpu` | `/api/products` |
+| 2 · catalog | Payload products & variants | 1685 products / 25566 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1756 edges / 25566 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
-| 6 · iso | Normative ISO & vocabulary | 36 standards (33 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
+| 6 · iso | Normative ISO & vocabulary | 39 standards (37 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
 The computer these registers make is every circuit its quantum doors build: 59 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
-266 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 685 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+267 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 687 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
 ## 4. Qubit capacity & utilisation
 
@@ -139,7 +139,7 @@ Computational qubit capacity and utilisation are derived directly from the quant
 
 ## 5. Normative references and conformance
 
-This repository conforms to 36 normative ISO standards registered in Lean (33 witnessed by kernel-checked theorems, Iso.standards\_count) and 86 of 86 terms of ISO/IEC 4879:2024 (Iso.vocabulary\_whole).
+This repository conforms to 39 normative ISO standards registered in Lean (37 witnessed by kernel-checked theorems, Iso.standards\_count) and 86 of 86 terms of ISO/IEC 4879:2024 (Iso.vocabulary\_whole).
 
 | standard | witnessed |
 | --- | --- |
@@ -175,7 +175,10 @@ This repository conforms to 36 normative ISO standards registered in Lean (33 wi
 | ISO/IEC 27001:2022 | yes |
 | ISO/IEC 10118-3:2018 | yes |
 | ISO/IEC 14888-1:2008 | yes |
-| ISO/IEC 18014-1:2008 | open |
+| ISO/IEC 14888-2:2008 | yes |
+| ISO/IEC 9594-8:2020 | yes |
+| ISO/IEC 18014-1:2008 | yes |
+| ISO/IEC 18014-3:2009 | yes |
 | ISO/IEC 17025:2017 | open |
 | ISO/IEC Guide 98-3:2008 | yes |
 | ISO/IEC 17065:2012 | open |
@@ -186,11 +189,11 @@ This repository conforms to 36 normative ISO standards registered in Lean (33 wi
 
 | kernel | value |
 | --- | --- |
-| declared theorems | 1682 |
-| kernel theorems | 2526 |
+| declared theorems | 1685 |
+| kernel theorems | 2529 |
 | generated lemmas | 844 |
 | sorry | 0 |
-| recomputed by an example | 997 |
+| recomputed by an example | 998 |
 | source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
 
 ### 6.2 Verified statements
@@ -308,18 +311,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 0c96c3fb-72c2-7f8a-aa24-733d0fa955ef |
-| sha256 | 140be642854847b3b9b03cd22a609f88ff8e7cfac1be164dbdc8a6e3debb73b9 |
+| uuid | bf5ffbdc-4c6e-8f0a-be4a-d4c02102eb34 |
+| sha256 | cd899215a2bf681bf83fba93ccb433c584d5a1d1e80f7cfd4f82d8e0fc05be27 |
 | merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"0c96c3fb-72c2-7f8a-aa24-733d0fa955ef","content":"text"}` |
+| verify | `verify {"uuid":"bf5ffbdc-4c6e-8f0a-be4a-d4c02102eb34","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-01T10:18:12.836Z |
-| hardware | dda40df9-a281-349f-b28a-30b99555aeb0 |
+| issued | 2026-12-01T12:06:47.363Z |
+| hardware | fbc13482-6c70-38f4-92b5-979c2c1bfbf5 |
 
 <details>
 <summary>hardware</summary>
@@ -328,24 +331,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | dda40df9-a281-349f-b28a-30b99555aeb0 |
-| handle | `dda40df9` |
-| sha256 | 7bd13fdcdc12692241fe0cbb8932cbf482498e98ec9c48b60c4a3e1be4ce6f5e |
+| uuid | fbc13482-6c70-38f4-92b5-979c2c1bfbf5 |
+| handle | `fbc13482` |
+| sha256 | 7c071b2b8811978ec0ea6fcba840df7467c847738d0025964b6bfa396b10d903 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-01T10:18:12.836Z |
+| issued | 2026-12-01T12:06:47.363Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 76138496 |
-| freeMemoryQubits | 9288896512 |
-| usedMemoryRegisters | 2071345152 |
-| usedMemoryQubits | 252704108544 |
-| memoryUtilisationPct | 96.45 |
-| processRssRegisters | 31039488 |
-| processRssQubits | 3786817536 |
+| freeMemoryRegisters | 121126912 |
+| freeMemoryQubits | 14777483264 |
+| usedMemoryRegisters | 2026356736 |
+| usedMemoryQubits | 247215521792 |
+| memoryUtilisationPct | 94.36 |
+| processRssRegisters | 30665728 |
+| processRssQubits | 3741218816 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -357,43 +360,43 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 902878060 |
+| cpuUserMs | 914369730 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 384157270 |
-| cpuIdleMs | 4796675220 |
+| cpuSysMs | 387398370 |
+| cpuIdleMs | 4846916440 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 1218215936 |
-| load1 | 3.64404296875 |
-| load5 | 2.72119140625 |
-| load15 | 2.60888671875 |
-| uptimeS | 667890 |
+| freeMemoryBytes | 1938030592 |
+| load1 | 2.388671875 |
+| load5 | 3.64697265625 |
+| load15 | 3.912109375 |
+| uptimeS | 674405 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 806266777600 |
-| diskAvailableBytes | 806266777600 |
+| diskFreeBytes | 805791952896 |
+| diskAvailableBytes | 805791952896 |
 | diskBlockBytes | 4096 |
-| inodes | 7887188948 |
-| inodesFree | 7873699000 |
+| inodes | 7882558004 |
+| inodesFree | 7869062040 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 496631808 |
-| heapTotalBytes | 309264384 |
-| heapUsedBytes | 254076280 |
-| externalBytes | 12027521 |
-| arrayBuffersBytes | 5406613 |
-| processUserMicros | 9640427 |
-| processSystemMicros | 228357 |
-| maxRssKb | 485008 |
-| pageFaults | 30907 |
+| rssBytes | 490651648 |
+| heapTotalBytes | 276496384 |
+| heapUsedBytes | 103509928 |
+| externalBytes | 8763720 |
+| arrayBuffersBytes | 2142812 |
+| processUserMicros | 9657431 |
+| processSystemMicros | 181164 |
+| maxRssKb | 480352 |
+| pageFaults | 30719 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6730 |
+| contextSwitches | 6412 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 012a9b67, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8242 |
-| at | 2026-12-01T10:18:12.836Z |
-| head | a0274be03 |
+| buildMs | 8219 |
+| at | 2026-12-01T12:06:47.363Z |
+| head | f1d3584d5 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -428,6 +431,14 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | v8 | 14.6.202.34-node.40 |
 | zlib | 1.3.2.1-motley-456ae73 |
 | zstd | 1.5.7 |
+
+| hardware.identifiers | value |
+| --- | --- |
+| hostname | bbdd124e17e7b47bb29ccbddfd6e7749e67e534a0a0f49922975b07433878181 |
+| user | fa9aaa3bc9f95a6a4e4e9851305cae50503b70174919a22fc1ade105ebe9d3d9 |
+| machine | b5546c11e85d8a0108f6129ede0a4c1ab53b794559fd2e7470c7e3aa95c0286e |
+| serial | 048c136f4616d5412db783be90bf6ebf7b5bf0a98cc148696b10c691a06d3b49 |
+| macs | c248c629af1fe0a8c46b95668064c1d2952a9e91d207bc0cc3c5d584c2f7553a |
 
 </details>
 
@@ -519,13 +530,13 @@ Each of the author's 7 claims, in the author's words, beside the 43 theorems the
 
 The author claims every theorem whose precedence the claims door finds to hold: 1682 theorems, each held by the kernel, claimed by name with the formula it proves, what OpenAlex finds of it, and the dated record its precedence rests on (ISO 26324, ISO 690). Authorship rests on Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i); the dated disclosure stands as prior art against later applications by others under EPC Art. 54(2), 35 U.S.C. §102(a)(1), 35 U.S.C. §102(b)(1)(A); and TRIPS Art. 9(2), WIPO Copyright Treaty Art. 2, EPC Art. 52(2)(a) bound what may be claimed, a mathematical method as such being no patentable invention (Iso.ip\_disclosure\_complete).
 
-The author claims authorship of all 1682 theorems the kernel holds, across 73 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
+The author claims authorship of all 1685 theorems the kernel holds, across 73 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
 
 | namespace | theorems | own | unrecognised | candidate | unsearched | with examples |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Qpu.Application` | 15 | 4 | 10 | 1 | 0 | 12 |
 | `Qpu.Communication` | 13 | 7 | 5 | 1 | 0 | 7 |
-| `Qpu.General` | 1355 | 229 | 1083 | 43 | 0 | 497 |
+| `Qpu.General` | 1358 | 229 | 1083 | 43 | 3 | 498 |
 | `Qpu.Information` | 16 | 1 | 12 | 3 | 0 | 3 |
 | `Qpu.Physics` | 31 | 10 | 18 | 3 | 0 | 4 |
 | `Qpu.Processing` | 252 | 27 | 208 | 17 | 0 | 33 |
@@ -548,7 +559,7 @@ The author claims authorship of all 1682 theorems the kernel holds, across 73 mo
 | `Qpu.General.Cross` | 8 | 7 | 1 | 0 | 0 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cross.lean> |
 | `Qpu.General.Cyclotomic` | 1 | 0 | 0 | 1 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cyclotomic.lean> |
 | `Qpu.General.Hybrid` | 3 | 3 | 0 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean> |
-| `Qpu.General.Iso` | 33 | 8 | 23 | 2 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean> |
+| `Qpu.General.Iso` | 36 | 8 | 23 | 2 | 3 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean> |
 | `Qpu.General.Lattice` | 36 | 31 | 5 | 0 | 0 | 36 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Lattice.lean> |
 | `Qpu.General.MachineLearning.CausalInference` | 39 | 0 | 37 | 2 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/CausalInference.lean> |
 | `Qpu.General.MachineLearning.ExplainableAI` | 46 | 0 | 44 | 2 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ExplainableAI.lean> |
@@ -801,7 +812,7 @@ The author claims authorship of all 1682 theorems the kernel holds, across 73 mo
 | `Iso.security_controls` | $37 + 8 + 14 + 34 = 93$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
 | `Iso.smart_contract_transitions` | $\forall (s\ a : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ s \times \mathrm{Fin}\ a \to \mathrm{Fin}\ s) = s ^{(s \cdot a)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
 | `Iso.spdx_expression_valid` | $0 < "\mathrm{CC}-\mathrm{BY}-\mathrm{NC}-\mathrm{ND}-\mathrm{4.0}"\mathrm{.length}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
-| `Iso.standards_count` | $\mathrm{Iso.standards.length} = 36 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 33$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.standards_count` | $\mathrm{Iso.standards.length} = 39 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 37$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
 | `Iso.swid_asset_tags` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 4) = 4 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
 | `Iso.test_suite_nonempty` | $\forall (n : \mathbb{N}), 0 < \mathrm{Fintype.card} (\mathrm{Fin} (n + 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
 | `Iso.token_identifier` | $8 + 1 = 9 \land "\mathrm{4H95J0R2X}"\mathrm{.length} = 9$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
@@ -2302,7 +2313,7 @@ The author claims authorship of all 1682 theorems the kernel holds, across 73 mo
 </details>
 
 <details>
-<summary>1682 theorems by module</summary>
+<summary>1685 theorems by module</summary>
 
 | module | theorems |
 | --- | --- |
@@ -2319,7 +2330,7 @@ The author claims authorship of all 1682 theorems the kernel holds, across 73 mo
 | `Qpu.General.Cross` | `all_complete`, `amplitudes_from_sum`, `bits_both_forms`, `bits_exponential`, `coins_bridges_forms`, `double_is_sum`, `fused_additive_form`, `fused_both_directions` |
 | `Qpu.General.Cyclotomic` | `Polynomial.prod_cyclotomic_eq_X_pow_add_one` |
 | `Qpu.General.Hybrid` | `hybrid`, `hybrid_cost`, `hybrid_speed` |
-| `Qpu.General.Iso` | `Iso.architecture_view_correspondences`, `Iso.atomic_nucleon_states`, `Iso.calendar_cycle`, `Iso.citation_elements_states`, `Iso.clauses_count`, `Iso.clauses_numbered`, `Iso.country_codes`, `Iso.currency_codes`, `Iso.dlt_architecture_layers`, `Iso.dlt_digest_space`, `Iso.document_identification_states`, `Iso.doi_registrant_length`, `Iso.entropy_vacuum_log_zero`, `Iso.gum_rectangular`, `Iso.ip_disclosure_complete`, `Iso.isni_orcid_space_and_check`, `Iso.language_codes`, `Iso.lifecycle_processes_states`, `Iso.message_identifier`, `Iso.octet_bits_card`, `Iso.openchain_audit_conserved`, `Iso.quality_characteristics`, `Iso.quality_clauses`, `Iso.rusp_quality_verdicts`, `Iso.security_controls`, `Iso.smart_contract_transitions`, `Iso.spdx_expression_valid`, `Iso.standards_count`, `Iso.swid_asset_tags`, `Iso.test_suite_nonempty`, `Iso.token_identifier`, `Iso.tuning_octaves`, `Iso.vocabulary_whole` |
+| `Qpu.General.Iso` | `Iso.architecture_view_correspondences`, `Iso.atomic_nucleon_states`, `Iso.calendar_cycle`, `Iso.citation_elements_states`, `Iso.clauses_count`, `Iso.clauses_numbered`, `Iso.country_codes`, `Iso.currency_codes`, `Iso.dlt_architecture_layers`, `Iso.dlt_digest_space`, `Iso.document_identification_states`, `Iso.doi_registrant_length`, `Iso.entropy_vacuum_log_zero`, `Iso.gum_rectangular`, `Iso.ip_disclosure_complete`, `Iso.isni_orcid_space_and_check`, `Iso.language_codes`, `Iso.lifecycle_processes_states`, `Iso.message_identifier`, `Iso.not_before`, `Iso.octet_bits_card`, `Iso.openchain_audit_conserved`, `Iso.quality_characteristics`, `Iso.quality_clauses`, `Iso.rsa_verifies`, `Iso.rusp_quality_verdicts`, `Iso.security_controls`, `Iso.smart_contract_transitions`, `Iso.spdx_expression_valid`, `Iso.standards_count`, `Iso.swid_asset_tags`, `Iso.test_suite_nonempty`, `Iso.token_identifier`, `Iso.tuning_octaves`, `Iso.validity_meet`, `Iso.vocabulary_whole` |
 | `Qpu.General.Lattice` | `around`, `breakthrough`, `cluster`, `coins_two`, `crypto`, `cube`, `distribute`, `energy`, `faces_harmonic`, `fill`, `handle`, `health`, `hexbit_eq`, `hexbit_pos`, `integrity`, `involution`, `kv`, `light`, `measurement`, `mintOf_ge_seed`, `mintOf_lt`, `mintOf_lt_succ`, `mintOf_pos`, `mint_seed`, `n_eq`, `next`, `next_cover`, `next_fused`, `planes`, `propulsion`, `quantum`, `qubits`, `raid`, `seed_eq`, `split_coin`, `tetra` |
 | `Qpu.General.MachineLearning.CausalInference` | `Qpu.CausalInference.ate_bounded`, `Qpu.CausalInference.children_gt`, `Qpu.CausalInference.common_support`, `Qpu.CausalInference.do_consistent`, `Qpu.CausalInference.do_ordered`, `Qpu.CausalInference.do_parents_ne`, `Qpu.CausalInference.do_parents_self`, `Qpu.CausalInference.do_pre_treatment`, `Qpu.CausalInference.do_valueF_consistent`, `Qpu.CausalInference.do_valueF_exogenous`, `Qpu.CausalInference.do_valueF_pre`, `Qpu.CausalInference.do_value_self`, `Qpu.CausalInference.exogenous_do_eq_see`, `Qpu.CausalInference.filter_filter_ne`, `Qpu.CausalInference.filter_filter_not`, `Qpu.CausalInference.hte_bounded_average`, `Qpu.CausalInference.length_filter_partition`, `Qpu.CausalInference.mediation_decomposition`, `Qpu.CausalInference.mem_children`, `Qpu.CausalInference.mem_parents`, `Qpu.CausalInference.mem_stratum`, `Qpu.CausalInference.no_cycle`, `Qpu.CausalInference.ordered_edge`, `Qpu.CausalInference.overlap_match`, `Qpu.CausalInference.parent_not_descendant`, `Qpu.CausalInference.parents_backdoor`, `Qpu.CausalInference.parents_lt`, `Qpu.CausalInference.parents_lt_vars`, `Qpu.CausalInference.path_lt`, `Qpu.CausalInference.positivity`, `Qpu.CausalInference.rd_no_overlap`, `Qpu.CausalInference.rd_not_overlap`, `Qpu.CausalInference.sum_le_mul_length`, `Qpu.CausalInference.treated_control_partition`, `Qpu.CausalInference.triangle_confounded`, `Qpu.CausalInference.triangle_shape`, `Qpu.CausalInference.valueF_stable`, `Qpu.CausalInference.value_eq_valueF`, `Qpu.CausalInference.vars_pos_of_edge` |
 | `Qpu.General.MachineLearning.ExplainableAI` | `Qpu.Xai.Attention.sums`, `Qpu.Xai.ablation_complete`, `Qpu.Xai.attention_rollout_normalised`, `Qpu.Xai.attention_weight_le_total`, `Qpu.Xai.attr_complete`, `Qpu.Xai.attr_sum`, `Qpu.Xai.counterfactual_exists`, `Qpu.Xai.dot_mono`, `Qpu.Xai.dot_set_sub_set`, `Qpu.Xai.dot_sub_set`, `Qpu.Xai.eval_mono`, `Qpu.Xai.eval_set_sub_set`, `Qpu.Xai.eval_sub_set`, `Qpu.Xai.fidelity_le`, `Qpu.Xai.fidelity_self`, `Qpu.Xai.getD_map_natAbs`, `Qpu.Xai.getD_set_ne`, `Qpu.Xai.hamming_le_length`, `Qpu.Xai.hamming_self`, `Qpu.Xai.hamming_set_le_one`, `Qpu.Xai.importance_le_total`, `Qpu.Xai.influence_loo`, `Qpu.Xai.influence_stability`, `Qpu.Xai.integrated_gradients_linear`, `Qpu.Xai.interaction_zero`, `Qpu.Xai.lattice_attention_bounded`, `Qpu.Xai.lrp_conservation`, `Qpu.Xai.mem_le_sum`, `Qpu.Xai.natAbs_sum_le`, `Qpu.Xai.output_change_le_total_importance`, `Qpu.Xai.pd_slope`, `Qpu.Xai.propagate_sum`, `Qpu.Xai.saliency_zero_iff`, `Qpu.Xai.saliency_zero_insensitive`, `Qpu.Xai.sensitivity_eq_weight`, `Qpu.Xai.sensitivity_noise_invariant`, `Qpu.Xai.sensitivity_ratio`, `Qpu.Xai.shap_marginal_constant`, `Qpu.Xai.sum_foldl_vadd`, `Qpu.Xai.sum_replicate_int`, `Qpu.Xai.sum_replicate_nat`, `Qpu.Xai.sum_rollout`, `Qpu.Xai.sum_smul`, `Qpu.Xai.sum_vadd`, `Qpu.Xai.support_sufficient`, `Qpu.Xai.telescope` |
@@ -3087,11 +3098,11 @@ The author claims authorship of all 1682 theorems the kernel holds, across 73 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 915 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 15 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 919 are open, by the door that serves them; and the precedence of 3 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
-| — | 11 | 0 | 50 |
+| — | 11 | 0 | 51 |
 | `algorithm` | 0 | 0 | 1 |
 | `apis` | 0 | 1 | 1 |
 | `audit` | 0 | 4 | 125 |
@@ -3099,6 +3110,7 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `chemistry-simulation` | 0 | 1 | 0 |
 | `circuit` | 0 | 1 | 6 |
 | `configure` | 0 | 0 | 6 |
+| `discover` | 0 | 0 | 3 |
 | `extend` | 0 | 3 | 1 |
 | `imagine` | 0 | 0 | 1 |
 | `jsonld` | 0 | 0 | 1 |
@@ -3110,7 +3122,7 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `processor` | 0 | 0 | 6 |
 | `prose` | 0 | 1 | 10 |
 | `readiness` | 0 | 1 | 1 |
-| `repository` | 4 | 1 | 8 |
+| `repository` | 3 | 1 | 8 |
 | `seal` | 0 | 0 | 3 |
 | `sources` | 0 | 0 | 1 |
 | `statements` | 0 | 4 | 40 |
@@ -3135,7 +3147,6 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `missing-hardware-attestation` | 2026-11-08: an instance must provide the quote; none of the local or Cloudflare instances does |
 | `production-docket-missing` | the migration runs in the deploy (deploy:database), which has not succeeded since 2026-11-02 |
 | `deploy-secrets-and-ci` | 2026-11-08: the user's act: the three secrets on the production environment, then deploys only through the workflow |
-| `receipt-time-stamp-token` | 2026-11-30: the tree runs no time-stamping authority, and asking one sends each receipt's digest to that authority, which waits on the author naming the authority |
 | `receipt-calibration` | 2026-11-30: the readings come from the operating system's counters, which no accredited laboratory has calibrated; until one does, each measurement states its uncertainty from its resolution alone (ISO/IEC Guide 98-3) |
 | `receipt-attestation` | 2026-11-30: no accredited certification body has certified the product; ISO's open data gives ISO/IEC 17065:2012 no English scope, at stage 90.92 with its next edition under publication |
 

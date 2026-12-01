@@ -13,15 +13,15 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1682 |
-| standards | 36 (33 witnessed) |
+| products | 1685 |
+| standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1685 products, 2 under a declared claim context and 1683 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 36 standards, 33 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -294,9 +294,37 @@ Witness: `textbook_ml_dsa_fips_204`.
 ∀ (pk₁ sig₁ pk₂ sig₂ : ℕ), pk₁ < pk₂ → sig₁ < sig₂ → pk₁ + sig₁ < pk₂ + sig₂
 ```
 
+### ISO/IEC 14888-2:2008
+
+Witness: `Iso.rsa_verifies`.
+
+```lean
+∀ {n : ℕ} [NeZero n] (m : (ZMod n)ˣ), m ^ n.totient = 1
+```
+
+### ISO/IEC 9594-8:2020
+
+Witness: `Iso.validity_meet`.
+
+```lean
+∀ (a b c d : ℕ), Set.Icc a b ∩ Set.Icc c d = Set.Icc (max a c) (min b d)
+```
+
 ### ISO/IEC 18014-1:2008
 
-Named by the tree.
+Witness: `Iso.not_before`.
+
+```lean
+∀ (pulse receipt later : ℕ), pulse ≤ receipt → receipt ≤ later → pulse ≤ later
+```
+
+### ISO/IEC 18014-3:2009
+
+Witness: `textbook_chain_links_by_output`.
+
+```lean
+∀ (n : ℕ), ((Finset.range (n + 1)).erase 0).card = n
+```
 
 ### ISO/IEC 17025:2017
 
@@ -2255,6 +2283,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 4 + 3 + 3 + 2 = 12 ∧ "pacs.008.001.08".length = 12 + 3
 ```
 
+### `Iso.not_before`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (pulse receipt later : ℕ), pulse ≤ receipt → receipt ≤ later → pulse ≤ later
+```
+
 ### `Iso.octet_bits_card`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2285,6 +2321,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 10 - 3 = 7
+```
+
+### `Iso.rsa_verifies`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {n : ℕ} [NeZero n] (m : (ZMod n)ˣ), m ^ n.totient = 1
 ```
 
 ### `Iso.rusp_quality_verdicts`
@@ -2324,7 +2368,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 36 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 33
+Iso.standards.length = 39 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 37
 ```
 
 ### `Iso.swid_asset_tags`
@@ -2357,6 +2401,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 440 * 2 = 880 ∧ 440 / 2 = 220
+```
+
+### `Iso.validity_meet`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b c d : ℕ), Set.Icc a b ∩ Set.Icc c d = Set.Icc (max a c) (min b d)
 ```
 
 ### `Iso.vocabulary_whole`

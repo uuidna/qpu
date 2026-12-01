@@ -1,0 +1,86 @@
+# The release gate's own work, carried on with no key and no language model: the 1000-bit integer's factoring search advanced from the state
+# main holds for up to five hours, its new state committed through the door on a branch of its own and carried into main by a pull request
+# whose required checks are dispatched here, so land merges it and the next run resumes where this one stopped (textbook_search_resumes).
+name: factor
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      BRANCH: factor/chain-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 2
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache elan toolchains
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.elan/toolchains
+          key: elan-${{ hashFiles('lean-toolchain') }}
+
+      - name: Cache Lake packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .lake/packages
+          key: lake-packages-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
+
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get
+
+      - name: Cache the tree's Lean build
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.lean', 'lean/**/*.lean') }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+
+      - name: The search carried on from the state main holds
+        run: |
+          git checkout -b "$BRANCH"
+          end=$(( $(date +%s) + 5 * 3600 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"factorChain":true}}' --write || break
+            node -e "import('./src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts').then((m) => process.exit(m.FACTOR_CHAIN.every((c) => c.factors.length > 0) ? 1 : 0))" || break
+          done
+
+      - name: Carry the state into main through a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts stage --files src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit -m "$(printf '%s\n' 'Carry the 1000-bit factoring search on' '' 'The search chain advanced from the state main held; the next run resumes here.')"
+          git push origin "$BRANCH"
+          for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("factor/chain-")) | .number'); do gh pr close "$n" --delete-branch; done
+          gh pr create --base main --head "$BRANCH" --title 'Carry the 1000-bit factoring search on' --body 'The search chain advanced from the state main held (textbook_search_resumes).'
+          for w in alpine test lean-verify site; do gh workflow run "$w.yml" --ref "$BRANCH"; done

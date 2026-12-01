@@ -1,0 +1,48 @@
+// The program receipts: every UUID program received as itself, its address, its digest and its source, with the ISO standards its source
+// names that the register holds (ISO/IEC 9834-8 for the address), the kernel theorems it cites that the kernel accepts, and the verified
+// quantum clock's pulse as its time-stamp (ISO/IEC 18014-1). A receipt holds only when its program names a registered standard, cites a
+// kernel theorem and the clock verifies; what it lacks is named, so every gap is a lead. Receipts are the API: computed once when the tree
+// is built, served as static files by address, and checked by recomputing the address from the source they carry.
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
+
+const KERNEL = new Set(THEOREMS.map((t) => t.key))
+const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+/** Each registered standard, found in a source by its reference without the year or by the key the register names it under. */
+const FINDERS = ISO_STANDARDS.map((s) => {
+  const key = Object.entries(ISO).find(([, v]) => v === s.reference)?.[0]
+  return { reference: s.reference, base: new RegExp(`${escaped(s.reference.replace(/:\d{4}$/, ''))}(?![\\d-])`), key: key ? new RegExp(`\\bISO\\.${key}\\b`) : null }
+})
+const ROOT = 'src/quantum/uuid/programs/'
+/** One program's receipt, computed from its path and its source alone. */
+export const programReceipt = (path: string, source: string) => {
+  const handle = path.slice(ROOT.length).replace(/\/index\.ts$/, '')
+  const exports = [...source.matchAll(/^export (?:async )?(?:const|function|type|class|let|interface) ([A-Za-z0-9_$]+)/gm)].map((m) => m[1]!)
+  const iso = FINDERS.filter((f) => f.base.test(source) || (f.key?.test(source) ?? false)).map((f) => f.reference)
+  const theorems = [...new Set(source.match(/\b(?:textbook_[a-z0-9_]+|Iso\.[a-z_]+|Qpu\.[A-Za-z0-9_.]+)/g) ?? [])].filter((k) => KERNEL.has(k)).sort()
+  const timestamp = VERIFIED_CLOCK.holds ? { authority: VERIFIED_CLOCK.authority, token: VERIFIED_CLOCK.outputValue, notBefore: VERIFIED_CLOCK.instant } : null
+  // each gap as an auditor names it and a teacher answers it: the element, the standard that asks it, what to do, and the door call that does it
+  const header = source.split('\n').filter((l) => l.startsWith('//')).slice(0, 4).map((l) => l.replace(/^\/\/\s?/, '')).join(' ').slice(0, 400)
+  const gaps = [
+    ...(iso.length ? [] : [{ element: 'standard', standard: ISO.iso9001, says: PROSE.quantumProcessingToolboxesRepository_gapStandard, fix: { tool: 'match', arguments: { search: header } } }]),
+    ...(theorems.length ? [] : [{ element: 'theorem', standard: ISO.iso25010, says: PROSE.quantumProcessingToolboxesRepository_gapTheorem, fix: { tool: 'match', arguments: { statement: header } } }]),
+    ...(timestamp ? [] : [{ element: 'clock', standard: ISO.iso18014_1, says: PROSE.quantumProcessingToolboxesRepository_gapClock, fix: { tool: 'attest', arguments: { op: 'read' } } }]),
+  ]
+  return { handle, path, uuid: uuid(source), sha256: hex(sha256(utf8(source))), bytes: utf8(source).length, exports, iso, theorems, timestamp, holds: gaps.length === 0, gaps, source }
+}
+/** The receipts of every program the list names: first the files to read, then, given them, one receipt file each and their index. */
+export const programReceipts = (list: string, files?: Readonly<Record<string, string>>) => {
+  const paths = list.split('\n').map((p) => p.trim()).filter((p) => p.startsWith(ROOT) && p.endsWith('/index.ts'))
+  if (!files) return { phase: 'program-receipts-read' as const, readList: paths }
+  const receipts = paths.filter((p) => typeof files[p] === 'string').map((p) => programReceipt(p, files[p]!))
+  const index = receipts.map(({ source: _, ...r }) => r)
+  const holding = receipts.filter((r) => r.holds).length
+  return {
+    phase: 'scripts-program-receipts' as const, programs: receipts.length, holding, gaps: receipts.length - holding,
+    files: [...receipts.map((r) => ({ path: `docs/public/receipts/programs/${r.handle}.json`, text: JSON.stringify(r) })), { path: 'docs/public/receipts/programs/index.json', text: JSON.stringify({ programs: receipts.length, holding, clock: VERIFIED_CLOCK.outputValue, index }) }],
+  }
+}

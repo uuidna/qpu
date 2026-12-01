@@ -144,6 +144,7 @@ def quantumProcessingMcp_description137 : String := "qaoa: the mixer angle. Omit
 def quantumProcessingMcp_marked138 : String := "the all-zero basis state"
 def quantumProcessingMcp_s139 : String := "weights needs one value per edge: ⟦0⟧ edges"
 def quantumProcessingMcp_s140 : String := "order-finding completed over the UUID/RAID space: the order of ⟦0⟧ mod ⟦1⟧ is ⟦2⟧, ⟦3⟧, every smaller power misses 1 (⟦4⟧); feed it to the reduction to factor"
+def quantumProcessingMcp_factorHeld : String := "factored: ⟦0⟧, carried by the search chain over ⟦1⟧ run(s) and held, every factor verified by multiplying back to the integer (textbook_search_resumes)"
 def quantumProcessingMcp_says141 : String := "⟦0⟧ is a meaning, realised by imagination; nothing is refused"
 def quantumProcessingMcp_says142 : String := "⟦0⟧ prime(s) are exposed in the address and read there; ⟦1⟧ of them divide the integer; the search count is 0, and a prime that is not in the address is not claimed. All ⟦2⟧ aspects witness that address. The parts multiply back: ⟦3⟧"
 def quantumProcessingMcp_s143 : String := "prime, read from the address"

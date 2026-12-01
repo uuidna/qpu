@@ -3,6 +3,7 @@
 // Fused on the payload tool as payload { scripts: … }; never a new tools/list door (connect bill stays the existing catalogue).
 
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { programReceipts } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { runClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
 import { kernelBindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
@@ -385,6 +386,7 @@ const SCRIPT_INVOKE = {
   scripts_tables: { tool: 'textbook', args: '{ scripts: { tablesIndex } }', via: PROSE.quantumProcessingScriptDoors_via27, npm: 'npm run clean' },
   scripts_textbook_lean: { tool: 'textbook', args: '{ scripts: { textbookLean } }', via: PROSE.quantumProcessingScriptDoors_via28, npm: 'next step docs:gen' },
   scripts_skills: { tool: 'textbook', args: '{ scripts: { skills } }', via: PROSE.quantumProcessingScriptDoors_via29, npm: 'next step skills:gen' },
+  scripts_program_receipts: { tool: 'textbook', args: '{ scripts: { programReceipts: { list } } }', via: 'docs/public/receipts/programs', npm: 'next step receipts:gen' },
   scripts_prose_links: { tool: 'textbook', args: '{ scripts: { proseLinks } }', via: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', npm: 'next step prose:links' },
   scripts_claims: { tool: 'textbook', args: '{ scripts: { claims } }', via: 'src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts', npm: 'next step claims:gen' },
   scripts_outputs: { tool: 'textbook', args: '{ scripts: { outputs } }', via: 'src/quantum/uuid/programs/f/e/e/2/8/4/4/7/index.ts', npm: 'next step outputs:gen' },
@@ -595,6 +597,8 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   shadcn?: boolean
   outputs?: boolean
   proseLinks?: boolean | { seed?: boolean }
+  programReceipts?: { list: string }
+  files?: Readonly<Record<string, string>>
   moduleTex?: { lean?: Record<string, string> }
   disclosure?: { lean?: Record<string, string> }
   claims?: boolean | { refresh?: boolean }
@@ -628,6 +632,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.eslintOptions === true) return eslintOptions()
   if (args.shadcn === true) return shadcnTables(Array.isArray(args.answers) ? args.answers as unknown as { url: string; status?: number; text?: string }[] : [])
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
+  if (args.programReceipts) return programReceipts(args.programReceipts.list, args.files)
   if (args.proseLinks !== undefined && args.proseLinks !== false) { const names = nextUnlinked(PROSE_UNLINKED, typeof args.proseLinks === 'object' && args.proseLinks.seed === true), gate = gateProseLinks(names); return { phase: 'scripts-prose-links' as const, path: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', text: [PROSE.quantumProcessingScriptDoors_unlinkedHead, `export const PROSE_UNLINKED: readonly string[] = ${JSON.stringify(names)}`, ''].join('\n'), sentences: gate.sentences, linked: gate.linked, listed: names.length, entering: gate.entering.length, holds: gate.holds } }
   if (args.moduleTex && typeof args.moduleTex.lean === 'object') return moduleTex(args.moduleTex.lean)
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])

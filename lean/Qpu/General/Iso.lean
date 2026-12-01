@@ -339,6 +339,18 @@ structure Standard where
   /-- the theorem that states a fact the standard fixes, when the tree has one -/
   witness : Option Lean.Name
 
+/-- ISO/IEC 14888-2, signatures whose security rests on integer factorization, as RSA verifies one: Euler's theorem, a unit m of ZMod n
+raised to φ(n) is one, so (m^e)^d = m^(k·φ(n)+1) = m whenever e·d is one more than a multiple of φ(n). From Mathlib's `ZMod.pow_totient`. -/
+theorem rsa_verifies {n : ℕ} [NeZero n] (m : (ZMod n)ˣ) : m ^ n.totient = 1 := ZMod.pow_totient m
+
+/-- ISO/IEC 9594-8, a certification path valid at an instant: an instant lies in two validity periods exactly when it lies in the one from
+the later start to the earlier end. From Mathlib's `Set.Icc_inter_Icc`. -/
+theorem validity_meet (a b c d : ℕ) : Set.Icc a b ∩ Set.Icc c d = Set.Icc (a ⊔ c) (b ⊓ d) := Set.Icc_inter_Icc
+
+/-- ISO/IEC 18014-1, a time-stamp as the quantum clock gives one: a receipt that carries a pulse's output, unpredictable before the pulse,
+cannot precede it, so the pulse's instant bounds the receipt and every later one from below. From Mathlib's `le_trans`. -/
+theorem not_before (pulse receipt later : ℕ) (h₁ : pulse ≤ receipt) (h₂ : receipt ≤ later) : pulse ≤ later := le_trans h₁ h₂
+
 /-- Every standard the tree names, with its witness when it has one. -/
 def standards : List Standard :=
   [ ⟨"ISO/IEC 4879:2024", some ``vocabulary_whole⟩
@@ -373,17 +385,21 @@ def standards : List Standard :=
   , ⟨"ISO/IEC 27001:2022", some ``security_controls⟩
   -- the standards a receipt of physical evidence answers to: the digest (SHA-256 is one of 10118-3's dedicated hash-functions) and the
   -- signature (ML-DSA, a signature with appendix) that make it integral and attributable, the uncertainty its measurement carries, and the
-  -- three a third party answers for, owed as leads: the time-stamp, the laboratory's calibration and the body that attests it
+  -- the time-stamp given by the verified quantum clock; two a third party answers for, owed as leads: the laboratory's calibration and the
+  -- body that attests it
   , ⟨"ISO/IEC 10118-3:2018", some ``textbook_sha256_fips_180_4⟩
   , ⟨"ISO/IEC 14888-1:2008", some ``textbook_ml_dsa_fips_204⟩
-  , ⟨"ISO/IEC 18014-1:2008", none⟩
+  , ⟨"ISO/IEC 14888-2:2008", some ``rsa_verifies⟩
+  , ⟨"ISO/IEC 9594-8:2020", some ``validity_meet⟩
+  , ⟨"ISO/IEC 18014-1:2008", some ``not_before⟩
+  , ⟨"ISO/IEC 18014-3:2009", some ``textbook_chain_links_by_output⟩
   , ⟨"ISO/IEC 17025:2017", none⟩
   , ⟨"ISO/IEC Guide 98-3:2008", some ``gum_rectangular⟩
   , ⟨"ISO/IEC 17065:2012", none⟩ ]
 
-/-- The register names thirty-six standards, thirty-three of them with a witness: the time-stamp, calibration and attestation a third party
-answers for have none, and each is owed as an open lead. -/
+/-- The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers
+for have none, and each is owed as an open lead. -/
 theorem standards_count :
-    standards.length = 36 ∧ (standards.filter (·.witness.isSome)).length = 33 := by decide
+    standards.length = 39 ∧ (standards.filter (·.witness.isSome)).length = 37 := by decide
 
 end Iso

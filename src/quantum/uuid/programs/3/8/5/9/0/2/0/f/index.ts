@@ -896,6 +896,8 @@ import { RAID } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { BILLING, orderUsage, ALGEBRA_TOOLS, fuseCall, accountCoins, accountBytes, measureContext, CATALOGUE, mintWitnessCoins } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { LEGAL, summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { REPOSITORY } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
+import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
+import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 import { STANDARDS_BOX } from '../../../../../../../../0/d/3/d/2/8/0/1/index.ts'
 import { getAccess, type Ability } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { MCP_APPS, build, ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
@@ -1025,6 +1027,14 @@ const clayCatalog = () => {
   }).sort((a, b) => a.product.localeCompare(b.product))
   return { products, total: products.length, theorems: ['textbook_free_or_coil'], says: PROSE.quantumProcessingMcp_says44 }
 }
+
+// Each clay case's receipt: its statement addressed and digested, the kernel theorems that prove it, and the verified quantum clock's pulse
+// as its time-stamp; it holds only when every theorem the case rests on is kernel-accepted and the clock verifies.
+const clayCaseReceipt = (statement: string, theorems: readonly { theorem: string; kernelAccepted: boolean }[]) => ({
+  uuid: uuid(statement), sha256: hex(sha256(utf8(statement))), proof: theorems.filter((t) => t.kernelAccepted).map((t) => t.theorem),
+  timestamp: VERIFIED_CLOCK.holds ? { authority: VERIFIED_CLOCK.authority, token: VERIFIED_CLOCK.outputValue, notBefore: VERIFIED_CLOCK.instant } : null,
+  holds: theorems.length > 0 && theorems.every((t) => t.kernelAccepted) && VERIFIED_CLOCK.holds,
+})
 
 // The cross-textbook use: a theorem crosses another when a clay case instances both; the cases a pair shares are the same
 // read from either side (textbook_cross_symmetric), so the answer checks that symmetry rather than assuming it.
@@ -1757,6 +1767,9 @@ const OWN: Tool[] = [
         if (pasted.magnitude === null) return { name: 'factor', integer: null, sign: pasted.sign, rest: pasted.rest, ...imagined(pasted.meaning), says: proseFill(PROSE.quantumProcessingMcp_says141, pasted.meaning), summary: [['Read', 'imagined'], ['Integer', 'none'], ['Meaning', pasted.meaning]], header: ['field', 'value'], rows: [['meaning', pasted.meaning], ['door', 'imagine']] } as never
         const beside = pasted.sign === 'minus' || pasted.rest.length > 0 ? imagined(pasted.meaning) : null
         const asInteger = { ...args, integer: pasted.magnitude.toString() }
+        // a factoring the chain carried to its end is held, and answers at once once its factors multiply back to the integer exactly
+        const held = FACTOR_CHAIN.find((c) => c.integer === pasted.magnitude!.toString() && c.factors.length > 1 && c.factors.reduce((a, f) => a * BigInt(f), 1n) === pasted.magnitude)
+        if (held && !beside && args.method === undefined && args.observe === undefined && args.witness === undefined && args.order === undefined) return { name: 'factor', integer: held.integer, bits: held.bits, factors: held.factors, left: [], complete: true, held: { runs: held.runs, total: held.total }, theorem: 'textbook_search_resumes', says: proseFill(PROSE.quantumProcessingMcp_factorHeld, held.factors.join(' × '), held.runs) } as never
         // the hybrid reverse: a witness (crypto/UUID) or an order (quantum) decodes N through one door, each sealed as a UUID receipt
         if (args.witness !== undefined || args.order !== undefined) { const decoded = hybridDecode(asInteger); return (beside ? { ...decoded, integer: pasted.integer, ...beside } : decoded) as never }
         if (args.observe === true) {
@@ -2225,7 +2238,7 @@ const OWN: Tool[] = [
       if (args.walk === true || isObj(args.walk)) return clayWalk(args.walk === true ? true : args.walk as Record<string, unknown>) as never
       if (args.drift === true) return driftPrograms() as never
       const base = recomputeClay()
-      const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems } }) }
+      const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems, receipt: clayCaseReceipt(r.statement, theorems) } }) }
       if (args.chess === true) return recognise(all.relations.map((r) => ({ name: r.name, statement: r.statement, families: r.families ?? [], value: r.sides[0]!.value })), { nist: isObj(args.nist) ? args.nist as { outputValue?: string; pulseIndex?: number; period?: number; chainIndex?: number } : null, cern: isObj(args.cern) ? args.cern as { total?: number; records?: { id?: string; size?: number; checksum?: string; doi?: string }[] } : null })
       // the register recomputed in 16-bit limbs, as the schema's pravets argument states
       if (args.pravets === true) return recomputeClayPravets() as never
@@ -2535,7 +2548,7 @@ const textbook = defineTool('tree', {
   run: (args, ctx) => {
     if (args.library === true || typeof args.library === 'string') return listGaps(args.library) as never
     // the runner asks a door that answered with requests again with the answers and the attempt beside its arguments: they reach the script that asked
-    if (isObj(args.scripts)) return scripts({ ...(args.scripts as ScriptsArgs), ...(Array.isArray(args.answers) ? { answers: args.answers as ScriptsArgs['answers'], attempt: typeof args.attempt === 'number' ? args.attempt : 0 } : {}) }, ctx) as never
+    if (isObj(args.scripts)) return scripts({ ...(args.scripts as ScriptsArgs), ...(isObj(args.files) ? { files: args.files as Record<string, string> } : {}), ...(Array.isArray(args.answers) ? { answers: args.answers as ScriptsArgs['answers'], attempt: typeof args.attempt === 'number' ? args.attempt : 0 } : {}) }, ctx) as never
     if (Array.isArray(args.mix)) return mixTextbooks(args.mix, args.page, args.receipt) as never
     if (args.nested === true || typeof args.nested === 'string') return nestedCatalogue(args.nested) as never
     if (typeof args.search === 'string') return searchTextbookPrograms(args.search, EXAMPLES) as never

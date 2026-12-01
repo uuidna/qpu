@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
-import { RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 
@@ -54,16 +54,17 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   const seed = '11'.repeat(32), signer = Array.from(ml_dsa44.keygen(Uint8Array.from({ length: 32 }, () => 0x11)).publicKey, (x) => x.toString(16).padStart(2, '0')).join('')
   const base = { uuid: '00000000-0000-4000-8000-000000000000', sha256: '0'.repeat(64) }
   const whole = { ...base, measurement: measureDevice({ uuid: base.uuid, facts: { memoryBytes: 1024, buildMs: 5 } }), process: { record: 'next doi:gen abc1234' }, verification: receiptVerification((name, args) => call(name, args).result?.structuredContent) }
+  Object.assign(whole, { timestamp: { authority: 'nist-beacon', token: whole.verification.nist.clock.outputValue } })
   const signed = { ...whole, signature: signReceipt(whole, seed, signer) }
   const judged = gateReceipts([{ name: 'whole', receipt: signed }], signer)
-  assert.deepEqual([judged.holds, judged.violations, [...judged.owed].sort()], [true, [], ['receipt-attestation', 'receipt-calibration', 'receipt-time-stamp-token']])
+  assert.deepEqual([judged.holds, judged.violations, [...judged.owed].sort()], [true, [], ['receipt-attestation', 'receipt-calibration']])
   assert.deepEqual(whole.measurement.map((m) => [m.quantity, m.value, m.unit, m.uncertainty]), [['total memory', 1024, 'B', 0.2887], ['build duration', 5, 'ms', 0.2887]])
   assert.equal(resolutionUncertainty(1), 0.2887)
   // a signature under another key, or over another receipt, is no signature; a seed that is not the signer's signs nothing
   assert.deepEqual([receiptSigned(signed, signer), receiptSigned(signed), receiptSigned({ ...signed, sha256: '1'.repeat(64) }, signer)], [true, false, false])
   assert.throws(() => signReceipt(whole, seed), /signs no receipt/)
   for (const e of RECEIPT_ELEMENTS) assert.ok(e.standard.length > 0, e.element)
-  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
+  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
   assert.deepEqual([bare.holds, bare.violations.length], [false, carried.length])
   for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(e.standard)), e.element)
   // the tree's own receipts, as the gate reads them before a commit
@@ -82,9 +83,11 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.ok(r.problems.every((p) => p.holds === (p.proved && p.verified) && (p.proved ? p.stated : true)))
   assert.equal(r.solved, r.problems.every((p) => p.holds))
   assert.equal(r.holds, r.factored && r.solved)
-  // as the receipts state today: Mathlib states only the Riemann Hypothesis, no kernel theorem proves it or any other, none is verified
+  // as the receipts state today: four are stated in Lean (Riemann in Mathlib, three in Qpu.General.Millennium), three wait on foundations
+  // Mathlib lacks, no kernel theorem proves any of them, none is verified
   // by Clay's rules, and the integer is not factored, so the release waits
-  assert.deepEqual(r.problems.filter((p) => p.stated).map((p) => p.id), ['riemann'])
+  assert.deepEqual(r.problems.filter((p) => p.stated).map((p) => p.id), ['p-vs-np', 'riemann', 'navier-stokes', 'poincare'])
+  assert.deepEqual(r.problems.filter((p) => !p.stated).map((p) => p.lead), ['clay-statement-hodge', 'clay-statement-yang-mills', 'clay-statement-bsd'])
   assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
   assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
@@ -101,4 +104,25 @@ test('every receipt carries what NIST and CERN publish, verified: the beacon pul
   // a record whose counts the kernel does not state is not verified, nor a pulse that does not follow the one before it
   const off = receiptVerification((name, args) => { const s = call(name, args).result?.structuredContent; return name === 'attest' && args.op === 'experience' ? { ...s, rows: s.rows.map((r: { events: number }) => ({ ...r, events: r.events + 1 })) } : s })
   assert.ok(off.cern.records.every((r) => !r.kernel))
+  // the verified quantum clock is every receipt's time-stamp, and every clay case's: each case proved by kernel-accepted theorems
+  assert.ok(v.nist.clock.holds)
+  const cases = (call('clay', {}).result?.structuredContent as { relations: { receipt: { holds: boolean; timestamp: { token: string } | null; proof: string[] } }[] }).relations
+  assert.ok(cases.length > 0 && cases.every((r) => r.receipt.holds && r.receipt.timestamp?.token === v.nist.clock.outputValue && r.receipt.proof.length > 0))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every reading a device recorded is in its receipt, each number a measurement with its unit and uncertainty and everything else an observation, its identifiers pseudonymised. */
+test('every reading a device recorded is in its receipt, each number a measurement with its unit and uncertainty and everything else an observation, its identifiers pseudonymised', () => {
+  const facts = { memoryBytes: 1024, cpuUserMs: 7, load1: 1.5, cpuMHz: [3200, 3200], cores: 8, platform: 'darwin', identifiers: { hostname: 'a'.repeat(64) } }
+  const m = measureDevice({ uuid: 'u', facts }), o = observeDevice({ uuid: 'u', facts })
+  assert.deepEqual(m.map((x) => [x.quantity, x.value, x.unit]), [['total memory', 1024, 'B'], ['cpuUserMs', 7, 'ms'], ['load1', 1.5, '1'], ['cpuMHz[0]', 3200, 'MHz'], ['cpuMHz[1]', 3200, 'MHz'], ['cores', 8, '1']])
+  assert.ok(m.every((x) => x.uncertainty > 0 && x.instrument === 'u'))
+  assert.deepEqual(o.map((x) => x.quality), ['platform', 'identifiers'])
+  assert.ok(!o.some((x) => /\b(?!a{64})[0-9a-f]{2}(:[0-9a-f]{2}){5}\b/.test(x.observed)), 'no MAC address is recorded as it is')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every gate is an ISO quantum gate itself, decided by a kernel theorem, auditing a registered standard, and repairing or teaching what it refuses. */
+test('every gate is an ISO quantum gate itself, decided by a kernel theorem, auditing a registered standard, and repairing or teaching what it refuses', () => {
+  assert.deepEqual(gateTheGates(), [])
+  assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
+  assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
 })
