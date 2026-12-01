@@ -655,3 +655,12 @@ test('a ledger is read with every aspect exposed: held by the kernel, witnessed 
   assert.deepEqual([s.rows[2].aspects, s.rows[2].next?.tool], [[], 'leads'])
   assert.ok(!s.rows.some((r) => 'misclaimed' in r), 'no row is called false')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: textbook { cross } answers the same whether true arrives as a boolean or as the string a page block or an MCP client sends. */
+test('textbook { cross } answers the same whether true arrives as a boolean or as the string a page block or an MCP client sends', () => {
+  const as = (cross: unknown) => (call('textbook', { cross }) as { result?: { structuredContent?: { cross: unknown; total: number; address: string; holds: boolean } } }).result?.structuredContent
+  const b = as(true), s = as('true')
+  assert.equal(b?.holds, true)
+  assert.ok((b?.total ?? 0) > 0)
+  assert.deepEqual([s?.cross, s?.total, s?.address, s?.holds], [true, b?.total, b?.address, true])
+})
