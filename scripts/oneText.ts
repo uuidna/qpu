@@ -277,8 +277,8 @@ export const claimed = CLAIMS.filter((c) => c.precedence?.holds === true).sort((
 const standing = await (async () => {
   const w = await answered('verify', { witnesses: true }), r = releaseConditions({ examples: EXAMPLES, call: (name, args) => call(name, args ?? {}).result?.structuredContent })
   const problems = (r.problems ?? []) as { stated: boolean; proved: boolean; verified: boolean }[]
-  const measured = (w.quantumComputer as { measured?: { kelvin?: number | null } } | undefined)?.measured
-  const computer = w.isQuantumComputer === true ? 'verified by a measured temperature' : typeof measured?.kelvin === 'number' ? `undecided at a measured ${measured.kelvin} K` : 'undecided, no device sensor having measured it'
+  // the state of clause 3.4.10 exactly as the witness door words it: the one text restates nothing of its own
+  const computer = String(w.state)
   return { stated: problems.filter((p) => p.stated).length, proved: problems.filter((p) => p.proved).length, verified: problems.filter((p) => p.verified).length, computer, both: (r.verifiedByBoth ?? []).length }
 })()
 const lead: IsoBlock[] = [
@@ -457,8 +457,11 @@ const sum = (of: (c: os.CpuInfo) => number) => cpus.reduce((n, c) => n + of(c), 
 const battery = (() => { try { return os.platform() === 'darwin' ? execFileSync('ioreg', ['-rn', 'AppleSmartBattery'], { encoding: 'utf8' }) : '' } catch { return '' } })()
 const gauge = (key: string) => { const m = new RegExp(`"${key}" ?= ?(\\d+)`).exec(battery)?.[1]; if (!m) return null; const v = BigInt(m); return Number(v >= 1n << 63n ? v - (1n << 64n) : v) }
 const centiCelsius = gauge('Temperature'), millivolts = gauge('Voltage'), milliamps = gauge('Amperage'), systemMilliwatts = gauge('SystemPowerIn')
-const temperatureK = centiCelsius === null ? null : Math.round((centiCelsius / 100 + 273.15) * 100) / 100
-const temperatureSensor = centiCelsius === null ? null : 'AppleSmartBattery.Temperature'
+// a sensor's reading where one reads; else, on a battery-powered Mac, the hottest its maker allows it to run (Apple's MacBook Pro technical
+// specifications: an operating ambient of 10 °C to 35 °C), named as that bound and never as a reading; elsewhere nothing is known, so unmeasured
+const APPLE_AMBIENT_MAX_K = 35 + 273.15, specBound = centiCelsius === null && battery !== '' && os.platform() === 'darwin'
+const temperatureK = centiCelsius !== null ? Math.round((centiCelsius / 100 + 273.15) * 100) / 100 : specBound ? APPLE_AMBIENT_MAX_K : null
+const temperatureSensor = centiCelsius !== null ? 'AppleSmartBattery.Temperature' : specBound ? 'spec-bound:apple-ambient-max-35C' : null
 // the system's own power telemetry where it reports one; else the battery's voltage times its current while it discharges; a battery at rest
 // carrying no current measures nothing about the system's draw, so that is unmeasured, never zero watts
 const systemWatts = systemMilliwatts !== null && systemMilliwatts > 0 ? systemMilliwatts / 1000 : millivolts !== null && milliamps ? Math.abs(millivolts * milliamps) / 1000000 : null

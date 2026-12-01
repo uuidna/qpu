@@ -931,10 +931,11 @@ const witnessedByBoth = (asked: readonly string[]) => {
   const fact = (name: string) => (RECEIPT_DEVICE.additionalProperty as { name: string; value: unknown }[] | undefined)?.find((p) => p.name === name)?.value
   const kelvin = typeof fact('temperatureK') === 'number' ? fact('temperatureK') as number : null, microkelvin = kelvin === null ? null : Math.round(kelvin * 1000000)
   const measured = { kelvin, microkelvin, sensor: fact('temperatureSensor') ?? null, decidedBy: microkelvin !== null && microkelvin <= 10000 ? 'Cryostat.qubit_cold_below' : null }
-  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, state = kelvin === null ? PROSE.quantumProcessingMcp_witnessedUnmeasured : proseFill(measured.decidedBy ? PROSE.quantumProcessingMcp_witnessedCold : PROSE.quantumProcessingMcp_witnessedUndecided, kelvin)
+  // a maker's bound is reported as a bound, never as a reading
+  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, bound = String(measured.sensor ?? '').startsWith('spec-bound:'), state = kelvin === null ? PROSE.quantumProcessingMcp_witnessedUnmeasured : proseFill(measured.decidedBy ? PROSE.quantumProcessingMcp_witnessedCold : bound ? PROSE.quantumProcessingMcp_witnessedBound : PROSE.quantumProcessingMcp_witnessedUndecided, kelvin)
   return {
     phase: 'witnessed' as const, doors: { nist: { holds: doors.nist.holds, addresses: addressed(doors.nist.theorems) }, cern: { holds: doors.cern.holds, addresses: addressed(doors.cern.theorems) } }, verifiedByBoth: [...both], witnesses, clauses,
-    isQuantumComputer: (computer?.held && measured.decidedBy !== null) || null, quantumComputer: computer ? { ...computer, measured } : null, theorem: 'textbook_physical_evidence' as const,
+    isQuantumComputer: (computer?.held && measured.decidedBy !== null) || null, quantumComputer: computer ? { ...computer, measured } : null, state, theorem: 'textbook_physical_evidence' as const,
     says: proseFill(PROSE.quantumProcessingMcp_witnessed, clauses.filter((c) => c.verified).length, clauses.length, state),
   }
 }

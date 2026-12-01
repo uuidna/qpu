@@ -2,11 +2,11 @@
 
 ## Abstract
 
-QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1686 theorems hold in the Lean 4 kernel with 0 sorry.
+QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1688 theorems hold in the Lean 4 kernel with 0 sorry.
 
 The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
 
-Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is undecided, no device sensor having measured it, and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1686 kernel theorems and 802 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1688 kernel theorems and 803 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
 
 Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
 
@@ -23,18 +23,18 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `caf38f5a-2d37-7122-bc64-b0ef6cd6a4e2` |
 | state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `caf38f5a-2d37-7122-bc64-b0ef6cd6a4e2` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `5d4244b7-5200-2ff1-9b86-1f1cbba67a18` |
-| kernel theorems | 1686 | $2530 - 844 = 1686$ | `4df638ac-057d-72ba-8522-2461c1104f39` |
-| worked examples | 802 | $802$ | `4df638ac-057d-72ba-8522-2461c1104f39` |
+| kernel theorems | 1688 | $2532 - 844 = 1688$ | `d8c275a4-aa5f-5e0f-9cd1-a8005930b64e` |
+| worked examples | 803 | $803$ | `d8c275a4-aa5f-5e0f-9cd1-a8005930b64e` |
 | qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
 | 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `ecd942e7-8ae9-41a2-be71-cfa70d9c054a` |
 
 | verified through | what | measured | receipt |
 | --- | --- | --- | --- |
-| NIST | probes per theorem | holds true, 5 theorems, 4 verified by both, 1679 unprobed | `8f88a1ed-e3d0-8ea2-97ec-94d59c21103b` |
-| CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1679 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
+| NIST | probes per theorem | holds true, 5 theorems, 4 verified by both, 1681 unprobed | `8f88a1ed-e3d0-8ea2-97ec-94d59c21103b` |
+| CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1681 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
 | quantumlib | Cirq and quantumlib emulated | 15 of 15 | `7364413b-c485-4e49-8d64-0a3484967b10` |
-| OpenAlex | literature per claimed theorem | 1686 searched, 3 queued in research | `4f89769e-d600-3008-baa5-fbf6fe053ddb` |
+| OpenAlex | literature per claimed theorem | 1686 searched, 4 queued in research | `fb729c3f-a786-22b9-9c08-d528fae3e51d` |
 | Mathlib | meaning bound to Mathlib | 70 bindings; 580 definitions and 817 statements unbound; axioms Classical.choice, Quot.sound, propext | `1fe95b1b-f6bc-8884-b2fa-f5c32d379bc1` |
 
 ## 1. Document identification
@@ -80,23 +80,23 @@ This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and 
 
 ## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs
 
-One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1686 declared theorems, 2530 in the Lean 4 kernel, rest on 0 sorry, 998 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
+One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1688 declared theorems, 2532 in the Lean 4 kernel, rest on 0 sorry, 999 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
 
 ### 3.1 Quantum OS fractal pivot
 
 | scale | entity | count | surface | endpoint |
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
-| 1 · kernel | Lean 4 theorems (0 sorry) | 1686 declared / 2530 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1686 products / 25568 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1756 edges / 25568 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 1 · kernel | Lean 4 theorems (0 sorry) | 1688 declared / 2532 kernel | `lean/Qpu` | `/api/products` |
+| 2 · catalog | Payload products & variants | 1688 products / 25586 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1756 edges / 25586 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 39 standards (37 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
 The computer these registers make is every circuit its quantum doors build: 59 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
-267 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 688 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+268 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 689 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
 ## 4. Qubit capacity & utilisation
 
@@ -189,11 +189,11 @@ This repository conforms to 39 normative ISO standards registered in Lean (37 wi
 
 | kernel | value |
 | --- | --- |
-| declared theorems | 1686 |
-| kernel theorems | 2530 |
+| declared theorems | 1688 |
+| kernel theorems | 2532 |
 | generated lemmas | 844 |
 | sorry | 0 |
-| recomputed by an example | 998 |
+| recomputed by an example | 999 |
 | source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
 
 ### 6.2 Verified statements
@@ -315,18 +315,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | ede43ef2-653f-3f37-bfa6-8c2a37975831 |
-| sha256 | 65486e4b9a15b2bb4a19361e689cfa11034c45c328f1d21c3d9a87cbb8ff8904 |
+| uuid | 9376ab27-94a3-3b7d-b6ff-e0ac40a83196 |
+| sha256 | afa583aaaea97de9e410e58e63e566e0c58455b4add4a2a86ff49c7da887395a |
 | merge | 81f056c7-13c9-7629-ac52-816f760b8c45 |
-| verify | `verify {"uuid":"ede43ef2-653f-3f37-bfa6-8c2a37975831","content":"text"}` |
+| verify | `verify {"uuid":"9376ab27-94a3-3b7d-b6ff-e0ac40a83196","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-01T20:08:19.806Z |
-| hardware | ce95cbf3-bf84-359a-81ac-ba7f00022b1c |
+| issued | 2026-12-01T20:41:42.406Z |
+| hardware | 6c243ca0-42e5-7f02-97e8-9469121cb9fe |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | ce95cbf3-bf84-359a-81ac-ba7f00022b1c |
-| handle | `ce95cbf3` |
-| sha256 | 2478076f59bf1aeb1e4bf07f8d32a3742791d772da0c661bca0a517138371236 |
+| uuid | 6c243ca0-42e5-7f02-97e8-9469121cb9fe |
+| handle | `6c243ca0` |
+| sha256 | 6f617f1f0502f14c6f563afc01c44a8b48bbe9ca60e5bbec36294d899f4a3e89 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-01T20:08:19.806Z |
+| issued | 2026-12-01T20:41:42.406Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 461127680 |
-| freeMemoryQubits | 56257576960 |
-| usedMemoryRegisters | 1686355968 |
-| usedMemoryQubits | 205735428096 |
-| memoryUtilisationPct | 78.53 |
-| processRssRegisters | 27779072 |
-| processRssQubits | 3389046784 |
+| freeMemoryRegisters | 65496064 |
+| freeMemoryQubits | 7990519808 |
+| usedMemoryRegisters | 2081987584 |
+| usedMemoryQubits | 254002485248 |
+| memoryUtilisationPct | 96.95 |
+| processRssRegisters | 28086272 |
+| processRssQubits | 3426525184 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 961750400 |
+| cpuUserMs | 964277950 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 413838040 |
-| cpuIdleMs | 5061256870 |
+| cpuSysMs | 415401800 |
+| cpuIdleMs | 5077142730 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 7378042880 |
-| load1 | 5.712890625 |
-| load5 | 5.1591796875 |
-| load15 | 4.50537109375 |
-| uptimeS | 703297 |
+| freeMemoryBytes | 1047937024 |
+| load1 | 2.87060546875 |
+| load5 | 2.47998046875 |
+| load15 | 2.91650390625 |
+| uptimeS | 705300 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 802158321664 |
-| diskAvailableBytes | 802158321664 |
+| diskFreeBytes | 802103697408 |
+| diskAvailableBytes | 802103697408 |
 | diskBlockBytes | 4096 |
-| inodes | 7847297450 |
-| inodesFree | 7833577360 |
+| inodes | 7846772657 |
+| inodesFree | 7833043920 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 444465152 |
-| heapTotalBytes | 249659392 |
-| heapUsedBytes | 158273144 |
-| externalBytes | 11868506 |
-| arrayBuffersBytes | 5247598 |
-| processUserMicros | 10471294 |
-| processSystemMicros | 227224 |
-| maxRssKb | 434064 |
-| pageFaults | 27876 |
+| rssBytes | 449380352 |
+| heapTotalBytes | 239042560 |
+| heapUsedBytes | 145287352 |
+| externalBytes | 11008246 |
+| arrayBuffersBytes | 4387338 |
+| processUserMicros | 9516920 |
+| processSystemMicros | 142462 |
+| maxRssKb | 438864 |
+| pageFaults | 28138 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 9830 |
+| contextSwitches | 4574 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 012a9b67, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 9962 |
-| at | 2026-12-01T20:08:19.806Z |
-| temperatureK |  |
-| temperatureSensor |  |
-| systemWatts | 16.956 |
-| processCpuSeconds | 10.698518 |
-| processJoulesEstimate | 18.14 |
-| head | e0d1d1918 |
+| buildMs | 8135 |
+| at | 2026-12-01T20:41:42.406Z |
+| temperatureK | 308.15 |
+| temperatureSensor | spec-bound:apple-ambient-max-35C |
+| systemWatts | 13.505 |
+| processCpuSeconds | 9.659382 |
+| processJoulesEstimate | 13.045 |
+| head | 9af8f1049 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -539,7 +539,7 @@ Each of the author's 7 claims, in the author's words, beside the 43 theorems the
 
 The author claims every theorem whose precedence the claims door finds to hold: 1686 theorems, each held by the kernel, claimed by name with the formula it proves, what OpenAlex finds of it, and the dated record its precedence rests on (ISO 26324, ISO 690). Authorship rests on Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i); the dated disclosure stands as prior art against later applications by others under EPC Art. 54(2), 35 U.S.C. §102(a)(1), 35 U.S.C. §102(b)(1)(A); and TRIPS Art. 9(2), WIPO Copyright Treaty Art. 2, EPC Art. 52(2)(a) bound what may be claimed, a mathematical method as such being no patentable invention (Iso.ip\_disclosure\_complete).
 
-The author claims authorship of all 1686 theorems the kernel holds, across 73 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
+The author claims authorship of all 1688 theorems the kernel holds, across 73 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
 
 | namespace | theorems | own | unrecognised | candidate | unsearched | with examples |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -548,7 +548,7 @@ The author claims authorship of all 1686 theorems the kernel holds, across 73 mo
 | `Qpu.General` | 1359 | 229 | 1087 | 43 | 0 | 498 |
 | `Qpu.Information` | 16 | 1 | 12 | 3 | 0 | 3 |
 | `Qpu.Physics` | 31 | 10 | 18 | 3 | 0 | 4 |
-| `Qpu.Processing` | 252 | 27 | 208 | 17 | 0 | 33 |
+| `Qpu.Processing` | 254 | 27 | 208 | 17 | 2 | 34 |
 
 <details>
 <summary>73 modules, each with its source</summary>
@@ -611,7 +611,7 @@ The author claims authorship of all 1686 theorems the kernel holds, across 73 mo
 | `Qpu.Processing.QualtranBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QualtranBridge.lean> |
 | `Qpu.Processing.QuantumAlgorithm` | 4 | 0 | 1 | 3 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumAlgorithm.lean> |
 | `Qpu.Processing.QuantumCircuit` | 3 | 0 | 3 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumCircuit.lean> |
-| `Qpu.Processing.QuantumComputer.Cryostat` | 3 | 0 | 3 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean> |
+| `Qpu.Processing.QuantumComputer.Cryostat` | 5 | 0 | 3 | 0 | 2 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean> |
 | `Qpu.Processing.QuantumComputer.Wiring` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Wiring.lean> |
 | `Qpu.Processing.QuantumErrorCorrection` | 5 | 0 | 0 | 5 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumErrorCorrection.lean> |
 | `Qpu.Processing.QuantumGate` | 19 | 0 | 16 | 3 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumGate.lean> |
@@ -2326,7 +2326,7 @@ The author claims authorship of all 1686 theorems the kernel holds, across 73 mo
 </details>
 
 <details>
-<summary>1686 theorems by module</summary>
+<summary>1688 theorems by module</summary>
 
 | module | theorems |
 | --- | --- |
@@ -2386,7 +2386,7 @@ The author claims authorship of all 1686 theorems the kernel holds, across 73 mo
 | `Qpu.Processing.QualtranBridge` | `QualtranBridge.z_powers_add` |
 | `Qpu.Processing.QuantumAlgorithm` | `QuantumAlgorithm.deutsch_jozsa`, `QuantumAlgorithm.grover_search`, `QuantumAlgorithm.phase_estimation_exact`, `QuantumAlgorithm.qft_unitary` |
 | `Qpu.Processing.QuantumCircuit` | `QuantumCircuit.needs_routing`, `QuantumCircuit.routed_depth`, `QuantumCircuit.swap_routing` |
-| `Qpu.Processing.QuantumComputer.Cryostat` | `Cryostat.qubit_cold_at_ten_millikelvin`, `Cryostat.qubit_cold_below`, `Cryostat.qubit_hot_at_room_temperature` |
+| `Qpu.Processing.QuantumComputer.Cryostat` | `Cryostat.qubit_cold_at_ten_millikelvin`, `Cryostat.qubit_cold_below`, `Cryostat.qubit_hot_at_room_temperature`, `Cryostat.quotient_of_bound_by_states`, `Cryostat.temperature_is_intensive` |
 | `Qpu.Processing.QuantumComputer.Wiring` | `Wiring.stage_floor` |
 | `Qpu.Processing.QuantumErrorCorrection` | `QuantumErrorCorrection.distance_corrects`, `QuantumErrorCorrection.repetition_corrects`, `QuantumErrorCorrection.shor_nine`, `QuantumErrorCorrection.steane_corrects`, `QuantumErrorCorrection.steane_css` |
 | `Qpu.Processing.QuantumGate` | `Qpu.Verify.Gate.cnot_is_an_involution`, `Qpu.Verify.Gate.cnot_is_not_swap`, `Qpu.Verify.Gate.h_unitary`, `Qpu.Verify.Gate.h_x_h_is_not_two_y`, `Qpu.Verify.Gate.h_z_h_is_two_x`, `Qpu.Verify.Gate.s_fourth_is_identity`, `Qpu.Verify.Gate.s_squared_is_z`, `Qpu.Verify.Gate.swap_is_an_involution`, `Qpu.Verify.Gate.x_squared`, `Qpu.Verify.Gate.y_squared`, `Qpu.Verify.Gate.z_squared`, `QuantumGate.cnot`, `QuantumGate.h_squared`, `QuantumGate.h_unitary`, `QuantumGate.paulis_unitary`, `QuantumGate.s_squared`, `QuantumGate.swap`, `QuantumGate.t_gate`, `QuantumGate.toffoli` |
@@ -3111,7 +3111,7 @@ The author claims authorship of all 1686 theorems the kernel holds, across 73 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 918 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 918 are open, by the door that serves them; and the precedence of 2 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |

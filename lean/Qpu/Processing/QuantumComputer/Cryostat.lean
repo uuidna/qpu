@@ -31,4 +31,18 @@ theorem qubit_cold_below (f T : Nat) (hf : 5000000000 ≤ f) (hT : T ≤ 10000) 
 /-- at room temperature (300 K) the same qubit is far from cold: h·f is below k_B·T -/
 theorem qubit_hot_at_room_temperature : ¬ coldEnough 5000000000 300000000 1 := by decide
 
+/-- The ambient maximum of the device's maker, 308.15 K (308150000 µK), divided by the free qubits of every UUID, 122 · 2^122,
+    is below 10 mK (10000 µK): true arithmetic, by `Nat.lt_of_lt_of_le`, `Nat.mul_le_mul_left` and `Nat.pow_le_pow_right`.
+    It is a quotient of a temperature figure by a count of states, never the temperature of a qubit: temperature is intensive
+    (`temperature_is_intensive`), so this quotient decides nothing of clause 3.4.10, which `coldEnough` decides only on a
+    temperature a device measures. -/
+theorem quotient_of_bound_by_states : (308150000 : Nat) < 10000 * (122 * 2 ^ 122) :=
+  Nat.lt_of_lt_of_le (show (308150000 : Nat) < 10000 * (122 * 2 ^ 10) by decide)
+    (Nat.mul_le_mul_left 10000 (Nat.mul_le_mul_left 122 (Nat.pow_le_pow_right (by decide) (by decide))))
+
+/-- A system at temperature `T` cut into `n` parts leaves every part at `T`, by `List.eq_of_mem_replicate`: temperature is
+    intensive, so dividing it by a count of parts or of states gives the temperature of no part. -/
+theorem temperature_is_intensive (n T : Nat) : ∀ x ∈ List.replicate n T, x = T :=
+  fun _ hx => List.eq_of_mem_replicate hx
+
 end Cryostat

@@ -1789,6 +1789,7 @@ const SENTENCES = {
   quantumProcessingMcp_why405: "the ⟦0⟧ role may choose no value of ⟦1⟧: withheld",
   quantumProcessingMcp_why406: "the ⟦0⟧ role may not choose ⟦1⟧: its harmonic default within the values it may choose",
   quantumProcessingMcp_witnessed: "⟦0⟧ of ⟦1⟧ ISO/IEC 4879 clause witnesses are verified by both NIST and CERN, each theorem witnessed through Lean by the theorems it rests on; the quantum computer of clause 3.4.10 is ⟦2⟧ (textbook_physical_evidence)",
+  quantumProcessingMcp_witnessedBound: "bounded at ⟦0⟧ K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit_cold_below)",
   quantumProcessingMcp_witnessedCold: "measured at ⟦0⟧ K, cold enough (Cryostat.qubit_cold_below)",
   quantumProcessingMcp_witnessedUndecided: "measured at ⟦0⟧ K, a reading no kernel theorem decides (Cryostat.qubit_cold_below)",
   quantumProcessingMcp_witnessedUnmeasured: "unmeasured, no device sensor having read its temperature (textbook_physical_evidence)",

@@ -500,4 +500,5 @@ def quantumProcessingMcp_witnessed : String := "⟦0⟧ of ⟦1⟧ ISO/IEC 4879 
 def quantumProcessingMcp_witnessedUnmeasured : String := "unmeasured, no device sensor having read its temperature (textbook_physical_evidence)"
 def quantumProcessingMcp_witnessedCold : String := "measured at ⟦0⟧ K, cold enough (Cryostat.qubit_cold_below)"
 def quantumProcessingMcp_witnessedUndecided : String := "measured at ⟦0⟧ K, a reading no kernel theorem decides (Cryostat.qubit_cold_below)"
+def quantumProcessingMcp_witnessedBound : String := "bounded at ⟦0⟧ K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit_cold_below)"
 end Prose

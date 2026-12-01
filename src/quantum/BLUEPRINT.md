@@ -175,6 +175,8 @@
 | `Cryostat.qubit_cold_at_ten_millikelvin` | Qpu.Processing.QuantumComputer.Cryostat | `Cryostat.coldEnough 5000000000 10000 19` |
 | `Cryostat.qubit_cold_below` | Qpu.Processing.QuantumComputer.Cryostat | `∀ (f T : ℕ), 5000000000 ≤ f → T ≤ 10000 → Cryostat.coldEnough f T 19` |
 | `Cryostat.qubit_hot_at_room_temperature` | Qpu.Processing.QuantumComputer.Cryostat | `¬Cryostat.coldEnough 5000000000 300000000 1` |
+| `Cryostat.quotient_of_bound_by_states` | Qpu.Processing.QuantumComputer.Cryostat | `308150000 < 10000 * (122 * 2 ^ 122)` |
+| `Cryostat.temperature_is_intensive` | Qpu.Processing.QuantumComputer.Cryostat | `∀ (n T x : ℕ), x ∈ List.replicate n T → x = T` |
 
 ## control wiring (IEC 60050-131 attenuator; Krinner et al. 2019, doi:10.1140/epjqt/s40507-019-0072-0)
 

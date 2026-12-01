@@ -24,4 +24,14 @@ the margin grows as the stage gets colder or the qubit higher: at every T ≤ 10
 at room temperature (300 K) the same qubit is far from cold: h·f is below k\_B·T
 \[ \neg \mathrm{Cryostat.coldEnough}\ 5000000000\ 300000000\ 1 \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L32}
+
+\paragraph{\texttt{Cryostat.quotient\_of\_bound\_by\_states}}
+The ambient maximum of the device's maker, 308.15 K (308150000 µK), divided by the free qubits of every UUID, 122 · 2\^{}122, is below 10 mK (10000 µK): true arithmetic, by `Nat.lt\_of\_lt\_of\_le`, `Nat.mul\_le\_mul\_left` and `Nat.pow\_le\_pow\_right`. It is a quotient of a temperature figure by a count of states, never the temperature of a qubit: temperature is intensive (`temperature\_is\_intensive`), so this quotient decides nothing of clause 3.4.10, which `coldEnough` decides only on a temperature a device measures.
+\[ 308150000 < 10000 \cdot (122 \cdot 2 ^{122}) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L39}
+
+\paragraph{\texttt{Cryostat.temperature\_is\_intensive}}
+A system at temperature `T` cut into `n` parts leaves every part at `T`, by `List.eq\_of\_mem\_replicate`: temperature is intensive, so dividing it by a count of parts or of states gives the temperature of no part.
+\[ \forall (n\ T\ x : \mathbb{N}), x \in \mathrm{List.replicate}\ n\ T \to x = T \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L45}
 \end{document}
