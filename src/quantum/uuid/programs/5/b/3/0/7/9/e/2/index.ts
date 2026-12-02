@@ -518,7 +518,7 @@ export const answerProofFault = (tool: string, args: unknown, r: { structuredCon
   return null
 }
 
-export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
+export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null, heldAnswers: ReadonlyMap<string, string> | null = null): Audit => {
   // split by the shard theorems: an example is replayed by the shard its index falls in (index mod n, textbook_shards_cover and
   // textbook_shards_disjoint), and so is each toolbox's selftest, the heaviest of the checks, so every share's work shrinks as n grows
   // and a share fits where the whole does not; the light checks made once for the whole surface run in shard 0
@@ -560,6 +560,9 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     if (e.tool === 'audit') continue // the self example is evaluated by the caller: it would recurse here
     const sealKey = uuid(`${e.id}|${JSON.stringify(e.arguments)}|${e.expect.toString()}|${e.shows}`)
     if (sealed && e.theorem && THEOREM_KEYS.has(e.theorem) && known[sealKey]) { for (const k of ['license', 'css-vars', 'accessibility', 'example']) check(`${k}:${e.id}`, true, proseFill(PROSE.quantumProcessingAudit_s77, code!.slice(0, 12), e.theorem)); integers[sealKey] = known[sealKey]!; bySeal++; continue }
+    // an answer the build sealed by its address (ANSWERS, replayed before the deploy) is verified by that address, not recomputed: the server
+    // holds the register and answers from it (verify_beats_recompute_by_magnitudes); only a tool that is not idempotent is asked again
+    if (heldAnswers?.has(e.id)) { check(`held:${e.id}`, seal(heldAnswers.get(e.id)!).valid, proseFill(PROSE.quantumProcessingAudit_held, e.tool)); continue }
     const reply = call(e.tool, e.arguments)
     if ('error' in reply) { check(`example:${e.id}`, false, `${reply.error.code} ${reply.error.message}`); continue }
     const r = reply.result

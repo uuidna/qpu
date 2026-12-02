@@ -18,7 +18,7 @@ export const createDeployedRequests = (url: string, shards = 8): DeployedRequest
     ask('lean-holds', 'lean-holds', 'lean', { source: HOLDS }, 330000, 1),
     ask('lean-fails', 'lean-fails', 'lean', { source: FAILS }, 330000, 2),
     ask('selftest-crypto', 'selftest', 'clone', { toolbox: 'crypto' }, 300000, 3),
-    ...Array.from({ length: shards }, (_, i) => ask(`audit-${i}-of-${shards}`, 'audit', 'audit', { shard: { i, n: shards } }, 300000, 4 + i)),
+    ...Array.from({ length: shards }, (_, i) => ask(`audit-${i}-of-${shards}`, 'audit', 'audit', { shard: { i, n: shards }, held: true }, 300000, 4 + i)),
   ]
 }
 

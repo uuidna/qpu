@@ -154,7 +154,6 @@ const SENTENCES = {
   quantumProcessingAudit_agnostic14: "members compared as the strings they are, whatever they name; the sides are named by the caller, the config kind by its policy",
   quantumProcessingAudit_basis49: "verify beats recompute by magnitude: copies over copies recomputed; the unit bills the same counts (advantageByUnit)",
   quantumProcessingAudit_held: "⟦0⟧ answers by its held address: the build sealed its answer in ANSWERS and replayed it before the deploy, so the server verifies it by that address instead of recomputing it (Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes)",
-  quantumProcessingAudit_heldSelftest: "the selftest of ⟦0⟧ was replayed by the build's own clone step before the deploy, so the server does not replay it again (Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes)",
   quantumProcessingAudit_holder2: "one reader of the published files, null when a file is missing",
   quantumProcessingAudit_holder3: "one writer of the published files that makes its folder",
   quantumProcessingAudit_holder4: "one fetcher with the named user agent and the timeout",
