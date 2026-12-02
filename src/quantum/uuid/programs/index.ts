@@ -4,11 +4,8 @@
 // Every program installs, configures and uses all nine official Payload plugins. Disorder elsewhere raises entropy; the program path drives it to zero.
 // Neighbours are handled via quantum: six program-space steps (g1± g2± g3±), handle and tail kept — not listed by hand in each index.
 import { PROSE, proseFill } from './5/9/e/4/9/1/a/4/index.ts'
-import { readdirSync } from 'node:fs'
-import { availableParallelism } from 'node:os'
-import { Worker, parentPort, workerData } from 'node:worker_threads'
-import { join } from 'node:path'
 import { exists, place, write } from './1/0/e/5/8/3/1/8/index.ts'
+import { nodeFs as fs } from './8/0/e/5/a/1/4/1/index.ts'
 import { seal, uuid, uuidFromParts } from './1/6/4/f/0/6/2/1/index.ts'
 import { bindPhysics, canonicalText, channel, hexbit, reflection, handleOf } from './2/7/1/a/7/6/4/9/index.ts'
 import { physics } from './physics/index.ts'
@@ -20,6 +17,11 @@ import { TENANTS } from './3/a/4/f/9/2/3/c/index.ts'
 import { TABLES } from './1/2/a/4/3/2/a/8/index.ts'
 import { assertHandle } from './e/3/3/2/3/2/9/c/index.ts'
 import { ENTROPY_LAW, ENTROPY_MEANS, HEXBIT_LAW } from './b/6/4/6/e/a/0/1/index.ts'
+// the filesystem, the cores and the worker threads are taken from the runtime when a gate that walks the tree runs (process.getBuiltinModule),
+// so a bundle that only serves the doors (a Worker, a Next route mounting the package) carries none of them, and every gate stays as it is
+const os = () => process.getBuiltinModule('node:os') as typeof import('node:os')
+const threads = () => process.getBuiltinModule('node:worker_threads') as typeof import('node:worker_threads')
+const join = (...parts: string[]) => (process.getBuiltinModule('node:path') as typeof import('node:path')).join(...parts)
 
 // The Payload plugin shape every folder program takes: options in, the incoming config in, a copy of that config out.
 /** The nine plugins this stack mounts. The length is the combination count 2^9. */
@@ -505,7 +507,7 @@ const listProgramLeaves = (dataset = root.path) => {
       if (exists(path)) leaves.push({ handle: digits.join(''), path })
       return
     }
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    for (const entry of fs().readdirSync(dir, { withFileTypes: true })) {
       if (entry.isDirectory() && /^[0-9a-f]$/.test(entry.name)) walk(join(dir, entry.name), [...digits, entry.name])
     }
   }
@@ -526,7 +528,7 @@ export const gateProgramFiles = (dataset = root.path) => {
   const allowed: string[] = []
   const walk = (dir: string) => {
     folders.push(dir)
-    const entries = readdirSync(dir, { withFileTypes: true })
+    const entries = fs().readdirSync(dir, { withFileTypes: true })
     const hasIndex = entries.some((entry) => entry.isFile() && INDEX_NAME.test(entry.name))
     if (!hasIndex) refused.push(dir)
     for (const entry of entries) {
@@ -645,13 +647,14 @@ const sealLeaves = (dataset: string) => listProgramLeaves(dataset).map((leaf) =>
 /** sealLeaves split by UUID over workers: each idle one seals the next handle; rows rejoin in list order. */
 export const sealLeavesSplit = async (dataset = root.path) => {
   const leaves = listProgramLeaves(dataset), queue = leaves.map((leaf) => leaf.handle), rows = new Map<string, ReturnType<typeof sealLeaf>>()
-  await Promise.all(queue.slice(0, availableParallelism()).map(() => new Promise((done, fail) => {
-    const worker = new Worker(new URL(import.meta.url) as import('node:url').URL, { workerData: 'sealLeaf' }), next = () => queue.length ? worker.postMessage(queue.shift()) : void worker.terminate().then(done)
+  await Promise.all(queue.slice(0, os().availableParallelism()).map(() => new Promise((done, fail) => {
+    const worker = new (threads().Worker)(new URL(import.meta.url) as import('node:url').URL, { workerData: 'sealLeaf' }), next = () => queue.length ? worker.postMessage(queue.shift()) : void worker.terminate().then(done)
     worker.on('message', ([handle, row]) => (rows.set(handle, row), next())).once('error', fail).once('online', next)
   })))
   return leaves.map((leaf) => ({ leaf, ...rows.get(leaf.handle)! }))
 }
-if (workerData === 'sealLeaf') parentPort!.on('message', (handle: string) => parentPort!.postMessage([handle, sealLeaf(handle)]))
+const sealWorker = (() => { try { const t = threads(); return t.workerData === 'sealLeaf' ? t.parentPort : null } catch { return null } })()
+if (sealWorker) sealWorker.on('message', (handle: string) => sealWorker.postMessage([handle, sealLeaf(handle)]))
 
 export const gateProgramSeal = (dataset = root.path, computed = sealLeaves(dataset)) => {
   const files = gateProgramFiles(dataset)
@@ -711,7 +714,7 @@ export const gateProgramSeal = (dataset = root.path, computed = sealLeaves(datas
 export const indexProgramFolders = (dataset = root.path) => {
   const written: string[] = []
   const walk = (dir: string, digits: string[]) => {
-    const entries = readdirSync(dir, { withFileTypes: true })
+    const entries = fs().readdirSync(dir, { withFileTypes: true })
     const hasIndex = entries.some((entry) => entry.isFile() && INDEX_NAME.test(entry.name))
     if (!hasIndex) {
       const at = join(dir, 'index.ts')
