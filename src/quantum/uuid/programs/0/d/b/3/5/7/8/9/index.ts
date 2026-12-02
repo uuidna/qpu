@@ -9,7 +9,7 @@ import { AFTER_HOOKS, AGENT_CONFIRM_RULES, AGENT_HOOKS } from '../../../../../..
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -206,10 +206,19 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
   if (s && s.holds === false) process.exitCode = 1
 }
 
-/** The runner's lanes from node:os: the cores scaled by the free share of memory (Supremacy.lanes_pos, lanes_le_cores). */
 /** A JSON file read and parsed, null when it is missing or is not JSON: the one reader. */
 export const readJson = <T>(path: string): T | null => { try { return JSON.parse(readFileSync(path, 'utf8')) as T } catch { return null } }
-export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * freemem()) / totalmem())))
+/** The memory a new lane can have now. On macOS freemem counts only pages never used, while the pages the kernel reclaims at once
+ *  (inactive, speculative, purgeable) are as free to a new process, so vm_stat is read there; elsewhere freemem. */
+const reclaimable = () => {
+  if (process.platform !== 'darwin') return freemem()
+  try {
+    const out = execFileSync('vm_stat', { encoding: 'utf8' }), page = Number(/page size of (\d+)/.exec(out)?.[1] ?? 4096), pages = (re: RegExp) => Number(re.exec(out)?.[1] ?? 0)
+    return Math.max(freemem(), page * (pages(/Pages free:\s+(\d+)/) + pages(/Pages inactive:\s+(\d+)/) + pages(/Pages speculative:\s+(\d+)/) + pages(/Pages purgeable:\s+(\d+)/)))
+  } catch { return freemem() }
+}
+/** The runner's lanes: the cores scaled by the share of memory a new lane can have (Supremacy.lanes_pos, lanes_le_cores). */
+export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem())))
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it. */
 export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }

@@ -10,7 +10,11 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 Quantum teleportation sends one qubit with a shared Bell pair and two classical bits. After Alice's Bell measurement Bob holds
 one of four states, each with probability 1/4: the sent qubit a|0⟩ + b|1⟩ with X, Z or both applied. Until the two bits arrive he
 cannot tell which, so his state is their average, and that average is the maximally mixed state I/2 whatever a and b are: nothing
-of the sent qubit reaches Bob before the bits do, however fast the bits travel. -/
+of the sent qubit reaches Bob before the bits do, however fast the bits travel.
+
+Sources, as Crossref records them: Bennett et al., "Teleporting an unknown quantum state via dual classical and
+Einstein-Podolsky-Rosen channels", Physical Review Letters 70, 1895-1899 (1993), doi:10.1103/PhysRevLett.70.1895; Barrett et al.,
+"Deterministic quantum teleportation of atomic qubits", Nature 429, 737-739 (2004), doi:10.1038/nature02608. -/
 
 namespace Teleportation
 
@@ -120,5 +124,23 @@ proof uses, from Mathlib and Lean: `Matrix.cons_mul`, `Matrix.vecMul_cons`, `Mat
 `of_eq_true`, `eq_of_heq`, `congr`, `congrArg`, `congrFun'`, `funext` and `Eq.trans`. -/
 theorem recovery (a b : ℂ) (m : Fin 4) : correction m *ᵥ (bob a b) m = ![a, b] := by
   fin_cases m <;> ext k <;> fin_cases k <;> simp [mulVec, dotProduct, Fin.sum_univ_two]
+
+/-- The payload is not at the destination before the bits arrive: no function of Bob's state before the two classical bits returns
+the sent qubit, since by `Teleportation.no_signalling_without_bits` that state is I/2 for |0⟩ and for |1⟩ alike, and a function
+cannot return both. The proof uses, from Mathlib and Lean: `Teleportation.no_signalling_without_bits`, `map_zero`, `map_one`,
+`RingHom.instRingHomClass`, `RingHomClass.toMonoidWithZeroHomClass`, `MonoidWithZeroHomClass.toMonoidHomClass`,
+`MonoidWithZeroHomClass.toZeroHomClass`, `MonoidHomClass.toOneHomClass`, `one_ne_zero._simp_1`, `NeZero.charZero_one`,
+`Complex.instCharZero`, `Nat.instAtLeastTwoHAddOfNat`, `Nat.instNeZeroSucc`, `zero_add`, `add_zero`, `mul_one`,
+`MulZeroClass.mul_zero`, `eq_self`, `of_eq_true`, `congr`, `congrArg`, `congrFun`, `congrFun'`, `Eq.symm` and `Eq.trans`. -/
+theorem payload_not_at_destination :
+    ¬ ∃ f : Matrix (Fin 2) (Fin 2) ℂ → Fin 2 → ℂ, ∀ a b : ℂ, a * conj a + b * conj b = 1 →
+      f ((1 / 4 : ℂ) • ∑ k : Fin 4, vecMulVec ((bob a b) k) (star ((bob a b) k))) = ![a, b] := by
+  rintro ⟨f, hf⟩
+  have h1 := hf 1 0 (by simp)
+  have h2 := hf 0 1 (by simp)
+  rw [no_signalling_without_bits 1 0 (by simp)] at h1
+  rw [no_signalling_without_bits 0 1 (by simp)] at h2
+  have h := congrFun (h1.symm.trans h2) 0
+  simp at h
 
 end Teleportation
