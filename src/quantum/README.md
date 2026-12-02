@@ -2,11 +2,11 @@
 
 ## Abstract
 
-QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1700 theorems hold in the Lean 4 kernel with 0 sorry.
+QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1701 theorems hold in the Lean 4 kernel with 0 sorry.
 
 The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
 
-Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1700 kernel theorems and 803 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1701 kernel theorems and 803 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
 
 Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
 
@@ -23,18 +23,18 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
 | state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `5d4244b7-5200-2ff1-9b86-1f1cbba67a18` |
-| kernel theorems | 1700 | $2545 - 845 = 1700$ | `6f4c7df5-2e53-531a-9fdd-230cfe9e2e66` |
-| worked examples | 803 | $803$ | `6f4c7df5-2e53-531a-9fdd-230cfe9e2e66` |
+| kernel theorems | 1701 | $2546 - 845 = 1701$ | `1613b216-a488-74d2-90b2-37024a5a3ea8` |
+| worked examples | 803 | $803$ | `1613b216-a488-74d2-90b2-37024a5a3ea8` |
 | qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
 | 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `92a0d26f-ab85-8a47-bc95-1b4955e934c9` |
 
 | verified through | what | measured | receipt |
 | --- | --- | --- | --- |
-| NIST | probes per theorem | holds true, 5 theorems, 4 verified by both, 1693 unprobed | `8f88a1ed-e3d0-8ea2-97ec-94d59c21103b` |
-| CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1693 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
+| NIST | probes per theorem | holds true, 5 theorems, 4 verified by both, 1694 unprobed | `8f88a1ed-e3d0-8ea2-97ec-94d59c21103b` |
+| CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1694 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
 | quantumlib | Cirq and quantumlib emulated | 15 of 15 | `7364413b-c485-4e49-8d64-0a3484967b10` |
-| OpenAlex | literature per claimed theorem | 1700 searched, 2 queued in research | `1b0c0104-202c-2518-b1f8-51b68e8f2023` |
+| OpenAlex | literature per claimed theorem | 1700 searched, 3 queued in research | `22441d11-3327-3369-bc9a-7a4455fbb511` |
 | Mathlib | meaning bound to Mathlib | 70 bindings; 580 definitions and 817 statements unbound; axioms Classical.choice, Quot.sound, propext | `1fe95b1b-f6bc-8884-b2fa-f5c32d379bc1` |
 
 ## 1. Document identification
@@ -80,23 +80,23 @@ This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and 
 
 ## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs
 
-One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1700 declared theorems, 2545 in the Lean 4 kernel, rest on 0 sorry, 999 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
+One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1701 declared theorems, 2546 in the Lean 4 kernel, rest on 0 sorry, 999 are recomputed by a worked example (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
 
 ### 3.1 Quantum OS fractal pivot
 
 | scale | entity | count | surface | endpoint |
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
-| 1 · kernel | Lean 4 theorems (0 sorry) | 1700 declared / 2545 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1700 products / 25612 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1758 edges / 25612 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 1 · kernel | Lean 4 theorems (0 sorry) | 1701 declared / 2546 kernel | `lean/Qpu` | `/api/products` |
+| 2 · catalog | Payload products & variants | 1701 products / 25614 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1758 edges / 25614 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 39 standards (37 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
 The computer these registers make is every circuit its quantum doors build: 59 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
-268 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 701 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+268 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 702 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
 ## 4. Qubit capacity & utilisation
 
@@ -189,8 +189,8 @@ This repository conforms to 39 normative ISO standards registered in Lean (37 wi
 
 | kernel | value |
 | --- | --- |
-| declared theorems | 1700 |
-| kernel theorems | 2545 |
+| declared theorems | 1701 |
+| kernel theorems | 2546 |
 | generated lemmas | 845 |
 | sorry | 0 |
 | recomputed by an example | 999 |
@@ -315,18 +315,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 4050e641-9e05-23e6-8c86-f23689e22be7 |
-| sha256 | 5dd75c611aaae0850cb710752a1dedcf154f38047391b3632645a647ee568eda |
+| uuid | dc151807-13e8-8488-9ba7-d146a781c481 |
+| sha256 | d12c138a5ecbf700d6c3782faff59335289f552c568c6457fd27ac7328a0cc7d |
 | merge | 81f056c7-13c9-7629-ac52-816f760b8c45 |
-| verify | `verify {"uuid":"4050e641-9e05-23e6-8c86-f23689e22be7","content":"text"}` |
+| verify | `verify {"uuid":"dc151807-13e8-8488-9ba7-d146a781c481","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-02T09:44:58.738Z |
-| hardware | d9aa05a7-59df-21e9-949d-32ca106cc4a9 |
+| issued | 2026-12-02T11:29:43.950Z |
+| hardware | 1d3c2453-1742-3365-90f7-7361b45d22e4 |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | d9aa05a7-59df-21e9-949d-32ca106cc4a9 |
-| handle | `d9aa05a7` |
-| sha256 | ffbecdd8bb45581657e0b5ab3be67e5e58e1537ebfb20d7ede7d874ab90c4d9f |
+| uuid | 1d3c2453-1742-3365-90f7-7361b45d22e4 |
+| handle | `1d3c2453` |
+| sha256 | fea4c0f69d9a6c7d5b30fecc4dbb0ca1e774839f85d9350c55f110fedab005fa |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-02T09:44:58.738Z |
+| issued | 2026-12-02T11:29:43.950Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 612630528 |
-| freeMemoryQubits | 74740924416 |
-| usedMemoryRegisters | 1534853120 |
-| usedMemoryQubits | 187252080640 |
-| memoryUtilisationPct | 71.47 |
-| processRssRegisters | 28489728 |
-| processRssQubits | 3475746816 |
+| freeMemoryRegisters | 549752832 |
+| freeMemoryQubits | 67069845504 |
+| usedMemoryRegisters | 1597730816 |
+| usedMemoryQubits | 194923159552 |
+| memoryUtilisationPct | 74.4 |
+| processRssRegisters | 28345344 |
+| processRssQubits | 3458131968 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 1056377280 |
+| cpuUserMs | 1081252770 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 459199050 |
-| cpuIdleMs | 5390576050 |
+| cpuSysMs | 465569990 |
+| cpuIdleMs | 5422015900 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 9802088448 |
-| load1 | 12.1455078125 |
-| load5 | 18.6845703125 |
-| load15 | 21.64111328125 |
-| uptimeS | 752296 |
+| freeMemoryBytes | 8796045312 |
+| load1 | 8.92236328125 |
+| load5 | 8.59912109375 |
+| load15 | 9.23876953125 |
+| uptimeS | 758581 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 786669977600 |
-| diskAvailableBytes | 786669977600 |
+| diskFreeBytes | 789956829184 |
+| diskAvailableBytes | 789956829184 |
 | diskBlockBytes | 4096 |
-| inodes | 7698860137 |
-| inodesFree | 7682324000 |
+| inodes | 7731313177 |
+| inodesFree | 7714422160 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 455835648 |
-| heapTotalBytes | 240205824 |
-| heapUsedBytes | 163582864 |
-| externalBytes | 12152261 |
-| arrayBuffersBytes | 5531353 |
-| processUserMicros | 11056847 |
-| processSystemMicros | 273859 |
-| maxRssKb | 445168 |
-| pageFaults | 28509 |
+| rssBytes | 453525504 |
+| heapTotalBytes | 243712000 |
+| heapUsedBytes | 164133392 |
+| externalBytes | 12144403 |
+| arrayBuffersBytes | 5523495 |
+| processUserMicros | 10140997 |
+| processSystemMicros | 207689 |
+| maxRssKb | 442912 |
+| pageFaults | 28455 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 10237 |
+| contextSwitches | 9236 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 012a9b67, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 9570 |
-| at | 2026-12-02T09:44:58.738Z |
+| buildMs | 8626 |
+| at | 2026-12-02T11:29:43.950Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 48.681 |
-| processCpuSeconds | 11.330706 |
-| processJoulesEstimate | 55.159 |
-| head | 79dd4402f |
+| systemWatts | 25.971 |
+| processCpuSeconds | 10.348686 |
+| processJoulesEstimate | 26.877 |
+| head | 57d9eb101 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -539,13 +539,13 @@ Each of the author's 7 claims, in the author's words, beside the 43 theorems the
 
 The author claims every theorem whose precedence the claims door finds to hold: 1699 theorems, each held by the kernel, claimed by name with the formula it proves, what OpenAlex finds of it, and the dated record its precedence rests on (ISO 26324, ISO 690). Authorship rests on Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i); the dated disclosure stands as prior art against later applications by others under EPC Art. 54(2), 35 U.S.C. §102(a)(1), 35 U.S.C. §102(b)(1)(A); and TRIPS Art. 9(2), WIPO Copyright Treaty Art. 2, EPC Art. 52(2)(a) bound what may be claimed, a mathematical method as such being no patentable invention (Iso.ip\_disclosure\_complete).
 
-The author claims authorship of all 1700 theorems the kernel holds, across 75 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
+The author claims authorship of all 1701 theorems the kernel holds, across 75 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
 
 | namespace | theorems | own | unrecognised | candidate | unsearched | with examples |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Qpu.Application` | 15 | 4 | 10 | 1 | 0 | 12 |
 | `Qpu.Communication` | 13 | 7 | 5 | 1 | 0 | 7 |
-| `Qpu.General` | 1365 | 230 | 1091 | 44 | 0 | 498 |
+| `Qpu.General` | 1366 | 230 | 1091 | 44 | 1 | 498 |
 | `Qpu.Information` | 16 | 1 | 12 | 3 | 0 | 3 |
 | `Qpu.Physics` | 36 | 13 | 19 | 3 | 0 | 4 |
 | `Qpu.Processing` | 255 | 28 | 210 | 17 | 0 | 34 |
@@ -583,7 +583,7 @@ The author claims authorship of all 1700 theorems the kernel holds, across 75 mo
 | `Qpu.General.Primes` | 11 | 11 | 0 | 0 | 0 | 11 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Primes.lean> |
 | `Qpu.General.Program` | 13 | 3 | 10 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Program.lean> |
 | `Qpu.General.Schedule` | 1 | 0 | 0 | 1 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Schedule.lean> |
-| `Qpu.General.Sigma` | 17 | 13 | 4 | 0 | 0 | 14 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Sigma.lean> |
+| `Qpu.General.Sigma` | 18 | 13 | 4 | 0 | 1 | 14 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Sigma.lean> |
 | `Qpu.General.Supremacy` | 5 | 4 | 1 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Supremacy.lean> |
 | `Qpu.General.Textbook` | 761 | 86 | 662 | 13 | 0 | 301 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
 | `Qpu.General.Thousand` | 4 | 0 | 4 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean> |
@@ -2341,7 +2341,7 @@ The author claims authorship of all 1700 theorems the kernel holds, across 75 mo
 </details>
 
 <details>
-<summary>1700 theorems by module</summary>
+<summary>1701 theorems by module</summary>
 
 | module | theorems |
 | --- | --- |
@@ -2373,7 +2373,7 @@ The author claims authorship of all 1700 theorems the kernel holds, across 75 mo
 | `Qpu.General.Primes` | `mersenne_127`, `mersenne_3`, `mersenne_31`, `mersenne_7`, `primes_all`, `primorial_210`, `shor_factored`, `shor_modulus_binomial`, `twin_gap`, `twin_lower`, `twin_upper` |
 | `Qpu.General.Program` | `close_returns`, `cross_lean`, `families_closed`, `program_handles`, `program_returns`, `program_rotates`, `step_keeps`, `uuid_cross`, `uuid_drift`, `uuid_families`, `uuid_program_all`, `uuid_programs`, `witnesses_partition` |
 | `Qpu.General.Schedule` | `Schedule.sequential_peak_le_parallel` |
-| `Qpu.General.Sigma` | `clay_sigma`, `key_trinity`, `shor_sigma`, `sigma_choose`, `sigma_grover`, `sigma_hodge`, `sigma_lattice`, `sigma_midpoint`, `sigma_pauli`, `sigma_planck`, `sigma_pvsnp`, `sigma_qft`, `sigma_reflect`, `sigma_ten_involution`, `singularity`, `triad_reflect`, `triad_sum` |
+| `Qpu.General.Sigma` | `clay_sigma`, `hex_trinities_cover`, `key_trinity`, `shor_sigma`, `sigma_choose`, `sigma_grover`, `sigma_hodge`, `sigma_lattice`, `sigma_midpoint`, `sigma_pauli`, `sigma_planck`, `sigma_pvsnp`, `sigma_qft`, `sigma_reflect`, `sigma_ten_involution`, `singularity`, `triad_reflect`, `triad_sum` |
 | `Qpu.General.Supremacy` | `Supremacy.lanes_le_cores`, `Supremacy.lanes_pos`, `Supremacy.separation`, `Supremacy.sycamore_rcs_within`, `Supremacy.willow_rcs` |
 | `Qpu.General.Textbook` | `textbook_abilities_merge`, `textbook_abilities_merge_reflected`, `textbook_acme_resources_five`, `textbook_acme_resources_five_reflected`, `textbook_actions_pinned`, `textbook_actions_pinned_reflected`, `textbook_address_retrieval`, `textbook_address_retrieval_reflected`, `textbook_adler32_width`, `textbook_adler32_width_reflected`, `textbook_advantage_unbounded`, `textbook_aead_sizes`, `textbook_aead_sizes_reflected`, `textbook_alpine_ported`, `textbook_alpine_ported_reflected`, `textbook_alpine_refused`, `textbook_alpine_refused_reflected`, `textbook_alpine_runs`, `textbook_alpine_runs_reflected`, `textbook_ancient_law`, `textbook_ancient_law_reflected`, `textbook_antimatter_total`, `textbook_antimatter_total_reflected`, `textbook_artifacts_verified`, `textbook_artifacts_verified_reflected`, `textbook_association_fields`, `textbook_association_fields_reflected`, `textbook_attest_requests`, `textbook_attest_requests_reflected`, `textbook_audit_all_pass`, `textbook_audit_all_pass_reflected`, `textbook_authorship_tracked`, `textbook_authorship_tracked_reflected`, `textbook_axioms_linked`, `textbook_axioms_linked_contrapositive`, `textbook_axioms_linked_reflected`, `textbook_bch_code`, `textbook_bch_code_reflected`, `textbook_beacon_period`, `textbook_beacon_period_reflected`, `textbook_bernstein_vazirani`, `textbook_bernstein_vazirani_reflected`, `textbook_bilinear_symmetry`, `textbook_bilinear_symmetry_reflected`, `textbook_bill_covered`, `textbook_bill_covered_reflected`, `textbook_billing_complete`, `textbook_billing_complete_reflected`, `textbook_binding_zero_hex_path`, `textbook_binding_zero_hex_path_reflected`, `textbook_bindings_bound`, `textbook_bindings_bound_reflected`, `textbook_bit_flip_purity`, `textbook_bit_flip_purity_reflected`, `textbook_blockchain_hash_links`, `textbook_blockchain_hash_links_reflected`, `textbook_blockchain_tamper_evident`, `textbook_blockchain_transfer_once`, `textbook_blockchain_transfer_once_contrapositive`, `textbook_blockchain_transfer_once_converse`, `textbook_blockchain_transfer_once_reflected`, `textbook_build_fresh`, `textbook_build_fresh_reflected`, `textbook_bulgarian_statement_words`, `textbook_bulgarian_statement_words_reflected`, `textbook_cannot_binds`, `textbook_cannot_binds_reflected`, `textbook_capacity_conserved`, `textbook_capacity_conserved_reflected`, `textbook_caps_removed`, `textbook_carry_release`, `textbook_carry_release_contrapositive`, `textbook_carry_release_converse`, `textbook_carry_release_reflected`, `textbook_catalogue_offers`, `textbook_catalogue_offers_reflected`, `textbook_catalogue_prices`, `textbook_catalogue_prices_reflected`, `textbook_cells_text`, `textbook_cells_text_reflected`, `textbook_cert_validity_bound`, `textbook_cert_validity_bound_reflected`, `textbook_chain_bits`, `textbook_chain_bits_reflected`, `textbook_chain_index_steps`, `textbook_chain_index_steps_reflected`, `textbook_chain_links_by_output`, `textbook_chain_links_by_output_reflected`, `textbook_chat_call_or_question`, `textbook_chat_call_or_question_reflected`, `textbook_cheap_gates`, `textbook_cheap_gates_reflected`, `textbook_check_three_states`, `textbook_check_three_states_contrapositive`, `textbook_check_three_states_reflected`, `textbook_checkout_amount_cents`, `textbook_checkout_amount_cents_reflected`, `textbook_cirq_exports`, `textbook_cirq_exports_reflected`, `textbook_cl_described`, `textbook_cl_described_reflected`, `textbook_claim_prove_involution`, `textbook_claim_prove_involution_contrapositive`, `textbook_claim_prove_involution_converse`, `textbook_claim_prove_involution_reflected`, `textbook_clay_bridge`, `textbook_clay_bridge_reflected`, `textbook_clay_conditions`, `textbook_clay_conditions_reflected`, `textbook_clay_register_width`, `textbook_clay_register_width_reflected`, `textbook_clock_clone_involution`, `textbook_clock_clone_involution_contrapositive`, `textbook_clock_clone_involution_converse`, `textbook_clock_clone_involution_reflected`, `textbook_cloudflare_cost_gate`, `textbook_cloudflare_cost_gate_reflected`, `textbook_codata_g_ppb`, `textbook_codata_g_ppb_reflected`, `textbook_code_folds`, `textbook_code_folds_contrapositive`, `textbook_code_folds_reflected`, `textbook_codes_locales`, `textbook_codes_locales_reflected`, `textbook_coil_green`, `textbook_coil_green_reflected`, `textbook_coin_lean_sot`, `textbook_coin_lean_sot_reflected`, `textbook_coins_coils_balanced`, `textbook_coins_coils_balanced_contrapositive`, `textbook_coins_coils_balanced_reflected`, `textbook_collision_solves_many`, `textbook_color_code_d5`, `textbook_color_code_d5_reflected`, `textbook_commit_green`, `textbook_commit_green_reflected`, `textbook_compete_knows`, `textbook_compete_knows_contrapositive`, `textbook_compete_knows_converse`, `textbook_compete_knows_reflected`, `textbook_concatenated_code`, `textbook_concatenated_code_reflected`, `textbook_context_balanced`, `textbook_context_balanced_contrapositive`, `textbook_context_balanced_converse`, `textbook_context_balanced_reflected`, `textbook_correction_by_majority`, `textbook_court_audits_repo`, `textbook_coverage_bounded`, `textbook_coverage_bounded_contrapositive`, `textbook_coverage_bounded_reflected`, `textbook_create_hue`, `textbook_cross_symmetric`, `textbook_cross_symmetric_reflected`, `textbook_css_one_source`, `textbook_css_one_source_reflected`, `textbook_cuboctahedron_faces`, `textbook_cuboctahedron_faces_reflected`, `textbook_cve_id_well_formed`, `textbook_cvss_bounded`, `textbook_cvss_bounded_reflected`, `textbook_dashboard_algorithm_combinations`, `textbook_dashboard_algorithm_combinations_reflected`, `textbook_dashboard_spaces`, `textbook_dashboard_spaces_reflected`, `textbook_dates_ordered`, `textbook_dates_ordered_contrapositive`, `textbook_dates_ordered_converse`, `textbook_dates_ordered_reflected`, `textbook_dead_removed`, `textbook_dead_removed_contrapositive`, `textbook_dead_removed_converse`, `textbook_dead_removed_reflected`, `textbook_decode_not_search`, `textbook_decode_not_search_reflected`, `textbook_decode_rows_tested`, `textbook_denier_identified`, `textbook_denier_identified_contrapositive`, `textbook_denier_identified_converse`, `textbook_denier_identified_reflected`, `textbook_deutsch_jozsa`, `textbook_deutsch_jozsa_reflected`, `textbook_difference_leads`, `textbook_difference_leads_contrapositive`, `textbook_difference_leads_reflected`, `textbook_digest_on_round_trip`, `textbook_digit_reflection`, `textbook_digit_reflection_reflected`, `textbook_discovery_requests`, `textbook_discovery_requests_reflected`, `textbook_div_zero`, `textbook_div_zero_reflected`, `textbook_dna_base4`, `textbook_dna_base4_reflected`, `textbook_doi_well_formed`, `textbook_double_entry`, `textbook_double_entry_contrapositive`, `textbook_double_entry_converse`, `textbook_double_entry_reflected`, `textbook_double_torus`, `textbook_double_torus_reflected`, `textbook_e2e_combos`, `textbook_e2e_combos_reflected`, `textbook_e2e_tree_dissent`, `textbook_eastin_knill`, `textbook_eastin_knill_reflected`, `textbook_echo_qubits_within_willow`, `textbook_ed25519_sizes`, `textbook_ed25519_sizes_reflected`, `textbook_edit_collides`, `textbook_edit_collides_reflected`, `textbook_editorial_posts`, `textbook_editorial_posts_contrapositive`, `textbook_editorial_posts_reflected`, `textbook_entropy_fusion`, `textbook_entropy_fusion_reflected`, `textbook_entry_canonical`, `textbook_entry_canonical_reflected`, `textbook_error_remedies`, `textbook_error_remedies_contrapositive`, `textbook_error_remedies_converse`, `textbook_error_remedies_reflected`, `textbook_eta_from_receipts`, `textbook_eta_from_receipts_contrapositive`, `textbook_eta_from_receipts_reflected`, `textbook_euler_fermat`, `textbook_euler_fermat_reflected`, `textbook_euler_totient`, `textbook_euler_totient_reflected`, `textbook_exploit_refuses_to_patch`, `textbook_exploit_refuses_to_patch_reflected`, `textbook_expressions_evaluate`, `textbook_expressions_evaluate_reflected`, `textbook_extend_inward`, `textbook_extend_inward_reflected`, `textbook_factor_parse_list`, `textbook_factorial`, `textbook_factorial_reflected`, `textbook_factors_divide`, `textbook_fallback_involution`, `textbook_fibonacci`, `textbook_fibonacci_reflected`, `textbook_fold_mirror`, `textbook_fold_mirror_contrapositive`, `textbook_fold_mirror_converse`, `textbook_fold_mirror_reflected`, `textbook_fold_pieces_under_bound`, `textbook_fold_slices`, `textbook_foreign_door_name`, `textbook_foreign_door_name_reflected`, `textbook_foreign_verdicts`, `textbook_foreign_verdicts_reflected`, `textbook_free_or_coil`, `textbook_free_or_coil_reflected`, `textbook_ftqc_t_counts`, `textbook_ftqc_t_counts_reflected`, `textbook_gauss_triangular`, `textbook_gauss_triangular_reflected`, `textbook_glagolitic_fifteen`, `textbook_glagolitic_fifteen_reflected`, `textbook_glagolitic_round_trip`, `textbook_glagolitic_round_trip_reflected`, `textbook_gltf_required_extensions`, `textbook_gltf_required_extensions_reflected`, `textbook_golay_code`, `textbook_golay_code_reflected`, `textbook_google_api_surfaces`, `textbook_google_api_surfaces_reflected`, `textbook_google_call_schema`, `textbook_google_call_schema_reflected`, `textbook_google_mcps`, `textbook_google_mcps_reflected`, `textbook_google_measured`, `textbook_google_measured_reflected`, `textbook_google_one_door`, `textbook_google_one_door_reflected`, `textbook_gottesman_knill`, `textbook_gravity_torus_sigma`, `textbook_gravity_torus_sigma_contrapositive`, `textbook_gravity_torus_sigma_converse`, `textbook_gravity_torus_sigma_reflected`, `textbook_grover_one_iteration`, `textbook_grover_one_iteration_reflected`, `textbook_grover_search`, `textbook_grover_search_reflected`, `textbook_h2_below_hartree_fock`, `textbook_h2_below_hartree_fock_reflected`, `textbook_hadamard_amplitudes`, `textbook_hadamard_amplitudes_reflected`, `textbook_hadamard_histogram`, `textbook_hadamard_histogram_reflected`, `textbook_hamming_code`, `textbook_hamming_code_reflected`, `textbook_handle_scales`, `textbook_handle_scales_reflected`, `textbook_harmonic_default`, `textbook_hash_bits`, `textbook_hash_bits_reflected`, `textbook_hex_presentations`, `textbook_hex_presentations_reflected`, `textbook_hexbit_gateway_ftl`, `textbook_hexbit_gateway_ftl_reflected`, `textbook_holevo`, `textbook_holevo_reflected`, `textbook_hook_steps_monotone`, `textbook_hook_workflows`, `textbook_hook_workflows_reflected`, `textbook_hue_shift`, `textbook_hue_shift_reflected`, `textbook_hue_steps`, `textbook_hue_steps_reflected`, `textbook_idle_priced_by_remaining`, `textbook_idle_priced_by_remaining_reflected`, `textbook_idle_scheduled_clears`, `textbook_idle_scheduled_clears_reflected`, `textbook_imagine_verdicts`, `textbook_imagine_verdicts_reflected`, `textbook_impossible_sent_to_leads`, `textbook_impossible_trapdoor`, `textbook_impossible_trapdoor_contrapositive`, `textbook_impossible_trapdoor_reflected`, `textbook_institution_bill`, `textbook_integers_first`, `textbook_integers_first_reflected`, `textbook_integrations_are_thirty_five`, `textbook_integrations_are_thirty_five_reflected`, `textbook_involution_decoder`, `textbook_involution_decoder_reflected`, `textbook_ising_fusion`, `textbook_ising_fusion_reflected`, `textbook_iso_22739_hash_function`, `textbook_iso_22739_hash_function_reflected`, `textbook_iso_22739_orphan_blocks`, `textbook_iso_22739_orphan_blocks_reflected`, `textbook_iso_22739_terms_read`, `textbook_iso_22739_terms_read_contrapositive`, `textbook_iso_22739_terms_read_reflected`, `textbook_iso_22739_wallet`, `textbook_iso_22739_wallet_reflected`, `textbook_iso_classify`, `textbook_iso_classify_reflected`, `textbook_iso_rows_verified`, `textbook_iso_rows_verified_reflected`, `textbook_kwh_joules`, `textbook_kwh_joules_reflected`, `textbook_ldpc_code`, `textbook_ldpc_code_reflected`, `textbook_lead_cells`, `textbook_lead_cells_reflected`, `textbook_leads_addressed`, `textbook_leads_addressed_reflected`, `textbook_leads_by_status`, `textbook_leads_by_status_reflected`, `textbook_leads_consistent`, `textbook_leads_consistent_reflected`, `textbook_leaks_redacted`, `textbook_leaks_redacted_reflected`, `textbook_lean_served_whole`, `textbook_lean_served_whole_reflected`, `textbook_legal_plan_calls`, `textbook_legal_plan_calls_reflected`, `textbook_licence_chain`, `textbook_licence_chain_reflected`, `textbook_lie_collides`, `textbook_lie_collides_reflected`, `textbook_literal_in_registry`, `textbook_literal_in_registry_reflected`, `textbook_long_action_queued`, `textbook_long_action_queued_contrapositive`, `textbook_long_action_queued_converse`, `textbook_long_action_queued_reflected`, `textbook_machine_allow_list`, `textbook_machine_allow_list_contrapositive`, `textbook_machine_allow_list_converse`, `textbook_machine_allow_list_reflected`, `textbook_magic_constant`, `textbook_magic_constant_reflected`, `textbook_majority_of_three`, `textbook_margin_makes_price`, `textbook_margin_makes_price_contrapositive`, `textbook_margin_makes_price_converse`, `textbook_margin_makes_price_reflected`, `textbook_market_iso_4217`, `textbook_market_iso_4217_reflected`, `textbook_mcp_directories`, `textbook_mcp_directories_reflected`, `textbook_mcp_install_rows`, `textbook_mcp_search_limit`, `textbook_mcp_search_limit_reflected`, `textbook_mcp_tools_by_toolbox`, `textbook_mcp_tools_by_toolbox_reflected`, `textbook_memo_identity`, `textbook_memo_identity_reflected`, `textbook_mentions_by_source`, `textbook_mentions_by_source_reflected`, `textbook_mind_sigma`, `textbook_mind_sigma_reflected`, `textbook_mixed_radix`, `textbook_mixed_radix_reflected`, `textbook_ml_dsa_fips_204`, `textbook_ml_dsa_fips_204_contrapositive`, `textbook_ml_dsa_fips_204_reflected`, `textbook_mongo_find_filter`, `textbook_mongo_find_filter_reflected`, `textbook_mongo_update_inc`, `textbook_mongo_update_inc_reflected`, `textbook_monotonic_tick`, `textbook_monotonic_tick_contrapositive`, `textbook_monotonic_tick_converse`, `textbook_monotonic_tick_reflected`, `textbook_namespace_narrows`, `textbook_neighbour_step`, `textbook_neighbour_step_reflected`, `textbook_new_doors_proven`, `textbook_new_doors_proven_contrapositive`, `textbook_new_doors_proven_converse`, `textbook_new_doors_proven_reflected`, `textbook_news_adapters`, `textbook_news_adapters_reflected`, `textbook_news_problems`, `textbook_news_problems_reflected`, `textbook_next_waves_ordered`, `textbook_next_waves_ordered_reflected`, `textbook_no_cloning`, `textbook_no_cloning_reflected`, `textbook_novelty_claimed`, `textbook_novelty_claimed_reflected`, `textbook_now_within_validity`, `textbook_now_within_validity_reflected`, `textbook_number_operator`, `textbook_number_operator_reflected`, `textbook_observed_errors`, `textbook_observed_errors_contrapositive`, `textbook_observed_errors_reflected`, `textbook_one_holder`, `textbook_one_holder_contrapositive`, `textbook_one_holder_converse`, `textbook_one_holder_reflected`, `textbook_only_the_proven_is_admitted`, `textbook_only_the_proven_is_admitted_reflected`, `textbook_orcid_digits`, `textbook_orcid_digits_reflected`, `textbook_order_finding`, `textbook_order_finding_reflected`, `textbook_own_keys_only`, `textbook_particles_classes`, `textbook_particles_classes_reflected`, `textbook_pascal_rule`, `textbook_pascal_rule_reflected`, `textbook_patent_apis_partition`, `textbook_patent_apis_partition_reflected`, `textbook_patent_dates_ordered`, `textbook_patent_number_well_formed`, `textbook_patent_number_well_formed_reflected`, `textbook_patent_term_twenty_years`, `textbook_patent_term_twenty_years_contrapositive`, `textbook_patent_term_twenty_years_converse`, `textbook_patent_term_twenty_years_reflected`, `textbook_payload_operations`, `textbook_payload_operations_reflected`, `textbook_pbkdf2_blocks`, `textbook_pbkdf2_blocks_reflected`, `textbook_peg_is_fixed`, `textbook_peg_is_fixed_reflected`, `textbook_penalty_antimatter_annihilates`, `textbook_penalty_antimatter_annihilates_reflected`, `textbook_penalty_balanced`, `textbook_penalty_balanced_contrapositive`, `textbook_penalty_balanced_reflected`, `textbook_penalty_clear_involution`, `textbook_penalty_clear_involution_reflected`, `textbook_penalty_conserved`, `textbook_penalty_conserved_reflected`, `textbook_penalty_free_under_budget`, `textbook_penalty_free_under_budget_reflected`, `textbook_penalty_harmonic`, `textbook_penalty_harmonic_contrapositive`, `textbook_penalty_harmonic_converse`, `textbook_penalty_harmonic_reflected`, `textbook_penalty_learned_prevents`, `textbook_penalty_learned_prevents_reflected`, `textbook_penalty_no_cliff`, `textbook_penalty_no_punishment`, `textbook_penalty_no_punishment_reflected`, `textbook_penalty_once`, `textbook_penalty_once_reflected`, `textbook_penalty_proportional`, `textbook_penalty_proportional_reflected`, `textbook_penalty_time_burned`, `textbook_penalty_time_heat_monotone`, `textbook_penalty_tokens_bound`, `textbook_penalty_visibility_harmonic`, `textbook_penalty_visibility_harmonic_reflected`, `textbook_phase_bits`, `textbook_phase_estimation`, `textbook_phase_estimation_reflected`, `textbook_phase_three_bits`, `textbook_phase_three_bits_reflected`, `textbook_physical_evidence`, `textbook_physical_evidence_reflected`, `textbook_plugin_combinations`, `textbook_plugin_combinations_reflected`, `textbook_plugins_by_capability`, `textbook_postings_parity`, `textbook_postings_parity_reflected`, `textbook_power_of_two`, `textbook_power_of_two_reflected`, `textbook_pqc_standards_three`, `textbook_pqc_standards_three_reflected`, `textbook_precommitment_is_sha512`, `textbook_precommitment_is_sha512_reflected`, `textbook_prices_are_variants_times_currencies`, `textbook_prices_are_variants_times_currencies_reflected`, `textbook_prizes_computable`, `textbook_prizes_computable_reflected`, `textbook_processor_cells`, `textbook_processor_cells_reflected`, `textbook_programs_partition`, `textbook_programs_partition_contrapositive`, `textbook_programs_partition_converse`, `textbook_programs_partition_reflected`, `textbook_qaoa_params`, `textbook_qaoa_params_reflected`, `textbook_qaoa_random_cut`, `textbook_qaoa_random_cut_reflected`, `textbook_qft_three_amplitudes`, `textbook_qft_three_amplitudes_reflected`, `textbook_queneau_compositions`, `textbook_queneau_compositions_reflected`, `textbook_questions_matched`, `textbook_questions_matched_reflected`, `textbook_raid_bit_zero_verify`, `textbook_raid_bit_zero_verify_contrapositive`, `textbook_raid_bit_zero_verify_converse`, `textbook_raid_bit_zero_verify_reflected`, `textbook_raid_no_missing_store`, `textbook_raid_no_missing_store_contrapositive`, `textbook_raid_no_missing_store_reflected`, `textbook_rbac_options`, `textbook_rbac_options_reflected`, `textbook_readiness_judged`, `textbook_readiness_judged_reflected`, `textbook_receipt_binds_sha256`, `textbook_receipt_binds_sha256_reflected`, `textbook_receipts_partitioned`, `textbook_receipts_partitioned_reflected`, `textbook_redact_before_publish`, `textbook_redact_before_publish_reflected`, `textbook_reed_muller`, `textbook_reed_muller_reflected`, `textbook_reed_solomon_mds`, `textbook_reed_solomon_mds_reflected`, `textbook_referer_binds_not_entropy`, `textbook_referer_binds_not_entropy_reflected`, `textbook_reflect_widths`, `textbook_reflect_widths_contrapositive`, `textbook_reflect_widths_reflected`, `textbook_reflection_by_shape`, `textbook_reflection_sums_to_ten`, `textbook_reflection_sums_to_ten_reflected`, `textbook_refuse_is_refuse`, `textbook_register_held`, `textbook_register_held_contrapositive`, `textbook_register_held_reflected`, `textbook_registry_words_searched`, `textbook_relation_rsa`, `textbook_repair_kernel_top`, `textbook_repair_kernel_top_reflected`, `textbook_repair_live_sla`, `textbook_repair_live_sla_contrapositive`, `textbook_repair_live_sla_reflected`, `textbook_repair_partitions`, `textbook_repair_partitions_reflected`, `textbook_repetition_code_tenth`, `textbook_repetition_code_tenth_reflected`, `textbook_repositories_by_language`, `textbook_repositories_by_language_reflected`, `textbook_repository_watch_leads`, `textbook_repository_watch_leads_reflected`, `textbook_rest_rbac`, `textbook_rest_rbac_reflected`, `textbook_retry_supersedes`, `textbook_retry_supersedes_reflected`, `textbook_roadmap_decades`, `textbook_roadmap_decades_reflected`, `textbook_roadmap_milestone_three`, `textbook_roadmap_milestone_three_reflected`, `textbook_rosetta_conventions`, `textbook_route_or_lead`, `textbook_route_or_lead_reflected`, `textbook_route_waves`, `textbook_route_waves_reflected`, `textbook_royalty_conserved`, `textbook_royalty_conserved_contrapositive`, `textbook_royalty_conserved_converse`, `textbook_royalty_conserved_reflected`, `textbook_royalty_fractal`, `textbook_rsa_beyond_bound`, `textbook_runnable_leads`, `textbook_runnable_leads_reflected`, `textbook_scan_links`, `textbook_scan_links_reflected`, `textbook_scan_stream`, `textbook_scan_stream_reflected`, `textbook_seal_and_content_decided`, `textbook_seal_and_content_decided_reflected`, `textbook_search_proven`, `textbook_search_proven_contrapositive`, `textbook_search_proven_reflected`, `textbook_search_resumes`, `textbook_search_resumes_reflected`, `textbook_security_perspectives`, `textbook_security_perspectives_reflected`, `textbook_session_partition`, `textbook_session_partition_reflected`, `textbook_sha256_fips_180_4`, `textbook_sha256_fips_180_4_reflected`, `textbook_sha256_is_64`, `textbook_sha256_is_64_reflected`, `textbook_sha3_fips_202`, `textbook_sha3_fips_202_reflected`, `textbook_shards_cover`, `textbook_shards_disjoint`, `textbook_shared_verbs`, `textbook_shared_verbs_reflected`, `textbook_shor_fifteen_order`, `textbook_shor_narrowed_cells`, `textbook_shor_narrowed_cells_reflected`, `textbook_shor_nine_code`, `textbook_shor_reduction`, `textbook_shor_reduction_reflected`, `textbook_shor_sigma_root`, `textbook_shor_sigma_root_reflected`, `textbook_sigma_involution`, `textbook_sigma_involution_reflected`, `textbook_signature_over_digest`, `textbook_signature_over_digest_reflected`, `textbook_simon`, `textbook_simon_reflected`, `textbook_sitemap_leads`, `textbook_sitemap_leads_reflected`, `textbook_size_nonnegative`, `textbook_size_ratio_bound`, `textbook_skills_complete`, `textbook_skills_complete_contrapositive`, `textbook_skills_complete_converse`, `textbook_skills_complete_reflected`, `textbook_software_cirq_implemented`, `textbook_software_cirq_implemented_reflected`, `textbook_solovay_kitaev`, `textbook_solovay_kitaev_reflected`, `textbook_stale_receipt_refuses_deploy`, `textbook_standards_sliced`, `textbook_standards_sliced_reflected`, `textbook_statements_one_topic`, `textbook_statements_one_topic_reflected`, `textbook_steane`, `textbook_steane_css`, `textbook_steane_reflected`, `textbook_step_cache_sound`, `textbook_step_cache_sound_reflected`, `textbook_stream_filter`, `textbook_stream_filter_reflected`, `textbook_stream_no_silence`, `textbook_stream_no_silence_contrapositive`, `textbook_stream_no_silence_reflected`, `textbook_surface_distance_ladder`, `textbook_surface_distance_ladder_reflected`, `textbook_sycamore_couplers`, `textbook_tamper_detected`, `textbook_tamper_detected_reflected`, `textbook_tamper_one_nibble`, `textbook_tamper_one_nibble_reflected`, `textbook_teamwork_navigation`, `textbook_teamwork_navigation_reflected`, `textbook_teleport_three_qubits`, `textbook_textbook_categories`, `textbook_textbook_categories_contrapositive`, `textbook_textbook_categories_reflected`, `textbook_textbooks_partition`, `textbook_textbooks_partition_reflected`, `textbook_thermal_time_sigma`, `textbook_thermal_time_sigma_contrapositive`, `textbook_thermal_time_sigma_converse`, `textbook_thermal_time_sigma_reflected`, `textbook_thousand_bit_three_divides`, `textbook_thousand_bit_width`, `textbook_thousand_bit_width_reflected`, `textbook_tools_listed`, `textbook_tools_listed_reflected`, `textbook_toric_torus_code`, `textbook_toric_torus_code_reflected`, `textbook_total_at_least_page`, `textbook_translate_phrases`, `textbook_translate_phrases_reflected`, `textbook_tree_size_positive`, `textbook_trotter`, `textbook_trotter_reflected`, `textbook_tsirelson`, `textbook_tsirelson_reflected`, `textbook_tuning_ratio`, `textbook_two_pow_odd_mod_three`, `textbook_two_pow_odd_mod_three_reflected`, `textbook_ui_deterministic`, `textbook_ui_deterministic_reflected`, `textbook_unlimited_qubits`, `textbook_unlimited_qubits_reflected`, `textbook_url_combinations`, `textbook_url_combinations_reflected`, `textbook_use_completes`, `textbook_uuid_core`, `textbook_uuid_core_reflected`, `textbook_uuid_is_36`, `textbook_uuid_is_36_reflected`, `textbook_uuid_schemas`, `textbook_uuid_schemas_reflected`, `textbook_uuid_time_space`, `textbook_uuid_time_space_reflected`, `textbook_validation_helpers`, `textbook_validation_helpers_reflected`, `textbook_vocabulary_measured`, `textbook_vocabulary_measured_reflected`, `textbook_vqe`, `textbook_wave_requests_by_lead`, `textbook_wave_requests_by_lead_reflected`, `textbook_webhook_tolerance`, `textbook_webhook_tolerance_reflected`, `textbook_willow_connectivity`, `textbook_willow_connectivity_reflected`, `textbook_willow_distance_seven`, `textbook_willow_distance_seven_reflected`, `textbook_willow_holds_codes`, `textbook_willow_holds_codes_reflected`, `textbook_witness_books_nothing`, `textbook_witness_books_nothing_contrapositive`, `textbook_witness_books_nothing_reflected`, `textbook_witness_clock_move`, `textbook_witness_clock_move_reflected`, `textbook_witness_gates_decode`, `textbook_witness_move_computed`, `textbook_witness_move_computed_reflected`, `textbook_witness_states`, `textbook_witness_states_contrapositive`, `textbook_witness_states_converse`, `textbook_witness_states_reflected`, `textbook_workspace_coverage`, `textbook_workspace_coverage_reflected`, `textbook_workspace_docs_round_trip`, `textbook_workspace_docs_round_trip_reflected`, `textbook_workspace_drive`, `textbook_workspace_drive_reflected`, `textbook_workspace_round_trip`, `textbook_workspace_round_trip_reflected`, `textbook_workspace_sets`, `textbook_workspace_sets_reflected`, `textbook_x25519_sizes`, `textbook_x25519_sizes_reflected`, `textbook_xeb`, `textbook_xeb_contrapositive`, `textbook_xeb_converse`, `textbook_xeb_reflected` |
 | `Qpu.General.Thousand` | `Thousand.meaning_sound`, `Thousand.reflect_add`, `Thousand.reflect_reflect`, `Thousand.reflect_strict_pos` |
@@ -3128,11 +3128,11 @@ The author claims authorship of all 1700 theorems the kernel holds, across 75 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 922 are open, by the door that serves them; and the precedence of 0 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 929 are open, by the door that serves them; and the precedence of 1 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
-| — | 12 | 0 | 51 |
+| — | 12 | 0 | 58 |
 | `algorithm` | 0 | 0 | 1 |
 | `apis` | 0 | 1 | 1 |
 | `audit` | 0 | 4 | 125 |

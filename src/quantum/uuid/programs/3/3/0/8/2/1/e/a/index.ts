@@ -58,7 +58,10 @@ export const planMachine = (r: MachineRequest, decide: Decide) => {
   // decides the same rules strictly: a rule unknown here is deferred to it, one violated here refuses at once; dispatch runs no hook
   const deferred = (a.workflow === 'pre-commit' || a.id === 'push') && decision && !decision.allowed && decision.violated.length === 0
   if (decision && !decision.allowed && !deferred) return { ...refuse('collision', `the ${a.workflow} rules refuse it: ${decision.says}`, { action: a.id, violated: decision.violated, unknown: decision.unknown }), decision }
-  return { allowed: true as const, action: a.id, kind: a.kind, command: { cmd: a.cmd, args: a.needs === 'branch' ? [...a.args, r.branch!] : [...a.args, ...param, ...(a.needs === 'message' && paths ? paths : [])] }, input: a.needs === 'message' ? r.message : a.needs === 'patch' ? r.patch : null, worktree, decision, deferred: deferred ? decision!.unknown : [], says: a.says, theorems: ['textbook_machine_allow_list'] }
+  // a merge of the base into a branch whose earlier commits the base already holds squashed meets the same lines twice: the generated
+  // files regenerated on each side and the branch's own changes; a hunk both changed resolves to the branch (-X ours), the rest of the
+  // base comes in whole, and the generators rewrite every generated file when the merge is committed
+  return { allowed: true as const, action: a.id, kind: a.kind, command: { cmd: a.cmd, args: a.needs === 'branch' ? [...a.args, ...(a.id === 'merge' ? ['-X', 'ours'] : []), r.branch!] : [...a.args, ...param, ...(a.needs === 'message' && paths ? paths : [])] }, input: a.needs === 'message' ? r.message : a.needs === 'patch' ? r.patch : null, worktree, decision, deferred: deferred ? decision!.unknown : [], says: a.says, theorems: ['textbook_machine_allow_list'] }
 }
 
 export type MachineRun = { action: string; command: { cmd: string; args: readonly string[] }; status: number | null; stdout: string; stderr: string; ms: number; root: string; home?: string }

@@ -429,7 +429,7 @@ const countQubits = (width: number) => {
 }
 
 /** A hex digit's vortex seed and the trinity that seed belongs to. 0 sits with 3, 6, 9. a–f reduce by 9, so the sixteen hex symbols fill the three trinities. */
-const hexTrinity = (digit: number) => {
+export const hexTrinity = (digit: number) => {
   const seed = digit === 0 ? 0 : digit % 9 || 9
   const trinity = seed === 0 || seed % 3 === 0 ? [3, 6, 9] as const : ([7, 4, 1] as readonly number[]).includes(seed) ? [7, 4, 1] as const : [2, 5, 8] as const
   return { seed, trinity }

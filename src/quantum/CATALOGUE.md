@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1700 |
+| products | 1701 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1700 products, 2 under a declared claim context and 1698 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1701 products, 2 under a declared claim context and 1699 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -6214,6 +6214,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 2 - (2 - 1) = 1 ∧ 2 - 1 = 1 ∧ 1 - (1 - 0) = 0 ∧ 1 - (1 - 1) = 1 ∧ 2 * 2 = 4 ∧ 1 + 1 = 2
+```
+
+### `hex_trinities_cover`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+{d ∈ Finset.range 16 | (if d = 0 then 0 else if d % 9 = 0 then 9 else d % 9) % 3 = 0}.card = 6 ∧
+  {d ∈ Finset.range 16 | (if d = 0 then 0 else if d % 9 = 0 then 9 else d % 9) ∈ [7, 4, 1]}.card = 5 ∧
+    {d ∈ Finset.range 16 | (if d = 0 then 0 else if d % 9 = 0 then 9 else d % 9) ∈ [2, 5, 8]}.card = 5 ∧
+      (Finset.range 16).card = 6 + 5 + 5
 ```
 
 ### `key_trinity`

@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { NEXT_STEPS } from './index.ts'
+import { NEXT_STEPS, planMachine } from './index.ts'
 
 const DIR = '.github/workflows'
 const workflows = Object.fromEntries(readdirSync(DIR).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(`${DIR}/${f}`, 'utf8')]))
@@ -93,4 +93,10 @@ test('every step a mode skips is run by a pipeline, so a run that skips it leave
   assert.ok(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, flows).includes('cron.yml'))
   // a next run with the flag that skips a step does not cover it
   assert.deepEqual(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, { 'x.yml': 'run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast' }), [])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last. */
+test('a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last', () => {
+  const p = planMachine({ action: 'merge', branch: 'FETCH_HEAD' }, () => ({ allowed: true, says: '', violated: [], unknown: [] }))
+  assert.deepEqual(p.allowed && p.command.args.slice(-3), ['-X', 'ours', 'FETCH_HEAD'])
 })
