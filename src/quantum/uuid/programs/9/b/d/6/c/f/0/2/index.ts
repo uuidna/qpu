@@ -24,6 +24,7 @@ export const GAPS = [
   {"key":"CirqBridge.shift_phase","module":"Qpu.Processing.CirqBridge","parts":[{"statement":"Complex.exp (↑(Real.pi * (θ / Real.pi) * s) * Complex.I) = Complex.exp (↑(θ * s) * Complex.I)","undecided":true}]},
   {"key":"Coil.periodic","module":"Qpu.Communication.Coil","parts":[{"own":["Coil.flux","PhysicalConstant.hNum"],"statement":"(Coil.flux M I + k * (PhysicalConstant.hNum * 10 ^ 10)) % (PhysicalConstant.hNum * 10 ^ 10) =   Coil.flux M I % (PhysicalConstant.hNum * 10 ^ 10)"}]},
   {"key":"Coupler.off","module":"Qpu.Processing.QuantumProcessor.Coupler","parts":[{"library":["Nat.eq_sub_of_add_eq'"],"statement":"g₁ * g₂ - g₁₂ * Δ = 0"}]},
+  {"key":"Cryostat.not_cold_at_room","module":"Qpu.Processing.QuantumComputer.Cryostat","parts":[{"own":["Cryostat.coldEnough"],"statement":"¬Cryostat.coldEnough f T 1"}]},
   {"key":"Cryostat.qubit_cold_below","module":"Qpu.Processing.QuantumComputer.Cryostat","parts":[{"own":["Cryostat.coldEnough"],"statement":"Cryostat.coldEnough f T 19"}]},
   {"key":"Cryostat.temperature_is_intensive","module":"Qpu.Processing.QuantumComputer.Cryostat","parts":[{"library":["List.eq_of_mem_replicate"],"statement":"x = T"}]},
   {"key":"FermionBridge.anticommutator_expand","module":"Qpu.Processing.FermionBridge","parts":[{"decided":"grind","statement":"(u + v) * (u - v) + (u - v) * (u + v) = u * u + u * u - (v * v + v * v)"}]},

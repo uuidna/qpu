@@ -53,7 +53,7 @@ void test('neighbours reflect and test each other in games and competitions onli
   assert.equal(one.reflect.pairs, 3)
   assert.equal(one.competitions, audit.competitions)
   assert.ok(one.games.every((game) => game.onlineUrl && game.holds))
-  assert.ok(one.games.every((game) => game.tests.every((row) => row.solution.ftl && row.solution.gateway === 2 && row.solution.walked === false && row.solution.holds)))
+  assert.ok(one.games.every((game) => game.tests.every((row) => row.solution.register && row.solution.gateway === 2 && row.solution.walked === false && row.solution.holds)))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: programs tree: every folder has index.*; neighbours reflect and compete online. */

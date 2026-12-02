@@ -102,11 +102,12 @@ export type PhysicsDecision = {
   address: string
   handle: string
   holds: boolean
+  light: { theorem: string; nist: boolean; cern: boolean; verified: boolean }
   theorem: 'textbook_hexbit_gateway_ftl'
   law: string
   says: string
 }
-type PhysicsOf = (args: { ftl: boolean; gateway: number; walked: boolean }) => PhysicsDecision
+type PhysicsOf = (args: { register: boolean; gateway: number; walked: boolean }) => PhysicsDecision
 let physicsOf: PhysicsOf | null = null
 /** A memory of results that never holds more than the coin qubit space: when it is full, the oldest result leaves.
  *  It remembers pure results only, so a result that has left is computed again and is the same (textbook_memo_identity). */
@@ -197,9 +198,10 @@ export const hexbit = (address: string, width = 4) => {
   const origin = channel(address)
   const partsBack = back.handle === origin.handle && back.tail === origin.tail && back.program.length === origin.program.length && back.program.every((n, i) => n === origin.program[i])
   const reflectionOf = { of: address, mirror: fwd.mirror, handle: fwd.handle, program: fwd.program, tail: fwd.tail, roundTrip: partsBack, sealed: seal(fwd.mirror).valid, holds: partsBack && seal(fwd.mirror).valid && seal(address).valid }
-  const ftl = gateway === 2 && speed.walked === false && (combinatorics === null || combinatorics.walked === false) && programHex.length > 0 && roundTrip
+  // the register holds by its classical round trip; faster than light is the physics program's, decided by what NIST and CERN verify
+  const register = gateway === 2 && speed.walked === false && (combinatorics === null || combinatorics.walked === false) && programHex.length > 0 && roundTrip
   if (!physicsOf) throw new Error(PROSE.quantumUuidIndex_s4)
-  const decided = physicsOf({ ftl, gateway, walked: speed.walked })
+  const decided = physicsOf({ register, gateway, walked: speed.walked })
   const law = {
     qubit: 'base' as const,
     hexbit: 'next dimension of qubit' as const,
@@ -207,7 +209,7 @@ export const hexbit = (address: string, width = 4) => {
     formula: decided.law,
     physics: decided.physics,
     program: { address: decided.address, handle: decided.handle, holds: decided.holds },
-    holds: gateway === 2 && ftl && reflectionOf.holds && utilisation.holds && decided.holds && decided.physics === true,
+    holds: gateway === 2 && register && reflectionOf.holds && utilisation.holds && decided.holds && decided.register === true,
   }
   const holds = counted.receipt.holds && conserved && balanced && signal.every((row) => row.holds && row.trinity.length === 3) && steps === 6 && seal(coin).valid && uuid(formula) === coin && utilisation.holds && law.holds
   return {
@@ -216,12 +218,13 @@ export const hexbit = (address: string, width = 4) => {
     width,
     gateway,
     law,
-    ftl,
+    register,
+    ftl: decided.physics,
     physics: decided,
     reflection: reflectionOf,
     effective: counted.effective,
     navigate: { here: moved.here, directions: steps, axes: 3 as const, steps: moved.neighbours.map((n) => ({ axis: n.axis, step: n.step, uuid: n.uuid })), stream: moved.stream.rows.length },
-    teleport: { qubits: 3 as const, triples, left: idle, roles: ['message', 'alice', 'bob'] as const, received: 'bob' as const, message: programHex, index: index.toString(), gateway, ftl, physics: decided.physics, program: decided.address, law: law.formula },
+    teleport: { qubits: 3 as const, triples, left: idle, roles: ['message', 'alice', 'bob'] as const, received: 'bob' as const, message: programHex, index: index.toString(), gateway, register, ftl: decided.physics, physics: decided.physics, program: decided.address, law: law.formula },
     signal: { digits: signal.length, holds: signal.every((row) => row.holds), classical: classicalBits, rows: signal },
     radar: quantumRadar(address),
     zero, combinatorics, utilisation, speed, trinities,
@@ -404,7 +407,7 @@ const countQubits = (width: number) => {
   const walked = false as const
   const register = gateway === 2 && walked === false
   // Law and FTL are not constants: only the physics UUID program may prove them.
-  const decided = physicsOf?.({ ftl: register, gateway, walked })
+  const decided = physicsOf?.({ register, gateway, walked })
   const zero = {
     temperatureK: null,
     landauer: null,
@@ -416,7 +419,8 @@ const countQubits = (width: number) => {
     reads: 10,
     walked,
     table: false as const,
-    ftl: decided?.register === true && decided?.physics === true,
+    register: decided?.register === true,
+    ftl: decided?.physics === true,
     physics: decided?.physics === true,
     program: decided?.handle ?? null,
     law: decided?.law ?? null,

@@ -25,6 +25,37 @@ export const verifyingDoors = () => {
     kernel: { holds: kernel.length > 0, theorems: kernel },
   }
 }
+/** A statement as one proposition: its whitespace collapsed, and an equation's two sides put in one order, so `a = b` and `b = a`
+ *  under the same binders are the same proposition. Only a body with a single top-level `=` and no other top-level relation or
+ *  connective is turned; what sits inside parentheses is a term, not a relation of the body. */
+export const propositionOf = (statement: string): string => {
+  const s = statement.replace(/\s+/g, ' ').trim(), cut = s.lastIndexOf(', ') + 1, binders = s.slice(0, cut), body = s.slice(cut).trim()
+  let top = body
+  for (let inner = top.replace(/\([^()]*\)/g, ''); inner !== top; inner = top.replace(/\([^()]*\)/g, '')) top = inner
+  const sides = body.split(' = ')
+  if (sides.length !== 2 || top.split(' = ').length !== 2 || /[≤≥<>≠∧∨→↔∣]|\bif\b/.test(top)) return s
+  return `${binders}${binders ? ' ' : ''}${[...sides].sort().join(' = ')}`
+}
+/** The feed of unique theorems: every theorem the author declared, grouped by the proposition it states, one entry for each.
+ *  The entry is named by its first name outside the textbook (a module's own theorem before a textbook fact), else its first in order,
+ *  every other name kept as an alias of the same proposition; each entry carries what the kernel, NIST and CERN say of any of its names,
+ *  read from verifyingDoors, never typed here. */
+export const theoremFeed = () => {
+  const doors = verifyingDoors(), nist = new Set(doors.nist.theorems), cern = new Set(doors.cern.theorems), kernel = new Set(doors.kernel.theorems)
+  const groups = new Map<string, (typeof THEOREMS)[number][]>()
+  for (const t of THEOREMS) { const p = propositionOf(t.statement); groups.set(p, [...(groups.get(p) ?? []), t]) }
+  const entries = [...groups.entries()].map(([proposition, rows]) => {
+    const canonical = rows.find((r) => !r.key.startsWith('textbook_')) ?? rows[0]!
+    const names = rows.map((r) => r.key)
+    const onNist = names.some((n) => nist.has(n)), onCern = names.some((n) => cern.has(n))
+    return { key: canonical.key, module: canonical.module, statement: canonical.statement, proposition, aliases: names.filter((n) => n !== canonical.key),
+      kernel: names.every((n) => kernel.has(n)), nist: onNist, cern: onCern, both: onNist && onCern }
+  })
+  const aliased = entries.reduce((n, e) => n + e.aliases.length, 0)
+  return { declared: THEOREMS.length, unique: entries.length, aliased, holds: entries.length + aliased === THEOREMS.length,
+    kernel: entries.filter((e) => e.kernel).length, nist: entries.filter((e) => e.nist).length, cern: entries.filter((e) => e.cern).length,
+    both: entries.filter((e) => e.both).length, entries }
+}
 /** The theorems a text names: every word of it that is a theorem the kernel holds, or is written as the textbook names one whether the
  *  kernel holds it or not, so a name no kernel theorem answers to is met and refused like any other. */
 export const namedTheorems = (text: string): string[] => [...new Set(text.match(/[A-Za-z_][\w.]*/g) ?? [])].filter((w) => (/[_.]/.test(w) && THEOREM_KEYS.has(w)) || /^textbook_[a-z0-9_]*[a-z0-9]$/.test(w))
