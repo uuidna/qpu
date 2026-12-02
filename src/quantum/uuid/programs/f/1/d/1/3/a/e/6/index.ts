@@ -351,7 +351,7 @@ export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.
 }
 /** The standard whose process every gate runs, with the theorem that witnesses it. */
 const ISO_QUALITY = ISO_STANDARDS.find((s) => s.reference === ISO.iso9001)!
-/** Each rule that is not an ISO quantum gate itself: a theorem the kernel does not accept, a standard the register does not hold, no prose,
+/** Each rule that is not an ISO quality gate itself: a theorem the kernel does not accept, a standard the register does not hold, no prose,
  *  or nothing that repairs or teaches what it refuses. */
 export const gateTheGates = (): string[] => {
   const kernel = new Set(THEOREMS.map((t) => t.key)), register = new Set(ISO_STANDARDS.map((s) => s.reference))

@@ -132,8 +132,8 @@ test('every reading a device recorded is in its receipt, each number a measureme
   assert.ok(!o.some((x) => /\b(?!a{64})[0-9a-f]{2}(:[0-9a-f]{2}){5}\b/.test(x.observed)), 'no MAC address is recorded as it is')
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: every gate is an ISO quantum gate itself, decided by a kernel theorem, auditing a registered standard, and repairing or teaching what it refuses. */
-test('every gate is an ISO quantum gate itself, decided by a kernel theorem, auditing a registered standard, and repairing or teaching what it refuses', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every gate is an ISO quality gate itself, decided by a kernel theorem, auditing a registered standard, and repairing or teaching what it refuses. */
+test('every gate is an ISO quality gate itself, decided by a kernel theorem, auditing a registered standard, and repairing or teaching what it refuses', () => {
   assert.deepEqual(gateTheGates(), [])
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
   assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
