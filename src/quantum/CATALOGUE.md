@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1694 |
+| products | 1698 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1694 products, 2 under a declared claim context and 1692 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1698 products, 2 under a declared claim context and 1696 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -13513,6 +13513,61 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 (∀ r < 8, QuantumEntanglement.ghz r ≠ 0 ↔ r = 0 ∨ r = 7) ∧
   (QuantumEntanglement.ghz 0).normSq = (QuantumEntanglement.ghz 7).normSq
+```
+
+## Qpu.Physics.Teleportation
+
+### `Teleportation.decomposition`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ) (i j k : Fin 2),
+  (![a, b] i * if j = k then 1 else 0) =
+    1 / 2 *
+      ∑ m,
+        ![![![1, 0], ![0, 1]], ![![0, 1], ![1, 0]], ![![1, 0], ![0, -1]], ![![0, 1], ![-1, 0]]] m i j *
+          ![![a, b], ![b, a], ![a, -b], ![-b, a]] m k
+```
+
+### `Teleportation.no_signalling_without_bits`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ),
+  a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+    (1 / 4) •
+        ∑ k,
+          Matrix.vecMulVec (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)
+            (star (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)) =
+      (1 / 2) • 1
+```
+
+### `Teleportation.outcome_probability`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ),
+  a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+    ∀ (m : Fin 4),
+      1 / 4 *
+          ∑ k,
+            ![![a, b], ![b, a], ![a, -b], ![-b, a]] m k *
+              (starRingEnd ℂ) (![![a, b], ![b, a], ![a, -b], ![-b, a]] m k) =
+        1 / 4
+```
+
+### `Teleportation.recovery`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ) (m : Fin 4),
+  (![1, !![0, 1; 1, 0], !![1, 0; 0, -1], !![1, 0; 0, -1] * !![0, 1; 1, 0]] m).mulVec
+      (![![a, b], ![b, a], ![a, -b], ![-b, a]] m) =
+    ![a, b]
 ```
 
 ## Qpu.Processing.Annealing
