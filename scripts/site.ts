@@ -3,6 +3,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
+import { ISO_CLAUSES, ISO_GROUPS } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
+import { stamp } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import { abstractRegister, pkg } from './oneText.ts'
 
 const out = 'docs'
@@ -23,5 +25,13 @@ write(join(out, '[id].paths.ts'), [
   "export default { paths: () => THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ params: { id: address(h) } }] : [] }) }",
   '',
 ].join('\n'))
-write(join(out, '.vitepress', 'sidebar.json'), '[]')
-console.log(JSON.stringify({ pages: receipts + 1, receipts, out }))
+// the sidebar is ISO/IEC 4879's own order: its sections as Lean lists them (Iso.lean, ISO_GROUPS), each clause under its section and
+// linked to the receipt of the theorem that witnesses it (ISO_CLAUSES), a clause whose witness has no receipt address left out
+const address = (h: string) => stamp(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`)
+const hexOf = new Map(THEOREMS.map((t) => [t.key, (t as { hex?: string }).hex ?? '']))
+const byClause = (a: string, b: string) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x.map((n, i) => n - (y[i] ?? 0)).find((d) => d !== 0) ?? x.length - y.length }
+const sidebar = ISO_GROUPS.map((g) => ({ text: `${g.group} ${g.title}`, collapsed: true, items: ISO_CLAUSES.filter((c) => c.clause.startsWith(`${g.group}.`))
+  .sort((a, b) => byClause(a.clause, b.clause))
+  .flatMap((c) => { const h = hexOf.get(c.witness) ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ text: `${c.clause} ${c.name}`, link: `/${address(h)}` }] : [] }) }))
+write(join(out, '.vitepress', 'sidebar.json'), JSON.stringify(sidebar, null, 2))
+console.log(JSON.stringify({ pages: receipts + 1, receipts, out, sections: sidebar.length, clauses: sidebar.reduce((n, g) => n + g.items.length, 0) }))
