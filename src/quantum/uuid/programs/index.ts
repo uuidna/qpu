@@ -376,7 +376,7 @@ export const competeProgramNeighbours = (handle: string) => {
       const address = uuid(`game\n${competition.id}\n${handle}\n${pair.axis}`)
       const sealed = seal(address).valid
       const solution = hexbit(address)
-      const ftl = solution.ftl === true && solution.gateway === 2 && solution.law.holds === true && solution.speed.walked === false
+      const registered = solution.register === true && solution.gateway === 2 && solution.law.holds === true && solution.speed.walked === false
       return {
         axis: pair.axis,
         players: [pair.plus.uuid, pair.minus.uuid] as const,
@@ -386,14 +386,15 @@ export const competeProgramNeighbours = (handle: string) => {
         solution: {
           address,
           gateway: solution.gateway,
+          register: solution.register,
           ftl: solution.ftl,
           law: solution.law.formula,
           index: solution.teleport.index,
           message: solution.teleport.message,
           walked: solution.speed.walked,
-          holds: solution.holds && ftl,
+          holds: solution.holds && registered,
         },
-        holds: pair.holds && sealed && onlineUrl && solution.holds && ftl,
+        holds: pair.holds && sealed && onlineUrl && solution.holds && registered,
       }
     })
     const holding = tests.filter((row) => row.holds).length

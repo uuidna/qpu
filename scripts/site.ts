@@ -1,115 +1,27 @@
-// The site from the quantum tree, each page with its kernel-checked proofs as schema.org microdata.
-import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+// The site from the quantum tree: every page is a receipt. The home page is the Lean feed, and every other page is one receipt at its Lean
+// address; both are built in the browser from the JSON-LD the Quantum OS Worker serves (/api/feed), so the site holds no copy of a receipt.
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { TOOLBOXES } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
-import { ISO_CLAUSES, ISO_GROUPS, ISO_STANDARDS, ISO_VOCABULARY } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
-import { abstractRegister, page, pkg } from './oneText.ts'
-import { catalogProduct } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
-import { SDK_API_PREFIX, SDK_COLLECTIONS, sdkSummary, type VitePressSidebarGroup } from '../src/quantum/uuid/programs/sdk/index.ts'
-import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
-
-type Proof = { key: string; module: string; statement: string; axioms: readonly string[] }
-type Subject = { type: 'DefinedTerm' | 'SoftwareApplication'; name: string; set?: string; code?: string }
-type Page = { title: string; url: string; description: string; lines: string[]; subject: Subject; proofs: Proof[] }
-type Section = { name: string; pages: Page[] }
+import { abstractRegister, pkg } from './oneText.ts'
 
 const out = 'docs'
-const REPOSITORY = 'https://github.com/uuidna/qpu/blob/main/lean'
 const yaml = (text: string) => JSON.stringify(text.replace(/\s+/g, ' ').trim())
-const plain = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{\{/g, '&#123;&#123;').replace(/([\\`*_|#[\]])/g, '\\$1')
-const html = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '')
 const write = (path: string, text: string) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text) }
-const proofOf = (key: string | null | undefined): Proof[] => THEOREMS.filter((t) => t.key === key).map(({ key, module, statement, axioms }) => ({ key, module, statement, axioms }))
-
-const microdata = (subject: Subject, proofs: readonly Proof[]) => [
-  `<div v-pre class="qpu-proofs" itemscope itemtype="https://schema.org/${subject.type}">`,
-  `<meta itemprop="name" content="${html(subject.name)}">`,
-  ...(subject.set ? [`<meta itemprop="inDefinedTermSet" content="${html(subject.set)}">`] : []),
-  ...(subject.code ? [`<meta itemprop="termCode" content="${html(subject.code)}">`] : []),
-  ...proofs.map((p) => [
-    `<section itemprop="subjectOf" itemscope itemtype="https://schema.org/SoftwareSourceCode">`,
-    `<h3 itemprop="name">${html(p.key)}</h3>`,
-    `<meta itemprop="programmingLanguage" content="Lean 4">`,
-    `<link itemprop="codeRepository" href="${REPOSITORY}/${p.module.replace(/\./g, '/')}.lean">`,
-    `<p><code itemprop="isPartOf">${html(p.module)}</code> · <span itemprop="keywords">${html(p.axioms.length ? p.axioms.join(', ') : 'no axioms')}</span></p>`,
-    `<pre><code itemprop="text">${html(p.statement)}</code></pre>`,
-    `</section>`,
-  ].join('\n')),
-  `</div>`,
-].join('\n')
-
-const sections: Section[] = [
-  ...ISO_GROUPS.map((group) => ({
-    name: `${group.group} ${group.title}`,
-    pages: ISO_CLAUSES.filter((c) => c.clause.startsWith(`${group.group}.`)).map((c) => ({
-      title: `${c.clause} ${c.name}`, url: `/${slug(`${c.clause} ${c.name}`)}`, description: c.says, lines: [c.says],
-      subject: { type: 'DefinedTerm' as const, name: c.name, set: ISO_VOCABULARY, code: c.clause }, proofs: proofOf(c.witness),
-    })),
-  })),
-  {
-    name: 'standards',
-    pages: ISO_STANDARDS.map((s) => ({
-      title: s.reference, url: `/standards/${slug(s.reference)}`, description: s.says, lines: [s.says],
-      subject: { type: 'DefinedTerm' as const, name: s.reference, set: 'ISO' }, proofs: proofOf(s.witness),
-    })),
-  },
-  {
-    name: 'mcp',
-    pages: TOOLBOXES.map((box) => ({
-      title: box.name, url: `/mcp/${slug(box.name)}`, description: box.idea, lines: [box.idea, ...box.tools.map((tool) => `${tool.name}: ${tool.description}`)],
-      subject: { type: 'SoftwareApplication' as const, name: box.name },
-      proofs: [...new Set(box.examples.map((e) => e.theorem).filter((t): t is string => typeof t === 'string'))].flatMap(proofOf),
-    })),
-  },
-]
-
-const sidebar: VitePressSidebarGroup[] = []
-let pages = 0, proofs = 0
-for (const section of sections) {
-  for (const page of section.pages) {
-    write(join(out, `${page.url}.md`), [
-      '---', `title: ${yaml(page.title)}`, `description: ${yaml(page.description)}`, `section: ${yaml(section.name)}`, '---', '',
-      `# ${plain(page.title)}`, '', ...page.lines.flatMap((line) => [plain(line), '']),
-      ...(page.proofs.length ? [PROSE.scriptsSite_proofs1, '', microdata(page.subject, page.proofs), ''] : []),
-    ].join('\n'))
-    pages += 1
-    proofs += page.proofs.length
-  }
-  sidebar.push({ text: section.name, collapsed: true, items: section.pages.map((page) => ({ text: page.title, link: page.url })) })
-}
-
-write(join(out, 'catalogue.md'), ['---', 'title: "Catalogue of claims"', '---', '', readFileSync('src/quantum/CATALOGUE.md', 'utf8')].join('\n'))
-// the tools and their proof are what tools/list answers on /api/mcp, live and sealed: the site holds no copy of them
-write(join(out, '.vitepress', 'sidebar.json'), JSON.stringify(sidebar))
-// the catalog's index: its count as the harmonized SDK states it, then every product by module, each a link to the page its route writes
-const counted = sdkSummary()
-const facts: [string, string][] = [
-  ['products', String(counted.products)],
-  ['examples', String(counted.examples)],
-  ['witnesses', String(counted.witnesses)],
-  ['entanglements', String(counted.entanglements)],
-  ['variants', String(counted.variants)],
-  ['mcpTools', String(counted.mcpTools)],
-  ['walked', String(counted.walked)],
-  ['discovered', counted.discovered],
-  ['unclaimed', String(counted.unclaimed.products)],
-  ['price', String(counted.funding.price)],
-  ['funding', counted.funding.donation],
-  ['root', `\`${counted.receipt.root}\``],
-  ['receipt', `\`${counted.receipt.address}\``],
-  ['documents', [`${SDK_API_PREFIX}/globals/catalog`, `${SDK_API_PREFIX}/globals/mcp-tools`, ...SDK_COLLECTIONS.filter((c) => c !== 'variants').map((c) => `${SDK_API_PREFIX}/${c}`)].join(' ')],
-]
-write(join(out, 'catalog', 'index.md'), ['---', 'title: "Products"', `description: ${yaml(counted.says)}`, '---', '', '# Products', '', '| | |', '|---|---|', ...facts.map(([k, v]) => `| ${k} | ${v} |`), '', ...[...Map.groupBy(THEOREMS, (t) => t.module)].flatMap(([module, rows]) => [`## ${plain(module)}`, '', ...rows.map((t) => `- [${plain(t.key)}](/catalog/${catalogProduct(EXAMPLES, t.key).product.id})`), ''])].join('\n'))
-// the page every product is routed through (docs/catalog/[product].paths.ts): its heading is the theorem and its body the route's content
-write(join(out, 'catalog', '[product].md'), ['---', 'layout: doc', '---', '', '# {{ $params.theorem }}', '', '<!-- @content -->', ''].join('\n'))
-write(join(out, 'catalog', '[product].paths.ts'), "export { default } from '../.vitepress/catalog-routes.ts'\n")
-// the home page is the one text the build writes (scripts/oneText.ts): the same as the README, the npm README and the Zenodo record
-// its title the package's own description, its search description the abstract's first two sentences with the build's numbers and without
-// their theorem citations, so what a search result shows is what the text states and neither can drift from it
+const receipts = THEOREMS.filter((t) => /^[0-9a-f]{32}$/.test((t as { hex?: string }).hex ?? '')).length
+// the home page's title is the package's description and its search description the abstract's first two sentences, without citations
 const homeTitle = pkg.description
 const homeDescription = abstractRegister.split(/(?<=\.)\s+/).slice(0, 2).join(' ').replace(/\s*\([^)]*\)/g, '')
-write(join(out, 'index.md'), ['---', `title: ${yaml(homeTitle)}`, `description: ${yaml(homeDescription)}`, '---', '', '::: v-pre', '', page, '', ':::', ''].join('\n'))
-console.log(JSON.stringify({ pages, proofs, sections: sections.length, out }))
+write(join(out, 'index.md'), ['---', `title: ${yaml(homeTitle)}`, `description: ${yaml(homeDescription)}`, '---', '', '<ReceiptStream />', ''].join('\n'))
+// every other page is the one template, its address the route's parameter, one page for each receipt the kernel's index addresses
+write(join(out, '[id].md'), ['---', `title: ${yaml('receipt')}`, '---', '', '<ReceiptStream :id="$params.id" />', ''].join('\n'))
+write(join(out, '[id].paths.ts'), [
+  '// GENERATED by scripts/site.ts',
+  "import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'",
+  "import { stamp } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'",
+  "const address = (h: string) => stamp(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`)",
+  "export default { paths: () => THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ params: { id: address(h) } }] : [] }) }",
+  '',
+].join('\n'))
+write(join(out, '.vitepress', 'sidebar.json'), '[]')
+console.log(JSON.stringify({ pages: receipts + 1, receipts, out }))

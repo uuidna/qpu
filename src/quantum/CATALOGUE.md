@@ -13,15 +13,15 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1682 |
-| standards | 36 (33 witnessed) |
+| products | 1700 |
+| standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1682 products, 2 under a declared claim context and 1680 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1700 products, 2 under a declared claim context and 1698 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 36 standards, 33 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -294,9 +294,37 @@ Witness: `textbook_ml_dsa_fips_204`.
 ∀ (pk₁ sig₁ pk₂ sig₂ : ℕ), pk₁ < pk₂ → sig₁ < sig₂ → pk₁ + sig₁ < pk₂ + sig₂
 ```
 
+### ISO/IEC 14888-2:2008
+
+Witness: `Iso.rsa_verifies`.
+
+```lean
+∀ {n : ℕ} [NeZero n] (m : (ZMod n)ˣ), m ^ n.totient = 1
+```
+
+### ISO/IEC 9594-8:2020
+
+Witness: `Iso.validity_meet`.
+
+```lean
+∀ (a b c d : ℕ), Set.Icc a b ∩ Set.Icc c d = Set.Icc (max a c) (min b d)
+```
+
 ### ISO/IEC 18014-1:2008
 
-Named by the tree.
+Witness: `Iso.not_before`.
+
+```lean
+∀ (pulse receipt later : ℕ), pulse ≤ receipt → receipt ≤ later → pulse ≤ later
+```
+
+### ISO/IEC 18014-3:2009
+
+Witness: `textbook_chain_links_by_output`.
+
+```lean
+∀ (n : ℕ), ((Finset.range (n + 1)).erase 0).card = n
+```
 
 ### ISO/IEC 17025:2017
 
@@ -2239,6 +2267,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Iso.letterCodes 2 = 676
 ```
 
+### `Iso.lead_status_clause_injective`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Function.Injective !["8.6", "8.7", "10.2", "4.3", "8.2.2"]
+```
+
 ### `Iso.lifecycle_processes_states`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2253,6 +2289,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 4 + 3 + 3 + 2 = 12 ∧ "pacs.008.001.08".length = 12 + 3
+```
+
+### `Iso.not_before`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (pulse receipt later : ℕ), pulse ≤ receipt → receipt ≤ later → pulse ≤ later
 ```
 
 ### `Iso.octet_bits_card`
@@ -2285,6 +2329,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 10 - 3 = 7
+```
+
+### `Iso.rsa_verifies`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {n : ℕ} [NeZero n] (m : (ZMod n)ˣ), m ^ n.totient = 1
 ```
 
 ### `Iso.rusp_quality_verdicts`
@@ -2324,7 +2376,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 36 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 33
+Iso.standards.length = 39 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 37
 ```
 
 ### `Iso.swid_asset_tags`
@@ -2357,6 +2409,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 440 * 2 = 880 ∧ 440 / 2 = 220
+```
+
+### `Iso.validity_meet`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b c d : ℕ), Set.Icc a b ∩ Set.Icc c d = Set.Icc (max a c) (min b d)
 ```
 
 ### `Iso.vocabulary_whole`
@@ -5659,6 +5719,144 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Config.workerRoutes = Config.workerRoutes.headD default :: Config.workerRoutes.tail
+```
+
+## Qpu.General.Millennium
+
+### `Millennium.birchSwinnertonDyer_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+    ∃ f,
+      Differentiable ℂ f ∧
+        (∀ (s : ℂ), 3 / 2 < s.re → f s = LSeries (fun n => ↑(W.LFunction n)) s) ∧
+          analyticOrderAt f 1 = ↑(Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point))) ∨
+  ¬∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+      ∃ f,
+        Differentiable ℂ f ∧
+          (∀ (s : ℂ), 3 / 2 < s.re → f s = LSeries (fun n => ↑(W.LFunction n)) s) ∧
+            analyticOrderAt f 1 = ↑(Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point))
+```
+
+### `Millennium.hodge_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (H : ℕ → Type) [inst : (k : ℕ) → AddCommGroup (H k)] [inst_1 : (k : ℕ) → _root_.Module ℚ (H k)]
+    (hodge : (p q : ℕ) → Set (H (p + q))) (cycles : ℕ → Type) [inst_2 : (p : ℕ) → AddCommGroup (cycles p)]
+    (cl : (p : ℕ) → cycles p →+ H (p + p)) (p : ℕ),
+    ∀ x ∈ hodge p p, x ∈ Submodule.span ℚ (Set.range fun c => (cl p) c)) ∨
+  ¬∀ (H : ℕ → Type) [inst : (k : ℕ) → AddCommGroup (H k)] [inst_1 : (k : ℕ) → _root_.Module ℚ (H k)]
+      (hodge : (p q : ℕ) → Set (H (p + q))) (cycles : ℕ → Type) [inst_2 : (p : ℕ) → AddCommGroup (cycles p)]
+      (cl : (p : ℕ) → cycles p →+ H (p + p)) (p : ℕ),
+      ∀ x ∈ hodge p p, x ∈ Submodule.span ℚ (Set.range fun c => (cl p) c)
+```
+
+### `Millennium.navierStokes_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (ν : ℝ),
+    0 < ν →
+      ∀ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
+        (ContDiff ℝ (↑⊤) u₀ ∧
+            (∀ (x : EuclideanSpace ℝ (Fin 3)), ∑ i, ((fderiv ℝ u₀ x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+              ∀ (k K : ℕ), ∃ C, ∀ (x : EuclideanSpace ℝ (Fin 3)), ‖iteratedFDeriv ℝ k u₀ x‖ ≤ C * (1 + ‖x‖) ^ (-↑K)) →
+          ∃ u p,
+            ContDiffOn ℝ (↑⊤) (Function.uncurry u) (Set.Ici 0 ×ˢ Set.univ) ∧
+              ContDiffOn ℝ (↑⊤) (Function.uncurry p) (Set.Ici 0 ×ˢ Set.univ) ∧
+                (∀ (x : EuclideanSpace ℝ (Fin 3)), u 0 x = u₀ x) ∧
+                  (∀ (t : ℝ),
+                      0 < t →
+                        ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                          deriv (fun s => u s x) t + (fderiv ℝ (u t) x) (u t x) =
+                            ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
+                    (∀ (t : ℝ),
+                        0 ≤ t →
+                          ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                            ∑ i, ((fderiv ℝ (u t) x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                      ∃ C,
+                        ∀ (t : ℝ),
+                          0 ≤ t →
+                            MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) MeasureTheory.volume ∧
+                              ∫ (x : EuclideanSpace ℝ (Fin 3)), ‖u t x‖ ^ 2 ≤ C) ∨
+  ¬∀ (ν : ℝ),
+      0 < ν →
+        ∀ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
+          (ContDiff ℝ (↑⊤) u₀ ∧
+              (∀ (x : EuclideanSpace ℝ (Fin 3)), ∑ i, ((fderiv ℝ u₀ x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                ∀ (k K : ℕ), ∃ C, ∀ (x : EuclideanSpace ℝ (Fin 3)), ‖iteratedFDeriv ℝ k u₀ x‖ ≤ C * (1 + ‖x‖) ^ (-↑K)) →
+            ∃ u p,
+              ContDiffOn ℝ (↑⊤) (Function.uncurry u) (Set.Ici 0 ×ˢ Set.univ) ∧
+                ContDiffOn ℝ (↑⊤) (Function.uncurry p) (Set.Ici 0 ×ˢ Set.univ) ∧
+                  (∀ (x : EuclideanSpace ℝ (Fin 3)), u 0 x = u₀ x) ∧
+                    (∀ (t : ℝ),
+                        0 < t →
+                          ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                            deriv (fun s => u s x) t + (fderiv ℝ (u t) x) (u t x) =
+                              ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
+                      (∀ (t : ℝ),
+                          0 ≤ t →
+                            ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                              ∑ i, ((fderiv ℝ (u t) x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                        ∃ C,
+                          ∀ (t : ℝ),
+                            0 ≤ t →
+                              MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) MeasureTheory.volume ∧
+                                ∫ (x : EuclideanSpace ℝ (Fin 3)), ‖u t x‖ ^ 2 ≤ C
+```
+
+### `Millennium.pEqualsNP_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (L : List Bool → Prop),
+    (∃ V q,
+        Nonempty
+            (Turing.TM2ComputableInPolyTime (fun p => List.map some p.1 ++ none :: List.map some p.2) (fun b => [b])
+              V) ∧
+          ∀ (x : List Bool), L x ↔ ∃ w, w.length ≤ Polynomial.eval x.length q ∧ V (x, w) = true) →
+      ∃ f,
+        (∀ (x : List Bool), f x = true ↔ L x) ∧
+          Nonempty (Turing.TM2ComputableInPolyTime (fun x => x) (fun b => [b]) f)) ∨
+  ¬∀ (L : List Bool → Prop),
+      (∃ V q,
+          Nonempty
+              (Turing.TM2ComputableInPolyTime (fun p => List.map some p.1 ++ none :: List.map some p.2) (fun b => [b])
+                V) ∧
+            ∀ (x : List Bool), L x ↔ ∃ w, w.length ≤ Polynomial.eval x.length q ∧ V (x, w) = true) →
+        ∃ f,
+          (∀ (x : List Bool), f x = true ↔ L x) ∧
+            Nonempty (Turing.TM2ComputableInPolyTime (fun x => x) (fun b => [b]) f)
+```
+
+### `Millennium.poincare_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (M : Type) [inst : TopologicalSpace M] [T2Space M] [CompactSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [SimplyConnectedSpace M], Nonempty (M ≃ₜ ↑(Metric.sphere 0 1))) ∨
+  ¬∀ (M : Type) [inst : TopologicalSpace M] [T2Space M] [CompactSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+      [SimplyConnectedSpace M], Nonempty (M ≃ₜ ↑(Metric.sphere 0 1))
+```
+
+### `Millennium.yangMills_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (G : Type) [Group G] [inst : TopologicalSpace G] [CompactSpace G] (Hilb : Type) [inst : NormedAddCommGroup Hilb]
+    [InnerProductSpace ℂ Hilb] [CompleteSpace Hilb] (_vacuum : Hilb) (spectrum : Set ℝ) (isYangMills nontrivial : Prop),
+    isYangMills → nontrivial ∧ ∃ Δ, 0 < Δ ∧ ∀ E ∈ spectrum, E = 0 ∨ Δ ≤ E) ∨
+  ¬∀ (G : Type) [Group G] [inst : TopologicalSpace G] [CompactSpace G] (Hilb : Type) [inst : NormedAddCommGroup Hilb]
+      [InnerProductSpace ℂ Hilb] [CompleteSpace Hilb] (_vacuum : Hilb) (spectrum : Set ℝ)
+      (isYangMills nontrivial : Prop), isYangMills → nontrivial ∧ ∃ Δ, 0 < Δ ∧ ∀ E ∈ spectrum, E = 0 ∨ Δ ≤ E
 ```
 
 ## Qpu.General.Mint
@@ -13317,6 +13515,77 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   (QuantumEntanglement.ghz 0).normSq = (QuantumEntanglement.ghz 7).normSq
 ```
 
+## Qpu.Physics.Teleportation
+
+### `Teleportation.decomposition`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ) (i j k : Fin 2),
+  (![a, b] i * if j = k then 1 else 0) =
+    1 / 2 *
+      ∑ m,
+        ![![![1, 0], ![0, 1]], ![![0, 1], ![1, 0]], ![![1, 0], ![0, -1]], ![![0, 1], ![-1, 0]]] m i j *
+          ![![a, b], ![b, a], ![a, -b], ![-b, a]] m k
+```
+
+### `Teleportation.no_signalling_without_bits`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ),
+  a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+    (1 / 4) •
+        ∑ k,
+          Matrix.vecMulVec (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)
+            (star (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)) =
+      (1 / 2) • 1
+```
+
+### `Teleportation.outcome_probability`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ),
+  a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+    ∀ (m : Fin 4),
+      1 / 4 *
+          ∑ k,
+            ![![a, b], ![b, a], ![a, -b], ![-b, a]] m k *
+              (starRingEnd ℂ) (![![a, b], ![b, a], ![a, -b], ![-b, a]] m k) =
+        1 / 4
+```
+
+### `Teleportation.payload_not_at_destination`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+¬∃ f,
+    ∀ (a b : ℂ),
+      a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+        f
+            ((1 / 4) •
+              ∑ k,
+                Matrix.vecMulVec (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)
+                  (star (![![a, b], ![b, a], ![a, -b], ![-b, a]] k))) =
+          ![a, b]
+```
+
+### `Teleportation.recovery`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ) (m : Fin 4),
+  (![1, !![0, 1; 1, 0], !![1, 0; 0, -1], !![1, 0; 0, -1] * !![0, 1; 1, 0]] m).mulVec
+      (![![a, b], ![b, a], ![a, -b], ![-b, a]] m) =
+    ![a, b]
+```
+
 ## Qpu.Processing.Annealing
 
 ### `annealing_all`
@@ -13944,6 +14213,14 @@ Operator.Same 8 (Operator.mm 8 (Operator.mm 8 QuantumCircuit.swap01 QuantumCircu
 
 ## Qpu.Processing.QuantumComputer.Cryostat
 
+### `Cryostat.not_cold_at_room`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (f T : ℕ), f ≤ 7000000000 → 300000000 ≤ T → ¬Cryostat.coldEnough f T 1
+```
+
 ### `Cryostat.qubit_cold_at_ten_millikelvin`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -13966,6 +14243,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ¬Cryostat.coldEnough 5000000000 300000000 1
+```
+
+### `Cryostat.quotient_of_bound_by_states`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+308150000 < 10000 * (122 * 2 ^ 122)
+```
+
+### `Cryostat.temperature_is_intensive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n T x : ℕ), x ∈ List.replicate n T → x = T
 ```
 
 ## Qpu.Processing.QuantumComputer.Wiring

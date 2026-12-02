@@ -3,17 +3,21 @@
 // Fused on the payload tool as payload { scripts: … }; never a new tools/list door (connect bill stays the existing catalogue).
 
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { programReceipts } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { runClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
 import { kernelBindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
+import { AGENT_HOOKS, AGENT_SHELL_TOOLS, AGENT_SPAWN_TOOLS, AGENT_WRITE_TOOLS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { MACHINE_RUNNER } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { WEBSITE_CLIENT, WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import QPU_PACKAGE from '../../../../../../../../../../package.json' with { type: 'json' }
 type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { answerDigest, canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
@@ -330,6 +334,31 @@ const dryTables = (tables: IsoTables) => {
 }
 
 /** Tables from Payload page blocks → tables-index.ts. Formerly node scripts/mcp.ts tables-sync. With dry: true, folds ad-hoc crypto constants into ATTEST_APIS / STANDARDS / POST_QUANTUM first. */
+/** Each Clay formalisation's algebraic content, read from the Lean sources that state it: the statement with every name the tree chose
+ *  replaced by the address of its body, the Riemann hypothesis as Mathlib states it; written into CLAY_PROBLEMS through the tables index,
+ *  so the release gate addresses each formalisation by its algebra and witnesses it by that address, never by its name. */
+const CLAY_SOURCES = { millennium: 'lean/Qpu/General/Millennium.lean', riemann: '.lake/packages/mathlib/Mathlib/NumberTheory/LSeries/RiemannZeta.lean' } as const
+const CLAY_DEFS: Readonly<Record<string, string>> = { 'p-vs-np': 'PEqualsNP', 'navier-stokes': 'NavierStokesExistenceSmoothness', 'birch-swinnerton-dyer': 'BirchSwinnertonDyer', poincare: 'PoincareConjecture', hodge: 'HodgeConjectureFor', 'yang-mills': 'YangMillsMassGapFor' }
+/** Lean doc comments removed by one linear scan (a lazy regex over the source backtracks polynomially, CodeQL js/polynomial-redos). */
+const stripDocComments = (s: string) => { let out = '', i = 0; for (;;) { const a = s.indexOf('/--', i); if (a < 0) return out + s.slice(i); const b = s.indexOf('-/', a + 3); if (b < 0) return out + s.slice(i); out += s.slice(i, a); i = b + 2 } }
+/** The text after the first `open` up to the next `close`, or undefined: two indexOf scans, linear in the source. */
+const between = (s: string, open: string, close: string) => { const a = s.indexOf(open); if (a < 0) return undefined; const b = s.indexOf(close, a + open.length); return b < 0 ? undefined : s.slice(a + open.length, b) }
+export const clayContent = (files?: Readonly<Record<string, string>>) => {
+  if (!files) return { phase: 'clay-content-read' as const, readList: Object.values(CLAY_SOURCES) }
+  const src = stripDocComments(files[CLAY_SOURCES.millennium] ?? '')
+  // each statement (a local notation, so no definition) read line by line through its indented lines, a linear scan (CodeQL js/polynomial-redos)
+  const head = /^local notation "([A-Za-z]+)" =>/, blocks: { name: string; text: string }[] = []
+  let inBlock = false
+  for (const line of src.split('\n')) { if (line.startsWith('end Millennium')) break; const h = head.exec(line); if (h) { blocks.push({ name: h[1]!, text: line.slice(h[0].length) }); inBlock = true } else if (/^\S/.test(line)) inBlock = false; else if (inBlock) blocks[blocks.length - 1]!.text += `\n${line}` }
+  for (const b of blocks) b.text = b.text.replace(/\s+/g, ' ').trim()
+  const names = blocks.map((b) => b.name), resolved = new Map<string, string>()
+  const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
+  const riemann = between(files[CLAY_SOURCES.riemann] ?? '', 'def RiemannHypothesis', '\n\n')?.replace(/\s+/g, ' ').trim() ?? ''
+  const content = (id: string) => (id === 'riemann' ? riemann : CLAY_DEFS[id] ? resolve(CLAY_DEFS[id]!) : '')
+  const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)); return c ? { ...p, content: c } : p })
+  const written = tablesIndex({ CLAY_PROBLEMS: rows as unknown as Record<string, unknown>[] }, TABLES as Record<string, unknown>)
+  return { ...written, phase: 'scripts-clay-content' as const, contents: rows.filter((r) => typeof r.content === 'string').length }
+}
 export const tablesIndex = (
   tables: Record<string, unknown[] | Record<string, unknown>>,
   prior: Record<string, unknown> = {},
@@ -385,6 +414,7 @@ const SCRIPT_INVOKE = {
   scripts_tables: { tool: 'textbook', args: '{ scripts: { tablesIndex } }', via: PROSE.quantumProcessingScriptDoors_via27, npm: 'npm run clean' },
   scripts_textbook_lean: { tool: 'textbook', args: '{ scripts: { textbookLean } }', via: PROSE.quantumProcessingScriptDoors_via28, npm: 'next step docs:gen' },
   scripts_skills: { tool: 'textbook', args: '{ scripts: { skills } }', via: PROSE.quantumProcessingScriptDoors_via29, npm: 'next step skills:gen' },
+  scripts_program_receipts: { tool: 'textbook', args: '{ scripts: { programReceipts: { list } } }', via: 'docs/public/receipts/programs', npm: 'next step receipts:gen' },
   scripts_prose_links: { tool: 'textbook', args: '{ scripts: { proseLinks } }', via: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', npm: 'next step prose:links' },
   scripts_claims: { tool: 'textbook', args: '{ scripts: { claims } }', via: 'src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts', npm: 'next step claims:gen' },
   scripts_outputs: { tool: 'textbook', args: '{ scripts: { outputs } }', via: 'src/quantum/uuid/programs/f/e/e/2/8/4/4/7/index.ts', npm: 'next step outputs:gen' },
@@ -576,8 +606,27 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
     { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, source: { source: 'local', path: './' }, policy: { installation: 'AVAILABLE' } }] }) },
     { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, source: './' }] }) },
     { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: name, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }] }) },
+    // THE PLUGIN INSTALLS ITSELF. Claude Code reads a project's .claude/settings.json: extraKnownMarketplaces registers this
+    // repository as a marketplace and enabledPlugins enables the plugin it lists, so opening the repository offers the
+    // plugin with no command typed. The hooks beside them are the harness gate, built from the Config constants (the
+    // hooks, and the write, spawn and shell tools a pre-tool hook reviews) and run by the machine runner.
+    { path: '.claude/settings.json', text: json(claudeSettings(name, owner)) },
   ]
   return { files }
+}
+/** Claude Code's own names for the events the agent hooks answer (its documented hook events) */
+const CLAUDE_HOOK_EVENTS = { 'session-start': 'SessionStart', 'pre-tool': 'PreToolUse' } as const satisfies Record<(typeof AGENT_HOOKS)[number], string>
+const claudeSettings = (name: string, owner: string) => {
+  const matcher = [...AGENT_WRITE_TOOLS, ...AGENT_SPAWN_TOOLS, ...AGENT_SHELL_TOOLS].join('|')
+  const hooks = Object.fromEntries(AGENT_HOOKS.map((hook) => [CLAUDE_HOOK_EVENTS[hook], [{
+    ...(hook === 'pre-tool' ? { matcher } : {}),
+    hooks: [{ type: 'command', command: `node "$CLAUDE_PROJECT_DIR/${MACHINE_RUNNER}" hook ${hook}` }],
+  }]]))
+  return {
+    hooks,
+    extraKnownMarketplaces: { [owner]: { source: { source: 'github', repo: RELEASE_REPOSITORY } } },
+    enabledPlugins: { [`${name}@${owner}`]: true },
+  }
 }
 
 export type ScriptsArgs = { /** Payload's documentation index, read online into the table the payload skill renders */ payloadDocs?: boolean; /** the payload skill rendered from that table, offline */ payloadSkill?: boolean;
@@ -595,6 +644,9 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   shadcn?: boolean
   outputs?: boolean
   proseLinks?: boolean | { seed?: boolean }
+  programReceipts?: { list: string }
+  clayContent?: boolean
+  files?: Readonly<Record<string, string>>
   moduleTex?: { lean?: Record<string, string> }
   disclosure?: { lean?: Record<string, string> }
   claims?: boolean | { refresh?: boolean }
@@ -628,6 +680,8 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.eslintOptions === true) return eslintOptions()
   if (args.shadcn === true) return shadcnTables(Array.isArray(args.answers) ? args.answers as unknown as { url: string; status?: number; text?: string }[] : [])
   if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
+  if (args.programReceipts) return programReceipts(args.programReceipts.list, args.files)
+  if (args.clayContent) return clayContent(args.files)
   if (args.proseLinks !== undefined && args.proseLinks !== false) { const names = nextUnlinked(PROSE_UNLINKED, typeof args.proseLinks === 'object' && args.proseLinks.seed === true), gate = gateProseLinks(names); return { phase: 'scripts-prose-links' as const, path: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', text: [PROSE.quantumProcessingScriptDoors_unlinkedHead, `export const PROSE_UNLINKED: readonly string[] = ${JSON.stringify(names)}`, ''].join('\n'), sentences: gate.sentences, linked: gate.linked, listed: names.length, entering: gate.entering.length, holds: gate.holds } }
   if (args.moduleTex && typeof args.moduleTex.lean === 'object') return moduleTex(args.moduleTex.lean)
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])

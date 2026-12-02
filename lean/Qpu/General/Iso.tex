@@ -95,6 +95,11 @@ ISO 639-1: a language has a code of two letters.
 \[ \mathrm{Iso.letterCodes}\ 2 = 676 \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L189}
 
+\paragraph{\texttt{Iso.lead\_status\_clause\_injective}}
+The five statuses of a lead, in their order served, partial, blocked, out of scope, open, each bound to the ISO 9001:2015 clause that defines that state of a requirement: 8.6 (release of products and services), 8.7 (control of nonconforming outputs), 10.2 (nonconformity and corrective action, recorded with its date and evidence), 4.3 (determining the scope of the quality management system), 8.2.2 (determining the requirements for products and services). No two statuses share a clause: the clause vector has a left inverse, so it is injective. From Mathlib's `Function.LeftInverse.injective`.
+\[ \mathrm{Function.Injective} \neg ["\mathrm{8.6}", "\mathrm{8.7}", "\mathrm{10.2}", "\mathrm{4.3}", "\mathrm{8.2.2}"] \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L359}
+
 \paragraph{\texttt{Iso.lifecycle\_processes\_states}}
 ISO/IEC/IEEE 12207:2026: the thirty software life-cycle processes across four process groups span `2 \^{} 30` tailoring profiles (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 30 \to \mathrm{Bool}) = 2 ^{30} \]
@@ -104,6 +109,11 @@ ISO/IEC/IEEE 12207:2026: the thirty software life-cycle processes across four pr
 ISO 20022: a message is named by four letters for its business area, three digits for the message, three for the variant and two for the version, as in `pacs.008.001.08`: twelve characters between the dots.
 \[ 4 + 3 + 3 + 2 = 12 \land "\mathrm{pacs.008.001.08}"\mathrm{.length} = 12 + 3 \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L209}
+
+\paragraph{\texttt{Iso.not\_before}}
+ISO/IEC 18014-1, a time-stamp as the quantum clock gives one: a receipt that carries a pulse's output, unpredictable before the pulse, cannot precede it, so the pulse's instant bounds the receipt and every later one from below. From Mathlib's `le\_trans`.
+\[ \forall (\mathrm{pulse}\ \mathrm{receipt}\ \mathrm{later} : \mathbb{N}), \mathrm{pulse} \le \mathrm{receipt} \to \mathrm{receipt} \le \mathrm{later} \to \mathrm{pulse} \le \mathrm{later} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L352}
 
 \paragraph{\texttt{Iso.octet\_bits\_card}}
 IEC 80000-13:2008: `b` octets (bytes) of 8 bits carry `2 \^{} (b * 8)` binary states. Proved with Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` and `pow\_mul'`.
@@ -124,6 +134,11 @@ ISO/IEC 25010:2023: the product quality model has 9 characteristics, one more th
 ISO 9001:2015: of its 10 clauses the first 3 set no requirement, so 7 clauses carry the requirements.
 \[ 10 - 3 = 7 \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L201}
+
+\paragraph{\texttt{Iso.rsa\_verifies}}
+ISO/IEC 14888-2, signatures whose security rests on integer factorization, as RSA verifies one: Euler's theorem, a unit m of ZMod n raised to φ(n) is one, so (m\^{}e)\^{}d = m\^{}(k·φ(n)+1) = m whenever e·d is one more than a multiple of φ(n). From Mathlib's `ZMod.pow\_totient`.
+\[ \forall \{n : \mathbb{N}\} [\mathrm{NeZero}\ n] (m : (\mathrm{ZMod}\ n)^{\times}), m ^{\mathrm{n.totient}} = 1 \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L344}
 
 \paragraph{\texttt{Iso.rusp\_quality\_verdicts}}
 ISO/IEC 25051:2014: evaluating the three RUSP deliverables across `k` quality verdicts spans `k \^{} 3` outcomes (`Fintype.card\_fun`, `Fintype.card\_fin`).
@@ -146,9 +161,9 @@ ISO/IEC 5962:2021 (SPDX): the SPDX licence expression `"CC-BY-NC-ND-4.0"` has po
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L266}
 
 \paragraph{\texttt{Iso.standards\_count}}
-The register names thirty-six standards, thirty-three of them with a witness: the time-stamp, calibration and attestation a third party answers for have none, and each is owed as an open lead.
-\[ \mathrm{Iso.standards.length} = 36 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 33 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L386}
+The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers for have none, and each is owed as an open lead.
+\[ \mathrm{Iso.standards.length} = 39 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 37 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L411}
 
 \paragraph{\texttt{Iso.swid\_asset\_tags}}
 ISO/IEC 19770: classifying `n` software assets across the four SWID tag types (primary, patch, corpus, supplemental) spans `4 \^{} n` assignments (`Fintype.card\_fun`, `Fintype.card\_fin`).
@@ -169,6 +184,11 @@ ISO 24165: a digital token identifier is nine characters, eight of the base numb
 ISO 16: the tuning note is 440 hertz, and an octave doubles or halves it.
 \[ 440 \cdot 2 = 880 \land 440 / 2 = 220 \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L195}
+
+\paragraph{\texttt{Iso.validity\_meet}}
+ISO/IEC 9594-8, a certification path valid at an instant: an instant lies in two validity periods exactly when it lies in the one from the later start to the earlier end. From Mathlib's `Set.Icc\_inter\_Icc`.
+\[ \forall (a\ b\ c\ d : \mathbb{N}), \mathrm{Set.Icc}\ a\ b \cap \mathrm{Set.Icc}\ c\ d = \mathrm{Set.Icc} (\mathrm{max}\ a\ c) (\mathrm{min}\ b\ d) \]
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L348}
 
 \paragraph{\texttt{Iso.vocabulary\_whole}}
 ISO/IEC 4879: every term of the register is numbered and witnessed.

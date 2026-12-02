@@ -31,4 +31,37 @@ theorem qubit_cold_below (f T : Nat) (hf : 5000000000 ≤ f) (hT : T ≤ 10000) 
 /-- at room temperature (300 K) the same qubit is far from cold: h·f is below k_B·T -/
 theorem qubit_hot_at_room_temperature : ¬ coldEnough 5000000000 300000000 1 := by decide
 
+/-- The ambient maximum of the device's maker, 308.15 K (308150000 µK), divided by the free qubits of every UUID, 122 · 2^122,
+    is below 10 mK (10000 µK): true arithmetic, by `Nat.lt_of_lt_of_le`, `Nat.mul_le_mul_left` and `Nat.pow_le_pow_right`.
+    It is a quotient of a temperature figure by a count of states, never the temperature of a qubit: temperature is intensive
+    (`temperature_is_intensive`), so this quotient decides nothing of clause 3.4.10, which `coldEnough` decides only on a
+    temperature a device measures. -/
+theorem quotient_of_bound_by_states : (308150000 : Nat) < 10000 * (122 * 2 ^ 122) :=
+  Nat.lt_of_lt_of_le (show (308150000 : Nat) < 10000 * (122 * 2 ^ 10) by decide)
+    (Nat.mul_le_mul_left 10000 (Nat.mul_le_mul_left 122 (Nat.pow_le_pow_right (by decide) (by decide))))
+
+/-- A system at temperature `T` cut into `n` parts leaves every part at `T`, by `List.eq_of_mem_replicate`: temperature is
+    intensive, so dividing it by a count of parts or of states gives the temperature of no part. -/
+theorem temperature_is_intensive (n T : Nat) : ∀ x ∈ List.replicate n T, x = T :=
+  fun _ hx => List.eq_of_mem_replicate hx
+
+/-- At every temperature of 300 K or more and every qubit frequency up to 7 GHz, the top of the 5-7 GHz band Sycamore operates in
+    (arXiv:1910.11333, SI VI.2.1), h·f is below k_B·T, so `coldEnough` fails even at ratio 1. The constants are NIST's, as its
+    CODATA 2022 table states them exact (https://physics.nist.gov/cuu/Constants/Table/allascii.txt, read 2026-12-02):
+    h = 6.626 070 15 e-34 J Hz^-1 and k_B = 1.380 649 e-23 J K^-1, which are `hNum` and `kNum`.
+    The proof uses, from Mathlib and Lean: `Nat.mul_le_mul_left`, `Nat.mul_le_mul_right`, `of_decide_eq_true`, `le_of_le_of_eq`,
+    `Eq.symm`, `Eq.trans`, `Int.natCast_mul`, `Int.natCast_nonneg`, `Int.sub_nonneg_of_le`, `Lean.Omega.Constraint.addInequality_sat`,
+    `Lean.Omega.Constraint.combine_sat'`, `Lean.Omega.Constraint.not_sat'_of_isImpossible`, `Lean.Omega.Int.mul_congr`,
+    `Lean.Omega.Int.ofNat_le_of_le`, `Lean.Omega.Int.sub_congr`, `Lean.Omega.LinearCombo.coordinate_eval_0`,
+    `Lean.Omega.LinearCombo.coordinate_eval_1`, `Lean.Omega.LinearCombo.mul_eval`, `Lean.Omega.LinearCombo.sub_eval`,
+    `Lean.Omega.combo_sat'`, `Lean.Omega.tidy_sat`. -/
+theorem not_cold_at_room (f T : Nat) (hf : f ≤ 7000000000) (hT : 300000000 ≤ T) : ¬ coldEnough f T 1 := by
+  unfold coldEnough kNum hNum
+  intro h
+  have h1 : 662607015 * f ≤ 662607015 * 7000000000 := Nat.mul_le_mul_left _ hf
+  have h2 : 1 * 1380649 * 300000000 * 10000000 ≤ 1 * 1380649 * T * 10000000 := by
+    apply Nat.mul_le_mul_right; apply Nat.mul_le_mul_left; exact hT
+  have h3 : 662607015 * 7000000000 < 1 * 1380649 * 300000000 * 10000000 := by decide
+  omega
+
 end Cryostat

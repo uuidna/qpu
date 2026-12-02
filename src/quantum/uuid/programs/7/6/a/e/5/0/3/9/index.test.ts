@@ -117,3 +117,20 @@ test('the receipts stream as server-sent events, every held receipt first with e
   assert.deepEqual([end.event, end.data.receipts, end.data.answers], ['end', held.length, 3])
   assert.ok(events.findIndex((e) => e.event === 'answer') > events.findLastIndex((e) => e.event === 'receipt'))
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the Lean feed serves every theorem as a receipt at its Lean address, filtered by search and tags, each one linking the theorems around it. */
+test('the Lean feed serves every theorem as a receipt at its Lean address, filtered by search and tags, each one linking the theorems around it', async () => {
+  const origin = 'https://qpu.uuidna.com', ask = async (q: string) => (await serveReceipts(new Request(`${origin}/api/feed${q}`))).json() as Promise<any>
+  assert.ok(isReceipts(new Request(`${origin}/api/feed`)))
+  const all = await ask('')
+  assert.ok(all.total > 1000 && all.items.length === all.size, JSON.stringify({ total: all.total }))
+  const first = all.items[0]
+  assert.ok(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(first.identifier) && first['@id'] === `${origin}/${first.identifier}`, first.identifier)
+  assert.ok(first.elements.length > 0 && /^[0-9a-f]{64}$/.test(first.sha256) && first.keywords.includes(first.isPartOf.split('.')[0]))
+  const tagged = await ask(`?tag=${encodeURIComponent(first.keywords[0])}`)
+  assert.ok(tagged.total > 0 && tagged.items.every((x: any) => x.keywords.includes(first.keywords[0])))
+  const searched = await ask(`?q=${encodeURIComponent(first.name)}`)
+  assert.ok(searched.items.some((x: any) => x.identifier === first.identifier))
+  const one = await ask(`?id=${first.identifier}`)
+  assert.ok(one.name === first.name && Array.isArray(one.citedBy) && one.citation.every((c: string) => c.startsWith(`${origin}/`)))
+})

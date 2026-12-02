@@ -100,8 +100,9 @@ test('Lean certifies 128-bit folding into 122-qubit UUIDs and every ISO standard
     'Iso.rusp_quality_verdicts',
   ]) assert.ok(keys.has(name), `missing Lean theorem ${name}`)
   assert.equal(ISO_CLAUSES.length, 86)
-  assert.equal(ISO_STANDARDS.length, 36)
-  assert.equal(ISO_STANDARDS.filter((s) => s.witness !== null).length, 33)
+  // as Iso.standards_count states them
+  assert.equal(ISO_STANDARDS.length, 39)
+  assert.equal(ISO_STANDARDS.filter((s) => s.witness !== null).length, 37)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the quantum receipt metadata reports true computational qubit capacity and utilisation in both the README and the sealed hardware receipt. */

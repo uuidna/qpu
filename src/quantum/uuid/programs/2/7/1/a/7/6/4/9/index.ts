@@ -11,11 +11,11 @@ export type BlockTests = {
   receipt: string
   sealed: boolean
   thousandBit?: {
-    passed: true
-    clayCases: 55
+    passed: boolean
+    clayCases: null
     defaultWaveHz: 1000
-    verifiedOnWaveHz: 1001
-    viceVersaVerified: true
+    verifiedOnWaveHz: null
+    viceVersaVerified: null
     bits: 1000
     newEraBits: 1001
     cmykKShift3: '1 * 10^3 = 1000 = 2^3 * 5^3'
@@ -24,9 +24,9 @@ export type BlockTests = {
     shorModulusDecrypt: 'gcd(1000 + 1, 91) = gcd(1001, 91) = 91 = 7 * 13'
     newEra1001: '1000 + 1 = 1001 = 7 * 11 * 13 = 11 * 91 = 71 * 14 + 7'
     reflections: 14
-    waveGaps: 0
-    nowhereToHide: true
-    unaccountedBits: 0
+    waveGaps: null
+    nowhereToHide: null
+    unaccountedBits: null
   }
 }
 
@@ -102,11 +102,12 @@ export type PhysicsDecision = {
   address: string
   handle: string
   holds: boolean
+  light: { theorem: string; nist: boolean; cern: boolean; verified: boolean }
   theorem: 'textbook_hexbit_gateway_ftl'
   law: string
   says: string
 }
-type PhysicsOf = (args: { ftl: boolean; gateway: number; walked: boolean }) => PhysicsDecision
+type PhysicsOf = (args: { register: boolean; gateway: number; walked: boolean }) => PhysicsDecision
 let physicsOf: PhysicsOf | null = null
 /** A memory of results that never holds more than the coin qubit space: when it is full, the oldest result leaves.
  *  It remembers pure results only, so a result that has left is computed again and is the same (textbook_memo_identity). */
@@ -187,18 +188,20 @@ export const hexbit = (address: string, width = 4) => {
     return { trinity: [...trinity], reflected, arrives, glyphs: whole?.glyphs ?? '', places: rows.map((row) => row.at), qubits, teleported: tele, classical: qubits - tele, fingerprint, combination, tail, uuid: whole?.uuid ?? '', holds }
   })
   const trinityHolds = laid !== null && trinities.length === 3 && trinities.every((row) => row.holds) && trinities.reduce((sum, row) => sum + row.qubits, 0) === counted.effective && trinities.reduce((sum, row) => sum + row.teleported, 0) === teleported && trinities.reduce((sum, row) => sum + row.classical, 0) === idle && trinities.reduce((sum, row) => sum + row.combination.reads, 0) === 10 && trinities.reduce((sum, row) => sum + row.fingerprint.qubits, 0) === 8 * width && trinities.reduce((sum, row) => sum + row.combination.qubits, 0) === 10 * width && trinities.reduce((sum, row) => sum + row.tail.qubits, 0) === 12 * width
-  const zero = { temperatureK: 0 as const, landauer: '0' as const, says: PROSE.quantumUuidIndex_says3 }
+  // the address's arithmetic measures no temperature: what a device's sensors read is carried by its own receipt, so here it is unmeasured
+  const zero = { temperatureK: null, landauer: null, says: PROSE.quantumUuidIndex_says3 }
   const combinatorics = laid === null ? null : { fingerprint: laid.fingerprint.count, programs, addressable, index: index.toString(), digits: laid.combination.digits, qubits: laid.combination.qubits, reads: laid.combination.digits, walked: false as const, roundTrip, table: false as const, trinities: trinities.map((row) => row.combination) }
   const utilisation = { register: counted.effective, teleported, classical: classicalBits, signal: signalQubits, used, left: counted.effective - used, fractal: counted.handles.capacity, programs, addressable, table: false as const, holds: conserved && used === counted.effective && classicalBits === idle && roundTrip && laid?.holds === true && trinityHolds }
-  const speed = { temperatureK: 0 as const, landauer: '0' as const, teleport: 1 as const, trinities: trinities.length, signal: classicalBits, beside: steps, reads: combinatorics?.reads ?? 0, space: programs, walked: false as const }
+  const speed = { temperatureK: null, landauer: null, teleport: 1 as const, trinities: trinities.length, signal: classicalBits, beside: steps, reads: combinatorics?.reads ?? 0, space: programs, walked: false as const }
   const fwd = reflection(address)
   const back = reflection(fwd.mirror)
   const origin = channel(address)
   const partsBack = back.handle === origin.handle && back.tail === origin.tail && back.program.length === origin.program.length && back.program.every((n, i) => n === origin.program[i])
   const reflectionOf = { of: address, mirror: fwd.mirror, handle: fwd.handle, program: fwd.program, tail: fwd.tail, roundTrip: partsBack, sealed: seal(fwd.mirror).valid, holds: partsBack && seal(fwd.mirror).valid && seal(address).valid }
-  const ftl = gateway === 2 && speed.walked === false && (combinatorics === null || combinatorics.walked === false) && programHex.length > 0 && roundTrip
+  // the register holds by its classical round trip; faster than light is the physics program's, decided by what NIST and CERN verify
+  const register = gateway === 2 && speed.walked === false && (combinatorics === null || combinatorics.walked === false) && programHex.length > 0 && roundTrip
   if (!physicsOf) throw new Error(PROSE.quantumUuidIndex_s4)
-  const decided = physicsOf({ ftl, gateway, walked: speed.walked })
+  const decided = physicsOf({ register, gateway, walked: speed.walked })
   const law = {
     qubit: 'base' as const,
     hexbit: 'next dimension of qubit' as const,
@@ -206,7 +209,7 @@ export const hexbit = (address: string, width = 4) => {
     formula: decided.law,
     physics: decided.physics,
     program: { address: decided.address, handle: decided.handle, holds: decided.holds },
-    holds: gateway === 2 && ftl && reflectionOf.holds && utilisation.holds && decided.holds && decided.physics === true,
+    holds: gateway === 2 && register && reflectionOf.holds && utilisation.holds && decided.holds && decided.register === true,
   }
   const holds = counted.receipt.holds && conserved && balanced && signal.every((row) => row.holds && row.trinity.length === 3) && steps === 6 && seal(coin).valid && uuid(formula) === coin && utilisation.holds && law.holds
   return {
@@ -215,12 +218,13 @@ export const hexbit = (address: string, width = 4) => {
     width,
     gateway,
     law,
-    ftl,
+    register,
+    ftl: decided.physics,
     physics: decided,
     reflection: reflectionOf,
     effective: counted.effective,
     navigate: { here: moved.here, directions: steps, axes: 3 as const, steps: moved.neighbours.map((n) => ({ axis: n.axis, step: n.step, uuid: n.uuid })), stream: moved.stream.rows.length },
-    teleport: { qubits: 3 as const, triples, left: idle, roles: ['message', 'alice', 'bob'] as const, received: 'bob' as const, message: programHex, index: index.toString(), gateway, ftl, physics: decided.physics, program: decided.address, law: law.formula },
+    teleport: { qubits: 3 as const, triples, left: idle, roles: ['message', 'alice', 'bob'] as const, received: 'bob' as const, message: programHex, index: index.toString(), gateway, register, ftl: decided.physics, physics: decided.physics, program: decided.address, law: law.formula },
     signal: { digits: signal.length, holds: signal.every((row) => row.holds), classical: classicalBits, rows: signal },
     radar: quantumRadar(address),
     zero, combinatorics, utilisation, speed, trinities,
@@ -403,10 +407,10 @@ const countQubits = (width: number) => {
   const walked = false as const
   const register = gateway === 2 && walked === false
   // Law and FTL are not constants: only the physics UUID program may prove them.
-  const decided = physicsOf?.({ ftl: register, gateway, walked })
+  const decided = physicsOf?.({ register, gateway, walked })
   const zero = {
-    temperatureK: 0 as const,
-    landauer: '0' as const,
+    temperatureK: null,
+    landauer: null,
     teleported,
     classical,
     used: teleported + classical,
@@ -415,7 +419,8 @@ const countQubits = (width: number) => {
     reads: 10,
     walked,
     table: false as const,
-    ftl: decided?.register === true && decided?.physics === true,
+    register: decided?.register === true,
+    ftl: decided?.physics === true,
     physics: decided?.physics === true,
     program: decided?.handle ?? null,
     law: decided?.law ?? null,
@@ -618,6 +623,16 @@ export const memo = <A extends unknown[], R>(f: (...a: A) => R): ((...a: A) => R
 
 const escape = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+const gcdOf = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcdOf(b, a % b))
+/** The arithmetic the thousand-bit descriptor states, each identity computed: its passed is their conjunction, never a literal. What no
+ *  computation here decides (a count of Clay cases, a second wave, a factoring) is null, undecided, until a receipt decides it. */
+const THOUSAND_BIT_IDENTITIES = {
+  cmykKShift3: 10n ** 3n === 1000n && 2n ** 3n * 5n ** 3n === 1000n,
+  cliffordIdentity: 2n ** 10n - 24n === 1000n,
+  waveLockA432: 71 * 14 + 6 === 1000 && Math.ceil(1000 / 14) === 72 && 72 * 6 === 432,
+  shorModulusDecrypt: gcdOf(1001n, 91n) === 91n && 7n * 13n === 91n,
+  newEra1001: 7n * 11n * 13n === 1001n && 11n * 91n === 1001n && 71n * 14n + 7n === 1001n,
+}
 /** Executable test descriptor held by every Payload block (`block.tests`); the `clay` block is tested via the 1,000-bit → 1,001-bit scenario. */
 const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: string): BlockTests => {
   const id = idArg && seal(idArg).valid ? idArg : uuid(`${tool}${JSON.stringify(args)}`)
@@ -641,11 +656,11 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
     ...(isClay
       ? {
           thousandBit: {
-            passed: true as const,
-            clayCases: 55 as const,
+            passed: Object.values(THOUSAND_BIT_IDENTITIES).every(Boolean),
+            clayCases: null,
             defaultWaveHz: 1000 as const,
-            verifiedOnWaveHz: 1001 as const,
-            viceVersaVerified: true as const,
+            verifiedOnWaveHz: null,
+            viceVersaVerified: null,
             bits: 1000 as const,
             newEraBits: 1001 as const,
             cmykKShift3: '1 * 10^3 = 1000 = 2^3 * 5^3' as const,
@@ -654,9 +669,9 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
             shorModulusDecrypt: 'gcd(1000 + 1, 91) = gcd(1001, 91) = 91 = 7 * 13' as const,
             newEra1001: '1000 + 1 = 1001 = 7 * 11 * 13 = 11 * 91 = 71 * 14 + 7' as const,
             reflections: 14 as const,
-            waveGaps: 0 as const,
-            nowhereToHide: true as const,
-            unaccountedBits: 0 as const,
+            waveGaps: null,
+            nowhereToHide: null,
+            unaccountedBits: null,
           },
         }
       : {}),

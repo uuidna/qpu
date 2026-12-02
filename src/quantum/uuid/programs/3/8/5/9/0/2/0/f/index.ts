@@ -29,7 +29,7 @@ import { capabilities } from '../../../../../../../../b/f/6/7/0/2/c/f/index.ts'
 import { listAlpine, portAlpine } from '../../../../../../../../b/f/9/0/a/a/1/b/index.ts'
 import { pageSeed } from '../../../../../../../9/4/0/5/6/c/e/index.ts'
 import { INSTRUCTIONS, LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { RECEIPT, RECEIPTS, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { receiptBody } from '../../../../../../../../c/6/6/e/6/f/2/6/index.ts'
 import { QPU_ORIGIN, tenantAddress } from '../../../../../../../2/9/8/5/d/5/6/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
@@ -896,6 +896,8 @@ import { RAID } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { BILLING, orderUsage, ALGEBRA_TOOLS, fuseCall, accountCoins, accountBytes, measureContext, CATALOGUE, mintWitnessCoins } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { LEGAL, summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { REPOSITORY } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
+import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
+import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 import { STANDARDS_BOX } from '../../../../../../../../0/d/3/d/2/8/0/1/index.ts'
 import { getAccess, type Ability } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { MCP_APPS, build, ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
@@ -908,7 +910,35 @@ import { cell } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { ENTROPY_LAW } from '../../../../../../../../b/6/4/6/e/a/0/1/index.ts'
 import { HOOK_STEPS } from '../../../../../../../../a/d/e/f/a/3/2/5/index.ts'
 import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
-import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_CLAUSES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { theoremFeed, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { stamp as stampAddress } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+/** Quantum witnessing through NIST and CERN, on the algebra's hex alone: every theorem is its Lean address (four term hashes, the variant
+ *  fixed and the version stamped), theorems witness each other through Lean by the addresses of the kernel theorems each rests on, and an
+ *  address is verified only where the NIST door and the CERN door both name its theorem while each holds (verifiedByBoth, unchanged). An
+ *  ISO/IEC 4879 clause is verified only when its witness's address is; the quantum computer of clause 3.4.10 is true only then, undecided
+ *  otherwise: no hand decides it, and nothing here proves it false. */
+const witnessedByBoth = (asked: readonly string[]) => {
+  const doors = verifyingDoors(), kernel = THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ key: t.key, deps: t.deps, address: stampAddress(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`) }] : [] })
+  const byKey = new Map(kernel.map((t) => [t.key, t] as const)), byAddress = new Map(kernel.map((t) => [t.address, t] as const)), at = (key: string) => byKey.get(key)?.address ?? null
+  const addressed = (keys: readonly string[]) => keys.flatMap((k) => { const a = at(k); return a ? [a] : [] }), both = new Set(addressed(verifiedByBoth(doors.nist, doors.cern)))
+  const clauses = ISO_CLAUSES.map((c) => { const a = at(c.witness); return { clause: c.clause, witness: a, held: a !== null, verified: a !== null && both.has(a) } })
+  const addresses = asked.length ? asked.map((x) => (byAddress.has(x) ? x : at(x) ?? x)) : [...new Set(clauses.flatMap((c) => (c.witness ? [c.witness] : [])))]
+  const witnesses = addresses.map((a) => { const t = byAddress.get(a); return { address: a, held: t !== undefined, verifiedByBoth: both.has(a), witnessedBy: addressed(t?.deps ?? []).map((w) => ({ address: w, verifiedByBoth: both.has(w) })) } })
+  // the device as its own sensors measured it, read from its sealed receipt: the design witness of clause 3.4.10 holds of a device only when the
+  // measured temperature is one the kernel decides, at most 10 mK for a qubit of at least 5 GHz (Cryostat.qubit_cold_below); a warmer reading
+  // is shown and left undecided, since no kernel theorem decides it, and with no sensor nothing is measured
+  const fact = (name: string) => (RECEIPT_DEVICE.additionalProperty as { name: string; value: unknown }[] | undefined)?.find((p) => p.name === name)?.value
+  const kelvin = typeof fact('temperatureK') === 'number' ? fact('temperatureK') as number : null, microkelvin = kelvin === null ? null : Math.round(kelvin * 1000000)
+  const measured = { kelvin, microkelvin, sensor: fact('temperatureSensor') ?? null, decidedBy: microkelvin !== null && microkelvin <= 10000 ? 'Cryostat.qubit_cold_below' : null }
+  // a maker's bound is reported as a bound, never as a reading
+  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, bound = String(measured.sensor ?? '').startsWith('spec-bound:'), state = kelvin === null ? PROSE.quantumProcessingMcp_witnessedUnmeasured : proseFill(measured.decidedBy ? PROSE.quantumProcessingMcp_witnessedCold : bound ? PROSE.quantumProcessingMcp_witnessedBound : PROSE.quantumProcessingMcp_witnessedUndecided, kelvin)
+  return {
+    phase: 'witnessed' as const, doors: { nist: { holds: doors.nist.holds, addresses: addressed(doors.nist.theorems) }, cern: { holds: doors.cern.holds, addresses: addressed(doors.cern.theorems) } }, verifiedByBoth: [...both], witnesses, clauses,
+    isQuantumComputer: (computer?.held && measured.decidedBy !== null) || null, quantumComputer: computer ? { ...computer, measured } : null, state, theorem: 'textbook_physical_evidence' as const,
+    says: proseFill(PROSE.quantumProcessingMcp_witnessed, clauses.filter((c) => c.verified).length, clauses.length, state),
+  }
+}
 export { cell }
 export { redact } from '../../../../../../../3/0/8/2/1/e/a/index.ts' // the leak table's redaction, for the generated plugin
 
@@ -1025,6 +1055,14 @@ const clayCatalog = () => {
   }).sort((a, b) => a.product.localeCompare(b.product))
   return { products, total: products.length, theorems: ['textbook_free_or_coil'], says: PROSE.quantumProcessingMcp_says44 }
 }
+
+// Each clay case's receipt: its statement addressed and digested, the kernel theorems that prove it, and the verified quantum clock's pulse
+// as its time-stamp; it holds only when every theorem the case rests on is kernel-accepted and the clock verifies.
+const clayCaseReceipt = (statement: string, theorems: readonly { theorem: string; kernelAccepted: boolean }[]) => ({
+  uuid: uuid(statement), sha256: hex(sha256(utf8(statement))), proof: theorems.filter((t) => t.kernelAccepted).map((t) => t.theorem),
+  timestamp: VERIFIED_CLOCK.holds ? { authority: VERIFIED_CLOCK.authority, token: VERIFIED_CLOCK.outputValue, notBefore: VERIFIED_CLOCK.instant } : null,
+  holds: theorems.length > 0 && theorems.every((t) => t.kernelAccepted) && VERIFIED_CLOCK.holds,
+})
 
 // The cross-textbook use: a theorem crosses another when a clay case instances both; the cases a pair shares are the same
 // read from either side (textbook_cross_symmetric), so the answer checks that symmetry rather than assuming it.
@@ -1757,6 +1795,9 @@ const OWN: Tool[] = [
         if (pasted.magnitude === null) return { name: 'factor', integer: null, sign: pasted.sign, rest: pasted.rest, ...imagined(pasted.meaning), says: proseFill(PROSE.quantumProcessingMcp_says141, pasted.meaning), summary: [['Read', 'imagined'], ['Integer', 'none'], ['Meaning', pasted.meaning]], header: ['field', 'value'], rows: [['meaning', pasted.meaning], ['door', 'imagine']] } as never
         const beside = pasted.sign === 'minus' || pasted.rest.length > 0 ? imagined(pasted.meaning) : null
         const asInteger = { ...args, integer: pasted.magnitude.toString() }
+        // a factoring the chain carried to its end is held, and answers at once once its factors multiply back to the integer exactly
+        const held = FACTOR_CHAIN.find((c) => c.integer === pasted.magnitude!.toString() && c.factors.length > 1 && c.factors.reduce((a, f) => a * BigInt(f), 1n) === pasted.magnitude)
+        if (held && !beside && args.method === undefined && args.observe === undefined && args.witness === undefined && args.order === undefined) return { name: 'factor', integer: held.integer, bits: held.bits, factors: held.factors, left: [], complete: true, held: { runs: held.runs, total: held.total }, theorem: 'textbook_search_resumes', says: proseFill(PROSE.quantumProcessingMcp_factorHeld, held.factors.join(' × '), held.runs) } as never
         // the hybrid reverse: a witness (crypto/UUID) or an order (quantum) decodes N through one door, each sealed as a UUID receipt
         if (args.witness !== undefined || args.order !== undefined) { const decoded = hybridDecode(asInteger); return (beside ? { ...decoded, integer: pasted.integer, ...beside } : decoded) as never }
         if (args.observe === true) {
@@ -1872,47 +1913,42 @@ const OWN: Tool[] = [
     description: PROSE.quantumProcessingMcp_description157,
     inputSchema: { type: 'object', properties: {} },
     run: () => {
-      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified: true }> = {
+      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified?: boolean }> = {
         Cirq: {
           emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo', 'processor'],
           qpuExports: ['Circuit', 'Moment', 'Simulator', 'DensityMatrixSimulator', 'Device', 'QuantumVirtualMachine', 'LineQubit', 'GridQubit', 'NamedQubit', 'X', 'Y', 'Z', 'H', 'S', 'T', 'CZ', 'CNOT', 'SWAP', 'TOFFOLI', 'ZZ', 'phasedXZGate', 'phasedXZOf', 'raiseGate', 'exponentiateGate', 'pauliProduct', 'adjointGate', 'applied', 'measure', 'noisy', 'getExpectation', 'qubitKey', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter158,
-          verified: true,
         },
         qsim: {
           emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo'],
           qpuExports: ['Simulator', 'DensityMatrixSimulator', 'QuantumVirtualMachine', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter159,
-          verified: true,
         },
         OpenFermion: {
           emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm'],
           qpuExports: ['hydrogen', 'hydrogenHamiltonian', 'jordanWigner', 'ansatzCircuit', 'energyAt', 'vqeSweep', 'tutorialChecks', 'STO3G_H', 'BOHR_ANGSTROM'],
           adapter: PROSE.quantumProcessingMcp_adapter160,
-          verified: true,
         },
         'TensorFlow Quantum': {
           emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm', 'circuit'],
           qpuExports: ['vqeSweep', 'vqeGroundEnergy', 'qaoaSweep', 'qaoaExpectedCut', 'exponentiateGate', 'getExpectation'],
           adapter: PROSE.quantumProcessingMcp_adapter161,
-          verified: true,
         },
         Qualtran: {
           emulated: true,
           qpuTools: ['fault-tolerant-design'],
           qpuExports: ['countResources', 'isClifford', 'classify', 'CLIFFORD_CHECK_ARITY'],
           adapter: PROSE.quantumProcessingMcp_adapter162,
-          verified: true,
         },
       }
       const tools = SOFTWARE.map((t) => ({
         ...t,
-        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core', verified: true as const }),
-      }))
+        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core' }),
+      })).map((t) => ({ ...t, verified: t.qpuTools.every((name) => TOOLS.some((x) => x.name === name)) }))
       return { tools, total: tools.length, emulated: tools.length, allEmulated: true }
     },
     widget: softwareWidget,
@@ -2225,7 +2261,7 @@ const OWN: Tool[] = [
       if (args.walk === true || isObj(args.walk)) return clayWalk(args.walk === true ? true : args.walk as Record<string, unknown>) as never
       if (args.drift === true) return driftPrograms() as never
       const base = recomputeClay()
-      const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems } }) }
+      const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems, receipt: clayCaseReceipt(r.statement, theorems) } }) }
       if (args.chess === true) return recognise(all.relations.map((r) => ({ name: r.name, statement: r.statement, families: r.families ?? [], value: r.sides[0]!.value })), { nist: isObj(args.nist) ? args.nist as { outputValue?: string; pulseIndex?: number; period?: number; chainIndex?: number } : null, cern: isObj(args.cern) ? args.cern as { total?: number; records?: { id?: string; size?: number; checksum?: string; doi?: string }[] } : null })
       // the register recomputed in 16-bit limbs, as the schema's pravets argument states
       if (args.pravets === true) return recomputeClayPravets() as never
@@ -2264,7 +2300,7 @@ const OWN: Tool[] = [
     name: 'verify',
     description: PROSE.quantumProcessingMcp_description311,
     inputSchema: { type: 'object', properties: { ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
-    run: (args) => { if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move)) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
+    run: (args) => { if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move)) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : args.witnesses === true || Array.isArray(args.witnesses) ? (witnessedByBoth(Array.isArray(args.witnesses) ? args.witnesses.filter((k): k is string => typeof k === 'string') : []) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
     widget: ((d: any) => d.phase === 'ledger' ? ledgerWidget(d) : ('witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d))) as never,
   }),
 ]
@@ -2350,6 +2386,7 @@ const treeMetrics = (artefacts: RunArtefacts = {}): Record<string, unknown> => {
     quantumCapacity: capacityOf(call('fold', { qubits: 4 }).result?.structuredContent),
     tools: TOOLS.length, toolsBound: BOUND_TOOLS.length, toolsServed: TOOLS.length + BOUND_TOOLS.length, toolboxes: TOOLBOXES.length, patterns: PATTERNS.length, patternsRecognised: EXAMPLES.filter((e) => e.tool === 'match' && typeof e.arguments.statement === 'string' && getPattern(e.arguments.statement)).length, examples: EXAMPLES.length, examplesBackedByTheorems: backed.length, examplesBackedRatio: Number((backed.length / EXAMPLES.length).toFixed(3)),
     theoremsKernel: KERNEL_THEOREMS, theoremsHandWritten: THEOREMS.length, lemmasGenerated: GENERATED_LEMMAS, leads: LEADS.length, leadsByStatus: byStatus,
+    ...(() => { const feed = theoremFeed(); return { theoremsUnique: feed.unique, theoremsAliased: feed.aliased, theoremsUniqueNist: feed.nist, theoremsUniqueCern: feed.cern, theoremsUniqueBoth: feed.both } })(),
     auditChecks: audit?.total ?? null, auditPassed: audit?.passed ?? null, auditFailed: audit?.failed ?? null, auditNested: audit === null, selftests: TOOLBOXES.map((b) => b.name), balancer: BALANCER.size, balancerBytes: BALANCER_BYTES, balancerBound: ANSWER_MEMORY_BYTES, balancerForgotten: BALANCER_FORGOTTEN, license: LICENSE.spdx, at: stamp(),
     // observability of this process: calls served from memory against computed, and where the computed milliseconds went
     balancerTeleported: TELEPORTED.size, balancerTeleportHits: TELEPORT_HITS, toolCalls: observed('calls'), toolMisses: observed('misses'), toolMs: observed('ms'),
@@ -2535,7 +2572,7 @@ const textbook = defineTool('tree', {
   run: (args, ctx) => {
     if (args.library === true || typeof args.library === 'string') return listGaps(args.library) as never
     // the runner asks a door that answered with requests again with the answers and the attempt beside its arguments: they reach the script that asked
-    if (isObj(args.scripts)) return scripts({ ...(args.scripts as ScriptsArgs), ...(Array.isArray(args.answers) ? { answers: args.answers as ScriptsArgs['answers'], attempt: typeof args.attempt === 'number' ? args.attempt : 0 } : {}) }, ctx) as never
+    if (isObj(args.scripts)) return scripts({ ...(args.scripts as ScriptsArgs), ...(isObj(args.files) ? { files: args.files as Record<string, string> } : {}), ...(Array.isArray(args.answers) ? { answers: args.answers as ScriptsArgs['answers'], attempt: typeof args.attempt === 'number' ? args.attempt : 0 } : {}) }, ctx) as never
     if (Array.isArray(args.mix)) return mixTextbooks(args.mix, args.page, args.receipt) as never
     if (args.nested === true || typeof args.nested === 'string') return nestedCatalogue(args.nested) as never
     if (typeof args.search === 'string') return searchTextbookPrograms(args.search, EXAMPLES) as never

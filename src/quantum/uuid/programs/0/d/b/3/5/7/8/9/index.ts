@@ -9,7 +9,7 @@ import { AFTER_HOOKS, AGENT_CONFIRM_RULES, AGENT_HOOKS } from '../../../../../..
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -141,6 +141,8 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   if (made) mkdirSync(assets, { recursive: true })
   const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
+  // the server is unref'd: a live child would hold the step's event loop open, 'exit' would never fire, and stop would never run
+  server.unref()
   process.once('exit', stop)
   console.log(JSON.stringify({ served: url, by: 'wrangler dev', pid: server.pid }))
   for (const t0 = clock(); clock() - t0 < 120_000; ) { if (await answers()) return true; await new Promise((r) => setTimeout(r, 2000)) }
@@ -204,12 +206,22 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
   if (s && s.holds === false) process.exitCode = 1
 }
 
-/** The runner's lanes from node:os: the cores scaled by the free share of memory (Supremacy.lanes_pos, lanes_le_cores). */
 /** A JSON file read and parsed, null when it is missing or is not JSON: the one reader. */
 export const readJson = <T>(path: string): T | null => { try { return JSON.parse(readFileSync(path, 'utf8')) as T } catch { return null } }
-export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * freemem()) / totalmem())))
+/** The memory a new lane can have now. On macOS freemem counts only pages never used, while the pages the kernel reclaims at once
+ *  (inactive, speculative, purgeable) are as free to a new process, so vm_stat is read there; elsewhere freemem. */
+const reclaimable = () => {
+  if (process.platform !== 'darwin') return freemem()
+  try {
+    const out = execFileSync('vm_stat', { encoding: 'utf8' }), page = Number(/page size of (\d+)/.exec(out)?.[1] ?? 4096), pages = (re: RegExp) => Number(re.exec(out)?.[1] ?? 0)
+    return Math.max(freemem(), page * (pages(/Pages free:\s+(\d+)/) + pages(/Pages inactive:\s+(\d+)/) + pages(/Pages speculative:\s+(\d+)/) + pages(/Pages purgeable:\s+(\d+)/)))
+  } catch { return freemem() }
+}
+/** The runner's lanes: the cores scaled by the share of memory a new lane can have (Supremacy.lanes_pos, lanes_le_cores). */
+export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem())))
 
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
+/** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it. */
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
 /** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -299,25 +311,36 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
     if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
     const t0 = clock(), at = kept(s)
-    ranOn.set(s.name, at)
+    ranAt.set(s.name, tick)
     if (existsSync(at)) { receipt.steps.push({ ...readJson<any>(at), attempt }); say(`✓ ${s.name} (receipt ${at.slice(-41, -5)})`); return true }
-    const r = s.via === 'process' ? await spawnRun(s.cmd!, s.args!, { cwd: o.cwd, budgetMs: s.budgetMs }) : await spawnRun(process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])], { cwd: o.cwd, budgetMs: s.budgetMs })
+    // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
+    // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
+    const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
+    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), withheld = cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}
+    const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env: withheld }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs })
+    const clocked = timed ? /\buser\s+([\d.]+)\s+sys\s+([\d.]+)/.exec(r.stderr) : null, cpuS = clocked ? Math.round((Number(clocked[1]) + Number(clocked[2])) * 1000) / 1000 : null
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
     const failing = [...new Set(out.split('\n').filter((l) => /^(✖|✗|not ok) |error TS\d+|^\s*AssertionError|^error:/.test(l)))]
     const tail = redact((failing.length ? failing.join('\n') + '\n' : '') + (r.timedOut ? `⏱ killed at its budget of ${s.budgetMs / 1000} s\n` : '') + out.trim().split('\n').slice(-8).join('\n'), o.cwd, homedir())
-    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, via: s.via, tail, attempt })
-    if (ok && s.needs !== 'online') { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: 'green', ms: clock() - t0, via: s.via, tail: `${tail}\nkept ${stamp()}`, device: await readDevice(o.cwd) })) }
+    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, cpuS, via: s.via, tail, attempt })
+    if (ok && s.needs !== 'online') { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: 'green', ms: clock() - t0, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, device: await readDevice(o.cwd) })) }
     say(`${ok ? '✓' : r.timedOut ? '⏱' : '✗'} ${s.name} (${((clock() - t0) / 1000).toFixed(1)} s)`)
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
     return ok
   }
   const pool = async <T,>(items: readonly T[], fn: (x: T) => Promise<boolean>, n: number) => { const out: boolean[] = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]!) } })); return out }
   const failed: NextStep[] = []
-  // the address of what each step read when it last ran: a later wave that rewrites it leaves the step one step behind
-  const ranOn = new Map<string, string>()
+  // the version of every path: the tick of the read that found its content address changed. A step is behind only when a path it reads
+  // changed after it ran; what a wave of measuring steps alone wrote is entropy, new on every run, and puts no step behind, so a pass in
+  // which no address a step reads has moved asks nothing again: a held answer costs no time
+  const ranAt = new Map<string, number>(), changedAt = new Map<string, number>(), entropy = new Set<string>()
+  let tick = 0, seen = new Map<string, string>()
+  const stampChanges = () => { tick++; for (const p of new Set([...seen.keys(), ...blobs.keys()])) if (seen.get(p) !== blobs.get(p)) changedAt.set(p, tick); seen = new Map(blobs) }
+  const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = readsOf(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
   for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
-    await read(); index()
-    const inWave = steps.filter((s) => s.wave === wave), results = await pool(inWave, (s) => run(s, 1), lanes)
+    await read(); index(); stampChanges()
+    const inWave = steps.filter((s) => s.wave === wave), measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, 1), lanes)
+    if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
   for (const s of failed) { say(`↻ retry ${s.name}`); await run(s, 2) }
@@ -325,11 +348,11 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   // a pass leaves what each step read as it found it (a fixed point, at most three passes); a step whose reads did not move is not asked again,
   // and a step that measures the device is not asked again either: its readings are new on every run, so asking would never settle
   for (let pass = 1; pass <= 3; pass++) {
-    await read(); index()
-    const stale = steps.filter((s) => !s.measures && ranOn.has(s.name) && ranOn.get(s.name) !== kept(s))
+    await read(); index(); stampChanges()
+    const stale = steps.filter((s) => !s.measures && ranAt.has(s.name) && behind(s))
     if (!stale.length) break
     say(proseFill(PROSE.quantumProcessingMachineRun_settle, pass, stale.length))
-    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) { await read(); index(); await pool(stale.filter((s) => s.wave === wave), (s) => run(s, 2 + pass), lanes) }
+    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) { await read(); index(); stampChanges(); await pool(stale.filter((s) => s.wave === wave), (s) => run(s, 2 + pass), lanes) }
   }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
@@ -349,13 +372,16 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
   let plan = repository({ machine: { plan: { ...args, facts: o.facts ?? {} } } }) as Plan
   // a commit refused only by rules over what the generators write is repaired by them: the door runs them once, offline and fast, stages
   // exactly the files that run changed, and plans the commit again; a rule with no repair, or one still violated, refuses as before
-  const violated = (plan as { violated?: readonly string[] }).violated ?? []
+  const decided = (plan as { decision?: { violated?: readonly string[] } | null }).decision, violated = decided?.violated ?? []
   if (!plan.allowed && args.action === 'commit' && violated.length) {
     const { WORKFLOW_RULES } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
-    if (violated.every((v) => WORKFLOW_RULES.some((w) => w.rule === v && w.repair === 'next'))) {
+    const refusing = WORKFLOW_RULES.filter((w) => violated.includes(w.rule)), fixes = refusing.flatMap((w) => w.fix ?? [])
+    if (fixes.length || refusing.some((w) => w.repair === 'next')) {
       const changed = async () => new Map((await spawnRun('git', ['diff', '--name-only'], { cwd })).stdout.split('\n').filter(Boolean).map((p) => [p, existsSync(join(cwd, p)) ? readFileSync(join(cwd, p), 'utf8') : '']))
       const before = await changed()
       onProgress({ progress: 0, message: proseFill(PROSE.quantumProcessingMachineRun_repair, violated.join(', ')) })
+      // each fix a refusing gate names, made as the door call it is, then the generators once so what the fixes wrote settles
+      for (const f of fixes) { const r = await spawnRun(process.execPath, [SELF, 'step', f.tool, JSON.stringify(f.arguments), '--write'], { cwd, budgetMs: 600_000 }); onProgress({ progress: 0, message: `${r.status === 0 ? '✓' : '✗'} fix ${f.tool} ${JSON.stringify(f.arguments)}` }) }
       await runNext({ cwd, offline: true, fast: true, onLine: (l) => onProgress({ progress: 0, message: l }) })
       const wrote = [...(await changed())].filter(([p, text]) => before.get(p) !== text).map(([p]) => p)
       if (wrote.length) await spawnRun('git', ['add', '--', ...wrote], { cwd })
@@ -776,7 +802,8 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   // `fakes`: every fake the table's finders name in the tracked tree, one a line; status 1 when any stands
   else if (action === 'fix') { if (rest.includes('--watch')) await watchFix(rest.filter((r) => r !== '--watch'), process.cwd()); else process.exitCode = await runFix(rest, process.cwd()) }
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
-  else if (action === 'hook') process.exitCode = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? '') ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd())
+  // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
+  else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: e instanceof Error ? e.message : String(e) } })); process.exitCode = 0 } }
   else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); process.exitCode = r.red ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())

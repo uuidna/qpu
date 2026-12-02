@@ -22,7 +22,9 @@ def texSigns : List (Char × String) :=
    ('⊤', "\\top "), ('⊥', "\\bot "), ('⊓', "\\sqcap "), ('∘', "\\circ "), ('⬝', "\\cdot "), ('•', "\\bullet "), ('‖', "\\| "), ('∩', "\\cap "),
    ('∪', "\\cup "), ('∅', "\\emptyset "), ('√', "\\surd "), ('⌈', "\\lceil "), ('⌉', "\\rceil "), ('ᶜ', "^{c}"),
    ('⁻', "^{-}"), ('¹', "^{1}"), ('ˣ', "^{\\times}"), ('*', "\\cdot "), ('%', "\\bmod "), ('{', "\\{"), ('}', "\\}"),
-   ('_', "\\_"), ('#', "\\#"), ('&', "\\&"), ('$', "\\$"), ('~', "\\sim "), ('\\', "\\setminus ")]
+   ('_', "\\_"), ('#', "\\#"), ('&', "\\&"), ('$', "\\$"), ('~', "\\sim "), ('\\', "\\setminus "),
+   ('ν', "\\nu "), ('μ', "\\mu "), ('ε', "\\varepsilon "), ('π', "\\pi "), ('∫', "\\int "), ('∞', "\\infty "),
+   ('ˢ', "^{s}"), ('⇑', "\\Uparrow "), ('⋯', "\\cdots ")]
 
 /-- The command that typesets a sign Lean prints. -/
 def texSign (c : Char) : Option String := (texSigns.find? (·.1 == c)).map (·.2)
