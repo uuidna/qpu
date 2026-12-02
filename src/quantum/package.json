@@ -10,6 +10,7 @@
     "./unit": "./uuid/programs/3/2/9/8/5/d/5/6/index.ts",
     "./mcp": "./uuid/programs/3/8/5/9/0/2/0/f/index.ts",
     "./serve": "./uuid/programs/7/6/a/e/5/0/3/9/index.ts",
+    "./seeds": "./uuid/programs/3/9/4/0/5/6/c/e/index.ts",
     "./blocks": "./uuid/programs/2/7/1/a/7/6/4/9/index.ts",
     "./apis": "./uuid/programs/apis/index.ts",
     "./feeds": "./uuid/programs/0/4/c/1/d/3/c/1/index.ts",
