@@ -80,30 +80,36 @@ type CircuitView =
   | { key: string; bitstrings: string[]; histogram: Record<string, number> }
   | { qubits: string[]; probabilities: number[]; trace: number; purity: number; expectations: number[] }
 
+/** The rows a widget draws: two hexbits' worth of basis states, 16², the heaviest first and then by index. The widget is a preview; the
+ *  full answer stays in structuredContent under its address, so a register of any width renders in bounded size. */
+const HEXBIT_STATES = 2 ** 4
+const PREVIEW_ROWS = HEXBIT_STATES ** 2
+const preview = <R extends { k: number; p: number }>(rows: R[]): R[] => rows.length <= PREVIEW_ROWS ? rows : [...rows].sort((a, b) => b.p - a.p || a.k - b.k).slice(0, PREVIEW_ROWS).sort((a, b) => a.k - b.k)
+
 export const circuitWidget = (d: CircuitView): string => {
   if ('probabilities' in d) {
     const width = Math.max(1, Math.round(Math.log2(d.probabilities.length)))
-    const rows = d.probabilities.map((p, k) => ({ k, p })).filter((r) => r.p > 1e-12)
+    const all = d.probabilities.map((p, k) => ({ k, p })).filter((r) => r.p > 1e-12), rows = preview(all)
     return stack([
-      cards([['Trace', d.trace.toFixed(6)], ['Purity', d.purity.toFixed(6)], ['Basis states with weight', String(rows.length)]]),
+      cards([['Trace', d.trace.toFixed(6)], ['Purity', d.purity.toFixed(6)], ['Basis states with weight', String(all.length)], ['Shown', `${rows.length} of ${all.length}`]]),
       table(['State', 'Probability'], rows.map((r) => [`|${r.k.toString(2).padStart(width, '0')}⟩`, `${(r.p * 100).toFixed(2)}%`])),
       ...(d.expectations.length ? [table(['Observable', 'Expectation'], d.expectations.map((e, i) => [`observable ${i + 1}`, e.toFixed(6)]))] : []),
     ])
   }
   if ('amplitudes' in d) {
     const width = Math.max(1, Math.round(Math.log2(d.amplitudes.length)))
-    const rows = d.amplitudes.map((a, k) => ({ k, p: a.re * a.re + a.im * a.im })).filter((r) => r.p > 1e-12)
+    const all = d.amplitudes.map((a, k) => ({ k, p: a.re * a.re + a.im * a.im })).filter((r) => r.p > 1e-12), rows = preview(all)
     return stack([
-      cards([['Qubits', String(width)], ['Basis states with weight', String(rows.length)]]),
+      cards([['Qubits', String(width)], ['Basis states with weight', String(all.length)], ['Shown', `${rows.length} of ${all.length}`]]),
       table(['State', 'Probability'], rows.map((r) => [`|${r.k.toString(2).padStart(width, '0')}⟩`, `${(r.p * 100).toFixed(2)}%`])),
       ...rows.map((r) => bar(r.p * 100)),
     ])
   }
   const width = d.bitstrings[0]?.length ?? 1
   const total = d.bitstrings.length
-  const rows = Object.entries(d.histogram).map(([value, count]) => ({ bits: Number(value).toString(2).padStart(width, '0'), count, share: (count / total) * 100 }))
+  const all = Object.entries(d.histogram).map(([value, count]) => ({ k: Number(value), p: count, bits: Number(value).toString(2).padStart(width, '0'), count, share: (count / total) * 100 })), rows = preview(all)
   return stack([
-    cards([['Repetitions', String(total)], ['Measurement key', d.key], ['Distinct outcomes', String(rows.length)]]),
+    cards([['Repetitions', String(total)], ['Measurement key', d.key], ['Distinct outcomes', String(all.length)], ['Shown', `${rows.length} of ${all.length}`]]),
     table(['Bitstring', 'Count', 'Share'], rows.map((r) => [r.bits, String(r.count), `${r.share.toFixed(1)}%`])),
     ...rows.map((r) => bar(r.share)),
   ])

@@ -20,3 +20,15 @@ test('the shared escapes read every input once and leave nothing that unescapes,
   assert.equal(trimChar('..a.b..', '.'), 'a.b')
   assert.equal(trimChar('.'.repeat(100_000), '.'), '')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a widget draws at most two hexbits' worth of basis states, the heaviest first, and counts the rest, so any register renders in bounded size. */
+test('a widget draws at most two hexbits\' worth of basis states, the heaviest first, and counts the rest, so any register renders in bounded size', async () => {
+  const { circuitWidget } = await import('./index.ts')
+  const n = 12, amplitudes = Array.from({ length: 2 ** n }, (_, k) => ({ re: k === 7 ? 0.5 : Math.sqrt(0.75 / (2 ** n - 1)), im: 0 }))
+  const html = circuitWidget({ qubits: Array.from({ length: n }, (_, x) => `line:${x}`), amplitudes })
+  assert.match(html, /256 of 4096/)
+  assert.match(html, /\|000000000111⟩/, 'the heaviest state is drawn')
+  const small = circuitWidget({ qubits: ['line:0'], amplitudes: [{ re: Math.SQRT1_2, im: 0 }, { re: Math.SQRT1_2, im: 0 }] })
+  assert.match(small, /2 of 2/)
+  assert.ok(html.length < 2 ** 20, `${html.length} characters`)
+})

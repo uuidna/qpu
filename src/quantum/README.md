@@ -318,8 +318,8 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-01T10:18:12.836Z |
-| hardware | dda40df9-a281-349f-b28a-30b99555aeb0 |
+| issued | 2026-12-02T09:31:28.006Z |
+| hardware | 738a04db-acbf-4f3c-8778-a2d84240b708 |
 
 <details>
 <summary>hardware</summary>
@@ -328,24 +328,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | dda40df9-a281-349f-b28a-30b99555aeb0 |
-| handle | `dda40df9` |
-| sha256 | 7bd13fdcdc12692241fe0cbb8932cbf482498e98ec9c48b60c4a3e1be4ce6f5e |
+| uuid | 738a04db-acbf-4f3c-8778-a2d84240b708 |
+| handle | `738a04db` |
+| sha256 | 46d33ee3ee8717ed9eb981ee96816d819c8f5847e959f79713ee216212ae1784 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-01T10:18:12.836Z |
+| issued | 2026-12-02T09:31:28.006Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 76138496 |
-| freeMemoryQubits | 9288896512 |
-| usedMemoryRegisters | 2071345152 |
-| usedMemoryQubits | 252704108544 |
-| memoryUtilisationPct | 96.45 |
-| processRssRegisters | 31039488 |
-| processRssQubits | 3786817536 |
+| freeMemoryRegisters | 638478336 |
+| freeMemoryQubits | 77894356992 |
+| usedMemoryRegisters | 1509005312 |
+| usedMemoryQubits | 184098648064 |
+| memoryUtilisationPct | 70.27 |
+| processRssRegisters | 31337472 |
+| processRssQubits | 3823171584 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -357,43 +357,43 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 902878060 |
+| cpuUserMs | 1050900780 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 384157270 |
-| cpuIdleMs | 4796675220 |
+| cpuSysMs | 458123500 |
+| cpuIdleMs | 5389040050 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 1218215936 |
-| load1 | 3.64404296875 |
-| load5 | 2.72119140625 |
-| load15 | 2.60888671875 |
-| uptimeS | 667890 |
+| freeMemoryBytes | 10215653376 |
+| load1 | 35.955078125 |
+| load5 | 36.1572265625 |
+| load15 | 26.5166015625 |
+| uptimeS | 751486 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 806266777600 |
-| diskAvailableBytes | 806266777600 |
+| diskFreeBytes | 786814373888 |
+| diskAvailableBytes | 786814373888 |
 | diskBlockBytes | 4096 |
-| inodes | 7887188948 |
-| inodesFree | 7873699000 |
+| inodes | 7700282049 |
+| inodesFree | 7683734120 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 496631808 |
-| heapTotalBytes | 309264384 |
-| heapUsedBytes | 254076280 |
-| externalBytes | 12027521 |
-| arrayBuffersBytes | 5406613 |
-| processUserMicros | 9640427 |
-| processSystemMicros | 228357 |
-| maxRssKb | 485008 |
-| pageFaults | 30907 |
+| rssBytes | 501399552 |
+| heapTotalBytes | 308953088 |
+| heapUsedBytes | 265886904 |
+| externalBytes | 12353525 |
+| arrayBuffersBytes | 5732617 |
+| processUserMicros | 10857997 |
+| processSystemMicros | 325177 |
+| maxRssKb | 489664 |
+| pageFaults | 31161 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6730 |
+| contextSwitches | 13932 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 012a9b67, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8242 |
-| at | 2026-12-01T10:18:12.836Z |
-| head | a0274be03 |
+| buildMs | 9460 |
+| at | 2026-12-02T09:31:28.006Z |
+| head | 7f7c50140 |
 
 | hardware.versions | value |
 | --- | --- |
