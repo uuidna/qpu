@@ -141,6 +141,8 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   if (made) mkdirSync(assets, { recursive: true })
   const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
+  // the server is unref'd: a live child would hold the step's event loop open, 'exit' would never fire, and stop would never run
+  server.unref()
   process.once('exit', stop)
   console.log(JSON.stringify({ served: url, by: 'wrangler dev', pid: server.pid }))
   for (const t0 = clock(); clock() - t0 < 120_000; ) { if (await answers()) return true; await new Promise((r) => setTimeout(r, 2000)) }
