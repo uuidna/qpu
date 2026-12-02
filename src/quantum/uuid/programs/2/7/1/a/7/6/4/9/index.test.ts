@@ -5,6 +5,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits } from './index.ts'
+import { hexTrinity } from './index.ts'
 import { numerology } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
@@ -354,4 +355,11 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.organised.zero.law, 'hexbit + 2 gateway bits teleport any hexbit faster than light')
   assert.equal(typeof counted.organised.zero.program, 'string')
   assert.equal(counted.receipt.theorem, 'textbook_hexbit_gateway_ftl')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the sixteen hex symbols fill the three trinities six, five and five by their vortex seed, as Sigma.hex_trinities_cover states. */
+test('the sixteen hex symbols fill the three trinities six, five and five by their vortex seed, as Sigma.hex_trinities_cover states', () => {
+  const byTrinity = new Map<string, number>()
+  for (let d = 0; d < 16; d++) { const t = hexTrinity(d).trinity.join(); byTrinity.set(t, (byTrinity.get(t) ?? 0) + 1) }
+  assert.deepEqual(Object.fromEntries(byTrinity), { '3,6,9': 6, '7,4,1': 5, '2,5,8': 5 })
 })
