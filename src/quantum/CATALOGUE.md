@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1688 |
+| products | 1694 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1688 products, 2 under a declared claim context and 1686 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1694 products, 2 under a declared claim context and 1692 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -5719,6 +5719,144 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Config.workerRoutes = Config.workerRoutes.headD default :: Config.workerRoutes.tail
+```
+
+## Qpu.General.Millennium
+
+### `Millennium.birchSwinnertonDyer_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+    ∃ f,
+      Differentiable ℂ f ∧
+        (∀ (s : ℂ), 3 / 2 < s.re → f s = LSeries (fun n => ↑(W.LFunction n)) s) ∧
+          analyticOrderAt f 1 = ↑(Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point))) ∨
+  ¬∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+      ∃ f,
+        Differentiable ℂ f ∧
+          (∀ (s : ℂ), 3 / 2 < s.re → f s = LSeries (fun n => ↑(W.LFunction n)) s) ∧
+            analyticOrderAt f 1 = ↑(Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point))
+```
+
+### `Millennium.hodge_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (H : ℕ → Type) [inst : (k : ℕ) → AddCommGroup (H k)] [inst_1 : (k : ℕ) → _root_.Module ℚ (H k)]
+    (hodge : (p q : ℕ) → Set (H (p + q))) (cycles : ℕ → Type) [inst_2 : (p : ℕ) → AddCommGroup (cycles p)]
+    (cl : (p : ℕ) → cycles p →+ H (p + p)) (p : ℕ),
+    ∀ x ∈ hodge p p, x ∈ Submodule.span ℚ (Set.range fun c => (cl p) c)) ∨
+  ¬∀ (H : ℕ → Type) [inst : (k : ℕ) → AddCommGroup (H k)] [inst_1 : (k : ℕ) → _root_.Module ℚ (H k)]
+      (hodge : (p q : ℕ) → Set (H (p + q))) (cycles : ℕ → Type) [inst_2 : (p : ℕ) → AddCommGroup (cycles p)]
+      (cl : (p : ℕ) → cycles p →+ H (p + p)) (p : ℕ),
+      ∀ x ∈ hodge p p, x ∈ Submodule.span ℚ (Set.range fun c => (cl p) c)
+```
+
+### `Millennium.navierStokes_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (ν : ℝ),
+    0 < ν →
+      ∀ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
+        (ContDiff ℝ (↑⊤) u₀ ∧
+            (∀ (x : EuclideanSpace ℝ (Fin 3)), ∑ i, ((fderiv ℝ u₀ x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+              ∀ (k K : ℕ), ∃ C, ∀ (x : EuclideanSpace ℝ (Fin 3)), ‖iteratedFDeriv ℝ k u₀ x‖ ≤ C * (1 + ‖x‖) ^ (-↑K)) →
+          ∃ u p,
+            ContDiffOn ℝ (↑⊤) (Function.uncurry u) (Set.Ici 0 ×ˢ Set.univ) ∧
+              ContDiffOn ℝ (↑⊤) (Function.uncurry p) (Set.Ici 0 ×ˢ Set.univ) ∧
+                (∀ (x : EuclideanSpace ℝ (Fin 3)), u 0 x = u₀ x) ∧
+                  (∀ (t : ℝ),
+                      0 < t →
+                        ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                          deriv (fun s => u s x) t + (fderiv ℝ (u t) x) (u t x) =
+                            ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
+                    (∀ (t : ℝ),
+                        0 ≤ t →
+                          ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                            ∑ i, ((fderiv ℝ (u t) x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                      ∃ C,
+                        ∀ (t : ℝ),
+                          0 ≤ t →
+                            MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) MeasureTheory.volume ∧
+                              ∫ (x : EuclideanSpace ℝ (Fin 3)), ‖u t x‖ ^ 2 ≤ C) ∨
+  ¬∀ (ν : ℝ),
+      0 < ν →
+        ∀ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
+          (ContDiff ℝ (↑⊤) u₀ ∧
+              (∀ (x : EuclideanSpace ℝ (Fin 3)), ∑ i, ((fderiv ℝ u₀ x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                ∀ (k K : ℕ), ∃ C, ∀ (x : EuclideanSpace ℝ (Fin 3)), ‖iteratedFDeriv ℝ k u₀ x‖ ≤ C * (1 + ‖x‖) ^ (-↑K)) →
+            ∃ u p,
+              ContDiffOn ℝ (↑⊤) (Function.uncurry u) (Set.Ici 0 ×ˢ Set.univ) ∧
+                ContDiffOn ℝ (↑⊤) (Function.uncurry p) (Set.Ici 0 ×ˢ Set.univ) ∧
+                  (∀ (x : EuclideanSpace ℝ (Fin 3)), u 0 x = u₀ x) ∧
+                    (∀ (t : ℝ),
+                        0 < t →
+                          ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                            deriv (fun s => u s x) t + (fderiv ℝ (u t) x) (u t x) =
+                              ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
+                      (∀ (t : ℝ),
+                          0 ≤ t →
+                            ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                              ∑ i, ((fderiv ℝ (u t) x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                        ∃ C,
+                          ∀ (t : ℝ),
+                            0 ≤ t →
+                              MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) MeasureTheory.volume ∧
+                                ∫ (x : EuclideanSpace ℝ (Fin 3)), ‖u t x‖ ^ 2 ≤ C
+```
+
+### `Millennium.pEqualsNP_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (L : List Bool → Prop),
+    (∃ V q,
+        Nonempty
+            (Turing.TM2ComputableInPolyTime (fun p => List.map some p.1 ++ none :: List.map some p.2) (fun b => [b])
+              V) ∧
+          ∀ (x : List Bool), L x ↔ ∃ w, w.length ≤ Polynomial.eval x.length q ∧ V (x, w) = true) →
+      ∃ f,
+        (∀ (x : List Bool), f x = true ↔ L x) ∧
+          Nonempty (Turing.TM2ComputableInPolyTime (fun x => x) (fun b => [b]) f)) ∨
+  ¬∀ (L : List Bool → Prop),
+      (∃ V q,
+          Nonempty
+              (Turing.TM2ComputableInPolyTime (fun p => List.map some p.1 ++ none :: List.map some p.2) (fun b => [b])
+                V) ∧
+            ∀ (x : List Bool), L x ↔ ∃ w, w.length ≤ Polynomial.eval x.length q ∧ V (x, w) = true) →
+        ∃ f,
+          (∀ (x : List Bool), f x = true ↔ L x) ∧
+            Nonempty (Turing.TM2ComputableInPolyTime (fun x => x) (fun b => [b]) f)
+```
+
+### `Millennium.poincare_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (M : Type) [inst : TopologicalSpace M] [T2Space M] [CompactSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [SimplyConnectedSpace M], Nonempty (M ≃ₜ ↑(Metric.sphere 0 1))) ∨
+  ¬∀ (M : Type) [inst : TopologicalSpace M] [T2Space M] [CompactSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+      [SimplyConnectedSpace M], Nonempty (M ≃ₜ ↑(Metric.sphere 0 1))
+```
+
+### `Millennium.yangMills_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (G : Type) [Group G] [inst : TopologicalSpace G] [CompactSpace G] (Hilb : Type) [inst : NormedAddCommGroup Hilb]
+    [InnerProductSpace ℂ Hilb] [CompleteSpace Hilb] (_vacuum : Hilb) (spectrum : Set ℝ) (isYangMills nontrivial : Prop),
+    isYangMills → nontrivial ∧ ∃ Δ, 0 < Δ ∧ ∀ E ∈ spectrum, E = 0 ∨ Δ ≤ E) ∨
+  ¬∀ (G : Type) [Group G] [inst : TopologicalSpace G] [CompactSpace G] (Hilb : Type) [inst : NormedAddCommGroup Hilb]
+      [InnerProductSpace ℂ Hilb] [CompleteSpace Hilb] (_vacuum : Hilb) (spectrum : Set ℝ)
+      (isYangMills nontrivial : Prop), isYangMills → nontrivial ∧ ∃ Δ, 0 < Δ ∧ ∀ E ∈ spectrum, E = 0 ∨ Δ ≤ E
 ```
 
 ## Qpu.General.Mint

@@ -346,9 +346,10 @@ const between = (s: string, open: string, close: string) => { const a = s.indexO
 export const clayContent = (files?: Readonly<Record<string, string>>) => {
   if (!files) return { phase: 'clay-content-read' as const, readList: Object.values(CLAY_SOURCES) }
   const src = stripDocComments(files[CLAY_SOURCES.millennium] ?? '')
-  // each definition read line by line up to the next or to the namespace's end, a linear scan (CodeQL js/polynomial-redos)
-  const head = /^(?:noncomputable )?(?:def|structure) ([A-Za-z]+)/, blocks: { name: string; text: string }[] = []
-  for (const line of src.split('\n')) { if (line.startsWith('end Millennium')) break; const h = head.exec(line); if (h) blocks.push({ name: h[1]!, text: line.slice(h[0].length) }); else if (blocks.length) blocks[blocks.length - 1]!.text += `\n${line}` }
+  // each statement (a local notation, so no definition) read line by line through its indented lines, a linear scan (CodeQL js/polynomial-redos)
+  const head = /^local notation "([A-Za-z]+)" =>/, blocks: { name: string; text: string }[] = []
+  let inBlock = false
+  for (const line of src.split('\n')) { if (line.startsWith('end Millennium')) break; const h = head.exec(line); if (h) { blocks.push({ name: h[1]!, text: line.slice(h[0].length) }); inBlock = true } else if (/^\S/.test(line)) inBlock = false; else if (inBlock) blocks[blocks.length - 1]!.text += `\n${line}` }
   for (const b of blocks) b.text = b.text.replace(/\s+/g, ' ').trim()
   const names = blocks.map((b) => b.name), resolved = new Map<string, string>()
   const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
