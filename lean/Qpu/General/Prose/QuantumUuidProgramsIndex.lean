@@ -11,17 +11,12 @@ def quantumUuidProgramsIndex_s4 : String := "handle ⟦0⟧: 3 axis pairs reflec
 def quantumUuidProgramsIndex_s5 : String := "handle ⟦0⟧: neighbour reflection test did not hold"
 def quantumUuidProgramsIndex_s6 : String := "handle ⟦0⟧: hexbit + 2 gateway bits teleport challenge solutions across ⟦1⟧ online competitions — combination space unwalked"
 def quantumUuidProgramsIndex_s7 : String := "handle ⟦0⟧: online hexbit challenge solutions did not hold (⟦1⟧/⟦2⟧)"
-def quantumUuidProgramsIndex_s8 : String := "⟦0⟧ folders, ⟦1⟧ index surfaces; every folder indexed under ⟦2⟧"
-def quantumUuidProgramsIndex_s9 : String := "⟦0⟧ folder(s)/file(s) without index block fusion: ⟦1⟧⟦2⟧"
 def quantumUuidProgramsIndex_s10 : String := "handle ⟦0⟧: index seals self + 6 neighbours across ⟦1⟧ payload uuid product combinations"
 def quantumUuidProgramsIndex_s11 : String := "handle ⟦0⟧: product-combination neighbour seal did not hold"
-def quantumUuidProgramsIndex_s12 : String := "⟦0⟧/⟦1⟧ leaves: neighbours reflect and test each other across ⟦2⟧ online competitions; sealed via ⟦3⟧ product combinations"
-def quantumUuidProgramsIndex_s13 : String := "⟦0⟧/⟦1⟧ leaves seal and compete online; ⟦2⟧ refused"
-def quantumUuidProgramsIndex_s14 : String := "⟦0⟧/⟦1⟧ folders: neighbours reflect and test each other across ⟦2⟧ online competitions"
-
-def quantumUuidProgramsIndex_s15 : String := "every folder has index sealing all neighbours that reflect and test each other in games and competitions online (textbook_compete_knows)"
-def quantumUuidProgramsIndex_s16 : String := "neighbours reflect and test each other in games and competitions online (textbook_compete_knows)"
 def quantumUuidProgramsIndex_s18 : String := "index seals all neighbours via payload uuid product combinations (textbook_plugin_combinations)"
 def quantumUuidProgramsIndex_s20 : String := "neighbours reflect and test each other (textbook_neighbour_step)"
+def quantumUuidProgramsIndex_s21 : String := "every register address is verified by kernel theorems: each leaf path is its 8-digit handle (textbook_hash_bits), each of its 6 neighbours steps back to it (textbook_neighbour_step), every folder carries an index surface (textbook_physical_evidence)"
+def quantumUuidProgramsIndex_s22 : String := "⟦0⟧ leaves: each path is its handle (textbook_hash_bits) and all 6 neighbours step back (textbook_neighbour_step); ⟦1⟧ folders carry an index surface (textbook_physical_evidence)"
+def quantumUuidProgramsIndex_s23 : String := "⟦0⟧/⟦1⟧ leaves verified by textbook_hash_bits and textbook_neighbour_step; ⟦2⟧ refused: ⟦3⟧"
 
 end Prose

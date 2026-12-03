@@ -276,3 +276,12 @@ test('Autonomous online pipeline, Clay duality, and 1000-bit factoring are serve
   assert.equal(c1000.docs.length, 10)
   assert.equal(c1000.docs.every((d: { exact: boolean; variants: unknown[] }) => d.exact && d.variants.length === 16), true)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the SDK names the other computers by their tools and runs a program on any of them as the machine writes it. */
+test('the SDK names the other computers by their tools and runs a program on any of them as the machine writes it', async () => {
+  const { sdkComputers, sdkRunOn } = await import('./index.ts')
+  assert.deepEqual(sdkComputers().map((c) => [c.name, c.field]), [['ibm', 'qasm'], ['quantinuum', 'qasm'], ['ionq', 'program'], ['rigetti', 'quil']])
+  const bell = (await sdkRunOn('rigetti', 'H 0\nCNOT 0 1\n')).result as { amplitudes: { re: number; im: number }[] }
+  assert.deepEqual(bell.amplitudes.map((z) => Math.round(Math.hypot(z.re, z.im) * 1e12) / 1e12), [Math.round(Math.SQRT1_2 * 1e12) / 1e12, 0, 0, Math.round(Math.SQRT1_2 * 1e12) / 1e12])
+  await assert.rejects(sdkRunOn('braket', ''), /is not one of ibm, quantinuum, ionq, rigetti/)
+})

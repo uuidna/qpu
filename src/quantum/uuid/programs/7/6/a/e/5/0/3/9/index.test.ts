@@ -1,12 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callPriceUsd, isMcp, isReceipts, sealSettlement, serveMcp, serveReceipts } from './index.ts'
+import { callPriceUsd, isMcp, isReceipts, isRegistry, sealSettlement, serveMcp, serveReceipts, serveRegistry } from './index.ts'
+import { SUPPORTED_PROTOCOL_VERSIONS, specTypeSchemas } from '@modelcontextprotocol/server'
+import { PROTOCOL_VERSION } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 
 // Node's Request carries no Host header: set it from the URL, as the Worker's runtime does
 const hosted = (url: string, init: RequestInit = {}) => { const r = new Request(url, init); const h = new Headers(r.headers); h.set('host', new URL(url).host); return new Request(r, { headers: h }) }
 const rpc = (url: string, body: unknown, headers: Record<string, string> = {}) => hosted(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body: JSON.stringify(body) })
 const post = (body: unknown, env = {}, host = 'qpu.uuidna.com') => serveMcp(rpc(`https://${host}/api/mcp`, body), env)
-const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'harness', version: '1' } } }
+const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'harness', version: '1' } } }
 // a Streamable HTTP answer is one JSON body or an event stream whose data line carries it
 const read = async (res: Response) => { const text = await res.text(); return JSON.parse(res.headers.get('content-type')?.includes('text/event-stream') ? text.split('\n').find((l) => l.startsWith('data: '))!.slice(6) : text) }
 
@@ -37,6 +39,21 @@ test('serveMcp serves the kernel\'s tools through the Agents SDK, acknowledges a
   assert.equal(callPriceUsd(), 0.300425, 'the price is the cheapest real quantum call: the task fee and one shot, as providers charge')
 
   await assert.rejects(post({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, { QPU_X402_RECIPIENT: '0xWallet' }), 'a wallet that is not an EVM address is refused, never served free')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the kernel and the SDK door answer initialize, tools/list and tools/call in the shapes the protocol version they serve names, and that version is the newest the installed SDK supports. */
+test('the kernel and the SDK door answer initialize, tools/list and tools/call in the shapes the protocol version they serve names, and that version is the newest the installed SDK supports', async () => {
+  const { handle } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  // the protocol's own result schemas, as the installed SDK exports them: nothing here restates a shape
+  const issues = async (type: 'InitializeResult' | 'ListToolsResult' | 'CallToolResult', value: unknown) => ((await specTypeSchemas[type]['~standard'].validate(value)).issues ?? []).map((i) => `${type} ${JSON.stringify(i.path ?? [])}: ${i.message}`)
+  const asks = [['InitializeResult', initialize], ['ListToolsResult', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }], ['CallToolResult', { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clay', arguments: {} } }], ['CallToolResult', { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'fold', arguments: { qubits: 4 } } }]] as const
+  const kernel = await Promise.all(asks.map(async ([type, body]) => issues(type, ((await handle(body as never)) as any).result)))
+  const served = await Promise.all(asks.map(async ([type, body]) => issues(type, (await read(await post(body))).result)))
+  const refused = await issues('CallToolResult', (await read(await post({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'verify', arguments: { uuid: 'x' } } }))).result)
+  assert.deepEqual([...kernel.flat(), ...served.flat(), ...refused], [], 'every answer is the shape the protocol names, at the kernel and over the SDK, a refusal included')
+  const newest = SUPPORTED_PROTOCOL_VERSIONS.reduce((a, b) => (b > a ? b : a))
+  const answered = [((await handle(initialize as never)) as any).result.protocolVersion, (await read(await post(initialize))).result.protocolVersion]
+  assert.deepEqual(answered, [newest, newest], 'the kernel and the SDK door both answer initialize with the newest version the SDK supports')
 })
 
 const site = () => Promise.resolve(new Response('<html>site</html>', { headers: { 'content-type': 'text/html' } }))
@@ -133,4 +150,18 @@ test('the Lean feed serves every theorem as a receipt at its Lean address, filte
   assert.ok(searched.items.some((x: any) => x.identifier === first.identifier))
   const one = await ask(`?id=${first.identifier}`)
   assert.ok(one.name === first.name && Array.isArray(one.citedBy) && one.citation.every((c: string) => c.startsWith(`${origin}/`)))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveRegistry serves the shadcn registry as data, every item it lists and every registry dependency they name resolving, each licensed. */
+test('serveRegistry serves the shadcn registry as data, every item it lists and every registry dependency they name resolving, each licensed', async () => {
+  const get = (path: string) => serveRegistry(new Request(`https://qpu.test${path}`))
+  assert.ok(isRegistry(new Request('https://qpu.test/r/qpu-create.json')) && isRegistry(new Request('https://qpu.test/r/registry.json')), 'the index and an item are registry paths')
+  assert.ok(!isRegistry(new Request('https://qpu.test/r/qpu-create.json', { method: 'POST' })) && !isRegistry(new Request('https://qpu.test/api/receipts')), 'a POST and another path are not')
+  const index = await get('/r/registry.json').json() as { $schema: string; items: { name: string; registryDependencies?: string[]; _meta: { license: { spdx: string } } }[]; _meta: { license: { spdx: string } } }
+  assert.equal(index.$schema, 'https://ui.shadcn.com/schema/registry.json')
+  assert.ok(index.items.some((i) => i.name === 'qpu-create'), 'the theme the css door names is listed')
+  for (const item of index.items) assert.deepEqual(await get(`/r/${item.name}.json`).json(), item, `${item.name} is served as listed`)
+  for (const dep of index.items.flatMap((i) => i.registryDependencies ?? [])) { assert.ok(dep.startsWith('https://qpu.test/r/'), `${dep} is on the origin asked`); assert.equal(get(new URL(dep).pathname).status, 200, `${dep} resolves`) }
+  assert.ok([index, ...index.items].every((i) => i._meta.license.spdx === 'CC-BY-NC-ND-4.0'), 'every answer carries the licence')
+  assert.equal(get('/r/qpu-unheld.json').status, 404, 'a name the registry does not hold is a 404')
 })

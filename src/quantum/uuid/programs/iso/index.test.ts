@@ -8,7 +8,8 @@ import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT_DEVICE } from '../2/b/c/0/d/1/3/d/index.ts'
 import { receiptBody } from '../c/6/6/e/6/f/2/6/index.ts'
 import { quantumCapacity } from '../0/8/7/0/6/d/2/8/index.ts'
-import { ISO } from '../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_SAYS } from '../b/4/2/5/4/0/d/7/index.ts'
+import { owedStandard } from '../0/b/7/1/f/2/4/6/index.ts'
 
 const auditedFiles = () => {
   const testFiles = execFileSync('git', ['ls-files', '*_test.ts', '*.test.ts'], { encoding: 'utf8' }).split('\n').filter(Boolean)
@@ -101,8 +102,17 @@ test('Lean certifies 128-bit folding into 122-qubit UUIDs and every ISO standard
   ]) assert.ok(keys.has(name), `missing Lean theorem ${name}`)
   assert.equal(ISO_CLAUSES.length, 86)
   // as Iso.standards_count states them
-  assert.equal(ISO_STANDARDS.length, 39)
-  assert.equal(ISO_STANDARDS.filter((s) => s.witness !== null).length, 37)
+  // the counts are Lean's (Iso.standards_count), read from the sentence Lean writes into the register, never numbers typed here
+  const [, named, witnessed] = /names (\d+) standards: (\d+) have a theorem/.exec(ISO_SAYS) ?? []
+  assert.equal(ISO_STANDARDS.length, Number(named))
+  assert.equal(ISO_STANDARDS.filter((s) => s.witness !== null).length, Number(witnessed))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the two accessibility standards of the os interface are registered with no witness and owed by an unserved lead each, the os accessibility test whose sealed result decides them. */
+test('the two accessibility standards of the os interface are registered with no witness and owed by an unserved lead each', () => {
+  const rows = [ISO.iso9241_171, ISO.iso30071_1].map((reference) => ISO_STANDARDS.find((s) => s.reference === reference))
+  assert.deepEqual(rows.map((s) => s?.witness), [null, null])
+  assert.deepEqual(rows.map((s) => owedStandard(s!.reference)), ['interface-accessibility-software', 'interface-accessibility-development'])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the quantum receipt metadata reports true computational qubit capacity and utilisation in both the README and the sealed hardware receipt. */

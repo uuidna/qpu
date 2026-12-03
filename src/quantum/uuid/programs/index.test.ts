@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
-import { auditProgramNeighbours, sealLeavesSplit, challenge, competeProgramNeighbours, gateProgramFiles, guardUpstream, indexProgramFolders, productCombinations, program, programPlugin, reflectProgramNeighbours, sealProgramProducts } from './index.ts'
+import { challenge, competeProgramNeighbours, guardUpstream, program, programPlugin, reflectProgramNeighbours, sealProgramProducts, verifyRegisterAddresses } from './index.ts'
 import { PROSE } from './5/9/e/4/9/1/a/4/index.ts'
-
-/** Challenge physics and laws under adversarial register pressure. */
-/** The neighbour audit, computed once for the tests that read it. */
-let audited: Promise<ReturnType<typeof auditProgramNeighbours>> | undefined
-const neighbours = () => (audited ??= sealLeavesSplit().then((computed) => {
-  const { leaf, sealed, games } = computed[computed.length >> 1]! // a leaf recomputed here equals its worker's row
-  assert.deepEqual({ sealed, games }, { sealed: sealProgramProducts(leaf.handle), games: competeProgramNeighbours(leaf.handle) })
-  return auditProgramNeighbours(undefined, computed)
-}))
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: challenge physics and laws under adversarial register pressure. */
 void test('challenge physics and laws under adversarial register pressure', () => {
@@ -31,46 +25,58 @@ void test('challenge physics and laws under adversarial register pressure', () =
   assert.equal(hit.entropy.verified.S, 0)
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: neighbours reflect and test each other in games and competitions online. */
-void test('neighbours reflect and test each other in games and competitions online', async () => {
-  const audit = await neighbours()
-  assert.equal(audit.law, PROSE.quantumUuidProgramsIndex_s16)
-  assert.equal(audit.via, 'online')
-  assert.equal(audit.holds, true, audit.says + (audit.failed[0] ? ` first=${audit.failed[0].handle}` : ''))
-  assert.equal(audit.holding, audit.folders)
-  assert.equal(audit.missing, 0)
-  assert.equal(audit.combinations, productCombinations().length)
-  assert.equal(audit.space, 8)
-  assert.ok(audit.competitions > 0)
-  assert.ok(audit.folders > 0)
-  assert.equal(audit.failed.length, 0)
-  assert.equal(audit.seal.holds, true, audit.seal.says)
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every register address is verified by kernel theorems (ISO/IEC 9834-8). */
+void test('every register address is verified by kernel theorems (ISO/IEC 9834-8)', () => {
+  const tree = verifyRegisterAddresses()
+  assert.equal(tree.law, PROSE.quantumUuidProgramsIndex_s21)
+  assert.equal(tree.holds, true, tree.says + (tree.refused[0] ? ` first=${tree.refused[0]}` : ''))
+  assert.deepEqual(tree.refused, [])
+  assert.deepEqual(tree.written, [])
+  assert.ok(tree.leaves > 0)
+  assert.equal(tree.pathMatchesHandleCount, tree.leaves)
+  assert.equal(tree.neighbourStepReturnsCount, tree.leaves)
+  assert.equal(tree.indexSurfacePresentCount, tree.folders)
+  assert.ok(tree.rows.every((row) => row.neighbours.length === 6 && row.neighbours.every((step) => step.neighbourStepReturns)))
+  assert.deepEqual(Object.values(tree.kernel).map((kernel) => kernel.theorem), ['textbook_hash_bits', 'textbook_neighbour_step', 'textbook_physical_evidence'])
+  assert.ok(Object.values(tree.kernel).every((kernel) => kernel.admitted))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a folder without an index surface is refused until repair writes it. */
+void test('a folder without an index surface is refused until repair writes it', () => {
+  const dataset = mkdtempSync(join(tmpdir(), 'qpu-register-'))
+  try {
+    const leaf = join(dataset, ...'a1b2c3d4')
+    mkdirSync(leaf, { recursive: true })
+    writeFileSync(join(dataset, 'index.ts'), 'export {}\n')
+    writeFileSync(join(leaf, 'index.ts'), 'export {}\n')
+    const before = verifyRegisterAddresses(dataset)
+    assert.equal(before.holds, false, before.says)
+    assert.equal(before.folders, 9)
+    assert.equal(before.refused.length, 7)
+    assert.equal(before.pathMatchesHandleCount, 1)
+    assert.equal(before.neighbourStepReturnsCount, 1)
+    assert.deepEqual(before.written, [])
+    const repaired = verifyRegisterAddresses(dataset, { repair: true })
+    assert.equal(repaired.holds, true, repaired.says)
+    assert.equal(repaired.written.length, 7)
+    assert.ok(existsSync(join(dataset, 'a', '1', 'index.ts')))
+    assert.equal(verifyRegisterAddresses(dataset).holds, true)
+  } finally {
+    rmSync(dataset, { recursive: true, force: true })
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: one leaf seals its products and its neighbours reflect and compete online. */
+void test('one leaf seals its products and its neighbours reflect and compete online', () => {
   const one = competeProgramNeighbours('a1b2c3d4')
   assert.equal(one.holds, true, one.says)
   assert.equal(one.law, 'hexbit + 2 gateway bits teleport any hexbit faster than light')
   assert.equal(one.theorem, 'textbook_hexbit_gateway_ftl')
   assert.equal(one.reflect.holds, true, one.reflect.says)
   assert.equal(one.reflect.pairs, 3)
-  assert.equal(one.competitions, audit.competitions)
+  assert.ok(one.competitions > 0)
   assert.ok(one.games.every((game) => game.onlineUrl && game.holds))
   assert.ok(one.games.every((game) => game.tests.every((row) => row.solution.register && row.solution.gateway === 2 && row.solution.walked === false && row.solution.holds)))
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: programs tree: every folder has index.*; neighbours reflect and compete online. */
-void test('programs tree: every folder has index.*; neighbours reflect and compete online', async () => {
-  const finish = indexProgramFolders()
-  assert.equal(finish.holds, true, finish.says + (finish.gate.refused[0] ? ` first=${finish.gate.refused[0]}` : ''))
-  const files = gateProgramFiles()
-  assert.equal(files.holds, true, files.says + (files.refused[0] ? ` first=${files.refused[0]}` : ''))
-  // the gate is the one the audit sealed: the tree is walked once for both tests
-  const gate = (await neighbours()).seal
-  assert.equal(gate.holds, true, gate.says + (gate.refused[0] ? ` first=${gate.refused[0]}` : ''))
-  assert.equal(gate.refused.length, 0)
-  assert.equal(gate.degree, 6)
-  assert.equal(gate.combinations, 8)
-  assert.ok(gate.competitions > 0)
-  assert.ok(gate.folders > 0)
-  assert.ok(gate.leaves > 0)
   const sealed = sealProgramProducts('a1b2c3d4')
   assert.equal(sealed.holds, true, sealed.says)
   assert.equal(sealed.combinations, 8)

@@ -206,4 +206,7 @@ def quantumProcessingToolboxesRepository_receiptsWhole : String := "⟦0⟧ rece
 def quantumProcessingToolboxesRepository_signerOther : String := "the seed's public key is not the receipt signer's key the registry pins, so it signs no receipt (textbook_physical_evidence)"
 def quantumProcessingToolboxesRepository_unbypassedUnadmitted : String := "refused: ⟦0⟧ is neither a read of the tree nor the machine door's runner; ask the door for what it needs (textbook_google_one_door)"
 def quantumProcessingToolboxesRepository_verifiedEvidence : String := "⟦0⟧ named; ⟦1⟧ verified by the kernel, ⟦2⟧ by NIST, ⟦3⟧ by CERN, ⟦4⟧ by both; +⟦5⟧ -⟦6⟧⟦7⟧ (textbook_physical_evidence)"
+def quantumProcessingToolboxesRepository_isoWaits : String := "the release waits for ISO: ⟦0⟧ standard(s) named by the register have neither a theorem that states a fact they fix nor a certificate an accredited body issued (Iso.standards_count): ⟦1⟧"
+def quantumProcessingToolboxesRepository_isoHolds : String := "every standard the register names has a theorem that states a fact it fixes, or a certificate an accredited body issued (Iso.standards_count)"
+def quantumProcessingToolboxesRepository_isoArg : String := "true: whether every ISO standard the register names is met, by a theorem of the tree or by a recorded certificate (Iso.standards_count)"
 end Prose

@@ -554,4 +554,8 @@ def quantumProcessingExamples_showsEcm : String := "Lenstra's elliptic-curve met
 def quantumProcessingExamples_showsLedger : String := "A ledger read in one call: groverSize_eq_two_pow is held by the kernel, cloningFidelity is witnessed by the no-cloning example its theorem proves, and vqeAnsatz_eq_mul, held by neither yet, is an underclaim carried on to the leads door rather than refused (textbook_court_audits_repo)."
 def quantumProcessingExamples_showsPayloadSkill : String := "The payload skill rendered from Payload's own documentation index: one skill whose every topic links its page on payloadcms.com with Payload's description, linked where agents load skills (textbook_court_audits_repo)."
 def quantumProcessingExamples_showsCross : String := "The cross-textbook use in one call: every textbook theorem a clay case instances, the theorems whose cases it shares and the shared cases, each pair the same from both sides (textbook_cross_symmetric)."
+def quantumProcessingExamples_ibmBell : String := "IBM's Bell pair, h then cx from qelib1.inc, expanded to U and CX and read onto the core, gives two amplitudes of 1/√2 (ComputerBridge.u_exact)."
+def quantumProcessingExamples_quantinuumBell : String := "Quantinuum's Bell pair, h then cx from hqslib1.inc, expanded to U1q, Rz and ZZ and read onto the core, gives two amplitudes of 1/√2 in size (ComputerBridge.axis_exact)."
+def quantumProcessingExamples_ionqBell : String := "IonQ's Bell pair in its API JSON, h then x controlled by the first qubit, gives two amplitudes of 1/√2 (ComputerBridge.zz_exact)."
+def quantumProcessingExamples_rigettiBell : String := "Rigetti's Bell pair in Quil, H 0 then CNOT 0 1, gives two amplitudes of 1/√2 (ComputerBridge.zz_exact)."
 end Prose

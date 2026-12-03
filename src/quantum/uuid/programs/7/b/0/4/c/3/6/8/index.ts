@@ -13,8 +13,9 @@ export type LeadStatus = 'served' | 'partial' | 'blocked' | 'out_of_scope' | 'op
 
 export type Lead = { id: string; source: string; statement: string; status: LeadStatus; tool?: string; reason?: string; lastmod?: string; /** the door that serves it, run as the Payload job qpu-lead-run */ run?: { tool: string; arguments?: Record<string, unknown> } }
 
-/** The leads that run themselves: open, partial or blocked, and naming the door that serves them; each run by next as a Payload job. */
-export const listRunnableLeads = (leads: readonly Lead[]) => leads.filter((l) => l.run?.tool && l.status !== 'served' && l.status !== 'out_of_scope').map((l) => ({ lead: l.id, tool: l.run!.tool, arguments: l.run!.arguments ?? {} }))
+/** The leads that run themselves: open, partial or blocked, and naming the door that serves them; each run by next as a Payload job. A lead
+ *  naming gh is not a door: the github workflow runs it (ghOperations). */
+export const listRunnableLeads = (leads: readonly Lead[]) => leads.filter((l) => l.run?.tool && l.run.tool !== 'gh' && l.status !== 'served' && l.status !== 'out_of_scope').map((l) => ({ lead: l.id, tool: l.run!.tool, arguments: l.run!.arguments ?? {} }))
 
 // A cleanup lead names what was removed (paths or branches), settled by measuring its absence; this parse is shared by purify and readiness.
 export const listCleanupSubjects = (l: Lead): { kind: 'branches' | 'paths'; names: string[] } | null => {
@@ -114,6 +115,67 @@ export const leadCounts = (leads: readonly Lead[] = LEADS): Record<LeadStatus, n
   const counts: Record<LeadStatus, number> = { served: 0, partial: 0, blocked: 0, out_of_scope: 0, open: 0 }
   for (const l of leads) counts[l.status] += 1
   return counts
+}
+
+/** An issue of the repository as gh issue list answers it: the feed reads back the lead each one carries by the lead's address. */
+export type HeldIssue = { number: number; state: string; body: string }
+const ISSUE_MARK = /<!-- lead:([0-9a-f-]{36}) -->/
+/** GitHub issues as the development feed every agent and team works from: one issue for each lead still owed (open, partial or blocked),
+ *  found again by the lead's address marked in its body, so a run never opens one twice (textbook_court_audits_repo); an issue whose lead
+ *  is served or out of scope is closed, one whose lead is owed again reopened, one whose lead changed rewritten. Opening is paced by limit,
+ *  the leads taken in their order, so a run stays inside GitHub's content-creation limits and the next run carries on where it stopped. */
+export const issueFeed = (issues: readonly HeldIssue[] = [], leads: readonly Lead[] = LEADS, limit = 100) => {
+  const license = TABLES.LICENSE as { spdx: string; url: string }, owed = (l: Lead) => l.status === 'open' || l.status === 'partial' || l.status === 'blocked'
+  const held = new Map(issues.flatMap((i) => { const at = ISSUE_MARK.exec(i.body)?.[1]; return at ? [[at, i] as const] : [] }))
+  const body = (l: Lead) => [l.statement, '', ...[['status', l.status], ['reason', l.reason], ['door', l.run ? `${l.run.tool} ${JSON.stringify(l.run.arguments ?? {})}` : l.tool], ['source', l.source], ['licence', `${license.spdx} ${license.url}`]].filter(([, v]) => v).map(([k, v]) => `**${k}** ${v}`), `<!-- lead:${uuid(l.id)} -->`].join('\n')
+  const rows = leads.map((l) => ({ lead: l, issue: held.get(uuid(l.id)), body: body(l) }))
+  const open = rows.filter((r) => owed(r.lead) && !r.issue).slice(0, Math.max(0, limit)).map((r) => ({ lead: r.lead.id, title: r.lead.id, body: r.body }))
+  const close = rows.filter((r) => !owed(r.lead) && r.issue?.state === 'OPEN').map((r) => ({ lead: r.lead.id, number: r.issue!.number, status: r.lead.status }))
+  const reopen = rows.filter((r) => owed(r.lead) && r.issue && r.issue.state !== 'OPEN').map((r) => ({ lead: r.lead.id, number: r.issue!.number }))
+  const rewrite = rows.filter((r) => owed(r.lead) && r.issue && r.issue.body !== r.body).map((r) => ({ lead: r.lead.id, number: r.issue!.number, body: r.body }))
+  return { owed: rows.filter((r) => owed(r.lead)).length, held: held.size, open, close, reopen, rewrite, left: rows.filter((r) => owed(r.lead) && !r.issue).length - open.length, theorem: 'textbook_court_audits_repo' as const }
+}
+
+/** The gh command families a lead may run, and the commands refused whatever the family: GitHub is the memory, so tags, releases, issues,
+ *  labels, pull request comments, security alerts, rulesets, variables and workflow runs all go through the github workflow once the lead
+ *  naming them has landed on main; merging stays with land (after every gate), a secret's value never sits in the tree, and nothing deletes
+ *  or archives the repository. */
+export const GH_FAMILIES = ['api', 'attestation', 'cache', 'issue', 'label', 'pr', 'release', 'ruleset', 'run', 'variable', 'workflow'] as const
+const GH_REFUSED = [['pr', 'merge'], ['repo', 'delete'], ['repo', 'archive'], ['secret'], ['auth']] as const
+/** Every gh operation an owed lead names (run: { tool: 'gh', arguments: { args, unless } }): args the command's words, unless an optional gh
+ *  read that succeeds once the operation is done, so a run that finds it done holds it and none runs twice (textbook_court_audits_repo). An
+ *  operation outside the families, among the refused, deleting a repository through the API, or not a list of words is refused by code. */
+export const ghOperations = (leads: readonly Lead[] = LEADS) => {
+  const words = (v: unknown): string[] | null => (Array.isArray(v) && v.length > 0 && v.every((w) => typeof w === 'string') ? v as string[] : null)
+  const ops = leads.filter((l) => l.run?.tool === 'gh' && (l.status === 'open' || l.status === 'partial' || l.status === 'blocked')).map((l) => {
+    const args = words(l.run!.arguments?.args), unless = l.run!.arguments?.unless === undefined ? [] : words(l.run!.arguments.unless)
+    const deletes = !!args && args.some((w, i) => /^(-X|--method)$/.test(w) && args[i + 1]?.toUpperCase() === 'DELETE') && args.some((w) => /^repos\/[^/]+\/[^/]+\/?$/.test(w))
+    const refused = !args || !unless ? 'shape' : !(GH_FAMILIES as readonly string[]).includes(args[0]!) ? 'family' : GH_REFUSED.some((r) => r.every((w, i) => args[i] === w)) ? 'refused' : deletes ? 'deletes-repository' : null
+    return { lead: l.id, args: args ?? [], unless: unless ?? [], refused }
+  })
+  return { run: ops.filter((o) => !o.refused), refused: ops.filter((o) => o.refused), families: GH_FAMILIES, theorem: 'textbook_court_audits_repo' as const }
+}
+
+/** One gh command: its words in, whether it succeeded and what it printed. */
+export type GhRun = (args: readonly string[]) => { ok: boolean; out: string }
+/** gh itself, taken from the runtime when the workflow calls (process.getBuiltinModule), so a Worker mounting this module carries none. */
+export const ghCli: GhRun = (args) => { const r = (process.getBuiltinModule('node:child_process') as typeof import('node:child_process')).spawnSync('gh', [...args], { encoding: 'utf8' }); return { ok: r.status === 0, out: (r.stdout ?? '') + (r.stderr ?? '') } }
+/** The github workflow's run, all of it here and none in the workflow's shell: the label the feed files under, the issues the leads already
+ *  have read back, then every issue opened, rewritten, reopened or closed as issueFeed plans, and every gh operation ghOperations lets run,
+ *  held where its read finds it done. One step failing never stops the rest; the count of failed steps is what turns the run red. */
+export const runGithub = (gh: GhRun = ghCli, leads: readonly Lead[] = LEADS, limit = 100) => {
+  gh(['label', 'create', 'lead', '--color', '5319e7', '--description', 'A lead the pipeline owes', '--force'])
+  const listed = gh(['issue', 'list', '--label', 'lead', '--state', 'all', '--limit', '5000', '--json', 'number,state,body'])
+  if (!listed.ok) throw new Error(listed.out)
+  const feed = issueFeed(JSON.parse(listed.out) as HeldIssue[], leads, limit), ops = ghOperations(leads)
+  const done = [
+    ...feed.open.map((o) => ({ lead: o.lead, step: 'open', ...gh(['issue', 'create', '--title', o.title, '--body', o.body, '--label', 'lead']) })),
+    ...feed.rewrite.map((r) => ({ lead: r.lead, step: 'rewrite', ...gh(['issue', 'edit', String(r.number), '--body', r.body]) })),
+    ...feed.reopen.map((r) => ({ lead: r.lead, step: 'reopen', ...gh(['issue', 'reopen', String(r.number)]) })),
+    ...feed.close.map((c) => ({ lead: c.lead, step: 'close', ...gh(['issue', 'close', String(c.number), '--reason', c.status === 'served' ? 'completed' : 'not planned']) })),
+    ...ops.run.map((o) => (o.unless.length && gh(o.unless).ok ? { lead: o.lead, step: 'held', ok: true, out: '' } : { lead: o.lead, step: 'gh', ...gh(o.args) })),
+  ]
+  return { owed: feed.owed, held: feed.held, left: feed.left, refused: ops.refused, done, failed: done.filter((d) => !d.ok).length }
 }
 
 // a432 = 2⁴ · 3³ is the lead space: four binary dimensions and three ternary read from the lead's fields, so every lead lands in exactly one

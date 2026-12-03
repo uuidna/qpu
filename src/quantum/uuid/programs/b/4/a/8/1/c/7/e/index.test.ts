@@ -72,7 +72,7 @@ test('every receipt is sealed under the address of its kind and body, and the me
   assert.notEqual((await rpc('tools/call', { name: 'seal', arguments: { merkle: { leaves: [...uuids.slice(1), uuids[0]] } } })).structuredContent.root, root)
   // every receipt is a schema.org Dataset carrying the licence, the donation link where the author is reached, and what it costs to carry
   for (const p of [merge!, ...parts]) {
-    assert.deepEqual([p['@context'], p['@type'], p.license, p.acquireLicensePage, p.potentialAction.target, p.creator.contactPoint.url], ['https://schema.org', 'Dataset', LICENSE.deed, LICENSE.url, LICENSE.donation, LICENSE.donation], p.alternateName)
+    assert.deepEqual([p['@context'], p['@type'], p.license, p.acquireLicensePage, p.potentialAction.target, p.creator.contactPoint.url], ['https://schema.org', 'Dataset', LICENSE.deed, LICENSE.url, LICENSE.donation, LICENSE.sponsor], p.alternateName)
     const cost = named(p.size)
     assert.ok(cost.bytes > 0 && cost.bits === cost.bytes * 8 && cost.tokens === Math.ceil(cost.bytes / 4) && cost.joules > 0, p.alternateName)
     // the coin's handle is the byte count

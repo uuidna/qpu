@@ -13,22 +13,22 @@
 \paragraph{\texttt{Iso.architecture\_view\_correspondences}}
 ISO/IEC/IEEE 42010:2022: architecture descriptions pairing `v` viewpoints, `m` views and `c` stakeholder concerns span `v * m * c` correspondences (`Fintype.card\_prod`, `Fintype.card\_fin`).
 \[ \forall (v\ m\ c : \mathbb{N}), \mathrm{Fintype.card} ((\mathrm{Fin}\ v \times \mathrm{Fin}\ m) \times \mathrm{Fin}\ c) = v \cdot m \cdot c \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L325}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L348}
 
 \paragraph{\texttt{Iso.atomic\_nucleon\_states}}
 ISO 80000-10: an atomic nucleus of `z` protons and `n` neutrons spans `2 \^{} (z + n)` spin-up/down microstates (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_sum`, `Fintype.card\_fin`).
 \[ \forall (z\ n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ z \oplus \mathrm{Fin}\ n \to \mathrm{Bool}) = 2 ^{(z + n)} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L289}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L312}
 
 \paragraph{\texttt{Iso.calendar\_cycle}}
 ISO 8601: four hundred years hold ninety-seven leap years and a whole number of weeks.
 \[ \mathrm{Iso.leap}\ 2024 = \mathrm{true} \land \mathrm{Iso.leap}\ 1900 = \mathrm{false} \land \mathrm{Iso.leap}\ 2000 = \mathrm{true} \land (\mathrm{List.filter}\ \mathrm{Iso.leap} (\mathrm{List.range}\ 400))\mathrm{.length} = 97 \land (400 \cdot 365 + 97) \bmod 7 = 0 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L178}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L201}
 
 \paragraph{\texttt{Iso.citation\_elements\_states}}
 ISO 690:2021: the four core bibliographic citation elements (identifier, creator, title, date) span `2 \^{} 4` presence states. Proved with Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool` and `Fintype.card\_fin`.
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 4 \to \mathrm{Bool}) = 2 ^{4} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L236}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L259}
 
 \paragraph{\texttt{Iso.clauses\_count}}
 The register holds eighty-six terms: the sum of its groups.
@@ -43,155 +43,170 @@ The numbering is whole: every group runs from one to its last term, in order, wi
 \paragraph{\texttt{Iso.country\_codes}}
 ISO 3166-1: a country has a code of two letters, a code of three letters and a number of three digits.
 \[ \mathrm{Iso.letterCodes}\ 2 = 676 \land \mathrm{Iso.letterCodes}\ 3 = 17576 \land 10 ^{3} = 1000 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L192}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L215}
 
 \paragraph{\texttt{Iso.currency\_codes}}
 ISO 4217: a currency has a code of three letters and a number of three digits.
 \[ \mathrm{Iso.letterCodes}\ 3 = 17576 \land 10 ^{3} = 1000 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L186}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L209}
 
 \paragraph{\texttt{Iso.dlt\_architecture\_layers}}
 ISO 23257:2022: the four DLT reference-architecture layers over `n` node states span `n \^{} 4` configurations (`Fintype.card\_fun`, `Fintype.card\_fin`).
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ 4 \to \mathrm{Fin}\ n) = n ^{4} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L301}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L324}
 
 \paragraph{\texttt{Iso.dlt\_digest\_space}}
 ISO 22739:2024: a 256-bit distributed-ledger cryptographic digest spans `2 \^{} 256` states (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 256 \to \mathrm{Bool}) = 2 ^{256} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L295}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L318}
 
 \paragraph{\texttt{Iso.document\_identification\_states}}
 ISO/IEC/IEEE 15289:2019: the six mandatory identification attributes of a software life-cycle information item (identifier, version, author, licence, language, issued) span `2 \^{} 6` presence states. Proved with Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool` and `Fintype.card\_fin`.
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 6 \to \mathrm{Bool}) = 2 ^{6} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L224}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L247}
 
 \paragraph{\texttt{Iso.doi\_registrant\_length}}
 ISO 26324:2025: every Zenodo DOI under registrant prefix `10.5281/` has length `8 + s.length`. Proved via `String.length\_append`.
 \[ \forall (s : \mathrm{String}), ("\mathrm{10.5281}/" ++ s)\mathrm{.length} = 8 + \mathrm{s.length} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L242}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L265}
 
 \paragraph{\texttt{Iso.entropy\_vacuum\_log\_zero}}
 ISO 80000-5:2019: the vacuum state `W = 1` carries zero logarithmic entropy (`Nat.log 2 1 = 0`). Proved via `Nat.log\_one\_right`.
 \[ \mathrm{Nat.log}\ 2\ 1 = 0 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L278}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L301}
 
 \paragraph{\texttt{Iso.gum\_rectangular}}
 ISO/IEC Guide 98-3:2008, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, a rectangular distribution whose variance (δ/2)²/3 is δ²/2²/3 by `div\_pow`, that is δ²/12, so its standard uncertainty is δ/(2√3).
 \[ \forall (\delta : \mathbb{Q}), (\delta / 2) ^{2} / 3 = \delta ^{2} / 2 ^{2} / 3 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L205}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L228}
+
+\paragraph{\texttt{Iso.interaction\_principles}}
+ISO 9241-110:2020: a dialogue is assessed against seven interaction principles (suitability for the user's tasks, self-descriptiveness, conformity with user expectations, learnability, controllability, use error robustness, user engagement), each met or not, so an assessment is one of 2\^{}7 outcomes (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
+\[ \mathrm{Fintype.card} (\mathrm{Fin}\ 7 \to \mathrm{Bool}) = 2 ^{7} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L366}
 
 \paragraph{\texttt{Iso.ip\_disclosure\_complete}}
 ISO 56005:2020 (Intellectual property management \& invention disclosure): partitioning `claimed + open\_` disclosed items factors their binary verification space into the product of the claimed and open spaces. Proved with Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` and `Nat.pow\_add`.
 \[ \forall (\mathrm{claimed}\ \mathrm{open\_} : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{claimed} + \mathrm{open\_}) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{claimed} \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{open\_} \to \mathrm{Bool}) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L258}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L281}
 
 \paragraph{\texttt{Iso.isni\_orcid\_space\_and\_check}}
 ISO 27729:2012 (ISNI / ORCID): the 16-digit identifier space holds `10 \^{} 16` base strings, and the author's ORCID `0009-0000-7312-9778` satisfies the ISO/IEC 7064 Mod 11-2 check digit `(12 - total \% 11) \% 11 = 8`. Proved with Mathlib's `Fintype.card\_fun` and `Fintype.card\_fin`.
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 16 \to \mathrm{Fin}\ 10) = 10 ^{16} \land (12 - \mathrm{List.foldl} (\lambda \ \mathrm{acc}\ d \mapsto (\mathrm{acc} + d) \cdot 2) 0 [0, 0, 0, 9, 0, 0, 0, 0, 7, 3, 1, 2, 9, 7, 7] \bmod 11) \bmod 11 = 8 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L249}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L272}
 
 \paragraph{\texttt{Iso.language\_codes}}
 ISO 639-1: a language has a code of two letters.
 \[ \mathrm{Iso.letterCodes}\ 2 = 676 \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L189}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L212}
 
 \paragraph{\texttt{Iso.lead\_status\_clause\_injective}}
 The five statuses of a lead, in their order served, partial, blocked, out of scope, open, each bound to the ISO 9001:2015 clause that defines that state of a requirement: 8.6 (release of products and services), 8.7 (control of nonconforming outputs), 10.2 (nonconformity and corrective action, recorded with its date and evidence), 4.3 (determining the scope of the quality management system), 8.2.2 (determining the requirements for products and services). No two statuses share a clause: the clause vector has a left inverse, so it is injective. From Mathlib's `Function.LeftInverse.injective`.
 \[ \mathrm{Function.Injective} \neg ["\mathrm{8.6}", "\mathrm{8.7}", "\mathrm{10.2}", "\mathrm{4.3}", "\mathrm{8.2.2}"] \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L359}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L399}
 
 \paragraph{\texttt{Iso.lifecycle\_processes\_states}}
 ISO/IEC/IEEE 12207:2026: the thirty software life-cycle processes across four process groups span `2 \^{} 30` tailoring profiles (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 30 \to \mathrm{Bool}) = 2 ^{30} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L319}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L342}
 
 \paragraph{\texttt{Iso.message\_identifier}}
 ISO 20022: a message is named by four letters for its business area, three digits for the message, three for the variant and two for the version, as in `pacs.008.001.08`: twelve characters between the dots.
 \[ 4 + 3 + 3 + 2 = 12 \land "\mathrm{pacs.008.001.08}"\mathrm{.length} = 12 + 3 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L209}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L232}
 
 \paragraph{\texttt{Iso.not\_before}}
 ISO/IEC 18014-1, a time-stamp as the quantum clock gives one: a receipt that carries a pulse's output, unpredictable before the pulse, cannot precede it, so the pulse's instant bounds the receipt and every later one from below. From Mathlib's `le\_trans`.
 \[ \forall (\mathrm{pulse}\ \mathrm{receipt}\ \mathrm{later} : \mathbb{N}), \mathrm{pulse} \le \mathrm{receipt} \to \mathrm{receipt} \le \mathrm{later} \to \mathrm{pulse} \le \mathrm{later} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L352}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L392}
 
 \paragraph{\texttt{Iso.octet\_bits\_card}}
 IEC 80000-13:2008: `b` octets (bytes) of 8 bits carry `2 \^{} (b * 8)` binary states. Proved with Mathlib's `Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin` and `pow\_mul'`.
 \[ \forall (b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ b \to \mathrm{Fin}\ 8 \to \mathrm{Bool}) = 2 ^{(b \cdot 8)} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L283}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L306}
 
 \paragraph{\texttt{Iso.openchain\_audit\_conserved}}
 ISO/IEC 5230:2020 (OpenChain): the six specification requirements evaluated over three compliance verdicts (conforming, non-conforming, not-applicable) span `3 \^{} 6` audit states. Proved with Mathlib's `Fintype.card\_fun` and `Fintype.card\_fin`.
 \[ \mathrm{Fintype.card} (\mathrm{Fin}\ 6 \to \mathrm{Fin}\ 3) = 3 ^{6} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L272}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L295}
 
 \paragraph{\texttt{Iso.quality\_characteristics}}
 ISO/IEC 25010:2023: the product quality model has 9 characteristics, one more than the 8 of the edition before.
 \[ 8 + 1 = 9 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L216}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L239}
 
 \paragraph{\texttt{Iso.quality\_clauses}}
 ISO 9001:2015: of its 10 clauses the first 3 set no requirement, so 7 clauses carry the requirements.
 \[ 10 - 3 = 7 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L201}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L224}
 
 \paragraph{\texttt{Iso.rsa\_verifies}}
 ISO/IEC 14888-2, signatures whose security rests on integer factorization, as RSA verifies one: Euler's theorem, a unit m of ZMod n raised to φ(n) is one, so (m\^{}e)\^{}d = m\^{}(k·φ(n)+1) = m whenever e·d is one more than a multiple of φ(n). From Mathlib's `ZMod.pow\_totient`.
 \[ \forall \{n : \mathbb{N}\} [\mathrm{NeZero}\ n] (m : (\mathrm{ZMod}\ n)^{\times}), m ^{\mathrm{n.totient}} = 1 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L344}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L384}
 
 \paragraph{\texttt{Iso.rusp\_quality\_verdicts}}
 ISO/IEC 25051:2014: evaluating the three RUSP deliverables across `k` quality verdicts spans `k \^{} 3` outcomes (`Fintype.card\_fun`, `Fintype.card\_fin`).
 \[ \forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ k) = k ^{3} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L331}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L354}
 
 \paragraph{\texttt{Iso.security\_controls}}
 ISO/IEC 27001:2022: Annex A lists 93 controls in four themes, 37 organizational, 8 people, 14 physical and 34 technological.
 \[ 37 + 8 + 14 + 34 = 93 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L198}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L221}
 
 \paragraph{\texttt{Iso.smart\_contract\_transitions}}
 ISO/TR 23455:2019: deterministic smart-contract transitions `(Fin s × Fin a) → Fin s` span `s \^{} (s * a)` functions (`Fintype.card\_fun`, `Fintype.card\_prod`, `Fintype.card\_fin`).
 \[ \forall (s\ a : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ s \times \mathrm{Fin}\ a \to \mathrm{Fin}\ s) = s ^{(s \cdot a)} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L307}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L330}
 
 \paragraph{\texttt{Iso.spdx\_expression\_valid}}
 ISO/IEC 5962:2021 (SPDX): the SPDX licence expression `"CC-BY-NC-ND-4.0"` has positive length (`15` characters). Proved via `Nat.zero\_lt\_succ`.
 \[ 0 < "\mathrm{CC}-\mathrm{BY}-\mathrm{NC}-\mathrm{ND}-\mathrm{4.0}"\mathrm{.length} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L266}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L289}
 
 \paragraph{\texttt{Iso.standards\_count}}
-The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers for have none, and each is owed as an open lead.
-\[ \mathrm{Iso.standards.length} = 39 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 37 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L411}
+The register names forty-four standards, forty of them with a witness: the calibration and attestation a third party answers for, met only by a certificate, and two accessibility standards whose witness is still owed.
+\[ \mathrm{Iso.standards.length} = 44 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 40 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L458}
 
 \paragraph{\texttt{Iso.swid\_asset\_tags}}
 ISO/IEC 19770: classifying `n` software assets across the four SWID tag types (primary, patch, corpus, supplemental) spans `4 \^{} n` assignments (`Fintype.card\_fun`, `Fintype.card\_fin`).
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 4) = 4 ^{n} \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L313}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L336}
 
 \paragraph{\texttt{Iso.test\_suite\_nonempty}}
 ISO/IEC/IEEE 29119-3:2021: every non-empty test suite of `n + 1` identified test cases has positive cardinality. Proved with Mathlib's `Fintype.card\_fin` and `Nat.zero\_lt\_succ`.
 \[ \forall (n : \mathbb{N}), 0 < \mathrm{Fintype.card} (\mathrm{Fin} (n + 1)) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L230}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L253}
 
 \paragraph{\texttt{Iso.token\_identifier}}
 ISO 24165: a digital token identifier is nine characters, eight of the base number and one check character, as in `4H95J0R2X`.
 \[ 8 + 1 = 9 \land "\mathrm{4H95J0R2X}"\mathrm{.length} = 9 \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L213}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L236}
 
 \paragraph{\texttt{Iso.tuning\_octaves}}
 ISO 16: the tuning note is 440 hertz, and an octave doubles or halves it.
 \[ 440 \cdot 2 = 880 \land 440 / 2 = 220 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L195}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L218}
+
+\paragraph{\texttt{Iso.usability\_measures}}
+ISO 9241-11:2018: usability is the effectiveness, efficiency and satisfaction with which specified users achieve specified goals in a specified context of use, three measures, each met or not, so a usability verdict is one of 2\^{}3 outcomes (`Fintype.card\_fun`, `Fintype.card\_bool`, `Fintype.card\_fin`).
+\[ \mathrm{Fintype.card} (\mathrm{Fin}\ 3 \to \mathrm{Bool}) = 2 ^{3} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L372}
 
 \paragraph{\texttt{Iso.validity\_meet}}
 ISO/IEC 9594-8, a certification path valid at an instant: an instant lies in two validity periods exactly when it lies in the one from the later start to the earlier end. From Mathlib's `Set.Icc\_inter\_Icc`.
 \[ \forall (a\ b\ c\ d : \mathbb{N}), \mathrm{Set.Icc}\ a\ b \cap \mathrm{Set.Icc}\ c\ d = \mathrm{Set.Icc} (\mathrm{max}\ a\ c) (\mathrm{min}\ b\ d) \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L348}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L388}
 
 \paragraph{\texttt{Iso.vocabulary\_whole}}
 ISO/IEC 4879: every term of the register is numbered and witnessed.
 \[ \mathrm{Iso.clauses.length} = (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{match}\ x\ \mathrm{with} | (\mathrm{fst}, \mathrm{fst\_1}, n) \mapsto n) \mathrm{Iso.groups})\mathrm{.sum} \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L219}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L242}
+
+\paragraph{\texttt{Iso.wcag\_success\_criteria}}
+ISO/IEC 40500:2025, WCAG 2.2 as ISO publishes it: 86 success criteria in the W3C Recommendation, 31 at level A, 24 at level AA and 31 at level AAA, so a page is judged against the disjoint sum of the three levels' criteria (`Fintype.card\_sum`, `Fintype.card\_fin`).
+\[ \mathrm{Fintype.card} (\mathrm{Fin}\ 31 \oplus \mathrm{Fin}\ 24 \oplus \mathrm{Fin}\ 31) = 86 \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean\#L360}
 \end{document}

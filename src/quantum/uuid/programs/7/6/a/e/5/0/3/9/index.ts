@@ -9,6 +9,7 @@ import { createMcpHandler } from 'agents/mcp/server'
 import { withX402 } from 'agents/x402'
 import { z } from 'zod'
 import { call, handle, type Rpc } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { PROTOCOL_VERSION } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ERROR_KINDS, type ErrorCode } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -19,7 +20,7 @@ import { receiptOf } from '../../../../../../../../index.ts'
 import { heldReceipts, receiptEvidence } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
-import { accentOfUuid, getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { accentOfUuid, getCss, registry } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { canonicalText, stamp } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
@@ -37,7 +38,7 @@ const kernel = async (method: string, params: unknown = {}) => (await handle({ j
 let listed: Promise<{ info: Record<string, any>; tools: Record<string, any>[]; resources: Record<string, any>[] }> | undefined
 /** What the kernel serves, read once: its server info and instructions, its tools, and the ui:// views they render in. */
 const surface = () => (listed ??= (async () => ({
-  info: (await kernel('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'qpu', version: '0' } })).result ?? {},
+  info: (await kernel('initialize', { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'qpu', version: '0' } })).result ?? {},
   tools: (await kernel('tools/list')).result?.tools ?? [],
   resources: (await kernel('resources/list')).result?.resources ?? [],
 }))())
@@ -116,6 +117,14 @@ const serveFeed = (url: URL): Response => {
   const found = items.filter((x) => (!q || `${x.name} ${x.text} ${x.isPartOf}`.toLowerCase().includes(q)) && tags.every((g) => x.keywords.includes(g)))
   const counts = new Map<string, number>(); for (const x of found) for (const k of x.keywords) counts.set(k, (counts.get(k) ?? 0) + 1)
   return Response.json({ total: found.length, page, size, tags: [...counts].sort((a, b) => b[1] - a[1]).map(([tag, n]) => ({ tag, n })), items: found.slice(page * size, page * size + size) }, { headers })
+}
+/** The shadcn registry's paths: /r/registry.json and /r/{name}.json. */
+export const isRegistry = (request: Request): boolean => ['GET', 'HEAD'].includes(request.method) && /^\/r\/[a-z0-9-]+\.json$/.test(new URL(request.url).pathname)
+/** The shadcn registry as data, never a page: the index at /r/registry.json and each item at /r/{name}.json, every URL in it on the origin
+ *  asked, so a client installs from the host it reached; a name the registry does not hold is a 404 naming the ones it does. */
+export const serveRegistry = (request: Request): Response => {
+  const url = new URL(request.url), name = url.pathname.slice(3, -5), held = registry(url.origin), found = name === 'registry' ? held : held.items.find((i) => i.name === name)
+  return new Response(JSON.stringify(found ?? { name, items: held.items.map((i) => i.name), _meta: held._meta }), { status: found ? 200 : 404, headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } })
 }
 /** The receipt stream's path. */
 export const isReceipts = (request: Request): boolean => request.method === 'GET' && ['/api/receipts', '/api/feed'].includes(new URL(request.url).pathname)

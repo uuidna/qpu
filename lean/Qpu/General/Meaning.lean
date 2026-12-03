@@ -10,6 +10,7 @@ import Qpu.General.Combinatorics
 import Qpu.General.Lattice
 import Qpu.General.Advantage
 import Qpu.General.Config
+import Qpu.General.Iso
 import Qpu.General.MachineLearning.FederatedLearning
 import Qpu.Application.Shor
 import Qpu.Application.Grover
@@ -744,3 +745,15 @@ theorem thermal_ne_two_pow (m k : Nat) : thermal m ≠ 2 ^ k := by
 theorem limbs16_cover (b : Nat) : 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b) := by
   have h := Nat.div_add_mod (b + 15) 16
   omega
+
+/--
+Returns the list of elements in `l` for which `p` returns `true`.
+
+`O(|l|)`.
+
+Examples:
+* `[1, 2, 5, 2, 7, 7].filter (· > 2) = [5, 7, 7]`
+* `[1, 2, 5, 2, 7, 7].filter (fun _ => false) = []`
+* `[1, 2, 5, 2, 7, 7].filter (fun _ => true) = [1, 2, 5, 2, 7, 7]`
+-/
+theorem Iso.useCases_eq_list_filter : Iso.useCases = Iso.clauses.filter (·.group == 5) := rfl

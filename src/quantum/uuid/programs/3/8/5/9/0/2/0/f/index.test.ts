@@ -11,8 +11,8 @@ const call = (name: string, args: unknown): Reply => {
   return reply
 }
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: tools/list serves the forty-eight tools in twelve toolboxes with input schemas, and initialize names the server. */
-test('tools/list serves the forty-eight tools in twelve toolboxes with input schemas, and initialize names the server', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: tools/list serves the fifty-one tools in twelve toolboxes with input schemas, and initialize names the server. */
+test('tools/list serves the fifty-one tools in twelve toolboxes with input schemas, and initialize names the server', () => {
   const init = handle({ jsonrpc: '2.0', id: 0, method: 'initialize' })
   assert.ok('result' in init && (init.result as { serverInfo: { name: string } }).serverInfo.name === 'qpu')
   const list = handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
@@ -32,7 +32,8 @@ test('tools/list serves the forty-eight tools in twelve toolboxes with input sch
     standards: ['jsonld', 'codes', 'validate'],
     extension: ['extend'],
     crypto: ['fold', 'seal', 'attest'],
-  }, 'every tool names its toolbox in _meta, and the eleven toolboxes hold the forty-seven tools')
+    computers: ['ibm', 'quantinuum', 'ionq', 'rigetti'],
+  }, 'every tool names its toolbox in _meta, and the twelve toolboxes hold the fifty-one tools')
   for (const t of tools) assert.equal(typeof t.inputSchema, 'object')
 })
 
@@ -546,7 +547,8 @@ test('a circuit as cirq.to_json writes it is counted on the fault-tolerant door 
     const r = (call('fault-tolerant-design', { cirq: c.cirq }) as { result: { structuredContent: { circuits: { count: { qubits: number; clifford: number; tCountBy: { t: number; toffoli: number; controlled_s: number }; rotations: { count: number }[] } }[] } } }).result.structuredContent.circuits[0]!.count
     const rotations = r.rotations.reduce((s, g) => s + g.count, 0)
     assert.equal(r.qubits, c.qubits, `${name}: qubits`)
-    assert.equal(r.clifford, c.counts.clifford, `${name}: clifford`)
+    // at three and five quarter turns the T stands beside a Clifford (S·T, Z·T), which the door counts with the others
+    assert.equal(r.clifford, c.counts.clifford + (name === 'three-quarter-turns' ? c.counts.rotation : 0), `${name}: clifford`)
     // the door spells a Toffoli as its seven T gates, Qualtran counts the Toffoli itself
     assert.equal(r.tCountBy.toffoli, 7 * c.counts.toffoli, `${name}: toffoli`)
     if (name === 'three-quarter-turns') {
@@ -663,4 +665,143 @@ test('textbook { cross } answers the same whether true arrives as a boolean or a
   assert.equal(b?.holds, true)
   assert.ok((b?.total ?? 0) > 0)
   assert.deepEqual([s?.cross, s?.total, s?.address, s?.holds], [true, b?.total, b?.address, true])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the software door plans the quantumlib notebooks as requests, and computes each adapter's emulated and verified from the published examples it compares, each comparison sealed. */
+test('the software door plans the quantumlib notebooks as requests, and computes each adapter\'s emulated and verified from the published examples it compares, each comparison sealed', () => {
+  const planCall = call('software', { examples: true })
+  assert.ok('result' in planCall)
+  const plan = (planCall.result as { structuredContent: { requestList: { url: string; method: string }[] } }).structuredContent
+  assert.ok(plan.requestList.length > 0 && plan.requestList.every((q) => q.method === 'GET' && q.url.startsWith('https://raw.githubusercontent.com/quantumlib/')))
+  assert.ok('error' in call('software', { examples: true, answers: [] }))
+  const swCall = call('software', {})
+  assert.ok('result' in swCall)
+  const sw = (swCall.result as { structuredContent: { tools: { name: string; examples: number; agreed: number; emulated: boolean | null; verified: boolean }[]; allEmulated: boolean; examples: { compared: number; agreed: number; disagreed: number; comparisons: { agrees: boolean; address: string; sealed: boolean }[] } } }).structuredContent
+  assert.equal(sw.examples.compared, sw.examples.agreed + sw.examples.disagreed)
+  assert.ok(sw.examples.comparisons.every((c) => c.sealed && typeof c.address === 'string'))
+  for (const t of sw.tools) assert.equal(t.emulated, t.examples ? t.agreed === t.examples : null)
+  assert.ok(sw.tools.every((t) => !t.verified || t.emulated === true))
+  assert.equal(sw.allEmulated, sw.tools.every((t) => t.emulated === true))
+  // every published example in the Cirq interop notebook (Cirq JSON, OpenQASM 2.0 and OpenQASM 3.0) agrees with the diagram Cirq prints
+  assert.deepEqual(sw.examples.comparisons.map((c) => c.agrees), [true, true, true])
+  // OpenQASM 3.0 scalar and indexed declarations plus assignment measurements compute the exact state and readout
+  const qasm3Src = 'OPENQASM 3.0;\ninclude "stdgates.inc";\nqubit q;\nbit c;\nx q;\nc = measure q;\n'
+  const qasm3 = call('circuit', { qasm: qasm3Src }) as { result?: { structuredContent?: { amplitudes?: { re: number; im: number }[] } } }
+  assert.equal(qasm3.result?.structuredContent?.amplitudes?.[1]?.re, 1)
+  const qasm3Sampled = call('circuit', { qasm: qasm3Src, repetitions: 4 }) as { result?: { structuredContent?: { histogram?: Record<string, number> } } }
+  assert.deepEqual(qasm3Sampled.result?.structuredContent?.histogram, { 1: 4 })
+})
+
+// ── THE COMPUTERS. Each fixture is the machine's own SDK at work: the program as the machine accepts it and the state vector its SDK
+// computes (ibm.json: Qiskit reading IBM's qelib1.inc text; quantinuum.json: pytket compiling to Quantinuum's native gates; ionq.json:
+// qiskit_ionq's converter and IonQ's gate matrices; rigetti.json: pyquil's program_unitary), in this core's order, nonzero amplitudes only.
+type ComputerFixture = { circuits: Record<string, { text?: string; program?: unknown; qubits?: number; amplitudes?: [number, number, number][]; shots?: number; records?: { bits: Record<string, number>; probability: number }[] }> }
+const computerFixture = (name: string) => JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), 'utf8')) as ComputerFixture
+/** the largest distance between the door's amplitudes and the SDK's, over every basis state */
+const computerError = (tool: string, input: string, given: unknown, expected: [number, number, number][], qubits: number): number => {
+  const reply = call(tool, { [input]: given }) as { result?: { structuredContent?: { amplitudes: { re: number; im: number }[] }; isError?: boolean } }
+  assert.ok(!reply.result?.isError, `${tool}: ${JSON.stringify(reply).slice(0, 300)}`)
+  const got = reply.result!.structuredContent!.amplitudes
+  assert.equal(got.length, 2 ** qubits, `${tool}: ${got.length} amplitudes for ${qubits} qubits`)
+  const want = new Map(expected.map(([k, re, im]) => [k, { re, im }]))
+  let largest = 0
+  got.forEach((z, k) => { const w = want.get(k) ?? { re: 0, im: 0 }; largest = Math.max(largest, Math.hypot(z.re - w.re, z.im - w.im)) })
+  return largest
+}
+for (const [tool, input, file] of [['ibm', 'qasm', 'ibm'], ['quantinuum', 'qasm', 'quantinuum'], ['ionq', 'program', 'ionq'], ['rigetti', 'quil', 'rigetti']] as const) {
+  /** ISO/IEC/IEEE 29119-3 test case. Identifier: each published program the machine's SDK runs is answered on the machine's tool by the amplitudes that SDK computes. */
+  test(`${tool}: each published program the machine's SDK runs is answered on the ${tool} tool by the amplitudes that SDK computes`, () => {
+    const fixture = computerFixture(file)
+    let ran = 0
+    for (const [name, c] of Object.entries(fixture.circuits)) {
+      if (!c.amplitudes) continue
+      const error = computerError(tool, input, c.program ?? c.text, c.amplitudes, c.qubits!)
+      assert.ok(error < 1e-9, `${tool} ${name}: largest amplitude error ${error}`)
+      ran++
+    }
+    assert.ok(ran >= 5, `${tool}: ${ran} programs ran`)
+    // a program with classical control or reset is answered by every record it can make with its Born probability, and each agrees with the
+    // distribution the machine's reference simulator sampled, within five standard errors of its shots (ISO/IEC Guide 98-3, coverage k = 5)
+    for (const [name, c] of Object.entries(fixture.circuits)) {
+      if (!c.records) continue
+      const r = call(tool, { [input]: c.text }) as { result: { structuredContent: { record: string[]; records: { bits: string; probability: number }[] } } }
+      const { record, records } = r.result.structuredContent
+      const names = record.map((k) => k.replace(/#\d+$/, '')), got = new Map<string, number>(), want = new Map<string, number>()
+      for (const x of records) got.set(x.bits, (got.get(x.bits) ?? 0) + x.probability)
+      for (const x of c.records) { const k = names.map((n) => x.bits[n]).join(''); want.set(k, (want.get(k) ?? 0) + x.probability) }
+      assert.ok(Math.abs([...got.values()].reduce((a, b) => a + b, 0) - 1) < 1e-9, `${tool} ${name}: the records' probabilities add to one`)
+      for (const k of new Set([...got.keys(), ...want.keys()])) {
+        const p = want.get(k) ?? 0, error = Math.sqrt(Math.max(p * (1 - p), 1 / c.shots!) / c.shots!)
+        assert.ok(Math.abs((got.get(k) ?? 0) - p) < 5 * error, `${tool} ${name}: record ${k} has probability ${got.get(k) ?? 0}, the SDK sampled ${p}`)
+      }
+      ran++
+    }
+  })
+}
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a measurement is computed where it stands, never refused, and a record conditions later gates. */
+test('a measurement is computed where it stands, never refused, and a record conditions later gates', () => {
+  const records = (name: string, args: unknown) => {
+    const r = call(name, args) as { result: { isError?: boolean; structuredContent: { records?: { bits: string; probability: number }[]; histogram?: Record<string, number> } } }
+    assert.ok(!r.result.isError, `${name} ${JSON.stringify(args).slice(0, 80)} is computed`)
+    return r.result.structuredContent
+  }
+  const exact = (name: string, args: unknown) => Object.fromEntries((records(name, args).records ?? []).filter((x) => x.probability > 1e-12).map((x) => [x.bits, Math.round(x.probability * 1e9) / 1e9]))
+  // Stim's classical control, inverted record, gate after measurement, reset and the X basis, each as Stim computes it
+  assert.deepEqual(records('circuit', { stim: 'X 0\nM 0\nCX rec[-1] 1\nM 1\n', repetitions: 4 }).histogram, { 3: 4 })
+  assert.deepEqual(records('circuit', { stim: 'X 0\nM !0\n', repetitions: 4 }).histogram, { 0: 4 })
+  assert.deepEqual(exact('circuit', { stim: 'X 0\nM 0\nX 0\nM 0\n' }), { 10: 1 })
+  assert.deepEqual(exact('circuit', { stim: 'X 0\nR 0\nM 0\n' }), { 0: 1 })
+  assert.deepEqual(exact('circuit', { stim: 'H 0\nM 0\nH 0\nM 0\n' }), { '00': 0.25, '01': 0.25, 10: 0.25, 11: 0.25 })
+  // a sweep bit the call does not set reads 0, as Stim reads it, so its gate does not act
+  assert.deepEqual(records('circuit', { stim: 'CX sweep[0] 1\nM 1\n', repetitions: 4 }).histogram, { 0: 4 })
+  // qsim's m and OpenQASM's measure where they stand; OpenQASM's reset and if (c == n)
+  assert.deepEqual(exact('circuit', { qsim: '1\n0 x 0\n1 m 0\n2 x 0\n3 m 0\n' }), { 10: 1 })
+  assert.deepEqual(exact('circuit', { qasm: 'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[1];\ncreg c[1];\nx q[0];\nmeasure q[0] -> c[0];\nx q[0];\nmeasure q[0] -> c[0];\n' }), { 0: 1 })
+  assert.deepEqual(exact('circuit', { qasm: 'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[1];\ncreg c[1];\nx q[0];\nreset q[0];\nmeasure q[0] -> c[0];\n' }), { 0: 1 })
+  assert.deepEqual(exact('ibm', { qasm: 'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\ncreg c[2];\nh q[0];\nmeasure q[0] -> c[0];\nif(c==1) x q[1];\nmeasure q[1] -> c[1];\n' }), { '00': 0.5, 11: 0.5 })
+  // Quil's RESET and a forward JUMP-UNLESS, the statements it skips run when the bit is 1
+  assert.deepEqual(exact('rigetti', { quil: 'DECLARE ro BIT[2]\nH 0\nMEASURE 0 ro[0]\nJUMP-UNLESS @end ro[0]\nX 1\nLABEL @end\nMEASURE 1 ro[1]\n' }), { '00': 0.5, 11: 0.5 })
+  assert.deepEqual(exact('rigetti', { quil: 'DECLARE ro BIT[1]\nX 0\nRESET 0\nMEASURE 0 ro[0]\n' }), { 0: 1 })
+  // Cirq's invert_mask and ClassicallyControlledOperation: X on q1 when the recorded (inverted) m is 1
+  const op = (gate: unknown, x: number) => ({ cirq_type: 'GateOperation', gate, qubits: [{ cirq_type: 'LineQubit', x }] })
+  const H = { cirq_type: 'HPowGate', exponent: 1, global_shift: 0 }
+  const cc = { cirq_type: 'Circuit', moments: [
+    { cirq_type: 'Moment', operations: [op(H, 0)] },
+    { cirq_type: 'Moment', operations: [op({ cirq_type: 'MeasurementGate', num_qubits: 1, key: 'm', invert_mask: [true] }, 0)] },
+    { cirq_type: 'Moment', operations: [{ cirq_type: 'ClassicallyControlledOperation', conditions: [{ cirq_type: 'KeyCondition', key: { cirq_type: 'MeasurementKey', name: 'm', path: [] }, index: -1 }], sub_operation: { cirq_type: 'SingleQubitPauliStringGateOperation', pauli: { cirq_type: '_PauliX', exponent: 1, global_shift: 0 }, qubit: { cirq_type: 'LineQubit', x: 1 } } }] },
+    { cirq_type: 'Moment', operations: [op({ cirq_type: 'MeasurementGate', num_qubits: 1, key: 'z', invert_mask: [] }, 1)] },
+  ] }
+  assert.deepEqual(exact('circuit', { cirq: cc }), { '00': 0.5, 11: 0.5 })
+  const refused = (name: string, args: unknown, why: RegExp) => {
+    const r = call(name, args) as { result?: { isError?: boolean } }
+    assert.ok(r.result?.isError || 'error' in (r as object), `${name} ${JSON.stringify(args).slice(0, 80)} is refused`)
+    assert.match(JSON.stringify(r), why)
+  }
+  // qsim text outside qsim's grammar, found answered wrongly by qsim-qpu's probes
+  refused('circuit', { qsim: '1\n0 rx 0\n' }, /rx is missing its angle/)
+  refused('circuit', { qsim: '1\n0 h 3\n' }, /h names qubit 3 outside the register of 1/)
+  refused('circuit', { qsim: '0 h 0\n' }, /is not the register's size/)
+  // a payload that is not a circuit is refused, where it once counted as an empty one
+  refused('circuit', { cirq: { a: { cirq_type: 'Circuit', moments: [] } } }, /is not a circuit as cirq\.to_json writes one/)
+  // OpenFermion text that does not parse is refused, where it once mapped to the zero operator
+  refused('chemistry-simulation', { fermion: 'garbage [[[' }, /is not written as OpenFermion prints one/)
+  // and what does parse is computed: a FrozenCircuit in its VAL wrapper is the circuit it wraps, and (0.5+0j) is 0.5
+  const h = { cirq_type: 'GateOperation', gate: { cirq_type: 'HPowGate', exponent: 1.0, global_shift: 0.0 }, qubits: [{ cirq_type: 'LineQubit', x: 0 }] }
+  const frozen = call('circuit', { cirq: JSON.stringify({ cirq_type: 'VAL', key: 0, val: { cirq_type: 'FrozenCircuit', moments: [{ cirq_type: 'Moment', operations: [h] }] } }) }) as { result: { structuredContent: { amplitudes: { re: number }[] } } }
+  assert.deepEqual(frozen.result.structuredContent.amplitudes.map((z) => Math.round(z.re * 1e12) / 1e12), [Math.round(Math.SQRT1_2 * 1e12) / 1e12, Math.round(Math.SQRT1_2 * 1e12) / 1e12])
+  const terms = (text: string) => JSON.stringify((call('chemistry-simulation', { fermion: text }) as { result: { structuredContent: { terms: unknown } } }).result.structuredContent.terms)
+  assert.equal(terms('(0.5+0j) [1^ 0]\n'), terms('0.5 [1^ 0]\n'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the computers benchmark holds every machine to its own SDK, each agreeing to better than 1e-9 over every basis state, and counts what it refused and what the SDK could not write. */
+test('the computers benchmark holds every machine to its own SDK, each agreeing to better than 1e-9 over every basis state', async () => {
+  const { computersBenchmark } = await import('./index.ts')
+  const rows = computersBenchmark()
+  assert.deepEqual(rows.map((r) => r.computer), ['ibm', 'quantinuum', 'ionq', 'rigetti'])
+  for (const r of rows) {
+    assert.ok(r.agrees && r.programs >= 5, `${r.computer}: ${JSON.stringify(r)}`)
+    assert.ok(r.largestErrorDecade === null || r.largestErrorDecade <= -9, `${r.computer}: decade ${r.largestErrorDecade}`)
+    assert.match(r.sdk, /\d/, `${r.computer}: the SDK and its version`)
+  }
 })

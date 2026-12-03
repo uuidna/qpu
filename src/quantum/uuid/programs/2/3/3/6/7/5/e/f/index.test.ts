@@ -2,7 +2,8 @@
 // every theorem claimed in the author's interest as far as the law carries it, and every work under the author's ORCID discovered and claimed.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CLAIMABLE, AUTHORSHIP_GROUNDS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS, claimLeads, claimWorks, connectWorks, listClaims, meaningsOf, planDiscovery, queryOf, readDiscovery, runClaims, standardWords, type VerifiedRecord } from './index.ts'
+import { CLAIMABLE, AUTHORSHIP_GROUNDS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS, claimLeads, claimWorks, connectWorks, listClaims, meaningsOf, planDiscovery, planReferences, queryOf, readDiscovery, runClaims, runReferences, standardWords, type VerifiedRecord } from './index.ts'
+import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { CLAIMS, CONNECTIONS, RECORD, WORKS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 
@@ -114,4 +115,31 @@ test('the leads are found from what the source returned, one per unnamed work an
   const leads = claimLeads([withCandidate], [work, { ...work, openalex: 'W2', doi: '10.5281/zenodo.2', namedByTree: true }], { doi: '10.5281/zenodo.22700098', openalex: 'W0', date: '2026-09-11', verifiedBy: 'openalex' })
   assert.deepEqual(leads.map((l) => l.id).sort(), [`candidate-${withCandidate.theorem.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-10-1-prior`, 'work-10-5281-zenodo-1'].sort())
   assert.ok(leads.every((l) => l.status === 'open' && l.run?.tool === 'textbook'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: OpenAlex reference verification plans requests for works, cited references and computations, and decides each lead from sealed answers alone. */
+test('OpenAlex reference verification plans requests for works, cited references and computations, and decides each lead from sealed answers alone', () => {
+  const leads: Lead[] = [
+    { id: 'openalex-citers-test', source: 's', statement: 'OpenAlex names every work citing 10.5281/zenodo.21781603 (W7172265554, W7172414958)', status: 'open' },
+    { id: 'openalex-kolyvagin-test', source: 's', statement: 'Kolyvagin (1988), Finiteness of E(Q) and Sha(E,Q) for a subclass of Weil curves, cited by 10.5281/zenodo.21781603, resolves', status: 'open' },
+    { id: 'openalex-zeta-test', source: 's', statement: 'The computation of the first 10^13 nontrivial zeros of the Riemann zeta function that 10.5281/zenodo.21787144 relies on', status: 'open' },
+  ]
+  const plan = planReferences(leads)
+  assert.deepEqual(plan.map((q) => q.id), ['openalex-citers-test:records', 'openalex-citers-test:citers', 'openalex-kolyvagin-test:search', 'openalex-kolyvagin-test:record', 'openalex-zeta-test:search'])
+  const first = runReferences(undefined, 0, leads) as { requestList: { id: string }[] }
+  assert.equal(first.requestList.length, 5)
+  const retry = runReferences([{ id: 'openalex-citers-test:records', status: 429, text: JSON.stringify({ reason: 'first_dollar', retryAfter: 30 }) }], 0, leads) as { requestList?: { id: string }[]; waitMs?: number }
+  assert.equal(retry.waitMs, 30_000)
+  assert.equal(retry.requestList?.length, 5)
+  const answers = [
+    { id: 'openalex-citers-test:records', status: 200, text: JSON.stringify({ meta: { count: 2 }, results: [{ id: 'https://openalex.org/W7172265554', title: 'R1', publication_year: 2026, authorships: [{ author: { id: 'A1', display_name: 'Tsvetan Rouschev' } }] }, { id: 'https://openalex.org/W7172414958', title: 'R2', publication_year: 2026, authorships: [{ author: { id: 'A1', display_name: 'Tsvetan Rouschev' } }] }] }) },
+    { id: 'openalex-citers-test:citers', status: 200, text: JSON.stringify({ meta: { count: 1 }, results: [{ id: 'https://openalex.org/W999', title: 'Citer', publication_year: 2026, authorships: [{ author: { id: 'A1', display_name: 'Tsvetan Rouschev' } }] }] }) },
+    { id: 'openalex-kolyvagin-test:search', status: 200, text: JSON.stringify({ meta: { count: 1 }, results: [{ id: 'https://openalex.org/W200', title: 'Finiteness of E(Q) and Sha(E,Q) for a subclass of Weil curves', publication_year: 1988, authorships: [{ author: { display_name: 'V. A. Kolyvagin' } }], primary_location: { source: { display_name: 'Izvestiya Akademii Nauk SSSR' } } }] }) },
+    { id: 'openalex-kolyvagin-test:record', status: 200, text: JSON.stringify({ metadata: { references: ['Kolyvagin, V. A. (1988). Finiteness of E(Q) and Sha(E,Q) for a subclass of Weil curves. Izv. Akad. Nauk SSSR, 52, 522.'] } }) },
+    { id: 'openalex-zeta-test:search', status: 200, text: JSON.stringify({ meta: { count: 1 }, results: [{ id: 'https://openalex.org/W300', title: 'Computation of the first 10^13 nontrivial zeros of the Riemann zeta function', publication_year: 2004, authorships: [{ author: { display_name: 'Xavier Gourdon' } }] }] }) },
+  ]
+  const done = runReferences(answers, 0, leads) as { served: number; leads: Lead[] }
+  assert.equal(done.served, 3)
+  assert.ok(done.leads.every((l) => l.status === 'served' && l.reason?.includes('answers sealed under')))
+  assert.ok(done.leads[0]!.reason!.includes('1 shared author(s)'))
 })

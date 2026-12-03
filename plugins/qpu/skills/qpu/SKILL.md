@@ -1,6 +1,6 @@
 ---
 name: qpu
-description: Use when the task touches the QPU (uuidna/qpu): its 11 toolboxes, their doors over the QPU MCP, the ISO/IEC 4879:2024 vocabulary they compute and the UUID registers that address them. Start here, then open the toolbox skill named (qpu-<toolbox>).
+description: Use when the task touches the QPU (uuidna/qpu): its 12 toolboxes, their doors over the QPU MCP, the ISO/IEC 4879:2024 vocabulary they compute and the UUID registers that address them. Start here, then open the toolbox skill named (qpu-<toolbox>).
 license: CC-BY-NC-ND-4.0
 ---
 
@@ -15,6 +15,7 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | Skill | Idea | Tools | Examples | ISO/IEC 4879 terms | UUID |
 | --- | --- | --- | --- | --- | --- |
 | `qpu-google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories. | 14 | 82 | 86 | `e04e7ffc-7a3a-3465-84e3-0cf0367a88d8` |
+| `qpu-computers` | the other quantum computers' programs, run on this core: IBM, Quantinuum, IonQ and Rigetti, each read in the language the machine publishes and accepts, its own gates expanded from its own library down to its primitives (ComputerBridge.u_exact, ComputerBridge.axis_exact, ComputerBridge.zz_exact), and every answer checked against the amplitudes the machine's own SDK computes. | 4 | 4 | 4 | `3e47b3a3-ff2e-8ddf-8c72-a902d628d913` |
 | `qpu-tree` | the tree knows itself: its leads, its self-audit, any statement matched or proved impossible, the Clay register recomputed, any UUID verified cheaply, its metrics in real time. | 11 | 459 | 10 | `bd3ff308-ac68-2fc9-86f5-64c708f79457` |
 | `qpu-flow` | the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes. | 6 | 22 | 6 | `5bf527e8-802f-27b7-8790-08b4a23b4f3d` |
 | `qpu-language` | any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill. | 2 | 2 | 0 | `49c73d75-4b4e-25cd-bfff-bdcf7e939669` |
@@ -28,10 +29,10 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 
 ## Vocabulary coverage (ISO/IEC 4879:2024)
 
-86 of 86 terms are named by at least one skill: 86 computed by the QPU through qpu-google (each term one sealed UUID register, its circuit gate the witness; e2e { standards: true } replays them), 42 namings by the skills' own text.
+86 of 86 terms are named by at least one skill: 86 computed by the QPU through qpu-google (each term one sealed UUID register, its circuit gate the witness; e2e { standards: true } replays them), 46 namings by the skills' own text.
 
 Every term is named by a skill (textbook_skills_complete).
 
 ## Register
 
-Every skill is one UUID (ISO/IEC 9834-8) of its canonical text, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122); this index is `7bf08bcd-96e0-3c0b-9b4c-60c1c60f4684`, the UUID of the 11 skill addresses in order. Recompute to verify; a different address is a different skill.
+Every skill is one UUID (ISO/IEC 9834-8) of its canonical text, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122); this index is `aeea6665-2532-1218-b84f-9c793e8c0700`, the UUID of the 12 skill addresses in order. Recompute to verify; a different address is a different skill.

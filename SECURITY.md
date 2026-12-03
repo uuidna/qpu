@@ -1,18 +1,22 @@
-# Security policy
+# Security Policy
 
-## Reporting a vulnerability
+## Supported Versions
 
-Report a vulnerability privately through GitHub's private vulnerability reporting: open the repository's **Security** tab and choose
-**Report a vulnerability** (https://github.com/uuidna/qpu/security/advisories/new). Please do not open a public issue for it.
+| Version | Supported |
+| --- | --- |
+| `1.1.x` | Yes (`@uuidna/qpu` `1.1.1` and `https://qpu.uuidna.com/api/mcp`) |
+| `< 1.1.0` | No |
 
-A report is read, answered and, when it is confirmed, fixed through the same pipeline every change takes: a pull request whose gates
-(tests, Lean verification, CodeQL) must pass before `land` merges it, then a release.
+## Reporting a Vulnerability
 
-## Supported versions
+Please report security vulnerabilities privately through GitHub Security Advisories rather than opening a public issue:
 
-The latest release and `main` are supported; a fix lands on `main` and ships in the next release.
+- <https://github.com/uuidna/qpu/security/advisories/new>
 
-## What the tree already checks
+Include the affected component or endpoint, steps or input to reproduce the issue, and any proof or impact details.
 
-CodeQL runs on every pull request and the `main` ruleset refuses one that adds a high alert; Dependabot reports vulnerable
-dependencies; the pre-commit and pre-push hooks run the repository's own rules (leaks, dead code, typed prose, proofs).
+## What to Expect
+
+- **Acknowledgement:** Receipt is acknowledged after review of the private advisory report.
+- **Verification & Triage:** Reports are evaluated against the Lean kernel gates (`lean/Gate.lean`), cryptographic receipt and ML-DSA-65 verification paths, RBAC ability checks (`src/quantum/uuid/programs/rbac/index.ts`), and Cloudflare Worker bindings.
+- **Disclosure:** Fixes are validated through the repository workflow gates (`pre-commit`, `pre-push`, and `deploy`) before coordinated public disclosure.

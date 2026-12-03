@@ -12,4 +12,5 @@ def quantumProcessingCirq_s5 : String := "a ⟦0⟧ channel runs on the density 
 def quantumProcessingCirq_s6 : String := "run needs at least one measurement"
 def quantumProcessingCirq_s7 : String := "the asymmetric depolarizing probabilities sum to more than 1"
 
+def quantumProcessingCirq_conditionedKind : String := "only a gate or a projective measurement runs under a record's condition, not a ⟦0⟧, ISO/IEC 4879 3.2.17 (Vocabulary.projectors)"
 end Prose

@@ -65,6 +65,9 @@ jobs:
       # the author's conditions (2026-11-30, widened 2026-12-01): the 1000-bit RSA-class integer factored through the QPU and every
       # one of the seven Clay problems proved in the kernel and verified by Clay's rules, all decided by the tree's own answers
       # replayed now (repository { releasable }); the release waits while any is open
+      # no release while any ISO standard the register names is met neither by a theorem nor by a certificate an accredited body issued
+      - name: every ISO standard the register names is met, by a theorem or a recorded certificate
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"iso":true}' --json
       - name: the 1000-bit integer factored and all seven Clay problems proved and verified
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"releasable":true}' --json
       - name: stable, the capacity utilised in full without entropy

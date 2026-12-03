@@ -169,6 +169,29 @@ theorem clauses_numbered :
 /-- The register holds eighty-six terms: the sum of its groups. -/
 theorem clauses_count : clauses.length = 86 ∧ (groups.map fun (_, _, n) => n).sum = 86 := by decide
 
+/-! ## The use cases the standards define
+
+A use case is stated only where the text of a standard of the register fixes it and the tree holds that text. ISO/IEC
+4879:2024 groups eight of its terms under 3.5, the group it titles Applications: quantum simulation, quantum machine
+learning, sampling algorithm, optimization, linear systems solving, search algorithm, hidden subgroup and boson
+sampling. Those are its use cases, each bound to the theorem that witnesses its clause, and `useCases` reads them from
+`clauses`, so none is typed a second time. Group 3.6 (communication and sensing) names devices and fields beside the
+applications, and is left out rather than read as use cases. No other standard of the register is stated with use
+cases: the tree does not hold a text of any of them that lists use cases to confirm one, so none is invented.
+`Iso.useCases_eq_list_filter`, in `Qpu.General.Meaning`, binds the definition to `List.filter`. -/
+
+/--
+Returns the list of elements in `l` for which `p` returns `true`.
+
+`O(|l|)`.
+
+Examples:
+* `[1, 2, 5, 2, 7, 7].filter (· > 2) = [5, 7, 7]`
+* `[1, 2, 5, 2, 7, 7].filter (fun _ => false) = []`
+* `[1, 2, 5, 2, 7, 7].filter (fun _ => true) = [1, 2, 5, 2, 7, 7]`
+-/
+def useCases : List Clause := clauses.filter (·.group == 5)
+
 /-! ## The facts other standards fix -/
 
 /-- ISO 8601: a year of the Gregorian calendar is a leap year by the rule of four, one hundred and four hundred. -/
@@ -332,6 +355,23 @@ theorem rusp_quality_verdicts (k : Nat) :
     Fintype.card (Fin 3 → Fin k) = k ^ 3 := by
   simp only [Fintype.card_fun, Fintype.card_fin]
 
+/-- ISO/IEC 40500:2025, WCAG 2.2 as ISO publishes it: 86 success criteria in the W3C Recommendation, 31 at level A, 24 at level AA and 31
+at level AAA, so a page is judged against the disjoint sum of the three levels' criteria (`Fintype.card_sum`, `Fintype.card_fin`). -/
+theorem wcag_success_criteria : Fintype.card (Fin 31 ⊕ Fin 24 ⊕ Fin 31) = 86 := by
+  simp only [Fintype.card_sum, Fintype.card_fin]
+
+/-- ISO 9241-110:2020: a dialogue is assessed against seven interaction principles (suitability for the user's tasks, self-descriptiveness,
+conformity with user expectations, learnability, controllability, use error robustness, user engagement), each met or not, so an
+assessment is one of 2^7 outcomes (`Fintype.card_fun`, `Fintype.card_bool`, `Fintype.card_fin`). -/
+theorem interaction_principles : Fintype.card (Fin 7 → Bool) = 2 ^ 7 := by
+  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+
+/-- ISO 9241-11:2018: usability is the effectiveness, efficiency and satisfaction with which specified users achieve specified goals in a
+specified context of use, three measures, each met or not, so a usability verdict is one of 2^3 outcomes (`Fintype.card_fun`,
+`Fintype.card_bool`, `Fintype.card_fin`). -/
+theorem usability_measures : Fintype.card (Fin 3 → Bool) = 2 ^ 3 := by
+  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+
 /-- One standard the tree names. -/
 structure Standard where
   /-- the reference, as ISO writes it -/
@@ -404,11 +444,18 @@ def standards : List Standard :=
   , ⟨"ISO/IEC 18014-3:2009", some ``textbook_chain_links_by_output⟩
   , ⟨"ISO/IEC 17025:2017", none⟩
   , ⟨"ISO/IEC Guide 98-3:2008", some ``gum_rectangular⟩
-  , ⟨"ISO/IEC 17065:2012", none⟩ ]
+  , ⟨"ISO/IEC 17065:2012", none⟩
+  -- the standards of the frontend, the quantum OS's interface: the interaction, usability and accessibility a person meets on every page
+  , ⟨"ISO 9241-110:2020", some ``interaction_principles⟩
+  , ⟨"ISO 9241-11:2018", some ``usability_measures⟩
+  , ⟨"ISO 9241-171:2025", none⟩
+  , ⟨"ISO/IEC 40500:2025", some ``wcag_success_criteria⟩
+  , ⟨"ISO/IEC 30071-1:2019", none⟩ ]
 
-/-- The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers
-for have none, and each is owed as an open lead. -/
+
+/-- The register names forty-four standards, forty of them with a witness: the calibration and attestation a third party answers for, met
+only by a certificate, and two accessibility standards whose witness is still owed. -/
 theorem standards_count :
-    standards.length = 39 ∧ (standards.filter (·.witness.isSome)).length = 37 := by decide
+    standards.length = 44 ∧ (standards.filter (·.witness.isSome)).length = 40 := by decide
 
 end Iso

@@ -83,6 +83,13 @@ lean/**/*.xdv
 # the VitePress site is rendered from the seeds and from Lean (lake run seed); only its config and the routes of its catalog are kept
 docs/*
 !docs/mcp.md
+# the defensive publication and the conformity dossier Lean writes are kept, so the release Zenodo archives under a DOI carries them
+!docs/patents/
+docs/patents/*
+!docs/patents/*.md
+!docs/certification/
+docs/certification/*
+!docs/certification/conformity-dossier.md
 !docs/public/
 docs/public/*
 !docs/public/configs.json

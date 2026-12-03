@@ -11,7 +11,7 @@ UUID programs fuse collisions only when **code surfaces are index files**. Sprea
 - Code files are `index.*` only. No `foo.ts` / `foo.test.ts` siblings.
 - A concept is a folder (`aspects/`, `drift/`, `lean/`, …) whose surface is that folder’s `index.ts`.
 - Intermediate hex path folders carry `index.ts` too — a folder without index is disorder; collisions will not fuse.
-- **Seal + compete:** every hex leaf’s index seals self + 6 neighbours via Payload UUID product combinations, and those neighbours **reflect and test each other** in games and competitions online (`reflectProgramNeighbours`, `competeProgramNeighbours`). Gate: `gateProgramSeal()`; audit: `auditProgramNeighbours()`. Finish indexes with `indexProgramFolders()`.
+- **Register addresses (ISO/IEC 9834-8):** `verifyRegisterAddresses()` walks the tree once and decides each boolean by a kernel theorem: every hex leaf’s path is its 8-digit handle (`textbook_hash_bits`), each of its 6 neighbours steps back to it (`textbook_neighbour_step`), every folder carries an index surface (`textbook_physical_evidence`). `verifyRegisterAddresses(dataset, { repair: true })` writes any missing surface.
 
 ```typescript
 // ❌ BAD — spread in files / folder without index / unsealed neighbours

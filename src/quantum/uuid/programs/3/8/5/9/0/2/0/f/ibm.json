@@ -1,0 +1,380 @@
+{
+ "qiskit": "2.6.2",
+ "source": "https://github.com/openqasm/openqasm/tree/OpenQASM2.x/examples",
+ "circuits": {
+  "W-state": {
+   "text": "// Name of Experiment: W-state v1\n\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\n\n\nqreg q[3];\ncreg c[3];\ngate cH a,b {\nh b;\nsdg b;\ncx a,b;\nh b;\nt b;\ncx a,b;\nt b;\nh b;\ns b;\nx b;\ns a;\n }\n\nu3(1.91063,0,0) q[0];\ncH q[0],q[1];\nccx q[0],q[1],q[2];\nx q[0];\nx q[1];\ncx q[0],q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\nmeasure q[2] -> c[2];\n",
+   "qubits": 3,
+   "amplitudes": [
+    [
+     1,
+     0.40824782335101795,
+     0.40824782335101795
+    ],
+    [
+     2,
+     0.40824782335101795,
+     0.40824782335101795
+    ],
+    [
+     4,
+     0.4082492246879494,
+     0.4082492246879494
+    ]
+   ]
+  },
+  "adder": {
+   "text": "// quantum ripple-carry adder from Cuccaro et al, quant-ph/0410184\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\ngate majority a,b,c \n{ \n  cx c,b; \n  cx c,a; \n  ccx a,b,c; \n}\ngate unmaj a,b,c \n{ \n  ccx a,b,c; \n  cx c,a; \n  cx a,b; \n}\nqreg cin[1];\nqreg a[4];\nqreg b[4];\nqreg cout[1];\ncreg ans[5];\n// set input states\nx a[0]; // a = 0001\nx b;    // b = 1111\n// add a to b, storing result in b\nmajority cin[0],b[0],a[0];\nmajority a[0],b[1],a[1];\nmajority a[1],b[2],a[2];\nmajority a[2],b[3],a[3];\ncx a[3],cout[0];\nunmaj a[2],b[3],a[3];\nunmaj a[1],b[2],a[2];\nunmaj a[0],b[1],a[1];\nunmaj cin[0],b[0],a[0];\nmeasure b[0] -> ans[0];\nmeasure b[1] -> ans[1];\nmeasure b[2] -> ans[2];\nmeasure b[3] -> ans[3];\nmeasure cout[0] -> ans[4];\n",
+   "qubits": 10,
+   "amplitudes": [
+    [
+     257,
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  "bigadder": {
+   "text": "// quantum ripple-carry adder\n// 8-bit adder made out of 2 4-bit adders from adder.qasm\n// Cuccaro et al, quant-ph/0410184\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\ngate majority a,b,c \n{ \n  cx c,b; \n  cx c,a; \n  ccx a,b,c; \n}\ngate unmaj a,b,c \n{ \n  ccx a,b,c; \n  cx c,a; \n  cx a,b; \n}\n\n// add a to b, storing result in b\ngate add4 a0,a1,a2,a3,b0,b1,b2,b3,cin,cout \n{\n  majority cin,b0,a0;\n  majority a0,b1,a1;\n  majority a1,b2,a2;\n  majority a2,b3,a3;\n  cx a3,cout;\n  unmaj a2,b3,a3;\n  unmaj a1,b2,a2;\n  unmaj a0,b1,a1;\n  unmaj cin,b0,a0;\n}\n\n// add two 8-bit numbers by calling the 4-bit ripple-carry adder\n// carry bit on output lives in carry[0]\nqreg carry[2];\nqreg a[8];\nqreg b[8];\ncreg ans[8];\ncreg carryout[1];\n// set input states\nx a[0]; // a = 00000001\nx b;\nx b[6]; // b = 10111111\n// output should be 11000000 0\n\nadd4 a[0],a[1],a[2],a[3],b[0],b[1],b[2],b[3],carry[0],carry[1];\nadd4 a[4],a[5],a[6],a[7],b[4],b[5],b[6],b[7],carry[1],carry[0];\n\nmeasure b[0] -> ans[0];\nmeasure b[1] -> ans[1];\nmeasure b[2] -> ans[2];\nmeasure b[3] -> ans[3];\nmeasure b[4] -> ans[4];\nmeasure b[5] -> ans[5];\nmeasure b[6] -> ans[6];\nmeasure b[7] -> ans[7];\nmeasure carry[0] -> carryout[0];\n",
+   "qubits": 18,
+   "amplitudes": [
+    [
+     98307,
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  "inverseqft1-controlled": {
+   "text": "// QFT and measure, version 1\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[4];\ncreg c[4];\nh q;\nbarrier q;\nh q[0];\nmeasure q[0] -> c[0];\nif(c==1) u1(pi/2) q[1];\nh q[1];\nmeasure q[1] -> c[1];\nif(c==1) u1(pi/4) q[2];\nif(c==2) u1(pi/2) q[2];\nif(c==3) u1(pi/2+pi/4) q[2];\nh q[2];\nmeasure q[2] -> c[2];\nif(c==1) u1(pi/8) q[3];\nif(c==2) u1(pi/4) q[3];\nif(c==3) u1(pi/4+pi/8) q[3];\nif(c==4) u1(pi/2) q[3];\nif(c==5) u1(pi/2+pi/8) q[3];\nif(c==6) u1(pi/2+pi/4) q[3];\nif(c==7) u1(pi/2+pi/4+pi/8) q[3];\nh q[3];\nmeasure q[3] -> c[3];\n",
+   "qubits": 4,
+   "shots": 200000,
+   "records": [
+    {
+     "bits": {
+      "c[0]": 0,
+      "c[1]": 0,
+      "c[2]": 0,
+      "c[3]": 0
+     },
+     "probability": 1.0
+    }
+   ]
+  },
+  "inverseqft2-controlled": {
+   "text": "// QFT and measure, version 2\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[4];\ncreg c0[1];\ncreg c1[1];\ncreg c2[1];\ncreg c3[1];\nh q;\nbarrier q;\nh q[0];\nmeasure q[0] -> c0[0];\nif(c0==1) u1(pi/2) q[1];\nh q[1];\nmeasure q[1] -> c1[0];\nif(c0==1) u1(pi/4) q[2];\nif(c1==1) u1(pi/2) q[2];\nh q[2];\nmeasure q[2] -> c2[0];\nif(c0==1) u1(pi/8) q[3];\nif(c1==1) u1(pi/4) q[3];\nif(c2==1) u1(pi/2) q[3];\nh q[3];\nmeasure q[3] -> c3[0];\n",
+   "qubits": 4,
+   "shots": 200000,
+   "records": [
+    {
+     "bits": {
+      "c0[0]": 0,
+      "c1[0]": 0,
+      "c2[0]": 0,
+      "c3[0]": 0
+     },
+     "probability": 1.0
+    }
+   ]
+  },
+  "ipea_3_pi_8-controlled": {
+   "text": "// Name of Experiment: ipea_3*pi/8 v2\n\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\n\nqreg q[2];\ncreg c[4];\ngate cu1fixed (a) c,t {\nu1 (-a) t;\ncx c,t;\nu1 (a) t;\ncx c,t;\n}\ngate cu c,t {\ncu1fixed (3*pi/8) c,t;\n}\n\nh q[0];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\nh q[0];\nmeasure q[0] -> c[0];\nreset q[0];\nh q[0];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\ncu q[0],q[1];\nif(c==1) u1(-pi/2) q[0];\nh q[0];\nmeasure q[0] -> c[1];\nreset q[0];\nh q[0];\ncu q[0],q[1];\ncu q[0],q[1];\nif(c==1) u1(-pi/4) q[0];\nif(c==2) u1(-pi/2) q[0];\nif(c==3) u1(-3*pi/4) q[0];\nh q[0];\nmeasure q[0] -> c[2];\nreset q[0];\nh q[0];\ncu q[0],q[1];\nif(c==1) u1(-pi/8) q[0];\nif(c==2) u1(-2*pi/8) q[0];\nif(c==3) u1(-3*pi/8) q[0];\nif(c==4) u1(-4*pi/8) q[0];\nif(c==5) u1(-5*pi/8) q[0];\nif(c==6) u1(-6*pi/8) q[0];\nif(c==7) u1(-7*pi/8) q[0];\nh q[0];\nmeasure q[0] -> c[3];\n\n",
+   "qubits": 2,
+   "shots": 200000,
+   "records": [
+    {
+     "bits": {
+      "c[0]": 1,
+      "c[1]": 1,
+      "c[2]": 0,
+      "c[3]": 0
+     },
+     "probability": 1.0
+    }
+   ]
+  },
+  "pea_3_pi_8": {
+   "text": "// Name of Experiment: pea_3*pi/8 v3\n\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\n\n\nqreg q[5];\ncreg c[4];\ngate cu1fixed (a) c,t {\nu1 (-a) t;\ncx c,t;\nu1 (a) t;\ncx c,t;\n}\ngate cu c,t {\ncu1fixed (3*pi/8) c,t;\n}\n\nh q[0];\nh q[1];\nh q[2];\nh q[3];\ncu q[3],q[4];\ncu q[2],q[4];\ncu q[2],q[4];\ncu q[1],q[4];\ncu q[1],q[4];\ncu q[1],q[4];\ncu q[1],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\ncu q[0],q[4];\nh q[0];\ncu1(-pi/2) q[0],q[1];\nh q[1];\ncu1(-pi/4) q[0],q[2];\ncu1(-pi/2) q[1],q[2];\nh q[2];\ncu1(-pi/8) q[0],q[3];\ncu1(-pi/4) q[1],q[3];\ncu1(-pi/2) q[2],q[3];\nh q[3];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\nmeasure q[2] -> c[2];\nmeasure q[3] -> c[3];\n\n",
+   "qubits": 5,
+   "amplitudes": [
+    [
+     24,
+     0.9999999999999992,
+     -4.692908157631208e-16
+    ]
+   ]
+  },
+  "qec-controlled": {
+   "text": "// Repetition code syndrome measurement\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[3];\nqreg a[2];\ncreg c[3];\ncreg syn[2];\ngate syndrome d1,d2,d3,a1,a2 \n{ \n  cx d1,a1; cx d2,a1; \n  cx d2,a2; cx d3,a2; \n}\nx q[0]; // error\nbarrier q;\nsyndrome q[0],q[1],q[2],a[0],a[1];\nmeasure a -> syn;\nif(syn==1) x q[0];\nif(syn==2) x q[2];\nif(syn==3) x q[1];\nmeasure q -> c;\n",
+   "qubits": 5,
+   "shots": 200000,
+   "records": [
+    {
+     "bits": {
+      "c[0]": 0,
+      "c[1]": 0,
+      "c[2]": 0,
+      "syn[0]": 1,
+      "syn[1]": 0
+     },
+     "probability": 1.0
+    }
+   ]
+  },
+  "qft": {
+   "text": "// quantum Fourier transform\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[4];\ncreg c[4];\nx q[0]; \nx q[2];\nbarrier q;\nh q[0];\ncu1(pi/2) q[1],q[0];\nh q[1];\ncu1(pi/4) q[2],q[0];\ncu1(pi/2) q[2],q[1];\nh q[2];\ncu1(pi/8) q[3],q[0];\ncu1(pi/4) q[3],q[1];\ncu1(pi/2) q[3],q[2];\nh q[3];\nmeasure q -> c;\n",
+   "qubits": 4,
+   "amplitudes": [
+    [
+     0,
+     0.24999999999999992,
+     0.0
+    ],
+    [
+     1,
+     0.24999999999999992,
+     0.0
+    ],
+    [
+     2,
+     -0.24999999999999992,
+     0.0
+    ],
+    [
+     3,
+     -0.24999999999999992,
+     0.0
+    ],
+    [
+     4,
+     1.530808498934191e-17,
+     0.24999999999999992
+    ],
+    [
+     5,
+     1.530808498934191e-17,
+     0.24999999999999992
+    ],
+    [
+     6,
+     -1.530808498934191e-17,
+     -0.24999999999999992
+    ],
+    [
+     7,
+     -1.530808498934191e-17,
+     -0.24999999999999992
+    ],
+    [
+     8,
+     -0.17677669529663684,
+     -0.1767766952966368
+    ],
+    [
+     9,
+     -0.17677669529663684,
+     -0.1767766952966368
+    ],
+    [
+     10,
+     0.17677669529663684,
+     0.1767766952966368
+    ],
+    [
+     11,
+     0.17677669529663684,
+     0.1767766952966368
+    ],
+    [
+     12,
+     0.1767766952966368,
+     -0.17677669529663684
+    ],
+    [
+     13,
+     0.1767766952966368,
+     -0.17677669529663684
+    ],
+    [
+     14,
+     -0.1767766952966368,
+     0.17677669529663684
+    ],
+    [
+     15,
+     -0.1767766952966368,
+     0.17677669529663684
+    ]
+   ]
+  },
+  "qpt": {
+   "text": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\ngate pre q { }   // pre-rotation\ngate post q { }  // post-rotation\nqreg q[1];\ncreg c[1];\npre q[0];\nbarrier q;\nh q[0];\nbarrier q;\npost q[0];\nmeasure q[0] -> c[0];\n",
+   "qubits": 1,
+   "amplitudes": [
+    [
+     0,
+     0.7071067811865475,
+     0.0
+    ],
+    [
+     1,
+     0.7071067811865475,
+     0.0
+    ]
+   ]
+  },
+  "rb": {
+   "text": "// One randomized benchmarking sequence\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\nbarrier q;\ncz q[0],q[1];\nbarrier q;\ns q[0];\ncz q[0],q[1];\nbarrier q;\ns q[0];\nz q[0];\nh q[0];\nbarrier q;\nmeasure q -> c;\n",
+   "qubits": 2,
+   "amplitudes": [
+    [
+     0,
+     0.9999999999999998,
+     0.0
+    ]
+   ]
+  },
+  "teleport-controlled": {
+   "text": "// quantum teleportation example\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[3];\ncreg c0[1];\ncreg c1[1];\ncreg c2[1];\n// optional post-rotation for state tomography\ngate post q { }\nu3(0.3,0.2,0.1) q[0];\nh q[1];\ncx q[1],q[2];\nbarrier q;\ncx q[0],q[1];\nh q[0];\nmeasure q[0] -> c0[0];\nmeasure q[1] -> c1[0];\nif(c0==1) z q[2];\nif(c1==1) x q[2];\npost q[2];\nmeasure q[2] -> c2[0];\n",
+   "qubits": 3,
+   "shots": 200000,
+   "records": [
+    {
+     "bits": {
+      "c0[0]": 0,
+      "c1[0]": 0,
+      "c2[0]": 0
+     },
+     "probability": 0.24539
+    },
+    {
+     "bits": {
+      "c0[0]": 1,
+      "c1[0]": 0,
+      "c2[0]": 0
+     },
+     "probability": 0.24477
+    },
+    {
+     "bits": {
+      "c0[0]": 0,
+      "c1[0]": 1,
+      "c2[0]": 0
+     },
+     "probability": 0.24485
+    },
+    {
+     "bits": {
+      "c0[0]": 1,
+      "c1[0]": 1,
+      "c2[0]": 0
+     },
+     "probability": 0.24248
+    },
+    {
+     "bits": {
+      "c0[0]": 0,
+      "c1[0]": 0,
+      "c2[0]": 1
+     },
+     "probability": 0.005715
+    },
+    {
+     "bits": {
+      "c0[0]": 1,
+      "c1[0]": 0,
+      "c2[0]": 1
+     },
+     "probability": 0.005585
+    },
+    {
+     "bits": {
+      "c0[0]": 0,
+      "c1[0]": 1,
+      "c2[0]": 1
+     },
+     "probability": 0.00539
+    },
+    {
+     "bits": {
+      "c0[0]": 1,
+      "c1[0]": 1,
+      "c2[0]": 1
+     },
+     "probability": 0.00582
+    }
+   ]
+  },
+  "teleportv2-controlled": {
+   "text": "// quantum teleportation example\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[3];\ncreg c[3];\n// optional post-rotation for state tomography\ngate post q { }\nu3(0.3,0.2,0.1) q[0];\nh q[1];\ncx q[1],q[2];\nbarrier q;\ncx q[0],q[1];\nh q[0];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\nif(c==1) z q[2];\nif(c==2) x q[2];\nif(c==3) y q[2];\npost q[2];\nmeasure q[2] -> c[2];\n",
+   "qubits": 3,
+   "shots": 200000,
+   "records": [
+    {
+     "bits": {
+      "c[0]": 0,
+      "c[1]": 0,
+      "c[2]": 0
+     },
+     "probability": 0.24539
+    },
+    {
+     "bits": {
+      "c[0]": 1,
+      "c[1]": 0,
+      "c[2]": 0
+     },
+     "probability": 0.24477
+    },
+    {
+     "bits": {
+      "c[0]": 0,
+      "c[1]": 1,
+      "c[2]": 0
+     },
+     "probability": 0.24485
+    },
+    {
+     "bits": {
+      "c[0]": 1,
+      "c[1]": 1,
+      "c[2]": 0
+     },
+     "probability": 0.24248
+    },
+    {
+     "bits": {
+      "c[0]": 0,
+      "c[1]": 0,
+      "c[2]": 1
+     },
+     "probability": 0.005715
+    },
+    {
+     "bits": {
+      "c[0]": 1,
+      "c[1]": 0,
+      "c[2]": 1
+     },
+     "probability": 0.005585
+    },
+    {
+     "bits": {
+      "c[0]": 0,
+      "c[1]": 1,
+      "c[2]": 1
+     },
+     "probability": 0.00539
+    },
+    {
+     "bits": {
+      "c[0]": 1,
+      "c[1]": 1,
+      "c[2]": 1
+     },
+     "probability": 0.00582
+    }
+   ]
+  }
+ }
+}

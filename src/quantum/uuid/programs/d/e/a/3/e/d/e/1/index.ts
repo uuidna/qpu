@@ -10,7 +10,7 @@ export const CLAY_FIRST: readonly string[] = ["clay","match","verify"]
 /** The most theorems one chat share carries. */
 export const CHAT_SHARE = 12
 /** The protocol version the connector answers initialize with. */
-export const PROTOCOL_VERSION = "2025-06-18"
+export const PROTOCOL_VERSION = "2025-11-25"
 /** The address of the theorem ledger among the connector's resources. */
 export const LEAN_RESOURCE = "lean://qpu/theorems"
 /** The ways an operation is inserted into a circuit, and the one used when none is named. */

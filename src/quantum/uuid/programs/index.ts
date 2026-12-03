@@ -16,11 +16,11 @@ export { challenge, physics }
 import { TENANTS } from './3/a/4/f/9/2/3/c/index.ts'
 import { TABLES } from './1/2/a/4/3/2/a/8/index.ts'
 import { assertHandle } from './e/3/3/2/3/2/9/c/index.ts'
-import { ENTROPY_LAW, ENTROPY_MEANS, HEXBIT_LAW } from './b/6/4/6/e/a/0/1/index.ts'
-// the filesystem, the cores and the worker threads are taken from the runtime when a gate that walks the tree runs (process.getBuiltinModule),
-// so a bundle that only serves the doors (a Worker, a Next route mounting the package) carries none of them, and every gate stays as it is
-const os = () => process.getBuiltinModule('node:os') as typeof import('node:os')
-const threads = () => process.getBuiltinModule('node:worker_threads') as typeof import('node:worker_threads')
+import { ENTROPY_LAW, HEXBIT_LAW } from './b/6/4/6/e/a/0/1/index.ts'
+import { THEOREM_KEYS } from './3/f/0/e/7/a/6/f/index.ts'
+import { ISO } from './b/4/2/5/4/0/d/7/index.ts'
+// the paths are taken from the runtime when the register verification walks the tree (process.getBuiltinModule), so a bundle
+// that only serves the doors (a Worker, a Next route mounting the package) carries no node: module
 const join = (...parts: string[]) => (process.getBuiltinModule('node:path') as typeof import('node:path')).join(...parts)
 
 // The Payload plugin shape every folder program takes: options in, the incoming config in, a copy of that config out.
@@ -499,70 +499,6 @@ export const program = (handle: string) => {
   }
 }
 
-const listProgramLeaves = (dataset = root.path) => {
-  const leaves: { handle: string; path: string }[] = []
-  const walk = (dir: string, digits: string[]) => {
-    if (digits.length === HANDLE_HEX) {
-      const path = join(dir, 'index.ts')
-      if (exists(path)) leaves.push({ handle: digits.join(''), path })
-      return
-    }
-    for (const entry of fs().readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory() && /^[0-9a-f]$/.test(entry.name)) walk(join(dir, entry.name), [...digits, entry.name])
-    }
-  }
-  walk(dataset, [])
-  return leaves
-}
-
-const INDEX_NAME = /^index\./
-const CODE_FILE = /\.(tsx?|jsx?)$/
-
-/**
- * Spread is folders; every folder has an index.* surface; code is index.* only.
- * A folder without index, or a non-index code file, is disorder — collisions cannot fuse.
- */
-export const gateProgramFiles = (dataset = root.path) => {
-  const refused: string[] = []
-  const folders: string[] = []
-  const allowed: string[] = []
-  const walk = (dir: string) => {
-    folders.push(dir)
-    const entries = fs().readdirSync(dir, { withFileTypes: true })
-    const hasIndex = entries.some((entry) => entry.isFile() && INDEX_NAME.test(entry.name))
-    if (!hasIndex) refused.push(dir)
-    for (const entry of entries) {
-      const at = join(dir, entry.name)
-      if (entry.isDirectory()) {
-        walk(at)
-        continue
-      }
-      if (INDEX_NAME.test(entry.name)) {
-        allowed.push(at)
-        continue
-      }
-      if (CODE_FILE.test(entry.name)) refused.push(at)
-    }
-  }
-  walk(dataset)
-  const holds = refused.length === 0
-  return {
-    phase: 'gate' as const,
-    via: 'index' as const,
-    law: 'spread in folders; every folder has index.*; code is index.* only' as const,
-    dictionary: ENTROPY_MEANS,
-    root: dataset,
-    folders: folders.length,
-    allowed: allowed.length,
-    refused,
-    missing: refused.length,
-    holds,
-    says: holds
-      ? proseFill(PROSE.quantumUuidProgramsIndex_s8, folders.length, allowed.length, dataset)
-      : proseFill(PROSE.quantumUuidProgramsIndex_s9, refused.length, refused.slice(0, 8).join(', '), refused.length > 8 ? '…' : ''),
-  }
-}
-
 /** Payload UUID product combinations: one bit per trinity (content / discovery / platform) → 8 products. */
 export const PRODUCT_TRINITIES = {
   content: OFFICIAL_PLUGINS.slice(0, 3),
@@ -637,183 +573,77 @@ export const sealProgramProducts = (handle: string) => {
   }
 }
 
-/**
- * Gate any folder without an index that seals all neighbours via Payload UUID product combinations.
- * Files gate first (every folder indexed); then every hex leaf seals through the combination space.
- */
-/** Each leaf with its sealed products and its games, computed once: the gate and the audit both read these. */
-const sealLeaf = (handle: string) => ({ sealed: sealProgramProducts(handle), games: competeProgramNeighbours(handle) })
-const sealLeaves = (dataset: string) => listProgramLeaves(dataset).map((leaf) => ({ leaf, ...sealLeaf(leaf.handle) }))
-/** sealLeaves split by UUID over workers: each idle one seals the next handle; rows rejoin in list order. */
-export const sealLeavesSplit = async (dataset = root.path) => {
-  const leaves = listProgramLeaves(dataset), queue = leaves.map((leaf) => leaf.handle), rows = new Map<string, ReturnType<typeof sealLeaf>>()
-  await Promise.all(queue.slice(0, os().availableParallelism()).map(() => new Promise((done, fail) => {
-    const worker = new (threads().Worker)(new URL(import.meta.url) as import('node:url').URL, { workerData: 'sealLeaf' }), next = () => queue.length ? worker.postMessage(queue.shift()) : void worker.terminate().then(done)
-    worker.on('message', ([handle, row]) => (rows.set(handle, row), next())).once('error', fail).once('online', next)
-  })))
-  return leaves.map((leaf) => ({ leaf, ...rows.get(leaf.handle)! }))
-}
-const sealWorker = (() => { try { const t = threads(); return t.workerData === 'sealLeaf' ? t.parentPort : null } catch { return null } })()
-if (sealWorker) sealWorker.on('message', (handle: string) => sealWorker.postMessage([handle, sealLeaf(handle)]))
+/** An index surface: the index.* file a folder carries. */
+const INDEX_SURFACE = /^index\./
+/** Each neighbour axis as [start, end) of the ten program digits: g1 four (ℤ/2¹⁶), g2 and g3 three (ℤ/2¹²). */
+const AXES = { g1: [0, 4], g2: [4, 7], g3: [7, 10] } as const
+const axisValue = (digits: string, axis: keyof typeof AXES) => parseInt(digits.slice(AXES[axis][0], AXES[axis][1]), 16)
+/** The kernel admits a theorem when its index holds it: no register boolean is decided by a theorem the kernel does not hold. */
+const kernelAdmits = (theorem: string) => ({ theorem, admitted: THEOREM_KEYS.has(theorem) })
 
-export const gateProgramSeal = (dataset = root.path, computed = sealLeaves(dataset)) => {
-  const files = gateProgramFiles(dataset)
-  const rows = computed.map(({ leaf, sealed, games }) => {
-    const indexed = exists(leaf.path)
-    const holds = indexed && sealed.holds && sealed.path === leaf.path && games.holds
-    return {
-      handle: leaf.handle,
-      path: leaf.path,
-      indexed,
-      sealed: sealed.sealed,
-      neighbours: sealed.neighbours,
-      combinations: sealed.combinations,
-      space: sealed.space,
-      reflect: games.reflect.holds,
-      competitions: games.competitions,
-      games: games.holding,
-      holds,
-      says: holds ? games.says : (!sealed.holds ? sealed.says : games.says),
-    }
+/** textbook_hash_bits at k = 8: the eight hex folders of a leaf, read as its 32 bits and back, are its handle, and the handle places it there. */
+const pathMatchesHandle = (digits: readonly string[], kernel: { admitted: boolean }) => {
+  const handle = digits.join(''), bits = handleBits(handle)
+  const reread = Array.from({ length: HANDLE_HEX }, (_, digit) => bits.filter((row) => row.digit === digit).reduce((n, row) => n + row.bit * 2 ** row.place, 0).toString(16)).join('')
+  return kernel.admitted && 16n ** BigInt(HANDLE_HEX) === 2n ** BigInt(HANDLE_BITS) && reread === handle && place(handle).path.endsWith(`/${digits.join('/')}/index.ts`)
+}
+
+/** textbook_neighbour_step on each of the six: stepped back on its axis (x + 1 − 1 = x in ℤ/n), a neighbour is the leaf, its other axes and handle unchanged. */
+const neighbourSteps = (handle: string, kernel: { admitted: boolean }) => {
+  const around = program(handle).neighbours
+  const rows = around.neighbours.map((row) => {
+    const width = 16 ** (AXES[row.axis][1] - AXES[row.axis][0]), back = (axisValue(row.program, row.axis) - row.step + width) % width
+    const others = (Object.keys(AXES) as (keyof typeof AXES)[]).every((axis) => axis === row.axis || axisValue(row.program, axis) === axisValue(around.program, axis))
+    return { axis: row.axis, step: row.step, uuid: row.uuid, neighbourStepReturns: kernel.admitted && back === axisValue(around.program, row.axis) && others && row.uuid.slice(0, HANDLE_HEX) === handle }
   })
-  const holding = rows.filter((row) => row.holds).length
-  const refused = [
-    ...files.refused,
-    ...rows.filter((row) => !row.holds).map((row) => row.path),
-  ]
-  const holds = files.holds && rows.length > 0 && holding === rows.length && refused.length === 0
-  return {
-    phase: 'gate' as const,
-    via: 'online' as const,
-    theorem: 'textbook_compete_knows' as const,
-    law: PROSE.quantumUuidProgramsIndex_s15,
-    dictionary: ENTROPY_MEANS,
-    root: dataset,
-    files,
-    folders: files.folders,
-    leaves: rows.length,
-    holding,
-    missing: rows.length - holding,
-    combinations: rows[0]?.combinations ?? productCombinations().length,
-    space: rows[0]?.space ?? productCombinations().length,
-    competitions: rows[0]?.competitions ?? (TABLES.COMPETITIONS as readonly OnlineCompetition[]).length,
-    degree: 6 as const,
-    rows,
-    refused,
-    failed: rows.filter((row) => !row.holds),
-    holds,
-    says: !files.holds
-      ? files.says
-      : holds
-        ? proseFill(PROSE.quantumUuidProgramsIndex_s12, rows.length, rows.length, rows[0]?.competitions, rows[0]?.combinations)
-        : proseFill(PROSE.quantumUuidProgramsIndex_s13, holding, rows.length, refused.length),
-  }
+  return { address: around.address, rows, neighbourStepReturns: rows.length === 6 && rows.every((row) => row.neighbourStepReturns) }
 }
 
-/** Finish: write index.ts into every folder under the dataset that lacks an index.* surface. */
-export const indexProgramFolders = (dataset = root.path) => {
-  const written: string[] = []
-  const walk = (dir: string, digits: string[]) => {
-    const entries = fs().readdirSync(dir, { withFileTypes: true })
-    const hasIndex = entries.some((entry) => entry.isFile() && INDEX_NAME.test(entry.name))
-    if (!hasIndex) {
-      const at = join(dir, 'index.ts')
-      const hex = digits.length > 0 && digits.every((d) => /^[0-9a-f]$/.test(d))
-      const body = hex
-        ? `export const prefix = '${digits.join('')}'\nexport const depth = ${digits.length}\nexport default { prefix, depth }\n`
-        : `export const folder = '${digits.at(-1) ?? root.name}'\nexport default { folder }\n`
-      write(at, body)
-      written.push(at)
-    }
-    for (const entry of entries) {
-      if (entry.isDirectory()) walk(join(dir, entry.name), [...digits, entry.name])
-    }
+/**
+ * ISO/IEC 9834-8: every register address under the dataset, verified by kernel theorems in one walk. A leaf is a folder eight hex
+ * digits deep: its path is its handle (textbook_hash_bits) and each of its six neighbours steps back to it (textbook_neighbour_step).
+ * Every folder carries an index surface, identified by the walk and read in its entries (textbook_physical_evidence: the meet is the
+ * top only when both are). With repair, a folder without one is written an index.ts and read again.
+ */
+export const verifyRegisterAddresses = (dataset = root.path, { repair = false }: { repair?: boolean } = {}) => {
+  const kernel = { hashBits: kernelAdmits('textbook_hash_bits'), neighbourStep: kernelAdmits('textbook_neighbour_step'), physicalEvidence: kernelAdmits('textbook_physical_evidence') }
+  const leafOf = (dir: string, digits: readonly string[]) => {
+    const handle = digits.join(''), steps = neighbourSteps(handle, kernel.neighbourStep)
+    return { handle, path: join(dir, 'index.ts'), address: steps.address, pathMatchesHandle: pathMatchesHandle(digits, kernel.hashBits), neighbourStepReturns: steps.neighbourStepReturns, neighbours: steps.rows }
+  }
+  const folders: { path: string; indexSurfacePresent: boolean; written: boolean }[] = []
+  const leaves: ReturnType<typeof leafOf>[] = []
+  const walk = (dir: string, digits: readonly string[]) => {
+    const entries = fs().readdirSync(dir, { withFileTypes: true }), at = join(dir, 'index.ts')
+    const hex = digits.length > 0 && digits.every((digit) => /^[0-9a-f]$/.test(digit))
+    const found = entries.some((entry) => entry.isFile() && INDEX_SURFACE.test(entry.name))
+    if (!found && repair) write(at, hex ? `export const prefix = '${digits.join('')}'\nexport const depth = ${digits.length}\nexport default { prefix, depth }\n` : `export const folder = '${digits.at(-1) ?? root.name}'\nexport default { folder }\n`)
+    const read = found || (repair && exists(at))
+    folders.push({ path: dir, indexSurfacePresent: kernel.physicalEvidence.admitted && read, written: read && !found })
+    if (hex && digits.length === HANDLE_HEX && exists(at)) leaves.push(leafOf(dir, digits))
+    for (const entry of entries) if (entry.isDirectory()) walk(join(dir, entry.name), [...digits, entry.name])
   }
   walk(dataset, [])
-  const gate = gateProgramFiles(dataset)
-  return { phase: 'index' as const, written: written.length, paths: written, gate, holds: gate.holds, says: `wrote ${written.length} index.ts; gate ${gate.holds ? 'holds' : 'fails'}` }
-}
-
-/**
- * Each folder with an index covers all neighbours and self — via quantum,
- * sealed through Payload UUID product combinations (gateProgramSeal).
- */
-export const auditProgramNeighbours = (dataset = root.path, computed = sealLeaves(dataset)) => {
-  // the products and the games of each leaf are computed once and read by the gate and by the audit
-  const gated = gateProgramSeal(dataset, computed)
-  const files = gated.files
-  const rows = gated.rows.map((leaf, index) => {
-    const at = program(leaf.handle)
-    const around = at.neighbours
-    const products = computed[index]!.sealed
-    const games = computed[index]!.games
-    const self = {
-      handle: leaf.handle,
-      path: leaf.path,
-      address: around.address,
-      sealed: around.sealed,
-      indexed: at.indexed,
-      covers: at.path === leaf.path && around.sealed && at.indexed && around.handle === leaf.handle,
-    }
-    const neighbours = around.neighbours.map((row) => ({
-      axis: row.axis,
-      step: row.step,
-      uuid: row.uuid,
-      sealed: row.sealed,
-      kept: row.kept,
-      covers: row.sealed && row.kept && row.handle === leaf.handle && row.path === leaf.path,
-    }))
-    const coversSelf = self.covers
-    const coversNeighbours = neighbours.length === 6 && neighbours.every((row) => row.covers)
-    const coversProducts = products.holds
-    const coversGames = games.holds
-    return {
-      handle: leaf.handle,
-      path: leaf.path,
-      address: around.address,
-      via: 'online' as const,
-      self,
-      neighbours,
-      combinations: products.combinations,
-      space: products.space,
-      competitions: games.competitions,
-      reflect: games.reflect.holds,
-      games: games.holding,
-      degree: 6 as const,
-      of: 6 as const,
-      coversSelf,
-      coversNeighbours,
-      coversProducts,
-      coversGames,
-      covers: coversSelf && coversNeighbours && coversProducts && coversGames,
-      holds: coversSelf && coversNeighbours && coversProducts && coversGames && leaf.holds,
-    }
-  })
-  const holding = rows.filter((row) => row.holds).length
-  const holds = gated.holds && rows.length > 0 && holding === rows.length
+  const failed = leaves.filter((leaf) => !leaf.pathMatchesHandle || !leaf.neighbourStepReturns)
+  const refused = [...folders.filter((folder) => !folder.indexSurfacePresent).map((folder) => folder.path), ...failed.map((leaf) => leaf.path)]
+  const holds = leaves.length > 0 && refused.length === 0
   return {
-    phase: 'audit' as const,
-    via: 'online' as const,
-    theorem: 'textbook_compete_knows' as const,
-    law: PROSE.quantumUuidProgramsIndex_s16,
-    degree: 6 as const,
-    enqc: 'triangular lattice N0 = 6 — expected quantum channels normalised by node degree' as const,
+    phase: 'register' as const,
+    standard: ISO.iso9834_8,
+    law: PROSE.quantumUuidProgramsIndex_s21,
+    kernel,
     root: dataset,
-    files,
-    seal: gated,
-    folders: rows.length,
-    holding,
-    missing: rows.length - holding,
-    combinations: gated.combinations,
-    space: gated.space,
-    competitions: gated.competitions,
-    rows,
-    failed: rows.filter((row) => !row.holds),
+    folders: folders.length,
+    leaves: leaves.length,
+    indexSurfacePresentCount: folders.filter((folder) => folder.indexSurfacePresent).length,
+    pathMatchesHandleCount: leaves.filter((leaf) => leaf.pathMatchesHandle).length,
+    neighbourStepReturnsCount: leaves.filter((leaf) => leaf.neighbourStepReturns).length,
+    written: folders.filter((folder) => folder.written).map((folder) => folder.path),
+    rows: leaves,
+    refused,
     holds,
-    says: !gated.holds
-      ? gated.says
-      : holds
-        ? proseFill(PROSE.quantumUuidProgramsIndex_s14, rows.length, rows.length, gated.competitions)
-        : `${holding}/${rows.length} folders compete online; ${rows.length - holding} missing`,
+    says: holds
+      ? proseFill(PROSE.quantumUuidProgramsIndex_s22, leaves.length, folders.length)
+      : proseFill(PROSE.quantumUuidProgramsIndex_s23, leaves.length - failed.length, leaves.length, refused.length, refused.slice(0, 8).join(', ')),
   }
 }

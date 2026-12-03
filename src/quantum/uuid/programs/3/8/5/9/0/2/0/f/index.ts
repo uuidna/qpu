@@ -3,7 +3,7 @@
 // compiles whatever it needs by calling a tool. Tool names and figures follow Google Quantum AI (quantumai.google).
 
 import { listGaps } from '../../../../../../../../7/8/8/4/b/f/4/6/index.ts'
-import { scripts, type ScriptsArgs } from '../../../../../../../../2/f/b/0/0/f/c/e/index.ts'
+import { scripts, tablesIndex, type ScriptsArgs } from '../../../../../../../../2/f/b/0/0/f/c/e/index.ts'
 import { CHAT_SHARE, CLAY_FIRST, COIN_QUBIT_SPACE, FORMULA, INSERT_SCHEMA, LEAN_RESOURCE, NIBBLE_PRIMES, OFFICIAL_PLUGINS, PROTOCOL_VERSION, ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ALTERNATIVES, BOUND_TOOLS, ERROR_KINDS, KERNEL_STATE, NOT_IDEMPOTENT, codeOfThrown, findAmbiguity, thrownText, type ErrorCode } from '../../../../../../../1/1/a/2/d/9/3/index.ts'
@@ -51,6 +51,13 @@ import { driftPrograms } from '../../../../../../../../drift/index.ts'
 import { shadcnPrograms } from '../../../../../../../../shadcn/index.ts'
 import { GOOGLE_ENDPOINTS } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import manifest from '../../../../../../../../../../../../package.json' with { type: 'json' }
+// the machines' own published gate libraries, verbatim, with their source and licence: IBM's qelib1.inc and Quantinuum's hqslib1.inc
+import LIBRARIES from './libraries.json' with { type: 'json' }
+// each machine's own SDK at work, the fixtures its adapter is held to: the program as the machine accepts it and the amplitudes its SDK computes
+import IBM_FIXTURE from './ibm.json' with { type: 'json' }
+import QUANTINUUM_FIXTURE from './quantinuum.json' with { type: 'json' }
+import IONQ_FIXTURE from './ionq.json' with { type: 'json' }
+import RIGETTI_FIXTURE from './rigetti.json' with { type: 'json' }
 import { apisDoors, apisCost, apisIndex, apisCoverage, payloadOperations, cloudflareOperations, googleOperations, readingsOf, shadcnOperations, shadcnSurface, zoneReadingsOf, CLOUDFLARE_PRICING, OBSERVE_QUERY, OBSERVE_ZONE_QUERY, type Operation as ApiOperation } from '../../../../../../../../apis/index.ts'
 import { createdThousandExit, decodeIso, DECODE_THEOREMS, entriesCover, ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { SOURCES, planSources, next, listSources, type SourceContext, type SourceRequest, type SourceAnswer } from '../../../../../../../../9/f/2/a/6/2/5/d/index.ts'
@@ -58,7 +65,7 @@ import { scientificDomains } from '../../../../../../../../a/7/5/6/2/a/7/7/index
 import { getScan } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { matchStatement, matchNews, editorial, translateVerdict, listForeignVerdicts, evaluateRouted } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { LOCALES, listNumerals } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
-import { CNOT, CZ, type Channel, Circuit, DensityMatrixSimulator, GridQubit, H, type InsertStrategy, LineQubit, NamedQubit, S, Simulator, seededRandom, SWAP, T, TOFFOLI, X, Y, Z, applied, getExpectation, phasedXZGate, qubitKey, measure, raiseGate, type Gate, type Operation, type Qubit } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
+import { CNOT, CZ, type Channel, Circuit, conditioned, DensityMatrixSimulator, GridQubit, H, type InsertStrategy, LineQubit, NamedQubit, S, Simulator, seededRandom, SWAP, T, TOFFOLI, X, Y, Z, applied, getExpectation, phasedXZGate, qubitKey, measure, raiseGate, type Gate, type Operation, type Qubit } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { echoCircuit, echoProbability, QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { WILLOW as WILLOW_PROC, ALL_PROCESSORS, QUANTUM_HARDWARE_STACK, DEVICES, PROCESSORS, toDevice, willowNoise, getAverageConnectivity, isBelowThreshold } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
@@ -102,7 +109,8 @@ class ParamError extends Error {}
 const GATES: Record<string, Gate> = { X, Y, Z, H, S, T, CZ, CNOT, SWAP, TOFFOLI }
 
 type QubitJson = { kind: 'grid'; row: number; col: number } | { kind: 'line'; x: number } | { kind: 'named'; name: string }
-type OperationJson = { gate: string; qubits: QubitJson[]; exponent?: number; x?: number; z?: number; axis?: number }
+// a gate, or a measurement where it stands (gate MEASURE, its key, which of its bits are inverted), or a gate conditioned on recorded bits
+type OperationJson = { gate: string; qubits: QubitJson[]; exponent?: number; x?: number; z?: number; axis?: number; key?: string; invert?: boolean[]; when?: cirq.Condition; turn?: number }
 const GATE_NAMES = [...Object.keys(GATES), 'PhasedXZ']
 type MeasureJson = { key: string; qubits: QubitJson[] }
 // Cirq's own serialization read as this door's operations: the JSON cirq.to_json writes for a Circuit, each GateOperation's gate by its cirq_type
@@ -126,18 +134,95 @@ const STIM_GATES: Readonly<Record<string, { gate: string; exponent?: number }>> 
   SQRT_Z: { gate: 'S' }, SQRT_Z_DAG: { gate: 'S', exponent: -1 }, CX: { gate: 'CNOT' }, CNOT: { gate: 'CNOT' }, ZCX: { gate: 'CNOT' }, CZ: { gate: 'CZ' }, ZCZ: { gate: 'CZ' },
   SWAP: { gate: 'SWAP' }, CCX: { gate: 'TOFFOLI' },
 }
-const fromStim = (text: string): { operations: OperationJson[]; measure?: MeasureJson } => {
-  const operations: OperationJson[] = [], measured: QubitJson[] = []
+/** A read's measurements, settled: when every measurement is the last word on its qubit, no bit is inverted and no gate is conditioned, the
+ *  program is the one it always was, measured at the end, so it answers as before (its state, or its samples); otherwise it is answered by its
+ *  record, each measurement where it stands. */
+const settleRecord = <R extends { operations: OperationJson[]; recorded?: Recorded; measure?: MeasureJson }>(read: R): R => {
+  const ops = read.operations, order = read.recorded?.order ?? []
+  if (!order.length) return read
+  const done = new Set<string>(), live = ops.some((o) => o.when || o.invert?.some(Boolean))
+  let terminal = !live
+  // read forwards: a program is measured at the end when no gate touches a qubit after its measurement and no qubit is measured twice
+  for (const o of ops) {
+    if (!terminal) break
+    const keys = o.qubits.map((q) => JSON.stringify(q))
+    if (keys.some((k) => done.has(k))) terminal = false
+    if (o.gate === 'MEASURE') for (const k of keys) done.add(k)
+  }
+  if (!terminal) return read
+  const measured = order.flatMap((key) => ops.find((o) => o.gate === 'MEASURE' && o.key === key)!.qubits)
+  const { recorded: _r, ...rest } = read
+  return { ...rest, operations: ops.filter((o) => o.gate !== 'MEASURE'), measure: { key: 'm', qubits: measured } } as unknown as R
+}
+/** OpenQASM 2.0's and Quil's classical bits as a program writes them: a measurement into bit j of a register writes that bit, a condition reads
+ *  the bits as they stand where it is written, bit 0 of a register least significant, and a bit no measurement has written reads 0; a reset is a
+ *  measurement nothing records, then X when it read 1. The answer's record is each written bit as it stands at the end, in the order first written. */
+const classicalBits = () => {
+  const sizes = new Map<string, number>(), latest = new Map<string, string>(), written: string[] = [], statements: string[] = []
+  let count = 0
+  const bit = (name: string) => ({ key: latest.get(name) ?? `${name}#unwritten`, index: 0 })
+  return {
+    declare: (name: string, size: number) => { sizes.set(name, size) },
+    measure: (qubit: QubitJson, name: string): OperationJson => { const key = `${name}#${count++}`; latest.set(name, key); if (!written.includes(name)) written.push(name); statements.push(key); return { gate: 'MEASURE', key, qubits: [qubit] } },
+    reset: (qubit: QubitJson): OperationJson[] => { const key = `reset#${count++}`; return [{ gate: 'MEASURE', key, qubits: [qubit] }, { gate: 'X', qubits: [qubit], when: { bits: [{ key, index: 0 }], value: 1 } }] },
+    bit,
+    register: (name: string, value: number): cirq.Condition => ({ bits: Array.from({ length: sizes.get(name) ?? reject(proseFill(PROSE.quantumProcessingMcp_recordUnmade, name, `${name} == ${value}`)) }, (_, j) => bit(`${name}[${j}]`)), value }),
+    settle: <R extends { operations: OperationJson[]; phase: number }>(read: R): R & { measure?: MeasureJson; recorded?: Recorded } => {
+      if (!statements.length && !read.operations.some((o) => o.when)) return read
+      const settled = settleRecord({ ...read, recorded: { order: statements } } as R & { recorded?: Recorded; measure?: MeasureJson })
+      return settled.recorded ? { ...settled, recorded: { order: written.map((b) => latest.get(b)!) } } : settled
+    },
+  }
+}
+/** The operations a reader emitted from `from` on, run under a condition: each carries it, and the global phase they added belongs to that branch
+ *  alone, so it leaves the register's phase and is carried by the first gate among them as its sealed gate's turn (CirqBridge.shift_phase). */
+const under = (e: Emit, from: number, phaseBefore: number, when: cirq.Condition | undefined): void => {
+  if (!when) return
+  const turn = (e.phase - phaseBefore) / Math.PI, first = e.operations.findIndex((o, i) => i >= from && o.gate !== 'MEASURE')
+  e.phase = phaseBefore
+  for (let i = from; i < e.operations.length; i++) { const o = e.operations[i]!; e.operations[i] = { ...o, when, ...(i === first && turn ? { turn: (o.turn ?? 0) + turn } : {}) } }
+}
+const STIM_FEEDBACK: Readonly<Record<string, string>> = { CX: 'X', CNOT: 'X', ZCX: 'X', CY: 'Y', ZCY: 'Y', CZ: 'Z', ZCZ: 'Z' }
+/** Stim's text as Stim runs it: each measured target is one record, in the order measured, so rec[-k] is the k-th most recent; M !q records
+ *  the inverted result; a CX, CY or CZ whose control is rec[-k] applies its Pauli when that record is 1, and one whose control is a sweep bit
+ *  does not act, a sweep bit the call does not set reading 0 as Stim reads it; R resets a qubit to 0 (a measurement
+ *  Stim does not record, then X when it read 1), MR measures and resets, MX and MY measure in the X and Y bases.*/
+const fromStim = (text: string): { operations: OperationJson[]; measure?: MeasureJson; recorded?: Recorded } => {
+  const operations: OperationJson[] = [], order: string[] = []
+  const line = (x: number): QubitJson => ({ kind: 'line', x })
+  let hidden = 0
+  const measured = (q: number, inverted: boolean) => { const key = `m${order.length}`; order.push(key); operations.push({ gate: 'MEASURE', key, qubits: [line(q)], ...(inverted ? { invert: [true] } : {}) }) }
+  const reset = (q: number) => { const key = `r${hidden++}`; operations.push({ gate: 'MEASURE', key, qubits: [line(q)] }, { gate: 'X', qubits: [line(q)], when: { bits: [{ key, index: 0 }], value: 1 } }) }
   for (const raw of text.split('\n')) {
     const [name = '', ...targets] = raw.replace(/#.*/, '').trim().split(/\s+/)
     if (!name) continue
-    const qubits = targets.map((t): QubitJson => ({ kind: 'line', x: Number(t) }))
-    if (name === 'M') { measured.push(...qubits); continue }
+    const index = (t: string) => Number(t.replace(/^!/, ''))
+    if (name === 'M' || name === 'MZ') { for (const t of targets) measured(index(t), t.startsWith('!')); continue }
+    if (name === 'MX' || name === 'MY') {
+      for (const t of targets) { const q = index(t), to: OperationJson[] = name === 'MX' ? [{ gate: 'H', qubits: [line(q)] }] : [{ gate: 'S', qubits: [line(q)], exponent: -1 }, { gate: 'H', qubits: [line(q)] }]
+        operations.push(...to); measured(q, t.startsWith('!')); operations.push(...[...to].reverse().map((o) => (o.gate === 'S' ? { ...o, exponent: 1 } : o))) }
+      continue
+    }
+    if (name === 'R' || name === 'RZ') { for (const t of targets) reset(index(t)); continue }
+    if (name === 'MR' || name === 'MRZ') { for (const t of targets) { measured(index(t), t.startsWith('!')); reset(index(t)) } continue }
+    const feedback = STIM_FEEDBACK[name]
+    if (feedback && targets.some((t) => /^rec\[/.test(t))) {
+      for (let k = 0; k + 1 < targets.length; k += 2) {
+        const [c = '', t = ''] = [targets[k], targets[k + 1]]
+        const back = /^rec\[-(\d+)\]$/.exec(c)
+        // a sweep bit is a classical input; Stim reads one the call does not set as 0, so its gate does not act
+        if (/^sweep\[\d+\]$/.test(c)) continue
+        if (back) { const key = order[order.length - Number(back[1])] ?? reject(proseFill(PROSE.quantumProcessingMcp_recordUnmade, c, name)); operations.push({ gate: feedback, qubits: [line(Number(t))], when: { bits: [{ key, index: 0 }], value: 1 } }) }
+        else operations.push({ gate: STIM_GATES[name]?.gate ?? name, qubits: [line(Number(c)), line(Number(t))] })
+      }
+      continue
+    }
+    const qubits = targets.map((t) => line(Number(t)))
     const known = STIM_GATES[name], arity = known?.gate === 'TOFFOLI' ? 3 : ['CNOT', 'CZ', 'SWAP'].includes(known?.gate ?? '') ? 2 : 1
     // a gate over many targets is that gate applied to each target, or to each pair of targets, in order
     for (let i = 0; i < Math.max(qubits.length, 1); i += arity) operations.push({ gate: known?.gate ?? name, qubits: qubits.slice(i, i + arity), ...(known?.exponent !== undefined ? { exponent: known.exponent } : {}) })
   }
-  return { operations, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
+  return settleRecord({ operations, ...(order.length ? { recorded: { order } } : {}) })
 }
 // qsim's own text format: the register's size on the first line, then one gate a line as its time, its name, its qubits and its
 // parameters. Its rx, ry and rz are Cirq's Rx, Ry and Rz, a power of the Pauli times the global phase e^{-iφ/2}
@@ -151,20 +236,28 @@ const QSIM_GATES: Readonly<Record<string, Omit<OperationJson, 'qubits'>>> = {
 }
 const QSIM_ROTATIONS: Readonly<Record<string, string>> = { rx: 'X', ry: 'Y', rz: 'Z' }
 const QSIM_CONTROLLED: Readonly<Record<string, string>> = { 'x:1': 'CNOT', 'z:1': 'CZ', 'x:2': 'TOFFOLI' }
-const fromQsim = (text: string): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
+const fromQsim = (text: string): { operations: OperationJson[]; measure?: MeasureJson; phase: number; recorded?: Recorded } => {
   const [head = '0', ...lines] = text.trim().split('\n')
+  // qsim's first line is the register's size, and every qubit a gate names lies inside it
+  if (!/^\s*\d+\s*$/.test(head)) reject(proseFill(PROSE.quantumProcessingMcp_qsimHeader, head))
+  const size = Number(head.trim())
   const line = (x: number): QubitJson => ({ kind: 'line', x })
   // every qubit of the register is declared, so a qubit no gate touches keeps its place in the state: Z⁰ is the identity
   // (CirqBridge.involution_pow_zero), and so are qsim's id1 and id2
   const operations: OperationJson[] = Array.from({ length: Number(head.trim()) }, (_, x) => ({ gate: 'Z', qubits: [line(x)], exponent: 0 }))
-  const measured: QubitJson[] = []
+  const order: string[] = []
   let phase = 0
   for (const raw of lines) {
     const [, name = '', ...rest] = raw.trim().split(/\s+/)
     const n = rest.map(Number)
     if (!name || name === 'id1' || name === 'id2') continue
     if (name === 'p') { phase += n[0]!; continue }
-    if (name === 'm') { measured.push(...n.map(line)); continue }
+    // qsim's m is a measurement where it stands, as qsimcirq runs one mid-circuit: each is its own record
+    if (name === 'm') { const key = `m${order.length}`; order.push(key); operations.push({ gate: 'MEASURE', key, qubits: n.map(line) }); continue }
+    // the gate's qubits by its form: a rotation's last number and cp's third are angles, p has none, c takes the integers before its gate
+    const acted = name === 'p' ? [] : QSIM_ROTATIONS[name] ? n.slice(0, 1) : name === 'cp' ? n.slice(0, 2) : name === 'c' ? rest.filter((r) => /^\d+$/.test(r)).map(Number) : n
+    if ((QSIM_ROTATIONS[name] || name === 'cp' || name === 'p') && !Number.isFinite(n[name === 'cp' ? 2 : name === 'p' ? 0 : 1])) reject(`${name} is missing its angle: ${raw.trim()}`)
+    for (const x of acted) if (!Number.isInteger(x) || x < 0 || x >= size) reject(proseFill(PROSE.quantumProcessingMcp_qsimQubit, name, x, size))
     const rotation = QSIM_ROTATIONS[name]
     if (rotation) { operations.push({ gate: rotation, qubits: [line(n[0]!)], exponent: n[1]! / Math.PI }); phase -= n[1]! / 2; continue }
     if (name === 'cp') { operations.push({ gate: 'CZ', qubits: [line(n[0]!), line(n[1]!)], exponent: -n[2]! / Math.PI }); continue }
@@ -175,7 +268,7 @@ const fromQsim = (text: string): { operations: OperationJson[]; measure?: Measur
     }
     operations.push({ ...(QSIM_GATES[name] ?? { gate: name }), qubits: n.map(line) })
   }
-  return { operations, phase, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
+  return settleRecord({ operations, phase, ...(order.length ? { recorded: { order } } : {}) })
 }
 // OpenQASM 2.0 as Cirq's own qasm importer reads it: its registers laid out one after another as a line of qubits, the qubit j of a
 // register at the sizes of the registers before it plus j, so no two qubits meet (QasmBridge.registers_flatten); a gate on a whole
@@ -208,59 +301,365 @@ const qasmAngle = (text: string): number => {
   if (at !== tokens.length) throw new ParamError(`angle ${text}`)
   return value
 }
-const fromQasm = (text: string): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
+const fromQasm = (text: string): { operations: OperationJson[]; measure?: MeasureJson; phase: number; recorded?: Recorded } => {
   const registers = new Map<string, { offset: number; size: number }>()
-  const operations: OperationJson[] = [], measured: QubitJson[] = []
+  const operations: OperationJson[] = [], bits = classicalBits(), cregs = new Map<string, number>()
   const line = (x: number): QubitJson => ({ kind: 'line', x })
   let total = 0, phase = 0
+  const bitsOf = (arg: string): string[] => { const [, name = '', index] = /^(\w+)(?:\[(\d+)\])?$/.exec(arg.trim()) ?? []; const size = cregs.get(name) ?? (() => { throw new ParamError(`register ${name}`) })(); return index === undefined ? Array.from({ length: size }, (_, j) => `${name}[${j}]`) : [`${name}[${index}]`] }
   const qubitsOf = (arg: string): number[] => {
     const [, name = '', index] = /^(\w+)(?:\[(\d+)\])?$/.exec(arg.trim()) ?? []
     const register = registers.get(name) ?? (() => { throw new ParamError(`register ${name}`) })()
     return index === undefined ? Array.from({ length: register.size }, (_, i) => register.offset + i) : [register.offset + Number(index)]
   }
-  for (const statement of text.replace(/\/\/.*$/gm, '').split(';')) {
-    const s = statement.trim()
-    if (!s || /^(OPENQASM|include|creg|barrier)\b/.test(s)) continue
+  // one statement, under the condition an if (c == n) puts on it: its operations carry the condition and its phase is that branch's alone
+  const statement = (s: string, when?: cirq.Condition): void => {
+    const from = operations.length, before = phase
+    const creg = /^creg\s+(\w+)\s*\[(\d+)\]$/.exec(s)
+    const bit = /^bit(?:\s*\[\s*(\d+)\s*\])?\s+(\w+)$/.exec(s)
+    if (creg || bit) { const name = (creg?.[1] ?? bit?.[2])!, size = creg ? Number(creg[2]) : Number(bit![1] ?? 1); cregs.set(name, size); bits.declare(name, size); return }
     const qreg = /^qreg\s+(\w+)\s*\[(\d+)\]$/.exec(s)
-    if (qreg) {
+    const qubit = /^qubit(?:\s*\[\s*(\d+)\s*\])?\s+(\w+)$/.exec(s)
+    if (qreg || qubit) {
       // every qubit of the register is declared, so a qubit no gate touches keeps its place in the state
-      const size = Number(qreg[2])
-      registers.set(qreg[1]!, { offset: total, size })
+      const name = (qreg?.[1] ?? qubit?.[2])!, size = qreg ? Number(qreg[2]) : Number(qubit![1] ?? 1)
+      registers.set(name, { offset: total, size })
       for (let i = 0; i < size; i++) operations.push({ gate: 'Z', qubits: [line(total + i)], exponent: 0 })
       total += size
+      return
+    }
+    const condition = /^if\s*\(\s*(\w+)\s*==\s*(\d+)\s*\)\s*(.+)$/s.exec(s)
+    if (condition) return statement(condition[3]!.trim(), bits.register(condition[1]!, Number(condition[2])))
+    const measured = /^measure\s+(.+?)\s*->\s*(.+)$/.exec(s)
+    const assigned = /^(.+?)\s*=\s*measure\s+(.+)$/.exec(s)
+    if (measured || assigned) {
+      const qs = qubitsOf((measured ? measured[1] : assigned![2])!), cs = bitsOf((measured ? measured[2] : assigned![1])!)
+      qs.forEach((q, k) => operations.push(bits.measure(line(q), cs[k] ?? cs[0]!)))
+    }
+    else if (/^reset\b/.test(s)) for (const q of qubitsOf(s.replace(/^reset\s+/, ''))) operations.push(...bits.reset(line(q)))
+    else {
+      const [, name = '', params, args = ''] = /^(\w+)\s*(?:\((.*)\))?\s+([^()]+)$/.exec(s) ?? []
+      const angles = params === undefined ? [] : params.split(',').map(qasmAngle)
+      const targets = args.split(',').map(qubitsOf)
+      for (let k = 0; k < Math.max(...targets.map((t) => t.length)); k++) {
+        const qubits = targets.map((t) => line(t.length === 1 ? t[0]! : t[k]!))
+        const rotation = QASM_ROTATIONS[name]
+        if (rotation) { operations.push({ gate: rotation, qubits, exponent: angles[0]! / Math.PI }); phase -= angles[0]! / 2 }
+        else if (name === 'p') operations.push({ gate: 'Z', qubits, exponent: angles[0]! / Math.PI })
+        else if (name === 'cp') operations.push({ gate: 'CZ', qubits, exponent: angles[0]! / Math.PI })
+        else operations.push({ ...(QASM_GATES[name] ?? { gate: name }), qubits })
+      }
+    }
+    const e: Emit = { operations, phase }
+    under(e, from, before, when)
+    phase = e.phase
+  }
+  for (const raw of text.replace(/\/\/.*$/gm, '').split(';')) {
+    const s = raw.trim()
+    if (!s || /^(OPENQASM|include|barrier)\b/.test(s)) continue
+    statement(s)
+  }
+  return bits.settle({ operations, phase })
+}
+// ── THE COMPUTERS. Each machine's published program format is read onto this core's gates, and only its own primitives are
+// mapped by hand: every other gate is expanded from the machine's own published library text (libraries.json, verbatim), so
+// no gate of another architecture enters the core. IBM's primitives are U(θ,φ,λ) and CX (the OpenQASM 2.0 specification);
+// Quantinuum's are Rz, U1q, ZZ, RZZ and Rxxyyzz (hqslib1.inc, where U and CX are themselves defined from them); IonQ's API
+// JSON carries its qis and native gate sets; Rigetti's programs are Quil. Each rotation is a power of the core gate times the
+// global phase it multiplies the state by, carried exactly (CirqBridge.shift_phase). Classical control, reset, a gate after a
+// measurement and a gate defined by a matrix are refused by name, never approximated.
+// a read's measurements in the order its program records them: the record an answer is read in
+type Recorded = { order: string[] }
+type ComputerRead = { operations: OperationJson[]; measure?: MeasureJson; phase: number; recorded?: Recorded }
+type Emit = { operations: OperationJson[]; phase: number }
+const atLine = (x: number): QubitJson => ({ kind: 'line', x })
+const powOf = (e: Emit, gate: string, qubits: readonly number[], t = 1) => { e.operations.push({ gate, qubits: qubits.map(atLine), ...(t === 1 ? {} : { exponent: t }) }) }
+/** R_P(θ) = e^{-iθP/2} = e^{-iθ/2} P^{θ/π} for P = X, Y, Z */
+const turnOf = (e: Emit, gate: 'X' | 'Y' | 'Z', q: number, theta: number) => { powOf(e, gate, [q], theta / Math.PI); e.phase -= theta / 2 }
+/** e^{-iθ ZZ/2} = CNOT · (1 ⊗ R_Z(θ)) · CNOT */
+const zzOf = (e: Emit, a: number, b: number, theta: number) => { powOf(e, 'CNOT', [a, b]); turnOf(e, 'Z', b, theta); powOf(e, 'CNOT', [a, b]) }
+/** e^{-iθ XX/2}: H on both carries X to Z and back */
+const xxOf = (e: Emit, a: number, b: number, theta: number) => { powOf(e, 'H', [a]); powOf(e, 'H', [b]); zzOf(e, a, b, theta); powOf(e, 'H', [a]); powOf(e, 'H', [b]) }
+/** e^{-iθ YY/2}: R_X(π/2) on both carries Y to Z, R_X(-π/2) carries it back */
+const yyOf = (e: Emit, a: number, b: number, theta: number) => { turnOf(e, 'X', a, Math.PI / 2); turnOf(e, 'X', b, Math.PI / 2); zzOf(e, a, b, theta); turnOf(e, 'X', a, -Math.PI / 2); turnOf(e, 'X', b, -Math.PI / 2) }
+/** U(θ,φ,λ) = Z^{φ/π} R_Y(θ) Z^{λ/π}, the OpenQASM 2.0 U exactly: [[cos θ/2, -e^{iλ} sin θ/2], [e^{iφ} sin θ/2, e^{i(φ+λ)} cos θ/2]] */
+const uOf = (e: Emit, q: number, theta: number, phi: number, lambda: number) => { powOf(e, 'Z', [q], lambda / Math.PI); turnOf(e, 'Y', q, theta); powOf(e, 'Z', [q], phi / Math.PI) }
+/** R(θ, φ) = R_Z(φ) R_X(θ) R_Z(-φ) = e^{-iθ(cos φ X + sin φ Y)/2}: the axis turned by φ in the XY plane, phases cancelling */
+const axisOf = (e: Emit, q: number, theta: number, phi: number) => { turnOf(e, 'Z', q, -phi); turnOf(e, 'X', q, theta); turnOf(e, 'Z', q, phi) }
+
+// an expression as OpenQASM 2.0 and Quil write a parameter: numbers, pi, the gate's own parameters, + − × ÷ ^, signs, brackets and
+// sin, cos, tan, exp, ln and sqrt, read by recursive descent and never run as code
+const valueOf = (text: string, env: ReadonlyMap<string, number> = new Map()): number => {
+  const tokens = text.match(/\d*\.?\d+(?:e[+-]?\d+)?|[A-Za-z_]\w*|[-+*/^()]/gi) ?? []
+  if (tokens.join('') !== text.replace(/\s+/g, '')) throw new ParamError(`angle ${text}`)
+  const functions: Record<string, (x: number) => number> = { sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log, sqrt: Math.sqrt }
+  let at = 0
+  const atom = (): number => {
+    const t = tokens[at++]
+    if (t === '-') return -power()
+    if (t === '+') return power()
+    if (t === '(') { const v = sum(); if (tokens[at++] !== ')') throw new ParamError(`angle ${text}`); return v }
+    if (t === undefined) throw new ParamError(`angle ${text}`)
+    if (/^pi$/i.test(t)) return Math.PI
+    const f = functions[t.toLowerCase()]
+    if (f && tokens[at] === '(') { at++; const v = sum(); if (tokens[at++] !== ')') throw new ParamError(`angle ${text}`); return f(v) }
+    if (env.has(t)) return env.get(t)!
+    if (!Number.isFinite(Number(t))) throw new ParamError(`parameter ${t} in ${text}`)
+    return Number(t)
+  }
+  const power = (): number => { const b = atom(); return tokens[at] === '^' ? (at++, b ** power()) : b }
+  const product = (): number => { let v = power(); while (tokens[at] === '*' || tokens[at] === '/') v = tokens[at++] === '*' ? v * power() : v / power(); return v }
+  const sum = (): number => { let v = product(); while (tokens[at] === '+' || tokens[at] === '-') v = tokens[at++] === '+' ? v + product() : v - product(); return v }
+  const value = sum()
+  if (at !== tokens.length) throw new ParamError(`angle ${text}`)
+  return value
+}
+
+type Native = (e: Emit, angles: readonly number[], qubits: readonly number[]) => void
+const COMPUTER_PRIMITIVES: Readonly<Record<'ibm' | 'quantinuum', Readonly<Record<string, Native>>>> = {
+  ibm: {
+    U: (e, [theta = 0, phi = 0, lambda = 0], [q]) => uOf(e, q!, theta, phi, lambda),
+    CX: (e, _, [c, t]) => powOf(e, 'CNOT', [c!, t!]),
+  },
+  quantinuum: {
+    Rz: (e, [lambda = 0], [q]) => turnOf(e, 'Z', q!, lambda),
+    U1q: (e, [theta = 0, phi = 0], [q]) => axisOf(e, q!, theta, phi),
+    ZZ: (e, _, [a, b]) => zzOf(e, a!, b!, Math.PI / 2),
+    RZZ: (e, [theta = 0], [a, b]) => zzOf(e, a!, b!, theta),
+    Rxxyyzz: (e, [alpha = 0, beta = 0, gamma = 0], [a, b]) => { xxOf(e, a!, b!, alpha); yyOf(e, a!, b!, beta); zzOf(e, a!, b!, gamma) },
+  },
+}
+const COMPUTER_LIBRARY: Readonly<Record<'ibm' | 'quantinuum', string>> = { ibm: 'qelib1.inc', quantinuum: 'hqslib1.inc' }
+type GateDefinition = { params: string[]; args: string[]; body: string[] }
+/** the statements of an OpenQASM 2.0 text, comments removed, a gate definition kept whole with its body */
+const statementsOf = (text: string): string[] => {
+  const s = text.replace(/\/\/.*$/gm, ''), out: string[] = []
+  let i = 0
+  while (i < s.length) {
+    while (i < s.length && /\s/.test(s[i]!)) i++
+    if (i >= s.length) break
+    if (/^gate\b/.test(s.slice(i))) { const end = s.indexOf('}', i); if (end < 0) throw new ParamError(proseFill(PROSE.quantumProcessingMcp_qasmGateBrace, i)); out.push(s.slice(i, end + 1)); i = end + 1; continue }
+    const end = s.indexOf(';', i)
+    out.push((end < 0 ? s.slice(i) : s.slice(i, end)).trim()); i = end < 0 ? s.length : end + 1
+  }
+  return out.filter(Boolean)
+}
+const definitionsOf = (statements: readonly string[], into: Map<string, GateDefinition>, opaque: Set<string>) => {
+  for (const st of statements) {
+    const g = /^gate\s+(\w+)\s*(?:\(([^)]*)\))?\s*([^{]*)\{([\s\S]*)\}$/.exec(st)
+    if (g) { into.set(g[1]!, { params: (g[2] ?? '').split(',').map((p) => p.trim()).filter(Boolean), args: g[3]!.split(',').map((a) => a.trim()).filter(Boolean), body: statementsOf(g[4]!) }); continue }
+    const o = /^opaque\s+(\w+)/.exec(st)
+    if (o) opaque.add(o[1]!)
+  }
+}
+const LIBRARY_DEFINITIONS = new Map<string, { definitions: Map<string, GateDefinition>; opaque: Set<string> }>()
+const libraryOf = (name: string) => {
+  const known = LIBRARY_DEFINITIONS.get(name)
+  if (known) return known
+  const text = (LIBRARIES as Record<string, { text: string }>)[name]?.text ?? reject(proseFill(PROSE.quantumProcessingMcp_qasmInclude, name))
+  const read = { definitions: new Map<string, GateDefinition>(), opaque: new Set<string>() }
+  definitionsOf(statementsOf(text), read.definitions, read.opaque)
+  LIBRARY_DEFINITIONS.set(name, read)
+  return read
+}
+/** an OpenQASM 2.0 program as the named machine reads it: its registers laid out as one line (QasmBridge.registers_flatten), its own
+ *  library included by name, every gate expanded from its definition down to the machine's primitives */
+const fromComputerQasm = (computer: 'ibm' | 'quantinuum', text: string): ComputerRead => {
+  const primitives = COMPUTER_PRIMITIVES[computer]
+  const definitions = new Map<string, GateDefinition>(), opaque = new Set<string>()
+  const registers = new Map<string, { offset: number; size: number }>()
+  const e: Emit = { operations: [], phase: 0 }
+  const bits = classicalBits(), cregs = new Map<string, number>()
+  let total = 0
+  const bitsOf = (arg: string): string[] => { const [, name = '', index] = /^(\w+)(?:\[(\d+)\])?$/.exec(arg.trim()) ?? []; const size = cregs.get(name) ?? reject(`register ${name}`); return index === undefined ? Array.from({ length: size }, (_, j) => `${name}[${j}]`) : [`${name}[${index}]`] }
+  const qubitsOf = (arg: string): number[] => {
+    const [, name = '', index] = /^(\w+)(?:\[(\d+)\])?$/.exec(arg.trim()) ?? []
+    const r = registers.get(name) ?? reject(`register ${name}`)
+    return index === undefined ? Array.from({ length: r.size }, (_, i) => r.offset + i) : [r.offset + Number(index)]
+  }
+  const apply = (name: string, angles: readonly number[], qubits: readonly number[], depth: number): void => {
+    if (depth > 64) reject(`gate ${name} expands without end`)
+    const native = primitives[name]
+    if (native) return native(e, angles, qubits)
+    const d = definitions.get(name)
+    if (!d) reject(opaque.has(name) ? proseFill(PROSE.quantumProcessingMcp_qasmOpaque, name, computer) : `gate ${name} is not defined for ${computer}`)
+    const env = new Map(d!.params.map((p, k) => [p, angles[k] ?? reject(`gate ${name} wants ${d!.params.length} parameter(s)`)] as const))
+    const bound = new Map(d!.args.map((a, k) => [a, qubits[k] ?? reject(`gate ${name} wants ${d!.args.length} qubit(s)`)] as const))
+    for (const st of d!.body) {
+      const [, inner = '', params, args = ''] = /^(\w+)\s*(?:\((.*)\))?\s+([^()]+)$/.exec(st.trim()) ?? reject(`statement ${st} in gate ${name}`)
+      apply(inner, params === undefined || !params.trim() ? [] : params.split(',').map((p) => valueOf(p, env)), args.split(',').map((a) => bound.get(a.trim()) ?? reject(`qubit ${a} in gate ${name}`)), depth + 1)
+    }
+  }
+  // one statement, under the condition an if (c == n) puts on it, its phase that branch's alone
+  const statement = (st: string, when?: cirq.Condition): void => {
+    const from = e.operations.length, before = e.phase
+    const condition = /^if\s*\(\s*(\w+)\s*==\s*(\d+)\s*\)\s*(.+)$/s.exec(st)
+    if (condition) return statement(condition[3]!.trim(), bits.register(condition[1]!, Number(condition[2])))
+    const creg = /^creg\s+(\w+)\s*\[(\d+)\]$/.exec(st)
+    if (creg) { cregs.set(creg[1]!, Number(creg[2])); bits.declare(creg[1]!, Number(creg[2])); return }
+    const qreg = /^qreg\s+(\w+)\s*\[(\d+)\]$/.exec(st)
+    if (qreg) { const size = Number(qreg[2]); registers.set(qreg[1]!, { offset: total, size }); for (let i = 0; i < size; i++) powOf(e, 'Z', [total + i], 0); total += size; return }
+    const m = /^measure\s+(.+?)\s*->\s*(.+)$/.exec(st)
+    if (m) { const qs = qubitsOf(m[1]!), cs = bitsOf(m[2]!); qs.forEach((q, k) => e.operations.push(bits.measure(atLine(q), cs[k] ?? cs[0]!))) }
+    else if (/^reset\b/.test(st)) for (const q of qubitsOf(st.replace(/^reset\s+/, ''))) e.operations.push(...bits.reset(atLine(q)))
+    else {
+      const [, name = '', params, args = ''] = /^(\w+)\s*(?:\((.*)\))?\s+([^()]+)$/.exec(st) ?? reject(`statement ${st}`)
+      const angles = params === undefined || !params.trim() ? [] : params.split(',').map((p) => valueOf(p))
+      const targets = args.split(',').map(qubitsOf)
+      for (let k = 0; k < Math.max(...targets.map((t) => t.length)); k++) apply(name, angles, targets.map((t) => (t.length === 1 ? t[0]! : t[k]!)), 0)
+    }
+    under(e, from, before, when)
+  }
+  for (const st of statementsOf(text)) {
+    if (/^OPENQASM\b/.test(st) || /^barrier\b/.test(st)) continue
+    const inc = /^include\s+"([^"]+)"$/.exec(st)
+    if (inc) { if (inc[1] !== COMPUTER_LIBRARY[computer]) reject(`include "${inc[1]}" is not ${computer}'s library ${COMPUTER_LIBRARY[computer]}`); const lib = libraryOf(inc[1]!); for (const [k, v] of lib.definitions) definitions.set(k, v); for (const o of lib.opaque) opaque.add(o); continue }
+    if (/^(gate|opaque)\b/.test(st)) { definitionsOf([st], definitions, opaque); continue }
+    statement(st)
+  }
+  return bits.settle({ operations: e.operations, phase: e.phase })
+}
+
+type IonqGate = { gate: string; target?: number; targets?: number[]; control?: number; controls?: number[]; rotation?: number; phase?: number; phases?: number[]; angle?: number }
+const IONQ_POWERS: Readonly<Record<string, [string, number]>> = { x: ['X', 1], not: ['X', 1], y: ['Y', 1], z: ['Z', 1], h: ['H', 1], s: ['S', 1], si: ['S', -1], t: ['T', 1], ti: ['T', -1], v: ['X', 0.5], vi: ['X', -0.5] }
+/** IonQ's API JSON: { qubits, gateset: 'qis' | 'native', circuit } as IonQ's own converter writes it; native phases and angles are in turns */
+const fromIonq = (given: unknown): ComputerRead => {
+  const p = (typeof given === 'string' ? JSON.parse(given) : given) as { qubits?: number; gateset?: string; circuit?: IonqGate[] }
+  if (!Array.isArray(p?.circuit)) reject(proseFill(PROSE.quantumProcessingMcp_ionqShape, typeof given))
+  const e: Emit = { operations: [], phase: 0 }
+  const n = Number(p.qubits ?? 1 + Math.max(0, ...p.circuit!.flatMap((g) => [...(g.targets ?? []), ...(g.target === undefined ? [] : [g.target]), ...(g.controls ?? []), ...(g.control === undefined ? [] : [g.control])])))
+  for (let i = 0; i < n; i++) powOf(e, 'Z', [i], 0)
+  const turn = 2 * Math.PI
+  for (const g of p.circuit!) {
+    const targets = g.targets ?? (g.target === undefined ? [] : [g.target]), controls = g.controls ?? (g.control === undefined ? [] : [g.control])
+    const [a = 0, b = 0] = targets
+    if (p.gateset === 'native') {
+      if (g.gate === 'gpi') { const f = turn * (g.phase ?? 0); turnOf(e, 'Z', a, -f); powOf(e, 'X', [a]); turnOf(e, 'Z', a, f); continue }
+      if (g.gate === 'gpi2') { axisOf(e, a, Math.PI / 2, turn * (g.phase ?? 0)); continue }
+      if (g.gate === 'ms') { const [f0 = 0, f1 = 0] = (g.phases ?? []).map((x) => turn * x); turnOf(e, 'Z', a, -f0); turnOf(e, 'Z', b, -f1); xxOf(e, a, b, turn * (g.angle ?? 0.25)); turnOf(e, 'Z', a, f0); turnOf(e, 'Z', b, f1); continue }
+      if (g.gate === 'zz') { zzOf(e, a, b, turn * (g.angle ?? 0)); continue }
+      reject(proseFill(PROSE.quantumProcessingMcp_ionqNativeGate, g.gate))
+    }
+    if (g.gate === 'cnot') { powOf(e, 'CNOT', [...controls, a]); continue }
+    if (g.gate === 'rx' || g.gate === 'ry' || g.gate === 'rz') { if (controls.length) reject(`a controlled ${g.gate} is not computed here`); turnOf(e, g.gate[1]!.toUpperCase() as 'X' | 'Y' | 'Z', a, g.rotation ?? 0); continue }
+    if (g.gate === 'swap') { powOf(e, 'SWAP', [a, b]); continue }
+    if (g.gate === 'xx') { xxOf(e, a, b, g.rotation ?? 0); continue }
+    if (g.gate === 'yy') { yyOf(e, a, b, g.rotation ?? 0); continue }
+    if (g.gate === 'zz') { zzOf(e, a, b, g.rotation ?? 0); continue }
+    const power = IONQ_POWERS[g.gate] ?? reject(proseFill(PROSE.quantumProcessingMcp_ionqQisGate, g.gate))
+    const t = g.rotation === undefined ? power[1] : g.rotation / Math.PI
+    if (!controls.length) { powOf(e, power[0], [a], t); continue }
+    if (power[0] === 'X' && t === 1 && controls.length <= 2) { powOf(e, controls.length === 1 ? 'CNOT' : 'TOFFOLI', [...controls, a]); continue }
+    if (power[0] === 'Z' && controls.length === 1) { powOf(e, 'CZ', [controls[0]!, a], t); continue }
+    reject(proseFill(PROSE.quantumProcessingMcp_ionqControls, g.gate, controls.length))
+  }
+  return { operations: e.operations, phase: e.phase }
+}
+
+/** a Quil program: its gates by the Quil specification's names, its qubits by index; MEASURE q ro[j] a measurement where it stands into
+ *  bit j of ro (MEASURE q alone into a bit of its own), RESET q a measurement nothing records then X when it read 1 (RESET alone every qubit),
+ *  and a forward JUMP-WHEN @L b or JUMP-UNLESS @L b the statements up to LABEL @L run under the condition b = 0 or b = 1, as the jump skips
+ *  them otherwise; a forward JUMP @L skips them. DEFGATE, DAGGER, CONTROLLED, FORKED and WAIT are refused by name */
+const fromQuil = (text: string): ComputerRead => {
+  const e: Emit = { operations: [], phase: 0 }, bits = classicalBits()
+  // the jumps standing open: each the label it waits for and the bit and value its statements run under, or null when a JUMP skips them
+  const open: { label: string; bit: { key: string; index: number } | null; value: number }[] = []
+  const lines = text.split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean)
+  const used = lines.flatMap((l) => (/^(DECLARE|PRAGMA|HALT)\b/i.test(l) ? [] : [...l.replace(/\([^)]*\)/g, '').replace(/\w+\[\d+\]/g, '').matchAll(/\b(\d+)\b/g)].map((m) => Number(m[1]))))
+  for (let i = 0; i <= Math.max(-1, ...used); i++) powOf(e, 'Z', [i], 0)
+  const labels = lines.map((l) => /^LABEL\s+(@\S+)$/i.exec(l)?.[1]).filter((l): l is string => !!l), seen = new Set<string>()
+  const qubitCount = Math.max(-1, ...used) + 1
+  for (const line of lines) {
+    const declared = /^DECLARE\s+(\w+)\s+BIT(?:\[(\d+)\])?$/i.exec(line)
+    if (declared) { bits.declare(declared[1]!, Number(declared[2] ?? 1)); continue }
+    if (/^(DECLARE|PRAGMA|HALT)\b/i.test(line)) continue
+    const label = /^LABEL\s+(@\S+)$/i.exec(line)
+    if (label) { seen.add(label[1]!); for (let k = open.length - 1; k >= 0; k--) if (open[k]!.label === label[1]) open.splice(k, 1); continue }
+    const jump = /^(JUMP-WHEN|JUMP-UNLESS|JUMP)\s+(@\S+)(?:\s+(\w+(?:\[\d+\])?))?$/i.exec(line)
+    if (jump) {
+      const [, kind = '', target = '', address] = jump
+      if (seen.has(target) || !labels.includes(target)) reject(proseFill(PROSE.quantumProcessingMcp_jumpBack, line, target))
+      const name = address === undefined ? '' : address.includes('[') ? address : `${address}[0]`
+      if (kind.toUpperCase() === 'JUMP') open.push({ label: target, bit: null, value: 0 })
+      else open.push({ label: target, bit: bits.bit(name), value: kind.toUpperCase() === 'JUMP-WHEN' ? 0 : 1 })
       continue
     }
-    const measure = /^measure\s+(.+?)\s*->/.exec(s)
-    if (measure) { measured.push(...qubitsOf(measure[1]!).map(line)); continue }
-    const [, name = '', params, args = ''] = /^(\w+)\s*(?:\((.*)\))?\s+([^()]+)$/.exec(s) ?? []
-    const angles = params === undefined ? [] : params.split(',').map(qasmAngle)
-    const targets = args.split(',').map(qubitsOf)
-    for (let k = 0; k < Math.max(...targets.map((t) => t.length)); k++) {
-      const qubits = targets.map((t) => line(t.length === 1 ? t[0]! : t[k]!))
-      const rotation = QASM_ROTATIONS[name]
-      if (rotation) { operations.push({ gate: rotation, qubits, exponent: angles[0]! / Math.PI }); phase -= angles[0]! / 2 }
-      else if (name === 'p') operations.push({ gate: 'Z', qubits, exponent: angles[0]! / Math.PI })
-      else if (name === 'cp') operations.push({ gate: 'CZ', qubits, exponent: angles[0]! / Math.PI })
-      else operations.push({ ...(QASM_GATES[name] ?? { gate: name }), qubits })
+    if (open.some((o) => o.bit === null)) continue
+    const when: cirq.Condition | undefined = open.length ? { bits: open.map((o) => o.bit!), value: open.reduce((v, o, i) => v + (o.value << i), 0) } : undefined
+    const from = e.operations.length, before = e.phase
+    if (/^(DEFGATE|DEFCIRCUIT|DAGGER|CONTROLLED|FORKED|WAIT)\b/i.test(line) || line.includes('%')) reject(`${line.split(/\s/)[0]} is not computed here`)
+    const reset = /^RESET(?:\s+(\d+))?$/i.exec(line)
+    if (reset) { for (const x of reset[1] === undefined ? Array.from({ length: qubitCount }, (_, i) => i) : [Number(reset[1])]) e.operations.push(...bits.reset(atLine(x))); under(e, from, before, when); continue }
+    const meas = /^MEASURE\s+(\d+)(?:\s+(\w+(?:\[\d+\])?))?$/i.exec(line)
+    if (meas) { const address = meas[2] === undefined ? `MEASURE ${meas[1]}` : meas[2].includes('[') ? meas[2] : `${meas[2]}[0]`; e.operations.push(bits.measure(atLine(Number(meas[1])), address)); under(e, from, before, when); continue }
+    const [, name = '', params, args = ''] = /^([A-Z][A-Z0-9_]*)\s*(?:\((.*)\))?\s+([\d\s]+)$/i.exec(line) ?? reject(`statement ${line}`)
+    const angles = params === undefined ? [] : params.split(',').map((x) => valueOf(x))
+    const q = args.trim().split(/\s+/).map(Number)
+    const [a = 0, b = 0, c = 0] = q, [theta = 0] = angles
+    switch (name.toUpperCase()) {
+      case 'I': powOf(e, 'Z', [a], 0); break
+      case 'X': case 'Y': case 'Z': case 'H': case 'S': case 'T': powOf(e, name.toUpperCase(), [a]); break
+      case 'PHASE': powOf(e, 'Z', [a], theta / Math.PI); break
+      case 'RX': case 'RY': case 'RZ': turnOf(e, name[1]!.toUpperCase() as 'X' | 'Y' | 'Z', a, theta); break
+      case 'CZ': case 'CNOT': case 'SWAP': powOf(e, name.toUpperCase(), [a, b]); break
+      case 'CCNOT': powOf(e, 'TOFFOLI', [a, b, c]); break
+      case 'CPHASE': powOf(e, 'CZ', [a, b], theta / Math.PI); break
+      case 'CPHASE00': powOf(e, 'X', [a]); powOf(e, 'X', [b]); powOf(e, 'CZ', [a, b], theta / Math.PI); powOf(e, 'X', [a]); powOf(e, 'X', [b]); break
+      case 'CPHASE01': powOf(e, 'X', [a]); powOf(e, 'CZ', [a, b], theta / Math.PI); powOf(e, 'X', [a]); break
+      case 'CPHASE10': powOf(e, 'X', [b]); powOf(e, 'CZ', [a, b], theta / Math.PI); powOf(e, 'X', [b]); break
+      case 'CSWAP': powOf(e, 'CNOT', [c, b]); powOf(e, 'TOFFOLI', [a, b, c]); powOf(e, 'CNOT', [c, b]); break
+      case 'ISWAP': xxOf(e, a, b, -Math.PI / 2); yyOf(e, a, b, -Math.PI / 2); break
+      case 'XY': xxOf(e, a, b, -theta / 2); yyOf(e, a, b, -theta / 2); break
+      case 'PSWAP': zzOf(e, a, b, theta); e.phase += theta / 2; powOf(e, 'SWAP', [a, b]); break
+      default: reject(proseFill(PROSE.quantumProcessingMcp_quilGate, name))
     }
+    under(e, from, before, when)
   }
-  return { operations, phase, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
+  return bits.settle({ operations: e.operations, phase: e.phase })
 }
-const fromCirq = (given: unknown): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
-  const c = (typeof given === 'string' ? JSON.parse(given) : given) as CirqJson
+
+const fromCirq = (given: unknown): { operations: OperationJson[]; measure?: MeasureJson; phase: number; recorded?: Recorded } => {
+  let c = (typeof given === 'string' ? JSON.parse(given) : given) as CirqJson
+  // cirq.to_json writes a shared object, a FrozenCircuit among them, inside its VAL wrapper: the circuit is the value it wraps
+  while (c && c.cirq_type === 'VAL' && c.val) c = c.val as CirqJson
+  if (!c || (c.cirq_type !== 'Circuit' && c.cirq_type !== 'FrozenCircuit')) reject(proseFill(PROSE.quantumProcessingMcp_cirqNotCircuit, String(c?.cirq_type)))
   const qubit = (q: CirqJson): QubitJson => q.cirq_type === 'GridQubit' ? { kind: 'grid', row: Number(q.row), col: Number(q.col) } : q.cirq_type === 'NamedQubit' ? { kind: 'named', name: String(q.name) } : { kind: 'line', x: Number(q.x) }
-  const operations: OperationJson[] = []
-  let measure: MeasureJson | undefined, phase = 0
-  for (const moment of (c.moments ?? []) as CirqJson[]) for (const op of (moment.operations ?? []) as CirqJson[]) {
+  const operations: OperationJson[] = [], order: string[] = [], width = new Map<string, number>()
+  let phase = 0
+  // a MeasurementGate is a measurement where it stands, its invert_mask the bits it records inverted; a ClassicallyControlledOperation is its
+  // sub_operation run when each KeyCondition holds, Cirq's KeyCondition holding when the key's recorded value is not zero
+  const gateOf = (op: CirqJson, when?: cirq.Condition): void => {
+    if (op.cirq_type === 'ClassicallyControlledOperation') {
+      const conditions = (op.conditions ?? []) as CirqJson[]
+      for (const k of conditions) if (k.cirq_type !== 'KeyCondition') reject(proseFill(PROSE.quantumProcessingMcp_conditionKind, String(k.cirq_type)))
+      const keys = conditions.map((k) => { const key = k.key as CirqJson | string; return typeof key === 'string' ? key : String(key.name) })
+      if (keys.length !== 1) for (const key of keys) gateOf({ cirq_type: 'ClassicallyControlledOperation', conditions: [{ cirq_type: 'KeyCondition', key }], sub_operation: op.sub_operation })
+      else { const key = keys[0]!, bits = Array.from({ length: width.get(key) ?? reject(proseFill(PROSE.quantumProcessingMcp_recordUnmade, key, 'ClassicallyControlledOperation')) }, (_, index) => ({ key, index })); gateOf(op.sub_operation as CirqJson, { bits, value: 'nonzero' }) }
+      return
+    }
     // a lone Pauli on one qubit is written as a SingleQubitPauliStringGateOperation: its pauli is the gate and its qubit the one qubit
     const g = (op.gate ?? op.pauli ?? {}) as CirqJson, type = String(g.cirq_type), qubits = ((op.qubits ?? (op.qubit ? [op.qubit] : [])) as CirqJson[]).map(qubit)
-    if (type === 'MeasurementGate') { measure = { key: String(g.key), qubits }; continue }
-    if (type === 'PhasedXZGate') { operations.push({ gate: 'PhasedXZ', qubits, x: Number(g.x_exponent), z: Number(g.z_exponent), axis: Number(g.axis_phase_exponent) }); continue }
+    const at = when ? { when } : {}
+    if (type === 'MeasurementGate') {
+      const key = String(g.key), invert = ((g.invert_mask ?? []) as boolean[]).map(Boolean)
+      if (!width.has(key)) order.push(key)
+      width.set(key, qubits.length)
+      operations.push({ gate: 'MEASURE', key, qubits, ...(invert.some(Boolean) ? { invert } : {}) }); return
+    }
+    if (type === 'PhasedXZGate') { operations.push({ gate: 'PhasedXZ', qubits, x: Number(g.x_exponent), z: Number(g.z_exponent), axis: Number(g.axis_phase_exponent), ...at }); return }
     const rotation = CIRQ_ROTATIONS[type], exponent = rotation ? Number(g.rads) / Math.PI : Number(g.exponent ?? 1), shift = rotation ? -0.5 : Number(g.global_shift ?? 0)
-    phase += Math.PI * exponent * shift
-    operations.push({ gate: rotation ?? CIRQ_GATES[type] ?? type, qubits, ...(exponent !== 1 ? { exponent } : {}) })
+    // a global phase is the register's, carried beside the state; on a conditioned gate it is that branch's alone, so the sealed gate carries it
+    const turn = exponent * shift
+    if (!when) phase += Math.PI * turn
+    operations.push({ gate: rotation ?? CIRQ_GATES[type] ?? type, qubits, ...(exponent !== 1 ? { exponent } : {}), ...(when && turn ? { turn } : {}), ...at })
   }
-  return { operations, ...(measure ? { measure } : {}), phase }
+  for (const moment of (c.moments ?? []) as CirqJson[]) for (const op of (moment.operations ?? []) as CirqJson[]) gateOf(op)
+  // one measurement at the end, uninverted and unconditioned, keeps its own key on the answer every program with one measurement gets
+  const measures = operations.filter((o) => o.gate === 'MEASURE')
+  if (measures.length === 1 && !measures[0]!.invert && !operations.some((o) => o.when) && operations.at(-1) === measures[0]) {
+    return { operations: operations.slice(0, -1), measure: { key: measures[0]!.key!, qubits: measures[0]!.qubits }, phase }
+  }
+  return { operations, phase, ...(order.length ? { recorded: { order } } : {}) }
 }
 
 const qubit = (q: QubitJson): Qubit => {
@@ -272,16 +671,18 @@ const qubit = (q: QubitJson): Qubit => {
 
 const operation = (op: OperationJson): Operation => {
   const qubits = op.qubits.map(qubit)
+  if (op.when) { const { when, ...plain } = op; return conditioned(operation(plain), when) }
+  if (op.gate === 'MEASURE') return measure(qubits, op.key ?? reject(proseFill(PROSE.quantumProcessingMcp_measureKey, op.qubits.length)), op.invert)
   if (op.gate === 'PhasedXZ') {
     if (op.exponent !== undefined) throw new ParamError('PhasedXZ takes x, z and axis')
     if (typeof op.x !== 'number' || typeof op.z !== 'number' || typeof op.axis !== 'number') throw new ParamError('PhasedXZ takes x, z and axis')
-    return applied(phasedXZGate(op.x, op.z, op.axis), ...qubits)
+    return applied(op.turn ? cirq.phasedGate(phasedXZGate(op.x, op.z, op.axis), op.turn) : phasedXZGate(op.x, op.z, op.axis), ...qubits)
   }
   if (op.x !== undefined || op.z !== undefined || op.axis !== undefined) throw new ParamError(`${op.gate} takes an exponent`)
   const gate = GATES[op.gate]
   if (!gate) throw new ParamError(`gate ${op.gate} is not one of ${GATE_NAMES.join(', ')}`)
   const powered = op.exponent === undefined ? gate : raiseGate(gate, op.exponent)
-  return applied(powered, ...qubits)
+  return applied(op.turn ? cirq.phasedGate(powered, op.turn) : powered, ...qubits)
 }
 
 const circuit = (operations: OperationJson[], insert: InsertStrategy, measurement?: MeasureJson): Circuit => {
@@ -1356,6 +1757,162 @@ const MEASURE_SCHEMA = { type: 'object', required: ['key', 'qubits'], properties
 const thenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> => value !== null && typeof value === 'object' && typeof (value as { then?: unknown }).then === 'function'
 const reject: (what: string) => never = (what) => { throw new ParamError(what) }
 
+/** the computers whose published programs this core runs, one tool each: the program in the machine's own language, read onto the core */
+const COMPUTERS: readonly { name: string; description: string; input: string; schema: object; read: (given: unknown) => ComputerRead }[] = [
+  { name: 'ibm', description: PROSE.quantumProcessingMcp_ibmDescription, input: 'qasm', schema: { type: 'string', description: PROSE.quantumProcessingMcp_ibmQasm }, read: (g) => fromComputerQasm('ibm', String(g)) },
+  { name: 'quantinuum', description: PROSE.quantumProcessingMcp_quantinuumDescription, input: 'qasm', schema: { type: 'string', description: PROSE.quantumProcessingMcp_quantinuumQasm }, read: (g) => fromComputerQasm('quantinuum', String(g)) },
+  { name: 'ionq', description: PROSE.quantumProcessingMcp_ionqDescription, input: 'program', schema: { type: ['object', 'string'], description: PROSE.quantumProcessingMcp_ionqProgram }, read: fromIonq },
+  { name: 'rigetti', description: PROSE.quantumProcessingMcp_rigettiDescription, input: 'quil', schema: { type: 'string', description: PROSE.quantumProcessingMcp_rigettiQuil }, read: (g) => fromQuil(String(g)) },
+]
+
+type ComputerFixture = { circuits: Record<string, { text?: string; program?: unknown; qubits?: number; amplitudes?: [number, number, number][]; why?: string }> } & Record<string, unknown>
+const COMPUTER_FIXTURES: Readonly<Record<string, { fixture: ComputerFixture; sdk: readonly string[]; theorem: string }>> = {
+  ibm: { fixture: IBM_FIXTURE as unknown as ComputerFixture, sdk: ['qiskit'], theorem: 'ComputerBridge.u_exact' },
+  quantinuum: { fixture: QUANTINUUM_FIXTURE as unknown as ComputerFixture, sdk: ['pytket'], theorem: 'ComputerBridge.axis_exact' },
+  ionq: { fixture: IONQ_FIXTURE as unknown as ComputerFixture, sdk: ['qiskit', 'qiskit_ionq'], theorem: 'ComputerBridge.zz_exact' },
+  rigetti: { fixture: RIGETTI_FIXTURE as unknown as ComputerFixture, sdk: ['pyquil'], theorem: 'ComputerBridge.zz_exact' },
+}
+/** each computer held to its own SDK: every fixture program read by the adapter and run on this core, its amplitudes compared with the
+ *  SDK's over every basis state; refusals and programs the SDK itself could not write are counted, never hidden. The largest error is
+ *  given as its decade, so the figure is the same on every run and every machine. */
+export const computersBenchmark = () => COMPUTERS.map((c) => {
+  const { fixture, sdk, theorem } = COMPUTER_FIXTURES[c.name]!
+  let programs = 0, qubits = 0, largest = 0, refused = 0, unconverted = 0
+  for (const [name, circuit] of Object.entries(fixture.circuits)) {
+    if (name.endsWith('-refused')) { try { c.read(circuit.text) } catch { refused++ } continue }
+    if (!circuit.amplitudes) { if (name.endsWith('-unconverted')) unconverted++; continue }
+    const n = circuit.qubits ?? 0
+    const got = (runRead(c.read(circuit.program ?? circuit.text), {}) as { amplitudes: { re: number; im: number }[] }).amplitudes
+    const want = new Map(circuit.amplitudes.map(([k, re, im]) => [k, { re, im }]))
+    got.forEach((z, k) => { const w = want.get(k) ?? { re: 0, im: 0 }; largest = Math.max(largest, Math.hypot(z.re - w.re, z.im - w.im)) })
+    programs++; qubits = Math.max(qubits, n)
+  }
+  return { computer: c.name, input: c.input, sdk: sdk.map((k) => `${k} ${String(fixture[k])}`).join(', '), programs, qubits, refused, unconverted,
+    largestErrorDecade: largest === 0 ? null : Math.ceil(Math.log10(largest)), agrees: largest < 1e-9, theorem }
+})
+
+/** a read circuit, whatever language it came in, compiled and simulated on this core: sampled when measured with repetitions, through the
+ *  density matrix when noise or observables are asked, else its exact amplitudes times the global phase the reader carried */
+function runRead(read: ComputerRead | null, args: Record<string, unknown>) {
+  const operations = read?.operations ?? (args.operations as OperationJson[])
+  const measurement = (args.measure ?? read?.measure) as MeasureJson | undefined
+  const insert = (args.insert ?? 'EARLIEST') as InsertStrategy
+  const prepared = circuit(operations, insert, measurement)
+  // a program that measures where it stands, or conditions a gate on a record, is answered by its record: each measurement read in the order
+  // the program records it, an inverted bit recorded inverted by its measurement; sampled with repetitions, else every record with its Born probability and the state it leaves
+  const recorded = read?.recorded ?? (operations.some((o) => o.gate === 'MEASURE' || o.when) ? { order: [...new Set(operations.filter((o) => o.gate === 'MEASURE').map((o) => o.key!))] } : null)
+  if (recorded && recorded.order.length && !measurement) {
+    if ((args.noise as unknown[] | undefined)?.length || (args.observables as unknown[] | undefined)?.length || args.device_noise !== undefined) reject(PROSE.quantumProcessingMcp_s105)
+    const recordOf = (bits: Record<string, number[]>) => recorded.order.map((k) => (bits[k] ?? []).join('')).join('')
+    if (typeof args.repetitions === 'number') {
+      const result = seeded(args).run(prepared, args.repetitions)
+      const per = recorded.order.map((k) => result.measurements(k))
+      const bitstrings = Array.from({ length: args.repetitions }, (_, rep) => recorded.order.map((_, i) => per[i]![rep] ?? '').join(''))
+      const histogram: Record<string, number> = {}
+      for (const b of bitstrings) { const v = String(parseInt(b || '0', 2)); histogram[v] = (histogram[v] ?? 0) + 1 }
+      return { key: 'm', record: recorded.order, bitstrings, histogram }
+    }
+    const leaves = new Simulator().branches(prepared)
+    // the global phase the reader carried multiplies every branch's state, as it multiplies the state of a program with no record
+    const turn = read?.phase ?? 0, phased = (z: { re: number; im: number }) => (turn ? { re: z.re * Math.cos(turn) - z.im * Math.sin(turn), im: z.re * Math.sin(turn) + z.im * Math.cos(turn) } : z)
+    return { qubits: prepared.qubits.map(keyOfQubit), record: recorded.order, records: leaves.map((l) => ({ bits: recordOf(l.records), probability: l.probability, amplitudes: l.amplitudes.map(complex).map(phased), ...(l.basis ? { basis: l.basis } : {}) })) }
+  }
+  if (typeof args.device === 'string') {
+    const device = DEVICES[args.device as keyof typeof DEVICES] ?? reject(`device ${args.device} is not described here`)
+    toDevice(device).validateCircuit(prepared)
+  }
+  const channels = ((args.noise ?? []) as ChannelJson[]).map(channel)
+  const observables = (args.observables ?? []) as Record<string, 'X' | 'Y' | 'Z'>[]
+  const chip = args.device_noise === 'willow_error_correction' ? 'errorCorrection' : args.device_noise === 'willow_random_circuit_sampling' ? 'randomCircuitSampling' : undefined
+  if (channels.length || observables.length || chip !== undefined) {
+    if (measurement) reject(PROSE.quantumProcessingMcp_s105)
+    const result = new DensityMatrixSimulator().simulate(prepared, chip !== undefined ? willowNoise(chip) : channels)
+    return {
+      qubits: result.qubits.map(keyOfQubit),
+      probabilities: result.probabilities,
+      trace: result.trace,
+      purity: result.purity,
+      expectations: observables.map((o) => getExpectation(result, o)),
+    }
+  }
+  if (!measurement || typeof args.repetitions !== 'number') {
+    const { amplitudes, qubits } = new Simulator().simulate(prepared)
+    // the global phase Cirq's shifts, or qsim's and OpenQASM's rotations and qsim's p, multiply the state by, carried exactly: e^{iφ}(re + i im)
+    const turned = read?.phase ? amplitudes.map(complex).map((z) => ({ re: z.re * Math.cos(read.phase) - z.im * Math.sin(read.phase), im: z.re * Math.sin(read.phase) + z.im * Math.cos(read.phase) })) : amplitudes.map(complex)
+    const phased = turned
+    return { qubits: qubits.map(keyOfQubit), amplitudes: phased, ...(measurement && typeof args.repetitions !== 'number' ? { sampled: false as const } : {}) }
+  }
+  const repetitions = args.repetitions
+  const result = seeded(args).run(prepared, repetitions)
+  return { key: measurement.key, bitstrings: result.measurements(measurement.key), histogram: Object.fromEntries(result.histogram(measurement.key)) }
+}
+// ISO/IEC/IEEE 29119-3: the example circuits quantumlib publishes with their documented outputs. The notebooks are planned as requests the
+// runner fetches and seals (software { examples: true }), and the texts it fetched are held in the tables with their SHA-256, never typed here.
+// Only Cirq's interop notebook stores the outputs it documents; its simulation and basics notebooks store none, so they hold nothing to compare.
+const QUANTUMLIB_NOTEBOOKS: readonly string[] = ['https://raw.githubusercontent.com/quantumlib/Cirq/main/docs/build/interop.ipynb']
+type NotebookCell = { cell_type?: string; source?: string[] | string; outputs?: { output_type?: string; text?: string[] | string }[] }
+type PublishedExample = { adapter: string; url: string; cell: number; kind: 'qasm' | 'cirq'; input: string; published: string | null }
+const notebookText = (x: string[] | string | undefined): string => (Array.isArray(x) ? x.join('') : x ?? '')
+// a diagram Cirq prints: one line a qubit, its label and a colon, then its operations between wires; a measurement compared as a measurement,
+// since Cirq's importer keys one measurement a qubit and this door one a circuit
+const diagramOf = (text: string): string[][] | null => {
+  const lines = text.split('\n').filter((l) => /[^\s│]/.test(l))
+  // the diagram is the last lines a cell prints, after any text it prints before them
+  let from = lines.length
+  while (from > 0 && lines[from - 1]!.includes(': ─')) from--
+  if (from === lines.length) return null
+  return lines.slice(from).map((l) => l.slice(l.indexOf(': ─') + 2).split(/─+/).filter(Boolean).map((t) => (/^M\(.*\)$/.test(t) ? 'M' : t)))
+}
+const DIAGRAM_SYMBOLS: Readonly<Record<string, readonly string[]>> = { CNOT: ['@', 'X'], CZ: ['@', '@'], SWAP: ['×', '×'], TOFFOLI: ['@', '@', 'X'] }
+const qubitOrder = (q: QubitJson): string => (q.kind === 'grid' ? `g${String(q.row).padStart(6, '0')}${String(q.col).padStart(6, '0')}` : q.kind === 'line' ? `l${String(q.x).padStart(6, '0')}` : `n${q.name}`)
+// the diagram of the circuit this door read, each wire in Cirq's qubit order; a declared qubit no gate touches is Z⁰, the identity, not drawn
+const diagramComputed = (parsed: { operations: OperationJson[]; measure?: MeasureJson }): string[][] => {
+  const wires = new Map<string, string[]>()
+  const wire = (q: QubitJson) => wires.get(qubitOrder(q)) ?? wires.set(qubitOrder(q), []).get(qubitOrder(q))!
+  for (const op of parsed.operations) {
+    if (op.exponent === 0) { op.qubits.forEach((q) => wire(q)); continue }
+    const symbols = DIAGRAM_SYMBOLS[op.gate] ?? op.qubits.map(() => op.gate)
+    op.qubits.forEach((q, i) => wire(q).push(`${symbols[i] ?? op.gate}${op.exponent !== undefined && op.exponent !== 1 && i === op.qubits.length - 1 ? `^${op.exponent}` : ''}`))
+  }
+  for (const q of parsed.measure?.qubits ?? []) wire(q).push('M')
+  return [...wires.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, w]) => w)
+}
+// every circuit a notebook publishes as OpenQASM text in its source or as the Cirq JSON it prints, with the first diagram it prints from that
+// cell on, before the next circuit: the published output it is compared with
+const notebookExamples = (url: string, text: string): PublishedExample[] => {
+  let cells: NotebookCell[] = []
+  try { cells = ((JSON.parse(text) as { cells?: NotebookCell[] }).cells ?? []) } catch { return [] }
+  const adapter = /quantumlib\/([^/]+)\//.exec(url)?.[1] ?? url
+  const code = cells.map((c, cell) => ({ cell, kind: c.cell_type, source: notebookText(c.source), out: (c.outputs ?? []).filter((o) => o.output_type === 'stream').map((o) => notebookText(o.text)).join('') })).filter((c) => c.kind === 'code')
+  const cirqJson = (out: string) => { const a = out.startsWith('{') ? 0 : out.indexOf('\n{') + 1, b = out.indexOf('\n}', a), json = out.slice(a, b + 2); try { return b > a && (JSON.parse(json) as { cirq_type?: unknown }).cirq_type === 'Circuit' ? json : null } catch { return null } }
+  const inputs = code.flatMap((c): { cell: number; kind: 'qasm' | 'cirq'; input: string }[] => {
+    const qasm = /"""\s*(OPENQASM[\s\S]*?)"""/.exec(c.source)?.[1]
+    if (qasm) return [{ cell: c.cell, kind: 'qasm' as const, input: qasm.trim() }]
+    const json = cirqJson(c.out)
+    return json ? [{ cell: c.cell, kind: 'cirq' as const, input: json }] : []
+  })
+  return inputs.map((x, k) => {
+    const until = inputs[k + 1]?.cell ?? Number.POSITIVE_INFINITY
+    const shown = code.find((c) => c.cell >= x.cell && c.cell < until && diagramOf(c.out) !== null)
+    return { adapter, url, ...x, published: shown ? shown.out.trim() : null }
+  })
+}
+// each published example processed through the circuit door and its diagram compared with the published one exactly, the comparison sealed
+const compareExample = (e: PublishedExample) => {
+  let computed: string[][] | null = null, why: string | null = null, processed = false
+  try {
+    const r = call('circuit', e.kind === 'qasm' ? { qasm: e.input } : { cirq: e.input })
+    processed = r.error === undefined
+    why = r.error?.message ?? null
+    computed = diagramComputed(e.kind === 'qasm' ? fromQasm(e.input) : fromCirq(e.input))
+  } catch (error) { why = thrownText(error) }
+  const published = e.published === null ? null : diagramOf(e.published)
+  const agrees = processed && computed !== null && published !== null && canonicalText(computed) === canonicalText(published)
+  const address = uuid(canonicalText({ url: e.url, cell: e.cell, kind: e.kind, input: e.input, published: e.published, computed, agrees }))
+  return { ...e, computed, processed, agrees, why: agrees ? null : why ?? (published === null ? 'no published diagram' : 'the diagrams differ'), address, sealed: seal(address).valid }
+}
+const publishedComparisons = () => (((TABLES as Record<string, unknown>).QUANTUMLIB_EXAMPLES as { sources?: { url: string; text: string }[] } | undefined)?.sources ?? []).flatMap((s) => notebookExamples(s.url, s.text)).map(compareExample)
+
 const OWN: Tool[] = [
   tool({
     name: 'processor',
@@ -1431,41 +1988,17 @@ const OWN: Tool[] = [
       if (isObj(args.engine)) return engineCall(args.engine as Record<string, unknown>)
       const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
       if (!cirq && !stim && !Array.isArray(args.operations)) return unlimited() as never
-      const operations = cirq?.operations ?? stim?.operations ?? (args.operations as OperationJson[])
-      const measurement = (args.measure ?? cirq?.measure ?? stim?.measure) as MeasureJson | undefined
-      const insert = (args.insert ?? 'EARLIEST') as InsertStrategy
-      const prepared = circuit(operations, insert, measurement)
-      if (typeof args.device === 'string') {
-        const device = DEVICES[args.device as keyof typeof DEVICES] ?? reject(`device ${args.device} is not described here`)
-        toDevice(device).validateCircuit(prepared)
-      }
-      const channels = ((args.noise ?? []) as ChannelJson[]).map(channel)
-      const observables = (args.observables ?? []) as Record<string, 'X' | 'Y' | 'Z'>[]
-      const chip = args.device_noise === 'willow_error_correction' ? 'errorCorrection' : args.device_noise === 'willow_random_circuit_sampling' ? 'randomCircuitSampling' : undefined
-      if (channels.length || observables.length || chip !== undefined) {
-        if (measurement) reject(PROSE.quantumProcessingMcp_s105)
-        const result = new DensityMatrixSimulator().simulate(prepared, chip !== undefined ? willowNoise(chip) : channels)
-        return {
-          qubits: result.qubits.map(keyOfQubit),
-          probabilities: result.probabilities,
-          trace: result.trace,
-          purity: result.purity,
-          expectations: observables.map((o) => getExpectation(result, o)),
-        }
-      }
-      if (!measurement || typeof args.repetitions !== 'number') {
-        const { amplitudes, qubits } = new Simulator().simulate(prepared)
-        // the global phase Cirq's shifts, or qsim's and OpenQASM's rotations and qsim's p, multiply the state by, carried exactly: e^{iφ}(re + i im)
-        const turned = cirq?.phase ? amplitudes.map(complex).map((z) => ({ re: z.re * Math.cos(cirq.phase) - z.im * Math.sin(cirq.phase), im: z.re * Math.sin(cirq.phase) + z.im * Math.cos(cirq.phase) })) : amplitudes.map(complex)
-        const phased = turned
-        return { qubits: qubits.map(keyOfQubit), amplitudes: phased, ...(measurement && typeof args.repetitions !== 'number' ? { sampled: false as const } : {}) }
-      }
-      const repetitions = args.repetitions
-      const result = seeded(args).run(prepared, repetitions)
-      return { key: measurement.key, bitstrings: result.measurements(measurement.key), histogram: Object.fromEntries(result.histogram(measurement.key)) }
+      return runRead(cirq ?? (stim ? { operations: stim.operations, measure: stim.measure, recorded: stim.recorded, phase: 0 } : null), args)
     },
     widget: circuitWidget,
   }),
+  ...COMPUTERS.map((c) => defineTool('computers', {
+    name: c.name,
+    description: c.description,
+    inputSchema: { type: 'object', properties: { [c.input]: c.schema, measure: MEASURE_SCHEMA, repetitions: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description101 } } },
+    run: (args) => (args[c.input] === undefined ? unlimited() as never : runRead(c.read(args[c.input]), args)),
+    widget: circuitWidget,
+  })),
   tool({
     name: 'echo',
     description: PROSE.quantumProcessingMcp_description106,
@@ -1911,45 +2444,54 @@ const OWN: Tool[] = [
   tool({
     name: 'software',
     description: PROSE.quantumProcessingMcp_description157,
-    inputSchema: { type: 'object', properties: {} },
-    run: () => {
-      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified?: boolean }> = {
+    inputSchema: { type: 'object', properties: { examples: { type: 'boolean' }, answers: { type: 'array', items: { type: 'object' } } } },
+    run: (args) => {
+      // the feed: the notebooks planned as requests, then the texts the runner fetched and sealed written into the tables
+      if (args.examples === true) {
+        if (!Array.isArray(args.answers)) return { phase: 'examples-plan' as const, tools: [], requestList: QUANTUMLIB_NOTEBOOKS.map((url) => ({ id: url, method: 'GET', url, accept: 'application/json' })) } as never
+        const sources = (args.answers as { url?: unknown; status?: unknown; text?: unknown }[]).filter((a) => a.status === 200 && typeof a.text === 'string' && QUANTUMLIB_NOTEBOOKS.includes(String(a.url))).map((a) => ({ url: String(a.url), sha256: hex(sha256(utf8(String(a.text)))), text: String(a.text) }))
+        if (sources.length !== QUANTUMLIB_NOTEBOOKS.length) reject(`fetched ${sources.length} of ${QUANTUMLIB_NOTEBOOKS.length} notebooks`)
+        return { ...tablesIndex({ QUANTUMLIB_EXAMPLES: { sources } }, TABLES as Record<string, unknown>), phase: 'examples-fed' as const, tools: [], sources: sources.length, examples: sources.flatMap((s) => notebookExamples(s.url, s.text)).length } as never
+      }
+      const adapters: Record<string, { qpuTools: string[]; qpuExports: string[]; adapter: string }> = {
         Cirq: {
-          emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo', 'processor'],
           qpuExports: ['Circuit', 'Moment', 'Simulator', 'DensityMatrixSimulator', 'Device', 'QuantumVirtualMachine', 'LineQubit', 'GridQubit', 'NamedQubit', 'X', 'Y', 'Z', 'H', 'S', 'T', 'CZ', 'CNOT', 'SWAP', 'TOFFOLI', 'ZZ', 'phasedXZGate', 'phasedXZOf', 'raiseGate', 'exponentiateGate', 'pauliProduct', 'adjointGate', 'applied', 'measure', 'noisy', 'getExpectation', 'qubitKey', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter158,
         },
         qsim: {
-          emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo'],
           qpuExports: ['Simulator', 'DensityMatrixSimulator', 'QuantumVirtualMachine', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter159,
         },
         OpenFermion: {
-          emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm'],
           qpuExports: ['hydrogen', 'hydrogenHamiltonian', 'jordanWigner', 'ansatzCircuit', 'energyAt', 'vqeSweep', 'tutorialChecks', 'STO3G_H', 'BOHR_ANGSTROM'],
           adapter: PROSE.quantumProcessingMcp_adapter160,
         },
         'TensorFlow Quantum': {
-          emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm', 'circuit'],
           qpuExports: ['vqeSweep', 'vqeGroundEnergy', 'qaoaSweep', 'qaoaExpectedCut', 'exponentiateGate', 'getExpectation'],
           adapter: PROSE.quantumProcessingMcp_adapter161,
         },
         Qualtran: {
-          emulated: true,
           qpuTools: ['fault-tolerant-design'],
           qpuExports: ['countResources', 'isClifford', 'classify', 'CLIFFORD_CHECK_ARITY'],
           adapter: PROSE.quantumProcessingMcp_adapter162,
         },
       }
+      // emulated: every published example of that package agrees with its documented output; undecided (null) where it publishes none here
+      const comparisons = publishedComparisons()
       const tools = SOFTWARE.map((t) => ({
         ...t,
-        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core' }),
-      })).map((t) => ({ ...t, verified: t.qpuTools.every((name) => TOOLS.some((x) => x.name === name)) }))
-      return { tools, total: tools.length, emulated: tools.length, allEmulated: true }
+        ...(adapters[t.name] ?? { qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core' }),
+      })).map((t) => {
+        const own = comparisons.filter((c) => c.adapter === t.name), emulated = own.length ? own.every((c) => c.agrees) : null
+        return { ...t, examples: own.length, agreed: own.filter((c) => c.agrees).length, emulated, verified: emulated === true && t.qpuTools.every((name) => TOOLS.some((x) => x.name === name)) }
+      })
+      const agreed = comparisons.filter((c) => c.agrees).length
+      return { tools, total: tools.length, emulated: tools.filter((t) => t.emulated === true).length, allEmulated: tools.every((t) => t.emulated === true),
+        examples: { compared: comparisons.length, agreed, disagreed: comparisons.length - agreed, comparisons } }
     },
     widget: softwareWidget,
   }),
@@ -2118,11 +2660,16 @@ const OWN: Tool[] = [
       if (typeof args.fermion === 'string') {
         const sum = new Map<string, { coefficient: number; imaginary: number; paulis: Record<string, string>; label: string }>()
         for (const raw of args.fermion.split(/\+\s*\n|\n/).map((s) => s.trim()).filter(Boolean)) {
-          const [, coefficient = '', ladders = ''] = /^(\S+)\s*\[([^\]]*)\]$/.exec(raw) ?? []
-          const operators: Ladder[] = ladders.split(/\s+/).filter(Boolean).map((l) => ({ mode: Number(l.replace('^', '')), dagger: l.endsWith('^') }))
-          for (const term of jordanWigner({ coefficient: Number(coefficient), operators })) {
-            const prior = sum.get(term.label)
-            if (prior) { prior.coefficient += term.coefficient; prior.imaginary += term.imaginary } else sum.set(term.label, { ...term })
+          const [, coefficient = '', ladders = ''] = /^(\S+)\s*\[([^\]]*)\]$/.exec(raw) ?? reject(proseFill(PROSE.quantumProcessingMcp_fermionTerm, raw))
+          // OpenFermion prints a complex coefficient as Python does, (a+bj): the term is computed at 1 and multiplied by a + bi
+          const complexOf = /^\(?([-+]?[\d.]+(?:e[-+]?\d+)?)([-+][\d.]+(?:e[-+]?\d+)?)j\)?$/i.exec(coefficient)
+          const [re, im] = complexOf ? [Number(complexOf[1]), Number(complexOf[2])] : [Number(coefficient), 0]
+          if (!Number.isFinite(re) || !Number.isFinite(im)) reject(`coefficient ${coefficient} of ${raw} is not a number`)
+          const operators: Ladder[] = ladders.split(/\s+/).filter(Boolean).map((l) => ({ mode: /^\d+\^?$/.test(l) ? Number(l.replace('^', '')) : reject(proseFill(PROSE.quantumProcessingMcp_fermionLadder, l, raw)), dagger: l.endsWith('^') }))
+          for (const term of jordanWigner({ coefficient: 1, operators })) {
+            const c = { ...term, coefficient: term.coefficient * re - term.imaginary * im, imaginary: term.coefficient * im + term.imaginary * re }
+            const prior = sum.get(c.label)
+            if (prior) { prior.coefficient += c.coefficient; prior.imaginary += c.imaginary } else sum.set(c.label, c)
           }
         }
         const terms = [...sum.values()].filter((t) => Math.hypot(t.coefficient, t.imaginary) > 1e-12).sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))
@@ -2316,7 +2863,7 @@ const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
 /** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
-export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 1 })) : text }
+export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 6 })) : text }
 /** The bytes a held answer takes: the length of its deflated bytes, or two for each UTF-16 code unit of its text. */
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */
@@ -2864,6 +3411,7 @@ const clone = defineTool('tree', {
 
 export const TOOLBOXES: Toolbox[] = [
   { name: 'google', idea: PROSE.quantumProcessingMcp_idea394, tools: [...OWN.filter((t) => t.toolbox === 'google'), GOOGLE_DOOR], examples: [], skill: { instructions: PROSE.quantumProcessingMcp_instructions395, directions: [PROSE.quantumProcessingMcp_s396], selftest: (ctx) => { const checks = ctx.examples.filter((e) => OWN.some((t) => t.name === e.tool && t.toolbox === 'google')).map((e) => { const r = ctx.handle(callEnvelope(e.tool, e.arguments)); const why = 'error' in r ? r.error.message : e.expect(r.result.structuredContent); return { id: `google:${e.id}`, passed: why === null, evidence: why ?? e.shows } }); return { passed: checks.every((c) => c.passed), checks } } } },
+  { name: 'computers', idea: PROSE.quantumProcessingMcp_computersIdea, tools: OWN.filter((t) => t.toolbox === 'computers'), examples: [], skill: { instructions: PROSE.quantumProcessingMcp_computersInstructions, directions: [PROSE.quantumProcessingMcp_computersDirections], selftest: (ctx) => { const checks = ctx.examples.filter((e) => OWN.some((t) => t.name === e.tool && t.toolbox === 'computers')).map((e) => { const r = ctx.handle(callEnvelope(e.tool, e.arguments)); const why = 'error' in r ? r.error.message : e.expect(r.result.structuredContent); return { id: `computers:${e.id}`, passed: why === null, evidence: why ?? e.shows } }); return { passed: checks.every((c) => c.passed), checks } } } },
   { name: 'tree', idea: PROSE.quantumProcessingMcp_idea397, tools: [...OWN.filter((t) => t.toolbox === 'tree'), metrics, textbook, css, dashboard, clone, apis], examples: [], skill: { instructions: PROSE.quantumProcessingMcp_instructions398, directions: [PROSE.quantumProcessingMcp_s399, PROSE.quantumProcessingMcp_s400], selftest: (ctx) => { const m = matchStatement(PROSE.quantumProcessingMcp_s401, ctx.handle, ctx.examples, ctx.leads); const k = combineLeads(ctx.leads, '0'.repeat(31) + '1'); const ses = runSession({ open: [{ id: 'x', title: 'read every session transcript', status: 'draft', started: true }], directives: [{ session: 's', at: '', text: PROSE.quantumProcessingMcp_text402 }, { session: 's', at: '', text: 'ok' }], breaks: [{ text: 'git push' }] }); const checks = [{ id: 'tree:match-serves', passed: m.verdict === 'served', evidence: `${m.verdict} via ${m.tool}` }, { id: 'tree:lead-cells', passed: k.cells.length === 432 && k.filled + k.empty === 432 && k.cells.reduce((n, c) => n + c.count, 0) === ctx.leads.length && k.default.cell === 1 && k.cells.every((c) => c.digits.reduce((n, d, i) => n + d * k.places[i]!, 0) === c.cell), evidence: proseFill(PROSE.quantumProcessingMcp_evidence403, k.says) }, { id: 'tree:session-partition', passed: ses.directives.folded === 1 && ses.directives.assents === 1 && ses.breaks[PROSE.quantumProcessingLeads_s18] === 1 && ses.items[0]?.started === true, evidence: ses.says }]; return { passed: checks.every((c) => c.passed), checks } } } },
   FLOW,
   LANGUAGE,

@@ -604,7 +604,7 @@ example := @textbook_entropy_fusion
 theorem textbook_mcp_tools_by_toolbox {Toolbox : Type} [Fintype Toolbox] (Tool : Toolbox → Type) [∀ b, Fintype (Tool b)] :
   Fintype.card (Σ b, Tool b) = ∑ b, Fintype.card (Tool b) := Fintype.card_sigma
 example := @textbook_mcp_tools_by_toolbox
-example : 14 + 11 + 6 + 2 + 1 + 2 + 3 + 1 + 3 + 1 + 3 = 47 := by decide
+example : 14 + 4 + 11 + 6 + 2 + 1 + 2 + 3 + 1 + 3 + 1 + 3 = 51 := by decide
 /-- textbook_mcp_tools_by_toolbox reflected by its shape (examples: extend-out) -/
 @[reflection] theorem textbook_mcp_tools_by_toolbox_reflected {Toolbox : Type} [Fintype Toolbox] (Tool : Toolbox → Type) [∀ b, Fintype (Tool b)] : (∑ b, Fintype.card (Tool b)) = (Fintype.card (Σ b, Tool b)) := Eq.symm (textbook_mcp_tools_by_toolbox Tool)
 /-- 2 directions under r roles are 2 · r role-direction pairs, |Bool × Fin r| = 2r (REST in and out under three tenant roles: six). From Mathlib's `Fintype.card_prod`, `Fintype.card_bool` and `Fintype.card_fin` (examples: legal-court-role) -/

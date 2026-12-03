@@ -13,15 +13,15 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1701 |
-| standards | 39 (37 witnessed) |
+| products | 1708 |
+| standards | 44 (40 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1701 products, 2 under a declared claim context and 1699 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1708 products, 2 under a declared claim context and 1706 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 44 standards, 40 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -339,6 +339,38 @@ Witness: `Iso.gum_rectangular`.
 ```
 
 ### ISO/IEC 17065:2012
+
+Named by the tree.
+
+### ISO 9241-110:2020
+
+Witness: `Iso.interaction_principles`.
+
+```lean
+Fintype.card (Fin 7 → Bool) = 2 ^ 7
+```
+
+### ISO 9241-11:2018
+
+Witness: `Iso.usability_measures`.
+
+```lean
+Fintype.card (Fin 3 → Bool) = 2 ^ 3
+```
+
+### ISO 9241-171:2025
+
+Named by the tree.
+
+### ISO/IEC 40500:2025
+
+Witness: `Iso.wcag_success_criteria`.
+
+```lean
+Fintype.card (Fin 31 ⊕ Fin 24 ⊕ Fin 31) = 86
+```
+
+### ISO/IEC 30071-1:2019
 
 Named by the tree.
 
@@ -2241,6 +2273,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
 ```
 
+### `Iso.interaction_principles`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 7 → Bool) = 2 ^ 7
+```
+
 ### `Iso.ip_disclosure_complete`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2376,7 +2416,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 39 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 37
+Iso.standards.length = 44 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 40
 ```
 
 ### `Iso.swid_asset_tags`
@@ -2411,6 +2451,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 440 * 2 = 880 ∧ 440 / 2 = 220
 ```
 
+### `Iso.usability_measures`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 3 → Bool) = 2 ^ 3
+```
+
 ### `Iso.validity_meet`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2430,6 +2478,14 @@ Iso.clauses.length =
         match x with
         | (fst, fst_1, n) => n)
       Iso.groups).sum
+```
+
+### `Iso.wcag_success_criteria`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 31 ⊕ Fin 24 ⊕ Fin 31) = 86
 ```
 
 ## Qpu.General.Lattice
@@ -5160,6 +5216,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```
 
 ## Qpu.General.Meaning
+
+### `Iso.useCases_eq_list_filter`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Iso.useCases = List.filter (fun x => x.group == 5) Iso.clauses
+```
 
 ### `Qpu.gcd_eq_nat_gcd`
 
@@ -13875,6 +13939,53 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (n : ℕ), 0 < symplectic n
+```
+
+## Qpu.Processing.ComputerBridge
+
+### `ComputerBridge.axis_exact`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (θ φ : ℝ),
+  !![Complex.exp (-(↑φ / 2 * Complex.I)), 0; 0, Complex.exp (↑φ / 2 * Complex.I)] *
+        !![↑(Real.cos (θ / 2)), -Complex.I * ↑(Real.sin (θ / 2));
+          -Complex.I * ↑(Real.sin (θ / 2)), ↑(Real.cos (θ / 2))] *
+      !![Complex.exp (-(-↑φ / 2 * Complex.I)), 0; 0, Complex.exp (-↑φ / 2 * Complex.I)] =
+    !![↑(Real.cos (θ / 2)), -Complex.I * Complex.exp (-(↑φ * Complex.I)) * ↑(Real.sin (θ / 2));
+      -Complex.I * Complex.exp (↑φ * Complex.I) * ↑(Real.sin (θ / 2)), ↑(Real.cos (θ / 2))]
+```
+
+### `ComputerBridge.u_exact`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (θ φ l : ℝ),
+  !![1, 0; 0, Complex.exp (↑φ * Complex.I)] *
+        !![↑(Real.cos (θ / 2)), -↑(Real.sin (θ / 2)); ↑(Real.sin (θ / 2)), ↑(Real.cos (θ / 2))] *
+      !![1, 0; 0, Complex.exp (↑l * Complex.I)] =
+    !![↑(Real.cos (θ / 2)), -(Complex.exp (↑l * Complex.I) * ↑(Real.sin (θ / 2)));
+      Complex.exp (↑φ * Complex.I) * ↑(Real.sin (θ / 2)), Complex.exp ((↑φ + ↑l) * Complex.I) * ↑(Real.cos (θ / 2))]
+```
+
+### `ComputerBridge.zz_exact`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (θ : ℝ),
+  !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0] *
+        !![Complex.exp (-↑(θ / 2) * Complex.I), 0, 0, 0;
+          0, Complex.exp (↑(θ / 2) * Complex.I), 0, 0;
+          0, 0, Complex.exp (-↑(θ / 2) * Complex.I), 0;
+          0, 0, 0, Complex.exp (↑(θ / 2) * Complex.I)] *
+      !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0] =
+    !![Complex.exp (-↑(θ / 2) * Complex.I), 0, 0, 0;
+      0, Complex.exp (↑(θ / 2) * Complex.I), 0, 0;
+      0, 0, Complex.exp (↑(θ / 2) * Complex.I), 0;
+      0, 0, 0, Complex.exp (-↑(θ / 2) * Complex.I)]
 ```
 
 ## Qpu.Processing.FermionBridge

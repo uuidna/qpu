@@ -398,6 +398,15 @@ export const raiseGate = (gate: GateBody, t: number): Gate => {
   return defineGate({ name: label, arity: gate.arity, matrix })
 }
 
+/** e^{iπ·turn}·G, sealed like every gate: Cirq's global_shift s at exponent t is the turn t·s. A phase on the whole register is unseen by any
+ *  measurement, so it is carried as a number beside the state; on a gate a record conditions, it is that branch's phase alone and runs as
+ *  this gate (CirqBridge.shift_phase). */
+export const phasedGate = (gate: Gate, turn: number): Gate => {
+  if (turn === 0) return gate
+  const [re, im] = [Math.cos(Math.PI * turn), Math.sin(Math.PI * turn)]
+  return defineGate({ name: `e^{iπ·${turn}}·${gate.name}`, arity: gate.arity, matrix: gate.matrix.map(([a, b]) => [a * re - b * im, a * im + b * re] as [number, number]) })
+}
+
 /** exp(−iθG). An involution uses cos θ·I − i sin θ·G, the rotation a variational ansatz applies, exp(−iθ Y⊗X) for H₂;
  *  Cirq writes that as G**(2θ/π) up to the phase e^{iθ}, which an expectation value cannot see. Any other matrix uses the
  *  Schur form of the exponential. */
@@ -524,9 +533,12 @@ export const phasedXZOf = (matrix: readonly [number, number][]): Gate => {
   return phasedXZGate(canonical.x, canonical.z, canonical.axis)
 }
 
+/** A classical condition on a gate: the recorded bits it reads, each by its measurement key and position, and the value they must make, the
+ *  first bit least significant. Stim's rec[-k] is one bit and the value 1; OpenQASM's if (c == n) is the register c and the value n. */
+export type Condition = { bits: { key: string; index: number }[]; value: number | 'nonzero' }
 export type Operation =
-  | { kind: 'gate'; gate: Gate; qubits: Qubit[]; address: string }
-  | { kind: 'measure'; key: string; qubits: Qubit[] }
+  | { kind: 'gate'; gate: Gate; qubits: Qubit[]; address: string; when?: Condition }
+  | { kind: 'measure'; key: string; qubits: Qubit[]; invert?: boolean[]; when?: Condition }
   | { kind: 'channel'; channel: Channel; qubits: Qubit[] }
 
 /** Cirq's operation form: a gate applied to qubits. The operation's address is the sealed UUID of that gate on those qubits. */
@@ -538,12 +550,36 @@ export const applied = (gate: Gate, ...qubits: Qubit[]): Operation => {
   return { kind: 'gate', gate, qubits, address }
 }
 
-/** cirq.measure(*qubits, key=...): tags the measured qubits' results with the key. */
-export const measure = (qubits: Qubit[], key: string): Operation => ({ kind: 'measure', key, qubits })
+/** A gate run only when the recorded bits make the condition's value: classical control, as a measurement's result feeds a later gate. */
+export const conditioned = (op: Operation, when: Condition): Operation => {
+  if (op.kind === 'channel') throw new Error(proseFill(PROSE.quantumProcessingCirq_conditionedKind, op.kind))
+  return { ...op, when }
+}
+// Cirq's KeyCondition holds when the key's value is not zero; every other condition names the value its bits must make
+const conditionHolds = (when: Condition, bits: ReadonlyMap<string, number[]>): boolean => {
+  const value = when.bits.reduce((v, b, i) => v + ((bits.get(b.key)?.[b.index] ?? 0) << i), 0)
+  return when.value === 'nonzero' ? value !== 0 : value === when.value
+}
+
+/** cirq.measure(*qubits, key=..., invert_mask=...): tags the measured qubits' results with the key; a qubit its mask marks records the
+ *  inverted result, and what is recorded is what a later condition reads, as Cirq and Stim record it. */
+export const measure = (qubits: Qubit[], key: string, invert?: boolean[]): Operation => ({ kind: 'measure', key, qubits, ...(invert?.some(Boolean) ? { invert } : {}) })
 
 /** A channel placed in the circuit, as Cirq's cirq.bit_flip(p).on(q) is: the noise acts on each qubit named, where the
  *  operation sits, and nowhere else. The density-matrix simulator applies it exactly; the state-vector simulator refuses it. */
 export const noisy = (channel: Channel, ...qubits: Qubit[]): Operation => ({ kind: 'channel', channel, qubits })
+
+/** Cirq's default order of qubits: kind first (grid, line, named), then a line qubit's number, a grid qubit's row and column, a named qubit's
+ *  name with every run of digits compared as a number (Cirq pads them to eight places). */
+const KIND_ORDER = { grid: 0, line: 1, named: 2 } as const
+const padDigits = (name: string): string => name.replace(/\d+/g, (d) => d.padStart(8, '0'))
+export const compareQubits = (a: Qubit, b: Qubit): number => {
+  if (a.kind !== b.kind) return KIND_ORDER[a.kind] - KIND_ORDER[b.kind]
+  if (a.kind === 'line' && b.kind === 'line') return a.x - b.x
+  if (a.kind === 'grid' && b.kind === 'grid') return a.row - b.row || a.col - b.col
+  const [x, y] = [padDigits((a as { name: string }).name), padDigits((b as { name: string }).name)]
+  return x < y ? -1 : x > y ? 1 : 0
+}
 
 const touches = (op: Operation, qubits: Set<string>): boolean => op.qubits.some((q) => qubits.has(qubitKey(q)))
 
@@ -590,16 +626,23 @@ export class Circuit {
     const mine = new Set(single.qubits.map(qubitKey))
     const free = (i: number) => !this.moments[i]!.operations.some((o) => touches(o, mine))
     let at = this.moments.length
-    if (strategy === 'EARLIEST') while (at > 0 && free(at - 1)) at -= 1
-    else if (strategy === 'INLINE' && at > 0 && free(at - 1)) at -= 1
+    // a classically conditioned gate reads the record of earlier measurements, so it never slides before the moment that measures them, as
+    // Cirq places an operation after the measurements of its control keys
+    const keys = single.kind !== 'channel' && single.when ? new Set(single.when.bits.map((b) => b.key)) : null
+    let floor = 0
+    if (keys) this.moments.forEach((m, i) => { if (m.operations.some((o) => o.kind === 'measure' && keys.has(o.key))) floor = i + 1 })
+    if (strategy === 'EARLIEST') while (at > floor && free(at - 1)) at -= 1
+    else if (strategy === 'INLINE' && at > floor && free(at - 1)) at -= 1
     this.moments[at] = new Moment([...(this.moments[at]?.operations ?? []), single])
   }
 
-  /** The qubits the circuit acts on, in key order: the basis order of the simulator. */
+  /** The qubits the circuit acts on, in Cirq's default order (QubitOrder.DEFAULT): by kind (grid, line, named, Cirq's class names in order),
+   *  then a line qubit by its number, a grid qubit by row then column, a named qubit with its digit runs read as numbers. Ordering the keys
+   *  as strings put line:10 before line:2, so from eleven qubits on the basis order was not Cirq's. */
   get qubits(): Qubit[] {
     const byKey = new Map<string, Qubit>()
     for (const m of this.moments) for (const op of m.operations) for (const q of op.qubits) byKey.set(qubitKey(q), q)
-    return [...byKey.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, q]) => q)
+    return [...byKey.values()].sort(compareQubits)
   }
 
   get operations(): Operation[] {
@@ -770,6 +813,28 @@ const getQubit = (state: State, index: number, random: () => number): number => 
   return bit
 }
 
+/** The projection of one qubit onto a value: the Born probability of that outcome, the squared norm of the projected state, and the state
+ *  projected and renormalised in place (left zero when the outcome cannot occur). */
+const projectDense = (state: State, index: number, value: number): number => {
+  let p = 0
+  for (let k = 0; k < state.re.length; k++) if (((k >> index) & 1) === value) p += state.re[k]! ** 2 + state.im[k]! ** 2
+  const norm = Math.sqrt(p) || 1
+  for (let k = 0; k < state.re.length; k++) {
+    const kept = ((k >> index) & 1) === value
+    state.re[k] = kept ? state.re[k]! / norm : 0
+    state.im[k] = kept ? state.im[k]! / norm : 0
+  }
+  return p
+}
+const projectSparse = (state: SparseState, index: number, value: number): number => {
+  const b = bit(index)
+  let p = 0
+  for (const [k, [re, im]] of state) if (((k & b) !== 0n ? 1 : 0) === value) p += re * re + im * im
+  const norm = Math.sqrt(p) || 1
+  for (const [k, a] of [...state]) { if (((k & b) !== 0n ? 1 : 0) === value) state.set(k, [a[0] / norm, a[1] / norm]); else state.delete(k) }
+  return p
+}
+
 /** A random source seeded by text (mulberry32 over a 32-bit fold of the text): the same seed draws the same samples on
  *  every host, so a sampled result is a function of its arguments and the gate's copies agree. */
 export const seededRandom = (seed: string): (() => number) => {
@@ -798,8 +863,8 @@ export class Simulator {
     for (const op of ops) {
       if (op.kind === 'channel') throw new Error(proseFill(PROSE.quantumProcessingCirq_s5, op.channel.name))
       const at = op.qubits.map(indexOf)
-      if (op.kind === 'gate') { requireUuidGate(op); if (wave.kind === 'dense') applyGate(wave.state, op.gate, at); else applySparse(wave.state, op.gate, at) }
-      else bits.set(op.key, at.map((q) => (wave.kind === 'dense' ? getQubit(wave.state, q, this.random) : measureSparse(wave.state, q, this.random))))
+      if (op.kind === 'gate') { if (op.when && !conditionHolds(op.when, bits)) continue; requireUuidGate(op); if (wave.kind === 'dense') applyGate(wave.state, op.gate, at); else applySparse(wave.state, op.gate, at) }
+      else if (!op.when || conditionHolds(op.when, bits)) bits.set(op.key, at.map((q, i) => (wave.kind === 'dense' ? getQubit(wave.state, q, this.random) : measureSparse(wave.state, q, this.random)) ^ (op.invert?.[i] ? 1 : 0)))
     }
     return bits
   }
@@ -819,6 +884,43 @@ export class Simulator {
     if (wave.kind === 'dense') return { amplitudes: Array.from(wave.state.re, (_, k) => { const j = Number(reversed(BigInt(k))); return [wave.state.re[j]!, wave.state.im[j]!] as [number, number] }), qubits: order, width: order.length }
     const occupied = [...wave.state.entries()].map(([k, a]) => [reversed(k), a] as const).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     return { amplitudes: occupied.map(([, a]) => a), basis: occupied.map(([k]) => k.toString()), qubits: order, width: order.length }
+  }
+
+  /** Every outcome a circuit's measurements can have, exactly and without sampling: at each measurement every value of each measured qubit is
+   *  followed with its Born probability, the state projected and renormalised, and a classically conditioned gate runs where the record
+   *  makes its value. A record of probability zero is not followed. Each leaf is a record (each key's bits), its probability, and the state it
+   *  leaves in Cirq's order, as simulate() gives it. The probabilities of the leaves add to one. */
+  branches(circuit: Circuit): { records: Record<string, number[]>; probability: number; amplitudes: [number, number][]; basis?: string[] }[] {
+    const { wave, order, indexOf } = this.initial(circuit)
+    const ops = circuit.operations
+    const n = order.length, reversed = (k: bigint) => { let r = 0n; for (let b = 0; b < n; b++) if (k & (1n << BigInt(b))) r |= 1n << BigInt(n - 1 - b); return r }
+    const leaves: { records: Record<string, number[]>; probability: number; amplitudes: [number, number][]; basis?: string[] }[] = []
+    // part: how many qubits of the measurement at `from` are already measured in this branch
+    const walk = (w: Wave, from: number, bits: Map<string, number[]>, probability: number, part = 0): void => {
+      for (let i = from; i < ops.length; i++) {
+        const op = ops[i]!
+        if (op.kind === 'channel') throw new Error(proseFill(PROSE.quantumProcessingCirq_s5, op.channel.name))
+        if (op.kind === 'gate') { this.apply(w, [op], indexOf, bits); continue }
+        if (op.when && !conditionHolds(op.when, bits)) continue
+        // a measurement: one branch for each value of its next qubit; its key's record starts afresh with its first qubit, as run() records it
+        const at = op.qubits.map(indexOf), q = i === from ? part : 0
+        for (const value of [0, 1]) {
+          const next = this.copy(w)
+          const p = next.kind === 'dense' ? projectDense(next.state, at[q]!, value) : projectSparse(next.state, at[q]!, value)
+          if (p === 0) continue
+          const recorded = new Map<string, number[]>([...bits].map(([k, v]) => [k, [...v]]))
+          recorded.set(op.key, [...(q === 0 ? [] : recorded.get(op.key) ?? []), value ^ (op.invert?.[q] ? 1 : 0)])
+          if (q + 1 < at.length) walk(next, i, recorded, probability * p, q + 1)
+          else walk(next, i + 1, recorded, probability * p, 0)
+        }
+        return
+      }
+      const records = Object.fromEntries(bits)
+      if (w.kind === 'dense') leaves.push({ records, probability, amplitudes: Array.from(w.state.re, (_, k) => { const j = Number(reversed(BigInt(k))); return [w.state.re[j]!, w.state.im[j]!] as [number, number] }) })
+      else { const occupied = [...w.state.entries()].map(([k, a]) => [reversed(k), a] as const).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); leaves.push({ records, probability, amplitudes: occupied.map(([, a]) => a), basis: occupied.map(([k]) => k.toString()) }) }
+    }
+    walk(wave, 0, new Map(), 1)
+    return leaves
   }
 
   /** Sampled results: the gates before the first measurement draw nothing at random, so they run once and each repetition copies that state. */

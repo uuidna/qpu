@@ -1,0 +1,20 @@
+---
+description: The quantum core stays; heat is never a reason to remove it; complete what is partial as ISO requires and allows
+alwaysApply: true
+---
+
+# The quantum core stays
+
+The author, 2026-12-02, when an agent proposed purging the factoring chain to save build heat:
+
+> "you intend to purge quantum computer clay 1000bit test case architecture that is the core of proven working quantum model? nono. not
+> allowed. complete what is still partial as iso requires and allows"
+
+- **Never remove the Clay 1000-bit test case architecture.** That means the factoring chain (`chain:gen`, `factorChain` in
+  `programs/2/f/b/0/0/f/c/e`, `FACTOR_CHAIN`, `CHAIN_BUDGET`), the release condition "the 1000-bit integer factored", the Clay problems and
+  their proofs. Do not shrink it, disable it, or skip it. Do not propose any of these, for heat, time or cost.
+- **Heat is measured, not a verdict.** The runner's receipts give each step's time and CPU. A hot step that serves quantum computing is
+  completed or made cheaper to audit, never cut. Code is a candidate to move out only when it contributes nothing to quantum computing, and
+  only on the author's word.
+- **Complete what is partial.** A lead with status `partial` is ISO 9001:2015 clause 8.7 (control of nonconforming outputs). Carry it
+  forward to `served` as the standard requires and allows; do not delete it or redefine it to look finished.

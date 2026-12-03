@@ -14,10 +14,10 @@ Any client mounts:
 }
 ```
 
-## tools/list (47)
+## tools/list (51)
 
-The kernel serves these 47 everywhere. The deployed Worker serves 3 more where it binds its rooms and its Lean prover:
-`send`, `receive` and `lean`, so `tools/list` there answers 50. `metrics` states all three numbers (`tools`,
+The kernel serves these 51 everywhere. The deployed Worker serves 3 more where it binds its rooms and its Lean prover:
+`send`, `receive` and `lean`, so `tools/list` there answers 54. `metrics` states all three numbers (`tools`,
 `toolsBound`, `toolsServed`).
 
 | Tool | Toolbox |
@@ -69,4 +69,8 @@ The kernel serves these 47 everywhere. The deployed Worker serves 3 more where i
 | `fold` | crypto |
 | `seal` | crypto |
 | `attest` | crypto |
+| `ibm` | computers |
+| `quantinuum` | computers |
+| `ionq` | computers |
+| `rigetti` | computers |
 

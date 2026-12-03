@@ -92,7 +92,8 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.equal(r.rules[0]?.rule, 'a solution of one of the seven problems')
   assert.ok(r.problems.every((p) => p.holds === (p.proved && p.verified) && (p.proved ? p.stated : true)))
   assert.equal(r.solved, r.problems.every((p) => p.holds))
-  assert.equal(r.holds, r.factored && r.solved)
+  assert.equal(r.holds, r.factored && r.solved && r.agreeing && r.iso.holds)
+  assert.equal(r.examples.compared, r.examples.agreed + r.examples.disagreed)
   // as the receipts state today: five are stated in Lean (Riemann in Mathlib, four in Qpu.General.Millennium), two wait on foundations
   // Mathlib lacks, no kernel theorem proves any of them, none is verified
   // by Clay's rules, and the integer is not factored, so the release waits
@@ -102,6 +103,8 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.ok(r.problems.filter((p) => p.stated).every((p) => p.program !== null && p.program.faces === 14 && p.program.exact && p.program.witnesses.length === 14))
   assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
+  // all three published Cirq interop notebook examples (Cirq JSON, OpenQASM 2.0, OpenQASM 3.0) agree
+  assert.deepEqual([r.examples.compared, r.examples.disagreed, r.agreeing], [3, 0, true])
   assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
 })
 
@@ -113,6 +116,8 @@ test('every receipt carries what NIST and CERN publish, verified: the beacon pul
   assert.ok(v.nist.verdicts.some((x) => x.theorem === 'textbook_precommitment_is_sha512' && x.passed))
   assert.equal(v.cern.records.length, 4)
   assert.ok(v.cern.records.every((r) => r.sealed && r.doiHolds && r.kernel), JSON.stringify(v.cern.records))
+  assert.equal(v.quantumlib.compared, v.quantumlib.agreed + v.quantumlib.disagreed)
+  assert.equal(v.quantumlib.comparisons.length, v.quantumlib.compared)
   // a record whose counts the kernel does not state is not verified, nor a pulse that does not follow the one before it
   const off = receiptVerification((name, args) => { const s = call(name, args).result?.structuredContent; return name === 'attest' && args.op === 'experience' ? { ...s, rows: s.rows.map((r: { events: number }) => ({ ...r, events: r.events + 1 })) } : s })
   assert.ok(off.cern.records.every((r) => !r.kernel))
@@ -137,4 +142,21 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   assert.deepEqual(gateTheGates(), [])
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
   assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits while any ISO standard the register names is met neither by a theorem nor by a certificate an accredited body issued. */
+test('a release waits while any ISO standard the register names is met neither by a theorem nor by a certificate an accredited body issued', async () => {
+  const { isoConditions } = await import('./index.ts')
+  const { ISO, ISO_STANDARDS, ISO_THIRD_PARTY, ISO_CERTIFICATES } = await import('../../../../../../../../b/4/2/5/4/0/d/7/index.ts')
+  const iso = isoConditions()
+  assert.equal(iso.standards, ISO_STANDARDS.length)
+  // each open standard is one with no witness and no recorded certificate, and the gate holds exactly when there is none
+  const certified = new Set(ISO_CERTIFICATES.map((c) => c.standard))
+  assert.deepEqual(iso.open, ISO_STANDARDS.filter((s) => s.witness === null && !certified.has(s.reference)).map((s) => s.reference))
+  assert.equal(iso.holds, iso.open.length === 0)
+  assert.equal(iso.passed, iso.holds, 'the runner fails the step when the gate does not hold')
+  // the standards only a third party answers for are open until their certificate is recorded (the author's choice: block until certified)
+  for (const r of ISO_THIRD_PARTY) assert.equal(iso.open.includes(r), !certified.has(r), r)
+  // the frontend's standards are named: the quantum OS's interface answers to them
+  for (const key of ['iso9241_110', 'iso9241_11', 'iso9241_171', 'iso40500', 'iso30071_1'] as const) assert.ok(ISO_STANDARDS.some((s) => s.reference === ISO[key]), key)
 })

@@ -4,7 +4,7 @@
 
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { programReceipts } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
-import { runClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
+import { runClaims, runReferences } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
 import { kernelBindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
@@ -499,27 +499,35 @@ const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown
 export const jsonKind = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'number' ? (Number.isInteger(v) ? 'integer' : 'number') : typeof v)
 
 const outputs = (ctx: StatusContext) => {
-  const seen: Record<string, { examples: number; keys: Record<string, Set<string>> }> = {}, inputs: Record<string, Record<string, unknown>> = {}, answers: Record<string, string> = {}
+  const seen = new Map<string, { examples: number; keys: Map<string, Set<string>> }>(), inputs = new Map<string, Map<string, unknown>>(), answers = new Map<string, string>()
   for (const e of ctx.examples) {
     if (!e.tool) continue
     const s = ctx.call(e.tool, e.arguments as Record<string, unknown>) as unknown
     // the one replay: an idempotent tool's answer sealed by its address, so the audit's process compares its own answer with it
-    if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = answerDigest(s)
-    if (s !== null && typeof s === 'object' && !Array.isArray(s)) { const row = (seen[e.tool] ??= { examples: 0, keys: {} }); row.examples += 1; for (const [k, v] of Object.entries(s)) if (v !== undefined) (row.keys[k] ??= new Set()).add(jsonKind(v)) }
-    for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) { const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue; const held = (inputs[e.tool] ??= {}); if (!(k in held) || text.length < JSON.stringify(held[k]).length) held[k] = v }
+    if (!(e.tool in NOT_IDEMPOTENT)) answers.set(e.id, answerDigest(s))
+    if (s !== null && typeof s === 'object' && !Array.isArray(s)) {
+      let row = seen.get(e.tool); if (!row) { row = { examples: 0, keys: new Map() }; seen.set(e.tool, row) }
+      row.examples += 1
+      for (const [k, v] of Object.entries(s)) if (v !== undefined) { let set = row.keys.get(k); if (!set) { set = new Set(); row.keys.set(k, set) } set.add(jsonKind(v)) }
+    }
+    for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) {
+      const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue
+      let held = inputs.get(e.tool); if (!held) { held = new Map(); inputs.set(e.tool, held) }
+      if (!held.has(k) || text.length < JSON.stringify(held.get(k)).length) held.set(k, v)
+    }
   }
-  const sorted = <T>(o: Record<string, T>) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]!]))
+  const sortedEntries = <T>(entries: Iterable<[string, T]>): Record<string, T> => Object.fromEntries([...entries].filter(([k]) => k !== '__proto__' && k !== 'constructor' && k !== 'prototype').sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
   // integer beside number is number; one type is written alone, several as a list
   const types = (set: Set<string>) => { const t = [...set].filter((x) => !(x === 'integer' && set.has('number'))).sort(); return t.length === 1 ? t[0]! : t }
-  const OUTPUTS = sorted(Object.fromEntries(Object.entries(seen).map(([tool, row]) => [tool, { examples: row.examples, properties: sorted(Object.fromEntries(Object.entries(row.keys).map(([k, set]) => [k, { type: types(set) }]))) }])))
-  const INPUT_EXAMPLES = sorted(Object.fromEntries(Object.entries(inputs).map(([tool, held]) => [tool, sorted(held)])))
+  const OUTPUTS = sortedEntries([...seen].map(([tool, row]) => [tool, { examples: row.examples, properties: sortedEntries([...row.keys].map(([k, set]) => [k, { type: types(set) }])) }]))
+  const INPUT_EXAMPLES = sortedEntries([...inputs].map(([tool, held]) => [tool, sortedEntries(held)]))
   const text = [PROSE.quantumProcessingScriptDoors_outputsHead,
     PROSE.quantumProcessingScriptDoors_outputsDoc,
     `export const OUTPUTS: Readonly<Record<string, { examples: number; properties: Record<string, { type: string | string[] }> }>> = ${JSON.stringify(OUTPUTS)}`,
     PROSE.quantumProcessingScriptDoors_inputsDoc,
     `export const INPUT_EXAMPLES: Readonly<Record<string, Record<string, unknown>>> = ${JSON.stringify(INPUT_EXAMPLES)}`,
     PROSE.quantumProcessingScriptDoors_answersDoc,
-    `export const ANSWERS: Readonly<Record<string, string>> = ${JSON.stringify(sorted(answers))}`, ''].join('\n')
+    `export const ANSWERS: Readonly<Record<string, string>> = ${JSON.stringify(sortedEntries(answers))}`, ''].join('\n')
   return { phase: 'scripts-outputs' as const, path: 'src/quantum/uuid/programs/f/e/e/2/8/4/4/7/index.ts', text, tools: Object.keys(OUTPUTS).length, keys: Object.values(OUTPUTS).reduce((n, o) => n + Object.keys(o.properties).length, 0), inputs: Object.values(INPUT_EXAMPLES).reduce((n, o) => n + Object.keys(o).length, 0) }
 }
 
@@ -650,6 +658,7 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   moduleTex?: { lean?: Record<string, string> }
   disclosure?: { lean?: Record<string, string> }
   claims?: boolean | { refresh?: boolean }
+  references?: boolean
   kernelBindings?: boolean
   factorChain?: boolean
   // what the runner hands back to a door that answered with requests: the answers, and which attempt this is
@@ -687,6 +696,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])
   // the claims index, and the leads it found deposited into the lead record beside it (a lead already recorded is kept as it is)
   if (args.claims) { const r = runClaims(args.answers, args.attempt ?? 0, typeof args.claims === 'object' && args.claims.refresh === true); const found = (r as { leads?: readonly LeadRow[] }).leads; return Array.isArray(found) ? { ...r, leads: found.length, files: [addLeads(found)] } : r }
+  if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0); if (!('leads' in r) || !r.leads) return r; const byId = new Map(r.leads.map((l) => [l.id, l])); const updated = leadsIndex(LEAD_ROWS.map((l) => byId.get(l.id) ?? l)); return { ...r, leads: r.leads.length, files: [{ path: updated.path, text: updated.text }] } }
   if (args.kernelBindings === true) return kernelBindingsIndex()
   if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
   if (args.theoremsIndex && typeof args.theoremsIndex === 'object') return theoremsIndex()
