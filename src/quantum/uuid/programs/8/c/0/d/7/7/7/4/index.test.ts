@@ -30,3 +30,13 @@ test('quantum standard leads are pages seeds through the MCP e2e door', () => {
   assert.equal(listed.unknown.length, 0)
   assert.equal(listed.leads.every((l: { status: string; tool: string }) => l.status === 'served' && l.tool === 'e2e'), true)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the e2e plan with no host counts every combination without asking. */
+test('the e2e plan with no host counts every combination without asking', () => {
+  const none = call('e2e', { hosts: [], tools: ['clay'] }).result!.structuredContent
+  const one = call('e2e', { hosts: ['https://qpu.uuidna.com/api/mcp'], tools: ['clay'] }).result!.structuredContent
+  assert.equal(none.requests, 0)
+  assert.deepEqual(none.requestList, [])
+  assert.ok(one.combos > 0)
+  assert.equal(none.combos, one.combos)
+})

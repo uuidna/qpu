@@ -68,8 +68,10 @@ const executedAtEdge = (tool: string, args: Record<string, unknown>): boolean =>
 /** The hash of a result with the clock masked: ISO 8601 instants and epoch-shaped integers (seconds or milliseconds since 2020) become one token, so copies computed at different moments agree and only what the arguments determine is compared. Read as it travels (JSON), by its canonical text: one value, one hash, whatever its keys' order. */
 export const hash = (v: unknown) => uuid(canonicalText(JSON.parse(JSON.stringify(v) ?? 'null')).replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g, '<instant>').replace(/(?<![\d.])1[6-9]\d{8}(\d{3})?(?![\d.])/g, '<epoch>'))
 
-/** The combinations: every example and every dashboard cell, once per host, with the tree's own answer hashed. */
-export const createE2eRequests = (ctx: Context, hosts: readonly string[], only?: readonly string[]): E2eRequest[] => {
+/** The combinations: every example and every dashboard cell, once per host, with the tree's own answer hashed, and how many there are. With no
+ * host the combinations are counted and nothing is asked: the tree's answer is the copy a host's is compared with, so it is computed only
+ * where a host will answer (textbook_tools_listed). */
+export const createE2eRequests = (ctx: Context, hosts: readonly string[], only?: readonly string[]): E2eRequest[] & { combos: number } => {
   const tools = listTools(ctx)
   const box = new Map(tools.map((t) => [t.name, t._meta?.toolbox ?? 'none']))
   const combos = new Map<string, { tool: string; from: 'example' | 'cell'; arguments: Record<string, unknown> }>()
@@ -77,11 +79,11 @@ export const createE2eRequests = (ctx: Context, hosts: readonly string[], only?:
   for (const e of ctx.examples) add(e.tool, e.arguments, 'example')
   for (const t of tools) if (!E2E_SKIP.has(t.name) && (!only || only.includes(t.name))) { const d = ctx.call('dashboard', { tool: t.name }) as { cellList: { arguments: Record<string, unknown> }[] } | undefined; for (const c of d?.cellList ?? []) add(t.name, c.arguments, 'cell') }
   const out: E2eRequest[] = []
-  for (const [combo, c] of combos) {
+  if (hosts.length) for (const [combo, c] of combos) {
     const { local, localError } = tree(ctx)(c.tool, c.arguments)
     for (const host of hosts) out.push({ id: `${combo}@${new URL(host).host}`, combo, tool: c.tool, toolbox: box.get(c.tool)!, from: c.from, arguments: c.arguments, host: new URL(host).host, url: host, method: 'POST', accept: PROSE.quantumProcessingE2e_accept3, headers: { 'if-none-match': `"${local}"` }, body: rpcBody('tools/call', { name: c.tool, arguments: c.arguments }), local, ...(localError ? { localError } : {}) })
   }
-  return out
+  return Object.assign(out, { combos: combos.size })
 }
 /** The tree's own answer to a call, hashed: recomputed by the handler, never a caller's. */
 export const tree = (ctx: Context) => (tool: string, args: Record<string, unknown>): { local: string; localError?: string } => { const r = ctx.handle(callEnvelope(tool, args)) as { result?: { structuredContent: unknown }; error?: { message: string } }; return r.result ? { local: hash(r.result.structuredContent) } : { local: hash({ error: r.error?.message }), localError: r.error?.message } }
