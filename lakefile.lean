@@ -25,6 +25,17 @@ With it, `Names` fails on a theorem that states the formula of another and is no
 lean_lib QpuGate where
   roots := #[`Gate, `GateBaseline, `Names, `NamesBaseline, `Tex, `AuthorClaims]
 
+/-- Algebraic handles: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
+122-qubit register. Outside the `Qpu` tree, so the meaning gate does not ask SHA code for a Mathlib notion. -/
+@[default_target]
+lean_lib Handle where
+  globs := #[.submodules `Handle]
+
+/-- The `#guard` checks of `Handle`, built by default: a failing check stops `lake build`. -/
+@[default_target]
+lean_lib HandleTest where
+  roots := #[`HandleTest]
+
 lean_exe claims where
   root := `Qpu.Claims.Extract
   supportInterpreter := true
@@ -295,7 +306,7 @@ script leanfiles do
   let listed ← IO.Process.output { cmd := "git", args := #["ls-files", "*.lean"] }
   let files := (listed.stdout.splitOn "\n").filter (· != "")
   let unchecked := files.filter fun file =>
-    !(file == "lakefile.lean" || file.startsWith "lean/Qpu/" || file == "lean/Qpu.lean" || file == "lean/Gate.lean" || file == "lean/GateBaseline.lean" || file == "lean/Names.lean" || file == "lean/NamesBaseline.lean" || leanTools.contains file)
+    !(file == "lakefile.lean" || file.startsWith "lean/Qpu/" || file == "lean/Qpu.lean" || file == "lean/Gate.lean" || file == "lean/GateBaseline.lean" || file == "lean/Names.lean" || file == "lean/NamesBaseline.lean" || file.startsWith "lean/Handle/" || file == "lean/HandleTest.lean" || leanTools.contains file)
   -- `lean/` is kept as evidence: its files are named here on every run, and nothing is removed for the kernel's sake
   let evidence := unchecked.filter (·.startsWith "lean/")
   let skipped := unchecked.filter (!·.startsWith "lean/")
