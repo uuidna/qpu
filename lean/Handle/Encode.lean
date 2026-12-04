@@ -106,7 +106,8 @@ structure Ctx where
   /-- Digests already known, read and never written: a parallel task's own results go to its state. -/
   base : Memo := {}
 
-abbrev EncM := StateT (Std.HashMap Expr ByteArray) (StateT Memo (Except String))
+/-- The subterm cache, keyed by `Expr.equal`: `Expr`'s own `==` ignores binder annotations, which the digest reads. -/
+abbrev EncM := StateT (Std.HashMap ExprStructEq ByteArray) (StateT Memo (Except String))
 
 private def blockKey (n : Name) : Name := .str n "‹block›"
 
@@ -114,9 +115,9 @@ mutual
 
 /-- The digest of a term in context, memoised per subterm so shared subterms are hashed once. -/
 partial def termDigest (ctx : Ctx) (e : Expr) : EncM ByteArray := do
-  if let some d := (← get)[e]? then return d
+  if let some d := (← get)[(e : ExprStructEq)]? then return d
   let d ← termNode ctx e
-  modify (·.insert e d)
+  modify (·.insert (e : ExprStructEq) d)
   return d
 
 /-- One term node's digest, its children through `termDigest`. -/

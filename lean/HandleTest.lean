@@ -2,6 +2,7 @@ import Handle.Sha384
 import Handle.Register
 import Handle.Encode
 import Handle.Table
+import Handle.Case
 
 /-! # Handle tests
 
@@ -121,3 +122,27 @@ def forgedRows : Array Row :=
   expect ((← tableWith 7 #[``useOfUse, ``tA, ``tD]) == (← tableOf #[``useOfUse, ``tA, ``tD])) "parallel equals sequential"
   let xs := (List.range 100).toArray.map fun i => (bucketOf none i, i)
   expect ((← distribute 5 xs (· * 2)) == (List.range 100).toArray.map (· * 2)) "results come back in input order"
+
+-- One tool, many cases (D4): the axes multiply, the case handle tracks every axis
+def axesOf (s v f d o l : List String) : Axes :=
+  { select := s, view := v, format := f, direction := d, out := o, lanes := l }
+def c1 : Case := { select := "all", view := "handles", format := "json", direction := "write", out := "-", lanes := 3 }
+def r : ByteArray := Sha384.digest "selection".toUTF8
+def t : ByteArray := Sha384.digest "tool".toUTF8
+
+#guard (axesOf ["all"] ["handles", "x"] ["json", "tsv"] ["write"] ["-"] ["3"]).cases.length == 4
+#guard (axesOf ["a", "b"] ["handles"] ["json"] ["write", "check"] ["-"] ["3", "5"]).cases.length == 8
+#guard (axesOf ["all"] ["handles"] ["json"] [] ["-"] []).cases == [c1]
+#guard Case.handle c1 r t != Case.handle { c1 with format := "tsv" } r t
+#guard Case.handle c1 r t != Case.handle c1 t r
+#guard Case.handle c1 r t == Case.handle c1 r t
+#guard laneOf 0xc == 3 && laneOf 0xf == 3 && laneOf 0xa == 1 && laneOf 0xb == 2
+
+-- The subterm cache keeps binder annotations apart: `Expr`'s own `==` ignores them, the digest does not
+#eval show CoreM Unit from do
+  let nat : Expr := .const ``Nat []
+  let explicitId : Expr := .lam `x nat (.bvar 0) .default
+  let implicitId : Expr := .lam `x nat (.bvar 0) .implicit
+  let pair (a b : Expr) := mkApp2 (.const ``Prod.mk [.zero, .zero]) a b
+  let d (e : Expr) : CoreM ByteArray := do runDigest (exprDigest (← getEnv) [] e)
+  expect ((← d (pair explicitId implicitId)) != (← d (pair explicitId explicitId))) "binder annotations reach the digest"

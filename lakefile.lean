@@ -36,6 +36,11 @@ lean_lib Handle where
 lean_lib HandleTest where
   roots := #[`HandleTest]
 
+/-- `lake exe qpu [--<axis> v1,v2,…]… [--params file.json]`: the parametric handle tool (one tool, many cases). -/
+lean_exe qpu where
+  root := `Handle.Main
+  supportInterpreter := true
+
 lean_exe claims where
   root := `Qpu.Claims.Extract
   supportInterpreter := true

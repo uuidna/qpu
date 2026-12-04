@@ -91,7 +91,7 @@ def registerOfBytes (b : ByteArray) : String := register (channels (Sha384.diges
 def libraryCacheKey (mathlibRev toolchain : String) : String :=
   registerOfBytes (str mathlibRev ++ str toolchain)
 
-/-- Where library digests are kept between runs, keyed by the pinned Mathlib revision and toolchain. -/
+/-- Where library digests are kept between runs, keyed by the pinned Mathlib revision, the toolchain and the encoder. -/
 def libraryCachePath : IO System.FilePath := do
   let manifest ← IO.FS.readFile "lake-manifest.json"
   let rev := match Json.parse manifest with
@@ -102,7 +102,9 @@ def libraryCachePath : IO System.FilePath := do
       | .error _ => ""
     | .error _ => ""
   let toolchain := (← IO.FS.readFile "lean-toolchain").trimAscii.toString
-  return ".lake" / "build" / "handles" / s!"library-{libraryCacheKey rev toolchain}.tsv"
+  -- the encoder's own source joins the toolchain: a change to the encoding is a change to every digest
+  let encoder := hex (Sha384.digest (← IO.FS.readBinFile ("lean" / "Handle" / "Encode.lean")))
+  return ".lake" / "build" / "handles" / s!"library-{libraryCacheKey rev (toolchain ++ " " ++ encoder)}.tsv"
 
 private def unhex (s : String) : ByteArray :=
   let cs := s.toList.toArray
@@ -158,9 +160,14 @@ def kindOf : ConstantInfo → String
   | .thmInfo _ => "theorem" | .defnInfo _ => "definition" | .axiomInfo _ => "axiom" | .opaqueInfo _ => "opaque"
   | .quotInfo _ => "quot" | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
 
-/-- The first component of the module a declaration comes from; `none` for the module being elaborated. -/
-def moduleRoot (env : Environment) (n : Name) : Option Name :=
-  (env.getModuleIdxFor? n).map fun i => (env.header.moduleNames[i.toNat]!).getRoot
+/-- The first component of every imported module, by module index. `EnvironmentHeader.moduleNames` builds its array on
+each call, so it is read once per environment. -/
+def moduleRoots (env : Environment) : Array Name := env.header.moduleNames.map (·.getRoot)
+
+/-- The first component of the module a declaration comes from (`mods` from `moduleRoots`); `none` for the module being
+elaborated. -/
+def moduleRoot (mods : Array Name) (env : Environment) (n : Name) : Option Name :=
+  (env.getModuleIdxFor? n).map fun i => mods[i.toNat]!
 
 /-- One layer's hashing: each declaration's digest over the memo so far, and what its call added. -/
 abbrev LayerRun (m : Type → Type) := Memo → Array Name → m (Array (Except String (ByteArray × Memo)))
@@ -186,18 +193,19 @@ def tableCore {m} [Monad m] (runLayer : LayerRun m) (env : Environment) (roots :
       let ds := depsOf env n
       deps := deps.insert n ds
       stack := ds.toList ++ stack
-  -- dependency layers (Kahn), already-known digests count as done
+  -- dependency layers (Kahn) over positions, so every list grows in place; already-known digests count as done
   let mut memo := base
-  let mut pending : Std.HashMap Name Nat := {}
-  let mut dependents : Std.HashMap Name (Array Name) := {}
-  for n in order do
-    let ds := (deps.getD n #[]).filter (seen.contains ·)
-    pending := pending.insert n ds.size
-    for d in ds do dependents := dependents.insert d ((dependents.getD d #[]).push n)
-  let mut layer := order.filter (pending.getD · 0 == 0)
+  let index : Std.HashMap Name Nat := order.zipIdx.foldl (fun m (n, i) => m.insert n i) {}
+  let mut pending : Array Nat := Array.replicate order.size 0
+  let mut dependents : Array (Array Nat) := Array.replicate order.size #[]
+  for h : i in [0:order.size] do
+    let ds := (deps.getD order[i] #[]).filterMap (index[·]?)
+    pending := pending.set! i ds.size
+    for d in ds do dependents := dependents.modify d (·.push i)
+  let mut layer : Array Nat := (List.range order.size).toArray.filter (pending[·]! == 0)
   let mut done := 0
   while !layer.isEmpty do
-    let todo := layer.filter (memo[·]? |>.isNone)
+    let todo := (layer.map (order[·]!)).filter (memo[·]? |>.isNone)
     let results ← runLayer memo todo
     for (n, r) in todo.zip results do
       match r with
@@ -206,17 +214,18 @@ def tableCore {m} [Monad m] (runLayer : LayerRun m) (env : Environment) (roots :
         memo := added.fold (·.insert · ·) memo
         memo := memo.insert n d
     done := done + layer.size
-    let mut next : Array Name := #[]
-    for n in layer do
-      for t in dependents.getD n #[] do
-        let k := pending.getD t 1 - 1
-        pending := pending.insert t k
+    let mut next : Array Nat := #[]
+    for i in layer do
+      for t in dependents[i]! do
+        let k := pending[t]! - 1
+        pending := pending.set! t k
         if k == 0 then next := next.push t
     layer := next
   if done != order.size then return .error "a dependency cycle (an unsafe self-reference) was reached"
   -- rows over the selection, one per digest
-  let authored : List (Option Name) := (roots.toList.map (moduleRoot env)).eraseDups
-  let selection := order.filter (authored.contains <| moduleRoot env ·)
+  let mods := moduleRoots env
+  let authored : List (Option Name) := (roots.toList.map (moduleRoot mods env)).eraseDups
+  let selection := order.filter (authored.contains <| moduleRoot mods env ·)
   let digestHex (n : Name) : String := hex (memo.getD n .empty)
   let regOf (n : Name) : String := register (channels (memo.getD n .empty))
   let mut byDigest : Std.HashMap String Row := {}
@@ -232,7 +241,7 @@ def tableCore {m} [Monad m] (runLayer : LayerRun m) (env : Environment) (roots :
   let mut trinities : Array Trinity := #[]
   for mid in selection do
     for r in (deps.getD mid #[]).filter (inSel.contains ·) do
-      for t in (dependents.getD mid #[]).filter (inSel.contains ·) do
+      for t in ((dependents[index.getD mid 0]!).map (order[·]!)).filter (inSel.contains ·) do
         trinities := trinities.push { referrer := regOf r, middle := regOf mid, destination := regOf t }
   let key (t : Trinity) := t.referrer ++ t.middle ++ t.destination
   let records := (trinities.qsort (key · < key ·)).toList.eraseDups.toArray
