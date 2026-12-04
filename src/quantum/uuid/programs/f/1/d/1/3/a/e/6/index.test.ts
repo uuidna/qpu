@@ -6,6 +6,7 @@ import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
 import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 
 const unbypassed = WORKFLOW_RULES.find((r) => r.rule === 'unbypassed')!
 const judge = (command?: string) => unbypassed.decide({ tool: { name: 'Bash', writes: null, ...(command === undefined ? {} : { command }) } })
@@ -103,6 +104,32 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
   assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a Clay rule the compete door judges satisfied counts as met, so a problem can be verified by Clay's rules. */
+test('a Clay rule the compete door judges satisfied counts as met, so a problem can be verified by Clay\'s rules', () => {
+  const answer = (name: string, args: Record<string, unknown> = {}) => call(name, args).result?.structuredContent
+  // the door's statuses are satisfied, pending, closed and open; every Clay rule judged satisfied verifies every problem
+  const r = releaseConditions({ examples: EXAMPLES, call: (name, args = {}) => { const s = answer(name, args); return name === 'compete' ? { ...s, competitions: s.competitions.map((c: { id: string; rules: object[] }) => c.id === 'clay-millennium' ? { ...c, rules: c.rules.map((x) => ({ ...x, status: 'satisfied' })) } : c) } : s } })
+  assert.ok(r.rules.length > 0 && r.rules.every((x) => x.met), JSON.stringify(r.rules))
+  assert.ok(r.problems.every((p) => p.verified))
+  // and one rule still pending verifies none
+  const one = releaseConditions({ examples: EXAMPLES, call: (name, args = {}) => { const s = answer(name, args); return name === 'compete' ? { ...s, competitions: s.competitions.map((c: { id: string; rules: object[] }) => c.id === 'clay-millennium' ? { ...c, rules: c.rules.map((x, i) => ({ ...x, status: i === 0 ? 'pending' : 'satisfied' })) } : c) } : s } })
+  assert.ok(one.problems.every((p) => !p.verified))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a kernel theorem whose statement is the problem as its witness states it counts as proved; its negation only where Clay accepts either, and never one resting on sorry. */
+test('a kernel theorem whose statement is the problem as its witness states it counts as proved; its negation only where Clay accepts either, and never one resting on sorry', () => {
+  // each witness is em on the problem, (S) ∨ ¬S as the index prints it, so S is its right side after ¬
+  const stated = (key: string) => { const w = THEOREMS.find((t) => t.key === key)!.statement.replace(/\s+/g, ' ').trim(), s = w.slice(w.length - (w.length - 6) / 2); assert.equal(w, `(${s}) ∨ ¬${s}`); return s }
+  const theorem = (key: string, statement: string, axioms = ['propext', 'Classical.choice', 'Quot.sound']) => ({ key, module: 'Qpu.General.Millennium', hex: '', statement, tex: '', axioms, deps: [] })
+  const theorems = [...THEOREMS,
+    theorem('Millennium.poincare', stated('Millennium.poincare_stated')),
+    theorem('Millennium.not_pEqualsNP', `¬${stated('Millennium.pEqualsNP_stated')}`),
+    theorem('Millennium.not_bsd', `¬${stated('Millennium.birchSwinnertonDyer_stated')}`),
+    theorem('Millennium.navierStokes', stated('Millennium.navierStokes_stated'), ['propext', 'sorryAx'])]
+  const r = releaseConditions({ examples: EXAMPLES, call: (name, args = {}) => call(name, args).result?.structuredContent, theorems })
+  assert.deepEqual(r.problems.filter((p) => p.proved).map((p) => [p.id, p.proof]), [['p-vs-np', 'Millennium.not_pEqualsNP'], ['poincare', 'Millennium.poincare']])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every receipt carries what NIST and CERN publish, verified: the beacon pulse chained to the one before it, each cited CERN record by its own DOI with the counts the kernel states. */

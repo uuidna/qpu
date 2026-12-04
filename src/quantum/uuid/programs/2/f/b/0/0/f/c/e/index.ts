@@ -355,7 +355,11 @@ export const clayContent = (files?: Readonly<Record<string, string>>) => {
   const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
   const riemann = between(files[CLAY_SOURCES.riemann] ?? '', 'def RiemannHypothesis', '\n\n')?.replace(/\s+/g, ' ').trim() ?? ''
   const content = (id: string) => (id === 'riemann' ? riemann : CLAY_DEFS[id] ? resolve(CLAY_DEFS[id]!) : '')
-  const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)); return c ? { ...p, content: c } : p })
+  // each statement's witness, the theorem that is em on it (NAME ∨ ¬NAME): a local notation is never a theorem's printed statement, since the
+  // kernel index records the elaborated term, so the release gate reads the problem as the index states it from this witness, never by the name
+  const witnessOf = new Map<string, string>()
+  for (const line of src.split('\n')) { const m = /^theorem ([A-Za-z_]+) : ([A-Za-z]+) ∨ ¬([A-Za-z]+) := em _$/.exec(line.trim()); if (m && m[2] === m[3]) witnessOf.set(m[2]!, `Millennium.${m[1]!}`) }
+  const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)), w = CLAY_DEFS[String(p.id)] ? witnessOf.get(CLAY_DEFS[String(p.id)]!) : undefined; return { ...p, ...(c ? { content: c } : {}), ...(w ? { witness: w } : {}) } })
   const written = tablesIndex({ CLAY_PROBLEMS: rows as unknown as Record<string, unknown>[] }, TABLES as Record<string, unknown>)
   return { ...written, phase: 'scripts-clay-content' as const, contents: rows.filter((r) => typeof r.content === 'string').length }
 }

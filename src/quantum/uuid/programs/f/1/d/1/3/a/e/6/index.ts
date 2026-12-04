@@ -215,19 +215,32 @@ export const GENERATED_FILES = TABLES.GENERATED_FILES
  *  Mathlib does not state has no statement to prove yet. Verified: every one of Clay's rules met as the compete door judges them
  *  against the tree's evidence. A release waits while any of them is open. */
 const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
-const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string; content?: string; interface?: boolean }[]
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string; content?: string; interface?: boolean; witness?: string }[]
 /** A formalisation as a quantum program: addressed by its algebraic content (the statement with every name the tree chose replaced by the
  *  address of its body), witnessed by that address's fourteen witnesses, each mapped back exactly; never by its name. */
+/** The problem a witness states: the witness is em on it, (S) ∨ ¬S with whitespace collapsed, so S is the text after the last half and is
+ *  returned only when the witness is exactly that; anything else states no problem (null). */
+const problemOf = (theorems: typeof THEOREMS, witness: string): string | null => {
+  const w = theorems.find((t) => t.key === witness)?.statement.replace(/\s+/g, ' ').trim() ?? ''
+  if ((w.length - 6) % 2 !== 0 || w.length < 8) return null
+  const s = w.slice(w.length - (w.length - 6) / 2)
+  return w === `(${s}) ∨ ¬${s}` ? s : null
+}
 const formalisation = (content: string) => { const address = uuid(content), w = checkWitnesses(address); return { uuid: address, sha256: hex(sha256(utf8(content))), bytes: utf8(content).length, faces: w.faces, witnesses: w.witnesses.map((x) => x.uuid), exact: w.exact } }
-export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
+export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any; theorems?: typeof THEOREMS }) => {
+  const theorems = ctx.theorems ?? THEOREMS
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
   const clay = (ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
-  const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'met' || r.status === 'holds' }))
+  // the compete door judges a rule satisfied, pending, closed or open (judgeCompetitions): satisfied is met
+  const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'satisfied' }))
   const verified = rules.length > 0 && rules.every((r) => r.met)
   const problems = CLAY_PROBLEMS.map((p) => {
     // a problem Clay answers either way (P versus NP, Navier-Stokes) is solved by a proof of its statement or of its negation
-    const proof = p.statement === null ? undefined : THEOREMS.find((t) => (t.statement === p.statement || (p.either === true && t.statement === `¬${p.statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)))
+    // a statement written as a local notation is matched as its witness states it: the witness is em on the problem, (S) ∨ ¬S as the index
+    // prints it, so S is decided exactly from it; Riemann is Mathlib's own definition and matched by its name
+    const statement = p.statement === null ? null : p.witness ? problemOf(theorems, p.witness) : p.statement
+    const proof = statement === null ? undefined : theorems.find((t) => { const s = t.statement.replace(/\s+/g, ' ').trim(); return (s === statement || (p.either === true && s === `¬${statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)) })
     return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
   })
   const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
@@ -235,8 +248,8 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   // own source, a release needs the two sources to meet on one
   const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds), doors = verifyingDoors(), both = verifiedByBoth(doors.nist, doors.cern)
   // and every theorem the kernel's index holds verified by both NIST and CERN
-  const byBoth = new Set(both), unverified = THEOREMS.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
-  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0
+  const byBoth = new Set(both), unverified = theorems.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
+  const releasable = factored && solved && theorems.length > 0 && unverified.length === 0
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
     problems, rules, solved, verifiedByBoth: both, unverified, holds: releasable,
