@@ -5,6 +5,8 @@
 const PRIMES: number[] = []; for (let n = 2; PRIMES.length < 80; n++) if (PRIMES.every((p) => n % p)) PRIMES.push(n)
 const root = (x: bigint, k: bigint) => { let r = 1n << BigInt(Math.ceil(x.toString(2).length / Number(k))), y; while ((y = ((k - 1n) * r + x / r ** (k - 1n)) / k) < r) r = y; return r }
 const M64 = (1n << 64n) - 1n, K512 = PRIMES.map((p) => root(BigInt(p) << 192n, 3n) & M64), H512 = PRIMES.slice(0, 8).map((p) => root(BigInt(p) << 128n, 2n) & M64)
+// SHA-384's initial hash: the first 64 bits of the fractional parts of the square roots of the ninth to sixteenth primes (FIPS 180-4 §5.3.4)
+const H384 = PRIMES.slice(8, 16).map((p) => root(BigInt(p) << 128n, 2n) & M64)
 const K = Int32Array.from(K512.slice(0, 64), (x) => Number(x >> 32n)) // no cap: SHA-256's fixed 64 round constants, structural — not a read or walk cap
 const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n))
 const ENCODER = new TextEncoder()
@@ -87,10 +89,10 @@ export const hkdfExpand = (prk: Uint8Array, info: Uint8Array, length: number): U
   return out
 }
 
-/** SHA-512, pure (FIPS 180-4), in 64-bit words as BigInt: the NIST beacon's precommitment (SHA-512 of the next pulse's local random value) is verified here, nowhere else. */
+/** SHA-512 and SHA-384, pure (FIPS 180-4), in 64-bit words as BigInt: one compression from two initial hashes, SHA-384 the first 48 bytes of its own. */
 const rotr64 = (x: bigint, n: bigint): bigint => ((x >> n) | (x << (64n - n))) & M64
-export const sha512 = (message: Uint8Array): Uint8Array => {
-  const H = [...H512]
+const sha512Family = (H0: readonly bigint[], outBytes: number) => (message: Uint8Array): Uint8Array => {
+  const H = [...H0]
   const l = message.length; const padded = new Uint8Array(Math.ceil((l + 17) / 128) * 128); padded.set(message); padded[l] = 0x80
   const bits = BigInt(l) * 8n; for (let i = 0; i < 16; i += 1) padded[padded.length - 1 - i] = Number((bits >> BigInt(8 * i)) & 0xffn)
   const w = new Array<bigint>(80)
@@ -105,8 +107,12 @@ export const sha512 = (message: Uint8Array): Uint8Array => {
     }
     ;[a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i]! + v) & M64 })
   }
-  const out = new Uint8Array(64); H.forEach((v, i) => { for (let b = 0; b < 8; b += 1) out[i * 8 + b] = Number((v >> BigInt(8 * (7 - b))) & 0xffn) }); return out
+  const out = new Uint8Array(64); H.forEach((v, i) => { for (let b = 0; b < 8; b += 1) out[i * 8 + b] = Number((v >> BigInt(8 * (7 - b))) & 0xffn) }); return out.slice(0, outBytes)
 }
+/** SHA-512: the NIST beacon's precommitment (SHA-512 of the next pulse's local random value) is verified here, nowhere else. */
+export const sha512 = sha512Family(H512, 64)
+/** SHA-384, the CNSA 2.0 hash: the digest every Lean declaration's seal is (specs/seal-encoding.md). */
+export const sha384 = sha512Family(H384, 48)
 
 /** SHA-3 and SHAKE (FIPS 202), pure Keccak-f[1600] over 64-bit BigInt lanes: the sponge hash family beside SHA-2, for domains that require Keccak; KAT-verified, never a stub. */
 const KECCAK_RC: readonly bigint[] = [0x1n, 0x8082n, 0x800000000000808an, 0x8000000080008000n, 0x808bn, 0x80000001n, 0x8000000080008081n, 0x8000000000008009n, 0x8an, 0x88n, 0x80008009n, 0x8000000an, 0x8000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n, 0x8000000000008002n, 0x8000000000000080n, 0x800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x80000001n, 0x8000000080008008n]
