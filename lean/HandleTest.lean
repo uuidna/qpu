@@ -1,5 +1,6 @@
 import Handle.Sha384
 import Handle.Register
+import Handle.Encode
 
 /-! # Handle tests
 
@@ -23,3 +24,55 @@ def d := Sha384.digest "abc".toUTF8
 -- hues from the 432 key: 431 → 359.166, 432 → 0
 #guard hueMilli (ByteArray.mk #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,175]) == 359166
 #guard hueText (ByteArray.mk #[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,176]) == "0.000"
+
+-- Name-free Merkle encoding (C1): names, binder names and docstrings never enter a digest; the proof does (Option B)
+open Lean
+def runDigest (act : StateT Memo (Except String) ByteArray) : CoreM ByteArray := do
+  match act.run' {} with
+  | .ok d => pure d
+  | .error e => throwError e
+
+def digestOf (n : Name) : CoreM ByteArray := do runDigest (declDigest (← getEnv) n)
+
+def constAt (n : Name) (ls : List Level) : CoreM ByteArray := do
+  runDigest (exprDigest (← getEnv) [] (.const n ls))
+
+def bigNatLitDigest (n : Nat) : CoreM ByteArray := do runDigest (exprDigest (← getEnv) [] (.lit (.natVal n)))
+
+def strLitDigest (s : String) : CoreM ByteArray := do runDigest (exprDigest (← getEnv) [] (.lit (.strVal s)))
+
+/-- Milliseconds to digest a term of `2^depth` leaves built from `depth + 1` distinct shared nodes. -/
+def sharedTreeDigestMs (depth : Nat) : CoreM Nat := do
+  let mut e : Expr := .const ``Nat.zero []
+  for _ in [0:depth] do
+    e := mkApp2 (.const ``Nat.add []) e e
+  let start ← IO.monoMsNow
+  let _ ← runDigest (exprDigest (← getEnv) [] e)
+  return (← IO.monoMsNow) - start
+
+def expect (ok : Bool) (what : String) : CoreM Unit := unless ok do throwError s!"handle test failed: {what}"
+
+set_option linter.unusedVariables false in
+theorem tA : ∀ n : Nat, n = n := fun n => rfl
+set_option linter.unusedVariables false in
+theorem tB : ∀ k : Nat, k = k := fun k => rfl
+set_option linter.unusedVariables false in
+/-- a docstring -/ theorem tC : ∀ n : Nat, n = n := fun n => rfl
+theorem tD : ∀ n : Nat, n = n := fun n => Eq.refl n
+
+mutual
+  inductive Ev : Nat → Prop | z : Ev 0 | s {n : Nat} : Od n → Ev (n+1)
+  inductive Od : Nat → Prop | s {n : Nat} : Ev n → Od (n+1)
+end
+
+#eval show CoreM Unit from do
+  expect ((← digestOf ``tA) == (← digestOf ``tB)) "other binder names, same algebra"
+  expect ((← digestOf ``tA) == (← digestOf ``tC)) "a docstring does not enter the digest"
+  expect ((← digestOf ``tA) != (← digestOf ``tD)) "another proof term is another handle (Option B)"
+  expect ((← constAt ``List.nil [.zero]) != (← constAt ``List.nil [.succ .zero])) "level instantiation counts"
+  expect ((← digestOf ``Ev).size == 48) "a mutual block terminates"
+  expect ((← digestOf ``Ev) != (← digestOf ``Od)) "block members are told apart by position"
+  expect ((← digestOf ``Ev.s) != (← digestOf ``Od.s)) "constructors are told apart by position"
+  expect ((← bigNatLitDigest (2^70)) != (← bigNatLitDigest (2^70 + 1))) "big literals"
+  expect ((← strLitDigest "ü") != (← strLitDigest "u")) "UTF-8 literals"
+  expect ((← sharedTreeDigestMs 20) < 2000) "a 2^20 shared tree hashes in linear time"
