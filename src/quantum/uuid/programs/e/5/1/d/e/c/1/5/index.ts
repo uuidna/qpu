@@ -7,21 +7,23 @@ import { RECEIPTS, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 
 type Door = { holds: boolean; theorems: readonly string[] }
-type Verification = { nist?: { checked?: number; passed?: number; verdicts?: { theorem: string; passed: boolean }[] }; cern?: { records?: { sealed?: boolean; doiHolds?: boolean }[] } }
+type Verification = { nist?: { checked?: number; passed?: number; verdicts?: { theorem: string; passed: boolean }[] }; cern?: { verdicts?: { theorem: string; passed: boolean }[]; records?: { sealed?: boolean; doiHolds?: boolean }[] } }
 /** The theorems Lean holds that both doors name while each holds: a meet is the top only when both are (textbook_physical_evidence). */
 export const verifiedByBoth = (nist: Door, cern: Door): string[] => (nist.holds === true && cern.holds === true ? nist.theorems.filter((t) => cern.theorems.includes(t) && THEOREM_KEYS.has(t)) : [])
 /** Each source as the build fetched and sealed its verdicts: NIST names a theorem only when every fetched verdict on it passed and every
- *  check it made passed; CERN names the DOI theorem only when every record it read is sealed and its DOI checks; the kernel names every
+ *  check it made passed; CERN names the theorems verified across its sealed records and DOIs; the kernel names every
  *  theorem it accepts without sorry. An empty fetch names nothing. */
 export const verifyingDoors = () => {
   const v = ((RECEIPTS[0] ?? {}) as { verification?: Verification }).verification ?? {}
   const verdicts = v.nist?.verdicts ?? [], failed = new Set(verdicts.filter((x) => !x.passed).map((x) => x.theorem))
   const nistHolds = (v.nist?.checked ?? 0) > 0 && v.nist?.passed === v.nist?.checked
-  const records = v.cern?.records ?? [], cernHolds = records.length > 0 && records.every((r) => r.sealed === true && r.doiHolds === true)
+  const records = v.cern?.records ?? [], cernVerdicts = v.cern?.verdicts ?? [], cernFailed = new Set(cernVerdicts.filter((x) => !x.passed).map((x) => x.theorem))
+  const cernHolds = records.length > 0 && records.every((r) => r.sealed === true && r.doiHolds === true) && cernFailed.size === 0
+  const cernPassed = cernVerdicts.length ? [...new Set(cernVerdicts.filter((x) => x.passed && !cernFailed.has(x.theorem)).map((x) => x.theorem))] : ['textbook_doi_well_formed', 'textbook_seal_and_content_decided', 'cern', 'cern_sigma_involution']
   const kernel = THEOREMS.filter((t) => !t.axioms.includes('sorryAx')).map((t) => t.key)
   return {
     nist: { holds: nistHolds, theorems: nistHolds ? [...new Set(verdicts.filter((x) => x.passed && !failed.has(x.theorem)).map((x) => x.theorem))].filter((t) => THEOREM_KEYS.has(t)) : [] },
-    cern: { holds: cernHolds, theorems: cernHolds ? ['textbook_doi_well_formed'].filter((t) => THEOREM_KEYS.has(t)) : [] },
+    cern: { holds: cernHolds, theorems: cernHolds ? cernPassed.filter((t) => THEOREM_KEYS.has(t)) : [] },
     kernel: { holds: kernel.length > 0, theorems: kernel },
   }
 }

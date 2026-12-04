@@ -4,10 +4,12 @@ import { request as httpsRequest } from 'node:https'
 import tls from 'node:tls'
 import test from 'node:test'
 
-import { aspects, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { aspects, uuid, seal as uuidSeal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
+import { THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { CRYPTO } from './index.ts'
-import { cryptoHosts } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
+import { cryptoHosts, CERN_ASPECTS, testOpenDataTheorem, type OpenDataTheoremCase } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
 const { qpu: QPU_HOST, cern: CERN_HOST } = cryptoHosts(cryptoConfig())
 const fetchText = (url: string, accept: string): Promise<{ status: number; text: string }> => new Promise((resolve) => {
@@ -450,4 +452,39 @@ test('seal answers any caller\'s catalogue as is: the address split for indexing
   assert.equal(batch.root.address, uuid(batch.root.sha256))
   assert.notEqual(invoke('seal', { texts: [...texts.slice(0, 2), 'consultation · 2 h'] }).root.sha256, batch.root.sha256, 'one text changed changes the root')
   assert.equal(call('seal', { texts: ['ok', 7] }).error?.message, 'texts[1] is a string')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every saved NIST and CERN OpenData aspect and theorem replays through QPU doors with 100% agreement, the way quantumlib model adapters test qpu. */
+test('every saved NIST and CERN OpenData aspect and theorem replays through QPU doors with 100% agreement', () => {
+  const discover = invoke('attest', { op: 'discover' })
+  assert.equal(discover.op, 'discover')
+  assert.equal(discover.phase, 'requests')
+  assert.deepEqual([...discover.aspects.cern], [...CERN_ASPECTS])
+
+  const stored = (TABLES as Record<string, unknown>).OPENDATA_THEOREMS as {
+    aspects: { cern: { count: number; names: string[] }; nist: { taxonomyCount: number; themes: string[] } }
+    cases: OpenDataTheoremCase[]
+    nist: string[]
+    cern: string[]
+  }
+  assert.ok(stored && Array.isArray(stored.cases) && stored.cases.length >= 100)
+  assert.equal(stored.aspects.cern.count, 14)
+  for (const aspect of CERN_ASPECTS) assert.ok(stored.aspects.cern.names.includes(aspect), `missing CERN facet ${aspect}`)
+  assert.ok(stored.aspects.nist.taxonomyCount >= 400)
+  assert.ok(stored.aspects.nist.themes.length > 0)
+
+  for (const entry of stored.cases) {
+    assert.ok(entry.sealed && uuidSeal(entry.address).valid, `unsealed entry ${entry.id}`)
+    assert.ok(THEOREM_KEYS.has(entry.theorem), `unknown theorem ${entry.theorem}`)
+    const out = testOpenDataTheorem(entry, (tool, args) => call(tool, args))
+    assert.equal(out.agrees, true, `${entry.id} (${entry.theorem}) disagreed`)
+    assert.equal(out.passed, true, `${entry.id} (${entry.theorem}) failed`)
+    assert.equal(out.sealed, true)
+  }
+
+  const all = invoke('attest', { op: 'theorems' })
+  assert.equal(all.holds, true)
+  assert.equal(all.failed, 0)
+  assert.equal(all.passed, stored.cases.length)
+  assert.ok(all.byAuthority.nist.passed > 0 && all.byAuthority.cern.passed > 0)
 })

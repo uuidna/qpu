@@ -88,11 +88,52 @@ jobs:
             echo "::error::the next tag is $tag, but src/quantum/package.json states $version"; exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: coordinated adapter release manifest
+        if: steps.next.outputs.tag != ''
+        run: |
+          version="${{ steps.next.outputs.tag }}"
+          version="${version#v}"
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            import { planCoordinatedRelease } from './src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts';
+            const plan = planCoordinatedRelease('${version}');
+            if (plan.adapters.length !== 15) throw new Error('expected 15 adapters');
+            fs.writeFileSync(process.env.RUNNER_TEMP + '/adapters-release-manifest.json', JSON.stringify(plan, null, 2));
+            console.log('planned', plan.adapters.length, 'adapter releases at', plan.tag);
+          "
       - name: the release at main's head
         if: steps.next.outputs.tag != ''
         run: |
           jq -r .description .zenodo.json > "$RUNNER_TEMP/notes.html"
-          gh release create "${{ steps.next.outputs.tag }}" --target "$GITHUB_SHA" --title "${{ steps.next.outputs.tag }}" --notes-file "$RUNNER_TEMP/notes.html"
+          gh release create "${{ steps.next.outputs.tag }}" "$RUNNER_TEMP/adapters-release-manifest.json" --target "$GITHUB_SHA" --title "${{ steps.next.outputs.tag }}" --notes-file "$RUNNER_TEMP/notes.html"
+      - name: synchronize all 15 adapter repository releases
+        if: steps.next.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.ADAPTER_RELEASE_TOKEN || github.token }}
+        run: |
+          node --input-type=module -e "
+            import { execFileSync } from 'node:child_process';
+            import fs from 'node:fs';
+            const plan = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/adapters-release-manifest.json', 'utf8'));
+            for (const a of plan.adapters) {
+              try {
+                execFileSync('gh', ['api', 'repos/' + a.repository], { stdio: 'ignore' });
+              } catch {
+                console.log('::notice::adapter repo not yet on GitHub:', a.repository);
+                continue;
+              }
+              try {
+                execFileSync('gh', ['release', 'view', a.tag, '--repo', a.repository], { stdio: 'ignore' });
+                console.log('already released:', a.repository, a.tag);
+              } catch {
+                try {
+                  execFileSync('gh', ['release', 'create', a.tag, '--repo', a.repository, '--target', 'main', '--title', a.releaseRequest.body.name, '--notes', a.releaseRequest.body.body], { stdio: 'inherit' });
+                } catch {
+                  console.log('::warning::adapter release not created (does ADAPTER_RELEASE_TOKEN reach it?):', a.repository, a.tag);
+                }
+              }
+            }
+          "
       # the same tag on npm, with provenance: published by npm's trusted publishing (the package's trusted publisher names this repository and
       # this workflow). A package marked private, or a registry that does not trust this workflow, fails the step and says which.
       - name: the package on npm

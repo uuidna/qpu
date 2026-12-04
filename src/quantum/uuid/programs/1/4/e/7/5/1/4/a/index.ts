@@ -4,14 +4,14 @@
 import { SECRET_NAMES } from '../../../../../../../../1/f/e/f/1/5/d/d/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { defineTool, isObj, createChecks, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { defineTool, isObj, createChecks, callEnvelope, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { UNIT_MCP, CLAUDE_API, type Discovery } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
-import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { THEOREMS, KERNEL_THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { uuid, canonicalText, seal as uuidSeal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { THEOREMS, THEOREM_KEYS, KERNEL_THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { createLedger, convertAmounts, RATE_SOURCES } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { TABLES } from '../../../../../../../2/a/4/3/2/a/8/index.ts'
 import { claimNovelty } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
@@ -227,7 +227,26 @@ const FIXTURE_TEXTS: Texts = { citation: 'cff-version: 1.2.0\ntitle: QPU\nauthor
  * a rule is satisfied, pending (the author's act), closed (the window has passed) or open (a lead). Nothing is claimed won; what the rules
  * require and what the tree holds are stated, and the gap is the author's act or a lead. */
 type Rule = { rule: string; needs: string; status: 'satisfied' | 'pending' | 'closed' | 'open'; evidence: string; act?: string }
-export const COMPETITIONS = TABLES.COMPETITIONS as readonly { id: string; name: string; prize: string; rules: string; read: string; kind: 'prize' | 'funding'; entry: 'open' | 'closed' | 'rolling' | 'unknown'; note: string; /** the competitors: who else is in, as the public page measures it (never claimed) */ competitors: { source: string; read: string; measured: string; known: readonly string[] }; requires: readonly Omit<Rule, 'status' | 'evidence'>[] }[]
+export type CompetitionSpec = {
+  eu?: boolean
+  programme: string
+  frameworkProgrammeId?: string
+  fundingRate?: string
+  grantRangeEur?: readonly [number, number]
+  grantMinimumEur?: number
+  trl?: { start: string; target: string }
+  weights?: Readonly<Record<string, number>>
+  thresholds?: Readonly<Record<string, string | number>>
+  standards?: readonly string[]
+  protocols?: readonly string[]
+  deliverables?: readonly string[]
+  technicalMetrics?: readonly string[]
+  milestones?: readonly string[]
+  eligibility?: string
+  apis?: readonly { id: string; method: string; url: string; accept: string }[]
+  serverlessMcpFit?: readonly string[]
+}
+export const COMPETITIONS = TABLES.COMPETITIONS as readonly { id: string; name: string; prize: string; rules: string; read: string; kind: 'prize' | 'funding'; entry: 'open' | 'closed' | 'rolling' | 'unknown'; note: string; specs?: CompetitionSpec; /** the competitors: who else is in, as the public page measures it (never claimed) */ competitors: { source: string; read: string; measured: string; known: readonly string[] }; requires: readonly Omit<Rule, 'status' | 'evidence'>[] }[]
 /** The registry's MCPs for grants and funding (2026-10-26: grant 20, funding 20, competition 2, prize 0, hackathon 0): proposed, extended by the discover step through the lead, never called here. */
 export const FUNDING_MCPS = TABLES.FUNDING_MCPS
 /** A competition's window read from its page: "Registration opens on <date>, and closes on <date>" → open, closed or upcoming at `now`; "applications are open" → open; nothing read → unknown. Autonomy: the entry state is measured from the page on every run, never hand-set. */
@@ -257,6 +276,279 @@ export const prize = (prose: string): { value: number; currency: string; basis: 
   const per = /per (?:problem|milestone|pinnacle)[^.]*?\b(seven|six|five|four|three|two|\d+)\b/i.exec(prose)
   if (per) { const k = ({ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 } as Record<string, number>)[per[1]!.toLowerCase()] ?? (parseInt(per[1]!) || 1); return { value: value * k, currency, basis: 'per-problem', says: `${m[0]} per problem × ${k}` } }
   return { value, currency, basis: /\bfund\b/i.test(prose) ? 'fund' : 'purse', says: m[0] }
+}
+
+const EU_TECH_THEOREMS: Readonly<Record<string, readonly string[]>> = {
+  'nlnet-ngi-zero-open-calls': ['textbook_artifacts_verified', 'textbook_sha256_is_64', 'textbook_xor_involution'],
+  'sovereign-tech-fund': ['textbook_uuid_core', 'textbook_sha256_is_64', 'textbook_sigma_involution'],
+  'horizon-eic-pathfinder-quantum': ['Coupler.willow', 'Supremacy.willow_rcs', 'textbook_echo_qubits_within_willow', 'cern_sigma_involution'],
+  'horizon-eic-transition': ['textbook_patent_dates_ordered', 'textbook_e2e_combos', 'textbook_patent_apis_partition'],
+  'eurohpc-quantum-hybrid': ['textbook_echo_qubits_within_willow', 'textbook_e2e_combos', 'textbook_shards_cover'],
+  'digital-europe-euroqci-pqc': ['textbook_pqc_standards_three', 'textbook_leaks_redacted', 'textbook_sha3_fips_202', 'textbook_sha256_fips_180_4'],
+}
+
+/** Exact EU-funded programme technical specification evaluator via serverless MCP theorem checks (pure, zero shell). */
+export const evaluateEuSpecs = (licence: string) => {
+  const osiFree = /^(?:MIT|Apache-2\.0|GPL-|LGPL-|AGPL-|BSD-|MPL-2\.0)/i.test(licence)
+  const cases = COMPETITIONS.filter((c) => c.specs?.eu === true).map((c) => {
+    const reqs = EU_TECH_THEOREMS[c.id] ?? ['textbook_uuid_core']
+    const technicalChecks = reqs.map((key) => ({ theorem: key, verified: THEOREM_KEYS.has(key) }))
+    const blockers = c.requires.filter((r) => /^FLAG:/.test(r.needs)).map((r) => r.needs)
+    const licenceOk = !c.specs?.standards?.some((s) => /OSI\/FSF/i.test(s)) || osiFree
+    return {
+      id: c.id,
+      name: c.name,
+      entry: c.entry,
+      specs: c.specs!,
+      technicalChecks,
+      technicalPassed: technicalChecks.every((t) => t.verified),
+      licenceCompliant: licenceOk,
+      blockers,
+      enterableNow: c.entry !== 'closed' && blockers.length === 0 && licenceOk,
+      mcpTools: c.specs?.serverlessMcpFit ?? [],
+    }
+  })
+  return {
+    phase: 'eu-specs' as const,
+    serverlessMcp: true as const,
+    endpoint: '/api/mcp',
+    zeroFs: true as const,
+    zeroShell: true as const,
+    workflow: ['plan', 'research', 'develop', 'verify'] as const,
+    count: cases.length,
+    technicalReady: cases.filter((c) => c.technicalPassed).length,
+    licenceCompliant: cases.filter((c) => c.licenceCompliant).length,
+    blockers: cases.reduce((n, c) => n + c.blockers.length, 0),
+    cases,
+    theorem: 'textbook_clay_conditions' as const,
+  }
+}
+
+const SEDIA_QUERY = {
+  bool: {
+    must: [
+      { terms: { type: ['1', '2'] } },
+      { terms: { status: ['31094501', '31094502'] } },
+      { terms: { frameworkProgramme: ['43108390', '43152860'] } },
+    ],
+  },
+} as const
+const SEDIA_STATUS: Readonly<Record<string, 'open' | 'upcoming' | 'closed'>> = { '31094501': 'open', '31094502': 'upcoming', '31094503': 'closed' }
+
+/** Plan zero-shell EU funding deep research across SEDIA, CORDIS, NLnet, STF, EIC, EuroHPC and EuroQCI. */
+export const planEuResearch = (id?: string) => {
+  const eu = evaluateEuSpecs(LICENSE.spdx)
+  const cases = id ? eu.cases.filter((c) => c.id === id) : eu.cases
+  const seen = new Map<string, { id: string; method: string; url: string; accept: string; formFields?: Record<string, unknown> }>()
+  for (const c of cases) {
+    for (const api of c.specs.apis ?? []) {
+      if (seen.has(api.id)) continue
+      seen.set(api.id, api.id === 'eu-sedia-quantum'
+        ? { ...api, formFields: { query: SEDIA_QUERY, languages: ['en'], sort: { field: 'startDate', order: 'DESC' } } }
+        : api)
+    }
+  }
+  const requests = [...seen.values()]
+  return {
+    op: 'plan' as const,
+    phase: 'eu-plan' as const,
+    serverlessMcp: true as const,
+    endpoint: '/api/mcp',
+    zeroFs: true as const,
+    zeroShell: true as const,
+    fetched: false as const,
+    requests,
+    cases,
+    workflow: ['plan', 'research', 'develop', 'verify'] as const,
+    says: `${requests.length} EU requests`,
+  }
+}
+
+/** Parse live EU SEDIA/CORDIS/portal answers into sealed calls, funded projects, and case dossiers. */
+export const readEuResearch = (answers: readonly { id: string; status?: number; text: string }[], id?: string) => {
+  const eu = evaluateEuSpecs(LICENSE.spdx)
+  const cases = id ? eu.cases.filter((c) => c.id === id) : eu.cases
+  const byId = new Map(answers.map((a) => [a.id, a]))
+  const calls: { identifier: string; reference: string; title: string; status: string; deadline: string | null; frameworkProgramme: string[]; url: string; address: string; sealed: boolean }[] = []
+  const sediaAns = byId.get('eu-sedia-quantum')
+  let sediaTotal = 0
+  if (sediaAns && typeof sediaAns.text === 'string') {
+    try {
+      const j = JSON.parse(sediaAns.text) as { totalResults?: number; results?: { reference?: string; url?: string; metadata?: { identifier?: string[]; title?: string[]; status?: string[]; deadlineDate?: string[]; frameworkProgramme?: string[] } }[] }
+      sediaTotal = typeof j.totalResults === 'number' ? j.totalResults : 0
+      for (const r of j.results ?? []) {
+        const m = r.metadata ?? {}
+        const identifier = m.identifier?.[0] ?? r.reference ?? ''
+        const title = m.title?.[0] ?? ''
+        const statusCode = m.status?.[0] ?? ''
+        const address = uuid(canonicalText({ authority: 'eu-sedia', identifier, reference: r.reference ?? '' }))
+        calls.push({ identifier, reference: r.reference ?? '', title, status: SEDIA_STATUS[statusCode] ?? statusCode, deadline: m.deadlineDate?.[0] ?? null, frameworkProgramme: m.frameworkProgramme ?? [], url: r.url ?? '', address, sealed: uuidSeal(address).valid })
+      }
+    } catch { sediaTotal = 0 }
+  }
+  const projects: { id: string; acronym: string; title: string; rcn: string; source: string; address: string; sealed: boolean }[] = []
+  let cordisTotal = 0
+  for (const cid of ['eu-cordis-quantum', 'eu-cordis-ngi'] as const) {
+    const cAns = byId.get(cid)
+    if (!cAns || typeof cAns.text !== 'string') continue
+    try {
+      const j = JSON.parse(cAns.text) as { content?: { header?: { total?: number }; hits?: { source?: { id?: string; acronym?: string; title?: string; rcn?: string } }[] } }
+      cordisTotal += typeof j.content?.header?.total === 'number' ? j.content.header.total : 0
+      for (const h of j.content?.hits ?? []) {
+        const src = h.source
+        if (!src) continue
+        const address = uuid(canonicalText({ authority: 'eu-cordis', id: src.id ?? '', rcn: src.rcn ?? '' }))
+        projects.push({ id: String(src.id ?? ''), acronym: String(src.acronym ?? ''), title: String(src.title ?? ''), rcn: String(src.rcn ?? ''), source: cid, address, sealed: uuidSeal(address).valid })
+      }
+    } catch { /* ignore unreadable cordis feed */ }
+  }
+  const portals = answers.map((a) => ({ id: a.id, ok: a.status === 200 || (typeof a.text === 'string' && a.text.length > 0), bytes: utf8(String(a.text ?? '')).length, sha256: hex(sha256(utf8(String(a.text ?? '')))) }))
+  const pageBound = sediaTotal >= calls.length && cordisTotal >= 0
+  const allSealed = calls.every((c) => c.sealed) && projects.every((p) => p.sealed)
+  const verdicts = [
+    { theorem: 'textbook_total_at_least_page', passed: pageBound },
+    { theorem: 'textbook_seal_and_content_decided', passed: allSealed },
+    { theorem: 'textbook_clay_conditions', passed: cases.length > 0 && cases.every((c) => c.technicalPassed) },
+  ]
+  const address = uuid(canonicalText({ phase: 'eu-research', calls: calls.map((c) => c.address), projects: projects.map((p) => p.address), portals: portals.map((p) => p.sha256) }))
+  return {
+    op: 'research' as const,
+    phase: 'eu-research' as const,
+    serverlessMcp: true as const,
+    endpoint: '/api/mcp',
+    zeroFs: true as const,
+    zeroShell: true as const,
+    fetched: false as const,
+    sourcesRead: portals.length,
+    sediaTotal,
+    cordisTotal,
+    calls,
+    projects,
+    portals,
+    verdicts,
+    cases: cases.map((c) => ({ id: c.id, apiIds: (c.specs.apis ?? []).map((a) => a.id), readCount: (c.specs.apis ?? []).filter((a) => byId.has(a.id)).length })),
+    theorems: ['textbook_total_at_least_page', 'textbook_seal_and_content_decided', 'textbook_clay_conditions'] as const,
+    holds: portals.length > 0 && verdicts.every((v) => v.passed) && uuidSeal(address).valid,
+    address,
+    sealed: uuidSeal(address).valid,
+    says: `${calls.length} calls, ${projects.length} projects`,
+  }
+}
+
+const EU_PATENT_FIXTURE = ")]}'\n" + JSON.stringify({ results: { total_num_results: 1, cluster: [{ result: [{ patent: { publication_number: 'US12242926B2', title: 'Quantum system <b>controller</b>', priority_date: '2021-08-19', filing_date: '2024-02-12', grant_date: '2025-03-04', publication_date: '2025-03-04', inventor: 'Ciaran Ryan-Anderson', assignee: 'Quantinuum Llc' } }] }] } })
+type CallFn = (name: string, args: Record<string, unknown>) => { error?: unknown; result?: { isError?: boolean; structuredContent?: Record<string, unknown> } }
+
+/** Synthesize serverless in-memory deliverables per EU case via standardised QPU MCP doors (zero disk writes). */
+export const developEuArtifacts = (callDoor: CallFn, opts: { id?: string; licence?: string; text?: string } = {}) => {
+  const licence = opts.licence ?? LICENSE.spdx
+  const eu = evaluateEuSpecs(licence)
+  const cases = opts.id ? eu.cases.filter((c) => c.id === opts.id) : eu.cases
+  const reuseToml = ['version = 1', '', '[[annotations]]', 'path = "**"', 'SPDX-FileCopyrightText = "Tsvetan Rouschev"', `SPDX-License-Identifier = "${licence}"`, ''].join('\n')
+  const spdxSbom = { spdxVersion: 'SPDX-2.3', dataLicense: licence, name: '@uuidna/qpu', packages: [{ name: '@uuidna/qpu', licenseDeclared: licence, originator: LICENSE.author }] }
+  const qkd014 = { api: 'ETSI GS QKD 014', endpoints: ['/api/v1/keys/{slave_SAE_ID}/status', '/api/v1/keys/{slave_SAE_ID}/enc_keys', '/api/v1/keys/{master_SAE_ID}/dec_keys'], keySizeBits: 256, pqcHybrid: ['ML-KEM-768', 'ML-DSA-65', 'SLH-DSA-SHA2-128s'] }
+  const runCheck = (tool: string, args: Record<string, unknown>) => {
+    const r = callDoor(tool, args)
+    const s = r.result?.structuredContent ?? {}
+    return { tool, passed: !r.error && !r.result?.isError && Object.keys(s).length > 0, address: typeof s.address === 'string' ? s.address : null }
+  }
+  const built = cases.map((c) => {
+    const steps: { tool: string; passed: boolean; address: string | null }[] = []
+    let artifact: Record<string, unknown> = {}
+    if (c.id === 'nlnet-ngi-zero-open-calls') {
+      steps.push(runCheck('seal', { text: reuseToml }), runCheck('legal', { texts: FIXTURE_TEXTS, answers: [] }), runCheck('attest', { op: 'plan' }))
+      artifact = { kind: 'reuse-3.3', reuseToml, osiCompliant: c.licenceCompliant, specs: c.specs.protocols ?? [] }
+    } else if (c.id === 'sovereign-tech-fund') {
+      steps.push(runCheck('seal', { text: JSON.stringify(spdxSbom), fips180: true }), runCheck('repository', { stable: {}, files: { 'REUSE.toml': reuseToml } }), runCheck('textbook', { theorem: 'textbook_uuid_core' }))
+      artifact = { kind: 'spdx-sbom', sbom: spdxSbom, osiCompliant: c.licenceCompliant }
+    } else if (c.id === 'horizon-eic-pathfinder-quantum') {
+      steps.push(runCheck('processor', { name: 'Willow' }), runCheck('algorithm', { name: 'shor', N: 15, a: 7, order: 4 }), runCheck('circuit', { operations: [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }] }), runCheck('metrics', {}))
+      artifact = { kind: 'eic-pathfinder-poc', weights: c.specs.weights ?? {}, thresholds: c.specs.thresholds ?? {} }
+    } else if (c.id === 'horizon-eic-transition') {
+      steps.push(runCheck('patents', { op: 'plan', query: 'quantum error correction', count: 5 }), runCheck('patents', { op: 'read', answers: [{ id: 'patents:google:quantum', query: 'quantum', text: EU_PATENT_FIXTURE }] }), runCheck('textbook', { theorem: 'textbook_patent_dates_ordered' }))
+      artifact = { kind: 'eic-transition-fto', thresholds: c.specs.thresholds ?? {} }
+    } else if (c.id === 'eurohpc-quantum-hybrid') {
+      steps.push(runCheck('circuit', { engine: { processor: 'Willow', program: { operations: [{ gate: 'H', qubits: [{ kind: 'grid', row: 0, col: 6 }] }] } } }), runCheck('software', {}), runCheck('processor', { name: 'Willow' }), runCheck('metrics', {}))
+      artifact = { kind: 'eurohpc-openqasm3', protocols: c.specs.protocols ?? [] }
+    } else {
+      steps.push(runCheck('seal', { kem: true }), runCheck('seal', { text: JSON.stringify(qkd014), sign: { algorithm: 'ML-DSA-65', seed: '07'.repeat(32) } }), runCheck('seal', { text: 'eu-euroqci', slh: true }), runCheck('fold', { proven: true }))
+      artifact = { kind: 'euroqci-pqc', qkd014, protocols: c.specs.protocols ?? [] }
+    }
+    const address = uuid(canonicalText({ id: c.id, licence, steps, artifact }))
+    return { id: c.id, passed: steps.every((s) => s.passed) && uuidSeal(address).valid, steps, artifact, address, sealed: uuidSeal(address).valid }
+  })
+  const address = uuid(canonicalText(built.map((b) => b.address)))
+  return {
+    op: 'develop' as const,
+    phase: 'eu-develop' as const,
+    serverlessMcp: true as const,
+    endpoint: '/api/mcp',
+    zeroFs: true as const,
+    zeroShell: true as const,
+    count: built.length,
+    passed: built.filter((b) => b.passed).length,
+    holds: built.length > 0 && built.every((b) => b.passed) && uuidSeal(address).valid,
+    cases: built,
+    address,
+    sealed: uuidSeal(address).valid,
+    says: `${built.filter((b) => b.passed).length}/${built.length} EU built`,
+  }
+}
+
+/** Verify all EU-funded cases via standardised serverless MCP tool calls and Lean kernel theorems. */
+export const verifyEuMcp = (callDoor: CallFn, opts: { id?: string; licence?: string; answers?: readonly { id: string; status?: number; text: string }[] } = {}) => {
+  const eu = evaluateEuSpecs(opts.licence ?? LICENSE.spdx)
+  const selected = opts.id ? eu.cases.filter((c) => c.id === opts.id) : eu.cases
+  const dev = developEuArtifacts(callDoor, opts)
+  const devMap = new Map(dev.cases.map((d) => [d.id, d]))
+  const research = Array.isArray(opts.answers) ? readEuResearch(opts.answers, opts.id) : null
+  const rows = selected.map((c) => {
+    const theoremChecks = c.technicalChecks.map((tc) => {
+      const r = callDoor('textbook', { theorem: tc.theorem })
+      const sc = r.result?.structuredContent as { accepted?: boolean; theorem?: string } | undefined
+      return { theorem: tc.theorem, passed: !r.error && !r.result?.isError && sc?.accepted === true && sc?.theorem === tc.theorem }
+    })
+    const devRow = devMap.get(c.id)!
+    const mcpChecks = devRow.steps
+    const passed = theoremChecks.every((t) => t.passed) && devRow.passed && (!research || research.holds)
+    const address = uuid(canonicalText({ id: c.id, theoremChecks, mcpChecks, passed }))
+    return {
+      id: c.id,
+      name: c.name,
+      programme: c.specs.programme,
+      trl: c.specs.trl,
+      theoremChecks,
+      mcpChecks,
+      passed,
+      licenceCompliant: c.licenceCompliant,
+      blockers: c.blockers,
+      address,
+      sealed: uuidSeal(address).valid,
+    }
+  })
+  const passed = rows.filter((r) => r.passed).length
+  const failed = rows.length - passed
+  const checksTotal = rows.reduce((n, r) => n + r.theoremChecks.length + r.mcpChecks.length, 0)
+  const checksPassed = rows.reduce((n, r) => n + r.theoremChecks.filter((t) => t.passed).length + r.mcpChecks.filter((m) => m.passed).length, 0)
+  const address = uuid(canonicalText(rows.map((r) => r.address)))
+  return {
+    op: 'verify' as const,
+    phase: 'eu-verify' as const,
+    serverlessMcp: true as const,
+    endpoint: '/api/mcp',
+    zeroFs: true as const,
+    zeroShell: true as const,
+    count: rows.length,
+    passed,
+    failed,
+    holds: rows.length > 0 && failed === 0 && uuidSeal(address).valid,
+    checksTotal,
+    checksPassed,
+    research,
+    cases: rows,
+    address,
+    sealed: uuidSeal(address).valid,
+    says: `${passed}/${rows.length} EU verified`,
+  }
 }
 
 const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: number; licence: string; published: boolean; pushed: boolean; conduct?: boolean; acceptance?: ReturnType<typeof countMentions> | null }, pages: Record<string, string> = {}, now = 0) => {
@@ -291,14 +583,25 @@ const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: 
   })
   const neighbours = competeProgramNeighbours('a1b2c3d4')
   const products = sealProgramProducts('a1b2c3d4')
-  return { precedence: PRECEDENCE, acceptance: evidence.acceptance ?? null, news: { apis: NEWS_APIS.length, open: NEWS_APIS.filter((a) => a.open).length, keyed: NEWS_APIS.filter((a) => !a.open).map((a) => ({ id: a.id, key: a.key })) }, prizeTotals: (() => { const w = judged.map((j) => j.prizeValue).filter((x) => x.basis === 'purse' || x.basis === 'fund' || x.basis === 'per-problem'); const byCurrency = w.reduce((a2, x) => ({ ...a2, [x.currency]: (a2[x.currency] ?? 0) + x.value }), {} as Record<string, number>); return { winnable: w.length, byCurrency, basis: judged.reduce((a2, j) => ({ ...a2, [j.prizeValue.basis]: (a2[j.prizeValue.basis] ?? 0) + 1 }), {} as Record<string, number>), rateSources: RATE_SOURCES.length, convert: (rates: Record<string, { rate: number }>) => convertAmounts(byCurrency.usd ?? 0, rates), theorem: 'textbook_prizes_computable', says: Object.entries(byCurrency).map(([k, v]) => k + ' ' + v.toLocaleString('en-US')).join(', ') + ' across ' + w.length + PROSE.quantumProcessingToolboxesLegal_s87 } })(), competitions: judged, neighbours: { law: neighbours.law, handle: neighbours.handle, competitions: neighbours.competitions, holding: neighbours.holding, reflect: neighbours.reflect.holds, combinations: products.combinations, productsHold: products.holds, holds: neighbours.holds && products.holds, says: neighbours.says }, know: { competitors: judged.reduce((n, c) => n + c.know.competitors, 0), theorems: new Set(judged.flatMap((c) => c.know.theorems)).size, both: judged.filter((c) => c.know.both).map((c) => c.id), says: PROSE.quantumProcessingToolboxesLegal_says88 }, prizes: judged.filter((c) => c.kind === 'prize').length, funding: judged.filter((c) => c.kind === 'funding').length, enterable: judged.filter((c) => c.enterable).map((c) => c.id), ready: judged.filter((c) => c.ready).map((c) => c.id), says: PROSE.quantumProcessingToolboxesLegal_says89, closed: judged.filter((c) => c.entry === 'closed').map((c) => c.id), relatedMcps: FUNDING_MCPS, honest: PROSE.quantumProcessingToolboxesLegal_honest90, internalCompetition: PROSE.quantumProcessingToolboxesLegal_internalCompetition91 }
+  const eu = evaluateEuSpecs(evidence.licence)
+  return { precedence: PRECEDENCE, acceptance: evidence.acceptance ?? null, news: { apis: NEWS_APIS.length, open: NEWS_APIS.filter((a) => a.open).length, keyed: NEWS_APIS.filter((a) => !a.open).map((a) => ({ id: a.id, key: a.key })) }, eu: { count: eu.count, technicalReady: eu.technicalReady, blockers: eu.blockers, serverlessMcp: eu.serverlessMcp }, prizeTotals: (() => { const w = judged.map((j) => j.prizeValue).filter((x) => x.basis === 'purse' || x.basis === 'fund' || x.basis === 'per-problem'); const byCurrency = w.reduce((a2, x) => ({ ...a2, [x.currency]: (a2[x.currency] ?? 0) + x.value }), {} as Record<string, number>); return { winnable: w.length, byCurrency, basis: judged.reduce((a2, j) => ({ ...a2, [j.prizeValue.basis]: (a2[j.prizeValue.basis] ?? 0) + 1 }), {} as Record<string, number>), rateSources: RATE_SOURCES.length, convert: (rates: Record<string, { rate: number }>) => convertAmounts(byCurrency.usd ?? 0, rates), theorem: 'textbook_prizes_computable', says: Object.entries(byCurrency).map(([k, v]) => k + ' ' + v.toLocaleString('en-US')).join(', ') + ' across ' + w.length + PROSE.quantumProcessingToolboxesLegal_s87 } })(), competitions: judged, neighbours: { law: neighbours.law, handle: neighbours.handle, competitions: neighbours.competitions, holding: neighbours.holding, reflect: neighbours.reflect.holds, combinations: products.combinations, productsHold: products.holds, holds: neighbours.holds && products.holds, says: neighbours.says }, know: { competitors: judged.reduce((n, c) => n + c.know.competitors, 0), theorems: new Set(judged.flatMap((c) => c.know.theorems)).size, both: judged.filter((c) => c.know.both).map((c) => c.id), says: PROSE.quantumProcessingToolboxesLegal_says88 }, prizes: judged.filter((c) => c.kind === 'prize').length, funding: judged.filter((c) => c.kind === 'funding').length, enterable: judged.filter((c) => c.enterable).map((c) => c.id), ready: judged.filter((c) => c.ready).map((c) => c.id), says: PROSE.quantumProcessingToolboxesLegal_says89, closed: judged.filter((c) => c.entry === 'closed').map((c) => c.id), relatedMcps: FUNDING_MCPS, honest: PROSE.quantumProcessingToolboxesLegal_honest90, internalCompetition: PROSE.quantumProcessingToolboxesLegal_internalCompetition91 }
 }
 
 const compete = defineTool('legal', {
   name: 'compete',
   description: PROSE.quantumProcessingToolboxesLegal_description92,
-  inputSchema: { type: 'object', properties: { conduct: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description93 }, claim: { description: PROSE.quantumProcessingToolboxesLegal_description94 }, news: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description95 }, mentions: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesLegal_description96 }, pages: { type: 'object', description: PROSE.quantumProcessingToolboxesLegal_description97 }, now: { type: 'number', description: PROSE.quantumProcessingToolboxesLegal_description98 }, published: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description99 }, pushed: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description100 }, hosts: { type: 'integer' } } },
+  inputSchema: { type: 'object', properties: { eu: { anyOf: [{ type: 'boolean' }, { type: 'object', properties: { op: { type: 'string', enum: ['specs', 'plan', 'research', 'develop', 'verify'] }, id: { type: 'string' }, licence: { type: 'string' }, answers: { type: 'array', items: { type: 'object' } } } }], description: 'EU specs or workflow' }, conduct: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description93 }, claim: { description: PROSE.quantumProcessingToolboxesLegal_description94 }, news: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description95 }, mentions: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesLegal_description96 }, pages: { type: 'object', description: PROSE.quantumProcessingToolboxesLegal_description97 }, now: { type: 'number', description: PROSE.quantumProcessingToolboxesLegal_description98 }, published: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description99 }, pushed: { type: 'boolean', description: PROSE.quantumProcessingToolboxesLegal_description100 }, hosts: { type: 'integer' } } },
   run: (args, ctx) => {
+    if (args.eu === true) return evaluateEuSpecs(LICENSE.spdx) as never
+    if (isObj(args.eu)) {
+      const e = args.eu as { op?: string; id?: string; licence?: string; text?: string; answers?: { id: string; status?: number; text: string }[] }
+      const callDoor: CallFn = (name, a) => ctx.handle(callEnvelope(name, a))
+      if (e.op === 'plan') return planEuResearch(e.id) as never
+      if (e.op === 'research') return readEuResearch(Array.isArray(e.answers) ? e.answers : [], e.id) as never
+      if (e.op === 'develop') return developEuArtifacts(callDoor, { id: e.id, licence: e.licence, text: e.text }) as never
+      if (e.op === 'verify') return verifyEuMcp(callDoor, { id: e.id, licence: e.licence, answers: e.answers }) as never
+      return evaluateEuSpecs(e.licence ?? LICENSE.spdx) as never
+    }
     if (isObj(args.claim)) return claimNovelty(args.claim)
     if (args.claim) { const requests = createNewsRequests(); return { op: 'claim' as const, orcid: LICENSE.orcid, precedence: PRECEDENCE.map((p) => ({ doi: p.doi, title: p.title, year: p.year, orcid: LICENSE.orcid })), newsRequests: requests.length, release: { via: 'github-actions', article: PROSE.quantumProcessingToolboxesLegal_article101, workflow: 'publish' }, says: PROSE.quantumProcessingToolboxesLegal_says102 } }
     if (args.news) { const requests = createNewsRequests(); return { op: 'news' as const, apis: NEWS_APIS, open: NEWS_APIS.filter((a) => a.open).map((a) => a.id), keyed: NEWS_APIS.filter((a) => !a.open).map((a) => ({ id: a.id, key: a.key })), records: PRECEDENCE.length, requests: requests.length, requestList: requests, says: PROSE.quantumProcessingToolboxesLegal_says103 } }
@@ -380,6 +683,8 @@ export const LEGAL: Toolbox = {
     { id: 'compete-news-plan', tool: 'compete', theorem: 'textbook_news_adapters', arguments: { news: true }, shows: PROSE.quantumProcessingToolboxesLegal_shows114, expect: (s) => (s.op === 'news' && s.apis.length === NEWS_APIS.length && s.open.length + s.keyed.length === s.apis.length && s.open.length === NEWS_APIS.filter((a) => a.open).length && s.requests === s.open.length * s.records && s.requestList.every((r: { url: string }) => r.url.startsWith('https://')) ? null : JSON.stringify({ apis: s.apis.length, requests: s.requests })) },
     { id: 'compete-mentions', tool: 'compete', theorem: 'textbook_mentions_by_source', arguments: { mentions: [{ id: 'hn-algolia:10.5281/zenodo.21781602', status: 200, text: '{"nbHits":3}' }, { id: 'crossref-events:10.5281/zenodo.23156998', status: 200, text: '{"message":{"total-results":2}}' }, { id: 'gdelt:10.5281/zenodo.22700098', status: 503, text: '' }] }, shows: PROSE.quantumProcessingToolboxesLegal_shows115, expect: (s) => (s.acceptance.total === 5 && s.acceptance.reachable === 2 && s.acceptance.of === 3 && s.acceptance.byRecord['10.5281/zenodo.21781602'] === 3 && s.competitions.find((c: { id: string }) => c.id === 'clay-millennium').rules.some((r: { rule: string; evidence: string }) => /general acceptance/.test(r.rule) && /5 mentions/.test(r.evidence)) ? null : JSON.stringify(s.acceptance)) },
     { id: 'compete-rules', tool: 'compete', theorem: 'textbook_clay_conditions', arguments: {}, shows: PROSE.quantumProcessingToolboxesLegal_shows116, expect: (s) => (s.competitions.length > 0 && s.closed.includes('xprize-quantum-applications') && s.competitions[0].rules[0].status === 'open' && s.enterable.every((id: string) => s.competitions.find((c: { id: string }) => c.id === id).rules.every((r: { needs?: string }) => !/^FLAG:/.test(r.needs ?? ''))) && s.closed.includes('gemini-xprize-hackathon') && s.ready.length === 0 && s.know.competitors > 0 && s.know.theorems > 0 && s.competitions.every((c: { competitors: { source: string } }) => c.competitors.source.startsWith('https://')) ? null : JSON.stringify(s.competitions.map((c: { id: string; satisfied: string; enterable: boolean }) => [c.id, c.satisfied, c.enterable]))) },
+    { id: 'compete-eu-specs', tool: 'compete', theorem: 'textbook_clay_conditions', arguments: { eu: true }, shows: 'EU serverless specs', expect: (s) => (s.serverlessMcp === true && s.count === 6 && s.technicalReady === 6 && s.zeroFs === true && s.zeroShell === true ? null : JSON.stringify({ count: s.count, ready: s.technicalReady })) },
+    { id: 'compete-eu-verify', tool: 'compete', theorem: 'textbook_clay_conditions', arguments: { eu: { op: 'verify' } }, shows: 'EU serverless MCP pipeline', expect: (s) => (s.serverlessMcp === true && s.holds === true && s.count === 6 && s.passed === 6 && s.failed === 0 && s.sealed === true ? null : JSON.stringify({ holds: s.holds, passed: s.passed, failed: s.failed })) },
     { id: 'legal-audit-offline', tool: 'legal', theorem: 'textbook_uuid_is_36', arguments: { texts: FIXTURE_TEXTS, answers: [] }, shows: PROSE.quantumProcessingToolboxesLegal_shows117, expect: (s) => (s.phase === 'audit' && typeof s.id === 'string' && s.id.length === 36 && s.sha256.length === 64 && s.inputs.texts.worker?.length === 64 && s.securityPassed === s.securityTotal ? null : `${s.phase} ${s.id} ${s.securityPassed}/${s.securityTotal}`) },
     { id: 'legal-court', tool: 'legal', theorem: 'textbook_cheap_gates', arguments: { court: { gate: 'DELETE /docket/70a13419-52d5-8e4c-9f1b-3c0d2e1f4a5b', status: 409, evidence: { refs: 2 }, tenant: 'psg' } }, shows: PROSE.quantumProcessingToolboxesLegal_shows118, expect: (s) => (s.rule === 'links' && s.theorem === 'textbook_licence_chain' && /^[0-9a-f-]{36}$/.test(s.case) && s.via.file.tool === 'legal' && s.via.appeal.tool === 'match' && s.tenant === 'psg' && s.theorems.includes('textbook_cheap_gates') ? null : JSON.stringify(s)) },
     { id: 'legal-court-rules', tool: 'legal', theorem: 'textbook_cheap_gates', arguments: { court: true }, shows: PROSE.quantumProcessingToolboxesLegal_shows119, expect: (s) => (s.count === TABLES.COURT_RULES.length && s.rules.every((r: { theorem: string; remedy: string }) => r.theorem.startsWith('textbook_') && r.remedy.length > 0) ? null : String(s.count)) },
@@ -430,6 +735,9 @@ export const LEGAL: Toolbox = {
       const measured = judgeCompetitions({ theorems: 12, kernel: 1000, hosts: 3, licence: 'CC-BY-NC-ND-4.0', published: false, pushed: false }, { 'xprize-quantum-applications': PROSE.quantumProcessingToolboxesLegal_s137 }, Date.parse('2027-02-01'))
       check('legal:window-measured-from-the-page', getEntryWindow('Applications are currently closed.', 1).entry === 'closed' && win.entry === 'open' && win.opens === '2026-01-14' && after.entry === 'closed' && getEntryWindow('', 1).entry === 'unknown' && measured.competitions.find((c) => c.id === 'xprize-quantum-applications')!.entry === 'open' && measured.enterable.includes('xprize-quantum-applications'), PROSE.quantumProcessingToolboxesLegal_s138)
       check('legal:compete-judges-never-claims', comp.ready.length === 0 && comp.enterable.length > 0 && comp.competitions.every((c) => !c.enterable || (c.entry !== 'closed' && c.rules.every((r) => !/^FLAG:/.test(r.needs ?? '')))) && !comp.enterable.includes('vercel-oss-program') && !comp.enterable.includes('gemini-xprize-hackathon') && comp.competitions.every((c) => c.rules.every((r) => r.status !== 'satisfied')) && pub.competitions.find((c) => c.id === 'github-maintainer-programs')!.rules[0]!.status === 'satisfied' && pub.ready.length === 0 && pub.competitions.find((c) => c.id === 'clay-millennium')!.rules[0]!.status === 'open' && /nothing here is a prize won/.test(comp.honest), PROSE.quantumProcessingToolboxesLegal_s139)
+      const euSpecs = ctx.call('compete', { eu: true }) as ReturnType<typeof evaluateEuSpecs>
+      const euVerify = ctx.call('compete', { eu: { op: 'verify' } }) as ReturnType<typeof verifyEuMcp>
+      check('legal:eu-specs', euSpecs.serverlessMcp === true && euSpecs.count === 6 && euSpecs.technicalReady === 6 && euVerify.holds === true && euVerify.passed === 6 && euSpecs.cases.every((c) => c.specs.eu === true && Array.isArray(c.specs.serverlessMcpFit) && c.specs.serverlessMcpFit.length > 0), `eu:${euVerify.passed}/${euVerify.count}`)
       const read = listPatents(GOOGLE_FIXTURE)
       const th = 'patents' in read ? checkPatentTheorems(read.patents) : { checked: 0, passed: 0, violations: [], byTheorem: {} }
       check('legal:patents-read-and-theorems-verified', 'patents' in read && read.total === 2 && read.patents[0]!.number === 'US12242926B2' && read.patents[0]!.title === 'Quantum system controller' && th.violations.length === 2 && th.violations.every((v) => v.number === 'EP1234567B1') && getPatentNumber('WO2020123456A1').wellFormed && !getPatentNumber('EP12A').wellFormed && 'error' in listPatents('not json'), proseFill(PROSE.quantumProcessingToolboxesLegal_s140, th.checked, th.violations.length))

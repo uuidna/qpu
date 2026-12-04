@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1708 |
+| products | 1715 |
 | standards | 44 (40 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1708 products, 2 under a declared claim context and 1706 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1715 products, 2 under a declared claim context and 1713 as the author's own statement, with 1100 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 44 standards, 40 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -1490,6 +1490,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
                   2019 - 2011 = 8 ∧
                     2019 - 2012 = 7 ∧
                       2017 - 2011 = 6 ∧ 2301668 + 2745751 = 5047419 ∧ 2079006 + 1913190 + 2301668 + 2745751 = 9039615
+```
+
+### `cern_sigma_involution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (files q events : ℕ), files * q ≤ events → events - (events - files * q) = files * q
 ```
 
 ## Qpu.General.Clay
@@ -9161,6 +9169,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (a b : ℕ), a + b = Fintype.card (Fin a ⊕ Fin b)
 ```
 
+### `textbook_involution_bijective`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: seal-nist, seal-nist-reverse-cern.
+
+```lean
+∀ {α : Type u_1} (σ : α → α), Function.Involutive σ → Function.Bijective σ
+```
+
 ### `textbook_involution_decoder`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: ftqc-all.
@@ -10122,6 +10138,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (w d : ℤ), w = d * (w / d) + w % d
+```
+
+### `textbook_opendata_aspect_bounded`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-nist-opendata, attest-cern-opendata.
+
+```lean
+∀ (bucket other total : ℕ), bucket + other = total → bucket ≤ total
+```
+
+### `textbook_opendata_aspect_bounded_contrapositive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-nist-opendata, attest-cern-opendata.
+
+```lean
+∀ (bucket other total : ℕ), ¬bucket ≤ total → ¬bucket + other = total
+```
+
+### `textbook_opendata_aspect_bounded_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-nist-opendata, attest-cern-opendata.
+
+```lean
+∀ (bucket other total : ℕ), bucket + other = total → ∀ (σ : ℕ), σ - total ≤ σ - bucket
 ```
 
 ### `textbook_orcid_digits`
@@ -12812,6 +12852,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (D : ℕ), 1 < D → ∀ (σ : ℕ), 2 * D ≤ σ → D + 1 ≤ σ → σ - 2 * D < σ - (D + 1) ∧ σ - (D + 1) < σ - D
+```
+
+### `textbook_xor_involution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: seal-nist, seal-nist-reverse-cern.
+
+```lean
+∀ (a k : ℕ), a ^^^ k ^^^ k = a
+```
+
+### `textbook_xor_involution_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: seal-nist, seal-nist-reverse-cern.
+
+```lean
+∀ (a k σ : ℕ), σ - a = σ - (a ^^^ k ^^^ k)
 ```
 
 ## Qpu.General.Thousand

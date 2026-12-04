@@ -20,7 +20,7 @@ import { answerDigest, canonicalText, handleOf, seal, uuid, uuidQubits } from '.
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
-import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
+import { merkleTree, nistCernAspectQueries, witnessTheoremsByInvolution } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { crossWitnesses, leanAlgebraSeed } from '../../../../../../../../3/1/0/2/7/5/b/a/index.ts'
 import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
@@ -421,6 +421,7 @@ const SCRIPT_INVOKE = {
   scripts_module_tex: { tool: 'textbook', args: '{ scripts: { moduleTex: { lean } } }', via: 'lean/**/*.tex', npm: 'next step tex:gen' },
   scripts_disclosure: { tool: 'textbook', args: '{ scripts: { disclosure: { lean } } }', via: '.disclosure/disclosure.md', npm: 'step textbook' },
   scripts_theorems_index: { tool: 'textbook', args: '{ scripts: { theoremsIndex: { output } } }', via: PROSE.quantumProcessingScriptDoors_via30, npm: 'next step theorems:index' },
+  scripts_discover_theorems: { tool: 'textbook', args: '{ scripts: { discoverTheorems: true } }', via: 'src/quantum/uuid/programs/8/a/2/e/6/7/0/a/index.ts', npm: 'next step discover:theorems' },
   leads: { tool: 'leads', via: PROSE.quantumProcessingScriptDoors_via31, npm: 'next steps' },
   clay: { tool: 'clay', via: PROSE.quantumProcessingScriptDoors_via32, npm: 'npm run clay:gen' },
   machine: { tool: 'payload machine (plugin)', via: 'scripts/machine.ts allow-list', npm: PROSE.quantumProcessingScriptDoors_npm33 },
@@ -661,9 +662,47 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   references?: boolean
   kernelBindings?: boolean
   factorChain?: boolean
+  discoverTheorems?: boolean
   // what the runner hands back to a door that answered with requests: the answers, and which attempt this is
   answers?: { id: string; status: number; text: string }[]
   attempt?: number
+}
+
+const discoverTheoremsIndex = () => {
+  const aspects = nistCernAspectQueries()
+  const witnessed = witnessTheoremsByInvolution('nist', 'discovered-theorems-nist-cern-involutions', { includeRows: true })
+  const path = 'src/quantum/uuid/programs/8/a/2/e/6/7/0/a/index.ts'
+  const summary = {
+    kernel: witnessed.kernel,
+    direct: witnessed.direct,
+    involutive: witnessed.involutive,
+    unprobed: witnessed.unprobed,
+    witnessed: witnessed.witnessed,
+    cuboctahedronFaces: witnessed.cuboctahedronFaces,
+    anchor: witnessed.anchor,
+    anchorWitnessExact: witnessed.anchorWitnessExact,
+    xorPassed: witnessed.xorPassed,
+    sigmaPassed: witnessed.sigmaPassed,
+    cernSigmaPassed: witnessed.cernSigmaPassed,
+    byAspect: witnessed.byAspect,
+  }
+  const text = [
+    PROSE.quantumProcessingScriptDoors_discoverTheoremsHeader,
+    `export const DISCOVERED_THEOREM_ASPECTS = ${JSON.stringify({ queries: aspects, counts: witnessed.byAspect })} as const`,
+    `export const DISCOVERED_THEOREM_SUMMARY = ${JSON.stringify(summary)} as const`,
+    `export const DISCOVERED_THEOREMS = ${JSON.stringify(witnessed.rows ?? [])} as const`,
+    '',
+  ].join('\n')
+  const aspectCount = aspects.nist.length + aspects.cern.length
+  return {
+    phase: 'scripts-discover-theorems' as const,
+    path,
+    text,
+    files: [{ path, text }],
+    ...summary,
+    aspects: aspectCount,
+    says: proseFill(PROSE.quantumProcessingScriptDoors_discoverTheoremsSays, witnessed.kernel, aspectCount),
+  }
 }
 
 /** payload { scripts } — one fused door for relocated script work. */
@@ -699,6 +738,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0); if (!('leads' in r) || !r.leads) return r; const byId = new Map(r.leads.map((l) => [l.id, l])); const updated = leadsIndex(LEAD_ROWS.map((l) => byId.get(l.id) ?? l)); return { ...r, leads: r.leads.length, files: [{ path: updated.path, text: updated.text }] } }
   if (args.kernelBindings === true) return kernelBindingsIndex()
   if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
+  if (args.discoverTheorems === true) return discoverTheoremsIndex()
   if (args.theoremsIndex && typeof args.theoremsIndex === 'object') return theoremsIndex()
   if (args.leadsIndex && Array.isArray(args.leadsIndex.rows)) return leadsIndex(args.leadsIndex.rows)
   // new leads merged into the record this build holds, so one call of the runner deposits a lead; a lead already recorded is kept as it is,

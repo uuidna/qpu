@@ -160,3 +160,11 @@ test('a release waits while any ISO standard the register names is met neither b
   // the frontend's standards are named: the quantum OS's interface answers to them
   for (const key of ['iso9241_110', 'iso9241_11', 'iso9241_171', 'iso40500', 'iso30071_1'] as const) assert.ok(ISO_STANDARDS.some((s) => s.reference === ISO[key]), key)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the programs rule refuses non-index code files inside src/quantum/uuid/programs while allowing JSON data fixtures and index.* surfaces. */
+test('the programs rule refuses non-index code files inside src/quantum/uuid/programs while allowing JSON data fixtures and index.* surfaces', () => {
+  const rule = WORKFLOW_RULES.find((r) => r.rule === 'programs')!
+  assert.equal(rule.decide({ staged: { diff: '+++ b/src/quantum/uuid/programs/f/1/d/1/3/a/e/6/helper.ts\n' } }).holds, false)
+  assert.equal(rule.decide({ staged: { diff: '+++ b/src/quantum/uuid/programs/3/8/5/9/0/2/0/f/cirq.json\n' } }).holds, true)
+  assert.equal(rule.decide({ staged: { diff: '+++ b/src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts\n' } }).holds, true)
+})

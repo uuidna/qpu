@@ -64,6 +64,8 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step wave '{}' --write
       - name: Carry every incomplete factoring on from where it stopped
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"factorChain":true}}' --write
+      - name: Discover and save NIST/CERN & algebraic involution theorems
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"discoverTheorems":true}}' --write
       - name: Open what changed as a pull request and dispatch its gates
         run: |
           if git diff --quiet -- src/quantum/uuid/programs; then echo "nothing new: every answer was already sealed"; exit 0; fi

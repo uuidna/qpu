@@ -1640,6 +1640,11 @@ textbook\_integrations\_are\_thirty\_five reflected by its shape (examples: exte
 \[ \forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L86}
 
+\paragraph{\texttt{textbook\_involution\_bijective}}
+any algebraic witnessing involution σ : α → α (σ(σ(x)) = x) is bijective, so NIST and CERN open-data probes preserve every theorem without loss. From Mathlib's `Function.Involutive.bijective` (examples: seal-nist, seal-nist-reverse-cern)
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\sigma : \alpha \to \alpha ), \mathrm{Function.Involutive} \sigma \to \mathrm{Function.Bijective} \sigma  \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2476}
+
 \paragraph{\texttt{textbook\_involution\_decoder}}
 the σ-involution decoder recovers by one reflection: σ\_d(σ\_d(x)) = d − (d − x) = x for every integer, and a repetition code of distance 2t + 1 corrects (2t + 1 − 1)/2 = t errors. From Mathlib's `sub\_sub\_cancel` (examples: ftqc-all)
 \[ \forall (d\ x : \mathbb{Z}) (t : \mathbb{N}), d - (d - x) = x \land (2 \cdot t + 1 - 1) / 2 = t \]
@@ -2209,6 +2214,21 @@ a width w is rebuilt exactly from its blocks of d and the remainder, d · (w / d
 textbook\_only\_the\_proven\_is\_admitted reflected by its shape (examples: fold-proven)
 \[ \forall (w\ d : \mathbb{Z}), w = d \cdot (w / d) + w \bmod d \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2332}
+
+\paragraph{\texttt{textbook\_opendata\_aspect\_bounded}}
+every CERN aggregation bucket count or NIST RMM aspect slice is bounded above by the total corpus count (`bucket + other = total → bucket ≤ total`). From Core/Std `Nat.le\_add\_right` (examples: attest-nist-opendata, attest-cern-opendata)
+\[ \forall (\mathrm{bucket}\ \mathrm{other}\ \mathrm{total} : \mathbb{N}), \mathrm{bucket} + \mathrm{other} = \mathrm{total} \to \mathrm{bucket} \le \mathrm{total} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2480}
+
+\paragraph{\texttt{textbook\_opendata\_aspect\_bounded\_contrapositive}}
+the contrapositive of textbook\_opendata\_aspect\_bounded (examples: attest-nist-opendata, attest-cern-opendata)
+\[ \forall (\mathrm{bucket}\ \mathrm{other}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{bucket} \le \mathrm{total} \to \neg \mathrm{bucket} + \mathrm{other} = \mathrm{total} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2488}
+
+\paragraph{\texttt{textbook\_opendata\_aspect\_bounded\_reflected}}
+textbook\_opendata\_aspect\_bounded reflected by its shape (examples: attest-nist-opendata, attest-cern-opendata)
+\[ \forall (\mathrm{bucket}\ \mathrm{other}\ \mathrm{total} : \mathbb{N}), \mathrm{bucket} + \mathrm{other} = \mathrm{total} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{total} \le \sigma - \mathrm{bucket} \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2486}
 
 \paragraph{\texttt{textbook\_orcid\_digits}}
 k groups of g digits with d dashes are k · g + d characters, the cardinality of a product beside a disjoint part (4 · 4 + 3 = 19 for an ORCID). From Mathlib's `Fintype.card\_sum`, `Fintype.card\_prod` and `Fintype.card\_fin` (examples: jsonld-block)
@@ -3814,4 +3834,14 @@ the converse of textbook\_xeb, proved. From Mathlib's `add\_lt\_add\_iff\_left`,
 textbook\_xeb reflected by its shape (examples: algorithm-xeb)
 \[ \forall (D : \mathbb{N}), 1 < D \to \forall (\sigma : \mathbb{N}), 2 \cdot D \le \sigma \to D + 1 \le \sigma \to \sigma - 2 \cdot D < \sigma - (D + 1) \land \sigma - (D + 1) < \sigma - D \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1243}
+
+\paragraph{\texttt{textbook\_xor\_involution}}
+bitwise exclusive-or is an algebraic involution on natural numbers and 128-bit theorem structural digests: folding with any NIST or CERN witness key k and folding again returns a ((a \^{}\^{}\^{} k) \^{}\^{}\^{} k = a). From Mathlib/Core `Nat.xor\_assoc`, `Nat.xor\_self` and `Nat.xor\_zero` (examples: seal-nist, seal-nist-reverse-cern)
+\[ \forall (a\ k : \mathbb{N}), a ^{}^{}^{k} ^{}^{}^{k} = a \]
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2470}
+
+\paragraph{\texttt{textbook\_xor\_involution\_reflected}}
+textbook\_xor\_involution reflected by its shape (examples: seal-nist, seal-nist-reverse-cern)
+\[ \forall (a\ k \sigma : \mathbb{N}), \sigma - a = \sigma - (a ^{}^{}^{k} ^{}^{}^{k}) \]
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2474}
 \end{document}

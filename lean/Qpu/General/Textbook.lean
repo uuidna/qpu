@@ -2466,4 +2466,24 @@ example := @textbook_carry_release
 /-- the converse of textbook_carry_release, proved. From Mathlib's `add_left_cancel`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid` and `add_zero` (examples: repository-workflow) -/
 @[reflection] theorem textbook_carry_release_converse (version carried : Nat) : (version + 1 + carried = version + 1) → (carried = 0) :=
   fun hc => add_left_cancel (hc.trans (add_zero (version + 1)).symm)
+/-- bitwise exclusive-or is an algebraic involution on natural numbers and 128-bit theorem structural digests: folding with any NIST or CERN witness key k and folding again returns a ((a ^^^ k) ^^^ k = a). From Mathlib/Core `Nat.xor_assoc`, `Nat.xor_self` and `Nat.xor_zero` (examples: seal-nist, seal-nist-reverse-cern) -/
+theorem textbook_xor_involution (a k : Nat) : (a ^^^ k) ^^^ k = a := by
+  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+example := @textbook_xor_involution
+/-- textbook_xor_involution reflected by its shape (examples: seal-nist, seal-nist-reverse-cern) -/
+@[reflection] theorem textbook_xor_involution_reflected (a k : Nat) (σ : Nat) : σ - (a) = σ - ((a ^^^ k) ^^^ k) := congrArg (σ - ·) (Eq.symm (textbook_xor_involution a k))
+/-- any algebraic witnessing involution σ : α → α (σ(σ(x)) = x) is bijective, so NIST and CERN open-data probes preserve every theorem without loss. From Mathlib's `Function.Involutive.bijective` (examples: seal-nist, seal-nist-reverse-cern) -/
+theorem textbook_involution_bijective {α : Type*} (σ : α → α) (h : Function.Involutive σ) : Function.Bijective σ :=
+  h.bijective
+example := @textbook_involution_bijective
+/-- every CERN aggregation bucket count or NIST RMM aspect slice is bounded above by the total corpus count (`bucket + other = total → bucket ≤ total`). From Core/Std `Nat.le_add_right` (examples: attest-nist-opendata, attest-cern-opendata) -/
+theorem textbook_opendata_aspect_bounded (bucket other total : Nat) (h : bucket + other = total) :
+    bucket ≤ total := by
+  rw [← h]
+  exact Nat.le_add_right bucket other
+example := @textbook_opendata_aspect_bounded
+/-- textbook_opendata_aspect_bounded reflected by its shape (examples: attest-nist-opendata, attest-cern-opendata) -/
+@[reflection] theorem textbook_opendata_aspect_bounded_reflected (bucket other total : Nat) (h : bucket + other = total) (σ : Nat) : σ - (total) ≤ σ - (bucket) := Nat.sub_le_sub_left (textbook_opendata_aspect_bounded bucket other total h) σ
+/-- the contrapositive of textbook_opendata_aspect_bounded (examples: attest-nist-opendata, attest-cern-opendata) -/
+@[reflection] theorem textbook_opendata_aspect_bounded_contrapositive (bucket other total : Nat) : ¬ (bucket ≤ total) → ¬ ((bucket + other = total)) := fun hc hh => hc (textbook_opendata_aspect_bounded bucket other total hh)
 

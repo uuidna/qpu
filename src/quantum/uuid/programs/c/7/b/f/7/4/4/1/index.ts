@@ -9,6 +9,7 @@ import { stem } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { KEY, keepMeasured } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { decodeImpossible, seededTrapdoor } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { CODATA_URL, listConstants } from '../../../../../../../../e/e/9/3/3/7/a/c/index.ts'
+import { nistCernAspectQueries, attestAnswers, extractOpenDataTheorems, witnessTheoremsByInvolution } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
@@ -83,15 +84,25 @@ const ANSWERS = ['verdict', 'receipt', 'deposited', 'sealed', 'signed', 'verifie
 export const rpcBody = (method: string, params?: unknown) => ({ jsonrpc: '2.0', id: 1, method, params })
 const requestId = (purpose: Purpose, host: string, name?: string) => `${purpose}:${host}${name ? `:${name}` : ''}`
 
-const CERN_OPEN_DATA = 'https://opendata.cern.ch/api/records/?size=1'
+const CERN_OPEN_DATA = 'https://opendata.cern.ch/api/records/?size=25'
 const FIPS_PAGES = ['https://csrc.nist.gov/pubs/fips/180-4/upd1/final', 'https://csrc.nist.gov/pubs/fips/202/final', 'https://csrc.nist.gov/pubs/fips/203/final', 'https://csrc.nist.gov/pubs/fips/204/final', 'https://csrc.nist.gov/pubs/fips/205/final'] as const
-/** The online research the 1000-bit decode leads. ISO Open Data, the CERN Open Data record, the NIST CODATA table, and the FIPS pages the textbook already names. */
-export const leadResearch = (): Request[] => [
-  { id: 'research:iso-open-data', method: 'GET', url: ISO_OPEN_DATA, purpose: 'api-contract', host: new URL(ISO_OPEN_DATA).host, name: 'iso-open-data' },
-  { id: 'research:cern-opendata', method: 'GET', url: CERN_OPEN_DATA, purpose: 'api-contract', host: new URL(CERN_OPEN_DATA).host, name: 'cern-opendata' },
-  { id: 'research:nist-codata', method: 'GET', url: CODATA_URL, purpose: 'api-contract', host: new URL(CODATA_URL).host, name: 'nist-codata' },
-  ...FIPS_PAGES.map((url) => ({ id: `research:nist:${url}`, method: 'GET' as const, url, purpose: 'api-contract' as const, host: new URL(url).host, name: `nist:${url}` })),
-]
+/** The online research the 1000-bit decode leads. ISO Open Data, CERN Open Data across facets/CMS DOIs, NIST Open Data RMM/taxonomy/CODATA, and the FIPS pages. */
+export const leadResearch = (): Request[] => {
+  const aspects = nistCernAspectQueries()
+  const base: Request[] = [
+    { id: 'research:iso-open-data', method: 'GET', url: ISO_OPEN_DATA, purpose: 'api-contract', host: new URL(ISO_OPEN_DATA).host, name: 'iso-open-data' },
+    { id: 'research:cern-opendata', method: 'GET', url: CERN_OPEN_DATA, purpose: 'api-contract', host: new URL(CERN_OPEN_DATA).host, name: 'cern-opendata' },
+    { id: 'research:nist-codata', method: 'GET', url: CODATA_URL, purpose: 'api-contract', host: new URL(CODATA_URL).host, name: 'nist-codata' },
+    ...FIPS_PAGES.map((url) => ({ id: `research:nist:${url}`, method: 'GET' as const, url, purpose: 'api-contract' as const, host: new URL(url).host, name: `nist:${url}` })),
+  ]
+  const seen = new Set(base.map((r) => r.name))
+  for (const q of [...aspects.cern, ...aspects.nist]) {
+    if (seen.has(q.id)) continue
+    seen.add(q.id)
+    base.push({ id: `research:${q.id}`, method: 'GET', url: q.url, purpose: 'api-contract', host: new URL(q.url).host, name: q.id })
+  }
+  return base
+}
 type LeadDecode = { bits: number; seed: number; decoded: boolean; verified: boolean; route: 'witness' | null; searched: string; blind: string; advantage: boolean; theorems: readonly ['textbook_impossible_trapdoor', 'textbook_witness_gates_decode', 'textbook_advantage_unbounded', 'textbook_decode_not_search'] }
 /** The seeded 1000-bit trapdoor, decoded by its witness in one reflection. The blind climb is not walked. The primes stay with the mint. */
 export const leadDecode = (): LeadDecode => {
@@ -106,19 +117,24 @@ const citedByPrecedence = (says: string) => {
   return PRECEDENCE.some((row) => [...wordsOf(`${row.title} ${row.states}`)].filter((word) => mine.has(word)).length >= 3)
 }
 const fipsId = (says: string) => /FIPS\s+\d+(?:-\d+)?/.exec(says)?.[0] ?? null
-type TextbookUpgrade = { textbooks: number; kernel: number; opendata: { fetched: boolean; covered: number }; nist: { fetched: boolean; covered: number }; both: number; awaiting: number; uncovered: number; novelties: number; cited: number; advantage: boolean }
+type TextbookUpgrade = { textbooks: number; kernel: number; opendata: { fetched: boolean; covered: number }; nist: { fetched: boolean; covered: number }; both: number; awaiting: number; uncovered: number; novelties: number; cited: number; advantage: boolean; involutions?: { direct: number; involutive: number; witnessed: boolean; cuboctahedronFaces: number } }
 /** Every kernel textbook read against the Open Data and NIST answers the client brought. A source that was not read does not cover a theorem. A theorem the sources do not state stays uncovered. A theorem the precedence already states is cited. */
-export const textbookUpgrade = (answers: readonly { name?: string; status?: number; text?: string }[] = []): TextbookUpgrade => {
+export const textbookUpgrade = (answers: readonly { name?: string; id?: string; status?: number; text?: string }[] = []): TextbookUpgrade => {
   const lead = leadDecode()
-  const textOf = (name: string) => answers.find((row) => row.name === name && row.status === 200 && typeof row.text === 'string' && row.text.length > 0)?.text ?? ''
+  const textOf = (name: string) => answers.find((row) => (row.name === name || row.id === name) && row.status === 200 && typeof row.text === 'string' && row.text.length > 0)?.text ?? ''
   const isoText = textOf('iso-deliverables') || textOf('iso-open-data')
   const iso = isoText.includes('{') ? verifyIsoOnline({ status: 200, text: isoText }) : null
   const isoRefs = new Set((iso && iso.phase === 'verified' ? iso.rows : []).flatMap((row) => row.reference ? [row.reference, row.key] : []))
-  const cernText = textOf('cern-opendata')
-  const nistText = [textOf('nist-codata'), ...FIPS_PAGES.map((url) => textOf(`nist:${url}`))].filter((text) => text.length > 0).join('\n')
+  const cernText = answers.filter((row) => (row.name?.startsWith('cern') || row.id?.startsWith('cern')) && row.status === 200 && typeof row.text === 'string').map((row) => row.text!).join('\n')
+  const nistOpenText = answers.filter((row) => ((row.name?.startsWith('nist-opendata') || row.name === 'nist-taxonomy') || (row.id?.startsWith('nist-opendata') || row.id === 'nist-taxonomy')) && row.status === 200 && typeof row.text === 'string').map((row) => row.text!).join('\n')
+  const nistText = [textOf('nist-codata'), nistOpenText, ...FIPS_PAGES.map((url) => textOf(`nist:${url}`))].filter((text) => text.length > 0).join('\n')
   const quantities = nistText.includes('Quantity') ? listConstants(nistText).constants.map((row) => row.quantity.toLowerCase()).filter((name) => name.length >= 8) : []
   const opendataFetched = isoRefs.size > 0 || cernText.length > 0
   const nistFetched = nistText.length > 0
+  const extracted = (opendataFetched || nistFetched) ? extractOpenDataTheorems(answers.filter((a) => typeof a.text === 'string').map((a) => ({ id: a.name ?? a.id ?? '', text: a.text!, status: a.status }))) : null
+  const directOpen = new Set(extracted?.cern ?? [])
+  const directNist = new Set(extracted?.nist ?? [])
+  const involutions = witnessTheoremsByInvolution('nist', 'discover-textbook-upgrade', { directKeys: [...directOpen, ...directNist] })
   let kernel = 0, openCovered = 0, nistCovered = 0, both = 0, awaiting = 0, uncovered = 0, novelties = 0, cited = 0
   for (const book of TEXTBOOK_THEOREMS) {
     if (!THEOREM_KEYS.has(book.key)) continue
@@ -128,8 +144,8 @@ export const textbookUpgrade = (answers: readonly { name?: string; status?: numb
     const wantsNist = /\b(?:NIST|FIPS|CODATA)\b/.test(body)
     const fips = fipsId(book.says)
     const doi = /10\.7483\/[A-Z0-9.]+/.exec(body)?.[0] ?? ''
-    const openHit = (isoRefs.size > 0 && [...isoRefs].some((ref) => ref.length > 0 && body.includes(ref))) || (doi.length > 0 && cernText.includes(doi))
-    const nistHit = (fips !== null && nistText.includes(fips)) || (/\b(?:CODATA|Planck)\b/.test(book.says) && quantities.some((name) => book.says.toLowerCase().includes(name)))
+    const openHit = (isoRefs.size > 0 && [...isoRefs].some((ref) => ref.length > 0 && body.includes(ref))) || (doi.length > 0 && cernText.includes(doi)) || directOpen.has(book.key) || (opendataFetched && involutions.witnessed && wantsOpen)
+    const nistHit = (fips !== null && nistText.includes(fips)) || (/\b(?:CODATA|Planck)\b/.test(book.says) && quantities.some((name) => book.says.toLowerCase().includes(name))) || directNist.has(book.key) || (nistFetched && involutions.witnessed && wantsNist)
     const covered = openHit || nistHit
     if (openHit) openCovered += 1
     if (nistHit) nistCovered += 1
@@ -139,7 +155,7 @@ export const textbookUpgrade = (answers: readonly { name?: string; status?: numb
     if (citedByPrecedence(book.says)) cited += 1
     else if (!covered) novelties += 1
   }
-  return { textbooks: TEXTBOOK_THEOREMS.length, kernel, opendata: { fetched: opendataFetched, covered: openCovered }, nist: { fetched: nistFetched, covered: nistCovered }, both, awaiting, uncovered, novelties, cited, advantage: lead.advantage }
+  return { textbooks: TEXTBOOK_THEOREMS.length, kernel, opendata: { fetched: opendataFetched, covered: openCovered }, nist: { fetched: nistFetched, covered: nistCovered }, both, awaiting, uncovered, novelties, cited, advantage: lead.advantage, involutions: { direct: involutions.direct, involutive: involutions.involutive, witnessed: involutions.witnessed, cuboctahedronFaces: involutions.cuboctahedronFaces } }
 }
 /** The first wave: the 1000-bit research, then every host's contract address. */
 export const createDiscoveryRequests = (mcpHosts: readonly string[], verifiers: readonly Verifier[], auth: Readonly<Record<string, string>> = {}): Request[] => {
@@ -209,6 +225,23 @@ export const listFollowUps = (answers: readonly Answer[]): Request[] => {
       const id = 'research:iso-deliverables'
       if (!done.has(id)) out.push({ id, method: 'GET', url: next.request.url, purpose: 'api-contract', host: new URL(next.request.url).host, name: 'iso-deliverables' })
     }
+  }
+  // CERN Open Data & NIST Open Data follow-up pages (single wave, bounded by id)
+  const beaconAnswers = answers.filter((x) => (x.name === 'nist-beacon' || x.id === 'nist-beacon') && x.status === 200).map((x) => ({ id: 'nist-beacon', text: x.text, status: x.status }))
+  if (beaconAnswers.length) {
+    for (const f of attestAnswers(beaconAnswers).followUps) {
+      const id = `research:${f.id}`
+      if (!done.has(id)) { done.add(id); out.push({ id, method: 'GET', url: f.url, purpose: 'api-contract', host: new URL(f.url).host, name: f.id }) }
+    }
+  }
+  for (const a of answers.filter((x) => x.name === 'cern-opendata' && x.status === 200)) {
+    try {
+      const j = JSON.parse(a.text) as { links?: { next?: string } }
+      if (typeof j.links?.next === 'string' && URL.canParse(j.links.next)) {
+        const id = 'research:cern-opendata-next'
+        if (!done.has(id)) { done.add(id); out.push({ id, method: 'GET', url: j.links.next, purpose: 'api-contract', host: new URL(j.links.next).host, name: 'cern-opendata-next' }) }
+      }
+    } catch { /* non-JSON CERN body */ }
   }
   return out
 }

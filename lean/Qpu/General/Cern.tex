@@ -12,5 +12,10 @@
 
 \paragraph{\texttt{cern}}
 \[ 116 \cdot 17922 + 54 = 2079006 \land 184 \cdot 12509 + 12 = 2301668 \land 72 \cdot 26572 + 6 = 1913190 \land 130 \cdot 21121 + 21 = 2745751 \land 8 - 7 = 1 \land 8000 - 7000 = 1000 \land 7000 / 2 = 3500 \land 8000 / 2 = 4000 \land 4000 - 3500 = 500 \land 2019 - 2011 = 8 \land 2019 - 2012 = 7 \land 2017 - 2011 = 6 \land 2301668 + 2745751 = 5047419 \land 2079006 + 1913190 + 2301668 + 2745751 = 9039615 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cern.lean\#L4}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cern.lean\#L7}
+
+\paragraph{\texttt{cern\_sigma\_involution}}
+Every CMS Open Data dataset with `files * q ≤ events` satisfies the algebraic σ-reflection involution `events - (events - files * q) = files * q`. From Mathlib's `tsub\_tsub\_cancel\_of\_le`, `CanonicallyOrderedAdd.toExistsAddOfLE`, `Nat.instCanonicallyOrderedAdd`, `Nat.instAddCommSemigroup`, `Nat.instPartialOrder`, `AddCommMagma.toAdd`, `AddCommSemigroup.toAddCommMagma`, `Preorder.toLE`, `PartialOrder.toPreorder`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instAddCommMonoid`, `Nat.instPreorder`, `Nat.instIsOrderedAddMonoid`, `Nat.instOrderedSub`, `IsLeftCancelAdd.addLeftReflectLE\_of\_addLeftReflectLT`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `AddLeftCancelMonoid.toAddLeftCancelSemigroup`, `AddCancelCommMonoid.toAddLeftCancelMonoid`, `Nat.instAddCancelCommMonoid`, `contravariant\_lt\_of\_covariant\_le` and `Nat.instLinearOrder`.
+\[ \forall (\mathrm{files}\ q\ \mathrm{events} : \mathbb{N}), \mathrm{files} \cdot q \le \mathrm{events} \to \mathrm{events} - (\mathrm{events} - \mathrm{files} \cdot q) = \mathrm{files} \cdot q \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cern.lean\#L17}
 \end{document}

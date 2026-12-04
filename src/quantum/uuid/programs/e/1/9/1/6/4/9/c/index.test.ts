@@ -11,6 +11,9 @@ import {
   nistScenariosReverse,
   nistOpenData,
   cernOpenData,
+  openDataDiscoverPlan,
+  extractOpenDataTheorems,
+  witnessTheoremsByInvolution,
   attestAnswers,
   aead,
   merkleTree,
@@ -194,5 +197,35 @@ test('attestAnswers verifies fixtures and asks for the beacon previous pulse', (
 test('a CERN Open Data record is read by its own DOI and carries its file and event counts, as every CMS dataset states them', () => {
   const c = cernOpenData({ hits: { total: 1, hits: [{ id: '38', metadata: { title: '/SingleMu/Run2011A-v1/RAW', doi: '10.7483/OPENDATA.CMS.53FG.V2S9', distribution: { number_files: 116, number_events: 2079006 } } }] } })
   assert.equal(c.holds, true)
-  assert.deepEqual([c.rows[0]?.doi, c.rows[0]?.doiHolds, c.rows[0]?.files, c.rows[0]?.events], ['10.7483/OPENDATA.CMS.53FG.V2S9', true, 116, 2079006])
+  assert.deepEqual([c.rows[0]?.doi, c.rows[0]?.doiHolds, c.rows[0]?.files, c.rows[0]?.events, c.rows[0]?.sigmaHolds], ['10.7483/OPENDATA.CMS.53FG.V2S9', true, 116, 2079006, true])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: algebraic witnessing involutions prove all kernel theorems across NIST and CERN aspects. */
+test('algebraic witnessing involutions prove all kernel theorems across NIST and CERN aspects', () => {
+  const fwd = nistScenarios(cfg())
+  const rev = nistScenariosReverse(cfg())
+  const w = witnessTheoremsByInvolution('nist', 'test-seed')
+  assert.equal(w.witnessed, true)
+  assert.equal(w.unprobed, 0)
+  assert.equal(w.cuboctahedronFaces, 14)
+  assert.equal(w.anchorWitnessExact, true)
+  assert.equal(w.xorPassed, w.kernel)
+  assert.equal(w.sigmaPassed, w.kernel)
+  assert.equal(w.cernSigmaPassed, w.kernel)
+  assert.equal(fwd.theorems.length, w.kernel)
+  assert.equal(rev.theorems.length, w.kernel)
+
+  const plan = openDataDiscoverPlan(cfg())
+  assert.ok(plan.requests.some((r) => r.id === 'cern-opendata-aspects'))
+  assert.ok(plan.requests.some((r) => r.id === 'nist-opendata-quantum'))
+  assert.ok(plan.requests.some((r) => r.id === 'nist-taxonomy'))
+
+  const ext = extractOpenDataTheorems([
+    { id: 'cern-opendata', text: JSON.stringify({ hits: { total: 1, hits: [{ id: '38', metadata: { title: 'CMS SingleMu', doi: '10.7483/OPENDATA.CMS.53FG.V2S9', distribution: { number_files: 116, number_events: 2079006 } } }] }, aggregations: { experiment: { buckets: [{ key: 'CMS', doc_count: 1 }] } } }) },
+    { id: 'nist-opendata', text: JSON.stringify({ ResultCount: 1, ResultData: [{ title: 'NIST Quantum Record', doi: 'doi:10.18434/T4D303', theme: ['Quantum information science'] }] }) },
+  ])
+  assert.ok(ext.cern.includes('cern_sigma_involution'))
+  assert.ok(ext.nist.includes('textbook_seal_and_content_decided'))
+  assert.equal(ext.involutions.unprobed, 0)
+  assert.equal(ext.involutions.witnessed, true)
 })

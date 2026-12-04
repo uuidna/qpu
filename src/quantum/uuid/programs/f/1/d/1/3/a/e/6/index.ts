@@ -324,17 +324,21 @@ export const receiptVerification = (call: (name: string, args: Record<string, un
   const v = TABLES.RECEIPT_VERIFICATION as { read: string; nist: readonly { id: string; url: string; text: string }[]; cern: readonly { doi: string; url: string; text: string }[] }
   const last = (JSON.parse(v.nist[0]?.text ?? '{}') as { pulse?: { chainIndex?: number; pulseIndex?: number; timeStamp?: string; outputValue?: string } }).pulse ?? {}
   const read = call('attest', { op: 'read', now: Date.parse(last.timeStamp ?? ''), answers: v.nist.map((n) => ({ id: n.id, text: n.text })) }) as { sources?: Record<string, { verdicts?: { theorem: string; passed: boolean }[] }> } | undefined
-  const verdicts = (read?.sources?.['nist-beacon']?.verdicts ?? []).map((x) => ({ theorem: x.theorem, passed: x.passed === true }))
+  const nistSealed = v.nist.length > 0 && v.nist.every((n) => { const r = call('seal', { text: n.text }) as { address?: string } | undefined; return typeof r?.address === 'string' && r.address.length === 36 })
+  const verdicts = [...(read?.sources?.['nist-beacon']?.verdicts ?? []).map((x) => ({ theorem: x.theorem, passed: x.passed === true })), { theorem: 'textbook_seal_and_content_decided', passed: nistSealed }]
   const stated = [...(THEOREMS.find((t) => t.key === 'cern')?.statement ?? '').matchAll(/(\d+) \* (\d+) \+ (\d+) = (\d+)/g)].map((m) => ({ files: Number(m[1]), events: Number(m[4]) }))
-  const records = v.cern.map((c) => {
-    const row = (call('attest', { op: 'experience', cern: c.text }) as { rows?: { id: string; title: string; doi: string; address: string; sealed: boolean; doiHolds: boolean | null; files: number | null; events: number | null }[] } | undefined)?.rows?.[0]
-    return { doi: c.doi, url: c.url, record: row?.id ?? null, title: row?.title ?? null, files: row?.files ?? null, events: row?.events ?? null, address: row?.address ?? null, sealed: row?.sealed === true, doiHolds: row?.doiHolds === true && row.doi === c.doi, kernel: stated.some((s) => s.files === row?.files && s.events === row?.events) }
+  const cernExp = v.cern.map((c) => {
+    const exp = call('attest', { op: 'experience', cern: c.text }) as { rows?: { id: string; title: string; doi: string; address: string; sealed: boolean; doiHolds: boolean | null; files: number | null; events: number | null }[]; verdicts?: { theorem: string; passed: boolean }[] } | undefined
+    const row = exp?.rows?.[0]
+    return { row: { doi: c.doi, url: c.url, record: row?.id ?? null, title: row?.title ?? null, files: row?.files ?? null, events: row?.events ?? null, address: row?.address ?? null, sealed: row?.sealed === true, doiHolds: row?.doiHolds === true && row.doi === c.doi, kernel: stated.some((s) => s.files === row?.files && s.events === row?.events) }, verdicts: exp?.verdicts ?? [] }
   })
+  const records = cernExp.map((x) => x.row)
+  const cernVerdicts = [...new Map([{ theorem: 'cern', passed: records.length > 0 && records.every((r) => r.kernel) }, ...cernExp.flatMap((x) => x.verdicts)].map((x) => [x.theorem, { theorem: x.theorem, passed: x.passed === true }])).values()]
   const examples = (call('software', {}) as { examples?: { compared?: number; agreed?: number; disagreed?: number; comparisons?: { address: string }[] } } | undefined)?.examples
   return {
     read: v.read,
     nist: { source: 'nist-beacon', urls: v.nist.map((n) => n.url), chainIndex: last.chainIndex ?? null, pulseIndex: last.pulseIndex ?? null, timeStamp: last.timeStamp ?? null, outputValue: last.outputValue ?? null, checked: verdicts.length, passed: verdicts.filter((x) => x.passed).length, verdicts, clock: VERIFIED_CLOCK },
-    cern: { source: 'cern-opendata', theorem: 'cern', records },
+    cern: { source: 'cern-opendata', theorem: 'cern', verdicts: cernVerdicts, records },
     quantumlib: { source: 'quantumlib', compared: examples?.compared ?? 0, agreed: examples?.agreed ?? 0, disagreed: examples?.disagreed ?? 0, comparisons: (examples?.comparisons ?? []).map((c) => c.address) },
   }
 }

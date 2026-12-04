@@ -57,7 +57,10 @@ export const waveDiscovery = (examples: readonly string[] = []) => ({
   dimensions: ISO_DIMENSIONS.length,
   examples: examples.length,
   requestList: [
-    ...leadResearch().map((row) => ({ id: row.id, method: row.method, url: row.url, accept: row.name === 'cern-opendata' ? 'application/json' as const : row.name === 'nist-codata' ? 'text/plain' as const : 'text/html' as const })),
+    ...leadResearch().map((row) => {
+      const name = row.name ?? ''
+      return { id: row.id, method: row.method, url: row.url, accept: name.startsWith('cern') || name.startsWith('nist-opendata') || name === 'nist-taxonomy' || name === 'iso-open-data' ? 'application/json' as const : name === 'nist-codata' || name === 'codata' ? 'text/plain' as const : 'text/html' as const }
+    }),
     ...driftResearch([{ stated: STANDARD_HZ, source: ISO.iso16 }]),
     { id: 'github-workflows', method: 'GET' as const, url: 'https://api.github.com/repos/uuidna/qpu/actions/workflows', accept: 'application/json' as const },
   ],

@@ -32,6 +32,9 @@ import {
   nistScenariosReverse,
   nistOpenData,
   cernOpenData,
+  openDataDiscoverPlan,
+  extractOpenDataTheorems,
+  testOpenDataTheorem,
   attestAnswers,
   BEACON_LAST,
   STH,
@@ -41,6 +44,7 @@ import {
   getGltf,
   type AttestAnswer,
   type CryptoConfig,
+  type OpenDataTheoremCase,
   COMBINATORICS, QUENEAU, facePieces,
 } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { digitalRoot, trinityFor, faces, AXIOMS } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
@@ -350,13 +354,37 @@ const seal = defineTool('crypto', {
 const attest = defineTool('crypto', {
   name: 'attest',
   description: PROSE.quantumProcessingToolboxesCrypto_description94,
-  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'read', 'experience'] }, nist: { description: PROSE.quantumProcessingToolboxesCrypto_description95 }, cern: { description: PROSE.quantumProcessingToolboxesCrypto_description96 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesCrypto_description97 }, answers: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, status: { type: 'integer' } } } }, now: { type: 'number', description: PROSE.quantumProcessingToolboxesCrypto_description98 } } },
+  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'read', 'experience', 'discover', 'save', 'theorems'] }, nist: { description: PROSE.quantumProcessingToolboxesCrypto_description95 }, cern: { description: PROSE.quantumProcessingToolboxesCrypto_description96 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesCrypto_description97 }, answers: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, status: { type: 'integer' } } } }, saved: { type: 'object' }, authority: { type: 'string', enum: ['nist', 'cern'] }, discover: { type: 'boolean' }, now: { type: 'number', description: PROSE.quantumProcessingToolboxesCrypto_description98 } } },
   run: (args, ctx) => {
     const cfg = tenantCrypto(args as Record<string, unknown>)
     const ATTEST_APIS = cfg.attestApis
     const op = String(args.op ?? 'plan')
     const hosts = Array.isArray(args.hosts) ? args.hosts.map(String) : [...cryptoHosts(cfg).attest]
+    const saveTheorems = (answers: AttestAnswer[], now: number, includeTable = false) => {
+      const saved = extractOpenDataTheorems(answers, now, cfg)
+      const tbl = includeTable ? ctx?.handle?.(callEnvelope('textbook', { scripts: { tablesIndex: { tables: { OPENDATA_THEOREMS: saved }, prior: TABLES } } }))?.result?.structuredContent as { path?: string; text?: string } | undefined : undefined
+      return { op, phase: 'opendata-save' as const, fetched: false as const, written: false as const, path: tbl?.path ?? 'src/quantum/uuid/programs/1/2/a/4/3/2/a/8/index.ts', ...(tbl?.text ? { text: tbl.text } : {}), ...saved, says: `${saved.total} OpenData theorems` }
+    }
+    if (op === 'discover') return openDataDiscoverPlan(cfg) as never
+    if (op === 'save') return saveTheorems((Array.isArray(args.answers) ? args.answers : []) as AttestAnswer[], typeof args.now === 'number' ? args.now : 0, args.table === true) as never
+    if (op === 'theorems') {
+      const stored = isObj(args.saved) ? args.saved : ((TABLES as Record<string, unknown>).OPENDATA_THEOREMS as Record<string, unknown> | undefined)
+      const all = Array.isArray(stored?.cases) ? (stored.cases as OpenDataTheoremCase[]) : []
+      const cases = args.authority === 'nist' || args.authority === 'cern' ? all.filter((c) => c.authority === args.authority) : all
+      const rows = cases.map((c) => testOpenDataTheorem(c, (tool, a) => ctx.handle(callEnvelope(tool, a))))
+      const passed = rows.filter((r) => r.passed).length, failed = rows.length - passed
+      const nistRows = rows.filter((r) => r.authority === 'nist'), cernRows = rows.filter((r) => r.authority === 'cern')
+      return {
+        op, phase: 'opendata-theorems' as const, total: rows.length, passed, failed, holds: rows.length > 0 && failed === 0,
+        aspects: stored?.aspects ?? null,
+        byAuthority: { nist: { total: nistRows.length, passed: nistRows.filter((r) => r.passed).length }, cern: { total: cernRows.length, passed: cernRows.filter((r) => r.passed).length } },
+        theorems: [...new Set(rows.filter((r) => r.passed).map((r) => r.theorem))].sort(),
+        rows, says: `${passed}/${rows.length} theorems pass`,
+      } as never
+    }
     if (op === 'experience') {
+      if (Array.isArray(args.answers)) return saveTheorems(args.answers as AttestAnswer[], typeof args.now === 'number' ? args.now : 0) as never
+      if ((args as { discover?: boolean }).discover === true) return openDataDiscoverPlan(cfg) as never
       if (args.cern !== undefined) return { op, ...cernOpenData(args.cern ?? true, cfg) } as never
       return { op, ...nistOpenData(args.nist ?? true) } as never
     }
@@ -427,6 +455,8 @@ export const CRYPTO: Toolbox = {
     { id: 'seal-nist-reverse-cern', tool: 'seal', theorem: 'textbook_pqc_standards_three', arguments: { nist: { reverse: true, via: 'cern' } }, shows: PROSE.quantumProcessingToolboxesCrypto_shows139, expect: (s) => (s.phase === 'nist-reverse' && s.direction === 'reverse' && s.via === 'cern' && s.host === 'opendata.cern.ch' && s.holds === true && s.fetched === false && s.written === false && s.scenarios.every((row: { returns: boolean }) => row.returns) && s.requests[0]?.id === 'cern-opendata' && s.liveCertificates.some((c: { host: string }) => c.host === 'opendata.cern.ch') ? null : JSON.stringify({ holds: s.holds, reversed: s.reversed, failed: s.scenarios?.filter((row: { returns: boolean }) => !row.returns).map((row: { id: string }) => row.id), requests: s.requests?.map((r: { id: string }) => r.id) })) },
     { id: 'attest-nist-opendata', tool: 'attest', theorem: 'textbook_seal_and_content_decided', arguments: { op: 'experience', nist: { ResultCount: 1, ResultData: [{ title: 'NIST Chemistry WebBook', doi: 'doi:10.18434/T4D303' }] } }, shows: PROSE.quantumProcessingToolboxesCrypto_shows140, expect: (s) => (s.phase === 'experience' && s.fetched === false && s.holds === true && s.records === 1 && s.total === 1 && s.rows[0].doi === '10.18434/T4D303' && s.rows[0].sealed === true ? null : JSON.stringify({ holds: s.holds, says: s.says })) },
     { id: 'attest-cern-opendata', tool: 'attest', theorem: 'textbook_seal_and_content_decided', arguments: { op: 'experience', cern: { hits: { total: 1, hits: [{ id: '5209', metadata: { title: 'Higgs to two photons from 2011', relations: [{ doi: '10.7483/OPENDATA.CMS.N9MJ.QEEC' }] } }] } } }, shows: PROSE.quantumProcessingToolboxesCrypto_shows141, expect: (s) => (s.phase === 'experience' && s.source === 'cern-opendata' && s.fetched === false && s.holds === true && s.records === 1 && s.total === 1 && s.rows[0].doi === '10.7483/OPENDATA.CMS.N9MJ.QEEC' && s.rows[0].sealed === true ? null : JSON.stringify({ holds: s.holds, says: s.says })) },
+    { id: 'attest-discover-all', tool: 'attest', theorem: 'textbook_opendata_aspect_bounded', arguments: { op: 'discover' }, shows: 'discover NIST CERN aspects', expect: (s) => (s.op === 'discover' && s.phase === 'requests' && s.fetched === false && Array.isArray(s.requests) && s.requests.length >= 10 && s.aspects?.cern?.length === 14 && s.aspects?.nist?.length >= 7 ? null : JSON.stringify({ requests: s.requests?.length, aspects: s.aspects })) },
+    { id: 'attest-opendata-theorems', tool: 'attest', theorem: 'textbook_opendata_aspect_bounded', arguments: { op: 'theorems' }, shows: 'OpenData theorems verified', expect: (s) => (s.op === 'theorems' && s.phase === 'opendata-theorems' && s.holds === true && s.failed === 0 && s.total > 0 && s.passed === s.total ? null : JSON.stringify({ total: s.total, passed: s.passed, failed: s.failed, holds: s.holds })) },
   ],
   skill: {
     instructions: PROSE.quantumProcessingToolboxesCrypto_instructions142,
