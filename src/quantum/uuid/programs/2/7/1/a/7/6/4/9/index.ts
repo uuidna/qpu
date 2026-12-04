@@ -703,7 +703,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
     id,
     html: wrapped,
     theme: { key: KEY, hue: hue(KEY), cmyk: cmykOfUuid(id), accent: accentOfUuid(id), create },
-    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': JSON.stringify(structured) ?? '', 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
+    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
     shadcn: {
       $schema: 'https://ui.shadcn.com/schema/registry-item.json',
       create,
