@@ -29,7 +29,7 @@ import { ISO_CLAUSES, ISO_STANDARDS } from '../b/4/2/5/4/0/d/7/index.ts'
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Lean generates the SDK collections, variant types and Cloudflare Worker routes as one consistent contract. */
 test('Lean generates the SDK collections, variant types and Cloudflare Worker routes as one consistent contract', () => {
   assert.deepEqual([...CATALOG_COLLECTIONS], ['variantTypes', 'variantOptions', 'products', 'variants'])
-  assert.deepEqual([...CATALOG_VARIANT_TYPES], ['example', 'witness', 'entanglement', 'duality'])
+  assert.deepEqual([...CATALOG_VARIANT_TYPES], ['example', 'witness', 'entanglement', 'duality', 'useCase'])
   assert.deepEqual([...SDK_COLLECTIONS], ['variantTypes', 'variantOptions', 'products', 'variants', 'computations', 'standards', 'clauses'])
   assert.deepEqual([...SDK_GLOBALS], ['catalog', 'payload-ui', 'pipeline', 'clay-duality', 'clay-1000bit', 'google', 'mcp-tools'])
   assert.deepEqual([...WORKER_ROUTES], ['/', '/mcp', '/api/*'])
