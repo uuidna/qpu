@@ -13,15 +13,15 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1701 |
-| standards | 39 (37 witnessed) |
+| products | 1703 |
+| standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1701 products, 2 under a declared claim context and 1699 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1703 products, 2 under a declared claim context and 1701 as the author's own statement, with 1088 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -328,7 +328,12 @@ Witness: `textbook_chain_links_by_output`.
 
 ### ISO/IEC 17025:2017
 
-Named by the tree.
+Witness: `Iso.traceable_chain`.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (variance : ι → ℚ),
+  (∀ i ∈ s, 0 ≤ variance i) → ∀ {i : ι}, i ∈ s → variance i ≤ ∑ j ∈ s, variance j
+```
 
 ### ISO/IEC Guide 98-3:2008
 
@@ -336,6 +341,14 @@ Witness: `Iso.gum_rectangular`.
 
 ```lean
 ∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
+### ISO/IEC 17050-1:2004
+
+Witness: `Iso.declared_only_whole`.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (verdict : ι → Bool), s.inf verdict = ⊤ ↔ ∀ i ∈ s, verdict i = ⊤
 ```
 
 ### ISO/IEC 17065:2012
@@ -2193,6 +2206,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Iso.letterCodes 3 = 17576 ∧ 10 ^ 3 = 1000
 ```
 
+### `Iso.declared_only_whole`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (verdict : ι → Bool), s.inf verdict = ⊤ ↔ ∀ i ∈ s, verdict i = ⊤
+```
+
 ### `Iso.dlt_architecture_layers`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2376,7 +2397,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 39 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 37
+Iso.standards.length = 40 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 39
 ```
 
 ### `Iso.swid_asset_tags`
@@ -2401,6 +2422,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 8 + 1 = 9 ∧ "4H95J0R2X".length = 9
+```
+
+### `Iso.traceable_chain`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (variance : ι → ℚ),
+  (∀ i ∈ s, 0 ≤ variance i) → ∀ {i : ι}, i ∈ s → variance i ≤ ∑ j ∈ s, variance j
 ```
 
 ### `Iso.tuning_octaves`

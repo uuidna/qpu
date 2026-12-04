@@ -2557,6 +2557,7 @@ const SENTENCES = {
   quantumProcessingToolboxesLegal_agnostic: "an agnostic host's answers, the JSON text of each door's result followed by more parts, are read to the same audit as the objects themselves",
   quantumProcessingToolboxesLegal_article101: "each claim is published as a blog article = a release",
   quantumProcessingToolboxesLegal_by1: "an HTTP ⟦0⟧ from the party the gate names",
+  quantumProcessingToolboxesLegal_claySolution: "the solution rule is satisfied by a kernel proof of one of the seven, and open while none exists, one of the conditions textbook_clay_conditions conjoins",
   quantumProcessingToolboxesLegal_cost13: "computed from the refusal alone: the gate stays cheap",
   quantumProcessingToolboxesLegal_description100: "the repository is public (the author pushed)",
   quantumProcessingToolboxesLegal_description106: "Every patent API found, wired and measured: plan answers the requests to the open ones (Google Patents' query endpoint, the EPO publication server) and names the keyed ones (PatentsView, USPTO ODP, EPO OPS, Lens: the variable names, never values) and the registry's patent MCPs; read takes the bodies a client fetched, reads the patents (number, dates, assignee, inventor, title) and verifies the theorems over them — the dates ordered, the number well formed for its office, the twenty-year term — naming every violation. Pure: nothing fetched here.",

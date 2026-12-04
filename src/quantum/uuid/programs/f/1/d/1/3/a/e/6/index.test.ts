@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, attestReceipt, gateReceipts, measureDevice, receiptEvidence, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, theoremFeedReceipts, theoremReceipts } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
@@ -60,28 +60,51 @@ test('a command that leaves every gate to decide passes, and a tool with no comm
   assert.equal(judge().holds, true)
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt passes only carrying every element ISO asks of physical evidence or owing it by its open lead, its signature verifying under the signer, and each one lacking is named with the standard that asks it. */
-test('a receipt passes only carrying every element ISO asks of physical evidence or owing it by its open lead, its signature verifying under the signer, and each one lacking is named with the standard that asks it', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt is ready only carrying every element ISO asks of physical evidence, its signature and its attestation verifying under the signer, and each one lacking is named with the standard that asks it. */
+test('a receipt is ready only carrying every element ISO asks of physical evidence, its signature and its attestation verifying under the signer, and each one lacking is named with the standard that asks it', () => {
   const seed = '11'.repeat(32), signer = Array.from(ml_dsa44.keygen(Uint8Array.from({ length: 32 }, () => 0x11)).publicKey, (x) => x.toString(16).padStart(2, '0')).join('')
   const base = { uuid: '00000000-0000-4000-8000-000000000000', sha256: '0'.repeat(64) }
   const whole = { ...base, measurement: measureDevice({ uuid: base.uuid, facts: { memoryBytes: 1024, buildMs: 5 } }), process: { record: 'next doi:gen abc1234' }, verification: receiptVerification((name, args) => call(name, args).result?.structuredContent) }
   Object.assign(whole, { timestamp: { authority: 'nist-beacon', token: whole.verification.nist.clock.outputValue } })
-  const signed = { ...whole, signature: signReceipt(whole, seed, signer) }
-  const judged = gateReceipts([{ name: 'whole', receipt: signed }], signer)
-  assert.deepEqual([judged.holds, judged.violations, [...judged.owed].sort()], [true, [], ['receipt-attestation', 'receipt-calibration']])
+  const signed = { ...whole, signature: signReceipt(whole, seed, signer) }, attested = { ...signed, attestation: attestReceipt(signed, seed, signer) }
+  const judged = gateReceipts([{ name: 'whole', receipt: attested }], signer)
+  assert.deepEqual([judged.holds, judged.violations, judged.owed], [true, [], []])
+  assert.equal(receiptEvidence('whole', attested, signer).ready, true)
+  // the attestation signs the whole receipt once every other element holds: a reading changed after it, or a receipt lacking an element, attests nothing
+  const lacks = (r: Record<string, unknown>) => receiptEvidence('x', r, signer).elements.filter((e) => !e.holds).map((e) => e.element)
+  assert.deepEqual(lacks({ ...attested, measurement: whole.measurement.map((m, i) => (i ? m : { ...m, value: m.value + 1 })) }), ['attestation'])
+  const unprocessed = { ...signed, process: undefined }
+  assert.deepEqual(lacks({ ...unprocessed, attestation: attestReceipt(unprocessed, seed, signer) }), ['process record', 'attestation'])
+  assert.equal(receiptEvidence('x', unprocessed, signer).ready, false)
   assert.deepEqual(whole.measurement.map((m) => [m.quantity, m.value, m.unit, m.uncertainty]), [['total memory', 1024, 'B', 0.2887], ['build duration', 5, 'ms', 0.2887]])
   assert.equal(resolutionUncertainty(1), 0.2887)
   // a signature under another key, or over another receipt, is no signature; a seed that is not the signer's signs nothing
   assert.deepEqual([receiptSigned(signed, signer), receiptSigned(signed), receiptSigned({ ...signed, sha256: '1'.repeat(64) }, signer)], [true, false, false])
   assert.throws(() => signReceipt(whole, seed), /signs no receipt/)
   for (const e of RECEIPT_ELEMENTS) assert.ok(e.standard.length > 0, e.element)
-  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
+  const carried = ['signature', 'measurement', 'uncertainty', 'calibration', 'attestation', 'process record', 'nist verification', 'cern verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
   assert.deepEqual([bare.holds, bare.violations.length], [false, carried.length])
   for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(e.standard)), e.element)
   // the tree's own receipts, as the gate reads them before a commit
   const held = gateReceipts()
   assert.ok(held.holds, held.evidence)
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'receipted' && r.appliesTo.includes('pre-commit') && r.appliesTo.includes('pre-push')))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every theorem the kernel holds is a receipt carrying every element ISO asks, by its inclusion in the signed receipt whose text states their tree head; a changed leaf or path carries only its own identifier and digest. */
+test('every theorem the kernel holds is a receipt carrying every element ISO asks, by its inclusion in the signed receipt whose text states their tree head; a changed leaf or path carries only its own identifier and digest', () => {
+  const feed = theoremFeedReceipts(), tree = theoremReceipts()
+  assert.equal(feed.length, tree.receipts.length)
+  assert.ok(feed.length > 1000, String(feed.length))
+  const judged = gateReceipts(feed)
+  assert.ok(judged.holds, judged.evidence)
+  const one = feed.find((r) => r.name === 'Vocabulary.model_fits')!
+  assert.equal(one.receipt.uuid.slice(0, 8), 'c6f045fa')
+  assert.equal(receiptEvidence(one.name, one.receipt).ready, true)
+  const own = (r: Record<string, unknown>) => receiptEvidence('x', r).elements.filter((e) => e.holds).map((e) => e.element)
+  assert.deepEqual(own({ ...one.receipt, sha256: '1'.repeat(64) }), ['identifier', 'digest'])
+  assert.deepEqual(own({ ...one.receipt, inclusion: { ...one.receipt.inclusion, proof: one.receipt.inclusion.proof.slice(1) } }), ['identifier', 'digest'])
+  assert.deepEqual(own({ ...one.receipt, inclusion: { ...one.receipt.inclusion, root: '2'.repeat(64) } }), ['identifier', 'digest'])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits until the 1000-bit integer is factored through the QPU and every one of the seven Clay problems is proved in the kernel and verified by Clay's rules, all decided by the tree's own answers replayed now. */
