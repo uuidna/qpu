@@ -65,7 +65,7 @@ import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
 import { decodeEntities, ledgerWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, echoWidget, errorCorrectionWidget, leadsWidget, entropyWidget, processorWidget, quantumlibWidget, repositoriesWidget, resourcesWidget, roadmapWidget, softwareWidget, statementsWidget, auditWidget, apisWidget, matchWidget, clayWidget, verifyWidget, seoWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
-import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorCost, shorFactors, shorVariants, circuitQasm, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
 import { LEADS, leadCounts, combineLeads, listRunnableLeads, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -438,6 +438,72 @@ const hybridDecode = (args: Record<string, unknown>) => {
   return { ...r, complete: r.decoded === true && r.verified === true, route: d.route, witness: witness.toString(), address, addressVerified, searched: d.searched.toString(), theorem: 'textbook_impossible_trapdoor', next: createdThousandExit(),
     says: proseFill(PROSE.quantumProcessingMcp_says16, d.decoded ? proseFill(PROSE.quantumProcessingMcp_s17, witness, r.bits, r.factors.join(' × ')) : proseFill(PROSE.quantumProcessingMcp_s18, witness, r.bits), addressVerified === null ? PROSE.quantumProcessingMcp_s19 : proseFill(PROSE.quantumProcessingMcp_s20, addressVerified), r.receipt, r.sha256),
     summary: [['Bits', String(r.bits)], ['Reflections searched', d.searched.toString()], ['Decoded', d.decoded ? 'yes' : 'no'], ['Product checked', d.verified ? 'yes' : 'no'], ['Address verified', addressVerified === null ? 'missing' : addressVerified ? 'yes' : 'no'], ['Receipt SHA-256', r.sha256]] }
+}
+
+/** Shor for many cases in one call: N, a and the counting width are each one value or a list (a also 'all', every a from 2 to N − 2,
+ *  paged by offset and limit), and every combination is a variant. shorVariants settles what needs no quantum run (even, prime, perfect
+ *  power, a sharing a factor) and says why; every other variant is priced exactly by shorCost, at any size, without building its circuit,
+ *  with the bounds it meets (maxQubits, maxGates, N beyond 2^53 − 1). With qasm, a variant within them carries its decomposed circuit as
+ *  OpenQASM 2.0 (circuitQasm) for a backend outside the tree; without, it is answered by `one`, the tool's own single-value path. counts
+ *  reads a backend's answer back: each entry's counts, Qiskit's order (c[0] the last character), decoded by shorFactors beside the order
+ *  orderFinding computes, which says which outcomes are ideal and is never fed to shorFactors. */
+const isShorList = (args: Record<string, unknown>) => Array.isArray(args.N) || Array.isArray(args.a) || args.a === 'all' || Array.isArray(args.counting) || args.qasm === true || Array.isArray(args.counts)
+const decodeShor = (run: Record<string, unknown>) => {
+  const N = Number(run.N), a = Number(run.a), t = Number(run.counting), counts = isObj(run.counts) ? run.counts as Record<string, number> : {}
+  const strings = Object.entries(counts).flatMap(([bits, shots]) => Array.from({ length: Number(shots) }, () => [...bits].reverse().join('')))
+  const found = shorFactors(N, a, strings, t), reference = orderFinding(BigInt(a), BigInt(N)), r = reference.found && reference.order !== null ? Number(reference.order) : null
+  // the ideal outcomes are the t-bit integers nearest k·2^t/r; a uniform distribution puts (their number)/2^t of the shots there by chance
+  const ideal = new Set(r ? Array.from({ length: r }, (_, k) => Math.round((k * 2 ** t) / r) % 2 ** t) : [])
+  const onIdeal = strings.filter((bits) => ideal.has(parseInt(bits, 2))).length
+  return { N: String(N), a: String(a), quantum: true as boolean, reason: undefined as string | undefined, factors: undefined as [string, string] | undefined, counting: t as number | null, cost: null as ReturnType<typeof shorCost> | null, bounds: [] as string[],
+    result: { order: found.order, factors: found.factors, referenceOrder: r, shots: strings.length, idealShare: strings.length ? onIdeal / strings.length : 0, chanceShare: ideal.size / 2 ** t,
+      summary: [['Order', String(found.order ?? '—')], ['Factors', found.factors ? found.factors.join(' × ') : '—']] } as unknown }
+}
+const shorFanOut = <T>(args: Record<string, unknown>, one: (single: Record<string, unknown>) => T) => {
+  if (Array.isArray(args.counts)) { const variants = args.counts.filter(isObj).map(decodeShor); return { variants, offset: 0, limit: variants.length, total: String(variants.length), more: false } }
+  const page = shorVariants({ N: args.N, a: args.a, offset: typeof args.offset === 'number' ? args.offset : undefined, limit: typeof args.limit === 'number' ? args.limit : undefined })
+  const countings = Array.isArray(args.counting) ? args.counting.map(Number) : [typeof args.counting === 'number' ? args.counting : undefined]
+  const maxQubits = typeof args.maxQubits === 'number' ? args.maxQubits : 127, maxGates = typeof args.maxGates === 'number' ? args.maxGates : 200_000
+  const { offset: _offset, limit: _limit, counting: _counting, qasm: _qasm, maxQubits: _maxQubits, maxGates: _maxGates, ...rest } = args
+  const variants = page.variants.flatMap((v) => {
+    if (!v.quantum) return [{ ...v, counting: null as number | null, cost: null as ReturnType<typeof shorCost> | null, bounds: [] as string[], result: null as unknown }]
+    return countings.map((t) => {
+      const cost = shorCost(BigInt(v.N), BigInt(v.a), t)
+      const bounds = [...(cost.qubits > maxQubits ? [`qubits ${cost.qubits} > ${maxQubits}`] : []), ...(cost.operations > maxGates ? [`operations ${cost.operations} > ${maxGates}`] : []), ...(BigInt(v.N) > BigInt(Number.MAX_SAFE_INTEGER) ? ['N > 2^53 − 1'] : [])]
+      const qasm = args.qasm === true && bounds.length === 0 ? { qasm: circuitQasm(shorCircuit(Number(v.N), Number(v.a), { decompose: true, counting: cost.counting })) } : {}
+      return { ...v, counting: cost.counting as number | null, cost: cost as ReturnType<typeof shorCost> | null, bounds, ...qasm, result: (args.qasm === true ? null : one({ ...rest, N: v.N, a: v.a })) as unknown }
+    })
+  })
+  return { ...page, variants }
+}
+
+/** A tool's run, taking Shor lists: when `when` holds and N or a is a list (or a is 'all'), every variant is run through the single-value
+ *  path and `gather` writes the many answers as one; otherwise the run is the single-value path itself. */
+type ShorFan<T> = ReturnType<typeof shorFanOut<T>>
+const withShorLists = <T>(when: (args: Record<string, unknown>) => boolean, gather: (fan: ShorFan<T>) => unknown, run: (args: Record<string, unknown>, ctx: Context) => T, single: (args: Record<string, unknown>) => Record<string, unknown> = (x) => x) =>
+  (args: Record<string, unknown>, ctx: Context): T => (isShorList(args) && when(args) ? gather(shorFanOut(args, (one) => run(single(one), ctx))) as T : run(args, ctx))
+const algorithmFan = (fan: ShorFan<unknown>) => {
+  type Said = { summary?: readonly (readonly unknown[])[]; order?: unknown } | null
+  const said = (r: unknown, key: string) => (r as Said)?.summary?.find((row) => String(row[0]).startsWith(key))?.[1]
+  const quantum = fan.variants.filter((v) => v.quantum).length
+  return {
+    name: 'shor', ...fan, theorem: 'textbook_shor_reduction',
+    summary: [['Variants', String(fan.variants.length)], ['Quantum', String(quantum)], ['Settled classically', String(fan.variants.length - quantum)], ['Of', fan.total], ['More', fan.more ? 'yes: raise offset' : 'no']],
+    header: ['N', 'a', 'case', 'counting', 'qubits', 'T-count', 'order', 'factors'],
+    rows: fan.variants.map((v) => [v.N, v.a, v.quantum ? 'quantum' : v.reason ?? '', v.counting === null ? '—' : String(v.counting), v.cost ? String(v.cost.qubits) : '—', v.cost ? String(v.cost.tCount) : '—',
+      String(said(v.result, 'Order') ?? (v.result as Said)?.order ?? '—'), v.factors ? v.factors.join(' × ') : String(said(v.result, 'Factors') ?? '—')]),
+  }
+}
+const designFan = (fan: ShorFan<unknown>) => {
+  type Design = { circuits?: { name: string; count: unknown }[]; costs?: unknown; library?: unknown }
+  const first = fan.variants.find((v) => v.result)?.result as Design | undefined
+  // a variant small enough is the circuit built and counted by countResources; any other is shorCost's record of it, counted: 'formula'
+  const circuits = fan.variants.flatMap((v) => {
+    if (!v.cost) return []
+    const built = (v.result as Design | null)?.circuits?.find((c) => c.name.startsWith('shor'))
+    return [{ name: `shor N=${v.N} a=${v.a} t=${v.counting}`, count: built?.count ?? v.cost }]
+  })
+  return { circuits, variants: fan.variants.map(({ result: _result, ...v }) => v), offset: fan.offset, limit: fan.limit, total: fan.total, more: fan.more, ...(first ? { costs: first.costs, library: first.library } : {}) }
 }
 
 const openDoors = (args: Record<string, unknown>): ('order' | 'shor' | 'factor')[] => {
@@ -1526,8 +1592,15 @@ const OWN: Tool[] = [
         budget: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description123 },
         find: { type: 'boolean', description: PROSE.quantumProcessingMcp_description124 },
         observe: { type: 'boolean', description: PROSE.quantumProcessingMcp_description125 },
-        N: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }], description: PROSE.quantumProcessingMcp_description126 },
-        a: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }], description: PROSE.quantumProcessingMcp_description127 },
+        N: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description126 },
+        a: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }, { const: 'all' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description127 },
+        offset: { type: 'integer', minimum: 0 },
+        limit: { type: 'integer', minimum: 1 },
+        counting: { anyOf: [{ type: 'integer', minimum: 1 }, { type: 'array', items: { type: 'integer', minimum: 1 } }] },
+        qasm: { type: 'boolean' },
+        maxQubits: { type: 'integer', minimum: 1 },
+        maxGates: { type: 'integer', minimum: 1 },
+        counts: { type: 'array', items: { type: 'object', properties: { N: { type: 'integer' }, a: { type: 'integer' }, counting: { type: 'integer' }, counts: { type: 'object' } } } },
         sweep: { type: 'boolean', description: PROSE.quantumProcessingMcp_description128 },
         recirq: { type: 'object', description: PROSE.quantumProcessingMcp_recirqProblem, properties: { graph: { type: 'object' }, gamma: { type: 'number' }, beta: { type: 'number' } } },
         qubits: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description129 },
@@ -1541,7 +1614,7 @@ const OWN: Tool[] = [
         beta: { type: 'number', description: PROSE.quantumProcessingMcp_description137 },
       },
     },
-    run: (args) => {
+    run: withShorLists((args) => args.name === undefined || args.name === 'shor', algorithmFan, (args) => {
       if (args.name === undefined) {
         const open = openDoors(args)
         if (open.length !== 1) return formulaDiscovery(open.length === 0 ? ['order', 'shor', 'factor'] : open) as never
@@ -1905,7 +1978,7 @@ const OWN: Tool[] = [
         }
       }
       return reject(proseFill(PROSE.quantumProcessingMcp_s156, name))
-    },
+    }, (one) => ({ ...one, name: 'shor' })),
     widget: algorithmWidget,
   }),
   tool({
@@ -2179,13 +2252,15 @@ const OWN: Tool[] = [
       properties: {
         circuit: { enum: ['qft', 'grover', 'teleportation', 'shor', 'qaoa', 'qec', 'all'], description: PROSE.quantumProcessingMcp_description241 },
         qubits: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description242 },
-        N: { type: 'integer', minimum: 3, description: PROSE.quantumProcessingMcp_description243 },
-        a: { type: 'integer', minimum: 2, description: PROSE.quantumProcessingMcp_description244 },
+        N: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description243 },
+        a: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }, { const: 'all' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description244 },
+        offset: { type: 'integer', minimum: 0 },
+        limit: { type: 'integer', minimum: 1 },
         nodes: { type: 'integer', minimum: 2, description: PROSE.quantumProcessingMcp_description245 },
         cirq: { description: PROSE.quantumProcessingMcp_qualtranCirq },
       },
     },
-    run: (args) => {
+    run: withShorLists((args) => args.circuit === undefined || args.circuit === 'shor', designFan, (args) => {
       // any circuit as cirq.to_json writes it, counted as Qualtran's QECGatesCost counts it: T, Toffoli, Clifford and rotation gates and
       // the qubits, where Z^¾ and Z^{5/4} are one T beside a Clifford because powers of Z add (QualtranBridge.z_powers_add)
       if (args.cirq !== undefined) {
@@ -2215,13 +2290,20 @@ const OWN: Tool[] = [
       }
       if (!qaoaWide) builders.qaoa = () => qaoaCircuit(pageInstance(DEVICES.Sycamore, nodes), 0.5, 0.25)
       if (!wideQft) builders.qft = () => new Circuit().append(qftOperations(LineQubit.range(n)))
-      if (denseShor && askedN !== null) builders.shor = () => shorCircuit(Number(askedN), a)
+      if (denseShor && askedN !== null) builders.shor = () => shorCircuit(Number(askedN), a, { decompose: true })
       if (which !== 'all' && which !== 'shor' && which !== 'qft' && which !== 'qaoa' && !(which in builders)) reject(proseFill(PROSE.quantumProcessingMcp_s246, which, Object.keys(builders).join(', ')))
       const names = which === 'all' ? Object.keys(builders) : which === 'shor' || which === 'qft' || (which === 'qaoa' && qaoaWide) ? (which in builders ? [which] : []) : [which]
       const circuits = names.map((name) => ({ name: name === 'qft' ? `qft on ${n} qubits` : name === 'shor' ? `shor N=${askedN} a=${a}` : name === 'qaoa' ? `qaoa on ${nodes} nodes (alpha = 0.5, beta = 0.25)` : name === 'qec' ? PROSE.quantumProcessingMcp_s247 : name, count: countResources(builders[name]!()) }))
       if (qftCount && (which === 'all' || which === 'qft')) circuits.unshift({ name: `qft on ${n} qubits`, count: qftCount as never })
       if (qaoaWide && (which === 'all' || which === 'qaoa')) circuits.push({ name: `qaoa on ${nodes} nodes`, count: { qubits: nodes, depth: 0, operations: 0, twoQubitGates: 0, tCount: 0, complete: false, gates: [] as { name: string; count: number; class: string }[], ...uuidCapacity('qaoa', nodes), counted: 'formula' as const } as never })
-      const shor = denseShor ? null : { N: askedN === null ? null : askedN.toString(), qubits: shorQubits, counting: askedN === null ? null : 2 * width, work: askedN === null ? null : width, ...uuidCapacity('shor', shorQubits < 1 ? 1 : shorQubits), counted: false as const }
+      // beyond the size built here, a given (or the first unit from 7) is still priced exactly by shorCost when it needs a quantum run
+      const priced = (() => {
+        if (denseShor || askedN === null || askedN < 3n) return null
+        let unit = getInteger(args.a, 'a', 7n) % askedN
+        while (unit < 2n || gcdB(unit, askedN) !== 1n) { unit++; if (unit >= askedN) return null }
+        return shorVariants({ N: askedN.toString(), a: [unit.toString()] }).variants[0]!.quantum ? shorCost(askedN, unit) : null
+      })()
+      const shor = denseShor ? null : { ...(priced ? { a: priced.a, cost: priced } : {}), N: askedN === null ? null : askedN.toString(), qubits: shorQubits, counting: askedN === null ? null : 2 * width, work: askedN === null ? null : width, ...uuidCapacity('shor', shorQubits < 1 ? 1 : shorQubits), counted: false as const }
       return {
         circuits,
         ...(shor ? { shor } : {}),
@@ -2234,7 +2316,7 @@ const OWN: Tool[] = [
         },
         library: { name: 'Qualtran', description: REPOSITORIES.find((r) => r.name === 'Qualtran')!.description, url: 'https://github.com/quantumlib/Qualtran', note: PROSE.quantumProcessingMcp_note252 },
       }
-    },
+    }, (one) => ({ ...one, circuit: 'shor' })),
     widget: resourcesWidget,
   }),
   tool({

@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { handle, ledgerCheck, type Reply } from './index.ts'
+import { circuitQasm, shorCircuit, shorCost } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
@@ -562,6 +564,54 @@ test('a circuit as cirq.to_json writes it is counted on the fault-tolerant door 
   const t = kernel.get('QualtranBridge.z_powers_add')
   assert.ok(t, 'QualtranBridge.z_powers_add')
   assert.deepEqual(t!.axioms.filter((a: string) => !['propext', 'Classical.choice', 'Quot.sound'].includes(a)), [], 'QualtranBridge.z_powers_add')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Shor's circuit for 15 and 7, its multiplications decomposed and written as OpenQASM 2.0, runs on the circuit door to the state the simulator gives the circuit itself, and fault-tolerant-design counts it with no gate left whole. */
+test('Shor\'s circuit for 15 and 7, its multiplications decomposed and written as OpenQASM 2.0, runs on the circuit door to the state the simulator gives the circuit itself, and fault-tolerant-design counts it with no gate left whole', () => {
+  const circuit = shorCircuit(15, 7, { decompose: true })
+  const unmeasured = new Circuit().append(circuit.operations.filter((op) => op.kind !== 'measure'))
+  const direct = new Simulator().simulate(unmeasured).amplitudes
+  const qasm = circuitQasm(unmeasured)
+  const door = (call('circuit', { qasm }) as { result: { structuredContent: { amplitudes: { re: number; im: number }[] } } }).result.structuredContent.amplitudes
+  assert.equal(door.length, direct.length)
+  door.forEach((z, k) => assert.ok(Math.abs(z.re - direct[k]![0]) < 1e-9 && Math.abs(z.im - direct[k]![1]) < 1e-9, `amplitude ${k}`))
+  const design = (call('fault-tolerant-design', { circuit: 'shor', N: 15, a: 7 }) as { result: { structuredContent: { circuits: { name: string; count: { undecomposed: unknown[]; tCountBy: { toffoli: number }; qubits: number } }[] } } }).result.structuredContent.circuits
+  const shor = design.find((c) => c.name.startsWith('shor'))!
+  assert.deepEqual(shor.count.undecomposed, [])
+  assert.equal(shor.count.tCountBy.toffoli, 70)
+  assert.equal(shor.count.qubits, 14)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: fault-tolerant-design and algorithm take N and a as lists (a also 'all', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason. */
+test('fault-tolerant-design and algorithm take N and a as lists (a also \'all\', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason', () => {
+  const rsa100 = '1522605027922533360535618378132637429718068114961380688657908494580122963258952897654000350692006139'
+  type Count = { qubits: number; tCount: number; counted?: string; tCountBy?: { toffoli: number } }
+  type Design = { circuits: { name: string; count: Count }[]; variants: { N: string; a: string; quantum: boolean; reason?: string; factors?: string[] }[]; total: string; more: boolean; costs?: unknown }
+  const design = (call('fault-tolerant-design', { circuit: 'shor', N: [15, 16, rsa100], a: [2, 7] }) as { result: { structuredContent: Design } }).result.structuredContent
+  assert.equal(design.variants.length, 6, 'every N with every a')
+  assert.deepEqual(design.variants.filter((v) => !v.quantum).map((v) => [v.N, v.a, v.reason, v.factors]), [['16', '2', 'even', ['2', '8']], ['16', '7', 'even', ['2', '8']]])
+  assert.deepEqual(design.circuits.map((c) => c.name), ['shor N=15 a=2 t=8', 'shor N=15 a=7 t=8', `shor N=${rsa100} a=2 t=660`, `shor N=${rsa100} a=7 t=660`])
+  assert.equal(design.circuits[1]!.count.tCountBy!.toffoli, 70, 'N = 15, a = 7 is the circuit built, as the single call counts it')
+  const priced = design.circuits[2]!.count
+  assert.equal(priced.counted, 'formula', 'RSA-100 is priced, not built')
+  assert.equal(priced.qubits, shorCost(BigInt(rsa100), 2n).qubits)
+  assert.equal(priced.tCount, shorCost(BigInt(rsa100), 2n).tCount)
+  assert.ok(design.costs, 'the gate costs are said once')
+  type Algorithm = { variants: { N: string; a: string; quantum: boolean; reason?: string }[]; rows: string[][]; total: string; more: boolean }
+  const algorithm = (call('algorithm', { name: 'shor', N: [15, 13], a: 'all', limit: 3, repetitions: 12 }) as { result: { structuredContent: Algorithm } }).result.structuredContent
+  assert.deepEqual(algorithm.variants.map((v) => `${v.N}:${v.a}:${v.quantum ? 'quantum' : v.reason}`), ['15:2:quantum', '15:3:a shares a factor with N', '15:4:quantum', '13:2:prime', '13:3:prime', '13:4:prime'])
+  assert.deepEqual([algorithm.total, algorithm.more], ['22', true], '12 values of a for 15 and 10 for 13, three of each shown')
+  assert.deepEqual(algorithm.rows[0]!.slice(6), ['4', '3 × 5'], '15 and 2: order 4, factors 3 and 5')
+  assert.deepEqual(algorithm.rows[2]!.slice(6), ['2', '3 × 5'], '15 and 4: order 2, factors 3 and 5')
+  // with qasm a variant within the bounds carries its decomposed circuit for a backend outside the tree, and counts read that backend back
+  type Carried = { variants: { N: string; a: string; counting: number; bounds: string[]; qasm?: string; result: { order: number | null; factors: number[] | null; referenceOrder: number | null; idealShare: number; chanceShare: number } | null }[] }
+  const carried = (call('algorithm', { name: 'shor', N: [15, rsa100], a: 7, counting: [6, 8], qasm: true }) as { result: { structuredContent: Carried } }).result.structuredContent.variants
+  assert.deepEqual(carried.map((v) => [v.N === rsa100 ? 'rsa100' : v.N, v.counting, v.qasm === undefined, v.bounds.length > 0]), [['15', 6, false, false], ['15', 8, false, false], ['rsa100', 6, true, true], ['rsa100', 8, true, true]])
+  assert.equal(carried[1]!.qasm, circuitQasm(shorCircuit(15, 7, { decompose: true, counting: 8 })), 'the door carries the circuit circuitQasm writes')
+  // the ideal answer for 15 and 7 at t = 8: the four phases 0, 1/4, 1/2, 3/4, written as Qiskit writes them (c[0] last)
+  const counts = Object.fromEntries([0, 64, 128, 192].map((y) => [y.toString(2).padStart(8, '0').split('').reverse().join(''), 250]))
+  const read = (call('algorithm', { name: 'shor', counts: [{ N: 15, a: 7, counting: 8, counts }] }) as { result: { structuredContent: Carried } }).result.structuredContent.variants[0]!.result!
+  assert.deepEqual([read.order, read.factors, read.referenceOrder, read.idealShare, read.chanceShare], [4, [3, 5], 4, 1, 4 / 256])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a circuit in OpenQASM 2.0 runs on the circuit door to the state Cirq's own qasm importer and simulator give, its registers laid out in order, and a gate the door does not compute is refused. */

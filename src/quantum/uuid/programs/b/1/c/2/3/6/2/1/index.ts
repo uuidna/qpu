@@ -407,20 +407,278 @@ const modularGate = (a: number, N: number, n: number): Gate => {
   return defineGate({ name: `U${a}`, arity: n + 1, matrix })
 }
 
-/** Shor's order finding for N and a, by phase estimation of U|x> = |a·x mod N>: 2n counting qubits, where n is the bit length of
- *  N, each controlling U^(2^k), an inverse QFT, and a measurement of the counting register under 'm'. The work register starts in |1>. */
-export const shorCircuit = (N: number, a: number): Circuit => {
+/** For N = 2^n − 1, a multiplier a ≡ ±2^k (mod N) as a cyclic shift of the n work bits by k places, then a flip of every bit when the sign
+ *  is minus: 2^n ≡ 1 (mod N), so 2^k·x is x with its bits rotated k places up, and N − y is y with every bit flipped. Any other N or
+ *  a has no such form here, and null says so. For N = 15 every a coprime to 15 has it: 1, 2, 4, 8 and 14, 13, 11, 7 = −1, −2, −4, −8. */
+const mersenneMultiplier = (a: number, N: number, n: number): { shift: number; negate: boolean } | null => {
+  if (N !== 2 ** n - 1 || N < 3) return null
+  const r = ((a % N) + N) % N
+  for (let k = 0; k < n; k++) {
+    if (2 ** k % N === r) return { shift: k, negate: false }
+    if ((N - (2 ** k % N)) % N === r) return { shift: k, negate: true }
+  }
+  return null
+}
+
+/** A controlled SWAP (Fredkin) as one Toffoli between two CNOTs: CSWAP(c; p, q) = CNOT(q→p) · TOFFOLI(c, p→q) · CNOT(q→p). */
+const controlledSwap = (c: Qubit, p: Qubit, q: Qubit): Operation[] => [applied(CNOT, q, p), applied(TOFFOLI, c, p, q), applied(CNOT, q, p)]
+
+/** X on target when every control is 1, from Toffolis alone: two controls are one Toffoli, m > 2 controls take m − 2 clean ancillas,
+ *  computed into and uncomputed out of in a ladder of 2(m − 2) + 1 Toffolis, so each ancilla ends in |0> as it began. */
+const multiControlledX = (controls: readonly Qubit[], target: Qubit, ancillas: readonly Qubit[]): Operation[] => {
+  if (controls.length === 1) return [applied(CNOT, controls[0]!, target)]
+  if (controls.length === 2) return [applied(TOFFOLI, controls[0]!, controls[1]!, target)]
+  if (ancillas.length < controls.length - 2) throw new Error(`${controls.length} controls need ${controls.length - 2} ancillas, not ${ancillas.length}`)
+  const ladder: Operation[] = [applied(TOFFOLI, controls[0]!, controls[1]!, ancillas[0]!)]
+  for (let i = 2; i < controls.length - 1; i++) ladder.push(applied(TOFFOLI, ancillas[i - 2]!, controls[i]!, ancillas[i - 1]!))
+  return [...ladder, applied(TOFFOLI, ancillas[controls.length - 3]!, controls[controls.length - 1]!, target), ...[...ladder].reverse()]
+}
+
+/** The ancillas the decomposed multiplication by a needs: none for a cyclic shift, n − 2 for a negation (its 0 ↔ N correction). */
+const modularAncillas = (a: number, N: number, n: number): number => {
+  const form = mersenneMultiplier(a, N, n)
+  if (form) return form.negate ? Math.max(0, n - 2) : 0
+  return ((a % N) + N) % N === 1 ? 0 : 2 * n + 3
+}
+
+/** The Cuccaro–Draper–Kutin–Moulton ripple-carry adder (quant-ph/0410184): (a, b, z) → (a, a + b mod 2^n, z ⊕ carry) on n-bit
+ *  registers a and b, with one carry qubit c0 that starts and ends at |0>. Read as one number B = b + 2^n·z it is B + a mod 2^(n+1),
+ *  and since every gate in it is its own inverse, the same gates reversed are B − a mod 2^(n+1). 2n Toffolis and 4n + 1 CNOTs. */
+const rippleAdd = (a: readonly Qubit[], b: readonly Qubit[], z: Qubit, c0: Qubit): Operation[] => {
+  const n = a.length
+  const maj = (c: Qubit, y: Qubit, x: Qubit): Operation[] => [applied(CNOT, x, y), applied(CNOT, x, c), applied(TOFFOLI, c, y, x)]
+  const uma = (c: Qubit, y: Qubit, x: Qubit): Operation[] => [applied(TOFFOLI, c, y, x), applied(CNOT, x, c), applied(CNOT, c, y)]
+  const ops: Operation[] = []
+  for (let i = 0; i < n; i++) ops.push(...maj(i === 0 ? c0 : a[i - 1]!, b[i]!, a[i]!))
+  ops.push(applied(CNOT, a[n - 1]!, z))
+  for (let i = n - 1; i >= 0; i--) ops.push(...uma(i === 0 ? c0 : a[i - 1]!, b[i]!, a[i]!))
+  return ops
+}
+
+/** The bits of a constant written into a register at |0>, under no control (X), one control (CNOT) or two (Toffoli); the same gates
+ *  take it out again. */
+const loadConstant = (k: bigint, register: readonly Qubit[], controls: readonly Qubit[]): Operation[] =>
+  register.flatMap((q, j) => (((k >> BigInt(j)) & 1n) === 0n ? [] : [controls.length === 0 ? applied(X, q) : controls.length === 1 ? applied(CNOT, controls[0]!, q) : applied(TOFFOLI, controls[0]!, controls[1]!, q)]))
+
+/** The registers the modular adder works in, cut from the ancillas in order: the accumulator (n qubits and its high bit),
+ *  the register a constant is loaded into (n), the adder's carry and the overflow flag. All start and end at |0>. */
+const arithmeticRegisters = (n: number, ancillas: readonly Qubit[]) => ({
+  acc: ancillas.slice(0, n), high: ancillas[n]!, tmp: ancillas.slice(n + 1, 2 * n + 1), carry: ancillas[2 * n + 1]!, flag: ancillas[2 * n + 2]!,
+})
+
+/** acc ← acc + k mod N under two controls, for 0 ≤ acc < N and 0 ≤ k < N (Vedral, Barenco and Ekert, quant-ph/9511018, with the
+ *  constants loaded rather than held): add k, subtract N, copy the sign into the flag, add N back when the flag is set, then clear the
+ *  flag by subtracting k (the sign is now the flag's complement) and adding k again. With either control at 0, k loads as 0 and the
+ *  same steps leave acc as it was and the flag at 0. acc + k < 2N ≤ 2^(n+1), so the high bit is a true sign. */
+const modularAddConstant = (k: bigint, N: bigint, controls: readonly Qubit[], r: ReturnType<typeof arithmeticRegisters>): Operation[] => {
+  const add = rippleAdd(r.tmp, r.acc, r.high, r.carry), sub = [...add].reverse()
+  const withK = loadConstant(k, r.tmp, controls), withN = loadConstant(N, r.tmp, []), withNFlag = loadConstant(N, r.tmp, [r.flag])
+  return [
+    ...withK, ...add, ...withK,
+    ...withN, ...sub, ...withN,
+    applied(CNOT, r.high, r.flag),
+    ...withNFlag, ...add, ...withNFlag,
+    ...withK, ...sub, ...withK,
+    applied(X, r.high), applied(CNOT, r.high, r.flag), applied(X, r.high),
+    ...withK, ...add, ...withK,
+  ]
+}
+
+/** The inverse of a modulo N, by the extended Euclidean algorithm; null when they share a factor. */
+const modularInverse = (a: bigint, N: bigint): bigint | null => {
+  let [r0, r1, s0, s1] = [((a % N) + N) % N, N, 1n, 0n]
+  while (r1 !== 0n) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1] }
+  return r0 === 1n ? ((s0 % N) + N) % N : null
+}
+
+/** |c>|x> → |c>|a·x mod N> for any odd N and a coprime to N, as X, CNOT and Toffoli gates on 2n + 3 ancillas: out of place,
+ *  acc ← Σ x_i·(a·2^i mod N) by modular additions each under c and x_i; the controlled swap of x and acc; then the same for a⁻¹
+ *  run backwards, which takes acc from x to x − a⁻¹·(a·x) = 0. Exact for x < N, the only values Shor's work register takes (it starts
+ *  at 1 and is only ever multiplied by units); for x ≥ N the gate modularGate defines fixes x, which this circuit does not. */
+const arithmeticMultiply = (a: bigint, N: bigint, control: Qubit, work: readonly Qubit[], ancillas: readonly Qubit[]): Operation[] => {
+  const n = work.length, r = arithmeticRegisters(n, ancillas), inverse = modularInverse(a, N)!
+  const out = (m: bigint) => work.flatMap((x, i) => modularAddConstant((m * (1n << BigInt(i))) % N, N, [control, x], r))
+  return [...out(a), ...work.flatMap((x, j) => controlledSwap(control, x, r.acc[j]!)), ...[...out(inverse)].reverse()]
+}
+
+/** The controlled modular multiplication |c>|x> → |c>|a·x mod N> (x < N; x = N fixed) as Clifford gates and Toffolis, exactly the
+ *  unitary modularGate defines, for N = 2^n − 1 and a ≡ ±2^k. work[j] is bit j of x. The rotation by k is the fewest controlled swaps
+ *  the cycles of the cyclic shift allow (n minus the number of cycles). A negation is a CNOT from the control onto every work bit, and
+ *  since a flip also sends 0 to N and N to 0, which the gate fixes, a controlled swap of |0…0> and |1…1> follows: CNOTs fold the
+ *  two onto "bits 1…n−1 all 0", an n-controlled X on bit 0 exchanges them, and the CNOTs unfold. Any other a coprime to an odd N is
+ *  arithmeticMultiply, given its 2n + 3 ancillas (exact for x < N); a ≡ 1 is no gate. Null when neither applies. */
+export const modularOperations = (a: number, N: number, control: Qubit, work: readonly Qubit[], ancillas: readonly Qubit[]): Operation[] | null => {
+  const n = work.length
+  const form = mersenneMultiplier(a, N, n)
+  if (!form) {
+    const unit = ((a % N) + N) % N
+    if (unit === 1) return []
+    if (N % 2 === 0 || gcd(unit, N) !== 1 || ancillas.length < 2 * n + 3) return null
+    return arithmeticMultiply(BigInt(unit), BigInt(N), control, work, ancillas)
+  }
+  const ops: Operation[] = []
+  // where each original bit sits now; position p must end holding the bit that started at p − shift
+  const at = Array.from({ length: n }, (_, i) => i)
+  for (let p = 0; p < n; p++) {
+    const want = (p - form.shift + n) % n
+    const from = at.indexOf(want)
+    if (from === p) continue
+    ops.push(...controlledSwap(control, work[p]!, work[from]!))
+    ;[at[p], at[from]] = [at[from]!, at[p]!]
+  }
+  if (form.negate) {
+    for (const w of work) ops.push(applied(CNOT, control, w))
+    const rest = work.slice(1)
+    const fold = rest.map((w) => applied(CNOT, work[0]!, w))
+    const flip = rest.map((w) => applied(X, w))
+    ops.push(...fold, ...flip, ...multiControlledX([control, ...rest], work[0]!, ancillas), ...flip, ...fold)
+  }
+  return ops
+}
+
+/** Shor's order finding for N and a, by phase estimation of U|x> = |a·x mod N>: counting qubits (2n by default, n the bit length of
+ *  N), each controlling U^(2^k), an inverse QFT, and a measurement of the counting register under 'm'. The work register starts in |1>.
+ *  With decompose, each controlled multiplication is written as gates (modularOperations: a cyclic shift for N = 2^n − 1, the modular
+ *  adder otherwise, nothing for a power ≡ 1) on ancillas after the work register; one it cannot write stays modularGate. */
+export const shorCircuit = (N: number, a: number, options: { decompose?: boolean; counting?: number } = {}): Circuit => {
   const n = Math.ceil(Math.log2(N + 1))
-  const t = 2 * n
+  const t = options.counting ?? 2 * n
   const counts = LineQubit.range(t)
   const work = LineQubit.range(n).map((_, j) => LineQubit.of(t + j))
+  const powers = Array.from({ length: t }, (_, k) => modPow(a, 2 ** (t - 1 - k), N))
+  const ancillaCount = options.decompose ? Math.max(0, ...powers.map((p) => modularAncillas(p, N, n))) : 0
+  const ancillas = Array.from({ length: ancillaCount }, (_, j) => LineQubit.of(t + n + j))
   const ops: Operation[] = [applied(X, work[0]!), ...counts.map((q) => applied(H, q))]
   for (let k = 0; k < t; k++) {
     // counting qubit k controls U^(2^(t−1−k)), as in phase estimation: the QFT reads the first counting qubit as the most significant
-    ops.push(applied(modularGate(modPow(a, 2 ** (t - 1 - k), N), N, n), counts[k]!, ...[...work].reverse()))
+    const written = options.decompose ? modularOperations(powers[k]!, N, counts[k]!, work, ancillas) : null
+    ops.push(...(written ?? [applied(modularGate(powers[k]!, N, n), counts[k]!, ...[...work].reverse())]))
   }
   ops.push(...inverseOperations(qftOperations(counts)))
   return new Circuit().append(ops).append(measure(counts, 'm'))
+}
+
+const popcount = (k: bigint): number => { let c = 0; for (const ch of k.toString(16)) c += [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4][parseInt(ch, 16)]!; return c }
+
+/** countResources(shorCircuit(N, a, { decompose: true, counting })) in closed form, gate for gate, without building the circuit, so any N
+ *  is priced: per counting qubit, the controlled modular multiplier by a^(2^j) mod N (the identity for ≡ 1, a cyclic shift for
+ *  N = 2^n − 1, the modular adder otherwise), then the inverse QFT. The load of each constant costs one gate per set bit; when the
+ *  constants to read pass budget, that term is n/2 per constant and estimated names it. A Toffoli is 7 T and a controlled S 3; the
+ *  inverse QFT's controlled rotations CZ**(1/2^k)†, k ≥ 2, are rotations, uncounted, and complete is false while any remains. */
+export const shorCost = (N: bigint, a: bigint, counting?: number, budget = 1 << 22) => {
+  const n = N.toString(2).length, t = counting ?? 2 * n
+  let toffoli = 0, cnot = 0, x = 1, identity = 0, cyclicShift = 0, modularAdder = 0, ancillas = 0, estimated = false
+  const constants = (m: bigint) => { let sum = 0, k = m % N; for (let i = 0; i < n; i++) { sum += popcount(k); k = (k * 2n) % N } return sum }
+  // the powers a^(2^j) mod N, j = t−1 … 0 in circuit order; each is the square of the one before it in j
+  const powers: bigint[] = []
+  for (let j = 0, p = ((a % N) + N) % N; j < t; j++, p = (p * p) % N) powers.unshift(p)
+  // the cyclic shift is read in doubles, so only for N = 2^n − 1 that a double holds exactly; a wider N is priced as the builder would
+  // need it, by the adders
+  const mersenne = n <= 52 && N === (1n << BigInt(n)) - 1n
+  const formOf = (p: bigint) => (mersenne ? mersenneMultiplier(Number(p), Number(N), n) : null)
+  estimated = powers.filter((p) => p !== 1n && !formOf(p)).length * 2 * n > budget
+  for (const p of powers) {
+    if (p === 1n) { identity++; continue }
+    const form = formOf(p)
+    if (form) {
+      cyclicShift++
+      const swaps = form.shift === 0 ? 0 : n - gcd(n, form.shift)
+      toffoli += swaps; cnot += 2 * swaps
+      if (form.negate) {
+        ancillas = Math.max(ancillas, Math.max(0, n - 2))
+        // a CNOT from the control onto each work bit; the fold (n − 1 CNOTs) and flip (n − 1 X) before and after the n-controlled X
+        cnot += n + 2 * (n - 1); x += 2 * (n - 1)
+        if (n === 1) cnot += 1; else if (n === 2) toffoli += 1; else toffoli += 2 * (n - 2) + 1
+      }
+      continue
+    }
+    modularAdder++
+    ancillas = Math.max(ancillas, 2 * n + 3)
+    const inverse = modularInverse(p, N)!
+    const loads = estimated ? n * n : constants(p) + constants(inverse)
+    const popN = popcount(N)
+    // per modular addition: five adders (2n Toffolis, 4n + 1 CNOTs each), the constant loaded six times under two controls, N loaded
+    // twice by X and twice under the flag, two CNOTs onto the flag and two X on the high bit; 2n additions, then n controlled swaps
+    toffoli += 2 * n * (5 * 2 * n) + 6 * loads + n
+    cnot += 2 * n * (5 * (4 * n + 1) + 2 * popN + 2) + 2 * n
+    x += 2 * n * (2 * popN + 2)
+  }
+  // the inverse QFT: t H† after the t H, ⌊t/2⌋ SWAP†, t − 1 controlled S (CZ**0.5†) and t − k rotations CZ**(1/2^k)† for k = 2 … t − 1
+  const controlledS = t - 1, swaps = Math.floor(t / 2)
+  const rotations = Array.from({ length: Math.max(0, t - 2) }, (_, i) => ({ name: `CZ**${1 / 2 ** (i + 2)}†`, angle: -Math.PI / 2 ** (i + 2), count: t - (i + 2) }))
+  const gates = [
+    { name: 'X', arity: 1, count: x, class: 'clifford' as const }, { name: 'H', arity: 1, count: t, class: 'clifford' as const },
+    { name: 'CNOT', arity: 2, count: cnot, class: 'clifford' as const }, { name: 'TOFFOLI', arity: 3, count: toffoli, class: 'toffoli' as const },
+    { name: 'SWAP†', arity: 2, count: swaps, class: 'clifford' as const }, { name: 'H†', arity: 1, count: t, class: 'clifford' as const },
+    { name: 'CZ**0.5†', arity: 2, count: controlledS, class: 'controlled_s' as const },
+    ...rotations.map((r) => ({ name: r.name, arity: 2, count: r.count, class: 'rotation' as const })),
+  ].filter((g) => g.count > 0)
+  const total = (keep: (g: (typeof gates)[number]) => boolean) => gates.filter(keep).reduce((sum, g) => sum + g.count, 0)
+  const tCountBy = { t: 0, controlled_s: 3 * controlledS, toffoli: 7 * toffoli }
+  // the record countResources writes for the circuit shorCircuit builds, every field but depth computed in closed form (depth 0, as every
+  // count marked formula states it), beside the case it counts
+  return {
+    qubits: t + n + ancillas, depth: 0, operations: total(() => true) + 1, measurements: 1, channels: 0, gates,
+    twoQubitGates: total((g) => g.arity === 2), threeOrMoreQubitGates: total((g) => g.arity >= 3), clifford: total((g) => g.class === 'clifford'),
+    tCount: tCountBy.t + tCountBy.controlled_s + tCountBy.toffoli, tCountBy,
+    rotations: rotations.filter((r) => r.count > 0), undecomposed: [] as { name: string; arity: number; count: number }[], complete: t <= 2,
+    counted: 'formula' as const,
+    N: N.toString(), a: a.toString(), bits: n, counting: t, multipliers: { identity, cyclicShift, modularAdder },
+    exactOn: modularAdder > 0 ? 'x < N' : 'every x', estimated: estimated ? [PROSE.quantumProcessingAlgorithms_s16] : [],
+  }
+}
+
+/** Every case one call asks for, as product variants: each N given, each a given (a list, or 'all': every a from 2 to N − 2, read a
+ *  page at a time from offset), and for each pair what decides it. An even N, a prime, a perfect power or an a sharing a factor with N
+ *  is settled classically, with the factors where there are any; every other pair is a quantum case for shorCircuit. */
+export const shorVariants = (spec: { N: unknown; a?: unknown; offset?: number; limit?: number }) => {
+  const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [v])
+  const Ns = list(spec.N).map((v) => getInteger(v, 'N'))
+  const offset = Math.max(0, Math.floor(spec.offset ?? 0)), limit = Math.max(1, Math.floor(spec.limit ?? 64))
+  type Variant = { N: string; a: string; quantum: boolean; reason?: string; factors?: [string, string] }
+  const variants: Variant[] = []
+  let total = 0n, more = false
+  for (const N of Ns) {
+    // the cases of one N: a page of its a values, and whether any lie past the page
+    const count = spec.a === 'all' || spec.a === undefined ? (N > 3n ? N - 3n : 0n) : BigInt(list(spec.a).length)
+    total += count
+    more ||= BigInt(offset + limit) < count
+    const as: bigint[] = spec.a === 'all' || spec.a === undefined
+      ? (() => { const out: bigint[] = []; for (let v = 2n + BigInt(offset); v <= N - 2n && out.length < limit; v++) out.push(v); return out })()
+      : list(spec.a).map((v) => getInteger(v, 'a')).slice(offset, offset + limit)
+    const settle = (reason: string, f?: bigint): Omit<Variant, 'a'> => ({ N: N.toString(), quantum: false, reason, ...(f ? { factors: [(f < N / f ? f : N / f).toString(), (f < N / f ? N / f : f).toString()] as [string, string] } : {}) })
+    const root = (() => { for (let k = 2; k <= N.toString(2).length; k++) { let lo = 1n, hi = 1n << BigInt(Math.ceil(N.toString(2).length / k) + 1); while (lo < hi) { const mid = (lo + hi + 1n) >> 1n; if (mid ** BigInt(k) <= N) lo = mid; else hi = mid - 1n } if (lo > 1n && lo ** BigInt(k) === N) return lo } return null })()
+    const whole = N < 4n ? settle('N below 4') : N % 2n === 0n ? settle('even', 2n) : testPrimality(N).prime ? settle('prime') : root ? settle('perfect power', root) : null
+    for (const a of as) {
+      if (whole) { variants.push({ ...whole, a: a.toString() }); continue }
+      const g = gcdBig(((a % N) + N) % N, N)
+      variants.push(g !== 1n ? { ...settle('a shares a factor with N', g), a: a.toString() } : { N: N.toString(), a: a.toString(), quantum: true })
+    }
+  }
+  return { variants, offset, limit, total: total.toString(), more }
+}
+
+/** A circuit as OpenQASM 2.0 over one register q, LineQubit(i) as q[i]: H, X, CNOT, TOFFOLI and SWAP (and their adjoints, the same
+ *  gates) and CZ**t as cp(π·t). A measurement writes c[i] for each measured q[i]. Any other gate is refused by name, never approximated. */
+export const circuitQasm = (circuit: Circuit): string => {
+  const index = (q: Qubit): number => { const x = (q as { x?: number }).x; if (typeof x !== 'number') throw new Error(proseFill(PROSE.quantumProcessingAlgorithms_s17, qubitKey(q))); return x }
+  const width = Math.max(0, ...circuit.qubits.map(index)) + 1
+  const names: Record<string, string> = { H: 'h', X: 'x', CNOT: 'cx', TOFFOLI: 'ccx', SWAP: 'swap' }
+  const lines = ['OPENQASM 2.0;', 'include "qelib1.inc";', `qreg q[${width}];`]
+  const measured = circuit.operations.flatMap((op) => (op.kind === 'measure' ? op.qubits.map(index) : []))
+  if (measured.length) lines.push(`creg c[${measured.length}];`)
+  for (const op of circuit.operations) {
+    if (op.kind === 'measure') continue
+    if (op.kind !== 'gate') throw new Error(PROSE.quantumProcessingAlgorithms_s18)
+    const args = op.qubits.map((q) => `q[${index(q)}]`).join(',')
+    const base = op.gate.name.endsWith('†') ? op.gate.name.slice(0, -1) : op.gate.name
+    const power = /^CZ\*\*(-?[0-9.e+-]+)$/.exec(base)
+    if (names[base]) lines.push(`${names[base]} ${args};`)
+    else if (power) lines.push(`cp(${(op.gate.name.endsWith('†') ? -1 : 1) * Math.PI * Number(power[1])}) ${args};`)
+    else throw new Error(proseFill(PROSE.quantumProcessingAlgorithms_s19, op.gate.name))
+  }
+  measured.forEach((q, i) => lines.push(`measure q[${q}] -> c[${i}];`))
+  return lines.join('\n') + '\n'
 }
 
 /** The continued-fraction denominators of x, up to maxDenominator: the candidates for the order's fraction s/r. */
@@ -443,8 +701,8 @@ const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x 
 
 /** From the measured counting bitstrings, the order r of a mod N and the factors of N the order gives, if any. The string is
  *  read least significant bit first, as the inverse QFT leaves it. */
-export const shorFactors = (N: number, a: number, bitstrings: readonly string[]): { order: number | null; factors: [number, number] | null; estimates: number[] } => {
-  const t = 2 * Math.ceil(Math.log2(N + 1))
+export const shorFactors = (N: number, a: number, bitstrings: readonly string[], counting?: number): { order: number | null; factors: [number, number] | null; estimates: number[] } => {
+  const t = counting ?? 2 * Math.ceil(Math.log2(N + 1))
   // the first counting qubit is the most significant bit of the estimate, as the circuit's QFT reads it
   const estimates = bitstrings.map((b) => [...b].reduce((sum, bit, k) => sum + Number(bit) * 2 ** (t - 1 - k), 0) / 2 ** t)
   for (const phi of estimates) {
