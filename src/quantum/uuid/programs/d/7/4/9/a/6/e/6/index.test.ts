@@ -4,7 +4,8 @@ import { request as httpsRequest } from 'node:https'
 import tls from 'node:tls'
 import test from 'node:test'
 
-import { aspects, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { aspects, stamp, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { hex, sha384, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { CRYPTO } from './index.ts'
 import { cryptoHosts } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
@@ -450,4 +451,34 @@ test('seal answers any caller\'s catalogue as is: the address split for indexing
   assert.equal(batch.root.address, uuid(batch.root.sha256))
   assert.notEqual(invoke('seal', { texts: [...texts.slice(0, 2), 'consultation · 2 h'] }).root.sha256, batch.root.sha256, 'one text changed changes the root')
   assert.equal(call('seal', { texts: ['ok', 7] }).error?.message, 'texts[1] is a string')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: sha384 is FIPS 180-4 SHA-384: the CNSA 2.0 hash the seals of Lean declarations are. */
+test('sha384 is FIPS 180-4 SHA-384: the CNSA 2.0 hash the seals of Lean declarations are', () => {
+  for (const t of ['', 'abc', 'abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu', 'x'.repeat(1000)]) {
+    assert.equal(hex(sha384(utf8(t))), createHash('sha384').update(t).digest('hex'), `SHA-384 of ${t.length} bytes`)
+    assert.equal(hex(sha512(utf8(t))), createHash('sha512').update(t).digest('hex'), `SHA-512 of ${t.length} bytes, one compression shared`)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: seal { kernel } recomputes the seals of Lean declarations outside Lean and refuses a register that is not its digest's fold. */
+test('seal { kernel } recomputes the seals of Lean declarations outside Lean and refuses a register that is not its digest\'s fold', () => {
+  // three nodes encoded by node:crypto here, independently of the door: level zero, the sort over it, a theorem of no level parameter over the sort
+  const h = (...parts: Buffer[]) => createHash('sha384').update(Buffer.concat(parts)).digest()
+  const zero = h(Buffer.from([0x10])), sort = h(Buffer.from([0x02]), zero), thm = h(Buffer.from([0x20, 0x00]), sort, sort)
+  const register = (d: Buffer) => { const k = Buffer.from(Array.from({ length: 16 }, (_, i) => d[i]! ^ d[16 + i]! ^ d[32 + i]!)).toString('hex'); return stamp(k.slice(0, 16) + ((parseInt(k[16]!, 16) % 4) + 8).toString(16) + k.slice(17)) }
+  const ni = (d: Buffer) => 'ni:///sha-384;' + d.toString('base64url')
+  const node = (d: Buffer, kind: string, children: Buffer[], info: object = {}) => '\x1e' + JSON.stringify({ digest: d.toString('hex'), kind, ...info, children: children.map((c) => c.toString('hex')) }) + '\n'
+  const nodes = node(zero, 'levelZero', []) + node(sort, 'sort', [zero]) + node(thm, 'theorem', [sort, sort], { levelParams: 0 })
+  const row = { uuid: 'urn:uuid:' + register(thm), handle: register(thm).slice(0, 8), digest: ni(thm), kind: 'theorem', authored: true, deps: [], names: ['t'] }
+  const seals = (rows: object[]) => JSON.stringify({ root: 'urn:uuid:' + register(h(thm)), rows, trinities: [] })
+  const agreed = invoke('seal', { kernel: { seals: seals([row]), nodes } })
+  assert.equal(agreed.holds, true, agreed.says)
+  assert.equal(agreed.registers, 1)
+  assert.equal(agreed.nodes, 3)
+  const forged = invoke('seal', { kernel: { seals: seals([{ ...row, uuid: 'urn:uuid:' + register(sort) }]), nodes } })
+  assert.equal(forged.holds, false)
+  assert.match(forged.refused, /not the fold of its digest/)
+  const unrowed = invoke('seal', { kernel: { seals: seals([]), nodes } })
+  assert.equal(unrowed.holds, false, 'a declaration node with no row is refused')
 })

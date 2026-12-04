@@ -162,4 +162,17 @@ def quantumProcessingToolboxesCrypto_batchSays : String := "⟦0⟧ text(s) seal
 
 def quantumProcessingToolboxesCrypto_s148 : String := "decode takes an address or a uuid (textbook_decode_not_search)"
 
+def quantumProcessingToolboxesCrypto_kernel : String := "the two views lake exe qpu writes, { seals, nodes }: the seals view as RFC 8259 JSON and the nodes view as an RFC 7464 JSON text sequence; every node is encoded again from its neutral form as specs/seal-encoding.md states, hashed with SHA-384 and each declaration folded to its register; holds when every row, the set of declarations and the root agree (textbook_sha256_fips_180_4, textbook_coin_lean_sot)"
+def quantumProcessingToolboxesCrypto_kernelSays : String := "⟦0⟧ registers agree with ⟦1⟧ nodes encoded again outside Lean; the root is ⟦2⟧ (textbook_coin_lean_sot)"
+def quantumProcessingToolboxesCrypto_kernelKind : String := "⟦0⟧: unknown kind ⟦1⟧ (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelField : String := "⟦0⟧: ⟦1⟧ needs ⟦2⟧ (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelOrphan : String := "⟦0⟧: child ⟦1⟧ is claimed by no node (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelCycle : String := "⟦0⟧: the nodes form a cycle (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelHash : String := "node ⟦0⟧ hashes to ⟦1⟧ (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelFold : String := "⟦0⟧ (⟦1⟧): the register is not the fold of its digest (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelUnhashed : String := "⟦0⟧ (⟦1⟧): no declaration node hashes to its digest (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelUnrowed : String := "declaration node ⟦0⟧ has no row (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelRoot : String := "the root is ⟦0⟧, the table says ⟦1⟧ (textbook_tamper_detected)"
+def quantumProcessingToolboxesCrypto_kernelUri : String := "⟦0⟧ is not ⟦1⟧ (textbook_tamper_detected)"
+
 end Prose
