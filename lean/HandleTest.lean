@@ -1,6 +1,7 @@
 import Handle.Sha384
 import Handle.Register
 import Handle.Encode
+import Handle.Table
 
 /-! # Handle tests
 
@@ -76,3 +77,47 @@ end
   expect ((← bigNatLitDigest (2^70)) != (← bigNatLitDigest (2^70 + 1))) "big literals"
   expect ((← strLitDigest "ü") != (← strLitDigest "u")) "UTF-8 literals"
   expect ((← sharedTreeDigestMs 20) < 2000) "a 2^20 shared tree hashes in linear time"
+
+-- The handle table (D1, D5): shared handles share a row, trinity records along chains, one table for any pool size
+theorem useOfTB : (0 : Nat) = 0 := tB 0
+theorem useOfUse : (0 : Nat) = 0 := useOfTB
+
+def tableOf (roots : Array Name) : CoreM Table := do
+  match table (← getEnv) roots with
+  | .ok t => pure t
+  | .error e => throwError e
+
+def tableWith (workers : Nat) (roots : Array Name) : CoreM Table := do
+  match ← tableParallel workers (← getEnv) roots with
+  | .ok (t, _) => pure t
+  | .error e => throwError e
+
+def registerOf (n : Name) : CoreM String := do return register (channels (← digestOf n))
+
+def forgedRows : Array Row :=
+  #[{ register := "r", digest := "aa", kind := "theorem", deps := #[], names := #["x"] },
+    { register := "r", digest := "bb", kind := "theorem", deps := #[], names := #["y"] }]
+
+#guard checkRegisters forgedRows == some "two digests share register"
+#guard checkRegisters (forgedRows.extract 0 1) == none
+#guard bucketOf (some "c0ffee00-0000-1000-8000-000000000000") 7 == 12
+#guard bucketOf none 21 == 5
+#guard laneOf 0x3 == laneOf 0xc
+#guard laneOf 0x1 != laneOf 0x3
+#guard laneOf 0x0 == 0
+#guard laneOrder.size == 16
+#guard libraryCacheKey "rev1" "v4.33.0" != libraryCacheKey "rev2" "v4.33.0"
+#guard libraryCacheKey "rev1" "v4.33.0" != libraryCacheKey "rev1" "v4.34.0"
+
+#eval show CoreM Unit from do
+  expect ((← tableOf #[``tA, ``tB]).1.size == 1) "a shared handle is one row"
+  expect ((← tableOf #[``tA, ``tB]).1[0]!.names == #["tA", "tB"]) "the shared row carries both names"
+  expect ((← tableOf #[``tA, ``tD]).1.size == 2) "two proofs are two rows"
+  let mid ← registerOf ``useOfTB
+  expect ((← tableOf #[``useOfUse]).2.1.any (·.middle == mid)) "a trinity record runs through useOfTB"
+  expect ((← poolSize 1) ≥ 1) "the pool is at least one"
+  expect ((← poolSize (2 ^ 62)) == 1) "the pool is capped by free memory"
+  expect ((← tableWith 1 #[``useOfUse]) == (← tableWith 10 #[``useOfUse])) "one table for 1 and 10 workers"
+  expect ((← tableWith 7 #[``useOfUse, ``tA, ``tD]) == (← tableOf #[``useOfUse, ``tA, ``tD])) "parallel equals sequential"
+  let xs := (List.range 100).toArray.map fun i => (bucketOf none i, i)
+  expect ((← distribute 5 xs (· * 2)) == (List.range 100).toArray.map (· * 2)) "results come back in input order"
