@@ -165,7 +165,17 @@ declarations on its own. They are replaced by **one compiled tool that works onl
   recomputed. This replaces both today's per-file `depHash` skip and the per-renderer Lake targets.
 - Docstrings a view prints are a separate prose input to the case handle, so a docstring edit recomputes only the
   prose part of the cases that print it.
-- Changed cases run in the three trinity lanes by the first hexbit of their handle (`hex_trinities_cover`).
+- **Hexbit distribution for minimum computing time (D5).** Every computing task — each declaration's digest within
+  one dependency layer, and each case — is assigned to one of the 16 hexbit buckets by the first hex digit of its
+  register (from the last run's table; new work is spread round-robin). The buckets are ordered by their three trinity
+  lanes (`hex_trinities_cover`: 6, 5 and 5 digits) and run as Lean `Task`s on a pool of `workers` threads in **one
+  process**, which loads the environment once and shares it, so memory stays one environment
+  (`Schedule.sequential_peak_le_parallel`) while every core works. Nothing about the hardware is configured by hand:
+  at every run the tool reads the machine's hardware threads (`System.Platform.Internal.getHardwareConcurrency`) and
+  its available memory (`Std.IO.Process.availableMemory`), and sizes the pool to the smaller of the threads and
+  how many tasks' measured peak memory fit in what is free, re-measured as the run goes. A `workers` value passed as
+  a parameter only overrides that for one run. The result is identical for any worker count. This is classical parallelism on CPU
+  cores: no quantum hardware runs here, and no quantum speedup is claimed.
 - The `handles` view writes `.lake/build/handles.json`: per declaration `{ register, digest, kind, deps, names }`
   plus the **root handle**, the handle of the sorted list of all authored-theorem digests.
 
@@ -229,6 +239,30 @@ work (D2).
 
 - **D4. Tools work from parameters.** One tool, agnostic in every direction and unlimited, computes many cases in
   one run, as a product's variant types multiply into variants (§5).
+
+- **D5. Lake uses every core through hexbit distribution.** Each computing task is placed in one of 16 hexbit
+  buckets and the buckets run in parallel on all cores in one process, for minimum wall time (§5). The pool is sized from the
+  machine's own threads and free memory at every run, never by hand: each machine gets its own.
+
+- **D6. Everything the handles touch meets what NSA, NIST and ISO require, through to a full-featured MCP SDK.**
+  No NSA, NIST or ISO document names an MCP SDK; the requirement is met by the documents that bind its parts:
+  - *Algorithms (NSA CNSA 2.0):* hashing SHA-384 only (FIPS 180-4, ISO/IEC 10118-3); signatures ML-DSA-87
+    (FIPS 204, ISO/IEC 14888-4) and LMS/XMSS for code signing (SP 800-208); key establishment ML-KEM-1024
+    (FIPS 203); symmetric AES-256 (FIPS 197). Nothing weaker is offered as a choice; classical algorithms appear only
+    as the second half of a hybrid. Plan 1 meets the hash line; the rest reuse the crypto toolbox
+    (`4/3/a/3/9/a/e/6`) and Cloudflare's `webcrypto_modern_algorithms`.
+  - *Identifiers (ISO/IEC 9834-8):* registers stay RFC 9562 UUIDs; the 2^61 collision bound is stated, and the
+    digest, never the register, is the witness.
+  - *Provenance (NIST SP 800-218 SSDF, SP 800-204D):* every release carries the exported encodings, an SBOM and an
+    ML-DSA-87 signature over `handles.json`; `lake run check` verifies them outside Lean.
+  - *MCP SDK:* the endpoint (`7/6/a/e/5/0/3/9`) serves every handle tool as a parameterised MCP tool (D4), with the
+    specification's authorization (OAuth 2.1, RFC 8707 resource indicators, RFC 9728 protected-resource metadata),
+    TLS 1.3 with the hybrid ML-KEM group, and each tool answer carrying its case handle.
+  - *Controls (ISO/IEC 27001/27002, NIST SP 800-53):* each control that code can satisfy is a `#guard` or theorem
+    witnessed by handle; organisational controls are named, not claimed.
+  Plan 1 delivers the hash and identifier lines. The SDK lines are Plan 6, after Plan 5, with its own spec section
+  before code. FIPS 140-3 module validation is a laboratory certificate that code cannot grant itself, so it is never
+  claimed: the SDK states which validated module it relies on.
 
 ## Calls made after the builder check (Claude's, open to correction)
 

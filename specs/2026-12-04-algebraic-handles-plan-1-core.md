@@ -18,6 +18,7 @@
 - Option B: theorem and definition digests cover type **and** value; axiom/opaque cover type only.
 - Fold: digest = C ‖ M ‖ Y (three 16-byte thirds); `K = C ⊕ M ⊕ Y`; register = K stamped exactly as `Qpu.Address.stamp` stamps (122 free qubits, 6 fixed).
 - Hue: `hueMilli X = ((X mod 432) * 360000) / 432` (floor, X the 128-bit channel as a natural number), printed as `<n div 1000>.<n mod 1000, 3 digits>`.
+- Hexbit distribution (D5): tasks go to 16 buckets by the first hex digit of their last register (round-robin when new), buckets ordered by trinity lane, run as Lean `Task`s in one process with one shared environment on a pool sized at run time from `System.Platform.Internal.getHardwareConcurrency` and `Std.IO.Process.availableMemory` (never configured by hand; a `workers` parameter only overrides one run); output identical for any pool size.
 - Shared handles allowed (D1): one register may carry several names. Different digests with the same register is a build error.
 - No generated file is edited by hand; generated files come from `lake run index`.
 - `lake run verify` is green at every commit. `GateBaseline` is not touched by this plan.
@@ -179,6 +180,9 @@ end
   - `Handle.table (env : Lean.Environment) (roots : Array Lean.Name) : Except String (Array Row × Array Trinity × String)` — rows keyed by register (names merged for shared handles), trinity records, root register (handle of the sorted list of authored-theorem digests);
   - `Handle.checkRegisters : Array Row → Option String` — `some "two digests share register"` on a true collision;
   - `Handle.libraryCacheKey (mathlibRev toolchain : String) : String` — the register of SHA-384(rev ‖ toolchain);
+  - `Handle.bucketOf (previous : Option String) (index : Nat) : Fin 16` — first hex digit of the previous register, else `index % 16`;
+  - `Handle.poolSize (taskPeakBytes : Nat) : IO Nat` — `max 1 (min hardwareThreads (availableMemory / taskPeakBytes))`, `hardwareThreads` from `getHardwareConcurrency` (0 read as 1);
+  - `Handle.distribute {α β} (workers : Nat) (items : Array (Fin 16 × α)) (f : α → β) : IO (Array β)` — runs the 16 buckets as `Task`s in trinity-lane order on `workers` threads, results in input order;
   - `Handle.libraryCachePath : IO System.FilePath` — `.lake/build/handles/library-<libraryCacheKey>.bin`.
 
 - [ ] **Step 1: Write the failing tests:**
@@ -191,12 +195,16 @@ end
 theorem useOfTB : (0 : Nat) = 0 := tB 0
 theorem useOfUse : (0 : Nat) = 0 := useOfTB
 #guard (trinitiesOf #[``useOfUse]).any (·.middle == registerOf ``useOfTB)
+#guard bucketOf (some "c0ffee00-0000-1000-8000-000000000000") 7 == 12
+#guard bucketOf none 21 == 5
+#eval do assert! ((← poolSize 1) ≥ 1); assert! ((← poolSize (2^62)) == 1)   -- sized from this machine, at least 1, memory-capped
+#eval do assert! ((← tableWith 1 #[``useOfUse]) == (← tableWith 10 #[``useOfUse]))   -- same table for 1 and 10 workers
 #guard libraryCacheKey "rev1" "v4.33.0" != libraryCacheKey "rev2" "v4.33.0"
 #guard libraryCacheKey "rev1" "v4.33.0" != libraryCacheKey "rev1" "v4.34.0"
 ```
 
 - [ ] **Step 2: Run `lake build HandleTest`.** Expected: FAIL, unknown `Handle.table`.
-- [ ] **Step 3: Implement `Table.lean`** — closure walk from roots, library digests read from / written to `libraryCachePath`, trinity record for every (dep → decl → dependent) chain within the selection.
+- [ ] **Step 3: Implement `Table.lean`** — closure walk from roots in dependency layers, each layer's declarations hashed through `distribute`, library digests read from / written to `libraryCachePath`, trinity record for every (dep → decl → dependent) chain within the selection.
 - [ ] **Step 4: Run `lake build HandleTest`.** Expected: PASS.
 - [ ] **Step 5: Commit** — "Build the handle table with trinity records".
 
@@ -211,7 +219,7 @@ theorem useOfUse : (0 : Nat) = 0 := useOfTB
 **Interfaces:**
 - Consumes: `Handle.table`, `Handle.register`, `Handle.Sha384.digest`.
 - Produces:
-  - `structure Handle.Axes where select view format direction out lanes : List String` (every axis open-ended; no defaults baked into the engine beyond `direction := ["write"]`, `lanes := ["3"]` when absent);
+  - `structure Handle.Axes where select view format direction out lanes workers : List String` (`workers` empty by default: the pool is then sized by `Handle.poolSize`) (every axis open-ended; no defaults baked into the engine beyond `direction := ["write"]`, `lanes := ["3"]` when absent);
   - `structure Handle.Case where select view format direction out : String; lanes : Nat`;
   - `Handle.Axes.cases : Axes → List Case` — the cartesian product, deterministic order;
   - `Handle.laneOf (digit : Nat) : Nat` — the trinity lane of a hex digit by its digital root: `0` for 0, else the lane's least member `3`, `1` or `2`;
@@ -234,7 +242,7 @@ theorem useOfUse : (0 : Nat) = 0 := useOfTB
 ```
 
 - [ ] **Step 2: Run `lake build HandleTest`.** Expected: FAIL, unknown `Handle.Axes`.
-- [ ] **Step 3: Implement `Case.lean`, `Cases.lean`, `Main.lean`** — `Main` calls `Lean.initSearchPath (← Lean.findSysroot)`, `Lean.enableInitializersExecution`, `Lean.importModules #[{ module := `Qpu }] {}` once, then runs every case, changed cases grouped by the trinity lane of the first hexbit of their case register (`hex_trinities_cover`: digital root 0 / {3,6,9} / {1,4,7} / {2,5,8}).
+- [ ] **Step 3: Implement `Case.lean`, `Cases.lean`, `Main.lean`** — `Main` calls `Lean.initSearchPath (← Lean.findSysroot)`, `Lean.enableInitializersExecution`, `Lean.importModules #[{ module := `Qpu }] {}` once, then runs the changed cases through `Handle.distribute` (hexbit buckets by case register, trinity-lane order: digital root 0 / {3,6,9} / {1,4,7} / {2,5,8}).
 - [ ] **Step 4: Run `lake build HandleTest`, then `lake exe qpu` twice.** Expected: tests PASS; first run writes `.lake/build/handles.json` with ~1,703 authored rows and prints the root register; second run prints the case as kept (`= handles json …`) and recomputes nothing.
 - [ ] **Step 5: Run `lake exe qpu --select Qpu.General.Config --view handles --format json --out -`.** Expected: JSON on stdout containing a row whose `names` includes `Config.cnsa2Algorithms` once the CNSA 2.0 branch is merged, else `Config.pqcAlgorithms`.
 - [ ] **Step 6: Commit** — "Add the parametric qpu tool with the handles view".
@@ -266,3 +274,4 @@ theorem useOfUse : (0 : Nat) = 0 := useOfTB
 - **Plan 3 — references replace names and integers:** theorem index keyed by register with `names` (D1); `deps` as registers; witness fields hold the theorem itself (C4: `Config.Formula`, `Iso.Clause`, `Iso.Standard`, `AuthorClaims.theorems`); `.tex` links `/h/<register>` (C6); README counts replaced by the root register.
 - **Plan 4 — the Gate by handle:** same positions, identified by handle, docstring equality dropped (C2); baseline entries keep names with registers beside (C3); the Gate becomes a target depending on `handles`.
 - **Plan 5 — CMYK on the site and outside adopters:** `Css.lean` renders the four hue swatches from `hueText`; site route `/h/<register>`; `scripts/handles.ts` adopted by the MCP server and `uuidna/verify`.
+- **Plan 6 — standards-complete MCP SDK (D6):** CNSA 2.0 suite only (ML-DSA-87, ML-KEM-1024, AES-256, SHA-384; LMS/XMSS for code signing); signed `handles.json` + SBOM per release; MCP authorization (OAuth 2.1, RFC 8707, RFC 9728) on the endpoint; every handle tool served as a parameterised MCP tool; code-checkable ISO/IEC 27002 and SP 800-53 controls witnessed by handle.
