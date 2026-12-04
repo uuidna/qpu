@@ -32,6 +32,12 @@ import Qpu.General.Prose.QuantumProcessingCompose
 import Qpu.General.Prose.QuantumProcessingCryptoConfig
 import Qpu.General.Prose.QuantumProcessingCryptoIndex
 import Qpu.General.Prose.QuantumProcessingCryptoPqc
+import Qpu.General.Prose.QuantumProcessingHashes
+import Qpu.General.Prose.QuantumProcessingMlDsa
+import Qpu.General.Prose.QuantumProcessingMlKem
+import Qpu.General.Prose.QuantumProcessingEdDsa
+import Qpu.General.Prose.QuantumProcessingXWing
+import Qpu.General.Prose.QuantumProcessingEcdsa
 import Qpu.General.Prose.QuantumProcessingDiscovery
 import Qpu.General.Prose.QuantumProcessingDiscoveryDocument
 import Qpu.General.Prose.QuantumProcessingDomains
