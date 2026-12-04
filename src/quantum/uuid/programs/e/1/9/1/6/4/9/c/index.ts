@@ -9,7 +9,7 @@ import { speakThousand } from '../../../../../../../d/4/0/8/8/7/9/index.ts'
 import { sha256, sha512, sha1, sha3_256, sha3_512, shake128, shake256, utf8, hex, hkdfExtract, hkdfExpand, pbkdf2Sha256, aes256gcmEncrypt, aes256gcmDecrypt, x25519, chacha20poly1305Encrypt, chacha20poly1305Decrypt, merkleLeafHash, merkleRoot, merkleProof, merkleVerify } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { isObj } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
-import { kemRound, dsaRound } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
+import { SLH_DSA, kemRound, dsaRound, type SlhName } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import type { TheoremTally } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
@@ -658,7 +658,7 @@ export const nistScenarios = (config: CryptoConfig, hosts: readonly string[] = c
     { id: 'fips-202-shake', standard: 'FIPS 202', tool: 'seal', arguments: { text: 'nist', shake: true }, says: PROSE.quantumProcessingCryptoIndex_says62 },
     ...(['ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024'] as const).map((kem) => ({ id: `fips-203-${kem}`, standard: 'FIPS 203', tool: 'seal' as const, arguments: { kem }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says63, kem) })),
     ...(['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const).map((sign) => ({ id: `fips-204-${sign}`, standard: 'FIPS 204', tool: 'seal' as const, arguments: { text: 'nist', sign }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says64, sign) })),
-    ...(['SLH-DSA-SHA2-128s', 'SLH-DSA-SHA2-128f', 'SLH-DSA-SHA2-192s', 'SLH-DSA-SHA2-256s'] as const).map((slh) => ({ id: `fips-205-${slh}`, standard: 'FIPS 205', tool: 'seal' as const, arguments: { slh }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says65, slh) })),
+    ...(Object.keys(SLH_DSA) as SlhName[]).map((slh) => ({ id: `fips-205-${slh}`, standard: 'FIPS 205', tool: 'seal' as const, arguments: { slh }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says65, slh) })),
     { id: 'sp-800-132-pbkdf2', standard: 'NIST SP 800-132', tool: 'seal', arguments: { pbkdf2: { password: 'password', salt: 'salt', iterations: 1, length: 32 } }, says: PROSE.quantumProcessingCryptoIndex_says66 },
     { id: 'sp-800-38d-aes-gcm', standard: 'NIST SP 800-38D', tool: 'seal', arguments: { aead: { ...AES_GCM_VECTOR } }, says: PROSE.quantumProcessingCryptoIndex_says67 },
     { id: 'codata', standard: 'CODATA', tool: 'seal', arguments: { constants: true }, says: PROSE.quantumProcessingCryptoIndex_says68, request: { id: 'codata', method: 'GET', url: CODATA_URL, accept: 'text/plain' } },
@@ -722,7 +722,7 @@ export const nistScenariosReverse = (config: CryptoConfig, hosts: readonly strin
     return { id: `fips-${fips}-${algorithm}`, standard: `FIPS ${fips}`, reverse: proseFill(reverse, algorithm), returns: r.fips === +fips && r.publicKey.length === 2 * r.sizes.publicKey! && (!signs || (!!r.verified && !!r.refusesChanged && r.signature?.length === 2 * r.sizes.signature!)), of: r.sizes.signature!, tool: 'seal' as const, arguments: args }
   }
   const dsaRows = (['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const).map((sign) => signed(sign, '204', PROSE.quantumProcessingCryptoIndex_reverse73, { text: 'nist', sign }, '5a'.repeat(32)))
-  const slhRows = (['SLH-DSA-SHA2-128s', 'SLH-DSA-SHA2-128f', 'SLH-DSA-SHA2-192s', 'SLH-DSA-SHA2-256s'] as const).map((slh) => signed(slh, '205', PROSE.quantumProcessingCryptoIndex_reverse72, { slh }, undefined, slh.endsWith('f')))
+  const slhRows = (Object.keys(SLH_DSA) as SlhName[]).map((slh) => signed(slh, '205', PROSE.quantumProcessingCryptoIndex_reverse72, { slh }, undefined, slh.endsWith('f')))
   const pbkdf = { password: 'password', salt: 'salt', iterations: 1, length: 32 }
   const derivedOnce = derivePbkdf2(pbkdf) as { derived: string }, derivedAgain = derivePbkdf2(pbkdf) as { derived: string }
   const pbkdfBack = derivedOnce.derived === derivedAgain.derived && derivedOnce.derived === '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b'

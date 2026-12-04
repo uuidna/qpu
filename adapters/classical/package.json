@@ -1,0 +1,19 @@
+{
+  "name": "@uuidna/qpu-classical",
+  "description": "qpu's classical adapter: the @noble libraries beside qpu's native cryptography, so every scheme qpu computes is checked against an independent implementation",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Tsvetan Rouschev (https://orcid.org/0009-0000-7312-9778)",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "scripts": {
+    "test": "node --test index.test.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "2.4.0",
+    "@noble/post-quantum": "0.7.1"
+  }
+}

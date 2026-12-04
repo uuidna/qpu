@@ -18,7 +18,7 @@ export const unhex = (s: string): Uint8Array => { if (s.length % 2 || /[^0-9a-f]
 /** A scheme's key pair: the half to publish and the half to keep. */
 export type KeyPair = { publicKey: Uint8Array; secretKey: Uint8Array }
 /** n bytes from the platform's cryptographic generator. */
-export const randomBytes = (n: number): Uint8Array => globalThis.crypto.getRandomValues(new Uint8Array(n))
+export const randomBytes = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n))
 /** Equal length and bytes, in time independent of where they differ. */
 export const equalBytes = (a: Uint8Array, b: Uint8Array): boolean => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i += 1) d |= a[i]! ^ b[i]!; return d === 0 }
 /** The Merkle–Damgård padding SHA-256, SHA-1 (big-endian) and MD5 (little-endian) share: the message, 0x80, zeros to a 64-byte block, its bit length last. */
@@ -31,20 +31,24 @@ const mdPad = (message: Uint8Array, le = false, bitLength = message.length * 8):
 }
 
 /** SHA-256 of bytes (FIPS 180-4). O(n), all int32: Int32Arrays wrap mod 2^32 on store, so no word becomes a double. */
+/** One SHA-256 compression (FIPS 180-4 §6.2.2) of the 64 bytes at off into h, w the 64-word schedule. */
+const sha256Block = (h: Int32Array, dv: DataView, off: number, w: Int32Array): void => {
+  for (let i = 0; i < 16; i++) w[i] = dv.getInt32(off + i * 4)
+  for (let i = 16; i < 64; i++) { const x = w[i - 15]!, y = w[i - 2]!; w[i] = w[i - 16]! + (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) + w[i - 7]! + (rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10)) }
+  let a = h[0]!, b = h[1]!, c = h[2]!, d = h[3]!, e = h[4]!, f = h[5]!, g = h[6]!, hh = h[7]!
+  for (let i = 0; i < 64; i++) {
+    const t1 = (hh + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i]! + w[i]!) | 0
+    const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0
+    hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0
+  }
+  h[0] = h[0]! + a; h[1] = h[1]! + b; h[2] = h[2]! + c; h[3] = h[3]! + d; h[4] = h[4]! + e; h[5] = h[5]! + f; h[6] = h[6]! + g; h[7] = h[7]! + hh
+}
+const sha256Out = (h: Int32Array, bytesOut: number): Uint8Array => { const out = new Uint8Array(32), ov = new DataView(out.buffer); h.forEach((x, i) => ov.setInt32(i * 4, x)); return out.slice(0, bytesOut) }
+/** SHA-256 of bytes (FIPS 180-4). O(n), all int32: Int32Arrays wrap mod 2^32 on store, so no word becomes a double. */
 const sha256Family = (message: Uint8Array, initial: readonly number[], bytesOut: number, bitLength?: number): Uint8Array => {
   const h = Int32Array.from(initial), dv = mdPad(message, false, bitLength), w = new Int32Array(64)
-  for (let off = 0; off < dv.byteLength; off += 64) {
-    for (let i = 0; i < 16; i++) w[i] = dv.getInt32(off + i * 4)
-    for (let i = 16; i < 64; i++) { const x = w[i - 15]!, y = w[i - 2]!; w[i] = w[i - 16]! + (rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3)) + w[i - 7]! + (rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10)) }
-    let a = h[0]!, b = h[1]!, c = h[2]!, d = h[3]!, e = h[4]!, f = h[5]!, g = h[6]!, hh = h[7]!
-    for (let i = 0; i < 64; i++) {
-      const t1 = (hh + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i]! + w[i]!) | 0
-      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0
-      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0
-    }
-    ;[a, b, c, d, e, f, g, hh].forEach((v, i) => { h[i] = h[i]! + v })
-  }
-  const out = new Uint8Array(32), ov = new DataView(out.buffer); h.forEach((x, i) => ov.setInt32(i * 4, x)); return out.slice(0, bytesOut)
+  for (let off = 0; off < dv.byteLength; off += 64) sha256Block(h, dv, off, w)
+  return sha256Out(h, bytesOut)
 }
 const IV256 = H512.map((x) => Number(x >> 32n))
 /** FIPS 180-4 §5.3.2: SHA-224's initial hash is the second 32 bits of the fractional parts of the square roots of the 9th–16th primes. */
@@ -197,6 +201,30 @@ export const sha512_224 = (message: Uint8Array, bitLength?: number): Uint8Array 
 export const sha512_256 = (message: Uint8Array, bitLength?: number): Uint8Array => sha512Family(message, IV512_256, 32, bitLength)
 export const sha512Stream = (): Sha512Stream => sha512StreamOf(IV512, 64)
 export const sha384Stream = (): Sha512Stream => sha512StreamOf(IV384, 48)
+/** SHA-256 of block ‖ rest for a fixed 64-byte first block, whose state is compressed once: each call costs only rest's blocks. SLH-DSA's
+ *  F, H, T and PRF all begin with PK.seed padded to one block (FIPS 205 §11.2), so its millions of calls each pay one compression. */
+export const sha256Seeded = (block: Uint8Array): ((rest: Uint8Array) => Uint8Array) => {
+  const h0 = Int32Array.from(IV256), w = new Int32Array(64)
+  sha256Block(h0, new DataView(block.buffer, block.byteOffset, 64), 0, w)
+  return (rest) => {
+    const h = h0.slice(), padded = new Uint8Array(Math.ceil((rest.length + 9) / 64) * 64), dv = new DataView(padded.buffer), bits = (rest.length + 64) * 8
+    padded.set(rest); padded[rest.length] = 0x80; dv.setUint32(padded.length - 8, Math.floor(bits / TWO32)); dv.setUint32(padded.length - 4, bits >>> 0)
+    for (let off = 0; off < padded.length; off += 64) sha256Block(h, dv, off, w)
+    return sha256Out(h, 32)
+  }
+}
+/** SHA-512 of block ‖ rest for a fixed 128-byte first block, compressed once (SLH-DSA's H and T at security categories 3 and 5). */
+export const sha512Seeded = (block: Uint8Array): ((rest: Uint8Array) => Uint8Array) => {
+  const H0 = Uint32Array.from(IV512), W = new Uint32Array(160)
+  sha512Blocks(H0, block, 128, W)
+  return (rest) => { const H = H0.slice(), whole = rest.length - (rest.length % 128); sha512Blocks(H, rest, whole, W); return finish(H, W, rest.subarray(whole), (rest.length + 128) * 8, 64) }
+}
+/** HMAC (FIPS 198-1) over any of these hashes, its block size in bytes: SLH-DSA's PRF_msg is HMAC-SHA-256 or HMAC-SHA-512. */
+export const hmacOf = (hash: (m: Uint8Array) => Uint8Array, blockBytes: number) => (key: Uint8Array, message: Uint8Array): Uint8Array => {
+  const k = key.length > blockBytes ? hash(key) : key, inner = new Uint8Array(blockBytes + message.length), outer = new Uint8Array(blockBytes)
+  for (let i = 0; i < blockBytes; i++) { inner[i] = (k[i] ?? 0) ^ 0x36; outer[i] = (k[i] ?? 0) ^ 0x5c }
+  inner.set(message, blockBytes); return hash(concatBytes(outer, hash(inner)))
+}
 
 /** A NIST ACVP fixture as committed beside a test: { source, commit, testGroups }. Every group is returned; none is filtered out. */
 export type AcvpFixture<G extends { tests: readonly unknown[] }> = { readonly testGroups: readonly G[] }
@@ -212,14 +240,14 @@ const KECCAK_RC: readonly bigint[] = [0x1n, 0x8082n, 0x800000000000808an, 0x8000
 const KECCAK_PI: number[] = [], KECCAK_RHO: number[] = []
 for (let t = 0, x = 1, y = 0; t < 24; t += 1) { const X = y, Y = (2 * x + 3 * y) % 5; KECCAK_PI.push(X + 5 * Y); KECCAK_RHO.push((((t + 1) * (t + 2)) / 2) % 64); x = X; y = Y }
 const RC_LO = Uint32Array.from(KECCAK_RC, (r) => Number(r & 0xffffffffn)), RC_HI = Uint32Array.from(KECCAK_RC, (r) => Number(r >> 32n))
+const KECCAK_C = new Uint32Array(10)
 const keccakF = (s: Uint32Array): void => {
-  const C = new Uint32Array(10)
   for (let round = 0; round < 24; round += 1) {
-    for (let x = 0; x < 10; x += 1) C[x] = s[x]! ^ s[x + 10]! ^ s[x + 20]! ^ s[x + 30]! ^ s[x + 40]!
-    for (let x = 0; x < 5; x += 1) {
-      const p = ((x + 4) % 5) * 2, n = ((x + 1) % 5) * 2, lo = C[n]!, hi = C[n + 1]!
-      const dLo = C[p]! ^ ((lo << 1) | (hi >>> 31)), dHi = C[p + 1]! ^ ((hi << 1) | (lo >>> 31))
-      for (let y = 0; y < 50; y += 10) { s[2 * x + y]! ^= dLo; s[2 * x + y + 1]! ^= dHi }
+    for (let x = 0; x < 10; x += 1) KECCAK_C[x] = s[x]! ^ s[x + 10]! ^ s[x + 20]! ^ s[x + 30]! ^ s[x + 40]!
+    for (let x = 0; x < 10; x += 2) {
+      const p = (x + 8) % 10, n = (x + 2) % 10, lo = KECCAK_C[n]!, hi = KECCAK_C[n + 1]!
+      const dLo = KECCAK_C[p]! ^ ((lo << 1) | (hi >>> 31)), dHi = KECCAK_C[p + 1]! ^ ((hi << 1) | (lo >>> 31))
+      s[x]! ^= dLo; s[x + 1]! ^= dHi; s[x + 10]! ^= dLo; s[x + 11]! ^= dHi; s[x + 20]! ^= dLo; s[x + 21]! ^= dHi; s[x + 30]! ^= dLo; s[x + 31]! ^= dHi; s[x + 40]! ^= dLo; s[x + 41]! ^= dHi
     }
     let curLo = s[2]!, curHi = s[3]!
     for (let t = 0; t < 24; t += 1) {
@@ -228,9 +256,11 @@ const keccakF = (s: Uint32Array): void => {
       else { const q = r - 32; s[i] = (curHi << q) | (curLo >>> (32 - q)); s[i + 1] = (curLo << q) | (curHi >>> (32 - q)) }
       curLo = nextLo; curHi = nextHi
     }
+    // χ on each plane of five lanes (ten halves): a[x] ^= ¬a[x+1] ∧ a[x+2], held in locals so no lane is read after it is written.
     for (let y = 0; y < 50; y += 10) {
-      for (let x = 0; x < 10; x += 1) C[x] = s[y + x]!
-      for (let x = 0; x < 10; x += 1) s[y + x] = C[x]! ^ (~C[(x + 2) % 10]! & C[(x + 4) % 10]!)
+      const a0 = s[y]!, a1 = s[y + 1]!, a2 = s[y + 2]!, a3 = s[y + 3]!, a4 = s[y + 4]!, a5 = s[y + 5]!, a6 = s[y + 6]!, a7 = s[y + 7]!, a8 = s[y + 8]!, a9 = s[y + 9]!
+      s[y] = a0 ^ (~a2 & a4); s[y + 1] = a1 ^ (~a3 & a5); s[y + 2] = a2 ^ (~a4 & a6); s[y + 3] = a3 ^ (~a5 & a7); s[y + 4] = a4 ^ (~a6 & a8)
+      s[y + 5] = a5 ^ (~a7 & a9); s[y + 6] = a6 ^ (~a8 & a0); s[y + 7] = a7 ^ (~a9 & a1); s[y + 8] = a8 ^ (~a0 & a2); s[y + 9] = a9 ^ (~a1 & a3)
     }
     s[0]! ^= RC_LO[round]!; s[1]! ^= RC_HI[round]!
   }

@@ -38,6 +38,7 @@ import Qpu.General.Prose.QuantumProcessingMlKem
 import Qpu.General.Prose.QuantumProcessingEdDsa
 import Qpu.General.Prose.QuantumProcessingXWing
 import Qpu.General.Prose.QuantumProcessingEcdsa
+import Qpu.General.Prose.QuantumProcessingSlhDsa
 import Qpu.General.Prose.QuantumProcessingDiscovery
 import Qpu.General.Prose.QuantumProcessingDiscoveryDocument
 import Qpu.General.Prose.QuantumProcessingDomains

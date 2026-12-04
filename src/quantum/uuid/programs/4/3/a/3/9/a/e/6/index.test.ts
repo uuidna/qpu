@@ -1,15 +1,16 @@
-// The crypto toolbox computed end to end: X-Wing and ML-DSA through pqc; then each native scheme against every case of NIST's files in
-// vectors/nist (ML-KEM, ML-DSA, EdDSA, ECDSA) and the X-Wing draft's vectors, each file pinned by acvp.json and each test counting the
-// cases it ran against the file's total, then the input rules and @noble/post-quantum. Every parameter set's round trip is a row of
-// nistScenariosReverse (index.test.ts).
+// The crypto toolbox computed end to end: CNSA 2.0's defaults and every set through pqc, each computed by qpu; then each native scheme
+// against every case of NIST's files in vectors/nist (ML-KEM, ML-DSA, SLH-DSA, EdDSA, ECDSA, deterministic ECDSA) and the X-Wing draft's
+// vectors, each file pinned by acvp.json and each test counting the cases it ran against the file's total, then the input rules. SLH-DSA's
+// key and signature generation run in their own lane (index.slh.ts, npm run test:slh); agreement with other libraries is the classical
+// adapter's (adapters/classical). Every parameter set's round trip is a row of nistScenariosReverse (index.test.ts).
 import test from 'node:test'
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { ml_kem1024, ml_kem512, ml_kem768 } from '@noble/post-quantum/ml-kem.js'
-import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
+import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join, relative } from 'node:path'
 import { acvpGroups, acvpTally, hex, sha256, unhex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
-import { ECDSA, EDDSA, ML_DSA, ML_DSA_44, ML_DSA_65, ML_DSA_87, ML_KEM, ML_KEM_1024, ML_KEM_512, ML_KEM_768, X_WING, pqc, type EcdsaCurveName, type EcdsaHash, type PreHash } from './index.ts'
+import { CNSA_CORE, ECDSA, EDDSA, ML_DSA, ML_DSA_87, ML_KEM, ML_KEM_1024, ML_KEM_512, ML_KEM_768, SLH_DSA, X_WING, dsaRound, kemRound, pqc, type EcdsaCurveName, type EcdsaHash, type PreHash, type SlhName } from './index.ts'
 
 const SOURCES: { files: Record<string, { bytes: number; sha256: string; file: string }> } = ACVP
 /** A file in vectors/nist, refused unless its bytes and SHA-256 are those acvp.json pinned at download. */
@@ -24,8 +25,8 @@ const fixture = <G extends { tests: readonly unknown[] }>(name: string): { testG
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: X-Wing and ML-DSA round-trip, and a changed message or another seed is refused. */
 test('X-Wing and ML-DSA round-trip, and a changed message or another seed is refused', () => {
-  const seed = 'a5'.repeat(32), { publicKey } = pqc({ op: 'kem-keygen', seed }) as { publicKey: string }
-  const sent = pqc({ op: 'kem-encapsulate', publicKey }) as { cipherText: string; sharedSecret: string }, back = (s: string) => (pqc({ op: 'kem-decapsulate', seed: s, cipherText: sent.cipherText }) as { sharedSecret: string }).sharedSecret
+  const seed = 'a5'.repeat(32), { publicKey } = pqc({ op: 'kem-keygen', algorithm: 'X-Wing', seed }) as { publicKey: string }
+  const sent = pqc({ op: 'kem-encapsulate', algorithm: 'X-Wing', publicKey }) as { cipherText: string; sharedSecret: string }, back = (s: string) => (pqc({ op: 'kem-decapsulate', algorithm: 'X-Wing', seed: s, cipherText: sent.cipherText }) as { sharedSecret: string }).sharedSecret
   assert.deepEqual([publicKey.length, back(seed) === sent.sharedSecret, back('5a'.repeat(32)) === sent.sharedSecret], [2 * 1216, true, false])
   const { signature } = pqc({ op: 'dsa-sign', seed, message: 'qpu' }) as { signature: string }, key = (pqc({ op: 'dsa-keygen', seed }) as { publicKey: string }).publicKey
   assert.deepEqual(['qpu', 'qpU'].map((message) => (pqc({ op: 'dsa-verify', publicKey: key, message, signature }) as { verified: boolean }).verified), [true, false])
@@ -33,29 +34,57 @@ test('X-Wing and ML-DSA round-trip, and a changed message or another seed is ref
   assert.throws(() => pqc({ op: 'kem-keygen', seed: 'ab' }))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: the runtime's post-quantum crypto and the library implement one standard: same seeded keys, each verifying and decapsulating the other's. */
-test("the runtime's post-quantum crypto and the library implement one standard: same seeded keys, each verifying and decapsulating the other's", async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the crypto toolbox serves CNSA 2.0's ML-KEM-1024 and ML-DSA-87 by default, each computed by qpu or by the runtime. */
+test("the crypto toolbox serves CNSA 2.0's ML-KEM-1024 and ML-DSA-87 by default, each computed by qpu or by the runtime", () => {
+  const kem = pqc({ op: 'kem-keygen', seed: '07'.repeat(64) }) as { algorithm: string; via: string; publicKey: string }, dsa = pqc({ op: 'dsa-keygen', seed: '07'.repeat(32) }) as { algorithm: string; via: string; publicKey: string }
+  assert.deepEqual([kem.algorithm, kem.publicKey.length / 2, dsa.algorithm, dsa.publicKey.length / 2], ['ML-KEM-1024', 1568, 'ML-DSA-87', 2592])
+  assert.ok(['qpu', 'node:crypto'].includes(kem.via) && ['qpu', 'node:crypto'].includes(dsa.via), `${kem.via} ${dsa.via}`)
+  assert.equal(kemRound(true).algorithm, 'ML-KEM-1024'); assert.equal(dsaRound(true, 'qpu').algorithm, 'ML-DSA-87')
+  assert.deepEqual([...CNSA_CORE], ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every set the toolbox names round-trips through qpu's own code, the KEMs agreeing and the signatures verifying and refusing a changed message; the small SLH-DSA sets in the slh lane. */
+test("every set the toolbox names round-trips through qpu's own code, the KEMs agreeing and the signatures verifying and refusing a changed message; the small SLH-DSA sets in the slh lane", () => {
+  for (const algorithm of ['ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024', 'X-Wing']) {
+    const r = kemRound({ algorithm }); assert.equal(r.agrees, true, algorithm)
+  }
+  const signs = ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87', ...Object.keys(SLH_DSA), 'Ed25519', 'ECDSA-P256']
+  for (const algorithm of signs.filter((a) => !/^SLH-DSA-.*s$/.test(a))) {
+    const r = dsaRound({ algorithm }, 'qpu') as { verified?: boolean; refusesChanged?: boolean }
+    assert.deepEqual([r.verified, r.refusesChanged], [true, true], algorithm)
+  }
+  assert.equal(signs.length, 3 + 12 + 2)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the runtime's post-quantum crypto and qpu's implement one standard: same seeded keys, each verifying and decapsulating the other's. */
+test("the runtime's post-quantum crypto and qpu's implement one standard: same seeded keys, each verifying and decapsulating the other's", async () => {
   const { nativeScheme } = await import('./index.ts')
-  const { ml_kem512, ml_kem768, ml_kem1024 } = await import('@noble/post-quantum/ml-kem.js')
-  const { ml_dsa44, ml_dsa65, ml_dsa87 } = await import('@noble/post-quantum/ml-dsa.js')
   const hexOf = (b: Uint8Array) => Buffer.from(b).toString('hex'), message = new TextEncoder().encode('qpu')
-  for (const [name, lib] of [['ML-KEM-512', ml_kem512], ['ML-KEM-768', ml_kem768], ['ML-KEM-1024', ml_kem1024]] as const) {
-    const native = nativeScheme(name, lib as never) as typeof ml_kem768 | null
-    if (!native) continue // the runtime lacks it: the library answers alone, as on a Worker without it
+  for (const [name, lib] of Object.entries(ML_KEM)) {
+    const native = nativeScheme(name, lib as never) as typeof lib | null
+    if (!native) continue // the runtime lacks it: qpu answers alone, as on a Worker without it
     const seed = new Uint8Array(64).fill(7), n = native.keygen(seed), l = lib.keygen(seed)
     assert.equal(hexOf(n.publicKey), hexOf(l.publicKey), `${name}: seeded public keys`)
     const toLib = native.encapsulate(l.publicKey), toNative = lib.encapsulate(n.publicKey)
-    assert.equal(hexOf(lib.decapsulate(toLib.cipherText, l.secretKey)), hexOf(toLib.sharedSecret), `${name}: the library decapsulates the runtime's`)
-    assert.equal(hexOf(native.decapsulate(toNative.cipherText, n.secretKey)), hexOf(toNative.sharedSecret), `${name}: the runtime decapsulates the library's`)
+    assert.equal(hexOf(lib.decapsulate(toLib.cipherText, l.secretKey)), hexOf(toLib.sharedSecret), `${name}: qpu decapsulates the runtime's`)
+    assert.equal(hexOf(native.decapsulate(toNative.cipherText, n.secretKey)), hexOf(toNative.sharedSecret), `${name}: the runtime decapsulates qpu's`)
   }
-  for (const [name, lib] of [['ML-DSA-44', ml_dsa44], ['ML-DSA-65', ml_dsa65], ['ML-DSA-87', ml_dsa87]] as const) {
-    const native = nativeScheme(name, lib as never) as typeof ml_dsa65 | null
+  for (const [name, lib] of Object.entries(ML_DSA)) {
+    const native = nativeScheme(name, lib as never) as typeof lib | null
     if (!native) continue
     const seed = new Uint8Array(32).fill(9), n = native.keygen(seed), l = lib.keygen(seed)
     assert.equal(hexOf(n.publicKey), hexOf(l.publicKey), `${name}: seeded public keys`)
-    assert.equal(native.verify(lib.sign(message, l.secretKey), message, n.publicKey), true, `${name}: the runtime verifies the library's signature`)
-    assert.equal(lib.verify(native.sign(message, n.secretKey), message, l.publicKey), true, `${name}: the library verifies the runtime's signature`)
+    assert.equal(native.verify(lib.sign(message, l.secretKey), message, n.publicKey), true, `${name}: the runtime verifies qpu's signature`)
+    assert.equal(lib.verify(native.sign(message, n.secretKey), message, l.publicKey), true, `${name}: qpu verifies the runtime's signature`)
     assert.equal(native.verify(lib.sign(message, l.secretKey), new TextEncoder().encode('qpU'), n.publicKey), false, `${name}: a changed message is refused`)
+  }
+  for (const [name, lib] of Object.entries(SLH_DSA)) {
+    if (!name.endsWith('f')) continue // the small sets sign in seconds; their keys and signatures are the slh lane's
+    const native = nativeScheme(name, lib as never) as typeof lib | null
+    if (!native) continue
+    const seed = new Uint8Array(lib.lengths.seed).fill(3), n = native.keygen(seed), l = lib.keygen(seed)
+    assert.equal(hexOf(n.publicKey), hexOf(l.publicKey), `${name}: seeded public keys`)
+    assert.equal(lib.verify(native.sign(message, n.secretKey), message, l.publicKey), true, `${name}: qpu verifies the runtime's signature`)
   }
 })
 
@@ -131,19 +160,6 @@ test('ML-KEM keygen with no seed draws 64 fresh bytes, and its round trip agrees
     assert.notEqual(hex(a.publicKey), hex(b.publicKey))
     const { cipherText, sharedSecret } = s.encapsulate(a.publicKey)
     assert.equal(hex(s.decapsulate(cipherText, a.secretKey)), hex(sharedSecret))
-  }
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-KEM agrees with @noble/post-quantum on 32 seeds per parameter set, both directions. */
-test('ML-KEM agrees with @noble/post-quantum on 32 seeds per parameter set, both directions', () => {
-  for (const [ours, noble] of [[ML_KEM_512, ml_kem512], [ML_KEM_768, ml_kem768], [ML_KEM_1024, ml_kem1024]] as const) for (let i = 0; i < 32; i += 1) {
-    const seed = new Uint8Array(64).map((_, j) => (i * 64 + j * 7) & 0xff)
-    const a = ours.keygen(seed), b = noble.keygen(seed)
-    assert.equal(hex(a.publicKey), hex(b.publicKey)); assert.equal(hex(a.secretKey), hex(b.secretKey))
-    const mine = ours.encapsulate(a.publicKey)
-    assert.equal(hex(noble.decapsulate(mine.cipherText, b.secretKey)), hex(mine.sharedSecret))
-    const theirs = noble.encapsulate(b.publicKey)
-    assert.equal(hex(ours.decapsulate(theirs.cipherText, a.secretKey)), hex(theirs.sharedSecret))
   }
 })
 
@@ -231,20 +247,8 @@ test('ML-DSA-87 deterministic signing repeats and hedged signing differs, both v
   for (const sig of [a, c, d]) assert.equal(ML_DSA_87.verify(sig, m, publicKey), true)
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-DSA agrees with @noble/post-quantum on 32 seeds per parameter set, each side verifying the other. */
-test('ML-DSA agrees with @noble/post-quantum on 32 seeds per parameter set, each side verifying the other', () => {
-  for (const [ours, noble] of [[ML_DSA_44, ml_dsa44], [ML_DSA_65, ml_dsa65], [ML_DSA_87, ml_dsa87]] as const) for (let i = 0; i < 32; i += 1) {
-    const seed = new Uint8Array(32).map((_, j) => (i * 32 + j * 5) & 0xff), m = new Uint8Array([i, 1, 2, 3])
-    const a = ours.keygen(seed), b = noble.keygen(seed)
-    assert.equal(hex(a.publicKey), hex(b.publicKey)); assert.equal(hex(a.secretKey), hex(b.secretKey))
-    const mine = ours.sign(m, a.secretKey, { deterministic: true }), theirs = noble.sign(m, b.secretKey, { extraEntropy: false })
-    assert.equal(hex(mine), hex(theirs))
-    assert.equal(noble.verify(ours.sign(m, a.secretKey), m, b.publicKey), true)
-    assert.equal(ours.verify(noble.sign(m, b.secretKey), m, a.publicKey), true)
-  }
-})
-
 type EdCurve = keyof typeof EDDSA
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: EdDSA derives every ACVP public key and validates every ACVP key as NIST judged it, for Ed25519 and Ed448. */
 test('EdDSA derives every ACVP public key and validates every ACVP key as NIST judged it, for Ed25519 and Ed448', () => {
   const gen = fixture<{ curve: EdCurve; tests: { tcId: number; d: string; q: string }[] }>('EDDSA-KeyGen-1.0'), ver = fixture<{ curve: EdCurve; tests: { tcId: number; q: string; testPassed: boolean }[] }>('EDDSA-KeyVer-1.0')
@@ -312,4 +316,88 @@ test('ECDSA signs every ACVP sigGen case with its k, SP 800-106 randomized hashi
   }
   assert.equal(ran, acvpTally(gen).tests + acvpTally(ver).tests)
   assert.ok(rv > 0 && refused > 0, 'SP 800-106 groups ran and the sigVer groups include modified cases')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: deterministic ECDSA derives every ACVP k and signs every case with it, SP 800-106 randomized hashing included, over all twelve curves. */
+test('deterministic ECDSA derives every ACVP k and signs every case with it, SP 800-106 randomized hashing included, over all twelve curves', () => {
+  type Case = { tcId: number; message: string; k: string; r: string; s: string; randomValue?: string; randomValueLen?: number }
+  const file = fixture<{ curve: EcdsaCurveName; hashAlg: EcdsaHash; d: string; conformance?: string; tests: Case[] }>('DetECDSA-SigGen-FIPS186-5')
+  let ran = 0, rv = 0
+  for (const g of acvpGroups(file)) for (const t of g.tests) {
+    const sig = ECDSA[g.curve].sign(unhex(t.message), big(g.d), g.hashAlg, { deterministic: true, ...(t.randomValue ? { randomValue: unhex(t.randomValue), randomValueBits: t.randomValueLen } : {}) })
+    assert.deepEqual([sig.r, sig.s], [big(t.r), big(t.s)], `${g.curve} ${g.hashAlg} tcId ${t.tcId}`); ran += 1
+    if (t.randomValue) rv += 1
+  }
+  assert.equal(ran, acvpTally(file).tests); assert.ok(rv > 0, 'the SP 800-106 groups ran')
+  assert.throws(() => ECDSA['P-256'].sign(unhex('00'), 1n, 'SHA2-256', { deterministic: true, k: 1n }), /RFC 6979/)
+  assert.throws(() => ECDSA['P-256'].sign(unhex('00'), 1n, 'SHAKE-128', { deterministic: true }), /SHAKE-128/)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the toolbox's ECDSA-P256 signs deterministically with s in the lower half, and verifies a signature in either half. */
+test("the toolbox's ECDSA-P256 signs deterministically with s in the lower half, and verifies a signature in either half", () => {
+  const seed = '5a'.repeat(48), a = dsaRound({ algorithm: 'ECDSA-P256', seed }, 'nist') as { signature: string; publicKey: string; verified: boolean }, b = dsaRound({ algorithm: 'ECDSA-P256', seed }, 'nist') as { signature: string }
+  const n = ECDSA['P-256'].n, s = big(a.signature.slice(64))
+  assert.deepEqual([a.signature === b.signature, a.verified, s <= n >> 1n, a.publicKey.slice(0, 2), a.publicKey.length / 2], [true, true, true, '04', 65])
+  const high = a.signature.slice(0, 64) + (n - s).toString(16).padStart(64, '0')
+  assert.equal((pqc({ op: 'dsa-verify', algorithm: 'ECDSA-P256', publicKey: a.publicKey, message: 'nist', signature: high }) as { verified: boolean }).verified, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: SLH-DSA verify agrees with every ACVP sigVer verdict, pure, pre-hash and internal, for all twelve sets. */
+test('SLH-DSA verify agrees with every ACVP sigVer verdict, pure, pre-hash and internal, for all twelve sets', () => {
+  type Case = { tcId: number; testPassed: boolean; pk: string; message: string; context?: string; hashAlg?: PreHash | 'none'; signature: string }
+  const file = fixture<{ parameterSet: SlhName; signatureInterface: 'internal' | 'external'; preHash: 'pure' | 'preHash' | 'none'; tests: Case[] }>('SLH-DSA-sigVer-FIPS205')
+  let ran = 0, refused = 0
+  for (const g of acvpGroups(file)) for (const t of g.tests) {
+    const s = SLH_DSA[g.parameterSet], sig = unhex(t.signature), m = unhex(t.message), pk = unhex(t.pk)
+    const verdict = g.signatureInterface === 'internal' ? s.verifyInternal(sig, m, pk) : s.verify(sig, m, pk, { context: unhex(t.context ?? ''), ...(g.preHash === 'preHash' ? { preHash: t.hashAlg as PreHash } : {}) })
+    assert.equal(verdict, t.testPassed, `${g.parameterSet} ${g.signatureInterface} ${g.preHash} tcId ${t.tcId}`); ran += 1
+    if (!t.testPassed) refused += 1
+  }
+  assert.equal(ran, acvpTally(file).tests); assert.ok(refused > 0, 'the modified signatures were refused')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: SLH-DSA refuses a context over 255 bytes and a seed of the wrong length by name, and its verify returns false, never throws, for wrong lengths. */
+test('SLH-DSA refuses a context over 255 bytes and a seed of the wrong length by name, and its verify returns false, never throws, for wrong lengths', () => {
+  const s = SLH_DSA['SLH-DSA-SHA2-128f'], k = s.keygen(new Uint8Array(48).fill(1)), m = unhex('7170 75'.replace(/ /g, ''))
+  assert.throws(() => s.sign(m, k.secretKey, { context: new Uint8Array(256) }), /256/)
+  assert.throws(() => s.keygen(new Uint8Array(47)), /seed must be 48 bytes/)
+  assert.throws(() => s.sign(m, k.secretKey, { deterministic: true, random: new Uint8Array(16) }), /PK\.seed/)
+  const sig = s.sign(m, k.secretKey, { deterministic: true })
+  assert.deepEqual([s.verify(sig, m, k.publicKey), s.verify(sig.subarray(1), m, k.publicKey), s.verify(sig, m, k.publicKey.subarray(1)), s.verify(sig, m, k.publicKey, { context: new Uint8Array(256) })], [true, false, false, false])
+  assert.equal(sig.length, s.lengths.signature); assert.equal(s.lengths.signature, 17088)
+})
+
+/** The package imports the core still holds, each one a lead to remove: the MCP SDK, agents and zod in the server, ESLint in the linter. A
+ *  platform's own modules (node:, cloudflare:) are not packages. */
+const CORE_IMPORT_BASELINE = [
+  'src/quantum/uuid/programs/2/2/3/5/f/b/e/d/index.ts @eslint/js',
+  'src/quantum/uuid/programs/2/2/3/5/f/b/e/d/index.ts eslint/universal',
+  'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.test.ts zod',
+  'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.ts @modelcontextprotocol/server',
+  'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.ts agents/mcp/server',
+  'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.ts agents/x402',
+  'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.ts zod',
+]
+/** Every import specifier in src/quantum (test files included) that is neither relative nor a platform module, as `file specifier`. */
+const coreImports = (): string[] => {
+  const root = fileURLToPath(new URL('../../../../../../../../../../../../', import.meta.url)), quantum = join(root, 'src/quantum')
+  const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'node_modules' ? [] : files(join(dir, e.name))) : e.name.endsWith('.ts') ? [join(dir, e.name)] : [])
+  const spec = /^\s*(?:import|export)\s[^'"\n]*?\bfrom\s*'([^']+)'|^\s*import\s*'([^']+)'|\bimport\(\s*'([^']+)'\s*\)/gm
+  return [...new Set(files(quantum).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(spec)].map((m) => m[1] ?? m[2] ?? m[3]!).filter((s) => !/^(\.|node:|cloudflare:)/.test(s)).map((s) => `${relative(root, f)} ${s}`)))].sort()
+}
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: no core file imports a package outside the baseline, and the baseline only shrinks. */
+test('no core file imports a package outside the baseline, and the baseline only shrinks', () => {
+  const found = coreImports()
+  assert.deepEqual(found.filter((x) => !CORE_IMPORT_BASELINE.includes(x)), [], 'a package import the baseline does not hold')
+  assert.deepEqual(CORE_IMPORT_BASELINE.filter((x) => !found.includes(x)), [], 'a removed import is struck from the baseline')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: no @noble import remains in the core, and neither package.json names a cryptography package. */
+test('no @noble import remains in the core, and neither package.json names a cryptography package', () => {
+  assert.deepEqual(coreImports().filter((x) => x.includes('@noble/')), [])
+  for (const file of ['package.json', 'src/quantum/package.json']) {
+    const pkg = JSON.parse(readFileSync(new URL(`../../../../../../../../../../../../${file}`, import.meta.url), 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
+    assert.deepEqual(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((d) => /^@noble\/|crypto|curve|sodium|tweetnacl|elliptic/.test(d)), [], file)
+  }
 })

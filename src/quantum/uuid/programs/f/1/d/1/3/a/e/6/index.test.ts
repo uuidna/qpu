@@ -2,7 +2,7 @@
 // that leaves every gate to decide passes.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
+import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
@@ -61,7 +61,7 @@ test('a command that leaves every gate to decide passes, and a tool with no comm
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt passes only carrying every element ISO asks of physical evidence or owing it by its open lead, its signature verifying under the signer, and each one lacking is named with the standard that asks it. */
 test('a receipt passes only carrying every element ISO asks of physical evidence or owing it by its open lead, its signature verifying under the signer, and each one lacking is named with the standard that asks it', () => {
-  const seed = '11'.repeat(32), signer = Array.from(ml_dsa44.keygen(Uint8Array.from({ length: 32 }, () => 0x11)).publicKey, (x) => x.toString(16).padStart(2, '0')).join('')
+  const seed = '11'.repeat(32), signer = Array.from(ML_DSA_44.keygen(Uint8Array.from({ length: 32 }, () => 0x11)).publicKey, (x) => x.toString(16).padStart(2, '0')).join('')
   const base = { uuid: '00000000-0000-4000-8000-000000000000', sha256: '0'.repeat(64) }
   const whole = { ...base, measurement: measureDevice({ uuid: base.uuid, facts: { memoryBytes: 1024, buildMs: 5 } }), process: { record: 'next doi:gen abc1234' }, verification: receiptVerification((name, args) => call(name, args).result?.structuredContent) }
   Object.assign(whole, { timestamp: { authority: 'nist-beacon', token: whole.verification.nist.clock.outputValue } })
@@ -137,4 +137,17 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   assert.deepEqual(gateTheGates(), [])
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
   assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused. */
+test('a receipt\'s signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused', () => {
+  const k = ML_DSA_87.keygen(new Uint8Array(32).fill(0x22)), hexOf = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+  const r = { uuid: '00000000-0000-4000-8000-000000000000', sha256: '0'.repeat(64) }, message = `${r.uuid} ${r.sha256}`, signer = hexOf(k.publicKey)
+  const value = hexOf(ML_DSA_87.sign(new TextEncoder().encode(message), k.secretKey, { deterministic: true }))
+  assert.deepEqual([
+    receiptSigned({ ...r, signature: { algorithm: 'ML-DSA-87', fips: 204, key: signer, message, value } }, signer),
+    receiptSigned({ ...r, signature: { algorithm: 'ML-DSA-44', fips: 204, key: signer, message, value } }, signer),
+    receiptSigned({ ...r, signature: { algorithm: 'RSA', fips: 204, key: signer, message, value } }, signer),
+    receiptSigned({ ...r, signature: { algorithm: 'toString', fips: 204, key: signer, message, value } }, signer),
+  ], [true, false, false, false])
 })

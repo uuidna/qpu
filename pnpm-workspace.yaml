@@ -1,3 +1,5 @@
+packages:
+  - adapters/*
 allowBuilds:
   '@sentry/cli': false
   '@vercel/git-hooks': false

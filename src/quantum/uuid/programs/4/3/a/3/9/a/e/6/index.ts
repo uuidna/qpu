@@ -1,27 +1,20 @@
-// Cryptography computed (FIPS 203, 204, 205, X-Wing, and the classical Ed25519 and ECDSA P-256). The secret key never travels: the caller keeps its seed.
-import { ml_kem768_x25519 } from '@noble/post-quantum/hybrid.js'
-import { ml_kem512, ml_kem768, ml_kem1024 } from '@noble/post-quantum/ml-kem.js'
-import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
-import { slh_dsa_sha2_128s, slh_dsa_sha2_128f, slh_dsa_sha2_192s, slh_dsa_sha2_256s } from '@noble/post-quantum/slh-dsa.js'
-import { ed25519 } from '@noble/curves/ed25519.js'
-import { p256 } from '@noble/curves/nist.js'
+// Cryptography computed natively by qpu (FIPS 203, 204, 205, X-Wing, and the classical Ed25519 and ECDSA): no package computes any of it, and
+// ML-KEM-1024 and ML-DSA-87, CNSA 2.0's own, are the defaults. The secret key never travels: the caller keeps its seed.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { APPROVED_HASHES, type HashName, type KeyPair, concatBytes, equalBytes, hex, randomBytes, sha256, sha3_256, sha3_512, sha512, shake128, shake256, utf8, x25519 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { APPROVED_HASHES, type HashName, type KeyPair, concatBytes, equalBytes, hex, hmacOf, randomBytes, sha256, sha256Seeded, sha3_256, sha3_512, sha512, sha512Seeded, shake128, shake256, utf8, x25519 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { fromHex } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { hssPublicKey, hssSign, hssVerify, LMOTS_TYPES, LMS_TYPES, type LmsKey } from '../../../../../../../../f/d/5/7/1/c/e/1/index.ts'
 export type { KeyPair }
 
 const OPS = ['kem-keygen', 'kem-encapsulate', 'kem-decapsulate', 'dsa-keygen', 'dsa-sign', 'dsa-verify', 'hss-keygen', 'hss-sign', 'hss-verify'] as const
-const KEMS = { 'X-Wing': ml_kem768_x25519, 'ML-KEM-512': ml_kem512, 'ML-KEM-768': ml_kem768, 'ML-KEM-1024': ml_kem1024 }
-const SIGNS = { 'ML-DSA-44': ml_dsa44, 'ML-DSA-65': ml_dsa65, 'ML-DSA-87': ml_dsa87, 'SLH-DSA-SHA2-128s': slh_dsa_sha2_128s, 'SLH-DSA-SHA2-128f': slh_dsa_sha2_128f, 'SLH-DSA-SHA2-192s': slh_dsa_sha2_192s, 'SLH-DSA-SHA2-256s': slh_dsa_sha2_256s, Ed25519: ed25519,
-  // ECDSA over the SHA-256 of the message (noble prehashes), its public key uncompressed
-  'ECDSA-P256': { lengths: { ...p256.lengths, publicKey: p256.lengths.publicKeyUncompressed }, keygen: (seed?: Uint8Array) => { const { secretKey } = p256.keygen(seed); return { secretKey, publicKey: p256.getPublicKey(secretKey, false) } }, sign: p256.sign, verify: p256.verify } }
 type Scheme = { lengths: { seed?: number }; keygen: (seed?: Uint8Array) => { publicKey: Uint8Array; secretKey: Uint8Array } }
 // The runtime's own post-quantum crypto, behind this door: Node's node:crypto (OpenSSL 3.5) implements ML-KEM (FIPS 203), ML-DSA (FIPS 204) and
-// SLH-DSA (FIPS 205). It answers an algorithm only after a self-check on first use: its seeded key must be byte for byte the key the library
-// derives from the same seed, so both implement the one standard. Where the runtime lacks the algorithm (a Worker may) or the check fails, the
-// library answers; X-Wing, which Node does not offer, is always the library's. The secret key here is the seed, as FIPS 203 and 204 allow.
-const NATIVE: Record<string, string> = { 'ML-KEM-512': 'ml-kem-512', 'ML-KEM-768': 'ml-kem-768', 'ML-KEM-1024': 'ml-kem-1024', 'ML-DSA-44': 'ml-dsa-44', 'ML-DSA-65': 'ml-dsa-65', 'ML-DSA-87': 'ml-dsa-87', 'SLH-DSA-SHA2-128s': 'slh-dsa-sha2-128s', 'SLH-DSA-SHA2-128f': 'slh-dsa-sha2-128f', 'SLH-DSA-SHA2-192s': 'slh-dsa-sha2-192s', 'SLH-DSA-SHA2-256s': 'slh-dsa-sha2-256s' }
+// SLH-DSA (FIPS 205). It answers an algorithm only after a self-check on first use: its seeded key must be byte for byte the key qpu derives
+// from the same seed, so both implement the one standard. Where the runtime lacks the algorithm (a Worker may, and OpenSSL takes no SLH-DSA
+// seed) or the check fails, qpu's own code answers, as it always does for X-Wing, Ed25519 and ECDSA. The secret key here is the seed, as FIPS
+// 203 and 204 allow.
+/** OpenSSL's name of a FIPS 203, 204 or 205 set is its own name in lower case (ml-kem-1024, slh-dsa-shake-256f); every other set has none. */
+const nativeType = (name: string): string | undefined => (/^(ML-KEM|ML-DSA|SLH-DSA)-/.test(name) ? name.toLowerCase() : undefined)
 type NodeCrypto = typeof import('node:crypto')
 let nodeCrypto: NodeCrypto | null | undefined
 const runtimeCrypto = (): NodeCrypto | null => {
@@ -32,7 +25,7 @@ const runtimeCrypto = (): NodeCrypto | null => {
 const checked = new Map<string, boolean>()
 /** The runtime's implementation of an algorithm as a scheme of the library's shape, or null when it lacks it or its seeded key differs. */
 export const nativeScheme = <S extends Scheme>(name: string, library: S): S | null => {
-  const type = NATIVE[name], c = runtimeCrypto()
+  const type = nativeType(name), c = runtimeCrypto()
   if (!type || !c) return null
   const fromSeed = (seed: Uint8Array) => c.createPrivateKey({ key: Buffer.from(seed), format: 'raw-seed', asymmetricKeyType: type } as never)
   const raw = (k: import('node:crypto').KeyObject, format: string) => new Uint8Array(k.export({ format } as never) as unknown as Buffer)
@@ -56,7 +49,7 @@ const use = <T extends Record<string, Scheme>>(sets: T, name: unknown, fallback:
   const n = String(name ?? fallback)
   if (!Object.hasOwn(sets, n)) throw new Error(proseFill(PROSE.quantumProcessingCryptoPqc_algorithm, Object.keys(sets).join(', '), n))
   const library = sets[n]!, native = nativeScheme(n, library), s = native ?? library, bytes = s.lengths.seed!, given = seed === undefined ? undefined : fromHex(String(seed), 'seed')
-  return { algorithm: n as keyof T & string, via: native ? 'node:crypto' as const : '@noble/post-quantum' as const, s: s as T[keyof T], standard: n === 'Ed25519' ? { rfc: 8032 } : { fips: /^EC/.test(n) ? '186-5' : /^SL/.test(n) ? 205 : /^ML-D/.test(n) ? 204 : 203 }, key: () => { if (given && given.length !== bytes) throw new Error(proseFill(PROSE.quantumProcessingCryptoPqc_seed, bytes, 2 * bytes)); return s.keygen(given) } }
+  return { algorithm: n as keyof T & string, via: native ? 'node:crypto' as const : 'qpu' as const, s: s as T[keyof T], standard: n === 'Ed25519' ? { rfc: 8032 } : { fips: /^EC/.test(n) ? '186-5' : /^SL/.test(n) ? 205 : /^ML-D/.test(n) ? 204 : 203 }, key: () => { if (given && given.length !== bytes) throw new Error(proseFill(PROSE.quantumProcessingCryptoPqc_seed, bytes, 2 * bytes)); return s.keygen(given) } }
 }
 const specOf = (spec: unknown) => (spec && typeof spec === 'object' ? spec : { algorithm: spec === true ? undefined : spec }) as { algorithm?: unknown; seed?: string }
 
@@ -80,27 +73,27 @@ const hss = (op: string, a: Record<string, unknown>, message: Uint8Array) => {
   const signed = hssSign(levels, message)
   return { ...at, signature: hex(signed.signature), next: signed.next, publicKey: hex(hssPublicKey(levels)) }
 }
-/** One post-quantum operation: a KEM key, encapsulation or decapsulation (X-Wing by default), or a signature key, signature or verification (ML-DSA-65 by default). */
+/** One post-quantum operation: a KEM key, encapsulation or decapsulation (ML-KEM-1024 by default), or a signature key, signature or verification (ML-DSA-87 by default). */
 export const pqc = (raw: unknown) => {
   const a = (raw ?? {}) as Record<string, unknown>, op = String(a.op), bytes = (k: string) => fromHex(String(a[k] ?? ''), k), message = utf8(String(a.message ?? ''))
   if (!OPS.includes(op as never)) throw new Error(proseFill(PROSE.quantumProcessingCryptoPqc_op, OPS.join(', ')))
   if (op.startsWith('hss-')) return hss(op, a, message)
-  const { algorithm, via, s, standard, key } = op.startsWith('kem-') ? use(KEMS, a.algorithm, 'X-Wing', a.seed ?? '') : use(SIGNS, a.algorithm, 'ML-DSA-65', a.seed ?? ''), at = { phase: 'pqc' as const, op, algorithm, via, ...standard, sizes: s.lengths }
-  const k = s as typeof ml_kem768, d = s as typeof ml_dsa65
+  const { algorithm, via, s, standard, key } = op.startsWith('kem-') ? use(KEMS, a.algorithm, 'ML-KEM-1024', a.seed ?? '') : use(SIGNS, a.algorithm, 'ML-DSA-87', a.seed ?? ''), at = { phase: 'pqc' as const, op, algorithm, via, ...standard, sizes: s.lengths }
+  const k = s as unknown as KemScheme, d = s as unknown as DsaScheme
   if (op.endsWith('keygen')) return { ...at, publicKey: hex(key().publicKey) }
   if (op === 'kem-encapsulate') { const e = k.encapsulate(bytes('publicKey')); return { ...at, cipherText: hex(e.cipherText), sharedSecret: hex(e.sharedSecret) } }
   if (op === 'kem-decapsulate') return { ...at, sharedSecret: hex(k.decapsulate(bytes('cipherText'), key().secretKey)) }
   return op === 'dsa-verify' ? { ...at, verified: d.verify(bytes('signature'), message, bytes('publicKey')) } : { ...at, signature: hex(d.sign(message, key().secretKey)) }
 }
 
-/** A KEM round trip (ML-KEM-768 by default): a key from the seed or a fresh one, encapsulated to and decapsulated; the secret stays here. */
+/** A KEM round trip (ML-KEM-1024 by default): a key from the seed or a fresh one, encapsulated to and decapsulated; the secret stays here. */
 export const kemRound = (spec: unknown) => {
-  const o = specOf(spec), { algorithm, s, standard, key } = use(KEMS, o.algorithm, 'ML-KEM-768', o.seed), k = key(), e = s.encapsulate(k.publicKey)
+  const o = specOf(spec), { algorithm, s, standard, key } = use(KEMS, o.algorithm, 'ML-KEM-1024', o.seed), k = key(), e = s.encapsulate(k.publicKey)
   return { algorithm, ...standard, sizes: { ...s.lengths, sharedSecret: e.sharedSecret.length }, publicKey: hex(k.publicKey), cipherText: hex(e.cipherText), agrees: hex(s.decapsulate(e.cipherText, k.secretKey)) === hex(e.sharedSecret) }
 }
 
 /** A signature key (the fallback by default) from the seed or a fresh one; given a message, its signature verified and a changed message refused. */
-export const dsaRound = (spec: unknown, message?: string, fallback: keyof typeof SIGNS = 'ML-DSA-65') => {
+export const dsaRound = (spec: unknown, message?: string, fallback: keyof typeof SIGNS = 'ML-DSA-87') => {
   const o = specOf(spec), { algorithm, s, standard, key } = use(SIGNS, o.algorithm, fallback, o.seed), k = key(), m = message === undefined ? null : utf8(message), signature = m && s.sign(m, k.secretKey)
   return { algorithm, ...standard, sizes: s.lengths, publicKey: hex(k.publicKey), ...(m && signature ? { message, signature: hex(signature), verified: s.verify(signature, m, k.publicKey), refusesChanged: !s.verify(signature, utf8(message + '\u0000'), k.publicKey) } : {}) }
 }
@@ -637,7 +630,7 @@ export const EDDSA = { 'ED-25519': ED25519, 'ED-448': ED448 } as const
 const LABEL = Uint8Array.of(0x5c, 0x2e, 0x2f, 0x2f, 0x5e, 0x5c)
 const BASE = Uint8Array.of(9, ...new Uint8Array(31))
 const M_PK = ML_KEM_768.lengths.publicKey, M_CT = ML_KEM_768.lengths.cipherText
-const XWING_LENGTHS = { secretKey: 32, publicKey: M_PK + 32, cipherText: M_CT + 32, sharedSecret: 32, encapsulationSeed: 64 } as const
+const XWING_LENGTHS = { seed: 32, secretKey: 32, publicKey: M_PK + 32, cipherText: M_CT + 32, sharedSecret: 32, encapsulationSeed: 64 } as const
 
 const xwNeed = (what: string, bytes: Uint8Array, length: number) => { if (!(bytes instanceof Uint8Array) || bytes.length !== length) throw new RangeError(proseFill(PROSE.quantumProcessingXWing_length, what, length)) }
 /** The seed's expansion: ML-KEM-768's key pair from its first 64 bytes, the X25519 secret from its last 32. */
@@ -757,7 +750,7 @@ const binaryArith = (f: bigint, a: bigint, b: bigint): Arith => {
 
 export type KeyGenerationMode = 'testing candidates' | 'extra bits'
 /** A per-message secret k (drawn by A.3.2 when absent), and SP 800-106's random value rv of rvBits bits for randomized hashing. */
-export type EcdsaSignOptions = { k?: bigint; randomValue?: Uint8Array; randomValueBits?: number }
+export type EcdsaSignOptions = { k?: bigint; /** k by RFC 6979 from d and the digest (FIPS 186-5 §6.3.2), never drawn. */ deterministic?: boolean; randomValue?: Uint8Array; randomValueBits?: number }
 export type EcdsaVerifyOptions = { randomValue?: Uint8Array; randomValueBits?: number }
 export type EcdsaScheme = {
   readonly name: EcdsaCurveName
@@ -808,12 +801,30 @@ const ecSchemeOf = (name: EcdsaCurveName): EcdsaScheme => {
   const timesG = (k: bigint): EcPoint => { const t = fixed(); let R = INFINITY; for (let i = 0; k > 0n; i += 1, k >>= 4n) { const j = Number(k & 15n); if (j) R = ar.add(R, t[i]![j - 1]!) } return R }
   const modN = (v: bigint) => { const r = v % n; return r < 0n ? r + n : r }
   const invN = (v: bigint) => { let r = 1n, x = modN(v), e = n - 2n; while (e > 0n) { if (e & 1n) r = (r * x) % n; x = (x * x) % n; e >>= 1n } return r }
-  /** §6.4.1 step 2: the leftmost min(N, hashlen) bits of H(M), or of H(M′) under randomized hashing, as an integer. */
-  const digest = (message: Uint8Array, hash: EcdsaHash, o: EcdsaVerifyOptions) => {
+  /** §6.4.1 step 2: H(M), or H(M′) under randomized hashing, and its leftmost min(N, hashlen) bits as an integer. */
+  const hashed = (message: Uint8Array, hash: EcdsaHash, o: EcdsaVerifyOptions) => {
     const h = APPROVED_HASHES[hash]; if (!h) throw new RangeError(proseFill(PROSE.quantumProcessingEcdsa_hash, hash))
     const H = o.randomValue ? (({ bytes, bitLength }) => h.hash(bytes, bitLength))(randomizeMessage(message, o.randomValue, o.randomValueBits)) : h.hash(message)
-    const bits = H.length * 8, e = BigInt(`0x${hex(H)}`)
-    return bits > N ? e >> BigInt(bits - N) : e
+    return { H, e: bits2int(H) }
+  }
+  /** RFC 6979 §2.3.2: the leftmost N bits of b as an integer. */
+  const bits2int = (b: Uint8Array) => { const v = BigInt(`0x${hex(b) || '0'}`); return b.length * 8 > N ? v >> BigInt(b.length * 8 - N) : v }
+  /** RFC 6979 §3.2 (FIPS 186-5 §6.3.2): the candidates k from d and H by HMAC_DRBG over the signing hash, whose block is 64 or 128 bytes for
+   *  SHA-2 and the sponge rate 200 − 2·hashlen for SHA-3; the first in [1, n − 1] signs, the next only if r or s is 0. */
+  function* deterministicK(d: bigint, H: Uint8Array, hash: EcdsaHash): Generator<bigint> {
+    const sha3 = /^SHA3-(\d+)$/.exec(hash), block = sha3 ? 200 - Number(sha3[1]) / 4 : /^SHA2-(224|256)$/.test(hash) ? 64 : /^SHA2-/.test(hash) ? 128 : 0
+    if (!block) throw new RangeError(proseFill(PROSE.quantumProcessingEcdsa_deterministic, hash))
+    const mac = hmacOf((x) => APPROVED_HASHES[hash].hash(x), block), rlen = Math.ceil(N / 8)
+    const octets = (v: bigint) => { const o = new Uint8Array(rlen); for (let i = rlen - 1; i >= 0; i -= 1, v >>= 8n) o[i] = Number(v & 255n); return o }
+    const x = octets(d), h1 = octets(modN(bits2int(H)))
+    let V: Uint8Array = new Uint8Array(H.length).fill(1), K: Uint8Array = new Uint8Array(H.length)
+    K = mac(K, concatBytes(V, Uint8Array.of(0), x, h1)); V = mac(K, V)
+    K = mac(K, concatBytes(V, Uint8Array.of(1), x, h1)); V = mac(K, V)
+    for (;;) {
+      let T: Uint8Array = new Uint8Array(0); while (T.length * 8 < N) { V = mac(K, V); T = concatBytes(T, V) }
+      const k = bits2int(T); if (k >= 1n && k < n) yield k
+      K = mac(K, concatBytes(V, Uint8Array.of(0))); V = mac(K, V)
+    }
   }
   const scalar = (what: string, v: bigint) => { if (typeof v !== 'bigint' || v < 1n || v >= n) throw new RangeError(proseFill(PROSE.quantumProcessingEcdsa_scalar, what)) }
   const getPublicKey = (d: bigint) => { scalar('d', d); return ar.affine(timesG(d))! }
@@ -832,9 +843,10 @@ const ecSchemeOf = (name: EcdsaCurveName): EcdsaScheme => {
     },
     sign: (message, d, hash, options = {}) => {
       scalar('d', d)
-      const e = digest(message, hash, options)
+      if (options.deterministic && options.k !== undefined) throw new RangeError(proseFill(PROSE.quantumProcessingEcdsa_deterministic, hash))
+      const { H, e } = hashed(message, hash, options), ks = options.deterministic ? deterministicK(d, H, hash) : null
       for (;;) {
-        const k = options.k ?? candidate(randomBytes); scalar('k', k)
+        const k = ks ? ks.next().value as bigint : options.k ?? candidate(randomBytes); scalar('k', k)
         const r = modN(ar.affine(timesG(k))!.x), s = modN(invN(k) * (e + r * d))
         if (r !== 0n && s !== 0n) return { r, s }
         if (options.k !== undefined) throw new RangeError(proseFill(PROSE.quantumProcessingEcdsa_scalar, 'k'))
@@ -844,7 +856,7 @@ const ecSchemeOf = (name: EcdsaCurveName): EcdsaScheme => {
       try {
         const { r, s } = signature
         if (typeof r !== 'bigint' || typeof s !== 'bigint' || r < 1n || r >= n || s < 1n || s >= n || !checkPublicKey(Q)) return false
-        const w = invN(s), R = ar.affine(ar.add(timesG(modN(digest(message, hash, options) * w)), times(modN(r * w), { x: Q.x, y: Q.y, z: 1n })))
+        const w = invN(s), R = ar.affine(ar.add(timesG(modN(hashed(message, hash, options).e * w)), times(modN(r * w), { x: Q.x, y: Q.y, z: 1n })))
         return R !== null && modN(R.x) === r
       } catch { return false }
     },
@@ -853,3 +865,251 @@ const ecSchemeOf = (name: EcdsaCurveName): EcdsaScheme => {
 }
 
 export const ECDSA = Object.fromEntries((Object.keys(CURVES) as EcdsaCurveName[]).map((name) => [name, ecSchemeOf(name)])) as Record<EcdsaCurveName, EcdsaScheme>
+
+// SLH-DSA (FIPS 205), computed natively: WOTS+, XMSS, the hypertree and FORS under the SHA2 and SHAKE instantiations (§11), for the
+// twelve parameter sets of Table 2; the internal algorithms (18–20) under the external pure and pre-hash interfaces (22–25).
+
+export type SlhLengths = { seed: number; publicKey: number; secretKey: number; signature: number }
+/** context: at most 255 bytes; random: n bytes of addrnd; deterministic: addrnd = PK.seed; preHash: sign PH(M) as HashSLH-DSA. */
+export type SlhSignOptions = { context?: Uint8Array; random?: Uint8Array; deterministic?: boolean; preHash?: HashName }
+export type SlhVerifyOptions = { context?: Uint8Array; preHash?: HashName }
+export type SlhScheme = {
+  readonly name: string
+  readonly lengths: SlhLengths
+  /** Algorithm 21 (and 18): the seed is SK.seed ‖ SK.prf ‖ PK.seed, 3n bytes, drawn fresh when not given. */
+  keygen(seed?: Uint8Array): KeyPair
+  sign(message: Uint8Array, secretKey: Uint8Array, options?: SlhSignOptions): Uint8Array
+  /** Never throws: any malformed input is false. */
+  verify(signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array, options?: SlhVerifyOptions): boolean
+  /** Algorithm 19 on a formatted M′; addrnd absent is the deterministic variant (opt_rand = PK.seed). */
+  signInternal(mPrime: Uint8Array, secretKey: Uint8Array, addrnd?: Uint8Array): Uint8Array
+  /** Algorithm 20 on a formatted M′; never throws. */
+  verifyInternal(signature: Uint8Array, mPrime: Uint8Array, publicKey: Uint8Array): boolean
+}
+
+// ADRS (§4.2): layer at 0, tree at 4 (12 bytes), type at 16, then three words at 20, 24 and 28 whose meaning the type fixes.
+const SLH_WOTS_HASH = 0, SLH_WOTS_PK = 1, SLH_TREE = 2, SLH_FORS_TREE = 3, SLH_FORS_ROOTS = 4, SLH_WOTS_PRF = 5, SLH_FORS_PRF = 6
+const slhPut = (a: Uint8Array, at: number, x: number) => { a[at] = x >>> 24; a[at + 1] = (x >>> 16) & 255; a[at + 2] = (x >>> 8) & 255; a[at + 3] = x & 255 }
+const slhWord = (a: Uint8Array, at: number) => ((a[at]! << 24) | (a[at + 1]! << 16) | (a[at + 2]! << 8) | a[at + 3]!) >>> 0
+const slhSetTree = (a: Uint8Array, t: bigint) => { slhPut(a, 4, 0); slhPut(a, 8, Number(t >> 32n)); slhPut(a, 12, Number(t & 0xffffffffn)) }
+const slhSetType = (a: Uint8Array, type: number) => { slhPut(a, 16, type); a.fill(0, 20) }
+/** A copy of ADRS of another type that keeps the key pair address (the SLH_WOTS_PRF, SLH_WOTS_PK, SLH_FORS_PRF and SLH_FORS_ROOTS addresses). */
+const slhSibling = (a: Uint8Array, type: number) => { const b = a.slice(); slhSetType(b, type); slhPut(b, 20, slhWord(a, 20)); return b }
+/** Algorithm 4: the out digits of b bits each that X holds, most significant first. */
+const slhBase2b = (X: Uint8Array, b: number, out: number): number[] => {
+  const digits: number[] = []; let at = 0, bits = 0, total = 0
+  for (let o = 0; o < out; o += 1) {
+    while (bits < b) { total = (total << 8) | X[at++]!; bits += 8 }
+    bits -= b; digits.push((total >>> bits) & ((1 << b) - 1)); total &= (1 << bits) - 1
+  }
+  return digits
+}
+const slhToInt = (X: Uint8Array): bigint => X.reduce((t, x) => (t << 8n) | BigInt(x), 0n)
+
+const slhSchemeOf = (name: string, family: 'SHA2' | 'SHAKE', n: number, h: number, d: number, a: number, k: number): SlhScheme => {
+  // §5: w = 16; len1 and len2 the message and checksum digits; §9-10: the digest splits into md, the tree index and the leaf index.
+  const hp = h / d, len1 = 2 * n, len2 = Math.floor(Math.log2(len1 * 15) / 4) + 1, len = len1 + len2, csumShift = (8 - ((len2 * 4) % 8)) % 8, csumBytes = Math.ceil((len2 * 4) / 8)
+  const mdBytes = Math.ceil((k * a) / 8), treeBytes = Math.ceil((h - hp) / 8), leafBytes = Math.ceil(hp / 8), m = mdBytes + treeBytes + leafBytes
+  const lengths: SlhLengths = { seed: 3 * n, publicKey: 2 * n, secretKey: 4 * n, signature: (1 + k * (1 + a) + h + d * len) * n }
+  type Hashes = { prf: (skSeed: Uint8Array, adrs: Uint8Array) => Uint8Array; f: (adrs: Uint8Array, x: Uint8Array) => Uint8Array; h: (adrs: Uint8Array, x: Uint8Array) => Uint8Array }
+  /** §11.1 (SHAKE) or §11.2 (SHA2) bound to PK.seed: F, H and T share one form, PRF is F on SK.seed; SHA2's ADRS is compressed to 22 bytes. */
+  const hashesOf = (pkSeed: Uint8Array): Hashes => {
+    if (family === 'SHAKE') { const g = (adrs: Uint8Array, x: Uint8Array) => shake256(concatBytes(pkSeed, adrs, x), n); return { prf: (s, adrs) => g(adrs, s), f: g, h: g } }
+    const small = sha256Seeded(concatBytes(pkSeed, new Uint8Array(64 - n))), big = n === 16 ? small : sha512Seeded(concatBytes(pkSeed, new Uint8Array(128 - n)))
+    const via = (hash: (rest: Uint8Array) => Uint8Array) => (adrs: Uint8Array, x: Uint8Array) => {
+      const rest = new Uint8Array(22 + x.length); rest[0] = adrs[3]!; rest.set(adrs.subarray(8, 16), 1); rest[9] = adrs[19]!; rest.set(adrs.subarray(20, 32), 10); rest.set(x, 22)
+      return hash(rest).subarray(0, n)
+    }
+    const f = via(small)
+    return { prf: (s, adrs) => f(adrs, s), f, h: via(big) }
+  }
+  const msgHash = n === 16 ? (x: Uint8Array) => sha256(x) : (x: Uint8Array) => sha512(x)
+  const hmac = hmacOf(msgHash, n === 16 ? 64 : 128)
+  /** PRF_msg: the randomizer R from SK.prf, opt_rand and M. */
+  const prfMsg = (skPrf: Uint8Array, optRand: Uint8Array, M: Uint8Array) => family === 'SHAKE' ? shake256(concatBytes(skPrf, optRand, M), n) : hmac(skPrf, concatBytes(optRand, M)).slice(0, n)
+  /** H_msg: m bytes from R, PK.seed, PK.root and M (SHA2: MGF1 over the hash of all four). */
+  const hMsg = (R: Uint8Array, pkSeed: Uint8Array, pkRoot: Uint8Array, M: Uint8Array) => {
+    if (family === 'SHAKE') return shake256(concatBytes(R, pkSeed, pkRoot, M), m)
+    const seed = concatBytes(R, pkSeed, msgHash(concatBytes(R, pkSeed, pkRoot, M))), out = new Uint8Array(m)
+    for (let c = 0, at = 0; at < m; c += 1) { const block = msgHash(concatBytes(seed, Uint8Array.of(c >>> 24, (c >>> 16) & 255, (c >>> 8) & 255, c & 255))); out.set(block.subarray(0, m - at), at); at += block.length }
+    return out
+  }
+
+  /** Algorithm 5: s steps of the chain from step i. */
+  const chain = (H: Hashes, X: Uint8Array, i: number, s: number, adrs: Uint8Array) => { let t = X; for (let j = i; j < i + s; j += 1) { slhPut(adrs, 28, j); t = H.f(adrs, t) } return t }
+  /** §5.2: the len base-16 digits WOTS+ signs, the message's then its checksum's. */
+  const digits = (M: Uint8Array) => {
+    const msg = slhBase2b(M, 4, len1); let csum = 0; for (const x of msg) csum += 15 - x
+    csum <<= csumShift; const bytes = new Uint8Array(csumBytes); for (let i = 0; i < csumBytes; i += 1) bytes[i] = (csum >>> (8 * (csumBytes - 1 - i))) & 255
+    return msg.concat(slhBase2b(bytes, 4, len2))
+  }
+  /** Algorithms 6 and 7 together: the chains run to step `to(i)` from the secret start (pkGen when to is 15, sign otherwise). */
+  const wotsChains = (H: Hashes, skSeed: Uint8Array, adrs: Uint8Array, to: (i: number) => number) => {
+    const sk = slhSibling(adrs, SLH_WOTS_PRF), out = new Uint8Array(len * n)
+    for (let i = 0; i < len; i += 1) { slhPut(sk, 24, i); slhPut(adrs, 24, i); out.set(chain(H, H.prf(skSeed, sk), 0, to(i), adrs), i * n) }
+    return out
+  }
+  const wotsPk = (H: Hashes, ends: Uint8Array, adrs: Uint8Array) => H.h(slhSibling(adrs, SLH_WOTS_PK), ends)
+  /** Algorithm 8: the WOTS+ public key a signature of M implies. */
+  const wotsPkFromSig = (H: Hashes, sig: Uint8Array, M: Uint8Array, adrs: Uint8Array) => {
+    const msg = digits(M), ends = new Uint8Array(len * n)
+    for (let i = 0; i < len; i += 1) { slhPut(adrs, 24, i); ends.set(chain(H, sig.subarray(i * n, (i + 1) * n), msg[i]!, 15 - msg[i]!, adrs), i * n) }
+    return wotsPk(H, ends, adrs)
+  }
+  /** Algorithms 9 and 10 at once: every leaf of the XMSS tree at ADRS, its root, and the authentication path of leaf idx. */
+  const xmssTree = (H: Hashes, skSeed: Uint8Array, adrs: Uint8Array, idx: number) => {
+    let level: Uint8Array[] = []
+    for (let i = 0; i < 2 ** hp; i += 1) { slhSetType(adrs, SLH_WOTS_HASH); slhPut(adrs, 20, i); level.push(wotsPk(H, wotsChains(H, skSeed, adrs, () => 15), adrs)) }
+    const auth: Uint8Array[] = []
+    for (let z = 1; z <= hp; z += 1) {
+      auth.push(level[(idx >> (z - 1)) ^ 1]!); const next: Uint8Array[] = []
+      for (let i = 0; i < level.length / 2; i += 1) { slhSetType(adrs, SLH_TREE); slhPut(adrs, 24, z); slhPut(adrs, 28, i); next.push(H.h(adrs, concatBytes(level[2 * i]!, level[2 * i + 1]!))) }
+      level = next
+    }
+    return { root: level[0]!, auth }
+  }
+  /** Algorithm 11: the root an XMSS signature of M at leaf idx implies. */
+  const xmssPkFromSig = (H: Hashes, idx: number, sig: Uint8Array, M: Uint8Array, adrs: Uint8Array) => {
+    slhSetType(adrs, SLH_WOTS_HASH); slhPut(adrs, 20, idx)
+    let node = wotsPkFromSig(H, sig.subarray(0, len * n), M, adrs), at = idx
+    slhSetType(adrs, SLH_TREE)
+    for (let z = 0; z < hp; z += 1) {
+      const auth = sig.subarray((len + z) * n, (len + z + 1) * n); slhPut(adrs, 24, z + 1); at >>>= 1; slhPut(adrs, 28, at)
+      node = H.h(adrs, ((idx >> z) & 1) === 0 ? concatBytes(node, auth) : concatBytes(auth, node))
+    }
+    return node
+  }
+  /** Algorithm 12: the hypertree signature of M, each layer's XMSS root signed by the layer above. */
+  const htSign = (H: Hashes, M: Uint8Array, skSeed: Uint8Array, tree: bigint, leaf: number) => {
+    const adrs = new Uint8Array(32), parts: Uint8Array[] = []; let msg = M
+    for (let j = 0; j < d; j += 1) {
+      if (j > 0) { leaf = Number(tree & BigInt(2 ** hp - 1)); tree >>= BigInt(hp); slhPut(adrs, 0, j) }
+      slhSetTree(adrs, tree)
+      const { root, auth } = xmssTree(H, skSeed, adrs, leaf)
+      slhSetType(adrs, SLH_WOTS_HASH); slhPut(adrs, 20, leaf); const m = digits(msg)
+      parts.push(wotsChains(H, skSeed, adrs, (i) => m[i]!), ...auth); msg = root
+    }
+    return concatBytes(...parts)
+  }
+  /** Algorithm 13. */
+  const htVerify = (H: Hashes, M: Uint8Array, sig: Uint8Array, tree: bigint, leaf: number, root: Uint8Array) => {
+    const adrs = new Uint8Array(32), size = (len + hp) * n; let node = M
+    for (let j = 0; j < d; j += 1) {
+      if (j > 0) { leaf = Number(tree & BigInt(2 ** hp - 1)); tree >>= BigInt(hp); slhPut(adrs, 0, j) }
+      slhSetTree(adrs, tree); node = xmssPkFromSig(H, leaf, sig.subarray(j * size, (j + 1) * size), node, adrs)
+    }
+    return equalBytes(node, root)
+  }
+  const forsSk = (H: Hashes, skSeed: Uint8Array, adrs: Uint8Array, idx: number) => { const s = slhSibling(adrs, SLH_FORS_PRF); slhPut(s, 28, idx); return H.prf(skSeed, s) }
+  /** Algorithms 14–16 at once: per FORS tree, the secret of the leaf md picks and its authentication path. */
+  const forsSign = (H: Hashes, md: Uint8Array, skSeed: Uint8Array, adrs: Uint8Array) => {
+    const picks = slhBase2b(md, a, k), parts: Uint8Array[] = []
+    for (let i = 0; i < k; i += 1) {
+      let level: Uint8Array[] = []
+      for (let j = 0; j < 2 ** a; j += 1) {
+        const sk = forsSk(H, skSeed, adrs, i * 2 ** a + j); if (j === picks[i]) parts.push(sk)
+        slhPut(adrs, 24, 0); slhPut(adrs, 28, i * 2 ** a + j); level.push(H.f(adrs, sk))
+      }
+      for (let z = 1; z <= a; z += 1) {
+        parts.push(level[(picks[i]! >> (z - 1)) ^ 1]!); const next: Uint8Array[] = []
+        for (let t = 0; t < level.length / 2; t += 1) { slhPut(adrs, 24, z); slhPut(adrs, 28, i * 2 ** (a - z) + t); next.push(H.h(adrs, concatBytes(level[2 * t]!, level[2 * t + 1]!))) }
+        level = next
+      }
+    }
+    return concatBytes(...parts)
+  }
+  /** Algorithm 17: the FORS public key a signature of md implies. */
+  const forsPkFromSig = (H: Hashes, sig: Uint8Array, md: Uint8Array, adrs: Uint8Array) => {
+    const picks = slhBase2b(md, a, k), roots = new Uint8Array(k * n)
+    for (let i = 0; i < k; i += 1) {
+      const off = i * (a + 1) * n; let at = i * 2 ** a + picks[i]!
+      slhPut(adrs, 24, 0); slhPut(adrs, 28, at); let node = H.f(adrs, sig.subarray(off, off + n))
+      for (let j = 0; j < a; j += 1) {
+        const auth = sig.subarray(off + (j + 1) * n, off + (j + 2) * n); slhPut(adrs, 24, j + 1); at >>>= 1; slhPut(adrs, 28, at)
+        node = H.h(adrs, ((picks[i]! >> j) & 1) === 0 ? concatBytes(node, auth) : concatBytes(auth, node))
+      }
+      roots.set(node, i * n)
+    }
+    return H.h(slhSibling(adrs, SLH_FORS_ROOTS), roots)
+  }
+  /** The digest's three parts (Algorithms 19–20, lines 6–11). */
+  const split = (digest: Uint8Array) => ({
+    md: digest.subarray(0, mdBytes),
+    tree: slhToInt(digest.subarray(mdBytes, mdBytes + treeBytes)) & ((1n << BigInt(h - hp)) - 1n),
+    leaf: Number(slhToInt(digest.subarray(mdBytes + treeBytes, m)) & BigInt(2 ** hp - 1)),
+  })
+  const need = (field: string, x: Uint8Array, bytes: number) => { if (!(x instanceof Uint8Array) || x.length !== bytes) throw new RangeError(proseFill(PROSE.quantumProcessingSlhDsa_length, field, bytes)) }
+  /** Algorithm 18. */
+  const keygenInternal = (skSeed: Uint8Array, skPrf: Uint8Array, pkSeed: Uint8Array): KeyPair => {
+    const adrs = new Uint8Array(32); slhPut(adrs, 0, d - 1)
+    const root = xmssTree(hashesOf(pkSeed), skSeed, adrs, 0).root
+    return { publicKey: concatBytes(pkSeed, root), secretKey: concatBytes(skSeed, skPrf, pkSeed, root) }
+  }
+  const signInternal = (M: Uint8Array, secretKey: Uint8Array, addrnd?: Uint8Array) => {
+    need('secretKey', secretKey, 4 * n); if (addrnd !== undefined) need('addrnd', addrnd, n)
+    const skSeed = secretKey.subarray(0, n), skPrf = secretKey.subarray(n, 2 * n), pkSeed = secretKey.subarray(2 * n, 3 * n), pkRoot = secretKey.subarray(3 * n), H = hashesOf(pkSeed)
+    const R = prfMsg(skPrf, addrnd ?? pkSeed, M), { md, tree, leaf } = split(hMsg(R, pkSeed, pkRoot, M))
+    const adrs = new Uint8Array(32); slhSetTree(adrs, tree); slhSetType(adrs, SLH_FORS_TREE); slhPut(adrs, 20, leaf)
+    const sigFors = forsSign(H, md, skSeed, adrs), pkFors = forsPkFromSig(H, sigFors, md, adrs)
+    return concatBytes(R, sigFors, htSign(H, pkFors, skSeed, tree, leaf))
+  }
+  const verifyInternal = (signature: Uint8Array, M: Uint8Array, publicKey: Uint8Array) => {
+    try {
+      if (signature.length !== lengths.signature || publicKey.length !== 2 * n) return false
+      const pkSeed = publicKey.subarray(0, n), pkRoot = publicKey.subarray(n), H = hashesOf(pkSeed), R = signature.subarray(0, n), forsEnd = n + k * (1 + a) * n
+      const { md, tree, leaf } = split(hMsg(R, pkSeed, pkRoot, M))
+      const adrs = new Uint8Array(32); slhSetTree(adrs, tree); slhSetType(adrs, SLH_FORS_TREE); slhPut(adrs, 20, leaf)
+      return htVerify(H, forsPkFromSig(H, signature.subarray(n, forsEnd), md, adrs), signature.subarray(forsEnd), tree, leaf, pkRoot)
+    } catch { return false }
+  }
+  /** Algorithms 22–25: M′ = 0 ‖ |ctx| ‖ ctx ‖ M, or 1 ‖ |ctx| ‖ ctx ‖ OID ‖ PH(M) for HashSLH-DSA. */
+  const formatted = (message: Uint8Array, context: Uint8Array, preHash?: HashName): Uint8Array => {
+    if (context.length > 255) throw new RangeError(proseFill(PROSE.quantumProcessingSlhDsa_context, context.length))
+    if (!preHash) return concatBytes(Uint8Array.of(0, context.length), context, message)
+    const ph = APPROVED_HASHES[preHash]; if (!ph) throw new RangeError(proseFill(PROSE.quantumProcessingSlhDsa_preHash, String(preHash)))
+    return concatBytes(Uint8Array.of(1, context.length), context, Uint8Array.of(0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, ph.oid), ph.hash(message))
+  }
+  return {
+    name, lengths, signInternal, verifyInternal,
+    keygen(seed = randomBytes(3 * n)) { need('seed', seed, 3 * n); return keygenInternal(seed.subarray(0, n), seed.subarray(n, 2 * n), seed.subarray(2 * n)) },
+    sign(message, secretKey, options = {}) {
+      if (options.deterministic && options.random) throw new RangeError(PROSE.quantumProcessingSlhDsa_deterministic)
+      return signInternal(formatted(message, options.context ?? new Uint8Array(0), options.preHash), secretKey, options.deterministic ? undefined : options.random ?? randomBytes(n))
+    },
+    verify(signature, message, publicKey, options = {}) {
+      try { return verifyInternal(signature, formatted(message, options.context ?? new Uint8Array(0), options.preHash), publicKey) } catch { return false }
+    },
+  }
+}
+// Table 2: n, h, d, a, k for each set; h′, m and the signature size follow from them.
+export type SlhName = `SLH-DSA-${'SHA2' | 'SHAKE'}-${'128' | '192' | '256'}${'s' | 'f'}`
+const SLH_SETS = [['128s', 16, 63, 7, 12, 14], ['128f', 16, 66, 22, 6, 33], ['192s', 24, 63, 7, 14, 17], ['192f', 24, 66, 22, 8, 33], ['256s', 32, 64, 8, 14, 22], ['256f', 32, 68, 17, 9, 35]] as const
+export const SLH_DSA = Object.fromEntries((['SHA2', 'SHAKE'] as const).flatMap((family) => SLH_SETS.map(([set, n, h, d, a, k]) => {
+  const name = `SLH-DSA-${family}-${set}`; return [name, slhSchemeOf(name, family, n, h, d, a, k)]
+}))) as Record<SlhName, SlhScheme>
+
+// The toolbox's sets, every one computed above. ECDSA-P256 keeps the form it always had: a 48-byte seed reduced to d = (seed mod (n − 1)) + 1
+// (FIPS 186-5 A.2.1), the public key uncompressed (0x04 ‖ x ‖ y), and a deterministic signature r ‖ s over SHA-256 with s in the lower half.
+const P256 = () => ECDSA['P-256']
+const bigOf = (b: Uint8Array) => BigInt(`0x${hex(b) || '0'}`)
+const fixed32 = (v: bigint) => { const o = new Uint8Array(32); for (let i = 31; i >= 0; i -= 1, v >>= 8n) o[i] = Number(v & 255n); return o }
+const ECDSA_P256 = {
+  name: 'ECDSA-P256',
+  lengths: { seed: 48, secretKey: 32, publicKey: 65, signature: 64 },
+  keygen(seed: Uint8Array = randomBytes(48)): KeyPair {
+    const d = (bigOf(seed) % (P256().n - 1n)) + 1n, Q = P256().getPublicKey(d)
+    return { secretKey: fixed32(d), publicKey: concatBytes(Uint8Array.of(4), fixed32(Q.x), fixed32(Q.y)) }
+  },
+  sign(message: Uint8Array, secretKey: Uint8Array): Uint8Array {
+    const { r, s } = P256().sign(message, bigOf(secretKey), 'SHA2-256', { deterministic: true }), n = P256().n
+    return concatBytes(fixed32(r), fixed32(s > n >> 1n ? n - s : s))
+  },
+  verify(signature: Uint8Array, message: Uint8Array, publicKey: Uint8Array): boolean {
+    if (signature.length !== 64 || publicKey.length !== 65 || publicKey[0] !== 4) return false
+    return P256().verify({ r: bigOf(signature.subarray(0, 32)), s: bigOf(signature.subarray(32)) }, message, { x: bigOf(publicKey.subarray(1, 33)), y: bigOf(publicKey.subarray(33)) }, 'SHA2-256')
+  },
+}
+const KEMS = { ...ML_KEM, 'X-Wing': X_WING }
+const SIGNS = { ...ML_DSA, ...SLH_DSA, Ed25519: { ...ED25519, lengths: { ...ED25519.lengths, seed: 32 } }, 'ECDSA-P256': ECDSA_P256 }
+/** CNSA 2.0's algorithms, exactly: what National Security Systems may use; every other set here is served beside them, never in their place. */
+export const CNSA_CORE = ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'] as const
