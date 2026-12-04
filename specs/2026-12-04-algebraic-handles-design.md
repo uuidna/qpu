@@ -2,6 +2,23 @@
 
 Status: draft for approval · 2026-12-04 · branch `algebraic-handles`
 
+## Terminology and formats, as built
+
+The code uses the Textbook's own terms and published standards (`specs/seal-encoding.md` is the authority):
+
+| this document says | as built |
+|---|---|
+| handle (the 384-bit digest of a declaration) | **digest**; the declaration is a **sealed UUID** |
+| handle (the 122-qubit name) | **register**, `Qpu.Address.register` (variant bits, then the stamp) |
+| — | **handle**: the register's first 8 hexbits, as for every program path |
+| `Handle` library, `lean/Handle/*`, `HandleTest` | `Seal` library, `lean/Seal/*`, `SealTest` |
+| `handles` view, `.lake/build/handles.json` | `seals` view, `.lake/build/seals/seals.json` (RFC 8259) |
+| exported node lists (JSON lines) | `nodes` view, `.lake/build/seals/nodes.json-seq` (RFC 7464), nodes in neutral form |
+| register / digest strings | RFC 9562 `urn:uuid:…` / RFC 6920 `ni:///sha-384;…` (RFC 4648 §5 base64url) |
+| `scripts/handles.ts`, `specs/handle-encoding.md` | the `seal` door's `kernel` mode (crypto toolbox `d/7/4/9/a/6/e/6`), run as a step of the machine runner; `specs/seal-encoding.md` |
+| root handle | **root**, a register as a URN |
+| binder info in the digest | dropped, as §1 of the encoding states |
+
 ## Intent
 
 Every declaration of the `Qpu` tree is referred to by a **handle computed from its kernel term**, never by its name.
@@ -39,7 +56,7 @@ changes — even a docstring.
 
 ## Goals
 
-- G1. A published spec, `specs/handle-encoding.md`, precise enough to reimplement without reading Lean.
+- G1. A published spec, `specs/seal-encoding.md`, precise enough to reimplement without reading Lean.
 - G2. `Handle` for every authored `Qpu` declaration and every library constant it reaches, computed in Lean.
 - G3. Handles replace names in `deps`, `Formula.witness`, `Meaning.tex` links and the theorem index; counts become a
   root handle.
@@ -103,7 +120,7 @@ length-prefixed, big-endian byte stream:
   - `Quot`, `Quot.mk`, `Quot.lift`, `Quot.ind` → fixed builtin tags.
 - Kernel terms are acyclic apart from mutual inductive blocks (handled as one unit), so handles form a Merkle DAG.
 
-`specs/handle-encoding.md` fixes every tag byte, the integer width, the level encoding and five worked examples with
+`specs/seal-encoding.md` fixes every tag byte, the integer width, the level encoding and five worked examples with
 their expected bytes and digests.
 
 ### 2. Hash, fold and register
@@ -129,7 +146,7 @@ their expected bytes and digests.
 ### 4. Library leaves
 
 Every Mathlib / Batteries / Std / Init constant reachable from a `Qpu` declaration gets a handle by the same rule
-(statement and proof). The table is cached in `.lake/build/handles/library-<mathlib rev>.bin`, keyed by the Mathlib
+(statement and proof). The table is cached in `.lake/build/seals/library-<key>.tsv`, keyed by the Mathlib
 revision in `lake-manifest.json` and the toolchain; it is recomputed only when either changes. Only the closure
 reachable from `Qpu` is hashed.
 
@@ -203,8 +220,8 @@ work (D2).
 
 ### 8. Outside verification
 
-- `scripts/handles.ts`: an independent TypeScript implementation of `specs/handle-encoding.md` using node's built-in
-  `crypto` SHA-384. `lake run check` exports every authored declaration's kernel term in a neutral JSON form, runs the
+- The `seal` door's `kernel` mode (crypto toolbox `d/7/4/9/a/6/e/6`): an independent TypeScript implementation of `specs/seal-encoding.md` using the
+  tree's own FIPS 180-4 SHA-384. `lake run check` exports every authored declaration's kernel term in a neutral JSON form, runs the
   script, and fails unless every register and digest matches `handles.json`.
 - The same script is what `uuidna/verify` and the MCP server will adopt (follow-up).
 
@@ -282,9 +299,9 @@ work (D2).
   `Iso.Clause.witness`, `Iso.Standard.witness` and `AuthorClaims.theorems` become references to the proof term
   (e.g. `⟨T, proof⟩ : Σ' P : Prop, P`), so the `const` occurrence carries the digest and no name or hand-written
   handle sits in source.
-- **C5. Outside-check scope.** `scripts/handles.ts` recomputes every authored `Qpu` handle from exported encodings;
+- **C5. Outside-check scope.** The `seal` door's `kernel` mode (crypto toolbox `d/7/4/9/a/6/e/6`) recomputes every authored `Qpu` handle from exported encodings;
   library digests are taken as given leaves from `handles.json` (anyone with the pinned Mathlib can recompute them
-  with the Lean tool). Exported encodings live under `.lake/build/handles/` for `lake run check` and are attached to
+  with the Lean tool). Exported encodings live under `.lake/build/seals/` for `lake run check` and are attached to
   each release (Zenodo) so readers can recompute; they are not committed.
 - **C6. Links and dossiers.** A register link resolves through a new site route `/h/<register>` that redirects to the
   theorem's entry; the TypeScript `.tex` writer (`src/quantum/uuid/programs/2/f/b/0/0/f/c/e/index.ts`) emits these

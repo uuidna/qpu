@@ -1,15 +1,15 @@
 import Lean
-import Handle.Cases
+import Seal.Cases
 
 /-! # `lake exe qpu`
 
 One tool, parameters in, many cases out (D4). `--<axis> v1,v2,…` (repeatable) sets an axis, `--params <file.json>`
-reads them all (an object of axis → list of strings), and no arguments runs `Handle.cases`. `--root <Module>` names the
+reads them all (an object of axis → list of strings), and no arguments runs `Seal.cases`. `--root <Module>` names the
 module whose package is selected and imported (default `Qpu`). The environment is imported once; every case reads it.
 The library cache (digests of what the authored code builds on) is read before and written after, keyed by the pinned
 Mathlib revision and toolchain. -/
 
-open Lean Handle
+open Lean Seal
 
 /-- The memory one hashing task may hold beyond the shared environment, for sizing the pool from free memory. -/
 def taskPeakBytes : Nat := 256 * 1024 * 1024
@@ -51,7 +51,7 @@ def parseArgs (args : List String) : IO (Except String (List Axes × Name)) := d
     | [x] => return .error s!"unexpected argument {x}"
   match ← go empty `Qpu false args with
   | .error e => return .error e
-  | .ok (a, root, any) => return .ok (if any then [a] else Handle.cases, root)
+  | .ok (a, root, any) => return .ok (if any then [a] else Seal.cases, root)
 
 unsafe def main (args : List String) : IO UInt32 := do
   let (axes, rootModule) ← match ← parseArgs args with
@@ -60,9 +60,15 @@ unsafe def main (args : List String) : IO UInt32 := do
   let workers ← match (axes.flatMap (·.workers)).head?.bind (·.toNat?) with
     | some w => pure (max 1 w)
     | none => poolSize taskPeakBytes
+  let cases ← match casesOf axes with
+    | .ok cs => pure cs.toArray
+    | .error e => IO.eprintln e; return 2
   initSearchPath (← findSysroot)
   enableInitializersExecution
-  let env ← importModules #[{ module := rootModule }] {} (loadExts := true)
+  -- every module of the package, not only what its root module imports
+  let modules ← packageModules rootModule
+  let modules := if modules.isEmpty then #[rootModule] else modules
+  let env ← importModules (modules.map ({ module := · })) {} (loadExts := true)
   let cachePath ← libraryCachePath
   let mut memo ← loadMemo cachePath
   let tool ← toolInputs
@@ -74,7 +80,7 @@ unsafe def main (args : List String) : IO UInt32 := do
     | some i => mods[i.toNat]! != pkg
     | none => false
   -- cases in trinity-lane order of their bucket; each case's hashing is spread over the pool
-  let cs := (axes.flatMap (·.cases)).toArray
+  let cs := cases
   let ordered := laneOrder.toList.flatMap fun b =>
     (List.range cs.size).filter (fun i => bucketOf none i == b) |>.map (cs[·]!)
   let mut failed : UInt32 := 0

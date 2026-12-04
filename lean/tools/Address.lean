@@ -1,8 +1,8 @@
 import Lean
-import Handle.Address
+import Seal.Address
 /-! # Address — Lean → TypeScript codegen prototype for the UUID core.
 
-The pure fold/stamp/uuid core of `src/quantum/uuid/programs/1/6/4/f/0/6/2/1/index.ts` lives in `Handle.Address` as Lean
+The pure fold/stamp/uuid core of `src/quantum/uuid/programs/1/6/4/f/0/6/2/1/index.ts` lives in `Seal.Address` as Lean
 functions that mirror the JavaScript bit-for-bit (16-bit limbs, the 0x1b3 multiply, `>>>16`, `<<8`, `& 0xffff`). This file
 renders the TypeScript from those definitions, so Lean is the single source for the executable, not just the data.
 
@@ -12,7 +12,7 @@ Run from the repository root: `lake env lean lean/tools/Address.lean`. The emitt
 namespace Qpu.Address
 
 -- Sanity: the Lean fold reproduces the JavaScript output bit-for-bit (the generated TypeScript must agree).
--- A runtime sample, not a kernel recursion: the structure in `Handle.Address` is the proof; this pins the one witness value.
+-- A runtime sample, not a kernel recursion: the structure in `Seal.Address` is the proof; this pins the one witness value.
 #eval if uuid "x" = "af63f54c-8602-8170-8331-b95a7d569506" then "uuid_x ok" else "MISMATCH"
 
 /-! ## Emit the TypeScript

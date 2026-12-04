@@ -1,10 +1,10 @@
 /-! # SHA-384
 
 SHA-384 as FIPS 180-4 §6.5 fixes it: the SHA-512 compression over 1024-bit blocks with the SHA-384 initial value,
-truncated to 384 bits. It is the CNSA 2.0 hash (D6) every handle digest is computed with. `HandleTest` checks it
+truncated to 384 bits. It is the CNSA 2.0 hash (D6) every seal is computed with. `SealTest` checks it
 against the NIST CAVP vectors. -/
 
-namespace Handle
+namespace Seal
 
 /-- Lower-case hexadecimal of a byte string, two digits per byte. -/
 def hex (b : ByteArray) : String := Id.run do
@@ -104,4 +104,4 @@ def digest (m : ByteArray) : ByteArray := Id.run do
   return out
 
 end Sha384
-end Handle
+end Seal

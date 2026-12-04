@@ -1,22 +1,22 @@
 import Lean
 import Std.Data.HashMap
-import Handle.Sha384
+import Seal.Sha384
 
 /-! # Canonical Merkle encoding
 
 Every kernel term, level and declaration gets a digest that depends on its algebra only: no declaration name, binder
 name, docstring or source position enters it (C1). A node's digest is SHA-384(tag ‖ fields ‖ child digests); a constant
 occurrence's child is the referenced declaration's own digest, so a reference is the thing referred to, never its name.
-`specs/handle-encoding.md` is the published form of this file. -/
+`specs/seal-encoding.md` is the published form of this file. -/
 
 open Lean
 
-namespace Handle
+namespace Seal
 
 /-- A cache of declaration digests keyed by name. It is a cache, never a reference: no digest reads a name. -/
 abbrev Memo := Std.HashMap Name ByteArray
 
--- The tag byte of each node kind (`specs/handle-encoding.md` §2).
+-- The tag byte of each node kind (`specs/seal-encoding.md` §2).
 namespace Tag
 def bvar : UInt8 := 0x01
 def sort : UInt8 := 0x02
@@ -70,11 +70,14 @@ def bigNat (n : Nat) : ByteArray := Id.run do
 /-- A string: a 4-byte length, then its UTF-8 bytes. -/
 def str (s : String) : ByteArray := len4 s.toUTF8.size ++ s.toUTF8
 
-/-- One Merkle node, as exported for outside checking. -/
+/-- One Merkle node. `kind` and `info` are its neutral form (`specs/seal-encoding.md` §7): the node kind and the
+values its fields encode, from which an outside implementation recomputes `tag ‖ fields` on its own. -/
 structure Node where
   tag : UInt8
   fields : ByteArray
   children : Array ByteArray
+  kind : String := ""
+  info : List (String × Json) := []
 
 /-- The digest of a node: SHA-384(tag ‖ fields ‖ child digests). -/
 def Node.digest (n : Node) : ByteArray :=
@@ -83,8 +86,12 @@ def Node.digest (n : Node) : ByteArray :=
 private def node (tag : UInt8) (fields : ByteArray) (children : Array ByteArray) : ByteArray :=
   Node.digest { tag, fields, children }
 
-private def binderByte : BinderInfo → UInt8
-  | .default => 0 | .implicit => 1 | .strictImplicit => 2 | .instImplicit => 3
+/-- The safety byte of a definition: 0 safe, 1 unsafe, 2 partial. -/
+def safetyByte : DefinitionSafety → UInt8
+  | .safe => 0 | .unsafe => 1 | .partial => 2
+
+/-- The unsafe byte of an axiom, opaque or inductive block: 0 safe, 1 unsafe. -/
+def unsafeByte (isUnsafe : Bool) : UInt8 := if isUnsafe then 1 else 0
 
 /-- The digest of a universe level; a parameter is its position in the declaration's parameter list. -/
 partial def levelDigest (params : List Name) : Level → ByteArray
@@ -131,9 +138,9 @@ partial def termNode (ctx : Ctx) (e : Expr) : EncM ByteArray := do
     | some i => return node Tag.blockRef (int i) levels
     | none => return node Tag.const .empty (#[← declDigestIn ctx.env ctx.base ctx.visiting n] ++ levels)
   | .app f a => return node Tag.app .empty #[← termDigest ctx f, ← termDigest ctx a]
-  | .lam _ t b bi => return node Tag.lam (ByteArray.mk #[binderByte bi]) #[← termDigest ctx t, ← termDigest ctx b]
-  | .forallE _ t b bi =>
-    return node Tag.forallE (ByteArray.mk #[binderByte bi]) #[← termDigest ctx t, ← termDigest ctx b]
+  -- binder names and binder info are dropped (spec §1): they affect elaboration, not the logic
+  | .lam _ t b _ => return node Tag.lam .empty #[← termDigest ctx t, ← termDigest ctx b]
+  | .forallE _ t b _ => return node Tag.forallE .empty #[← termDigest ctx t, ← termDigest ctx b]
   | .letE _ t v b _ => return node Tag.letE .empty #[← termDigest ctx t, ← termDigest ctx v, ← termDigest ctx b]
   | .lit (.natVal n) => return node Tag.litNat (bigNat n) #[]
   | .lit (.strVal s) => return node Tag.litStr (str s) #[]
@@ -162,10 +169,10 @@ partial def declNode (env : Environment) (base : Memo) (visiting : List Name) (n
   match info with
   | .thmInfo v => return node Tag.thm lp #[← run top v.type, ← run top v.value]
   | .defnInfo v =>
-    return node Tag.defn (lp ++ ByteArray.mk #[if v.safety == .safe then 0 else 1])
+    return node Tag.defn (lp ++ ByteArray.mk #[safetyByte v.safety])
       #[← run top v.type, ← run top v.value]
-  | .axiomInfo v => return node Tag.ax (lp ++ ByteArray.mk #[if v.isUnsafe then 1 else 0]) #[← run top v.type]
-  | .opaqueInfo v => return node Tag.opaq lp #[← run top v.type, ← run top v.value]
+  | .axiomInfo v => return node Tag.ax (lp ++ ByteArray.mk #[unsafeByte v.isUnsafe]) #[← run top v.type]
+  | .opaqueInfo v => return node Tag.opaq (lp ++ ByteArray.mk #[unsafeByte v.isUnsafe]) #[← run top v.type, ← run top v.value]
   | .quotInfo v =>
     let kind : UInt8 := match v.kind with | .type => 0 | .ctor => 1 | .lift => 2 | .ind => 3
     return node Tag.quot (lp ++ ByteArray.mk #[kind]) #[← run top v.type]
@@ -200,7 +207,7 @@ partial def blockDigest (env : Environment) (base : Memo) (visiting : List Name)
       let some (.ctorInfo cv) := env.find? c | throw s!"no constructor {c}"
       children := children.push (← run cv.type)
   let fields := int first.levelParams.length ++ int first.numParams ++ int types.length ++
-    types.foldl (fun acc v => acc ++ int v.ctors.length) .empty
+    types.foldl (fun acc v => acc ++ int v.ctors.length) .empty ++ ByteArray.mk #[unsafeByte first.isUnsafe]
   let d := node Tag.block fields children
   modify (·.insert key d)
   return (d, members)
@@ -220,4 +227,4 @@ adds, so parallel calls share one `base` without copying it. -/
 def declDigestWith (base : Memo) (env : Environment) (n : Name) : StateT Memo (Except String) ByteArray :=
   declDigestIn env base [] n
 
-end Handle
+end Seal

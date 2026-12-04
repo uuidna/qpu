@@ -1,7 +1,7 @@
 /-! # Address core
 
 The pure fold, stamp and uuid core of the tree's UUIDs, in 16-bit limbs that mirror the JavaScript bit-for-bit. It lives in
-the `Handle` library so the handle register (`Handle.register`) stamps exactly as every other address does;
+the `Seal` library so a seal's register (`Seal.register`) stamps exactly as every other address does;
 `lean/tools/Address.lean` renders it as TypeScript. -/
 
 namespace Qpu.Address
@@ -65,13 +65,19 @@ def dashed (h : String) : String :=
 /-- The stamp: the digits with the version nibble spliced in at position 12. -/
 def stamp (digits : String) : String := dashed (sl digits 0 12 ++ version digits ++ String.ofList (digits.toList.drop 13))
 
+/-- The variant nibble (RFC 9562 `10xx`): the two low bits of a digit, the two high bits fixed. -/
+def variant (digit : Char) : String := hex1 ((hv digit % 4) + 8)
+
+/-- A register: 32 digits with the variant nibble at position 16, then stamped — 128 bits, 6 of them fixed, 122 free. -/
+def register (digits : String) : String :=
+  stamp (sl digits 0 16 ++ variant (digits.toList.getD 16 '0') ++ String.ofList (digits.toList.drop 17))
+
 /-- The UUID of a text: fold, a second fold for the low half, the variant nibble, then stamp. -/
 def uuid (text : String) : String :=
   let state := foldFrom OFFSET text
   let high := hex state
   let low := hex (foldFrom state "\u0000shape")
-  let variant := hex1 ((hv (low.toList.getD 0 '0') % 4) + 8)
-  stamp (sl high 0 12 ++ sl high 15 16 ++ sl high 12 15 ++ variant ++ sl low 1 4 ++ sl low 4 16)
+  stamp (sl high 0 12 ++ sl high 15 16 ++ sl high 12 15 ++ variant (low.toList.getD 0 '0') ++ sl low 1 4 ++ sl low 4 16)
 
 /-- A step keeps the four limbs four. -/
 theorem step_len (s : List Nat) (c : Nat) (h : s.length = 4) : (step s c).length = 4 := by

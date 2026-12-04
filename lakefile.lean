@@ -25,20 +25,20 @@ With it, `Names` fails on a theorem that states the formula of another and is no
 lean_lib QpuGate where
   roots := #[`Gate, `GateBaseline, `Names, `NamesBaseline, `Tex, `AuthorClaims]
 
-/-- Algebraic handles: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
+/-- Seals: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
 122-qubit register. Outside the `Qpu` tree, so the meaning gate does not ask SHA code for a Mathlib notion. -/
 @[default_target]
-lean_lib Handle where
-  globs := #[.submodules `Handle]
+lean_lib Seal where
+  globs := #[.submodules `Seal]
 
-/-- The `#guard` checks of `Handle`, built by default: a failing check stops `lake build`. -/
+/-- The `#guard` checks of `Seal`, built by default: a failing check stops `lake build`. -/
 @[default_target]
-lean_lib HandleTest where
-  roots := #[`HandleTest]
+lean_lib SealTest where
+  roots := #[`SealTest]
 
-/-- `lake exe qpu [--<axis> v1,v2,…]… [--params file.json]`: the parametric handle tool (one tool, many cases). -/
+/-- `lake exe qpu [--<axis> v1,v2,…]… [--params file.json]`: the parametric seal tool (one tool, many cases). -/
 lean_exe qpu where
-  root := `Handle.Main
+  root := `Seal.Main
   supportInterpreter := true
 
 lean_exe claims where
@@ -283,6 +283,12 @@ script check do
   if searched != 0 then return searched
   let hooked ← renderHooks true
   if hooked != 0 then return hooked
+  -- every seal, written by Lean and recomputed outside it by the seal door (C5)
+  let sealed ← step "lake" #["exe", "qpu"]
+  if sealed != 0 then return sealed
+  let recomputed ← step "node" #[machineRunner, "step", "seal",
+    "{\"kernel\":{\"seals\":{\"$file\":\".lake/build/seals/seals.json\"},\"nodes\":{\"$file\":\".lake/build/seals/nodes.json-seq\"}}}"]
+  if recomputed != 0 then return recomputed
   steps (renderers.map fun file => ("node", #[file, "--check"]))
 
 /-- `lake run hooks`: Lean writes the git hooks and git is told to use them. Each hook is the client of the workflow of
@@ -311,7 +317,7 @@ script leanfiles do
   let listed ← IO.Process.output { cmd := "git", args := #["ls-files", "*.lean"] }
   let files := (listed.stdout.splitOn "\n").filter (· != "")
   let unchecked := files.filter fun file =>
-    !(file == "lakefile.lean" || file.startsWith "lean/Qpu/" || file == "lean/Qpu.lean" || file == "lean/Gate.lean" || file == "lean/GateBaseline.lean" || file == "lean/Names.lean" || file == "lean/NamesBaseline.lean" || file.startsWith "lean/Handle/" || file == "lean/HandleTest.lean" || leanTools.contains file)
+    !(file == "lakefile.lean" || file.startsWith "lean/Qpu/" || file == "lean/Qpu.lean" || file == "lean/Gate.lean" || file == "lean/GateBaseline.lean" || file == "lean/Names.lean" || file == "lean/NamesBaseline.lean" || file.startsWith "lean/Seal/" || file == "lean/SealTest.lean" || leanTools.contains file)
   -- `lean/` is kept as evidence: its files are named here on every run, and nothing is removed for the kernel's sake
   let evidence := unchecked.filter (·.startsWith "lean/")
   let skipped := unchecked.filter (!·.startsWith "lean/")

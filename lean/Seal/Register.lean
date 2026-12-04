@@ -1,5 +1,5 @@
-import Handle.Sha384
-import Handle.Address
+import Seal.Sha384
+import Seal.Address
 
 /-! # Register and hue
 
@@ -16,7 +16,7 @@ def ByteArray.zipWith (f : UInt8 → UInt8 → UInt8) (a b : ByteArray) : ByteAr
     out := out.push (f a[i]! b[i]!)
   return out
 
-namespace Handle
+namespace Seal
 
 /-- The four colour channels of a digest: three 16-byte thirds and their exclusive or. -/
 structure Channels where
@@ -33,8 +33,9 @@ def channels (digest : ByteArray) : Channels :=
   let y := digest.extract 32 48
   { c, m, y, k := ByteArray.zipWith (· ^^^ ·) c (ByteArray.zipWith (· ^^^ ·) m y) }
 
-/-- The register: K's 32 hex digits stamped as every address of the tree is stamped, a dashed UUID. -/
-def register (ch : Channels) : String := Qpu.Address.stamp (hex ch.k)
+/-- The register: K's 32 hex digits as a `Qpu.Address.register` — variant and version stamped as every address of the
+tree is, a dashed RFC 9562 UUID with 122 free bits. -/
+def register (ch : Channels) : String := Qpu.Address.register (hex ch.k)
 
 /-- A byte string read as a big-endian natural number. -/
 def toNat (b : ByteArray) : Nat := b.foldl (fun n x => n * 256 + x.toNat) 0
@@ -48,4 +49,28 @@ def hueText (channel : ByteArray) : String :=
   let frac := toString (n % 1000)
   s!"{n / 1000}.{"".pushn '0' (3 - frac.length)}{frac}"
 
-end Handle
+/-- base64url without padding (RFC 4648 §5), as RFC 6920 writes a digest. -/
+def base64url (b : ByteArray) : String := Id.run do
+  let alphabet := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".toList.toArray
+  let mut out := ""
+  let mut i := 0
+  while i + 3 ≤ b.size do
+    let n := b[i]!.toNat * 65536 + b[i+1]!.toNat * 256 + b[i+2]!.toNat
+    out := out.push alphabet[n / 262144]! |>.push alphabet[n / 4096 % 64]! |>.push alphabet[n / 64 % 64]!
+      |>.push alphabet[n % 64]!
+    i := i + 3
+  if b.size - i == 1 then
+    let n := b[i]!.toNat * 65536
+    out := out.push alphabet[n / 262144]! |>.push alphabet[n / 4096 % 64]!
+  else if b.size - i == 2 then
+    let n := b[i]!.toNat * 65536 + b[i+1]!.toNat * 256
+    out := out.push alphabet[n / 262144]! |>.push alphabet[n / 4096 % 64]! |>.push alphabet[n / 64 % 64]!
+  return out
+
+/-- A SHA-384 digest as an RFC 6920 Named Information URI, with the IANA hash name `sha-384`. -/
+def ni (digest : ByteArray) : String := "ni:///sha-384;" ++ base64url digest
+
+/-- A register as an RFC 9562 UUID URN. -/
+def urn (uuid : String) : String := "urn:uuid:" ++ uuid
+
+end Seal

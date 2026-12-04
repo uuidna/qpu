@@ -1,18 +1,18 @@
 import Lean
-import Handle.Table
-import Handle.Nodes
+import Seal.Table
+import Seal.Nodes
 
 /-! # Cases
 
 One tool, many cases (D4). The tool takes axes — what to select, which view, which format, which direction, where to
 write, how many trinity lanes, how many workers — and their product is the list of cases it runs, as a product's variant
 types multiply into variants. No axis has a fixed set of values: a value the tool does not offer is reported, not
-refused at parse time. Each case has a handle, SHA-384 of the case, the selection's inputs and the tool's inputs, so a
-case whose handle is unchanged is not run again. -/
+refused at parse time. Each case is sealed: SHA-384 of the case, the selection's inputs and the tool's inputs, so a
+case whose register is unchanged is not run again. -/
 
 open Lean
 
-namespace Handle
+namespace Seal
 
 /-- The axes of one run. Every axis is a list; the run is their product. `workers` empty means the pool is sized from
 this machine (`poolSize`). -/
@@ -45,13 +45,19 @@ def Axes.cases (a : Axes) : List Case :=
     direction.flatMap fun direction => a.out.flatMap fun out => lanes.map fun l =>
       { select, view, format, direction, out, lanes := l.toNat?.getD 3 }
 
+/-- The cases of a list of axes; no case at all is an error (an axis with no value), never a silent success. -/
+def casesOf (axes : List Axes) : Except String (List Case) :=
+  match axes.flatMap (·.cases) with
+  | [] => .error "no case to run: select, view, format and out each need at least one value"
+  | cs => .ok cs
+
 /-- The case as canonical JSON: keys sorted, no spaces. -/
 def Case.json (c : Case) : String :=
   (Json.mkObj [("direction", c.direction), ("format", c.format), ("lanes", c.lanes), ("out", c.out),
     ("select", c.select), ("view", c.view)]).compress
 
-/-- The case handle: SHA-384 of the canonical case ‖ the selection's inputs ‖ the tool's inputs. -/
-def Case.handle (c : Case) (selectionRoot toolDigest : ByteArray) : ByteArray :=
+/-- The case digest: SHA-384 of the canonical case ‖ the selection's inputs ‖ the tool's inputs. -/
+def Case.digest (c : Case) (selectionRoot toolDigest : ByteArray) : ByteArray :=
   Sha384.digest (str c.json ++ selectionRoot ++ toolDigest)
 
 /-- What a view is given: the environment, the selected roots, the format, the pool and the digests already known. -/
@@ -66,15 +72,15 @@ structure ViewInput where
 abbrev View := ViewInput → IO (Except String (String × Memo))
 
 private def rowJson (r : Row) : Json :=
-  Json.mkObj [("register", r.register), ("digest", r.digest), ("kind", r.kind),
+  Json.mkObj [("uuid", r.uuid), ("handle", r.handle), ("digest", r.digest), ("kind", r.kind), ("authored", r.authored),
     ("deps", toJson r.deps), ("names", toJson r.names)]
 
 private def trinityJson (t : Trinity) : Json :=
   Json.mkObj [("referrer", t.referrer), ("middle", t.middle), ("destination", t.destination)]
 
-/-- The `handles` view: `{ root, rows, trinities }`. -/
-def handlesView : View := fun i => do
-  if i.format != "json" then return .error s!"the handles view offers the format json, not {i.format}"
+/-- The `seals` view: `{ root, rows, trinities }`. -/
+def sealsView : View := fun i => do
+  if i.format != "json" then return .error s!"the seals view offers the format json, not {i.format}"
   match ← tableParallel i.workers i.env i.roots i.base with
   | .error e => return .error e
   | .ok ((rows, trinities, root), memo) =>
@@ -82,10 +88,11 @@ def handlesView : View := fun i => do
       ("trinities", toJson (trinities.map trinityJson))]
     return .ok (j.pretty ++ "\n", memo)
 
-/-- The `nodes` view: every Merkle node of every declaration the handles view tables, one JSON object per line, each
-node once, children before parents (`specs/handle-encoding.md`; recomputed by `scripts/handles.ts`). -/
+/-- The `nodes` view: every Merkle node of every declaration the seals view tables, as an RFC 7464 JSON text sequence
+(each record RS-prefixed, newline-ended), each
+node once, children before parents (`specs/seal-encoding.md`; recomputed by the `seal` door's `kernel` mode). -/
 def nodesView : View := fun i => do
-  if i.format != "jsonl" then return .error s!"the nodes view offers the format jsonl, not {i.format}"
+  if i.format != "json-seq" then return .error s!"the nodes view offers the format json-seq (RFC 7464), not {i.format}"
   match ← tableParallel i.workers i.env i.roots i.base with
   | .error e => return .error e
   | .ok (_, memo) =>
@@ -104,11 +111,11 @@ def nodesView : View := fun i => do
           let d := hex node.digest
           if !seen.contains d then
             seen := seen.insert d
-            lines := lines.push node.json.compress
-    return .ok ("\n".intercalate lines.toList ++ "\n", memo)
+            lines := lines.push ("\x1e" ++ node.json.compress ++ "\n")
+    return .ok (String.join lines.toList, memo)
 
 /-- The views the tool offers, by name. -/
-def views : List (String × View) := [("handles", handlesView), ("nodes", nodesView)]
+def views : List (String × View) := [("seals", sealsView), ("nodes", nodesView)]
 
 /-- The declarations a `select` value names: `all` is every authored declaration of the root modules' packages; a
 module name is the declarations defined in it; anything else is a declaration name. -/
@@ -118,7 +125,7 @@ def selectRoots (env : Environment) (rootModule : Name) (select : String) : Exce
   let fromModules (keep : Name → Bool) : Array Name :=
     env.constants.map₁.toArray.filterMap fun (n, _) =>
       match env.getModuleIdxFor? n with
-      | some i => if keep (modules[i.toNat]!) && !n.isInternal then some n else none
+      | some i => if keep (modules[i.toNat]!) && authoredName n then some n else none
       | none => none
   let roots ←
     if select == "all" then pure (fromModules (·.getRoot == pkg))
@@ -129,6 +136,25 @@ def selectRoots (env : Environment) (rootModule : Name) (select : String) : Exce
       else throw s!"select {select}: no module or declaration of that name"
   return roots.qsort (·.toString < ·.toString)
 
+/-- Every module of a package, from its sources under `lean/` (stale `.olean` files of removed sources are not
+modules), less those that define a top-level `main`: executables' entry points, which cannot share one environment. -/
+def packageModules (root : Name) : IO (Array Name) := do
+  let base : System.FilePath := "lean"
+  let mut files : Array System.FilePath := #[]
+  let top := base / (root.toString ++ ".lean")
+  if ← top.pathExists then files := files.push top
+  let dir := base / root.toString
+  if ← dir.isDir then
+    files := files ++ (← dir.walkDir).filter (·.extension == some "lean")
+  let mut mods : Array Name := #[]
+  for f in files do
+    let text ← IO.FS.readFile f
+    if (text.splitOn "\n").any (fun l => l.startsWith "def main " || l.startsWith "unsafe def main ") then continue
+    let rel := (f.toString.drop (base.toString.length + 1)).toString
+    let rel := (rel.dropEnd 5).toString
+    mods := mods.push (rel.replace "/" ".").toName
+  return mods.qsort (·.toString < ·.toString)
+
 /-- The fingerprint of a selection's inputs, read without hashing anything: the dependency hash Lake keeps for the
 module (which covers its imports in turn) and the toolchain. -/
 def selectionInputs (moduleName : Name) : IO ByteArray := do
@@ -137,10 +163,10 @@ def selectionInputs (moduleName : Name) : IO ByteArray := do
   let dep ← if ← trace.pathExists then IO.FS.readFile trace else pure moduleName.toString
   return (dep ++ (← IO.FS.readFile "lean-toolchain")).toUTF8
 
-/-- The tool's own inputs: every `Handle` source, the toolchain and the manifest, so a change to the tool reruns
+/-- The tool's own inputs: every `Seal` source, the toolchain and the manifest, so a change to the tool reruns
 every case. -/
 def toolInputs : IO ByteArray := do
-  let dir : System.FilePath := "lean" / "Handle"
+  let dir : System.FilePath := "lean" / "Seal"
   let files := ((← dir.readDir).map (·.path)).qsort (·.toString < ·.toString)
   let mut acc : ByteArray := .empty
   for f in files do
@@ -159,7 +185,7 @@ def run (env : Environment) (rootModule : Name) (c : Case) (workers : Nat) (base
     | .error e => return ← fail e
   let selModule := if c.select == "all" then rootModule else
     if env.header.moduleNames.contains c.select.toName then c.select.toName else rootModule
-  let reg := register (channels (c.handle (← selectionInputs selModule) tool))
+  let reg := register (channels (c.digest (← selectionInputs selModule) tool))
   let mark : System.FilePath := c.out ++ ".case"
   match c.direction with
   | "write" =>
@@ -201,12 +227,12 @@ def run (env : Environment) (rootModule : Name) (c : Case) (workers : Nat) (base
       match (declDigestWith memo env name.toName).run {} with
       | .ok (d, added) =>
         memo := (added.fold (·.insert · ·) memo).insert name.toName d
-        if hex d != digest then
+        if ni d != digest then
           bad := bad + 1
-          IO.eprintln s!"✗ {name}: {c.out} says {digest}, the kernel term gives {hex d}"
+          IO.eprintln s!"✗ {name}: {c.out} says {digest}, the kernel term gives {ni d}"
       | .error e => bad := bad + 1; IO.eprintln s!"✗ {name}: {e}"
     IO.eprintln s!"{if bad == 0 then "✓" else "✗"} read {rows.size} rows of {c.out}, {bad} differ"
     return (if bad == 0 then 0 else 1, memo)
   | d => fail s!"no direction {d}; directions: write, check, read"
 
-end Handle
+end Seal

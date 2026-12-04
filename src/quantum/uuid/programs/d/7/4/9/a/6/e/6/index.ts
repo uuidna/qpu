@@ -6,13 +6,13 @@
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { getInteger, writeInteger, sqrtBig } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { defineTool, isObj, unlimited, emptyCall, assertRead, type Toolbox } from '../../../../../../../e/7/d/b/7/1/6/index.ts'
-import { uuid, canonicalText, seal as uuidSeal, presentation, stream, neighbours, next, navigate, compositions, composition, compositionIndex, rosetta, merkaba, harmonicDefaults, dnaStream, hexToDna, uuidQubits, hexbit, organiseQubits, coins, type StreamQuery, handleOf, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, stamp, canonicalText, seal as uuidSeal, presentation, stream, neighbours, next, navigate, compositions, composition, compositionIndex, rosetta, merkaba, harmonicDefaults, dnaStream, hexToDna, uuidQubits, hexbit, organiseQubits, coins, type StreamQuery, handleOf, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { foldEntropy } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { pqc, kemRound, dsaRound } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { mayChoose, type Role } from '../../../../../../../../0/c/f/1/4/0/c/c/index.ts'
-import { sha256, hmacSha256, sha512, sha1, md5, sha3_256, sha3_512, shake128, shake256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { sha256, hmacSha256, sha512, sha384, sha1, md5, sha3_256, sha3_512, shake128, shake256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { hssVerify } from '../../../../../../../../f/d/5/7/1/c/e/1/index.ts'
 import { fromHex } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import {
@@ -274,12 +274,91 @@ const acceptWidgetToken = (raw: unknown) => {
 }
 
 
+// The seals of Lean declarations recomputed outside Lean (specs/seal-encoding.md): each node of the nodes view encoded again from its neutral
+// form, hashed with SHA-384, each declaration folded to its register; a second implementation of the encoding, never a copy of its bytes.
+type KernelNode = { digest: string; kind: string; children: string[] } & Record<string, unknown>
+type KernelRow = { uuid: string; digest: string; kind: string; authored: boolean; names: string[] }
+const KERNEL_TAGS: Record<string, number> = { bvar: 0x01, sort: 0x02, const: 0x03, app: 0x04, lam: 0x05, forallE: 0x06, letE: 0x07, litNat: 0x08, litStr: 0x09, proj: 0x0a, blockRef: 0x0b, levelZero: 0x10, levelSucc: 0x11, levelMax: 0x12, levelIMax: 0x13, levelParam: 0x14, theorem: 0x20, definition: 0x21, axiom: 0x22, opaque: 0x23, block: 0x24, inductive: 0x25, constructor: 0x26, recursor: 0x27, quot: 0x28 }
+const KERNEL_DECLARATIONS = new Set(['theorem', 'definition', 'axiom', 'opaque', 'quot', 'inductive', 'constructor', 'recursor'])
+const beBytes = (n: bigint): number[] => { const out: number[] = []; for (let x = n; x > 0n; x >>= 8n) out.unshift(Number(x & 0xffn)); return out }
+const be4 = (n: number): number[] => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff]
+// int: a length byte and the minimal big-endian bytes; bignat and str: a 4-byte length and the bytes (spec §3)
+const kernelInt = (n: number): number[] => { const b = beBytes(BigInt(n)); return [b.length, ...b] }
+const kernelBigNat = (n: bigint): number[] => { const b = beBytes(n); return [...be4(b.length), ...b] }
+const kernelStr = (t: string): number[] => { const b = [...utf8(t)]; return [...be4(b.length), ...b] }
+const kernelNat = (node: KernelNode, key: string): number => { const v = node[key]; if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelField, node.digest, node.kind, key)); return v }
+/** A node's tag and fields, from its kind and the values its fields encode (spec §2). */
+const kernelHeader = (node: KernelNode): Uint8Array => {
+  const tag = KERNEL_TAGS[node.kind]
+  if (tag === undefined) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelKind, node.digest, node.kind))
+  const n = (key: string) => kernelNat(node, key), lp = () => kernelInt(n('levelParams'))
+  const text = (key: string) => { const v = node[key]; if (typeof v !== 'string') throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelField, node.digest, node.kind, key)); return v }
+  const ctors = () => { const c = node.ctors; if (!Array.isArray(c)) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelField, node.digest, node.kind, 'ctors')); return c.flatMap((x) => kernelInt(Number(x))) }
+  const nat = () => { const v = text('value'); if (!/^(0|[1-9][0-9]*)$/.test(v)) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelField, node.digest, node.kind, 'value')); return kernelBigNat(BigInt(v)) }
+  const fields: Record<string, () => number[]> = { bvar: () => kernelInt(n('index')), litNat: nat, litStr: () => kernelStr(text('value')), proj: () => kernelInt(n('field')), blockRef: () => kernelInt(n('member')), inductive: () => kernelInt(n('member')), constructor: () => kernelInt(n('member')), levelParam: () => kernelInt(n('position')), theorem: lp, recursor: lp, definition: () => [...lp(), n('safety')], axiom: () => [...lp(), n('unsafe')], opaque: () => [...lp(), n('unsafe')], quot: () => [...lp(), n('quotKind')], block: () => [...lp(), ...kernelInt(n('params')), ...kernelInt(n('types')), ...ctors(), n('unsafe')] }
+  return Uint8Array.from([tag, ...(fields[node.kind]?.() ?? [])])
+}
+/** Every node's digest recomputed, children first, in an explicit stack (kernel terms nest deeper than the call stack); a declaration reference
+ *  (the first child of const and proj) no node claims is a library leaf, taken as given, and any other unclaimed child is refused. */
+const recomputeKernel = (nodes: readonly KernelNode[]): Map<string, string> => {
+  const claimed = new Map(nodes.map((x) => [x.digest, x])), computed = new Map<string, string>(), open = new Set<string>()
+  for (const start of claimed.keys()) {
+    const stack = [start]
+    while (stack.length) {
+      const d = stack[stack.length - 1]!
+      if (computed.has(d)) { stack.pop(); open.delete(d); continue }
+      const node = claimed.get(d)!
+      const pending = node.children.filter((c, i) => { if (claimed.has(c)) return !computed.has(c); if (i === 0 && (node.kind === 'const' || node.kind === 'proj')) return false; throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelOrphan, d, c)) })
+      if (pending.length) { if (open.has(d)) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelCycle, d)); open.add(d); stack.push(...pending); continue }
+      const kids = node.children.map((c) => fromHex(computed.get(c) ?? c, 'digest')), head = kernelHeader(node), bytes = new Uint8Array(head.length + kids.reduce((m, k) => m + k.length, 0))
+      bytes.set(head); let at = head.length; for (const k of kids) { bytes.set(k, at); at += k.length }
+      computed.set(d, hex(sha384(bytes))); stack.pop(); open.delete(d)
+    }
+  }
+  return computed
+}
+/** The register of a SHA-384 digest: K = C ⊕ M ⊕ Y over its three 16-byte channels, the variant nibble at digit 16, then the stamp (Qpu.Address.register). */
+const kernelRegister = (digest: string): string => {
+  const d = fromHex(digest, 'digest'), k = hex(Uint8Array.from({ length: 16 }, (_, i) => d[i]! ^ d[16 + i]! ^ d[32 + i]!))
+  return stamp(k.slice(0, 16) + ((parseInt(k[16]!, 16) % 4) + 8).toString(16) + k.slice(17))
+}
+const NI_SHA384 = 'ni:///sha-384;', URN_UUID = 'urn:uuid:'
+const kernelDigestOf = (ni: string): string => {
+  const b = ni.startsWith(NI_SHA384) ? Uint8Array.from(atob(ni.slice(NI_SHA384.length).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - ((ni.length - NI_SHA384.length) % 4)) % 4)), (c) => c.charCodeAt(0)) : null
+  if (!b || b.length !== 48) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelUri, ni, NI_SHA384))
+  return hex(b)
+}
+const kernelUuidOf = (urn: string): string => { if (!urn.startsWith(URN_UUID)) throw new Error(proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelUri, urn, URN_UUID)); return urn.slice(URN_UUID.length) }
+/** The seals view and the nodes view agree: every node rehashes to its claim, every row's register is the fold of a declaration node's digest, the
+ *  declarations are the rows, and the root is the register of SHA-384 over the authored theorems' digests in hex order (spec §5–§6). */
+const checkKernel = (k: { seals?: unknown; nodes?: unknown }) => {
+  const table = JSON.parse(String(k.seals)) as { root: string; rows: KernelRow[] }
+  const nodes = String(k.nodes).split('\x1e').filter((r) => r.trim() !== '').map((r) => JSON.parse(r) as KernelNode)
+  const problem = ((): string | null => {
+    const computed = recomputeKernel(nodes)
+    for (const [claim, digest] of computed) if (claim !== digest) return proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelHash, claim, digest)
+    const declarations = new Set(nodes.filter((x) => KERNEL_DECLARATIONS.has(x.kind)).map((x) => x.digest)), sealed = new Set<string>()
+    for (const row of table.rows) {
+      const digest = kernelDigestOf(row.digest), names = row.names.join(', ')
+      sealed.add(digest)
+      if (kernelRegister(digest) !== kernelUuidOf(row.uuid)) return proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelFold, row.uuid, names)
+      if (!declarations.has(digest)) return proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelUnhashed, row.uuid, names)
+    }
+    for (const d of declarations) if (!sealed.has(d)) return proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelUnrowed, d)
+    const theorems = table.rows.filter((r) => r.kind === 'theorem' && r.authored).map((r) => kernelDigestOf(r.digest)).sort()
+    const root = URN_UUID + kernelRegister(hex(sha384(fromHex(theorems.join(''), 'digest'))))
+    return root === table.root ? null : proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelRoot, root, table.root)
+  })()
+  return { phase: 'kernel' as const, holds: problem === null, registers: table.rows.length, nodes: nodes.length, root: table.root, refused: problem, says: problem ?? proseFill(PROSE.quantumProcessingToolboxesCrypto_kernelSays, table.rows.length, nodes.length, table.root) }
+}
+
 const seal = defineTool('crypto', {
   name: 'seal',
   description: PROSE.quantumProcessingToolboxesCrypto_description64,
-  inputSchema: { type: 'object', properties: { token: { description: PROSE.quantumProcessingToolboxesCrypto_description149 }, witnesses: { description: PROSE.quantumProcessingCryptoCross_witnesses }, pqc: { type: 'object', description: PROSE.quantumProcessingCryptoPqc_description }, gltf: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description65 }, text: { type: 'string' }, texts: { type: 'array', items: { type: 'string' }, minItems: 1, description: PROSE.quantumProcessingToolboxesCrypto_texts }, brief: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_brief }, nist: { description: PROSE.quantumProcessingToolboxesCrypto_description66 }, fips180: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description67 }, sha3: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description68 }, shake: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description69 }, kem: { description: PROSE.quantumProcessingToolboxesCrypto_description70 }, slh: { description: PROSE.quantumProcessingToolboxesCrypto_description71 }, ed25519: { description: PROSE.quantumProcessingToolboxesCrypto_description72 }, ecdsa: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description73 }, x25519: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description74 }, pbkdf2: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description75 }, merkle: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description76 }, constants: { description: PROSE.quantumProcessingToolboxesCrypto_description77 }, key: { type: 'string', description: PROSE.quantumProcessingToolboxesCrypto_description78 }, aead: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description79 }, sign: { type: ['string', 'boolean', 'object'], description: PROSE.quantumProcessingToolboxesCrypto_description80 }, referer: { description: PROSE.quantumProcessingToolboxesCrypto_description81 }, artifacts: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesCrypto_description82 }, tamper: { type: 'object', description: '{ text, address, sha256? }: a copy checked against the address and digest the original carried — authentic when both match, modified when the text no longer matches them (adapted material under the licence), forged when the address matches and the digest does not (a crafted collision of the fold); a tampered copy answered with the court\'s case' }, entropy: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesCrypto_description83 }, receipts: { type: 'array', items: { type: 'object' }, description: '[{ id, leaves: [address… | { seed }], recorded }]: holds when the current fold recomputes the recorded address, stale when an earlier fold does, wrong when none does; a { seed } leaf is minted by uuidna\'s toUuid. Nothing is fetched or read' } } },
+  inputSchema: { type: 'object', properties: { token: { description: PROSE.quantumProcessingToolboxesCrypto_description149 }, kernel: { type: 'object', properties: { seals: { type: 'string' }, nodes: { type: 'string' } }, required: ['seals', 'nodes'], description: PROSE.quantumProcessingToolboxesCrypto_kernel }, witnesses: { description: PROSE.quantumProcessingCryptoCross_witnesses }, pqc: { type: 'object', description: PROSE.quantumProcessingCryptoPqc_description }, gltf: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description65 }, text: { type: 'string' }, texts: { type: 'array', items: { type: 'string' }, minItems: 1, description: PROSE.quantumProcessingToolboxesCrypto_texts }, brief: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_brief }, nist: { description: PROSE.quantumProcessingToolboxesCrypto_description66 }, fips180: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description67 }, sha3: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description68 }, shake: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description69 }, kem: { description: PROSE.quantumProcessingToolboxesCrypto_description70 }, slh: { description: PROSE.quantumProcessingToolboxesCrypto_description71 }, ed25519: { description: PROSE.quantumProcessingToolboxesCrypto_description72 }, ecdsa: { type: 'boolean', description: PROSE.quantumProcessingToolboxesCrypto_description73 }, x25519: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description74 }, pbkdf2: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description75 }, merkle: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description76 }, constants: { description: PROSE.quantumProcessingToolboxesCrypto_description77 }, key: { type: 'string', description: PROSE.quantumProcessingToolboxesCrypto_description78 }, aead: { type: 'object', description: PROSE.quantumProcessingToolboxesCrypto_description79 }, sign: { type: ['string', 'boolean', 'object'], description: PROSE.quantumProcessingToolboxesCrypto_description80 }, referer: { description: PROSE.quantumProcessingToolboxesCrypto_description81 }, artifacts: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesCrypto_description82 }, tamper: { type: 'object', description: '{ text, address, sha256? }: a copy checked against the address and digest the original carried — authentic when both match, modified when the text no longer matches them (adapted material under the licence), forged when the address matches and the digest does not (a crafted collision of the fold); a tampered copy answered with the court\'s case' }, entropy: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesCrypto_description83 }, receipts: { type: 'array', items: { type: 'object' }, description: '[{ id, leaves: [address… | { seed }], recorded }]: holds when the current fold recomputes the recorded address, stale when an earlier fold does, wrong when none does; a { seed } leaf is minted by uuidna\'s toUuid. Nothing is fetched or read' } } },
   run: (args, ctx) => {
     if (args.token !== undefined) return acceptWidgetToken(args.token) as never
+    if (isObj(args.kernel)) return checkKernel(args.kernel as { seals?: unknown; nodes?: unknown }) as never
     if (args.pqc === undefined && args.witnesses === undefined && args.aead === undefined && args.constants === undefined && args.gltf === undefined && args.artifacts === undefined && args.tamper === undefined && args.sign === undefined && args.referer === undefined && args.entropy === undefined && args.key === undefined && args.sha3 === undefined && args.shake === undefined && args.kem === undefined && args.slh === undefined && args.ed25519 === undefined && args.ecdsa === undefined && args.x25519 === undefined && args.pbkdf2 === undefined && args.merkle === undefined && args.receipts === undefined && args.nist === undefined && args.fips180 === undefined && args.texts === undefined && typeof args.text !== 'string') return unlimited() as never
     const cfg = tenantCrypto(args as Record<string, unknown>)
     if (args.nist === true || isObj(args.nist)) {

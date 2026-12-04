@@ -10,6 +10,23 @@
 
 **Spec:** `specs/2026-12-04-algebraic-handles-design.md`
 
+## Terminology and formats, as built
+
+The code uses the Textbook's own terms and published standards (`specs/seal-encoding.md` is the authority):
+
+| this document says | as built |
+|---|---|
+| handle (the 384-bit digest of a declaration) | **digest**; the declaration is a **sealed UUID** |
+| handle (the 122-qubit name) | **register**, `Qpu.Address.register` (variant bits, then the stamp) |
+| — | **handle**: the register's first 8 hexbits, as for every program path |
+| `Handle` library, `lean/Handle/*`, `HandleTest` | `Seal` library, `lean/Seal/*`, `SealTest` |
+| `handles` view, `.lake/build/handles.json` | `seals` view, `.lake/build/seals/seals.json` (RFC 8259) |
+| exported node lists (JSON lines) | `nodes` view, `.lake/build/seals/nodes.json-seq` (RFC 7464), nodes in neutral form |
+| register / digest strings | RFC 9562 `urn:uuid:…` / RFC 6920 `ni:///sha-384;…` (RFC 4648 §5 base64url) |
+| `scripts/handles.ts`, `specs/handle-encoding.md` | the `seal` door's `kernel` mode (crypto toolbox `d/7/4/9/a/6/e/6`), run as a step of the machine runner; `specs/seal-encoding.md` |
+| root handle | **root**, a register as a URN |
+| binder info in the digest | dropped, as §1 of the encoding states |
+
 ## Global Constraints
 
 - Hash: SHA-384, FIPS 180-4. Digest 48 bytes.
