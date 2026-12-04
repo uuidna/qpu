@@ -133,17 +133,41 @@ Every Mathlib / Batteries / Std / Init constant reachable from a `Qpu` declarati
 revision in `lake-manifest.json` and the toolchain; it is recomputed only when either changes. Only the closure
 reachable from `Qpu` is hashed.
 
-### 5. The handles tool and Lake targets
+### 5. One parametric tool, many cases (D4)
 
-- `lean_exe handles` (compiled, so SHA-384 runs natively) loads the environment once, computes handles bottom-up with
-  memoisation, and writes `.lake/build/handles.json`: per declaration `{ register, digest, kind, deps }`, plus the
-  **root handle** — the handle of the sorted list of all authored-theorem digests.
-- Each renderer in `lakefile.lean`'s `rendered` list becomes a Lake `target` whose trace is the hash of
-  (tool source, toolchain, the handles of the declarations it reads) instead of the imported modules' `depHash`.
-  Lake's own up-to-date check then skips it. Docstrings a renderer prints are a separate prose input to its trace, so a
-  docstring edit reruns only the prose output for that entry.
-- Inside a renderer, per-entry output is cached under the entry's register; only changed registers are recomputed.
-- Changed registers are processed in the three trinity lanes by first hexbit (`hex_trinities_cover`).
+Today there are 16 tool files under `lean/tools/`, each an `#eval` script with its selection, format, output path and
+limits written into it (and `gapsShards = 3` in the lakefile). Each one loads the environment again and walks the
+declarations on its own. They are replaced by **one compiled tool that works only from the parameters passed to it**.
+
+- **`lean_exe qpu`** (compiled, so SHA-384 runs natively). It loads the environment once, computes handles bottom-up
+  with memoisation, and answers whatever cases its parameters ask for. It has no built-in selection, format, path,
+  count or limit.
+- **Parameters are axes; cases are their product**, the way a catalogue product's variant types and options multiply
+  into variants. One invocation passes a set of axes, each with any number of values, and the tool computes every
+  combination as one case in the same run:
+  - `select` — which declarations: all, handles, registers, module prefixes, kinds, a trinity lane, or the closure
+    of any of these;
+  - `view` — what to compute for them: theorem index, textbook index, prose, blueprint, nested catalogue, catalogue,
+    thousand-bit table, ISO register, config, SDK, CSS, fold plan, address core, gaps, applications, pages, and the
+    `handles.json` table itself (today's 16 tools become 16 views, plus `handles`);
+  - `format` — TS module, JSON, Markdown, TeX, CSS, TSV;
+  - `direction` — `write` (render), `check` (compare with what is committed), `read` (parse a published output and
+    recompute its handles: the reverse direction, used by outside checkers);
+  - `out` — a path, a directory pattern, or stdout;
+  - `lanes` / `shards` — any count; nothing is fixed at 3.
+  Axes and values are open: adding a view, format or selector is adding a case function, never a new tool or script.
+- **Agnostic in every direction, unlimited.** The same tool, with the same parameters, is what `lake run index`,
+  `lake run check`, CI, the MCP server and `uuidna/verify` call. No list of cases lives in the tool. The cases the
+  repository renders are data in Lean (`Qpu.Tool.cases`), so Lean stays their author, and `lake run index` is one
+  invocation with them. Selections stream, so no size cap is needed.
+- **Every case has a handle**: SHA-384 of (the case's canonical parameters ‖ the root handle of the declarations it
+  selects ‖ the tool's own handle), folded the same way. A case whose handle is unchanged beside its output is not
+  recomputed. This replaces both today's per-file `depHash` skip and the per-renderer Lake targets.
+- Docstrings a view prints are a separate prose input to the case handle, so a docstring edit recomputes only the
+  prose part of the cases that print it.
+- Changed cases run in the three trinity lanes by the first hexbit of their handle (`hex_trinities_cover`).
+- The `handles` view writes `.lake/build/handles.json`: per declaration `{ register, digest, kind, deps, names }`
+  plus the **root handle**, the handle of the sorted list of all authored-theorem digests.
 
 ### 6. References replace names and integers
 
@@ -202,6 +226,9 @@ work (D2).
   on the turn — `hue(X) = (X mod 432) · 360 / 432` degrees (Claude's formula, open to correction). The site draws every
   handle as four swatches C, M, Y, K; the formula is stated in Lean and rendered into the stylesheet by
   `lean/tools/Css.lean`, like the existing hues.
+
+- **D4. Tools work from parameters.** One tool, agnostic in every direction and unlimited, computes many cases in
+  one run, as a product's variant types multiply into variants (§5).
 
 ## Calls made after the builder check (Claude's, open to correction)
 
