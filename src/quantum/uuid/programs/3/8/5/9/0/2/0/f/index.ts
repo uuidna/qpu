@@ -4,7 +4,8 @@
 
 import { listGaps } from '../../../../../../../../7/8/8/4/b/f/4/6/index.ts'
 import { scripts, type ScriptsArgs } from '../../../../../../../../2/f/b/0/0/f/c/e/index.ts'
-import { CHAT_SHARE, CLAY_FIRST, COIN_QUBIT_SPACE, FORMULA, INSERT_SCHEMA, LEAN_RESOURCE, NIBBLE_PRIMES, OFFICIAL_PLUGINS, PROTOCOL_VERSION, ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { CHAT_SHARE, CLAY_FIRST, COIN_QUBIT_SPACE, FORMULA, INSERT_SCHEMA, LEAN_RESOURCE, NIBBLE_PRIMES, OFFICIAL_PLUGINS, ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/server'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ALTERNATIVES, BOUND_TOOLS, ERROR_KINDS, KERNEL_STATE, NOT_IDEMPOTENT, codeOfThrown, findAmbiguity, thrownText, type ErrorCode } from '../../../../../../../1/1/a/2/d/9/3/index.ts'
 import { INPUT_EXAMPLES, OUTPUTS } from '../../../../../../../../f/e/e/2/8/4/4/7/index.ts'
@@ -39,7 +40,7 @@ import { composePage } from '../../../../../../../../c/f/9/4/9/c/c/b/index.ts'
 import { mayChoose, ROLE_RANK, type Role } from '../../../../../../../../0/c/f/1/4/0/c/c/index.ts'
 import { evaluate, evaluateKernel, evaluateTheorem, getStatement, listExpressions, getProse, bindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { getTheorem, verifyTheorems } from '../../../../../../../../d/5/2/5/1/2/a/3/index.ts'
-import { checkWitnesses, mergeWitnesses, witnessMove } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
+import { checkWitnesses, mergeWitnesses, superpositionWalk, witnessMove } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { planClaims, listClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
 import { RECORD } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { planInstitution, listFamilySets, createFamilySet, createCreateCall, assessEducation } from '../../../../../../../../1/8/5/3/8/b/4/f/index.ts'
@@ -59,7 +60,7 @@ import { getScan } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { matchStatement, matchNews, editorial, translateVerdict, listForeignVerdicts, evaluateRouted } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { LOCALES, listNumerals } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { CNOT, CZ, type Channel, Circuit, DensityMatrixSimulator, GridQubit, H, type InsertStrategy, LineQubit, NamedQubit, S, Simulator, seededRandom, SWAP, T, TOFFOLI, X, Y, Z, applied, getExpectation, phasedXZGate, qubitKey, measure, raiseGate, type Gate, type Operation, type Qubit } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
-import { echoCircuit, echoProbability, QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
+import { echoCircuit, echoSegments, QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { WILLOW as WILLOW_PROC, ALL_PROCESSORS, QUANTUM_HARDWARE_STACK, DEVICES, PROCESSORS, toDevice, willowNoise, getAverageConnectivity, isBelowThreshold } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
 import { decodeEntities, ledgerWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
@@ -1421,6 +1422,20 @@ const MEASURE_SCHEMA = { type: 'object', required: ['key', 'qubits'], properties
 
 const thenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> => value !== null && typeof value === 'object' && typeof (value as { then?: unknown }).then === 'function'
 const reject: (what: string) => never = (what) => { throw new ParamError(what) }
+// a working algorithm knows its next superposition, so (referrer, next superposition) plots the direction (textbook_superposition_direction): the
+// circuit door walks a moment at a time while the walk's amplitudes stay within this many, and beyond it walks the whole circuit in one step
+const TRACE_AMPLITUDES = 1 << 14
+const GROUND = [{ re: 1, im: 0 }]
+const REFERRER_SCHEMA = { type: 'string', description: PROSE.quantumProcessingMcp_referrer }
+/** An algorithm's answer with its next superposition and the direction the referrer sees to it: the superposition the answer names, else the answer
+ *  itself, reached from the ground |0> (textbook_superposition_direction). A discovery answer, which names no algorithm, is returned as it is. */
+const directed = (args: Record<string, unknown>, answer: unknown): unknown =>
+  thenable(answer) ? answer.then((a) => directed(args, a)) : isObj(answer) && typeof answer.name === 'string' ? { ...answer, ...superpositionWalk([GROUND, answer.superposition ?? answer], args.referrer) } : answer
+/** One Grover iteration from the uniform superposition over 2^n states: the marked amplitude turns from sin θ to sin 3θ and every other one to
+ *  cos 3θ / √(2^n − 1), with sin θ = 2^(−n/2); of is the iterations that bring the marked amplitude nearest 1. */
+const groverStep = (n: number) => { const theta = Math.asin(2 ** (-n / 2)); return { iteration: 1, of: Math.floor(Math.PI / (4 * theta)), marked: Math.sin(3 * theta), others: Math.cos(3 * theta) / (Math.sqrt(1 - 2 ** -n) * 2 ** (n / 2)) } }
+/** The superposition order-finding leaves in the second register: a^x mod N for x below the order r, each with amplitude 1/√r. */
+const orderSuperposition = (a: bigint, N: bigint, order: string) => { const r = Number(order), support: string[] = []; for (let x = 0, p = 1n; x < r; x++, p = (p * a) % N) support.push(p.toString()); return { register: 'a^x mod N', order, support, amplitude: 1 / Math.sqrt(r) } }
 
 const OWN: Tool[] = [
   tool({
@@ -1491,6 +1506,7 @@ const OWN: Tool[] = [
         observables: { type: 'array', items: OBSERVABLE_SCHEMA },
         device_noise: { enum: ['willow_error_correction', 'willow_random_circuit_sampling'], description: PROSE.quantumProcessingMcp_description103 },
         engine: { type: 'object', description: PROSE.quantumProcessingMcp_description104, properties: { processor: { enum: Object.keys(DEVICES) }, program: { type: 'object' }, repetitions: { type: 'integer', minimum: 1 } } },
+        referrer: REFERRER_SCHEMA,
       },
     },
     run: (args) => {
@@ -1517,18 +1533,22 @@ const OWN: Tool[] = [
           trace: result.trace,
           purity: result.purity,
           expectations: observables.map((o) => getExpectation(result, o)),
+          ...superpositionWalk([result.probabilities.map((_, i) => (i === 0 ? 1 : 0)), result.probabilities], args.referrer),
         }
       }
       if (!measurement || typeof args.repetitions !== 'number') {
-        const { amplitudes, qubits } = new Simulator().simulate(prepared)
+        // the walk from |0...0>, a moment at a time while it is small; its last state is simulate's answer
+        const walked = new Simulator().walk(prepared, (prepared.moments.length + 1) * 2 ** Math.min(prepared.qubits.length, 31) <= TRACE_AMPLITUDES ? undefined : [prepared.operations])
+        const { amplitudes, qubits } = walked[walked.length - 1]!
         // the global phase Cirq's shifts, or qsim's and OpenQASM's rotations and qsim's p, multiply the state by, carried exactly: e^{iφ}(re + i im)
         const turned = cirq?.phase ? amplitudes.map(complex).map((z) => ({ re: z.re * Math.cos(cirq.phase) - z.im * Math.sin(cirq.phase), im: z.re * Math.sin(cirq.phase) + z.im * Math.cos(cirq.phase) })) : amplitudes.map(complex)
         const phased = turned
-        return { qubits: qubits.map(keyOfQubit), amplitudes: phased, ...(measurement && typeof args.repetitions !== 'number' ? { sampled: false as const } : {}) }
+        return { qubits: qubits.map(keyOfQubit), amplitudes: phased, ...(measurement && typeof args.repetitions !== 'number' ? { sampled: false as const } : {}), ...superpositionWalk([...walked.slice(0, -1).map((w) => w.amplitudes.map(complex)), phased], args.referrer) }
       }
       const repetitions = args.repetitions
       const result = seeded(args).run(prepared, repetitions)
-      return { key: measurement.key, bitstrings: result.measurements(measurement.key), histogram: Object.fromEntries(result.histogram(measurement.key)) }
+      const histogram = Object.fromEntries(result.histogram(measurement.key))
+      return { key: measurement.key, bitstrings: result.measurements(measurement.key), histogram, ...superpositionWalk([{ ['0'.repeat(measurement.qubits.length)]: repetitions }, histogram], args.referrer) }
     },
     widget: circuitWidget,
   }),
@@ -1537,13 +1557,17 @@ const OWN: Tool[] = [
     description: PROSE.quantumProcessingMcp_description106,
     inputSchema: {
       type: 'object',
-      properties: { forward: { type: 'array', items: OPERATION_SCHEMA }, perturbation: OPERATION_SCHEMA },
+      properties: { forward: { type: 'array', items: OPERATION_SCHEMA }, perturbation: OPERATION_SCHEMA, referrer: REFERRER_SCHEMA },
     },
     run: (args) => {
       if (!Array.isArray(args.forward)) return unlimited() as never
       const forward = (args.forward as OperationJson[]).map(operation)
       const perturbation = args.perturbation === undefined ? undefined : operation(args.perturbation as OperationJson)
-      return { probability: echoProbability(forward, perturbation), operations: echoCircuit(forward, perturbation).operations.length }
+      // the walk from |0...0> through the forward, perturbed and backward superpositions: the probability is the backward one's weight on |0...0>,
+      // and from the ground its direction is zero exactly when the echo returns to where it started
+      const circuit = echoCircuit(forward, perturbation), walked = new Simulator().walk(circuit, echoSegments(forward, perturbation)).map((w) => w.amplitudes.map(complex))
+      const back = walked[walked.length - 1]![0]!
+      return { probability: back.re * back.re + back.im * back.im, operations: circuit.operations.length, ...superpositionWalk(walked, args.referrer, ['forward', 'perturbed', 'backward']) }
     },
     widget: echoWidget,
   }),
@@ -1583,7 +1607,7 @@ const OWN: Tool[] = [
         iterations: { type: 'string', pattern: '^[0-9]+$' },
         bound: { type: 'string', pattern: '^[0-9]+$' },
         state: { type: 'object' },
-        referrer: { type: 'string' },
+        referrer: REFERRER_SCHEMA,
         from: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description118 },
         create: { type: 'object', description: PROSE.quantumProcessingMcp_description119, properties: { p: { type: 'string', pattern: '^[0-9]+$' }, q: { type: 'string', pattern: '^[0-9]+$' }, bits: { type: 'integer', minimum: 16 }, gapBits: { type: 'integer', minimum: 1 }, seed: { type: 'string', pattern: '^[0-9]+$' } } },
         witness: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description120 },
@@ -1614,7 +1638,7 @@ const OWN: Tool[] = [
         beta: { type: 'number', description: PROSE.quantumProcessingMcp_description137 },
       },
     },
-    run: withShorLists((args) => args.name === undefined || args.name === 'shor', algorithmFan, (args) => {
+    run: (args, ctx) => directed(args, withShorLists((args) => args.name === undefined || args.name === 'shor', algorithmFan, (args) => {
       if (args.name === undefined) {
         const open = openDoors(args)
         if (open.length !== 1) return formulaDiscovery(open.length === 0 ? ['order', 'shor', 'factor'] : open) as never
@@ -1668,14 +1692,15 @@ const OWN: Tool[] = [
       if (name === 'grover') {
         const asked = args.qubits === undefined ? registerQubits() : Number(args.qubits)
         if (!Number.isInteger(asked) || asked < 1) reject('qubits is a positive integer')
-        if (asked !== 2) return { ...uuidCapacity(name, asked), name, qubits: asked, marked: PROSE.quantumProcessingMcp_marked138, iterations: `π/4 · 2^(${asked}/2)`, summary: [['Qubits', String(asked)], ['Iterations', `π/4 · √(2^${asked})`]], header: ['Fact', 'Value'], rows: [['queries', `π/4 · 2^(${asked}/2)`]] }
-        if (typeof args.repetitions !== 'number') return { name, summary: [['Marked state', '|00>'], ['Repetitions', 'exact']], header: ['Measured', 'Count', 'Share'], rows: [['|00>', '1', '100.0%']] }
+        const superposition = groverStep(asked)
+        if (asked !== 2) return { ...uuidCapacity(name, asked), name, qubits: asked, marked: PROSE.quantumProcessingMcp_marked138, iterations: `π/4 · 2^(${asked}/2)`, superposition, summary: [['Qubits', String(asked)], ['Iterations', `π/4 · √(2^${asked})`]], header: ['Fact', 'Value'], rows: [['queries', `π/4 · 2^(${asked}/2)`]] }
+        if (typeof args.repetitions !== 'number') return { name, superposition, summary: [['Marked state', '|00>'], ['Repetitions', 'exact']], header: ['Measured', 'Count', 'Share'], rows: [['|00>', '1', '100.0%']] }
         const repetitions = Number(args.repetitions)
         const run = seeded(args).run(groverCircuit(), repetitions)
         const counts = new Map<string, number>()
         for (const b of run.measurements('result')) counts.set(b, (counts.get(b) ?? 0) + 1)
         return {
-          name,
+          name, superposition,
           summary: [['Marked state', '|00>'], ['Repetitions', String(repetitions)]],
           header: ['Measured', 'Count', 'Share'],
           rows: [...counts.entries()].map(([b, c]) => [`|${b}>`, String(c), `${((c / repetitions) * 100).toFixed(1)}%`]),
@@ -1953,6 +1978,7 @@ const OWN: Tool[] = [
           const factorText = factors ? `${factors[0]} × ${factors[1]}` : 'not found'
           return {
             name, qubits, handles, receipt, utilisation, sampled: false as const, unlimited: true as const,
+            ...(completed?.order ? { superposition: orderSuperposition(BigInt(a), BigInt(N), completed.order) } : {}),
             ...(completed ? { least: completed.least, atOne: completed.atOne, powers: completed.powers, m: completed.m, i: completed.i, j: completed.j, equation: completed.equation, holds: completed.holds, theorem: 'textbook_order_finding' as const } : {}),
             summary: [['N', String(N)], ['a', String(a)], ['Order of a mod N', completed?.order ?? 'not found'], ['Equation', completed?.equation ?? 'bounded'], ['Powers', completed?.powers.join(', ') || '—'], ['Factors', factorText], ['Prime dust', factors ? `${factorText} (verified: product = ${factors[0] * factors[1]})` : PROSE.quantumProcessingMcp_s155]],
             header: ['Measured phase', 'Count', 'Share'],
@@ -1971,14 +1997,14 @@ const OWN: Tool[] = [
         const orderText = completed ? String(completed.order) : 'not found'
         const factorText = completed?.factors ? `${completed.factors[0]} × ${completed.factors[1]}` : 'not found'
         return {
-          name, qubits, handles, receipt, utilisation, ...(completed ? { least: completed.least, atOne: completed.atOne, powers: completed.powers, m: completed.m, i: completed.i, j: completed.j, equation: completed.equation, holds: completed.holds, theorem: 'textbook_order_finding' as const } : {}),
+          name, qubits, handles, receipt, utilisation, ...(completed?.order ? { superposition: orderSuperposition(BigInt(a), BigInt(N), String(completed.order)) } : {}), ...(completed ? { least: completed.least, atOne: completed.atOne, powers: completed.powers, m: completed.m, i: completed.i, j: completed.j, equation: completed.equation, holds: completed.holds, theorem: 'textbook_order_finding' as const } : {}),
           summary: [['N', String(N)], ['a', String(a)], ['Order of a mod N', orderText], ['Equation', completed?.equation ?? 'bounded'], ['Powers', completed?.powers.join(', ') || '—'], ['Factors', factorText], ['Prime dust', completed?.factors ? `${factorText} (verified: product = ${completed.factors[0] * completed.factors[1]})` : 'rerun with another a']],
           header: ['Measured phase', 'Count', 'Share'],
           rows: [...counts.entries()].sort((x, y) => y[1] - x[1]).map(([phase, c]) => [phase, String(c), `${((c / repetitions) * 100).toFixed(1)}%`]),
         }
       }
       return reject(proseFill(PROSE.quantumProcessingMcp_s156, name))
-    }, (one) => ({ ...one, name: 'shor' })),
+    }, (one) => ({ ...one, name: 'shor' }))(args, ctx)) as never,
     widget: algorithmWidget,
   }),
   tool({
@@ -2381,8 +2407,8 @@ const OWN: Tool[] = [
   tool({
     name: 'verify',
     description: PROSE.quantumProcessingMcp_description311,
-    inputSchema: { type: 'object', properties: { ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
-    run: (args) => { if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move)) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : args.witnesses === true || Array.isArray(args.witnesses) ? (witnessedByBoth(Array.isArray(args.witnesses) ? args.witnesses.filter((k): k is string => typeof k === 'string') : []) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
+    inputSchema: { type: 'object', properties: { ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, referrer: REFERRER_SCHEMA, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
+    run: (args) => { if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move), typeof args.referrer === 'string' ? args.referrer : undefined) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : args.witnesses === true || Array.isArray(args.witnesses) ? (witnessedByBoth(Array.isArray(args.witnesses) ? args.witnesses.filter((k): k is string => typeof k === 'string') : []) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
     widget: ((d: any) => d.phase === 'ledger' ? ledgerWidget(d) : ('witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d))) as never,
   }),
 ]
@@ -3203,7 +3229,7 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       if (!asked.access) return refused(id, asked)
       askedFirst = { server: asked.server, one: asked.one, first: asked.first }
     }
-    if (message.method === 'initialize') return ok({ protocolVersion: PROTOCOL_VERSION, capabilities: { tools: {}, resources: {}, extensions: { [MCP_APPS.extension]: { mimeTypes: [MCP_APPS.mimeType] } }, ...capabilities() }, serverInfo: { name: 'qpu', version: VERSION, build: build(SERVED.map((t) => t.name)), license: LICENSE.spdx, author: LICENSE.author, receipt: { uuid: RECEIPT.uuid, sha256: RECEIPT.sha256, resource: RECEIPT_RESOURCE }, quantumCapacity: welcomeCapacity(), experience: ISO_QUANTUM_AI.experience, vocabulary: ISO_QUANTUM_AI.vocabulary, entropy: ISO_QUANTUM_AI.entropy, online: { doors: [...ISO_QUANTUM_AI.online] }, ...(askedFirst ? { rbac: askedFirst } : {}) }, instructions: `${WELCOME}\n\nmetrics.quantumCapacity: ${JSON.stringify(welcomeCapacity())}\n\n${INSTRUCTIONS}\n\n${proseFill(PROSE.quantumProcessingMcp_scale, COIN_QUBIT_SPACE)}\n\nToolboxes: ${TOOLBOXES.map((b) => `${b.name} (${b.tools.map((t) => t.name).join(', ')}): ${b.idea}. ${b.skill.instructions}`).join('\n')}` })
+    if (message.method === 'initialize') return ok({ protocolVersion: SUPPORTED_PROTOCOL_VERSIONS.includes(params.protocolVersion as string) ? params.protocolVersion : LATEST_PROTOCOL_VERSION, capabilities: { tools: {}, resources: {}, extensions: { [MCP_APPS.extension]: { mimeTypes: [MCP_APPS.mimeType] } }, ...capabilities() }, serverInfo: { name: 'qpu', version: VERSION, build: build(SERVED.map((t) => t.name)), license: LICENSE.spdx, author: LICENSE.author, receipt: { uuid: RECEIPT.uuid, sha256: RECEIPT.sha256, resource: RECEIPT_RESOURCE }, quantumCapacity: welcomeCapacity(), experience: ISO_QUANTUM_AI.experience, vocabulary: ISO_QUANTUM_AI.vocabulary, entropy: ISO_QUANTUM_AI.entropy, online: { doors: [...ISO_QUANTUM_AI.online] }, ...(askedFirst ? { rbac: askedFirst } : {}) }, instructions: `${WELCOME}\n\nmetrics.quantumCapacity: ${JSON.stringify(welcomeCapacity())}\n\n${INSTRUCTIONS}\n\n${proseFill(PROSE.quantumProcessingMcp_scale, COIN_QUBIT_SPACE)}\n\nToolboxes: ${TOOLBOXES.map((b) => `${b.name} (${b.tools.map((t) => t.name).join(', ')}): ${b.idea}. ${b.skill.instructions}`).join('\n')}` })
     // every tool declares its UI resource (MCP Apps, _meta.ui.resourceUri): a host that negotiates the extension renders the tool's result through it
     // every tool listed widget-skilled: its UI resource (the widget) and its toolbox's skill (the instructions a client follows, the directions it tests in)
     if (message.method === 'tools/list') {

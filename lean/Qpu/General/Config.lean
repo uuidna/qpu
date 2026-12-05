@@ -50,9 +50,6 @@ def clayFirst : List String := ["clay", "match", "verify"]
 /-- The most theorems one chat share carries. -/
 def chatShare : Nat := 12
 
-/-- The protocol version the connector answers `initialize` with. -/
-def protocolVersion : String := "2025-06-18"
-
 /-- The address of the theorem ledger among the connector's resources. -/
 def leanResource : String := "lean://qpu/theorems"
 
@@ -201,7 +198,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def catalogCollections : List String := ["variantTypes", "variantOptions", "products", "variants"]
 
--- The variant types every theorem product carries: worked examples, cuboctahedron witnesses and kernel theorem entanglements.
+-- The variant types every theorem product carries: worked examples, cuboctahedron witnesses, kernel theorem entanglements, prover dualities and the use cases the standards define (Iso.useCases).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
 
@@ -211,7 +208,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality"]
+def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality", "useCase"]
 
 -- The two Lean prover duality poles carried as product variants on every theorem product: primal (constructive proof acceptance) and dual (contrapositive refutation rejection).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
