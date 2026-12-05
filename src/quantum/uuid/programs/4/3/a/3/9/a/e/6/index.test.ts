@@ -367,11 +367,15 @@ test('SLH-DSA refuses a context over 255 bytes and a seed of the wrong length by
   assert.equal(sig.length, s.lengths.signature); assert.equal(s.lengths.signature, 17088)
 })
 
-/** The package imports the core still holds, each one a lead to remove: the MCP SDK, agents and zod in the server, ESLint in the linter. A
+/** The package imports the core still holds, each one a lead to remove: the MCP SDK, agents and zod in the server, the MCP SDK's protocol
+ *  versions in the standards program, the MCP surface and the server's contract test, ESLint in the linter. A
  *  platform's own modules (node:, cloudflare:) are not packages. */
 const CORE_IMPORT_BASELINE = [
+  'src/quantum/uuid/programs/0/1/7/0/5/2/4/8/index.ts @modelcontextprotocol/server',
   'src/quantum/uuid/programs/2/2/3/5/f/b/e/d/index.ts @eslint/js',
   'src/quantum/uuid/programs/2/2/3/5/f/b/e/d/index.ts eslint/universal',
+  'src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts @modelcontextprotocol/server',
+  'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.test.ts @modelcontextprotocol/server',
   'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.test.ts zod',
   'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.ts @modelcontextprotocol/server',
   'src/quantum/uuid/programs/7/6/a/e/5/0/3/9/index.ts agents/mcp/server',

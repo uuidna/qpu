@@ -50,9 +50,6 @@ def clayFirst : List String := ["clay", "match", "verify"]
 /-- The most theorems one chat share carries. -/
 def chatShare : Nat := 12
 
-/-- The protocol version the connector answers `initialize` with. -/
-def protocolVersion : String := "2025-06-18"
-
 /-- The address of the theorem ledger among the connector's resources. -/
 def leanResource : String := "lean://qpu/theorems"
 
