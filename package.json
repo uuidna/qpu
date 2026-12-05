@@ -32,7 +32,7 @@
     "@types/node": "26.6.11",
     "typescript": "6.0.3",
     "vitepress": "2.0.0-alpha.21",
-    "wrangler": "4.116.0"
+    "wrangler": "4.170.0"
   },
   "engines": {
     "node": ">=26.13.1"
