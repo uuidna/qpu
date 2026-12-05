@@ -44,7 +44,7 @@ export const TENANTS: Readonly<Record<string, string>> = { "qpu.uuidna.com": "uu
 /** The Payload ecommerce collections seeded in order, from Config.catalogCollections. */
 export const CATALOG_COLLECTIONS = ["variantTypes","variantOptions","products","variants"] as const
 /** The variant types every theorem product carries, from Config.catalogVariantTypes. */
-export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality"] as const
+export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
 /** Every collection the harmonized Payload and VitePress SDK serves through Cloudflare, from Config.sdkCollections. */
 export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
