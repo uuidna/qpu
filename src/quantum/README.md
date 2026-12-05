@@ -35,7 +35,7 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | CERN | theorems read back via CERN | holds true, 6 theorems, 4 verified by both, 1695 unprobed | `6888ad2d-4cd8-322f-9ac9-f359717c02e5` |
 | quantumlib | Cirq and quantumlib emulated | 15 of 15 | `7364413b-c485-4e49-8d64-0a3484967b10` |
 | OpenAlex | literature per claimed theorem | 1700 searched, 4 queued in research | `b6187372-938d-5a97-95b0-752af7a8de31` |
-| Mathlib | meaning bound to Mathlib | 71 bindings; 580 definitions and 817 statements unbound; axioms Classical.choice, Quot.sound, propext | `1fe95b1b-f6bc-8884-b2fa-f5c32d379bc1` |
+| Mathlib | meaning bound to Mathlib | 71 bindings; 579 definitions and 817 statements unbound; axioms Classical.choice, Quot.sound, propext | `3be8d294-e1bb-1a90-8d57-64e565b654c8` |
 
 ## 1. Document identification
 
@@ -315,18 +315,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | e9789884-3d9f-2870-b386-7240d27cd9d9 |
-| sha256 | b493adc03c7ced21088e225cc0659a4fa3017da03fdbe699fa1dc891a948b91c |
+| uuid | 8847bbc7-84c7-628f-98c9-d6db5d10520b |
+| sha256 | 801ae7239c27cde7584578ec521458499b76da7aaf76b5ce4f4dde43d01f7450 |
 | merge | 81f056c7-13c9-7629-ac52-816f760b8c45 |
-| verify | `verify {"uuid":"e9789884-3d9f-2870-b386-7240d27cd9d9","content":"text"}` |
+| verify | `verify {"uuid":"8847bbc7-84c7-628f-98c9-d6db5d10520b","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-05T01:44:17.197Z |
-| hardware | 0e27b131-c105-680b-ac39-e97c260d5dac |
+| issued | 2026-12-05T02:06:12.833Z |
+| hardware | f6211467-4973-85c4-9e72-ee35569390c2 |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 0e27b131-c105-680b-ac39-e97c260d5dac |
-| handle | `0e27b131` |
-| sha256 | d1ec184d0e769acf36d5e6cf6a3f346dcf648400b7c29007282a3967611199f7 |
+| uuid | f6211467-4973-85c4-9e72-ee35569390c2 |
+| handle | `f6211467` |
+| sha256 | b3acf49d07450ac0d69d6b2a43f5af2f3a1c42c9c97683ccc8932e0415c12729 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-05T01:44:17.197Z |
+| issued | 2026-12-05T02:06:12.833Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 399042560 |
-| freeMemoryQubits | 48683192320 |
-| usedMemoryRegisters | 1748441088 |
-| usedMemoryQubits | 213309812736 |
-| memoryUtilisationPct | 81.42 |
-| processRssRegisters | 29300736 |
-| processRssQubits | 3574689792 |
+| freeMemoryRegisters | 198817792 |
+| freeMemoryQubits | 24255770624 |
+| usedMemoryRegisters | 1948665856 |
+| usedMemoryQubits | 237737234432 |
+| memoryUtilisationPct | 90.74 |
+| processRssRegisters | 34857984 |
+| processRssQubits | 4252674048 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 429201800 |
+| cpuUserMs | 438034530 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 107982500 |
-| cpuIdleMs | 676730490 |
+| cpuSysMs | 109345180 |
+| cpuIdleMs | 679669290 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 6384680960 |
-| load1 | 53.4228515625 |
-| load5 | 48.8232421875 |
-| load15 | 30.59912109375 |
-| uptimeS | 206892 |
+| freeMemoryBytes | 3181084672 |
+| load1 | 9.72900390625 |
+| load5 | 16.052734375 |
+| load15 | 21.02783203125 |
+| uptimeS | 208207 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 764918042624 |
-| diskAvailableBytes | 764918042624 |
+| diskFreeBytes | 765087211520 |
+| diskAvailableBytes | 765087211520 |
 | diskBlockBytes | 4096 |
-| inodes | 7480414758 |
-| inodesFree | 7469902760 |
+| inodes | 7482046132 |
+| inodesFree | 7471554800 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 468811776 |
-| heapTotalBytes | 253624320 |
-| heapUsedBytes | 125162936 |
-| externalBytes | 14411628 |
-| arrayBuffersBytes | 7838104 |
-| processUserMicros | 10003216 |
-| processSystemMicros | 190622 |
-| maxRssKb | 457840 |
-| pageFaults | 29467 |
+| rssBytes | 557727744 |
+| heapTotalBytes | 355434496 |
+| heapUsedBytes | 305010352 |
+| externalBytes | 11445820 |
+| arrayBuffersBytes | 4868330 |
+| processUserMicros | 10067852 |
+| processSystemMicros | 178338 |
+| maxRssKb | 544672 |
+| pageFaults | 34988 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6997 |
+| contextSwitches | 5972 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 012a9b67, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8677 |
-| at | 2026-12-05T01:44:17.197Z |
+| buildMs | 8538 |
+| at | 2026-12-05T02:06:12.833Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 47.894 |
-| processCpuSeconds | 10.193838 |
-| processJoulesEstimate | 48.822 |
-| head | 378c6b126 |
+| systemWatts | 28.868 |
+| processCpuSeconds | 10.24619 |
+| processJoulesEstimate | 29.579 |
+| head | 0ed2785bb |
 
 | hardware.versions | value |
 | --- | --- |
