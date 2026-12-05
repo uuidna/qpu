@@ -69,6 +69,7 @@ import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index
 import { canonicalCoilUuid, fuseCoinsToCoilInfinityInOneUuid, mintTokenCoil, type TokenCoil } from '../../../../../../../3/6/0/3/d/2/0/index.ts'
 import { near } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { LATEST_PROTOCOL_VERSION } from '@modelcontextprotocol/server'
 
 export const STANDARDS = TABLES.STANDARDS as readonly { id: string; name: string; contract: string; kind: 'vocabulary' | 'codes' | 'reference' }[]
 
@@ -137,7 +138,7 @@ export const createOpenapi = (origin: string, tools: readonly ApiTool[], hosts: 
     info: { title: '@uuidna/qpu', version: VERSION, summary: PROSE.quantumProcessingStandards_summary5, license: { name: LICENSE.spdx, url: LICENSE.url }, contact: { name: LICENSE.author, url: origin } },
     servers: hosts.map((url) => ({ url })),
     paths, components: { schemas },
-    'x-mcp': { endpoint: `${origin}/mcp`, protocol: '2025-06-18', methods: ['initialize', 'tools/list', 'tools/call', 'resources/list', 'resources/templates/list', 'resources/read'], tools: tools.map((t) => t.name), resource: OPENAPI_RESOURCE, says: PROSE.quantumProcessingStandards_says6 },
+    'x-mcp': { endpoint: `${origin}/mcp`, protocol: LATEST_PROTOCOL_VERSION, methods: ['initialize', 'tools/list', 'tools/call', 'resources/list', 'resources/templates/list', 'resources/read'], tools: tools.map((t) => t.name), resource: OPENAPI_RESOURCE, says: PROSE.quantumProcessingStandards_says6 },
   }
 }
 

@@ -134,3 +134,25 @@ test('the Lean feed serves every theorem as a receipt at its Lean address, filte
   const one = await ask(`?id=${first.identifier}`)
   assert.ok(one.name === first.name && Array.isArray(one.citedBy) && one.citation.every((c: string) => c.startsWith(`${origin}/`)))
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: initialize answers the MCP SDK's newest protocol version, or an older one it supports when asked, over HTTP, from the kernel and in the discovery document. */
+test('initialize answers the MCP SDK\'s newest protocol version, or an older one it supports when asked, over HTTP, from the kernel and in the discovery document', async () => {
+  const [{ LATEST_PROTOCOL_VERSION: latest, SUPPORTED_PROTOCOL_VERSIONS: all }, { handle }, { createOpenapi }] = await Promise.all([import('@modelcontextprotocol/server'), import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'), import('../../../../../../../../0/1/7/0/5/2/4/8/index.ts')])
+  assert.equal(latest, [...all].sort().at(-1))
+  for (const v of ['1999-01-01', ...all]) {
+    const ask = { ...initialize, params: { ...initialize.params, protocolVersion: v } }, want = all.includes(v) ? v : latest
+    assert.deepEqual([(await read(await post(ask))).result.protocolVersion, ((await handle(ask as never)) as any).result.protocolVersion], [want, want], v)
+  }
+  assert.equal(createOpenapi('https://qpu.test', [])['x-mcp'].protocol, latest)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveMcp answers the os plugin-mcp catalogue's calls as it reads them: no session, a licence and structured content in the shapes it builds from. */
+test('serveMcp answers the os plugin-mcp catalogue\'s calls as it reads them: no session, a licence and structured content in the shapes it builds from', async () => {
+  // the calls of src/plugins/qpu/catalogue/sync.ts in uuidna/os, sent as its mcp.ts sends them
+  const call = async (args: object) => { const r = (await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'textbook', arguments: args } }))).result; assert.ok(!r.isError && r.structuredContent && ['spdx', 'url', 'copyright'].every((k) => typeof r._meta.license[k] === 'string'), JSON.stringify(args)); return r.structuredContent }
+  const tools = (await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }))).result.tools, s = (x: unknown) => typeof x === 'string'
+  const { clauses, pages } = await call({ nested: true }), theorem = await call({ theorem: 'textbook_uuid_is_36' }), { tool } = (await call({ category: 'tool' })).textbook, { toolbox } = (await call({ category: 'toolbox' })).textbook
+  assert.ok(tools.every((t: any) => s(t.name) && s(t.description)) && clauses.every((c: any) => s(c.slug) && s(c.title) && Number.isInteger(c.pages)))
+  assert.ok(pages.every((m: any) => s(m.title) && s(m.slug) && clauses.some((c: any) => c.slug === m.parent) && Number.isInteger(m.productCount + m.variantCount)))
+  assert.ok(s(theorem.doc ?? theorem.statement) && s(theorem.module) && [tool, toolbox].every((c) => Object.values(c).flat().every(s)) && tools.some((t: any) => tool[t.name]?.length))
+})
