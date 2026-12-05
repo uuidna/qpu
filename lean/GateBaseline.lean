@@ -41,7 +41,6 @@ def meaningBaseline : Array String := #[
   "definition Config.officialPlugins: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
   "definition Config.passwordHashChoices: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
   "definition Config.passwordHashIterations: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
-  "definition Config.protocolVersion: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
   "definition Config.workerHashLimit: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
   "definition Config.workflows: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
   "definition Coupler.cz: no Mathlib meaning (no _eq_ binding in Qpu.General.Meaning)",
