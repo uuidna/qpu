@@ -506,12 +506,13 @@ export const jsonKind = (v: unknown) => (v === null ? 'null' : Array.isArray(v) 
 const outputs = (ctx: StatusContext) => {
   const seen: Record<string, { examples: number; keys: Record<string, Set<string>> }> = {}, inputs: Record<string, Record<string, unknown>> = {}, answers: Record<string, string> = {}
   for (const e of ctx.examples) {
-    if (!e.tool) continue
+    // a tool or argument named for Object's own properties is no record of its own: writing it would write onto every object
+    if (!e.tool || e.tool === '__proto__' || e.tool === 'constructor' || e.tool === 'prototype') continue
     const s = ctx.call(e.tool, e.arguments as Record<string, unknown>) as unknown
     // the one replay: an idempotent tool's answer sealed by its address, so the audit's process compares its own answer with it
     if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = answerDigest(s)
     if (s !== null && typeof s === 'object' && !Array.isArray(s)) { const row = (seen[e.tool] ??= { examples: 0, keys: {} }); row.examples += 1; for (const [k, v] of Object.entries(s)) if (v !== undefined) (row.keys[k] ??= new Set()).add(jsonKind(v)) }
-    for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) { const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue; const held = (inputs[e.tool] ??= {}); if (!(k in held) || text.length < JSON.stringify(held[k]).length) held[k] = v }
+    for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) { const text = JSON.stringify(v); if (text === undefined || text.length > 200 || k === '__proto__' || k === 'constructor' || k === 'prototype') continue; const held = (inputs[e.tool] ??= {}); if (!(k in held) || text.length < JSON.stringify(held[k]).length) held[k] = v }
   }
   const sorted = <T>(o: Record<string, T>) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]!]))
   // integer beside number is number; one type is written alone, several as a list

@@ -127,7 +127,7 @@ test('one count of tools everywhere, one version, and a client that accepts JSON
   const doc = readFileSync('docs/mcp.md', 'utf8')
   assert.equal(Number(/## tools\/list \((\d+)\)/.exec(doc)?.[1]), kernel.length)
   assert.deepEqual(kernel.filter((t) => !doc.includes(`| \`${t.name}\` |`)).map((t) => t.name), [])
-  assert.match(doc, new RegExp(`answers ${kernel.length + BOUND_TOOLS.length}\\.`))
+  assert.ok(doc.includes(`answers ${kernel.length + BOUND_TOOLS.length}.`))
   const pkg = (path: string) => readJson<{ version: string }>(path)!.version
   assert.deepEqual([pkg('package.json'), pkg('src/quantum/package.json')], [VERSION, VERSION])
   // Accept: application/json alone, which the transport answered 406 on 2026-11-24
