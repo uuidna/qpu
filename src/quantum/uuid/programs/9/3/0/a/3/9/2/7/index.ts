@@ -780,6 +780,8 @@ export const seededRandom = (seed: string): (() => number) => {
 type Wave = { kind: 'dense'; state: State } | { kind: 'sparse'; state: SparseState }
 
 /** Cirq's Simulator: simulate() returns the final state, run() samples measurement results. Any register width. */
+/** A wave function as the simulator reads it back: one amplitude per basis state, or the occupied ones with their basis indices. */
+type WaveRead = { amplitudes: [number, number][]; qubits: Qubit[]; basis?: string[]; width: number }
 export class Simulator {
   private readonly random: () => number
   constructor(random: () => number = Math.random) { this.random = random }
@@ -809,9 +811,20 @@ export class Simulator {
   }
 
   /** The final wave function. A dense register lists one amplitude per basis state. A wide register lists the occupied amplitudes and their basis indices. */
-  simulate(circuit: Circuit): { amplitudes: [number, number][]; qubits: Qubit[]; basis?: string[]; width: number } {
+  simulate(circuit: Circuit): WaveRead {
     const { wave, order, indexOf } = this.initial(circuit)
     this.apply(wave, circuit.operations.filter((op) => op.kind !== 'measure'), indexOf)
+    return this.read(wave, order)
+  }
+
+  /** The walk a circuit takes from |0...0>: the ground state, then the wave after each segment of its operations, by default one segment a moment,
+   *  each read as simulate reads it, so the last is simulate's answer and a walk of n segments is n + 1 states (textbook_superposition_direction). */
+  walk(circuit: Circuit, segments: readonly (readonly Operation[])[] = circuit.moments.map((m) => m.operations)): WaveRead[] {
+    const { wave, order, indexOf } = this.initial(circuit)
+    return [this.read(wave, order), ...segments.map((ops) => { this.apply(wave, ops.filter((op) => op.kind !== 'measure'), indexOf); return this.read(wave, order) })]
+  }
+
+  private read(wave: Wave, order: Qubit[]): WaveRead {
     // Cirq's order: the first qubit is the most significant bit of an amplitude's index, where the wave keeps it as the least, so each index is read
     // with its bits reversed over the qubits, dense and sparse alike: the index in Cirq's order is the simulator's over the reversed qubits
     // (CirqBridge.cirq_order_eq_reversed), and reversing twice gives every qubit back, so no amplitude is lost or invented (Advantage.fold_unfold)
