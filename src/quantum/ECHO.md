@@ -10,8 +10,9 @@ Omit `forward` and the call does not run. The phase is `unlimited`, at 432 Hz, w
 |---|---|
 | `forward` | the operations run forward, then inverted |
 | `perturbation` | one operation inserted between the two halves |
+| `referrer` | the superposition the echo is read from: a UUID, a text addressed as one, or by default the ground state \|0…0⟩ |
 
-The call returns `probability` and `operations`. With no perturbation the probability is 1, to 10⁻¹², including a forward half that uses a gate power. A perturbation that reaches the measured qubits leaves the probability below 1 − 10⁻⁶. For two forward operations the circuit is 4 operations, or 5 when a perturbation is present.
+The call returns `probability` and `operations`, and the walk the echo takes (textbook\_superposition\_direction): `superpositions` lists the forward, perturbed and backward states as UUIDs, each with the direction from the one before, nibble by nibble in ℤ/16. `next_superposition` is the backward state and `direction` is the step from `referrer` to it, so `referrer` plus `direction` is `next_superposition`. From the ground state the direction is zero exactly when the echo returns: H with no perturbation gives 32 zeros, and H then Z comes back as \|1⟩ with a direction that is not zero. With no perturbation the probability is 1, to 10⁻¹², including a forward half that uses a gate power. A perturbation that reaches the measured qubits leaves the probability below 1 − 10⁻⁶. For two forward operations the circuit is 4 operations, or 5 when a perturbation is present.
 
 The same pair, Hadamard then CNOT, is the coherence check in the vocabulary. The unperturbed echo holds at 1. The echo perturbed by X on the second qubit stays below 1 − 10⁻⁶.
 
