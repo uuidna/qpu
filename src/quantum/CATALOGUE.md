@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1704 |
+| products | 1707 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1704 products, 2 under a declared claim context and 1702 as the author's own statement, with 1096 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1707 products, 2 under a declared claim context and 1705 as the author's own statement, with 1103 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -8022,6 +8022,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m n : ℕ) (x : Fin m × Fin n), x = finProdFinEquiv.symm (finProdFinEquiv x) ∧ ↑x.2 + n * ↑x.1 = ↑(finProdFinEquiv x)
 ```
 
+### `textbook_doi_resolution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-doi.
+
+```lean
+∀ (byte : ℕ),
+  ((Nat.digits 16 byte).length ≤ 2 ↔ byte < 16 ^ 2) ∧
+    '%'.toNat = 37 ∧
+      '\"'.toNat = 34 ∧ '#'.toNat = 35 ∧ ' '.toNat = 32 ∧ '?'.toNat = 63 ∧ '/'.toNat = 47 ∧ [1, 2, 100, 200].Nodup
+```
+
 ### `textbook_doi_well_formed`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -10548,7 +10559,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_physical_evidence`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto.
 
 ```lean
 ∀ {α : Type} [inst : Lattice α] [inst_1 : OrderTop α] (identified read : α),
@@ -10557,7 +10568,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_physical_evidence_reflected`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto.
 
 ```lean
 ∀ {α : Type} [inst : Lattice α] [inst_1 : OrderTop α] (identified read : α),
@@ -11825,6 +11836,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (n : ℕ), n ≠ 0 → n = orderOf (Complex.exp (2 * ↑Real.pi * Complex.I / ↑n))
+```
+
+### `textbook_sponge_width`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-sponge.
+
+```lean
+∀ capacity ≤ 1600,
+  1600 - capacity + capacity = 1600 ∧ Nat.ofDigits 2 [0, 1, 1] = 6 ∧ Nat.ofDigits 2 [1, 1, 1, 1, 1] = 31
+```
+
+### `textbook_sponge_width_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-sponge.
+
+```lean
+∀ capacity ≤ 1600,
+  1600 = 1600 - capacity + capacity ∧ 6 = Nat.ofDigits 2 [0, 1, 1] ∧ 31 = Nat.ofDigits 2 [1, 1, 1, 1, 1]
 ```
 
 ### `textbook_stale_receipt_refuses_deploy`

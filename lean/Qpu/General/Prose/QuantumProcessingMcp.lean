@@ -502,4 +502,6 @@ def quantumProcessingMcp_witnessedCold : String := "measured at ⟦0⟧ K, cold 
 def quantumProcessingMcp_witnessedUndecided : String := "measured at ⟦0⟧ K, a reading no kernel theorem decides (Cryostat.qubit_cold_below)"
 def quantumProcessingMcp_witnessedBound : String := "bounded at ⟦0⟧ K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit_cold_below)"
 def quantumProcessingMcp_referrer : String := "the superposition you come from, a UUID (a text is addressed as one; with none, the ground state): the answer names the next superposition as a UUID and the direction from the referrer to it, nibble by nibble in ℤ/16, so referrer + direction is the next superposition (textbook_superposition_direction)"
+def quantumProcessingMcp_evidence : String := "true: every theorem the kernel holds decided as verified (NIST, CERN, OpenAlex or a worked example confirms it), algebraic (bound to a Mathlib theorem), support (a confirmed theorem rests on it), pending (with the calls still owed) or unverifiable (no witness after every call). A theorem's name: that theorem's decision (textbook_physical_evidence)."
+def quantumProcessingMcp_evidenceUnknown : String := "⟦0⟧ is no theorem the kernel's index holds (textbook_physical_evidence)"
 end Prose

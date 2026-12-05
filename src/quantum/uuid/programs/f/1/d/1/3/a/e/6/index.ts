@@ -32,7 +32,7 @@ import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../..
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
-import { gateVerified, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
@@ -270,10 +270,12 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const byBoth = new Set(both), unverified = THEOREMS.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
   // and every example quantumlib publishes with its output agrees with the answer the doors give
   const examples = quantumlibExamples(ctx.call)
-  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0 && examples.holds
+  // and no theorem left unverifiable: every call made and no witness, NIST, CERN, OpenAlex, a worked example or Mathlib, confirms it
+  const unverifiable = theoremEvidence([...ctx.examples.map((e) => (e as { theorem?: string }).theorem), ...WORKFLOW_RULES.map((r) => r.theorem)]).unverifiable
+  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0 && examples.holds && unverifiable.length === 0
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
-    problems, rules, solved, verifiedByBoth: both, unverified, examples, holds: releasable,
+    problems, rules, solved, verifiedByBoth: both, unverified, examples, unverifiable, holds: releasable,
     says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }

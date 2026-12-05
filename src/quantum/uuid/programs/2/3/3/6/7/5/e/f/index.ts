@@ -6,7 +6,7 @@ import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.
 import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { getStatement } from '../../../../../../../4/6/5/f/6/3/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { createVerifyRequests } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
+import { createVerifyRequests, readAnswer } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { answerText } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
@@ -315,7 +315,7 @@ export const claimNovelty = (raw: unknown) => {
     const search = statement ? { id: 'openalex-novelty' as const, method: 'GET' as const, url: `https://api.openalex.org/works?search=${encodeURIComponent(statement)}&filter=has_doi:true&per-page=25`, accept: 'application/json' as const, check: PROSE.quantumProcessingClaims_check1 } : null
     const answers = one.answers && typeof one.answers === 'object' ? one.answers as Record<string, unknown> : {}
     const text = answerText(answers)
-    const verified = doi !== '' && verify.length > 0 && verify.every((request) => { const body = text(request.url); return body.length > 0 && (!request.check.includes(LICENSE.author) || (body.includes(LICENSE.author) && body.includes(LICENSE.orcid))) })
+    const verified = doi !== '' && verify.length > 0 && verify.every((request) => { return readAnswer(request, text(request.url)).holds })
     const searched = search ? text(search.url) : ''
     let results: { doi?: string; title?: string; publication_year?: number; authorships?: { author?: { display_name?: string } }[] }[] = []
     if (searched) { try { results = (JSON.parse(searched) as { results?: typeof results }).results ?? [] } catch { results = [] } }
