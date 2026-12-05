@@ -325,8 +325,8 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-05T00:04:20.449Z |
-| hardware | 44af0a11-ee75-3aa8-ae43-f907bd1fc159 |
+| issued | 2026-12-05T01:35:34.083Z |
+| hardware | de140491-66a3-3137-a318-6ffd4250ebc9 |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 44af0a11-ee75-3aa8-ae43-f907bd1fc159 |
-| handle | `44af0a11` |
-| sha256 | e4fee0a997b549b4b57d7946747dd49beda3b14cf5b995d5ef7485c643c98845 |
+| uuid | de140491-66a3-3137-a318-6ffd4250ebc9 |
+| handle | `de140491` |
+| sha256 | eba8281e9c1a24ee78fc25621934514ccc2bf1fd7d17cc4737e1868e84197610 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-05T00:04:20.449Z |
+| issued | 2026-12-05T01:35:34.083Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 112544768 |
-| freeMemoryQubits | 13730461696 |
-| usedMemoryRegisters | 2034938880 |
-| usedMemoryQubits | 248262543360 |
-| memoryUtilisationPct | 94.76 |
-| processRssRegisters | 29202432 |
-| processRssQubits | 3562696704 |
+| freeMemoryRegisters | 226022400 |
+| freeMemoryQubits | 27574732800 |
+| usedMemoryRegisters | 1921461248 |
+| usedMemoryQubits | 234418272256 |
+| memoryUtilisationPct | 89.48 |
+| processRssRegisters | 29233152 |
+| processRssQubits | 3566444544 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 406666660 |
+| cpuUserMs | 424699030 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 103760860 |
-| cpuIdleMs | 643619220 |
+| cpuSysMs | 107429990 |
+| cpuIdleMs | 676557280 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 1800716288 |
-| load1 | 11.619140625 |
-| load5 | 14.25390625 |
-| load15 | 24.46435546875 |
-| uptimeS | 200895 |
+| freeMemoryBytes | 3616358400 |
+| load1 | 15.82421875 |
+| load5 | 15.4296875 |
+| load15 | 10.76513671875 |
+| uptimeS | 206369 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 765475553280 |
-| diskAvailableBytes | 765475553280 |
+| diskFreeBytes | 765388804096 |
+| diskAvailableBytes | 765388804096 |
 | diskBlockBytes | 4096 |
-| inodes | 7485828239 |
-| inodesFree | 7475347200 |
+| inodes | 7484986798 |
+| inodesFree | 7474500040 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 467238912 |
-| heapTotalBytes | 239140864 |
-| heapUsedBytes | 124458976 |
-| externalBytes | 13813033 |
-| arrayBuffersBytes | 7185493 |
-| processUserMicros | 10222286 |
-| processSystemMicros | 196582 |
-| maxRssKb | 456304 |
-| pageFaults | 29452 |
+| rssBytes | 467730432 |
+| heapTotalBytes | 239681536 |
+| heapUsedBytes | 128776256 |
+| externalBytes | 13688959 |
+| arrayBuffersBytes | 7061419 |
+| processUserMicros | 10326060 |
+| processSystemMicros | 183383 |
+| maxRssKb | 456784 |
+| pageFaults | 29602 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 6365 |
+| contextSwitches | 6317 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, d2495c29, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 8694 |
-| at | 2026-12-05T00:04:20.449Z |
+| buildMs | 8762 |
+| at | 2026-12-05T01:35:34.083Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 42.881 |
-| processCpuSeconds | 10.418868 |
-| processJoulesEstimate | 44.677 |
-| head | f5e6c4014 |
+| systemWatts | 33.572 |
+| processCpuSeconds | 10.509443 |
+| processJoulesEstimate | 35.282 |
+| head | 155702cb4 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -3128,11 +3128,11 @@ The author claims authorship of all 1704 theorems the kernel holds, across 75 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 16 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 31 are partial, each with what remains; 929 are open, by the door that serves them; and the precedence of 4 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 926 are open, by the door that serves them; and the precedence of 4 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
-| — | 12 | 0 | 58 |
+| — | 12 | 0 | 55 |
 | `algorithm` | 0 | 0 | 1 |
 | `apis` | 0 | 1 | 1 |
 | `audit` | 0 | 4 | 125 |
@@ -3157,7 +3157,7 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `sources` | 0 | 0 | 1 |
 | `statements` | 0 | 4 | 40 |
 | `stripe` | 0 | 1 | 3 |
-| `textbook` | 0 | 4 | 593 |
+| `textbook` | 1 | 5 | 593 |
 | `translate` | 0 | 2 | 20 |
 | `uuid` | 0 | 0 | 8 |
 | `verify` | 0 | 0 | 1 |
@@ -3180,9 +3180,10 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `receipt-calibration` | 2026-11-30: the readings come from the operating system's counters, which no accredited laboratory has calibrated; until one does, each measurement states its uncertainty from its resolution alone (ISO/IEC Guide 98-3) |
 | `receipt-attestation` | 2026-11-30: no accredited certification body has certified the product; ISO's open data gives ISO/IEC 17065:2012 no English scope, at stage 90.92 with its next edition under publication |
 | `fix-issues-via-pipeline` | blocked 2026-12-01: no tool, example or lead matches the statement, nor its reflections: the command the author gives the QPU does not yet route to the machine door (next, fix) that carries it out |
+| `openalex-zeta-zeros-1e13` | blocked: OpenAlex holds 0 work(s) whose title names the computation dated before the record's 2026-08-04, of 1 that name it (W7201862493 2026-08-07); sealed by the runner: ff14daf4-0071-6bc1-8ec2-e58d10f872eb sha256:3849d31b724e9575b1da98c8d4581ff2669757ea7dd356ba6d74929b1a9dc372 (textbook\_leads\_addressed) |
 
 <details>
-<summary>31 partial leads and what remains</summary>
+<summary>32 partial leads and what remains</summary>
 
 | partial | door | what remains |
 | --- | --- | --- |
@@ -3217,5 +3218,6 @@ What cannot be done yet, and why, in the order it is to be solved: 16 leads are 
 | `ml-kem-confidentiality` | `textbook` | textbook \{ theorem \} answers the kernel statements of Qpu.Verify.MlKem, which proves IND-CPA of the public-key encryption under ML-KEM (K-PKE) by reduction to Module-LWE, every game written out over the probability monad of Mathlib (PMF) and no hypothesis standing in for a game or a hop: ind\_cpa\_reduces\_to\_mlwe (for every adversary, its IND-CPA advantage over a coin flip is at most the Module-LWE advantage of the IND-CPA game run on the key sample plus that of the challenge-building distinguisher on the encryption problem whose matrix is the public key (A, t)), ind\_cpa\_of\_mlwe (Module-LWE hardness an explicit hypothesis, never an axiom) and ml\_kem\_768\_ind\_cpa\_reduces\_to\_mlwe (the FIPS 203 instance: k = 3, n = 256, q = 3329, the product of ZMod 3329\[X\]/(X^256 + 1), centred binomial noise with eta1 = eta2 = 2, the message bit encoded as 1665, the matrix uniform), all through the meaning gate; the earlier ind\_cca2\_reduces\_to\_mlwe, a triangle inequality over free games, is withdrawn; what remains for IND-CCA2: the Fujisaki-Okamoto transform with implicit rejection proved in the (quantum) random oracle model on top of this IND-CPA bound, the decryption failure bound, and the seed expansion of A modelled here as uniform |
 | `owner-lean-config-uuid` | `textbook` | the Lean-side commit of owner-work-integrated (2026-11-27) landed Config.lean, Meaning.lean (with the Meaning/Config theorems moved in), Verify/Uuid.lean, tools/Config.lean, tools/Catalogue.lean, tools/Theorems.lean (kernel deps per theorem) and AuthorClaims.lean: lake build and lake run index agree, theorems-index.ts, config-index.ts, wrangler.jsonc and every .tex are regenerated and the pre-commit gate held on the staged tree; open: the new Uuid and Iso theorems are not yet named in textbook-theorems.ts |
 | `owner-work-integrated` | `textbook` | step 1 landed as 980f9a471 on 2026-11-27; steps 2 and 3 (the SDK runtime, the studio and the .mdc rule) and the files of step 4 landed by owner-work-integrated-rest on 2026-11-28 in one commit passing the staged-tree gate; open: CITATION.cff generated by the receipt door (owner-citation-metadata) |
+| `openalex-kolyvagin-1988` | `textbook` | partial: OpenAlex resolves the citation to 1 work(s) (W2001247847): creator matches, venue Mathematics of the USSR-Izvestiya, year 1989 against the cited Kolyvagin 1988, Izvestiya; sealed by the runner: 8bb51d74-f1d6-7864-8c86-b73643d9faf5 sha256:f910d945a02b8f6d1f75132424a9825db247c862d602a99eac9d9f4870322d80 (textbook\_leads\_addressed) |
 
 </details>
