@@ -110,14 +110,12 @@ const sealAnswer = (cwd: string, q: { method: string; url: string; body?: unknow
 }
 
 const memoryOf = (cwd: string) => {
-  const root = join(cwd, 'src/quantum'), code = createHash('sha256')
-  for (const f of (readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.(ts|js|json)$/.test(f)).sort()) code.update(f).update(readFileSync(join(root, f)))
-  const base = join(cwd, '.qpu', 'memory'), dir = join(base, code.digest('hex'))
-  const read = (): Block[] => existsSync(dir) ? readdirSync(dir).flatMap((f) => readFileSync(join(dir, f), 'utf8').split('\n').flatMap((l) => { try { return l ? [JSON.parse(l) as Block] : [] } catch { return [] } })) : []
+  // .qpu/memory is a local-only cache (gitignored, never deployed), so a slow answer is addressed by its request and reused across commits instead of recomputed; no whole-tree digest invalidating it on any source change, and no sibling deletion. verify-by-address.
+  const base = join(cwd, '.qpu', 'memory'), dir = base
+  const read = (): Block[] => existsSync(dir) ? (readdirSync(dir) as string[]).filter((f) => f.endsWith('.ndjson')).flatMap((f) => readFileSync(join(dir, f), 'utf8').split('\n').flatMap((l) => { try { return l ? [JSON.parse(l) as Block] : [] } catch { return [] } })) : []
   const write = (blocks: readonly Block[]) => {
     const lines = blocks.flatMap((b) => { try { return [JSON.stringify(b)] } catch { return [] } })
     if (!lines.length) return
-    if (existsSync(base)) for (const old of readdirSync(base)) if (join(base, old) !== dir) rmSync(join(base, old), { recursive: true, force: true })
     mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${process.pid}.ndjson`), lines.join('\n'))
   }
   return { read, write }

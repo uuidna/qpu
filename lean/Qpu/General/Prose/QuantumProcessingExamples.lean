@@ -558,4 +558,5 @@ def quantumProcessingExamples_ibmBell : String := "IBM's Bell pair, h then cx fr
 def quantumProcessingExamples_quantinuumBell : String := "Quantinuum's Bell pair, h then cx from hqslib1.inc, expanded to U1q, Rz and ZZ and read onto the core, gives two amplitudes of 1/√2 in size (ComputerBridge.axis_exact)."
 def quantumProcessingExamples_ionqBell : String := "IonQ's Bell pair in its API JSON, h then x controlled by the first qubit, gives two amplitudes of 1/√2 (ComputerBridge.zz_exact)."
 def quantumProcessingExamples_rigettiBell : String := "Rigetti's Bell pair in Quil, H 0 then CNOT 0 1, gives two amplitudes of 1/√2 (ComputerBridge.zz_exact)."
+def quantumProcessingExamples_showsRsaKeys : String := "RSA cases computed from parameters as UUID programs: each requested size mints one trapdoor key from the relation textbook_impossible_trapdoor and is factored by its witness on the register, beside the NSA guidance to move key agreement to ML-KEM (FIPS 203) and signatures to ML-DSA (FIPS 204) that this unit computes at its pqc door."
 end Prose

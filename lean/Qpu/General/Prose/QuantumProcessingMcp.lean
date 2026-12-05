@@ -529,4 +529,5 @@ def quantumProcessingMcp_ionqQisGate : String := "gate ⟦0⟧ is not one of Ion
 def quantumProcessingMcp_ionqControls : String := "gate ⟦0⟧ with ⟦1⟧ control(s) is not computed here (ComputerBridge.zz_exact)"
 def quantumProcessingMcp_quilGate : String := "gate ⟦0⟧ is not one of the Quil standard gates computed here (ComputerBridge.zz_exact)"
 def quantumProcessingMcp_cirqNotCircuit : String := "⟦0⟧ is not a circuit as cirq.to_json writes one (textbook_cirq_exports)"
+def quantumProcessingMcp_descriptionRsa : String := "rsa returns the RSA cases as UUID programs: true gives the 1000-bit integer case; { sizes, seed } mints one trapdoor key per size from the relation textbook_impossible_trapdoor (any size, like a product variant) and factors each by its witness, beside the NSA post-quantum guidance to move key agreement to ML-KEM (FIPS 203) and signatures to ML-DSA (FIPS 204)."
 end Prose
