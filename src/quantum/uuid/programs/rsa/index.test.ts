@@ -41,6 +41,24 @@ test('every RSA case is one uuid program and factors the primes it was created w
     assert.equal(row.factors.join(), row.primes.join())
     assert.equal(BigInt(row.factors[0]!) * BigInt(row.factors[1]!), BigInt(row.integer))
   }
+  assert.deepEqual(programs.keys, [])
+  const sized = rsaPrograms({ sizes: [256, 512, 256] })
+  assert.deepEqual(sized.keys, ['key-256', 'key-512'])
+  const find = (id: string) => sized.rows.find((row) => row.id === id)!
+  for (const [id, bits] of [['key-256', 256], ['key-512', 512]] as const) {
+    const row = find(id)
+    assert.equal(row.kind, 'key')
+    assert.equal(row.bits, bits)
+    assert.equal(row.verified, true)
+    assert.equal(row.holds, true)
+    assert.equal(row.via, 'witness')
+    assert.equal(BigInt(row.factors[0]!) * BigInt(row.factors[1]!), BigInt(row.integer))
+  }
+  assert.equal(programs.postQuantum.standards.keyAgreement, 'ML-KEM (FIPS 203)')
+  assert.equal(programs.postQuantum.standards.signatures, 'ML-DSA (FIPS 204)')
+  assert.equal(programs.postQuantum.standards.door, 'pqc')
+  assert.ok(/tenable\.com/.test(programs.postQuantum.source))
+  assert.ok(programs.postQuantum.advised.length > 0 && programs.postQuantum.cirg.length > 0)
   assert.equal(/[0-9a-f]{8}-[0-9a-f]{4}-/.test(programs.says), false)
 })
 
