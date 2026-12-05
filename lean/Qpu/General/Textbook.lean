@@ -2144,6 +2144,14 @@ theorem textbook_witness_move_computed (k : ℕ) (h : 1 ≤ k) : (2 * k - 2 * (k
 example := @textbook_witness_move_computed
 /-- textbook_witness_move_computed reflected by its shape (examples: verify-witness-move, verify-witness-move-110) -/
 @[reflection] theorem textbook_witness_move_computed_reflected (k : ℕ) (h : 1 ≤ k) : ((1) = ((2 * k - 2 * (k - 1)) / 2)) ∧ ((1) = ((2 * (k + 1) - 2 * k) / 2)) ∧ ((0) = ((2 * (k + 1) - 2 * k) / 2 - (2 * k - 2 * (k - 1)) / 2)) := ⟨Eq.symm (textbook_witness_move_computed k h).1, Eq.symm (textbook_witness_move_computed k h).2.1, Eq.symm (textbook_witness_move_computed k h).2.2⟩
+/-- a working algorithm knows its next superposition, so the pair (referrer, next) plots the direction: in a group of addresses (a UUID's 32 nibbles in ℤ/16) the direction next − referrer is the one step that carries the referrer to the next superposition, the step back is its negation, the steps of a trace add up to the step from its first referrer to its last state, and a state that returns to its referrer has no direction (from nibble 3 to nibble 5 is +2, and back is −2 = 14). From Mathlib's `add_sub_cancel`, `neg_sub`, `sub_add_sub_cancel'` and `sub_self` (examples: algorithm-superposition-direction, circuit-superposition-direction, echo-superposition-direction, verify-witness-direction) -/
+theorem textbook_superposition_direction {G : Type} [AddCommGroup G] (r n m : G) :
+    r + (n - r) = n ∧ r - n = -(n - r) ∧ (n - r) + (m - n) = m - r ∧ r - r = 0 :=
+  ⟨add_sub_cancel r n, (neg_sub n r).symm, sub_add_sub_cancel' n r m, sub_self r⟩
+example := @textbook_superposition_direction
+example : (3 : ZMod 16) + (5 - 3) = 5 ∧ (3 : ZMod 16) - 5 = 14 ∧ ((5 : ZMod 16) - 3) + (14 - 5) = 14 - 3 ∧ (3 : ZMod 16) - 3 = 0 := by decide
+/-- textbook_superposition_direction reflected by its shape (examples: algorithm-superposition-direction, circuit-superposition-direction, echo-superposition-direction, verify-witness-direction) -/
+@[reflection] theorem textbook_superposition_direction_reflected {G : Type} [AddCommGroup G] (r n m : G) : ((n) = (r + (n - r))) ∧ ((-(n - r)) = (r - n)) ∧ ((m - r) = ((n - r) + (m - n))) ∧ ((0) = (r - r)) := ⟨Eq.symm (textbook_superposition_direction r n m).1, Eq.symm (textbook_superposition_direction r n m).2.1, Eq.symm (textbook_superposition_direction r n m).2.2.1, Eq.symm (textbook_superposition_direction r n m).2.2.2⟩
 /-- with a real majority, more than half of the copies agreeing, the copies that disagree are fewer than the agreeing ones: A ⊆ s and |s| < 2|A| give |s \ A| < |A|. From Mathlib's `Finset.card_sdiff_of_subset` (examples: e2e-corrected-by-majority) -/
 theorem textbook_correction_by_majority {α : Type*} [DecidableEq α] (s A : Finset α) (hA : A ⊆ s)
     (h : s.card < 2 * A.card) : (s \ A).card < A.card := by

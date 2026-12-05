@@ -10,6 +10,8 @@ A superposition of the schema records every enum combination and does not write 
 
 Each result has `summary` and a table (`header`, `rows`).
 
+Each result that names an algorithm also carries its next superposition and the direction to it (textbook\_superposition\_direction). `superposition` is the concrete state where the algorithm names one: for Shor, the second register after order-finding, a^x mod N over x below the order r with amplitude 1/√r each (1, 7, 4 and 13 at 1/2 for N = 15 and a = 7); for Grover, one iteration from the uniform superposition, the marked amplitude sin 3θ and every other cos 3θ / √(2^n − 1) with sin θ = 2^(−n/2). `next_superposition` is that state's UUID, or the UUID of the whole answer where no state is named. `referrer` is the UUID passed in, a text addressed as one, or by default the ground state \|0⟩. `direction` is next − referrer nibble by nibble in ℤ/16, so a referrer passed in changes the answer and `referrer` plus `direction` is `next_superposition`.
+
 | Name | Arguments that change it | What the call returns |
 |---|---|---|
 | `qft` | `qubits`, `input` | The Fourier transform of \|x⟩. Below 16 qubits, one amplitude and probability per basis state. |

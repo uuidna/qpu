@@ -897,6 +897,7 @@ export const GAPS = [
   {"key":"textbook_stream_filter","module":"Qpu.General.Textbook","parts":[{"library":["Nat.sub_sub_self"],"statement":"n - (n - f) = f"}]},
   {"key":"textbook_stream_no_silence","module":"Qpu.General.Textbook","parts":[{"library":["Nat.le_trans"],"statement":"gap ≤ 1000"}]},
   {"key":"textbook_stream_no_silence_contrapositive","module":"Qpu.General.Textbook","parts":[{"decided":"omega","statement":"¬(gap ≤ beat ∧ beat ≤ 1000)"}]},
+  {"key":"textbook_superposition_direction","module":"Qpu.General.Textbook","parts":[{"library":["add_sub_cancel"],"statement":"r + (n - r) = n"},{"library":["neg_sub"],"statement":"r - n = -(n - r)"},{"library":["sub_eq_sub_add_sub"],"statement":"n - r + (m - n) = m - r"},{"library":["sub_self"],"statement":"r - r = 0"}]},
   {"key":"textbook_surface_distance_ladder","module":"Qpu.General.Textbook","parts":[{"statement":"c₁ = c₂","undecided":true}]},
   {"key":"textbook_sycamore_couplers","module":"Qpu.General.Textbook","parts":[{"statement":"2 * G.edgeFinset.card ≤ Fintype.card V * 4","undecided":true}]},
   {"key":"textbook_teamwork_navigation","module":"Qpu.General.Textbook","parts":[{"statement":"Fintype.card (Option (Fin n × Bool)) = n * 2 + 1","undecided":true}]},
