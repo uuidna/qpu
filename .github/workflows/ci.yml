@@ -1,0 +1,241 @@
+name: ci
+# Every pre-land gate in one workflow, consolidated from the former alpine, lean-verify, site and test workflows so
+# land dispatches, and release reads, one run instead of four. Each gate keeps its own job id, runner, timeout and
+# concurrency — branch protection still requires gates, prover, lake-build, build and test — so a running job shows
+# which gate it is in and how long each took.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  # from alpine: every gate in qpu's one environment, the image alpine/Dockerfile builds (Lean from source on musl,
+  # Node 26, pnpm), so a branch is verified whatever the pushing session could run. One build per branch and event: a
+  # newer head waits for the running one, which finishes and fills the layer cache, instead of cancelling it.
+  gates:
+    concurrency:
+      group: ci-gates-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: alpine/Dockerfile
+          target: runtime
+          tags: qpu-alpine:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # the musl-built packages (Mathlib's cache tool and its unpacked modules) and the tree's own compiled modules
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/packages
+          key: alpine-lake-packages-${{ hashFiles('lake-manifest.json', 'lean-toolchain', 'alpine/Dockerfile') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: alpine-lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'alpine/Dockerfile') }}-${{ hashFiles('lakefile.lean', 'lean/**/*.lean') }}
+          restore-keys: |
+            alpine-lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'alpine/Dockerfile') }}-
+      # a gate past its time fails with its log, which a running job never shows
+      - name: dependencies
+        timeout-minutes: 10
+        run: docker run --rm -v "$PWD:/qpu" -w /qpu qpu-alpine:ci pnpm install --frozen-lockfile
+      - name: Mathlib's build cache
+        timeout-minutes: 20
+        run: docker run --rm -v "$PWD:/qpu" -w /qpu qpu-alpine:ci lake exe cache get
+      - name: the Lean kernel checks the tree
+        timeout-minutes: 90
+        run: docker run --rm -v "$PWD:/qpu" -w /qpu qpu-alpine:ci lake build
+      - name: typecheck
+        timeout-minutes: 15
+        run: docker run --rm -v "$PWD:/qpu" -w /qpu qpu-alpine:ci pnpm run typecheck
+      - name: tests
+        timeout-minutes: 20
+        run: docker run --rm -v "$PWD:/qpu" -w /qpu qpu-alpine:ci pnpm test
+      # the container wrote as root: the cache steps that follow read the build as the runner
+      - name: hand the build back to the runner
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .lake
+  # from alpine: the image the Worker's Lean container runs, built the way the deploy builds it, so a branch whose
+  # prover image does not build is red here before it lands, not after an hour of the deploy.
+  prover:
+    concurrency:
+      group: ci-prover-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: alpine/Dockerfile
+          target: prover
+          cache-from: type=gha
+  # from lean-verify: Lake verifies the build, the claim manifest, the files rendered from Lean, and the draft
+  # applications. The meaning gate compares its list with the parent commit's, so the checkout is two commits deep.
+  lake-build:
+    concurrency:
+      group: ci-lake-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 2
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache elan toolchains
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: elan-${{ hashFiles('lean-toolchain') }}
+      - name: Cache Lake packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/packages
+          key: lake-packages-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
+      - name: Fetch the Mathlib build cache
+        run: lake exe cache get
+      # the tree's own compiled modules: Lake rebuilds only the modules whose sources changed since the cached build
+      - name: Cache the tree's Lean build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.lean', 'lean/**/*.lean') }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      # lake run verify ends in scripts/leanDerived.ts, which imports the tree, and the tree imports its dependencies
+      - run: pnpm install --frozen-lockfile
+      - name: Lake verifies everything
+        # the build, the claim manifest, the files rendered from Lean, and the draft applications
+        run: lake run verify
+        env:
+          # the list of standing meaning violations only shrinks against the parent: main for a pull request's merge
+          MEANING_BASE: HEAD^1
+  # from site: the VitePress site built without Payload, its database or any secret, so the pages and the MCP
+  # catalogue stay available when Payload fails. The whole history is fetched for lastUpdated and the sitemap's lastmod.
+  build:
+    concurrency:
+      group: ci-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan/toolchains
+          key: elan-${{ hashFiles('lean-toolchain') }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/packages
+          key: lake-packages-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
+      - run: lake exe cache get
+      # the tree's own compiled modules, shared with lake-build: only changed modules are rebuilt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.lean', 'lean/**/*.lean') }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: No sentence is typed in TypeScript
+        run: lake run prose
+      - name: Seeds and Lean write the pages, VitePress builds them
+        run: lake run site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: docs/.vitepress/dist
+  # from test: the quantum tree's tests, which read the files rendered from Lean, and the end-to-end decode served on
+  # the runner's own port
+  test:
+    concurrency:
+      group: ci-test-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test "src/quantum/**/*_test.ts" "src/quantum/**/*.test.ts"
+      # the end-to-end decode every pull request runs, not only the machine that pushed: the runner serves the Worker on the port itself
+      - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step e2e '{"hosts":["http://localhost:3000/api/mcp"]}'
+  # from test: SLH-DSA's 120 keyGen and 624 sigGen cases of NIST's ACVP files in their own lane, then the classical
+  # adapter's agreement with @noble
+  slh:
+    concurrency:
+      group: ci-slh-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:slh
+      # the classical adapter: every scheme qpu computes against @noble, an independent implementation under its own licence
+      - run: node --test adapters/classical/index.test.ts
+  # from test: SHA-384 and SHA-512's eight ACVP large-data cases, 1 to 8 GiB each, streamed through the native hash
+  ldt:
+    concurrency:
+      group: ci-ldt-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:ldt

@@ -77,4 +77,4 @@ jobs:
           git commit -m "Seal the research the pipeline ran" -m "OpenAlex answered the searches and lookups this run owed; each final answer is sealed under the hexbit address of its request in the claims, verified and lead indexes, so none is asked again."
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Seal the research the pipeline ran" --body "Opened by the research workflow (run ${GITHUB_RUN_ID}). Its gates were dispatched on this branch; land merges it when they pass."
-          for gate in test.yml lean-verify.yml site.yml alpine.yml; do gh workflow run "$gate" --ref "$branch"; done
+          gh workflow run ci.yml --ref "$branch"

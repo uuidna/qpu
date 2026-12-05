@@ -1,6 +1,6 @@
 # Land a pull request once its checks are green, then deploy: no hand merges it and no hand starts the deploy.
-# It runs when lean-verify, site or alpine finishes on a pull request of this repository (never a fork; alpine builds a
-# pull request's branch on push, so its push runs count), reads every check and every workflow run on that head, and
+# It runs when ci finishes on a pull request of this repository (never a fork; ci builds a pull request's branch on
+# push, so its push runs count), reads every check and every workflow run on that head, and
 # merges only when all of them have passed: a run still queued has no check yet, so the runs are read too. A merge made
 # here is pushed by this workflow's token, which starts no push workflows, so the four gate workflows (alpine,
 # lean-verify, site, test) and the deploy are each dispatched here against the new main head: the head is checked
@@ -8,7 +8,7 @@
 name: land
 on:
   workflow_run:
-    workflows: [lean-verify, site, alpine, test]
+    workflows: [ci]
     types: [completed]
 permissions:
   contents: write
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   land:
     if: >-
-      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.name == 'alpine')) &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.name == 'ci')) &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
@@ -51,6 +51,6 @@ jobs:
         if: steps.pr.outputs.number != '' && steps.green.outputs.pending == '0'
         run: |
           gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch --match-head-commit "$HEAD_SHA"
-          for workflow in alpine lean-verify site test deploy; do
+          for workflow in ci deploy; do
             gh workflow run "$workflow.yml" --ref main
           done

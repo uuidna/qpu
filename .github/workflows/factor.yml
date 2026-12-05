@@ -83,4 +83,4 @@ jobs:
           git push origin "$BRANCH"
           for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("factor/chain-")) | .number'); do gh pr close "$n" --delete-branch; done
           gh pr create --base main --head "$BRANCH" --title 'Carry the 1000-bit factoring search on' --body 'The search chain advanced from the state main held (textbook_search_resumes).'
-          for w in alpine test lean-verify site; do gh workflow run "$w.yml" --ref "$BRANCH"; done
+          gh workflow run ci.yml --ref "$BRANCH"
