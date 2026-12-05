@@ -37,7 +37,7 @@ import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
-import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
+import { ML_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 
 /** The theorems the one passable way rests on, and what the literature and the hosts say of them: each one's claim as the sealed OpenAlex search
@@ -243,9 +243,10 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
     says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }
-/** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept
- *  by the author outside the tree, so a signature that verifies under it was made by whoever holds that seed. */
-export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: 'ML-DSA-44'; fips: 204; key: string }
+/** The key every receipt is signed with: ML-DSA (FIPS 204, ML-DSA-44 until its holder rotates it to CNSA 2.0's ML-DSA-87), its public half
+ *  pinned in the registry, the seed of its secret half kept by the author outside the tree, so a signature that verifies under it was made by
+ *  whoever holds that seed. Every set is computed by qpu's own ML-DSA. */
+export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: keyof typeof ML_DSA; fips: 204; key: string }
 /** The device readings a receipt records as its measurements, each with the resolution it is shown to. */
 const RECEIPT_READINGS = TABLES.RECEIPT_READINGS as readonly { fact: string; quantity: string; unit: string; resolution: number; method: string }[]
 /** The elements a third party answers for, each owed by the lead the docket holds for it while no receipt can carry it. */
@@ -261,16 +262,17 @@ export const receiptMessage = (r: Receipt): string => `${String(field(r, 'uuid')
 /** A receipt signed with the seed, deterministically (no extra entropy), so the same seed signs the same receipt alike on every machine;
  *  a seed whose public key is not the signer's is refused, never used. */
 export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
-  const k = ml_dsa44.keygen(fromHex(seed))
+  const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
   if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
   const message = receiptMessage(r)
-  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(ml_dsa44.sign(new TextEncoder().encode(message), k.secretKey, { extraEntropy: false })) }
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(new TextEncoder().encode(message), k.secretKey, { deterministic: true })) }
 }
-/** Whether a receipt's signature is the signer's over this receipt's identifier and digest. */
+/** Whether a receipt's signature is the signer's over this receipt's identifier and digest, verified by the ML-DSA set the receipt names, so
+ *  receipts signed before and after a rotation of the signer each verify under their own key. */
 export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
   const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
-  if (!isObj(s) || s.algorithm !== RECEIPT_SIGNER.algorithm || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
-  try { return ml_dsa44.verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer)) } catch { return false }
+  if (!isObj(s) || typeof s.algorithm !== 'string' || !Object.hasOwn(ML_DSA, s.algorithm) || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
+  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer))
 }
 /** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
  *  (Iso.gum_rectangular), to four significant digits. */

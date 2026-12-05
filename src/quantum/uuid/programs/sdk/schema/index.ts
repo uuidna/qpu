@@ -20,7 +20,7 @@ export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
 export const PAYLOAD_UI_POSSIBILITIES = ["graphics.Logo","graphics.Icon","header","Nav","beforeNavLinks","afterNavLinks","actions","views.dashboard","beforeDashboard","afterDashboard","views.account","views.livePreview","listView","beforeListTable","afterListTable","listSearchableFields","defaultColumns","bulkActions","queryBuilder","pagination","editView","DocumentHeader","DocumentTabs","DocumentSidebar","versionsDiff","draftsAutosave","apiInspector","tabs","blocks","collapsible","row","group","array","relationship","join","richText","code","json","ui","DocumentDrawer","ListDrawer","CommandPalette","Toast","livePreviewBreakpoints","multiTenant","localization","themeSwitcher"] as const
 export type PayloadUiPossibility = (typeof PAYLOAD_UI_POSSIBILITIES)[number]
 /** NIST FIPS 203, 204, 205 and X-Wing post-quantum cryptography algorithms, from Config.pqcAlgorithms. */
-export const PQC_ALGORITHMS = ["X-Wing","ML-KEM-512","ML-KEM-768","ML-KEM-1024","ML-DSA-44","ML-DSA-65","ML-DSA-87","SLH-DSA-SHA2-128s","SLH-DSA-SHA2-128f","SLH-DSA-SHA2-192s","SLH-DSA-SHA2-256s"] as const
+export const PQC_ALGORITHMS = ["X-Wing","ML-KEM-512","ML-KEM-768","ML-KEM-1024","ML-DSA-44","ML-DSA-65","ML-DSA-87","SLH-DSA-SHA2-128s","SLH-DSA-SHA2-128f","SLH-DSA-SHA2-192s","SLH-DSA-SHA2-256s","SLH-DSA-SHA2-192f","SLH-DSA-SHA2-256f","SLH-DSA-SHAKE-128s","SLH-DSA-SHAKE-128f","SLH-DSA-SHAKE-192s","SLH-DSA-SHAKE-192f","SLH-DSA-SHAKE-256s","SLH-DSA-SHAKE-256f"] as const
 export type PqcAlgorithm = (typeof PQC_ALGORITHMS)[number]
 /** The Payload REST prefix served by Cloudflare and emitted for VitePress static assets. */
 export const SDK_API_PREFIX = '/api' as const
