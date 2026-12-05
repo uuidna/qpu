@@ -12,6 +12,7 @@ import {
   catalogProduct,
   catalogSeeds,
   catalogSummary,
+  isoUseCases,
   recognisePayload,
   seedCatalog,
   type CatalogDoc,
@@ -23,20 +24,23 @@ import { THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
 import { THOUSAND_WALK } from '../../../../../../../../6/6/3/7/3/f/6/6/index.ts'
 import { evaluateKernel, kernelBindingFor, kernelStatement } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { ISO_CLAUSES, ISO_DIMENSIONS, ISO_USE_CASES, ISO_VOCABULARY } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { TOOLBOXES } from '../../../../../../../8/5/9/0/2/0/f/index.ts'
 
 const sealed = (d: CatalogDoc) => d.id === uuid(`${d.collection};${canonicalText(d.data)}`)
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every theorem is a product, every worked example from each of fourteen witnesses and every kernel entanglement is a variant usable as a client MCP tool. */
 test('every theorem is a product, every worked example from each of fourteen witnesses and every kernel entanglement is a variant usable as a client MCP tool', () => {
   const s = catalogSummary(EXAMPLES)
-  assert.deepEqual([s.products, s.witnesses, s.walked, s.collections.variantTypes, s.funding.price], [THEOREMS.length, 14, true, 4, 0])
-  assert.deepEqual([...CATALOG_VARIANT_TYPES], ['example', 'witness', 'entanglement', 'duality'])
+  assert.deepEqual([s.products, s.witnesses, s.walked, s.collections.variantTypes, s.funding.price], [THEOREMS.length, 14, true, 5, 0])
+  assert.deepEqual([...CATALOG_VARIANT_TYPES], ['example', 'witness', 'entanglement', 'duality', 'useCase'])
   assert.equal(s.claimed + s.unclaimed.products, s.products)
   assert.equal(s.discovered, `${Math.floor((s.claimed * 100) / s.products)}%`)
   assert.equal(s.unclaimed.modules.reduce((n, m) => n + m.products, 0), s.unclaimed.products)
   assert.equal(s.witnessVariants % s.witnesses, 0)
   assert.equal(s.dualityVariants, s.products * 2)
-  assert.equal(s.variants, s.witnessVariants + s.entanglements + s.dualityVariants)
+  assert.equal(s.useCaseVariants, ISO_USE_CASES.length)
+  assert.equal(s.variants, s.witnessVariants + s.entanglements + s.dualityVariants + s.useCaseVariants)
   assert.equal(s.mcpTools, s.variants)
   assert.ok(s.entanglements > 0)
   assert.ok(s.entangledProducts > 0)
@@ -44,6 +48,34 @@ test('every theorem is a product, every worked example from each of fourteen wit
   for (const f of THOUSAND_WALK.formulas) assert.equal(catalogProduct(EXAMPLES, f.binding!).examples.some((e) => e.example === `clay-walk-${f.name.toLowerCase()}`), true, f.name)
   // the door answers the same count
   assert.deepEqual(call('imagine', { catalog: true }).result!.structuredContent.receipt, s.receipt)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every use case a standard defines is a variant of the product of its theorem, called through its door as a worked example or the verify door calls it. */
+test('every use case a standard defines is a variant of the product of its theorem, called through its door as a worked example or the verify door calls it', () => {
+  const cases = isoUseCases(EXAMPLES), doors = new Set(TOOLBOXES.flatMap((b) => b.tools.map((t) => t.name)))
+  assert.equal(cases.length, ISO_USE_CASES.length)
+  // every application ISO/IEC 4879:2024 defines (3.5 applications, 3.6 communication and sensing) is a use case of it
+  const applications = ISO_CLAUSES.filter((c) => /^3\.[56]\./.test(c.clause)).map((c) => c.name)
+  assert.deepEqual(cases.filter((u) => u.standard === ISO_VOCABULARY).map((u) => u.name), applications)
+  for (const u of cases) {
+    assert.ok((ISO_DIMENSIONS as readonly string[]).includes(u.standard), `${u.name}: ${u.standard} is in the register`)
+    assert.ok(doors.has(u.door), `${u.name}: the door ${u.door} is a tool`)
+    // the door is called as a worked example of the same theorem calls it, or as verify looks the theorem up
+    const example = EXAMPLES.find((e) => e.tool === u.door && canonicalText(e.arguments) === canonicalText(u.arguments))
+    assert.ok(example ? example.theorem === u.theorem : u.door === 'verify' && u.arguments.theorem === u.theorem, `${u.name}: ${u.door} ${canonicalText(u.arguments)} witnesses ${u.theorem}`)
+    // a variant of the product of its theorem, its option the standard, its client tool the door
+    const p = catalogProduct(EXAMPLES, u.theorem)
+    const v = p.useCaseVariants.find((x) => x.id === u.variant)
+    assert.ok(v, `${u.name}: a variant of ${u.theorem}`)
+    assert.equal(sealed(v), true)
+    assert.deepEqual([v.data.kind, v.data.product, v.data.standard, v.data.useCase, v.data.tool], ['useCase', p.product.id, u.standard, u.name, u.door])
+    assert.deepEqual(v.data.mcpTool.call.params, { name: u.door, arguments: u.arguments })
+    assert.equal(p.useCases.find((x) => x.variant.id === v.id)!.option.data.value, u.standard)
+  }
+  // the seeds a site creates carry every use case
+  const seeded: string[] = []
+  for (let page = 1; ; page++) { const got = catalogSeeds(EXAMPLES, 'variants', page, 5000); seeded.push(...got.docs.filter((d) => (d as { kind?: string }).kind === 'useCase').map((d) => d.id)); if (!got.hasNextPage) break }
+  assert.deepEqual(seeded.sort(), cases.map((u) => u.variant).sort())
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every document is a receipt whose id is the address of its collection and content, and a document names only documents of the collections before its own. */

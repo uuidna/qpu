@@ -4,7 +4,7 @@
 
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { programReceipts } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
-import { runClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
+import { runClaims, runReferences } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
 import { kernelBindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
@@ -264,6 +264,11 @@ export const kernelBindingsIndex = () => {
 const addLeads = (add: readonly LeadRow[]) => {
   const known = new Set(LEAD_ROWS.map((l) => l.id)), fresh = add.filter((l) => typeof l.id === 'string' && typeof l.statement === 'string' && typeof l.status === 'string' && !known.has(l.id) && known.add(l.id))
   return { ...leadsIndex([...LEAD_ROWS, ...fresh]), added: fresh.map((l) => String(l.id)), kept: add.length - fresh.length }
+}
+/** Leads decided by a verdict, each replacing its own row in the record this build holds; every other lead is kept as it is. */
+const decideLeads = (decided: readonly LeadRow[]) => {
+  const by = new Map(decided.map((l) => [l.id, l]))
+  return { ...leadsIndex(LEAD_ROWS.map((l) => by.get(l.id) ?? l)), decided: decided.map((l) => String(l.id)) }
 }
 /** Lead records Payload holds → leads-index.ts. Formerly node scripts/mcp.ts leads-sync (the write-back half). */
 export const leadsIndex = (rows: readonly LeadRow[]) => {
@@ -650,6 +655,7 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   moduleTex?: { lean?: Record<string, string> }
   disclosure?: { lean?: Record<string, string> }
   claims?: boolean | { refresh?: boolean }
+  references?: boolean
   kernelBindings?: boolean
   factorChain?: boolean
   // what the runner hands back to a door that answered with requests: the answers, and which attempt this is
@@ -687,6 +693,8 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])
   // the claims index, and the leads it found deposited into the lead record beside it (a lead already recorded is kept as it is)
   if (args.claims) { const r = runClaims(args.answers, args.attempt ?? 0, typeof args.claims === 'object' && args.claims.refresh === true); const found = (r as { leads?: readonly LeadRow[] }).leads; return Array.isArray(found) ? { ...r, leads: found.length, files: [addLeads(found)] } : r }
+  // the references the author's records lean on, verified against OpenAlex: each lead decided from its sealed answers, in its own row
+  if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0), decided = (r as { decided?: readonly LeadRow[] }).decided; return Array.isArray(decided) ? { ...r, decided: decided.length, files: [decideLeads(decided)] } : r }
   if (args.kernelBindings === true) return kernelBindingsIndex()
   if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
   if (args.theoremsIndex && typeof args.theoremsIndex === 'object') return theoremsIndex()
@@ -699,7 +707,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   }
   return {
     phase: 'scripts-plan' as const,
-    doors: ['catalog', 'clay', 'leadsIndex', 'tablesIndex', 'textbookLean', 'blueprint', 'theoremsIndex', 'skills', 'status', 'factors', 'claims'] as const,
+    doors: ['catalog', 'clay', 'leadsIndex', 'tablesIndex', 'textbookLean', 'blueprint', 'theoremsIndex', 'skills', 'status', 'factors', 'claims', 'references'] as const,
     invoke: SCRIPT_INVOKE,
     says: PROSE.quantumProcessingScriptDoors_says38,
   }

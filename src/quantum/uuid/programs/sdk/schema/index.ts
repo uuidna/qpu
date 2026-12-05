@@ -3,7 +3,7 @@
 export const CATALOG_COLLECTIONS = ["variantTypes","variantOptions","products","variants"] as const
 export type CatalogCollection = (typeof CATALOG_COLLECTIONS)[number]
 /** The variant types every theorem product carries, from Config.catalogVariantTypes. */
-export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality"] as const
+export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
 export type CatalogVariantType = (typeof CATALOG_VARIANT_TYPES)[number]
 /** Lean prover duality poles on every theorem product, from Config.proverDualities. */
 export const PROVER_DUALITIES = ["primal","dual"] as const
@@ -60,12 +60,12 @@ export type PayloadPaginated<D extends Record<string, unknown> = Record<string, 
   prevPage: number | null
   nextPage: number | null
 }
-/** A product or entanglement variant packaged as an executable client MCP tool. */
+/** A product, entanglement or use-case variant packaged as an executable client MCP tool. */
 export type McpClientTool = {
   name: string
   title: string
   description: string
-  kind: 'witness' | 'entanglement' | 'duality'
+  kind: 'witness' | 'entanglement' | 'duality' | 'useCase'
   variantId?: string
   productId: string
   theorem: string
@@ -74,6 +74,8 @@ export type McpClientTool = {
   direction?: 'uses' | 'usedBy'
   duality?: ProverDuality
   proverVerdict?: 'accept' | 'reject'
+  standard?: string
+  useCase?: string
   inputSchema: Record<string, unknown>
   annotations: { title: string; readOnlyHint: true; idempotentHint: true; openWorldHint: false }
   call: { method: 'tools/call'; params: { name: string; arguments: Record<string, unknown> } }
@@ -94,7 +96,7 @@ export type ProductData = {
 }
 export type VariantData = {
   title: string
-  kind: 'witness' | 'entanglement' | 'duality'
+  kind: 'witness' | 'entanglement' | 'duality' | 'useCase'
   product: string
   options: string[]
   _status: PayloadStatus
@@ -108,6 +110,8 @@ export type VariantData = {
   duality?: ProverDuality
   proverVerdict?: 'accept' | 'reject'
   proverCode?: string
+  standard?: string
+  useCase?: string
   mcpTool: McpClientTool
 }
 export type ComputationData = {
