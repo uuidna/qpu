@@ -75,6 +75,79 @@ test('echo returns probability 1 without a perturbation, and less than 1 when a 
   assert.ok('result' in perturbed && (perturbed.result as { structuredContent: { probability: number } }).structuredContent.probability < 1 - 1e-6)
 })
 
+// a UUID moved by a direction, nibble by nibble in ℤ/16: referrer + direction is the next superposition (textbook_superposition_direction)
+const moved = (from: string, direction: string) => { const a = from.replace(/-/g, ''), b = [...a].map((c, i) => ((parseInt(c, 16) + parseInt(direction[i]!, 16)) % 16).toString(16)).join(''); return `${b.slice(0, 8)}-${b.slice(8, 12)}-${b.slice(12, 16)}-${b.slice(16, 20)}-${b.slice(20)}` }
+const added = (directions: readonly string[]) => [...directions[0]!].map((_, i) => (directions.reduce((n, d) => n + parseInt(d[i]!, 16), 0) % 16).toString(16)).join('')
+type Step = { referrer: string; next_superposition: string; direction: string; superpositions?: { next_superposition: string; direction: string; at?: string }[] }
+const structured = <T>(r: Reply) => { assert.ok('result' in r, JSON.stringify(r)); return (r.result as { structuredContent: T }).structuredContent }
+const REFERRER = '07f88f07-b4ba-1038-a90e-f92bc70c6282'
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: algorithm binds the referrer: Shor and Grover answer a concrete next superposition, a UUID for it and the direction from the referrer. */
+test('algorithm binds the referrer: Shor and Grover answer a concrete next superposition, a UUID for it and the direction from the referrer', () => {
+  type Shor = Step & { superposition: { support: string[]; amplitude: number } }
+  const plain = structured<Shor>(call('algorithm', { name: 'shor', N: 15, a: 7 }))
+  const referred = structured<Shor>(call('algorithm', { name: 'shor', N: 15, a: 7, referrer: REFERRER }))
+  assert.deepEqual(referred.superposition, plain.superposition, 'the next superposition is the state reached, whoever refers')
+  assert.deepEqual([referred.superposition.support, referred.superposition.amplitude], [['1', '7', '4', '13'], 0.5], 'a^x mod 15 for a = 7 is 1, 7, 4, 13, each with amplitude 1/√4')
+  assert.equal(referred.referrer, REFERRER)
+  assert.notEqual(referred.direction, plain.direction, 'a referrer passed in changes the answer')
+  assert.equal(referred.next_superposition, plain.next_superposition)
+  for (const s of [plain, referred]) assert.equal(moved(s.referrer, s.direction), s.next_superposition, 'referrer + direction = next')
+  type Grover = Step & { superposition: { iteration: number; marked: number; others: number } }
+  const grover = structured<Grover>(call('algorithm', { name: 'grover', qubits: 3, referrer: REFERRER }))
+  assert.equal(grover.superposition.iteration, 1)
+  assert.ok(Math.abs(grover.superposition.marked ** 2 + 7 * grover.superposition.others ** 2 - 1) < 1e-9, 'the next superposition is a unit vector')
+  assert.ok(Math.abs(grover.superposition.marked - Math.sin(3 * Math.asin(1 / Math.sqrt(8)))) < 1e-9, 'one Grover iteration turns the marked amplitude to sin 3θ')
+  assert.equal(moved(grover.referrer, grover.direction), grover.next_superposition)
+  assert.notEqual(grover.direction, structured<Step>(call('algorithm', { name: 'grover', qubits: 3 })).direction)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: circuit takes a referrer and traces each moment's next superposition, and the moments' directions add up to the whole. */
+test("circuit takes a referrer and traces each moment's next superposition, and the moments' directions add up to the whole", () => {
+  const operations = [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }, { gate: 'CNOT', qubits: [{ kind: 'line', x: 0 }, { kind: 'line', x: 1 }] }, { gate: 'Z', qubits: [{ kind: 'line', x: 1 }] }]
+  const plain = structured<Step>(call('circuit', { operations }))
+  const referred = structured<Step>(call('circuit', { operations, referrer: REFERRER }))
+  assert.equal(referred.superpositions?.length, 3, 'one step per moment')
+  assert.equal(referred.referrer, REFERRER)
+  assert.equal(referred.next_superposition, plain.next_superposition)
+  assert.notEqual(referred.direction, plain.direction)
+  assert.equal(referred.superpositions!.at(-1)!.next_superposition, referred.next_superposition, 'the last moment reaches the answer')
+  for (const s of [plain, referred]) assert.equal(added(s.superpositions!.map((t) => t.direction)), s.direction, "the moments' directions add up to the whole")
+  assert.equal(moved(referred.referrer, referred.direction), referred.next_superposition)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: echo answers its forward, perturbed and backward superpositions, and an unperturbed echo has no direction from the ground state. */
+test('echo answers its forward, perturbed and backward superpositions, and an unperturbed echo has no direction from the ground state', () => {
+  const forward = [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }], perturbation = { gate: 'Z', qubits: [{ kind: 'line', x: 0 }] }
+  const clean = structured<Step>(call('echo', { forward }))
+  assert.equal(clean.direction, '0'.repeat(32), 'nothing perturbs it, so it returns to where it started')
+  const perturbed = structured<Step & { probability: number }>(call('echo', { forward, perturbation }))
+  assert.deepEqual(perturbed.superpositions?.map((t) => t.at), ['forward', 'perturbed', 'backward'])
+  assert.notEqual(perturbed.direction, '0'.repeat(32), 'H·Z·H is X: the echo comes back as |1>, away from |0>')
+  assert.equal(perturbed.probability, 0)
+  const referred = structured<Step>(call('echo', { forward, perturbation, referrer: REFERRER }))
+  assert.equal(referred.next_superposition, perturbed.next_superposition)
+  assert.notEqual(referred.direction, perturbed.direction)
+  assert.equal(moved(referred.referrer, referred.direction), referred.next_superposition)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: verify orients witnesses from referrer to destination, and a referrer chooses the way a move goes. */
+test('verify orients witnesses from referrer to destination, and a referrer chooses the way a move goes', () => {
+  const destination = 'de369917-8fd9-7f0b-8704-1f7ba26d198e'
+  const merged = structured<{ direction: string; invalid: string[] }>(call('verify', { witnesses: { referrer: REFERRER, destination } }))
+  assert.deepEqual(merged.invalid, [])
+  assert.equal(moved(REFERRER, merged.direction), destination, 'referrer + direction = destination')
+  const back = structured<{ direction: string }>(call('verify', { witnesses: { referrer: destination, destination: REFERRER } }))
+  assert.equal(added([merged.direction, back.direction]), '0'.repeat(32), 'the way back is the negation')
+  type Move = Step & { heading: 'up' | 'down'; next: { k: number; span: number } }
+  const up = structured<Move>(call('verify', { move: 7, referrer: '00000000-0000-4000-8000-000000000000' }))
+  const down = structured<Move>(call('verify', { move: 7, referrer: '00000000-0000-4000-8000-000000000001' }))
+  assert.deepEqual([up.heading, up.next], ['up', { k: 8, span: 16 }])
+  assert.deepEqual([down.heading, down.next], ['down', { k: 6, span: 12 }])
+  for (const s of [up, down]) assert.equal(moved(s.referrer, s.direction), s.next_superposition)
+  assert.ok(['up', 'down'].includes(structured<Move>(call('verify', { move: 7 })).heading), 'with no referrer the move still has a heading')
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the echo benchmark is the figures Google states. */
 test('the echo benchmark is the figures Google states', () => {
   const r = call('echo_benchmark', {})
