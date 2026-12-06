@@ -558,4 +558,5 @@ def quantumProcessingExamples_ibmBell : String := "IBM's Bell pair, h then cx fr
 def quantumProcessingExamples_quantinuumBell : String := "Quantinuum's Bell pair, h then cx from hqslib1.inc, expanded to U1q, Rz and ZZ and read onto the core, gives two amplitudes of 1/√2 in size (ComputerBridge.axis_exact)."
 def quantumProcessingExamples_ionqBell : String := "IonQ's Bell pair in its API JSON, h then x controlled by the first qubit, gives two amplitudes of 1/√2 (ComputerBridge.zz_exact)."
 def quantumProcessingExamples_rigettiBell : String := "Rigetti's Bell pair in Quil, H 0 then CNOT 0 1, gives two amplitudes of 1/√2 (ComputerBridge.zz_exact)."
+def quantumProcessingExamples_showsCnsa : String := "Every CNSA 2.0 and FIPS compliance suite as a sealed case: SHA2-256, SHA2-384 and SHA2-512, ACVP-AES-GCM, ML-KEM-1024 keyGen and encapDecap, ML-DSA-87 keyGen, sigGen and sigVer, SLH-DSA and LMS/HSS, each grounded in its standard and a NIST known-answer vector, verified and content-addressed, the batch receipted by an ML-DSA-87 signature and logged in one RFC 6962 Merkle tree (verify_beats_recompute_by_magnitudes, textbook_physical_evidence)."
 end Prose

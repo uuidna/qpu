@@ -122,7 +122,7 @@ test('the factor chain carries every incomplete factoring on from where the last
   const { factorChain } = await import('./index.ts')
   const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
   const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n }
-  const read = (text: string) => JSON.parse(text.split('\n')[2]!.slice(text.split('\n')[2]!.indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[]
+  const read = (text: string) => { const line = text.split('\n').find((l) => l.startsWith('export const FACTOR_CHAIN'))!; return JSON.parse(line.slice(line.indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[] }
   const one = read(factorChain(EXAMPLES, [], small).text)
   assert.ok(one.length >= 2 && one.every((c) => c.bits >= 1000 && c.runs === 1 && c.last.rho.perS > 0))
   const two = read(factorChain(EXAMPLES, one as never, small).text)

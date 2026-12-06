@@ -92,6 +92,7 @@ import Qpu.General.Prose.QuantumUuidIndex
 import Qpu.General.Prose.QuantumUuidProgramsApisIndex
 import Qpu.General.Prose.QuantumUuidProgramsAspectsIndex
 import Qpu.General.Prose.QuantumUuidProgramsChallengeIndex
+import Qpu.General.Prose.QuantumUuidProgramsCnsaIndex
 import Qpu.General.Prose.QuantumUuidProgramsDriftIndex
 import Qpu.General.Prose.QuantumUuidProgramsIndex
 import Qpu.General.Prose.QuantumUuidProgramsLeanIndex
