@@ -377,10 +377,23 @@ export const createPageRequests = (pages: readonly string[]) => [...new Set(page
 export const PAGE_TERMS: readonly string[] = ['eligib', 'citizen', 'permanent resident', 'incorporated', 'headquartered', 'non-U.S.', 'foreign', 'domestic']
 const PAGE_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', sect: '§', reg: '®', copy: '©' }
 const pageDecode = (text: string) => text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, e: string) => (e[0] === '#' ? String.fromCodePoint(e[1]!.toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : PAGE_ENTITIES[e.toLowerCase()] ?? whole))
+/** Every stretch from an opening mark to the first closing mark after it, with at least `least` characters between them, replaced by a space in
+ *  one pass over the text: a page that opens a mark many times and closes none costs its length, never its square, and an opening with no
+ *  closing after it is left as written. */
+const cutBetween = (text: string, open: string, close: string, least = 0): string => {
+  const kept: string[] = []
+  let at = 0
+  for (;;) {
+    const from = text.indexOf(open, at), inner = from + open.length, to = from < 0 ? -1 : text.indexOf(close, inner)
+    if (to < 0) return kept.join('') + text.slice(at)
+    // too little between the marks: this opening is none, and the next one is looked for after it
+    if (to - inner < least) { kept.push(text.slice(at, from + 1)); at = from + 1 } else { kept.push(text.slice(at, from), ' '); at = to + close.length }
+  }
+}
 /** A page's markup read into its title and its blocks of text, each under the heading above it. Scripts, styles and the page's own navigation are not text. */
 const readPageText = (html: string) => {
-  const flat = (t: string) => pageDecode(t.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
-  const plain = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, ' ')
+  const flat = (t: string) => pageDecode(cutBetween(t, '<', '>', 1)).replace(/\s+/g, ' ').trim()
+  const plain = cutBetween(html, '<!--', '-->').replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1>/gi, ' ')
   // a picture's own title is not the page's: the title is read after the pictures are left out
   const title = flat(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(plain)?.[1] ?? '')
   // a tag written over several lines stays one tag: the page's own line breaks are spaces, and only a block's edge starts a new line
