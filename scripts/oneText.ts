@@ -30,7 +30,7 @@ import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
 import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receiptText, type Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
-import { releaseConditions } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+import { releaseConditions, theoremReceipts } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { isoTermsOf, physicalEvidence } from '../src/quantum/uuid/programs/d/f/0/d/9/1/3/b/index.ts'
 import { ISO_4217_COIN, ISO_80000_UNITS, isoDocument, isoUnit, type IsoBlock } from '../src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/index.ts'
@@ -167,6 +167,8 @@ const compactReceipts = (merge: Json, partReceipts: readonly Json[]): Block[] =>
       ['rfc', '6962'],
       ['root', root],
       ['parts', String(partReceipts.length)],
+      ['theorems', String(theoremReceipts().receipts.length)],
+      ['theorem root', theoremReceipts().root],
       [isoUnit('bytes'), String(msize.bytes ?? '')],
       [isoUnit('bits'), String(msize.bits ?? '')],
       ['tokens', String(msize.tokens ?? '')],

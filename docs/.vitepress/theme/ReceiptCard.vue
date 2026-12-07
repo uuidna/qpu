@@ -31,8 +31,8 @@ onMounted(async () => {
     <header>
       <code class="handle">{{ address.slice(0, 8) }}</code>
       <strong>{{ event === 'receipt' ? data.name : data.tool }}</strong>
-      <span v-if="event === 'receipt'" class="badge" :class="built ? (elements.every((e) => e.holds || e.owed) ? 'ok' : 'bad') : 'pending'">
-        {{ built ? `${elements.filter((e) => e.holds).length} carried · ${elements.filter((e) => e.owed).length} owed` : 'building…' }}
+      <span v-if="event === 'receipt'" class="badge" :class="built ? (data.ready ? 'ok' : 'bad') : 'pending'">
+        {{ built ? `${elements.filter((e) => e.holds).length} of ${elements.length} carried${data.ready ? ' · ready for external attestation and adoption' : ''}` : 'building…' }}
       </span>
       <span v-else class="badge" :class="verified === null ? 'pending' : verified ? 'ok' : 'bad'">
         {{ verified === null ? (data.content ? 'verifying…' : 'sealed') : verified ? 'verified' : 'refused' }}

@@ -16,14 +16,13 @@ import { TENANTS } from '../../../../../../../../3/a/4/f/9/2/3/c/index.ts'
 import { MESSAGING_TOOLS, callMessaging, type MailboxNamespace } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { PROVER_TOOLS, callProver, type ProverNamespace } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
-import { heldReceipts, receiptEvidence } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
+import { heldReceipts, receiptEvidence, theoremFeedReceipts } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { accentOfUuid, getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
-import { canonicalText, stamp } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
-import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 // The quantum market QPU is measured against, a sourced table: a real call pays the task fee and one shot.
 const USDC = 1_000_000
@@ -90,20 +89,18 @@ export const mcpServer = async (env: Env) => {
  *  the version stamped; its tags are read from Lean (the module path, the axioms, verified where NIST and CERN both name it); each theorem
  *  around it is linked by its own address, and each element ISO asks of physical evidence is decided, carried or owed. Built once per
  *  isolate, searched and filtered per request: a page costs a filter, never a proof. */
-type FeedItem = { '@context': 'https://schema.org'; '@type': 'Claim'; '@id': string; identifier: string; name: string; text: string; isPartOf: string; keywords: string[]; citation: string[]; sha256: string; accent: string; elements: ReturnType<typeof receiptEvidence>['elements'] }
+type FeedItem = { '@context': 'https://schema.org'; '@type': 'Claim'; '@id': string; identifier: string; name: string; text: string; isPartOf: string; keywords: string[]; citation: string[]; sha256: string; accent: string; inclusion: ReturnType<typeof theoremFeedReceipts>[number]['receipt']['inclusion']; elements: ReturnType<typeof receiptEvidence>['elements']; ready: boolean }
 let feedItems: FeedItem[] | null = null
-const leanAddress = (h: string) => stamp(`${h.slice(0, 16)}${(8 | (parseInt(h[16] ?? '0', 16) & 3)).toString(16)}${h.slice(17)}`)
 const buildFeed = (origin: string): FeedItem[] => {
   const verified = new Set((RECEIPTS as readonly Record<string, unknown>[]).slice(1).map((r) => String(r.alternateName)))
-  const rows = THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ t, address: leanAddress(h) }] : [] })
-  const byKey = new Map(rows.map((r) => [r.t.key, r.address] as const))
-  return rows.map(({ t, address }) => {
-    const digest = hex(sha256(utf8(canonicalText({ key: t.key, module: t.module, statement: t.statement, axioms: t.axioms, deps: t.deps }))))
+  const rows = theoremFeedReceipts(), byKey = new Map(rows.map((r) => [r.name, r.receipt.uuid] as const)), kernel = new Map(THEOREMS.map((t) => [t.key, t] as const))
+  return rows.map(({ name, receipt }) => {
+    const t = kernel.get(name)!, e = receiptEvidence(name, receipt)
     return {
-      '@context': 'https://schema.org', '@type': 'Claim', '@id': `${origin}/${address}`, identifier: address, name: t.key, text: t.statement, isPartOf: t.module,
+      '@context': 'https://schema.org', '@type': 'Claim', '@id': `${origin}/${receipt.uuid}`, identifier: receipt.uuid, name: t.key, text: t.statement, isPartOf: t.module,
       keywords: [...t.module.split('.'), ...t.axioms.map((a) => `axiom:${a}`), verified.has(t.key) ? 'verified' : 'unverified'],
-      citation: t.deps.flatMap((d) => { const a = byKey.get(d); return a ? [`${origin}/${a}`] : [] }), sha256: digest, accent: accentOfUuid(address),
-      elements: receiptEvidence(t.key, { uuid: address, sha256: digest } as never).elements,
+      citation: t.deps.flatMap((d) => { const a = byKey.get(d); return a ? [`${origin}/${a}`] : [] }), sha256: receipt.sha256, accent: accentOfUuid(receipt.uuid),
+      inclusion: receipt.inclusion, elements: e.elements, ready: e.ready,
     }
   })
 }

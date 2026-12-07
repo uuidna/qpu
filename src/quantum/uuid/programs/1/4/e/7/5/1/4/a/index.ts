@@ -259,7 +259,26 @@ export const prize = (prose: string): { value: number; currency: string; basis: 
   return { value, currency, basis: /\bfund\b/i.test(prose) ? 'fund' : 'purse', says: m[0] }
 }
 
-const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: number; licence: string; published: boolean; pushed: boolean; conduct?: boolean; acceptance?: ReturnType<typeof countMentions> | null }, pages: Record<string, string> = {}, now = 0) => {
+/** Lean's three axioms: a proof resting on any other (sorryAx above all) proves nothing. */
+const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; either?: boolean; witness?: string }[]
+/** The problem a witness states: the witness is em on it, (S) ∨ ¬S with whitespace collapsed, so S is the text after the last half and is
+ *  returned only when the witness is exactly that; anything else states no problem (null). */
+const problemOf = (theorems: typeof THEOREMS, witness: string): string | null => {
+  const w = theorems.find((t) => t.key === witness)?.statement.replace(/\s+/g, ' ').trim() ?? ''
+  if ((w.length - 6) % 2 !== 0 || w.length < 8) return null
+  const s = w.slice(w.length - (w.length - 6) / 2)
+  return w === `(${s}) ∨ ¬${s}` ? s : null
+}
+/** Each Clay problem with the kernel theorem that proves it, or null: a statement written as a local notation is matched as its witness
+ *  states it, Riemann (Mathlib's own definition) by its name, a negation only where Clay accepts either answer, and only a proof resting on
+ *  Lean's three axioms alone. One reading, for the compete door and the release gate both. */
+export const clayProofs = (theorems: typeof THEOREMS = THEOREMS) => CLAY_PROBLEMS.map((p) => {
+  const statement = p.statement === null ? null : p.witness ? problemOf(theorems, p.witness) : p.statement
+  const proof = statement === null ? undefined : theorems.find((t) => { const s = t.statement.replace(/\s+/g, ' ').trim(); return (s === statement || (p.either === true && s === `¬${statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)) })
+  return { id: p.id, statement, proof: proof?.key ?? null }
+})
+const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: number; licence: string; published: boolean; pushed: boolean; conduct?: boolean; acceptance?: ReturnType<typeof countMentions> | null; solved?: readonly string[] }, pages: Record<string, string> = {}, now = 0) => {
   const judged = COMPETITIONS.map((c0) => {
     // the window measured from the page when a page was read: the fixture's entry stands only until then
     const w = pages[c0.id] ? getEntryWindow(pages[c0.id]!, clock(now || undefined)) : null
@@ -272,6 +291,8 @@ const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: 
       if (/registration|application in a cohort/.test(r.rule)) return c.entry === 'closed' ? { ...r, status: 'closed' as const, evidence: c.window?.says ?? c.note } : c.entry === 'open' ? { ...r, status: 'pending' as const, evidence: c.window?.says ?? c.note, act: `open: ${r.act ?? 'the author registers'}` } : { ...r, status: 'pending' as const, evidence: c.window?.says ?? c.note }
       if (/hosted on Vercel|deployed on Vercel/.test(r.rule)) return { ...r, status: 'pending' as const, evidence: PROSE.quantumProcessingToolboxesLegal_evidence75 }
       if (/open source project/.test(r.rule)) return { ...r, status: evidence.pushed ? 'satisfied' as const : 'pending' as const, evidence: `${evidence.licence}; the repository is ${evidence.pushed ? 'public' : PROSE.quantumProcessingToolboxesLegal_s76}` }
+      // a solution is a kernel theorem proving one of the seven (clayProofs): satisfied once one exists, open while none does
+      if (/solution of one of the seven/.test(r.rule) && (evidence.solved?.length ?? 0) > 0) return { ...r, status: 'satisfied' as const, evidence: `proved in the kernel: ${evidence.solved!.join(', ')}` }
       if (/solution of one of the seven/.test(r.rule)) return { ...r, status: 'open' as const, evidence: proseFill(PROSE.quantumProcessingToolboxesLegal_evidence77, evidence.theorems, evidence.kernel, PRECEDENCE[0]!.doi, evidence.acceptance ? proseFill(PROSE.quantumProcessingToolboxesLegal_s78, evidence.acceptance.total, Object.keys(evidence.acceptance.bySource).length) : '') }
       if (/general acceptance/.test(r.rule)) return { ...r, status: 'pending' as const, evidence: evidence.acceptance ? proseFill(PROSE.quantumProcessingToolboxesLegal_s79, evidence.acceptance.total, evidence.acceptance.reachable, evidence.acceptance.of, Object.entries(evidence.acceptance.bySource).map(([k, v]) => `${k} ${v}`).join(', ')) : PROSE.quantumProcessingToolboxesLegal_s80, act: PROSE.quantumProcessingToolboxesLegal_act81 }
       if (/published/.test(r.rule)) return { ...r, status: evidence.published ? 'satisfied' as const : 'pending' as const, evidence: evidence.published ? 'published' : 'no publication in a qualifying outlet' }
@@ -301,7 +322,7 @@ const compete = defineTool('legal', {
     if (isObj(args.claim)) return claimNovelty(args.claim)
     if (args.claim) { const requests = createNewsRequests(); return { op: 'claim' as const, orcid: LICENSE.orcid, precedence: PRECEDENCE.map((p) => ({ doi: p.doi, title: p.title, year: p.year, orcid: LICENSE.orcid })), newsRequests: requests.length, release: { via: 'github-actions', article: PROSE.quantumProcessingToolboxesLegal_article101, workflow: 'publish' }, says: PROSE.quantumProcessingToolboxesLegal_says102 } }
     if (args.news) { const requests = createNewsRequests(); return { op: 'news' as const, apis: NEWS_APIS, open: NEWS_APIS.filter((a) => a.open).map((a) => a.id), keyed: NEWS_APIS.filter((a) => !a.open).map((a) => ({ id: a.id, key: a.key })), records: PRECEDENCE.length, requests: requests.length, requestList: requests, says: PROSE.quantumProcessingToolboxesLegal_says103 } }
-    return judgeCompetitions({ theorems: THEOREMS.length, kernel: KERNEL_THEOREMS, hosts: typeof args.hosts === 'number' ? args.hosts : 3, licence: LICENSE.spdx, published: args.published === true, pushed: args.pushed === true, conduct: args.conduct === true, acceptance: Array.isArray(args.mentions) ? countMentions(args.mentions as { id: string; status: number; text: string }[]) : null }, isObj(args.pages) ? args.pages as Record<string, string> : {}, typeof args.now === 'number' ? args.now : 0)
+    return judgeCompetitions({ solved: clayProofs().filter((p) => p.proof !== null).map((p) => p.id), theorems: THEOREMS.length, kernel: KERNEL_THEOREMS, hosts: typeof args.hosts === 'number' ? args.hosts : 3, licence: LICENSE.spdx, published: args.published === true, pushed: args.pushed === true, conduct: args.conduct === true, acceptance: Array.isArray(args.mentions) ? countMentions(args.mentions as { id: string; status: number; text: string }[]) : null }, isObj(args.pages) ? args.pages as Record<string, string> : {}, typeof args.now === 'number' ? args.now : 0)
   },
   widget: flowWidget,
 })
@@ -428,6 +449,8 @@ export const LEGAL: Toolbox = {
       const after = getEntryWindow(PROSE.quantumProcessingToolboxesLegal_s136, Date.parse('2026-10-26'))
       const measured = judgeCompetitions({ theorems: 12, kernel: 1000, hosts: 3, licence: 'CC-BY-NC-ND-4.0', published: false, pushed: false }, { 'xprize-quantum-applications': PROSE.quantumProcessingToolboxesLegal_s137 }, Date.parse('2027-02-01'))
       check('legal:window-measured-from-the-page', getEntryWindow('Applications are currently closed.', 1).entry === 'closed' && win.entry === 'open' && win.opens === '2026-01-14' && after.entry === 'closed' && getEntryWindow('', 1).entry === 'unknown' && measured.competitions.find((c) => c.id === 'xprize-quantum-applications')!.entry === 'open' && measured.enterable.includes('xprize-quantum-applications'), PROSE.quantumProcessingToolboxesLegal_s138)
+      const clayRule = (solved: readonly string[]) => judgeCompetitions({ theorems: 12, kernel: 1000, hosts: 3, licence: 'CC-BY-NC-ND-4.0', published: false, pushed: false, solved }).competitions.find((c) => c.id === 'clay-millennium')!.rules.find((r) => /solution of one of the seven/.test(r.rule))!.status
+      check('legal:clay-solution-from-the-kernel', clayRule([]) === 'open' && clayRule(['poincare']) === 'satisfied' && clayProofs().every((p) => p.proof === null), PROSE.quantumProcessingToolboxesLegal_claySolution)
       check('legal:compete-judges-never-claims', comp.ready.length === 0 && comp.enterable.length > 0 && comp.competitions.every((c) => !c.enterable || (c.entry !== 'closed' && c.rules.every((r) => !/^FLAG:/.test(r.needs ?? '')))) && !comp.enterable.includes('vercel-oss-program') && !comp.enterable.includes('gemini-xprize-hackathon') && comp.competitions.every((c) => c.rules.every((r) => r.status !== 'satisfied')) && pub.competitions.find((c) => c.id === 'github-maintainer-programs')!.rules[0]!.status === 'satisfied' && pub.ready.length === 0 && pub.competitions.find((c) => c.id === 'clay-millennium')!.rules[0]!.status === 'open' && /nothing here is a prize won/.test(comp.honest), PROSE.quantumProcessingToolboxesLegal_s139)
       const read = listPatents(GOOGLE_FIXTURE)
       const th = 'patents' in read ? checkPatentTheorems(read.patents) : { checked: 0, passed: 0, violations: [], byTheorem: {} }

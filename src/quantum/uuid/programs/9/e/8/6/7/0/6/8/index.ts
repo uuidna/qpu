@@ -61,6 +61,13 @@ export const merkleProof = (leaves: readonly Uint8Array[], m: number): { hash: U
     ? [...merkleProof(leaves.slice(0, k), m), { hash: merkleRoot(leaves.slice(k)), right: true }]
     : [...merkleProof(leaves.slice(k), m - k), { hash: merkleRoot(leaves.slice(0, k)), right: false }]
 }
+/** Every leaf's audit path with the tree head, in one walk: each subtree's head is computed once, where merkleProof per leaf recomputes them. */
+export const merkleProofs = (leaves: readonly Uint8Array[]): { root: Uint8Array; proofs: { hash: Uint8Array; right: boolean }[][] } => {
+  if (leaves.length === 0) return { root: sha256(new Uint8Array(0)), proofs: [] }
+  if (leaves.length === 1) return { root: merkleLeafHash(leaves[0]!), proofs: [[]] }
+  const k = splitPow2(leaves.length), l = merkleProofs(leaves.slice(0, k)), r = merkleProofs(leaves.slice(k))
+  return { root: sha256(concatBytes(NODE, l.root, r.root)), proofs: [...l.proofs.map((p) => [...p, { hash: r.root, right: true }]), ...r.proofs.map((p) => [...p, { hash: l.root, right: false }])] }
+}
 /** Verify an entry's inclusion: fold the leaf up its audit path and compare to the tree head — O(log n), the whole tree never read. */
 export const merkleVerify = (leaf: Uint8Array, proof: readonly { hash: Uint8Array; right: boolean }[], root: Uint8Array): boolean => {
   let r = merkleLeafHash(leaf)

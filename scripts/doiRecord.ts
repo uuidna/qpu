@@ -14,7 +14,7 @@ import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
-import { measureDevice, observeDevice, receiptSigned, receiptVerification, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+import { attestReceipt, measureDevice, observeDevice, receiptAttested, receiptEvidence, receiptSigned, receiptVerification, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { receiptBody } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import type { Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
@@ -27,6 +27,7 @@ const literature = [...new Map(CLAIMS.flatMap((c) => c.candidates).filter((w) =>
 const seedFile = process.env.QPU_RECEIPT_SEED_FILE ?? join(homedir(), '.qpu', 'receipt-signing.seed')
 const seed = existsSync(seedFile) ? readFileSync(seedFile, 'utf8').trim() : null
 const committedSignatures = [RECEIPT, ...RECEIPTS, RECEIPT_DEVICE].map((r) => (r as Json).signature).filter((s) => s !== undefined)
+const committedAttestations = [RECEIPT, ...RECEIPTS, RECEIPT_DEVICE].map((r) => (r as Json).attestation).filter((a) => a !== undefined)
 // a receipt as the tree holds it: measured by the device that issued it, recorded by the step and commit that wrote it, and signed
 const evidentOf = (device: Json) => {
   const facts = receiptBody(device.additionalProperty) as Record<string, unknown>, measurement = measureDevice({ uuid: deviceVerifies(device).uuid, facts }), observation = observeDevice({ uuid: deviceVerifies(device).uuid, facts })
@@ -39,7 +40,11 @@ const evidentOf = (device: Json) => {
   return (r: Json): Json => {
     const carried: Json = { ...r, measurement, observation, process: record, verification, ...(timestamp ? { timestamp } : {}) }
     const signature = seed ? signReceipt(carried, seed) : committedSignatures.find((s) => receiptSigned({ ...carried, signature: s }))
-    return signature ? { ...carried, signature } : carried
+    const signed: Json = signature ? { ...carried, signature } : carried
+    // attested only once every other element holds (Iso.declared_only_whole): the signer never declares a receipt that does not conform
+    if (!receiptEvidence('', signed).elements.every((e) => e.holds || e.element === 'attestation')) return signed
+    const attestation = seed ? attestReceipt(signed, seed) : committedAttestations.find((a) => receiptAttested({ ...signed, attestation: a }))
+    return attestation ? { ...signed, attestation } : signed
   }
 }
 
