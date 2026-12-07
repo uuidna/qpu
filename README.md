@@ -325,8 +325,8 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-07T14:17:10.494Z |
-| hardware | 2dfb2394-0a37-6961-be56-224e4902da56 |
+| issued | 2026-12-07T16:32:03.727Z |
+| hardware | b59b75df-3760-859a-8116-dc93d77c1666 |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 2dfb2394-0a37-6961-be56-224e4902da56 |
-| handle | `2dfb2394` |
-| sha256 | 92b18987456072efcf816828142d0e24c45cdc5020f1a60f6f88d9eda71639a4 |
+| uuid | b59b75df-3760-859a-8116-dc93d77c1666 |
+| handle | `b59b75df` |
+| sha256 | d50e0e05ebac3a97846e162d102d32b0558ca5028d0f305ecf94438d1fe2a1e1 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-07T14:17:10.494Z |
+| issued | 2026-12-07T16:32:03.727Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 273103872 |
-| freeMemoryQubits | 33318672384 |
-| usedMemoryRegisters | 1874379776 |
-| usedMemoryQubits | 228674332672 |
-| memoryUtilisationPct | 87.28 |
-| processRssRegisters | 31661056 |
-| processRssQubits | 3862648832 |
+| freeMemoryRegisters | 109733888 |
+| freeMemoryQubits | 13387534336 |
+| usedMemoryRegisters | 2037749760 |
+| usedMemoryQubits | 248605470720 |
+| memoryUtilisationPct | 94.89 |
+| processRssRegisters | 30643200 |
+| processRssQubits | 3738470400 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 967169750 |
+| cpuUserMs | 996900020 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 217242900 |
-| cpuIdleMs | 2142120750 |
+| cpuSysMs | 227750700 |
+| cpuIdleMs | 2182664790 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 4369661952 |
-| load1 | 7.8857421875 |
-| load5 | 7.05908203125 |
-| load15 | 7.4794921875 |
-| uptimeS | 424865 |
+| freeMemoryBytes | 1755742208 |
+| load1 | 68.4521484375 |
+| load5 | 50.0947265625 |
+| load15 | 39.33837890625 |
+| uptimeS | 432958 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 702406275072 |
-| diskAvailableBytes | 702406275072 |
+| diskFreeBytes | 696995336192 |
+| diskAvailableBytes | 696995336192 |
 | diskBlockBytes | 4096 |
-| inodes | 6870745543 |
-| inodesFree | 6859436280 |
+| inodes | 6817891827 |
+| inodesFree | 6806595080 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 506576896 |
-| heapTotalBytes | 262995968 |
-| heapUsedBytes | 137227992 |
-| externalBytes | 15819558 |
-| arrayBuffersBytes | 9242068 |
-| processUserMicros | 17972740 |
-| processSystemMicros | 234346 |
-| maxRssKb | 494720 |
-| pageFaults | 33213 |
+| rssBytes | 490291200 |
+| heapTotalBytes | 261947392 |
+| heapUsedBytes | 132169096 |
+| externalBytes | 10927794 |
+| arrayBuffersBytes | 4350304 |
+| processUserMicros | 20186516 |
+| processSystemMicros | 328700 |
+| maxRssKb | 478816 |
+| pageFaults | 33813 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 13000 |
+| contextSwitches | 19051 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 30f3f625, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15840 |
-| at | 2026-12-07T14:17:10.494Z |
+| buildMs | 40334 |
+| at | 2026-12-07T16:32:03.727Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 32.678 |
-| processCpuSeconds | 18.207086 |
-| processJoulesEstimate | 59.497 |
-| head | 4ff5dd011 |
+| systemWatts | 49.115 |
+| processCpuSeconds | 20.515216 |
+| processJoulesEstimate | 100.76 |
+| head | ab132c856 |
 
 | hardware.versions | value |
 | --- | --- |
@@ -3134,7 +3134,7 @@ The author claims authorship of all 1707 theorems the kernel holds, across 75 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 926 are open, by the door that serves them; and the precedence of 1 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 964 are open, by the door that serves them; and the precedence of 1 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
@@ -3158,7 +3158,7 @@ What cannot be done yet, and why, in the order it is to be solved: 17 leads are 
 | `processor` | 0 | 0 | 6 |
 | `prose` | 0 | 1 | 10 |
 | `readiness` | 0 | 1 | 1 |
-| `repository` | 3 | 1 | 8 |
+| `repository` | 3 | 1 | 46 |
 | `seal` | 0 | 0 | 3 |
 | `sources` | 0 | 0 | 1 |
 | `statements` | 0 | 4 | 40 |
