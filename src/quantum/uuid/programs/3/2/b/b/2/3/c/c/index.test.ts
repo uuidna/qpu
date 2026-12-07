@@ -1,7 +1,17 @@
 // ISO/IEC/IEEE 29119-3 test cases for the widgets' shared escapes: a table cell, a tag, an entity, a pattern and a host, each read once.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { TABLE_ESCAPES, escapeTable, stripTags, decodeEntities, escapeRegExp, hostIs, urlsIn, trimChar } from './index.ts'
+import { TABLE_ESCAPES, escapeTable, stripTags, decodeEntities, escapeRegExp, hostIs, urlsIn, trimChar, rowTables, flowWidget } from './index.ts'
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a tool's one widget shows every list its answer carries, names one column and flat records one row each, escaped, and leaves nested lists to their own widgets. */
+test("a tool's one widget shows every list its answer carries, names one column and flat records one row each, escaped, and leaves nested lists to their own widgets", () => {
+  const sponge = { phase: 'sponge', holds: true, rows: [{ name: 'SHA3-256', rate: 1088, capacity: 512 }, { name: 'SHAKE128', rate: 1344, capacity: 256 }] }
+  const [rows] = rowTables(sponge)
+  assert.ok(rows && rows.includes('SHA3-256') && rows.includes('1088') && rows.includes('SHAKE128') && rows.includes('capacity'))
+  const [gaps] = rowTables({ phase: 'evidence', gaps: ['<b>x</b>', 'y'] })
+  assert.ok(gaps && gaps.includes('&lt;b&gt;') && !gaps.includes('<b>x'))
+  assert.deepEqual(rowTables({ nested: [{ a: [1] }], empty: [], checks: [{ id: 'c' }] }), [])
+  assert.ok(flowWidget(sponge).includes('SHAKE128'))
+})
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the shared escapes read every input once and leave nothing that unescapes, opens an element or matches another host. */
 test('the shared escapes read every input once and leave nothing that unescapes, opens an element or matches another host', () => {
   // a cell ending in a backslash keeps the bar after it escaped

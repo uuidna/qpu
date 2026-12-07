@@ -10,11 +10,6 @@
 \maketitle
 \noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean}
 
-\paragraph{\texttt{Iso.useCases\_eq\_list\_filter}}
-Returns the list of elements in `l` for which `p` returns `true`.  `O(|l|)`.  Examples: * `[1, 2, 5, 2, 7, 7].filter (· > 2) = [5, 7, 7]` * `[1, 2, 5, 2, 7, 7].filter (fun \_ => false) = []` * `[1, 2, 5, 2, 7, 7].filter (fun \_ => true) = [1, 2, 5, 2, 7, 7]`
-\[ \mathrm{Iso.useCases} = \mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.group} = 5) \mathrm{Iso.clauses} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L759}
-
 \paragraph{\texttt{Qpu.gcd\_eq\_nat\_gcd}}
 Computes the greatest common divisor of two natural numbers. The GCD of two natural numbers is the largest natural number that evenly divides both.  In particular, the GCD of a number and `0` is the number itself.  This reference implementation via the Euclidean algorithm is overridden in both the kernel and the compiler to efficiently evaluate using arbitrary-precision arithmetic. The definition provided here is the logical model.  Examples: * `Nat.gcd 10 15 = 5` * `Nat.gcd 0 5 = 5` * `Nat.gcd 7 0 = 7`
 \[ \forall (a\ b : \mathbb{N}), \mathrm{\_root\_.gcd}\ a\ b = \mathrm{a.gcd}\ b \]
@@ -173,7 +168,7 @@ Every 3-qubit GHZ trinity spans `mint 3 = 2 \^{} 3` Hilbert-space amplitudes and
 \paragraph{\texttt{limbs16\_cover}}
 Minimal 16-bit Pravets limb cover for any `b`-bit integer: `⌈b / 16⌉` limbs cover `b` bits tightly (`Nat.div\_add\_mod`).
 \[ \forall (b : \mathbb{N}), 16 \cdot ((b + 15) / 16) \ge b \land (b > 0 \to 16 \cdot ((b + 15) / 16 - 1) < b) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L745}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L756}
 
 \paragraph{\texttt{mint\_eq\_two\_pow}}
 `a \^{} b` computes `a` to the power of `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `\^{}` in identifiers is `pow`.
@@ -203,7 +198,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{pegasus\_ne\_two\_pow}}
 Every Pegasus size is divisible by 3, so `pegasus m` never equals `2 \^{} k` (`pegasus\_eq\_mul`, `Nat.pow\_succ`).
 \[ \forall (m\ k : \mathbb{N}), \mathrm{pegasus}\ m \ne 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L719}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L730}
 
 \paragraph{\texttt{powModAux\_eq}}
 The modular-power loop multiplies its accumulator by `a \^{} k`, reduced mod `m`.
@@ -328,7 +323,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{thermal\_ne\_two\_pow}}
 Every thermal energy value is divisible by 5, so `thermal m` never equals `2 \^{} k` (`thermal\_eq\_mul`, `Nat.pow\_succ`).
 \[ \forall (m\ k : \mathbb{N}), \mathrm{thermal}\ m \ne 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L732}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L743}
 
 \paragraph{\texttt{totient\_eq\_nat\_totient}}
 Euler's totient function. This counts the number of naturals strictly less than `n` which are coprime with `n`.
@@ -359,6 +354,11 @@ The two pairs of a trinity are two of the pairs there are, and they are differen
 Twice the pairs of `t` things is `t * (t - 1)`, for every `t`: no division.
 \[ \forall (t : \mathbb{N}), 2 \cdot \mathrm{t.choose}\ 2 = t \cdot (t - 1) \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L172}
+
+\paragraph{\texttt{useCases\_eq\_cons}}
+The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
+\[ \mathrm{Iso.useCases} = \mathrm{Iso.useCases.headD}\ \mathrm{default} :: \mathrm{Iso.useCases.tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L727}
 
 \paragraph{\texttt{workerRoutes\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.

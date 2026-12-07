@@ -12,6 +12,7 @@
 
 # dependencies
 /node_modules
+/adapters/*/node_modules
 /.pnp
 .pnp.js
 

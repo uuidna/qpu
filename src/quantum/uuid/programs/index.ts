@@ -7,17 +7,15 @@ import { PROSE, proseFill } from './5/9/e/4/9/1/a/4/index.ts'
 import { exists, place, write } from './1/0/e/5/8/3/1/8/index.ts'
 import { nodeFs as fs } from './8/0/e/5/a/1/4/1/index.ts'
 import { seal, uuid, uuidFromParts } from './1/6/4/f/0/6/2/1/index.ts'
-import { bindPhysics, canonicalText, channel, hexbit, reflection, handleOf } from './2/7/1/a/7/6/4/9/index.ts'
+import { bindPhysics, canonicalText, handleOf } from './2/7/1/a/7/6/4/9/index.ts'
 import { physics } from './physics/index.ts'
 import { challenge } from './challenge/index.ts'
 
 bindPhysics(physics)
 export { challenge, physics }
 import { TENANTS } from './3/a/4/f/9/2/3/c/index.ts'
-import { TABLES } from './1/2/a/4/3/2/a/8/index.ts'
 import { assertHandle } from './e/3/3/2/3/2/9/c/index.ts'
-import { ENTROPY_LAW, HEXBIT_LAW } from './b/6/4/6/e/a/0/1/index.ts'
-import { THEOREM_KEYS } from './3/f/0/e/7/a/6/f/index.ts'
+import { ENTROPY_LAW } from './b/6/4/6/e/a/0/1/index.ts'
 import { ISO } from './b/4/2/5/4/0/d/7/index.ts'
 // the paths are taken from the runtime when the register verification walks the tree (process.getBuiltinModule), so a bundle
 // that only serves the doors (a Worker, a Next route mounting the package) carries no node: module
@@ -87,8 +85,6 @@ export type FolderPlugin = ((options?: FolderPluginOptions) => (incoming: Incomi
   variants: readonly { product: string; variant: string; package: string }[]
   deploy: readonly { tenant: string; variant: string; find: TenantFind }[]
 }
-
-type OnlineCompetition = { id: string; name: string; rules: string; kind: string }
 
 export const HANDLE_HEX = 8
 export const HANDLE_BITS = 32
@@ -248,9 +244,18 @@ export const guardUpstream = (plugin: ProgramPlugin) => {
   }
 }
 
+/** One axis step of a program in Z/16^w, w the axis width in hex digits: the digits from s to e read as one number, moved by step. */
+const stepAxis = (program: readonly number[], s: number, e: number, step: number) => {
+  const width = 16 ** (e - s)
+  const value = (program.slice(s, e).reduce((n, d) => n * 16 + d, 0) + step + width) % width
+  const next = [...program]
+  for (let i = e - 1, r = value; i >= s; i--, r = Math.floor(r / 16)) next[i] = r % 16
+  return next
+}
+
 /**
- * Six program-space neighbours via quantum (textbook_neighbour_step): g1 / g2 / g3 either way.
- * Handle and tail stay; the program steps. Same leaf path — neighbours are not other folders.
+ * Six program-space neighbours via quantum: g1 / g2 / g3 either way, each stepping back to the program it left
+ * (textbook_neighbour_step: x + 1 - 1 = x in Z/n). Handle and tail stay; the program steps. Same leaf path — neighbours are not other folders.
  */
 export const quantumNeighbours = (handle: string) => {
   assertHandle(handle)
@@ -261,10 +266,7 @@ export const quantumNeighbours = (handle: string) => {
   const address = uuidFromParts(handle, program, tail)
   const path = `src/quantum/uuid/programs/${[...handle].join('/')}/index.ts`
   const rows = ([[0, 4], [4, 7], [7, 10]] as const).flatMap(([s, e], g) => ([1, -1] as const).map((step) => {
-    const width = 16 ** (e - s)
-    const value = (program.slice(s, e).reduce((n, d) => n * 16 + d, 0) + step + width) % width
-    const next = [...program]
-    for (let i = e - 1, r = value; i >= s; i--, r = Math.floor(r / 16)) next[i] = r % 16
+    const next = stepAxis(program, s, e, step)
     const id = uuidFromParts(handle, next, tail)
     return {
       axis: `g${g + 1}` as 'g1' | 'g2' | 'g3',
@@ -272,6 +274,7 @@ export const quantumNeighbours = (handle: string) => {
       uuid: id,
       program: next.map((n) => n.toString(16)).join(''),
       sealed: seal(id).valid,
+      back: uuidFromParts(handle, stepAxis(next, s, e, -step), tail) === address,
       handle,
       path,
       kept: id.slice(0, 8) === handle,
@@ -279,7 +282,7 @@ export const quantumNeighbours = (handle: string) => {
   }))
   const holds = seal(address).valid
     && rows.length === 6
-    && rows.every((row) => row.sealed && row.kept && row.handle === handle && row.path === path)
+    && rows.every((row) => row.sealed && row.back && row.kept && row.handle === handle && row.path === path)
   return {
     phase: 'neighbours' as const,
     via: 'quantum' as const,
@@ -295,143 +298,6 @@ export const quantumNeighbours = (handle: string) => {
     says: holds
       ? proseFill(PROSE.quantumUuidProgramsIndex_s2, handle, path)
       : proseFill(PROSE.quantumUuidProgramsIndex_s3, handle),
-  }
-}
-
-/** σ∘σ restores handle, program and tail (version stamp may differ). */
-const partsRoundTrip = (id: string) => {
-  const once = reflection(id)
-  const twice = reflection(once.mirror)
-  const origin = channel(id)
-  return origin.handle === twice.handle
-    && origin.program.every((n, i) => n === twice.program[i])
-    && origin.tail === twice.tail
-    && seal(once.mirror).valid
-    && seal(id).valid
-}
-
-/**
- * Neighbours reflect and test each other: on each axis the + and − steps are partners.
- * σ of each neighbour mirrors; reflecting twice restores the parts (Qpu.General.Sigma).
- */
-export const reflectProgramNeighbours = (handle: string) => {
-  const around = quantumNeighbours(handle)
-  const axes = (['g1', 'g2', 'g3'] as const).map((axis) => {
-    const plus = around.neighbours.find((row) => row.axis === axis && row.step === 1)!
-    const minus = around.neighbours.find((row) => row.axis === axis && row.step === -1)!
-    const fwdPlus = reflection(plus.uuid)
-    const fwdMinus = reflection(minus.uuid)
-    const eachOther = plus.axis === minus.axis
-      && plus.step === -minus.step
-      && plus.sealed
-      && minus.sealed
-      && plus.kept
-      && minus.kept
-      && plus.uuid !== minus.uuid
-    const roundTrip = partsRoundTrip(plus.uuid) && partsRoundTrip(minus.uuid)
-    const tested = eachOther && roundTrip && seal(fwdPlus.mirror).valid && seal(fwdMinus.mirror).valid
-    return {
-      axis,
-      plus: { uuid: plus.uuid, sealed: plus.sealed, mirror: fwdPlus.mirror },
-      minus: { uuid: minus.uuid, sealed: minus.sealed, mirror: fwdMinus.mirror },
-      eachOther,
-      roundTrip,
-      tested,
-      holds: tested,
-    }
-  })
-  const self = reflection(around.address)
-  const selfHolds = around.sealed && partsRoundTrip(around.address) && seal(self.mirror).valid
-  const holds = around.holds && selfHolds && axes.length === 3 && axes.every((row) => row.holds)
-  return {
-    phase: 'reflect' as const,
-    via: 'quantum' as const,
-    theorem: 'textbook_neighbour_step' as const,
-    law: PROSE.quantumUuidProgramsIndex_s20,
-    handle,
-    address: around.address,
-    path: around.path,
-    mirror: self.mirror,
-    axes,
-    pairs: axes.length,
-    neighbours: around.neighbours.length,
-    of: 6 as const,
-    holds,
-    says: holds
-      ? proseFill(PROSE.quantumUuidProgramsIndex_s4, handle)
-      : proseFill(PROSE.quantumUuidProgramsIndex_s5, handle),
-  }
-}
-
-/**
- * Neighbours play online: each competition gate is a game; each axis pair tests the other there.
- * Solutions teleport through hexbit + 2 gateway bits — combination space not walked; verifiable at the online venue.
- * Pure — rules URLs are the online venues; nothing is fetched.
- */
-export const competeProgramNeighbours = (handle: string) => {
-  const reflected = reflectProgramNeighbours(handle)
-  const online = (TABLES.COMPETITIONS as readonly OnlineCompetition[])
-  const games = online.map((competition) => {
-    const venue = competition.rules
-    const onlineUrl = typeof venue === 'string' && venue.startsWith('https://')
-    const tests = reflected.axes.map((pair) => {
-      const address = uuid(`game\n${competition.id}\n${handle}\n${pair.axis}`)
-      const sealed = seal(address).valid
-      const solution = hexbit(address)
-      const registered = solution.register === true && solution.gateway === 2 && solution.law.holds === true && solution.speed.walked === false
-      return {
-        axis: pair.axis,
-        players: [pair.plus.uuid, pair.minus.uuid] as const,
-        eachOther: pair.eachOther,
-        reflected: pair.roundTrip,
-        sealed,
-        solution: {
-          address,
-          gateway: solution.gateway,
-          register: solution.register,
-          ftl: solution.ftl,
-          law: solution.law.formula,
-          index: solution.teleport.index,
-          message: solution.teleport.message,
-          walked: solution.speed.walked,
-          holds: solution.holds && registered,
-        },
-        holds: pair.holds && sealed && onlineUrl && solution.holds && registered,
-      }
-    })
-    const holding = tests.filter((row) => row.holds).length
-    return {
-      id: competition.id,
-      name: competition.name,
-      kind: competition.kind,
-      online: venue,
-      onlineUrl,
-      game: true as const,
-      pairs: tests.length,
-      holding,
-      tests,
-      holds: onlineUrl && holding === tests.length && reflected.holds,
-    }
-  })
-  const holding = games.filter((row) => row.holds).length
-  const holds = reflected.holds && games.length > 0 && holding === games.length
-  return {
-    phase: 'compete' as const,
-    via: 'online' as const,
-    theorem: 'textbook_hexbit_gateway_ftl' as const,
-    law: HEXBIT_LAW,
-    handle,
-    path: reflected.path,
-    address: reflected.address,
-    reflect: reflected,
-    competitions: games.length,
-    games,
-    holding,
-    missing: games.length - holding,
-    holds,
-    says: holds
-      ? proseFill(PROSE.quantumUuidProgramsIndex_s6, handle, games.length)
-      : proseFill(PROSE.quantumUuidProgramsIndex_s7, handle, holding, games.length),
   }
 }
 
@@ -499,151 +365,91 @@ export const program = (handle: string) => {
   }
 }
 
-/** Payload UUID product combinations: one bit per trinity (content / discovery / platform) → 8 products. */
-export const PRODUCT_TRINITIES = {
-  content: OFFICIAL_PLUGINS.slice(0, 3),
-  discovery: OFFICIAL_PLUGINS.slice(3, 6),
-  platform: OFFICIAL_PLUGINS.slice(6, 9),
-} as const
-
-export const productCombinations = () => {
-  const names = Object.keys(PRODUCT_TRINITIES) as (keyof typeof PRODUCT_TRINITIES)[]
-  const space = 1 << names.length
-  return Array.from({ length: space }, (_, index) => {
-    const on = names.filter((_, bit) => (index >> bit) & 1)
-    const plugins = on.flatMap((name) => [...PRODUCT_TRINITIES[name]])
-    const variant = `c${index}`
-    return {
-      product: 'programs' as const,
-      variant,
-      index,
-      trinities: on,
-      plugins,
-      most: plugins.length === OFFICIAL_PLUGINS.length,
-      space,
+const listProgramLeaves = (dataset = root.path) => {
+  const leaves: { handle: string; path: string }[] = []
+  const walk = (dir: string, digits: string[]) => {
+    if (digits.length === HANDLE_HEX) {
+      const path = join(dir, 'index.ts')
+      if (exists(path)) leaves.push({ handle: digits.join(''), path })
+      return
     }
-  })
-}
-
-/**
- * One program leaf seals itself and all 6 neighbours as Payload UUID product combinations.
- * Each combination is a product×variant address; every neighbour step seals under that product.
- */
-export const sealProgramProducts = (handle: string) => {
-  const around = quantumNeighbours(handle)
-  const combinations = productCombinations()
-  const products = combinations.map((combo) => {
-    const address = uuid(`payload\n${combo.product}\n${handle}\n${combo.variant}`)
-    const sealed = seal(address).valid
-    const neighbours = around.neighbours.map((row) => {
-      const product = uuid(`payload\n${combo.product}\n${handle}\n${combo.variant}\n${row.axis}${row.step > 0 ? '+' : '-'}`)
-      return {
-        axis: row.axis,
-        step: row.step,
-        uuid: row.uuid,
-        product,
-        sealed: row.sealed && seal(product).valid && seal(row.uuid).valid,
-        kept: row.kept,
-      }
-    })
-    const holds = sealed && neighbours.length === 6 && neighbours.every((row) => row.sealed && row.kept)
-    return { ...combo, address, sealed, neighbours, of: 6 as const, holds }
-  })
-  const holds = around.holds
-    && around.sealed
-    && products.length === combinations[0]!.space
-    && products.every((row) => row.holds)
-  return {
-    phase: 'seal' as const,
-    via: 'payload' as const,
-    theorem: 'textbook_plugin_combinations' as const,
-    law: PROSE.quantumUuidProgramsIndex_s18,
-    handle,
-    path: around.path,
-    address: around.address,
-    sealed: around.sealed,
-    neighbours: around.neighbours.length,
-    combinations: products.length,
-    space: combinations[0]!.space,
-    products,
-    holds,
-    says: holds
-      ? proseFill(PROSE.quantumUuidProgramsIndex_s10, handle, products.length)
-      : proseFill(PROSE.quantumUuidProgramsIndex_s11, handle),
-  }
-}
-
-/** An index surface: the index.* file a folder carries. */
-const INDEX_SURFACE = /^index\./
-/** Each neighbour axis as [start, end) of the ten program digits: g1 four (ℤ/2¹⁶), g2 and g3 three (ℤ/2¹²). */
-const AXES = { g1: [0, 4], g2: [4, 7], g3: [7, 10] } as const
-const axisValue = (digits: string, axis: keyof typeof AXES) => parseInt(digits.slice(AXES[axis][0], AXES[axis][1]), 16)
-/** The kernel admits a theorem when its index holds it: no register boolean is decided by a theorem the kernel does not hold. */
-const kernelAdmits = (theorem: string) => ({ theorem, admitted: THEOREM_KEYS.has(theorem) })
-
-/** textbook_hash_bits at k = 8: the eight hex folders of a leaf, read as its 32 bits and back, are its handle, and the handle places it there. */
-const pathMatchesHandle = (digits: readonly string[], kernel: { admitted: boolean }) => {
-  const handle = digits.join(''), bits = handleBits(handle)
-  const reread = Array.from({ length: HANDLE_HEX }, (_, digit) => bits.filter((row) => row.digit === digit).reduce((n, row) => n + row.bit * 2 ** row.place, 0).toString(16)).join('')
-  return kernel.admitted && 16n ** BigInt(HANDLE_HEX) === 2n ** BigInt(HANDLE_BITS) && reread === handle && place(handle).path.endsWith(`/${digits.join('/')}/index.ts`)
-}
-
-/** textbook_neighbour_step on each of the six: stepped back on its axis (x + 1 − 1 = x in ℤ/n), a neighbour is the leaf, its other axes and handle unchanged. */
-const neighbourSteps = (handle: string, kernel: { admitted: boolean }) => {
-  const around = program(handle).neighbours
-  const rows = around.neighbours.map((row) => {
-    const width = 16 ** (AXES[row.axis][1] - AXES[row.axis][0]), back = (axisValue(row.program, row.axis) - row.step + width) % width
-    const others = (Object.keys(AXES) as (keyof typeof AXES)[]).every((axis) => axis === row.axis || axisValue(row.program, axis) === axisValue(around.program, axis))
-    return { axis: row.axis, step: row.step, uuid: row.uuid, neighbourStepReturns: kernel.admitted && back === axisValue(around.program, row.axis) && others && row.uuid.slice(0, HANDLE_HEX) === handle }
-  })
-  return { address: around.address, rows, neighbourStepReturns: rows.length === 6 && rows.every((row) => row.neighbourStepReturns) }
-}
-
-/**
- * ISO/IEC 9834-8: every register address under the dataset, verified by kernel theorems in one walk. A leaf is a folder eight hex
- * digits deep: its path is its handle (textbook_hash_bits) and each of its six neighbours steps back to it (textbook_neighbour_step).
- * Every folder carries an index surface, identified by the walk and read in its entries (textbook_physical_evidence: the meet is the
- * top only when both are). With repair, a folder without one is written an index.ts and read again.
- */
-export const verifyRegisterAddresses = (dataset = root.path, { repair = false }: { repair?: boolean } = {}) => {
-  const kernel = { hashBits: kernelAdmits('textbook_hash_bits'), neighbourStep: kernelAdmits('textbook_neighbour_step'), physicalEvidence: kernelAdmits('textbook_physical_evidence') }
-  const leafOf = (dir: string, digits: readonly string[]) => {
-    const handle = digits.join(''), steps = neighbourSteps(handle, kernel.neighbourStep)
-    return { handle, path: join(dir, 'index.ts'), address: steps.address, pathMatchesHandle: pathMatchesHandle(digits, kernel.hashBits), neighbourStepReturns: steps.neighbourStepReturns, neighbours: steps.rows }
-  }
-  const folders: { path: string; indexSurfacePresent: boolean; written: boolean }[] = []
-  const leaves: ReturnType<typeof leafOf>[] = []
-  const walk = (dir: string, digits: readonly string[]) => {
-    const entries = fs().readdirSync(dir, { withFileTypes: true }), at = join(dir, 'index.ts')
-    const hex = digits.length > 0 && digits.every((digit) => /^[0-9a-f]$/.test(digit))
-    const found = entries.some((entry) => entry.isFile() && INDEX_SURFACE.test(entry.name))
-    if (!found && repair) write(at, hex ? `export const prefix = '${digits.join('')}'\nexport const depth = ${digits.length}\nexport default { prefix, depth }\n` : `export const folder = '${digits.at(-1) ?? root.name}'\nexport default { folder }\n`)
-    const read = found || (repair && exists(at))
-    folders.push({ path: dir, indexSurfacePresent: kernel.physicalEvidence.admitted && read, written: read && !found })
-    if (hex && digits.length === HANDLE_HEX && exists(at)) leaves.push(leafOf(dir, digits))
-    for (const entry of entries) if (entry.isDirectory()) walk(join(dir, entry.name), [...digits, entry.name])
+    for (const entry of fs().readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory() && /^[0-9a-f]$/.test(entry.name)) walk(join(dir, entry.name), [...digits, entry.name])
+    }
   }
   walk(dataset, [])
-  const failed = leaves.filter((leaf) => !leaf.pathMatchesHandle || !leaf.neighbourStepReturns)
-  const refused = [...folders.filter((folder) => !folder.indexSurfacePresent).map((folder) => folder.path), ...failed.map((leaf) => leaf.path)]
-  const holds = leaves.length > 0 && refused.length === 0
+  return leaves
+}
+
+const INDEX_NAME = /^index\./
+const CODE_FILE = /\.(tsx?|jsx?)$/
+
+/** The folders under a dataset, each with whether it carries an index.* surface, and the code files that are not one. */
+const listFolders = (dataset: string) => {
+  const folders: { dir: string; digits: string[]; indexed: boolean }[] = []
+  const strays: string[] = []
+  let surfaces = 0
+  const walk = (dir: string, digits: string[]) => {
+    const entries = fs().readdirSync(dir, { withFileTypes: true })
+    folders.push({ dir, digits, indexed: entries.some((entry) => entry.isFile() && INDEX_NAME.test(entry.name)) })
+    for (const entry of entries) {
+      if (entry.isDirectory()) walk(join(dir, entry.name), [...digits, entry.name])
+      else if (INDEX_NAME.test(entry.name)) surfaces++
+      else if (CODE_FILE.test(entry.name)) strays.push(join(dir, entry.name))
+    }
+  }
+  walk(dataset, [])
+  return { folders, strays, surfaces }
+}
+
+/** The index.ts a folder without one is given: a hex prefix states its digits and depth, any other folder its name. */
+const surfaceOf = (digits: readonly string[]) => digits.length > 0 && digits.every((d) => /^[0-9a-f]$/.test(d))
+  ? `export const prefix = '${digits.join('')}'\nexport const depth = ${digits.length}\nexport default { prefix, depth }\n`
+  : `export const folder = '${digits.at(-1) ?? root.name}'\nexport default { folder }\n`
+
+/**
+ * ISO/IEC 9834-8: every register address verified by kernel theorems. Each leaf's path is its 8-digit handle, the 32 bits its UUID
+ * opens with (textbook_hash_bits); each of its 6 neighbours steps back to it (textbook_neighbour_step); every folder carries an index
+ * surface. A folder without one is offered its repair, and with repair it is given its index.ts before the verdict.
+ */
+export const verifyRegisterAddresses = (dataset = root.path, { repair = false } = {}) => {
+  const found = listFolders(dataset)
+  const missing = repair ? found.folders.filter((f) => !f.indexed) : []
+  for (const f of missing) write(join(f.dir, 'index.ts'), surfaceOf(f.digits))
+  const written = missing.map((f) => join(f.dir, 'index.ts'))
+  const tree = written.length > 0 ? listFolders(dataset) : found
+  const unindexed = tree.folders.filter((f) => !f.indexed).map((f) => f.dir)
+  const rows = listProgramLeaves(dataset).map(({ handle, path }) => {
+    const bits = handleBits(handle)
+    const around = quantumNeighbours(handle)
+    const read = bits.reduce((n, row) => n + row.bit * 2 ** row.index, 0).toString(16).padStart(HANDLE_HEX, '0')
+    const addressed = bits.length === 4 * HANDLE_HEX && read === handle && handleOf(around.address) === handle && around.sealed
+    const stepped = around.neighbours.length === 6 && around.neighbours.every((row) => row.back && row.kept)
+    return { handle, path, address: around.address, addressed, stepped, holds: addressed && stepped }
+  })
+  const failed = rows.filter((row) => !row.holds)
+  const refused = [...unindexed, ...tree.strays]
+  const holds = rows.length > 0 && failed.length === 0 && refused.length === 0
+  const named = [...failed.map((row) => row.path), ...refused]
   return {
-    phase: 'register' as const,
+    phase: 'verify' as const,
     standard: ISO.iso9834_8,
-    law: PROSE.quantumUuidProgramsIndex_s21,
-    kernel,
+    theorems: ['textbook_hash_bits', 'textbook_neighbour_step'] as const,
+    law: PROSE.quantumUuidProgramsIndex_verify,
     root: dataset,
-    folders: folders.length,
-    leaves: leaves.length,
-    indexSurfacePresentCount: folders.filter((folder) => folder.indexSurfacePresent).length,
-    pathMatchesHandleCount: leaves.filter((leaf) => leaf.pathMatchesHandle).length,
-    neighbourStepReturnsCount: leaves.filter((leaf) => leaf.neighbourStepReturns).length,
-    written: folders.filter((folder) => folder.written).map((folder) => folder.path),
-    rows: leaves,
+    folders: tree.folders.length,
+    surfaces: tree.surfaces,
+    leaves: rows.length,
+    holding: rows.length - failed.length,
+    degree: 6 as const,
+    rows,
+    failed,
     refused,
+    written,
+    repair: unindexed.length > 0 ? { arguments: { repair: !repair }, folders: unindexed.length, says: proseFill(PROSE.quantumUuidProgramsIndex_repair, unindexed.length) } : null,
     holds,
     says: holds
-      ? proseFill(PROSE.quantumUuidProgramsIndex_s22, leaves.length, folders.length)
-      : proseFill(PROSE.quantumUuidProgramsIndex_s23, leaves.length - failed.length, leaves.length, refused.length, refused.slice(0, 8).join(', ')),
+      ? proseFill(PROSE.quantumUuidProgramsIndex_verified, rows.length, tree.folders.length)
+      : proseFill(PROSE.quantumUuidProgramsIndex_unverified, failed.length, refused.length, named.slice(0, 8).join(', '), named.length > 8 ? '…' : ''),
   }
 }

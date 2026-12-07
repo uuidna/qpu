@@ -28,6 +28,7 @@ import Qpu.Processing.Qft
 import Qpu.Processing.Verify.Correct
 import Qpu.Processing.Verify.Uuid
 import Qpu.Application.Qaoa
+import Qpu.Application.Grover
 import Qpu.Communication.QuantumCommunication
 
 /-! # Qpu.General.Iso
@@ -43,7 +44,10 @@ gap and no repeat.
 `standards` lists every standard the tree names. A standard has a witness when a theorem of the tree states a fact
 the standard fixes; a standard with none is listed by its name, and is never left out.
 
-The configuration that code reads (the clause list, the standards list) is written from this module by
+`useCases` lists the use cases the standards define, each with the theorem that witnesses it and the door of the
+processor that serves it, called with the arguments it names.
+
+The configuration that code reads (the clause list, the standards list, the use cases) is written from this module by
 `tools/Iso.lean`; nothing of it is typed a second time. -/
 
 namespace Iso
@@ -168,29 +172,6 @@ theorem clauses_numbered :
 
 /-- The register holds eighty-six terms: the sum of its groups. -/
 theorem clauses_count : clauses.length = 86 ∧ (groups.map fun (_, _, n) => n).sum = 86 := by decide
-
-/-! ## The use cases the standards define
-
-A use case is stated only where the text of a standard of the register fixes it and the tree holds that text. ISO/IEC
-4879:2024 groups eight of its terms under 3.5, the group it titles Applications: quantum simulation, quantum machine
-learning, sampling algorithm, optimization, linear systems solving, search algorithm, hidden subgroup and boson
-sampling. Those are its use cases, each bound to the theorem that witnesses its clause, and `useCases` reads them from
-`clauses`, so none is typed a second time. Group 3.6 (communication and sensing) names devices and fields beside the
-applications, and is left out rather than read as use cases. No other standard of the register is stated with use
-cases: the tree does not hold a text of any of them that lists use cases to confirm one, so none is invented.
-`Iso.useCases_eq_list_filter`, in `Qpu.General.Meaning`, binds the definition to `List.filter`. -/
-
-/--
-Returns the list of elements in `l` for which `p` returns `true`.
-
-`O(|l|)`.
-
-Examples:
-* `[1, 2, 5, 2, 7, 7].filter (· > 2) = [5, 7, 7]`
-* `[1, 2, 5, 2, 7, 7].filter (fun _ => false) = []`
-* `[1, 2, 5, 2, 7, 7].filter (fun _ => true) = [1, 2, 5, 2, 7, 7]`
--/
-def useCases : List Clause := clauses.filter (·.group == 5)
 
 /-! ## The facts other standards fix -/
 
@@ -457,5 +438,43 @@ def standards : List Standard :=
 only by a certificate, and two accessibility standards whose witness is still owed. -/
 theorem standards_count :
     standards.length = 44 ∧ (standards.filter (·.witness.isSome)).length = 40 := by decide
+
+/-! ## The use cases the standards define
+
+`useCases` lists every use case the standards define, each a tuple of the standard that defines it (its reference as
+`standards` writes it), the use case as the standard names it, the theorem that witnesses it, the door of the processor
+that serves it, and the arguments the door is called with, as JSON: the applications of ISO/IEC 4879:2024 (3.5 and 3.6),
+each served by the door that computes it or, where no door computes it, by `verify`, which looks its theorem up; and the
+use cases of the identifier, digest, signature and currency standards the processor serves. A witness is a name the
+compiler resolves; `tools/Iso.lean` stops the run when a use case names a standard the register lacks, when its
+arguments are not JSON, or when an application of ISO/IEC 4879:2024 is not a use case of it. -/
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def useCases : List (String × String × Lean.Name × String × String) :=
+  [ (vocabulary, "quantum simulation", ``textbook_trotter, "algorithm", "{\"name\":\"trotter\",\"theta\":1}")
+  , (vocabulary, "quantum machine learning", ``textbook_vqe, "algorithm", "{\"name\":\"vqe\",\"steps\":20}")
+  , (vocabulary, "sampling algorithm", ``textbook_xeb, "algorithm", "{\"name\":\"xeb\",\"qubits\":4,\"depth\":12}")
+  , (vocabulary, "optimization", ``qaoa_all, "algorithm", "{\"name\":\"qaoa\",\"nodes\":12}")
+  , (vocabulary, "linear systems solving", ``Vocabulary.linear_system_solved, "verify", "{\"theorem\":\"Vocabulary.linear_system_solved\"}")
+  , (vocabulary, "search algorithm", ``grover_all, "algorithm", "{\"name\":\"grover\",\"qubits\":2}")
+  , (vocabulary, "hidden subgroup", ``textbook_simon, "algorithm", "{\"name\":\"simon\",\"qubits\":2}")
+  , (vocabulary, "boson sampling", ``Vocabulary.bosons_bunch, "verify", "{\"theorem\":\"Vocabulary.bosons_bunch\"}")
+  , (vocabulary, "quantum communication", ``textbook_teleport_three_qubits, "algorithm", "{\"name\":\"teleportation\"}")
+  , (vocabulary, "quantum cryptography", ``Vocabulary.key_sifting, "verify", "{\"theorem\":\"Vocabulary.key_sifting\"}")
+  , (vocabulary, "quantum sensor", ``Vocabulary.sensing_gain, "textbook", "{\"evaluate\":{\"theorem\":\"Vocabulary.sensing_gain\",\"values\":{\"n\":\"1\"}}}")
+  , (vocabulary, "quantum sensing", ``Vocabulary.sensing_gain, "textbook", "{\"evaluate\":{\"theorem\":\"Vocabulary.sensing_gain\",\"values\":{\"n\":\"1\"}}}")
+  , ("ISO 4217", "currency exchange rates", ``textbook_market_iso_4217, "currency", "{\"op\":\"market\"}")
+  , ("ISO/IEC 9834-8", "a text addressed by its UUID", ``textbook_uuid_core, "seal", "{\"text\":\"sku 42\"}")
+  , ("ISO/IEC 10118-3:2018", "a text hashed by SHA-256", ``textbook_sha256_fips_180_4, "seal", "{\"text\":\"nist\",\"fips180\":true}")
+  , ("ISO/IEC 14888-1:2008", "a digital signature with appendix", ``textbook_signature_over_digest, "seal", "{\"text\":\"qpu\",\"sign\":{\"algorithm\":\"ML-DSA-65\",\"seed\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}") ]
+
 
 end Iso

@@ -551,7 +551,9 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     // a file this commit only moves is held already, under its old path
     const moved = (await git('diff', '--cached', '--name-status', '--find-renames', '--diff-filter=R', '--', ...LITERAL_ROOTS)).split('\n').flatMap((l) => { const [, , to] = l.split('\t'); return to ? [to] : [] })
     const parents = [...merged, ...moved]
-    facts.staged = { diff, generated, ...(parents.length ? { parents } : {}) }
+    // a commit completing a merge is also read against the merged parent: the rule folded counts only the lines both diffs name
+    const againstMerged = (await git('rev-parse', '-q', '--verify', 'MERGE_HEAD')) ? await git('diff', '--cached', '-U0', '--no-color', '--no-renames', 'MERGE_HEAD', '--', ...LITERAL_ROOTS) : undefined
+    facts.staged = { diff, generated, ...(parents.length ? { parents } : {}), ...(againstMerged !== undefined ? { merged: againstMerged } : {}) }
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
     const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object) => unknown; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }

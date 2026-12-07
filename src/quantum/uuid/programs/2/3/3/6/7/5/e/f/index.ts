@@ -6,15 +6,16 @@ import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.
 import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { getStatement } from '../../../../../../../4/6/5/f/6/3/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { createVerifyRequests } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
+import { createVerifyRequests, readAnswer } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { answerText } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
+import { WORKS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
+import { addressOf } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
+import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]{4,}/g) ?? [])
 /** A kernel statement as Lean source: its leading ∀ binders moved before the colon, where getStatement reads a theorem's variables, so a
@@ -237,82 +238,64 @@ export const runClaims = (answers?: readonly ClaimAnswer[], attempt = 0, refresh
   return { phase: 'scripts-claims' as const, path: CLAIMS_PATH, text, leads, asked: plan.length, answered: got.size, sealed: sealed.size, owed: owed.map((p) => p.id), budget: spent ? { spent: true, resets: 'midnight UTC' } : null, counts, authorship: claims.length, precedence, works: { found: found.count, read: works.length, namedByTree: works.filter((w) => w.namedByTree).length, notNamedByTree: works.filter((w) => !w.namedByTree).length, claimed: works.length } }
 }
 
-/** ISO 690:2021 references verified through OpenAlex. A lead that names a reference (the works citing a record, a work a record cites, a
- *  computation a record relies on) is asked in the requests its own statement names, those of OpenAlex with the key the runner holds under
- *  OPENALEX_API_KEY sent as a bearer by the runner, never by the door; the runner seals each final answer under the address of its request.
- *  The lead is then decided from those answers alone: served when they show what it states, kept open with what they said. */
-export type ReferenceRequest = { id: string; lead: string; method: 'GET'; url: string; accept: string; bearer?: string; timeoutMs: number }
-type ReferenceAnswer = { id: string; status: number; text: string }
-type AlexWork = { id?: string; doi?: string | null; title?: string | null; publication_year?: number; authorships?: { author?: { id?: string; display_name?: string } }[]; primary_location?: { source?: { display_name?: string } | null } | null }
-// the endpoints as the verifiers registry plans them: the OpenAlex works list beside its DOI lookup, and a Zenodo record by its DOI
-const verifierUrl = (verifier: string, doi: string) => createVerifyRequests({ kind: 'doi', value: doi }).find((r) => r.verifier === verifier)?.url ?? ''
-const OPENALEX_WORKS = `${new URL(verifierUrl('openalex', UNIT_CONCEPT_DOI)).origin}/works`
-const alex = (lead: string, part: string, query: string): ReferenceRequest => ({ id: `${lead}:${part}`, lead, method: 'GET', url: `${OPENALEX_WORKS}?${query}&select=id,doi,title,publication_year,authorships,primary_location`, accept: 'application/json', bearer: 'OPENALEX_API_KEY', timeoutMs: 20_000 })
-// what a statement names: OpenAlex works by their identifiers, a citation (author (year), title, cited by a DOI), or a computation a DOI relies on
-const WORK_IDS = /\bW\d+\b/g
-const CITATION = /^(\p{L}+) \((\d{4})\), (.+?), cited by (10\.\d{4,9}\/[^\s,;]+)/u
-const COMPUTATION = /computation of the (.+?) that (10\.\d{4,9}\/[^\s,;]+) relies on/
-const tokensOf = (s: string): string[] => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []
-/** The requests every open OpenAlex lead names: for works, the works themselves and every work citing them; for a citation, a search of its
- *  title and the citing record, whose reference list gives the venue; for a computation, a search of what it computed. */
-export const planReferences = (rows: readonly Lead[]): ReferenceRequest[] => rows.filter((l) => l.id.startsWith('openalex-') && l.status !== 'served').flatMap((l): ReferenceRequest[] => {
-  const works = [...new Set(l.statement.match(WORK_IDS) ?? [])], cited = CITATION.exec(l.statement), computed = COMPUTATION.exec(l.statement)
-  // OpenAlex ORs the values of one filter joined by a bar, sent percent-encoded
-  if (works.length) return [alex(l.id, 'records', `filter=openalex:${works.join('%7C')}&per-page=200`), alex(l.id, 'citers', `filter=cites:${works.join('%7C')}&per-page=200`)]
-  if (cited) { const record = verifierUrl('zenodo', cited[4]!); return [alex(l.id, 'search', `search=${encodeURIComponent(tokensOf(cited[3]!).join(' '))}&per-page=25`), ...(record ? [{ id: `${l.id}:record`, lead: l.id, method: 'GET' as const, url: record, accept: 'application/json', timeoutMs: 20_000 }] : [])] }
-  if (computed) return [alex(l.id, 'search', `search=${encodeURIComponent(tokensOf(computed[1]!).join(' '))}&per-page=25`)]
-  return []
-})
-const listOf = (a: ReferenceAnswer | undefined): { count: number; results: AlexWork[] } => { try { const j = JSON.parse(a?.text ?? '') as { meta?: { count?: number }; results?: AlexWork[] }; return { count: j.meta?.count ?? 0, results: j.results ?? [] } } catch { return { count: 0, results: [] } } }
-const referencesOf = (a: ReferenceAnswer | undefined): string[] => { try { const r = (JSON.parse(a?.text ?? '') as { metadata?: { references?: unknown } }).metadata?.references; return Array.isArray(r) ? r.filter((x): x is string => typeof x === 'string') : [] } catch { return [] } }
-// the address the runner seals an answer under: the hexagon handle of the UUID of its method and URL (no body, no key)
-const addressOf = (url: string) => hexagonHandle(uuid(`GET ${url}\n`)).uuid
-const authorsOf = (w: AlexWork) => (w.authorships ?? []).flatMap((x) => (x.author?.display_name ? [x.author.display_name] : []))
-const venueOf = (w: AlexWork) => w.primary_location?.source?.display_name ?? ''
-const workId = (w: AlexWork) => (w.id ?? '').replace(/^.*\//, '')
-const cite = (w: AlexWork) => `${w.title ?? ''} (${[authorsOf(w).join(", "), w.publication_year, venueOf(w), workId(w)].filter(Boolean).join("; ")})`
-// ISO 4: an abbreviated title word is the beginning of the full word, so a cited venue matches when each of its words begins a word of the venue
-const abbreviates = (cited: readonly string[], venue: string) => cited.length > 0 && cited.every((t) => tokensOf(venue).some((v) => v.startsWith(t)))
-const decideReference = (l: Lead, asked: readonly ReferenceRequest[], got: ReadonlyMap<string, ReferenceAnswer>, all: readonly ReferenceAnswer[]): Lead => {
-  const mine = asked.filter((q) => q.lead === l.id), part = (p: string) => got.get(`${l.id}:${p}`), name = (q: ReferenceRequest) => q.id.slice(l.id.length + 1)
-  const run = "textbook { scripts: { references: true } }"
-  const unanswered = mine.filter((q) => got.get(q.id)?.status !== 200)
-  if (unanswered.length) return { ...l, reason: `not decided, ${unanswered.map((q) => { const a = [...all].reverse().find((x) => x.id === q.id); return `${name(q)} ${a ? `answered ${a.status} ${reasonOf(a)}`.trim() : "unasked"}` }).join(", ")} (${run})` }
-  const decide = (served: boolean, says: string): Lead => ({ ...l, status: served ? "served" : "open", tool: "textbook", reason: `${says}; answers sealed under ${mine.map((q) => `${name(q)} ${addressOf(q.url)}`).join(", ")} (${run})` })
-  const works = [...new Set(l.statement.match(WORK_IDS) ?? [])], cited = CITATION.exec(l.statement), computed = COMPUTATION.exec(l.statement)
-  if (works.length) {
-    const rec = listOf(part('records')), cit = listOf(part('citers'))
-    const recAuthors = new Set(rec.results.flatMap((w) => (w.authorships ?? []).flatMap((a) => [a.author?.id, a.author?.display_name].filter((x): x is string => Boolean(x)))))
-    const shared = cit.results.filter((c) => (c.authorships ?? []).some((a) => (a.author?.id && recAuthors.has(a.author.id)) || (a.author?.display_name && recAuthors.has(a.author.display_name))))
-    return decide(rec.results.length >= works.length, `${rec.results.length}/${works.length} record(s), ${cit.count} citer(s)${cit.results.length ? `: ${cit.results.map(cite).join('; ')}` : ''}; ${shared.length} shared author(s)${shared.length ? `: ${shared.map(cite).join('; ')}` : ''}`)
+// ISO 690:2021: the references the author's 4 August 2026 records lean on, each verified against what OpenAlex holds. The records are named by
+// their OpenAlex ids and dated by the works the claims run discovered (WORKS); a cited work by its citation's elements as the record prints them.
+const CLAY_RECORDS = ['W7172265554', 'W7172414958'] as const
+const OPENALEX_WORKS = 'https://api.openalex.org/works?'
+const referenceRequest = (lead: string, part: string, query: string) => ({ id: `${lead}#${part}`, url: `${OPENALEX_WORKS}${query}`, accept: 'application/json', bearer: 'OPENALEX_API_KEY', method: 'GET' as const, timeoutMs: 20_000 })
+const titleSearch = (words: string, select: string) => `filter=title.search:${encodeURIComponent(words)}&select=${select}&per-page=100`
+const CITED = { lead: 'openalex-kolyvagin-1988', creator: 'Kolyvagin', year: 1988, venue: 'Izvestiya', words: 'finiteness subclass weil curves' } as const
+const SOURCE = { lead: 'openalex-zeta-zeros-1e13', record: 'W7172414958', words: 'first 10^13 zeros' } as const
+const CITERS = 'openalex-citers-clay-2026-08-04'
+/** The OpenAlex requests the three reference leads ask, each with the agents' key named for the runner to send (the door never holds it):
+ *  the records and every work citing them, the cited work by the words of its title, and the computation a record relies on by the words of its. */
+const REFERENCE_REQUESTS = [
+  referenceRequest(CITERS, 'records', `filter=openalex:${CLAY_RECORDS.join('|')}&select=id,doi,authorships&per-page=100`),
+  referenceRequest(CITERS, 'citers', `filter=cites:${CLAY_RECORDS.join('|')}&select=id,doi,title,publication_date,authorships&per-page=100`),
+  referenceRequest(CITED.lead, 'kolyvagin', titleSearch(CITED.words, 'id,doi,title,publication_year,primary_location,authorships')),
+  referenceRequest(SOURCE.lead, 'zeta', titleSearch(SOURCE.words, 'id,doi,title,publication_date')),
+]
+type ReferenceWork = { id?: string; title?: string; publication_year?: number; publication_date?: string; primary_location?: { source?: { display_name?: string } | null } | null; authorships?: { author?: { id?: string; display_name?: string; orcid?: string | null } }[] }
+const worksOf = (a: ClaimAnswer): { count: number; results: ReferenceWork[] } => { try { const j = JSON.parse(a.text) as { meta?: { count?: number }; results?: ReferenceWork[] }; return { count: j.meta?.count ?? 0, results: j.results ?? [] } } catch { return { count: 0, results: [] } } }
+const shortId = (w: ReferenceWork) => (w.id ?? '').replace(/^https:\/\/openalex\.org\//, '')
+// the address the runner sealed an answer under (the request's hexbit address) with the SHA-256 of what came back, so a decision names its answer
+const sealOf = (a: ClaimAnswer & { url: string }) => `${addressOf({ url: a.url })} sha256:${hex(sha256(new TextEncoder().encode(a.text)))}`
+// a work answers a title search when its title holds every word of it
+const titleHolds = (words: string) => (w: ReferenceWork) => { const t = (w.title ?? '').toLowerCase().replace(/[{}]/g, ''); return words.split(' ').every((x) => t.includes(x)) }
+const verdict = (lead: string, status: 'served' | 'partial' | 'blocked', reason: string): Lead => ({ ...LEAD_ROWS.find((l) => l.id === lead)!, status, tool: 'textbook', reason })
+/** Each lead decided from what OpenAlex answered, once every answer it reads came back. */
+const decideReferences = (got: ReadonlyMap<string, ClaimAnswer & { url: string }>): Lead[] => {
+  const at = (q: (typeof REFERENCE_REQUESTS)[number]) => got.get(q.id)
+  const [records, citers, cited, source] = REFERENCE_REQUESTS.map(at)
+  const decided: Lead[] = []
+  if (records && citers) {
+    const authors = new Set(worksOf(records).results.flatMap((w) => (w.authorships ?? []).flatMap((x) => [x.author?.id, x.author?.orcid].filter((v): v is string => !!v))))
+    const c = worksOf(citers), shared = c.results.filter((w) => (w.authorships ?? []).some((x) => authors.has(x.author?.id ?? '') || authors.has(x.author?.orcid ?? '')))
+    const all = c.results.length >= c.count
+    decided.push(verdict(CITERS, all ? 'served' : 'partial', proseFill(PROSE.quantumProcessingClaims_refCiters, all ? 'served:' : 'partial:', c.count, CLAY_RECORDS.join(' and '), shared.length, [...authors].sort().join(' '), c.results.length, c.count, [sealOf(records), sealOf(citers)].join('; '))))
   }
   if (cited) {
-    const [, author, yearStr, title] = cited, year = Number(yearStr)
-    const authorTokens = tokensOf(author!), titleTokens = tokensOf(title!), refs = referencesOf(part('record')), hits = listOf(part('search')).results
-    const refLine = refs.find((r) => authorTokens.some((t) => tokensOf(r).includes(t)) && r.includes(yearStr!)) ?? ''
-    const afterTitle = refLine ? refLine.slice(Math.max(0, refLine.toLowerCase().indexOf(titleTokens.at(-1) ?? '') + (titleTokens.at(-1)?.length ?? 0))) : ''
-    const venueTokens = tokensOf(afterTitle).filter((t) => !/^\d+$/.test(t) && !authorTokens.includes(t) && !titleTokens.includes(t))
-    const matched = hits.filter((w) => w.publication_year === year && authorsOf(w).some((a) => authorTokens.every((t) => tokensOf(a).includes(t))) && titleTokens.filter((t) => tokensOf(w.title ?? '').includes(t)).length >= Math.min(3, titleTokens.length) && (!venueTokens.length || abbreviates(venueTokens, venueOf(w))))
-    return decide(matched.length === 1, matched.length === 1 ? cite(matched[0]!) : `${matched.length} match(es) in ${hits.length} hit(s), ${refs.length} ref(s)`)
+    const found = worksOf(cited).results.filter(titleHolds(CITED.words)), w = found[0]
+    const creator = !!w && (w.authorships ?? []).some((x) => (x.author?.display_name ?? '').includes(CITED.creator)), venue = w?.primary_location?.source?.display_name ?? 'none', year = w?.publication_year ?? 'none'
+    const holds = found.length === 1 && creator && venue.includes(CITED.venue) && year === CITED.year
+    decided.push(verdict(CITED.lead, holds ? 'served' : found.length === 1 ? 'partial' : 'blocked', proseFill(PROSE.quantumProcessingClaims_refCited, holds ? 'served:' : found.length === 1 ? 'partial:' : 'blocked:', found.length, found.map(shortId).join(', ') || 'none', creator ? 'matches' : 'differs', venue, year, `${CITED.creator} ${CITED.year}, ${CITED.venue}`, sealOf(cited))))
   }
-  if (computed) {
-    const hits = listOf(part('search')).results, qTokens = tokensOf(computed[1]!)
-    const matched = hits.filter((w) => authorsOf(w).length > 0 && typeof w.publication_year === 'number' && qTokens.filter((t) => tokensOf(w.title ?? '').includes(t)).length >= Math.min(3, qTokens.length))
-    return decide(matched.length > 0, matched.length ? matched.map(cite).join('; ') : `0 match(es) in ${hits.length} hit(s)`)
+  if (source) {
+    const date = WORKS.find((w) => w.openalex.endsWith(SOURCE.record))?.date ?? ''
+    const naming = worksOf(source).results.filter(titleHolds(SOURCE.words)), before = naming.filter((w) => date !== '' && (w.publication_date ?? '') < date)
+    decided.push(verdict(SOURCE.lead, before.length ? 'served' : 'blocked', proseFill(PROSE.quantumProcessingClaims_refSource, before.length ? 'served:' : 'blocked:', before.length, date || 'unknown', naming.length, naming.map((w) => `${shortId(w)} ${w.publication_date ?? ''}`.trim()).join(', ') || 'none', sealOf(source))))
   }
-  return l
+  return decided
 }
-
-/** OpenAlex reference verification for every open OpenAlex lead: plans requests, retries rate limits, and decides each lead from sealed answers. */
-export const runReferences = (answers?: readonly ReferenceAnswer[], attempt = 0, rows: readonly Lead[] = LEAD_ROWS) => {
-  const plan = planReferences(rows)
-  if (!answers) return { phase: 'scripts-references' as const, requestList: plan, asked: plan.length }
-  const got = new Map(answers.filter((a) => a.status === 200).map((a) => [a.id, a]))
-  const owed = plan.filter((p) => !got.has(p.id)), failed = answers.filter((a) => a.status !== 200 && retryable(a.status))
-  const spent = failed.some((a) => reasonOf(a) === 'daily_budget')
-  if (owed.length && failed.length && !spent && attempt < 8) return { phase: 'scripts-references' as const, requestList: owed, retry: failed.map((a) => ({ says: `${a.id} ${a.status} ${reasonOf(a)}`.trim() })), kept: [...got.values()], waitMs: Math.min(300_000, Math.max(Math.min(60_000, 1000 * 2 ** attempt), ...failed.map(retryAfterOf))) }
-  const decided = rows.filter((l) => l.id.startsWith('openalex-') && l.status !== 'served').map((l) => decideReference(l, plan, got, answers))
-  return { phase: 'scripts-references' as const, leads: decided, asked: plan.length, answered: got.size, owed: owed.map((p) => p.id), served: decided.filter((l) => l.status === 'served').length, budget: spent ? { spent: true, resets: 'midnight UTC' } : null }
+/** The references run (next step textbook '{"scripts":{"references":true}}'): first the OpenAlex requests; then, while some answer 429 or
+ *  fail, those alone asked again with what came back kept, as the claims run asks; then each lead decided from its answers, a spent daily
+ *  budget deciding only the leads whose answers all came. The door fetches nothing: the runner fetches, seals each answer, and hands it back. */
+export const runReferences = (answers?: readonly (ClaimAnswer & { url?: string })[], attempt = 0) => {
+  if (!answers) return { phase: 'scripts-references' as const, requestList: REFERENCE_REQUESTS }
+  const got = new Map(answers.filter((a) => a.status === 200).map((a) => [a.id, { ...a, url: a.url ?? REFERENCE_REQUESTS.find((q) => q.id === a.id)?.url ?? '' }]))
+  const owed = REFERENCE_REQUESTS.filter((q) => !got.has(q.id)), failed = answers.filter((a) => a.status !== 200 && retryable(a.status))
+  if (owed.length && failed.length && !failed.some((a) => reasonOf(a) === 'daily_budget') && attempt < 8) return { phase: 'scripts-references' as const, requestList: owed, retry: failed.map((a) => ({ says: `${a.id} ${a.status} ${reasonOf(a)}`.trim() })), kept: [...got.values()], waitMs: Math.min(300_000, Math.max(Math.min(60_000, 1000 * 2 ** attempt), ...failed.map(retryAfterOf))) }
+  return { phase: 'scripts-references' as const, decided: decideReferences(got), owed: owed.map((q) => q.id) }
 }
 
 const cleanDoi = (value: string) => value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '')
@@ -332,7 +315,7 @@ export const claimNovelty = (raw: unknown) => {
     const search = statement ? { id: 'openalex-novelty' as const, method: 'GET' as const, url: `https://api.openalex.org/works?search=${encodeURIComponent(statement)}&filter=has_doi:true&per-page=25`, accept: 'application/json' as const, check: PROSE.quantumProcessingClaims_check1 } : null
     const answers = one.answers && typeof one.answers === 'object' ? one.answers as Record<string, unknown> : {}
     const text = answerText(answers)
-    const verified = doi !== '' && verify.length > 0 && verify.every((request) => { const body = text(request.url); return body.length > 0 && (!request.check.includes(LICENSE.author) || (body.includes(LICENSE.author) && body.includes(LICENSE.orcid))) })
+    const verified = doi !== '' && verify.length > 0 && verify.every((request) => { return readAnswer(request, text(request.url)).holds })
     const searched = search ? text(search.url) : ''
     let results: { doi?: string; title?: string; publication_year?: number; authorships?: { author?: { display_name?: string } }[] }[] = []
     if (searched) { try { results = (JSON.parse(searched) as { results?: typeof results }).results ?? [] } catch { results = [] } }

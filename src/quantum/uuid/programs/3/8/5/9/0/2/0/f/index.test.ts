@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { handle, ledgerCheck, type Reply } from './index.ts'
+import { circuitQasm, shorCircuit, shorCost } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
@@ -72,6 +74,79 @@ test('echo returns probability 1 without a perturbation, and less than 1 when a 
   assert.ok('result' in clean && Math.abs((clean.result as { structuredContent: { probability: number } }).structuredContent.probability - 1) < 1e-12)
   const perturbed = call('echo', { forward, perturbation: { gate: 'X', qubits: [{ kind: 'line', x: 1 }] } })
   assert.ok('result' in perturbed && (perturbed.result as { structuredContent: { probability: number } }).structuredContent.probability < 1 - 1e-6)
+})
+
+// a UUID moved by a direction, nibble by nibble in ℤ/16: referrer + direction is the next superposition (textbook_superposition_direction)
+const moved = (from: string, direction: string) => { const a = from.replace(/-/g, ''), b = [...a].map((c, i) => ((parseInt(c, 16) + parseInt(direction[i]!, 16)) % 16).toString(16)).join(''); return `${b.slice(0, 8)}-${b.slice(8, 12)}-${b.slice(12, 16)}-${b.slice(16, 20)}-${b.slice(20)}` }
+const added = (directions: readonly string[]) => [...directions[0]!].map((_, i) => (directions.reduce((n, d) => n + parseInt(d[i]!, 16), 0) % 16).toString(16)).join('')
+type Step = { referrer: string; next_superposition: string; direction: string; superpositions?: { next_superposition: string; direction: string; at?: string }[] }
+const structured = <T>(r: Reply) => { assert.ok('result' in r, JSON.stringify(r)); return (r.result as { structuredContent: T }).structuredContent }
+const REFERRER = '07f88f07-b4ba-1038-a90e-f92bc70c6282'
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: algorithm binds the referrer: Shor and Grover answer a concrete next superposition, a UUID for it and the direction from the referrer. */
+test('algorithm binds the referrer: Shor and Grover answer a concrete next superposition, a UUID for it and the direction from the referrer', () => {
+  type Shor = Step & { superposition: { support: string[]; amplitude: number } }
+  const plain = structured<Shor>(call('algorithm', { name: 'shor', N: 15, a: 7 }))
+  const referred = structured<Shor>(call('algorithm', { name: 'shor', N: 15, a: 7, referrer: REFERRER }))
+  assert.deepEqual(referred.superposition, plain.superposition, 'the next superposition is the state reached, whoever refers')
+  assert.deepEqual([referred.superposition.support, referred.superposition.amplitude], [['1', '7', '4', '13'], 0.5], 'a^x mod 15 for a = 7 is 1, 7, 4, 13, each with amplitude 1/√4')
+  assert.equal(referred.referrer, REFERRER)
+  assert.notEqual(referred.direction, plain.direction, 'a referrer passed in changes the answer')
+  assert.equal(referred.next_superposition, plain.next_superposition)
+  for (const s of [plain, referred]) assert.equal(moved(s.referrer, s.direction), s.next_superposition, 'referrer + direction = next')
+  type Grover = Step & { superposition: { iteration: number; marked: number; others: number } }
+  const grover = structured<Grover>(call('algorithm', { name: 'grover', qubits: 3, referrer: REFERRER }))
+  assert.equal(grover.superposition.iteration, 1)
+  assert.ok(Math.abs(grover.superposition.marked ** 2 + 7 * grover.superposition.others ** 2 - 1) < 1e-9, 'the next superposition is a unit vector')
+  assert.ok(Math.abs(grover.superposition.marked - Math.sin(3 * Math.asin(1 / Math.sqrt(8)))) < 1e-9, 'one Grover iteration turns the marked amplitude to sin 3θ')
+  assert.equal(moved(grover.referrer, grover.direction), grover.next_superposition)
+  assert.notEqual(grover.direction, structured<Step>(call('algorithm', { name: 'grover', qubits: 3 })).direction)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: circuit takes a referrer and traces each moment's next superposition, and the moments' directions add up to the whole. */
+test("circuit takes a referrer and traces each moment's next superposition, and the moments' directions add up to the whole", () => {
+  const operations = [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }, { gate: 'CNOT', qubits: [{ kind: 'line', x: 0 }, { kind: 'line', x: 1 }] }, { gate: 'Z', qubits: [{ kind: 'line', x: 1 }] }]
+  const plain = structured<Step>(call('circuit', { operations }))
+  const referred = structured<Step>(call('circuit', { operations, referrer: REFERRER }))
+  assert.equal(referred.superpositions?.length, 3, 'one step per moment')
+  assert.equal(referred.referrer, REFERRER)
+  assert.equal(referred.next_superposition, plain.next_superposition)
+  assert.notEqual(referred.direction, plain.direction)
+  assert.equal(referred.superpositions!.at(-1)!.next_superposition, referred.next_superposition, 'the last moment reaches the answer')
+  for (const s of [plain, referred]) assert.equal(added(s.superpositions!.map((t) => t.direction)), s.direction, "the moments' directions add up to the whole")
+  assert.equal(moved(referred.referrer, referred.direction), referred.next_superposition)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: echo answers its forward, perturbed and backward superpositions, and an unperturbed echo has no direction from the ground state. */
+test('echo answers its forward, perturbed and backward superpositions, and an unperturbed echo has no direction from the ground state', () => {
+  const forward = [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }], perturbation = { gate: 'Z', qubits: [{ kind: 'line', x: 0 }] }
+  const clean = structured<Step>(call('echo', { forward }))
+  assert.equal(clean.direction, '0'.repeat(32), 'nothing perturbs it, so it returns to where it started')
+  const perturbed = structured<Step & { probability: number }>(call('echo', { forward, perturbation }))
+  assert.deepEqual(perturbed.superpositions?.map((t) => t.at), ['forward', 'perturbed', 'backward'])
+  assert.notEqual(perturbed.direction, '0'.repeat(32), 'H·Z·H is X: the echo comes back as |1>, away from |0>')
+  assert.equal(perturbed.probability, 0)
+  const referred = structured<Step>(call('echo', { forward, perturbation, referrer: REFERRER }))
+  assert.equal(referred.next_superposition, perturbed.next_superposition)
+  assert.notEqual(referred.direction, perturbed.direction)
+  assert.equal(moved(referred.referrer, referred.direction), referred.next_superposition)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: verify orients witnesses from referrer to destination, and a referrer chooses the way a move goes. */
+test('verify orients witnesses from referrer to destination, and a referrer chooses the way a move goes', () => {
+  const destination = 'de369917-8fd9-7f0b-8704-1f7ba26d198e'
+  const merged = structured<{ direction: string; invalid: string[] }>(call('verify', { witnesses: { referrer: REFERRER, destination } }))
+  assert.deepEqual(merged.invalid, [])
+  assert.equal(moved(REFERRER, merged.direction), destination, 'referrer + direction = destination')
+  const back = structured<{ direction: string }>(call('verify', { witnesses: { referrer: destination, destination: REFERRER } }))
+  assert.equal(added([merged.direction, back.direction]), '0'.repeat(32), 'the way back is the negation')
+  type Move = Step & { heading: 'up' | 'down'; next: { k: number; span: number } }
+  const up = structured<Move>(call('verify', { move: 7, referrer: '00000000-0000-4000-8000-000000000000' }))
+  const down = structured<Move>(call('verify', { move: 7, referrer: '00000000-0000-4000-8000-000000000001' }))
+  assert.deepEqual([up.heading, up.next], ['up', { k: 8, span: 16 }])
+  assert.deepEqual([down.heading, down.next], ['down', { k: 6, span: 12 }])
+  for (const s of [up, down]) assert.equal(moved(s.referrer, s.direction), s.next_superposition)
+  assert.ok(['up', 'down'].includes(structured<Move>(call('verify', { move: 7 })).heading), 'with no referrer the move still has a heading')
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the echo benchmark is the figures Google states. */
@@ -564,6 +639,54 @@ test('a circuit as cirq.to_json writes it is counted on the fault-tolerant door 
   const t = kernel.get('QualtranBridge.z_powers_add')
   assert.ok(t, 'QualtranBridge.z_powers_add')
   assert.deepEqual(t!.axioms.filter((a: string) => !['propext', 'Classical.choice', 'Quot.sound'].includes(a)), [], 'QualtranBridge.z_powers_add')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Shor's circuit for 15 and 7, its multiplications decomposed and written as OpenQASM 2.0, runs on the circuit door to the state the simulator gives the circuit itself, and fault-tolerant-design counts it with no gate left whole. */
+test('Shor\'s circuit for 15 and 7, its multiplications decomposed and written as OpenQASM 2.0, runs on the circuit door to the state the simulator gives the circuit itself, and fault-tolerant-design counts it with no gate left whole', () => {
+  const circuit = shorCircuit(15, 7, { decompose: true })
+  const unmeasured = new Circuit().append(circuit.operations.filter((op) => op.kind !== 'measure'))
+  const direct = new Simulator().simulate(unmeasured).amplitudes
+  const qasm = circuitQasm(unmeasured)
+  const door = (call('circuit', { qasm }) as { result: { structuredContent: { amplitudes: { re: number; im: number }[] } } }).result.structuredContent.amplitudes
+  assert.equal(door.length, direct.length)
+  door.forEach((z, k) => assert.ok(Math.abs(z.re - direct[k]![0]) < 1e-9 && Math.abs(z.im - direct[k]![1]) < 1e-9, `amplitude ${k}`))
+  const design = (call('fault-tolerant-design', { circuit: 'shor', N: 15, a: 7 }) as { result: { structuredContent: { circuits: { name: string; count: { undecomposed: unknown[]; tCountBy: { toffoli: number }; qubits: number } }[] } } }).result.structuredContent.circuits
+  const shor = design.find((c) => c.name.startsWith('shor'))!
+  assert.deepEqual(shor.count.undecomposed, [])
+  assert.equal(shor.count.tCountBy.toffoli, 70)
+  assert.equal(shor.count.qubits, 14)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: fault-tolerant-design and algorithm take N and a as lists (a also 'all', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason. */
+test('fault-tolerant-design and algorithm take N and a as lists (a also \'all\', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason', () => {
+  const rsa100 = '1522605027922533360535618378132637429718068114961380688657908494580122963258952897654000350692006139'
+  type Count = { qubits: number; tCount: number; counted?: string; tCountBy?: { toffoli: number } }
+  type Design = { circuits: { name: string; count: Count }[]; variants: { N: string; a: string; quantum: boolean; reason?: string; factors?: string[] }[]; total: string; more: boolean; costs?: unknown }
+  const design = (call('fault-tolerant-design', { circuit: 'shor', N: [15, 16, rsa100], a: [2, 7] }) as { result: { structuredContent: Design } }).result.structuredContent
+  assert.equal(design.variants.length, 6, 'every N with every a')
+  assert.deepEqual(design.variants.filter((v) => !v.quantum).map((v) => [v.N, v.a, v.reason, v.factors]), [['16', '2', 'even', ['2', '8']], ['16', '7', 'even', ['2', '8']]])
+  assert.deepEqual(design.circuits.map((c) => c.name), ['shor N=15 a=2 t=8', 'shor N=15 a=7 t=8', `shor N=${rsa100} a=2 t=660`, `shor N=${rsa100} a=7 t=660`])
+  assert.equal(design.circuits[1]!.count.tCountBy!.toffoli, 70, 'N = 15, a = 7 is the circuit built, as the single call counts it')
+  const priced = design.circuits[2]!.count
+  assert.equal(priced.counted, 'formula', 'RSA-100 is priced, not built')
+  assert.equal(priced.qubits, shorCost(BigInt(rsa100), 2n).qubits)
+  assert.equal(priced.tCount, shorCost(BigInt(rsa100), 2n).tCount)
+  assert.ok(design.costs, 'the gate costs are said once')
+  type Algorithm = { variants: { N: string; a: string; quantum: boolean; reason?: string }[]; rows: string[][]; total: string; more: boolean }
+  const algorithm = (call('algorithm', { name: 'shor', N: [15, 13], a: 'all', limit: 3, repetitions: 12 }) as { result: { structuredContent: Algorithm } }).result.structuredContent
+  assert.deepEqual(algorithm.variants.map((v) => `${v.N}:${v.a}:${v.quantum ? 'quantum' : v.reason}`), ['15:2:quantum', '15:3:a shares a factor with N', '15:4:quantum', '13:2:prime', '13:3:prime', '13:4:prime'])
+  assert.deepEqual([algorithm.total, algorithm.more], ['22', true], '12 values of a for 15 and 10 for 13, three of each shown')
+  assert.deepEqual(algorithm.rows[0]!.slice(6), ['4', '3 × 5'], '15 and 2: order 4, factors 3 and 5')
+  assert.deepEqual(algorithm.rows[2]!.slice(6), ['2', '3 × 5'], '15 and 4: order 2, factors 3 and 5')
+  // with qasm a variant within the bounds carries its decomposed circuit for a backend outside the tree, and counts read that backend back
+  type Carried = { variants: { N: string; a: string; counting: number; bounds: string[]; qasm?: string; result: { order: number | null; factors: number[] | null; referenceOrder: number | null; idealShare: number; chanceShare: number } | null }[] }
+  const carried = (call('algorithm', { name: 'shor', N: [15, rsa100], a: 7, counting: [6, 8], qasm: true }) as { result: { structuredContent: Carried } }).result.structuredContent.variants
+  assert.deepEqual(carried.map((v) => [v.N === rsa100 ? 'rsa100' : v.N, v.counting, v.qasm === undefined, v.bounds.length > 0]), [['15', 6, false, false], ['15', 8, false, false], ['rsa100', 6, true, true], ['rsa100', 8, true, true]])
+  assert.equal(carried[1]!.qasm, circuitQasm(shorCircuit(15, 7, { decompose: true, counting: 8 })), 'the door carries the circuit circuitQasm writes')
+  // the ideal answer for 15 and 7 at t = 8: the four phases 0, 1/4, 1/2, 3/4, written as Qiskit writes them (c[0] last)
+  const counts = Object.fromEntries([0, 64, 128, 192].map((y) => [y.toString(2).padStart(8, '0').split('').reverse().join(''), 250]))
+  const read = (call('algorithm', { name: 'shor', counts: [{ N: 15, a: 7, counting: 8, counts }] }) as { result: { structuredContent: Carried } }).result.structuredContent.variants[0]!.result!
+  assert.deepEqual([read.order, read.factors, read.referenceOrder, read.idealShare, read.chanceShare], [4, [3, 5], 4, 1, 4 / 256])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a circuit in OpenQASM 2.0 runs on the circuit door to the state Cirq's own qasm importer and simulator give, its registers laid out in order, and a gate the door does not compute is refused. */

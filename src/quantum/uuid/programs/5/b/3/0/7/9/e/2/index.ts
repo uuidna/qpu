@@ -475,16 +475,18 @@ const SEAL_PATTERNS: readonly { kind: string; re: RegExp }[] = [
 ]
 /** Seal token leaks before a text is published. The count found and the count replaced are one number, so found − redacted = 0 (textbook_leaks_redacted, textbook_redact_before_publish). */
 export const sealTokenLeaks = (text: string) => {
+  // a text no pattern matches is its own seal (out = text, found = left = 0): one test per pattern instead of three passes each
+  const hit = SEAL_PATTERNS.filter((p) => { p.re.lastIndex = 0; return p.re.test(text) }).length > 0
   let found = 0
   let out = text
-  for (const p of SEAL_PATTERNS) {
+  for (const p of hit ? SEAL_PATTERNS : []) {
     p.re.lastIndex = 0
     found += [...text.matchAll(p.re)].length
     p.re.lastIndex = 0
     out = out.replace(p.re, `[${p.kind}]`)
   }
   let left = 0
-  for (const p of SEAL_PATTERNS) {
+  for (const p of hit ? SEAL_PATTERNS : []) {
     p.re.lastIndex = 0
     left += [...out.matchAll(p.re)].length
   }

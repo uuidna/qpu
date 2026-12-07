@@ -1,8 +1,24 @@
 // ISO/IEC/IEEE 29119-3 test cases for stateful hash-based signatures (ISO/IEC 14888-4, NIST SP 800-208): HSS over LMS held against the test
 // cases of RFC 8554 Appendix F, verified, tampered and reproduced byte for byte from the published seeds.
 import { test } from 'node:test'
+import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import assert from 'node:assert/strict'
-import { hssPublicKey, hssSign, hssVerify, lmsSign } from './index.ts'
+import { readFileSync } from 'node:fs'
+import { hssPublicKey, hssSign, hssVerify, LMOTS_TYPES, LMS_TYPES, lmsPublicKey, lmsSign, lmsVerify } from './index.ts'
+import { acvpGroups, acvpTally, hex, sha256, unhex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+
+const SOURCES: { files: Record<string, { bytes: number; sha256: string }> } = ACVP
+/** An ACVP file in vectors/nist, refused unless its bytes and SHA-256 are those acvp.json pinned at download. */
+const fixture = <G extends { tests: readonly unknown[] }>(name: string): { testGroups: G[] } => {
+  const raw = readFileSync(new URL(`../../../../../../../../../../../../vectors/nist/${name}.json`, import.meta.url)), pin = SOURCES.files[name]
+  assert.ok(pin, `${name} is listed in acvp.json`)
+  assert.equal(raw.length, pin.bytes); assert.equal(hex(sha256(raw)), pin.sha256)
+  return JSON.parse(raw.toString('utf8')) as { testGroups: G[] }
+}
+const codeOf = (table: Readonly<Record<number, { name: string }>>, name: string): number => {
+  const hit = Object.entries(table).find(([, t]) => t.name === name); assert.ok(hit, `${name} is a known typecode`); return Number(hit[0])
+}
+type LmsGroup = { lmsMode: string; lmOtsMode: string; publicKey?: string; tests: { tcId: number; testPassed?: boolean; seed?: string; i?: string; publicKey?: string; message?: string; signature?: string }[] }
 
 const bytes = (h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16)))
 const hexOf = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
@@ -142,4 +158,65 @@ test('a spent LMS key is refused, and a signature with one one-time key does not
   assert.notEqual(hexOf(a), hexOf(b))
   const swapped = a.slice(); swapped.set(b.subarray(4, 8), 4)
   assert.equal(hssVerify(publicKey, message, swapped), false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: LMS keygen from SEED and I gives every ACVP public key. */
+test('LMS keygen from SEED and I gives every ACVP public key', () => {
+  const file = fixture<LmsGroup>('LMS-keyGen-1.0')
+  let ran = 0
+  for (const g of acvpGroups(file)) for (const t of g.tests) {
+    const key = { lmsType: codeOf(LMS_TYPES, g.lmsMode), otsType: codeOf(LMOTS_TYPES, g.lmOtsMode), I: unhex(t.i!), seed: unhex(t.seed!) }
+    assert.equal(hex(lmsPublicKey(key)), t.publicKey!.toLowerCase(), `${g.lmsMode}/${g.lmOtsMode} tcId ${t.tcId}`)
+    ran += 1
+  }
+  assert.equal(ran, acvpTally(file).tests)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every ACVP LMS sigGen signature verifies, and a fresh key of the same types signs the same message at the same q and verifies. */
+test('every ACVP LMS sigGen signature verifies, and a fresh key of the same types signs the same message at the same q and verifies', () => {
+  const file = fixture<LmsGroup>('LMS-sigGen-1.0')
+  let ran = 0
+  for (const g of acvpGroups(file)) {
+    const lmsType = codeOf(LMS_TYPES, g.lmsMode), otsType = codeOf(LMOTS_TYPES, g.lmOtsMode), m = LMS_TYPES[lmsType]!.m
+    const key = { lmsType, otsType, I: new Uint8Array(16).fill(g.lmsMode.length), seed: new Uint8Array(m).fill(7) }, pk = lmsPublicKey(key)
+    for (const t of g.tests) {
+      const at = `${g.lmsMode}/${g.lmOtsMode} tcId ${t.tcId}`, message = unhex(t.message!), reference = unhex(t.signature!)
+      assert.equal(lmsVerify(unhex(g.publicKey!), message, reference), true, at)
+      const q = ((reference[0]! << 24) | (reference[1]! << 16) | (reference[2]! << 8) | reference[3]!) >>> 0, ours = lmsSign(key, q, message).signature
+      assert.equal(ours.length, reference.length, at); assert.equal(hex(ours.subarray(0, 4)), hex(reference.subarray(0, 4)), at)
+      assert.equal(lmsVerify(pk, message, ours), true, at)
+      ran += 1
+    }
+  }
+  assert.equal(ran, acvpTally(file).tests)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: LMS verify agrees with every ACVP sigVer verdict, and returns false for a truncated signature. */
+test('LMS verify agrees with every ACVP sigVer verdict, and returns false for a truncated signature', () => {
+  const file = fixture<LmsGroup>('LMS-sigVer-1.0')
+  let ran = 0, refused = 0
+  for (const g of acvpGroups(file)) for (const t of g.tests) {
+    const pk = unhex(g.publicKey!), message = unhex(t.message!), signature = unhex(t.signature!)
+    assert.equal(lmsVerify(pk, message, signature), t.testPassed, `${g.lmsMode}/${g.lmOtsMode} tcId ${t.tcId}`)
+    assert.equal(lmsVerify(pk, message, signature.subarray(0, signature.length - 1)), false)
+    if (!t.testPassed) refused += 1
+    ran += 1
+  }
+  assert.equal(ran, acvpTally(file).tests)
+  assert.equal(refused, 6)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every SP 800-208 family (SHA-256/256, SHA-256/192, SHAKE256/256, SHAKE256/192) at every Winternitz width signs and verifies, and refuses a mismatched pairing. */
+test('every SP 800-208 family (SHA-256/256, SHA-256/192, SHAKE256/256, SHAKE256/192) at every Winternitz width signs and verifies, and refuses a mismatched pairing', () => {
+  assert.equal(Object.keys(LMOTS_TYPES).length, 16); assert.equal(Object.keys(LMS_TYPES).length, 20)
+  assert.deepEqual([5, 6, 7, 8].map((c) => [LMOTS_TYPES[c]!.name, LMOTS_TYPES[c]!.p, LMOTS_TYPES[c]!.ls]), [['LMOTS_SHA256_N24_W1', 200, 8], ['LMOTS_SHA256_N24_W2', 101, 6], ['LMOTS_SHA256_N24_W4', 51, 4], ['LMOTS_SHA256_N24_W8', 26, 0]])
+  assert.deepEqual([1, 2, 3, 4].map((c) => [LMOTS_TYPES[c]!.p, LMOTS_TYPES[c]!.ls]), [[265, 7], [133, 6], [67, 4], [34, 0]])
+  const message = new TextEncoder().encode('every family')
+  for (const [lmsType, firstOts] of [[5, 1], [10, 5], [15, 9], [20, 13]] as const) for (let w = 0; w < 4; w += 1) {
+    const otsType = firstOts + w, m = LMS_TYPES[lmsType]!.m, key = { lmsType, otsType, I: new Uint8Array(16).fill(lmsType), seed: new Uint8Array(m).fill(otsType) }
+    const pk = lmsPublicKey(key), { signature } = lmsSign(key, 3, message)
+    assert.equal(pk.length, 24 + m); assert.equal(lmsVerify(pk, message, signature), true, `${LMS_TYPES[lmsType]!.name}/${LMOTS_TYPES[otsType]!.name}`)
+    assert.equal(lmsVerify(pk, new TextEncoder().encode('another'), signature), false)
+  }
+  assert.throws(() => lmsPublicKey({ lmsType: 10, otsType: 1, I: new Uint8Array(16), seed: new Uint8Array(24) }))
 })

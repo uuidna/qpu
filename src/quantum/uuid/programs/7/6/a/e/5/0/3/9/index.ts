@@ -4,12 +4,11 @@
 // would cost on the market: the cheapest real quantum call a provider charges its clients, derived, never typed.
 // x402 authorises a payment with an EVM ECDSA signature, which is not post-quantum: the transport is (Cloudflare's hybrid
 // X25519MLKEM768 TLS), the payment rail is not.
-import { McpServer } from '@modelcontextprotocol/server'
+import { LATEST_PROTOCOL_VERSION, McpServer } from '@modelcontextprotocol/server'
 import { createMcpHandler } from 'agents/mcp/server'
 import { withX402 } from 'agents/x402'
 import { z } from 'zod'
 import { call, handle, type Rpc } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
-import { PROTOCOL_VERSION } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ERROR_KINDS, type ErrorCode } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -38,7 +37,7 @@ const kernel = async (method: string, params: unknown = {}) => (await handle({ j
 let listed: Promise<{ info: Record<string, any>; tools: Record<string, any>[]; resources: Record<string, any>[] }> | undefined
 /** What the kernel serves, read once: its server info and instructions, its tools, and the ui:// views they render in. */
 const surface = () => (listed ??= (async () => ({
-  info: (await kernel('initialize', { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'qpu', version: '0' } })).result ?? {},
+  info: (await kernel('initialize', { protocolVersion: LATEST_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'qpu', version: '0' } })).result ?? {},
   tools: (await kernel('tools/list')).result?.tools ?? [],
   resources: (await kernel('resources/list')).result?.resources ?? [],
 }))())

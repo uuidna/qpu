@@ -9,7 +9,7 @@ import { speakThousand } from '../../../../../../../d/4/0/8/8/7/9/index.ts'
 import { sha256, sha512, sha1, sha3_256, sha3_512, shake128, shake256, utf8, hex, hkdfExtract, hkdfExpand, pbkdf2Sha256, aes256gcmEncrypt, aes256gcmDecrypt, x25519, chacha20poly1305Encrypt, chacha20poly1305Decrypt, merkleLeafHash, merkleRoot, merkleProof, merkleVerify } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { isObj } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
-import { kemRound, dsaRound } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
+import { SLH_DSA, kemRound, dsaRound, type SlhName } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { listConstants } from '../../../../../../../../e/e/9/3/3/7/a/c/index.ts'
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -774,7 +774,7 @@ export const nistScenarios = (config: CryptoConfig, hosts: readonly string[] = c
     { id: 'fips-202-shake', standard: 'FIPS 202', tool: 'seal', arguments: { text: 'nist', shake: true }, says: PROSE.quantumProcessingCryptoIndex_says62 },
     ...(['ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024'] as const).map((kem) => ({ id: `fips-203-${kem}`, standard: 'FIPS 203', tool: 'seal' as const, arguments: { kem }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says63, kem) })),
     ...(['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const).map((sign) => ({ id: `fips-204-${sign}`, standard: 'FIPS 204', tool: 'seal' as const, arguments: { text: 'nist', sign }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says64, sign) })),
-    ...(['SLH-DSA-SHA2-128s', 'SLH-DSA-SHA2-128f', 'SLH-DSA-SHA2-192s', 'SLH-DSA-SHA2-256s'] as const).map((slh) => ({ id: `fips-205-${slh}`, standard: 'FIPS 205', tool: 'seal' as const, arguments: { slh }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says65, slh) })),
+    ...(Object.keys(SLH_DSA) as SlhName[]).map((slh) => ({ id: `fips-205-${slh}`, standard: 'FIPS 205', tool: 'seal' as const, arguments: { slh }, says: proseFill(PROSE.quantumProcessingCryptoIndex_says65, slh) })),
     { id: 'sp-800-132-pbkdf2', standard: 'NIST SP 800-132', tool: 'seal', arguments: { pbkdf2: { password: 'password', salt: 'salt', iterations: 1, length: 32 } }, says: PROSE.quantumProcessingCryptoIndex_says66 },
     { id: 'sp-800-38d-aes-gcm', standard: 'NIST SP 800-38D', tool: 'seal', arguments: { aead: { ...AES_GCM_VECTOR } }, says: PROSE.quantumProcessingCryptoIndex_says67 },
     { id: 'codata', standard: 'CODATA', tool: 'seal', arguments: { constants: true }, says: PROSE.quantumProcessingCryptoIndex_says68, request: { id: 'codata', method: 'GET', url: CODATA_URL, accept: 'text/plain' } },
@@ -840,7 +840,7 @@ export const nistScenariosReverse = (config: CryptoConfig, hosts: readonly strin
     return { id: `fips-${fips}-${algorithm}`, standard: `FIPS ${fips}`, reverse: proseFill(reverse, algorithm), returns: r.fips === +fips && r.publicKey.length === 2 * r.sizes.publicKey! && (!signs || (!!r.verified && !!r.refusesChanged && r.signature?.length === 2 * r.sizes.signature!)), of: r.sizes.signature!, tool: 'seal' as const, arguments: args }
   }
   const dsaRows = (['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const).map((sign) => signed(sign, '204', PROSE.quantumProcessingCryptoIndex_reverse73, { text: 'nist', sign }, '5a'.repeat(32)))
-  const slhRows = (['SLH-DSA-SHA2-128s', 'SLH-DSA-SHA2-128f', 'SLH-DSA-SHA2-192s', 'SLH-DSA-SHA2-256s'] as const).map((slh) => signed(slh, '205', PROSE.quantumProcessingCryptoIndex_reverse72, { slh }, undefined, slh.endsWith('f')))
+  const slhRows = (Object.keys(SLH_DSA) as SlhName[]).map((slh) => signed(slh, '205', PROSE.quantumProcessingCryptoIndex_reverse72, { slh }, undefined, slh.endsWith('f')))
   const pbkdf = { password: 'password', salt: 'salt', iterations: 1, length: 32 }
   const derivedOnce = derivePbkdf2(pbkdf) as { derived: string }, derivedAgain = derivePbkdf2(pbkdf) as { derived: string }
   const pbkdfBack = derivedOnce.derived === derivedAgain.derived && derivedOnce.derived === '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b'
@@ -950,6 +950,27 @@ export type OpenDataTheoremCase = {
   sealed: boolean
 }
 
+/** CNSA 2.0 for what a TLS endpoint names (NSA PP-26-4956): TLS 1.3 with AES-256-GCM and SHA-384, key establishment by ML-KEM-1024 (alone or
+ *  with P-384) or P-384 and P-521, certificates by ML-DSA-87 or ECDSA over P-384 and P-521. RSA and finite-field Diffie-Hellman of 3072 bits or
+ *  more stand as CNSA 1.0's transition; whatever else it names (TLS 1.2, DSA, EdDSA, other curves, smaller groups, pairing curves) is prohibited. */
+const CNSA_TLS: Readonly<Record<'protocol' | 'cipher' | 'group' | 'key', { allowed: readonly string[]; transitional: (name: string) => boolean }>> = {
+  protocol: { allowed: ['TLSv1.3'], transitional: () => false },
+  cipher: { allowed: ['TLS_AES_256_GCM_SHA384'], transitional: () => false },
+  group: { allowed: ['secp384r1', 'secp521r1', 'P-384', 'P-521', 'MLKEM1024', 'SecP384r1MLKEM1024'], transitional: (name) => /^ffdhe\d+$/.test(name) && Number(name.slice(5)) >= 3072 },
+  key: { allowed: ['ECDSA P-384', 'ECDSA P-521', 'ML-DSA-87'], transitional: (name) => /^RSA \d+$/.test(name) && Number(name.slice(4)) >= 3072 },
+}
+type CnsaHost = { protocol?: string; cipher?: string; group?: string; key?: string; prohibited: string[]; transitional: string[] }
+/** What one endpoint names, each judged against CNSA_TLS; null when it names nothing CNSA 2.0 speaks of. */
+const cnsaJudged = (named: Partial<Record<keyof typeof CNSA_TLS, unknown>>): CnsaHost | null => {
+  const host: CnsaHost = { prohibited: [], transitional: [] }
+  for (const kind of Object.keys(CNSA_TLS) as (keyof typeof CNSA_TLS)[]) {
+    const name = named[kind]; if (typeof name !== 'string' || !name) continue
+    host[kind] = name
+    const rule = CNSA_TLS[kind]
+    if (!rule.allowed.includes(name)) (rule.transitional(name) ? host.transitional : host.prohibited).push(`${kind} ${name}`)
+  }
+  return Object.keys(host).length > 2 ? host : null
+}
 /** The theorems verified over what each API answered, source by source; a follow-up names the request the next read needs (the beacon's previous pulse): the coordination of the combination. */
 export const attestAnswers = (answers: readonly AttestAnswer[], now = 0): { sources: Record<string, { status: 'read' | 'unreadable' | 'absent'; facts: Record<string, unknown>; verdicts: Verdict[] }>; followUps: { id: string; url: string; accept: string }[]; checked: number; passed: number; violations: { source: string; theorem: string; says: string }[]; byTheorem: Record<string, { passed: number; failed: number }> } => {
   const byId = new Map(answers.map((a) => [a.id, a]))
@@ -1032,14 +1053,17 @@ export const attestAnswers = (answers: readonly AttestAnswer[], now = 0): { sour
         ])
       }
     } }
+  const cnsaHosts: Record<string, CnsaHost> = {}
   // certificates: crt.sh entries and the live certificates the client read; validity ordered, bounded by 398 days (CA/B Forum), and now within it
   { const entries: { host: string; notBefore: string; notAfter: string; issuer: string; from: string }[] = []
     const crt = json('crt-sh') as { not_before: string; not_after: string; issuer_name: string; common_name?: string }[] | null | undefined
     if (crt === undefined) src('crt-sh', {}, [], 'absent'); else if (!Array.isArray(crt)) src('crt-sh', {}, [], 'unreadable'); else { for (const e of crt) entries.push({ host: e.common_name ?? '', notBefore: e.not_before, notAfter: e.not_after, issuer: e.issuer_name, from: 'crt-sh' }); src('crt-sh', { entries: crt.length }, []) }
-    for (const a of answers) if (a.id.startsWith('tls:')) { try { const c = JSON.parse(a.text) as { notBefore: string; notAfter: string; issuer: string }; entries.push({ host: a.id.slice(4), notBefore: c.notBefore, notAfter: c.notAfter, issuer: c.issuer, from: 'tls-live' }) } catch { sources[a.id] = { status: 'unreadable', facts: {}, verdicts: [] } } }
+    for (const a of answers) if (a.id.startsWith('tls:')) { try { const c = JSON.parse(a.text) as { notBefore: string; notAfter: string; issuer: string }; entries.push({ host: a.id.slice(4), notBefore: c.notBefore, notAfter: c.notAfter, issuer: c.issuer, from: 'tls-live' }); const judged = cnsaJudged(c as Record<string, unknown>); if (judged) cnsaHosts[a.id.slice(4)] = judged } catch { sources[a.id] = { status: 'unreadable', facts: {}, verdicts: [] } } }
     const verdicts: Verdict[] = []
     for (const e of entries) { const nb = ms(e.notBefore) ?? 0, na = ms(e.notAfter) ?? 0; verdicts.push(v('textbook_dates_ordered', nb < na, `${e.host}: ${e.notBefore} before ${e.notAfter}`), v('textbook_cert_validity_bound', na - nb <= 398 * dayMs, `${e.host}: ${Math.round((na - nb) / dayMs)} days (<= 398)`)); if (now && e.from === 'tls-live') verdicts.push(v('textbook_now_within_validity', nb <= now && now <= na, `${e.host}: valid now`)) }
     if (entries.some((e) => e.from === 'tls-live')) src('tls-live', { hosts: entries.filter((e) => e.from === 'tls-live').map((e) => `${e.host} (${e.issuer})`) }, verdicts.filter((x) => entries.some((e) => x.says.startsWith(e.host) && e.from === 'tls-live'))); if (crt && Array.isArray(crt)) sources['crt-sh']!.verdicts = verdicts.filter((x) => !sources['tls-live']?.verdicts.includes(x)) }
+  // CNSA 2.0: each endpoint that names its protocol, suite, group or key, judged by CNSA_TLS apart from its certificate's dates
+  if (Object.keys(cnsaHosts).length) src('cnsa', { hosts: cnsaHosts }, Object.entries(cnsaHosts).map(([host, h]) => v('textbook_machine_allow_list', h.prohibited.length === 0, proseFill(PROSE.quantumProcessingCryptoIndex_cnsa, host, h.prohibited.length, (Object.keys(CNSA_TLS) as (keyof typeof CNSA_TLS)[]).filter((k) => h[k] !== undefined).length, h.prohibited.join(', ') || 'none'))))
   // CSRC: the three standards named
   { const a = byId.get('csrc-pqc'); if (!a) src('csrc-pqc', {}, [], 'absent'); else src('csrc-pqc', { named: ['FIPS 203', 'FIPS 204', 'FIPS 205'].filter((f) => a.text.includes(f)) }, [v('textbook_pqc_standards_three', ['FIPS 203', 'FIPS 204', 'FIPS 205'].every((f) => a.text.includes(f)), PROSE.quantumProcessingCryptoIndex_s88)]) }
   const all = Object.entries(sources).flatMap(([id, x]) => x.verdicts.map((y) => ({ source: id, ...y })))
