@@ -21,14 +21,14 @@ The configuration is consistent: nine plugins, each named once; three tools serv
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L76}
 
 \paragraph{\texttt{Config.git\_hooks\_are\_workflows}}
-Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one CI or the deploy starts.
-\[ (\mathrm{Config.gitHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook}) = \mathrm{true} \land (\mathrm{Config.agentEvents.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook.1} \land \neg \mathrm{Config.gitHooks.contains}\ \mathrm{hook.1}) = \mathrm{true} \land \mathrm{List.filter} (\lambda \ w \mapsto \neg \mathrm{Config.gitHooks.contains}\ w \land \neg (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{x.1}) \mathrm{Config.agentEvents})\mathrm{.contains}\ w) \mathrm{Config.workflows} = ["\mathrm{ci}", "\mathrm{pre}-\mathrm{deploy}"] \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L180}
+Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one CI, the deploy or the runner's retire starts.
+\[ (\mathrm{Config.gitHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook}) = \mathrm{true} \land (\mathrm{Config.agentEvents.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook.1} \land \neg \mathrm{Config.gitHooks.contains}\ \mathrm{hook.1}) = \mathrm{true} \land \mathrm{List.filter} (\lambda \ w \mapsto \neg \mathrm{Config.gitHooks.contains}\ w \land \neg (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{x.1}) \mathrm{Config.agentEvents})\mathrm{.contains}\ w) \mathrm{Config.workflows} = ["\mathrm{ci}", "\mathrm{pre}-\mathrm{deploy}", "\mathrm{retire}"] \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L181}
 
 \paragraph{\texttt{Config.hook\_files\_distinct}}
 Every workflow git starts has its own hook file, and the workflows after the act are among those git starts.
 \[ (\mathrm{List.map}\ \mathrm{Config.hookFile}\ \mathrm{Config.gitHooks})\mathrm{.eraseDups.length} = \mathrm{Config.gitHooks.length} \land (\mathrm{Config.afterHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.gitHooks.contains}\ \mathrm{hook}) = \mathrm{true} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L185}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L194}
 
 \paragraph{\texttt{Config.nibble\_primes}}
 The primes below sixteen are these six.
@@ -39,4 +39,9 @@ The primes below sixteen are these six.
 The count is one Payload offers, the Worker runs it, and Payload's default does not fit the Worker.
 \[ \mathrm{Config.passwordHashIterations} = 100000 \land \mathrm{Config.passwordHashChoices.contains}\ \mathrm{Config.passwordHashIterations} = \mathrm{true} \land \mathrm{Config.passwordHashIterations} \le \mathrm{Config.workerHashLimit} \land \mathrm{Config.workerHashLimit} < \mathrm{List.foldl}\ \mathrm{max}\ 0\ \mathrm{Config.passwordHashChoices} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L98}
+
+\paragraph{\texttt{Config.retire\_keeps\_work}}
+Retiring a workspace never loses work: the test the retire workflow runs, `uncommitted == 0 \&\& onBranch \&\& !pushing`, holds exactly when nothing in it is uncommitted, its head is on a branch and no push still runs in it. Proved by Bool.and\_eq\_true, beq\_iff\_eq, Bool.not\_eq\_true' and and\_assoc.
+\[ \forall (\mathrm{uncommitted} : \mathbb{N}) (\mathrm{onBranch}\ \mathrm{pushing} : \mathrm{Bool}), (\mathrm{uncommitted} = 0 \land \mathrm{onBranch} \land \neg \mathrm{pushing}) = \mathrm{true} \leftrightarrow \mathrm{uncommitted} = 0 \land \mathrm{onBranch} = \mathrm{true} \land \mathrm{pushing} = \mathrm{false} \]
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L188}
 \end{document}

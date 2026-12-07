@@ -20,7 +20,7 @@ export const ANSWER_MEMORY_BYTES = 16777216
 /** The PBKDF2 iterations a password is hashed with, from Config.passwordHashIterations: the largest Payload offers that a Worker runs. */
 export const PASSWORD_HASH_ITERATIONS = 100000
 /** The workflows the repository tool serves, from Config.workflows. */
-export const WORKFLOWS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg","ci","pre-deploy","pre-tool","session-start"] as const
+export const WORKFLOWS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg","ci","pre-deploy","pre-tool","session-start","retire"] as const
 /** The workflows git starts, from Config.gitHooks. */
 export const GIT_HOOKS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg"] as const
 /** The workflows that run after the act and cannot refuse it, from Config.afterHooks. */

@@ -205,5 +205,12 @@ def quantumProcessingToolboxesRepository_receiptLacks : String := "receipt ⟦0�
 def quantumProcessingToolboxesRepository_receiptsWhole : String := "⟦0⟧ receipt(s), each carrying the ⟦1⟧ element(s) ISO asks of physical evidence or owing one by its open lead (⟦2⟧) (textbook_physical_evidence)"
 def quantumProcessingToolboxesRepository_signerOther : String := "the seed's public key is not the receipt signer's key the registry pins, so it signs no receipt (textbook_physical_evidence)"
 def quantumProcessingToolboxesRepository_unbypassedUnadmitted : String := "refused: ⟦0⟧ is neither a read of the tree nor the machine door's runner; ask the door for what it needs (textbook_google_one_door)"
-def quantumProcessingToolboxesRepository_verifiedEvidence : String := "⟦0⟧ named; ⟦1⟧ verified by the kernel, ⟦2⟧ by NIST, ⟦3⟧ by CERN, ⟦4⟧ by both; +⟦5⟧ -⟦6⟧⟦7⟧ (textbook_physical_evidence)"
+def quantumProcessingToolboxesRepository_retire : String := "a workspace beside the tree is retired by the runner, never by hand: work left uncommitted in it is committed onto its own branch kept/<workspace>, a detached head is anchored there, a branch the remote lacks is pushed under its own name through the gates, and the workspace is removed only once git holds all of it, never forced (Config.retire_keeps_work)"
+def quantumProcessingToolboxesRepository_kept : String := "a workspace is removed only when nothing in it is uncommitted, its head is on a branch and no push of its chain still runs in it, so retiring loses no work (Config.retire_keeps_work)"
+def quantumProcessingToolboxesRepository_keptHolds : String := "⟦0⟧ workspace(s) hold all their work in git (Config.retire_keeps_work): ⟦1⟧"
+def quantumProcessingToolboxesRepository_keptLacks : String := "⟦0⟧ would lose work (Config.retire_keeps_work): ⟦1⟧ path(s) uncommitted, its head on a branch: ⟦2⟧, a push still running: ⟦3⟧"
+def quantumProcessingToolboxesRepository_keptUnread : String := "no workspace was read, so Config.retire_keeps_work decides nothing"
+def quantumProcessingToolboxesRepository_keptTaken : String := "⟦0⟧ already exists, so the work is not kept over it: rename that branch or retire this workspace by hand (Config.retire_keeps_work)"
+def quantumProcessingToolboxesRepository_keptCommit : String := "Keep the work left in ⟦0⟧\n\nThe workspace ⟦0⟧ held ⟦1⟧ uncommitted path(s) when it was retired. They are kept here as they were, unreviewed, so removing the workspace loses none of them (Config.retire_keeps_work)."
+def quantumProcessingToolboxesRepository_verifiedEvidence : String :="⟦0⟧ named; ⟦1⟧ verified by the kernel, ⟦2⟧ by NIST, ⟦3⟧ by CERN, ⟦4⟧ by both; +⟦5⟧ -⟦6⟧⟦7⟧ (textbook_physical_evidence)"
 end Prose

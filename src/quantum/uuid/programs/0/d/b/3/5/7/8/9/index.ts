@@ -12,7 +12,7 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
@@ -695,7 +695,74 @@ const runRatchet = async (cwd: string): Promise<number> => {
   for (const [args, env] of [[['build', 'Qpu'], {}], [['env', 'lean', 'lean/Gate.lean'], { MEANING_RATCHET: '1' }]] as const) { const r = await spawnRun('lake', args, { cwd, env }); console.log(`${r.status === 0 ? '✓' : '✗'} ${shown('lake', args)}: ${`${r.stdout}${r.stderr}`.trim().split('\n').pop() ?? ''}`); if (r.status !== 0) return 1 }
   return 0
 }
-const INTAKE = { scripts: /\.(py|ts|mts|cts|mjs|cjs|js|sh)$/, skipped: /(^|\/)(node_modules|\.git|\.lake)(\/|$)/, scriptBytes: 1 << 18, door: /(?:mcp\.mjs|d\.py)['", ]+['"]?([a-z][a-z-]*)|callEnvelope\('([a-z_]+)'|["']action["']: ?["']([a-z-]+)["']/g, argv: /\[\s*['"](git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)['"]\s*(?:,\s*\[?\s*['"]([a-z][a-z0-9:-]*)['"])?/g, shell: /^[ \t]*(?:[A-Z_]+=\S+[ \t]+)*(git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)(?:[ \t]+([a-z][a-z0-9:-]*))?(?![\w./])/gm, runner: /mcp\.mjs|d\.py|machine-run\.ts/ }
+// retire: each workspace beside the tree retired without losing work. The repository door plans it and its retire workflow decides each
+// removal (Config.retire_keeps_work); without --confirm and the workspaces named, the plans are printed and nothing runs.
+const RETIRE_WAIT = { ms: 60 * 60 * 1000, every: 5000 }
+/** Every workspace of this repository beside the main working tree and the one the runner stands in, as git measures it now. */
+const workspacesOf = async (cwd: string) => {
+  const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
+  const here = realpathSync(await git(cwd, 'rev-parse', '--show-toplevel'))
+  const blocks = (await git(cwd, 'worktree', 'list', '--porcelain')).split('\n\n').map((b) => new Map(b.split('\n').map((l) => { const i = l.indexOf(' '); return [i < 0 ? l : l.slice(0, i), i < 0 ? '' : l.slice(i + 1)] as const })))
+  const found: { path: string; name: string; branch: string | null; head: string; onBranch: boolean; uncommitted: number; pushing: boolean; pushed: boolean }[] = []
+  // the first block is the main working tree, never retired; nor is the workspace the runner stands in, nor one whose folder is gone
+  for (const b of blocks.slice(1)) {
+    const listed = b.get('worktree') ?? ''
+    if (!listed || b.has('bare') || !existsSync(listed)) continue
+    const path = realpathSync(listed)
+    if (path === here) continue
+    const branch = b.get('branch')?.replace(/^refs\/heads\//, '') ?? null, head = b.get('HEAD') ?? ''
+    const uncommitted = (await git(path, 'status', '--porcelain=v1')).split('\n').filter(Boolean).length
+    const onBranch = branch !== null || (await git(cwd, 'branch', '--contains', head, '--format=%(refname)')).length > 0
+    const pidFile = join(path, '.qpu', 'chain', 'pid'), pid = existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0
+    const pushing = pid > 0 && (() => { try { process.kill(pid, 0); return true } catch { return false } })()
+    const pushed = branch !== null && (await git(cwd, 'ls-remote', '--heads', 'origin', `refs/heads/${branch}`)).split(/\s/)[0] === head
+    found.push({ path, name: basename(path), branch, head, onBranch, uncommitted, pushing, pushed })
+  }
+  return found
+}
+const runRetire = async (rest: readonly string[], cwd: string): Promise<number> => {
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
+  type Step = { at: 'workspace' | 'tree'; argv: string[]; input?: string }
+  type Workspace = Awaited<ReturnType<typeof workspacesOf>>[number]
+  // the door answers the plan and the rules over the workspace as measured now
+  const ask = async (w: Workspace) => {
+    const branches = (await spawnRun('git', ['branch', '--format=%(refname:short)'], { cwd })).stdout.split('\n').filter(Boolean)
+    const a = call('repository', { workflow: 'retire', facts: { workspaces: [w], branches } }); if (a.error) throw new Error(a.error.message)
+    const s = a.result!.structuredContent as { plans: { steps: Step[]; refused: string | null }[]; decision: { allowed: boolean; rules: { rule: string; holds: boolean | null; evidence: string }[] } }
+    return { plan: s.plans[0]!, decision: s.decision }
+  }
+  const shown = (s: Step) => `[${s.at}] ${s.argv.join(' ')}`
+  const run = async (w: Workspace, steps: readonly Step[]) => {
+    for (const s of steps) {
+      const r = await spawnRun(s.argv[0]!, s.argv.slice(1), { cwd: s.at === 'tree' ? cwd : w.path, input: s.input ?? null })
+      console.log(`${r.status === 0 ? '✓' : '✗'} ${w.name}: ${shown(s)}`)
+      if (r.status !== 0) { console.log(`${r.stdout}${r.stderr}`.trim().split('\n').slice(-12).join('\n')); return false }
+    }
+    return true
+  }
+  const confirm = rest.includes('--confirm'), named = rest.filter((r) => r !== '--confirm').map((p) => resolve(cwd, p)).map((p) => (existsSync(p) ? realpathSync(p) : p))
+  const all = await workspacesOf(cwd), unknown = named.filter((p) => !all.some((w) => w.path === p))
+  for (const p of unknown) console.log(`✗ ${p}: no workspace of this tree`)
+  let red = unknown.length > 0
+  for (const w of named.length ? all.filter((x) => named.includes(x.path)) : all) {
+    const { plan } = await ask(w)
+    if (!confirm || !named.length) { console.log(`${w.name} (${w.branch ?? 'detached'}, ${w.uncommitted} uncommitted${w.pushing ? ', pushing' : ''}): ${plan.refused ?? plan.steps.map(shown).join(' → ')}`); continue }
+    // the first pass keeps the work in the workspace: a new branch, and a commit of what was left uncommitted
+    if (plan.refused) { console.log(`✗ ${w.name}: ${plan.refused}`); red = true; continue }
+    if (!(await run(w, plan.steps.filter((s) => s.at === 'workspace')))) { red = true; continue }
+    // measured again, waiting while a push its commit's chain started still runs in it; the workflow's rules decide the removal
+    const measure = async () => (await workspacesOf(cwd)).find((x) => x.path === w.path)
+    let now = await measure()
+    for (const until = clock() + RETIRE_WAIT.ms; now?.pushing && clock() < until; now = await measure()) await new Promise((r) => setTimeout(r, RETIRE_WAIT.every))
+    if (!now) { console.log(`✗ ${w.name}: no longer a workspace of this tree`); red = true; continue }
+    const second = await ask(now)
+    for (const x of second.decision.rules) console.log(`${x.holds === true ? '✓' : '✗'} ${x.rule}: ${x.evidence}`)
+    // the second pass: git's own removal, which refuses a workspace that still holds work, then the branch pushed under its own name
+    if (!second.decision.allowed || !(await run(now, second.plan.steps))) red = true
+  }
+  return red ? 1 : 0
+}
+const INTAKE = { scripts:/\.(py|ts|mts|cts|mjs|cjs|js|sh)$/, skipped: /(^|\/)(node_modules|\.git|\.lake)(\/|$)/, scriptBytes: 1 << 18, door: /(?:mcp\.mjs|d\.py)['", ]+['"]?([a-z][a-z-]*)|callEnvelope\('([a-z_]+)'|["']action["']: ?["']([a-z-]+)["']/g, argv: /\[\s*['"](git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)['"]\s*(?:,\s*\[?\s*['"]([a-z][a-z0-9:-]*)['"])?/g, shell: /^[ \t]*(?:[A-Z_]+=\S+[ \t]+)*(git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)(?:[ \t]+([a-z][a-z0-9:-]*))?(?![\w./])/gm, runner: /mcp\.mjs|d\.py|machine-run\.ts/ }
 /** The work kept outside the tree taken in. Every file is read once and named by its SHA-256, so a content that stands in many places is one piece:
  *  the merge is the RFC 6962 root the seal door computes over the distinct digests in order, decided from the digests alone, wherever the files lay.
  *  A script is read for the doors it calls and for the commands it runs past them; each such command is set beside the door action that already
@@ -812,6 +879,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
+  else if (action === 'retire') process.exitCode = await runRetire(rest, process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
   else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }

@@ -231,3 +231,45 @@ test('the fixes a test names are read in time linear in its output, however many
   assert.ok(performance.now() - t0 < 1000, 'a hostile line is read once')
   assert.deepEqual(fixesIn('noise\nFIX {"tool":"textbook","arguments":{"a":1}}\nFIX {"tool":"textbook","arguments":{"a":1}}'), [{ tool: 'textbook', arguments: { a: 1 } }])
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: retire plans every workspace and changes nothing until it is confirmed; confirmed, it keeps what each one left uncommitted and a head no branch holds on a branch kept/<name>, removes it only once git holds all of it, pushes each branch to its own name and never touches main. */
+test('retire plans every workspace and changes nothing until it is confirmed; confirmed, it keeps what each one left uncommitted and a head no branch holds on a branch kept/<name>, removes it only once git holds all of it, pushes each branch to its own name and never touches main', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'qpu-retire-'))
+  // a hook's own git variables (GIT_DIR, GIT_INDEX_FILE) never reach this repository
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'retire', GIT_AUTHOR_EMAIL: 'retire@example.invalid', GIT_COMMITTER_NAME: 'retire', GIT_COMMITTER_EMAIL: 'retire@example.invalid' }
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' }).trim()
+  try {
+    const origin = join(dir, 'origin.git'), repo = join(dir, 'repo')
+    git(dir, 'init', '-q', '--bare', '-b', 'main', origin)
+    git(dir, 'init', '-q', '-b', 'main', repo)
+    writeFileSync(join(repo, 'a.txt'), 'a')
+    git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'one'); git(repo, 'remote', 'add', 'origin', origin); git(repo, 'push', '-q', 'origin', 'main')
+    const mainAt = git(origin, 'rev-parse', 'main')
+    // clean and pushed; clean and unpushed; left uncommitted; a commit no branch holds
+    for (const [name, add] of [['clean', ['-b', 'clean']], ['unpushed', ['-b', 'unpushed']], ['dirty', ['-b', 'dirty']], ['detached', ['--detach']]] as const) {
+      git(repo, 'worktree', 'add', '-q', ...add, join(dir, name))
+      writeFileSync(join(dir, name, `${name}.txt`), name)
+      if (name !== 'dirty') { git(join(dir, name), 'add', '-A'); git(join(dir, name), 'commit', '-q', '-m', name) }
+    }
+    git(join(dir, 'clean'), 'push', '-q', 'origin', 'clean')
+    const run = (...a: string[]) => spawnSync(process.execPath, [runner, 'retire', ...a], { cwd: repo, env, encoding: 'utf8' })
+    const plan = run()
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+    assert.match(plan.stdout, /^clean \(clean, 0 uncommitted\): \[tree\] git worktree remove \S+clean$/m)
+    assert.match(plan.stdout, /^dirty \(dirty, 1 uncommitted\): \[workspace\] git switch -c kept\/dirty → \[workspace\] git add -A → \[workspace\] git commit -F -$/m)
+    assert.match(plan.stdout, /^detached \(detached, 0 uncommitted\): \[workspace\] git switch -c kept\/detached$/m)
+    assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n\n').length, 5, 'the plan changes nothing')
+    const done = run('--confirm', ...['clean', 'unpushed', 'dirty', 'detached'].map((n) => join(dir, n)))
+    assert.equal(done.status, 0, done.stdout + done.stderr)
+    assert.match(done.stdout, /✓ kept: /)
+    assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n\n').length, 1, 'every workspace is retired')
+    for (const name of ['clean', 'unpushed', 'dirty', 'detached']) assert.ok(!existsSync(join(dir, name)), name)
+    // the remote holds every branch and every file left behind, under the branch's own name; main is where it was
+    assert.deepEqual(git(origin, 'for-each-ref', '--format=%(refname:short)', 'refs/heads').split('\n').sort(), ['clean', 'kept/detached', 'kept/dirty', 'main', 'unpushed'])
+    assert.equal(git(origin, 'show', 'kept/dirty:dirty.txt'), 'dirty')
+    assert.match(git(origin, 'log', '-1', '--format=%B', 'kept/dirty'), /^Keep the work left in dirty\n\n/)
+    assert.equal(git(origin, 'show', 'kept/detached:detached.txt'), 'detached')
+    assert.equal(git(origin, 'show', 'unpushed:unpushed.txt'), 'unpushed')
+    assert.equal(git(origin, 'rev-parse', 'main'), mainAt)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})

@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, type RetireWorkspace } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
@@ -188,4 +188,34 @@ test('a release waits while any published quantumlib example disagrees with the 
   assert.equal(flipped.examples.holds, false)
   assert.deepEqual(flipped.examples.disagreed, flipped.examples.rows.map((r) => r.id))
   assert.equal(flipped.holds, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced. */
+test('retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced', () => {
+  const w: RetireWorkspace = { path: '/r/qpu-x', name: 'qpu-x', branch: 'topic', head: 'a'.repeat(40), onBranch: true, uncommitted: 0, pushing: false, pushed: true }
+  type Plan = { branch: string | null; steps: { at: string; argv: string[]; input?: string }[]; refused: string | null }
+  const ask = (workspaces?: readonly RetireWorkspace[], branches: readonly string[] = []) => call('repository', { workflow: 'retire', facts: workspaces ? { workspaces, branches } : {} }).result!.structuredContent as { plans: Plan[]; decision: { rules: { rule: string; holds: boolean | null }[] } }
+  const planRetire = (x: RetireWorkspace, branches: readonly string[] = []) => ask([x], branches).plans[0]!
+  const argv = (p: Plan) => p.steps.map((s) => `${s.at}: ${s.argv.join(' ')}`)
+  // a clean workspace whose branch the remote holds at this head is only removed; one the remote lacks is pushed under its own name
+  assert.deepEqual(argv(planRetire(w)), ['tree: git worktree remove /r/qpu-x'])
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false })), ['tree: git worktree remove /r/qpu-x', 'tree: git push -u origin refs/heads/topic:refs/heads/topic'])
+  // work left uncommitted is kept on its own new branch first, so the branch in flight and its pull request are not touched
+  const dirty = planRetire({ ...w, uncommitted: 3 })
+  assert.equal(dirty.branch, 'kept/qpu-x')
+  assert.deepEqual(argv(dirty), ['workspace: git switch -c kept/qpu-x', 'workspace: git add -A', 'workspace: git commit -F -'])
+  assert.match(dirty.steps[2]!.input!, /^Keep the work left in qpu-x\n\n\S/)
+  // a detached head no branch holds is anchored on its own branch, with nothing to commit; one a branch holds is only removed
+  assert.deepEqual(argv(planRetire({ ...w, branch: null, onBranch: false })), ['workspace: git switch -c kept/qpu-x'])
+  assert.deepEqual(argv(planRetire({ ...w, branch: null, pushed: false })), ['tree: git worktree remove /r/qpu-x'])
+  // a kept branch already taken is never written over
+  assert.ok(planRetire({ ...w, uncommitted: 1 }, ['kept/qpu-x']).refused)
+  // main is never pushed from a workspace, and no step is forced
+  assert.deepEqual(argv(planRetire({ ...w, branch: 'main', pushed: false })), ['tree: git worktree remove /r/qpu-x'])
+  for (const s of [w, { ...w, pushed: false }, { ...w, uncommitted: 2 }, { ...w, branch: null, onBranch: false }].flatMap((x) => planRetire(x).steps)) assert.ok(!s.argv.some((a) => /^(--force|-f)$/.test(a) || a.startsWith('+')), s.argv.join(' '))
+  // the retire workflow's rule refuses a removal that would lose work, and allows it once git holds all of it
+  const kept = (workspaces?: readonly RetireWorkspace[]) => ask(workspaces).decision.rules.find((r) => r.rule === 'kept')!.holds
+  assert.equal(kept([w]), true)
+  for (const lost of [{ uncommitted: 1 }, { branch: null, onBranch: false }, { pushing: true }]) assert.equal(kept([w, { ...w, ...lost }]), false, JSON.stringify(lost))
+  assert.equal(kept(), null)
 })
