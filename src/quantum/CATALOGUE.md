@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1707 |
+| products | 1713 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1707 products, 2 under a declared claim context and 1705 as the author's own statement, with 1103 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1713 products, 2 under a declared claim context and 1711 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -9294,6 +9294,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
     (∀ b ∈ t, (Finset.bipartiteBelow r s b).card = n) → t.card * n = s.card * m
 ```
 
+### `textbook_lead_action_status`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: leads-actions.
+
+```lean
+∀ {α : Type u_1} {β : Type u_2} (member : α → β) (status : β → α),
+  Function.LeftInverse status member → Function.Injective member
+```
+
 ### `textbook_lead_cells`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: leads-combinations.
@@ -9308,6 +9317,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (a b : ℕ) (i : Fin (a * b)), i = finProdFinEquiv (i.divNat, i.modNat)
+```
+
+### `textbook_lead_row_keys_kept`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-leads-index-keeps-run.
+
+```lean
+∀ {α : Type u_1} (listed : List α) (carried : α → Bool) (k : α),
+  k ∈ List.filter carried listed ↔ k ∈ listed ∧ carried k = true
+```
+
+### `textbook_lead_row_keys_kept_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-leads-index-keeps-run.
+
+```lean
+∀ {α : Type u_1} (listed : List α) (carried : α → Bool) (k : α),
+  k ∈ listed ∧ carried k = true ↔ k ∈ List.filter carried listed
 ```
 
 ### `textbook_leads_addressed`
@@ -10118,6 +10145,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 ∀ {α : Type} {β : α → Type} [inst : DecidableEq α] (table : Finmap β) (word : α) (v : β word),
   Finmap.lookup word table = some v → word ∈ table
+```
+
+### `textbook_pages_read_or_unread`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), read + unread = asked → read ≤ asked ∧ unread ≤ asked
+```
+
+### `textbook_pages_read_or_unread_contrapositive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), ¬(read ≤ asked ∧ unread ≤ asked) → ¬read + unread = asked
+```
+
+### `textbook_pages_read_or_unread_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), read + unread = asked → ∀ (σ : ℕ), σ - asked ≤ σ - read ∧ σ - asked ≤ σ - unread
 ```
 
 ### `textbook_particles_classes`

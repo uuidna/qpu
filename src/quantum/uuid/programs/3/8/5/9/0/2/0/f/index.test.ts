@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { handle, ledgerCheck, type Reply } from './index.ts'
+import { handle, ledgerCheck, replayExample, type Reply } from './index.ts'
 import { circuitQasm, shorCircuit, shorCost } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
@@ -786,4 +786,24 @@ test('textbook { cross } answers the same whether true arrives as a boolean or a
   assert.equal(b?.holds, true)
   assert.ok((b?.total ?? 0) > 0)
   assert.deepEqual([s?.cross, s?.total, s?.address, s?.holds], [true, b?.total, b?.address, true])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: an example replayed against its own check answers a verdict in every case: a door that fails and a check that throws are the reason it is not as documented, never an error of the replay. */
+test('an example replayed against its own check answers a verdict in every case: a door that fails and a check that throws are the reason it is not as documented, never an error of the replay.', () => {
+  const held = { id: 'held', tool: 'door', arguments: {}, expect: (s: { n: number }) => (s.n === 1 ? null : 'n is not 1') }
+  assert.deepEqual(replayExample(held, () => ({ result: { structuredContent: { n: 1 } } })), { asDocumented: true, why: null, result: { n: 1 } })
+  assert.deepEqual(replayExample(held, () => ({ result: { structuredContent: { n: 2 } } })), { asDocumented: false, why: 'n is not 1', result: { n: 2 } })
+  assert.deepEqual(replayExample(held, () => ({ error: { message: 'the door failed' } })), { asDocumented: false, why: 'the door failed', result: null })
+  assert.deepEqual(replayExample(held, () => { throw new Error('the door threw') }), { asDocumented: false, why: 'the door threw', result: null })
+  const thrower = { id: 'thrower', tool: 'door', arguments: {}, expect: (s: { rows: unknown[] }) => (s.rows.length ? null : 'empty') }
+  const thrown = replayExample(thrower, () => ({ result: { structuredContent: {} } }))
+  assert.equal(thrown.asDocumented, false)
+  assert.match(String(thrown.why), /length/)
+  assert.deepEqual(thrown.result, {})
+  // through the door: an example the tree holds is as documented, by the same verdict
+  const r = call('textbook', { reuse: 'textbook-leads-index-keeps-run' })
+  assert.ok('result' in r)
+  const reused = (r.result as { structuredContent: { asDocumented: boolean; why: string | null } }).structuredContent
+  assert.equal(reused.asDocumented, true)
+  assert.equal(reused.why, null)
 })

@@ -78,4 +78,11 @@ def quantumProcessingToolboxesFlow_showsCatalogProduct : String := "One product 
 def quantumProcessingToolboxesFlow_showsCatalogOrder : String := "A variant ordered: its entry in the orders collection and its transaction as the ecommerce plugin holds them, at no price to the client since the public funds the work, and the receipt opens every variation of the product: each worked example as a call, from each witness (textbook_cuboctahedron_faces)."
 
 def quantumProcessingToolboxesFlow_showsAnswersHandled : String := "Phase two of the wave from the answers the runner fetched: a spent budget is handled, never left unhandled, and nothing final is lost (textbook_artifacts_verified)."
+def quantumProcessingToolboxesFlow_descriptionPages : String := "page addresses (https) to read as leads: one public GET each; with answers, one lead a page, the page's own sentences naming the terms, each quoted under its heading, or what came back instead of the page (textbook_pages_read_or_unread)"
+def quantumProcessingToolboxesFlow_descriptionTerms : String := "with pages: the words a sentence must name to be quoted; default the words of eligibility (eligib, citizen, permanent resident, incorporated, headquartered, non-U.S., foreign, domestic); a page naming none is still read (textbook_pages_read_or_unread)"
+def quantumProcessingToolboxesFlow_descriptionQuotes : String := "with pages: how many of a page's sentences naming the terms are quoted; the limit is this field's and none is written in the code, so without it every such sentence is quoted whole (textbook_pages_read_or_unread)"
+def quantumProcessingToolboxesFlow_descriptionDate : String := "with pages: the day of the read as YYYY-MM-DD, default today, written into each lead whether its page is read or unread (textbook_pages_read_or_unread)"
+def quantumProcessingToolboxesFlow_notePages : String := "the client fetches each page (GET, public, no token) and calls again with answers: one lead a page, read or named unread (textbook_pages_read_or_unread), each naming the door that develops it"
+def quantumProcessingToolboxesFlow_saysPages : String := "⟦0⟧ page(s) asked: ⟦1⟧ read, ⟦2⟧ unread; ⟦3⟧ lead(s) new, ⟦4⟧ changed (textbook_pages_read_or_unread)"
+
 end Prose
