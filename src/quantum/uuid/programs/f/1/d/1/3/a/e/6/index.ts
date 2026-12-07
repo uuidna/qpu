@@ -215,7 +215,7 @@ export const GENERATED_FILES = TABLES.GENERATED_FILES
  *  Mathlib does not state has no statement to prove yet. Verified: every one of Clay's rules met as the compete door judges them
  *  against the tree's evidence. A release waits while any of them is open. */
 const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
-const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string; content?: string; interface?: boolean }[]
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string; content?: string; interface?: boolean; witness?: string }[]
 /** A formalisation as a quantum program: addressed by its algebraic content (the statement with every name the tree chose replaced by the
  *  address of its body), witnessed by that address's fourteen witnesses, each mapped back exactly; never by its name. */
 const formalisation = (content: string) => { const address = uuid(content), w = checkWitnesses(address); return { uuid: address, sha256: hex(sha256(utf8(content))), bytes: utf8(content).length, faces: w.faces, witnesses: w.witnesses.map((x) => x.uuid), exact: w.exact } }
@@ -225,9 +225,23 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const clay = (ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
   const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'met' || r.status === 'holds' }))
   const verified = rules.length > 0 && rules.every((r) => r.met)
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
+  // S is read from the kernel, not the name: the problem's `_stated` witness proves `S ∨ ¬S` (`em _`, deciding nothing); split it at the
+  // top-level ∨ and the left operand is S. A problem with no witness yields nothing to read, so it is never counted proved from a name.
+  const targetOf = (witnessKey?: string) => {
+    const w = witnessKey ? THEOREMS.find((t) => t.key === witnessKey) : undefined
+    if (!w) return null
+    const s = w.statement
+    let depth = 0, cut = -1
+    for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === '∨' && depth === 0) { cut = i; break } }
+    if (cut < 0) return null
+    return { witness: w.key, pos: norm(s.slice(0, cut).trim().replace(/^\(([\s\S]*)\)$/, '$1')), neg: norm(s.slice(cut + 1)) }
+  }
   const problems = CLAY_PROBLEMS.map((p) => {
-    // a problem Clay answers either way (P versus NP, Navier-Stokes) is solved by a proof of its statement or of its negation
-    const proof = p.statement === null ? undefined : THEOREMS.find((t) => (t.statement === p.statement || (p.either === true && t.statement === `¬${p.statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)))
+    // the claim is read from the kernel by logic: a theorem on no axiom beyond Lean's three whose statement is the problem itself — its own
+    // `_stated` witness only states it and never counts — or its negation where Clay answers either way (P versus NP, Navier-Stokes)
+    const target = p.statement === null ? null : targetOf(p.witness)
+    const proof = target === null ? undefined : THEOREMS.find((t) => t.key !== target.witness && t.axioms.every((x) => LEAN_AXIOMS.has(x)) && (norm(t.statement) === target.pos || (p.either === true && norm(t.statement) === target.neg)))
     return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
   })
   const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
