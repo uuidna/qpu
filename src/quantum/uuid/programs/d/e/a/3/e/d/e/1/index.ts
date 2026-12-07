@@ -51,3 +51,5 @@ export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","dualit
 export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
 export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
+/** The NSA CNSA 2.0 suite, from Config.cnsa2Algorithms (theorem cnsa2_algorithms_distinct). */
+export const CNSA2_ALGORITHMS = ["ML-KEM-1024","ML-DSA-87","LMS","XMSS","AES-256-GCM","SHA-384","SHA-512"] as const

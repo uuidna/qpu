@@ -10,6 +10,11 @@
 \maketitle
 \noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean}
 
+\paragraph{\texttt{Config.cnsa2\_algorithms\_distinct}}
+No algorithm of the CNSA 2.0 suite is listed twice: by `List.nodup\_iff\_pairwise\_ne`, a list has no duplicates when every two of its entries, taken in order, differ.
+\[ \mathrm{Config.cnsa2Algorithms.Nodup} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L314}
+
 \paragraph{\texttt{Config.coin\_qubit\_space}}
 The coins are 2, the hexbit they mint is 4 qubits, and those span 16 states.
 \[ \mathrm{coins} = 2 \land \mathrm{hexbit} = 4 \land \mathrm{Config.coinQubitSpace} = 16 \]

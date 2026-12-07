@@ -712,6 +712,17 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem cnsa2Algorithms_eq_cons : Config.cnsa2Algorithms = List.cons (Config.cnsa2Algorithms.headD default) Config.cnsa2Algorithms.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem proverDualities_eq_cons : Config.proverDualities = List.cons (Config.proverDualities.headD default) Config.proverDualities.tail := rfl
 
 /-- Every Pegasus size is divisible by 3, so `pegasus m` never equals `2 ^ k` (`pegasus_eq_mul`, `Nat.pow_succ`). -/

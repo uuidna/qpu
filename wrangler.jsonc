@@ -22,7 +22,10 @@
    "image_build_context": ".",
    "image": "./alpine/Dockerfile",
    "class_name": "Prover"}],
- "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+ "compatibility_flags":
+ ["nodejs_compat",
+  "global_fetch_strictly_public",
+  "webcrypto_modern_algorithms"],
  "compatibility_date": "2025-08-15",
  "assets":
  {"run_worker_first": ["/", "/mcp", "/api/*"],

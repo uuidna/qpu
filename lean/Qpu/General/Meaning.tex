@@ -85,6 +85,11 @@ One more textbook mixes with every textbook already there: `choose (t + 1) 2 = c
 \[ \forall (\mathrm{nn} : \mathbb{N}), \mathrm{cliffordOrder}\ \mathrm{nn} = 2 ^{(2 \cdot \mathrm{nn})} \cdot (2 ^{(\mathrm{nn} \cdot \mathrm{nn})} \cdot \prod i \in \mathrm{Finset.range}\ \mathrm{nn}, (2 ^{(2 \cdot (i + 1))} - 1)) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L504}
 
+\paragraph{\texttt{cnsa2Algorithms\_eq\_cons}}
+The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
+\[ \mathrm{Config.cnsa2Algorithms} = \mathrm{Config.cnsa2Algorithms.headD}\ \mathrm{default} :: \mathrm{Config.cnsa2Algorithms.tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L715}
+
 \paragraph{\texttt{factorial\_eq\_nat\_factorial}}
 `Nat.factorial n` is the factorial of `n`.
 \[ \forall (n : \mathbb{N}), \mathrm{factorial}\ n = \mathrm{n.factorial} \]
@@ -168,7 +173,7 @@ Every 3-qubit GHZ trinity spans `mint 3 = 2 \^{} 3` Hilbert-space amplitudes and
 \paragraph{\texttt{limbs16\_cover}}
 Minimal 16-bit Pravets limb cover for any `b`-bit integer: `⌈b / 16⌉` limbs cover `b` bits tightly (`Nat.div\_add\_mod`).
 \[ \forall (b : \mathbb{N}), 16 \cdot ((b + 15) / 16) \ge b \land (b > 0 \to 16 \cdot ((b + 15) / 16 - 1) < b) \]
-\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L744}
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L755}
 
 \paragraph{\texttt{mint\_eq\_two\_pow}}
 `a \^{} b` computes `a` to the power of `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `\^{}` in identifiers is `pow`.
@@ -198,7 +203,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{pegasus\_ne\_two\_pow}}
 Every Pegasus size is divisible by 3, so `pegasus m` never equals `2 \^{} k` (`pegasus\_eq\_mul`, `Nat.pow\_succ`).
 \[ \forall (m\ k : \mathbb{N}), \mathrm{pegasus}\ m \ne 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L718}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L729}
 
 \paragraph{\texttt{powModAux\_eq}}
 The modular-power loop multiplies its accumulator by `a \^{} k`, reduced mod `m`.
@@ -218,7 +223,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{proverDualities\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.proverDualities} = \mathrm{Config.proverDualities.headD}\ \mathrm{default} :: \mathrm{Config.proverDualities.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L715}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L726}
 
 \paragraph{\texttt{qaoaParams\_eq\_mul}}
 `a * b` computes the product of `a` and `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `*` in identifiers is `mul`.
@@ -323,7 +328,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{thermal\_ne\_two\_pow}}
 Every thermal energy value is divisible by 5, so `thermal m` never equals `2 \^{} k` (`thermal\_eq\_mul`, `Nat.pow\_succ`).
 \[ \forall (m\ k : \mathbb{N}), \mathrm{thermal}\ m \ne 2 ^{k} \]
-\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L731}
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L742}
 
 \paragraph{\texttt{totient\_eq\_nat\_totient}}
 Euler's totient function. This counts the number of naturals strictly less than `n` which are coprime with `n`.

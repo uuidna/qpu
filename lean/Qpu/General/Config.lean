@@ -294,4 +294,24 @@ def pqcAlgorithms : List String :=
   , "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"
   , "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s" ]
 
+-- The NSA Commercial National Security Algorithm Suite 2.0: ML-KEM-1024 (FIPS 203) to establish keys, ML-DSA-87
+-- (FIPS 204) to sign, LMS and XMSS (NIST SP 800-208) to sign firmware and software, AES-256 to encrypt, and SHA-384 or
+-- SHA-512 to hash. An algorithm not in this list is outside the suite.
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def cnsa2Algorithms : List String :=
+  ["ML-KEM-1024", "ML-DSA-87", "LMS", "XMSS", "AES-256-GCM", "SHA-384", "SHA-512"]
+
+/-- No algorithm of the CNSA 2.0 suite is listed twice: by `List.nodup_iff_pairwise_ne`, a list has no duplicates when
+    every two of its entries, taken in order, differ. -/
+theorem cnsa2_algorithms_distinct : cnsa2Algorithms.Nodup :=
+  List.nodup_iff_pairwise_ne.mpr (by decide)
+
 end Config
