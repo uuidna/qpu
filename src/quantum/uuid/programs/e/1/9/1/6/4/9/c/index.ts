@@ -777,6 +777,27 @@ type Verdict = { theorem: string; passed: boolean; says: string }
 const dayMs = 86_400_000
 const b64len = (b64: string): number => { const s = b64.replace(/=+$/, ''); return Math.floor((s.length * 3) / 4) }
 const ms = (d: string | undefined): number | null => (d ? Date.parse(d) : null)
+/** CNSA 2.0 for what a TLS endpoint names (NSA PP-26-4956): TLS 1.3 with AES-256-GCM and SHA-384, key establishment by ML-KEM-1024 (alone or
+ *  with P-384) or P-384 and P-521, certificates by ML-DSA-87 or ECDSA over P-384 and P-521. RSA and finite-field Diffie-Hellman of 3072 bits or
+ *  more stand as CNSA 1.0's transition; whatever else it names (TLS 1.2, DSA, EdDSA, other curves, smaller groups, pairing curves) is prohibited. */
+const CNSA_TLS: Readonly<Record<'protocol' | 'cipher' | 'group' | 'key', { allowed: readonly string[]; transitional: (name: string) => boolean }>> = {
+  protocol: { allowed: ['TLSv1.3'], transitional: () => false },
+  cipher: { allowed: ['TLS_AES_256_GCM_SHA384'], transitional: () => false },
+  group: { allowed: ['secp384r1', 'secp521r1', 'P-384', 'P-521', 'MLKEM1024', 'SecP384r1MLKEM1024'], transitional: (name) => /^ffdhe\d+$/.test(name) && Number(name.slice(5)) >= 3072 },
+  key: { allowed: ['ECDSA P-384', 'ECDSA P-521', 'ML-DSA-87'], transitional: (name) => /^RSA \d+$/.test(name) && Number(name.slice(4)) >= 3072 },
+}
+type CnsaHost = { protocol?: string; cipher?: string; group?: string; key?: string; prohibited: string[]; transitional: string[] }
+/** What one endpoint names, each judged against CNSA_TLS; null when it names nothing CNSA 2.0 speaks of. */
+const cnsaJudged = (named: Partial<Record<keyof typeof CNSA_TLS, unknown>>): CnsaHost | null => {
+  const host: CnsaHost = { prohibited: [], transitional: [] }
+  for (const kind of Object.keys(CNSA_TLS) as (keyof typeof CNSA_TLS)[]) {
+    const name = named[kind]; if (typeof name !== 'string' || !name) continue
+    host[kind] = name
+    const rule = CNSA_TLS[kind]
+    if (!rule.allowed.includes(name)) (rule.transitional(name) ? host.transitional : host.prohibited).push(`${kind} ${name}`)
+  }
+  return Object.keys(host).length > 2 ? host : null
+}
 /** The theorems verified over what each API answered, source by source; a follow-up names the request the next read needs (the beacon's previous pulse): the coordination of the combination. */
 export const attestAnswers = (answers: readonly AttestAnswer[], now = 0): { sources: Record<string, { status: 'read' | 'unreadable' | 'absent'; facts: Record<string, unknown>; verdicts: Verdict[] }>; followUps: { id: string; url: string; accept: string }[]; checked: number; passed: number; violations: { source: string; theorem: string; says: string }[]; byTheorem: Record<string, { passed: number; failed: number }> } => {
   const byId = new Map(answers.map((a) => [a.id, a]))
@@ -812,14 +833,17 @@ export const attestAnswers = (answers: readonly AttestAnswer[], now = 0): { sour
     if (j === undefined) src('cern-opendata', {}, [], 'absent'); else if (!j?.hits?.hits) src('cern-opendata', {}, [], 'unreadable'); else { const verdicts: Verdict[] = [v('textbook_total_at_least_page', (j.hits.total ?? 0) >= j.hits.hits.length, `total ${j.hits.total} ≥ ${j.hits.hits.length} read`)]
       for (const h of j.hits.hits) { for (const f of h.metadata.files ?? []) { verdicts.push(v('textbook_size_nonnegative', f.size >= 0, `record ${h.id} file ${f.size} bytes`)); if (f.checksum) verdicts.push(v('textbook_adler32_width', /^adler32:[0-9a-f]{8}$/.test(f.checksum), `record ${h.id} ${f.checksum}`)) } for (const r of h.metadata.relations ?? []) if (r.doi) verdicts.push(v('textbook_doi_well_formed', /^10\.\d{4,}\/\S+$/.test(r.doi), r.doi)) }
       src('cern-opendata', { total: j.hits.total, records: j.hits.hits.map((h) => h.id) }, verdicts) } }
+  const cnsaHosts: Record<string, CnsaHost> = {}
   // certificates: crt.sh entries and the live certificates the client read; validity ordered, bounded by 398 days (CA/B Forum), and now within it
   { const entries: { host: string; notBefore: string; notAfter: string; issuer: string; from: string }[] = []
     const crt = json('crt-sh') as { not_before: string; not_after: string; issuer_name: string; common_name?: string }[] | null | undefined
     if (crt === undefined) src('crt-sh', {}, [], 'absent'); else if (!Array.isArray(crt)) src('crt-sh', {}, [], 'unreadable'); else { for (const e of crt) entries.push({ host: e.common_name ?? '', notBefore: e.not_before, notAfter: e.not_after, issuer: e.issuer_name, from: 'crt-sh' }); src('crt-sh', { entries: crt.length }, []) }
-    for (const a of answers) if (a.id.startsWith('tls:')) { try { const c = JSON.parse(a.text) as { notBefore: string; notAfter: string; issuer: string }; entries.push({ host: a.id.slice(4), notBefore: c.notBefore, notAfter: c.notAfter, issuer: c.issuer, from: 'tls-live' }) } catch { sources[a.id] = { status: 'unreadable', facts: {}, verdicts: [] } } }
+    for (const a of answers) if (a.id.startsWith('tls:')) { try { const c = JSON.parse(a.text) as { notBefore: string; notAfter: string; issuer: string }; entries.push({ host: a.id.slice(4), notBefore: c.notBefore, notAfter: c.notAfter, issuer: c.issuer, from: 'tls-live' }); const judged = cnsaJudged(c as Record<string, unknown>); if (judged) cnsaHosts[a.id.slice(4)] = judged } catch { sources[a.id] = { status: 'unreadable', facts: {}, verdicts: [] } } }
     const verdicts: Verdict[] = []
     for (const e of entries) { const nb = ms(e.notBefore) ?? 0, na = ms(e.notAfter) ?? 0; verdicts.push(v('textbook_dates_ordered', nb < na, `${e.host}: ${e.notBefore} before ${e.notAfter}`), v('textbook_cert_validity_bound', na - nb <= 398 * dayMs, `${e.host}: ${Math.round((na - nb) / dayMs)} days (≤ 398)`)); if (now && e.from === 'tls-live') verdicts.push(v('textbook_now_within_validity', nb <= now && now <= na, `${e.host}: now within the validity`)) }
     if (entries.some((e) => e.from === 'tls-live')) src('tls-live', { hosts: entries.filter((e) => e.from === 'tls-live').map((e) => `${e.host} (${e.issuer})`) }, verdicts.filter((x) => entries.some((e) => x.says.startsWith(e.host) && e.from === 'tls-live'))); if (crt && Array.isArray(crt)) sources['crt-sh']!.verdicts = verdicts.filter((x) => !sources['tls-live']?.verdicts.includes(x)) }
+  // CNSA 2.0: each endpoint that names its protocol, suite, group or key, judged by CNSA_TLS apart from its certificate's dates
+  if (Object.keys(cnsaHosts).length) src('cnsa', { hosts: cnsaHosts }, Object.entries(cnsaHosts).map(([host, h]) => v('textbook_machine_allow_list', h.prohibited.length === 0, proseFill(PROSE.quantumProcessingCryptoIndex_cnsa, host, h.prohibited.length, (Object.keys(CNSA_TLS) as (keyof typeof CNSA_TLS)[]).filter((k) => h[k] !== undefined).length, h.prohibited.join(', ') || 'none'))))
   // CSRC: the three standards named
   { const a = byId.get('csrc-pqc'); if (!a) src('csrc-pqc', {}, [], 'absent'); else src('csrc-pqc', { named: ['FIPS 203', 'FIPS 204', 'FIPS 205'].filter((f) => a.text.includes(f)) }, [v('textbook_pqc_standards_three', ['FIPS 203', 'FIPS 204', 'FIPS 205'].every((f) => a.text.includes(f)), PROSE.quantumProcessingCryptoIndex_s88)]) }
   const all = Object.entries(sources).flatMap(([id, x]) => x.verdicts.map((y) => ({ source: id, ...y })))

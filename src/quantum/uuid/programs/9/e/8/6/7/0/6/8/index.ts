@@ -1,6 +1,7 @@
 // SHA-256 and HMAC-SHA256 as pure functions over bytes, so the handler verifies a Stripe signature without the host's crypto
 // and the same code runs in a test, a Worker and a browser. FIPS 180-4; RFC 2104.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 /** FIPS 180-4 §4.2.2-3 and §5.3.3-5: the constants are the first 64 bits of the fractional parts of the cube roots of the first 80 primes, the
  *  initial hash those of the square roots of the first 8; SHA-256 keeps the first 64 constants and the first 32 bits of each; derived, never copied */
 const PRIMES: number[] = []; for (let n = 2; PRIMES.length < 80; n++) if (PRIMES.every((p) => n % p)) PRIMES.push(n)
@@ -279,12 +280,17 @@ const keccak = (rateBits: number, pad: number, outLen: number, msg: Uint8Array, 
   while (got < outLen) { for (let i = 0; i < rate && got < outLen; i += 1) out[got++] = (s[i >> 2]! >>> (8 * (i & 3))) & 0xff; if (got < outLen) keccakF(s) }
   return out
 }
-export const sha3_224 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(1152, 0x06, 28, m, bitLength)
-export const sha3_256 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(1088, 0x06, 32, m, bitLength)
-export const sha3_384 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(832, 0x06, 48, m, bitLength)
-export const sha3_512 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(576, 0x06, 64, m, bitLength)
-export const shake128 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => keccak(1344, 0x1f, outBytes, m, bitLength)
-export const shake256 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => keccak(1088, 0x1f, outBytes, m, bitLength)
+/** The six FIPS 202 sponges as their table names them: the rate the 1600-bit state less the capacity, the pad byte the domain suffix's bits
+ *  then the first 1 of pad10*1, least significant first (textbook_sponge_width). */
+export const SPONGES = TABLES.SPONGES.map((s) => ({ ...s, rate: 1600 - s.capacity, pad: [...s.suffix, '1'].reduce((n, b, i) => n | (Number(b) << i), 0) }))
+const sponge = (name: string) => { const s = SPONGES.find((x) => x.name === name)!; return (m: Uint8Array, bitLength?: number, outBytes = s.bytes ?? 0) => keccak(s.rate, s.pad, outBytes, m, bitLength) }
+const [s224, s256, s384, s512, x128, x256] = ['SHA3-224', 'SHA3-256', 'SHA3-384', 'SHA3-512', 'SHAKE128', 'SHAKE256'].map(sponge) as ReturnType<typeof sponge>[]
+export const sha3_224 = (m: Uint8Array, bitLength?: number): Uint8Array => s224!(m, bitLength)
+export const sha3_256 = (m: Uint8Array, bitLength?: number): Uint8Array => s256!(m, bitLength)
+export const sha3_384 = (m: Uint8Array, bitLength?: number): Uint8Array => s384!(m, bitLength)
+export const sha3_512 = (m: Uint8Array, bitLength?: number): Uint8Array => s512!(m, bitLength)
+export const shake128 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => x128!(m, bitLength, outBytes)
+export const shake256 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => x256!(m, bitLength, outBytes)
 /** The twelve approved hashes by their ACVP names, each over the first bitLength bits of its input. */
 export type HashName = 'SHA2-224' | 'SHA2-256' | 'SHA2-384' | 'SHA2-512' | 'SHA2-512/224' | 'SHA2-512/256' | 'SHA3-224' | 'SHA3-256' | 'SHA3-384' | 'SHA3-512' | 'SHAKE-128' | 'SHAKE-256'
 /** With the last arc of each OID 2.16.840.1.101.3.4.2.x; SHAKE128 at 256 bits and SHAKE256 at 512, as FIPS 186-5, 204 and 205 fix them. */

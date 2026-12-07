@@ -703,7 +703,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   // since a lead changes only by its own row and leaves only by a verdict
   if (args.leadsIndex && Array.isArray(args.leadsIndex.add)) return addLeads(args.leadsIndex.add)
   if (args.tablesIndex && args.tablesIndex.tables && typeof args.tablesIndex.tables === 'object') {
-    return tablesIndex(args.tablesIndex.tables, args.tablesIndex.prior ?? {}, args.tablesIndex.dry === true)
+    return tablesIndex(args.tablesIndex.tables, args.tablesIndex.prior ?? TABLES as Record<string, unknown>, args.tablesIndex.dry === true)
   }
   return {
     phase: 'scripts-plan' as const,

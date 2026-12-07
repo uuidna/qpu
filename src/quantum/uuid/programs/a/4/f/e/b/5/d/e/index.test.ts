@@ -4,7 +4,7 @@ import { handle, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { LEADS } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { matchStatement, reflectStatement } from '../../../../../../../b/d/6/b/2/4/4/index.ts'
-import { extractFacts, createVerifyRequests, VERIFIERS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
+import { extractFacts, createVerifyRequests, readAnswer, VERIFIERS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { block, fold, uuid, seal, verify, channel, tailReadings, reflection, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TREE_FACTS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { KEY, getCss, cmykOfUuid, accentOfUuid, hue, HARMONICS } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -59,6 +59,16 @@ test('the verifiers registry covers every fact kind and only free sources', () =
   assert.deepEqual(cern.map((r) => r.verifier).sort(), ['cern-opendata', 'datacite', 'doi-org', 'openalex'])
   const repo = LEADS.find((l) => l.id.startsWith('repo-'))
   if (repo) assert.ok(extractFacts(repo).some((f) => f.kind === 'repository'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a DOI is asked by its encoded prefix, a slash and its encoded suffix, and a resolver answer that names no value is not a verification. */
+test('a DOI is asked by its encoded prefix, a slash and its encoded suffix, and a resolver answer that names no value is not a verification', () => {
+  const reqs = createVerifyRequests({ kind: 'doi', value: '10.1000/x y' }), by = (id: string) => reqs.find((r) => r.verifier === id)!
+  assert.deepEqual(['doi-org', 'datacite', 'crossref'].map((id) => by(id).url), ['https://doi.org/api/handles/10.1000/x%20y', 'https://api.datacite.org/dois/10.1000/x%20y', 'https://api.crossref.org/works/10.1000/x%20y'])
+  assert.deepEqual(readAnswer(by('doi-org'), '{"responseCode":1,"handle":"10.1000/x y"}'), { holds: true, status: 'resolved' })
+  assert.deepEqual(readAnswer(by('doi-org'), '{"responseCode":100}'), { holds: false, status: 'not-found' })
+  assert.deepEqual(readAnswer(by('doi-org'), 'not json'), { holds: false, status: 'unread' })
+  assert.deepEqual([readAnswer(by('datacite'), '{"data":{}}').holds, readAnswer(by('datacite'), '').holds], [true, false])
 })
 
 // The licence, the Open Graph block and the registry item are added to every result by one wrapper, so one result
