@@ -600,7 +600,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
         const body = `${await git('log', '-1', '--format=%b')}\n\ncontext: ${contexts.ship.address} (ship) ← ${contexts.push.address} (push) ← ${contexts.commit.address} (commit)`
         const made = await spawnRun(chain.cmd!, [...(chain.args ?? []), '--head', branch, '--title', await git('log', '-1', '--format=%s'), '--body', body], { cwd })
         console.log(`chain ship: ${made.status === 0 ? made.stdout.trim().split('\n').pop() : `exit ${made.status} ${made.stderr.trim().split('\n').pop()}`}`)
-      }
+      } else console.log(`chain ship: none, ${open.status === 0 ? `${ahead} commit(s) ahead of main` : `gh exit ${open.status} ${open.stderr.trim().split('\n').pop()}`}`)
     }
   }
   // the act has already happened: a workflow after it reports and never refuses
@@ -627,8 +627,7 @@ const createExit = async (cwd: string, stage: string, status: number, extra: Rec
   const { stageContext } = await import('../../../../../../../../1/3/2/6/0/0/3/e/index.ts')
   const dir = chainDir(cwd), file = join(dir, 'exit.json')
   const prev = process.env.QPU_CONTEXT || readJson<{ address?: string }>(file)?.address || null
-  const context = stageContext(stage, await git('rev-parse', 'HEAD'), await git('branch', '--show-current'), prev)
-  const exit = { stage, status, address: context.address, prev, head: context.head, branch: context.branch, ...extra }
+  const exit = { ...stageContext(stage, await git('rev-parse', 'HEAD'), await git('branch', '--show-current'), prev), status, ...extra }
   mkdirSync(dir, { recursive: true }); writeFileSync(file, JSON.stringify(exit))
   process.stderr.write(`${JSON.stringify({ exit })}\n`)
   return status
