@@ -245,3 +245,19 @@ test('catching a branch up with its base merges it in its own workspace, has the
   for (const red of [{ hand: ['src/a.ts'] }, { e2e: false }, { deploy: false }, { e2e: null }]) assert.equal(caught([b, { ...b, ...red }]), false, JSON.stringify(red))
   assert.equal(caught(), null)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the smoke after a deploy probes every tenant host at every path once, holds when every answer is right, and names each probe a host answered wrong or not at all. */
+test('the smoke after a deploy probes every tenant host at every path once, holds when every answer is right, and names each probe a host answered wrong or not at all', () => {
+  const smoke = (args: Record<string, unknown>) => call('repository', { smoke: args }).result?.structuredContent as Record<string, any>
+  const plan = smoke({})
+  assert.deepEqual([plan.phase, plan.hosts, plan.requests], ['requests', 2, 14])
+  assert.ok(plan.requestList.every((q: { url: string; id: string }) => q.url.startsWith(`https://${q.id.split(' ')[0]}/`)))
+  const right = (q: { id: string }) => ({ id: q.id, status: 200, text: q.id.endsWith(' gqai') ? '{"evidenceStatus":"supported","sealed":true}' : q.id.endsWith(' pipe') ? '{"holds":true,"sealed":true}' : '<html>ok</html>' })
+  const all = smoke({ answers: plan.requestList.map(right) })
+  assert.deepEqual([all.phase, all.holds, all.right, all.required, all.wrong], ['smoke', true, 14, 14, []])
+  const host = plan.requestList[0].id.split(' ')[0]
+  const answers = plan.requestList.map(right).filter((a: { id: string }) => a.id !== `${host} studio`).map((a: { id: string; text: string }) => (a.id === `${host} gqai` ? { ...a, text: '{"evidenceStatus":"supported","sealed":false}' } : a))
+  const some = smoke({ answers })
+  assert.deepEqual([some.holds, some.right, some.wrong], [false, 12, [`${host} studio`, `${host} gqai`]])
+  assert.match(some.checks.find((c: { id: string }) => c.id === `${host} gqai`).evidence, /answered 200/)
+})

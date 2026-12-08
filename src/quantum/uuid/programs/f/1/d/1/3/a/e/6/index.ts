@@ -4,7 +4,7 @@
 // for the concept DOI, each checked against the contract discovery found. Phase two reads the answers into agreement and
 // leads: a local branch with no remote, a remote branch not here, a tag here and not there or there and not here, a release
 // without its tag, a package version with no tag, a Zenodo version with no release. Nothing here runs git or fetches.
-import { AGENT_SPAWN_TOOLS, AGENT_WRITE_TOOLS, WORKFLOWS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { AGENT_SPAWN_TOOLS, AGENT_WRITE_TOOLS, TENANTS, WORKFLOWS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { getAnswer } from '../../../../../../../../8/f/4/e/9/3/3/b/index.ts'
 import { defineTool, isObj, createChecks, unlimited, emptyCall, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
@@ -632,10 +632,37 @@ const getWatchPage = (w: Watch, date: string): string => ['---', 'title: Reposit
   proseFill(PROSE.quantumProcessingToolboxesRepository_s105, w.npm.latest ?? 'not reached', w.npm.published ? ` (published ${w.npm.published})` : '', w.npm.behind === null ? '' : w.npm.behind ? `, behind the tree's ${w.version}` : ', the tree\'s version', w.workflows.remote ? w.workflows.remote.join(', ') : 'not reached', w.workflows.onlyRemote.length ? ` (only there: ${w.workflows.onlyRemote.join(', ')})` : '', w.workflows.onlyLocal.length ? ` (only here: ${w.workflows.onlyLocal.join(', ')})` : '', w.runs.latest.length ? w.runs.latest.map((x) => `${x.name} ${x.conclusion ?? 'running'}`).join(', ') : 'not reached'), '',
   '## Leads', '', ...(w.leads.length ? w.leads.map((l) => `- \`${l.id}\`: ${l.statement} — ${l.reason}`) : [PROSE.quantumProcessingToolboxesRepository_s106]), '', ...(w.refusals.length ? ['## Refused', '', ...w.refusals.map((r) => `- ${r}`), ''] : [])].join('\n')
 
+// the smoke after a deploy: every tenant host probed at every path once, its pages and its doors, so the requests are the hosts times the
+// probes (Config.deployed_probes_cover); the door plans and judges, the runner only fetches
+type SmokeProbe = { id: string; path: string; method: 'GET' | 'POST'; accept?: string; body?: unknown; holds?: (d: Record<string, any>) => boolean }
+const SMOKE_PROBES: readonly SmokeProbe[] = [
+  { id: 'site', path: '/', method: 'GET' }, { id: 'studio', path: '/studio', method: 'GET' }, { id: 'ui', path: '/api/globals/payload-ui', method: 'GET' }, { id: 'disc', path: '/api/globals/google?view=discovery', method: 'GET' },
+  { id: 'gqai', path: '/api/globals/google', method: 'POST', body: { action: 'verify-compilation', qubits: 8, distance: 7, rawDepth: 24, benchmark: 'fusion-invsqrt' }, holds: (d) => d.evidenceStatus === 'supported' && d.sealed === true },
+  { id: 'pipe', path: '/api/globals/pipeline', method: 'POST', holds: (d) => d.holds === true && d.sealed === true },
+  // Streamable HTTP answers a plain GET with 405: the endpoint is asked what it serves, as a client asks
+  { id: 'mcp', path: '/api/mcp', method: 'POST', accept: 'application/json, text/event-stream', body: { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} } },
+]
+type SmokeAnswer = { id: string; status: number; text: string }
+const smokeRequests = (hosts: readonly string[]) => hosts.flatMap((host) => SMOKE_PROBES.map((p) => ({ id: `${host} ${p.id}`, url: `https://${host}${p.path}`, method: p.method, accept: p.accept ?? '*/*', headers: { 'user-agent': 'Mozilla/5.0' }, timeoutMs: 60000, ...(p.body === undefined ? {} : { body: p.body }) })))
+const judgeSmoke = (hosts: readonly string[], answers: readonly SmokeAnswer[]) => {
+  const given = new Map(answers.map((a) => [a.id, a]))
+  const checks = hosts.flatMap((host) => SMOKE_PROBES.map((p) => {
+    const id = `${host} ${p.id}`, a = given.get(id)
+    let d: Record<string, any> | null = null
+    try { const j: unknown = JSON.parse(a?.text ?? ''); d = isObj(j) ? j : null } catch { d = null }
+    const passed = a?.status === 200 && (!p.holds || (d !== null && p.holds(d)))
+    // what the host said, its markup dropped, so a failing smoke names it instead of stopping at an unreadable body
+    const said = a ? a.text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : PROSE.quantumProcessingDeployed_unanswered
+    return { id, passed, evidence: passed ? proseFill(PROSE.quantumProcessingToolboxesRepository_smokeRight, id, a!.status) : proseFill(PROSE.quantumProcessingToolboxesRepository_smokeWrong, id, a?.status ?? 0, said) }
+  }))
+  const wrong = checks.filter((c) => !c.passed)
+  return { phase: 'smoke' as const, hosts: hosts.length, required: checks.length, right: checks.length - wrong.length, wrong: wrong.map((c) => c.id), checks, holds: wrong.length === 0, passed: wrong.length === 0, says: proseFill(PROSE.quantumProcessingToolboxesRepository_smokeSays, checks.length - wrong.length, checks.length, hosts.length) }
+}
+
 const repository = defineTool('repository', {
   name: 'repository',
   description: PROSE.quantumProcessingToolboxesRepository_description107,
-  inputSchema: { type: 'object', properties: { releasable: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_releasableArg }, release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 } } },
+  inputSchema: { type: 'object', properties: { releasable: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_releasableArg }, release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, smoke: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_smoke },stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 } } },
   run: (args, ctx) => {
     if (emptyCall(args)) return unlimited() as never
     if (args.releasable === true) return releaseConditions(ctx) as never
@@ -659,6 +686,13 @@ const repository = defineTool('repository', {
       const given = isObj(args.files) ? args.files as Record<string, string> : isObj((args.stable as { files?: unknown }).files) ? (args.stable as { files: Record<string, string> }).files : null
       if (given === null) { const listing = (args.stable as { listing?: unknown }).listing; if (typeof listing !== 'string') throw new Error(PROSE.quantumProcessingToolboxesRepository_stableNeeds); return { phase: 'read' as const, readList: listing.split('\n').map((f) => f.trim()).filter(stableSource) } }
       return stabilityOf(Object.fromEntries(Object.entries(given).filter(([f]) => stableSource(f))))
+    }
+    if (isObj(args.smoke)) {
+      const sm = args.smoke as { hosts?: unknown; answers?: unknown }, hosts = Array.isArray(sm.hosts) ? sm.hosts.filter((h): h is string => typeof h === 'string') : Object.keys(TENANTS)
+      // the runner hands the answers back beside the arguments; a client may put them inside smoke
+      const answers = Array.isArray(sm.answers) ? sm.answers : Array.isArray(args.answers) ? args.answers : null
+      if (answers === null) { const requests = smokeRequests(hosts); return { phase: 'requests' as const, hosts: hosts.length, requests: requests.length, requestList: requests } }
+      return judgeSmoke(hosts, answers as SmokeAnswer[])
     }
     if (isObj(args.deployed) || Array.isArray(args.answers) && args.deployed !== undefined) {
       const d = args.deployed as { url?: unknown; shards?: unknown; answers?: unknown; attempt?: unknown; waitMs?: unknown }, url = typeof d.url === 'string' ? d.url : QPU_MCP, shards = Number.isInteger(d.shards) && (d.shards as number) > 0 && (d.shards as number) <= 64 ? d.shards as number : 8
@@ -686,6 +720,7 @@ export const REPOSITORY: Toolbox = {
   examples: [
     { id: 'repository-stable', tool: 'repository', theorem: 'textbook_capacity_conserved', arguments: { stable: {}, files: { 'src/quantum/processing/pure.ts': 'export const at = () => Date.now()' } }, shows: PROSE.quantumProcessingToolboxesRepository_showsStable, expect: (s) => (s.phase === 'stable' && s.stable === false && s.release === 'refused' && s.capacity.full === true && s.entropy.leads === 1 && s.entropy.byKind.clock === 1 ? null : JSON.stringify(s.entropy)) },
     { id: 'repository-deployed-plan', tool: 'repository', theorem: 'textbook_shards_cover', arguments: { deployed: {} }, shows: PROSE.quantumProcessingToolboxesRepository_showsDeployed, expect: (s) => (s.phase === 'requests' && s.requests === 11 && s.requestList.filter((q: { kind: string }) => q.kind === 'audit').length === 8 ? null : String(s.requests)) },
+    { id: 'repository-smoke-plan', tool: 'repository', theorem: 'Config.deployed_probes_cover', arguments: { smoke: {} }, shows: PROSE.quantumProcessingToolboxesRepository_showsSmoke, expect: (s) => (s.phase === 'requests' && s.hosts === 2 && s.requests === 14 && s.requestList.every((q: { url: string }) => q.url.startsWith('https://')) ? null : String(s.requests)) },
     { id: 'repository-watch', tool: 'repository', theorem: 'textbook_repository_watch_leads', arguments: { local: LOCAL, answers: ANSWERS }, shows: PROSE.quantumProcessingToolboxesRepository_shows125, expect: (s) => (s.phase === 'watch' && s.leads === 14 && s.watch.npm.behind === true && s.watch.runs.red.join() === 'publish' && s.watch.workflows.onlyRemote.join() === 'publish.yml,codeql.yml' && s.watch.tags.mismatch.join() === 'v1.4.0' && s.watch.releases.withoutTag.join() === 'v0.9.0' && s.watch.zenodo.withoutRelease.join() === '1.1.1' ? null : `${s.phase} ${s.leads} leads: ${s.watch?.leads.map((l: { id: string }) => l.id).join(', ')}`) },
   ],
   skill: {
