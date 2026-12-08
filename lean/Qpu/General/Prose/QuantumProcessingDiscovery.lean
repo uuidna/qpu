@@ -28,5 +28,9 @@ def quantumProcessingDiscovery_s21 : String := "⟦0⟧ MCP doors in the gates o
 def quantumProcessingDiscovery_s22 : String := "the registry was not walked: no total, no ratio"
 def quantumProcessingDiscovery_says23 : String := "⟦0⟧the QPU's tools/list is ⟦1⟧ bytes (about ⟦2⟧ tokens) for ⟦3⟧ tools, ⟦4⟧ bytes a tool; ⟦5⟧"
 def quantumProcessingDiscovery_s24 : String := "⟦0⟧ ⟦1⟧ bytes for ⟦2⟧ (⟦3⟧ a tool, ⟦4⟧× the QPU's per tool)"
+def quantumProcessingDiscovery_pagesHttps : String := "pages takes https addresses, and ⟦0⟧ is not one, so it is neither read nor named unread (textbook_pages_read_or_unread)"
+def quantumProcessingDiscovery_pagesUnreadReason : String := "nothing is read from an answer that is not the page; the runner asks the address again on a later run, and a check of who is asking is not gone past. The lead's own row changes when the page is read (textbook_pages_read_or_unread)."
+def quantumProcessingDiscovery_pagesNone : String := "⟦0⟧, read on ⟦1⟧, states no sentence naming ⟦2⟧ among the ⟦3⟧ it gave (textbook_pages_read_or_unread)"
+def quantumProcessingDiscovery_pagesReason : String := "the page was read once through the runner, as its address answered without a browser: ⟦0⟧ of the ⟦3⟧ sentences it gave name ⟦1⟧, a sentence being five words of three letters or more, and ⟦2⟧ are quoted as the page writes them. What a rule means for one who applies is not decided by this lead; its own row changes when the page's sentences do (textbook_pages_read_or_unread)."
 
 end Prose
