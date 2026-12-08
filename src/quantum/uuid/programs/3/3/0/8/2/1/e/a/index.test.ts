@@ -14,7 +14,7 @@ const nameOf = (text: string) => /^name:\s*(\S+)/m.exec(text)?.[1] ?? ''
 const triggers = (text: string) => { const block = /^on:\n((?: {2}[^\n]*\n)+)/m.exec(text)?.[1] ?? ''; return [...block.matchAll(/^ {2}([a-z_]+):/gm)].map((m) => m[1]!) }
 const byName = Object.fromEntries(Object.entries(workflows).map(([file, text]) => [nameOf(text), { file, text }]))
 const research = workflows['research.yml']!, land = workflows['land.yml']!, cron = workflows['cron.yml']!
-const dispatched = [...research.matchAll(/for gate in ([^;]+);/g)].flatMap((m) => m[1]!.trim().split(/\s+/))
+const dispatched = [...research.matchAll(/gh workflow run (\S+\.yml)/g)].map((m) => m[1]!)
 const waitedOn = (/workflows:\s*\[([^\]]+)\]/.exec(land)?.[1] ?? '').split(',').map((s) => s.trim())
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every workflow has one name, and every action it uses is pinned to a commit. */
@@ -129,7 +129,7 @@ test('every step a mode skips is run by a pipeline, so a run that skips it leave
   assert.ok(skippable.length > 0)
   assert.deepEqual(skippable.filter((s) => coveredBy(s, flows).length === 0).map((s) => s.name), [], 'each skippable step names a workflow that runs it')
   // the end-to-end decode runs on every pull request, the online leads in research, the long steps in the daily run
-  assert.ok(coveredBy(NEXT_STEPS.find((s) => s.name === 'e2e')!, flows).includes('test.yml'))
+  assert.ok(coveredBy(NEXT_STEPS.find((s) => s.name === 'e2e')!, flows).includes('ci.yml'))
   assert.ok(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, flows).includes('cron.yml'))
   // a next run with the flag that skips a step does not cover it
   assert.deepEqual(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, { 'x.yml': 'run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast' }), [])

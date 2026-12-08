@@ -33,8 +33,8 @@ lake build
 ```
 
 The library root `Qpu.lean` imports every `Qpu/Processing/Verify/*` module, so a plain
-`lake build` kernel-checks the whole corpus. CI does the same via
-`.github/workflows/lean-verify.yml` on every push and pull request.
+`lake build` kernel-checks the whole corpus. CI does the same via the
+`lake-build` job of `.github/workflows/ci.yml` on every push and pull request.
 
 ## Exporter PoC
 
