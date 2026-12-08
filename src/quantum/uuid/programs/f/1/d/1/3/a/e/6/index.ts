@@ -32,7 +32,7 @@ import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../..
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
-import { gateVerified, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
@@ -219,6 +219,38 @@ const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: 
 /** A formalisation as a quantum program: addressed by its algebraic content (the statement with every name the tree chose replaced by the
  *  address of its body), witnessed by that address's fourteen witnesses, each mapped back exactly; never by its name. */
 const formalisation = (content: string) => { const address = uuid(content), w = checkWitnesses(address); return { uuid: address, sha256: hex(sha256(utf8(content))), bytes: utf8(content).length, faces: w.faces, witnesses: w.witnesses.map((x) => x.uuid), exact: w.exact } }
+type QuantumlibExample = { id: string; url: string; published: string; circuit: Record<string, unknown>; algorithm?: Record<string, unknown> }
+type PublishedOutput = { kind: 'state'; amplitudes: { re: number; im: number }[] } | { kind: 'bits'; bits: string; repetitions: number }
+/** What a quantumlib example prints, read from the output it publishes: the final state vector numpy prints rounded to three places, or the one
+ *  bitstring every sample gave (a Counter with a single key, or key=bits for one run). An output read no way is no agreement. */
+const readPublished = (text: string): PublishedOutput | null => {
+  const state = /^FinalState\s*\[([^\]]+)\]/.exec(text)
+  if (state) return { kind: 'state', amplitudes: state[1]!.trim().split(/\s+/).map((z) => { const m = /^([-+]?[\d.]+)([-+][\d.]+)j$/.exec(z); return { re: Number(m?.[1]), im: Number(m?.[2]) } }) }
+  const counter = /Counter\(\{'([01]+)': (\d+)\}\)/.exec(text)
+  if (counter) return { kind: 'bits', bits: counter[1]!, repetitions: Number(counter[2]) }
+  const keyed = /^\w+=([01]+)$/m.exec(text)
+  return keyed ? { kind: 'bits', bits: keyed[1]!, repetitions: 1 } : null
+}
+/** A door's amplitudes: the circuit door's state vector, or the algorithm door's table of states (re ± im i). */
+const amplitudesOf = (answer: { amplitudes?: { re: number; im: number }[]; rows?: unknown[][] } | undefined) => answer?.amplitudes
+  ?? answer?.rows?.map((r) => { const m = /^([-+]?[\d.]+) ([-+]) ([\d.]+)i$/.exec(String(r[1])); return m ? { re: Number(m[1]), im: Number(`${m[2]}${m[3]}`) } : { re: NaN, im: NaN } })
+/** Does a door's answer say what the example prints: every amplitude equal at the three places numpy prints, or every sample the one bitstring. */
+const agreesWith = (out: PublishedOutput | null, answer: any): boolean => {
+  if (out?.kind === 'state') { const a = amplitudesOf(answer), at3 = (x: number) => Math.round(x * 1000) / 1000 || 0; return !!a && a.length === out.amplitudes.length && a.every((z, i) => at3(z.re) === at3(out.amplitudes[i]!.re) && at3(z.im) === at3(out.amplitudes[i]!.im)) }
+  return out?.kind === 'bits' && Array.isArray(answer?.bitstrings) && answer.bitstrings.length === out.repetitions && (answer.bitstrings as unknown[]).every((b) => b === out.bits)
+}
+/** The examples quantumlib publishes with their outputs (vectors/quantumlib, each pinned by commit and git blob), run through the circuit door and
+ *  the algorithm door where one names the algorithm, each compared with the output the example prints and, when every door agrees, sealed by
+ *  the address of the example and its answer (ISO/IEC/IEEE 29119-3: an expected result is the vendor's, the actual one the tree's). */
+const quantumlibExamples = (call: (name: string, args: Record<string, unknown>) => any) => {
+  const rows = (TABLES.QUANTUMLIB_EXAMPLES as readonly QuantumlibExample[]).map((e) => {
+    const out = readPublished(e.published), doors = [['circuit', e.circuit] as const, ...(e.algorithm ? [['algorithm', e.algorithm] as const] : [])]
+    const agrees = out !== null && doors.every(([door, args]) => agreesWith(out, call(door, args)))
+    return { id: e.id, url: e.url, published: e.published, doors: doors.map(([door]) => door), agrees, address: agrees ? uuid(JSON.stringify({ id: e.id, url: e.url, published: e.published, doors: doors.map(([door]) => door) })) : null }
+  })
+  const disagreed = rows.filter((r) => !r.agrees).map((r) => r.id)
+  return { source: 'quantumlib' as const, total: rows.length, agreed: rows.length - disagreed.length, disagreed, rows, holds: rows.length > 0 && disagreed.length === 0 }
+}
 export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
@@ -236,10 +268,14 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds), doors = verifyingDoors(), both = verifiedByBoth(doors.nist, doors.cern)
   // and every theorem the kernel's index holds verified by both NIST and CERN
   const byBoth = new Set(both), unverified = THEOREMS.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
-  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0
+  // and every example quantumlib publishes with its output agrees with the answer the doors give
+  const examples = quantumlibExamples(ctx.call)
+  // and no theorem left unverifiable: every call made and no witness, NIST, CERN, OpenAlex, a worked example or Mathlib, confirms it
+  const unverifiable = theoremEvidence([...ctx.examples.map((e) => (e as { theorem?: string }).theorem), ...WORKFLOW_RULES.map((r) => r.theorem)]).unverifiable
+  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0 && examples.holds && unverifiable.length === 0
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
-    problems, rules, solved, verifiedByBoth: both, unverified, holds: releasable,
+    problems, rules, solved, verifiedByBoth: both, unverified, examples, unverifiable, holds: releasable,
     says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }
@@ -319,6 +355,7 @@ export const receiptVerification = (call: (name: string, args: Record<string, un
     read: v.read,
     nist: { source: 'nist-beacon', urls: v.nist.map((n) => n.url), chainIndex: last.chainIndex ?? null, pulseIndex: last.pulseIndex ?? null, timeStamp: last.timeStamp ?? null, outputValue: last.outputValue ?? null, checked: verdicts.length, passed: verdicts.filter((x) => x.passed).length, verdicts, clock: VERIFIED_CLOCK },
     cern: { source: 'cern-opendata', theorem: 'cern', records },
+    quantumlib: quantumlibExamples(call),
   }
 }
 /** A formal-proof receipt (a theorem of the kernel) answers its determination under the ISO terms that admit proof; a physical-evidence
