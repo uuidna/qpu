@@ -23,6 +23,7 @@ import Qpu.Processing.QsimBridge
 import Qpu.Processing.QualtranBridge
 import Qpu.Processing.QasmBridge
 import Qpu.Processing.ComputerBridge
+import Qpu.Processing.KickmixBridge
 import Qpu.Processing.RecirqBridge
 import Qpu.Application.Shor
 import Qpu.Processing.Stabilizer

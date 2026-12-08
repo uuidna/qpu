@@ -80,6 +80,7 @@ type CircuitView =
   | { key: string; bitstrings: string[]; histogram: Record<string, number> }
   | { qubits: string[]; probabilities: number[]; trace: number; purity: number; expectations: number[] }
   | { qubits: string[]; record: string[]; records: { bits: string; probability: number }[] }
+  | { format: 'kickmix'; lines: number; instructions: number; counts: Record<string, number>; conditioned: number; qubits: number; bits: number; largestQubit: number | null; largestBit: number | null; largestRegister: number | null; registers: { id: number; name: string | null; qubits: number; bits: number }[] }
 
 /** The rows a widget draws: two hexbits' worth of basis states, 16², the heaviest first and then by index. The widget is a preview; the
  *  full answer stays in structuredContent under its address, so a register of any width renders in bounded size. */
@@ -94,6 +95,15 @@ export const circuitWidget = (d: CircuitView): string => {
       cards([['Measurements recorded', String(d.record.length)], ['Records that can occur', String(d.records.length)]]),
       table(['Record', 'Probability'], d.records.map((r) => [r.bits, `${(r.probability * 100).toFixed(2)}%`])),
       ...d.records.map((r) => bar(r.probability * 100)),
+    ])
+  }
+  // a kickmix circuit is shown as what was read of it: no state is built for it
+  if ('format' in d) {
+    const none = (n: number | null) => (n === null ? '' : String(n))
+    return stack([
+      cards([['Instructions', String(d.instructions)], ['Conditioned', String(d.conditioned)], ['Qubits', String(d.qubits)], ['Largest qubit', none(d.largestQubit)], ['Bits', String(d.bits)], ['Largest bit', none(d.largestBit)]]),
+      table(['Instruction', 'Read'], Object.entries(d.counts).map(([name, count]) => [name, String(count)])),
+      ...(d.registers.length ? [table(['Register', 'Name', 'Qubits', 'Bits'], d.registers.map((r) => [`r${r.id}`, r.name ?? '', String(r.qubits), String(r.bits)]))] : []),
     ])
   }
   if ('probabilities' in d) {
