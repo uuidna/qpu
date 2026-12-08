@@ -365,8 +365,8 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-07T23:40:14.819Z |
-| hardware | 3f317d6a-4c0f-393d-9add-93639fb6bf2b |
+| issued | 2026-12-08T00:05:36.880Z |
+| hardware | 553c687b-dee7-124f-a6be-70e702427172 |
 
 <details>
 <summary>hardware</summary>
@@ -375,24 +375,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 3f317d6a-4c0f-393d-9add-93639fb6bf2b |
-| handle | `3f317d6a` |
-| sha256 | 847084416469f56e1367058e185db27486f2ee3a9a3fd0c1c20831956da8b583 |
+| uuid | 553c687b-dee7-124f-a6be-70e702427172 |
+| handle | `553c687b` |
+| sha256 | 3bca40bf4dac7b8d195fa1d98098010aeda06aeea261d2662aef70f9fe0bc42b |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-07T23:40:14.819Z |
+| issued | 2026-12-08T00:05:36.880Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 641120256 |
-| freeMemoryQubits | 78216671232 |
-| usedMemoryRegisters | 1506363392 |
-| usedMemoryQubits | 183776333824 |
-| memoryUtilisationPct | 70.15 |
-| processRssRegisters | 34619392 |
-| processRssQubits | 4223565824 |
+| freeMemoryRegisters | 480802816 |
+| freeMemoryQubits | 58657943552 |
+| usedMemoryRegisters | 1666680832 |
+| usedMemoryQubits | 203335061504 |
+| memoryUtilisationPct | 77.61 |
+| processRssRegisters | 35762176 |
+| processRssQubits | 4362985472 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -404,48 +404,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 1144197070 |
+| cpuUserMs | 1150309010 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 273085140 |
-| cpuIdleMs | 2246429280 |
+| cpuSysMs | 275823920 |
+| cpuIdleMs | 2252758230 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 10257924096 |
-| load1 | 12.716796875 |
-| load5 | 16.373046875 |
-| load15 | 18.9375 |
-| uptimeS | 458649 |
+| freeMemoryBytes | 7692845056 |
+| load1 | 9.068359375 |
+| load5 | 8.95068359375 |
+| load15 | 10.9033203125 |
+| uptimeS | 460171 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 712399892480 |
-| diskAvailableBytes | 712399892480 |
+| diskFreeBytes | 712385601536 |
+| diskAvailableBytes | 712385601536 |
 | diskBlockBytes | 4096 |
-| inodes | 6968376447 |
-| inodesFree | 6957030200 |
+| inodes | 6968124231 |
+| inodesFree | 6956890640 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 553910272 |
-| heapTotalBytes | 258015232 |
-| heapUsedBytes | 196989736 |
-| externalBytes | 9443869 |
-| arrayBuffersBytes | 2866379 |
-| processUserMicros | 22060089 |
-| processSystemMicros | 334840 |
-| maxRssKb | 540944 |
-| pageFaults | 37906 |
+| rssBytes | 572194816 |
+| heapTotalBytes | 327172096 |
+| heapUsedBytes | 272359824 |
+| externalBytes | 16079429 |
+| arrayBuffersBytes | 9501939 |
+| processUserMicros | 21319582 |
+| processSystemMicros | 318290 |
+| maxRssKb | 558800 |
+| pageFaults | 38939 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 22121 |
+| contextSwitches | 12946 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, bb205d5c, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 265a4a41, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 22611 |
-| at | 2026-12-07T23:40:14.819Z |
+| buildMs | 18961 |
+| at | 2026-12-08T00:05:36.880Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 123.275 |
-| processCpuSeconds | 22.394929 |
-| processJoulesEstimate | 276.073 |
-| head | 5b9b667a4 |
+| systemWatts | 29.051 |
+| processCpuSeconds | 21.637872 |
+| processJoulesEstimate | 62.86 |
+| head | 08b08c64e |
 
 | hardware.versions | value |
 | --- | --- |
@@ -3180,7 +3180,7 @@ The author claims authorship of all 1720 theorems the kernel holds, across 76 mo
 
 ## Next priorities
 
-What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 35 are partial, each with what remains; 1009 are open, by the door that serves them; and the precedence of 14 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 36 are partial, each with what remains; 1026 are open, by the door that serves them; and the precedence of 14 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
 
 | door | blocked | partial | open |
 | --- | --- | --- | --- |
@@ -3190,28 +3190,28 @@ What cannot be done yet, and why, in the order it is to be solved: 17 leads are 
 | `audit` | 0 | 4 | 125 |
 | `billing` | 0 | 0 | 4 |
 | `chemistry-simulation` | 0 | 1 | 0 |
-| `circuit` | 0 | 1 | 7 |
+| `circuit` | 0 | 1 | 8 |
 | `configure` | 0 | 0 | 6 |
-| `discover` | 0 | 0 | 19 |
+| `discover` | 0 | 1 | 26 |
 | `extend` | 0 | 3 | 1 |
 | `imagine` | 0 | 0 | 1 |
 | `jsonld` | 0 | 0 | 1 |
-| `leads` | 0 | 2 | 10 |
-| `legal` | 0 | 1 | 0 |
+| `leads` | 0 | 2 | 12 |
+| `legal` | 0 | 1 | 2 |
 | `match` | 0 | 1 | 11 |
-| `metrics` | 0 | 1 | 0 |
+| `metrics` | 0 | 1 | 2 |
 | `mongo` | 0 | 4 | 2 |
 | `payload` | 1 | 0 | 11 |
 | `processor` | 0 | 0 | 6 |
 | `prose` | 0 | 1 | 10 |
 | `readiness` | 0 | 1 | 1 |
-| `repository` | 3 | 2 | 51 |
+| `repository` | 3 | 2 | 52 |
 | `seal` | 0 | 0 | 3 |
-| `software` | 0 | 0 | 1 |
+| `software` | 0 | 0 | 2 |
 | `sources` | 0 | 0 | 1 |
 | `statements` | 0 | 4 | 40 |
 | `stripe` | 0 | 1 | 3 |
-| `textbook` | 1 | 5 | 595 |
+| `textbook` | 1 | 5 | 596 |
 | `translate` | 0 | 2 | 20 |
 | `uuid` | 0 | 0 | 8 |
 | `verify` | 0 | 0 | 1 |
@@ -3237,7 +3237,7 @@ What cannot be done yet, and why, in the order it is to be solved: 17 leads are 
 | `openalex-zeta-zeros-1e13` | blocked: OpenAlex holds 0 work(s) whose title names the computation dated before the record's 2026-08-04, of 1 that name it (W7201862493 2026-08-07); sealed by the runner: ff14daf4-0071-6bc1-8ec2-e58d10f872eb sha256:3849d31b724e9575b1da98c8d4581ff2669757ea7dd356ba6d74929b1a9dc372 (textbook\_leads\_addressed) |
 
 <details>
-<summary>35 partial leads and what remains</summary>
+<summary>36 partial leads and what remains</summary>
 
 | partial | door | what remains |
 | --- | --- | --- |
@@ -3276,5 +3276,6 @@ What cannot be done yet, and why, in the order it is to be solved: 17 leads are 
 | `mcp-protocol-version-current` | `repository` | the protocol gate decides on every build that Config.protocolVersion, now 2025-11-25, is the newest version the installed SDK exports in SUPPORTED\_PROTOCOL\_VERSIONS, and the kernel and SDK answers are checked against the protocol schemas the SDK exports; the registry server schema names no protocol version, and a newer SDK revision is raised through Config.protocolVersion when the gate refuses, not yet by the pipeline |
 | `answer-memory-filled-by-the-ideas-answers` | `leads` | The owner raised the bound to 2^25 bytes, a quarter of the 128 MiB a Worker is given, and the merge was committed under it. That does not make the answers smaller: they grow with the leads, and main's tree was already at 98.8 per cent of the old bound. What a row of leads \{ ideas \} should carry is the owner's decision. The owner reads the 32 MiB as four parts of 8 MiB named east, west, north and south, as a quantum Pravets 8M computer in the owner's words, the four directions the compass of the factoring search already names (COURT); 2^25 is 4 times 2^23. The memory is still one memory with one bound: no part was built, and what would place an answer in a direction is not decided. Not measured: the memory a deployed Worker uses under the new bound. |
 | `kaggle-google-quantum-ai-licence-apache-against-cc-by-nc-nd` | `legal` | The owner decided: Apache 2.0 is offered only for the adapters, as they do not contain qpu code and logic; qpu stays under CC-BY-NC-ND-4.0. No licence was changed here and no adapter was written for this competition. Not established: whether a submission and the source code used to generate it can be an adapter alone under these rules; that reading of the rules is for the owner and the owner's counsel. |
+| `schema-org-read-for-a-grant-a-certification-and-a-permit-no-requirement-type-read` | `discover` | Read after the lead compliance-as-paperwork-in-schema-org-for-google-quantum-ai-challenges was written, whose sentence that no schema.org page was read for it held on 2026-12-07 and no longer does. The property names were taken from the tables of the sealed pages by a script outside the tree, since the door quotes sentences and a property table's names are not sentences. Which type frames which document is the design's, and the owner picks the approach. |
 
 </details>
