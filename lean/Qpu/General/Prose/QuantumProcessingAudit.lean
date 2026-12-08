@@ -4,7 +4,6 @@ The prose of `src/quantum/uuid/programs/5/b/3/0/7/9/e/2/index.ts`. Each definiti
 
 namespace Prose
 
-def quantumProcessingAudit_heldSelftest : String := "the selftest of ⟦0⟧ was replayed by the build's own clone step before the deploy, so the server does not replay it again (Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes)"
 def quantumProcessingAudit_held : String := "⟦0⟧ answers by its held address: the build sealed its answer in ANSWERS and replayed it before the deploy, so the server verifies it by that address instead of recomputing it (Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes)"
 def quantumProcessingAudit_shape1 : String := "a JSON file read and parsed"
 def quantumProcessingAudit_holder2 : String := "one reader of the published files, null when a file is missing"

@@ -145,6 +145,7 @@ export const isoDocument = (o: {
   source: string
   mcp: string
   capacity: ReturnType<typeof quantumCapacity>
+  computers?: readonly { computer: string; input: string; sdk: string; programs: number; qubits: number; refused: number; unconverted: number; largestErrorDecade: number | null; agrees: boolean; theorem: string }[]
   extraId?: readonly [string, string][]
 }): { identification: IsoBlock[]; legal: IsoBlock[]; capacity: IsoBlock[]; standards: IsoBlock[] } => {
   const cap = o.capacity
@@ -215,6 +216,11 @@ export const isoDocument = (o: {
       ['digestGrover / bit', String(cap.security.digest.preimage.grover)],
       ['digestMeetsFloor', String(cap.security.digest.meetsFloor)],
     ] },
+    ...(o.computers?.length ? [
+      { kind: 'h3' as const, text: '4.3 Other quantum computers' },
+      { kind: 'p' as const, text: PROSE.scriptsDoiRecord_computers },
+      { kind: 'table' as const, head: ['computer', 'reads', 'held to', 'programs', 'qubits', 'refused', 'unconverted', 'largest error', 'agrees', 'theorem'], rows: o.computers.map((c) => [c.computer, c.input, c.sdk, String(c.programs), String(c.qubits), String(c.refused), String(c.unconverted), c.largestErrorDecade === null ? '0' : `< 1e${c.largestErrorDecade}`, String(c.agrees), c.theorem]) },
+    ] : []),
   ]
   const standards: IsoBlock[] = [
     { kind: 'h2', text: '5. Normative references and conformance' },

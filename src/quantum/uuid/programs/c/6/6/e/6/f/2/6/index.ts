@@ -74,7 +74,7 @@ export const receiptJsonLd = (p: Sealed & Place & { technique: string; parts?: r
   const cost = receiptCost(receiptText(p.kind, p.body)), url = receiptUrl(p.site, p.address)
   const { dateModified: _, ...block } = blockJsonLd({ tool: p.kind, id: p.address, description: `${p.kind}: ${Object.keys(p.body).join(', ')}`, url })
   // the licence in the licence table's own fields, and the donation link, where the author is also reached
-  const creator = { ...(block.author as Json), contactPoint: { '@type': 'ContactPoint', contactType: 'author', url: LICENSE.donation } }
+  const creator = { ...(block.author as Json), contactPoint: { '@type': 'ContactPoint', contactType: 'author: contact and sponsor', url: LICENSE.sponsor } }
   return {
     ...block, '@type': 'Dataset', alternateName: p.kind, url, version: p.version, measurementTechnique: p.technique,
     license: LICENSE.deed, acquireLicensePage: LICENSE.url, copyrightNotice: LICENSE.copyright, creditText: LICENSE.attribution, conditionsOfAccess: LICENSE.terms,

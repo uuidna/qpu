@@ -1,7 +1,7 @@
 // Publishing a post posts a release, and the release refreshes the DOI. The network here is a stub: no release is created.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { nextTag, planRelease, postRelease, publishesNow, UNIT_CONCEPT_DOI } from './index.ts'
+import { ADAPTER_ENDPOINT, ADAPTER_REPOSITORIES, checkAdapterConsistency, nextTag, planCoordinatedRelease, planRelease, postRelease, publishesNow, UNIT_CONCEPT_DOI } from './index.ts'
 import { hostIs, urlsIn } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 const post = { title: 'The register is one UUID', slug: 'the-register-is-one-uuid', description: 'What changed.', status: 'published', previousStatus: 'draft' }
@@ -60,4 +60,32 @@ test('a refused release is reported and the post stays published', async () => {
   assert.equal(result.sent, true)
   assert.equal(result.posted, false)
   assert.equal(result.status, 422)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: coordinated release plans and checks consistency across all 15 adapter repositories. */
+test('coordinated release plans and checks consistency across all 15 adapter repositories', () => {
+  const plan = planCoordinatedRelease('1.1.1', ['v1.1.0'])
+  assert.equal(plan.tag, 'v1.1.1')
+  assert.equal(plan.nextSuggestedTag, 'v1.1.1')
+  assert.equal(plan.adapters.length, 15)
+  assert.ok(plan.adapters.every((a) => a.tag === 'v1.1.1' && a.releaseRequest.url === `https://api.github.com/repos/uuidna/${a.name}/releases`))
+
+  const aligned = ADAPTER_REPOSITORIES.map((spec) => ({
+    name: spec.name,
+    packageVersion: '1.1.1',
+    nativeVersion: '1.1.1',
+    license: 'CC-BY-NC-ND-4.0',
+    endpoint: ADAPTER_ENDPOINT,
+    qpuVersion: '1.1.1',
+    tools: [...spec.tools],
+  }))
+  const ok = checkAdapterConsistency('1.1.1', aligned)
+  assert.equal(ok.holds, true)
+  assert.equal(ok.consistent, 15)
+  assert.deepEqual(ok.gaps, [])
+
+  const drifted = checkAdapterConsistency('1.1.1', aligned.map((m, i) => (i === 0 ? { ...m, packageVersion: '0.1.0', tools: [] } : m)))
+  assert.equal(drifted.holds, false)
+  assert.equal(drifted.consistent, 14)
+  assert.equal(drifted.gaps[0]?.name, 'Cirq')
 })

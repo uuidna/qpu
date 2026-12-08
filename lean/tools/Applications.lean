@@ -1,6 +1,7 @@
 import Lean
 import Qpu
 import Qpu.Claims.Extract
+import Qpu.Claims.Novelty
 
 /-! # Applications
 
@@ -138,6 +139,81 @@ def write : MetaM Unit := do
   IO.FS.writeFile (outDir / "index.md") ("\n".intercalate lines)
   IO.println s!"wrote {index.size} draft application(s) to {outDir}"
 
+
+/-! ## The defensive publication and the conformity dossier
+
+The author's choice, 2026-12-02: disclose everything, so that public disclosure of every novelty, its proof of concept and the work protects
+the author's rights. The defensive publication is laid out as an application is (EPC Art. 78 to 85, PCT Rules 5 to 8) so an examiner reads
+it where a filing would be read, and it is published with the release Zenodo archives under a DOI, which fixes its date. The conformity
+dossier lays out, for an accredited certification body, each standard the register names with what meets it. Neither is a filed
+application, a certification or legal advice. -/
+
+/-- The prior-art address a novelty's docstring cites as `Prior art: <address>`, when it cites one. -/
+def priorArt (doc : String) : Option String :=
+  match doc.splitOn "Prior art: " with
+  | _ :: rest :: _ =>
+    let token := rest.takeWhile fun c => !c.isWhitespace && c != ')' && c != ','
+    some (String.mk (token.toString.toList.reverse.dropWhile (· == '.')).reverse)
+  | _ => none
+
+/-- Write the defensive publication. -/
+def writePublications : MetaM Unit := do
+  let env ← getEnv
+  let declared ← Qpu.declaredTheorems
+  -- the novelties: every @[novelty] theorem, its statement as the kernel accepted it, its doc and the dossier it cites
+  let mut novelties : Array (Name × String × String × Option String) := #[]
+  for (name, _) in declared do
+    if noveltyAttr.hasTag env name then
+      let doc := (← findDocString? env name).getD ""
+      novelties := novelties.push (name, toString (← ppExpr (← getConstInfo name).type), doc, priorArt doc)
+  novelties := novelties.qsort (fun a b => a.1.toString < b.1.toString)
+  -- the uses: every module whose doc carries frontmatter, with its claim context when it declares one
+  let mut uses : Array (Use × Option Qpu.Claim) := #[]
+  for module in env.header.moduleNames.qsort (fun a b => a.toString < b.toString) do
+    unless (`Qpu).isPrefixOf module do continue
+    let some docs := getModuleDoc? env module | continue
+    let some use := parse module ("\n".intercalate (docs.toList.map (·.doc))) | continue
+    let source := "lean/" ++ (module.toString.replace "." "/") ++ ".lean"
+    uses := uses.push (use, Qpu.Claims.Extract.claims.find? (·.source == source))
+  let field (u : Use × Option Qpu.Claim) := ((u.2.map (·.context.subject)).getD ((u.1.front.lookup "component").getD u.1.module.toString))
+  let abstract := s!"A formally verified quantum processing unit served over the Model Context Protocol is disclosed: {uses.size} theoretical uses, " ++
+    s!"{declared.size} theorems the Lean kernel accepted on the standard axioms, and {novelties.size} statements with no Mathlib equivalent, each with " ++
+    "its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in " ++
+    "the art to carry it out and fixes its date of publication by the DOI of the release that carries it."
+  let publication :=
+    [ "---", "title: \"Defensive publication\"", "description: \"Every novelty, its proof of concept and the work, disclosed in full\"", "kind: defensive-publication", "---", ""
+    , "# Defensive publication", ""
+    , "> Disclosed in full so that the disclosure itself protects the author's rights: it puts every novelty below into the state of the art on the"
+    , "> date of the release that carries it, which Zenodo archives under a DOI. It is laid out as an application is (EPC Art. 78 to 85,"
+    , "> PCT Rules 5 to 8). It is not a filed application, claims no patent and is not legal advice. The author and the DOI are the release's own"
+    , "> citation record (CITATION.cff, .zenodo.json).", ""
+    , "## Title", "", "An exact quantum processing unit served over MCP, its theorems and its novelties", ""
+    , "## Technical field", "" ]
+    ++ (uses.toList.map fun u => s!"- {plain (field u)}") ++ [ ""
+    , "## Background art", ""
+    , "Each novelty below was searched against the published art before it was claimed as one; its dossier is the address it cites.", "" ]
+    ++ (novelties.toList.filterMap fun (n, _, _, a) => a.map fun a => s!"- `{n}`: prior art {a}") ++ [ ""
+    , "## Summary", "", plain abstract, ""
+    , "## Brief description of the drawings", "", "No drawings: the statements below, each with the source that proves it, are the disclosure.", ""
+    , "## Detailed description", "" ]
+    ++ (uses.toList.flatMap fun (u, c) =>
+      [ s!"### {plain ((c.map (·.context.title)).getD ((u.front.lookup "component").getD u.module.toString))}", ""
+      , s!"Module `{u.module}`, its draft: [{slug u.module}](./{slug u.module}.md)." , "" ]
+      ++ (match c with
+        | none => []
+        | some c => [ s!"Problem: {plain c.context.problem}", "", s!"Solution: {plain c.context.solution}", "", s!"Technical effect: {plain c.context.technicalEffect}", "" ]))
+    ++ [ "## Disclosed novelties", "" ]
+    ++ (novelties.toList.zipIdx.flatMap fun ((n, statement, doc, a), i) =>
+      [ s!"### {i + 1}. `{n}`", "" ] ++ (if doc.isEmpty then [] else [ plain doc.trimAscii.toString, "" ])
+      -- the dossier is cited once: in the doc when the doc cites it, else beside the statement
+      ++ [ "```lean", statement, "```", "" ] ++ (match a with | some a => if (doc.splitOn "Prior art: ").length > 1 then [] else [ s!"Prior art: {a}", "" ] | none => []))
+    ++ [ "## Industrial applicability", "" ]
+    ++ (uses.toList.filterMap fun (_, c) => c.map fun c => s!"- {plain c.context.technicalEffect}") ++ [ ""
+    , "## Abstract", "", plain abstract, "" ]
+  IO.FS.writeFile (outDir / "defensive-publication.md") ("\n".intercalate publication)
+  IO.println s!"wrote the defensive publication ({novelties.size} novelties, {uses.size} uses) to {outDir}"
+
 end Applications
 
 #eval Applications.write
+#eval Applications.writePublications

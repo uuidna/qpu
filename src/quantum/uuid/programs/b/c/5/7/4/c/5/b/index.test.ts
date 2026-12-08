@@ -51,7 +51,7 @@ test('hundreds of agents on one list each have their own address and share, ever
 test('the answers a process remembers are bounded in bytes, and metrics states the bound and what is held', () => {
   for (let k = 0; k < 40; k++) call('seal', { text: `bounded-${k}`, brief: true })
   const m = call('metrics', {}).result!.structuredContent
-  assert.deepEqual([m.balancerBound, ANSWER_MEMORY_BYTES], [16777216, 16777216])
+  assert.deepEqual([m.balancerBound, ANSWER_MEMORY_BYTES], [33554432, 33554432])
   assert.ok(m.balancerBytes > 0 && m.balancerBytes <= m.balancerBound, `${m.balancerBytes}`)
   assert.ok(m.balancer >= 40 && Number.isInteger(m.balancerForgotten))
   // an answer asked again is still served from memory: between two readings of metrics, itself never remembered, nothing else is computed

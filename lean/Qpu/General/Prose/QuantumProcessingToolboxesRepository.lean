@@ -7,7 +7,7 @@ namespace Prose
 def quantumProcessingToolboxesRepository_oneScript : String := "one script for all: every computation is a door of the one runner, so a commit adds no other entry point (no new file under scripts/, no new file that runs itself from the command line); k copies folded into one holder leave one (textbook_one_holder)"
 def quantumProcessingToolboxesRepository_oneScriptRefused : String := "⟦0⟧ would be another entry point; make it a door and run it through ⟦1⟧ step <tool> <json> --write"
 def quantumProcessingToolboxesRepository_oneScriptHolds : String := "no entry point added beside ⟦0⟧"
-def quantumProcessingToolboxesRepository_programs : String := "programs only: every module of the tree lives in the program at the handle of its UUID under src/quantum/uuid/programs, so a commit adds or changes no code anywhere else under src/quantum; the files inside the programs and those outside make all the files, and those outside are none (textbook_literal_in_registry)"
+def quantumProcessingToolboxesRepository_programs : String := "programs only: every module of the tree lives in the program at the handle of its UUID under src/quantum/uuid/programs, so a commit adds or changes no code anywhere else under src/quantum; the files inside the programs and those outside make all the files, and those outside are none; in a commit that completes a merge, a file the merged parent already holds is the merge's and is not read (textbook_literal_in_registry)"
 def quantumProcessingToolboxesRepository_programsRefused : String := "⟦0⟧ would be logic outside the programs; place it in the program at the handle of its UUID (textbook_literal_in_registry)"
 def quantumProcessingToolboxesRepository_programsHolds : String := "no code under src/quantum outside the programs (textbook_literal_in_registry)"
 
@@ -53,7 +53,7 @@ def quantumProcessingToolboxesRepository_s39 : String := "every generated file i
 def quantumProcessingToolboxesRepository_says40 : String := "a Google CL description: an imperative first line of at most 72 characters, a blank line, then a body saying what and why, and no co-author or generator line the author never approved"
 def quantumProcessingToolboxesRepository_says41 : String := "every workflow action is pinned by a full commit SHA (Scorecard Pinned-Dependencies) and every workflow sets top-level least-privilege permissions (Token-Permissions)"
 def quantumProcessingToolboxesRepository_s42 : String := "⟦0⟧ workflow(s), every action pinned by SHA, every token scoped"
-def quantumProcessingToolboxesRepository_says43 : String := "hand-written code grows only where every tool call reads 0 seconds from its imprint; until then a commit adds no more bytes of code than it removes outside the proof tables, so joined lines never pass for a fold"
+def quantumProcessingToolboxesRepository_says43 : String := "hand-written code grows only where every tool call reads 0 seconds from its imprint; until then a commit adds no more bytes of code than it removes outside the proof tables, so joined lines never pass for a fold; in a commit that completes a merge only the lines the merged parent does not already hold are counted"
 def quantumProcessingToolboxesRepository_utilised : String := "; every one of ⟦0⟧ tool calls reads its imprint, the slowest in ⟦1⟧ ms, 0 seconds: fully utilised, so the code may grow"
 def quantumProcessingToolboxesRepository_unutilised : String := "; of ⟦0⟧ tool calls the slowest still reads in ⟦1⟧ ms, a second or more: not yet fully utilised"
 def quantumProcessingToolboxesRepository_grows : String := "a commit that grows the code is allowed where every tool call reads 0 seconds, and refused where one takes a second or no call was timed"
@@ -206,4 +206,7 @@ def quantumProcessingToolboxesRepository_receiptsWhole : String := "⟦0⟧ rece
 def quantumProcessingToolboxesRepository_signerOther : String := "the seed's public key is not the receipt signer's key the registry pins, so it signs no receipt (textbook_physical_evidence)"
 def quantumProcessingToolboxesRepository_unbypassedUnadmitted : String := "refused: ⟦0⟧ is neither a read of the tree nor the machine door's runner; ask the door for what it needs (textbook_google_one_door)"
 def quantumProcessingToolboxesRepository_verifiedEvidence : String := "⟦0⟧ named; ⟦1⟧ verified by the kernel, ⟦2⟧ by NIST, ⟦3⟧ by CERN, ⟦4⟧ by both; +⟦5⟧ -⟦6⟧⟦7⟧ (textbook_physical_evidence)"
+def quantumProcessingToolboxesRepository_isoWaits : String := "the release waits for ISO: ⟦0⟧ standard(s) named by the register have neither a theorem that states a fact they fix nor a certificate an accredited body issued (Iso.standards_count): ⟦1⟧"
+def quantumProcessingToolboxesRepository_isoHolds : String := "every standard the register names has a theorem that states a fact it fixes, or a certificate an accredited body issued (Iso.standards_count)"
+def quantumProcessingToolboxesRepository_isoArg : String := "true: whether every ISO standard the register names is met, by a theorem of the tree or by a recorded certificate (Iso.standards_count)"
 end Prose

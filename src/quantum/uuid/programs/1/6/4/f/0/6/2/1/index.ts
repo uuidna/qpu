@@ -3,6 +3,9 @@
 import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { uuid, stamp, version } from '../../../../../../../../7/b/5/e/2/f/f/f/index.ts'
 export { uuid, stamp }
+/** The address a theorem's receipt is served at: the 32 hex digits the kernel index gives the theorem, its variant nibble set to 8 to b
+ *  (RFC 9562), stamped as a UUID. The site and every mount of this package derive it here, and nowhere else. */
+export const receiptAddressOf = (hex: string) => stamp(`${hex.slice(0, 16)}${(8 | (parseInt(hex[16]!, 16) & 3)).toString(16)}${hex.slice(17)}`)
 export const uuidFromParts = (handle: string, program: readonly number[], tail: string) => {
   if (!/^[0-9a-f]{8}$/.test(handle) || program.length !== 10 || program.some((n) => !Number.isInteger(n) || n < 0 || n > 15) || !/^[0-9a-f]{12}$/.test(tail)) throw new Error(PROSE.quantumPasswordAddress_p1)
   const p = program.map((n) => n.toString(16))

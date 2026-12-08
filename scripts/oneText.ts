@@ -32,6 +32,7 @@ import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receipt
 import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
 import { releaseConditions } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { isoTermsOf, physicalEvidence } from '../src/quantum/uuid/programs/d/f/0/d/9/1/3/b/index.ts'
+import { computersBenchmark } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { ISO_4217_COIN, ISO_80000_UNITS, isoDocument, isoUnit, type IsoBlock } from '../src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/index.ts'
 import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
@@ -113,7 +114,7 @@ const blocksOf = (r: Json, variables: 'variableMeasured' | 'additionalProperty' 
 }
 type Token = { kind: 'code' | 'math' | 'url' | 'text'; text: string }
 const tokens = (s: string): Token[] => s.split(/(`[^`]+`|\$[^$\n]+\$|https?:\/\/[^\s)<>]+[^\s).,;:<>])/).filter(Boolean).map((t) => t.startsWith('`') ? { kind: 'code', text: t.slice(1, -1) } : t.length > 2 && t.startsWith('$') && t.endsWith('$') ? { kind: 'math', text: t.slice(1, -1) } : /^https?:/.test(t) ? { kind: 'url', text: t } : { kind: 'text', text: t })
-const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const inlineHtml = (s: string) => tokens(s).map((t) => t.kind === 'code' || t.kind === 'math' ? `<code>${escapeHtml(t.text)}</code>` : t.kind === 'url' ? `<a href="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)).join('')
 const inlineMarkdown = (s: string) => tokens(s).map((t) => t.kind === 'code' ? `\`${t.text}\`` : t.kind === 'math' ? `$${t.text}$` : t.kind === 'url' ? `<${t.text}>` : t.text.replace(/([\\*_[\]<>|#{}])/g, '\\$1')).join('')
 // a bar inside a code span or a formula would end the cell: it is escaped, as a table reads it back
@@ -140,7 +141,7 @@ const computer = EXAMPLES.filter((e) => COMPUTER.includes(e.tool)).map((e) => ({
 const failing = computer.filter((c) => c.verdict !== null).map((c) => c.e.id)
 if (failing.length || computer.some((c) => !c.e.theorem)) throw new Error(`computer: ${failing.join(', ')}`)
 if (digits * width - version - variant !== qubits || !teleport.holds) throw new Error(`capacity ${qubits}; teleport holds ${teleport.holds}`)
-const iso = isoDocument({ identifier: mergedItem!.address, version: pkg.version, source: `${REPO}/tree/${TAG}/lean`, mcp: MCP, capacity: quantumCapacity() })
+const iso = isoDocument({ identifier: mergedItem!.address, version: pkg.version, source: `${REPO}/tree/${TAG}/lean`, mcp: MCP, capacity: quantumCapacity(), computers: computersBenchmark() })
 const pivot = quantumPivot()
 const compactReceipts = (merge: Json, partReceipts: readonly Json[]): Block[] => {
   const mid = named(merge.identifier), msize = merge.size ? named(merge.size) : {}

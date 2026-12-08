@@ -142,6 +142,35 @@ export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com'
   }
 }
 
+export const REGISTRY_ITEMS = ['qpu-style', 'qpu-block', 'qpu-app', 'qpu-card', 'qpu-badge', 'qpu-table', 'qpu-stream', 'qpu-dashboard'] as const
+
+const registryComponent = (name: (typeof REGISTRY_ITEMS)[number], origin: string) => {
+  const short = name.slice(4), pascal = `Qpu${short[0]!.toUpperCase()}${short.slice(1)}`
+  if (name === 'qpu-style') {
+    return {
+      $schema: 'https://ui.shadcn.com/schema/registry-item.json', name, type: 'registry:style', title: 'QPU style',
+      description: 'a432 CSS tokens', dependencies: [] as string[], registryDependencies: [] as string[],
+      files: [{ path: 'styles/qpu.css', type: 'registry:file', target: 'styles/qpu.css', content: getCss(KEY) }],
+      meta: { key: KEY, theorem: 'textbook_create_hue' },
+    }
+  }
+  const type = name === 'qpu-app' || name === 'qpu-dashboard' ? 'registry:block' : 'registry:component'
+  return {
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json', name, type, title: `QPU ${short}`,
+    description: `a432 ${short}`, dependencies: [] as string[], registryDependencies: [`${origin}/r/qpu-style.json`],
+    files: [{ path: `components/qpu/${name}.tsx`, type, content: `export function ${pascal}({ uuid }: { uuid?: string }) {\n  return <div data-qpu-item="${name}" data-uuid={uuid} />\n}\n` }],
+    meta: { key: KEY, theorem: 'textbook_hex_presentations' },
+  }
+}
+
+/** The shadcn registry served at /r/ (registry.json, and one registry-item.json a name): every item this package builds, each carrying
+ *  its licence; qpu-create's registry dependencies are the other items listed here, so every URL an item names resolves (textbook_create_hue). */
+export const registry = (origin = 'https://qpu.uuidna.com') => {
+  const _meta = { license: TABLES.LICENSE }
+  const items = [createTheme(KEY, origin, REGISTRY_ITEMS).item, ...REGISTRY_ITEMS.map((name) => registryComponent(name, origin))].map((item) => ({ ...item, _meta }))
+  return { $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'qpu', homepage: origin, items, _meta }
+}
+
 /** The stylesheets the QPU's is measured against, pinned so every run fetches the same bytes (jsDelivr, read 2026-10-26); Tailwind ships no
  *  fixed stylesheet (each project generates its own), so it has no row. */
 export const CSS_FRAMEWORKS = TABLES.CSS_FRAMEWORKS as unknown as readonly { id: string; name: string; url: string }[]

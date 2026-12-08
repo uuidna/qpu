@@ -4,9 +4,8 @@
 // Every program installs, configures and uses all nine official Payload plugins. Disorder elsewhere raises entropy; the program path drives it to zero.
 // Neighbours are handled via quantum: six program-space steps (g1± g2± g3±), handle and tail kept — not listed by hand in each index.
 import { PROSE, proseFill } from './5/9/e/4/9/1/a/4/index.ts'
-import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { exists, place, write } from './1/0/e/5/8/3/1/8/index.ts'
+import { nodeFs as fs } from './8/0/e/5/a/1/4/1/index.ts'
 import { seal, uuid, uuidFromParts } from './1/6/4/f/0/6/2/1/index.ts'
 import { bindPhysics, canonicalText, handleOf } from './2/7/1/a/7/6/4/9/index.ts'
 import { physics } from './physics/index.ts'
@@ -18,6 +17,9 @@ import { TENANTS } from './3/a/4/f/9/2/3/c/index.ts'
 import { assertHandle } from './e/3/3/2/3/2/9/c/index.ts'
 import { ENTROPY_LAW } from './b/6/4/6/e/a/0/1/index.ts'
 import { ISO } from './b/4/2/5/4/0/d/7/index.ts'
+// the paths are taken from the runtime when the register verification walks the tree (process.getBuiltinModule), so a bundle
+// that only serves the doors (a Worker, a Next route mounting the package) carries no node: module
+const join = (...parts: string[]) => (process.getBuiltinModule('node:path') as typeof import('node:path')).join(...parts)
 
 // The Payload plugin shape every folder program takes: options in, the incoming config in, a copy of that config out.
 /** The nine plugins this stack mounts. The length is the combination count 2^9. */
@@ -371,7 +373,7 @@ const listProgramLeaves = (dataset = root.path) => {
       if (exists(path)) leaves.push({ handle: digits.join(''), path })
       return
     }
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    for (const entry of fs().readdirSync(dir, { withFileTypes: true })) {
       if (entry.isDirectory() && /^[0-9a-f]$/.test(entry.name)) walk(join(dir, entry.name), [...digits, entry.name])
     }
   }
@@ -388,7 +390,7 @@ const listFolders = (dataset: string) => {
   const strays: string[] = []
   let surfaces = 0
   const walk = (dir: string, digits: string[]) => {
-    const entries = readdirSync(dir, { withFileTypes: true })
+    const entries = fs().readdirSync(dir, { withFileTypes: true })
     folders.push({ dir, digits, indexed: entries.some((entry) => entry.isFile() && INDEX_NAME.test(entry.name)) })
     for (const entry of entries) {
       if (entry.isDirectory()) walk(join(dir, entry.name), [...digits, entry.name])

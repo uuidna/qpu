@@ -38,6 +38,8 @@ export const createAssociation = (a: Association) => {
 export type Validation = { name: string; helper: 'absence' | 'acceptance' | 'confirmation' | 'comparison' | 'format' | 'inclusion' | 'exclusion' | 'length' | 'numericality' | 'presence' | 'uniqueness' | 'validates_associated' | 'validates_each' | 'validates_with'; options?: { with?: string; in?: readonly (string | number)[]; minimum?: number; maximum?: number; is?: number; onlyInteger?: boolean; greaterThan?: number | string; lessThan?: number | string; allowNil?: boolean; allowBlank?: boolean; message?: string; on?: 'create' | 'update'; if?: string; unless?: string; validator?: string } }
 export const createValidation = (v: Validation) => {
   const o = v.options ?? {}, say = (m: string) => JSON.stringify(o.message ?? `${v.name} ${m}`), field: Field = {}
+  const safeField = (k: string) => (/^[A-Za-z_$][\w$]*$/.test(k) ? `.${k}` : `?.[${JSON.stringify(k)}]`)
+  const safeBound = (b: number | string) => (typeof b === 'string' ? `siblingData${safeField(b)}` : String(Number(b)))
   const test: string | null =
     v.helper === 'presence' ? (field.required = true, null)
     : v.helper === 'uniqueness' ? (field.unique = true, field.index = true, null)
@@ -46,16 +48,16 @@ export const createValidation = (v: Validation) => {
     : v.helper === 'inclusion' && !o.message ? (field.options = o.in ?? [], null)
     : v.helper === 'absence' ? `(value == null || value === '') || ${say('must be blank')}`
     : v.helper === 'acceptance' ? `value === true || ${say('must be accepted')}`
-    : v.helper === 'confirmation' ? `value === siblingData?.${v.name}Confirmation || ${say('doesn\'t match confirmation')}`
-    : v.helper === 'comparison' ? `(${o.greaterThan !== undefined ? `value > ${typeof o.greaterThan === 'string' ? `siblingData?.${o.greaterThan}` : o.greaterThan}` : 'true'} && ${o.lessThan !== undefined ? `value < ${typeof o.lessThan === 'string' ? `siblingData?.${o.lessThan}` : o.lessThan}` : 'true'}) || ${say('is out of comparison')}`
+    : v.helper === 'confirmation' ? `value === siblingData${safeField(`${v.name}Confirmation`)} || ${say('doesn\'t match confirmation')}`
+    : v.helper === 'comparison' ? `(${o.greaterThan !== undefined ? `value > ${safeBound(o.greaterThan)}` : 'true'} && ${o.lessThan !== undefined ? `value < ${safeBound(o.lessThan)}` : 'true'}) || ${say('is out of comparison')}`
     : v.helper === 'format' ? `new RegExp(${JSON.stringify(o.with ?? '.*')}).test(String(value ?? '')) || ${say('is invalid')}`
     : v.helper === 'inclusion' ? `${JSON.stringify(o.in ?? [])}.includes(value) || ${say('is not included in the list')}`
     : v.helper === 'exclusion' ? `!${JSON.stringify(o.in ?? [])}.includes(value) || ${say('is reserved')}`
-    : v.helper === 'length' ? `String(value ?? '').length === ${o.is} || ${say(proseFill(PROSE.quantumProcessingToolboxesRaid_s24, o.is))}`
+    : v.helper === 'length' ? `String(value ?? '').length === ${Number(o.is)} || ${say(proseFill(PROSE.quantumProcessingToolboxesRaid_s24, o.is))}`
     : v.helper === 'numericality' ? (field.type = 'number', o.minimum !== undefined && (field.min = o.minimum), o.maximum !== undefined && (field.max = o.maximum), o.onlyInteger ? `Number.isInteger(value) || ${say('must be an integer')}` : null)
     : `(${o.validator ?? '() => true'})(value, siblingData)` // validates_each and validates_with: the tenant's own validator
   // the options wrap the test: empty values pass when allowed, the operation and the condition decide whether it runs
-  const guards = [...(o.allowNil || o.allowBlank ? [`value == null${o.allowBlank ? ` || value === ''` : ''}`] : []), ...(o.on ? [`operation !== '${o.on}'`] : []), ...(o.if ? [`!(${o.if})`] : []), ...(o.unless ? [`(${o.unless})`] : [])]
+  const guards = [...(o.allowNil || o.allowBlank ? [`value == null${o.allowBlank ? ` || value === ''` : ''}`] : []), ...(o.on ? [`operation !== ${JSON.stringify(o.on)}`] : []), ...(o.if ? [`!(${o.if})`] : []), ...(o.unless ? [`(${o.unless})`] : [])]
   const validate = test ? `(value, { siblingData, operation }) => ${guards.length ? `(${guards.join(' || ')}) || ` : ''}(${test})` : null
   return { phase: 'validation' as const, rails: v.helper, field: { name: v.name, ...field }, validate, theorem: 'textbook_validation_helpers' }
 }

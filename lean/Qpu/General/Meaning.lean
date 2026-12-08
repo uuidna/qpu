@@ -767,3 +767,4 @@ theorem thermal_ne_two_pow (m k : Nat) : thermal m ≠ 2 ^ k := by
 theorem limbs16_cover (b : Nat) : 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b) := by
   have h := Nat.div_add_mod (b + 15) 16
   omega
+

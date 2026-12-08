@@ -6,3 +6,10 @@ node_modules
 docs/.vitepress/dist
 docs/.vitepress/cache
 .dev.vars
+# The prover builds the kernel, which imports no sentence and no tool: the prose modules and the tools that write
+# files stay out, so editing a sentence never rebuilds the image the deploy ships. Gaps.lean, the library search the
+# prover runs, imports only Lean, Mathlib and Qpu, and stays in.
+lean/Qpu/General/Prose
+lean/Qpu/General/Prose.lean
+lean/tools
+!lean/tools/Gaps.lean

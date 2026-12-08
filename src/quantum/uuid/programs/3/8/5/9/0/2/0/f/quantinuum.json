@@ -1,0 +1,261 @@
+{
+ "pytket": "2.18.5",
+ "source": "https://github.com/openqasm/openqasm/tree/OpenQASM2.x/examples, compiled by pytket to Quantinuum's native gates",
+ "circuits": {
+  "W-state": {
+   "text": "OPENQASM 2.0;\ninclude \"hqslib1.inc\";\n\nqreg q[3];\ncreg c[3];\nU1q(0.6081724178393361*pi,0.5*pi) q[0];\nrz(1.0*pi) q[1];\nU1q(3.0*pi,1.75*pi) q[2];\nrz(0.5*pi) q[0];\nU1q(0.5*pi,0.5*pi) q[1];\nrz(3.5*pi) q[1];\nrz(3.5*pi) q[1];\nU1q(2.5*pi,0.0*pi) q[1];\nRZZ(0.5*pi) q[0],q[1];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[1];\nrz(1.0*pi) q[1];\nU1q(0.5*pi,0.5*pi) q[1];\nrz(0.25*pi) q[1];\nrz(3.5*pi) q[1];\nU1q(2.5*pi,0.0*pi) q[1];\nRZZ(0.5*pi) q[0],q[1];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[1];\nrz(1.5*pi) q[0];\nrz(0.25*pi) q[1];\nrz(1.0*pi) q[1];\nU1q(0.5*pi,0.5*pi) q[1];\nrz(0.5*pi) q[1];\nU1q(1.0*pi,0.0*pi) q[1];\nrz(1.5*pi) q[1];\nRZZ(-0.5*pi) q[1],q[2];\nrz(3.5*pi) q[1];\nrz(0.5*pi) q[2];\nU1q(0.25*pi,0.5*pi) q[2];\nRZZ(-0.5*pi) q[0],q[2];\nrz(3.5*pi) q[0];\nrz(0.5*pi) q[2];\nU1q(3.75*pi,0.5*pi) q[2];\nRZZ(-0.5*pi) q[1],q[2];\nrz(1.75*pi) q[1];\nrz(0.5*pi) q[2];\nU1q(0.5*pi,0.0*pi) q[1];\nU1q(0.25*pi,0.5*pi) q[2];\nRZZ(-0.5*pi) q[0],q[2];\nrz(3.5*pi) q[0];\nrz(1.0*pi) q[2];\nRZZ(-0.5*pi) q[0],q[1];\nU1q(3.25*pi,0.0*pi) q[2];\nrz(3.75*pi) q[0];\nrz(0.5*pi) q[1];\nU1q(0.25*pi,0.5*pi) q[1];\nRZZ(-0.5*pi) q[0],q[1];\nU1q(1.0*pi,0.0*pi) q[0];\nrz(1.0*pi) q[1];\nrz(0.5*pi) q[0];\nU1q(1.5*pi,0.5*pi) q[1];\nU1q(1.0*pi,0.0*pi) q[1];\nrz(3.5*pi) q[1];\nU1q(2.5*pi,0.0*pi) q[1];\nRZZ(0.5*pi) q[0],q[1];\nU1q(3.5*pi,0.5*pi) q[1];\n",
+   "qubits": 3,
+   "gates": [
+    "OpType.PhasedX",
+    "OpType.Rz",
+    "OpType.ZZPhase"
+   ],
+   "amplitudes": [
+    [
+     1,
+     -0.2209421298907457,
+     -0.5334014864818327
+    ],
+    [
+     2,
+     -0.22094212989074535,
+     -0.5334014864818333
+    ],
+    [
+     4,
+     -0.22094288828882602,
+     -0.5334033174167694
+    ]
+   ]
+  },
+  "adder": {
+   "text": "OPENQASM 2.0;\ninclude \"hqslib1.inc\";\n\nqreg a[4];\nqreg b[4];\nqreg cin[1];\nqreg cout[1];\ncreg ans[5];\nU1q(1.0*pi,0.0*pi) a[0];\nrz(0.5*pi) a[1];\nrz(0.5*pi) a[2];\nrz(0.5*pi) a[3];\nU1q(1.0*pi,0.0*pi) b[0];\nU1q(1.0*pi,0.0*pi) b[1];\nU1q(1.0*pi,0.0*pi) b[2];\nU1q(1.0*pi,0.0*pi) b[3];\nrz(3.5*pi) cin[0];\nrz(3.5*pi) cout[0];\nrz(0.5*pi) a[0];\nrz(3.5*pi) b[0];\nrz(3.5*pi) b[1];\nrz(3.5*pi) b[2];\nrz(3.5*pi) b[3];\nU1q(2.5*pi,0.0*pi) cin[0];\nU1q(2.5*pi,0.0*pi) cout[0];\nU1q(2.5*pi,0.0*pi) b[0];\nU1q(2.5*pi,0.0*pi) b[1];\nU1q(2.5*pi,0.0*pi) b[2];\nU1q(2.5*pi,0.0*pi) b[3];\nRZZ(0.5*pi) a[0],b[0];\nRZZ(0.5*pi) a[1],b[1];\nRZZ(0.5*pi) a[2],b[2];\nRZZ(0.5*pi) a[3],b[3];\nrz(0.5*pi) a[0];\nrz(0.5*pi) a[1];\nrz(0.5*pi) a[2];\nrz(0.5*pi) a[3];\nU1q(3.5*pi,0.5*pi) b[0];\nU1q(3.5*pi,0.5*pi) b[1];\nU1q(3.5*pi,0.5*pi) b[2];\nU1q(3.5*pi,0.5*pi) b[3];\nRZZ(0.5*pi) a[0],cin[0];\nrz(1.5*pi) b[0];\nrz(1.5*pi) b[1];\nrz(1.5*pi) b[2];\nrz(1.5*pi) b[3];\nU1q(3.0*pi,1.75*pi) a[0];\nU1q(3.5*pi,0.5*pi) cin[0];\nRZZ(-0.5*pi) b[0],a[0];\nrz(1.5*pi) cin[0];\nrz(0.5*pi) a[0];\nrz(3.5*pi) b[0];\nU1q(0.25*pi,0.5*pi) a[0];\nRZZ(-0.5*pi) cin[0],a[0];\nrz(0.5*pi) a[0];\nrz(3.5*pi) cin[0];\nU1q(3.75*pi,0.5*pi) a[0];\nRZZ(-0.5*pi) b[0],a[0];\nrz(0.5*pi) a[0];\nrz(1.75*pi) b[0];\nU1q(0.25*pi,0.5*pi) a[0];\nU1q(0.5*pi,0.0*pi) b[0];\nRZZ(-0.5*pi) cin[0],a[0];\nrz(1.0*pi) a[0];\nrz(3.5*pi) cin[0];\nU1q(3.25*pi,0.0*pi) a[0];\nRZZ(-0.5*pi) cin[0],b[0];\nrz(3.5*pi) a[0];\nrz(0.5*pi) b[0];\nrz(3.75*pi) cin[0];\nU1q(2.5*pi,0.0*pi) a[0];\nU1q(0.25*pi,0.5*pi) b[0];\nRZZ(0.5*pi) a[1],a[0];\nRZZ(-0.5*pi) cin[0],b[0];\nU1q(3.5*pi,0.5*pi) a[0];\nU1q(3.0*pi,1.75*pi) a[1];\nrz(1.0*pi) b[0];\nrz(1.5*pi) cin[0];\nrz(1.5*pi) a[0];\nRZZ(-0.5*pi) b[1],a[1];\nU1q(1.5*pi,0.5*pi) b[0];\nrz(0.5*pi) a[1];\nrz(1.5*pi) b[0];\nrz(3.5*pi) b[1];\nU1q(0.25*pi,0.5*pi) a[1];\nRZZ(-0.5*pi) a[0],a[1];\nrz(3.5*pi) a[0];\nrz(0.5*pi) a[1];\nU1q(3.75*pi,0.5*pi) a[1];\nRZZ(-0.5*pi) b[1],a[1];\nrz(0.5*pi) a[1];\nrz(1.75*pi) b[1];\nU1q(0.25*pi,0.5*pi) a[1];\nU1q(0.5*pi,0.0*pi) b[1];\nRZZ(-0.5*pi) a[0],a[1];\nrz(3.5*pi) a[0];\nrz(1.0*pi) a[1];\nRZZ(-0.5*pi) a[0],b[1];\nU1q(3.25*pi,0.0*pi) a[1];\nrz(3.75*pi) a[0];\nrz(3.5*pi) a[1];\nrz(0.5*pi) b[1];\nU1q(2.5*pi,0.0*pi) a[1];\nU1q(0.25*pi,0.5*pi) b[1];\nRZZ(-0.5*pi) a[0],b[1];\nRZZ(0.5*pi) a[2],a[1];\nrz(1.5*pi) a[0];\nU1q(3.5*pi,0.5*pi) a[1];\nU1q(3.0*pi,1.75*pi) a[2];\nrz(1.0*pi) b[1];\nrz(1.5*pi) a[1];\nRZZ(-0.5*pi) b[2],a[2];\nU1q(1.5*pi,0.5*pi) b[1];\nrz(0.5*pi) a[2];\nrz(1.5*pi) b[1];\nrz(3.5*pi) b[2];\nU1q(0.25*pi,0.5*pi) a[2];\nRZZ(-0.5*pi) a[1],a[2];\nrz(3.5*pi) a[1];\nrz(0.5*pi) a[2];\nU1q(3.75*pi,0.5*pi) a[2];\nRZZ(-0.5*pi) b[2],a[2];\nrz(0.5*pi) a[2];\nrz(1.75*pi) b[2];\nU1q(0.25*pi,0.5*pi) a[2];\nU1q(0.5*pi,0.0*pi) b[2];\nRZZ(-0.5*pi) a[1],a[2];\nrz(3.5*pi) a[1];\nrz(1.0*pi) a[2];\nRZZ(-0.5*pi) a[1],b[2];\nU1q(3.25*pi,0.0*pi) a[2];\nrz(3.75*pi) a[1];\nrz(3.5*pi) a[2];\nrz(0.5*pi) b[2];\nU1q(2.5*pi,0.0*pi) a[2];\nU1q(0.25*pi,0.5*pi) b[2];\nRZZ(-0.5*pi) a[1],b[2];\nRZZ(0.5*pi) a[3],a[2];\nrz(1.5*pi) a[1];\nU1q(3.5*pi,0.5*pi) a[2];\nU1q(3.0*pi,1.75*pi) a[3];\nrz(1.0*pi) b[2];\nrz(1.5*pi) a[2];\nRZZ(-0.5*pi) b[3],a[3];\nU1q(1.5*pi,0.5*pi) b[2];\nrz(0.5*pi) a[3];\nrz(1.5*pi) b[2];\nrz(3.5*pi) b[3];\nU1q(0.25*pi,0.5*pi) a[3];\nRZZ(-0.5*pi) a[2],a[3];\nrz(3.5*pi) a[2];\nrz(0.5*pi) a[3];\nU1q(3.75*pi,0.5*pi) a[3];\nRZZ(-0.5*pi) b[3],a[3];\nrz(0.5*pi) a[3];\nrz(1.75*pi) b[3];\nU1q(0.25*pi,0.5*pi) a[3];\nU1q(0.5*pi,0.0*pi) b[3];\nRZZ(-0.5*pi) a[2],a[3];\nrz(3.5*pi) a[2];\nrz(1.0*pi) a[3];\nRZZ(-0.5*pi) a[2],b[3];\nU1q(3.25*pi,0.0*pi) a[3];\nrz(3.75*pi) a[2];\nrz(0.5*pi) a[3];\nrz(0.5*pi) b[3];\nRZZ(0.5*pi) a[3],cout[0];\nU1q(0.25*pi,0.5*pi) b[3];\nRZZ(-0.5*pi) a[2],b[3];\nU1q(3.0*pi,1.75*pi) a[3];\nU1q(3.5*pi,0.5*pi) cout[0];\nrz(1.5*pi) a[2];\nrz(1.0*pi) b[3];\nU1q(1.5*pi,0.5*pi) b[3];\nrz(1.5*pi) b[3];\nRZZ(-0.5*pi) b[3],a[3];\nrz(0.5*pi) a[3];\nrz(3.5*pi) b[3];\nU1q(0.25*pi,0.5*pi) a[3];\nRZZ(-0.5*pi) a[2],a[3];\nrz(3.5*pi) a[2];\nrz(0.5*pi) a[3];\nU1q(3.75*pi,0.5*pi) a[3];\nRZZ(-0.5*pi) b[3],a[3];\nrz(0.5*pi) a[3];\nrz(1.75*pi) b[3];\nU1q(0.25*pi,0.5*pi) a[3];\nU1q(0.5*pi,0.0*pi) b[3];\nRZZ(-0.5*pi) a[2],a[3];\nrz(3.5*pi) a[2];\nrz(1.0*pi) a[3];\nRZZ(-0.5*pi) a[2],b[3];\nU1q(3.25*pi,0.0*pi) a[3];\nrz(3.75*pi) a[2];\nrz(0.5*pi) a[3];\nrz(0.5*pi) b[3];\nU1q(0.25*pi,0.5*pi) b[3];\nRZZ(-0.5*pi) a[2],b[3];\nrz(3.5*pi) a[2];\nrz(1.0*pi) b[3];\nU1q(2.5*pi,0.0*pi) a[2];\nU1q(1.5*pi,0.5*pi) b[3];\nRZZ(0.5*pi) a[3],a[2];\nrz(3.5*pi) b[3];\nU1q(3.5*pi,0.5*pi) a[2];\nU1q(2.5*pi,0.0*pi) b[3];\nrz(0.5*pi) a[2];\nRZZ(0.5*pi) a[2],b[3];\nU1q(3.0*pi,1.75*pi) a[2];\nU1q(3.5*pi,0.5*pi) b[3];\nRZZ(-0.5*pi) b[2],a[2];\nrz(0.5*pi) a[2];\nrz(3.5*pi) b[2];\nU1q(0.25*pi,0.5*pi) a[2];\nRZZ(-0.5*pi) a[1],a[2];\nrz(3.5*pi) a[1];\nrz(0.5*pi) a[2];\nU1q(3.75*pi,0.5*pi) a[2];\nRZZ(-0.5*pi) b[2],a[2];\nrz(0.5*pi) a[2];\nrz(1.75*pi) b[2];\nU1q(0.25*pi,0.5*pi) a[2];\nU1q(0.5*pi,0.0*pi) b[2];\nRZZ(-0.5*pi) a[1],a[2];\nrz(3.5*pi) a[1];\nrz(1.0*pi) a[2];\nRZZ(-0.5*pi) a[1],b[2];\nU1q(3.25*pi,0.0*pi) a[2];\nrz(3.75*pi) a[1];\nrz(0.5*pi) a[2];\nrz(0.5*pi) b[2];\nU1q(0.25*pi,0.5*pi) b[2];\nRZZ(-0.5*pi) a[1],b[2];\nrz(3.5*pi) a[1];\nrz(1.0*pi) b[2];\nU1q(2.5*pi,0.0*pi) a[1];\nU1q(1.5*pi,0.5*pi) b[2];\nRZZ(0.5*pi) a[2],a[1];\nrz(3.5*pi) b[2];\nU1q(3.5*pi,0.5*pi) a[1];\nU1q(2.5*pi,0.0*pi) b[2];\nrz(0.5*pi) a[1];\nRZZ(0.5*pi) a[1],b[2];\nU1q(3.0*pi,1.75*pi) a[1];\nU1q(3.5*pi,0.5*pi) b[2];\nRZZ(-0.5*pi) b[1],a[1];\nrz(0.5*pi) a[1];\nrz(3.5*pi) b[1];\nU1q(0.25*pi,0.5*pi) a[1];\nRZZ(-0.5*pi) a[0],a[1];\nrz(3.5*pi) a[0];\nrz(0.5*pi) a[1];\nU1q(3.75*pi,0.5*pi) a[1];\nRZZ(-0.5*pi) b[1],a[1];\nrz(0.5*pi) a[1];\nrz(1.75*pi) b[1];\nU1q(0.25*pi,0.5*pi) a[1];\nU1q(0.5*pi,0.0*pi) b[1];\nRZZ(-0.5*pi) a[0],a[1];\nrz(3.5*pi) a[0];\nrz(1.0*pi) a[1];\nRZZ(-0.5*pi) a[0],b[1];\nU1q(3.25*pi,0.0*pi) a[1];\nrz(3.75*pi) a[0];\nrz(0.5*pi) a[1];\nrz(0.5*pi) b[1];\nU1q(0.25*pi,0.5*pi) b[1];\nRZZ(-0.5*pi) a[0],b[1];\nrz(3.5*pi) a[0];\nrz(1.0*pi) b[1];\nU1q(2.5*pi,0.0*pi) a[0];\nU1q(1.5*pi,0.5*pi) b[1];\nRZZ(0.5*pi) a[1],a[0];\nrz(3.5*pi) b[1];\nU1q(3.5*pi,0.5*pi) a[0];\nU1q(2.5*pi,0.0*pi) b[1];\nrz(0.5*pi) a[0];\nRZZ(0.5*pi) a[0],b[1];\nU1q(3.0*pi,1.75*pi) a[0];\nU1q(3.5*pi,0.5*pi) b[1];\nRZZ(-0.5*pi) b[0],a[0];\nrz(0.5*pi) a[0];\nrz(3.5*pi) b[0];\nU1q(0.25*pi,0.5*pi) a[0];\nRZZ(-0.5*pi) cin[0],a[0];\nrz(0.5*pi) a[0];\nrz(3.5*pi) cin[0];\nU1q(3.75*pi,0.5*pi) a[0];\nRZZ(-0.5*pi) b[0],a[0];\nrz(0.5*pi) a[0];\nrz(1.75*pi) b[0];\nU1q(0.25*pi,0.5*pi) a[0];\nU1q(0.5*pi,0.0*pi) b[0];\nRZZ(-0.5*pi) cin[0],a[0];\nrz(1.0*pi) a[0];\nrz(3.5*pi) cin[0];\nU1q(3.25*pi,0.0*pi) a[0];\nRZZ(-0.5*pi) cin[0],b[0];\nrz(0.5*pi) a[0];\nrz(0.5*pi) b[0];\nrz(3.75*pi) cin[0];\nU1q(0.25*pi,0.5*pi) b[0];\nRZZ(-0.5*pi) cin[0],b[0];\nrz(1.0*pi) b[0];\nrz(3.5*pi) cin[0];\nU1q(1.5*pi,0.5*pi) b[0];\nU1q(2.5*pi,0.0*pi) cin[0];\nRZZ(0.5*pi) a[0],cin[0];\nrz(3.5*pi) b[0];\nU1q(2.5*pi,0.0*pi) b[0];\nU1q(3.5*pi,0.5*pi) cin[0];\nrz(0.5*pi) cin[0];\nRZZ(0.5*pi) cin[0],b[0];\nU1q(3.5*pi,0.5*pi) b[0];\n",
+   "qubits": 10,
+   "gates": [
+    "OpType.PhasedX",
+    "OpType.Rz",
+    "OpType.ZZPhase"
+   ],
+   "amplitudes": [
+    [
+     318,
+     -1.0685896612017122e-15,
+     -5.551115123125563e-17
+    ],
+    [
+     443,
+     -3.4605200549701304e-16,
+     9.86215624053171e-16
+    ],
+    [
+     446,
+     -1.0879645931552172e-15,
+     7.511945785434308e-17
+    ],
+    [
+     511,
+     -4.477921652299016e-16,
+     1.0041374937494188e-15
+    ],
+    [
+     513,
+     -0.7071067811865552,
+     -0.7071067811865359
+    ]
+   ]
+  },
+  "pea_3_pi_8": {
+   "text": "OPENQASM 2.0;\ninclude \"hqslib1.inc\";\n\nqreg q[5];\ncreg c[4];\nrz(1.0*pi) q[0];\nrz(1.0*pi) q[1];\nrz(1.0*pi) q[2];\nrz(1.0*pi) q[3];\nrz(3.625*pi) q[4];\nU1q(0.5*pi,0.5*pi) q[0];\nU1q(0.5*pi,0.5*pi) q[1];\nU1q(0.5*pi,0.5*pi) q[2];\nU1q(0.5*pi,0.5*pi) q[3];\nrz(3.5*pi) q[4];\nrz(0.5*pi) q[0];\nrz(0.5*pi) q[1];\nrz(0.5*pi) q[2];\nrz(0.5*pi) q[3];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[3],q[4];\nrz(0.5*pi) q[3];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[3],q[4];\nrz(1.0*pi) q[3];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[2],q[4];\nrz(0.5*pi) q[2];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[2],q[4];\nrz(0.5*pi) q[2];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[2],q[4];\nrz(0.5*pi) q[2];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[2],q[4];\nrz(1.0*pi) q[2];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(0.5*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[1],q[4];\nrz(1.0*pi) q[1];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(3.625*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(0.5*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nrz(0.375*pi) q[4];\nrz(3.5*pi) q[4];\nU1q(2.5*pi,0.0*pi) q[4];\nRZZ(0.5*pi) q[0],q[4];\nrz(1.0*pi) q[0];\nU1q(3.5*pi,0.5*pi) q[4];\nU1q(0.5*pi,0.5*pi) q[0];\nrz(1.0*pi) q[0];\nRZZ(0.25*pi) q[0],q[1];\nrz(0.75*pi) q[0];\nrz(0.75*pi) q[1];\nrz(1.0*pi) q[0];\nrz(1.0*pi) q[1];\nRZZ(0.12500000000000003*pi) q[0],q[2];\nU1q(0.5*pi,0.5*pi) q[1];\nrz(0.875*pi) q[0];\nrz(1.0*pi) q[1];\nrz(0.875*pi) q[2];\nrz(1.0*pi) q[0];\nrz(1.0*pi) q[2];\nRZZ(0.06249999999999999*pi) q[0],q[3];\nRZZ(0.25*pi) q[1],q[2];\nrz(0.9375*pi) q[0];\nrz(0.75*pi) q[1];\nrz(0.75*pi) q[2];\nrz(0.9375*pi) q[3];\nrz(1.0*pi) q[1];\nrz(1.0*pi) q[2];\nrz(1.0*pi) q[3];\nRZZ(0.12500000000000003*pi) q[1],q[3];\nU1q(0.5*pi,0.5*pi) q[2];\nrz(0.875*pi) q[1];\nrz(1.0*pi) q[2];\nrz(0.875*pi) q[3];\nrz(1.0*pi) q[3];\nRZZ(0.25*pi) q[2],q[3];\nrz(0.75*pi) q[2];\nrz(0.75*pi) q[3];\nrz(1.0*pi) q[3];\nU1q(0.5*pi,0.5*pi) q[3];\n",
+   "qubits": 5,
+   "gates": [
+    "OpType.PhasedX",
+    "OpType.Rz",
+    "OpType.ZZPhase"
+   ],
+   "amplitudes": [
+    [
+     4,
+     -2.606071319587002e-15,
+     -7.746506348815195e-16
+    ],
+    [
+     5,
+     1.3774308538899238e-15,
+     -1.0851963589188977e-15
+    ],
+    [
+     8,
+     2.5746427546384937e-15,
+     -6.51058947423815e-16
+    ],
+    [
+     9,
+     -8.035884383492961e-16,
+     1.3671586082147511e-15
+    ],
+    [
+     16,
+     1.4898505697748696e-15,
+     -2.418043585773827e-16
+    ],
+    [
+     17,
+     -3.302836567965984e-17,
+     1.4695378054074072e-15
+    ],
+    [
+     20,
+     -1.2152349078645876e-15,
+     -6.308260355287781e-16
+    ],
+    [
+     21,
+     1.7071652463328422e-15,
+     -8.394937008334673e-18
+    ],
+    [
+     24,
+     -0.9951847266721963,
+     -0.09801714032956386
+    ],
+    [
+     25,
+     2.764234054967846e-15,
+     2.5593477691376355e-15
+    ],
+    [
+     26,
+     4.440892098500626e-16,
+     -1.0130785099704553e-15
+    ]
+   ]
+  },
+  "qft": {
+   "text": "OPENQASM 2.0;\ninclude \"hqslib1.inc\";\n\nqreg q[4];\ncreg c[4];\nU1q(1.0*pi,0.0*pi) q[0];\nU1q(1.0*pi,0.25*pi) q[1];\nU1q(1.0*pi,0.0*pi) q[2];\nU1q(1.0*pi,0.25*pi) q[3];\nrz(1.0*pi) q[0];\nU1q(1.0*pi,0.25*pi) q[2];\nU1q(0.5*pi,0.5*pi) q[0];\nrz(1.5*pi) q[0];\nRZZ(0.25*pi) q[1],q[0];\nrz(0.75*pi) q[0];\nU1q(1.0*pi,1.375*pi) q[1];\nrz(1.5*pi) q[0];\nrz(1.0*pi) q[1];\nRZZ(0.12499999999999996*pi) q[2],q[0];\nU1q(0.5*pi,0.5*pi) q[1];\nrz(0.625*pi) q[0];\nrz(1.5*pi) q[1];\nU1q(1.0*pi,1.3125*pi) q[2];\nrz(1.5*pi) q[0];\nU1q(1.0*pi,0.25*pi) q[2];\nRZZ(0.06250000000000001*pi) q[3],q[0];\nRZZ(0.25*pi) q[2],q[1];\nrz(0.5625*pi) q[0];\nrz(0.75*pi) q[1];\nU1q(1.0*pi,1.375*pi) q[2];\nU1q(1.0*pi,1.28125*pi) q[3];\nrz(1.5*pi) q[1];\nrz(1.0*pi) q[2];\nU1q(1.0*pi,0.25*pi) q[3];\nRZZ(0.12499999999999996*pi) q[3],q[1];\nU1q(0.5*pi,0.5*pi) q[2];\nrz(0.625*pi) q[1];\nrz(1.5*pi) q[2];\nU1q(1.0*pi,1.3125*pi) q[3];\nU1q(1.0*pi,0.25*pi) q[3];\nRZZ(0.25*pi) q[3],q[2];\nrz(0.75*pi) q[2];\nU1q(1.0*pi,1.375*pi) q[3];\nrz(1.0*pi) q[3];\nU1q(0.5*pi,0.5*pi) q[3];\n",
+   "qubits": 4,
+   "gates": [
+    "OpType.PhasedX",
+    "OpType.Rz",
+    "OpType.ZZPhase"
+   ],
+   "amplitudes": [
+    [
+     0,
+     0.024504285082389526,
+     0.24879618166804926
+    ],
+    [
+     1,
+     0.02450428508238956,
+     0.24879618166804923
+    ],
+    [
+     2,
+     -0.024504285082389703,
+     -0.24879618166804934
+    ],
+    [
+     3,
+     -0.024504285082389738,
+     -0.2487961816680493
+    ],
+    [
+     4,
+     -0.24879618166804915,
+     0.024504285082389665
+    ],
+    [
+     5,
+     -0.2487961816680491,
+     0.0245042850823897
+    ],
+    [
+     6,
+     0.24879618166804926,
+     -0.02450428508238981
+    ],
+    [
+     7,
+     0.24879618166804923,
+     -0.024504285082389846
+    ],
+    [
+     8,
+     0.15859832104091168,
+     -0.1932526133406841
+    ],
+    [
+     9,
+     0.15859832104091162,
+     -0.1932526133406841
+    ],
+    [
+     10,
+     -0.1585983210409116,
+     0.19325261334068417
+    ],
+    [
+     11,
+     -0.15859832104091154,
+     0.19325261334068414
+    ],
+    [
+     12,
+     0.19325261334068403,
+     0.1585983210409115
+    ],
+    [
+     13,
+     0.19325261334068403,
+     0.15859832104091146
+    ],
+    [
+     14,
+     -0.1932526133406841,
+     -0.15859832104091148
+    ],
+    [
+     15,
+     -0.1932526133406841,
+     -0.15859832104091143
+    ]
+   ]
+  },
+  "qpt": {
+   "text": "OPENQASM 2.0;\ninclude \"hqslib1.inc\";\n\nqreg q[1];\ncreg c[1];\nrz(1.0*pi) q[0];\nU1q(0.5*pi,0.5*pi) q[0];\n",
+   "qubits": 1,
+   "gates": [
+    "OpType.PhasedX",
+    "OpType.Rz"
+   ],
+   "amplitudes": [
+    [
+     0,
+     4.329780281177467e-17,
+     -0.7071067811865476
+    ],
+    [
+     1,
+     -6.7724499650741e-17,
+     -0.7071067811865475
+    ]
+   ]
+  },
+  "rb": {
+   "text": "OPENQASM 2.0;\ninclude \"hqslib1.inc\";\n\nqreg q[2];\ncreg c[2];\nrz(1.0*pi) q[0];\nrz(1.5*pi) q[1];\nU1q(0.5*pi,0.5*pi) q[0];\nU1q(1.0*pi,0.25*pi) q[0];\nRZZ(0.5*pi) q[0],q[1];\nU1q(1.0*pi,0.5*pi) q[0];\nrz(1.0*pi) q[1];\nrz(0.5*pi) q[0];\nrz(1.5*pi) q[1];\nU1q(1.0*pi,0.25*pi) q[0];\nRZZ(0.5*pi) q[0],q[1];\nU1q(1.0*pi,0.5*pi) q[0];\nrz(1.0*pi) q[1];\nrz(0.5*pi) q[0];\nrz(1.0*pi) q[0];\nrz(1.0*pi) q[0];\nU1q(0.5*pi,0.5*pi) q[0];\n",
+   "qubits": 2,
+   "gates": [
+    "OpType.PhasedX",
+    "OpType.Rz",
+    "OpType.ZZPhase"
+   ],
+   "amplitudes": [
+    [
+     0,
+     5.102800490722269e-16,
+     -1.0
+    ]
+   ]
+  }
+ }
+}

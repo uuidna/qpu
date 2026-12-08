@@ -78,7 +78,7 @@ export const isClifford = (gate: Gate): boolean => {
 
 /** How a gate is counted: Clifford (no T), a T gate (1), a controlled-S (3), a Toffoli (7), a rotation by an angle the Clifford+T
  *  table does not cover (listed, uncounted), or a gate this repository has not decomposed (listed, uncounted). */
-type GateClass = { kind: 'clifford' } | { kind: 't'; tCount: 1 } | { kind: 'controlled_s'; tCount: 3 } | { kind: 'toffoli'; tCount: 7 } | { kind: 'rotation'; angle: number } | { kind: 'undecomposed' }
+type GateClass = { kind: 'clifford' } | { kind: 't'; tCount: 1; beside?: 1 } | { kind: 'controlled_s'; tCount: 3 } | { kind: 'toffoli'; tCount: 7 } | { kind: 'rotation'; angle: number } | { kind: 'undecomposed' }
 
 /** The base and exponent of a power gate from its name, G**t with an optional adjoint mark; null for any other name. */
 const powerOfName = (name: string): { base: string; t: number } | null => {
@@ -113,7 +113,10 @@ export const classify = (gate: Gate): GateClass => {
   if (power) {
     const t = period(power.t)
     // a single-qubit Pauli power or ZZ**t (one Z rotation between two CNOTs) at an odd multiple of a quarter turn is one T gate
-    if ((gate.arity === 1 || power.base === 'ZZ') && (near(t, 0.25) || near(t, 0.75) || near(t, 1.25) || near(t, 1.75))) return { kind: 't', tCount: 1 }
+    // at three and five quarter turns the T stands beside a Clifford, P^¾ = P^½·P^¼ and P^{5/4} = P·P^¼ (QualtranBridge.z_powers_add), and that
+    // Clifford is counted with the others
+    if ((gate.arity === 1 || power.base === 'ZZ') && (near(t, 0.75) || near(t, 1.25))) return { kind: 't', tCount: 1, beside: 1 }
+    if ((gate.arity === 1 || power.base === 'ZZ') && (near(t, 0.25) || near(t, 1.75))) return { kind: 't', tCount: 1 }
     if (power.base === 'CZ' && (near(t, 0.5) || near(t, 1.5))) return { kind: 'controlled_s', tCount: 3 }
     return { kind: 'rotation', angle: Math.PI * power.t }
   }
@@ -159,7 +162,7 @@ export const countResources = (circuit: Circuit): ResourceCount => {
     if (op.gate.arity >= 3) threeOrMoreQubitGates += 1
     const c = entry.class
     if (c.kind === 'clifford') clifford += 1
-    else if (c.kind === 't') tCountBy.t += 1
+    else if (c.kind === 't') { tCountBy.t += 1; clifford += c.beside ?? 0 }
     else if (c.kind === 'controlled_s') tCountBy.controlled_s += 3
     else if (c.kind === 'toffoli') tCountBy.toffoli += 7
   }

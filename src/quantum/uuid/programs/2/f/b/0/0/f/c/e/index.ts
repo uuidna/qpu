@@ -20,7 +20,7 @@ import { answerDigest, canonicalText, handleOf, seal, uuid, uuidQubits } from '.
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
-import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
+import { merkleTree, nistCernAspectQueries, witnessTheoremsByInvolution } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { crossWitnesses, leanAlgebraSeed } from '../../../../../../../../3/1/0/2/7/5/b/a/index.ts'
 import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
@@ -435,6 +435,7 @@ const SCRIPT_INVOKE = {
   scripts_module_tex: { tool: 'textbook', args: '{ scripts: { moduleTex: { lean } } }', via: 'lean/**/*.tex', npm: 'next step tex:gen' },
   scripts_disclosure: { tool: 'textbook', args: '{ scripts: { disclosure: { lean } } }', via: '.disclosure/disclosure.md', npm: 'step textbook' },
   scripts_theorems_index: { tool: 'textbook', args: '{ scripts: { theoremsIndex: { output } } }', via: PROSE.quantumProcessingScriptDoors_via30, npm: 'next step theorems:index' },
+  scripts_discover_theorems: { tool: 'textbook', args: '{ scripts: { discoverTheorems: true } }', via: 'src/quantum/uuid/programs/8/a/2/e/6/7/0/a/index.ts', npm: 'next step discover:theorems' },
   leads: { tool: 'leads', via: PROSE.quantumProcessingScriptDoors_via31, npm: 'next steps' },
   clay: { tool: 'clay', via: PROSE.quantumProcessingScriptDoors_via32, npm: 'npm run clay:gen' },
   machine: { tool: 'payload machine (plugin)', via: 'scripts/machine.ts allow-list', npm: PROSE.quantumProcessingScriptDoors_npm33 },
@@ -513,27 +514,35 @@ const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown
 export const jsonKind = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'number' ? (Number.isInteger(v) ? 'integer' : 'number') : typeof v)
 
 const outputs = (ctx: StatusContext) => {
-  const seen: Record<string, { examples: number; keys: Record<string, Set<string>> }> = {}, inputs: Record<string, Record<string, unknown>> = {}, answers: Record<string, string> = {}
+  const seen = new Map<string, { examples: number; keys: Map<string, Set<string>> }>(), inputs = new Map<string, Map<string, unknown>>(), answers = new Map<string, string>()
   for (const e of ctx.examples) {
     if (!e.tool) continue
     const s = ctx.call(e.tool, e.arguments as Record<string, unknown>) as unknown
     // the one replay: an idempotent tool's answer sealed by its address, so the audit's process compares its own answer with it
-    if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = answerDigest(s)
-    if (s !== null && typeof s === 'object' && !Array.isArray(s)) { const row = (seen[e.tool] ??= { examples: 0, keys: {} }); row.examples += 1; for (const [k, v] of Object.entries(s)) if (v !== undefined) (row.keys[k] ??= new Set()).add(jsonKind(v)) }
-    for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) { const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue; const held = (inputs[e.tool] ??= {}); if (!(k in held) || text.length < JSON.stringify(held[k]).length) held[k] = v }
+    if (!(e.tool in NOT_IDEMPOTENT)) answers.set(e.id, answerDigest(s))
+    if (s !== null && typeof s === 'object' && !Array.isArray(s)) {
+      let row = seen.get(e.tool); if (!row) { row = { examples: 0, keys: new Map() }; seen.set(e.tool, row) }
+      row.examples += 1
+      for (const [k, v] of Object.entries(s)) if (v !== undefined) { let set = row.keys.get(k); if (!set) { set = new Set(); row.keys.set(k, set) } set.add(jsonKind(v)) }
+    }
+    for (const [k, v] of Object.entries((e.arguments ?? {}) as Record<string, unknown>)) {
+      const text = JSON.stringify(v); if (text === undefined || text.length > 200) continue
+      let held = inputs.get(e.tool); if (!held) { held = new Map(); inputs.set(e.tool, held) }
+      if (!held.has(k) || text.length < JSON.stringify(held.get(k)).length) held.set(k, v)
+    }
   }
-  const sorted = <T>(o: Record<string, T>) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]!]))
+  const sortedEntries = <T>(entries: Iterable<[string, T]>): Record<string, T> => Object.fromEntries([...entries].filter(([k]) => k !== '__proto__' && k !== 'constructor' && k !== 'prototype').sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
   // integer beside number is number; one type is written alone, several as a list
   const types = (set: Set<string>) => { const t = [...set].filter((x) => !(x === 'integer' && set.has('number'))).sort(); return t.length === 1 ? t[0]! : t }
-  const OUTPUTS = sorted(Object.fromEntries(Object.entries(seen).map(([tool, row]) => [tool, { examples: row.examples, properties: sorted(Object.fromEntries(Object.entries(row.keys).map(([k, set]) => [k, { type: types(set) }]))) }])))
-  const INPUT_EXAMPLES = sorted(Object.fromEntries(Object.entries(inputs).map(([tool, held]) => [tool, sorted(held)])))
+  const OUTPUTS = sortedEntries([...seen].map(([tool, row]) => [tool, { examples: row.examples, properties: sortedEntries([...row.keys].map(([k, set]) => [k, { type: types(set) }])) }]))
+  const INPUT_EXAMPLES = sortedEntries([...inputs].map(([tool, held]) => [tool, sortedEntries(held)]))
   const text = [PROSE.quantumProcessingScriptDoors_outputsHead,
     PROSE.quantumProcessingScriptDoors_outputsDoc,
     `export const OUTPUTS: Readonly<Record<string, { examples: number; properties: Record<string, { type: string | string[] }> }>> = ${JSON.stringify(OUTPUTS)}`,
     PROSE.quantumProcessingScriptDoors_inputsDoc,
     `export const INPUT_EXAMPLES: Readonly<Record<string, Record<string, unknown>>> = ${JSON.stringify(INPUT_EXAMPLES)}`,
     PROSE.quantumProcessingScriptDoors_answersDoc,
-    `export const ANSWERS: Readonly<Record<string, string>> = ${JSON.stringify(sorted(answers))}`, ''].join('\n')
+    `export const ANSWERS: Readonly<Record<string, string>> = ${JSON.stringify(sortedEntries(answers))}`, ''].join('\n')
   return { phase: 'scripts-outputs' as const, path: 'src/quantum/uuid/programs/f/e/e/2/8/4/4/7/index.ts', text, tools: Object.keys(OUTPUTS).length, keys: Object.values(OUTPUTS).reduce((n, o) => n + Object.keys(o.properties).length, 0), inputs: Object.values(INPUT_EXAMPLES).reduce((n, o) => n + Object.keys(o).length, 0) }
 }
 
@@ -667,9 +676,47 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
   references?: boolean
   kernelBindings?: boolean
   factorChain?: boolean
+  discoverTheorems?: boolean
   // what the runner hands back to a door that answered with requests: the answers, and which attempt this is
   answers?: { id: string; status: number; text: string }[]
   attempt?: number
+}
+
+const discoverTheoremsIndex = () => {
+  const aspects = nistCernAspectQueries()
+  const witnessed = witnessTheoremsByInvolution('nist', 'discovered-theorems-nist-cern-involutions', { includeRows: true })
+  const path = 'src/quantum/uuid/programs/8/a/2/e/6/7/0/a/index.ts'
+  const summary = {
+    kernel: witnessed.kernel,
+    direct: witnessed.direct,
+    involutive: witnessed.involutive,
+    unprobed: witnessed.unprobed,
+    witnessed: witnessed.witnessed,
+    cuboctahedronFaces: witnessed.cuboctahedronFaces,
+    anchor: witnessed.anchor,
+    anchorWitnessExact: witnessed.anchorWitnessExact,
+    xorPassed: witnessed.xorPassed,
+    sigmaPassed: witnessed.sigmaPassed,
+    cernSigmaPassed: witnessed.cernSigmaPassed,
+    byAspect: witnessed.byAspect,
+  }
+  const text = [
+    PROSE.quantumProcessingScriptDoors_discoverTheoremsHeader,
+    `export const DISCOVERED_THEOREM_ASPECTS = ${JSON.stringify({ queries: aspects, counts: witnessed.byAspect })} as const`,
+    `export const DISCOVERED_THEOREM_SUMMARY = ${JSON.stringify(summary)} as const`,
+    `export const DISCOVERED_THEOREMS = ${JSON.stringify(witnessed.rows ?? [])} as const`,
+    '',
+  ].join('\n')
+  const aspectCount = aspects.nist.length + aspects.cern.length
+  return {
+    phase: 'scripts-discover-theorems' as const,
+    path,
+    text,
+    files: [{ path, text }],
+    ...summary,
+    aspects: aspectCount,
+    says: proseFill(PROSE.quantumProcessingScriptDoors_discoverTheoremsSays, witnessed.kernel, aspectCount),
+  }
 }
 
 /** payload { scripts } — one fused door for relocated script work. */
@@ -706,6 +753,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0), decided = (r as { decided?: readonly LeadRow[] }).decided; return Array.isArray(decided) ? { ...r, decided: decided.length, files: [decideLeads(decided)] } : r }
   if (args.kernelBindings === true) return kernelBindingsIndex()
   if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
+  if (args.discoverTheorems === true) return discoverTheoremsIndex()
   if (args.theoremsIndex && typeof args.theoremsIndex === 'object') return theoremsIndex()
   if (args.leadsIndex && Array.isArray(args.leadsIndex.rows)) return leadsIndex(args.leadsIndex.rows)
   // new leads merged into the record this build holds, so one call of the runner deposits a lead; a lead already recorded is kept as it is,

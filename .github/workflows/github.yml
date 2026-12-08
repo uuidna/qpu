@@ -1,0 +1,42 @@
+# GitHub is the memory and Cloudflare the manifestation. Every lead still owed is an issue every agent and team works from, found again by
+# the lead's address and closed when served. Every gh operation a lead names (tags, releases, issues, labels, security alerts, rulesets,
+# workflow runs: any gh command but a merge, a secret or deleting the repository) runs here once its lead has landed on main, never from an
+# agent's shell, held where it is already done. All of it is runGithub in the leads program, and a run carries on where the last stopped.
+name: github
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/quantum/uuid/programs/f/3/5/3/8/2/1/2/index.ts
+      - src/quantum/uuid/programs/7/b/0/4/c/3/6/8/index.ts
+  schedule:
+    - cron: '29 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+  security-events: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The issues every owed lead deserves, and every gh operation a landed lead names
+        run: node -e "import(\"./src/quantum/uuid/programs/7/b/0/4/c/3/6/8/index.ts\").then((m) => m.runGithub()).then((r) => process.exit(console.log(JSON.stringify(r, null, 2)) ?? (r.failed ? 1 : 0)))"

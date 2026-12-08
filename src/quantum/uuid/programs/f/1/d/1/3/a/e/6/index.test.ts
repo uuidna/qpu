@@ -95,7 +95,8 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.equal(r.rules[0]?.rule, 'a solution of one of the seven problems')
   assert.ok(r.problems.every((p) => p.holds === (p.proved && p.verified) && (p.proved ? p.stated : true)))
   assert.equal(r.solved, r.problems.every((p) => p.holds))
-  assert.equal(r.holds, r.factored && r.solved)
+  assert.equal(r.holds, r.factored && r.solved && r.examples.holds && r.unverified.length === 0 && r.unverifiable.length === 0 && r.iso.holds)
+  assert.equal(r.examples.total, r.examples.agreed + r.examples.disagreed.length)
   // as the receipts state today: five are stated in Lean (Riemann in Mathlib, four in Qpu.General.Millennium), two wait on foundations
   // Mathlib lacks, no kernel theorem proves any of them, none is verified
   // by Clay's rules, and the integer is not factored, so the release waits
@@ -105,6 +106,8 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.ok(r.problems.filter((p) => p.stated).every((p) => p.program !== null && p.program.faces === 14 && p.program.exact && p.program.witnesses.length === 14))
   assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
+  // every example quantumlib publishes with its output agrees with the answer the doors give
+  assert.deepEqual([r.examples.total > 0, r.examples.agreed, r.examples.disagreed, r.examples.holds], [true, r.examples.total, [], true])
   assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
 })
 
@@ -116,6 +119,8 @@ test('every receipt carries what NIST and CERN publish, verified: the beacon pul
   assert.ok(v.nist.verdicts.some((x) => x.theorem === 'textbook_precommitment_is_sha512' && x.passed))
   assert.equal(v.cern.records.length, 4)
   assert.ok(v.cern.records.every((r) => r.sealed && r.doiHolds && r.kernel), JSON.stringify(v.cern.records))
+  assert.equal(v.quantumlib.total, v.quantumlib.agreed + v.quantumlib.disagreed.length)
+  assert.equal(v.quantumlib.rows.length, v.quantumlib.total)
   // a record whose counts the kernel does not state is not verified, nor a pulse that does not follow the one before it
   const off = receiptVerification((name, args) => { const s = call(name, args).result?.structuredContent; return name === 'attest' && args.op === 'experience' ? { ...s, rows: s.rows.map((r: { events: number }) => ({ ...r, events: r.events + 1 })) } : s })
   assert.ok(off.cern.records.every((r) => !r.kernel))
@@ -140,6 +145,66 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   assert.deepEqual(gateTheGates(), [])
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
   assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits while any ISO standard the register names is met neither by a theorem nor by a certificate an accredited body issued. */
+test('a release waits while any ISO standard the register names is met neither by a theorem nor by a certificate an accredited body issued', async () => {
+  const { isoConditions } = await import('./index.ts')
+  const { ISO, ISO_STANDARDS, ISO_THIRD_PARTY, ISO_CERTIFICATES } = await import('../../../../../../../../b/4/2/5/4/0/d/7/index.ts')
+  const iso = isoConditions()
+  assert.equal(iso.standards, ISO_STANDARDS.length)
+  // each open standard is one with no witness and no recorded certificate, and the gate holds exactly when there is none
+  const certified = new Set(ISO_CERTIFICATES.map((c) => c.standard))
+  assert.deepEqual(iso.open, ISO_STANDARDS.filter((s) => s.witness === null && !certified.has(s.reference)).map((s) => s.reference))
+  assert.equal(iso.holds, iso.open.length === 0)
+  assert.equal(iso.passed, iso.holds, 'the runner fails the step when the gate does not hold')
+  // the standards only a third party answers for are open until their certificate is recorded (the author's choice: block until certified)
+  for (const r of ISO_THIRD_PARTY) assert.equal(iso.open.includes(r), !certified.has(r), r)
+  // the frontend's standards are named: the quantum OS's interface answers to them
+  for (const key of ['iso9241_110', 'iso9241_11', 'iso9241_171', 'iso40500', 'iso30071_1'] as const) assert.ok(ISO_STANDARDS.some((s) => s.reference === ISO[key]), key)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the programs rule refuses non-index code files inside src/quantum/uuid/programs while allowing JSON data fixtures and index.* surfaces. */
+test('the programs rule refuses non-index code files inside src/quantum/uuid/programs while allowing JSON data fixtures and index.* surfaces', () => {
+  const rule = WORKFLOW_RULES.find((r) => r.rule === 'programs')!
+  assert.equal(rule.decide({ staged: { diff: '+++ b/src/quantum/uuid/programs/f/1/d/1/3/a/e/6/helper.ts\n' } }).holds, false)
+  assert.equal(rule.decide({ staged: { diff: '+++ b/src/quantum/uuid/programs/3/8/5/9/0/2/0/f/cirq.json\n' } }).holds, true)
+  assert.equal(rule.decide({ staged: { diff: '+++ b/src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts\n' } }).holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a commit that completes a merge is read for its own code: a file the merged parent already holds is not logic outside the programs, and only the lines the merged parent does not hold count as growth. */
+test('a commit that completes a merge is read for its own code: a file the merged parent already holds is not logic outside the programs, and only the lines the merged parent does not hold count as growth', () => {
+  const programs = WORKFLOW_RULES.find((r) => r.rule === 'programs')!
+  const lane = 'src/quantum/uuid/programs/4/3/a/3/9/a/e/6/index.slh.ts', helper = 'src/quantum/uuid/programs/f/1/d/1/3/a/e/6/helper.ts'
+  assert.equal(programs.decide({ staged: { diff: `+++ b/${lane}\n` } }).holds, false)
+  assert.equal(programs.decide({ staged: { diff: `+++ b/${lane}\n`, parents: [lane] } }).holds, true)
+  // the merged parent holds the lane and not the helper: the helper is this commit's own and is still refused, by name
+  const mixed = programs.decide({ staged: { diff: `+++ b/${lane}\n+++ b/${helper}\n`, parents: [lane] } })
+  assert.equal(mixed.holds, false)
+  assert.ok(mixed.evidence.includes(helper) && !mixed.evidence.includes(lane))
+  const file = 'src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+  const diffOf = (added: string[], removed: string[] = []) => `diff --git a/${file} b/${file}\n--- a/${file}\n+++ b/${file}\n@@ -1,${removed.length} +1,${added.length} @@\n${removed.map((l) => `-${l}\n`).join('')}${added.map((l) => `+${l}\n`).join('')}`
+  const folded = (staged: { diff: string; merged?: string }) => {
+    const r = call('repository', { workflow: 'pre-commit', facts: { staged } })
+    assert.ok('result' in r)
+    return (r.result as { structuredContent: { decision: { rules: { rule: string; holds: boolean | null; evidence: string }[] } } }).structuredContent.decision.rules.find((x) => x.rule === 'folded')!
+  }
+  const mains = 'const mains = 1', own = 'const own = 2', gone = 'const gone = 3', both = 'const both = 4'
+  // no merge: every added and removed line is the commit's own
+  const whole = folded({ diff: diffOf([mains, own], [gone, both]) })
+  assert.match(whole.evidence, new RegExp(`^${mains.length + own.length} byte\\(s\\) of code added, ${gone.length + both.length} removed`))
+  // a merge: against the merged parent the staged tree adds only its own line and removes only the line both parents held
+  const merge = folded({ diff: diffOf([mains, own], [gone, both]), merged: diffOf([own], [both]) })
+  assert.match(merge.evidence, new RegExp(`^${own.length} byte\\(s\\) of code added, ${both.length} removed`))
+  // a line named twice is the commit's own as often as both diffs name it
+  const twice = folded({ diff: diffOf([own, own, mains]), merged: diffOf([own]) })
+  assert.match(twice.evidence, new RegExp(`^${own.length} byte\\(s\\) of code added, 0 removed`))
+  // a file taken as the merged parent holds it is not named against that parent: none of it is growth, and the rule holds
+  const taken = folded({ diff: diffOf([mains]), merged: '' })
+  assert.match(taken.evidence, /^0 byte\(s\) of code added, 0 removed/)
+  assert.deepEqual([whole.holds, taken.holds], [true, true])
+  assert.equal(folded({ diff: diffOf([mains, own]) }).holds, false)
+  assert.equal(folded({ diff: diffOf([mains, own]), merged: diffOf([own]) }).holds, false)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused. */

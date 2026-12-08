@@ -287,6 +287,22 @@ export const sdkCompute = async (tool: string, args: Record<string, unknown> = {
   return { id: doc.id, ...doc.data }
 }
 
+/** The program field of a computers tool, read off its own input schema: the one property that is not measure or repetitions. */
+const programFieldOf = (tool: { inputSchema: unknown }): string =>
+  Object.keys((tool.inputSchema as { properties?: Record<string, unknown> }).properties ?? {}).find((k) => k !== 'measure' && k !== 'repetitions') ?? 'program'
+
+/** The other quantum computers this QPU runs, each by its tool: its name, what it reads, and the field its program goes in. */
+export const sdkComputers = () =>
+  (TOOLBOXES.find((b) => b.name === 'computers')?.tools ?? []).map((t) => ({ name: t.name, description: t.description, field: programFieldOf(t) }))
+
+/** Run a program written for another machine on this QPU, as that machine publishes it, and return the sealed computation record
+ *  sdkCompute returns: the exact amplitudes, or with measure and repetitions the sampled histogram. */
+export const sdkRunOn = async (computer: string, program: unknown, options: { repetitions?: number } = {}) => {
+  const tool = (TOOLBOXES.find((b) => b.name === 'computers')?.tools ?? []).find((t) => t.name === computer)
+  if (!tool) throw new Error(`computer ${computer} is not one of ${sdkComputers().map((c) => c.name).join(', ')}`)
+  return sdkCompute(computer, { [programFieldOf(tool)]: program, ...(options.repetitions === undefined ? {} : { repetitions: options.repetitions }) })
+}
+
 /** Interact two theorems through the product catalog and return their entanglement variants and client MCP tools. */
 export const sdkInteract = (source: string, target: string) => catalogInteract(EXAMPLES, { source, target })
 

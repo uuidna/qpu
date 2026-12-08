@@ -336,6 +336,23 @@ theorem rusp_quality_verdicts (k : Nat) :
     Fintype.card (Fin 3 → Fin k) = k ^ 3 := by
   simp only [Fintype.card_fun, Fintype.card_fin]
 
+/-- ISO/IEC 40500:2025, WCAG 2.2 as ISO publishes it: 86 success criteria in the W3C Recommendation, 31 at level A, 24 at level AA and 31
+at level AAA, so a page is judged against the disjoint sum of the three levels' criteria (`Fintype.card_sum`, `Fintype.card_fin`). -/
+theorem wcag_success_criteria : Fintype.card (Fin 31 ⊕ Fin 24 ⊕ Fin 31) = 86 := by
+  simp only [Fintype.card_sum, Fintype.card_fin]
+
+/-- ISO 9241-110:2020: a dialogue is assessed against seven interaction principles (suitability for the user's tasks, self-descriptiveness,
+conformity with user expectations, learnability, controllability, use error robustness, user engagement), each met or not, so an
+assessment is one of 2^7 outcomes (`Fintype.card_fun`, `Fintype.card_bool`, `Fintype.card_fin`). -/
+theorem interaction_principles : Fintype.card (Fin 7 → Bool) = 2 ^ 7 := by
+  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+
+/-- ISO 9241-11:2018: usability is the effectiveness, efficiency and satisfaction with which specified users achieve specified goals in a
+specified context of use, three measures, each met or not, so a usability verdict is one of 2^3 outcomes (`Fintype.card_fun`,
+`Fintype.card_bool`, `Fintype.card_fin`). -/
+theorem usability_measures : Fintype.card (Fin 3 → Bool) = 2 ^ 3 := by
+  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+
 /-- One standard the tree names. -/
 structure Standard where
   /-- the reference, as ISO writes it -/
@@ -408,12 +425,19 @@ def standards : List Standard :=
   , ⟨"ISO/IEC 18014-3:2009", some ``textbook_chain_links_by_output⟩
   , ⟨"ISO/IEC 17025:2017", none⟩
   , ⟨"ISO/IEC Guide 98-3:2008", some ``gum_rectangular⟩
-  , ⟨"ISO/IEC 17065:2012", none⟩ ]
+  , ⟨"ISO/IEC 17065:2012", none⟩
+  -- the standards of the frontend, the quantum OS's interface: the interaction, usability and accessibility a person meets on every page
+  , ⟨"ISO 9241-110:2020", some ``interaction_principles⟩
+  , ⟨"ISO 9241-11:2018", some ``usability_measures⟩
+  , ⟨"ISO 9241-171:2025", none⟩
+  , ⟨"ISO/IEC 40500:2025", some ``wcag_success_criteria⟩
+  , ⟨"ISO/IEC 30071-1:2019", none⟩ ]
 
-/-- The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers
-for have none, and each is owed as an open lead. -/
+
+/-- The register names forty-four standards, forty of them with a witness: the calibration and attestation a third party answers for, met
+only by a certificate, and two accessibility standards whose witness is still owed. -/
 theorem standards_count :
-    standards.length = 39 ∧ (standards.filter (·.witness.isSome)).length = 37 := by decide
+    standards.length = 44 ∧ (standards.filter (·.witness.isSome)).length = 40 := by decide
 
 /-! ## The use cases the standards define
 

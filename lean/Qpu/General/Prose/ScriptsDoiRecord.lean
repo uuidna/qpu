@@ -39,4 +39,5 @@ def scriptsDoiRecord_priorities : String := "What cannot be done yet, and why, i
 def scriptsDoiRecord_citationMessage : String := "If you use or reference @uuidna/qpu or its Lean-verified folding of 128 bits into a register of 122 qubits (Qpu.Verify.Uuid.free_is_122), please cite it using the metadata below (ISO 690:2021, ISO 26324:2025, ISO 27729:2012)."
 def scriptsDoiRecord_citationConcept : String := "Concept DOI for all versions of @uuidna/qpu (ISO 26324, textbook_novelty_claimed)"
 def scriptsDoiRecord_citationPrecedence : String := "Author record of precedence (ISO 26324, textbook_novelty_claimed)"
+def scriptsDoiRecord_computers : String := "Each other quantum computer's published programs run on this core through its own adapter, and every answer is held to the amplitudes that machine's SDK computes, over every basis state; programs a machine's primitives do not reach are refused by name, and programs its SDK could not write are counted (ComputerBridge.u_exact, ComputerBridge.axis_exact, ComputerBridge.zz_exact)."
 end Prose

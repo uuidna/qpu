@@ -604,7 +604,7 @@ example := @textbook_entropy_fusion
 theorem textbook_mcp_tools_by_toolbox {Toolbox : Type} [Fintype Toolbox] (Tool : Toolbox → Type) [∀ b, Fintype (Tool b)] :
   Fintype.card (Σ b, Tool b) = ∑ b, Fintype.card (Tool b) := Fintype.card_sigma
 example := @textbook_mcp_tools_by_toolbox
-example : 14 + 11 + 6 + 2 + 1 + 2 + 3 + 1 + 3 + 1 + 3 = 47 := by decide
+example : 14 + 4 + 11 + 6 + 2 + 1 + 2 + 3 + 1 + 3 + 1 + 3 = 51 := by decide
 /-- textbook_mcp_tools_by_toolbox reflected by its shape (examples: extend-out) -/
 @[reflection] theorem textbook_mcp_tools_by_toolbox_reflected {Toolbox : Type} [Fintype Toolbox] (Tool : Toolbox → Type) [∀ b, Fintype (Tool b)] : (∑ b, Fintype.card (Tool b)) = (Fintype.card (Σ b, Tool b)) := Eq.symm (textbook_mcp_tools_by_toolbox Tool)
 /-- 2 directions under r roles are 2 · r role-direction pairs, |Bool × Fin r| = 2r (REST in and out under three tenant roles: six). From Mathlib's `Fintype.card_prod`, `Fintype.card_bool` and `Fintype.card_fin` (examples: legal-court-role) -/
@@ -2482,6 +2482,26 @@ example := @textbook_carry_release
 /-- the converse of textbook_carry_release, proved. From Mathlib's `add_left_cancel`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid` and `add_zero` (examples: repository-workflow) -/
 @[reflection] theorem textbook_carry_release_converse (version carried : Nat) : (version + 1 + carried = version + 1) → (carried = 0) :=
   fun hc => add_left_cancel (hc.trans (add_zero (version + 1)).symm)
+/-- bitwise exclusive-or is an algebraic involution on natural numbers and 128-bit theorem structural digests: folding with any NIST or CERN witness key k and folding again returns a ((a ^^^ k) ^^^ k = a). From Mathlib/Core `Nat.xor_assoc`, `Nat.xor_self` and `Nat.xor_zero` (examples: seal-nist, seal-nist-reverse-cern) -/
+theorem textbook_xor_involution (a k : Nat) : (a ^^^ k) ^^^ k = a := by
+  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
+example := @textbook_xor_involution
+/-- textbook_xor_involution reflected by its shape (examples: seal-nist, seal-nist-reverse-cern) -/
+@[reflection] theorem textbook_xor_involution_reflected (a k : Nat) (σ : Nat) : σ - (a) = σ - ((a ^^^ k) ^^^ k) := congrArg (σ - ·) (Eq.symm (textbook_xor_involution a k))
+/-- any algebraic witnessing involution σ : α → α (σ(σ(x)) = x) is bijective, so NIST and CERN open-data probes preserve every theorem without loss. From Mathlib's `Function.Involutive.bijective` (examples: seal-nist, seal-nist-reverse-cern) -/
+theorem textbook_involution_bijective {α : Type*} (σ : α → α) (h : Function.Involutive σ) : Function.Bijective σ :=
+  h.bijective
+example := @textbook_involution_bijective
+/-- every CERN aggregation bucket count or NIST RMM aspect slice is bounded above by the total corpus count (`bucket + other = total → bucket ≤ total`). From Core/Std `Nat.le_add_right` (examples: attest-nist-opendata, attest-cern-opendata) -/
+theorem textbook_opendata_aspect_bounded (bucket other total : Nat) (h : bucket + other = total) :
+    bucket ≤ total := by
+  rw [← h]
+  exact Nat.le_add_right bucket other
+example := @textbook_opendata_aspect_bounded
+/-- textbook_opendata_aspect_bounded reflected by its shape (examples: attest-nist-opendata, attest-cern-opendata) -/
+@[reflection] theorem textbook_opendata_aspect_bounded_reflected (bucket other total : Nat) (h : bucket + other = total) (σ : Nat) : σ - (total) ≤ σ - (bucket) := Nat.sub_le_sub_left (textbook_opendata_aspect_bounded bucket other total h) σ
+/-- the contrapositive of textbook_opendata_aspect_bounded (examples: attest-nist-opendata, attest-cern-opendata) -/
+@[reflection] theorem textbook_opendata_aspect_bounded_contrapositive (bucket other total : Nat) : ¬ (bucket ≤ total) → ¬ ((bucket + other = total)) := fun hc hh => hc (textbook_opendata_aspect_bounded bucket other total hh)
 /-- every page asked is read or named unread: when the two number the pages asked, neither is more than the pages asked. From Core/Std `Nat.le_add_right` and `Nat.le_add_left` (examples: discover-pages-request, discover-pages-read, discover-pages-quotes) -/
 theorem textbook_pages_read_or_unread (read unread asked : Nat) (h : read + unread = asked) :
     read ≤ asked ∧ unread ≤ asked := by
@@ -2504,3 +2524,4 @@ example : (8 : Nat) ∈ [1, 8].filter (fun k => k == 8) := by decide
 theorem textbook_lead_action_status {α β : Type*} (member : α → β) (status : β → α) (h : Function.LeftInverse status member) :
     Function.Injective member := h.injective
 example := @textbook_lead_action_status
+
