@@ -75,7 +75,7 @@ import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, e
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
 import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorCost, shorFactors, shorVariants, circuitQasm, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
-import { LEADS, leadCounts, combineLeads, listRunnableLeads, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
+import { LEADS, leadCounts, combineLeads, listRunnableLeads, listLeadActions, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
 import { getBreakEven, codePoint, repetitionCycle, channel as qecChannel, textbookLogicalError, type ErrorChannel, type LogicalState, type RepetitionCode } from '../../../../../../../../4/5/c/9/9/3/0/e/index.ts'
 import { BOHR_ANGSTROM, STO3G_H, TUTORIAL_ENERGIES, ansatzCircuit, energyAt, hydrogen, hydrogenHamiltonian, jordanWigner, tutorialChecks, vqeSweep, type Ladder } from '../../../../../../../../f/1/5/e/c/2/5/4/index.ts'
@@ -617,6 +617,82 @@ const fromQuil = (text: string): ComputerRead => {
     under(e, from, before, when)
   }
   return bits.settle({ operations: e.operations, phase: e.phase })
+}
+// Kickmix circuit text (.kmx) as kickmix's own documents state it (quantumlib/Qualtran, docs/kickmix/kickmix_format.md and kickmix_instructions.md,
+// read on 2026-12-08): a line is blank or one instruction, a comment runs from # to the line's end, and an instruction is an upper-case name, its
+// targets, an optional condition `if b<n>` and, for REGISTER and INFO_TAG, quoted text. Each name takes the targets its heading states: its
+// qubits, then a bit, then an exponent in decimal, checked as text and never read as a float. Two refusals are the ones kickmix's own reader
+// adds (kickmix/src/kickmix/circuit, read the same day): an instruction naming one qubit twice and a register name given twice; a refusal says
+// why in that reader's word where it has one. The counts by name add up to the instructions read (KickmixBridge.counts_sum). No state is
+// built and no cost is stated: the format document says no instruction creates a superposition, and its circuits name thousands of qubits.
+const KICKMIX: Readonly<Record<string, { qubits?: number; bit?: true; exponent?: true; condition?: 'must' | 'never' }>> = {
+  X: { qubits: 1 }, CX: { qubits: 2 }, CCX: { qubits: 3 }, Z: { qubits: 1 }, CZ: { qubits: 2 }, CCZ: { qubits: 3 }, Z_POW: { qubits: 1, exponent: true }, NEG: {},
+  SWAP: { qubits: 2 }, CSWAP: { qubits: 3 }, R: { qubits: 1 }, HMR: { qubits: 1, bit: true }, BIT_INVERT: { bit: true }, BIT_STORE0: { bit: true }, BIT_STORE1: { bit: true },
+  PUSH_CONDITION: { condition: 'must' }, POP_CONDITION: { condition: 'never' }, REGISTER: { condition: 'never' }, APPEND_TO_REGISTER: { condition: 'never' }, DEBUG_PRINT: {}, INFO_TAG: { condition: 'never' },
+}
+const KICKMIX_ESCAPES: Readonly<Record<string, string>> = { B: '\\', Q: '"', P: '#', n: '\n', r: '\r' }
+const fromKickmix = (text: string) => {
+  const counts = new Map<string, number>(), qubits = new Set<number>(), bits = new Set<number>(), registers = new Map<number, { name: string | null; qubits: number; bits: number }>()
+  const lines = text === '' ? [] : text.replace(/(\r\n|\r|\n)$/, '').split(/\r\n|\r|\n/)
+  let conditioned = 0
+  lines.forEach((raw, at) => {
+    const refuse = (why: string): never => { throw new ParamError(`kickmix line ${at + 1} is refused (${why}): ${raw}`) }
+    const hash = raw.indexOf('#'), body = hash < 0 ? raw : raw.slice(0, hash)
+    if (/[^\x00-\x7f]/.test(body)) refuse('not_ascii')
+    const quote = body.indexOf('"'), close = quote < 0 ? -1 : body.indexOf('"', quote + 1)
+    if (quote >= 0 && close < 0) refuse('expected_quoted_string')
+    const quoted = quote < 0 ? undefined : body.slice(quote + 1, close)
+    if (quoted !== undefined && /\\(?![BQPnr])/.test(quoted)) refuse('unknown_escape')
+    // the words are read with the quoted text taken out, so a condition written after it is still seen as one
+    const [name, ...words] = (quote < 0 ? body : `${body.slice(0, quote)} ${body.slice(close + 1)}`).split(/[ \t]+/).filter(Boolean)
+    if (name === undefined) return quoted === undefined ? undefined : refuse('unknown_operation')
+    const spec = Object.hasOwn(KICKMIX, name) ? KICKMIX[name]! : refuse('unknown_operation')
+    const id = (word: string | undefined, kinds: string, why: string): number => {
+      const digits = word !== undefined && kinds.includes(word[0] ?? ' ') && /^\d+$/.test(word.slice(1)) ? Number(word.slice(1)) : refuse(why)
+      return Number.isSafeInteger(digits) ? digits : refuse('number_too_large')
+    }
+    const named = (word: string | undefined, kinds: string, why: string) => { const n = id(word, kinds, why); (word![0] === 'q' ? qubits : bits).add(n); return n }
+    const register = (word: string | undefined) => { const n = id(word, 'r', 'expected_a_register_id'); if (!registers.has(n)) registers.set(n, { name: null, qubits: 0, bits: 0 }); return registers.get(n)! }
+    const conditional = words.at(-2) === 'if'
+    if (conditional) named(words.at(-1), 'b', 'expected_a_bit_id')
+    const targets = conditional ? words.slice(0, -2) : words
+    if (!conditional && spec.condition === 'must') refuse('missing_condition')
+    if (conditional && spec.condition === 'never') refuse('unexpected_condition')
+    if (quoted !== undefined && name !== 'REGISTER' && name !== 'INFO_TAG') refuse('unexpected_term')
+    let taken = 0
+    if (name === 'REGISTER') {
+      const declared = register(targets[taken++])
+      if (quoted) {
+        const given = quoted.replace(/\\([BQPnr])/g, (_, c: string) => KICKMIX_ESCAPES[c]!)
+        if ([...registers.values()].some((other) => other !== declared && other.name === given)) refuse('duplicate_register_name')
+        declared.name = given
+      }
+    } else if (name === 'APPEND_TO_REGISTER') {
+      const member = targets[taken++]
+      named(member, 'qb', 'expected_a_bit_or_qubit_id')
+      const to = register(targets[taken++])
+      if (member![0] === 'q') to.qubits++; else to.bits++
+    } else if (name === 'DEBUG_PRINT') {
+      for (; taken < targets.length; taken++) if (targets[taken]![0] === 'r') id(targets[taken], 'r', 'expected_a_bit_or_qubit_or_reg_id'); else named(targets[taken], 'qb', 'expected_a_bit_or_qubit_or_reg_id')
+    } else if (name === 'INFO_TAG') {
+      if (quoted === undefined) refuse('expected_quoted_string')
+    } else {
+      const acted = Array.from({ length: spec.qubits ?? 0 }, () => named(targets[taken++], 'q', 'expected_a_qubit_id'))
+      if (new Set(acted).size < acted.length) refuse('qubit_collision')
+      if (spec.bit) named(targets[taken++], 'b', 'expected_a_bit_id')
+      if (spec.exponent && !/^[-+]?\d+\.\d+$/.test(targets[taken++] ?? '')) refuse('expected_an_exponent')
+    }
+    if (taken < targets.length) refuse('unexpected_term')
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+    if (conditional) conditioned++
+  })
+  const largest = (ids: Iterable<number>) => { let most: number | null = null; for (const n of ids) if (most === null || n > most) most = n; return most }
+  return {
+    format: 'kickmix' as const, lines: lines.length, instructions: [...counts.values()].reduce((a, b) => a + b, 0),
+    counts: Object.fromEntries(Object.keys(KICKMIX).filter((name) => counts.has(name)).map((name) => [name, counts.get(name)!])), conditioned,
+    qubits: qubits.size, bits: bits.size, largestQubit: largest(qubits), largestBit: largest(bits), largestRegister: largest(registers.keys()),
+    registers: [...registers].sort(([a], [b]) => a - b).map(([n, r]) => ({ id: n, ...r })),
+  }
 }
 
 const fromCirq = (given: unknown): { operations: OperationJson[]; measure?: MeasureJson; phase: number; recorded?: Recorded } => {
@@ -2060,6 +2136,7 @@ const OWN: Tool[] = [
         stim: { type: 'string', description: PROSE.quantumProcessingMcp_stimText },
         qsim: { type: 'string', description: PROSE.quantumProcessingMcp_qsimText },
         qasm: { type: 'string', description: PROSE.quantumProcessingMcp_qasmText },
+        kickmix: { type: 'string', description: PROSE.quantumProcessingMcp_kickmixText },
         insert: INSERT_SCHEMA,
         device: { enum: Object.keys(DEVICES), description: PROSE.quantumProcessingMcp_description100 },
         measure: MEASURE_SCHEMA,
@@ -2073,6 +2150,7 @@ const OWN: Tool[] = [
     },
     run: (args) => {
       if (isObj(args.engine)) return engineCall(args.engine as Record<string, unknown>)
+      if (typeof args.kickmix === 'string') return fromKickmix(args.kickmix)
       const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
       if (!cirq && !stim && !Array.isArray(args.operations)) return unlimited() as never
       return runRead(cirq ?? (stim ? { operations: stim.operations, measure: stim.measure, recorded: stim.recorded, phase: 0 } : null), args)
@@ -2621,13 +2699,14 @@ const OWN: Tool[] = [
   tool({
     name: 'leads',
     description: PROSE.quantumProcessingMcp_description166,
-    inputSchema: { type: 'object', properties: { develop: { description: PROSE.quantumProcessingMcp_description433 }, runnable: { type: 'object', description: PROSE.quantumProcessingMcp_description167 }, records: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description168 }, lead: { type: 'object', description: PROSE.quantumProcessingMcp_description169 }, sitemap: { type: 'object', description: PROSE.quantumProcessingMcp_description170 }, ideas: { description: PROSE.quantumProcessingMcp_description171 }, client: { type: 'object', description: PROSE.quantumProcessingMcp_description172 }, consistent: { description: PROSE.quantumProcessingMcp_description173 }, collide: { type: 'boolean', description: PROSE.quantumProcessingMcp_description174 }, sources: { type: 'object', description: PROSE.quantumProcessingMcp_description175 }, session: { type: 'object', description: PROSE.quantumProcessingMcp_description177 }, combinations: { type: 'object', description: PROSE.quantumProcessingMcp_description178 }, byTheorem: { type: 'boolean', description: PROSE.quantumProcessingMcp_description179 }, domains: { description: PROSE.quantumProcessingMcp_description180 }, status: { enum: ['served', 'partial', 'blocked', 'out_of_scope', 'open'] }, ids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description181 }, tool: { type: 'string', description: PROSE.quantumProcessingContract_tool }, limit: { type: 'integer', minimum: 1, maximum: 500, description: PROSE.quantumProcessingContract_limit }, offset: { type: 'integer', minimum: 0, description: PROSE.quantumProcessingContract_offset }, summary: { type: 'boolean', description: PROSE.quantumProcessingContract_summary } } },
+    inputSchema: { type: 'object', properties: { develop: { description: PROSE.quantumProcessingMcp_description433 }, runnable: { type: 'object', description: PROSE.quantumProcessingMcp_description167 }, actions: { type: 'object', description: PROSE.quantumProcessingMcp_descriptionActions }, records: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description168 }, lead: { type: 'object', description: PROSE.quantumProcessingMcp_description169 }, sitemap: { type: 'object', description: PROSE.quantumProcessingMcp_description170 }, ideas: { description: PROSE.quantumProcessingMcp_description171 }, client: { type: 'object', description: PROSE.quantumProcessingMcp_description172 }, consistent: { description: PROSE.quantumProcessingMcp_description173 }, collide: { type: 'boolean', description: PROSE.quantumProcessingMcp_description174 }, sources: { type: 'object', description: PROSE.quantumProcessingMcp_description175 }, session: { type: 'object', description: PROSE.quantumProcessingMcp_description177 }, combinations: { type: 'object', description: PROSE.quantumProcessingMcp_description178 }, byTheorem: { type: 'boolean', description: PROSE.quantumProcessingMcp_description179 }, domains: { description: PROSE.quantumProcessingMcp_description180 }, status: { enum: ['served', 'partial', 'blocked', 'out_of_scope', 'open'] }, ids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description181 }, tool: { type: 'string', description: PROSE.quantumProcessingContract_tool }, limit: { type: 'integer', minimum: 1, maximum: 500, description: PROSE.quantumProcessingContract_limit }, offset: { type: 'integer', minimum: 0, description: PROSE.quantumProcessingContract_offset }, summary: { type: 'boolean', description: PROSE.quantumProcessingContract_summary } } },
     run: (args, ctx) => {
       const LEADS = ctx.leads
       // the door every lead's run names: the statement developed through the ISO 9001 process
       if (args.develop !== undefined) return { ...developViaHooks(typeof args.develop === 'string' ? { formula: args.develop } : isObj(args.develop) ? args.develop as Parameters<typeof developViaHooks>[0] : {}), leads: [], counts: leadCounts([]), total: 0 } as never
       if (args.ideas !== undefined) { const given = args.ideas === true ? true : args.ideas; const walking = isObj(given) && 'next' in given; const raw = walking ? ((given as { next: unknown }).next === true ? true : (given as { next: unknown }).next) : given; const askedAll = given === true || (walking && (given as { next: unknown }).next === true); const found = askedAll ? ideaFilesFromLeads(LEADS) : []; const gaps = raw === 'quantum-leads' ? { files: placeInIdea(raw, LEADS) } : null; const input = gaps ?? (found.length === 0 ? raw : { files: [...placeInIdea(raw), ...found] }); const developed = walking ? nextIdeas(input, developViaHooks) : developIdeas(input, developViaHooks); const wave = processPhysics(followWave(developed.leads)); return { ...developed, wave } as never }
       if (isObj(args.client)) { const c = args.client as { namespace?: string; ideas?: { statement: string }[] }; const owner = String(c.namespace ?? ''); if (!/^[a-z][a-z0-9-]{1,62}$/.test(owner)) throw new Error(PROSE.quantumProcessingMcp_s182); const rows = (c.ideas ?? []).map((i) => { const a = chat(String(i.statement ?? ''), { run: false }) as { by?: string; call?: { name: string; arguments: Record<string, unknown> }; routed?: string[] }; return { owner, id: uuid(JSON.stringify({ owner, statement: i.statement })), statement: i.statement, status: a.call ? (a.by === PROSE.quantumProcessingMcp_s183 ? 'served' : 'routed') : 'open', by: a.by ?? null, call: a.call ?? null, theorems: a.routed ?? [] } }); const counts = rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.status]: (acc[r.status] ?? 0) + 1 }), {}); return { owner, leads: rows.map((r) => ({ id: r.id, status: r.status, statement: r.statement })), rows, counts, total: rows.length, mixed: false, cost: PROSE.quantumProcessingMcp_cost184, says: owner + ': ' + rows.length + ' idea(s), ' + (Object.entries(counts).map(([k, v]) => v + ' ' + k).join(', ') || 'none') + PROSE.quantumProcessingMcp_s185 } as never }
+      if (isObj(args.actions)) { const a = args.actions as { leads?: Lead[]; ids?: unknown[] }; const pool = Array.isArray(a.leads) ? a.leads : LEADS, asked = Array.isArray(a.ids) ? new Set(a.ids.map(String)) : null; const framed = listLeadActions(pool, QPU_MCP); const byStatus = framed.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.member]: (acc[r.member] ?? 0) + 1 }), {}); const shown = asked ? framed.filter((r) => asked.has(r.lead)) : Array.isArray(a.leads) ? framed : []; return { phase: 'actions' as const, actions: shown.map(({ lead, run, action }) => ({ lead, run, action })), byStatus, framed: framed.length, theorem: 'textbook_lead_action_status' as const, leads: [], counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_saysActions, framed.length, shown.length) } as never }
       if (isObj(args.runnable)) { const r = args.runnable as { leads?: Lead[] }; const pool = Array.isArray(r.leads) ? r.leads : [...LEADS, ...searchLeads()], runs = listRunnableLeads(pool); const followed = runs.flatMap((run) => { const lead = pool.find((row) => row.id === run.lead); return lead ? [{ id: lead.id, statement: lead.statement }] : [] }); return { phase: 'runnable' as const, runs, wave: processPhysics(followWave(followed)), leads: pool, counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_says186, runs.length) } as never }
       if (args.domains !== undefined) { const page = isObj(args.domains) && isObj((args.domains as { page?: unknown }).page) ? (args.domains as { page: { meta?: { count?: number }; results?: readonly { id?: string; display_name?: string; fields?: readonly { id?: string; display_name?: string }[] }[] } }).page : undefined; const cover = scientificDomains(page); const status = cover.whole ? 'served' as const : 'open' as const; return { ...cover, leads: [{ id: 'scientific-domains', status, tool: 'leads', statement: cover.says }], counts: leadCounts([{ status } as Lead]), total: 1 } as never }
       if (isObj(args.sitemap)) { const s = sitemapLeads(((args.sitemap as { urls?: unknown }).urls ?? []) as { loc: string; lastmod?: string }[]); return { ...s, counts: leadCounts(s.leads), total: s.leads.length } }
@@ -3380,10 +3459,8 @@ const textbook = defineTool('tree', {
     if (typeof args.reuse === 'string') {
       const e = EXAMPLES.find((x) => x.id === args.reuse)
       if (!e) throw new Error(`no example ${args.reuse}; the textbook has ${EXAMPLES.map((x) => x.id).join(', ')}`)
-      const r = call(e.tool, e.arguments)
-      if (r.error) throw new Error(r.error.message)
-      const why = e.expect(r.result!.structuredContent)
-      return { reused: e.id, tool: e.tool, toolbox: box.get(e.tool) ?? 'none', theorem: e.theorem ?? null, shows: e.shows, asDocumented: why === null, why, result: r.result!.structuredContent }
+      // a verdict in every case: a door that fails or a check that throws is why the example is not as documented
+      return { reused: e.id, tool: e.tool, toolbox: box.get(e.tool) ?? 'none', theorem: e.theorem ?? null, shows: e.shows, ...replayExample(e) }
     }
     // the wave over the textbook: every example's statement emits its verification requests through the match tool (the leads it
     // names and their facts), deduplicated by url; results fetched by any client device are joined back by url, so the wave the
@@ -3677,6 +3754,13 @@ const chatCoverage = (chatArg: unknown) => {
   return chatShare(keys)
 }
 // the tools/call envelope, written once
+/** One worked example replayed against its own check: a verdict in every case. A door that fails and a check that throws are the reason the
+ *  example is not as documented, never an error of the replay, so any agent that asks textbook { reuse } is answered. */
+export const replayExample = (e: { tool: string; arguments: unknown; expect: (s: any) => string | null }, run: (tool: string, args: unknown) => { result?: { structuredContent?: unknown }; error?: { message: string } } = (tool, args) => call(tool, args)) => {
+  let result: unknown = null, why: string | null
+  try { const r = run(e.tool, e.arguments); if (r.error) why = r.error.message; else { result = r.result?.structuredContent ?? null; why = e.expect(result) } } catch (err) { why = err instanceof Error ? err.message : String(err) }
+  return { asDocumented: why === null, why, result }
+}
 export const call = (name: string, args: unknown) => handle(callEnvelope(name, args)) as { result?: { structuredContent?: any }; error?: { message: string } }
 bindGoogleCall(call) // the google toolbox reaches the handler through this binding, never by import
 // the theorems that count what the tools compute read it from here

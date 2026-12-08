@@ -13,9 +13,25 @@ export type LeadStatus = 'served' | 'partial' | 'blocked' | 'out_of_scope' | 'op
 
 export type Lead = { id: string; source: string; statement: string; status: LeadStatus; tool?: string; reason?: string; lastmod?: string; /** the door that serves it, run as the Payload job qpu-lead-run */ run?: { tool: string; arguments?: Record<string, unknown> } }
 
-/** The leads that run themselves: open, partial or blocked, and naming the door that serves them; each run by next as a Payload job. A lead
- *  naming gh is not a door: the github workflow runs it (ghOperations). */
-export const listRunnableLeads = (leads: readonly Lead[]) => leads.filter((l) => l.run?.tool && l.run.tool !== 'gh' && l.status !== 'served' && l.status !== 'out_of_scope').map((l) => ({ lead: l.id, tool: l.run!.tool, arguments: l.run!.arguments ?? {} }))
+/** The door a lead names, by one rule for every lead: its own run when it carries one, else the develop door (leads { develop }) with its
+ *  statement as the formula, the door that serves it as the product and its id as the variant. */
+const leadRun = (l: Pick<Lead, 'id' | 'statement' | 'tool' | 'run'>): { tool: string; arguments: Record<string, unknown> } => (l.run?.tool ? { tool: l.run.tool, arguments: l.run.arguments ?? {} } : { tool: 'leads', arguments: { develop: { formula: l.statement, product: l.tool ?? 'leads', variant: l.id } } })
+
+/** The leads that run themselves: open, partial or blocked, each by the door the one rule gives it (leadRun), so a lead naming no door of
+ *  its own is developed; each run by next as a Payload job. A lead naming gh is not a door: the github workflow runs it (ghOperations). */
+export const listRunnableLeads = (leads: readonly Lead[]) => leads.filter((l) => l.run?.tool !== 'gh' && l.status !== 'served' && l.status !== 'out_of_scope').map((l) => ({ lead: l.id, ...leadRun(l) }))
+
+/** The ActionStatusType member a lead's status reads as. schema.org/ActionStatusType names four members; out of scope reads as none, and
+ *  no two statuses read as the same member (textbook_lead_action_status). */
+const LEAD_ACTION_STATUS: Readonly<Partial<Record<LeadStatus, string>>> = { open: 'PotentialActionStatus', partial: 'ActiveActionStatus', served: 'CompletedActionStatus', blocked: 'FailedActionStatus' }
+/** Every lead in one schema: the lead, the run the one rule gives it, and the two framed as a schema.org Action in the terms schema.org/Action
+ *  and schema.org/EntryPoint state — actionStatus, the door as instrument, the endpoint that takes the call as target, and a blocked lead's
+ *  reason as error. */
+export const listLeadActions = (leads: readonly Lead[], endpoint: string) => leads.map((l) => {
+  const run = leadRun(l), member = LEAD_ACTION_STATUS[l.status]
+  const action = { '@context': 'https://schema.org' as const, '@type': 'Action' as const, '@id': `urn:uuid:${uuid(l.id)}`, identifier: l.id, description: l.statement, ...(member ? { actionStatus: `https://schema.org/${member}` } : {}), instrument: { '@type': 'Thing' as const, name: run.tool }, target: { '@type': 'EntryPoint' as const, urlTemplate: endpoint, httpMethod: 'POST' as const, contentType: 'application/json' as const, encodingType: 'application/json' as const }, ...(l.status === 'blocked' && l.reason ? { error: { '@type': 'Thing' as const, description: l.reason } } : {}) }
+  return { lead: l.id, member: member ?? 'none', run, action }
+})
 
 // A cleanup lead names what was removed (paths or branches), settled by measuring its absence; this parse is shared by purify and readiness.
 export const listCleanupSubjects = (l: Lead): { kind: 'branches' | 'paths'; names: string[] } | null => {

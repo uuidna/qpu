@@ -6,7 +6,7 @@ import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { getInteger, writeInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { defineTool, isObj, type Toolbox, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
-import { createDiscoveryRequests, leadDecode, listFollowUps, getDiscovery, getDiscoveryPage, textbookUpgrade, DEFAULT_MCP_HOSTS, UNIT_MCP, QPU_MCP, createRegistryRequests, listRelatedServers, createSearchRequest, listRegistryServers, type Answer, type Discovery } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
+import { createDiscoveryRequests, leadDecode, listFollowUps, getDiscovery, getDiscoveryPage, textbookUpgrade, DEFAULT_MCP_HOSTS, UNIT_MCP, QPU_MCP, createRegistryRequests, listRelatedServers, createSearchRequest, listRegistryServers, createPageRequests, readPages, PAGE_TERMS, type Answer, type Discovery } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { asRequest, createWaveRequests, getWave, getWavePage, toAskAgain, unsealed, verifiedIndex, type WaveResult } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
 import { followWave, processPhysics } from '../../../../../../../../9/0/e/0/c/2/f/4/index.ts'
 import { indexPages, judgeLead, listSources, planBorder, getBorder, getReadinessPage, type BorderAnswer, type UnitAnswers } from '../../../../../../../../d/f/6/c/1/f/7/7/index.ts'
@@ -32,7 +32,7 @@ const listBlockIds = (ctx: Context) => { const found = BLOCK_IDS.get(ctx.example
 const discover = defineTool('flow', {
   name: 'discover',
   description: PROSE.quantumProcessingToolboxesFlow_description2,
-  inputSchema: { type: 'object', properties: { search: { type: 'object', description: '{ query, limit? }: the words a user types, asked of the official MCP registry online (one public GET, the limit within the registry\'s page of one hundred); with answers, the servers found, each installable one naming its install door, extend { install }' }, lead: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description3 }, statement: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description4 }, mcpHosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description5 }, auth: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description6 }, answers: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesFlow_description7 } } },
+  inputSchema: { type: 'object', properties: { search: { type: 'object', description: '{ query, limit? }: the words a user types, asked of the official MCP registry online (one public GET, the limit within the registry\'s page of one hundred); with answers, the servers found, each installable one naming its install door, extend { install }' }, pages: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_descriptionPages }, terms: { type: 'array', items: { type: 'string' }, default: PAGE_TERMS, description: PROSE.quantumProcessingToolboxesFlow_descriptionTerms }, quotes: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingToolboxesFlow_descriptionQuotes }, date: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_descriptionDate }, lead: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description3 }, statement: { type: 'string', description: PROSE.quantumProcessingToolboxesFlow_description4 }, mcpHosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description5 }, auth: { type: 'object', description: PROSE.quantumProcessingToolboxesFlow_description6 }, answers: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesFlow_description7 } } },
   run: (args, ctx) => {
     // a search typed by a user: the registry asked online by those words, then its answer read into servers, each installable one with its install door
     if (isObj(args.search)) {
@@ -41,6 +41,16 @@ const discover = defineTool('flow', {
       if (!Array.isArray(args.answers)) return { phase: 'search' as const, query: request.query, limit: request.limit, requests: 1, requestList: [request], theorem: 'textbook_mcp_search_limit', note: PROSE.quantumProcessingToolboxesFlow_note8 }
       const read = listRegistryServers(args.answers as { status: number; text: string }[])
       return { phase: 'servers' as const, query: request.query, limit: request.limit, ...read, servers: read.servers.length, serverList: read.servers, theorem: 'textbook_mcp_search_limit', says: proseFill(PROSE.quantumProcessingToolboxesFlow_says9, read.servers.length, request.query, read.installable) }
+    }
+    // pages read as leads: each address asked once by the client, then each answer read into one lead, the page's own sentences or why it was not read
+    if (Array.isArray(args.pages)) {
+      const pages = args.pages.map(String), requests = createPageRequests(pages)
+      if (!Array.isArray(args.answers)) return { phase: 'pages' as const, requests: requests.length, requestList: requests, theorem: 'textbook_pages_read_or_unread', note: PROSE.quantumProcessingToolboxesFlow_notePages }
+      const terms = Array.isArray(args.terms) && args.terms.length ? args.terms.map(String) : PAGE_TERMS
+      const read = readPages(pages, args.answers as { id?: string; url?: string; status?: number; text?: string; location?: string }[], terms, typeof args.date === 'string' ? args.date : stamp().slice(0, 10), typeof args.quotes === 'number' && args.quotes >= 1 ? Math.floor(args.quotes) : undefined)
+      const held = new Map(ctx.leads.map((l) => [l.id, l]))
+      const add = read.leads.filter((l) => !held.has(l.id)), changed = read.leads.filter((l) => held.has(l.id) && held.get(l.id)!.statement !== l.statement), same = read.leads.filter((l) => held.has(l.id) && held.get(l.id)!.statement === l.statement)
+      return { phase: 'read' as const, ...read, add: add.map((l) => l.id), changed: changed.map((l) => l.id), same: same.map((l) => l.id), ...(add.length ? { record: { tool: 'textbook', arguments: { scripts: { leadsIndex: { add } } } } } : {}), theorem: 'textbook_pages_read_or_unread', says: proseFill(PROSE.quantumProcessingToolboxesFlow_saysPages, read.pages, read.read, read.unread, add.length, changed.length) }
     }
     // leads first: a lead's words asked of the public MCP registry before any guess; with the registry's answers, the servers related to it and the request that extends each through this catalogue
     if (typeof args.lead === 'string') {

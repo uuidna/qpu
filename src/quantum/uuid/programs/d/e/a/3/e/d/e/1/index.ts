@@ -49,3 +49,5 @@ export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","dualit
 export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
 export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
+/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = { "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }

@@ -109,6 +109,8 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const SDK_COLLECTIONS = {strings sdkCollections} as const"
     , "/** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */"
     , s!"export const WORKER_ROUTES = {strings workerRoutes} as const"
+    , "/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */"
+    , s!"export const SECURITY_HEADERS: Readonly<Record<string, string>> = \{ {", ".intercalate (securityHeaders.map fun (name, value) => s!"{(Json.str name).compress}: {(Json.str value).compress}")} }"
     , "" ]
   IO.FS.createDirAll (".lake" / "build")
   IO.FS.writeFile (".lake" / "build" / "wrangler.jsonc") wranglerText
