@@ -258,6 +258,26 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def workerRoutes : List String := ["/", "/mcp", "/api/*"]
 
+-- The headers every answer of the Worker and every static asset leaves with, each as its own specification names it:
+-- Content-Security-Policy (W3C CSP Level 3), X-Content-Type-Options (WHATWG Fetch), X-Frame-Options (RFC 7034),
+-- Referrer-Policy (W3C Referrer Policy), Permissions-Policy (W3C Permissions Policy). Strict-Transport-Security
+-- (RFC 6797) is not in the list: it is enabled on the zone, the tenant's act (quantumProcessingAudit_s27).
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def securityHeaders : List (String × String) :=
+  [ ("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'")
+  , ("X-Content-Type-Options", "nosniff")
+  , ("X-Frame-Options", "SAMEORIGIN")
+  , ("Referrer-Policy", "strict-origin-when-cross-origin")
+  , ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()") ]
+
 -- Every Payload CMS v3 UI possibility surfaced by the Post-Quantum Payload Studio.
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
