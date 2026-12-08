@@ -18,6 +18,8 @@ Read together, as this document takes them: every document a grant asks for is a
 |---|---|---|
 | competitions | table `COMPETITIONS`, door `compete` | 40 rows (5 open, 12 rolling, 12 closed, 11 unknown); 107 `requires` entries, each `{ rule, needs, act }` |
 | the Kaggle competition of Google Quantum AI | 8 lead rows, `kaggle-google-quantum-ai-*` | read rendered in a browser, not sealed; not a `COMPETITIONS` row yet; entry deadline 2027-01-13 |
+| a Google Quantum AI challenge module | `programs/gqai`, table `GQAI_CHALLENGES`, in the tree since pull request 108 | names three benchmarks of the same competition, each `unverified`; it differs from the competition's pages as read, and names no source (lead `gqai-challenge-matrix-differs-from-the-kaggle-page`). Found after this document was first written |
+| the kickmix format | `quantumlib/Qualtran`, `docs/kickmix` | three documents read through the runner and sealed (lead `kickmix-format-read-in-the-qualtran-documents`); no qpu door reads kickmix text |
 | schema.org JSON-LD | door `jsonld` | answers a block, a page or an offer; nothing for a grant |
 | the ISO gate | rule `iso`, rule `gated`, tables `ISO_OWED`, `ISO_OPEN_DEFINITIONS` | 30 gates, each decided by a kernel theorem and auditing a registered standard; 5 standards owed |
 | novelties | `NOVELTIES`, theorem `textbook_novelty_claimed`, `lean/dossiers` | one novelty, with its prior-art dossier |
@@ -139,9 +141,9 @@ A `Claim` record is computed for a grant only from a row of `NOVELTIES` that car
 
 ## Order of work, and what it waits on
 
-1. The Kaggle competition becomes a `COMPETITIONS` row with its `requires`, from the leads. Its text was read in a browser and is not sealed; the row says so.
+1. The Kaggle competition becomes a `COMPETITIONS` row with its `requires`, from the leads. Its text was read in a browser and is not sealed; the row says so. `GQAI_CHALLENGES` states the same competition differently; whether its rows are rewritten from the pages is the owner's decision and is not part of this step.
 2. qpu: the paperwork phase of `compete`, the kernel theorem, the rule `papered`. No Payload needed.
-3. `uuidna/uuidna`, `web/`: the collection, its access and hooks, the seed wave. Coordinated by a GitHub issue, opened by a lead with its `run`, which needs pull request 185 on main.
+3. `uuidna/uuidna`, `web/`: the collection, its access and hooks, the seed wave. Coordinated by a GitHub issue, opened by a lead with its `run`. Pull request 185, which lets a lead keep its `run`, landed on main on 2026-12-08; this branch has not merged main since.
 4. qpu: the Payload host named, the read-back door, the gate *current*, the answer *enterable*.
 
 Steps 1 and 2 give a working, gated result on their own. Steps 3 and 4 add Payload.
