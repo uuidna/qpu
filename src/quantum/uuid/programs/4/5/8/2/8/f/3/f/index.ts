@@ -8,7 +8,7 @@ import { hmacSha256, utf8, hex, sameHex, sha256 } from '../../../../../../../../
 import { digitalRoot, trinityFor } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { uuid, canonicalText, aspects, compositions, composition, seal, verify, channel, uuidFromParts } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { createVerifyRequests } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
+import { createVerifyRequests, readAnswer } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { diffMembers, listRemedies, GENERATOR_REMEDIES } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -537,8 +537,7 @@ const authorClaim = (idea: unknown) => {
   const verify = own ? createVerifyRequests({ kind: 'doi', value: doi }) : []
   const answers = isObj(idea) && isObj(idea.answers) ? idea.answers : {}
   const text = answerText(answers)
-  const holds = (check: string, body: string) => (check.includes(LICENSE.author) ? body.includes(LICENSE.author) && body.includes(LICENSE.orcid) : body.length > 0)
-  const verified = own && verify.length > 0 && verify.every((request) => holds(request.check, text(request.url)))
+  const verified = own && verify.length > 0 && verify.every((request) => readAnswer(request, text(request.url)).holds)
   return { user: 'author' as const, doi: doi || null, own, verified, verify }
 }
 /** Idea royalty via linked UUIDs to the contributor. */

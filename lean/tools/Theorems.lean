@@ -2,6 +2,7 @@ import Lean
 import Qpu
 import Tex
 import AuthorClaims
+import GateBaseline
 
 /-! # Theorems
 
@@ -42,6 +43,9 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
   let mut rows : Array String := #[]
   let mut novelties : Array Json := #[]
   let mut sorried := 0
+  -- the theorems whose meaning does not reach the libraries, as the meaning gate names them; every other theorem's proof reaches a Mathlib
+  -- theorem or a named theorem of Lean core, Batteries or Std, or is a novelty the gate admits
+  let unbound : Std.HashSet String := meaningBaseline.foldl (fun s v => if v.startsWith "theorem " then s.insert ((v.drop 8).takeWhile (· != ':')).toString else s) {}
   let mut typeset : Std.HashMap String String := {}
   let mut hashed : Std.HashMap String Expr := {}
   for (name, module) in declared do
@@ -71,7 +75,7 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
     let deps := depSet.toArray.qsort (· < ·)
     let doc := ((← findDocString? env name).getD "").trimAscii.toString
     let fields : List (String × Json) :=
-      [("key", .str name.toString), ("module", .str module.toString), ("hex", .str hex), ("statement", .str statement), ("tex", .str tex), ("axioms", .arr (axioms.map fun a => Json.str a.toString)), ("deps", .arr (deps.map Json.str))]
+      [("key", .str name.toString), ("module", .str module.toString), ("hex", .str hex), ("statement", .str statement), ("tex", .str tex), ("axioms", .arr (axioms.map fun a => Json.str a.toString)), ("deps", .arr (deps.map Json.str)), ("bound", .bool (!unbound.contains name.toString))]
       ++ (if doc.isEmpty then [] else [("doc", .str (doc.replace "\n" " "))])
     -- a novelty, a theorem with no Mathlib equivalent, with the doc that cites its prior-art dossier
     if noveltyAttr.hasTag env name then novelties := novelties.push (Json.mkObj [("key", .str name.toString), ("doc", .str doc)])
@@ -91,8 +95,8 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
     , s!"export const GENERATED_LEMMAS = {compilerWritten}"
     , "/** the declared theorems that rest on sorry, as the kernel counts them: the index is written only when there are none */"
     , s!"export const SORRIED = {sorried}"
-    , "/** each theorem the author declared, with its statement, that statement as TeX, the axioms the kernel says it depends on, its kernel entanglement dependencies, and its inline doc when it has one */"
-    , "export const THEOREMS: readonly { key: string; module: string; hex: string; statement: string; tex: string; axioms: readonly string[]; deps: readonly string[]; doc?: string }[] = [" ]
+    , "/** each theorem the author declared, with its statement, that statement as TeX, the axioms the kernel says it depends on, its kernel entanglement dependencies, whether the meaning gate binds it to the libraries (a proof reaching a library theorem, or an admitted novelty), and its inline doc when it has one */"
+    , "export const THEOREMS: readonly { key: string; module: string; hex: string; statement: string; tex: string; axioms: readonly string[]; deps: readonly string[]; bound: boolean; doc?: string }[] = [" ]
     ++ rows.toList ++
     [ "]"
     , "export const THEOREM_KEYS: ReadonlySet<string> = new Set(THEOREMS.map((t) => t.key))"

@@ -6,6 +6,9 @@ import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/in
 import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 
 const unbypassed = WORKFLOW_RULES.find((r) => r.rule === 'unbypassed')!
 const judge = (command?: string) => unbypassed.decide({ tool: { name: 'Bash', writes: null, ...(command === undefined ? {} : { command }) } })
@@ -150,4 +153,39 @@ test('a receipt\'s signature is verified by the ML-DSA set it names, so an ML-DS
     receiptSigned({ ...r, signature: { algorithm: 'RSA', fips: 204, key: signer, message, value } }, signer),
     receiptSigned({ ...r, signature: { algorithm: 'toString', fips: 204, key: signer, message, value } }, signer),
   ], [true, false, false, false])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every quantumlib example the receipts compare is held byte for byte at its pinned git blob, and states the output it prints. */
+test('every quantumlib example the receipts compare is held byte for byte at its pinned git blob, and states the output it prints', () => {
+  const rows = TABLES.QUANTUMLIB_EXAMPLES as readonly { id: string; path: string; blob: string; commit: string; url: string; published: string }[]
+  assert.ok(rows.length > 0)
+  for (const r of rows) {
+    const bytes = readFileSync(`vectors/quantumlib/cirq/${r.path}`)
+    assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), r.blob, r.id)
+    assert.ok(bytes.toString('utf8').includes(r.published), r.id)
+    assert.equal(r.url, `https://github.com/quantumlib/Cirq/blob/${r.commit}/${r.path}`)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every receipt carries the published quantumlib examples run through the circuit and algorithm doors, each agreeing with the output it prints and sealed by its address. */
+test('every receipt carries the published quantumlib examples run through the circuit and algorithm doors, each agreeing with the output it prints and sealed by its address', () => {
+  const q = receiptVerification((name, args) => call(name, args).result?.structuredContent).quantumlib
+  assert.equal(q.source, 'quantumlib')
+  assert.equal(q.total, (TABLES.QUANTUMLIB_EXAMPLES as readonly unknown[]).length)
+  assert.equal(q.agreed, q.total)
+  assert.deepEqual(q.disagreed, [])
+  assert.ok(q.rows.every((r) => r.agrees && /^[0-9a-f-]{36}$/.test(r.address ?? '') && r.doors.length >= 1), JSON.stringify(q.rows))
+  assert.ok(q.rows.some((r) => r.doors.includes('algorithm')))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a release waits while any published quantumlib example disagrees with the answer the doors give. */
+test('a release waits while any published quantumlib example disagrees with the answer the doors give', () => {
+  const asked = (name: string, args: Record<string, unknown> = {}) => call(name, args).result?.structuredContent
+  const agreeing = releaseConditions({ examples: EXAMPLES, call: asked })
+  assert.deepEqual([agreeing.examples.total > 0, agreeing.examples.agreed === agreeing.examples.total, agreeing.examples.holds], [true, true, true])
+  // a circuit door that flips every measured bit and every amplitude's sign disagrees with every example it answers
+  const flipped = releaseConditions({ examples: EXAMPLES, call: (name, args = {}) => { const s = asked(name, args); return name !== 'circuit' ? s : { ...s, bitstrings: s.bitstrings?.map((b: string) => b.replace(/[01]/g, (c) => (c === '0' ? '1' : '0'))), amplitudes: s.amplitudes?.map((x: { re: number; im: number }) => ({ re: -x.re, im: -x.im })) } } })
+  assert.equal(flipped.examples.holds, false)
+  assert.deepEqual(flipped.examples.disagreed, flipped.examples.rows.map((r) => r.id))
+  assert.equal(flipped.holds, false)
 })

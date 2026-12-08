@@ -18,7 +18,7 @@ Use the flow toolbox in phases. discover: call once for the request list, fetch 
 
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
-| `c0df81c9` | `discover` | Discovery before use. | `search`, `lead`, `statement`, `mcpHosts`, `auth`, `answers` |
+| `c0df81c9` | `discover` | Discovery before use. | `search`, `pages`, `terms`, `quotes`, `date`, `lead`, `statement`, `mcpHosts`, `auth`, `answers` |
 | `8a35ede0` | `wave` | The verification wave. | `results`, `answers`, `refresh`, `contracts`, `leads` |
 | `0b29264e` | `readiness` | The unit judges the tree. | `verification`, `discovery`, `present`, `ledger`, `probeKey`, `border`, `unit` |
 | `0f7e0767` | `imagine` | Imagination leads all leads: every lead (or the subset named) matched with the reflection on — hidden factors, angles, mirror queries, cluster, verification requests — every reflection that finds something a new open lead, every untried enum value of every schema a lead, every application family an adaptor to build. | `leads`, `all`, `next`, `game`, `open`, `statements`, `clay`, `catalog`, `llm` |
