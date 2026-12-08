@@ -19,7 +19,7 @@ Call any tool with the arguments its schema names; every result is a block (widg
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
 | `395f7995` | `processor` | A Google Quantum AI processor as its spec sheet states it: qubits, the grid, the two chips, and the magic-state figures; beside the stated figures, the average connectivity computed from the couplers of the grid (2E/N) and whether error correction runs below threshold (Λ above 1). | `name`, `role` |
-| `4a5824c7` | `circuit` | Compile a circuit from its operations, placed by an insert strategy, and simulate it. | `operations`, `cirq`, `stim`, `qsim`, `qasm`, `insert`, `device`, `measure`, `repetitions`, `noise`, `observables`, `device_noise`, `engine`, `referrer` |
+| `4a5824c7` | `circuit` | Compile a circuit from its operations, placed by an insert strategy, and simulate it. | `operations`, `cirq`, `stim`, `qsim`, `qasm`, `kickmix`, `insert`, `device`, `measure`, `repetitions`, `noise`, `observables`, `device_noise`, `engine`, `referrer` |
 | `4a66c3c4` | `echo` | Quantum Echoes: run the operations forward, perturb once, run them back, and return the probability that every qubit returns to 0. | `forward`, `perturbation`, `referrer` |
 | `0e2e19f8` | `echo_benchmark` | The Quantum Echoes result as Google states it: the processor, its qubits, the speedup, and the molecules. | — |
 | `20dd4b43` | `roadmap` | The Google Quantum AI roadmap: its six milestones, their physical-qubit scale, and which are achieved or in progress. | `milestone` |
