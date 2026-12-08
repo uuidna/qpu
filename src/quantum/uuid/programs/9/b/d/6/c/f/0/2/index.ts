@@ -23,6 +23,7 @@ export const GAPS = [
   {"key":"CirqBridge.s_power","module":"Qpu.Processing.CirqBridge","parts":[{"statement":"Complex.I ^ ↑t = Complex.exp (↑(Real.pi * t / 2) * Complex.I)","undecided":true}]},
   {"key":"CirqBridge.shift_phase","module":"Qpu.Processing.CirqBridge","parts":[{"statement":"Complex.exp (↑(Real.pi * (θ / Real.pi) * s) * Complex.I) = Complex.exp (↑(θ * s) * Complex.I)","undecided":true}]},
   {"key":"Coil.periodic","module":"Qpu.Communication.Coil","parts":[{"own":["Coil.flux","PhysicalConstant.hNum"],"statement":"(Coil.flux M I + k * (PhysicalConstant.hNum * 10 ^ 10)) % (PhysicalConstant.hNum * 10 ^ 10) =   Coil.flux M I % (PhysicalConstant.hNum * 10 ^ 10)"}]},
+  {"key":"Config.deployed_probes_cover","module":"Qpu.General.Config","parts":[{"own":["Config.tenants"],"statement":"(Config.tenants ×ˢ paths).length = Config.tenants.length * paths.length"}]},
   {"key":"Coupler.off","module":"Qpu.Processing.QuantumProcessor.Coupler","parts":[{"library":["Nat.eq_sub_of_add_eq'"],"statement":"g₁ * g₂ - g₁₂ * Δ = 0"}]},
   {"key":"Cryostat.not_cold_at_room","module":"Qpu.Processing.QuantumComputer.Cryostat","parts":[{"own":["Cryostat.coldEnough"],"statement":"¬Cryostat.coldEnough f T 1"}]},
   {"key":"Cryostat.qubit_cold_below","module":"Qpu.Processing.QuantumComputer.Cryostat","parts":[{"own":["Cryostat.coldEnough"],"statement":"Cryostat.coldEnough f T 19"}]},
