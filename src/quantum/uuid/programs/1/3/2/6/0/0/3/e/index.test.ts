@@ -18,6 +18,9 @@ test('the contexts of a commit are a chain of sealed UUIDs, each holding the add
   assert.deepEqual(stageContext('commit', HEAD, BRANCH), c.commit)
   assert.notEqual(pipelineContexts(HEAD, 'main').commit.address, c.commit.address)
   assert.notEqual(pipelineContexts(HEAD.replace('d2', 'e3'), BRANCH).commit.address, c.commit.address)
+  // every exit of the runner is a stage of the same chain: its context holds the one before it, and the next command's holds its
+  const exit = stageContext('typecheck', HEAD, BRANCH, c.ship.address), after = stageContext('tests', HEAD, BRANCH, exit.address)
+  assert.deepEqual([exit.stage, exit.prev, after.prev, after.address === exit.address], ['typecheck', c.ship.address, exit.address, false])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the hook before a push passes a push started by hand, passes the commit's own context and refuses any other. */
