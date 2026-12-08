@@ -15,21 +15,21 @@
     "dev": "wrangler dev --port 3000",
     "deploy": "node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts fakes && lake run site && wrangler deploy",
     "test": "node --test \"src/quantum/**/*_test.ts\" \"src/quantum/**/*.test.ts\"",
+    "test:ldt": "node --test \"src/quantum/**/*.ldt.ts\"",
+    "test:slh": "node --test \"src/quantum/**/*.slh.ts\"",
     "typecheck": "wrangler types && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json"
   },
   "dependencies": {
     "@eslint/js": "9.39.5",
     "@modelcontextprotocol/server": "2.4.0",
-    "@noble/curves": "2.4.0",
-    "@noble/post-quantum": "0.7.1",
     "@x402/core": "2.32.0",
     "@x402/evm": "2.32.0",
-    "agents": "0.34.0",
+    "agents": "0.34.1",
     "eslint": "9.39.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "typescript": "6.0.3",
     "vitepress": "2.0.0-alpha.21",
     "wrangler": "4.116.0"

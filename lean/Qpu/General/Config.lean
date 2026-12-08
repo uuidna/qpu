@@ -50,9 +50,6 @@ def clayFirst : List String := ["clay", "match", "verify"]
 /-- The most theorems one chat share carries. -/
 def chatShare : Nat := 12
 
-/-- The protocol version the connector answers `initialize` with. -/
-def protocolVersion : String := "2025-06-18"
-
 /-- The address of the theorem ledger among the connector's resources. -/
 def leanResource : String := "lean://qpu/theorems"
 
@@ -201,7 +198,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def catalogCollections : List String := ["variantTypes", "variantOptions", "products", "variants"]
 
--- The variant types every theorem product carries: worked examples, cuboctahedron witnesses and kernel theorem entanglements.
+-- The variant types every theorem product carries: worked examples, cuboctahedron witnesses, kernel theorem entanglements, prover dualities and the use cases the standards define (Iso.useCases).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
 
@@ -211,7 +208,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality"]
+def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality", "useCase"]
 
 -- The two Lean prover duality poles carried as product variants on every theorem product: primal (constructive proof acceptance) and dual (contrapositive refutation rejection).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
@@ -261,6 +258,26 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def workerRoutes : List String := ["/", "/mcp", "/api/*"]
 
+-- The headers every answer of the Worker and every static asset leaves with, each as its own specification names it:
+-- Content-Security-Policy (W3C CSP Level 3), X-Content-Type-Options (WHATWG Fetch), X-Frame-Options (RFC 7034),
+-- Referrer-Policy (W3C Referrer Policy), Permissions-Policy (W3C Permissions Policy). Strict-Transport-Security
+-- (RFC 6797) is not in the list: it is enabled on the zone, the tenant's act (quantumProcessingAudit_s27).
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def securityHeaders : List (String × String) :=
+  [ ("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'")
+  , ("X-Content-Type-Options", "nosniff")
+  , ("X-Frame-Options", "SAMEORIGIN")
+  , ("Referrer-Policy", "strict-origin-when-cross-origin")
+  , ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()") ]
+
 -- Every Payload CMS v3 UI possibility surfaced by the Post-Quantum Payload Studio.
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
@@ -292,7 +309,9 @@ Conventions for notations in identifiers:
 def pqcAlgorithms : List String :=
   [ "X-Wing", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"
   , "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"
-  , "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s" ]
+  , "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s"
+  , "SLH-DSA-SHA2-192f", "SLH-DSA-SHA2-256f"
+  , "SLH-DSA-SHAKE-128s", "SLH-DSA-SHAKE-128f", "SLH-DSA-SHAKE-192s", "SLH-DSA-SHAKE-192f", "SLH-DSA-SHAKE-256s", "SLH-DSA-SHAKE-256f" ]
 
 -- The NSA Commercial National Security Algorithm Suite 2.0: ML-KEM-1024 (FIPS 203) to establish keys, ML-DSA-87
 -- (FIPS 204) to sign, LMS and XMSS (NIST SP 800-208) to sign firmware and software, AES-256 to encrypt, and SHA-384 or

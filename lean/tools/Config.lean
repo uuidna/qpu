@@ -70,8 +70,6 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const CLAY_FIRST: readonly string[] = {strings clayFirst}"
     , "/** The most theorems one chat share carries. */"
     , s!"export const CHAT_SHARE = {chatShare}"
-    , "/** The protocol version the connector answers initialize with. */"
-    , s!"export const PROTOCOL_VERSION = {(Json.str protocolVersion).compress}"
     , "/** The address of the theorem ledger among the connector's resources. */"
     , s!"export const LEAN_RESOURCE = {(Json.str leanResource).compress}"
     , "/** The ways an operation is inserted into a circuit, and the one used when none is named. */"
@@ -114,6 +112,8 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const WORKER_ROUTES = {strings workerRoutes} as const"
     , "/** The NSA CNSA 2.0 suite, from Config.cnsa2Algorithms (theorem cnsa2_algorithms_distinct). */"
     , s!"export const CNSA2_ALGORITHMS = {strings cnsa2Algorithms} as const"
+    , "/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */"
+    , s!"export const SECURITY_HEADERS: Readonly<Record<string, string>> = \{ {", ".intercalate (securityHeaders.map fun (name, value) => s!"{(Json.str name).compress}: {(Json.str value).compress}")} }"
     , "" ]
   IO.FS.createDirAll (".lake" / "build")
   IO.FS.writeFile (".lake" / "build" / "wrangler.jsonc") wranglerText

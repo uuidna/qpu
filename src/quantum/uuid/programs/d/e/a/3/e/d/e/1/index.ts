@@ -9,8 +9,6 @@ export const OFFICIAL_PLUGINS = ["@payloadcms/plugin-ecommerce","@payloadcms/plu
 export const CLAY_FIRST: readonly string[] = ["clay","match","verify"]
 /** The most theorems one chat share carries. */
 export const CHAT_SHARE = 12
-/** The protocol version the connector answers initialize with. */
-export const PROTOCOL_VERSION = "2025-06-18"
 /** The address of the theorem ledger among the connector's resources. */
 export const LEAN_RESOURCE = "lean://qpu/theorems"
 /** The ways an operation is inserted into a circuit, and the one used when none is named. */
@@ -46,10 +44,12 @@ export const TENANTS: Readonly<Record<string, string>> = { "qpu.uuidna.com": "uu
 /** The Payload ecommerce collections seeded in order, from Config.catalogCollections. */
 export const CATALOG_COLLECTIONS = ["variantTypes","variantOptions","products","variants"] as const
 /** The variant types every theorem product carries, from Config.catalogVariantTypes. */
-export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality"] as const
+export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
 /** Every collection the harmonized Payload and VitePress SDK serves through Cloudflare, from Config.sdkCollections. */
 export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
 export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
 /** The NSA CNSA 2.0 suite, from Config.cnsa2Algorithms (theorem cnsa2_algorithms_distinct). */
 export const CNSA2_ALGORITHMS = ["ML-KEM-1024","ML-DSA-87","LMS","XMSS","AES-256-GCM","SHA-384","SHA-512"] as const
+/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = { "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }

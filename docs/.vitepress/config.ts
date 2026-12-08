@@ -10,6 +10,7 @@ import { LICENSE, PRECEDENCE } from '../../src/quantum/uuid/programs/a/f/3/d/e/a
 import { PROSE, proseFill } from '../../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { TENANTS } from '../../src/quantum/uuid/programs/3/a/4/f/9/2/3/c/index.ts'
+import { SECURITY_HEADERS } from '../../src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts'
 import { WEBSITE_ORIGIN } from '../../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
 import { coilColour, rgbOfHsl, toFrames } from '../../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
 import { style } from '../../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
@@ -279,7 +280,10 @@ export default defineConfig({
     const cors = ['  Access-Control-Allow-Origin: *', '  Access-Control-Allow-Methods: GET, POST, OPTIONS', '  Access-Control-Allow-Headers: Content-Type, If-None-Match', '  Access-Control-Expose-Headers: ETag', '  Cache-Control: public, max-age=3600']
     const staticCollections = SDK_COLLECTIONS.filter((c) => c !== 'variants')
     const staticGlobals = SDK_GLOBALS.filter((g) => g !== 'clay-1000bit' && g !== 'mcp-tools')
+    // every static asset leaves with the headers of Config.securityHeaders: Cloudflare applies each rule that matches a path, and the
+    // Worker's handler sets the same ones on its own answers, which this file does not reach
     out('_headers', [
+      '/*', ...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`), '',
       '/api/mcp/server-card', '  Content-Type: application/mcp-server-card+json', ...cors, '',
       '/.well-known/ai-catalog.json', '  Content-Type: application/ai-catalog+json', ...cors, '',
       ...['/llms.txt', '/llms-full.txt'].flatMap((path) => [path, '  Content-Type: text/plain; charset=utf-8', '  Access-Control-Allow-Origin: *', '']),

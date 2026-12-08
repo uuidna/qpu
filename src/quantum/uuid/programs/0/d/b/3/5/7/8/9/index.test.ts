@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chainVerdict, lanesNow, resumeAction, runNext, unlinkedOnDisk, writtenState } from './index.ts'
+import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -230,4 +230,20 @@ test('the fixes a test names are read in time linear in its output, however many
   assert.deepEqual(fixesIn('FIX {{'.repeat(200_000)), [])
   assert.ok(performance.now() - t0 < 1000, 'a hostile line is read once')
   assert.deepEqual(fixesIn('noise\nFIX {"tool":"textbook","arguments":{"a":1}}\nFIX {"tool":"textbook","arguments":{"a":1}}'), [{ tool: 'textbook', arguments: { a: 1 } }])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: an answer that came from another address than the one asked names that address, fetched or read back from its seal, and an answer from the address asked names none. */
+test('an answer that came from another address than the one asked names that address, fetched or read back from its seal, and an answer from the address asked names none', () => {
+  assert.deepEqual(answeredFrom({ redirected: true, url: 'https://example.org/news' }), { location: 'https://example.org/news' })
+  assert.deepEqual(answeredFrom({ redirected: false, url: 'https://example.org/rules' }), {})
+  const cwd = mkdtempSync(join(tmpdir(), 'qpu-sealed-'))
+  try {
+    const moved = { method: 'GET', url: 'https://example.org/moved' }, kept = { method: 'GET', url: 'https://example.org/rules' }
+    sealAnswer(cwd, moved, { status: 200, text: 'news', etag: null, location: 'https://example.org/news' }, null)
+    sealAnswer(cwd, kept, { status: 200, text: 'rules', etag: null }, null)
+    assert.equal(sealedAnswer(cwd, moved)?.location, 'https://example.org/news', 'the seal keeps the address that answered')
+    assert.equal(sealedAnswer(cwd, moved)?.text, 'news')
+    assert.equal(sealedAnswer(cwd, kept)?.location, undefined, 'an answer from the address asked names no other')
+    assert.equal(sealedAnswer(cwd, kept)?.text, 'rules')
+  } finally { rmSync(cwd, { recursive: true, force: true }) }
 })
