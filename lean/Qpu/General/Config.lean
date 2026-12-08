@@ -66,6 +66,10 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def tenants : List (String × String) := [("qpu.uuidna.com", "uuidna"), ("qpu.psg.bg", "psg")]
 
+-- The smoke after a deploy probes every tenant at every path once: its requests are the tenants times the paths.
+theorem deployed_probes_cover (paths : List String) : (tenants ×ˢ paths).length = tenants.length * paths.length :=
+  List.length_product tenants paths
+
 /-- The ways an operation is inserted into a circuit, and the one used when none is named. -/
 def insertStrategies : List String := ["EARLIEST", "NEW", "INLINE", "NEW_THEN_INLINE"]
 
