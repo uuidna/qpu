@@ -800,6 +800,8 @@ const watchFix = async (files: readonly string[], cwd: string) => {
 // the runner from the command line: `step <tool> <json> [--write]` (the child of a door step), `next [--offline] [--fast]`, `fix [--watch] [test…]`, or any allowed action
 if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://')) ) {
   const [, , action, ...rest] = process.argv
+  // a patch named /dev/stdin is read as a stream to its end: a pipe that is not ready yet answers a whole read with EAGAIN, a stream waits for it
+  const readPatch = async (path: string) => { if (path !== '/dev/stdin') return readFileSync(path, 'utf8'); const chunks: Buffer[] = []; for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk)); return Buffer.concat(chunks).toString('utf8') }
   // the arguments as JSON, or @<file> holding the JSON (a list of texts outgrows an argument)
   if (action === 'step') await runStepChild(rest[0]!, rest[1]?.startsWith('@') ? readFileSync(rest[1].slice(1), 'utf8') : rest[1] ?? '{}', rest.includes('--write'), process.cwd(), rest.includes('--json'))
   // `staged <cmd> [args…]`: the command run in a checkout of the index (inStagedTree), its status the runner's
@@ -816,6 +818,6 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
-  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
+  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: await readPatch(rest[rest.indexOf('--patch') + 1]!) } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
   else console.log(proseFill(PROSE.quantumProcessingMachineRun_s4, MACHINE_RUNNER, MACHINE_ACTIONS.map((a) => a.id).join(' | ')))
 }

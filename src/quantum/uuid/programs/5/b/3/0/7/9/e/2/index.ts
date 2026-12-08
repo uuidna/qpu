@@ -361,7 +361,9 @@ export const LEAK_PATTERNS: readonly { kind: string; re: RegExp; remedy: string 
   { kind: 'python', re: /(?:^|[\s'"`(=:])(?:python(?:2|3)?|pip3?)\s+(?:-[A-Za-z]|install\b|[\w./-]+\.pyw?\b)|#!.*\bpython|(?:^|[\s'"`=:(])([\w./\\-]+\.pyw?)\b/gi, remedy: PYTHON_REMEDY },
 ]
 // set aside: an allowed domain, a block address, a package version (react@18.3.1), the reserved test domains, the placeholders
-const NOT_A_LEAK = (kind: string, m: string) => (kind === 'email' && /@\d+\.\d+\.\d+(?:-[a-z0-9.]+)?\.patch$/i.test(m)) || kind === 'email' && (LEAK_ALLOWED.has(m.split('@')[1]!.toLowerCase()) || /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}@|@\d+(?:\.\d+)?x\.(?:png|jpe?g|gif|webp|avif|svg)$|@\d+(?:\.\d+){2,}|@(?:[a-z0-9-]+\.)*(?:test|example|invalid|localhost)$|@(?:[a-z0-9-]+\.)*example\.(?:com|net|org)$|@(?:project-id|test-project|your-project|my-project|PROJECT_ID)\.iam(?:\.gserviceaccount\.com)?$/i.test(m))
+/** A program in Python: the index file at a program address, the same program as the TypeScript index beside it; any other Python file is a finding, and so is a run of one by hand. */
+const PY_PROGRAM = /^src\/quantum\/uuid\/programs\/(?:[0-9a-f]\/){0,8}index\.py$/
+const NOT_A_LEAK = (kind: string, m: string) => (kind === 'python' && PY_PROGRAM.test(m.replace(/^[\s'"`=:(]/, ''))) || (kind === 'email' && /@\d+\.\d+\.\d+(?:-[a-z0-9.]+)?\.patch$/i.test(m)) || kind === 'email' && (LEAK_ALLOWED.has(m.split('@')[1]!.toLowerCase()) || /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}@|@\d+(?:\.\d+)?x\.(?:png|jpe?g|gif|webp|avif|svg)$|@\d+(?:\.\d+){2,}|@(?:[a-z0-9-]+\.)*(?:test|example|invalid|localhost)$|@(?:[a-z0-9-]+\.)*example\.(?:com|net|org)$|@(?:project-id|test-project|your-project|my-project|PROJECT_ID)\.iam(?:\.gserviceaccount\.com)?$/i.test(m))
 /** The standard verbs MCP tools share (Google's AIP standard methods: get, list, create, update, delete), and how a reader or a builder maps
  *  onto them: one item get, a plural noun list. */
 const STANDARD_VERBS = ['get', 'list', 'create', 'update', 'delete'] as const
@@ -450,7 +452,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
 }
 /** The one table's hits in a text, the notations set aside marked: every scanner reads the table through this */
 const leakHits = (text: string) => LEAK_PATTERNS.flatMap((p) => [...text.matchAll(p.re)].map((m) => ({ kind: p.kind, aside: NOT_A_LEAK(p.kind, m[0]) })))
-const pyFile = (where: string) => /\.pyw?$/i.test(where)
+const pyFile = (where: string) => /\.pyw?$/i.test(where) && !PY_PROGRAM.test(where)
 export const listLeaks = (texts: Readonly<Record<string, string>>, served: readonly string[] = []) => {
   const findings: { where: string; kind: string; count: number; served: boolean; remedy: string }[] = []
   let setAside = 0, pyBytes = 0
