@@ -76,10 +76,11 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   // a signature under another key, or over another receipt, is no signature; a seed that is not the signer's signs nothing
   assert.deepEqual([receiptSigned(signed, signer), receiptSigned(signed), receiptSigned({ ...signed, sha256: '1'.repeat(64) }, signer)], [true, false, false])
   assert.throws(() => signReceipt(whole, seed), /signs no receipt/)
-  for (const e of RECEIPT_ELEMENTS) assert.ok(e.standard.length > 0, e.element)
+  const stdOf = (e: (typeof RECEIPT_ELEMENTS)[number], r: typeof base) => typeof e.standard === 'function' ? e.standard(r) : e.standard
+  for (const e of RECEIPT_ELEMENTS) assert.ok(stdOf(e, base).length > 0, e.element)
   const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
   assert.deepEqual([bare.holds, bare.violations.length], [false, carried.length])
-  for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(e.standard)), e.element)
+  for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(stdOf(e, base))), e.element)
   // the tree's own receipts, as the gate reads them before a commit
   const held = gateReceipts()
   assert.ok(held.holds, held.evidence)

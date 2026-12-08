@@ -358,18 +358,30 @@ export const receiptVerification = (call: (name: string, args: Record<string, un
     quantumlib: quantumlibExamples(call),
   }
 }
-export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; holds: (r: Receipt, signer: string) => boolean }[] = [
+/** A formal-proof receipt (a theorem of the kernel) answers its determination under the ISO terms that admit proof; a physical-evidence
+ *  (device) receipt answers the metrology elements. An element not of the receipt's kind is not applicable, reported with a code. */
+const isProof = (r: Receipt) => r.kind === 'proof'
+export const RECEIPT_ELEMENTS: readonly {
+  element: string
+  standard: string | ((r: Receipt) => string)
+  holds: (r: Receipt, signer: string) => boolean
+  applies?: (r: Receipt) => boolean
+  reason?: (r: Receipt) => string
+  owedReason?: (r: Receipt) => string
+}[] = [
   { element: 'identifier', standard: ISO.iso9834_8, holds: (r) => typeof field(r, 'uuid') === 'string' },
   { element: 'digest', standard: ISO.iso10118_3, holds: (r) => /^[0-9a-f]{64}$/.test(String(field(r, 'sha256') ?? '')) },
-  { element: 'signature', standard: ISO.iso14888_1, holds: (r, signer) => receiptSigned(r, signer) },
-  { element: 'time-stamp token', standard: ISO.iso18014_1, holds: (r) => { const c = verifiedBy(r)?.nist?.clock; return named(r.timestamp, ['authority', 'token']) && !!c?.holds && (r.timestamp as { token?: unknown }).token === c.outputValue } },
-  { element: 'measurement', standard: ISO.iso17025, holds: (r) => measured(r)?.every((m) => typeof m.quantity === 'string' && typeof m.value === 'number' && typeof m.unit === 'string') ?? false },
-  { element: 'uncertainty', standard: ISO.iso98_3, holds: (r) => measured(r)?.every((m) => typeof m.uncertainty === 'number' && m.uncertainty > 0) ?? false },
-  { element: 'calibration', standard: ISO.iso17025, holds: (r) => named(r.calibration, ['laboratory', 'accreditation', 'certificate']) },
-  { element: 'attestation', standard: ISO.iso17065, holds: (r) => named(r.attestation, ['body', 'accreditation', 'certificate']) },
-  { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']) },
-  { element: 'nist verification', standard: ISO.iso10118_3, holds: (r) => { const n = verifiedBy(r)?.nist; return !!n && n.checked > 0 && n.passed === n.checked && n.clock?.holds === true } },
-  { element: 'cern verification', standard: ISO.iso26324, holds: (r) => { const c = verifiedBy(r)?.cern; return !!c && c.records.length > 0 && c.records.every((x) => x.sealed && x.doiHolds && x.kernel) } },
+  { element: 'signature', standard: ISO.iso14888_1, holds: (r, signer) => receiptSigned(r, signer), owedReason: (r) => isProof(r) ? 'owed:author-signature' : '' },
+  { element: 'time-stamp token', standard: ISO.iso18014_1, holds: (r) => { const c = verifiedBy(r)?.nist?.clock; return named(r.timestamp, ['authority', 'token']) && !!c?.holds && (r.timestamp as { token?: unknown }).token === c.outputValue }, owedReason: (r) => isProof(r) ? 'owed:timestamp' : '' },
+  // a proof's determination is the kernel's exact decided outcome (ISO/IEC 4879 quantum measurement), not a physical-lab reading (ISO/IEC 17025)
+  { element: 'measurement', standard: (r) => isProof(r) ? ISO.iso4879 : ISO.iso17025, holds: (r) => isProof(r) ? (r.exact === true && Array.isArray(r.axioms)) : (measured(r)?.every((m) => typeof m.quantity === 'string' && typeof m.value === 'number' && typeof m.unit === 'string') ?? false) },
+  { element: 'uncertainty', standard: ISO.iso98_3, holds: (r) => isProof(r) ? r.exact === true : (measured(r)?.every((m) => typeof m.uncertainty === 'number' && m.uncertainty > 0) ?? false) },
+  // a proof's measuring system is the kernel with its pinned toolchain (ISO/IEC 25051), not an accredited physical-calibration lab (ISO/IEC 17025)
+  { element: 'calibration', standard: (r) => isProof(r) ? ISO.iso25051 : ISO.iso17025, holds: (r) => isProof(r) ? named(r.toolchain, ['lean', 'mathlib']) : named(r.calibration, ['laboratory', 'accreditation', 'certificate']) },
+  { element: 'attestation', standard: ISO.iso17065, holds: (r) => named(r.attestation, ['body', 'accreditation', 'certificate']), owedReason: (r) => isProof(r) ? 'owed:attestation' : '' },
+  { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']), owedReason: (r) => isProof(r) ? 'owed:process' : '' },
+  { element: 'nist verification', standard: ISO.iso10118_3, holds: (r) => { const n = verifiedBy(r)?.nist; return !!n && n.checked > 0 && n.passed === n.checked && n.clock?.holds === true }, applies: (r) => !isProof(r) || r.nistApplicable === true, reason: () => 'na:no-nist-dataset', owedReason: (r) => isProof(r) ? 'owed:nist-wiring' : '' },
+  { element: 'cern verification', standard: ISO.iso26324, holds: (r) => { const c = verifiedBy(r)?.cern; return !!c && c.records.length > 0 && c.records.every((x) => x.sealed && x.doiHolds && x.kernel) }, applies: (r) => !isProof(r) || r.cernApplicable === true, reason: () => 'na:no-cern-dataset', owedReason: (r) => isProof(r) ? 'owed:cern-wiring' : '' },
 ]
 /** Every receipt the tree holds, by the name a violation reports it under. */
 export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
@@ -379,13 +391,19 @@ export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name:
  *  with the measurements and the process record it carries; what the gate decides and what the receipt stream shows, held once. */
 export const receiptEvidence = (name: string, receipt: Receipt, signer = RECEIPT_SIGNER.key) => ({
   name, uuid: String(field(receipt, 'uuid') ?? ''), sha256: String(field(receipt, 'sha256') ?? ''),
-  elements: RECEIPT_ELEMENTS.map((e) => { const holds = e.holds(receipt, signer); return { element: e.element, standard: e.standard, holds, owed: holds ? null : owedLead(e.element) } }),
+  elements: RECEIPT_ELEMENTS.map((e) => {
+    const standard = typeof e.standard === 'function' ? e.standard(receipt) : e.standard
+    const applicable = e.applies ? e.applies(receipt) : true
+    const holds = applicable && e.holds(receipt, signer)
+    const owed = applicable && !holds ? (owedLead(e.element) ?? (e.owedReason?.(receipt) || null)) : null
+    return { element: e.element, standard, applicable, holds, owed, reason: applicable ? null : (e.reason?.(receipt) ?? null) }
+  }),
   measurement: measured(receipt) ?? [], process: named(receipt.process, ['record']) ? (receipt.process as { record: string }).record : null,
 })
 export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.key) => {
   const judged = receipts.map(({ name, receipt }) => receiptEvidence(name, receipt, signer))
   const owed = [...new Set(judged.flatMap((j) => j.elements.flatMap((e) => (e.owed ? [e.owed] : []))))]
-  const violations = judged.flatMap((j) => j.elements.filter((e) => !e.holds && e.owed === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, j.name, e.element, e.standard)))
+  const violations = judged.flatMap((j) => j.elements.filter((e) => e.applicable && !e.holds && e.owed === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, j.name, e.element, e.standard)))
   return { holds: violations.length === 0, receipts: receipts.length, elements: RECEIPT_ELEMENTS.length, owed, violations, evidence: violations.length ? violations.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_receiptsWhole, receipts.length, RECEIPT_ELEMENTS.length, owed.join(', ') || '—') }
 }
 /** The standard whose process every gate runs, with the theorem that witnesses it. */

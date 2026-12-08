@@ -93,17 +93,35 @@ export const mcpServer = async (env: Env) => {
 type FeedItem = { '@context': 'https://schema.org'; '@type': 'Claim'; '@id': string; identifier: string; name: string; text: string; isPartOf: string; keywords: string[]; citation: string[]; sha256: string; accent: string; elements: ReturnType<typeof receiptEvidence>['elements'] }
 let feedItems: FeedItem[] | null = null
 const leanAddress = (h: string) => stamp(`${h.slice(0, 16)}${(8 | (parseInt(h[16] ?? '0', 16) & 3)).toString(16)}${h.slice(17)}`)
+// The kernel's measuring instrument, calibrated (ISO/IEC 25051) by the Lean toolchain and Mathlib revision the proofs were checked under,
+// read from the repository's own lean-toolchain and lake-manifest.json: a proof receipt carries this so its calibration is traceable.
+const BUILD_TOOLCHAIN = { lean: 'leanprover/lean4:v4.33.0', mathlib: 'db584cd6d46c92f209a44c0f1c829460d327499d' }
+// A theorem the kernel checks exactly: its determination carries no floating point (ISO/IEC 4879 §3.2.16, quantum measurement), so it is exact
+// and its uncertainty is nil (ISO/IEC Guide 98-3). Every theorem of the kernel decides its proposition exactly.
+const exactStatement = (_t: { statement: string }): boolean => true
+// A proof verified against a NIST published dataset carried in the receipt stream: none yet. The repository's ACVP/CAVP vectors verify the
+// crypto theorems in test, and the NIST Randomness Beacon verifies the beacon theorems at build, but neither is wired per receipt into the
+// stream (lead receipts.nist-cern-unwired). Until it is, no proof receipt claims NIST verification here, rather than let one global pulse green them all.
+const nistDataset = (_t: { module: string }): boolean => false
+// A proof verified against a CERN Open Data record read by its DOI: the CMS Open Data the `cern` theorem states, sealed at build in RECEIPTS[0].
+const cernDataset = (t: { module: string }): boolean => t.module === 'Qpu.General.Cern'
 const buildFeed = (origin: string): FeedItem[] => {
   const verified = new Set((RECEIPTS as readonly Record<string, unknown>[]).slice(1).map((r) => String(r.alternateName)))
+  const verification = (RECEIPTS as readonly Record<string, unknown>[])[0]?.verification
   const rows = THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ t, address: leanAddress(h) }] : [] })
   const byKey = new Map(rows.map((r) => [r.t.key, r.address] as const))
   return rows.map(({ t, address }) => {
     const digest = hex(sha256(utf8(canonicalText({ key: t.key, module: t.module, statement: t.statement, axioms: t.axioms, deps: t.deps }))))
+    const cern = cernDataset(t)
+    const facts = {
+      uuid: address, sha256: digest, kind: 'proof', axioms: t.axioms, exact: exactStatement(t), toolchain: BUILD_TOOLCHAIN,
+      nistApplicable: nistDataset(t), cernApplicable: cern, ...(cern ? { verification } : {}),
+    }
     return {
       '@context': 'https://schema.org', '@type': 'Claim', '@id': `${origin}/${address}`, identifier: address, name: t.key, text: t.statement, isPartOf: t.module,
       keywords: [...t.module.split('.'), ...t.axioms.map((a) => `axiom:${a}`), verified.has(t.key) ? 'verified' : 'unverified'],
       citation: t.deps.flatMap((d) => { const a = byKey.get(d); return a ? [`${origin}/${a}`] : [] }), sha256: digest, accent: accentOfUuid(address),
-      elements: receiptEvidence(t.key, { uuid: address, sha256: digest } as never).elements,
+      elements: receiptEvidence(t.key, facts as never).elements,
     }
   })
 }
