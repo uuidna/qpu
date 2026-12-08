@@ -530,4 +530,7 @@ def quantumProcessingMcp_ionqQisGate : String := "gate ⟦0⟧ is not one of Ion
 def quantumProcessingMcp_ionqControls : String := "gate ⟦0⟧ with ⟦1⟧ control(s) is not computed here (ComputerBridge.zz_exact)"
 def quantumProcessingMcp_quilGate : String := "gate ⟦0⟧ is not one of the Quil standard gates computed here (ComputerBridge.zz_exact)"
 def quantumProcessingMcp_cirqNotCircuit : String := "⟦0⟧ is not a circuit as cirq.to_json writes one (textbook_cirq_exports)"
+def quantumProcessingMcp_referrer : String := "the superposition you come from, a UUID (a text is addressed as one; with none, the ground state): the answer names the next superposition as a UUID and the direction from the referrer to it, nibble by nibble in ℤ/16, so referrer + direction is the next superposition (textbook_superposition_direction)"
+def quantumProcessingMcp_evidence : String := "true: every theorem the kernel holds decided as verified (NIST, CERN, OpenAlex or a worked example confirms it), algebraic (bound to a Mathlib theorem), support (a confirmed theorem rests on it), pending (with the calls still owed) or unverifiable (no witness after every call). A theorem's name: that theorem's decision (textbook_physical_evidence)."
+def quantumProcessingMcp_evidenceUnknown : String := "⟦0⟧ is no theorem the kernel's index holds (textbook_physical_evidence)"
 end Prose

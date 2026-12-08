@@ -265,6 +265,11 @@ const addLeads = (add: readonly LeadRow[]) => {
   const known = new Set(LEAD_ROWS.map((l) => l.id)), fresh = add.filter((l) => typeof l.id === 'string' && typeof l.statement === 'string' && typeof l.status === 'string' && !known.has(l.id) && known.add(l.id))
   return { ...leadsIndex([...LEAD_ROWS, ...fresh]), added: fresh.map((l) => String(l.id)), kept: add.length - fresh.length }
 }
+/** Leads decided by a verdict, each replacing its own row in the record this build holds; every other lead is kept as it is. */
+const decideLeads = (decided: readonly LeadRow[]) => {
+  const by = new Map(decided.map((l) => [l.id, l]))
+  return { ...leadsIndex(LEAD_ROWS.map((l) => by.get(l.id) ?? l)), decided: decided.map((l) => String(l.id)) }
+}
 /** Lead records Payload holds → leads-index.ts. Formerly node scripts/mcp.ts leads-sync (the write-back half). */
 export const leadsIndex = (rows: readonly LeadRow[]) => {
   const keys = ['id', 'source', 'statement', 'status', 'tool', 'reason', 'lastmod'] as const
@@ -735,7 +740,8 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.disclosure && typeof args.disclosure.lean === 'object' && ctx?.examples) return disclosure(args.disclosure.lean, ctx.examples as readonly { id: string; theorem?: string }[])
   // the claims index, and the leads it found deposited into the lead record beside it (a lead already recorded is kept as it is)
   if (args.claims) { const r = runClaims(args.answers, args.attempt ?? 0, typeof args.claims === 'object' && args.claims.refresh === true); const found = (r as { leads?: readonly LeadRow[] }).leads; return Array.isArray(found) ? { ...r, leads: found.length, files: [addLeads(found)] } : r }
-  if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0); if (!('leads' in r) || !r.leads) return r; const byId = new Map(r.leads.map((l) => [l.id, l])); const updated = leadsIndex(LEAD_ROWS.map((l) => byId.get(l.id) ?? l)); return { ...r, leads: r.leads.length, files: [{ path: updated.path, text: updated.text }] } }
+  // the references the author's records lean on, verified against OpenAlex: each lead decided from its sealed answers, in its own row
+  if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0), decided = (r as { decided?: readonly LeadRow[] }).decided; return Array.isArray(decided) ? { ...r, decided: decided.length, files: [decideLeads(decided)] } : r }
   if (args.kernelBindings === true) return kernelBindingsIndex()
   if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
   if (args.discoverTheorems === true) return discoverTheoremsIndex()
@@ -745,11 +751,11 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   // since a lead changes only by its own row and leaves only by a verdict
   if (args.leadsIndex && Array.isArray(args.leadsIndex.add)) return addLeads(args.leadsIndex.add)
   if (args.tablesIndex && args.tablesIndex.tables && typeof args.tablesIndex.tables === 'object') {
-    return tablesIndex(args.tablesIndex.tables, args.tablesIndex.prior ?? {}, args.tablesIndex.dry === true)
+    return tablesIndex(args.tablesIndex.tables, args.tablesIndex.prior ?? TABLES as Record<string, unknown>, args.tablesIndex.dry === true)
   }
   return {
     phase: 'scripts-plan' as const,
-    doors: ['catalog', 'clay', 'leadsIndex', 'tablesIndex', 'textbookLean', 'blueprint', 'theoremsIndex', 'skills', 'status', 'factors', 'claims'] as const,
+    doors: ['catalog', 'clay', 'leadsIndex', 'tablesIndex', 'textbookLean', 'blueprint', 'theoremsIndex', 'skills', 'status', 'factors', 'claims', 'references'] as const,
     invoke: SCRIPT_INVOKE,
     says: PROSE.quantumProcessingScriptDoors_says38,
   }

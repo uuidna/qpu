@@ -1041,11 +1041,11 @@ theorem textbook_iso_classify {α : Type*} [AddCommSemigroup α] [PartialOrder �
 example := @textbook_iso_classify
 /-- textbook_iso_classify reflected by its shape (examples: validate-iso-classify) -/
 @[reflection] theorem textbook_iso_classify_reflected {α : Type*} [AddCommSemigroup α] [PartialOrder α] [ExistsAddOfLE α] [AddLeftMono α] [Sub α] [OrderedSub α] (cited files : α) (h : cited ≤ files) : (files) = (cited + (files - cited)) := Eq.symm (textbook_iso_classify cited files h)
-/-- a device counts as measured only when identified and read: a meet is the top only when both are, identified ⊓ read = ⊤ gives identified = ⊤ and read = ⊤ (Bool's `&&` a case). From Mathlib's `inf_eq_top_iff` (examples: validate-physical-measured, validate-physical-unmeasured) -/
+/-- a device counts as measured only when identified and read: a meet is the top only when both are, identified ⊓ read = ⊤ gives identified = ⊤ and read = ⊤ (Bool's `&&` a case). From Mathlib's `inf_eq_top_iff` (examples: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto) -/
 theorem textbook_physical_evidence {α : Type} [Lattice α] [OrderTop α] (identified read : α) (h : identified ⊓ read = ⊤) :
   identified = ⊤ ∧ read = ⊤ := inf_eq_top_iff.mp h
 example := @textbook_physical_evidence
-/-- textbook_physical_evidence reflected by its shape (examples: validate-physical-measured, validate-physical-unmeasured) -/
+/-- textbook_physical_evidence reflected by its shape (examples: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto) -/
 @[reflection] theorem textbook_physical_evidence_reflected {α : Type} [Lattice α] [OrderTop α] (identified read : α) (h : identified ⊓ read = ⊤) : ((⊤) = (identified)) ∧ ((⊤) = (read)) := ⟨Eq.symm (textbook_physical_evidence identified read h).1, Eq.symm (textbook_physical_evidence identified read h).2⟩
 /-- the programs and the leads partition the files: p + (f − p) = f when p ≤ f. From Mathlib's `add_tsub_cancel_of_le`, through the instances `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: audit-programs) -/
 theorem textbook_programs_partition (programs files : Nat) (h : programs ≤ files) : programs + (files - programs) = files := add_tsub_cancel_of_le h
@@ -2144,6 +2144,14 @@ theorem textbook_witness_move_computed (k : ℕ) (h : 1 ≤ k) : (2 * k - 2 * (k
 example := @textbook_witness_move_computed
 /-- textbook_witness_move_computed reflected by its shape (examples: verify-witness-move, verify-witness-move-110) -/
 @[reflection] theorem textbook_witness_move_computed_reflected (k : ℕ) (h : 1 ≤ k) : ((1) = ((2 * k - 2 * (k - 1)) / 2)) ∧ ((1) = ((2 * (k + 1) - 2 * k) / 2)) ∧ ((0) = ((2 * (k + 1) - 2 * k) / 2 - (2 * k - 2 * (k - 1)) / 2)) := ⟨Eq.symm (textbook_witness_move_computed k h).1, Eq.symm (textbook_witness_move_computed k h).2.1, Eq.symm (textbook_witness_move_computed k h).2.2⟩
+/-- a working algorithm knows its next superposition, so the pair (referrer, next) plots the direction: in a group of addresses (a UUID's 32 nibbles in ℤ/16) the direction next − referrer is the one step that carries the referrer to the next superposition, the step back is its negation, the steps of a trace add up to the step from its first referrer to its last state, and a state that returns to its referrer has no direction (from nibble 3 to nibble 5 is +2, and back is −2 = 14). From Mathlib's `add_sub_cancel`, `neg_sub`, `sub_add_sub_cancel'` and `sub_self` (examples: algorithm-superposition-direction, circuit-superposition-direction, echo-superposition-direction, verify-witness-direction) -/
+theorem textbook_superposition_direction {G : Type} [AddCommGroup G] (r n m : G) :
+    r + (n - r) = n ∧ r - n = -(n - r) ∧ (n - r) + (m - n) = m - r ∧ r - r = 0 :=
+  ⟨add_sub_cancel r n, (neg_sub n r).symm, sub_add_sub_cancel' n r m, sub_self r⟩
+example := @textbook_superposition_direction
+example : (3 : ZMod 16) + (5 - 3) = 5 ∧ (3 : ZMod 16) - 5 = 14 ∧ ((5 : ZMod 16) - 3) + (14 - 5) = 14 - 3 ∧ (3 : ZMod 16) - 3 = 0 := by decide
+/-- textbook_superposition_direction reflected by its shape (examples: algorithm-superposition-direction, circuit-superposition-direction, echo-superposition-direction, verify-witness-direction) -/
+@[reflection] theorem textbook_superposition_direction_reflected {G : Type} [AddCommGroup G] (r n m : G) : ((n) = (r + (n - r))) ∧ ((-(n - r)) = (r - n)) ∧ ((m - r) = ((n - r) + (m - n))) ∧ ((0) = (r - r)) := ⟨Eq.symm (textbook_superposition_direction r n m).1, Eq.symm (textbook_superposition_direction r n m).2.1, Eq.symm (textbook_superposition_direction r n m).2.2.1, Eq.symm (textbook_superposition_direction r n m).2.2.2⟩
 /-- with a real majority, more than half of the copies agreeing, the copies that disagree are fewer than the agreeing ones: A ⊆ s and |s| < 2|A| give |s \ A| < |A|. From Mathlib's `Finset.card_sdiff_of_subset` (examples: e2e-corrected-by-majority) -/
 theorem textbook_correction_by_majority {α : Type*} [DecidableEq α] (s A : Finset α) (hA : A ⊆ s)
     (h : s.card < 2 * A.card) : (s \ A).card < A.card := by
@@ -2273,6 +2281,14 @@ theorem textbook_lie_collides : 3 * 7 ≠ 15 ∧ 3 * 5 = 15 ∧ 432 % 360 = 72 �
 theorem textbook_pqc_standards_three : 202 + 1 = 203 ∧ 203 + 1 = 204 ∧ 204 + 1 = 205 ∧ 205 - 202 = 3 ∧ 384 * 3 + 32 = 1184 ∧ 32 * (10 * 3 + 4) = 1088 ∧ 16 * (1 + 14 * (1 + 12) + 63 + 7 * 35) = 7856 := by decide
 /-- textbook_pqc_standards_three reflected by its shape, conjunction (examples: seal-kem, seal-slh, seal-nist, seal-nist-reverse-cern) -/
 @[reflection] theorem textbook_pqc_standards_three_reflected (σ : Nat) : (σ - (203) = σ - (202 + 1)) ∧ (σ - (204) = σ - (203 + 1)) ∧ (σ - (205) = σ - (204 + 1)) ∧ (σ - (3) = σ - (205 - 202)) ∧ (σ - (1184) = σ - (384 * 3 + 32)) ∧ (σ - (1088) = σ - (32 * (10 * 3 + 4))) ∧ (σ - (7856) = σ - (16 * (1 + 14 * (1 + 12) + 63 + 7 * 35))) := ⟨congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.2.2.1), congrArg (σ - ·) (Eq.symm (textbook_pqc_standards_three).2.2.2.2.2.2)⟩
+/-- every FIPS 202 sponge is one row: its rate is the 1600-bit state less its capacity, so rate and capacity fill the state again, from Lean's `Nat.sub_add_cancel`; its pad byte is its domain suffix's bits then the first 1 of pad10*1 read in base 2, least significant first: 01 then 1 is 6, 1111 then 1 is 31 (examples: standards-sponge) -/
+theorem textbook_sponge_width (capacity : ℕ) (h : capacity ≤ 1600) : 1600 - capacity + capacity = 1600 ∧ Nat.ofDigits 2 [0, 1, 1] = 6 ∧ Nat.ofDigits 2 [1, 1, 1, 1, 1] = 31 := ⟨Nat.sub_add_cancel h, by decide⟩
+example := @textbook_sponge_width
+/-- textbook_sponge_width reflected by its shape, conjunction (examples: standards-sponge) -/
+@[reflection] theorem textbook_sponge_width_reflected (capacity : ℕ) (h : capacity ≤ 1600) : (1600 = 1600 - capacity + capacity) ∧ (6 = Nat.ofDigits 2 [0, 1, 1]) ∧ (31 = Nat.ofDigits 2 [1, 1, 1, 1, 1]) := ⟨Eq.symm (textbook_sponge_width capacity h).1, Eq.symm (textbook_sponge_width capacity h).2.1, Eq.symm (textbook_sponge_width capacity h).2.2⟩
+/-- a DOI name is resolved with only percent, quote, hash, space and question mark encoded, the codes 37, 34, 35, 32 and 63, never the slash, 47, each as a percent sign and two hex digits, since a byte is written in at most two hex digits exactly when it is below 16², from Mathlib's `Nat.digits_length_le_iff`; the resolver answers responseCode 1, 2, 100 or 200, four distinct codes (examples: standards-doi) -/
+theorem textbook_doi_resolution (byte : ℕ) : ((Nat.digits 16 byte).length ≤ 2 ↔ byte < 16 ^ 2) ∧ '%'.toNat = 37 ∧ '"'.toNat = 34 ∧ '#'.toNat = 35 ∧ ' '.toNat = 32 ∧ '?'.toNat = 63 ∧ '/'.toNat = 47 ∧ [1, 2, 100, 200].Nodup := ⟨Nat.digits_length_le_iff (by decide) byte, by decide⟩
+example := @textbook_doi_resolution
 /-- each pulse of a chain but the first names the output of the pulse before it, so a chain of n + 1 pulses has n links: the pulses without the first. From Mathlib's `Finset.card_erase_of_mem`, `Finset.mem_range` and `Finset.card_range` (examples: attest-read-chain) -/
 theorem textbook_chain_links_by_output (n : ℕ) : ((Finset.range (n + 1)).erase 0).card = n := by
   rw [Finset.card_erase_of_mem (Finset.mem_range.mpr (Nat.succ_pos n)), Finset.card_range]
@@ -2389,14 +2405,14 @@ example := @textbook_aead_sizes
 example : 32 * 8 = 256 ∧ 12 * 8 = 96 ∧ 16 * 8 = 128 ∧ 2 * 10 = 20 := by decide
 /-- textbook_aead_sizes reflected by its shape (examples: seal-aead) -/
 @[reflection] theorem textbook_aead_sizes_reflected (n : Nat) : ((2 ^ (8 * n)) = (Fintype.card (Fin n → Fin 8 → Bool))) ∧ ((Fintype.card (Fin (2 * n) → Fin 16)) = (Fintype.card (Fin n → Fin 256))) := ⟨Eq.symm (textbook_aead_sizes n).1, Eq.symm (textbook_aead_sizes n).2⟩
-/-- n bytes hold 2^(8n) values: 32 bytes, 256 bits, hold the 2²⁵⁵ − 19 field elements of X25519. From Mathlib's `Fintype.card_fun`, `Fintype.card_fin` and `pow_mul` (examples: seal-x25519) -/
+/-- n bytes hold 2^(8n) values: 32 bytes, 256 bits, hold the 2²⁵⁵ − 19 field elements of X25519, Curve25519 as NIST SP 800-186 §3.2.2 specifies it. From Mathlib's `Fintype.card_fun`, `Fintype.card_fin` and `pow_mul` (examples: seal-x25519) -/
 theorem textbook_x25519_sizes (n : ℕ) : Fintype.card (Fin n → Fin (2 ^ 8)) = 2 ^ (8 * n) := by
   rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, pow_mul]
 example := @textbook_x25519_sizes
 example : 32 * 8 = 256 ∧ 2 ^ 255 - 19 < 2 ^ 256 := by decide
 /-- textbook_x25519_sizes reflected by its shape (examples: seal-x25519) -/
 @[reflection] theorem textbook_x25519_sizes_reflected (n : ℕ) : (2 ^ (8 * n)) = (Fintype.card (Fin n → Fin (2 ^ 8))) := Eq.symm (textbook_x25519_sizes n)
-/-- PBKDF2 derives a key of len bytes in ⌈len / h⌉ = (len + h − 1) / h blocks of the h-byte HMAC output, the fewest blocks covering the key: that count is at most c exactly when len ≤ h · c (a 32-byte key from HMAC-SHA256's 32-byte blocks takes 1 block). From Mathlib's `Nat.ceilDiv_eq_add_pred_div`, `ceilDiv_le_iff_le_mul` (examples: seal-pbkdf2) -/
+/-- PBKDF2, as NIST SP 800-132 §5.3 specifies it, derives a key of len bytes in ⌈len / h⌉ = (len + h − 1) / h blocks of the h-byte HMAC output, the fewest blocks covering the key: that count is at most c exactly when len ≤ h · c (a 32-byte key from HMAC-SHA256's 32-byte blocks takes 1 block). From Mathlib's `Nat.ceilDiv_eq_add_pred_div`, `ceilDiv_le_iff_le_mul` (examples: seal-pbkdf2) -/
 theorem textbook_pbkdf2_blocks (len h c : Nat) (hh : 0 < h) : (len + h - 1) / h ≤ c ↔ len ≤ h * c := by
   rw [← Nat.ceilDiv_eq_add_pred_div]
   exact ceilDiv_le_iff_le_mul hh
@@ -2404,7 +2420,7 @@ example := @textbook_pbkdf2_blocks
 example : (32 + 32 - 1) / 32 = 1 := by decide
 /-- textbook_pbkdf2_blocks reflected by its shape (examples: seal-pbkdf2) -/
 @[reflection] theorem textbook_pbkdf2_blocks_reflected (len h c : Nat) (hh : 0 < h) : (len ≤ h * c) ↔ ((len + h - 1) / h ≤ c) := Iff.symm (textbook_pbkdf2_blocks len h c hh)
-/-- a signature made of two values of n bytes each, (R, S), is 2 · n bytes: |A ⊕ A| = 2|A| (Ed25519: a 32-byte public key, a 64-byte signature). From Mathlib's `Fintype.card_sum` and `Fintype.card_fin` (examples: seal-ed25519) -/
+/-- a signature made of two values of n bytes each, (R, S), is 2 · n bytes: |A ⊕ A| = 2|A| (Ed25519 as FIPS 186-5 §7 specifies it: a 32-byte public key, a 64-byte signature). From Mathlib's `Fintype.card_sum` and `Fintype.card_fin` (examples: seal-ed25519) -/
 theorem textbook_ed25519_sizes (n : Nat) : Fintype.card (Fin n ⊕ Fin n) = 2 * n := by
   rw [Fintype.card_sum, Fintype.card_fin, Nat.two_mul]
 example := @textbook_ed25519_sizes

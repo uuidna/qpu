@@ -2,10 +2,12 @@
 // every theorem claimed in the author's interest as far as the law carries it, and every work under the author's ORCID discovered and claimed.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CLAIMABLE, AUTHORSHIP_GROUNDS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS, claimLeads, claimWorks, connectWorks, listClaims, meaningsOf, planDiscovery, planReferences, queryOf, readDiscovery, runClaims, runReferences, standardWords, type VerifiedRecord } from './index.ts'
-import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
+import { CLAIMABLE, AUTHORSHIP_GROUNDS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS, claimLeads, claimWorks, connectWorks, listClaims, meaningsOf, planDiscovery, queryOf, readDiscovery, runClaims, runReferences, standardWords, type VerifiedRecord } from './index.ts'
 import { CLAIMS, CONNECTIONS, RECORD, WORKS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
+import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
+import { addressOf } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
+import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 const page = (results: unknown[], count = results.length) => ({ id: 'works:1', status: 200, text: JSON.stringify({ meta: { count }, results }) })
 
@@ -117,29 +119,67 @@ test('the leads are found from what the source returned, one per unnamed work an
   assert.ok(leads.every((l) => l.status === 'open' && l.run?.tool === 'textbook'))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: OpenAlex reference verification plans requests for works, cited references and computations, and decides each lead from sealed answers alone. */
-test('OpenAlex reference verification plans requests for works, cited references and computations, and decides each lead from sealed answers alone', () => {
-  const leads: Lead[] = [
-    { id: 'openalex-citers-test', source: 's', statement: 'OpenAlex names every work citing 10.5281/zenodo.21781603 (W7172265554, W7172414958)', status: 'open' },
-    { id: 'openalex-kolyvagin-test', source: 's', statement: 'Kolyvagin (1988), Finiteness of E(Q) and Sha(E,Q) for a subclass of Weil curves, cited by 10.5281/zenodo.21781603, resolves', status: 'open' },
-    { id: 'openalex-zeta-test', source: 's', statement: 'The computation of the first 10^13 nontrivial zeros of the Riemann zeta function that 10.5281/zenodo.21787144 relies on', status: 'open' },
-  ]
-  const plan = planReferences(leads)
-  assert.deepEqual(plan.map((q) => q.id), ['openalex-citers-test:records', 'openalex-citers-test:citers', 'openalex-kolyvagin-test:search', 'openalex-kolyvagin-test:record', 'openalex-zeta-test:search'])
-  const first = runReferences(undefined, 0, leads) as { requestList: { id: string }[] }
-  assert.equal(first.requestList.length, 5)
-  const retry = runReferences([{ id: 'openalex-citers-test:records', status: 429, text: JSON.stringify({ reason: 'first_dollar', retryAfter: 30 }) }], 0, leads) as { requestList?: { id: string }[]; waitMs?: number }
-  assert.equal(retry.waitMs, 30_000)
-  assert.equal(retry.requestList?.length, 5)
-  const answers = [
-    { id: 'openalex-citers-test:records', status: 200, text: JSON.stringify({ meta: { count: 2 }, results: [{ id: 'https://openalex.org/W7172265554', title: 'R1', publication_year: 2026, authorships: [{ author: { id: 'A1', display_name: 'Tsvetan Rouschev' } }] }, { id: 'https://openalex.org/W7172414958', title: 'R2', publication_year: 2026, authorships: [{ author: { id: 'A1', display_name: 'Tsvetan Rouschev' } }] }] }) },
-    { id: 'openalex-citers-test:citers', status: 200, text: JSON.stringify({ meta: { count: 1 }, results: [{ id: 'https://openalex.org/W999', title: 'Citer', publication_year: 2026, authorships: [{ author: { id: 'A1', display_name: 'Tsvetan Rouschev' } }] }] }) },
-    { id: 'openalex-kolyvagin-test:search', status: 200, text: JSON.stringify({ meta: { count: 1 }, results: [{ id: 'https://openalex.org/W200', title: 'Finiteness of E(Q) and Sha(E,Q) for a subclass of Weil curves', publication_year: 1988, authorships: [{ author: { display_name: 'V. A. Kolyvagin' } }], primary_location: { source: { display_name: 'Izvestiya Akademii Nauk SSSR' } } }] }) },
-    { id: 'openalex-kolyvagin-test:record', status: 200, text: JSON.stringify({ metadata: { references: ['Kolyvagin, V. A. (1988). Finiteness of E(Q) and Sha(E,Q) for a subclass of Weil curves. Izv. Akad. Nauk SSSR, 52, 522.'] } }) },
-    { id: 'openalex-zeta-test:search', status: 200, text: JSON.stringify({ meta: { count: 1 }, results: [{ id: 'https://openalex.org/W300', title: 'Computation of the first 10^13 nontrivial zeros of the Riemann zeta function', publication_year: 2004, authorships: [{ author: { display_name: 'Xavier Gourdon' } }] }] }) },
-  ]
-  const done = runReferences(answers, 0, leads) as { served: number; leads: Lead[] }
-  assert.equal(done.served, 3)
-  assert.ok(done.leads.every((l) => l.status === 'served' && l.reason?.includes('answers sealed under')))
-  assert.ok(done.leads[0]!.reason!.includes('1 shared author(s)'))
+// OpenAlex's answers to the reference requests as recorded on 2026-12-05, cut to the works the decisions read
+const author = { id: 'https://openalex.org/A5147588504', display_name: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778' }
+const RECORDED: Record<string, unknown> = {
+  records: { meta: { count: 2 }, results: [{ id: 'https://openalex.org/W7172414958', authorships: [{ author }] }, { id: 'https://openalex.org/W7172265554', authorships: [{ author }] }] },
+  citers: { meta: { count: 3 }, results: [{ id: 'https://openalex.org/W7172414958', authorships: [{ author }] }, { id: 'https://openalex.org/W7212369974', authorships: [{ author }] }, { id: 'https://openalex.org/W9', authorships: [{ author: { id: 'https://openalex.org/A1', display_name: 'Another' } }] }] },
+  kolyvagin: { meta: { count: 1 }, results: [{ id: 'https://openalex.org/W2001247847', title: 'FINITENESS OF $ E(\\mathbf{Q})$ AND $ \\textrm{Ø}(E,\\mathbf{Q})$ FOR A SUBCLASS OF WEIL CURVES', publication_year: 1989, primary_location: { source: { display_name: 'Mathematics of the USSR-Izvestiya' } }, authorships: [{ author: { display_name: 'V. A. Kolyvagin' } }] }] },
+  zeta: { meta: { count: 2 }, results: [{ id: 'https://openalex.org/W7201862493', title: 'Computational Verification of First 10^13 Zeros on Critical Line, Yet Riemann Hypothesis Unproven', publication_date: '2026-08-07' }, { id: 'https://openalex.org/W7242447993', title: 'First Distance-13 Binary Quantum Error-Correcting Code World Records: Pure [[62, 10, 13]]_2', publication_date: '2026-12-04' }] },
+}
+type Asked = { id: string; url: string; method: string; accept: string; bearer?: string }
+const recorded = (q: Asked, body = RECORDED[q.id.slice(q.id.indexOf('#') + 1)]) => ({ ...q, status: 200, text: JSON.stringify(body) })
+const sealOf = (a: { url: string; text: string }) => `${addressOf({ url: a.url })} sha256:${hex(sha256(new TextEncoder().encode(a.text)))}`
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the references door plans each OpenAlex request with the agents' key named, never held. */
+test('the references door plans each OpenAlex request with the agents\' key named, never held', () => {
+  const r = runReferences() as { requestList: Asked[] }
+  assert.deepEqual(r.requestList.map((q) => q.id), ['openalex-citers-clay-2026-08-04#records', 'openalex-citers-clay-2026-08-04#citers', 'openalex-kolyvagin-1988#kolyvagin', 'openalex-zeta-zeros-1e13#zeta'])
+  for (const q of r.requestList) { assert.equal(q.bearer, 'OPENALEX_API_KEY'); assert.equal(q.method, 'GET'); assert.ok(q.url.startsWith('https://api.openalex.org/works?')); assert.ok(!/api_key|Bearer/i.test(q.url)) }
+  assert.ok(r.requestList[1]!.url.includes('filter=cites:W7172265554|W7172414958'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: each lead is decided from the answers, its reason naming every sealed answer it read. */
+test('each lead is decided from the answers, its reason naming every sealed answer it read', () => {
+  const asked = (runReferences() as { requestList: Asked[] }).requestList, answers = asked.map((q) => recorded(q))
+  const r = runReferences(answers) as { decided: { id: string; status: string; reason: string; statement: string }[]; owed: string[] }
+  assert.deepEqual(r.owed, [])
+  const by = new Map(r.decided.map((l) => [l.id, l]))
+  const citers = by.get('openalex-citers-clay-2026-08-04')!
+  assert.equal(citers.status, 'served')
+  assert.match(citers.reason, /3 work\(s\) citing/); assert.match(citers.reason, /2 of them sharing/)
+  const koly = by.get('openalex-kolyvagin-1988')!
+  assert.equal(koly.status, 'partial')
+  assert.match(koly.reason, /W2001247847/); assert.match(koly.reason, /1989/)
+  const zeta = by.get('openalex-zeta-zeros-1e13')!
+  assert.equal(zeta.status, 'blocked')
+  assert.match(zeta.reason, /W7201862493 2026-08-07/)
+  assert.doesNotMatch(zeta.reason, /W7242447993/)
+  // each decision names the address the runner sealed its answer under, with the SHA-256 of what came back
+  for (const a of answers) assert.ok(by.get(a.id.slice(0, a.id.indexOf('#')))!.reason.includes(sealOf(a)))
+  // every other field of the lead is kept as recorded: only the verdict changes
+  for (const l of r.decided) assert.equal(l.statement, LEAD_ROWS.find((x) => x.id === l.id)!.statement)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a cited work with year and venue matching is served; a rate refusal is asked again. */
+test('a cited work with year and venue matching is served; a rate refusal is asked again', () => {
+  const asked = (runReferences() as { requestList: Asked[] }).requestList
+  const k = RECORDED.kolyvagin as { results: Record<string, unknown>[] }
+  const exact = runReferences(asked.map((q) => q.id.endsWith('#kolyvagin') ? recorded(q, { ...k, results: [{ ...k.results[0], publication_year: 1988 }] }) : recorded(q))) as { decided: { id: string; status: string }[] }
+  assert.equal(exact.decided.find((l) => l.id === 'openalex-kolyvagin-1988')!.status, 'served')
+  const rate = runReferences(asked.map((q) => q.id.endsWith('#zeta') ? { ...q, status: 429, text: JSON.stringify({ reason: 'rate', retryAfter: 2 }) } : recorded(q))) as { requestList: Asked[]; retry: { says: string }[]; kept: unknown[]; waitMs: number }
+  assert.deepEqual(rate.requestList.map((q) => q.id), ['openalex-zeta-zeros-1e13#zeta'])
+  assert.equal(rate.kept.length, 3); assert.equal(rate.waitMs, 2000)
+  const spent = runReferences(asked.map((q) => q.id.endsWith('#zeta') ? { ...q, status: 429, text: JSON.stringify({ reason: 'daily_budget' }) } : recorded(q))) as { decided: { id: string }[]; owed: string[] }
+  assert.deepEqual(spent.owed, ['openalex-zeta-zeros-1e13#zeta'])
+  assert.deepEqual(spent.decided.map((l) => l.id).sort(), ['openalex-citers-clay-2026-08-04', 'openalex-kolyvagin-1988'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the committed lead record holds the three leads decided from sealed answers. */
+test('the committed lead record holds the three leads decided from sealed answers', () => {
+  for (const id of ['openalex-citers-clay-2026-08-04', 'openalex-kolyvagin-1988', 'openalex-zeta-zeros-1e13']) {
+    const l = LEAD_ROWS.find((x) => x.id === id)!
+    assert.notEqual(l.status, 'open', id)
+    assert.match(l.reason ?? '', /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12} sha256:[0-9a-f]{64}/, id)
+  }
 })

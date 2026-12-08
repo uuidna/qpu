@@ -32,12 +32,12 @@ import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../..
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
-import { gateVerified, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS, ISO_THIRD_PARTY, ISO_CERTIFICATES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
-import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
+import { ML_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 
 /** The theorems the one passable way rests on, and what the literature and the hosts say of them: each one's claim as the sealed OpenAlex search
@@ -111,7 +111,7 @@ export const BYPASSES: readonly RegExp[] = [
   /\bgit\b[^|;&\n]*\bpush\b[^|;&\n]*(--force|\s-f(\s|$)|\s\+[\w/])/,
   /\bQPU_HOLD\b/,
 ]
-export type WorkflowFacts = { /** the branch the workflow runs on */ branch?: string | null; /** the unlinked prose list as the run left it on disk, read after its generators: the gate judges that, not the copy loaded at start */ unlinked?: readonly string[] | null; /** every hand-typed reference to a standard in the tracked sources: the iso gate judges the whole tree */ iso?: ReturnType<typeof isoLiterals> | null; /** the call the harness of an agent hands over before a tool runs: the tool, and where a write lands (the tree, another repository, or outside every repository) */ tool?: { name: string; writes: 'tree' | 'repository' | 'outside' | null; command?: string } | null; /** when a commit last landed and what the session has written: the milliseconds since, the transcript's bytes */ landed?: { ms: number; bytes: number } | null; /** the context a hook-started stage was handed, with the commit and branch it is for */ context?: { given: string; head: string; branch: string } | null; /** every tool call imprinted and asked again (pre-commit): how many, and the slowest read in milliseconds and whole seconds */ calls?: { asked: number; readMs: number; seconds: number } | null; /** the waivers asked through Payload, with their authors' roles */ waivers?: readonly Waiver[]; /** the commit message as git hands it to commit-msg */ message?: string | null; /** each GitHub workflow's text by its file */ workflows?: Record<string, string> | null; /** the staged diff of the hand-written roots and the files whose header names a generator (pre-commit): the core reads literals, folded and proven from it */ staged?: { diff: string; generated?: readonly string[]; /** the files this staged tree adds that a merged parent (MERGE_HEAD) already holds: a merge's, not this commit's own */ parents?: readonly string[]; /** the renames the rename door recorded in Payload at the base commit: each with the content address of its declaration's first line there */ renames?: readonly Rename[] } | null; folded?: { added: number; removed: number; lines?: { added: number; removed: number } } | null; proven?: { news: string[]; unproven: string[] }; /** each new program file whose path is not the address Lean's verified algebra derives (the rule addressed) */ addressed?: string[] | null; /** each added line of hand-written code that writes a verdict boolean as a literal instead of computing it from a proof receipt (the rule receipted-booleans) */ receiptedBooleans?: string[] | null | null; /** the path and URL literals this commit adds outside their registries (pre-commit) */ literals?: { added: { file: string; literal: string; kind: string }[] } | null; /** the generated files whose staged content differs from what their generators just wrote */ automated?: { drifted: string[]; manual?: string[] } | null; /** what is shown but typed or kept by hand, each as git found it */ fakes?: string[] | null; /** the deploy configuration's text as the client read it, parsed here */ config?: string | null; /** the docket's documents as the Payload MCP answered them (findEntries), folded here */ docket?: { body?: unknown; createdAt?: string }[] | null; openNext?: { worker: boolean; assets: boolean; builtAt: number; sourcesAt: number } | null; wrangler?: { bindings: string[]; placeholders: number; flags: string[]; d1: string[]; r2: string[]; kv: string[] } | null; account?: { d1: string[]; r2: string[]; kv: string[]; workers: string[] } | null; observability?: { requests: number; errors5xx: number; window: string } | null; usage?: CloudflareUsage | null; receipt?: { steps?: { name: string; status: string; covered?: readonly string[] }[] } | null; e2e?: { uncorrectable?: number; agree?: number; erased?: number } | null; /** the receipts the docket records */ receipts?: readonly { id?: string; leaves: readonly unknown[]; recorded: string }[] | null; /** the package the client read and the files npm pack listed; absent means the package was not measured */ npm?: NpmPackageFacts | null }
+export type WorkflowFacts = { /** the branch the workflow runs on */ branch?: string | null; /** the unlinked prose list as the run left it on disk, read after its generators: the gate judges that, not the copy loaded at start */ unlinked?: readonly string[] | null; /** every hand-typed reference to a standard in the tracked sources: the iso gate judges the whole tree */ iso?: ReturnType<typeof isoLiterals> | null; /** the call the harness of an agent hands over before a tool runs: the tool, and where a write lands (the tree, another repository, or outside every repository) */ tool?: { name: string; writes: 'tree' | 'repository' | 'outside' | null; command?: string } | null; /** when a commit last landed and what the session has written: the milliseconds since, the transcript's bytes */ landed?: { ms: number; bytes: number } | null; /** the context a hook-started stage was handed, with the commit and branch it is for */ context?: { given: string; head: string; branch: string } | null; /** every tool call imprinted and asked again (pre-commit): how many, and the slowest read in milliseconds and whole seconds */ calls?: { asked: number; readMs: number; seconds: number } | null; /** the waivers asked through Payload, with their authors' roles */ waivers?: readonly Waiver[]; /** the commit message as git hands it to commit-msg */ message?: string | null; /** each GitHub workflow's text by its file */ workflows?: Record<string, string> | null; /** the staged diff of the hand-written roots and the files whose header names a generator (pre-commit): the core reads literals, folded and proven from it */ staged?: { diff: string; generated?: readonly string[]; /** the files this staged tree adds that a merged parent (MERGE_HEAD) already holds: a merge's, not this commit's own */ parents?: readonly string[]; /** the same staged tree against the merged parent (MERGE_HEAD), when the commit completes a merge: the rule folded counts only the lines this diff names too, so what the merged parent already holds is the merge's, not growth of this commit */ merged?: string; /** the renames the rename door recorded in Payload at the base commit: each with the content address of its declaration's first line there */ renames?: readonly Rename[] } | null; folded?: { added: number; removed: number; lines?: { added: number; removed: number } } | null; proven?: { news: string[]; unproven: string[] }; /** each new program file whose path is not the address Lean's verified algebra derives (the rule addressed) */ addressed?: string[] | null; /** each added line of hand-written code that writes a verdict boolean as a literal instead of computing it from a proof receipt (the rule receipted-booleans) */ receiptedBooleans?: string[] | null | null; /** the path and URL literals this commit adds outside their registries (pre-commit) */ literals?: { added: { file: string; literal: string; kind: string }[] } | null; /** the generated files whose staged content differs from what their generators just wrote */ automated?: { drifted: string[]; manual?: string[] } | null; /** what is shown but typed or kept by hand, each as git found it */ fakes?: string[] | null; /** the deploy configuration's text as the client read it, parsed here */ config?: string | null; /** the docket's documents as the Payload MCP answered them (findEntries), folded here */ docket?: { body?: unknown; createdAt?: string }[] | null; openNext?: { worker: boolean; assets: boolean; builtAt: number; sourcesAt: number } | null; wrangler?: { bindings: string[]; placeholders: number; flags: string[]; d1: string[]; r2: string[]; kv: string[] } | null; account?: { d1: string[]; r2: string[]; kv: string[]; workers: string[] } | null; observability?: { requests: number; errors5xx: number; window: string } | null; usage?: CloudflareUsage | null; receipt?: { steps?: { name: string; status: string; covered?: readonly string[] }[] } | null; e2e?: { uncorrectable?: number; agree?: number; erased?: number } | null; /** the receipts the docket records */ receipts?: readonly { id?: string; leaves: readonly unknown[]; recorded: string }[] | null; /** the package the client read and the files npm pack listed; absent means the package was not measured */ npm?: NpmPackageFacts | null }
 /** The placeholder the generator writes where a tenant's resource id belongs; the docket's resource with that binding fills it. */
 const PLACEHOLDER = "<the tenant's>"
 type Body = Record<string, unknown>
@@ -154,11 +154,19 @@ const PROOF_FILES: readonly string[] = ['src/quantum/uuid/programs/9/d/4/f/e/4/4
 /** The entry points a staged diff adds beside the one runner: a new file under scripts/, or a new file that runs itself from the command line;
  *  a file a merged parent already holds is the merge's, not an addition of this commit. */
 const newEntries = (diff: string, parents: readonly string[] = []): string[] => diff.split(/^diff --git /m).slice(1).filter((d) => /^new file mode/m.test(d)).map((d) => ({ path: /^\+\+\+ b\/(.+)$/m.exec(d)?.[1] ?? '', added: d.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n') })).filter((e) => e.path !== '' && e.path !== MACHINE_RUNNER && !parents.includes(e.path) && (e.path.startsWith('scripts/') || /process\.argv\[1\]|import\.meta\.main\b/.test(e.added))).map((e) => e.path)
-const getStaged = (diff: string, generated: readonly string[] = [], renames: readonly Rename[] = []) => {
-  const side = { '+': new Map<string, string>(), '-': new Map<string, string>() }; let file = ''
-  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && ![...GENERATED_FILES, ...generated].includes(file)) { const m = side[l[0]]; m.set(file, (m.get(file) ?? '') + l.slice(1) + '\n') } }
+/** The lines of one side of a staged diff that the diff against the merged parent names too, file by file, each as often as both name it: the
+ *  commit's own. A file the merged parent holds as staged is not named against it, so none of its lines are the commit's. */
+const ownLines = (side: Record<string, string>, merged: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(side).map(([f, x]) => { const left = new Map<string, number>(); for (const l of (merged[f] ?? '').split('\n').slice(0, -1)) left.set(l, (left.get(l) ?? 0) + 1); return [f, x.split('\n').slice(0, -1).filter((l) => { const n = left.get(l) ?? 0; if (n > 0) left.set(l, n - 1); return n > 0 }).map((l) => l + '\n').join('')] }))
+const getStaged = (diff: string, generated: readonly string[] = [], renames: readonly Rename[] = [], merged?: string) => {
   const safeObj = (m: Map<string, string>): Record<string, string> => Object.fromEntries([...m].filter(([k]) => k !== '__proto__' && k !== 'constructor' && k !== 'prototype'))
-  const plus = safeObj(side['+']), minus = safeObj(side['-'])
+  const read = (d: string) => {
+    const side = { '+': new Map<string, string>(), '-': new Map<string, string>() }; let file = ''
+    for (const l of d.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && ![...GENERATED_FILES, ...generated].includes(file)) { const m = side[l[0]]; m.set(file, (m.get(file) ?? '') + l.slice(1) + '\n') } }
+    return { plus: safeObj(side['+']), minus: safeObj(side['-']) }
+  }
+  const { plus, minus } = read(diff)
+  // a commit that completes a merge grows and shrinks only by its own lines: those the diff against the merged parent names too
+  const parent = merged === undefined ? null : read(merged), grown = parent ? ownLines(plus, parent.plus) : plus, shrunk = parent ? ownLines(minus, parent.minus) : minus
   const code = (t: Record<string, string>) => Object.entries(t).filter(([f]) => !PROOF_FILES.includes(f)), count = (t: Record<string, string>, bytes = true) => code(t).reduce((n, [, x]) => n + (bytes ? new TextEncoder().encode(x.replace(/\n/g, () => '')).length : x.split('\n').length - 1), 0)
   const declarations = (t: Record<string, string>) => code(t).flatMap(([file, x]) => [...x.matchAll(/^(export )?(?:async )?(?:const|function) ([A-Za-z_$][\w$]*)(.*)$/gm)].map((m) => ({ file, exported: !!m[1], name: m[2]!, rest: m[3]! })))
   // a rename is neither a new export nor growth: a removed and an added declaration of one file whose first lines agree once the commit's renames
@@ -172,8 +180,8 @@ const getStaged = (diff: string, generated: readonly string[] = [], renames: rea
   // each rename pairs at most once, so the passes end
   for (let grew = true; grew;) { grew = false; for (const r of renames) { if (paired.has(r)) continue; const g = gone.find((x) => x.file === r.file && x.name === r.from), a = came.find((x) => x.file === r.file && x.name === r.to); if (g && a && uuid(g.rest) === r.rest && back(r.file, a.rest.split(r.to).join(r.from)) === g.rest) { (renamed.get(r.file) ?? renamed.set(r.file, new Map()).get(r.file)!).set(r.to, r.from); paired.add(r); grew = true } } }
   const all = shared()
-  const news = [...new Set(came.filter((e) => e.exported).map((e) => e.name))].filter((n) => !was.has(n) && ![...renamed.values()].some((m) => m.has(n)) && !gone.some((g) => g.name === n)), readBack = Object.fromEntries(Object.entries(plus).filter(([f]) => f !== '__proto__' && f !== 'constructor' && f !== 'prototype').map(([f, x]) => [f, back(f, x, all)]))
-  return { added: plus, removed: minus, folded: { added: count(readBack), removed: count(minus), lines: { added: count(plus, false), removed: count(minus, false) } }, proven: { news, unproven: news.filter((n) => !PROOF_FILES.every((p) => (plus[p] ?? '').includes(n))) }, renames: { recorded: renames.length, paired: paired.size, unpaired: renames.filter((r) => !paired.has(r)).map((r) => `${r.file}:${r.from}→${r.to}`) } }
+  const news = [...new Set(came.filter((e) => e.exported).map((e) => e.name))].filter((n) => !was.has(n) && ![...renamed.values()].some((m) => m.has(n)) && !gone.some((g) => g.name === n)), readBack = Object.fromEntries(Object.entries(grown).filter(([f]) => f !== '__proto__' && f !== 'constructor' && f !== 'prototype').map(([f, x]) => [f, back(f, x, all)]))
+  return { added: plus, removed: minus, folded: { added: count(readBack), removed: count(shrunk), lines: { added: count(grown, false), removed: count(shrunk, false) } }, proven: { news, unproven: news.filter((n) => !PROOF_FILES.every((p) => (plus[p] ?? '').includes(n))) }, renames: { recorded: renames.length, paired: paired.size, unpaired: renames.filter((r) => !paired.has(r)).map((r) => `${r.file}:${r.from}→${r.to}`) } }
 }
 /** A verdict written as a literal: a holds, valid, verified, passed, proved or sealed field set to true or false, or a check recorded as passed or
  *  failed by a literal, where the boolean must be a function of the proof receipt the call returned. */
@@ -188,7 +196,7 @@ const listUnaddressed = (diff: string) => diff.split(/^diff --git /m).slice(1).f
   .filter((f) => /^src\/quantum\/uuid\/programs\/(?:[0-9a-f]\/){8}index\.ts$/.test(f.path))
   .flatMap((f) => { const r = programReceipt(f.path, f.text); return r.gaps.some((g) => g.element === 'address') ? [`${f.path} → ${r.address.derived ?? '—'}`] : [] })
 const gatherFacts = (given: WorkflowFacts): WorkflowFacts => {
-  const s = given.staged ? getStaged(given.staged.diff, given.staged.generated, given.staged.renames) : null
+  const s = given.staged ? getStaged(given.staged.diff, given.staged.generated, given.staged.renames, given.staged.merged) : null
   // a literal that appears anywhere on the removed side is not added — it moved (a file move puts its removal at the old path, not this file), so it is the tree's, not the committer's
   const f = s ? { ...given, literals: given.literals ?? { added: listLiterals(s.added).dirty.filter((x) => !Object.values(s.removed).some((r) => (r as string).includes(x.literal))).map((x) => ({ file: x.file, literal: x.literal, kind: x.kind })) }, folded: given.folded ?? s.folded, proven: given.proven ?? s.proven, receiptedBooleans: given.receiptedBooleans ?? listVerdictLiterals(s.added, s.removed), addressed: given.addressed ?? (given.staged ? listUnaddressed(given.staged.diff) : null) } : given
   if (f.config == null && f.docket == null) return f
@@ -231,6 +239,38 @@ export const isoConditions = () => {
   return { phase: 'iso' as const, standards: ISO_STANDARDS.length, witnessed: ISO_STANDARDS.filter((s) => s.witness !== null).length, thirdParty: [...ISO_THIRD_PARTY], certificates: ISO_CERTIFICATES, open, owed, holds, passed: holds,
     says: holds ? PROSE.quantumProcessingToolboxesRepository_isoHolds : proseFill(PROSE.quantumProcessingToolboxesRepository_isoWaits, open.length, open.join(', ')) }
 }
+type QuantumlibExample = { id: string; url: string; published: string; circuit: Record<string, unknown>; algorithm?: Record<string, unknown> }
+type PublishedOutput = { kind: 'state'; amplitudes: { re: number; im: number }[] } | { kind: 'bits'; bits: string; repetitions: number }
+/** What a quantumlib example prints, read from the output it publishes: the final state vector numpy prints rounded to three places, or the one
+ *  bitstring every sample gave (a Counter with a single key, or key=bits for one run). An output read no way is no agreement. */
+const readPublished = (text: string): PublishedOutput | null => {
+  const state = /^FinalState\s*\[([^\]]+)\]/.exec(text)
+  if (state) return { kind: 'state', amplitudes: state[1]!.trim().split(/\s+/).map((z) => { const m = /^([-+]?[\d.]+)([-+][\d.]+)j$/.exec(z); return { re: Number(m?.[1]), im: Number(m?.[2]) } }) }
+  const counter = /Counter\(\{'([01]+)': (\d+)\}\)/.exec(text)
+  if (counter) return { kind: 'bits', bits: counter[1]!, repetitions: Number(counter[2]) }
+  const keyed = /^\w+=([01]+)$/m.exec(text)
+  return keyed ? { kind: 'bits', bits: keyed[1]!, repetitions: 1 } : null
+}
+/** A door's amplitudes: the circuit door's state vector, or the algorithm door's table of states (re ± im i). */
+const amplitudesOf = (answer: { amplitudes?: { re: number; im: number }[]; rows?: unknown[][] } | undefined) => answer?.amplitudes
+  ?? answer?.rows?.map((r) => { const m = /^([-+]?[\d.]+) ([-+]) ([\d.]+)i$/.exec(String(r[1])); return m ? { re: Number(m[1]), im: Number(`${m[2]}${m[3]}`) } : { re: NaN, im: NaN } })
+/** Does a door's answer say what the example prints: every amplitude equal at the three places numpy prints, or every sample the one bitstring. */
+const agreesWith = (out: PublishedOutput | null, answer: any): boolean => {
+  if (out?.kind === 'state') { const a = amplitudesOf(answer), at3 = (x: number) => Math.round(x * 1000) / 1000 || 0; return !!a && a.length === out.amplitudes.length && a.every((z, i) => at3(z.re) === at3(out.amplitudes[i]!.re) && at3(z.im) === at3(out.amplitudes[i]!.im)) }
+  return out?.kind === 'bits' && Array.isArray(answer?.bitstrings) && answer.bitstrings.length === out.repetitions && (answer.bitstrings as unknown[]).every((b) => b === out.bits)
+}
+/** The examples quantumlib publishes with their outputs (vectors/quantumlib, each pinned by commit and git blob), run through the circuit door and
+ *  the algorithm door where one names the algorithm, each compared with the output the example prints and, when every door agrees, sealed by
+ *  the address of the example and its answer (ISO/IEC/IEEE 29119-3: an expected result is the vendor's, the actual one the tree's). */
+const quantumlibExamples = (call: (name: string, args: Record<string, unknown>) => any) => {
+  const rows = (TABLES.QUANTUMLIB_EXAMPLES as readonly QuantumlibExample[]).map((e) => {
+    const out = readPublished(e.published), doors = [['circuit', e.circuit] as const, ...(e.algorithm ? [['algorithm', e.algorithm] as const] : [])]
+    const agrees = out !== null && doors.every(([door, args]) => agreesWith(out, call(door, args)))
+    return { id: e.id, url: e.url, published: e.published, doors: doors.map(([door]) => door), agrees, address: agrees ? uuid(JSON.stringify({ id: e.id, url: e.url, published: e.published, doors: doors.map(([door]) => door) })) : null }
+  })
+  const disagreed = rows.filter((r) => !r.agrees).map((r) => r.id)
+  return { source: 'quantumlib' as const, total: rows.length, agreed: rows.length - disagreed.length, disagreed, rows, holds: rows.length > 0 && disagreed.length === 0 }
+}
 export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
@@ -250,19 +290,21 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const byBoth = new Set(both), unverified = THEOREMS.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
   // and every ISO standard the register names met, by a theorem or by a certificate an accredited body issued
   const iso = isoConditions()
-  // and every example circuit quantumlib publishes with its documented output agrees with what the circuit door computes (ISO/IEC/IEEE 29119-3)
-  const sw = ctx.call('software', {}) as { examples?: { compared?: number; agreed?: number; disagreed?: number } } | undefined
-  const examples = { compared: sw?.examples?.compared ?? 0, agreed: sw?.examples?.agreed ?? 0, disagreed: sw?.examples?.disagreed ?? 0 }, agreeing = examples.compared > 0 && examples.disagreed === 0
-  const releasable = factored && solved && agreeing && THEOREMS.length > 0 && unverified.length === 0 && iso.holds
+  // and every example quantumlib publishes with its output agrees with the answer the doors give
+  const examples = quantumlibExamples(ctx.call)
+  // and no theorem left unverifiable: every call made and no witness, NIST, CERN, OpenAlex, a worked example or Mathlib, confirms it
+  const unverifiable = theoremEvidence([...ctx.examples.map((e) => (e as { theorem?: string }).theorem), ...WORKFLOW_RULES.map((r) => r.theorem)]).unverifiable
+  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0 && examples.holds && unverifiable.length === 0 && iso.holds
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
-    problems, rules, solved, verifiedByBoth: both, unverified, examples, agreeing, iso, holds: releasable,
-    says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : !iso.holds && factored && solved && agreeing && unverified.length === 0 ? iso.says : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
+    problems, rules, solved, verifiedByBoth: both, unverified, examples, unverifiable, iso, holds: releasable,
+    says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : !iso.holds && factored && solved && examples.holds && unverified.length === 0 && unverifiable.length === 0 ? iso.says : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }
-/** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept
- *  by the author outside the tree, so a signature that verifies under it was made by whoever holds that seed. */
-export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: 'ML-DSA-44'; fips: 204; key: string }
+/** The key every receipt is signed with: ML-DSA (FIPS 204, ML-DSA-44 until its holder rotates it to CNSA 2.0's ML-DSA-87), its public half
+ *  pinned in the registry, the seed of its secret half kept by the author outside the tree, so a signature that verifies under it was made by
+ *  whoever holds that seed. Every set is computed by qpu's own ML-DSA. */
+export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: keyof typeof ML_DSA; fips: 204; key: string }
 /** The device readings a receipt records as its measurements, each with the resolution it is shown to. */
 const RECEIPT_READINGS = TABLES.RECEIPT_READINGS as readonly { fact: string; quantity: string; unit: string; resolution: number; method: string }[]
 /** The elements a third party answers for, each owed by the lead the docket holds for it while no receipt can carry it. */
@@ -278,16 +320,17 @@ export const receiptMessage = (r: Receipt): string => `${String(field(r, 'uuid')
 /** A receipt signed with the seed, deterministically (no extra entropy), so the same seed signs the same receipt alike on every machine;
  *  a seed whose public key is not the signer's is refused, never used. */
 export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
-  const k = ml_dsa44.keygen(fromHex(seed))
+  const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
   if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
   const message = receiptMessage(r)
-  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(ml_dsa44.sign(new TextEncoder().encode(message), k.secretKey, { extraEntropy: false })) }
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(new TextEncoder().encode(message), k.secretKey, { deterministic: true })) }
 }
-/** Whether a receipt's signature is the signer's over this receipt's identifier and digest. */
+/** Whether a receipt's signature is the signer's over this receipt's identifier and digest, verified by the ML-DSA set the receipt names, so
+ *  receipts signed before and after a rotation of the signer each verify under their own key. */
 export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
   const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
-  if (!isObj(s) || s.algorithm !== RECEIPT_SIGNER.algorithm || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
-  try { return ml_dsa44.verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer)) } catch { return false }
+  if (!isObj(s) || typeof s.algorithm !== 'string' || !Object.hasOwn(ML_DSA, s.algorithm) || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
+  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer))
 }
 /** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
  *  (Iso.gum_rectangular), to four significant digits. */
@@ -339,7 +382,7 @@ export const receiptVerification = (call: (name: string, args: Record<string, un
     read: v.read,
     nist: { source: 'nist-beacon', urls: v.nist.map((n) => n.url), chainIndex: last.chainIndex ?? null, pulseIndex: last.pulseIndex ?? null, timeStamp: last.timeStamp ?? null, outputValue: last.outputValue ?? null, checked: verdicts.length, passed: verdicts.filter((x) => x.passed).length, verdicts, clock: VERIFIED_CLOCK },
     cern: { source: 'cern-opendata', theorem: 'cern', verdicts: cernVerdicts, records },
-    quantumlib: { source: 'quantumlib', compared: examples?.compared ?? 0, agreed: examples?.agreed ?? 0, disagreed: examples?.disagreed ?? 0, comparisons: (examples?.comparisons ?? []).map((c) => c.address) },
+    quantumlib: quantumlibExamples(call),
   }
 }
 export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; holds: (r: Receipt, signer: string) => boolean }[] = [
@@ -405,7 +448,7 @@ export const WORKFLOW_RULES: readonly { rule: string; theorem: string; standard:
   { rule: 'proven', theorem: 'textbook_new_doors_proven', standard: ISO.iso29119_3, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_says46, decide: (f) => (f.proven ? { holds: f.proven.unproven.length === 0, evidence: f.proven.unproven.length ? `unproven: ${f.proven.unproven.join(', ')}` : `${f.proven.news.length} new export(s), each proven` } : { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence45 }) },
   { rule: 'addressed', theorem: 'Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed', standard: ISO.iso9834_8, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_addressed, decide: (f) => (f.addressed ? { holds: f.addressed.length === 0, evidence: f.addressed.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_addressedGap, f.addressed.length, f.addressed.join('; ')) : PROSE.quantumProcessingToolboxesRepository_addressedHolds } : { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_addressedUnread }) },
   { rule: 'receipted-booleans', theorem: 'textbook_physical_evidence', standard: ISO.iso17025, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_receiptedBooleans, decide: (f) => (f.receiptedBooleans ? { holds: f.receiptedBooleans.length === 0, evidence: f.receiptedBooleans.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_receiptedBooleansGap, f.receiptedBooleans.length, f.receiptedBooleans.join('; ')) : PROSE.quantumProcessingToolboxesRepository_receiptedBooleansHolds } : { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_receiptedBooleansUnread }) },
-  { rule: 'programs', theorem: 'textbook_literal_in_registry', standard: ISO.iso9834_8, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_programs, decide: (f) => { if (!f.staged) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence45 }; const isIndexCodeFile = (p: string): boolean => /^src\/quantum\/uuid\/programs\/(?:.*\/)?index(?:_test|\.test)?\.(?:ts|mts|cts|tsx|js|mjs|cjs|jsx|vue)$/.test(p); const outside = [...f.staged.diff.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]!).filter((p) => /^src\/quantum\/.*\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|vue)$/.test(p) && !isIndexCodeFile(p)); return { holds: outside.length === 0, evidence: outside.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_programsRefused, outside.join(', ')) : PROSE.quantumProcessingToolboxesRepository_programsHolds } } },
+  { rule: 'programs', theorem: 'textbook_literal_in_registry', standard: ISO.iso9834_8, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_programs, decide: (f) => { if (!f.staged) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence45 }; const isIndexCodeFile = (p: string): boolean => /^src\/quantum\/uuid\/programs\/(?:.*\/)?index(?:_test|\.test)?\.(?:ts|mts|cts|tsx|js|mjs|cjs|jsx|vue)$/.test(p); const outside = [...f.staged.diff.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]!).filter((p) => /^src\/quantum\/.*\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|vue)$/.test(p) && !isIndexCodeFile(p) && !(f.staged!.parents ?? []).includes(p)); return { holds: outside.length === 0, evidence: outside.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_programsRefused, outside.join(', ')) : PROSE.quantumProcessingToolboxesRepository_programsHolds } } },
   { rule: 'one-script', theorem: 'textbook_one_holder', standard: ISO.iso25010, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_oneScript, decide: (f) => { if (!f.staged) return { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence45 }; const e = newEntries(f.staged.diff, f.staged.parents); return { holds: e.length === 0, evidence: e.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_oneScriptRefused, e.join(', '), MACHINE_RUNNER) : proseFill(PROSE.quantumProcessingToolboxesRepository_oneScriptHolds, MACHINE_RUNNER) } } },
   { rule: 'google-via-payload', theorem: 'textbook_google_one_door', standard: ISO.iso27001, appliesTo: ['pre-commit'], says: PROSE.quantumProcessingToolboxesRepository_says47, decide: (f) => { const g = f.literals?.added.filter((x) => URL.canParse(x.literal) && GOOGLE_HOST.test(new URL(x.literal).hostname)); return g ? { holds: !g.length, evidence: g.length ? proseFill(PROSE.quantumProcessingToolboxesRepository_s48, g.length, g.map((x) => `${x.literal} in ${x.file}`).join(', ')) : PROSE.quantumProcessingToolboxesRepository_s49 } : { holds: null, evidence: PROSE.quantumProcessingToolboxesRepository_evidence50 } } },
   // the full quantum capacity at every step: no workflow passes while the register's parts do not make the whole, its receipt does not balance or a qubit is left unused; the rule's sentence is the theorem's own, as Lean states it

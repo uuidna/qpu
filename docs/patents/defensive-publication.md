@@ -49,7 +49,7 @@ Each novelty below was searched against the published art before it was claimed 
 
 ## Summary
 
-A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1715 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
+A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1720 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
 
 ## Brief description of the drawings
 
@@ -176,4 +176,4 @@ Prior art: 8f1972b9-da78-721e-9d7e-cf6e117067ed (lean/dossiers/Polynomial.prod_c
 
 ## Abstract
 
-A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1715 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
+A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1720 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.

@@ -4,7 +4,8 @@ import { request as httpsRequest } from 'node:https'
 import tls from 'node:tls'
 import test from 'node:test'
 
-import { aspects, uuid, seal as uuidSeal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { aspects, stamp, uuid, seal as uuidSeal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { hex, sha384, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
@@ -23,13 +24,16 @@ const fetchText = (url: string, accept: string): Promise<{ status: number; text:
   req.on('timeout', () => { req.destroy(); resolve({ status: 0, text: 'timeout' }) })
   req.end()
 })
-const readTls = (host: string): Promise<{ notBefore: string; notAfter: string; issuer: string }> => new Promise((resolve, reject) => {
+// the certificate's dates and issuer, and what the handshake names for CNSA 2.0: the protocol, the suite, the key exchange group and the certificate's key
+const readTls = (host: string): Promise<{ notBefore: string; notAfter: string; issuer: string; protocol: string; cipher: string; group: string; key: string }> => new Promise((resolve, reject) => {
   const socket = tls.connect(443, host, { servername: host }, () => {
     const c = socket.getPeerCertificate()
+    const protocol = socket.getProtocol() ?? '', cipher = socket.getCipher()?.standardName ?? '', group = (socket.getEphemeralKeyInfo() as { name?: string } | null)?.name ?? ''
     socket.end()
     const one = (field: string | string[] | undefined) => (Array.isArray(field) ? field.join(' ') : field)
     const issuer = one(c.issuer?.O) ?? one(c.issuer?.CN) ?? Object.values(c.issuer ?? {}).join(' ')
-    resolve({ notBefore: new Date(c.valid_from).toISOString(), notAfter: new Date(c.valid_to).toISOString(), issuer })
+    const key = c.nistCurve || c.asn1Curve ? `ECDSA ${c.nistCurve ?? c.asn1Curve}` : c.modulus ? `RSA ${c.bits}` : ''
+    resolve({ notBefore: new Date(c.valid_from).toISOString(), notAfter: new Date(c.valid_to).toISOString(), issuer, protocol, cipher, group, key })
   })
   socket.on('error', reject)
 })
@@ -327,6 +331,9 @@ test('every NIST scenario holds locally and e2e against qpu.uuidna.com', async (
   assert.ok(read.sources['nist-beacon']?.status === 'read' || read.sources['nist-beacon']?.status === 'unreadable')
   assert.ok(read.sources['csrc-pqc']?.status === 'read' || read.sources['csrc-pqc']?.status === 'unreadable')
   assert.ok(read.sources['tls-live']?.status === 'read')
+  // the live endpoint is judged against CNSA 2.0 by what its handshake named; the verdict is reported as found, not assumed
+  assert.equal(read.sources.cnsa?.verdicts.length, 1, JSON.stringify(read.sources.cnsa))
+  assert.equal(read.sources.cnsa.verdicts[0].theorem, 'textbook_machine_allow_list')
   assert.equal(read.sources['tls-live'].verdicts.every((v: { passed: boolean }) => v.passed), true, JSON.stringify(read.sources['tls-live'].verdicts))
 
   if (read.followUps?.length) {
@@ -487,4 +494,51 @@ test('every saved NIST and CERN OpenData aspect and theorem replays through QPU 
   assert.equal(all.failed, 0)
   assert.equal(all.passed, stored.cases.length)
   assert.ok(all.byAuthority.nist.passed > 0 && all.byAuthority.cern.passed > 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: sha384 is FIPS 180-4 SHA-384: the CNSA 2.0 hash the seals of Lean declarations are. */
+test('sha384 is FIPS 180-4 SHA-384: the CNSA 2.0 hash the seals of Lean declarations are', () => {
+  for (const t of ['', 'abc', 'abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu', 'x'.repeat(1000)]) {
+    assert.equal(hex(sha384(utf8(t))), createHash('sha384').update(t).digest('hex'), `SHA-384 of ${t.length} bytes`)
+    assert.equal(hex(sha512(utf8(t))), createHash('sha512').update(t).digest('hex'), `SHA-512 of ${t.length} bytes, one compression shared`)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: seal's CNSA 2.0 profile digests by SHA-384 and SHA-512 and names the suite, and FIPS 180-4's profile carries SHA-384 beside SHA-512. */
+test("seal's CNSA 2.0 profile digests by SHA-384 and SHA-512 and names the suite, and FIPS 180-4's profile carries SHA-384 beside SHA-512", () => {
+  for (const text of ['nist', '', 'x'.repeat(300)]) {
+    const s = invoke('seal', { text, cnsa: true })
+    assert.equal(s.phase, 'cnsa')
+    assert.equal(s.sha384, createHash('sha384').update(text).digest('hex'), `SHA-384 of ${text.length} bytes`)
+    assert.equal(s.sha512, createHash('sha512').update(text).digest('hex'), `SHA-512 of ${text.length} bytes`)
+    assert.deepEqual(s.sizes, { sha384: 48, sha512: 64 })
+    assert.equal(s.address, uuid(text))
+    assert.deepEqual(s.suite, ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
+    assert.equal(s.sha256, undefined, 'the CNSA 2.0 profile states no SHA-256 digest')
+  }
+  const f = invoke('seal', { text: 'nist', fips180: true })
+  assert.equal(f.sha384, createHash('sha384').update('nist').digest('hex'))
+  assert.equal(f.sizes.sha384, 48)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: seal { kernel } recomputes the seals of Lean declarations outside Lean and refuses a register that is not its digest's fold. */
+test('seal { kernel } recomputes the seals of Lean declarations outside Lean and refuses a register that is not its digest\'s fold', () => {
+  // three nodes encoded by node:crypto here, independently of the door: level zero, the sort over it, a theorem of no level parameter over the sort
+  const h = (...parts: Buffer[]) => createHash('sha384').update(Buffer.concat(parts)).digest()
+  const zero = h(Buffer.from([0x10])), sort = h(Buffer.from([0x02]), zero), thm = h(Buffer.from([0x20, 0x00]), sort, sort)
+  const register = (d: Buffer) => { const k = Buffer.from(Array.from({ length: 16 }, (_, i) => d[i]! ^ d[16 + i]! ^ d[32 + i]!)).toString('hex'); return stamp(k.slice(0, 16) + ((parseInt(k[16]!, 16) % 4) + 8).toString(16) + k.slice(17)) }
+  const ni = (d: Buffer) => 'ni:///sha-384;' + d.toString('base64url')
+  const node = (d: Buffer, kind: string, children: Buffer[], info: object = {}) => '\x1e' + JSON.stringify({ digest: d.toString('hex'), kind, ...info, children: children.map((c) => c.toString('hex')) }) + '\n'
+  const nodes = node(zero, 'levelZero', []) + node(sort, 'sort', [zero]) + node(thm, 'theorem', [sort, sort], { levelParams: 0 })
+  const row = { uuid: 'urn:uuid:' + register(thm), handle: register(thm).slice(0, 8), digest: ni(thm), kind: 'theorem', authored: true, deps: [], names: ['t'] }
+  const seals = (rows: object[]) => JSON.stringify({ root: 'urn:uuid:' + register(h(thm)), rows, trinities: [] })
+  const agreed = invoke('seal', { kernel: { seals: seals([row]), nodes } })
+  assert.equal(agreed.holds, true, agreed.says)
+  assert.equal(agreed.registers, 1)
+  assert.equal(agreed.nodes, 3)
+  const forged = invoke('seal', { kernel: { seals: seals([{ ...row, uuid: 'urn:uuid:' + register(sort) }]), nodes } })
+  assert.equal(forged.holds, false)
+  assert.match(forged.refused, /not the fold of its digest/)
+  const unrowed = invoke('seal', { kernel: { seals: seals([]), nodes } })
+  assert.equal(unrowed.holds, false, 'a declaration node with no row is refused')
 })

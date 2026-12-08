@@ -1,8 +1,9 @@
 // The kernel as a catalog, in the shapes Payload's ecommerce plugin gives its default collections (products, variants, variantTypes,
 // variantOptions, orders, transactions), configured from Lean (sdk-index.ts / Qpu.General.Config). A product is a theorem the kernel
-// holds. A product carries three variant types: example, witness and entanglement. Witness variants pair each worked example with the
+// holds. A product carries the variant types example, witness, entanglement, duality and useCase. Witness variants pair each worked example with the
 // fourteen witnesses of that example's address (witnesses.ts: six squares, eight triangles); entanglement variants encode every kernel
-// proof dependency between theorems (THEOREMS.deps from Lean), and every variant carries an executable McpClientTool descriptor usable
+// proof dependency between theorems (THEOREMS.deps from Lean), use-case variants put every use case a standard defines (ISO_USE_CASES
+// from Qpu.General.Iso) on the product of the theorem that witnesses it, called through its door, and every variant carries an executable McpClientTool descriptor usable
 // as a client MCP tool over /api/mcp or /api/computations. Pure: nothing is fetched and nothing is stored.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
@@ -14,6 +15,7 @@ import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -52,6 +54,7 @@ const faceOf = (w: { face: string; index: number }) => `${w.face}-${w.index}`
 const namedIn = (doc: string | undefined): string[] => (/\(examples: ([^)]*)\)/.exec(doc ?? '')?.[1] ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 
 type EntanglementEdge = { target: string; direction: 'uses' | 'usedBy' }
+type UseCase = (typeof ISO_USE_CASES)[number]
 type Built = ReturnType<typeof build>
 const built = new WeakMap<readonly Example[], Built>()
 
@@ -97,6 +100,9 @@ const build = (examples: readonly Example[]) => {
   const entangledTargets = [...new Set([...THEOREMS.flatMap((t) => [...(usesMap.get(t.key) ?? []), ...(usedByMap.get(t.key) ?? [])])])].sort()
   const entanglementOptions = new Map(entangledTargets.map((key) => [key, option('entanglement', key)]))
   const dualityOptions = new Map(PROVER_DUALITIES.map((pole) => [pole, option('duality', pole)]))
+  // a use case is a variant of the product of its witness, its option the standard that defines it
+  const useCaseOptions = new Map(ISO_USE_CASES.map((u) => [u.standard, option('useCase', u.standard)]))
+  const useCasesOf = Map.groupBy(ISO_USE_CASES.filter((u) => theoremKeys.has(u.witness)), (u) => u.witness)
 
   // each example seen once: its address and its fourteen witnesses, every one mapping back
   const seen = new Map(used.map((id) => { const address = exampleAddress(byId.get(id)!), w = checkWitnesses(address); return [id, { address, exact: w.exact, witnesses: w.witnesses }] }))
@@ -122,8 +128,8 @@ const build = (examples: readonly Example[]) => {
     productById.set(p.id, t)
   }
   const product = (t: (typeof THEOREMS)[number]) => productByKey.get(t.key)!
-  const rows = THEOREMS.map((t) => ({ theorem: t, examples: [...(linked.get(t.key) ?? [])].sort(), entanglements: entanglementsOf(t.key) }))
-  return { byId, types, faces, witnessOptions, exampleOptions, entanglementOptions, dualityOptions, seen, product, productByKey, productById, rows }
+  const rows = THEOREMS.map((t) => ({ theorem: t, examples: [...(linked.get(t.key) ?? [])].sort(), entanglements: entanglementsOf(t.key), useCases: useCasesOf.get(t.key) ?? [] }))
+  return { byId, types, faces, witnessOptions, exampleOptions, entanglementOptions, dualityOptions, useCaseOptions, seen, product, productByKey, productById, rows }
 }
 
 const catalog = (examples: readonly Example[]): Built => { const had = built.get(examples); if (had) return had; const made = build(examples); built.set(examples, made); return made }
@@ -162,6 +168,39 @@ const entanglementTool = (theorem: string, productId: string, target: string, ta
   call: { method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { interact: { source: theorem, target } } } } },
   rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { source: theorem, target } },
 })
+
+const useCaseTool = (theorem: string, productId: string, u: UseCase, address: string): McpClientTool => ({
+  name: `qpu_${u.door}_${handleOf(address)}`,
+  title: `${theorem} · ${u.standard} · ${u.name}`,
+  description: `${u.door} (${u.standard}: ${u.name}, ${theorem})`,
+  kind: 'useCase',
+  productId,
+  theorem,
+  standard: u.standard,
+  useCase: u.name,
+  inputSchema: { type: 'object', properties: { arguments: { type: 'object', default: u.arguments } } },
+  annotations: { title: `${u.door}:${u.name}`, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  call: { method: 'tools/call', params: { name: u.door, arguments: u.arguments } },
+  rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: u.door, arguments: u.arguments } },
+})
+
+/** A use case as a variant of the product of its theorem: its option the standard, its client tool the door called with its arguments. */
+const useCaseVariant = (c: Built, theorem: string, u: UseCase) => {
+  const p = c.productByKey.get(theorem)!
+  const address = uuid(canonicalText({ useCase: u.name, standard: u.standard, theorem, door: u.door, arguments: u.arguments, product: p.id }))
+  return catalogDoc('variants', {
+    title: `${theorem} ${u.standard} ${u.name}`,
+    kind: 'useCase' as const,
+    product: p.id,
+    options: [c.useCaseOptions.get(u.standard)!.id],
+    _status: PUBLISHED,
+    address,
+    tool: u.door,
+    standard: u.standard,
+    useCase: u.name,
+    mcpTool: useCaseTool(theorem, p.id, u, address),
+  } satisfies VariantData)
+}
 
 const dualityCode = (module: string, theorem: string, pole: ProverDuality) =>
   pole === 'primal'
@@ -240,7 +279,8 @@ const variantsOf = (c: Built, row: Built['rows'][number]) => {
       mcpTool: dualityTool(row.theorem.key, row.theorem.module, p.id, pole, address),
     } satisfies VariantData)
   })
-  return { product: p, witnessVariants, entanglementVariants, dualityVariants, variants: [...witnessVariants, ...entanglementVariants, ...dualityVariants] }
+  const useCaseVariants = row.useCases.map((u) => useCaseVariant(c, row.theorem.key, u))
+  return { product: p, witnessVariants, entanglementVariants, dualityVariants, useCaseVariants, variants: [...witnessVariants, ...entanglementVariants, ...dualityVariants, ...useCaseVariants] }
 }
 
 const withVariantId = (v: CatalogDoc<'variants', VariantData>): McpClientTool => ({ ...v.data.mcpTool, variantId: v.id })
@@ -258,8 +298,9 @@ export const catalogSummary = (examples: readonly Example[]) => {
   const witnessVariants = links * faces
   const entanglementVariants = c.rows.reduce((n, r) => n + r.entanglements.length, 0)
   const dualityVariants = c.rows.length * PROVER_DUALITIES.length
+  const useCaseVariants = c.rows.reduce((n, r) => n + r.useCases.length, 0)
   const entangledProducts = c.rows.filter((r) => r.entanglements.length > 0).length
-  const totalVariants = witnessVariants + entanglementVariants + dualityVariants
+  const totalVariants = witnessVariants + entanglementVariants + dualityVariants + useCaseVariants
   const walked = [...c.seen.values()].every((s) => s.exact && s.witnesses.length === faces)
   const modules = Map.groupBy(unclaimed, (r) => r.theorem.module)
   const ids = c.rows.map((r) => c.product(r.theorem).id).sort()
@@ -269,7 +310,7 @@ export const catalogSummary = (examples: readonly Example[]) => {
     standard: '@payloadcms/plugin-ecommerce' as const,
     collections: {
       variantTypes: CATALOG_VARIANT_TYPES.length,
-      variantOptions: faces + c.exampleOptions.size + c.entanglementOptions.size + c.dualityOptions.size,
+      variantOptions: faces + c.exampleOptions.size + c.entanglementOptions.size + c.dualityOptions.size + c.useCaseOptions.size,
       products: c.rows.length,
       variants: totalVariants,
     },
@@ -279,6 +320,7 @@ export const catalogSummary = (examples: readonly Example[]) => {
     witnessVariants,
     entanglements: entanglementVariants,
     dualityVariants,
+    useCaseVariants,
     entangledProducts,
     variants: totalVariants,
     mcpTools: totalVariants,
@@ -299,7 +341,7 @@ export const catalogSummary = (examples: readonly Example[]) => {
 export const catalogProduct = (examples: readonly Example[], keyOrId: string) => {
   const c = catalog(examples), row = resolveRow(c, keyOrId)
   if (!row) throw new Error(`no theorem ${keyOrId}`)
-  const { product, witnessVariants, entanglementVariants, dualityVariants, variants } = variantsOf(c, row)
+  const { product, witnessVariants, entanglementVariants, dualityVariants, useCaseVariants, variants } = variantsOf(c, row)
   return {
     phase: 'product' as const,
     theorem: row.theorem.key,
@@ -325,9 +367,18 @@ export const catalogProduct = (examples: readonly Example[], keyOrId: string) =>
       variant: v,
       mcpTool: withVariantId(v),
     })),
+    useCases: useCaseVariants.map((v) => ({
+      standard: v.data.standard!,
+      useCase: v.data.useCase!,
+      door: v.data.tool!,
+      option: c.useCaseOptions.get(v.data.standard!)!,
+      variant: v,
+      mcpTool: withVariantId(v),
+    })),
     witnessVariants,
     entanglementVariants,
     dualityVariants,
+    useCaseVariants,
     variants,
     mcpTools: variants.map(withVariantId),
     discovered: row.examples.length > 0,
@@ -522,6 +573,21 @@ export const catalogMcpTools = (examples: readonly Example[], productKeyOrId?: s
   return { ...paged, docs }
 }
 
+/** The variants of one product, counted without building them. */
+const variantCount = (c: Built, r: Built['rows'][number]) => r.examples.length * c.faces.length + r.entanglements.length + PROVER_DUALITIES.length + r.useCases.length
+
+/** Every use case a standard defines, mapped to the theorem that witnesses it, the door that serves it and the variant of the theorem's product
+ *  that carries it into the catalog a site seeds. */
+export const isoUseCases = (examples: readonly Example[]) => {
+  const c = catalog(examples)
+  return ISO_USE_CASES.map((u) => {
+    const p = c.productByKey.get(u.witness)
+    if (!p) throw new Error(`${u.standard}: ${u.name} names ${u.witness}, which is not a product`)
+    const v = useCaseVariant(c, u.witness, u)
+    return { standard: u.standard, name: u.name, theorem: u.witness, module: u.module, statement: u.statement, door: u.door, arguments: u.arguments, product: p.id, variant: v.id, says: u.says }
+  })
+}
+
 /** The documents of one collection, a page of them, as a seeder creates them and a site serves them. */
 export const catalogSeeds = (examples: readonly Example[], collection: string, page = 1, limit = 100) => {
   const c = catalog(examples)
@@ -531,7 +597,7 @@ export const catalogSeeds = (examples: readonly Example[], collection: string, p
   const all = (): CatalogDoc[] => collection === 'variantTypes'
     ? CATALOG_VARIANT_TYPES.map((name) => c.types[name])
     : collection === 'variantOptions'
-      ? [...c.witnessOptions.values(), ...c.exampleOptions.values(), ...c.entanglementOptions.values(), ...c.dualityOptions.values()]
+      ? [...c.witnessOptions.values(), ...c.exampleOptions.values(), ...c.entanglementOptions.values(), ...c.dualityOptions.values(), ...c.useCaseOptions.values()]
       : []
   // products and variants are built for the page asked alone
   const docs = collection === 'products'
@@ -541,7 +607,7 @@ export const catalogSeeds = (examples: readonly Example[], collection: string, p
         const out: CatalogDoc[] = []
         let at = 0
         for (const r of c.rows) {
-          const n = r.examples.length * c.faces.length + r.entanglements.length + PROVER_DUALITIES.length
+          const n = variantCount(c, r)
           if (at + n > from && out.length < limit) out.push(...variantsOf(c, r).variants.slice(Math.max(0, from - at), Math.max(0, from - at) + limit - out.length))
           at += n
           if (out.length >= limit) break
@@ -552,7 +618,7 @@ export const catalogSeeds = (examples: readonly Example[], collection: string, p
   const totalDocs = collection === 'products'
     ? c.rows.length
     : collection === 'variants'
-      ? c.rows.reduce((n, r) => n + r.examples.length * c.faces.length + r.entanglements.length + PROVER_DUALITIES.length, 0)
+      ? c.rows.reduce((n, r) => n + variantCount(c, r), 0)
       : all().length
   const totalPages = Math.ceil(totalDocs / limit)
   // the page as Payload's REST API answers a find

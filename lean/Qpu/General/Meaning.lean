@@ -715,6 +715,17 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem proverDualities_eq_cons : Config.proverDualities = List.cons (Config.proverDualities.headD default) Config.proverDualities.tail := rfl
 
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem useCases_eq_cons : Iso.useCases = List.cons (Iso.useCases.headD default) Iso.useCases.tail := rfl
+
 /-- Every Pegasus size is divisible by 3, so `pegasus m` never equals `2 ^ k` (`pegasus_eq_mul`, `Nat.pow_succ`). -/
 theorem pegasus_ne_two_pow (m k : Nat) : pegasus m ≠ 2 ^ k := by
   have h2 : 2 ^ k % 3 ≠ 0 := by
@@ -746,14 +757,3 @@ theorem limbs16_cover (b : Nat) : 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 *
   have h := Nat.div_add_mod (b + 15) 16
   omega
 
-/--
-Returns the list of elements in `l` for which `p` returns `true`.
-
-`O(|l|)`.
-
-Examples:
-* `[1, 2, 5, 2, 7, 7].filter (· > 2) = [5, 7, 7]`
-* `[1, 2, 5, 2, 7, 7].filter (fun _ => false) = []`
-* `[1, 2, 5, 2, 7, 7].filter (fun _ => true) = [1, 2, 5, 2, 7, 7]`
--/
-theorem Iso.useCases_eq_list_filter : Iso.useCases = Iso.clauses.filter (·.group == 5) := rfl

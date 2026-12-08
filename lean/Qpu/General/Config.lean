@@ -50,9 +50,6 @@ def clayFirst : List String := ["clay", "match", "verify"]
 /-- The most theorems one chat share carries. -/
 def chatShare : Nat := 12
 
-/-- The protocol version the connector answers `initialize` with: the newest the installed official MCP SDK supports, which the protocol gate decides on every build against the list the SDK exports. -/
-def protocolVersion : String := "2025-11-25"
-
 /-- The address of the theorem ledger among the connector's resources. -/
 def leanResource : String := "lean://qpu/theorems"
 
@@ -201,7 +198,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def catalogCollections : List String := ["variantTypes", "variantOptions", "products", "variants"]
 
--- The variant types every theorem product carries: worked examples, cuboctahedron witnesses and kernel theorem entanglements.
+-- The variant types every theorem product carries: worked examples, cuboctahedron witnesses, kernel theorem entanglements, prover dualities and the use cases the standards define (Iso.useCases).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
 
@@ -211,7 +208,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality"]
+def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality", "useCase"]
 
 -- The two Lean prover duality poles carried as product variants on every theorem product: primal (constructive proof acceptance) and dual (contrapositive refutation rejection).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
@@ -292,6 +289,8 @@ Conventions for notations in identifiers:
 def pqcAlgorithms : List String :=
   [ "X-Wing", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"
   , "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"
-  , "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s" ]
+  , "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s", "SLH-DSA-SHA2-256s"
+  , "SLH-DSA-SHA2-192f", "SLH-DSA-SHA2-256f"
+  , "SLH-DSA-SHAKE-128s", "SLH-DSA-SHAKE-128f", "SLH-DSA-SHAKE-192s", "SLH-DSA-SHAKE-192f", "SLH-DSA-SHAKE-256s", "SLH-DSA-SHAKE-256f" ]
 
 end Config

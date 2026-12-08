@@ -11,9 +11,12 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: production
+    # A deploy runs to its end: a newer one waits for it rather than cancelling it. Cancelling one while wrangler pushes the
+    # container's image left the Worker answering Cloudflare 1105 on every route (2026-12-05); a run waiting behind it
+    # deploys the newest main once it starts.
     concurrency:
       group: deploy
-      cancel-in-progress: true
+      cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -58,21 +61,31 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"iso":true}' --json
       - name: Lean writes the pages, VitePress builds them, Wrangler deploys the Worker and the site
         run: pnpm run deploy --containers-rollout=none
+      # Every answer is kept and read as it came: one that is not the JSON expected counts as a failure and is printed
+      # (status and text), so a failing smoke names what each host said instead of stopping at the first unreadable body.
       - name: smoke all online capabilities on both hostnames
         run: |
+          ask() { curl -sS -o "/tmp/smoke/$1" -w '%{http_code}' -A 'Mozilla/5.0' --max-time 60 "${@:2}" || true; }
+          holds() { CHECK="$2" node -e 'let d; try { d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")) } catch {} process.stdout.write(String(d !== undefined && Boolean(new Function("d", "return " + process.env.CHECK)(d))))' "/tmp/smoke/$1"; }
           fail=0
           for host in $(node -e "import('./src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts').then((c) => console.log(Object.keys(c.TENANTS).join(' ')))")
           do
-            site=$(curl -sS -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' --max-time 30 "https://$host/")
-            studio=$(curl -sS -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' --max-time 30 "https://$host/studio")
-            ui=$(curl -sS -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' --max-time 30 "https://$host/api/globals/payload-ui")
-            disc=$(curl -sS -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' --max-time 30 "https://$host/api/globals/google?view=discovery")
-            gqai=$(curl -sS -X POST -H 'content-type: application/json' -A 'Mozilla/5.0' --max-time 30 --data '{"action":"verify-compilation","qubits":8,"distance":7,"rawDepth":24,"benchmark":"fusion-invsqrt"}' "https://$host/api/globals/google" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); process.stdout.write(String(d.evidenceStatus === 'supported' && d.sealed === true))")
-            pipe=$(curl -sS -X POST -H 'content-type: application/json' -A 'Mozilla/5.0' --max-time 30 "https://$host/api/globals/pipeline" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); process.stdout.write(String(d.holds === true && d.sealed === true))")
+            rm -rf /tmp/smoke && mkdir -p /tmp/smoke
+            site=$(ask site "https://$host/")
+            studio=$(ask studio "https://$host/studio")
+            ui=$(ask ui "https://$host/api/globals/payload-ui")
+            disc=$(ask disc "https://$host/api/globals/google?view=discovery")
+            gqaiStatus=$(ask gqai -X POST -H 'content-type: application/json' --data '{"action":"verify-compilation","qubits":8,"distance":7,"rawDepth":24,"benchmark":"fusion-invsqrt"}' "https://$host/api/globals/google")
+            gqai=$(holds gqai "d.evidenceStatus === 'supported' && d.sealed === true")
+            pipeStatus=$(ask pipe -X POST -H 'content-type: application/json' "https://$host/api/globals/pipeline")
+            pipe=$(holds pipe "d.holds === true && d.sealed === true")
             # Streamable HTTP answers a plain GET with 405: the endpoint is asked what it serves, as a client asks
-            mcp=$(curl -sS -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' --max-time 60 -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' "https://$host/api/mcp")
-            echo "site=$site studio=$studio ui=$ui disc=$disc mcp=$mcp gqai=$gqai pipe=$pipe host=$host"
-            if [ "$site" != "200" ] || [ "$studio" != "200" ] || [ "$ui" != "200" ] || [ "$disc" != "200" ] || [ "$mcp" != "200" ] || [ "$gqai" != "true" ] || [ "$pipe" != "true" ]; then fail=1; fi
+            mcp=$(ask mcp -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' "https://$host/api/mcp")
+            echo "site=$site studio=$studio ui=$ui disc=$disc mcp=$mcp gqai=$gqai($gqaiStatus) pipe=$pipe($pipeStatus) host=$host"
+            if [ "$site" != "200" ] || [ "$studio" != "200" ] || [ "$ui" != "200" ] || [ "$disc" != "200" ] || [ "$mcp" != "200" ] || [ "$gqai" != "true" ] || [ "$pipe" != "true" ]; then
+              fail=1
+              for f in /tmp/smoke/*; do echo "  $host $(basename "$f"): $(sed -e 's/<[^>]*>/ /g' "$f" | tr -s '[:space:]' ' ' | head -c 240)"; done
+            fi
           done
           exit "$fail"
       # The image is sealed by its layers: each is keyed by its instruction and the content it reads, and the alpine
@@ -99,7 +112,9 @@ jobs:
       - name: the deployed server answers right
         timeout-minutes: 30
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"deployed":{}}' --json
+      # Asked after a failed step too: the Worker's own events (exceptions, limits, status) are what name a failed deploy.
       - name: query Worker logs
+        if: ${{ !cancelled() }}
         run: |
           from=$(( $(date +%s%3N) - 900000 ))
           to=$(date +%s%3N)
@@ -107,5 +122,5 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/observability/telemetry/query" \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             -H "Content-Type: application/json" \
-            --data "{\"queryId\":\"qpu-deploy\",\"timeframe\":{\"from\":${from},\"to\":${to}},\"view\":\"events\",\"limit\":5,\"parameters\":{\"datasets\":[\"cloudflare-workers\"],\"filters\":[{\"key\":\"\$metadata.service\",\"operation\":\"eq\",\"type\":\"string\",\"value\":\"qpu\"}]}}")
-          OBS_STATUS="$status" node -e 'const body = JSON.parse(require("fs").readFileSync("/tmp/qpu-obs.json", "utf8")), status = process.env.OBS_STATUS, result = body.result || {}; let events = result.events; if (events && !Array.isArray(events) && typeof events === "object") events = events.events; console.log("observability", status, "events", Array.isArray(events) ? events.length : "none"); process.exit(status === "200" && body.success === true && Array.isArray(events) ? 0 : 1)'
+            --data "{\"queryId\":\"qpu-deploy\",\"timeframe\":{\"from\":${from},\"to\":${to}},\"view\":\"events\",\"limit\":20,\"parameters\":{\"datasets\":[\"cloudflare-workers\"],\"filters\":[{\"key\":\"\$metadata.service\",\"operation\":\"eq\",\"type\":\"string\",\"value\":\"qpu\"}]}}")
+          OBS_STATUS="$status" node -e 'const body = JSON.parse(require("fs").readFileSync("/tmp/qpu-obs.json", "utf8")), status = process.env.OBS_STATUS, result = body.result || {}; let events = result.events; if (events && !Array.isArray(events) && typeof events === "object") events = events.events; console.log("observability", status, "events", Array.isArray(events) ? events.length : "none"); for (const e of Array.isArray(events) ? events : []) console.log(JSON.stringify(e.$metadata ?? e).slice(0, 600)); process.exit(status === "200" && body.success === true && Array.isArray(events) ? 0 : 1)'
