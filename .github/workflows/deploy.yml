@@ -5,6 +5,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      pull_request:
+        required: false
+        type: string
+      head:
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
