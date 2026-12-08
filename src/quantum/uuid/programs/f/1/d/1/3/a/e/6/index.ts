@@ -32,13 +32,13 @@ import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../..
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
-import { gateVerified, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { clayProofs } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
-import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js'
+import { ML_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 
 /** The theorems the one passable way rests on, and what the literature and the hosts say of them: each one's claim as the sealed OpenAlex search
@@ -219,6 +219,38 @@ const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: 
 /** A formalisation as a quantum program: addressed by its algebraic content (the statement with every name the tree chose replaced by the
  *  address of its body), witnessed by that address's fourteen witnesses, each mapped back exactly; never by its name. */
 const formalisation = (content: string) => { const address = uuid(content), w = checkWitnesses(address); return { uuid: address, sha256: hex(sha256(utf8(content))), bytes: utf8(content).length, faces: w.faces, witnesses: w.witnesses.map((x) => x.uuid), exact: w.exact } }
+type QuantumlibExample = { id: string; url: string; published: string; circuit: Record<string, unknown>; algorithm?: Record<string, unknown> }
+type PublishedOutput = { kind: 'state'; amplitudes: { re: number; im: number }[] } | { kind: 'bits'; bits: string; repetitions: number }
+/** What a quantumlib example prints, read from the output it publishes: the final state vector numpy prints rounded to three places, or the one
+ *  bitstring every sample gave (a Counter with a single key, or key=bits for one run). An output read no way is no agreement. */
+const readPublished = (text: string): PublishedOutput | null => {
+  const state = /^FinalState\s*\[([^\]]+)\]/.exec(text)
+  if (state) return { kind: 'state', amplitudes: state[1]!.trim().split(/\s+/).map((z) => { const m = /^([-+]?[\d.]+)([-+][\d.]+)j$/.exec(z); return { re: Number(m?.[1]), im: Number(m?.[2]) } }) }
+  const counter = /Counter\(\{'([01]+)': (\d+)\}\)/.exec(text)
+  if (counter) return { kind: 'bits', bits: counter[1]!, repetitions: Number(counter[2]) }
+  const keyed = /^\w+=([01]+)$/m.exec(text)
+  return keyed ? { kind: 'bits', bits: keyed[1]!, repetitions: 1 } : null
+}
+/** A door's amplitudes: the circuit door's state vector, or the algorithm door's table of states (re ± im i). */
+const amplitudesOf = (answer: { amplitudes?: { re: number; im: number }[]; rows?: unknown[][] } | undefined) => answer?.amplitudes
+  ?? answer?.rows?.map((r) => { const m = /^([-+]?[\d.]+) ([-+]) ([\d.]+)i$/.exec(String(r[1])); return m ? { re: Number(m[1]), im: Number(`${m[2]}${m[3]}`) } : { re: NaN, im: NaN } })
+/** Does a door's answer say what the example prints: every amplitude equal at the three places numpy prints, or every sample the one bitstring. */
+const agreesWith = (out: PublishedOutput | null, answer: any): boolean => {
+  if (out?.kind === 'state') { const a = amplitudesOf(answer), at3 = (x: number) => Math.round(x * 1000) / 1000 || 0; return !!a && a.length === out.amplitudes.length && a.every((z, i) => at3(z.re) === at3(out.amplitudes[i]!.re) && at3(z.im) === at3(out.amplitudes[i]!.im)) }
+  return out?.kind === 'bits' && Array.isArray(answer?.bitstrings) && answer.bitstrings.length === out.repetitions && (answer.bitstrings as unknown[]).every((b) => b === out.bits)
+}
+/** The examples quantumlib publishes with their outputs (vectors/quantumlib, each pinned by commit and git blob), run through the circuit door and
+ *  the algorithm door where one names the algorithm, each compared with the output the example prints and, when every door agrees, sealed by
+ *  the address of the example and its answer (ISO/IEC/IEEE 29119-3: an expected result is the vendor's, the actual one the tree's). */
+const quantumlibExamples = (call: (name: string, args: Record<string, unknown>) => any) => {
+  const rows = (TABLES.QUANTUMLIB_EXAMPLES as readonly QuantumlibExample[]).map((e) => {
+    const out = readPublished(e.published), doors = [['circuit', e.circuit] as const, ...(e.algorithm ? [['algorithm', e.algorithm] as const] : [])]
+    const agrees = out !== null && doors.every(([door, args]) => agreesWith(out, call(door, args)))
+    return { id: e.id, url: e.url, published: e.published, doors: doors.map(([door]) => door), agrees, address: agrees ? uuid(JSON.stringify({ id: e.id, url: e.url, published: e.published, doors: doors.map(([door]) => door) })) : null }
+  })
+  const disagreed = rows.filter((r) => !r.agrees).map((r) => r.id)
+  return { source: 'quantumlib' as const, total: rows.length, agreed: rows.length - disagreed.length, disagreed, rows, holds: rows.length > 0 && disagreed.length === 0 }
+}
 export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any; theorems?: typeof THEOREMS }) => {
   const theorems = ctx.theorems ?? THEOREMS
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
@@ -240,16 +272,21 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
   const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds), doors = verifyingDoors(), both = verifiedByBoth(doors.nist, doors.cern)
   // and every theorem the kernel's index holds verified by both NIST and CERN
   const byBoth = new Set(both), unverified = theorems.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
-  const releasable = factored && solved && theorems.length > 0 && unverified.length === 0
+  // and every example quantumlib publishes with its output agrees with the answer the doors give
+  const examples = quantumlibExamples(ctx.call)
+  // and no theorem left unverifiable: every call made and no witness, NIST, CERN, OpenAlex, a worked example or Mathlib, confirms it
+  const unverifiable = theoremEvidence([...ctx.examples.map((e) => (e as { theorem?: string }).theorem), ...WORKFLOW_RULES.map((r) => r.theorem)]).unverifiable
+  const releasable = factored && solved && theorems.length > 0 && unverified.length === 0 && examples.holds && unverifiable.length === 0
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
-    problems, rules, solved, verifiedByBoth: both, unverified, holds: releasable,
+    problems, rules, solved, verifiedByBoth: both, unverified, examples, unverifiable, holds: releasable,
     says: releasable ? PROSE.quantumProcessingToolboxesRepository_releasable : proseFill(PROSE.quantumProcessingToolboxesRepository_releaseWaits, f?.factors?.length ?? 0, f?.left?.length ?? 0, count('stated'), count('proved'), count('verified')),
   }
 }
-/** The key every receipt is signed with: ML-DSA-44 (FIPS 204), its public half pinned in the registry, the seed of its secret half kept
- *  by the author outside the tree, so a signature that verifies under it was made by whoever holds that seed. */
-export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: 'ML-DSA-44'; fips: 204; key: string }
+/** The key every receipt is signed with: ML-DSA (FIPS 204, ML-DSA-44 until its holder rotates it to CNSA 2.0's ML-DSA-87), its public half
+ *  pinned in the registry, the seed of its secret half kept by the author outside the tree, so a signature that verifies under it was made by
+ *  whoever holds that seed. Every set is computed by qpu's own ML-DSA. */
+export const RECEIPT_SIGNER = TABLES.RECEIPT_SIGNER as { algorithm: keyof typeof ML_DSA; fips: 204; key: string }
 /** The device readings a receipt records as its measurements, each with the resolution it is shown to. */
 const RECEIPT_READINGS = TABLES.RECEIPT_READINGS as readonly { fact: string; quantity: string; unit: string; resolution: number; method: string }[]
 /** The elements a third party answers for, each owed by the lead the docket holds for it while no receipt can carry it. */
@@ -265,32 +302,33 @@ export const receiptMessage = (r: Receipt): string => `${String(field(r, 'uuid')
 /** A receipt signed with the seed, deterministically (no extra entropy), so the same seed signs the same receipt alike on every machine;
  *  a seed whose public key is not the signer's is refused, never used. */
 export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
-  const k = ml_dsa44.keygen(fromHex(seed))
+  const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
   if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
   const message = receiptMessage(r)
-  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(ml_dsa44.sign(new TextEncoder().encode(message), k.secretKey, { extraEntropy: false })) }
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(new TextEncoder().encode(message), k.secretKey, { deterministic: true })) }
 }
-/** Whether a receipt's signature is the signer's over this receipt's identifier and digest. */
+/** Whether a receipt's signature is the signer's over this receipt's identifier and digest, verified by the ML-DSA set the receipt names, so
+ *  receipts signed before and after a rotation of the signer each verify under their own key. */
 export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
   const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
-  if (!isObj(s) || s.algorithm !== RECEIPT_SIGNER.algorithm || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
-  try { return ml_dsa44.verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer)) } catch { return false }
+  if (!isObj(s) || typeof s.algorithm !== 'string' || !Object.hasOwn(ML_DSA, s.algorithm) || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
+  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer))
 }
 /** What a receipt's attestation signs: the SHA-256 of its canonical text, everything it carries but the attestation itself. */
 export const attestationDigest = (r: Receipt): string => { const { attestation: _attestation, ...rest } = r; return hex(sha256(utf8(canonicalText(rest)))) }
 /** The first-party attestation of a receipt (ISO/IEC 17050-1): the signer's signature over the digest of the whole receipt, made with the
  *  seed deterministically; a seed whose public key is not the signer's is refused, never used. */
 export const attestReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
-  const k = ml_dsa44.keygen(fromHex(seed))
+  const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
   if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
   const digest = attestationDigest(r)
-  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, digest, value: toHex(ml_dsa44.sign(utf8(digest), k.secretKey, { extraEntropy: false })) }
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, digest, value: toHex(scheme.sign(utf8(digest), k.secretKey, { deterministic: true })) }
 }
 /** Whether a receipt's attestation is the signer's over the digest of this receipt as it stands. */
 export const receiptAttested = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
   const a = r.attestation as { algorithm?: unknown; key?: unknown; digest?: unknown; value?: unknown } | undefined
   if (!isObj(a) || a.algorithm !== RECEIPT_SIGNER.algorithm || a.key !== signer || a.digest !== attestationDigest(r) || typeof a.value !== 'string') return false
-  try { return ml_dsa44.verify(fromHex(a.value), utf8(a.digest), fromHex(signer)) } catch { return false }
+  try { return ML_DSA[RECEIPT_SIGNER.algorithm].verify(fromHex(a.value), utf8(a.digest), fromHex(signer)) } catch { return false }
 }
 /** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
  *  (Iso.gum_rectangular), to four significant digits. */
@@ -337,6 +375,7 @@ export const receiptVerification = (call: (name: string, args: Record<string, un
     read: v.read,
     nist: { source: 'nist-beacon', urls: v.nist.map((n) => n.url), chainIndex: last.chainIndex ?? null, pulseIndex: last.pulseIndex ?? null, timeStamp: last.timeStamp ?? null, outputValue: last.outputValue ?? null, checked: verdicts.length, passed: verdicts.filter((x) => x.passed).length, verdicts, clock: VERIFIED_CLOCK },
     cern: { source: 'cern-opendata', theorem: 'cern', records },
+    quantumlib: quantumlibExamples(call),
   }
 }
 /** The units a device reads by counting, exact in the unit one with the reading's resolution as its uncertainty, and the units of time and

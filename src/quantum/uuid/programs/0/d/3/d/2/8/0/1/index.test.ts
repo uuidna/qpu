@@ -50,3 +50,23 @@ test('codes validates the caller\'s own languages and currencies, names the docu
   assert.match(call('codes', { cldr: { languages: { languages: ['bg'] }, currencies: CLDR.currencies } }).error!.message, /languages have the wrong shape/)
   assert.match(call('codes', { cldr: 'https://example.org/languages.json' }).error!.message, /cldr is an object/)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every FIPS 202 sponge is one row: its rate the 1600-bit state less its capacity, its capacity twice its strength, its pad byte its domain suffix then the first bit of pad10*1. */
+test('every FIPS 202 sponge is one row: its rate the 1600-bit state less its capacity, its capacity twice its strength, its pad byte its domain suffix then the first bit of pad10*1', () => {
+  const s = ask('validate', { sponge: true })
+  assert.deepEqual([s.phase, s.theorem, s.holds], ['sponge', 'textbook_sponge_width', true])
+  assert.deepEqual(s.rows.map((r: { name: string; rate: number; pad: number }) => [r.name, r.rate, r.pad]), [['SHA3-224', 1152, 6], ['SHA3-256', 1088, 6], ['SHA3-384', 832, 6], ['SHA3-512', 576, 6], ['SHAKE128', 1344, 31], ['SHAKE256', 1088, 31]])
+  assert.ok(s.rows.every((r: { rate: number; capacity: number; strength: number }) => r.rate + r.capacity === 1600 && r.capacity === 2 * r.strength))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a DOI name is read as ISO 26324 and the DOI URI scheme state it, and the resolver's answer holds only on responseCode 1. */
+test('a DOI name is read as ISO 26324 and the DOI URI scheme state it, and the resolver\'s answer holds only on responseCode 1', () => {
+  const d = ask('validate', { doi: '10.1000/a b#c?d%e"f/g' })
+  assert.deepEqual([d.phase, d.theorem, d.valid, d.prefix, d.suffix], ['doi', 'textbook_doi_resolution', true, '10.1000', 'a b#c?d%e"f/g'])
+  assert.equal(d.display, 'https://doi.org/10.1000/a%20b%23c%3Fd%25e%22f/g', 'only percent, quote, hash, space and question mark are encoded; the slash stays')
+  assert.equal(d.handle, 'https://doi.org/api/handles/10.1000/a%20b%23c%3Fd%25e%22f/g')
+  assert.equal(d.agency, 'https://doi.org/doiRA/10.1000/a%20b%23c%3Fd%25e%22f/g')
+  assert.deepEqual([ask('validate', { doi: 'doi:10.1000/x%3Fy' }).suffix, ask('validate', { doi: 'doi:10.1000/x?y' }).valid, ask('validate', { doi: 'doi:10.1000/x#y' }).valid, ask('validate', { doi: '11.1000/x' }).valid], ['x?y', false, false, false], 'a DOI URI has no query and no fragment, and every DOI prefix starts 10.')
+  assert.deepEqual([1, 2, 100, 200].map((code) => ask('validate', { doi: '10.1000/x', handle: { responseCode: code } }).resolved), ['resolved', 'error', 'not-found', 'no-values'])
+  assert.equal(ask('validate', { doi: '10.1000/x', handle: { responseCode: 100 } }).holds, false)
+})

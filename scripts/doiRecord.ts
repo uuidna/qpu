@@ -4,6 +4,8 @@
 // Each copy ends with the hardware receipt of the build that wrote it, which differs from machine to machine. With --check nothing is
 // written and nothing is ignored: every copy is rendered again with the committed device receipt and must equal the committed copy byte for
 // byte, and the device receipt must verify by its own seal, so the public reads a build every part of which is recomputed or verified.
+// A machine that does not hold the signer's seed writes with the committed device receipt too: it cannot sign the receipt of its own
+// hardware, and an unsigned one is never written, so on a tree nothing else changed in it writes nothing.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
@@ -126,8 +128,10 @@ const copiesOf = (device: Json): readonly [string, string][] => {
 
 const check = process.argv.includes('--check')
 const committedDevice = RECEIPT_DEVICE as Json, sealed = deviceVerifies(committedDevice)
+// the device receipt the copies carry: this build's own where the seed signs it, the committed one on a check and on a machine without the seed
+const carried = check || !seed
 let drift = check && !sealed.holds ? 1 : 0
-for (const [path, text] of copiesOf(check ? committedDevice : hardware.jsonLd)) {
+for (const [path, text] of copiesOf(carried ? committedDevice : hardware.jsonLd)) {
   let committed = ''
   try { committed = readFileSync(path, 'utf8') } catch { committed = '' }
   const agrees = committed === text
@@ -135,7 +139,7 @@ for (const [path, text] of copiesOf(check ? committedDevice : hardware.jsonLd)) 
   if (check && !agrees) drift += 1
   console.log(JSON.stringify({ check, agrees, written: !check && committed !== text, path }))
 }
-console.log(JSON.stringify({ receipt: receipt.uuid, merge: receipt.merge.uuid, parts: receipt.parts.length, verified: verified.length, hardware: check ? sealed.uuid : hardware.uuid, sealed: sealed.holds }))
+console.log(JSON.stringify({ receipt: receipt.uuid, merge: receipt.merge.uuid, parts: receipt.parts.length, verified: verified.length, hardware: carried ? sealed.uuid : hardware.uuid, sealed: sealed.holds }))
 if (drift > 0) {
   console.error(PROSE.scriptsDoiRecord_s2)
   process.exit(1)

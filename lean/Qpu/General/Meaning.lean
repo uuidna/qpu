@@ -10,6 +10,7 @@ import Qpu.General.Combinatorics
 import Qpu.General.Lattice
 import Qpu.General.Advantage
 import Qpu.General.Config
+import Qpu.General.Iso
 import Qpu.General.MachineLearning.FederatedLearning
 import Qpu.Application.Shor
 import Qpu.Application.Grover
@@ -690,6 +691,17 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem securityHeaders_eq_cons : Config.securityHeaders = List.cons (Config.securityHeaders.headD default) Config.securityHeaders.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem payloadUiPossibilities_eq_cons : Config.payloadUiPossibilities = List.cons (Config.payloadUiPossibilities.headD default) Config.payloadUiPossibilities.tail := rfl
 
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
@@ -713,6 +725,17 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem proverDualities_eq_cons : Config.proverDualities = List.cons (Config.proverDualities.headD default) Config.proverDualities.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem useCases_eq_cons : Iso.useCases = List.cons (Iso.useCases.headD default) Iso.useCases.tail := rfl
 
 /-- Every Pegasus size is divisible by 3, so `pegasus m` never equals `2 ^ k` (`pegasus_eq_mul`, `Nat.pow_succ`). -/
 theorem pegasus_ne_two_pow (m k : Nat) : pegasus m ≠ 2 ^ k := by

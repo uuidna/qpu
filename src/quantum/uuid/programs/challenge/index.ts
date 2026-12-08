@@ -3,7 +3,7 @@ import { PROSE, proseFill } from '../5/9/e/4/9/1/a/4/index.ts'
 import { seal, uuid } from '../1/6/4/f/0/6/2/1/index.ts'
 import leafModule from '../8/3/b/4/a/0/c/1/index.ts'
 import { hexbit, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
-import { competeProgramNeighbours, program } from '../index.ts'
+import { program, quantumNeighbours } from '../index.ts'
 import { lightVerdict, physics } from '../physics/index.ts'
 import { ENTROPY_LAW, ENTROPY_MEANS, HEXBIT_LAW, PHYSICS_CONCEPT } from '../b/6/4/6/e/a/0/1/index.ts'
 import { ISO } from '../b/4/2/5/4/0/d/7/index.ts'
@@ -67,10 +67,11 @@ export const challenge = () => {
     && moved.receipt.theorem === 'textbook_hexbit_gateway_ftl'
     && moved.holds === true
 
-  const games = competeProgramNeighbours(proven.handle)
-  const online = games.holds === true && games.holding === games.competitions && games.competitions > 0
+  // the physics leaf's register address: each of its 6 neighbours steps back to it (textbook_neighbour_step)
+  const around = quantumNeighbours(proven.handle)
+  const stepped = around.holds && around.neighbours.length === around.of && around.neighbours.every((row) => row.back)
 
-  const ordered = adversarial.every((row) => row.match) && pathGate && zeroViaProgram && lawGate && online
+  const ordered = adversarial.every((row) => row.match) && pathGate && zeroViaProgram && lawGate && stepped
   const entropy = {
     law: ENTROPY_LAW,
     dictionary: ENTROPY_MEANS,
@@ -93,7 +94,7 @@ export const challenge = () => {
     && pathGate
     && zeroViaProgram
     && lawGate
-    && online
+    && stepped
     && entropy.verified.holds === true
     && entropy.verified.W === 1
     && entropy.verified.S === 0
@@ -120,11 +121,11 @@ export const challenge = () => {
     adversarial,
     zero: { ftl: cold.ftl, physics: cold.physics, law: cold.law, program: cold.program, viaProgram: zeroViaProgram },
     hexbit: { ftl: moved.ftl, law: moved.law.holds, physics: moved.physics.physics, holds: moved.holds, gate: lawGate },
-    compete: { handle: proven.handle, holding: games.holding, competitions: games.competitions, holds: games.holds, online },
+    neighbours: { handle: proven.handle, theorem: around.theorem, of: around.of, back: around.neighbours.filter((row) => row.back).length, stepped },
     entropy,
     holds,
     says: holds
-      ? proseFill(PROSE.quantumUuidProgramsChallengeIndex_s1, handle, games.competitions)
+      ? proseFill(PROSE.quantumUuidProgramsChallengeIndex_s1, handle, around.of)
       : proseFill(PROSE.quantumUuidProgramsChallengeIndex_s2, handle),
   }
 }
