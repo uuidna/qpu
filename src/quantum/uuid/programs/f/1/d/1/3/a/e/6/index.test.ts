@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, type RetireWorkspace } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, type RetireWorkspace, type CatchupBranch } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
@@ -218,4 +218,30 @@ test('retiring a workspace never loses work: what it left uncommitted and a head
   assert.equal(kept([w]), true)
   for (const lost of [{ uncommitted: 1 }, { branch: null, onBranch: false }, { pushing: true }]) assert.equal(kept([w, { ...w, ...lost }]), false, JSON.stringify(lost))
   assert.equal(kept(), null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catching a branch up with its base merges it in its own workspace, has the generators write every generated file over the merged tree, and commits only when no hand-written conflict is left and it is deploy green. */
+test('catching a branch up with its base merges it in its own workspace, has the generators write every generated file over the merged tree, and commits only when no hand-written conflict is left and it is deploy green', () => {
+  const b: CatchupBranch = { name: 'topic', base: 'origin/main', path: '/r/.claude/worktrees/topic', behind: 3, generated: ['README.md'], hand: [], e2e: true, deploy: true }
+  type Step = { at: string; argv: string[]; input?: string; mayFail?: boolean }
+  type Plan = { name: string; prepare: Step[]; regenerate: Step[]; verify: Step[]; commit: Step[] }
+  const ask = (catchup?: readonly CatchupBranch[]) => call('repository', { workflow: 'catchup', facts: catchup ? { catchup } : {} }).result!.structuredContent as { plans: Plan[]; decision: { allowed: boolean; rules: { rule: string; holds: boolean | null }[] } }
+  const plan = ask([b]).plans[0]!, argv = (s: readonly Step[]) => s.map((x) => `${x.at}: ${x.argv.join(' ')}`)
+  // the merge is made in a workspace of its own and may stop on conflicts; nothing is committed by it
+  assert.deepEqual(argv(plan.prepare), ['tree: git worktree add /r/.claude/worktrees/topic topic', 'workspace: git merge --no-ff --no-commit origin/main'])
+  assert.equal(plan.prepare[1]!.mayFail, true)
+  // the generators run over the merged tree, then the e2e gate and a dry-run deploy, then the commit
+  assert.equal(plan.regenerate[0]!.argv.join(' '), 'lake run index')
+  assert.ok(plan.regenerate.slice(1).every((s) => s.argv.includes('--write')))
+  assert.deepEqual(plan.verify.map((s) => s.argv.at(-1)), [plan.verify[0]!.argv.at(-1), '--containers-rollout=none'])
+  assert.equal(plan.verify[0]!.argv[3], 'e2e')
+  assert.deepEqual(argv(plan.commit), ['workspace: git add -A', 'workspace: git commit -F -'])
+  assert.match(plan.commit[1]!.input!, /^Merge origin\/main into topic\n\n\S/)
+  // no step pushes or forces
+  for (const s of [...plan.prepare, ...plan.regenerate, ...plan.verify, ...plan.commit]) assert.ok(!s.argv.some((a) => a === 'push' || /^(--force|-f)$/.test(a)), s.argv.join(' '))
+  // the catchup workflow's rule commits only a merge with no hand-written conflict left that is deploy green
+  const caught = (catchup?: readonly CatchupBranch[]) => ask(catchup).decision.rules.find((r) => r.rule === 'caught')!.holds
+  assert.equal(caught([b]), true)
+  for (const red of [{ hand: ['src/a.ts'] }, { e2e: false }, { deploy: false }, { e2e: null }]) assert.equal(caught([b, { ...b, ...red }]), false, JSON.stringify(red))
+  assert.equal(caught(), null)
 })

@@ -61,6 +61,7 @@ export const spawnRun = (cmd: string, args: readonly string[], o: { cwd: string;
 
 // A door step's arguments resolved in the child: { $file } is that file's text, { $exec } the output of the command over the script text a door answers.
 import type { Call } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import type { CatchupBranch, CatchupStep } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { callEnvelope, headOf, listEnvelope, within } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 const resolveArgs = async (x: unknown, cwd: string, call: Call): Promise<unknown> => {
@@ -764,6 +765,83 @@ const runRetire = async (rest: readonly string[], cwd: string): Promise<number> 
   }
   return red ? 1 : 0
 }
+// catchup: each branch brought up to its base without losing work or pushing a merge that is not deploy green. The repository door plans it and
+// its catchup workflow decides each commit (Config.catchup_commits_green); without --confirm and the branches named, the plans are printed and
+// nothing runs. What the generators write is read off the tree, never off a list: every conflicted file is taken from the base and the
+// generators run over it; a file whose head names its generator or that they wrote again is theirs, every other has its conflict restored.
+const runCatchup = async (rest: readonly string[], cwd: string): Promise<number> => {
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
+  type Step = CatchupStep
+  type Branch = CatchupBranch
+  const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
+  const at = rest.indexOf('--base'), base = at >= 0 && rest[at + 1] ? rest[at + 1]! : 'origin/main', confirm = rest.includes('--confirm')
+  const named = rest.filter((r, i) => r !== '--confirm' && r !== '--base' && (at < 0 || i !== at + 1))
+  const top = realpathSync(await git(cwd, 'rev-parse', '--show-toplevel'))
+  const headed = async (ref: string, path: string) => GENERATED.test(headOf(await git(cwd, 'show', `${ref}:${path}`)))
+  const ask = (b: Branch) => {
+    const a = call('repository', { workflow: 'catchup', facts: { catchup: [b] } }); if (a.error) throw new Error(a.error.message)
+    const s = a.result!.structuredContent as { plans: { prepare: Step[]; regenerate: Step[]; verify: Step[]; commit: Step[] }[]; decision: { allowed: boolean; rules: { rule: string; holds: boolean | null; evidence: string }[] } }
+    return { plan: s.plans[0]!, decision: s.decision }
+  }
+  const shown = (s: Step) => `[${s.at}] ${s.argv.join(' ')}`
+  const run = async (b: Branch, steps: readonly Step[]) => {
+    for (const s of steps) {
+      const r = await spawnRun(s.argv[0]!, s.argv.slice(1), { cwd: s.at === 'tree' ? cwd : b.path, input: s.input ?? null })
+      console.log(`${r.status === 0 ? '✓' : s.mayFail ? '·' : '✗'} ${b.name}: ${shown(s)}`)
+      if (r.status !== 0 && !s.mayFail) { console.log(`${r.stdout}${r.stderr}`.trim().split('\n').slice(-12).join('\n')); return false }
+    }
+    return true
+  }
+  // the tables the branch changed since it left the base, written again through the textbook door over the base's tables
+  const tablesOf = async (ref: string, path: string) => { const line = (await git(cwd, 'show', `${ref}:${path}`)).split('\n')[1] ?? ''; try { return JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/ as const;?$/, '')) as Record<string, unknown> } catch { return {} } }
+  const ownTables = async (b: Branch, path: string) => {
+    const fork = await git(cwd, 'merge-base', b.base, b.name), was = await tablesOf(fork, path), mine = await tablesOf(b.name, path)
+    const tables = Object.fromEntries(Object.entries(mine).filter(([k, v]) => JSON.stringify(was[k]) !== JSON.stringify(v)))
+    return !Object.keys(tables).length || (await spawnRun(process.execPath, [process.argv[1]!, 'step', 'textbook', JSON.stringify({ scripts: { tablesIndex: { tables } } }), '--write'], { cwd: b.path })).status === 0
+  }
+  // without names, every local branch that holds work of its own and lacks some of the base
+  const all = (await git(cwd, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).split('\n').filter(Boolean)
+  const counted = async (range: string) => Number(await git(cwd, 'rev-list', '--count', range))
+  const names = named.length ? named : (await Promise.all(all.map(async (n) => ((await counted(`${n}..${base}`)) > 0 && (await counted(`${base}..${n}`)) > 0 ? n : null)))).filter((n): n is string => n !== null)
+  let red = false
+  for (const name of names) {
+    if (!all.includes(name)) { console.log(`✗ ${name}: no local branch`); red = true; continue }
+    const behind = await counted(`${name}..${base}`), path = join(top, '.claude', 'worktrees', name)
+    // the conflicts git's own merge would leave, read without touching a tree
+    const trial = (await git(cwd, 'merge-tree', '--write-tree', '--name-only', base, name)).split('\n\n')[0]!.split('\n').slice(1).filter(Boolean)
+    const marked: string[] = [], other: string[] = []
+    for (const p of trial) ((await headed(base, p)) ? marked : other).push(p)
+    let b: Branch = { name, base, path, behind, generated: marked, hand: [], e2e: null, deploy: null }
+    const { plan } = ask(b)
+    if (!confirm || !named.length) { console.log(`${name} (behind ${behind}, ${trial.length} conflict(s), ${marked.length} named generated${other.length ? `, read after the generators: ${other.join(', ')}` : ''}): ${[...plan.prepare, ...plan.regenerate, ...plan.verify, ...plan.commit].map(shown).join(' → ')}`); continue }
+    if (!behind) { console.log(`✓ ${name}: ${base} held`); continue }
+    if (existsSync(path)) { console.log(`✗ ${name}: ${path} exists`); red = true; continue }
+    if (!(await run(b, plan.prepare))) { red = true; continue }
+    // every conflicted file taken from the base, the branch's own tables written again over the base's, then the generators run over it
+    const left = (await git(path, 'diff', '--name-only', '--diff-filter=U')).split('\n').filter(Boolean)
+    if (left.length) await spawnRun('git', ['checkout', '--theirs', '--', ...left], { cwd: path })
+    for (const p of left) if (/tablesIndex/.test(headOf(await git(cwd, 'show', `${base}:${p}`))) && !(await ownTables(b, p))) red = true
+    const before = await writtenState(path), ran = await run(b, plan.regenerate), after = await writtenState(path)
+    const wrote = new Set([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p))
+    const generated: string[] = [], hand: string[] = []
+    for (const p of left) ((await headed(base, p)) || wrote.has(p) ? generated : hand).push(p)
+    // a file the generators do not write is the author's: its conflict is restored for the author to resolve
+    if (hand.length) await spawnRun('git', ['checkout', '-m', '--', ...hand], { cwd: path })
+    b = { ...b, generated, hand }
+    if (ran && !hand.length) {
+      // deploy green before the commit: the e2e gate, then a dry-run deploy, with the asset folder it needs made only if absent
+      const assets = join(path, 'docs', '.vitepress', 'dist'), made = !existsSync(assets)
+      if (made) mkdirSync(assets, { recursive: true })
+      const e2e = await run(b, plan.verify.slice(0, 1)), deploy = e2e && (await run(b, plan.verify.slice(1)))
+      if (made) rmSync(assets, { recursive: true, force: true })
+      b = { ...b, e2e, deploy }
+    }
+    const second = ask(b)
+    for (const x of second.decision.rules) console.log(`${x.holds === true ? '✓' : '✗'} ${x.rule}: ${x.evidence}`)
+    if (!ran || !second.decision.allowed || !(await run(b, second.plan.commit))) red = true
+  }
+  return red ? 1 : 0
+}
 const INTAKE = { scripts:/\.(py|ts|mts|cts|mjs|cjs|js|sh)$/, skipped: /(^|\/)(node_modules|\.git|\.lake)(\/|$)/, scriptBytes: 1 << 18, door: /(?:mcp\.mjs|d\.py)['", ]+['"]?([a-z][a-z-]*)|callEnvelope\('([a-z_]+)'|["']action["']: ?["']([a-z-]+)["']/g, argv: /\[\s*['"](git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)['"]\s*(?:,\s*\[?\s*['"]([a-z][a-z0-9:-]*)['"])?/g, shell: /^[ \t]*(?:[A-Z_]+=\S+[ \t]+)*(git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)(?:[ \t]+([a-z][a-z0-9:-]*))?(?![\w./])/gm, runner: /mcp\.mjs|d\.py|machine-run\.ts/ }
 /** The work kept outside the tree taken in. Every file is read once and named by its SHA-256, so a content that stands in many places is one piece:
  *  the merge is the RFC 6962 root the seal door computes over the distinct digests in order, decided from the digests alone, wherever the files lay.
@@ -882,6 +960,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
   else if (action === 'retire') process.exitCode = await runRetire(rest, process.cwd())
+  else if (action === 'catchup') process.exitCode = await runCatchup(rest, process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
   else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
