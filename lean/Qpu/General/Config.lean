@@ -100,10 +100,10 @@ theorem password_hash_fits :
     passwordHashIterations ≤ workerHashLimit ∧ workerHashLimit < passwordHashChoices.foldl max 0 := by decide
 
 /-- The workflows the repository tool serves: the points at which the tree checks itself. -/
-def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool", "session-start", "retire"]
+def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool", "session-start", "retire", "catchup"]
 
 /-- The workflows git itself starts. The others are started by CI, by the deploy, by an agent's harness and by the
-    runner's retire. -/
+    runner's retire and catchup. -/
 def gitHooks : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg"]
 
 /-- The workflows that run after the act: they report it and cannot refuse it. -/
@@ -177,9 +177,9 @@ def agentConfirmRules : List String := ["timed"]
 def hookFile (workflow : String) : String := if workflow == "post-push" then "reference-transaction" else workflow
 
 /-- Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one
-    CI, the deploy or the runner's retire starts. -/
+    CI, the deploy or the runner's retire or catchup starts. -/
 theorem git_hooks_are_workflows :
-    (gitHooks.all fun hook => workflows.contains hook) = true ∧ (agentEvents.all fun hook => workflows.contains hook.1 && !gitHooks.contains hook.1) = true ∧ (workflows.filter fun w => !gitHooks.contains w && !(agentEvents.map (·.1)).contains w) = ["ci", "pre-deploy", "retire"] := by
+    (gitHooks.all fun hook => workflows.contains hook) = true ∧ (agentEvents.all fun hook => workflows.contains hook.1 && !gitHooks.contains hook.1) = true ∧ (workflows.filter fun w => !gitHooks.contains w && !(agentEvents.map (·.1)).contains w) = ["ci", "pre-deploy", "retire", "catchup"] := by
   decide
 
 /-- Retiring a workspace never loses work: the test the retire workflow runs, `uncommitted == 0 && onBranch && !pushing`,
@@ -188,6 +188,14 @@ theorem git_hooks_are_workflows :
 theorem retire_keeps_work (uncommitted : Nat) (onBranch pushing : Bool) :
     (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false := by
   rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true']
+  exact and_assoc
+
+/-- A branch caught up with its base is committed only when it is deploy green: the test the catchup workflow runs,
+    `handConflicts == 0 && e2e && deploy`, holds exactly when no hand-written conflict is left, the e2e gate decoded and a
+    dry-run deploy built. Proved by Bool.and_eq_true, beq_iff_eq and and_assoc. -/
+theorem catchup_commits_green (handConflicts : Nat) (e2e deploy : Bool) :
+    (handConflicts == 0 && e2e && deploy) = true ↔ handConflicts = 0 ∧ e2e = true ∧ deploy = true := by
+  rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq]
   exact and_assoc
 
 /-- Every workflow git starts has its own hook file, and the workflows after the act are among those git starts. -/

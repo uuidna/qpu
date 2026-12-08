@@ -10,6 +10,11 @@
 \maketitle
 \noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean}
 
+\paragraph{\texttt{Config.catchup\_commits\_green}}
+A branch caught up with its base is committed only when it is deploy green: the test the catchup workflow runs, `handConflicts == 0 \&\& e2e \&\& deploy`, holds exactly when no hand-written conflict is left, the e2e gate decoded and a dry-run deploy built. Proved by Bool.and\_eq\_true, beq\_iff\_eq and and\_assoc.
+\[ \forall (\mathrm{handConflicts} : \mathbb{N}) (\mathrm{e2e}\ \mathrm{deploy} : \mathrm{Bool}), (\mathrm{handConflicts} = 0 \land \mathrm{e2e} \land \mathrm{deploy}) = \mathrm{true} \leftrightarrow \mathrm{handConflicts} = 0 \land \mathrm{e2e} = \mathrm{true} \land \mathrm{deploy} = \mathrm{true} \]
+\noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L196}
+
 \paragraph{\texttt{Config.coin\_qubit\_space}}
 The coins are 2, the hexbit they mint is 4 qubits, and those span 16 states.
 \[ \mathrm{coins} = 2 \land \mathrm{hexbit} = 4 \land \mathrm{Config.coinQubitSpace} = 16 \]
@@ -21,14 +26,14 @@ The configuration is consistent: nine plugins, each named once; three tools serv
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L76}
 
 \paragraph{\texttt{Config.git\_hooks\_are\_workflows}}
-Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one CI, the deploy or the runner's retire starts.
-\[ (\mathrm{Config.gitHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook}) = \mathrm{true} \land (\mathrm{Config.agentEvents.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook.1} \land \neg \mathrm{Config.gitHooks.contains}\ \mathrm{hook.1}) = \mathrm{true} \land \mathrm{List.filter} (\lambda \ w \mapsto \neg \mathrm{Config.gitHooks.contains}\ w \land \neg (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{x.1}) \mathrm{Config.agentEvents})\mathrm{.contains}\ w) \mathrm{Config.workflows} = ["\mathrm{ci}", "\mathrm{pre}-\mathrm{deploy}", "\mathrm{retire}"] \]
+Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one CI, the deploy or the runner's retire or catchup starts.
+\[ (\mathrm{Config.gitHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook}) = \mathrm{true} \land (\mathrm{Config.agentEvents.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook.1} \land \neg \mathrm{Config.gitHooks.contains}\ \mathrm{hook.1}) = \mathrm{true} \land \mathrm{List.filter} (\lambda \ w \mapsto \neg \mathrm{Config.gitHooks.contains}\ w \land \neg (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{x.1}) \mathrm{Config.agentEvents})\mathrm{.contains}\ w) \mathrm{Config.workflows} = ["\mathrm{ci}", "\mathrm{pre}-\mathrm{deploy}", "\mathrm{retire}", "\mathrm{catchup}"] \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L181}
 
 \paragraph{\texttt{Config.hook\_files\_distinct}}
 Every workflow git starts has its own hook file, and the workflows after the act are among those git starts.
 \[ (\mathrm{List.map}\ \mathrm{Config.hookFile}\ \mathrm{Config.gitHooks})\mathrm{.eraseDups.length} = \mathrm{Config.gitHooks.length} \land (\mathrm{Config.afterHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.gitHooks.contains}\ \mathrm{hook}) = \mathrm{true} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L194}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L202}
 
 \paragraph{\texttt{Config.nibble\_primes}}
 The primes below sixteen are these six.

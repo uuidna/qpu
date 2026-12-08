@@ -289,3 +289,30 @@ test('an answer that came from another address than the one asked names that add
     assert.equal(sealedAnswer(cwd, kept)?.text, 'rules')
   } finally { rmSync(cwd, { recursive: true, force: true }) }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catchup plans every branch behind its base and changes nothing until it is confirmed; confirmed, a conflict in a file no generator writes is restored for its author and nothing is committed. */
+test('catchup plans every branch behind its base and changes nothing until it is confirmed; confirmed, a conflict in a file no generator writes is restored for its author and nothing is committed', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'qpu-catchup-'))
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'catchup', GIT_AUTHOR_EMAIL: 'catchup@example.invalid', GIT_COMMITTER_NAME: 'catchup', GIT_COMMITTER_EMAIL: 'catchup@example.invalid' }
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' }).trim()
+  try {
+    const repo = join(dir, 'repo')
+    git(dir, 'init', '-q', '-b', 'main', repo)
+    writeFileSync(join(repo, 'a.txt'), 'a\n'); git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'one')
+    git(repo, 'switch', '-q', '-c', 'topic'); writeFileSync(join(repo, 'a.txt'), 'topic\n'); git(repo, 'commit', '-qam', 'topic')
+    git(repo, 'switch', '-q', 'main'); writeFileSync(join(repo, 'a.txt'), 'main\n'); git(repo, 'commit', '-qam', 'main')
+    const topicAt = git(repo, 'rev-parse', 'topic')
+    const run = (...a: string[]) => spawnSync(process.execPath, [runner, 'catchup', '--base', 'main', ...a], { cwd: repo, env, encoding: 'utf8' })
+    const plan = run()
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+    assert.match(plan.stdout, /^topic \(behind 1, 1 conflict\(s\), 0 named generated, read after the generators: a\.txt\): \[tree\] git worktree add \S+topic topic → \[workspace\] git merge --no-ff --no-commit main/m)
+    assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n\n').length, 1, 'the plan changes nothing')
+    const done = run('--confirm', 'topic')
+    assert.equal(done.status, 1, done.stdout + done.stderr)
+    assert.match(done.stdout, /✗ caught: /)
+    // the merge waits in its own workspace with the author's conflict restored; the branch is where it was
+    const at = join(repo, '.claude', 'worktrees', 'topic')
+    assert.match(readFileSync(join(at, 'a.txt'), 'utf8'), /^<<<<<<< /m)
+    assert.equal(git(repo, 'rev-parse', 'topic'), topicAt)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
