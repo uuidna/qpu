@@ -5,6 +5,8 @@ export type CatalogCollection = (typeof CATALOG_COLLECTIONS)[number]
 /** The variant types every theorem product carries, from Config.catalogVariantTypes. */
 export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
 export type CatalogVariantType = (typeof CATALOG_VARIANT_TYPES)[number]
+/** The ACVP cases a second product tests: algorithm, the field and value that pick them, and the mode whose port checks their output, from Config.acvpTestedBy. */
+export const ACVP_TESTED_BY = [{"algorithm":"ML-DSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"SLH-DSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"EDDSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"ML-KEM","field":"function","mode":"decapsulation","value":"encapsulation"},{"algorithm":"ACVP-AES-GCM","field":"direction","mode":"decrypt","value":"encrypt"}] as const
 /** Lean prover duality poles on every theorem product, from Config.proverDualities. */
 export const PROVER_DUALITIES = ["primal","dual"] as const
 export type ProverDuality = (typeof PROVER_DUALITIES)[number]
@@ -93,6 +95,31 @@ export type ProductData = {
   statement: string
   entanglementCount: number
   vitepressPath?: string
+}
+/** The NIST ACVP catalogue (uuidna/uuidna#26): a product is the algorithm a file names, one native Lean port. */
+export type VectorProductData = { title: string; algorithm: string; files: string[]; enableVariants: true; variantTypes: string[]; _status: PayloadStatus }
+/** A variant type of the ACVP catalogue: the file's mode, a test-group field whose values repeat across groups, or the case (tcId). */
+export type VectorVariantTypeData = { name: string; label: string }
+/** One step of a chained case (the owner on uuidna/uuidna#26: split, chain receipts): its Lean receipt, its place counted from 0, and the values it takes from and to. */
+export type VectorStep = { receipt: string; index: number; of: number; from: string; to: string }
+/** A case's Lean receipt: one receipt, or the chain of step receipts from the case's start to its end. */
+export type VectorReceipt = string | { start: string; end: string; steps: VectorStep[] }
+/** One case (tcId) of an ACVP file as a variant of its algorithm's product: its options the values of its group, its parameters, its receipt and whether the receipt verifies it. */
+export type VectorVariantData = {
+  title: string
+  product: string
+  options: string[]
+  _status: PayloadStatus
+  address: string
+  algorithm: string
+  mode: string | null
+  file: string
+  tgId: number
+  tcId: number
+  params: Record<string, string | number | boolean>
+  receipt: VectorReceipt | null
+  verified: boolean
+  testedBy?: { product: string; mode: string }
 }
 export type VariantData = {
   title: string
