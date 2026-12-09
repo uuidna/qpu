@@ -1990,6 +1990,15 @@ triangular 0 = 0
 
 ## Qpu.General.Config
 
+### `Config.catchup_commits_green`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (handConflicts : ℕ) (e2e deploy : Bool),
+  (handConflicts == 0 && e2e && deploy) = true ↔ handConflicts = 0 ∧ e2e = true ∧ deploy = true
+```
+
 ### `Config.coin_qubit_space`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2026,7 +2035,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   (Config.agentEvents.all fun hook => Config.workflows.contains hook.1 && !Config.gitHooks.contains hook.1) = true ∧
     List.filter (fun w => !Config.gitHooks.contains w && !(List.map (fun x => x.1) Config.agentEvents).contains w)
         Config.workflows =
-      ["ci", "pre-deploy"]
+      ["ci", "pre-deploy", "retire", "catchup"]
 ```
 
 ### `Config.hook_files_distinct`
@@ -2055,6 +2064,15 @@ Config.passwordHashIterations = 100000 ∧
   Config.passwordHashChoices.contains Config.passwordHashIterations = true ∧
     Config.passwordHashIterations ≤ Config.workerHashLimit ∧
       Config.workerHashLimit < List.foldl max 0 Config.passwordHashChoices
+```
+
+### `Config.retire_keeps_work`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (uncommitted : ℕ) (onBranch pushing : Bool),
+  (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false
 ```
 
 ## Qpu.General.Cross
