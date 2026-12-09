@@ -501,7 +501,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   // nothing and a push started apart from a session cannot be broken by edits made after the commit
   if (name === 'pre-push' && !process.env.QPU_STAGED_FROM) {
     const at = mkdtempSync(join(tmpdir(), 'qpu-pushed-')), index = join(at, 'index'), held = process.env.GIT_INDEX_FILE
-    if ((await spawnRun('git', ['read-tree', `--index-output=${index}`, 'HEAD'], { cwd })).status !== 0) { rmSync(at, { recursive: true, force: true }); console.log(PROSE.quantumProcessingMachineRun_pushedUnread); return 1 }
+    if ((await spawnRun('git', ['read-tree', 'HEAD'], { cwd, env: { ...process.env, GIT_INDEX_FILE: index } })).status !== 0) { rmSync(at, { recursive: true, force: true }); console.log(PROSE.quantumProcessingMachineRun_pushedUnread); return 1 }
     process.env.GIT_INDEX_FILE = index
     try { return (await inStagedTree(cwd, process.execPath, [MACHINE_RUNNER, 'hook', name, ...rest], (l) => console.log(l))).status === 0 ? 0 : 1 }
     finally { if (held === undefined) delete process.env.GIT_INDEX_FILE; else process.env.GIT_INDEX_FILE = held; rmSync(at, { recursive: true, force: true }) }

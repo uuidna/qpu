@@ -51,3 +51,4 @@ jobs:
         run: |
           gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch --match-head-commit "$HEAD_SHA"
           gh workflow run deploy.yml --ref main -f pull_request="${{ steps.pr.outputs.number }}" -f head="$HEAD_SHA"
+          for w in alpine lean-verify site test; do gh workflow run "$w.yml" --ref main; done
