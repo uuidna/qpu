@@ -3,7 +3,8 @@
 // holds. A product carries the variant types example, witness, entanglement, duality and useCase. Witness variants pair each worked example with the
 // fourteen witnesses of that example's address (witnesses.ts: six squares, eight triangles); entanglement variants encode every kernel
 // proof dependency between theorems (THEOREMS.deps from Lean), use-case variants put every use case a standard defines (ISO_USE_CASES
-// from Qpu.General.Iso) on the product of the theorem that witnesses it, called through its door, and every variant carries an executable McpClientTool descriptor usable
+// from Qpu.General.Iso) on the product of the theorem that witnesses it, called through its door, NIST's ACVP files are a catalogue
+// of their own, one product an algorithm and one variant a case (catalogVectors, uuidna/uuidna#26), and every variant carries an executable McpClientTool descriptor usable
 // as a client MCP tool over /api/mcp or /api/computations. Pure: nothing is fetched and nothing is stored.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
@@ -16,9 +17,11 @@ import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
+  ACVP_TESTED_BY,
   CATALOG_VARIANT_TYPES,
   PROVER_DUALITIES,
   SDK_API_PREFIX,
@@ -34,6 +37,10 @@ import {
   type VariantData,
   type VariantOptionData,
   type VariantTypeData,
+  type VectorProductData,
+  type VectorReceipt,
+  type VectorVariantData,
+  type VectorVariantTypeData,
 } from '../../../../../../../../sdk/schema/index.ts'
 
 export { CATALOG_COLLECTIONS, CATALOG_RELATIONS, CATALOG_VARIANT_TYPES, PROVER_DUALITIES }
@@ -281,6 +288,61 @@ const variantsOf = (c: Built, row: Built['rows'][number]) => {
   })
   const useCaseVariants = row.useCases.map((u) => useCaseVariant(c, row.theorem.key, u))
   return { product: p, witnessVariants, entanglementVariants, dualityVariants, useCaseVariants, variants: [...witnessVariants, ...entanglementVariants, ...dualityVariants, ...useCaseVariants] }
+}
+
+/** An ACVP file as NIST publishes it: the algorithm, the mode where it has one, and its test groups, each case named by its identifier. */
+type AcvpGroup = { tgId: number; tests: readonly { tcId: number }[] } & Record<string, unknown>
+type AcvpFile = AcvpFixture<AcvpGroup> & { algorithm: string; mode?: string; revision: string }
+type Scalar = string | number | boolean
+/** A group's parameters: every number, flag and short string it states; a key, a message or a digest (a string over 64 characters) stays in the file. */
+const groupParams = (g: AcvpGroup): Record<string, Scalar> =>
+  Object.fromEntries(Object.entries(g).filter(([k, v]) => k !== 'tests' && (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 64)))) as Record<string, Scalar>
+/** Whether a receipt verifies its case: one receipt does; a chain does only when its steps come in order from 0, each counting the
+ *  whole chain, each starting where the one before ended, the first at the case's start and the last at its end (uuidna/uuidna#26). */
+const receiptHolds = (r: VectorReceipt): boolean => typeof r === 'string' || (r.steps.length > 0 && r.steps.at(-1)!.to === r.end &&
+  r.steps.every((s, i) => s.index === i && s.of === r.steps.length && s.from === (i === 0 ? r.start : r.steps[i - 1]!.to)))
+
+/** NIST's ACVP files as the catalogue uuidna/uuidna#26 states, every value read from the files: a product for each algorithm a file names,
+ *  one native Lean port; its variant types the files' mode, every test-group field whose values repeat across its groups (a key or a point,
+ *  one per group, is never a type) and the case; one option for each value, and one variant for each case (tcId), its options the values
+ *  of its group and its own case, carrying its group's parameters and its Lean receipt: one receipt, or for a case split into steps the
+ *  chain of step receipts, which verifies it only when linked whole, and the mode whose port checks its output where one does (testedBy). The tally holds only when every case is verified. Pure: the caller
+ *  reads the files and the receipts. */
+export const catalogVectors = (files: Readonly<Record<string, AcvpFile>>, receipts: ReadonlyMap<string, VectorReceipt> = new Map()) => {
+  const byAlgorithm = Map.groupBy(Object.entries(files), ([, f]) => f.algorithm)
+  const types = new Map<string, CatalogDoc<'variantTypes', VectorVariantTypeData>>(), options = new Map<string, CatalogDoc<'variantOptions', VariantOptionData>>()
+  const type = (name: string) => types.get(name) ?? types.set(name, catalogDoc('variantTypes', { name, label: name } satisfies VectorVariantTypeData)).get(name)!
+  const option = (name: string, value: Scalar) => { const key = `${name}=${String(value)}`; return options.get(key) ?? options.set(key, catalogDoc('variantOptions', { variantType: type(name).id, label: String(value), value: String(value) } satisfies VariantOptionData)).get(key)! }
+  const products: CatalogDoc<'products', VectorProductData>[] = [], variants: CatalogDoc<'variants', VectorVariantData>[] = []
+  for (const [algorithm, entries] of byAlgorithm) {
+    const groups = entries.flatMap(([, f]) => acvpGroups(f).map((g) => groupParams(g)))
+    const seen = new Map<string, Set<string>>(), count = new Map<string, number>()
+    for (const g of groups) for (const [k, v] of Object.entries(g)) if (k !== 'tgId') { seen.set(k, (seen.get(k) ?? new Set()).add(JSON.stringify(v))); count.set(k, (count.get(k) ?? 0) + 1) }
+    const fields = [...seen.keys()].filter((k) => seen.get(k)!.size < count.get(k)!)
+    const modes = entries.some(([, f]) => f.mode !== undefined)
+    const product = catalogDoc('products', {
+      title: algorithm, algorithm, files: entries.map(([file]) => file).sort(), enableVariants: true as const,
+      variantTypes: [...(modes ? ['mode'] : []), ...fields, 'tcId'].map((name) => type(name).id), _status: PUBLISHED,
+    } satisfies VectorProductData)
+    products.push(product)
+    for (const [file, f] of entries) for (const g of acvpGroups(f)) {
+      const params = groupParams(g), mode = f.mode ?? null
+      // the mode whose port checks this group's output, where the ports name one (Config.acvpTestedBy); none where NIST's output alone decides
+      const tester = ACVP_TESTED_BY.find((t) => t.algorithm === algorithm && (t.field === 'mode' ? mode : params[t.field]) === t.value)
+      for (const { tcId } of g.tests) {
+        const address = uuid(canonicalText({ algorithm, mode, revision: f.revision, tgId: g.tgId, tcId })), receipt = receipts.get(address) ?? null
+        const own = option('tcId', [algorithm, mode, `${g.tgId}/${tcId}`].filter((x) => x !== null).join(' '))
+        variants.push(catalogDoc('variants', {
+          title: own.data.value, product: product.id,
+          options: [...(mode === null ? [] : [option('mode', mode).id]), ...fields.filter((k) => k in params).map((k) => option(k, params[k]!).id), own.id],
+          _status: PUBLISHED, address, algorithm, mode, file, tgId: g.tgId, tcId, params, receipt, verified: receipt !== null && receiptHolds(receipt),
+          ...(tester ? { testedBy: { product: product.id, mode: tester.mode } } : {}),
+        } satisfies VectorVariantData))
+      }
+    }
+  }
+  const vectors = Object.values(files).reduce((n, f) => n + acvpTally(f).tests, 0), verified = variants.filter((v) => v.data.verified).length
+  return { products, variantTypes: [...types.values()], variantOptions: [...options.values()], variants, tally: { products: products.length, vectors, verified, unverified: vectors - verified, holds: verified === vectors } }
 }
 
 const withVariantId = (v: CatalogDoc<'variants', VariantData>): McpClientTool => ({ ...v.data.mcpTool, variantId: v.id })

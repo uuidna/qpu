@@ -12,6 +12,7 @@ import {
   catalogProduct,
   catalogSeeds,
   catalogSummary,
+  catalogVectors,
   isoUseCases,
   recognisePayload,
   seedCatalog,
@@ -26,6 +27,10 @@ import { evaluateKernel, kernelBindingFor, kernelStatement } from '../../../../.
 import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { ISO_CLAUSES, ISO_DIMENSIONS, ISO_USE_CASES, ISO_VOCABULARY } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { TOOLBOXES } from '../../../../../../../8/5/9/0/2/0/f/index.ts'
+import { ACVP_TESTED_BY } from '../../../../../../../../sdk/schema/index.ts'
+import { acvpTally, hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
+import { readFileSync } from 'node:fs'
 
 const sealed = (d: CatalogDoc) => d.id === uuid(`${d.collection};${canonicalText(d.data)}`)
 
@@ -237,4 +242,60 @@ test('a theorem of the kernel stated over the naturals is evaluated from the sta
   assert.deepEqual(unbound, [])
   const door = call('textbook', { evaluate: { theorem: 'mint_eq_two_pow', values: { k: 10 } } }).result!.structuredContent
   assert.deepEqual([door.holds, door.conclusion.parts[0].left, door.conclusion.parts[0].right], [true, '1024', '1024'])
+})
+
+/** Every ACVP file acvp.json pins, read only when its size and SHA-256 are the pinned ones; the GCM archive and the X-Wing draft are not ACVP. */
+const acvpFiles = Object.fromEntries(Object.entries((ACVP as { files: Record<string, { bytes: number; sha256: string; file: string }> }).files)
+  .filter(([, pin]) => /^(?!xwing).*\.json$/.test(pin.file))
+  .map(([key, pin]) => { const bytes = readFileSync(new URL(`../../../../../../../../../../../../vectors/nist/${pin.file}`, import.meta.url)); assert.deepEqual([bytes.length, hex(sha256(bytes))], [pin.bytes, pin.sha256], key); return [key, JSON.parse(bytes.toString('utf8'))] }))
+const acvp = catalogVectors(acvpFiles)
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every NIST ACVP case is a variant of its algorithm's product, its options the mode, the values its group shares with others and its own case, and unverified until a Lean receipt names it. */
+test("every NIST ACVP case is a variant of its algorithm's product, its options the mode, the values its group shares with others and its own case, and unverified until a Lean receipt names it", () => {
+  const files = Object.values(acvpFiles) as { algorithm: string; testGroups: { tests: unknown[] }[] }[], cases = files.reduce((n, f) => n + acvpTally(f).tests, 0)
+  assert.deepEqual(acvp.products.map((p) => p.data.algorithm).sort(), [...new Set(files.map((f) => f.algorithm))].sort())
+  assert.deepEqual(acvp.tally, { products: 10, vectors: cases, verified: 0, unverified: cases, holds: false })
+  assert.equal(acvp.variants.length, cases)
+  const typeName = new Map(acvp.variantTypes.map((t) => [t.id, t.data.name])), optionType = new Map(acvp.variantOptions.map((o) => [o.id, typeName.get(o.data.variantType)!]))
+  const ecdsa = acvp.products.find((p) => p.data.algorithm === 'ECDSA')!
+  assert.deepEqual(ecdsa.data.variantTypes.map((id) => typeName.get(id)), ['mode', 'testType', 'curve', 'secretGenerationMode', 'hashAlg', 'componentTest', 'conformance', 'tcId'])
+  for (const key of ['d', 'qx', 'qy', 'q', 'context', 'publicKey']) assert.ok(![...typeName.values()].includes(key), `${key} is per-key data, never a type`)
+  const byId = new Map(acvp.products.map((p) => [p.id, p]))
+  for (const v of acvp.variants) {
+    assert.ok(sealed(v), v.data.title)
+    assert.deepEqual([v.data.receipt, v.data.verified], [null, false])
+    const types = v.data.options.map((o) => optionType.get(o)!)
+    assert.equal(types.at(-1), 'tcId')
+    assert.ok(types.every((t) => byId.get(v.data.product)!.data.variantTypes.some((id) => typeName.get(id) === t)), v.data.title)
+  }
+  assert.equal(new Set(acvp.variants.map((v) => v.data.options.join())).size, cases, 'no two cases share their options')
+  const first = acvp.variants[0]!, one = catalogVectors(acvpFiles, new Map([[first.data.address, 'receipt-address']]))
+  assert.deepEqual([one.tally.verified, one.tally.unverified, one.variants[0]!.data.verified], [1, cases - 1, true])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a case split into steps is verified only by the whole chain of its step receipts, linked from its start to its end, and by nothing less. */
+test('a case split into steps is verified only by the whole chain of its step receipts, linked from its start to its end, and by nothing less', () => {
+  const at = acvp.variants[0]!.data.address
+  const step = (index: number, from: string, to: string, of = 3) => ({ receipt: `step-${index}`, index, of, from, to })
+  const whole = { start: 'pk', end: 'root', steps: [step(0, 'pk', 'a'), step(1, 'a', 'b'), step(2, 'b', 'root')] }
+  const judged = (receipt: typeof whole) => { const r = catalogVectors(acvpFiles, new Map([[at, receipt]])); return [r.tally.verified, r.variants[0]!.data.verified] }
+  assert.deepEqual(judged(whole), [1, true])
+  for (const broken of [
+    { ...whole, steps: whole.steps.slice(0, 2) },
+    { ...whole, steps: [step(0, 'pk', 'a', 2), { ...step(1, 'a', 'root', 2), from: 'x' }] },
+    { ...whole, start: 'other' },
+    { ...whole, end: 'other' },
+    { ...whole, steps: [whole.steps[1]!, whole.steps[0]!, whole.steps[2]!] },
+    { ...whole, steps: [] },
+  ]) assert.deepEqual(judged(broken), [0, false])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a case whose output a second mode checks names that mode as the product that tests it, and a case checked against NIST's output alone names none. */
+test("a case whose output a second mode checks names that mode as the product that tests it, and a case checked against NIST's output alone names none", () => {
+  const productOf = new Map(acvp.products.map((p) => [p.data.algorithm, p.id]))
+  const picked = (v: (typeof acvp.variants)[number]) => ACVP_TESTED_BY.find((t) => t.algorithm === v.data.algorithm && (t.field === 'mode' ? v.data.mode : v.data.params[t.field]) === t.value)
+  for (const t of ACVP_TESTED_BY) assert.ok(acvp.variants.some((v) => picked(v) === t), `${t.algorithm} ${t.field}=${t.value} picks a case of the files`)
+  for (const v of acvp.variants) { const t = picked(v); assert.deepEqual(v.data.testedBy, t && { product: productOf.get(t.algorithm), mode: t.mode }, v.data.title) }
+  const of = (algorithm: string, mode: string | null, field?: string, value?: string) => acvp.variants.find((v) => v.data.algorithm === algorithm && (mode === null || v.data.mode === mode) && (!field || v.data.params[field] === value))!.data.testedBy
+  assert.deepEqual([of('ML-DSA', 'sigGen')?.mode, of('ML-KEM', 'encapDecap', 'function', 'encapsulation')?.mode, of('ACVP-AES-GCM', null, 'direction', 'encrypt')?.mode, of('ML-DSA', 'keyGen'), of('SHA2-512', null)], ['sigVer', 'decapsulation', 'decrypt', undefined, undefined])
 })
