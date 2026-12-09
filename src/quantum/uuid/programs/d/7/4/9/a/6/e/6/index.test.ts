@@ -505,3 +505,12 @@ test('seal { kernel } recomputes the seals of Lean declarations outside Lean and
   const unrowed = invoke('seal', { kernel: { seals: seals([]), nodes } })
   assert.equal(unrowed.holds, false, 'a declaration node with no row is refused')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes. */
+test('attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes', () => {
+  const plan = invoke('attest', { op: 'vectors' })
+  assert.equal(plan.requests.length, 25)
+  for (const r of plan.requests) assert.ok(r.url.startsWith('https://') && r.bytes > 0 && /^[0-9a-f]{64}$/.test(r.sha256), r.id)
+  const wrong = invoke('attest', { op: 'vectors', answers: [{ id: 'EDDSA-KeyGen-1.0', text: '{}' }, { id: 'not-pinned', base64: 'e30=' }] })
+  assert.deepEqual([wrong.holds, wrong.checked.map((c: { holds: boolean }) => c.holds), wrong.checked[0].bytes, wrong.unpinned], [false, [false], 2, ['not-pinned']])
+})
