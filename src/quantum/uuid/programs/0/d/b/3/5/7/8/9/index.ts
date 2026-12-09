@@ -811,7 +811,11 @@ const runCatchup = async (rest: readonly string[], cwd: string): Promise<number>
   const ownTables = async (b: Branch, path: string) => {
     const fork = await git(cwd, 'merge-base', b.base, b.name), was = await tablesOf(fork, path), mine = await tablesOf(b.name, path)
     const tables = Object.fromEntries(Object.entries(mine).filter(([k, v]) => JSON.stringify(was[k]) !== JSON.stringify(v)))
-    return !Object.keys(tables).length || (await spawnRun(process.execPath, [process.argv[1]!, 'step', 'textbook', JSON.stringify({ scripts: { tablesIndex: { tables } } }), '--write'], { cwd: b.path })).status === 0
+    if (!Object.keys(tables).length) return true
+    // the tables go to the step as a file (`step … @<file>`): written inline they can pass the system's argument limit (E2BIG)
+    const dir = mkdtempSync(join(tmpdir(), 'qpu-catchup-')), asked = join(dir, 'tables.json')
+    writeFileSync(asked, JSON.stringify({ scripts: { tablesIndex: { tables } } }))
+    try { return (await spawnRun(process.execPath, [process.argv[1]!, 'step', 'textbook', `@${asked}`, '--write'], { cwd: b.path })).status === 0 } finally { rmSync(dir, { recursive: true, force: true }) }
   }
   // without names, every local branch that holds work of its own and lacks some of the base
   const all = (await git(cwd, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).split('\n').filter(Boolean)
