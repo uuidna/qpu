@@ -2,6 +2,41 @@
 
 Skills: `.agents/skills/`, written by `textbook { scripts: { skills: true } }` over MCP tools/call.
 
+## Architecture doctrine
+
+Author rules every agent (any model) obeys here. The theorem-backed form of each lands as a toolbox direction or a `lead`; until then these are the binding prose.
+
+### Truth and meaning
+
+- Lean and the kernel hold all truth and all compute. TypeScript, Python and every other language are thin adapters: they emit Lean, call the kernel over MCP, and shape receipts — they carry no result of their own.
+- The meaning layer lives in Lean's inline docstrings and each theorem's frontmatter (textbook name + `#print axioms` map + metadata). The model only emits that prose; it holds no meaning. This is the theorem↔axiom mapping of the meaning.
+- Every value is backed by a kernel theorem (`decide` / `decide +kernel` only — `#guard`, runners and `native_decide` do not count) or a live-connector probe; otherwise it is attributed to its source, never asserted.
+- Do not debate the meaning or phrasing of the author's claims in chat: attribute them to the author and report the repos' own true / false / null verdicts.
+
+### Lean port
+
+- Port natively as theorems, not caps: a large vector is chained per-step theorems plus a proven fold lemma; a cap is never a reason to skip.
+- No typed or pasted constants (curve params, IVs, round keys): use an existing theorem or derive from the defining formula, else record a lead.
+- Lean names are textbook paths — no `Qpu` prefix, no duplicates; a purge recycles into leads and issues, it never drops a decidable, deciding or API-verifiable fact.
+- Lean is verified online; skipped online verification is a violation. Each pass does all doable work and asks every public API; only duplicate names are removed.
+- Pinned Lean deps (Curve25519Dalek, Aeneas) are port sources and kernel checks: use their theorems, keep no index, consolidate into existing files.
+
+### Vectors
+
+- One NIST-vector catalogue, in qpu; the repo stays slim — datasets are not vendored. The MCP `vectors` tool fetches pinned `usnistgov/ACVP-Server` raw, content-addressed and verified by sha256 + byte length (proven identical to the vendored copy).
+- Each theorem is a Payload product (its Lean in metadata); each ACVP vector is a variant (its params); a test group is a product that processes its case-variants. File→theorem links live in Lean as double-backtick names.
+- Address each job by its own UUID (122 qubits): one task per core, no nibble buckets, no sequential brute runs. Heaviest cases are clusters of cheap primitives already fast in the kernel; the lever is not oversubscribing, not an in-kernel precompute table (measured slower).
+
+### Release and working rules
+
+- Keep the factoring + Clay releasable gate on qpu releases; never weaken it.
+- Providers have limits agents abuse: no polling loops, no second fetchers; lean on the sealed host-lane runner.
+- List the open PRs touching a module before building in it; retire only what git holds.
+- Commits carry no `Co-Authored-By` trailer; pull requests carry no generated-by line.
+- Push is the hook chain's step after deploy, never by hand; `--no-verify` is never used.
+- One licence, stated the same way everywhere it is stated — CC BY-NC-ND 4.0 plus a commercial licence for partners; third-party licences are kept; `verify:licence` gates it.
+- Every repo is served by the Payload SDK (Next.js).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

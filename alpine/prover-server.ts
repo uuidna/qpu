@@ -143,4 +143,4 @@ createServer(async (req, res) => {
   } catch (error) {
     send(res, 500, { error: 'prover_failed', exit: null, signal: null, stderr: String(error), toolchain })
   }
-}).listen(PORT)
+}).listen(PORT, () => console.log(`listening on ${PORT}`))
