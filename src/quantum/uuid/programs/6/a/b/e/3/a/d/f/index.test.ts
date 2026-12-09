@@ -2,7 +2,7 @@
 // checkout's Lean (skipped where lake is not installed): the container's own image runs the same server.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -72,10 +72,18 @@ test('where the Worker binds the prover, lean is served over MCP like the kernel
 })
 
 const lake = spawnSync('lake', ['--version']).status === 0
+/** The container's server started on a port, resolved once it says it is listening: it asks lake for Lean's environment first, which takes
+ *  seconds, so a wait on a fixed number of tries fails whenever the machine is busy. A server that exits before it listens fails the test. */
+const started = (env: NodeJS.ProcessEnv) => new Promise<ChildProcess>((resolve, reject) => {
+  const server = spawn('node', ['alpine/prover-server.ts'], { env })
+  let out = ''
+  server.stdout.on('data', (b: Buffer) => { out += b; if (/listening on/.test(out)) resolve(server) })
+  server.on('exit', (code) => reject(new Error(`the server exited before it listened (${code}): ${out}`)))
+})
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the container's server returns Lean's own verdict, its messages with their place, and stops a check at its limit. */
 test('the container\'s server returns Lean\'s own verdict, its messages with their place, and stops a check at its limit', { skip: !lake }, async () => {
   const port = 18432
-  const server = spawn('node', ['alpine/prover-server.ts'], { env: { ...process.env, QPU_ROOT: process.cwd(), PORT: String(port) } })
+  const server = await started({ ...process.env, QPU_ROOT: process.cwd(), PORT: String(port) })
   try {
     const post = async (source: string, seconds?: number) => {
       for (let i = 0; ; i++) {
@@ -95,7 +103,7 @@ test('a Lean that stops without a verdict is the prover\'s failure, answered 500
   // a lean that cannot run, first on the server's PATH: what a broken image looks like from inside
   const bin = mkdtempSync(join(tmpdir(), 'broken-lean-')), port = 19432
   writeFileSync(join(bin, 'lean'), '#!/bin/sh\necho "error: permission denied (error code: 13)" >&2\nexit 1\n'); chmodSync(join(bin, 'lean'), 0o755)
-  const server = spawn('node', ['alpine/prover-server.ts'], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, QPU_ROOT: process.cwd(), PORT: String(port) } })
+  const server = await started({ ...process.env, PATH: `${bin}:${process.env.PATH}`, QPU_ROOT: process.cwd(), PORT: String(port) })
   try {
     for (let i = 0; ; i++) {
       try {
