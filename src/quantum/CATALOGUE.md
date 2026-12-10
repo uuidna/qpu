@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1704 |
+| products | 1719 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1704 products, 2 under a declared claim context and 1702 as the author's own statement, with 1096 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1719 products, 2 under a declared claim context and 1717 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -1950,6 +1950,15 @@ triangular 0 = 0
 
 ## Qpu.General.Config
 
+### `Config.catchup_commits_green`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (handConflicts : ℕ) (e2e deploy : Bool),
+  (handConflicts == 0 && e2e && deploy) = true ↔ handConflicts = 0 ∧ e2e = true ∧ deploy = true
+```
+
 ### `Config.coin_qubit_space`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1969,6 +1978,14 @@ Config.officialPlugins.length = 9 ∧
       Config.insertStrategies.contains Config.insertDefault = true ∧ Config.formulas.length = 3
 ```
 
+### `Config.deployed_probes_cover`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (paths : List String), (Config.tenants ×ˢ paths).length = Config.tenants.length * paths.length
+```
+
 ### `Config.git_hooks_are_workflows`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1978,7 +1995,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   (Config.agentEvents.all fun hook => Config.workflows.contains hook.1 && !Config.gitHooks.contains hook.1) = true ∧
     List.filter (fun w => !Config.gitHooks.contains w && !(List.map (fun x => x.1) Config.agentEvents).contains w)
         Config.workflows =
-      ["ci", "pre-deploy"]
+      ["ci", "pre-deploy", "retire", "catchup"]
 ```
 
 ### `Config.hook_files_distinct`
@@ -2007,6 +2024,15 @@ Config.passwordHashIterations = 100000 ∧
   Config.passwordHashChoices.contains Config.passwordHashIterations = true ∧
     Config.passwordHashIterations ≤ Config.workerHashLimit ∧
       Config.workerHashLimit < List.foldl max 0 Config.passwordHashChoices
+```
+
+### `Config.retire_keeps_work`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (uncommitted : ℕ) (onBranch pushing : Bool),
+  (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false
 ```
 
 ## Qpu.General.Cross
@@ -5169,6 +5195,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (a b : ℕ), _root_.gcd a b = a.gcd b
 ```
 
+### `acvpTestedBy_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.acvpTestedBy = Config.acvpTestedBy.headD default :: Config.acvpTestedBy.tail
+```
+
 ### `agentConfirmRules_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5567,6 +5601,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Config.sdkGlobals = Config.sdkGlobals.headD default :: Config.sdkGlobals.tail
+```
+
+### `securityHeaders_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.securityHeaders = Config.securityHeaders.headD default :: Config.securityHeaders.tail
 ```
 
 ### `six_mul_choose_three_eq_trinities`
@@ -8022,6 +8064,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m n : ℕ) (x : Fin m × Fin n), x = finProdFinEquiv.symm (finProdFinEquiv x) ∧ ↑x.2 + n * ↑x.1 = ↑(finProdFinEquiv x)
 ```
 
+### `textbook_doi_resolution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-doi.
+
+```lean
+∀ (byte : ℕ),
+  ((Nat.digits 16 byte).length ≤ 2 ↔ byte < 16 ^ 2) ∧
+    '%'.toNat = 37 ∧
+      '\"'.toNat = 34 ∧ '#'.toNat = 35 ∧ ' '.toNat = 32 ∧ '?'.toNat = 63 ∧ '/'.toNat = 47 ∧ [1, 2, 100, 200].Nodup
+```
+
 ### `textbook_doi_well_formed`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -9283,6 +9336,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
     (∀ b ∈ t, (Finset.bipartiteBelow r s b).card = n) → t.card * n = s.card * m
 ```
 
+### `textbook_lead_action_status`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: leads-actions.
+
+```lean
+∀ {α : Type u_1} {β : Type u_2} (member : α → β) (status : β → α),
+  Function.LeftInverse status member → Function.Injective member
+```
+
 ### `textbook_lead_cells`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: leads-combinations.
@@ -9297,6 +9359,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (a b : ℕ) (i : Fin (a * b)), i = finProdFinEquiv (i.divNat, i.modNat)
+```
+
+### `textbook_lead_row_keys_kept`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-leads-index-keeps-run.
+
+```lean
+∀ {α : Type u_1} (listed : List α) (carried : α → Bool) (k : α),
+  k ∈ List.filter carried listed ↔ k ∈ listed ∧ carried k = true
+```
+
+### `textbook_lead_row_keys_kept_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-leads-index-keeps-run.
+
+```lean
+∀ {α : Type u_1} (listed : List α) (carried : α → Bool) (k : α),
+  k ∈ listed ∧ carried k = true ↔ k ∈ List.filter carried listed
 ```
 
 ### `textbook_leads_addressed`
@@ -10109,6 +10189,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   Finmap.lookup word table = some v → word ∈ table
 ```
 
+### `textbook_pages_read_or_unread`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), read + unread = asked → read ≤ asked ∧ unread ≤ asked
+```
+
+### `textbook_pages_read_or_unread_contrapositive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), ¬(read ≤ asked ∧ unread ≤ asked) → ¬read + unread = asked
+```
+
+### `textbook_pages_read_or_unread_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), read + unread = asked → ∀ (σ : ℕ), σ - asked ≤ σ - read ∧ σ - asked ≤ σ - unread
+```
+
 ### `textbook_particles_classes`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-particles, textbook-particles-control.
@@ -10548,7 +10652,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_physical_evidence`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto.
 
 ```lean
 ∀ {α : Type} [inst : Lattice α] [inst_1 : OrderTop α] (identified read : α),
@@ -10557,7 +10661,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_physical_evidence_reflected`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto.
 
 ```lean
 ∀ {α : Type} [inst : Lattice α] [inst_1 : OrderTop α] (identified read : α),
@@ -11825,6 +11929,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (n : ℕ), n ≠ 0 → n = orderOf (Complex.exp (2 * ↑Real.pi * Complex.I / ↑n))
+```
+
+### `textbook_sponge_width`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-sponge.
+
+```lean
+∀ capacity ≤ 1600,
+  1600 - capacity + capacity = 1600 ∧ Nat.ofDigits 2 [0, 1, 1] = 6 ∧ Nat.ofDigits 2 [1, 1, 1, 1, 1] = 31
+```
+
+### `textbook_sponge_width_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-sponge.
+
+```lean
+∀ capacity ≤ 1600,
+  1600 = 1600 - capacity + capacity ∧ 6 = Nat.ofDigits 2 [0, 1, 1] ∧ 31 = Nat.ofDigits 2 [1, 1, 1, 1, 1]
 ```
 
 ### `textbook_stale_receipt_refuses_deploy`
@@ -14052,6 +14174,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (nn i : ℕ), glProd nn (i + 1) = (mint nn - mint i) * glProd nn i
+```
+
+## Qpu.Processing.KickmixBridge
+
+### `KickmixBridge.counts_sum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (names : List α),
+  (List.map (fun name => List.count name names) names.dedup).sum = names.length
 ```
 
 ## Qpu.Processing.Magic

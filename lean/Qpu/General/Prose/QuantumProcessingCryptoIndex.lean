@@ -83,6 +83,7 @@ def quantumProcessingCryptoIndex_s85 : String := "the last pulse's previous valu
 def quantumProcessingCryptoIndex_s86 : String := "SHA-512 of the last local random value is the previous precommitment"
 def quantumProcessingCryptoIndex_s87 : String := "the tree head is not from the future"
 def quantumProcessingCryptoIndex_s88 : String := "FIPS 203, 204 and 205 named on the page"
+def quantumProcessingCryptoIndex_cnsa : String := "⟦0⟧: ⟦1⟧ of the ⟦2⟧ algorithms it names are outside CNSA 2.0, as NSA PP-26-4956 prohibits: ⟦3⟧ (textbook_machine_allow_list)"
 def quantumProcessingCryptoIndex_says89 : String := "NIST Open Data is asked at data.nist.gov. Nothing is fetched. Hand the body back as nist."
 def quantumProcessingCryptoIndex_s90 : String := "⟦0⟧ NIST Open Data record(s), ⟦1⟧ with a DOI, each addressed by a sealed UUID."
 def quantumProcessingCryptoIndex_s91 : String := "a NIST Open Data record did not hold its DOI or its seal"

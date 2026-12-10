@@ -34,10 +34,13 @@ export const ALTERNATIVES: Readonly<Record<string, readonly Alternative[]>> = {
   seal: [
     { keys: ['token'] }, { keys: ['kernel'] }, { keys: ['nist'] }, { keys: ['aead'], with: ['text'] }, { keys: ['x25519'] }, { keys: ['pbkdf2'] }, { keys: ['receipts'] }, { keys: ['merkle'] }, { keys: ['witnesses'] }, { keys: ['pqc'] }, { keys: ['kem'] },
     { keys: ['slh'], with: ['text'] }, { keys: ['ed25519'], with: ['text'] }, { keys: ['constants'], with: ['text'] }, { keys: ['texts'], with: ['brief'] }, { keys: ['gltf'], with: ['text'] }, { keys: ['artifacts'], with: ['text'] }, { keys: ['tamper'], with: ['text'] },
-    { keys: ['text'], with: ['brief', 'fips180', 'sha3', 'shake', 'ecdsa', 'entropy', 'key', 'sign', 'referer'] },
+    { keys: ['text'], with: ['brief', 'fips180', 'cnsa', 'sha3', 'shake', 'ecdsa', 'entropy', 'key', 'sign', 'referer'] },
+  ],
+  validate: [
+    { keys: ['sponge'] }, { keys: ['doi'], with: ['handle'] }, { keys: ['physical'] }, { keys: ['classify'], with: ['files'] }, { keys: ['online'] }, { keys: ['bound'] },
   ],
   verify: [
-    { keys: ['ledger'] }, { keys: ['numerology'] }, { keys: ['move'], with: ['referrer'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
+    { keys: ['evidence'] }, { keys: ['ledger'] }, { keys: ['numerology'] }, { keys: ['move'], with: ['referrer'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
   ],
 }
 /** Inputs every tool reads beside any alternative. */

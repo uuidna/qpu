@@ -79,8 +79,18 @@ type CircuitView =
   | { qubits: string[]; amplitudes: Amplitude[] }
   | { key: string; bitstrings: string[]; histogram: Record<string, number> }
   | { qubits: string[]; probabilities: number[]; trace: number; purity: number; expectations: number[] }
+  | { format: 'kickmix'; lines: number; instructions: number; counts: Record<string, number>; conditioned: number; qubits: number; bits: number; largestQubit: number | null; largestBit: number | null; largestRegister: number | null; registers: { id: number; name: string | null; qubits: number; bits: number }[] }
 
 export const circuitWidget = (d: CircuitView): string => {
+  // a kickmix circuit is shown as what was read of it: no state is built for it
+  if ('format' in d) {
+    const none = (n: number | null) => (n === null ? '' : String(n))
+    return stack([
+      cards([['Instructions', String(d.instructions)], ['Conditioned', String(d.conditioned)], ['Qubits', String(d.qubits)], ['Largest qubit', none(d.largestQubit)], ['Bits', String(d.bits)], ['Largest bit', none(d.largestBit)]]),
+      table(['Instruction', 'Read'], Object.entries(d.counts).map(([name, count]) => [name, String(count)])),
+      ...(d.registers.length ? [table(['Register', 'Name', 'Qubits', 'Bits'], d.registers.map((r) => [`r${r.id}`, r.name ?? '', String(r.qubits), String(r.bits)]))] : []),
+    ])
+  }
   if ('probabilities' in d) {
     const width = Math.max(1, Math.round(Math.log2(d.probabilities.length)))
     const rows = d.probabilities.map((p, k) => ({ k, p })).filter((r) => r.p > 1e-12)
@@ -344,8 +354,18 @@ export const flowWidget = (d: Record<string, unknown>): string => {
   const search = d.phase === 'search' || d.phase === 'servers' ? [`<form method="get" action="/api/qpu/mcp/search" style="display: flex; gap: var(--gap-sm);"><input name="query" value="${escape(String(d.query ?? ''))}" placeholder="search the MCP registry" style="flex: 1; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary); padding: var(--gap-xs) var(--gap-sm); font: inherit;"><button type="submit" style="${BUTTON}">search</button></form>`] : []
   const servers = d.phase === 'servers' && Array.isArray(d.serverList) ? (d.serverList as { name: string; description: string; version: string | null; remotes: { url: string }[]; packages: { identifier: string }[]; install: { arguments: { install: { name: string; url: string } } } | null }[]) : null
   const installs = servers ? [tableRaw(['Server', 'Description', 'Remote', 'Install'], servers.map((s) => [escape(s.name), escape(s.description), escape(s.remotes[0]?.url ?? s.packages.map((p) => p.identifier).join(', ')), s.install ? form('/api/qpu/mcp/install', [['name', s.install.arguments.install.name], ['url', s.install.arguments.install.url]], 'install') : 'a package: needs a runtime']))] : []
-  return stack([cards(scalars), ...search, ...installs, ...(checks ? [table(['Check', 'Passed', 'Evidence'], checks.map((c) => [c.id, mark(c.passed), c.evidence]))] : [])])
+  return stack([cards(scalars), ...search, ...installs, ...(checks ? [table(['Check', 'Passed', 'Evidence'], checks.map((c) => [c.id, mark(c.passed), c.evidence]))] : []), ...rowTables(d)])
 }
+const isScalar = (v: unknown): v is string | number | boolean | null => v === null || ['string', 'number', 'boolean'].includes(typeof v)
+/** Every other list a result carries, as a person reads it: a list of names one column, a list of flat records one row each under its fields. */
+export const rowTables = (d: Record<string, unknown>): string[] =>
+  Object.entries(d).filter(([k, v]) => k !== 'checks' && k !== 'serverList' && Array.isArray(v) && v.length > 0).flatMap(([k, v]) => {
+    const list = v as unknown[]
+    if (list.every(isScalar)) return [table([k], list.map((x) => [String(x)]))]
+    if (!list.every((x) => typeof x === 'object' && x !== null && !Array.isArray(x) && Object.values(x).every(isScalar))) return []
+    const head = [...new Set(list.flatMap((x) => Object.keys(x as object)))]
+    return [table(head, list.map((x) => head.map((h) => { const c = (x as Record<string, unknown>)[h]; return typeof c === 'boolean' ? mark(c) : String(c ?? '') })))]
+  })
 
 /** The three admin APIs as one surface: the doors by provider, the Cloudflare meters and their bill, the merged operation index by provider and tag, the coverage of Payload's own packages, templates, examples and plugins with the next gap named. */
 export const apisWidget = (d: Record<string, any>): string => {

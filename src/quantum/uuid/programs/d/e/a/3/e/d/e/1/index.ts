@@ -20,7 +20,7 @@ export const ANSWER_MEMORY_BYTES = 16777216
 /** The PBKDF2 iterations a password is hashed with, from Config.passwordHashIterations: the largest Payload offers that a Worker runs. */
 export const PASSWORD_HASH_ITERATIONS = 100000
 /** The workflows the repository tool serves, from Config.workflows. */
-export const WORKFLOWS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg","ci","pre-deploy","pre-tool","session-start"] as const
+export const WORKFLOWS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg","ci","pre-deploy","pre-tool","session-start","retire","catchup"] as const
 /** The workflows git starts, from Config.gitHooks. */
 export const GIT_HOOKS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg"] as const
 /** The workflows that run after the act and cannot refuse it, from Config.afterHooks. */
@@ -49,3 +49,5 @@ export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","dualit
 export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
 export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
+/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = { "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }

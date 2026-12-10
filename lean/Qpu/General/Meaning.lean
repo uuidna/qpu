@@ -658,6 +658,17 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem acvpTestedBy_eq_cons : Config.acvpTestedBy = List.cons (Config.acvpTestedBy.headD default) Config.acvpTestedBy.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem sdkCollections_eq_cons : Config.sdkCollections = List.cons (Config.sdkCollections.headD default) Config.sdkCollections.tail := rfl
 
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
@@ -681,6 +692,17 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem workerRoutes_eq_cons : Config.workerRoutes = List.cons (Config.workerRoutes.headD default) Config.workerRoutes.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem securityHeaders_eq_cons : Config.securityHeaders = List.cons (Config.securityHeaders.headD default) Config.securityHeaders.tail := rfl
 
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.

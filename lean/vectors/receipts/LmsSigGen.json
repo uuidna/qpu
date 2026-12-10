@@ -1,0 +1,250 @@
+{
+ "product": "LMS-sigGen-1.0",
+ "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+ "port": "lean/vectors/port/Lms.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/LmsSigGen0.lean",
+   "product": "LMS-sigGen-1.0",
+   "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "LMS/sigGen/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "LMS/sigGen/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "LMS/sigGen/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "94a8e901-b04f-48e1-851b-269947243091",
+   "ms": 64246,
+   "wall": 66027,
+   "chars": 55878
+  },
+  {
+   "file": "lean/vectors/LmsSigGen1.lean",
+   "product": "LMS-sigGen-1.0",
+   "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+   "cases": [
+    "v_tc4",
+    "v_tc5",
+    "v_tc6"
+   ],
+   "variants": [
+    {
+     "case": "v_tc4",
+     "key": "LMS/sigGen/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "LMS/sigGen/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc6",
+     "key": "LMS/sigGen/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "94a8e901-b04f-48e1-851b-269947243091",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "062bb8ed-de6e-6aea-966b-08792d287a39",
+   "ms": 68995,
+   "wall": 76366,
+   "chars": 55907
+  },
+  {
+   "file": "lean/vectors/LmsSigGen2.lean",
+   "product": "LMS-sigGen-1.0",
+   "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+   "cases": [
+    "v_tc7",
+    "v_tc8",
+    "v_tc9"
+   ],
+   "variants": [
+    {
+     "case": "v_tc7",
+     "key": "LMS/sigGen/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc8",
+     "key": "LMS/sigGen/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc9",
+     "key": "LMS/sigGen/9",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "062bb8ed-de6e-6aea-966b-08792d287a39",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f1ce9ca4-0cf6-4aa8-ae17-f6050f606c86",
+   "ms": 70442,
+   "wall": 70709,
+   "chars": 55907
+  },
+  {
+   "file": "lean/vectors/LmsSigGen3.lean",
+   "product": "LMS-sigGen-1.0",
+   "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+   "cases": [
+    "v_tc10",
+    "v_tc11",
+    "v_tc12",
+    "v_tc13"
+   ],
+   "variants": [
+    {
+     "case": "v_tc10",
+     "key": "LMS/sigGen/10",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc11",
+     "key": "LMS/sigGen/11",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc12",
+     "key": "LMS/sigGen/12",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc13",
+     "key": "LMS/sigGen/13",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "f1ce9ca4-0cf6-4aa8-ae17-f6050f606c86",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "1dc23d16-55ac-7d1b-97f6-83dae8f466ac",
+   "ms": 100326,
+   "wall": 100583,
+   "chars": 52939
+  },
+  {
+   "file": "lean/vectors/LmsSigGen4.lean",
+   "product": "LMS-sigGen-1.0",
+   "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+   "cases": [
+    "v_tc14",
+    "v_tc15",
+    "v_tc16",
+    "v_tc17"
+   ],
+   "variants": [
+    {
+     "case": "v_tc14",
+     "key": "LMS/sigGen/14",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc15",
+     "key": "LMS/sigGen/15",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc16",
+     "key": "LMS/sigGen/16",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc17",
+     "key": "LMS/sigGen/17",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "1dc23d16-55ac-7d1b-97f6-83dae8f466ac",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "14211150-ea24-69b3-80ad-c97166a20832",
+   "ms": 96882,
+   "wall": 97158,
+   "chars": 48428
+  },
+  {
+   "file": "lean/vectors/LmsSigGen5.lean",
+   "product": "LMS-sigGen-1.0",
+   "vectors": "vectors/nist/LMS-sigGen-1.0.json",
+   "cases": [
+    "v_tc18",
+    "v_tc19",
+    "v_tc20"
+   ],
+   "variants": [
+    {
+     "case": "v_tc18",
+     "key": "LMS/sigGen/18",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc19",
+     "key": "LMS/sigGen/19",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc20",
+     "key": "LMS/sigGen/20",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "14211150-ea24-69b3-80ad-c97166a20832",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "5a6e31a4-cbbd-1c88-966d-14f8f548c654",
+   "ms": 77619,
+   "wall": 77876,
+   "chars": 42386
+  }
+ ]
+}
