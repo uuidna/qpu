@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, type RetireWorkspace, type CatchupBranch } from './index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
@@ -188,4 +188,76 @@ test('a release waits while any published quantumlib example disagrees with the 
   assert.equal(flipped.examples.holds, false)
   assert.deepEqual(flipped.examples.disagreed, flipped.examples.rows.map((r) => r.id))
   assert.equal(flipped.holds, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced. */
+test('retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced', () => {
+  const w: RetireWorkspace = { path: '/r/qpu-x', name: 'qpu-x', branch: 'topic', head: 'a'.repeat(40), onBranch: true, uncommitted: 0, pushing: false, pushed: true }
+  type Plan = { branch: string | null; steps: { at: string; argv: string[]; input?: string }[]; refused: string | null }
+  const ask = (workspaces?: readonly RetireWorkspace[], branches: readonly string[] = []) => call('repository', { workflow: 'retire', facts: workspaces ? { workspaces, branches } : {} }).result!.structuredContent as { plans: Plan[]; decision: { rules: { rule: string; holds: boolean | null }[] } }
+  const planRetire = (x: RetireWorkspace, branches: readonly string[] = []) => ask([x], branches).plans[0]!
+  const argv = (p: Plan) => p.steps.map((s) => `${s.at}: ${s.argv.join(' ')}`)
+  // a clean workspace whose branch the remote holds at this head is only removed; one the remote lacks is pushed under its own name
+  assert.deepEqual(argv(planRetire(w)), ['tree: git worktree remove /r/qpu-x'])
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false })), ['tree: git worktree remove /r/qpu-x', 'tree: git push -u origin refs/heads/topic:refs/heads/topic'])
+  // work left uncommitted is kept on its own new branch first, so the branch in flight and its pull request are not touched
+  const dirty = planRetire({ ...w, uncommitted: 3 })
+  assert.equal(dirty.branch, 'kept/qpu-x')
+  assert.deepEqual(argv(dirty), ['workspace: git switch -c kept/qpu-x', 'workspace: git add -A', 'workspace: git commit -F -'])
+  assert.match(dirty.steps[2]!.input!, /^Keep the work left in qpu-x\n\n\S/)
+  // a detached head no branch holds is anchored on its own branch, with nothing to commit; one a branch holds is only removed
+  assert.deepEqual(argv(planRetire({ ...w, branch: null, onBranch: false })), ['workspace: git switch -c kept/qpu-x'])
+  assert.deepEqual(argv(planRetire({ ...w, branch: null, pushed: false })), ['tree: git worktree remove /r/qpu-x'])
+  // a kept branch already taken is never written over
+  assert.ok(planRetire({ ...w, uncommitted: 1 }, ['kept/qpu-x']).refused)
+  // main is never pushed from a workspace, and no step is forced
+  assert.deepEqual(argv(planRetire({ ...w, branch: 'main', pushed: false })), ['tree: git worktree remove /r/qpu-x'])
+  for (const s of [w, { ...w, pushed: false }, { ...w, uncommitted: 2 }, { ...w, branch: null, onBranch: false }].flatMap((x) => planRetire(x).steps)) assert.ok(!s.argv.some((a) => /^(--force|-f)$/.test(a) || a.startsWith('+')), s.argv.join(' '))
+  // the retire workflow's rule refuses a removal that would lose work, and allows it once git holds all of it
+  const kept = (workspaces?: readonly RetireWorkspace[]) => ask(workspaces).decision.rules.find((r) => r.rule === 'kept')!.holds
+  assert.equal(kept([w]), true)
+  for (const lost of [{ uncommitted: 1 }, { branch: null, onBranch: false }, { pushing: true }]) assert.equal(kept([w, { ...w, ...lost }]), false, JSON.stringify(lost))
+  assert.equal(kept(), null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catching a branch up with its base merges it in its own workspace, has the generators write every generated file over the merged tree, and commits only when no hand-written conflict is left and it is deploy green. */
+test('catching a branch up with its base merges it in its own workspace, has the generators write every generated file over the merged tree, and commits only when no hand-written conflict is left and it is deploy green', () => {
+  const b: CatchupBranch = { name: 'topic', base: 'origin/main', path: '/r/.claude/worktrees/topic', behind: 3, generated: ['README.md'], hand: [], e2e: true, deploy: true }
+  type Step = { at: string; argv: string[]; input?: string; mayFail?: boolean }
+  type Plan = { name: string; prepare: Step[]; regenerate: Step[]; verify: Step[]; commit: Step[] }
+  const ask = (catchup?: readonly CatchupBranch[]) => call('repository', { workflow: 'catchup', facts: catchup ? { catchup } : {} }).result!.structuredContent as { plans: Plan[]; decision: { allowed: boolean; rules: { rule: string; holds: boolean | null }[] } }
+  const plan = ask([b]).plans[0]!, argv = (s: readonly Step[]) => s.map((x) => `${x.at}: ${x.argv.join(' ')}`)
+  // the merge is made in a workspace of its own and may stop on conflicts; nothing is committed by it
+  assert.deepEqual(argv(plan.prepare), ['tree: git worktree add /r/.claude/worktrees/topic topic', 'workspace: git merge --no-ff --no-commit origin/main'])
+  assert.equal(plan.prepare[1]!.mayFail, true)
+  // the generators run over the merged tree, then the e2e gate and a dry-run deploy, then the commit
+  assert.equal(plan.regenerate[0]!.argv.join(' '), 'lake run index')
+  assert.ok(plan.regenerate.slice(1).every((s) => s.argv.includes('--write')))
+  assert.deepEqual(plan.verify.map((s) => s.argv.at(-1)), [plan.verify[0]!.argv.at(-1), '--containers-rollout=none'])
+  assert.equal(plan.verify[0]!.argv[3], 'e2e')
+  assert.deepEqual(argv(plan.commit), ['workspace: git add -A', 'workspace: git commit -F -'])
+  assert.match(plan.commit[1]!.input!, /^Merge origin\/main into topic\n\n\S/)
+  // no step pushes or forces
+  for (const s of [...plan.prepare, ...plan.regenerate, ...plan.verify, ...plan.commit]) assert.ok(!s.argv.some((a) => a === 'push' || /^(--force|-f)$/.test(a)), s.argv.join(' '))
+  // the catchup workflow's rule commits only a merge with no hand-written conflict left that is deploy green
+  const caught = (catchup?: readonly CatchupBranch[]) => ask(catchup).decision.rules.find((r) => r.rule === 'caught')!.holds
+  assert.equal(caught([b]), true)
+  for (const red of [{ hand: ['src/a.ts'] }, { e2e: false }, { deploy: false }, { e2e: null }]) assert.equal(caught([b, { ...b, ...red }]), false, JSON.stringify(red))
+  assert.equal(caught(), null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the smoke after a deploy probes every tenant host at every path once, holds when every answer is right, and names each probe a host answered wrong or not at all. */
+test('the smoke after a deploy probes every tenant host at every path once, holds when every answer is right, and names each probe a host answered wrong or not at all', () => {
+  const smoke = (args: Record<string, unknown>) => call('repository', { smoke: args }).result?.structuredContent as Record<string, any>
+  const plan = smoke({})
+  assert.deepEqual([plan.phase, plan.hosts, plan.requests], ['requests', 2, 14])
+  assert.ok(plan.requestList.every((q: { url: string; id: string }) => q.url.startsWith(`https://${q.id.split(' ')[0]}/`)))
+  const right = (q: { id: string }) => ({ id: q.id, status: 200, text: q.id.endsWith(' gqai') ? '{"evidenceStatus":"supported","sealed":true}' : q.id.endsWith(' pipe') ? '{"holds":true,"sealed":true}' : '<html>ok</html>' })
+  const all = smoke({ answers: plan.requestList.map(right) })
+  assert.deepEqual([all.phase, all.holds, all.right, all.required, all.wrong], ['smoke', true, 14, 14, []])
+  const host = plan.requestList[0].id.split(' ')[0]
+  const answers = plan.requestList.map(right).filter((a: { id: string }) => a.id !== `${host} studio`).map((a: { id: string; text: string }) => (a.id === `${host} gqai` ? { ...a, text: '{"evidenceStatus":"supported","sealed":false}' } : a))
+  const some = smoke({ answers })
+  assert.deepEqual([some.holds, some.right, some.wrong], [false, 12, [`${host} studio`, `${host} gqai`]])
+  assert.match(some.checks.find((c: { id: string }) => c.id === `${host} gqai`).evidence, /answered 200/)
 })
