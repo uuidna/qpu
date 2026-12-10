@@ -1,7 +1,7 @@
 // The prover inside the Lean container (alpine/Dockerfile, stage prover): a Lean source checked against Mathlib and qpu's
 // Lean by `lean`, and Lean's library search over every theorem (lean/tools/Gaps.lean) run once per image.
-// Every check is its own process group with a time limit, at most two at once (Mathlib loaded is some 3 GiB each), in a
-// directory of its own that is removed after; the server runs as an unprivileged user that cannot write the project.
+// Every check is its own process group with the time limit its caller names, as many at once as the instance has cores (each core
+// is sized with the memory Mathlib loaded needs, some 3 GiB), the rest waiting their turn, in a directory of its own that is removed after; the server runs as an unprivileged user that cannot write the project.
 //
 // Lean is started directly, in the environment `lake env` names: the image writes that environment once while it is
 // built (.lake/lean-env.json), so no request loads the workspace, asks git about a package or needs to write the
@@ -16,10 +16,10 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { tmpdir } from 'node:os'
+import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const ROOT = process.env.QPU_ROOT ?? '/qpu', PORT = Number(process.env.PORT ?? 8080), AT_ONCE = 2, SHARDS = 3, WAITING = 8, TAIL = 8192
+const ROOT = process.env.QPU_ROOT ?? '/qpu', PORT = Number(process.env.PORT ?? 8080), AT_ONCE = availableParallelism(), SHARDS = 3, TAIL = 8192
 const toolchain = readFileSync(join(ROOT, 'lean-toolchain'), 'utf8').trim()
 
 /** The variables `lake env` sets for Lean (its search paths and sysroot), from the file the image wrote or from lake asked once. */
@@ -36,16 +36,14 @@ const leanEnv: Record<string, string> = existsSync(ENV_FILE) ? JSON.parse(readFi
 let busy = 0
 const waiting: (() => void)[] = []
 const take = async () => { while (busy >= AT_ONCE) await new Promise<void>((r) => waiting.push(r)); busy++ }
-/** Both slots taken and the queue full: the caller is told to come back, never left waiting without bound. */
-const full = () => busy >= AT_ONCE && waiting.length >= WAITING
 const give = () => { busy--; waiting.shift()?.() }
 
 type Ran = { code: number | null; signal: string | null; out: string; ms: number; timedOut: boolean; failed?: string }
-/** One Lean run in the project, its output kept to 1 MiB, its whole process group killed at the limit. */
+/** One Lean run in the project, all its output kept, its whole process group killed at the limit. */
 const lean = (args: string[], seconds: number, env: Record<string, string> = {}) => new Promise<Ran>((done) => {
   const t0 = Date.now(), child = spawn('lean', args, { cwd: ROOT, detached: true, env: { PATH: process.env.PATH ?? '', HOME: tmpdir(), ...leanEnv, ...env } })
   let out = '', timedOut = false, failed: string | undefined
-  const keep = (c: Buffer) => { if (out.length < 1 << 20) out += c }
+  const keep = (c: Buffer) => { out += c }
   child.stdout.on('data', keep)
   child.stderr.on('data', keep)
   const kill = () => { try { process.kill(-child.pid!, 'SIGKILL') } catch { /* already gone */ } }
@@ -109,7 +107,7 @@ const runGaps = async () => {
 
 const body = (req: IncomingMessage) => new Promise<string>((done, fail) => {
   let text = ''
-  req.on('data', (c: Buffer) => { text += c; if (text.length > 1 << 20) req.destroy() })
+  req.on('data', (c: Buffer) => { text += c })
   req.on('end', () => done(text)).on('error', fail)
 })
 const send = (res: ServerResponse, status: number, value: unknown) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(value)) }
@@ -131,8 +129,7 @@ createServer(async (req, res) => {
     if (req.url === '/check' && req.method === 'POST') {
       const { source, seconds } = JSON.parse(await body(req)) as { source?: unknown; seconds?: unknown }
       if (typeof source !== 'string' || source.length === 0) return send(res, 400, { refused: 'source' })
-      if (full()) return send(res, 503, { error: 'prover_busy', busy, waiting: waiting.length, retryAfterSeconds: 30 })
-      const answer = await check(source, typeof seconds === 'number' && seconds > 0 ? Math.min(seconds, 600) : 300)
+      const answer = await check(source, typeof seconds === 'number' && seconds > 0 ? seconds : 300)
       return send(res, 'error' in answer ? 500 : 200, answer)
     }
     if (req.url === '/gaps' && req.method === 'POST') {
@@ -143,4 +140,4 @@ createServer(async (req, res) => {
   } catch (error) {
     send(res, 500, { error: 'prover_failed', exit: null, signal: null, stderr: String(error), toolchain })
   }
-}).listen(PORT)
+}).listen(PORT, () => console.log(`listening on ${PORT}`))

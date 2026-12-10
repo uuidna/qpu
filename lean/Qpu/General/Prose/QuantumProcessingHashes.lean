@@ -10,6 +10,5 @@ def quantumProcessingHashes_bitLength : String := "a bit length is a whole numbe
 def quantumProcessingHashes_aesKey : String := "an AES key is 16, 24 or 32 bytes (AES-128, AES-192, AES-256), not ⟦0⟧ (textbook_aead_sizes)"
 def quantumProcessingHashes_gcmIv : String := "a GCM IV is at least one byte (textbook_aead_sizes)"
 def quantumProcessingHashes_gcmTag : String := "a GCM tag is 16, 15, 14, 13, 12, 8 or 4 bytes, as NIST SP 800-38D admits, not ⟦0⟧ (textbook_aead_sizes)"
-def quantumProcessingHashes_ldt : String := "⟦0⟧ LDT tcId ⟦1⟧: ⟦2⟧ GiB streams to the ACVP digest (textbook_aead_sizes)"
 
 end Prose

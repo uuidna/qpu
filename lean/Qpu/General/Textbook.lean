@@ -2482,4 +2482,25 @@ example := @textbook_carry_release
 /-- the converse of textbook_carry_release, proved. From Mathlib's `add_left_cancel`, `instIsLeftCancelAddOfAddLeftReflectLE`, `IsOrderedCancelAddMonoid.toAddLeftReflectLE`, `Nat.instIsOrderedCancelAddMonoid` and `add_zero` (examples: repository-workflow) -/
 @[reflection] theorem textbook_carry_release_converse (version carried : Nat) : (version + 1 + carried = version + 1) → (carried = 0) :=
   fun hc => add_left_cancel (hc.trans (add_zero (version + 1)).symm)
-
+/-- every page asked is read or named unread: when the two number the pages asked, neither is more than the pages asked. From Core/Std `Nat.le_add_right` and `Nat.le_add_left` (examples: discover-pages-request, discover-pages-read, discover-pages-quotes) -/
+theorem textbook_pages_read_or_unread (read unread asked : Nat) (h : read + unread = asked) :
+    read ≤ asked ∧ unread ≤ asked := by
+  rw [← h]
+  exact ⟨Nat.le_add_right read unread, Nat.le_add_left unread read⟩
+example := @textbook_pages_read_or_unread
+example : 1 ≤ 3 ∧ 2 ≤ 3 := by decide
+/-- textbook_pages_read_or_unread reflected by its shape (examples: discover-pages-request, discover-pages-read, discover-pages-quotes) -/
+@[reflection] theorem textbook_pages_read_or_unread_reflected (read unread asked : Nat) (h : read + unread = asked) (σ : Nat) : (σ - (asked) ≤ σ - (read)) ∧ (σ - (asked) ≤ σ - (unread)) := ⟨Nat.sub_le_sub_left (textbook_pages_read_or_unread read unread asked h).1 σ, Nat.sub_le_sub_left (textbook_pages_read_or_unread read unread asked h).2 σ⟩
+/-- the contrapositive of textbook_pages_read_or_unread (examples: discover-pages-request, discover-pages-read, discover-pages-quotes) -/
+@[reflection] theorem textbook_pages_read_or_unread_contrapositive (read unread asked : Nat) : ¬ (read ≤ asked ∧ unread ≤ asked) → ¬ ((read + unread = asked)) := fun hc hh => hc (textbook_pages_read_or_unread read unread asked hh)
+/-- leadsIndex writes a key of a lead row exactly when the index lists the key and the row carries it; run is listed, so a recorded lead keeps the door it names. From Core `List.mem_filter` (examples: textbook-leads-index-keeps-run) -/
+theorem textbook_lead_row_keys_kept {α : Type*} (listed : List α) (carried : α → Bool) (k : α) :
+    k ∈ listed.filter carried ↔ k ∈ listed ∧ carried k = true := List.mem_filter
+example := @textbook_lead_row_keys_kept
+example : (8 : Nat) ∈ [1, 8].filter (fun k => k == 8) := by decide
+/-- textbook_lead_row_keys_kept reflected by its shape (examples: textbook-leads-index-keeps-run) -/
+@[reflection] theorem textbook_lead_row_keys_kept_reflected {α : Type*} (listed : List α) (carried : α → Bool) (k : α) : (k ∈ listed ∧ carried k = true) ↔ (k ∈ listed.filter carried) := Iff.symm (textbook_lead_row_keys_kept listed carried k)
+/-- no two lead statuses read as the same schema.org ActionStatusType member: a map that a second map undoes is injective. From Core `Function.LeftInverse.injective` (examples: leads-actions) -/
+theorem textbook_lead_action_status {α β : Type*} (member : α → β) (status : β → α) (h : Function.LeftInverse status member) :
+    Function.Injective member := h.injective
+example := @textbook_lead_action_status

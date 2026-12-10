@@ -1,0 +1,23 @@
+# elan, the Lean toolchain manager, from one named release of leanprover/elan. The archive is fetched by its tag and is run only
+# when its SHA-256 is the one written here, so a job runs the installer that was reviewed and nothing else. elan-init.sh on the
+# master branch, which the workflows piped into sh before, fetches whatever release is latest on the day and checks nothing.
+# The two values move together: the tag, and the digest GitHub lists for that release's elan-x86_64-unknown-linux-gnu.tar.gz
+# (gh api repos/leanprover/elan/releases/tags/<tag> --jq '.assets[] | {name, digest}').
+name: elan
+description: Install elan from one release of leanprover/elan, checked against its SHA-256 before it runs
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ELAN_VERSION: v4.5.0
+        ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+      run: |
+        [ "$RUNNER_OS-$RUNNER_ARCH" = "Linux-X64" ] || { echo "the digest is the Linux x86_64 archive's, and this runner is $RUNNER_OS-$RUNNER_ARCH" >&2; exit 1; }
+        cd "$RUNNER_TEMP"
+        curl -sSfL -o elan.tar.gz "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+        echo "${ELAN_SHA256}  elan.tar.gz" | sha256sum --check --strict
+        tar -xzf elan.tar.gz
+        ./elan-init -y --default-toolchain none
+        rm elan.tar.gz elan-init
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"

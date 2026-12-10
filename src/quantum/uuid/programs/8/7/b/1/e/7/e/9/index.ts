@@ -1,6 +1,7 @@
-// The qpu Worker: the receipts streaming at /api/receipts through serveReceipts, MCP at /, /mcp or /api/mcp through serveMcp, harmonized Payload/VitePress/Google/Pipeline SDK at /api/* through serveSdk, autonomous scheduled edge self-audit, and VitePress static assets.
+// The qpu Worker: the receipts streaming at /api/receipts through serveReceipts, MCP at /, /mcp or /api/mcp through serveMcp, harmonized Payload/VitePress/Google/Pipeline SDK at /api/* through serveSdk, autonomous scheduled edge self-audit, and VitePress static assets. Every answer leaves with the headers of Config.securityHeaders.
 import { isMcp, isReceipts, serveMcp, serveReceipts } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
 import { isSdkRequest, runAutonomousPipeline, serveSdk } from '../../../../../../../../sdk/index.ts'
+import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import type { CloudflareWorkerEnv } from '../../../../../../../../sdk/schema/index.ts'
 import type { MailboxNamespace } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import type { ProverNamespace } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
@@ -9,9 +10,19 @@ export { Prover } from '../../../../../../../../3/6/6/e/b/a/3/b/index.ts'
 
 type Env = CloudflareWorkerEnv<MailboxNamespace, ProverNamespace>
 
+// An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
+// _headers file the site build writes to the static assets it serves without the Worker, never to an answer the Worker gives, and an answer
+// of the assets cannot be changed in place. A protocol switch (101) is handed back as it is.
+const secured = (response: Response): Response => {
+  if (response.status === 101) return response
+  const answer = new Response(response.body, response)
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) answer.headers.set(name, value)
+  return answer
+}
+
 export default {
-  fetch: (request: Request, env: Env): Promise<Response> =>
-    (isReceipts(request) ? Promise.resolve(serveReceipts(request)) : isMcp(request) ? serveMcp(request, env) : isSdkRequest(request) ? serveSdk(request) : env.ASSETS.fetch(request)),
+  fetch: async (request: Request, env: Env): Promise<Response> =>
+    secured(await (isReceipts(request) ? serveReceipts(request) : isMcp(request) ? serveMcp(request, env) : isSdkRequest(request) ? serveSdk(request) : env.ASSETS.fetch(request))),
   scheduled: async (): Promise<void> => {
     const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
     if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)

@@ -1,7 +1,7 @@
 // ISO/IEC/IEEE 29119-3 test cases for the widgets' shared escapes: a table cell, a tag, an entity, a pattern and a host, each read once.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { TABLE_ESCAPES, escapeTable, stripTags, decodeEntities, escapeRegExp, hostIs, urlsIn, trimChar, rowTables, flowWidget } from './index.ts'
+import { TABLE_ESCAPES, escapeTable, stripTags, decodeEntities, escapeRegExp, hostIs, urlsIn, trimChar, rowTables, flowWidget, circuitWidget } from './index.ts'
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a tool's one widget shows every list its answer carries, names one column and flat records one row each, escaped, and leaves nested lists to their own widgets. */
 test("a tool's one widget shows every list its answer carries, names one column and flat records one row each, escaped, and leaves nested lists to their own widgets", () => {
   const sponge = { phase: 'sponge', holds: true, rows: [{ name: 'SHA3-256', rate: 1088, capacity: 512 }, { name: 'SHAKE128', rate: 1344, capacity: 256 }] }
@@ -29,4 +29,11 @@ test('the shared escapes read every input once and leave nothing that unescapes,
   assert.deepEqual(urlsIn('see https://a.example/x, and (https://b.example/y)'), ['https://a.example/x', 'https://b.example/y'])
   assert.equal(trimChar('..a.b..', '.'), 'a.b')
   assert.equal(trimChar('.'.repeat(100_000), '.'), '')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the circuit widget shows a kickmix circuit as its counts, each instruction name with how often it was read, and a register by its name, escaped. */
+test('the circuit widget shows a kickmix circuit as its counts, each instruction name with how often it was read, and a register by its name, escaped', () => {
+  const html = circuitWidget({ format: 'kickmix', lines: 5, instructions: 4, counts: { CCX: 2, HMR: 1, REGISTER: 1 }, conditioned: 1, qubits: 3, bits: 1, largestQubit: 7, largestBit: 0, largestRegister: 0, registers: [{ id: 0, name: '<b>out</b>', qubits: 3, bits: 0 }] })
+  for (const shown of ['Instructions', '>4<', 'Qubits', '>3<', 'Largest qubit', '>7<', 'CCX', '>2<', 'HMR', 'r0', '&lt;b&gt;out&lt;/b&gt;']) assert.ok(html.includes(shown), shown)
+  assert.ok(!html.includes('<b>out</b>'))
 })

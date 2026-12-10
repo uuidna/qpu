@@ -42,7 +42,7 @@ def wranglerText : String :=
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
        , ("dev", obj [("enable_containers", false)])
-       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", (2 : Nat))]])
+       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", (3750 : Nat))]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
        , ("observability", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩)]) ]).pretty ++ "\n"
 
@@ -109,6 +109,8 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const SDK_COLLECTIONS = {strings sdkCollections} as const"
     , "/** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */"
     , s!"export const WORKER_ROUTES = {strings workerRoutes} as const"
+    , "/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */"
+    , s!"export const SECURITY_HEADERS: Readonly<Record<string, string>> = \{ {", ".intercalate (securityHeaders.map fun (name, value) => s!"{(Json.str name).compress}: {(Json.str value).compress}")} }"
     , "" ]
   IO.FS.createDirAll (".lake" / "build")
   IO.FS.writeFile (".lake" / "build" / "wrangler.jsonc") wranglerText

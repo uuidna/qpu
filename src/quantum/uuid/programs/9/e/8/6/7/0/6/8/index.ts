@@ -227,12 +227,29 @@ export const hmacOf = (hash: (m: Uint8Array) => Uint8Array, blockBytes: number) 
   inner.set(message, blockBytes); return hash(concatBytes(outer, hash(inner)))
 }
 
-/** A NIST ACVP fixture as committed beside a test: { source, commit, testGroups }. Every group is returned; none is filtered out. */
+/** A NIST ACVP file's test groups, as fetched from its source and admitted as its pin. Every group is returned; none is filtered out. */
 export type AcvpFixture<G extends { tests: readonly unknown[] }> = { readonly testGroups: readonly G[] }
 export const acvpGroups = <G extends { tests: readonly unknown[] }>(fixture: AcvpFixture<G>): readonly G[] => fixture.testGroups
 /** The fixture's group and case counts, which a test compares with the cases it ran, so a skipped group or case fails the run. */
 export const acvpTally = <G extends { tests: readonly unknown[] }>(fixture: AcvpFixture<G>): { groups: number; tests: number } =>
   ({ groups: fixture.testGroups.length, tests: fixture.testGroups.reduce((n, g) => n + g.tests.length, 0) })
+/** A file NIST publishes, pinned in vectors/nist/acvp.json by its source, size and SHA-256 and held by nobody: whoever tests fetches it online. */
+export type AcvpPin = { readonly source: string; readonly bytes: number; readonly sha256: string; readonly file: string }
+/** Whether fetched bytes are the pinned file: its size and its SHA-256 both match the pin. */
+export const acvpPinHolds = (pin: AcvpPin, bytes: Uint8Array): { bytes: number; sha256: string; holds: boolean } => {
+  const digest = hex(sha256(bytes))
+  return { bytes: bytes.length, sha256: digest, holds: bytes.length === pin.bytes && digest === pin.sha256 }
+}
+/** A pinned file fetched from its source with the caller's fetch, refused unless its bytes are the pinned ones. */
+export const acvpFetched = async (name: string, pin: AcvpPin, fetcher: typeof fetch = fetch): Promise<Uint8Array> => {
+  const bytes = new Uint8Array(await (await fetcher(pin.source)).arrayBuffer()), held = acvpPinHolds(pin, bytes)
+  if (!held.holds) throw new Error(`${name}: ${held.bytes} bytes, SHA-256 ${held.sha256}; pinned ${pin.bytes} bytes, ${pin.sha256}`)
+  return bytes
+}
+/** A slim adapter from one ACVP case to the product that answers it: asserts the product's answer is NIST's. */
+export type AcvpPort = (group: never, test: never) => void
+/** A slim adapter from a pinned file that is not ACVP (an archive, a draft's vectors) to the product it checks: asserts on the bytes. */
+export type PinPort = (bytes: Uint8Array) => void
 
 /** SHA-3 and SHAKE (FIPS 202), pure Keccak-f[1600] over 64-bit lanes held as 32-bit halves: the sponge hash family beside SHA-2, for domains that require Keccak; KAT-verified, never a stub. */
 const KECCAK_RC: readonly bigint[] = [0x1n, 0x8082n, 0x800000000000808an, 0x8000000080008000n, 0x808bn, 0x80000001n, 0x8000000080008081n, 0x8000000000008009n, 0x8an, 0x88n, 0x80008009n, 0x8000000an, 0x8000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n, 0x8000000000008002n, 0x8000000000000080n, 0x800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x80000001n, 0x8000000080008008n]
