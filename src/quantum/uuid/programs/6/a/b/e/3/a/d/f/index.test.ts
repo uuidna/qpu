@@ -6,37 +6,44 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { PROVER_LIMITS, PROVER_TOOLS, callProver, type ProverNamespace } from './index.ts'
+import { PROVER_LIMITS, PROVER_TOOLS, callProver, proverOf, type ProverNamespace } from './index.ts'
 import { serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
 
 const recording = (reply: Record<string, unknown> | Error, status = 200) => {
-  const asked: { url: string; body: string }[] = []
-  const prover: ProverNamespace = { getByName: () => ({ fetch: async (r: Request) => { asked.push({ url: r.url, body: await r.text() }); if (reply instanceof Error) throw reply; return Response.json(reply, { status }) } }) }
+  const asked: { name: string; url: string; body: string }[] = []
+  const prover: ProverNamespace = { getByName: (name) => ({ fetch: async (r: Request) => { asked.push({ name, url: r.url, body: await r.text() }); if (reply instanceof Error) throw reply; return Response.json(reply, { status }) } }) }
   return { prover, asked }
 }
 const bodyOf = (r: { structuredContent: Record<string, unknown> }): Record<string, any> => r.structuredContent
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: a source out of bounds is refused before the container is reached, and a verdict is sealed by its content. */
-test('a source out of bounds is refused before the container is reached, and a verdict is sealed by its content', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: only a source that is not Lean text is refused before the container; any other reaches the instance its address names, with its caller's seconds, and a verdict is sealed by its content. */
+test('only a source that is not Lean text is refused before the container; any other reaches the instance its address names, with its caller\'s seconds, and a verdict is sealed by its content', async () => {
   const { prover, asked } = recording({ ok: true, messages: [], toolchain: 'leanprover/lean4:v4.33.0' })
-  for (const source of ['', 'x'.repeat(PROVER_LIMITS.source + 1), 7]) assert.equal((await callProver(prover, { source })).isError, true)
+  for (const source of ['', 7]) assert.equal((await callProver(prover, { source })).isError, true)
   assert.equal(asked.length, 0)
-  const once = await callProver(prover, { source: 'theorem t : 1 + 1 = 2 := rfl' }), again = await callProver(prover, { source: 'theorem t : 1 + 1 = 2 := rfl' })
-  assert.deepEqual([once.isError, bodyOf(once).ok, bodyOf(once).receipt.address === bodyOf(again).receipt.address && bodyOf(once).receipt.sealed, asked[0]!.url, JSON.parse(asked[0]!.body).seconds], [false, true, true, 'http://prover/check', PROVER_LIMITS.seconds])
+  const source = 'theorem t : 1 + 1 = 2 := rfl', once = await callProver(prover, { source }), again = await callProver(prover, { source })
+  assert.deepEqual([once.isError, bodyOf(once).ok, bodyOf(once).receipt.address === bodyOf(again).receipt.address && bodyOf(once).receipt.sealed, asked[0]!.url, JSON.parse(asked[0]!.body).seconds, asked[0]!.name, asked[1]!.name], [false, true, true, 'http://prover/check', PROVER_LIMITS.seconds, proverOf(source), proverOf(source)])
+  const long = `-- ${'x'.repeat(1 << 21)}\n${source}`
+  await callProver(prover, { source: long, seconds: 86400 })
+  assert.deepEqual([JSON.parse(asked.at(-1)!.body).seconds, JSON.parse(asked.at(-1)!.body).source.length, asked.at(-1)!.name], [86400, long.length, proverOf(long)])
+  // distinct sources spread over the instances: a thousand of them meet hundreds of instances, every name one of the declared
+  const names = new Set(Array.from({ length: 1000 }, (_, i) => proverOf(`theorem t${i} : ${i} = ${i} := rfl`)))
+  assert.ok(names.size > 800 && [...names].every((n) => /^lean-\d+$/.test(n) && Number(n.slice(5)) < PROVER_LIMITS.instances), String(names.size))
   await callProver(prover, { gaps: true })
-  assert.deepEqual([asked.at(-1)!.url, PROVER_TOOLS.map((t) => t.name)], ['http://prover/gaps', ['lean']])
+  assert.deepEqual([asked.at(-1)!.url, asked.at(-1)!.name, PROVER_TOOLS.map((t) => t.name)], ['http://prover/gaps', 'lean', ['lean']])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: the limits the lean tool states are the ones the container's server and its Durable Object hold. */
-test('the limits the lean tool states are the ones the container\'s server and its Durable Object hold', () => {
-  const server = readFileSync('alpine/prover-server.ts', 'utf8'), object = readFileSync('src/quantum/uuid/programs/3/6/6/e/b/a/3/b/index.ts', 'utf8'), n = (text: string, re: RegExp) => Number(re.exec(text)?.[1])
-  assert.deepEqual([n(server, /AT_ONCE = (\d+)/), n(server, /WAITING = (\d+)/), n(object, /INACTIVITY_TIMEOUT_MS = (\d+) \* 60 \* 1000/)], [PROVER_LIMITS.atOnce, PROVER_LIMITS.waiting, PROVER_LIMITS.idleMinutes])
-  const said = PROVER_TOOLS[0].description
-  for (const stated of [PROVER_LIMITS.source, PROVER_LIMITS.seconds, 'prover_busy', 'prover_unavailable', 'no receipt']) assert.ok(said.includes(String(stated)), String(stated))
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the shape the lean tool states is the one the container's server, its Durable Object and the Worker's configuration hold, and none of them caps a check. */
+test('the shape the lean tool states is the one the container\'s server, its Durable Object and the Worker\'s configuration hold, and none of them caps a check', () => {
+  const server = readFileSync('alpine/prover-server.ts', 'utf8'), object = readFileSync('src/quantum/uuid/programs/3/6/6/e/b/a/3/b/index.ts', 'utf8'), wrangler = readFileSync('wrangler.jsonc', 'utf8'), n = (text: string, re: RegExp) => Number(re.exec(text)?.[1])
+  assert.deepEqual([n(wrangler, /"max_instances": (\d+)/), /"instance_type": "standard-4"/.test(wrangler), n(object, /INACTIVITY_TIMEOUT_MS = (\d+) \* 60 \* 1000/)], [PROVER_LIMITS.instances, true, PROVER_LIMITS.idleMinutes])
+  // every core checks, the rest wait: no fixed count, no queue that refuses, no seconds or body or output cut short
+  assert.deepEqual([/AT_ONCE = availableParallelism\(\)/.test(server), /WAITING|prover_busy|Math\.min\(seconds|1 << 20/.test(server)], [true, false])
+  assert.ok(!('maxLength' in PROVER_TOOLS[0].inputSchema.properties.source))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt is issued for Lean's verdict alone: a prover that failed, timed out, was busy or out of reach answers its code, with no ok and no receipt. */
-test('a receipt is issued for Lean\'s verdict alone: a prover that failed, timed out, was busy or out of reach answers its code, with no ok and no receipt', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt is issued for Lean's verdict alone: a prover that failed, timed out or was out of reach answers its code, with no ok and no receipt. */
+test('a receipt is issued for Lean\'s verdict alone: a prover that failed, timed out or was out of reach answers its code, with no ok and no receipt', async () => {
   const source = 'theorem t : 1 + 1 = 2 := rfl', toolchain = 'leanprover/lean4:v4.33.0'
   const ask = async (reply: Record<string, unknown> | Error, status = 200) => bodyOf(await callProver(recording(reply, status).prover, { source }))
   // what the live server answered on 2026-11-24: Lean never ran, and the answer read as a rejection and was sealed
@@ -51,8 +58,9 @@ test('a receipt is issued for Lean\'s verdict alone: a prover that failed, timed
   assert.deepEqual([away.code, /no container application assigned/.test(away.error), 'ok' in away, 'receipt' in away, away.retryable], ['prover_unavailable', true, false, false, true])
   const slow = await ask({ ok: false, timedOut: true, ms: 300000, messages: [], toolchain })
   assert.deepEqual([slow.code, slow.timedOut, 'ok' in slow, 'receipt' in slow, slow.retryable], ['time_limit', true, false, false, false])
+  // a container from before checks waited their turn answers busy: no verdict, so no receipt
   const busy = await ask({ error: 'prover_busy', busy: 2, waiting: 8, retryAfterSeconds: 30 }, 503)
-  assert.deepEqual([busy.code, busy.retryAfterSeconds, 'receipt' in busy], ['prover_busy', 30, false])
+  assert.deepEqual([busy.code, 'receipt' in busy], ['prover_failed', false])
   const garbled = await ask({ ok: true, messages: [{ line: 1, column: 0, severity: 'error', text: 'x' }], toolchain })
   assert.deepEqual([garbled.code, 'receipt' in garbled], ['prover_failed', false])
   // the two verdicts, and only they, are sealed
