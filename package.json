@@ -17,6 +17,7 @@
     "test": "node --test \"src/quantum/**/*_test.ts\" \"src/quantum/**/*.test.ts\"",
     "test:ldt": "node --test \"src/quantum/**/*.ldt.ts\"",
     "test:slh": "node --test \"src/quantum/**/*.slh.ts\"",
+    "test:vectors": "node --test \"src/quantum/**/*.vectors.ts\"",
     "typecheck": "wrangler types && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json"
   },
   "dependencies": {

@@ -60,6 +60,14 @@ def step (cmd : String) (args : Array String) : IO UInt32 := do
   let child ← IO.Process.spawn { cmd, args }
   child.wait
 
+/-- Mathlib's prebuilt build fetched, then the build: `lake exe cache get` downloads only the files this checkout lacks or holds
+for another Mathlib revision (each checked against its hash, so the build's output is the same), and `lake build` builds the rest.
+A checkout never compiles Mathlib from source while the cache answers; without the network the fetch fails and the build runs as before. -/
+def buildFetched : IO UInt32 := do
+  let fetched ← step "lake" #["exe", "cache", "get"]
+  if fetched != 0 then IO.eprintln s!"lake exe cache get stopped with code {fetched}: building what is missing"
+  step "lake" #["build"]
+
 /-- Run the steps in order and stop at the first that fails. -/
 def steps (all : List (String × Array String)) : IO UInt32 := do
   for (cmd, args) in all do
@@ -264,7 +272,7 @@ def renderGaps (check : Bool) : IO UInt32 := do
 blueprint, nested catalogue, catalogue of claims, thousand-bit table, register of standards, gaps index). The Clay statements keep their own generator,
 which runs last. The prose index comes first: every other renderer reads its sentences from it. -/
 script index do
-  let built ← step "lake" #["build"]
+  let built ← buildFetched
   if built != 0 then return built
   let said ← renderProse false
   if said != 0 then return said
@@ -276,13 +284,13 @@ script index do
 
 /-- `lake run gaps`: build, then the gaps index alone. -/
 script gaps do
-  let built ← step "lake" #["build"]
+  let built ← buildFetched
   if built != 0 then return built
   renderGaps false
 
 /-- `lake run check`: build, then fail when a rendered file differs from Lean. Nothing is written. -/
 script check do
-  let built ← step "lake" #["build"]
+  let built ← buildFetched
   if built != 0 then return built
   let said ← renderProse true
   if said != 0 then return said
@@ -357,6 +365,10 @@ script verify do
 prose pages from Lean. -/
 script seed do
   steps [("node", #["scripts/site.ts"]), ("lake", #["run", "applications"]), ("lake", #["env", "lean", proseFile]), ("lake", #["env", "lean", pagesFile])]
+
+/-- `lake run build`: Mathlib's prebuilt build fetched, then `lake build` (`buildFetched`): the build the pipeline's lean step runs. -/
+script build do
+  buildFetched
 
 /-- `lake run site`: write the pages, then build the VitePress site. -/
 script site do
