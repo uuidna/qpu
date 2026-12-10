@@ -12,7 +12,7 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
@@ -61,6 +61,7 @@ export const spawnRun = (cmd: string, args: readonly string[], o: { cwd: string;
 
 // A door step's arguments resolved in the child: { $file } is that file's text, { $exec } the output of the command over the script text a door answers.
 import type { Call } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import type { CatchupBranch, CatchupStep } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { callEnvelope, headOf, listEnvelope, within } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 const resolveArgs = async (x: unknown, cwd: string, call: Call): Promise<unknown> => {
@@ -411,7 +412,8 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
   // so a harness that repeats a commit or a push reads a few hundred bytes where the record holds tens of thousands; each line is held once, by
   // the record, and kept by the filter (CirqBridge.brief_sound)
   const brief = [...new Set(String(record.entry.body.output ?? '').split(/\n|\\n/).map((l) => l.trim()).filter((l) => /^([✓✗?] [a-z-]+:|hook [a-z-]+:|RED STEP)/.test(l)))]
-  return { plan, record, answer: { plan: { action: plan.action, command: plan.command, decision: plan.decision?.says ?? null }, eta, brief, record: { says: record.says, ok: record.ok, redacted: record.redacted, entry: record.entry }, ...(receipt ? { receipt: { green: receipt.green, red: receipt.red, skipped: receipt.skipped, wallMs: receipt.wallMs, red_steps: receipt.steps.filter((s) => s.status === 'red').map((s) => s.name) } } : {}) } }
+  const stash = plan.action === 'set-aside' && run.status === 0 ? (await spawnRun('git', ['rev-parse', '-q', '--verify', 'refs/stash'], { cwd: at })).stdout.trim() || null : null
+  return { plan, record, answer: { plan: { action: plan.action, command: plan.command, decision: plan.decision?.says ?? null }, eta, brief, record: { says: record.says, ok: record.ok, redacted: record.redacted, entry: record.entry }, ...(receipt ? { receipt: { green: receipt.green, red: receipt.red, skipped: receipt.skipped, wallMs: receipt.wallMs, red_steps: receipt.steps.filter((s) => s.status === 'red').map((s) => s.name) } } : {}), ...(stash ? { stash } : {}) } }
 }
 
 /** The local Worker the e2e step replays against: kept when it answers on :3000, else started and stopped after. */
@@ -499,7 +501,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   // nothing and a push started apart from a session cannot be broken by edits made after the commit
   if (name === 'pre-push' && !process.env.QPU_STAGED_FROM) {
     const at = mkdtempSync(join(tmpdir(), 'qpu-pushed-')), index = join(at, 'index'), held = process.env.GIT_INDEX_FILE
-    if ((await spawnRun('git', ['read-tree', `--index-output=${index}`, 'HEAD'], { cwd })).status !== 0) { rmSync(at, { recursive: true, force: true }); console.log(PROSE.quantumProcessingMachineRun_pushedUnread); return 1 }
+    if ((await spawnRun('git', ['read-tree', 'HEAD'], { cwd, env: { ...process.env, GIT_INDEX_FILE: index } })).status !== 0) { rmSync(at, { recursive: true, force: true }); console.log(PROSE.quantumProcessingMachineRun_pushedUnread); return 1 }
     process.env.GIT_INDEX_FILE = index
     try { return (await inStagedTree(cwd, process.execPath, [MACHINE_RUNNER, 'hook', name, ...rest], (l) => console.log(l))).status === 0 ? 0 : 1 }
     finally { if (held === undefined) delete process.env.GIT_INDEX_FILE; else process.env.GIT_INDEX_FILE = held; rmSync(at, { recursive: true, force: true }) }
@@ -599,7 +601,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
         const body = `${await git('log', '-1', '--format=%b')}\n\ncontext: ${contexts.ship.address} (ship) ← ${contexts.push.address} (push) ← ${contexts.commit.address} (commit)`
         const made = await spawnRun(chain.cmd!, [...(chain.args ?? []), '--head', branch, '--title', await git('log', '-1', '--format=%s'), '--body', body], { cwd })
         console.log(`chain ship: ${made.status === 0 ? made.stdout.trim().split('\n').pop() : `exit ${made.status} ${made.stderr.trim().split('\n').pop()}`}`)
-      }
+      } else console.log(`chain ship: none, ${open.status === 0 ? `${ahead} commit(s) ahead of main` : `gh exit ${open.status} ${open.stderr.trim().split('\n').pop()}`}`)
     }
   }
   // the act has already happened: a workflow after it reports and never refuses
@@ -618,6 +620,18 @@ export const startChain = (cwd: string, head: string, cmd: string, args: readonl
   const child = spawn(cmd, [...args], { cwd, detached: true, stdio: ['ignore', out, out], env: { ...process.env, ...env } })
   writeFileSync(join(dir, 'pid'), String(child.pid ?? '')); child.unref()
   return relative(cwd, log)
+}
+/** Every exit of the runner as one stage context: chained to the context a hook handed over (QPU_CONTEXT) or else to the exit before it in
+ *  this checkout, kept under the chain folder for the next command and written to stderr, so no reader of an answer on stdout meets it. */
+const createExit = async (cwd: string, stage: string, status: number, extra: Record<string, unknown> = {}): Promise<number> => {
+  const git = async (...a: string[]) => (await spawnRun('git', a, { cwd })).stdout.trim()
+  const { stageContext } = await import('../../../../../../../../1/3/2/6/0/0/3/e/index.ts')
+  const dir = chainDir(cwd), file = join(dir, 'exit.json')
+  const prev = process.env.QPU_CONTEXT || readJson<{ address?: string }>(file)?.address || null
+  const exit = { ...stageContext(stage, await git('rev-parse', 'HEAD'), await git('branch', '--show-current'), prev), status, ...extra }
+  mkdirSync(dir, { recursive: true }); writeFileSync(file, JSON.stringify(exit))
+  process.stderr.write(`${JSON.stringify({ exit })}\n`)
+  return status
 }
 /** What a starting session does with the chain: nothing off a branch or on main, wait for a push still running, push a commit the
  *  remote does not hold. */
@@ -638,7 +652,8 @@ const resumeChain = async (cwd: string): Promise<number> => {
   if (logs[0]) for (const line of chainVerdict(readFileSync(logs[0], 'utf8'))) console.log(`last chain ${relative(cwd, logs[0])}: ${line}`)
   const action = resumeAction({ branch, ahead, running })
   const head = await git('rev-parse', 'HEAD')
-  const started = action === 'push' ? startChain(cwd, head, 'git', ['push', '-u', 'origin', 'HEAD']) : null
+  const { pipelineContexts } = await import('../../../../../../../../1/3/2/6/0/0/3/e/index.ts')
+  const started = action === 'push' ? startChain(cwd, head, 'git', ['push', '-u', 'origin', 'HEAD'], { QPU_CONTEXT: pipelineContexts(head, branch).commit.address }) : null
   console.log(`session-start: ${action}, ${ahead} commit(s) ahead of ${upstream}${started ? `, log ${started}` : ''}`)
   return 0
 }
@@ -690,14 +705,162 @@ const runSettle = async (cwd: string): Promise<number> => {
   return 1
 }
 const runSync = async (cwd: string): Promise<number> => {
-  for (const args of [['fetch', 'origin', BASE_BRANCH], ['merge', '--ff-only', 'FETCH_HEAD']]) { const r = await spawnRun('git', args, { cwd }); console.log(`${r.status === 0 ? '✓' : '✗'} git ${args.join(' ')}: ${`${r.stdout}${r.stderr}`.trim().split('\n').pop() ?? ''}`); if (r.status !== 0) return 1 }
+  for (const args of [['fetch', 'origin', BASE_BRANCH], ['merge', '--ff-only', 'FETCH_HEAD']]) { const r = await spawnRun('git', args, { cwd }), out = `${r.stdout}${r.stderr}`.trim().split('\n'); console.log(`${r.status === 0 ? '✓' : '✗'} git ${args.join(' ')}: ${r.status === 0 ? (out.pop() ?? '') : out.join('\n')}`); if (r.status !== 0) return 1 }
   return 0
 }
 const runRatchet = async (cwd: string): Promise<number> => {
-  for (const [args, env] of [[['build', 'Qpu'], {}], [['env', 'lean', 'lean/Gate.lean'], { MEANING_RATCHET: '1' }]] as const) { const r = await spawnRun('lake', args, { cwd, env }); console.log(`${r.status === 0 ? '✓' : '✗'} ${shown('lake', args)}: ${`${r.stdout}${r.stderr}`.trim().split('\n').pop() ?? ''}`); if (r.status !== 0) return 1 }
+  for (const [args, env] of [[['build', 'Qpu'], {}], [['env', 'lean', 'lean/Gate.lean'], { MEANING_RATCHET: '1' }]] as const) { const r = await spawnRun('lake', args, { cwd, env }), out = `${r.stdout}${r.stderr}`.trim().split('\n'); console.log(`${r.status === 0 ? '✓' : '✗'} ${shown('lake', args)}: ${r.status === 0 ? (out.pop() ?? '') : out.join('\n')}`); if (r.status !== 0) return 1 }
   return 0
 }
-const INTAKE = { scripts: /\.(py|ts|mts|cts|mjs|cjs|js|sh)$/, skipped: /(^|\/)(node_modules|\.git|\.lake)(\/|$)/, scriptBytes: 1 << 18, door: /(?:mcp\.mjs|d\.py)['", ]+['"]?([a-z][a-z-]*)|callEnvelope\('([a-z_]+)'|["']action["']: ?["']([a-z-]+)["']/g, argv: /\[\s*['"](git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)['"]\s*(?:,\s*\[?\s*['"]([a-z][a-z0-9:-]*)['"])?/g, shell: /^[ \t]*(?:[A-Z_]+=\S+[ \t]+)*(git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)(?:[ \t]+([a-z][a-z0-9:-]*))?(?![\w./])/gm, runner: /mcp\.mjs|d\.py|machine-run\.ts/ }
+// retire: each workspace beside the tree retired without losing work. The repository door plans it and its retire workflow decides each
+// removal (Config.retire_keeps_work); without --confirm and the workspaces named, the plans are printed and nothing runs.
+const RETIRE_WAIT = { ms: 60 * 60 * 1000, every: 5000 }
+/** Every workspace of this repository beside the main working tree and the one the runner stands in, as git measures it now. */
+const workspacesOf = async (cwd: string) => {
+  const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
+  const here = realpathSync(await git(cwd, 'rev-parse', '--show-toplevel'))
+  const blocks = (await git(cwd, 'worktree', 'list', '--porcelain')).split('\n\n').map((b) => new Map(b.split('\n').map((l) => { const i = l.indexOf(' '); return [i < 0 ? l : l.slice(0, i), i < 0 ? '' : l.slice(i + 1)] as const })))
+  const found: { path: string; name: string; branch: string | null; head: string; onBranch: boolean; uncommitted: number; pushing: boolean; pushed: boolean }[] = []
+  // the first block is the main working tree, never retired; nor is the workspace the runner stands in, nor one whose folder is gone
+  for (const b of blocks.slice(1)) {
+    const listed = b.get('worktree') ?? ''
+    if (!listed || b.has('bare') || !existsSync(listed)) continue
+    const path = realpathSync(listed)
+    if (path === here) continue
+    const branch = b.get('branch')?.replace(/^refs\/heads\//, '') ?? null, head = b.get('HEAD') ?? ''
+    const uncommitted = (await git(path, 'status', '--porcelain=v1')).split('\n').filter(Boolean).length
+    const onBranch = branch !== null || (await git(cwd, 'branch', '--contains', head, '--format=%(refname)')).length > 0
+    const pidFile = join(path, '.qpu', 'chain', 'pid'), pid = existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0
+    const pushing = pid > 0 && (() => { try { process.kill(pid, 0); return true } catch { return false } })()
+    const pushed = branch !== null && (await git(cwd, 'ls-remote', '--heads', 'origin', `refs/heads/${branch}`)).split(/\s/)[0] === head
+    found.push({ path, name: basename(path), branch, head, onBranch, uncommitted, pushing, pushed })
+  }
+  return found
+}
+const runRetire = async (rest: readonly string[], cwd: string): Promise<number> => {
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
+  type Step = { at: 'workspace' | 'tree'; argv: string[]; input?: string }
+  type Workspace = Awaited<ReturnType<typeof workspacesOf>>[number]
+  // the door answers the plan and the rules over the workspace as measured now
+  const ask = async (w: Workspace) => {
+    const branches = (await spawnRun('git', ['branch', '--format=%(refname:short)'], { cwd })).stdout.split('\n').filter(Boolean)
+    const a = call('repository', { workflow: 'retire', facts: { workspaces: [w], branches } }); if (a.error) throw new Error(a.error.message)
+    const s = a.result!.structuredContent as { plans: { steps: Step[]; refused: string | null }[]; decision: { allowed: boolean; rules: { rule: string; holds: boolean | null; evidence: string }[] } }
+    return { plan: s.plans[0]!, decision: s.decision }
+  }
+  const shown = (s: Step) => `[${s.at}] ${s.argv.join(' ')}`
+  const run = async (w: Workspace, steps: readonly Step[]) => {
+    for (const s of steps) {
+      const r = await spawnRun(s.argv[0]!, s.argv.slice(1), { cwd: s.at === 'tree' ? cwd : w.path, input: s.input ?? null })
+      console.log(`${r.status === 0 ? '✓' : '✗'} ${w.name}: ${shown(s)}`)
+      if (r.status !== 0) { console.log(`${r.stdout}${r.stderr}`.trim().split('\n').slice(-12).join('\n')); return false }
+    }
+    return true
+  }
+  const confirm = rest.includes('--confirm'), named = rest.filter((r) => r !== '--confirm').map((p) => resolve(cwd, p)).map((p) => (existsSync(p) ? realpathSync(p) : p))
+  const all = await workspacesOf(cwd), unknown = named.filter((p) => !all.some((w) => w.path === p))
+  for (const p of unknown) console.log(`✗ ${p}: no workspace of this tree`)
+  let red = unknown.length > 0
+  for (const w of named.length ? all.filter((x) => named.includes(x.path)) : all) {
+    const { plan } = await ask(w)
+    if (!confirm || !named.length) { console.log(`${w.name} (${w.branch ?? 'detached'}, ${w.uncommitted} uncommitted${w.pushing ? ', pushing' : ''}): ${plan.refused ?? plan.steps.map(shown).join(' → ')}`); continue }
+    // the first pass keeps the work in the workspace: a new branch, and a commit of what was left uncommitted
+    if (plan.refused) { console.log(`✗ ${w.name}: ${plan.refused}`); red = true; continue }
+    if (!(await run(w, plan.steps.filter((s) => s.at === 'workspace')))) { red = true; continue }
+    // measured again, waiting while a push its commit's chain started still runs in it; the workflow's rules decide the removal
+    const measure = async () => (await workspacesOf(cwd)).find((x) => x.path === w.path)
+    let now = await measure()
+    for (const until = clock() + RETIRE_WAIT.ms; now?.pushing && clock() < until; now = await measure()) await new Promise((r) => setTimeout(r, RETIRE_WAIT.every))
+    if (!now) { console.log(`✗ ${w.name}: no longer a workspace of this tree`); red = true; continue }
+    const second = await ask(now)
+    for (const x of second.decision.rules) console.log(`${x.holds === true ? '✓' : '✗'} ${x.rule}: ${x.evidence}`)
+    // the second pass: git's own removal, which refuses a workspace that still holds work, then the branch pushed under its own name
+    if (!second.decision.allowed || !(await run(now, second.plan.steps))) red = true
+  }
+  return red ? 1 : 0
+}
+// catchup: each branch brought up to its base without losing work or pushing a merge that is not deploy green. The repository door plans it and
+// its catchup workflow decides each commit (Config.catchup_commits_green); without --confirm and the branches named, the plans are printed and
+// nothing runs. What the generators write is read off the tree, never off a list: every conflicted file is taken from the base and the
+// generators run over it; a file whose head names its generator or that they wrote again is theirs, every other has its conflict restored.
+const runCatchup = async (rest: readonly string[], cwd: string): Promise<number> => {
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
+  type Step = CatchupStep
+  type Branch = CatchupBranch
+  const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
+  const at = rest.indexOf('--base'), base = at >= 0 && rest[at + 1] ? rest[at + 1]! : 'origin/main', confirm = rest.includes('--confirm')
+  const named = rest.filter((r, i) => r !== '--confirm' && r !== '--base' && (at < 0 || i !== at + 1))
+  const top = realpathSync(await git(cwd, 'rev-parse', '--show-toplevel'))
+  const headed = async (ref: string, path: string) => GENERATED.test(headOf(await git(cwd, 'show', `${ref}:${path}`)))
+  const ask = (b: Branch) => {
+    const a = call('repository', { workflow: 'catchup', facts: { catchup: [b] } }); if (a.error) throw new Error(a.error.message)
+    const s = a.result!.structuredContent as { plans: { prepare: Step[]; regenerate: Step[]; verify: Step[]; commit: Step[] }[]; decision: { allowed: boolean; rules: { rule: string; holds: boolean | null; evidence: string }[] } }
+    return { plan: s.plans[0]!, decision: s.decision }
+  }
+  const shown = (s: Step) => `[${s.at}] ${s.argv.join(' ')}`
+  const run = async (b: Branch, steps: readonly Step[]) => {
+    for (const s of steps) {
+      const r = await spawnRun(s.argv[0]!, s.argv.slice(1), { cwd: s.at === 'tree' ? cwd : b.path, input: s.input ?? null })
+      console.log(`${r.status === 0 ? '✓' : s.mayFail ? '·' : '✗'} ${b.name}: ${shown(s)}`)
+      if (r.status !== 0 && !s.mayFail) { console.log(`${r.stdout}${r.stderr}`.trim().split('\n').slice(-12).join('\n')); return false }
+    }
+    return true
+  }
+  // the tables the branch changed since it left the base, written again through the textbook door over the base's tables
+  const tablesOf = async (ref: string, path: string) => { const line = (await git(cwd, 'show', `${ref}:${path}`)).split('\n')[1] ?? ''; try { return JSON.parse(line.slice(line.indexOf('=') + 1).trim().replace(/ as const;?$/, '')) as Record<string, unknown> } catch { return {} } }
+  const ownTables = async (b: Branch, path: string) => {
+    const fork = await git(cwd, 'merge-base', b.base, b.name), was = await tablesOf(fork, path), mine = await tablesOf(b.name, path)
+    const tables = Object.fromEntries(Object.entries(mine).filter(([k, v]) => JSON.stringify(was[k]) !== JSON.stringify(v)))
+    if (!Object.keys(tables).length) return true
+    // the tables go to the step as a file (`step … @<file>`): written inline they can pass the system's argument limit (E2BIG)
+    const dir = mkdtempSync(join(tmpdir(), 'qpu-catchup-')), asked = join(dir, 'tables.json')
+    writeFileSync(asked, JSON.stringify({ scripts: { tablesIndex: { tables } } }))
+    try { return (await spawnRun(process.execPath, [process.argv[1]!, 'step', 'textbook', `@${asked}`, '--write'], { cwd: b.path })).status === 0 } finally { rmSync(dir, { recursive: true, force: true }) }
+  }
+  // without names, every local branch that holds work of its own and lacks some of the base
+  const all = (await git(cwd, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).split('\n').filter(Boolean)
+  const counted = async (range: string) => Number(await git(cwd, 'rev-list', '--count', range))
+  const names = named.length ? named : (await Promise.all(all.map(async (n) => ((await counted(`${n}..${base}`)) > 0 && (await counted(`${base}..${n}`)) > 0 ? n : null)))).filter((n): n is string => n !== null)
+  let red = false
+  for (const name of names) {
+    if (!all.includes(name)) { console.log(`✗ ${name}: no local branch`); red = true; continue }
+    const behind = await counted(`${name}..${base}`), path = join(top, '.claude', 'worktrees', name)
+    // the conflicts git's own merge would leave, read without touching a tree
+    const trial = (await git(cwd, 'merge-tree', '--write-tree', '--name-only', base, name)).split('\n\n')[0]!.split('\n').slice(1).filter(Boolean)
+    const marked: string[] = [], other: string[] = []
+    for (const p of trial) ((await headed(base, p)) ? marked : other).push(p)
+    let b: Branch = { name, base, path, behind, generated: marked, hand: [], e2e: null, deploy: null }
+    const { plan } = ask(b)
+    if (!confirm || !named.length) { console.log(`${name} (behind ${behind}, ${trial.length} conflict(s), ${marked.length} named generated${other.length ? `, read after the generators: ${other.join(', ')}` : ''}): ${[...plan.prepare, ...plan.regenerate, ...plan.verify, ...plan.commit].map(shown).join(' → ')}`); continue }
+    if (!behind) { console.log(`✓ ${name}: ${base} held`); continue }
+    if (existsSync(path)) { console.log(`✗ ${name}: ${path} exists`); red = true; continue }
+    if (!(await run(b, plan.prepare))) { red = true; continue }
+    // every conflicted file taken from the base, the branch's own tables written again over the base's, then the generators run over it
+    const left = (await git(path, 'diff', '--name-only', '--diff-filter=U')).split('\n').filter(Boolean)
+    if (left.length) await spawnRun('git', ['checkout', '--theirs', '--', ...left], { cwd: path })
+    for (const p of left) if (/tablesIndex/.test(headOf(await git(cwd, 'show', `${base}:${p}`))) && !(await ownTables(b, p))) red = true
+    const before = await writtenState(path), ran = await run(b, plan.regenerate), after = await writtenState(path)
+    const wrote = new Set([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p))
+    const generated: string[] = [], hand: string[] = []
+    for (const p of left) ((await headed(base, p)) || wrote.has(p) ? generated : hand).push(p)
+    // a file the generators do not write is the author's: its conflict is restored for the author to resolve
+    if (hand.length) await spawnRun('git', ['checkout', '-m', '--', ...hand], { cwd: path })
+    b = { ...b, generated, hand }
+    if (ran && !hand.length) {
+      // deploy green before the commit: the e2e gate, then a dry-run deploy, with the asset folder it needs made only if absent
+      const assets = join(path, 'docs', '.vitepress', 'dist'), made = !existsSync(assets)
+      if (made) mkdirSync(assets, { recursive: true })
+      const e2e = await run(b, plan.verify.slice(0, 1)), deploy = e2e && (await run(b, plan.verify.slice(1)))
+      if (made) rmSync(assets, { recursive: true, force: true })
+      b = { ...b, e2e, deploy }
+    }
+    const second = ask(b)
+    for (const x of second.decision.rules) console.log(`${x.holds === true ? '✓' : '✗'} ${x.rule}: ${x.evidence}`)
+    if (!ran || !second.decision.allowed || !(await run(b, second.plan.commit))) red = true
+  }
+  return red ? 1 : 0
+}
+const INTAKE = { scripts:/\.(py|ts|mts|cts|mjs|cjs|js|sh)$/, skipped: /(^|\/)(node_modules|\.git|\.lake)(\/|$)/, scriptBytes: 1 << 18, door: /(?:mcp\.mjs|d\.py)['", ]+['"]?([a-z][a-z-]*)|callEnvelope\('([a-z_]+)'|["']action["']: ?["']([a-z-]+)["']/g, argv: /\[\s*['"](git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)['"]\s*(?:,\s*\[?\s*['"]([a-z][a-z0-9:-]*)['"])?/g, shell: /^[ \t]*(?:[A-Z_]+=\S+[ \t]+)*(git|lake|node|npx|pnpm|npm|curl|tsc|python3|docker)(?:[ \t]+([a-z][a-z0-9:-]*))?(?![\w./])/gm, runner: /mcp\.mjs|d\.py|machine-run\.ts/ }
 /** The work kept outside the tree taken in. Every file is read once and named by its SHA-256, so a content that stands in many places is one piece:
  *  the merge is the RFC 6962 root the seal door computes over the distinct digests in order, decided from the digests alone, wherever the files lay.
  *  A script is read for the doors it calls and for the commands it runs past them; each such command is set beside the door action that already
@@ -800,6 +963,7 @@ const watchFix = async (files: readonly string[], cwd: string) => {
 // the runner from the command line: `step <tool> <json> [--write]` (the child of a door step), `next [--offline] [--fast]`, `fix [--watch] [test…]`, or any allowed action
 if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://')) ) {
   const [, , action, ...rest] = process.argv
+  let exitExtra: Record<string, unknown> = {}
   // the arguments as JSON, or @<file> holding the JSON (a list of texts outgrows an argument)
   if (action === 'step') await runStepChild(rest[0]!, rest[1]?.startsWith('@') ? readFileSync(rest[1].slice(1), 'utf8') : rest[1] ?? '{}', rest.includes('--write'), process.cwd(), rest.includes('--json'))
   // `staged <cmd> [args…]`: the command run in a checkout of the index (inStagedTree), its status the runner's
@@ -809,13 +973,16 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
   // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
   else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: e instanceof Error ? e.message : String(e) } })); process.exitCode = 0 } }
-  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); process.exitCode = r.red ? 1 : 0 }
+  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped }; process.exitCode = r.red ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
+  else if (action === 'retire') process.exitCode = await runRetire(rest, process.cwd())
+  else if (action === 'catchup') process.exitCode = await runCatchup(rest, process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
-  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
+  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); const held = r.answer as { record?: { entry?: { id?: string } }; stash?: string }; exitExtra = { record: held.record?.entry?.id ?? null, stash: held.stash ?? null }; process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
   else console.log(proseFill(PROSE.quantumProcessingMachineRun_s4, MACHINE_RUNNER, MACHINE_ACTIONS.map((a) => a.id).join(' | ')))
+  if (action && !(action === 'hook' && (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''))) await createExit(process.cwd(), action === 'step' || action === 'hook' ? `${action} ${rest[0]}` : action, Number(process.exitCode ?? 0), exitExtra)
 }
