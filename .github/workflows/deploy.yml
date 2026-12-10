@@ -5,6 +5,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      pull_request:
+        required: false
+        type: string
+      head:
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -59,33 +66,10 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"iso":true}' --json
       - name: Lean writes the pages, VitePress builds them, Wrangler deploys the Worker and the site
         run: pnpm run deploy --containers-rollout=none
-      # Every answer is kept and read as it came: one that is not the JSON expected counts as a failure and is printed
-      # (status and text), so a failing smoke names what each host said instead of stopping at the first unreadable body.
-      - name: smoke all online capabilities on both hostnames
-        run: |
-          ask() { curl -sS -o "/tmp/smoke/$1" -w '%{http_code}' -A 'Mozilla/5.0' --max-time 60 "${@:2}" || true; }
-          holds() { CHECK="$2" node -e 'let d; try { d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")) } catch {} process.stdout.write(String(d !== undefined && Boolean(new Function("d", "return " + process.env.CHECK)(d))))' "/tmp/smoke/$1"; }
-          fail=0
-          for host in $(node -e "import('./src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts').then((c) => console.log(Object.keys(c.TENANTS).join(' ')))")
-          do
-            rm -rf /tmp/smoke && mkdir -p /tmp/smoke
-            site=$(ask site "https://$host/")
-            studio=$(ask studio "https://$host/studio")
-            ui=$(ask ui "https://$host/api/globals/payload-ui")
-            disc=$(ask disc "https://$host/api/globals/google?view=discovery")
-            gqaiStatus=$(ask gqai -X POST -H 'content-type: application/json' --data '{"action":"verify-compilation","qubits":8,"distance":7,"rawDepth":24,"benchmark":"fusion-invsqrt"}' "https://$host/api/globals/google")
-            gqai=$(holds gqai "d.evidenceStatus === 'supported' && d.sealed === true")
-            pipeStatus=$(ask pipe -X POST -H 'content-type: application/json' "https://$host/api/globals/pipeline")
-            pipe=$(holds pipe "d.holds === true && d.sealed === true")
-            # Streamable HTTP answers a plain GET with 405: the endpoint is asked what it serves, as a client asks
-            mcp=$(ask mcp -X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' "https://$host/api/mcp")
-            echo "site=$site studio=$studio ui=$ui disc=$disc mcp=$mcp gqai=$gqai($gqaiStatus) pipe=$pipe($pipeStatus) host=$host"
-            if [ "$site" != "200" ] || [ "$studio" != "200" ] || [ "$ui" != "200" ] || [ "$disc" != "200" ] || [ "$mcp" != "200" ] || [ "$gqai" != "true" ] || [ "$pipe" != "true" ]; then
-              fail=1
-              for f in /tmp/smoke/*; do echo "  $host $(basename "$f"): $(sed -e 's/<[^>]*>/ /g' "$f" | tr -s '[:space:]' ' ' | head -c 240)"; done
-            fi
-          done
-          exit "$fail"
+      # The smoke, asked of the repository door like every other gate: the door plans a probe of each tenant host's pages and doors
+      # (Config.deployed_probes_cover), the runner fetches them, and the door judges every answer, naming what a host said when it is wrong.
+      - name: smoke all online capabilities on every tenant host
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"smoke":{}}' --json
       # The image is sealed by its layers: each is keyed by its instruction and the content it reads, and the alpine
       # workflow keeps them in the Actions cache. The builder installed here is the one docker build runs, and it is
       # warmed from that cache, so Wrangler's own build rebuilds only the layers whose inputs changed: Lean from source

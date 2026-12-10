@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1728 |
+| products | 1731 |
 | standards | 44 (40 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1728 products, 2 under a declared claim context and 1726 as the author's own statement, with 1127 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1731 products, 2 under a declared claim context and 1729 as the author's own statement, with 1127 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 44 standards, 40 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -1990,6 +1990,15 @@ triangular 0 = 0
 
 ## Qpu.General.Config
 
+### `Config.catchup_commits_green`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (handConflicts : ℕ) (e2e deploy : Bool),
+  (handConflicts == 0 && e2e && deploy) = true ↔ handConflicts = 0 ∧ e2e = true ∧ deploy = true
+```
+
 ### `Config.coin_qubit_space`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2009,6 +2018,14 @@ Config.officialPlugins.length = 9 ∧
       Config.insertStrategies.contains Config.insertDefault = true ∧ Config.formulas.length = 3
 ```
 
+### `Config.deployed_probes_cover`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (paths : List String), (Config.tenants ×ˢ paths).length = Config.tenants.length * paths.length
+```
+
 ### `Config.git_hooks_are_workflows`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2018,7 +2035,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   (Config.agentEvents.all fun hook => Config.workflows.contains hook.1 && !Config.gitHooks.contains hook.1) = true ∧
     List.filter (fun w => !Config.gitHooks.contains w && !(List.map (fun x => x.1) Config.agentEvents).contains w)
         Config.workflows =
-      ["ci", "pre-deploy"]
+      ["ci", "pre-deploy", "retire", "catchup"]
 ```
 
 ### `Config.hook_files_distinct`
@@ -2047,6 +2064,15 @@ Config.passwordHashIterations = 100000 ∧
   Config.passwordHashChoices.contains Config.passwordHashIterations = true ∧
     Config.passwordHashIterations ≤ Config.workerHashLimit ∧
       Config.workerHashLimit < List.foldl max 0 Config.passwordHashChoices
+```
+
+### `Config.retire_keeps_work`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (uncommitted : ℕ) (onBranch pushing : Bool),
+  (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false
 ```
 
 ## Qpu.General.Cross
