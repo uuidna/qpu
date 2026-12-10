@@ -1,0 +1,1639 @@
+{
+ "product": "ML-KEM-encapDecap-FIPS203",
+ "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+ "port": "lean/vectors/port/MlKem.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/MlKemEncapDecap0.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3",
+    "v_tc4",
+    "v_tc5",
+    "v_tc6",
+    "v_tc7",
+    "v_tc8",
+    "v_tc9",
+    "v_tc10",
+    "v_tc11",
+    "v_tc12"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "ML-KEM/encapDecap/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "ML-KEM/encapDecap/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "ML-KEM/encapDecap/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc4",
+     "key": "ML-KEM/encapDecap/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "ML-KEM/encapDecap/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc6",
+     "key": "ML-KEM/encapDecap/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc7",
+     "key": "ML-KEM/encapDecap/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc8",
+     "key": "ML-KEM/encapDecap/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc9",
+     "key": "ML-KEM/encapDecap/9",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc10",
+     "key": "ML-KEM/encapDecap/10",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc11",
+     "key": "ML-KEM/encapDecap/11",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc12",
+     "key": "ML-KEM/encapDecap/12",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "19966b31-7427-4c75-99b0-befadb9a3a12",
+   "ms": 126956,
+   "wall": 127416,
+   "chars": 61329
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap1.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc13",
+    "v_tc14",
+    "v_tc15",
+    "v_tc16",
+    "v_tc17",
+    "v_tc18",
+    "v_tc19",
+    "v_tc20",
+    "v_tc21",
+    "v_tc22",
+    "v_tc23",
+    "v_tc24"
+   ],
+   "variants": [
+    {
+     "case": "v_tc13",
+     "key": "ML-KEM/encapDecap/13",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc14",
+     "key": "ML-KEM/encapDecap/14",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc15",
+     "key": "ML-KEM/encapDecap/15",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc16",
+     "key": "ML-KEM/encapDecap/16",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc17",
+     "key": "ML-KEM/encapDecap/17",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc18",
+     "key": "ML-KEM/encapDecap/18",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc19",
+     "key": "ML-KEM/encapDecap/19",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc20",
+     "key": "ML-KEM/encapDecap/20",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc21",
+     "key": "ML-KEM/encapDecap/21",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc22",
+     "key": "ML-KEM/encapDecap/22",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc23",
+     "key": "ML-KEM/encapDecap/23",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc24",
+     "key": "ML-KEM/encapDecap/24",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "19966b31-7427-4c75-99b0-befadb9a3a12",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "b70f4756-4be1-314d-9ce3-084bced58358",
+   "ms": 125136,
+   "wall": 125702,
+   "chars": 61394
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap2.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc25",
+    "v_tc26",
+    "v_tc27",
+    "v_tc28",
+    "v_tc29",
+    "v_tc30",
+    "v_tc31"
+   ],
+   "variants": [
+    {
+     "case": "v_tc25",
+     "key": "ML-KEM/encapDecap/25",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc26",
+     "key": "ML-KEM/encapDecap/26",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc27",
+     "key": "ML-KEM/encapDecap/27",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc28",
+     "key": "ML-KEM/encapDecap/28",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc29",
+     "key": "ML-KEM/encapDecap/29",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc30",
+     "key": "ML-KEM/encapDecap/30",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc31",
+     "key": "ML-KEM/encapDecap/31",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "b70f4756-4be1-314d-9ce3-084bced58358",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "7d36e9fe-969e-8f18-b7c7-b2a4dcbd5c9e",
+   "ms": 112101,
+   "wall": 112696,
+   "chars": 52142
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap3.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc32",
+    "v_tc33",
+    "v_tc34",
+    "v_tc35",
+    "v_tc36",
+    "v_tc37"
+   ],
+   "variants": [
+    {
+     "case": "v_tc32",
+     "key": "ML-KEM/encapDecap/32",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc33",
+     "key": "ML-KEM/encapDecap/33",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc34",
+     "key": "ML-KEM/encapDecap/34",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc35",
+     "key": "ML-KEM/encapDecap/35",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc36",
+     "key": "ML-KEM/encapDecap/36",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc37",
+     "key": "ML-KEM/encapDecap/37",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "7d36e9fe-969e-8f18-b7c7-b2a4dcbd5c9e",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "ed8cf4da-23b1-8942-bec9-4dd9db511ce6",
+   "ms": 100003,
+   "wall": 100414,
+   "chars": 48602
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap4.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc38",
+    "v_tc39",
+    "v_tc40",
+    "v_tc41",
+    "v_tc42",
+    "v_tc43"
+   ],
+   "variants": [
+    {
+     "case": "v_tc38",
+     "key": "ML-KEM/encapDecap/38",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc39",
+     "key": "ML-KEM/encapDecap/39",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc40",
+     "key": "ML-KEM/encapDecap/40",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc41",
+     "key": "ML-KEM/encapDecap/41",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc42",
+     "key": "ML-KEM/encapDecap/42",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc43",
+     "key": "ML-KEM/encapDecap/43",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "ed8cf4da-23b1-8942-bec9-4dd9db511ce6",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "95a94f45-4984-4154-90b3-bf8c1c04b14f",
+   "ms": 97049,
+   "wall": 97548,
+   "chars": 48602
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap5.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc44",
+    "v_tc45",
+    "v_tc46",
+    "v_tc47",
+    "v_tc48",
+    "v_tc49"
+   ],
+   "variants": [
+    {
+     "case": "v_tc44",
+     "key": "ML-KEM/encapDecap/44",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc45",
+     "key": "ML-KEM/encapDecap/45",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc46",
+     "key": "ML-KEM/encapDecap/46",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc47",
+     "key": "ML-KEM/encapDecap/47",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc48",
+     "key": "ML-KEM/encapDecap/48",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc49",
+     "key": "ML-KEM/encapDecap/49",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "95a94f45-4984-4154-90b3-bf8c1c04b14f",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "1a1f0984-ea69-27a6-83cc-ada26d0c64fb",
+   "ms": 101310,
+   "wall": 101640,
+   "chars": 48602
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap6.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc50",
+    "v_tc51",
+    "v_tc52",
+    "v_tc53"
+   ],
+   "variants": [
+    {
+     "case": "v_tc50",
+     "key": "ML-KEM/encapDecap/50",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc51",
+     "key": "ML-KEM/encapDecap/51",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc52",
+     "key": "ML-KEM/encapDecap/52",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc53",
+     "key": "ML-KEM/encapDecap/53",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "1a1f0984-ea69-27a6-83cc-ada26d0c64fb",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "1bd9a18e-6ba4-2284-85e3-0ce1efef0cf5",
+   "ms": 100372,
+   "wall": 100771,
+   "chars": 43896
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap7.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc54",
+    "v_tc55",
+    "v_tc56",
+    "v_tc57"
+   ],
+   "variants": [
+    {
+     "case": "v_tc54",
+     "key": "ML-KEM/encapDecap/54",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc55",
+     "key": "ML-KEM/encapDecap/55",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc56",
+     "key": "ML-KEM/encapDecap/56",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc57",
+     "key": "ML-KEM/encapDecap/57",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "1bd9a18e-6ba4-2284-85e3-0ce1efef0cf5",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f8cfd246-8b26-8864-bb19-bce2f7815694",
+   "ms": 105744,
+   "wall": 106239,
+   "chars": 45626
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap8.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc58",
+    "v_tc59",
+    "v_tc60",
+    "v_tc61"
+   ],
+   "variants": [
+    {
+     "case": "v_tc58",
+     "key": "ML-KEM/encapDecap/58",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc59",
+     "key": "ML-KEM/encapDecap/59",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc60",
+     "key": "ML-KEM/encapDecap/60",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc61",
+     "key": "ML-KEM/encapDecap/61",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "f8cfd246-8b26-8864-bb19-bce2f7815694",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "774da018-519c-715d-aa1c-cd44eaa91f96",
+   "ms": 106653,
+   "wall": 107125,
+   "chars": 45626
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap9.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc62",
+    "v_tc63",
+    "v_tc64",
+    "v_tc65"
+   ],
+   "variants": [
+    {
+     "case": "v_tc62",
+     "key": "ML-KEM/encapDecap/62",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc63",
+     "key": "ML-KEM/encapDecap/63",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc64",
+     "key": "ML-KEM/encapDecap/64",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc65",
+     "key": "ML-KEM/encapDecap/65",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "774da018-519c-715d-aa1c-cd44eaa91f96",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "56ec9fbf-4c4c-31c3-9958-3a43f75649cb",
+   "ms": 106816,
+   "wall": 107235,
+   "chars": 45626
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap10.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc66",
+    "v_tc67",
+    "v_tc68",
+    "v_tc69"
+   ],
+   "variants": [
+    {
+     "case": "v_tc66",
+     "key": "ML-KEM/encapDecap/66",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc67",
+     "key": "ML-KEM/encapDecap/67",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc68",
+     "key": "ML-KEM/encapDecap/68",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc69",
+     "key": "ML-KEM/encapDecap/69",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "56ec9fbf-4c4c-31c3-9958-3a43f75649cb",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "8cf35403-9ca1-1401-ae3b-90141f8f672e",
+   "ms": 106533,
+   "wall": 106908,
+   "chars": 45626
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap11.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc70",
+    "v_tc71",
+    "v_tc72",
+    "v_tc73"
+   ],
+   "variants": [
+    {
+     "case": "v_tc70",
+     "key": "ML-KEM/encapDecap/70",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc71",
+     "key": "ML-KEM/encapDecap/71",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc72",
+     "key": "ML-KEM/encapDecap/72",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc73",
+     "key": "ML-KEM/encapDecap/73",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "8cf35403-9ca1-1401-ae3b-90141f8f672e",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "6c29257d-bc3d-5042-b5a1-ce39447a42b4",
+   "ms": 107178,
+   "wall": 107567,
+   "chars": 45626
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap12.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc74",
+    "v_tc75",
+    "v_tc76",
+    "v_tc77",
+    "v_tc78"
+   ],
+   "variants": [
+    {
+     "case": "v_tc74",
+     "key": "ML-KEM/encapDecap/74",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc75",
+     "key": "ML-KEM/encapDecap/75",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc76",
+     "key": "ML-KEM/encapDecap/76",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc77",
+     "key": "ML-KEM/encapDecap/77",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc78",
+     "key": "ML-KEM/encapDecap/78",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "6c29257d-bc3d-5042-b5a1-ce39447a42b4",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "53b63924-e5b9-6db8-830c-921aeede9348",
+   "ms": 93317,
+   "wall": 93689,
+   "chars": 47764
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap13.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc79",
+    "v_tc80",
+    "v_tc81",
+    "v_tc82",
+    "v_tc83",
+    "v_tc84"
+   ],
+   "variants": [
+    {
+     "case": "v_tc79",
+     "key": "ML-KEM/encapDecap/79",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc80",
+     "key": "ML-KEM/encapDecap/80",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc81",
+     "key": "ML-KEM/encapDecap/81",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc82",
+     "key": "ML-KEM/encapDecap/82",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc83",
+     "key": "ML-KEM/encapDecap/83",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc84",
+     "key": "ML-KEM/encapDecap/84",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "53b63924-e5b9-6db8-830c-921aeede9348",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f9367afe-483e-837b-aac4-06d5660e5bf0",
+   "ms": 80185,
+   "wall": 80689,
+   "chars": 49901
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap14.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc85",
+    "v_tc86",
+    "v_tc87"
+   ],
+   "variants": [
+    {
+     "case": "v_tc85",
+     "key": "ML-KEM/encapDecap/85",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc86",
+     "key": "ML-KEM/encapDecap/86",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc87",
+     "key": "ML-KEM/encapDecap/87",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "f9367afe-483e-837b-aac4-06d5660e5bf0",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "6d518c26-1815-4937-af8c-c2cad7343cbf",
+   "ms": 55463,
+   "wall": 55828,
+   "chars": 38759
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap15.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc88",
+    "v_tc89",
+    "v_tc90"
+   ],
+   "variants": [
+    {
+     "case": "v_tc88",
+     "key": "ML-KEM/encapDecap/88",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc89",
+     "key": "ML-KEM/encapDecap/89",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc90",
+     "key": "ML-KEM/encapDecap/90",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "6d518c26-1815-4937-af8c-c2cad7343cbf",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "362447b9-dac1-7b51-8702-4f273c1d8452",
+   "ms": 63499,
+   "wall": 63919,
+   "chars": 40935
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap16.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc91",
+    "v_tc92",
+    "v_tc93"
+   ],
+   "variants": [
+    {
+     "case": "v_tc91",
+     "key": "ML-KEM/encapDecap/91",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc92",
+     "key": "ML-KEM/encapDecap/92",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc93",
+     "key": "ML-KEM/encapDecap/93",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "362447b9-dac1-7b51-8702-4f273c1d8452",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "59797fbe-604a-6156-926f-d4af6f9f78a6",
+   "ms": 63072,
+   "wall": 63651,
+   "chars": 40936
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap17.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc94",
+    "v_tc95"
+   ],
+   "variants": [
+    {
+     "case": "v_tc94",
+     "key": "ML-KEM/encapDecap/94",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc95",
+     "key": "ML-KEM/encapDecap/95",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "59797fbe-604a-6156-926f-d4af6f9f78a6",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "2242c282-2805-1de0-b39f-e1cadf37328f",
+   "ms": 40641,
+   "wall": 40926,
+   "chars": 33595
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap18.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc96",
+    "v_tc97"
+   ],
+   "variants": [
+    {
+     "case": "v_tc96",
+     "key": "ML-KEM/encapDecap/96",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc97",
+     "key": "ML-KEM/encapDecap/97",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "2242c282-2805-1de0-b39f-e1cadf37328f",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "3f6a3ef1-f2e1-152f-b9fd-7aeb3aadafb0",
+   "ms": 59439,
+   "wall": 59713,
+   "chars": 38591
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap19.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc98",
+    "v_tc99"
+   ],
+   "variants": [
+    {
+     "case": "v_tc98",
+     "key": "ML-KEM/encapDecap/98",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc99",
+     "key": "ML-KEM/encapDecap/99",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "3f6a3ef1-f2e1-152f-b9fd-7aeb3aadafb0",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "34611a3a-9032-1f8c-8c74-d6053792045e",
+   "ms": 56369,
+   "wall": 56627,
+   "chars": 38590
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap20.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc100",
+    "v_tc101"
+   ],
+   "variants": [
+    {
+     "case": "v_tc100",
+     "key": "ML-KEM/encapDecap/100",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc101",
+     "key": "ML-KEM/encapDecap/101",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "34611a3a-9032-1f8c-8c74-d6053792045e",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "dd767d45-11f0-492e-97de-8d7d73824f3e",
+   "ms": 58046,
+   "wall": 58295,
+   "chars": 38599
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap21.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc102",
+    "v_tc103"
+   ],
+   "variants": [
+    {
+     "case": "v_tc102",
+     "key": "ML-KEM/encapDecap/102",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc103",
+     "key": "ML-KEM/encapDecap/103",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "dd767d45-11f0-492e-97de-8d7d73824f3e",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "e79cdd31-7851-322d-bffd-3c11cde9962b",
+   "ms": 63135,
+   "wall": 63393,
+   "chars": 38600
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap22.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc104",
+    "v_tc105",
+    "v_tc106",
+    "v_tc107",
+    "v_tc108",
+    "v_tc109",
+    "v_tc110",
+    "v_tc111",
+    "v_tc112"
+   ],
+   "variants": [
+    {
+     "case": "v_tc104",
+     "key": "ML-KEM/encapDecap/104",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc105",
+     "key": "ML-KEM/encapDecap/105",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc106",
+     "key": "ML-KEM/encapDecap/106",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc107",
+     "key": "ML-KEM/encapDecap/107",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc108",
+     "key": "ML-KEM/encapDecap/108",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc109",
+     "key": "ML-KEM/encapDecap/109",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc110",
+     "key": "ML-KEM/encapDecap/110",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc111",
+     "key": "ML-KEM/encapDecap/111",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc112",
+     "key": "ML-KEM/encapDecap/112",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "e79cdd31-7851-322d-bffd-3c11cde9962b",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "20f2e4a0-20fe-6a3a-94b7-c2d26871fbe0",
+   "ms": 65446,
+   "wall": 65733,
+   "chars": 63590
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap23.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc113",
+    "v_tc114",
+    "v_tc115",
+    "v_tc116",
+    "v_tc117",
+    "v_tc118",
+    "v_tc119",
+    "v_tc120",
+    "v_tc121",
+    "v_tc122",
+    "v_tc123",
+    "v_tc124",
+    "v_tc125",
+    "v_tc126",
+    "v_tc127",
+    "v_tc128"
+   ],
+   "variants": [
+    {
+     "case": "v_tc113",
+     "key": "ML-KEM/encapDecap/113",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc114",
+     "key": "ML-KEM/encapDecap/114",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc115",
+     "key": "ML-KEM/encapDecap/115",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc116",
+     "key": "ML-KEM/encapDecap/116",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc117",
+     "key": "ML-KEM/encapDecap/117",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc118",
+     "key": "ML-KEM/encapDecap/118",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc119",
+     "key": "ML-KEM/encapDecap/119",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc120",
+     "key": "ML-KEM/encapDecap/120",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc121",
+     "key": "ML-KEM/encapDecap/121",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc122",
+     "key": "ML-KEM/encapDecap/122",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc123",
+     "key": "ML-KEM/encapDecap/123",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc124",
+     "key": "ML-KEM/encapDecap/124",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc125",
+     "key": "ML-KEM/encapDecap/125",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc126",
+     "key": "ML-KEM/encapDecap/126",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc127",
+     "key": "ML-KEM/encapDecap/127",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc128",
+     "key": "ML-KEM/encapDecap/128",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "20f2e4a0-20fe-6a3a-94b7-c2d26871fbe0",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "298f41ef-f357-21a2-981e-53974c0dcb6f",
+   "ms": 9330,
+   "wall": 9592,
+   "chars": 64138
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap24.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc129",
+    "v_tc130",
+    "v_tc131",
+    "v_tc132",
+    "v_tc133",
+    "v_tc134",
+    "v_tc135",
+    "v_tc136",
+    "v_tc137",
+    "v_tc138",
+    "v_tc139"
+   ],
+   "variants": [
+    {
+     "case": "v_tc129",
+     "key": "ML-KEM/encapDecap/129",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc130",
+     "key": "ML-KEM/encapDecap/130",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc131",
+     "key": "ML-KEM/encapDecap/131",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc132",
+     "key": "ML-KEM/encapDecap/132",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc133",
+     "key": "ML-KEM/encapDecap/133",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc134",
+     "key": "ML-KEM/encapDecap/134",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc135",
+     "key": "ML-KEM/encapDecap/135",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc136",
+     "key": "ML-KEM/encapDecap/136",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc137",
+     "key": "ML-KEM/encapDecap/137",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc138",
+     "key": "ML-KEM/encapDecap/138",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc139",
+     "key": "ML-KEM/encapDecap/139",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "298f41ef-f357-21a2-981e-53974c0dcb6f",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "b6694085-6e61-8dc5-b595-16da9e64765d",
+   "ms": 12643,
+   "wall": 12941,
+   "chars": 65439
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap25.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc140",
+    "v_tc141",
+    "v_tc142",
+    "v_tc143",
+    "v_tc144",
+    "v_tc145",
+    "v_tc146",
+    "v_tc147",
+    "v_tc148",
+    "v_tc149"
+   ],
+   "variants": [
+    {
+     "case": "v_tc140",
+     "key": "ML-KEM/encapDecap/140",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc141",
+     "key": "ML-KEM/encapDecap/141",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc142",
+     "key": "ML-KEM/encapDecap/142",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc143",
+     "key": "ML-KEM/encapDecap/143",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc144",
+     "key": "ML-KEM/encapDecap/144",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc145",
+     "key": "ML-KEM/encapDecap/145",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc146",
+     "key": "ML-KEM/encapDecap/146",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc147",
+     "key": "ML-KEM/encapDecap/147",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc148",
+     "key": "ML-KEM/encapDecap/148",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc149",
+     "key": "ML-KEM/encapDecap/149",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "b6694085-6e61-8dc5-b595-16da9e64765d",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "b3ffc63e-e428-5fd2-8476-34d85f98e960",
+   "ms": 10262,
+   "wall": 10547,
+   "chars": 61606
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap26.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc150",
+    "v_tc151",
+    "v_tc152",
+    "v_tc153",
+    "v_tc154",
+    "v_tc155",
+    "v_tc156"
+   ],
+   "variants": [
+    {
+     "case": "v_tc150",
+     "key": "ML-KEM/encapDecap/150",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc151",
+     "key": "ML-KEM/encapDecap/151",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc152",
+     "key": "ML-KEM/encapDecap/152",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc153",
+     "key": "ML-KEM/encapDecap/153",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc154",
+     "key": "ML-KEM/encapDecap/154",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc155",
+     "key": "ML-KEM/encapDecap/155",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc156",
+     "key": "ML-KEM/encapDecap/156",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "b3ffc63e-e428-5fd2-8476-34d85f98e960",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "ba924fba-ec1a-83e5-83a9-d460c5e1cbe9",
+   "ms": 13519,
+   "wall": 13789,
+   "chars": 62268
+  },
+  {
+   "file": "lean/vectors/MlKemEncapDecap27.lean",
+   "product": "ML-KEM-encapDecap-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-encapDecap-FIPS203.json",
+   "cases": [
+    "v_tc157",
+    "v_tc158",
+    "v_tc159",
+    "v_tc160",
+    "v_tc161",
+    "v_tc162",
+    "v_tc163",
+    "v_tc164",
+    "v_tc165"
+   ],
+   "variants": [
+    {
+     "case": "v_tc157",
+     "key": "ML-KEM/encapDecap/157",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc158",
+     "key": "ML-KEM/encapDecap/158",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc159",
+     "key": "ML-KEM/encapDecap/159",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc160",
+     "key": "ML-KEM/encapDecap/160",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc161",
+     "key": "ML-KEM/encapDecap/161",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc162",
+     "key": "ML-KEM/encapDecap/162",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc163",
+     "key": "ML-KEM/encapDecap/163",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc164",
+     "key": "ML-KEM/encapDecap/164",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc165",
+     "key": "ML-KEM/encapDecap/165",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "ba924fba-ec1a-83e5-83a9-d460c5e1cbe9",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "01cc9128-b965-6333-82e4-855501c15b70",
+   "ms": 1744,
+   "wall": 2019,
+   "chars": 50038
+  }
+ ]
+}
