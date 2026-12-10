@@ -1,0 +1,126 @@
+{
+ "product": "xwing-test-vectors",
+ "vectors": "vectors/nist/xwing-test-vectors.json",
+ "port": "lean/vectors/port/XWing.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/XWing0.lean",
+   "product": "xwing-test-vectors",
+   "vectors": "vectors/nist/xwing-test-vectors.json",
+   "cases": [
+    "v_vector_0_public_key",
+    "v_vector_0_secret_key",
+    "v_vector_0_ciphertext",
+    "v_vector_0_shared_secret",
+    "v_vector_1_public_key",
+    "v_vector_1_secret_key",
+    "v_vector_1_ciphertext",
+    "v_vector_1_shared_secret",
+    "v_vector_2_public_key",
+    "v_vector_2_secret_key"
+   ],
+   "variants": [
+    {
+     "case": "v_vector_0_public_key",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_0_secret_key",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_0_ciphertext",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_0_shared_secret",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_1_public_key",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_1_secret_key",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_1_ciphertext",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_1_shared_secret",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_2_public_key",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_2_secret_key",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "cb36aa43-22ad-6ea8-b36e-d8816d1d5dea",
+   "ms": 87894,
+   "wall": 90057,
+   "chars": 65037
+  },
+  {
+   "file": "lean/vectors/XWing1.lean",
+   "product": "xwing-test-vectors",
+   "vectors": "vectors/nist/xwing-test-vectors.json",
+   "cases": [
+    "v_vector_2_ciphertext",
+    "v_vector_2_shared_secret"
+   ],
+   "variants": [
+    {
+     "case": "v_vector_2_ciphertext",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_vector_2_shared_secret",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "cb36aa43-22ad-6ea8-b36e-d8816d1d5dea",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "ac9762bf-3e8f-469f-a85e-9966cdeccb0b",
+   "ms": 22740,
+   "wall": 23020,
+   "chars": 47598
+  }
+ ]
+}

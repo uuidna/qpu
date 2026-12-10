@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chainVerdict, lanesNow, resumeAction, runNext, unlinkedOnDisk, writtenState } from './index.ts'
+import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -230,4 +230,89 @@ test('the fixes a test names are read in time linear in its output, however many
   assert.deepEqual(fixesIn('FIX {{'.repeat(200_000)), [])
   assert.ok(performance.now() - t0 < 1000, 'a hostile line is read once')
   assert.deepEqual(fixesIn('noise\nFIX {"tool":"textbook","arguments":{"a":1}}\nFIX {"tool":"textbook","arguments":{"a":1}}'), [{ tool: 'textbook', arguments: { a: 1 } }])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: retire plans every workspace and changes nothing until it is confirmed; confirmed, it keeps what each one left uncommitted and a head no branch holds on a branch kept/<name>, removes it only once git holds all of it, pushes each branch to its own name and never touches main. */
+test('retire plans every workspace and changes nothing until it is confirmed; confirmed, it keeps what each one left uncommitted and a head no branch holds on a branch kept/<name>, removes it only once git holds all of it, pushes each branch to its own name and never touches main', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'qpu-retire-'))
+  // a hook's own git variables (GIT_DIR, GIT_INDEX_FILE) never reach this repository
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'retire', GIT_AUTHOR_EMAIL: 'retire@example.invalid', GIT_COMMITTER_NAME: 'retire', GIT_COMMITTER_EMAIL: 'retire@example.invalid' }
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' }).trim()
+  try {
+    const origin = join(dir, 'origin.git'), repo = join(dir, 'repo')
+    git(dir, 'init', '-q', '--bare', '-b', 'main', origin)
+    git(dir, 'init', '-q', '-b', 'main', repo)
+    writeFileSync(join(repo, 'a.txt'), 'a')
+    git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'one'); git(repo, 'remote', 'add', 'origin', origin); git(repo, 'push', '-q', 'origin', 'main')
+    const mainAt = git(origin, 'rev-parse', 'main')
+    // clean and pushed; clean and unpushed; left uncommitted; a commit no branch holds
+    for (const [name, add] of [['clean', ['-b', 'clean']], ['unpushed', ['-b', 'unpushed']], ['dirty', ['-b', 'dirty']], ['detached', ['--detach']]] as const) {
+      git(repo, 'worktree', 'add', '-q', ...add, join(dir, name))
+      writeFileSync(join(dir, name, `${name}.txt`), name)
+      if (name !== 'dirty') { git(join(dir, name), 'add', '-A'); git(join(dir, name), 'commit', '-q', '-m', name) }
+    }
+    git(join(dir, 'clean'), 'push', '-q', 'origin', 'clean')
+    const run = (...a: string[]) => spawnSync(process.execPath, [runner, 'retire', ...a], { cwd: repo, env, encoding: 'utf8' })
+    const plan = run()
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+    assert.match(plan.stdout, /^clean \(clean, 0 uncommitted\): \[tree\] git worktree remove \S+clean$/m)
+    assert.match(plan.stdout, /^dirty \(dirty, 1 uncommitted\): \[workspace\] git switch -c kept\/dirty → \[workspace\] git add -A → \[workspace\] git commit -F -$/m)
+    assert.match(plan.stdout, /^detached \(detached, 0 uncommitted\): \[workspace\] git switch -c kept\/detached$/m)
+    assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n\n').length, 5, 'the plan changes nothing')
+    const done = run('--confirm', ...['clean', 'unpushed', 'dirty', 'detached'].map((n) => join(dir, n)))
+    assert.equal(done.status, 0, done.stdout + done.stderr)
+    assert.match(done.stdout, /✓ kept: /)
+    assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n\n').length, 1, 'every workspace is retired')
+    for (const name of ['clean', 'unpushed', 'dirty', 'detached']) assert.ok(!existsSync(join(dir, name)), name)
+    // the remote holds every branch and every file left behind, under the branch's own name; main is where it was
+    assert.deepEqual(git(origin, 'for-each-ref', '--format=%(refname:short)', 'refs/heads').split('\n').sort(), ['clean', 'kept/detached', 'kept/dirty', 'main', 'unpushed'])
+    assert.equal(git(origin, 'show', 'kept/dirty:dirty.txt'), 'dirty')
+    assert.match(git(origin, 'log', '-1', '--format=%B', 'kept/dirty'), /^Keep the work left in dirty\n\n/)
+    assert.equal(git(origin, 'show', 'kept/detached:detached.txt'), 'detached')
+    assert.equal(git(origin, 'show', 'unpushed:unpushed.txt'), 'unpushed')
+    assert.equal(git(origin, 'rev-parse', 'main'), mainAt)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: an answer that came from another address than the one asked names that address, fetched or read back from its seal, and an answer from the address asked names none. */
+test('an answer that came from another address than the one asked names that address, fetched or read back from its seal, and an answer from the address asked names none', () => {
+  assert.deepEqual(answeredFrom({ redirected: true, url: 'https://example.org/news' }), { location: 'https://example.org/news' })
+  assert.deepEqual(answeredFrom({ redirected: false, url: 'https://example.org/rules' }), {})
+  const cwd = mkdtempSync(join(tmpdir(), 'qpu-sealed-'))
+  try {
+    const moved = { method: 'GET', url: 'https://example.org/moved' }, kept = { method: 'GET', url: 'https://example.org/rules' }
+    sealAnswer(cwd, moved, { status: 200, text: 'news', etag: null, location: 'https://example.org/news' }, null)
+    sealAnswer(cwd, kept, { status: 200, text: 'rules', etag: null }, null)
+    assert.equal(sealedAnswer(cwd, moved)?.location, 'https://example.org/news', 'the seal keeps the address that answered')
+    assert.equal(sealedAnswer(cwd, moved)?.text, 'news')
+    assert.equal(sealedAnswer(cwd, kept)?.location, undefined, 'an answer from the address asked names no other')
+    assert.equal(sealedAnswer(cwd, kept)?.text, 'rules')
+  } finally { rmSync(cwd, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catchup plans every branch behind its base and changes nothing until it is confirmed; confirmed, a conflict in a file no generator writes is restored for its author and nothing is committed. */
+test('catchup plans every branch behind its base and changes nothing until it is confirmed; confirmed, a conflict in a file no generator writes is restored for its author and nothing is committed', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'qpu-catchup-'))
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'catchup', GIT_AUTHOR_EMAIL: 'catchup@example.invalid', GIT_COMMITTER_NAME: 'catchup', GIT_COMMITTER_EMAIL: 'catchup@example.invalid' }
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' }).trim()
+  try {
+    const repo = join(dir, 'repo')
+    git(dir, 'init', '-q', '-b', 'main', repo)
+    writeFileSync(join(repo, 'a.txt'), 'a\n'); git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'one')
+    git(repo, 'switch', '-q', '-c', 'topic'); writeFileSync(join(repo, 'a.txt'), 'topic\n'); git(repo, 'commit', '-qam', 'topic')
+    git(repo, 'switch', '-q', 'main'); writeFileSync(join(repo, 'a.txt'), 'main\n'); git(repo, 'commit', '-qam', 'main')
+    const topicAt = git(repo, 'rev-parse', 'topic')
+    const run = (...a: string[]) => spawnSync(process.execPath, [runner, 'catchup', '--base', 'main', ...a], { cwd: repo, env, encoding: 'utf8' })
+    const plan = run()
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+    assert.match(plan.stdout, /^topic \(behind 1, 1 conflict\(s\), 0 named generated, read after the generators: a\.txt\): \[tree\] git worktree add \S+topic topic → \[workspace\] git merge --no-ff --no-commit main/m)
+    assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('\n\n').length, 1, 'the plan changes nothing')
+    const done = run('--confirm', 'topic')
+    assert.equal(done.status, 1, done.stdout + done.stderr)
+    assert.match(done.stdout, /✗ caught: /)
+    // the merge waits in its own workspace with the author's conflict restored; the branch is where it was
+    const at = join(repo, '.claude', 'worktrees', 'topic')
+    assert.match(readFileSync(join(at, 'a.txt'), 'utf8'), /^<<<<<<< /m)
+    assert.equal(git(repo, 'rev-parse', 'topic'), topicAt)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })
