@@ -1,0 +1,1247 @@
+{
+ "product": "ML-KEM-keyGen-FIPS203",
+ "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+ "port": "lean/vectors/port/MlKem.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/MlKemKeyGen0.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3",
+    "v_tc4",
+    "v_tc5"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "ML-KEM/keyGen/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "ML-KEM/keyGen/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "ML-KEM/keyGen/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc4",
+     "key": "ML-KEM/keyGen/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "ML-KEM/keyGen/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "ab5bc100-3856-3469-8f9a-33d869e4aca9",
+   "ms": 46153,
+   "wall": 47518,
+   "chars": 45114
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen1.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc6",
+    "v_tc7",
+    "v_tc8",
+    "v_tc9",
+    "v_tc10"
+   ],
+   "variants": [
+    {
+     "case": "v_tc6",
+     "key": "ML-KEM/keyGen/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc7",
+     "key": "ML-KEM/keyGen/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc8",
+     "key": "ML-KEM/keyGen/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc9",
+     "key": "ML-KEM/keyGen/9",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc10",
+     "key": "ML-KEM/keyGen/10",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "ab5bc100-3856-3469-8f9a-33d869e4aca9",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "3dbcfe84-9e72-720d-9b4f-0020ac692f58",
+   "ms": 49079,
+   "wall": 49462,
+   "chars": 45147
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen2.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc11",
+    "v_tc12",
+    "v_tc13",
+    "v_tc14",
+    "v_tc15"
+   ],
+   "variants": [
+    {
+     "case": "v_tc11",
+     "key": "ML-KEM/keyGen/11",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc12",
+     "key": "ML-KEM/keyGen/12",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc13",
+     "key": "ML-KEM/keyGen/13",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc14",
+     "key": "ML-KEM/keyGen/14",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc15",
+     "key": "ML-KEM/keyGen/15",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "3dbcfe84-9e72-720d-9b4f-0020ac692f58",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "135183de-11cc-3155-9d62-4fd585f02197",
+   "ms": 48607,
+   "wall": 48897,
+   "chars": 45163
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen3.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc16",
+    "v_tc17",
+    "v_tc18",
+    "v_tc19",
+    "v_tc20"
+   ],
+   "variants": [
+    {
+     "case": "v_tc16",
+     "key": "ML-KEM/keyGen/16",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc17",
+     "key": "ML-KEM/keyGen/17",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc18",
+     "key": "ML-KEM/keyGen/18",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc19",
+     "key": "ML-KEM/keyGen/19",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc20",
+     "key": "ML-KEM/keyGen/20",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "135183de-11cc-3155-9d62-4fd585f02197",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "71f45ffc-344d-7c51-93d6-c75a9ce525ba",
+   "ms": 48471,
+   "wall": 48753,
+   "chars": 45163
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen4.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc21",
+    "v_tc22",
+    "v_tc23",
+    "v_tc24",
+    "v_tc25"
+   ],
+   "variants": [
+    {
+     "case": "v_tc21",
+     "key": "ML-KEM/keyGen/21",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc22",
+     "key": "ML-KEM/keyGen/22",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc23",
+     "key": "ML-KEM/keyGen/23",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc24",
+     "key": "ML-KEM/keyGen/24",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc25",
+     "key": "ML-KEM/keyGen/25",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "71f45ffc-344d-7c51-93d6-c75a9ce525ba",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "3e039bc1-082d-2f90-a666-eb9d9a091101",
+   "ms": 47032,
+   "wall": 47391,
+   "chars": 45163
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen5.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc26",
+    "v_tc27"
+   ],
+   "variants": [
+    {
+     "case": "v_tc26",
+     "key": "ML-KEM/keyGen/26",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc27",
+     "key": "ML-KEM/keyGen/27",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "3e039bc1-082d-2f90-a666-eb9d9a091101",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "bde3eead-250a-64c5-be48-8d399a1e937a",
+   "ms": 30654,
+   "wall": 30936,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen6.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc28",
+    "v_tc29"
+   ],
+   "variants": [
+    {
+     "case": "v_tc28",
+     "key": "ML-KEM/keyGen/28",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc29",
+     "key": "ML-KEM/keyGen/29",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "bde3eead-250a-64c5-be48-8d399a1e937a",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f7ac9451-c403-5f21-93e3-68e01b987c90",
+   "ms": 31177,
+   "wall": 31464,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen7.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc30",
+    "v_tc31"
+   ],
+   "variants": [
+    {
+     "case": "v_tc30",
+     "key": "ML-KEM/keyGen/30",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc31",
+     "key": "ML-KEM/keyGen/31",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "f7ac9451-c403-5f21-93e3-68e01b987c90",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "4ac4d0e1-65f7-7a69-ad86-0111c3130ca9",
+   "ms": 30821,
+   "wall": 31075,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen8.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc32",
+    "v_tc33"
+   ],
+   "variants": [
+    {
+     "case": "v_tc32",
+     "key": "ML-KEM/keyGen/32",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc33",
+     "key": "ML-KEM/keyGen/33",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "4ac4d0e1-65f7-7a69-ad86-0111c3130ca9",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "c380157d-5bd4-25a8-9495-2032c55cfe3c",
+   "ms": 29387,
+   "wall": 29914,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen9.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc34",
+    "v_tc35"
+   ],
+   "variants": [
+    {
+     "case": "v_tc34",
+     "key": "ML-KEM/keyGen/34",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc35",
+     "key": "ML-KEM/keyGen/35",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "c380157d-5bd4-25a8-9495-2032c55cfe3c",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "fe009720-804d-51ad-b9bf-5f8f7e358dfa",
+   "ms": 30124,
+   "wall": 30397,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen10.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc36",
+    "v_tc37"
+   ],
+   "variants": [
+    {
+     "case": "v_tc36",
+     "key": "ML-KEM/keyGen/36",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc37",
+     "key": "ML-KEM/keyGen/37",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "fe009720-804d-51ad-b9bf-5f8f7e358dfa",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "81463f77-70d6-6e53-80ec-7f5285335dff",
+   "ms": 30674,
+   "wall": 31012,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen11.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc38",
+    "v_tc39"
+   ],
+   "variants": [
+    {
+     "case": "v_tc38",
+     "key": "ML-KEM/keyGen/38",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc39",
+     "key": "ML-KEM/keyGen/39",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "81463f77-70d6-6e53-80ec-7f5285335dff",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "8d2389c2-bf56-8b78-8e18-5d73465c174d",
+   "ms": 30238,
+   "wall": 30523,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen12.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc40",
+    "v_tc41"
+   ],
+   "variants": [
+    {
+     "case": "v_tc40",
+     "key": "ML-KEM/keyGen/40",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc41",
+     "key": "ML-KEM/keyGen/41",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "8d2389c2-bf56-8b78-8e18-5d73465c174d",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "df56d12f-0e40-5652-b0b4-e8c56b0db84a",
+   "ms": 30561,
+   "wall": 30865,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen13.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc42",
+    "v_tc43"
+   ],
+   "variants": [
+    {
+     "case": "v_tc42",
+     "key": "ML-KEM/keyGen/42",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc43",
+     "key": "ML-KEM/keyGen/43",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "df56d12f-0e40-5652-b0b4-e8c56b0db84a",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "00b84ae7-ae70-562a-8d02-4d3842c18e39",
+   "ms": 31419,
+   "wall": 31789,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen14.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc44",
+    "v_tc45"
+   ],
+   "variants": [
+    {
+     "case": "v_tc44",
+     "key": "ML-KEM/keyGen/44",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc45",
+     "key": "ML-KEM/keyGen/45",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "00b84ae7-ae70-562a-8d02-4d3842c18e39",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "67b337eb-01d0-1ef3-b0cc-c2caeb203aa5",
+   "ms": 32809,
+   "wall": 33058,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen15.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc46",
+    "v_tc47"
+   ],
+   "variants": [
+    {
+     "case": "v_tc46",
+     "key": "ML-KEM/keyGen/46",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc47",
+     "key": "ML-KEM/keyGen/47",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "67b337eb-01d0-1ef3-b0cc-c2caeb203aa5",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "603cf6fe-cd50-5499-bec7-ca0fbf05b957",
+   "ms": 30817,
+   "wall": 31159,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen16.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc48",
+    "v_tc49"
+   ],
+   "variants": [
+    {
+     "case": "v_tc48",
+     "key": "ML-KEM/keyGen/48",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc49",
+     "key": "ML-KEM/keyGen/49",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "603cf6fe-cd50-5499-bec7-ca0fbf05b957",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "d8b25a1e-f05e-1388-84d1-aecab5bb5f59",
+   "ms": 32265,
+   "wall": 32561,
+   "chars": 34012
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen17.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc50",
+    "v_tc51"
+   ],
+   "variants": [
+    {
+     "case": "v_tc50",
+     "key": "ML-KEM/keyGen/50",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc51",
+     "key": "ML-KEM/keyGen/51",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "d8b25a1e-f05e-1388-84d1-aecab5bb5f59",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "83625946-13fb-3644-86ab-ad88109ac494",
+   "ms": 38226,
+   "wall": 38570,
+   "chars": 36318
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen18.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc52"
+   ],
+   "variants": [
+    {
+     "case": "v_tc52",
+     "key": "ML-KEM/keyGen/52",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "83625946-13fb-3644-86ab-ad88109ac494",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "afc232e2-494d-27ae-b585-97b185692be8",
+   "ms": 23703,
+   "wall": 23971,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen19.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc53"
+   ],
+   "variants": [
+    {
+     "case": "v_tc53",
+     "key": "ML-KEM/keyGen/53",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "afc232e2-494d-27ae-b585-97b185692be8",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "a37027bf-e03d-6e67-a4dd-7ce6ce8a355a",
+   "ms": 23093,
+   "wall": 23384,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen20.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc54"
+   ],
+   "variants": [
+    {
+     "case": "v_tc54",
+     "key": "ML-KEM/keyGen/54",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "a37027bf-e03d-6e67-a4dd-7ce6ce8a355a",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "8a57355a-7042-5abe-9593-790d2d94e6af",
+   "ms": 22736,
+   "wall": 23042,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen21.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc55"
+   ],
+   "variants": [
+    {
+     "case": "v_tc55",
+     "key": "ML-KEM/keyGen/55",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "8a57355a-7042-5abe-9593-790d2d94e6af",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "4fd2c6fc-12a0-5b6a-a82f-6544fdbecb66",
+   "ms": 24511,
+   "wall": 24826,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen22.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc56"
+   ],
+   "variants": [
+    {
+     "case": "v_tc56",
+     "key": "ML-KEM/keyGen/56",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "4fd2c6fc-12a0-5b6a-a82f-6544fdbecb66",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "c11ce1f4-f152-2361-abcb-4321c852d6f3",
+   "ms": 24458,
+   "wall": 24722,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen23.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc57"
+   ],
+   "variants": [
+    {
+     "case": "v_tc57",
+     "key": "ML-KEM/keyGen/57",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "c11ce1f4-f152-2361-abcb-4321c852d6f3",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "82c13618-03be-27ed-b467-cc35c91e1d58",
+   "ms": 24024,
+   "wall": 24380,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen24.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc58"
+   ],
+   "variants": [
+    {
+     "case": "v_tc58",
+     "key": "ML-KEM/keyGen/58",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "82c13618-03be-27ed-b467-cc35c91e1d58",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "fbf81257-0fd1-2d18-884b-a3b6e662c6db",
+   "ms": 23539,
+   "wall": 23984,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen25.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc59"
+   ],
+   "variants": [
+    {
+     "case": "v_tc59",
+     "key": "ML-KEM/keyGen/59",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "fbf81257-0fd1-2d18-884b-a3b6e662c6db",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "88de89bd-6e19-7c8d-afc8-3fec2be2ab05",
+   "ms": 25897,
+   "wall": 26232,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen26.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc60"
+   ],
+   "variants": [
+    {
+     "case": "v_tc60",
+     "key": "ML-KEM/keyGen/60",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "88de89bd-6e19-7c8d-afc8-3fec2be2ab05",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "27ad6406-848a-666a-b812-30819038c8bb",
+   "ms": 24972,
+   "wall": 25292,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen27.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc61"
+   ],
+   "variants": [
+    {
+     "case": "v_tc61",
+     "key": "ML-KEM/keyGen/61",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "27ad6406-848a-666a-b812-30819038c8bb",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f6671b2d-92ac-6dc8-86e4-681f3fa20cc7",
+   "ms": 24047,
+   "wall": 24559,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen28.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc62"
+   ],
+   "variants": [
+    {
+     "case": "v_tc62",
+     "key": "ML-KEM/keyGen/62",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "f6671b2d-92ac-6dc8-86e4-681f3fa20cc7",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "a7af3ce3-c7b5-51e1-b9b8-e69c26bdf6ba",
+   "ms": 23400,
+   "wall": 23699,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen29.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc63"
+   ],
+   "variants": [
+    {
+     "case": "v_tc63",
+     "key": "ML-KEM/keyGen/63",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "a7af3ce3-c7b5-51e1-b9b8-e69c26bdf6ba",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "da6574d8-a16a-4765-a64e-853dd48a4c85",
+   "ms": 23619,
+   "wall": 23886,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen30.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc64"
+   ],
+   "variants": [
+    {
+     "case": "v_tc64",
+     "key": "ML-KEM/keyGen/64",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "da6574d8-a16a-4765-a64e-853dd48a4c85",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "c7030612-bc14-246c-bba6-32cc89eddc19",
+   "ms": 23913,
+   "wall": 24180,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen31.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc65"
+   ],
+   "variants": [
+    {
+     "case": "v_tc65",
+     "key": "ML-KEM/keyGen/65",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "c7030612-bc14-246c-bba6-32cc89eddc19",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "55795e72-be09-1abe-9506-5474ad0f8d67",
+   "ms": 22322,
+   "wall": 22610,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen32.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc66"
+   ],
+   "variants": [
+    {
+     "case": "v_tc66",
+     "key": "ML-KEM/keyGen/66",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "55795e72-be09-1abe-9506-5474ad0f8d67",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "8ef17f1e-0ceb-2d4a-a9c5-083d8edd8803",
+   "ms": 23931,
+   "wall": 24213,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen33.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc67"
+   ],
+   "variants": [
+    {
+     "case": "v_tc67",
+     "key": "ML-KEM/keyGen/67",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "8ef17f1e-0ceb-2d4a-a9c5-083d8edd8803",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "7dd46368-7418-48df-922b-02eaaf4dcf0b",
+   "ms": 23106,
+   "wall": 23433,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen34.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc68"
+   ],
+   "variants": [
+    {
+     "case": "v_tc68",
+     "key": "ML-KEM/keyGen/68",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "7dd46368-7418-48df-922b-02eaaf4dcf0b",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "a063d89f-d303-1a6b-b29c-642f7ba4b5b6",
+   "ms": 22972,
+   "wall": 23265,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen35.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc69"
+   ],
+   "variants": [
+    {
+     "case": "v_tc69",
+     "key": "ML-KEM/keyGen/69",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "a063d89f-d303-1a6b-b29c-642f7ba4b5b6",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "17d1efcc-6ca6-1195-a7d7-7b086fc40b5d",
+   "ms": 23446,
+   "wall": 23730,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen36.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc70"
+   ],
+   "variants": [
+    {
+     "case": "v_tc70",
+     "key": "ML-KEM/keyGen/70",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "17d1efcc-6ca6-1195-a7d7-7b086fc40b5d",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "33a15790-f979-24d8-b055-0f2974010c59",
+   "ms": 23109,
+   "wall": 23388,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen37.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc71"
+   ],
+   "variants": [
+    {
+     "case": "v_tc71",
+     "key": "ML-KEM/keyGen/71",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "33a15790-f979-24d8-b055-0f2974010c59",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "a293cca6-8430-5d2c-9e1d-def5f8910819",
+   "ms": 23239,
+   "wall": 23578,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen38.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc72"
+   ],
+   "variants": [
+    {
+     "case": "v_tc72",
+     "key": "ML-KEM/keyGen/72",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "a293cca6-8430-5d2c-9e1d-def5f8910819",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "757dd405-697d-3880-8ff1-4c75f6c383cd",
+   "ms": 23086,
+   "wall": 23405,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen39.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc73"
+   ],
+   "variants": [
+    {
+     "case": "v_tc73",
+     "key": "ML-KEM/keyGen/73",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "757dd405-697d-3880-8ff1-4c75f6c383cd",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "59b9ed3a-d17f-3dc3-be86-658f1766fc70",
+   "ms": 22973,
+   "wall": 23313,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen40.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc74"
+   ],
+   "variants": [
+    {
+     "case": "v_tc74",
+     "key": "ML-KEM/keyGen/74",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "59b9ed3a-d17f-3dc3-be86-658f1766fc70",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "aef53d18-fd77-4ff7-8d54-1cdee178b33d",
+   "ms": 23840,
+   "wall": 24115,
+   "chars": 28761
+  },
+  {
+   "file": "lean/vectors/MlKemKeyGen41.lean",
+   "product": "ML-KEM-keyGen-FIPS203",
+   "vectors": "vectors/nist/ML-KEM-keyGen-FIPS203.json",
+   "cases": [
+    "v_tc75"
+   ],
+   "variants": [
+    {
+     "case": "v_tc75",
+     "key": "ML-KEM/keyGen/75",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "aef53d18-fd77-4ff7-8d54-1cdee178b33d",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f6d8c6c0-b75e-3e01-a3d4-daabe3fe5456",
+   "ms": 23699,
+   "wall": 23976,
+   "chars": 28761
+  }
+ ]
+}

@@ -7,8 +7,11 @@ import { defineTool, type Tool } from '../d/e/7/d/b/7/1/6/index.ts'
 import { flowWidget } from '../3/2/b/b/2/3/c/c/index.ts'
 import { uuid, canonicalText, seal } from '../2/7/1/a/7/6/4/9/index.ts'
 import { CNSA_SUITES, cnsaSuite } from '../cnsa/index.ts'
+import { DATASETS, datasetJudge } from '../datasets/index.ts'
 
 const NONE = { type: 'object', properties: {}, additionalProperties: false } as const
+/** A suite reads NIST's files from the checkout, or with online (or no copy here) asks the client to fetch them from their pinned sources and is answered with them. */
+const SUITE_INPUT = { type: 'object', properties: { online: { type: 'boolean' }, answers: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, status: { type: 'integer' } } } }, attempt: { type: 'integer' } }, additionalProperties: false } as const
 type Theorem = (typeof THEOREMS)[number]
 const SENTENCE = /[.…)}\]"'”]$/
 const KEYS = new Set(THEOREMS.map((t) => t.key))
@@ -27,9 +30,16 @@ const theoremTool = (t: Theorem, name: string): Tool => defineTool('terms', {
   widget: (d) => flowWidget(d as unknown as Record<string, unknown>),
 })
 const suiteTool = (s: (typeof CNSA_SUITES)[number]): Tool => defineTool('terms', {
-  name: s.suite, description: suiteDescribed(s), inputSchema: NONE,
-  run: () => cnsaSuite(s.suite),
+  name: s.suite, description: suiteDescribed(s), inputSchema: SUITE_INPUT,
+  run: (args) => cnsaSuite(s.suite, args as { online?: unknown; answers?: unknown }),
   widget: (d) => flowWidget(d as unknown as Record<string, unknown>),
+})
+
+/** A dataset as its own door: its name, its domain and publisher, and the requests its published sources are fetched by. */
+const datasetTool = (d: (typeof DATASETS)[number]): Tool => defineTool('terms', {
+  name: d.name, description: `${d.name} (${d.domain}, ${d.publisher}, ${d.licence})`, inputSchema: SUITE_INPUT,
+  run: (args) => datasetJudge(d.name, args as { answers?: unknown }),
+  widget: (w) => { const r = w as unknown as Record<string, unknown>, checks = Array.isArray(r.checks) ? (r.checks as { name: string; holds: boolean; stated: unknown; computed: unknown }[]).map((c) => ({ id: c.name, passed: c.holds, evidence: `${String(c.stated)} | ${String(c.computed)}` })) : r.checks; return flowWidget({ ...r, checks }) },
 })
 
 export const TERMS_PAGE = 200
@@ -38,7 +48,7 @@ export type Terms = { tools: readonly Tool[]; tool: (name: unknown) => Tool | un
 /** The term tools beside a server's own (taken): the CNSA suites first, then every kernel theorem by its key, or by its module and key where a
  *  tool of the server already holds the key; one by name, and one page from an MCP cursor terms:<offset> with the next page's cursor. */
 export const termTools = (taken: ReadonlySet<string>): Terms => {
-  const tools: readonly Tool[] = [...CNSA_SUITES.map(suiteTool), ...THEOREMS.map((t) => theoremTool(t, taken.has(t.key) ? `${t.module}.${t.key}` : t.key))]
+  const tools: readonly Tool[] = [...CNSA_SUITES.map(suiteTool), ...DATASETS.map(datasetTool), ...THEOREMS.map((t) => theoremTool(t, taken.has(t.key) ? `${t.module}.${t.key}` : t.key))]
   const byName = new Map(tools.map((t) => [t.name, t]))
   return {
     tools,

@@ -140,7 +140,7 @@ export const NEXT_STEPS: readonly NextStep[] = [
   { name: 'factors:gen', wave: 1, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factors: true } } },
   { name: 'eslint:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { eslintOptions: true } } },
   { name: 'skills:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { skills: true } } },
-  { name: 'lean', wave: 1.5, budgetMs: 1_800_000, via: 'process', cmd: 'lake', args: ['build'] },
+  { name: 'lean', wave: 1.5, budgetMs: 1_800_000, via: 'process', cmd: 'lake', args: ['run', 'build'] },
   { name: 'theorems:index', wave: 1.75, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { theoremsIndex: { output: { $exec: { cmd: 'lake', args: ['env', 'lean'], script: { tool: 'textbook', arguments: { scripts: { theoremsIndex: {} } }, key: 'lean' } } } } } } },
   // before outputs:gen: the commit example decides the linked gate, so its answer reads the list prose:links writes
   { name: 'prose:links', wave: 1.85, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { proseLinks: true } } },

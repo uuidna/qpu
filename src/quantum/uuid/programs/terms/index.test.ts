@@ -1,9 +1,10 @@
-// Every term as an MCP tool: each CNSA suite and each kernel theorem listed page by page from the cursor terms:0 and called by its name.
+// Every term as an MCP tool: each CNSA suite, each published dataset and each kernel theorem listed page by page from the cursor terms:0 and called by its name.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { handle, type Reply } from '../3/8/5/9/0/2/0/f/index.ts'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { CNSA_SUITES } from '../cnsa/index.ts'
+import { DATASETS } from '../datasets/index.ts'
 import { termTools, TERMS_CURSOR, TERMS_PAGE } from './index.ts'
 
 const rpc = (method: string, params: unknown): Reply => {
@@ -15,10 +16,11 @@ type Listed = { result?: { tools: { name: string; description: string; inputSche
 const first = rpc('tools/list', {}) as Listed
 const taken = new Set(first.result!.tools.map((t) => t.name)), terms = termTools(taken), names = terms.tools.map((t) => t.name)
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: every CNSA suite and every kernel theorem is a tool of its own name, never shadowing a toolbox's tool. */
-test("every CNSA suite and every kernel theorem is a tool of its own name, never shadowing a toolbox's tool", () => {
-  assert.equal(names.length, CNSA_SUITES.length + THEOREMS.length)
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every CNSA suite, every published dataset and every kernel theorem is a tool of its own name, never shadowing a toolbox's tool. */
+test("every CNSA suite, every published dataset and every kernel theorem is a tool of its own name, never shadowing a toolbox's tool", () => {
+  assert.equal(names.length, CNSA_SUITES.length + DATASETS.length + THEOREMS.length)
   assert.equal(new Set(names).size, names.length)
+  assert.deepEqual(names.slice(CNSA_SUITES.length, CNSA_SUITES.length + DATASETS.length), DATASETS.map((d) => d.name))
   assert.deepEqual(names.slice(0, CNSA_SUITES.length), CNSA_SUITES.map((s) => s.suite))
   assert.deepEqual(names.filter((n) => taken.has(n)), [])
   const moved = THEOREMS.filter((t) => taken.has(t.key))
@@ -60,7 +62,7 @@ test("a theorem called by its name answers the kernel's statement, sealed under 
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a CNSA suite called by its name holds, its leaf in the batch's Merkle log, the batch signed, and names the next suite. */
 test("a CNSA suite called by its name holds, its leaf in the batch's Merkle log, the batch signed, and names the next suite", () => {
-  const r = rpc('tools/call', { name: 'ML-DSA-sigVer-FIPS204', arguments: {} }) as { result?: { structuredContent: { kind: string; holds: boolean; cnsa: boolean; native: boolean | null; log: { included: boolean }; signature: { verified: boolean }; next: { tool: string } } } }
+  const r = rpc('tools/call', { name: 'ML-DSA-sigVer-FIPS204', arguments: { answers: [] } }) as { result?: { structuredContent: { kind: string; holds: boolean; cnsa: boolean; native: boolean | null; log: { included: boolean }; signature: { verified: boolean }; next: { tool: string } } } }
   const s = r.result!.structuredContent
   assert.deepEqual([s.kind, s.holds, s.cnsa, s.native, s.log.included, s.signature.verified, s.next.tool], ['suite', true, true, true, true, true, 'SLH-DSA-FIPS205'])
 })

@@ -8,6 +8,8 @@ import { fromHex } from '../e/1/9/1/6/4/9/c/index.ts'
 import { kemRound, dsaRound, pqc, nativeScheme, ML_KEM_1024, ML_DSA_87, type PreHash } from '../4/3/a/3/9/a/e/6/index.ts'
 import { lmsPublicKey, lmsVerify, LMOTS_TYPES, LMS_TYPES } from '../f/d/5/7/1/c/e/1/index.ts'
 import { uuid, canonicalText, seal } from '../2/7/1/a/7/6/4/9/index.ts'
+import PINS from '../../../../../vectors/nist/acvp.json' with { type: 'json' }
+import RECEIPTS from '../../../../../lean/vectors/receipts.json' with { type: 'json' }
 
 type Standard = Readonly<Record<string, string | number>>
 /** The suites by name, each with its standard and whether CNSA 2.0 names it, known without computing one: the tools they are. */
@@ -40,17 +42,26 @@ const runtimeHas = (type: string): boolean => { const c = nodeCrypto(); if (!c) 
 
 const VECTORS = '../../../../../vectors/nist/'
 const at = (file: string) => decodeURIComponent(new URL(file, import.meta.url).pathname)
-/** An ACVP file of vectors/nist: false when its bytes or SHA-256 differ from those acvp.json pinned at download, null where none is read. */
+type Pin = { source: string; bytes: number; sha256: string; file: string }
+const PIN = (PINS as { files: Record<string, Pin> }).files
+/** Where an ACVP file's bytes come from: the checkout's vectors/nist, or the answers a client fetched from the source acvp.json pins. */
+export type AcvpSource = (name: string) => Uint8Array | null
+const localSource: AcvpSource = (name) => {
+  const fs = builtin<typeof import('node:fs')>('node:fs'), pin = PIN[name]
+  if (!fs || !pin) return null
+  try { return new Uint8Array(fs.readFileSync(at(`${VECTORS}${pin.file}`))) } catch { return null }
+}
+const localHas = (name: string) => { const fs = builtin<typeof import('node:fs')>('node:fs'), pin = PIN[name]; return !!fs && !!pin && fs.existsSync(at(`${VECTORS}${pin.file}`)) }
+/** The source compute reads: the checkout's, unless a suite is judged from fetched answers (judgedFrom), which sets it around one synchronous run. */
+let SOURCE: AcvpSource = localSource
+/** Whether bytes are those acvp.json pinned at download: their length and their SHA-256. */
+const pinned = (name: string, raw: Uint8Array) => { const pin = PIN[name]; return !!pin && raw.length === pin.bytes && hex(sha256(raw)) === pin.sha256 }
+/** An ACVP file: false when its bytes or SHA-256 differ from those acvp.json pinned, null where none is read. */
 const acvpFile = <G>(name: string): { testGroups: G[] } | false | null => {
-  const fs = builtin<typeof import('node:fs')>('node:fs')
-  if (!fs) return null
-  try {
-    const index = JSON.parse(fs.readFileSync(at(`${VECTORS}acvp.json`), 'utf8')) as { files: Record<string, { bytes: number; sha256: string; file: string }> }
-    const pin = index.files[name]
-    if (!pin) return null
-    const raw = new Uint8Array(fs.readFileSync(at(`${VECTORS}${pin.file}`)))
-    return raw.length === pin.bytes && hex(sha256(raw)) === pin.sha256 ? JSON.parse(new TextDecoder().decode(raw)) as { testGroups: G[] } : false
-  } catch { return null }
+  const raw = SOURCE(name)
+  if (!raw || !PIN[name]) return null
+  if (!pinned(name, raw)) return false
+  try { return JSON.parse(new TextDecoder().decode(raw)) as { testGroups: G[] } } catch { return null }
 }
 /** Every case of an ACVP file judged: undefined is outside the CNSA 2.0 profile, null is owed to a lane of its own, a boolean is the verdict. */
 const tally = <G extends { tests: readonly T[] }, T>(name: string, judge: (g: G, t: T) => boolean | null | undefined): Acvp => {
@@ -76,6 +87,7 @@ const acvpHolds = (a: Acvp) => a === null || (a.pinned && a.ran > 0 && a.passed 
 type ShaCase = { msg?: string; len: number; md?: string; resultsArray?: { md: string }[] }
 type ShaGroup = { testType: 'AFT' | 'MCT' | 'LDT'; mctVersion?: 'standard' | 'alternate'; tests: ShaCase[] }
 type Hash = (m: Uint8Array, bits?: number) => Uint8Array
+const cat = (...parts: Uint8Array[]) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let off = 0; for (const p of parts) { out.set(p, off); off += p.length } return out }
 /** ACVP SHA-2 Monte Carlo: 100 outer rounds of 1000 chained hashes of A‖B‖C, the alternate version fitting each message to the seed's bit length. */
 const shaMonteCarlo = (fn: Hash, seed: Uint8Array, seedBits: number, alternate: boolean): string[] => {
   const out: string[] = []
@@ -83,10 +95,11 @@ const shaMonteCarlo = (fn: Hash, seed: Uint8Array, seedBits: number, alternate: 
   for (let j = 0; j < 100; j += 1) {
     let a = md, b = md, c = md
     for (let i = 0; i < 1000; i += 1) {
-      const joined = new Uint8Array(a.length + b.length + c.length); joined.set(a); joined.set(b, a.length); joined.set(c, a.length + b.length)
-      let message = joined, bits = joined.length * 8
-      if (alternate) { message = new Uint8Array(Math.ceil(seedBits / 8)); message.set(joined.subarray(0, message.length)); bits = seedBits }
-      const next = fn(message, bits); a = b; b = c; c = next
+      const joined = cat(a, b, c)
+      let next: Uint8Array
+      if (alternate) { const msg = new Uint8Array(Math.ceil(seedBits / 8)); msg.set(joined.subarray(0, msg.length)); next = fn(msg, seedBits) }
+      else next = fn(joined, joined.length * 8)
+      a = b; b = c; c = next
     }
     md = c; out.push(hex(md))
   }
@@ -107,30 +120,30 @@ const hashCase = (suite: string, fn: Hash, abc: string, empty: string, file: str
   return { ...specOf(suite), verified: checks.abc && checks.empty, checks, acvp: file ? shaAcvp(file, fn) : null, native: nativeHash(alg, fn) }
 }
 
-type GcmCase = { testPassed?: boolean; key: string; iv: string; pt?: string; aad: string; ct?: string; tag?: string }
+type GcmCase = Partial<Record<'pt' | 'ct' | 'tag', string>> & { testPassed?: boolean; key: string; iv: string; aad: string }
 type GcmGroup = { direction: 'encrypt' | 'decrypt'; keyLen: number; tagLen: number; tests: GcmCase[] }
 /** The 256-bit files of NIST's CAVP GCM archive (vectors/nist/gcmtestvectors.zip, pinned by acvp.json), the key size CNSA 2.0 names, which the ACVP
  *  file lacks: every encrypt case reproduced and every decrypt case answered, forged tags refused; null where no file is read. */
 const cavpGcm256 = (): Acvp => {
-  const fs = builtin<typeof import('node:fs')>('node:fs'), zlib = builtin<typeof import('node:zlib')>('node:zlib'), name = 'gcmtestvectors'
-  if (!fs || !zlib) return null
+  const zlib = builtin<typeof import('node:zlib')>('node:zlib'), name = 'gcmtestvectors'
+  if (!zlib) return null
   const unpinned = { file: name, pinned: false, total: 0, ran: 0, passed: 0, owed: 0 }
   try {
-    const index = JSON.parse(fs.readFileSync(at(`${VECTORS}acvp.json`), 'utf8')) as { files: Record<string, { bytes: number; sha256: string; file: string }> }
-    const pin = index.files[name]
-    if (!pin) return null
-    const zip = fs.readFileSync(at(`${VECTORS}${pin.file}`))
-    if (zip.length !== pin.bytes || hex(sha256(new Uint8Array(zip))) !== pin.sha256) return unpinned
+    const raw = SOURCE(name)
+    if (!raw || !PIN[name]) return null
+    if (!pinned(name, raw)) return unpinned
+    const zip = Buffer.from(raw.buffer, raw.byteOffset, raw.length)
+    const u16 = (o: number) => zip.readUInt16LE(o), u32 = (o: number) => zip.readUInt32LE(o)
     const eocd = zip.lastIndexOf(new Uint8Array([0x50, 0x4b, 0x05, 0x06]))
-    let total = 0, passed = 0, p = zip.readUInt32LE(eocd + 16)
-    for (let i = 0, count = zip.readUInt16LE(eocd + 10); i < count; i += 1) {
-      const method = zip.readUInt16LE(p + 10), crc = zip.readUInt32LE(p + 16), packed = zip.readUInt32LE(p + 20)
-      const nameLength = zip.readUInt16LE(p + 28), extra = zip.readUInt16LE(p + 30), comment = zip.readUInt16LE(p + 32), local = zip.readUInt32LE(p + 42)
-      const entry = zip.toString('latin1', p + 46, p + 46 + nameLength)
-      p += 46 + nameLength + extra + comment
+    let total = 0, passed = 0, p = u32(eocd + 16)
+    for (let i = 0, count = u16(eocd + 10); i < count; i += 1) {
+      const method = u16(p + 10), crc = u32(p + 16), packed = u32(p + 20)
+      const nLen = u16(p + 28), xLen = u16(p + 30), cLen = u16(p + 32), lOff = u32(p + 42)
+      const entry = zip.toString('latin1', p + 46, p + 46 + nLen)
+      p += 46 + nLen + xLen + cLen
       if (!/256\.rsp$/.test(entry)) continue
-      const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28), raw = zip.subarray(start, start + packed)
-      const data = method === 0 ? raw : zlib.inflateRawSync(raw)
+      const off = lOff + 30 + u16(lOff + 26) + u16(lOff + 28), slice = zip.subarray(off, off + packed)
+      const data = method === 0 ? slice : zlib.inflateRawSync(slice)
       if (zlib.crc32(data) !== crc) return unpinned
       let tagBits = 0
       for (const block of data.toString('latin1').split(/\r?\n\r?\n/)) {
@@ -138,7 +151,7 @@ const cavpGcm256 = (): Acvp => {
         if (taglen) tagBits = Number(taglen[1])
         if (!/^Count = /m.test(block)) continue
         const v: Record<string, string> = {}
-        for (const m of block.matchAll(/^(\w+) = ?(.*)$/gm)) v[m[1]!] = m[2]!.trim()
+        for (const [, k, val] of block.matchAll(/^(\w+) = ?(.*)$/gm)) v[k!] = val!.trim()
         total += 1
         try {
           if (entry.startsWith('gcmEncrypt')) { const out = aesGcmEncrypt(unhex(v['Key']!), unhex(v['IV']!), unhex(v['PT']!), unhex(v['AAD']!), tagBits / 8); if (hex(out.ciphertext) === v['CT'] && hex(out.tag) === v['Tag']) passed += 1 }
@@ -176,8 +189,7 @@ const gcmCase = (): Case => {
   return { ...specOf('ACVP-AES-GCM'), verified: kat && round && rejects, checks: { kat, round, rejects }, acvp, native }
 }
 
-const join = (a: Uint8Array, b: Uint8Array) => { const out = new Uint8Array(a.length + b.length); out.set(a); out.set(b, a.length); return out }
-type KemCase = { testPassed?: boolean; d?: string; z?: string; ek?: string; dk?: string; c?: string; k?: string; m?: string }
+type KemCase = Partial<Record<'d' | 'z' | 'ek' | 'dk' | 'c' | 'k' | 'm', string>> & { testPassed?: boolean }
 type KemGroup = { parameterSet: string; function?: string; tests: KemCase[] }
 /** The runtime's ML-KEM-1024 and qpu's from one seed: the same public key, each decapsulating the other's; null where the runtime lacks it. */
 const nativeKem = (): boolean | null => {
@@ -192,7 +204,7 @@ const kemCases = (): Case[] => {
   const r = kemRound({ algorithm: 'ML-KEM-1024' }) as unknown as { publicKey: string; agrees: boolean }, native = nativeKem()
   const keyGen = tally<KemGroup, KemCase>('ML-KEM-keyGen-FIPS203', (g, t) => {
     if (g.parameterSet !== 'ML-KEM-1024') return undefined
-    const pair = ML_KEM_1024.keygen(join(unhex(t.d!), unhex(t.z!)))
+    const pair = ML_KEM_1024.keygen(cat(unhex(t.d!), unhex(t.z!)))
     return hex(pair.publicKey) === t.ek!.toLowerCase() && hex(pair.secretKey) === t.dk!.toLowerCase()
   })
   const encapDecap = tally<KemGroup, KemCase>('ML-KEM-encapDecap-FIPS203', (g, t) => {
@@ -255,7 +267,7 @@ const slhCase = (): Case => {
   return { ...specOf('SLH-DSA-FIPS205'), verified: s.verified && s.refusesChanged, checks: { accepts: s.verified, refuses: s.refusesChanged }, acvp: null, native: null }
 }
 
-type LmsCase = { testPassed?: boolean; seed?: string; i?: string; publicKey?: string; message?: string; signature?: string }
+type LmsCase = Partial<Record<'seed' | 'i' | 'publicKey' | 'message' | 'signature', string>> & { testPassed?: boolean }
 type LmsGroup = { lmsMode: string; lmOtsMode: string; publicKey?: string; tests: LmsCase[] }
 const codeOf = (table: Readonly<Record<number, { name: string }>>, name: string): number => Number(Object.entries(table).find(([, t]) => t.name === name)?.[0] ?? -1)
 const hssCase = (): Case => {
@@ -304,13 +316,37 @@ const compute = () => {
   return { phase: 'programs' as const, via: 'cnsa' as const, standard: 'CNSA 2.0' as const, suites: rows.length, ignored, rows, owed, provenance, holds, says: holds ? proseFill(PROSE.quantumUuidProgramsCnsaIndex_s1, rows.length) : PROSE.quantumUuidProgramsCnsaIndex_s2 }
 }
 export const cnsaPrograms = () => cached ??= compute()
-/** One suite as its own door: its sealed case, whether its leaf is in the batch's Merkle log, the batch's signature, and the next suite to call. */
-export const cnsaSuite = (suite: string) => {
-  const all = cnsaPrograms(), index = all.rows.findIndex((row) => row.suite === suite)
+/** The ACVP and CAVP files each suite is judged by, by their names in acvp.json. */
+export const SUITE_FILES: Readonly<Record<string, readonly string[]>> = {
+  'SHA2-384': ['SHA2-384-1.0'], 'SHA2-512': ['SHA2-512-1.0'], 'ACVP-AES-GCM': ['ACVP-AES-GCM-1.0', 'gcmtestvectors'],
+  'ML-KEM-keyGen-FIPS203': ['ML-KEM-keyGen-FIPS203'], 'ML-KEM-encapDecap-FIPS203': ['ML-KEM-encapDecap-FIPS203'],
+  'ML-DSA-keyGen-FIPS204': ['ML-DSA-keyGen-FIPS204'], 'ML-DSA-sigGen-FIPS204': ['ML-DSA-sigGen-FIPS204'], 'ML-DSA-sigVer-FIPS204': ['ML-DSA-sigVer-FIPS204'],
+  'LMS-HSS-SP800-208': ['LMS-keyGen-1.0', 'LMS-sigGen-1.0', 'LMS-sigVer-1.0'],
+}
+type OnlineAnswer = { id?: string; status?: number; text?: string }
+/** Every suite computed with its ACVP side read from fetched answers alone: each answer of status 200, base64-decoded, for the files named. */
+const judgedFrom = (files: readonly string[], answers: readonly OnlineAnswer[]) => {
+  const was = SOURCE
+  SOURCE = (name) => { const a = files.includes(name) ? answers.find((x) => x.id === name && x.status === 200 && typeof x.text === 'string') : undefined; return a ? Uint8Array.from(atob(a.text!), (c) => c.charCodeAt(0)) : null }
+  try { return compute() } finally { SOURCE = was }
+}
+/** One suite as its own door: its sealed case, whether its leaf is in the batch's Merkle log, the batch's signature, and the next suite to call.
+ *  With online, or where the checkout holds no copy of a file it is judged by, it asks the client to fetch each file from the source acvp.json
+ *  pins (as base64), and is judged from those answers once each matches its pinned length and SHA-256: the repository need hold the pins alone. */
+export const cnsaSuite = (suite: string, args: { online?: unknown; answers?: unknown } = {}) => {
+  const files = SUITE_FILES[suite] ?? [], answers = Array.isArray(args.answers) ? (args.answers as OnlineAnswer[]) : null
+  const wanted = answers ? [] : files.filter((f) => PIN[f] !== undefined && (args.online === true || !localHas(f)))
+  if (wanted.length > 0) return { phase: 'requests' as const, requestList: wanted.map((f) => ({ id: f, method: 'GET', url: PIN[f]!.source, accept: '*/*', as: 'base64' as const, timeoutMs: 180_000 })) } as never
+  const all = answers ? judgedFrom(files, answers) : cnsaPrograms(), index = all.rows.findIndex((row) => row.suite === suite)
   if (index < 0) throw new RangeError(suite)
   const leaves = all.rows.map((row) => utf8(row.address)), row = all.rows[index]!
+  const online = answers ? files.map((f) => { const a = answers.find((x) => x.id === f); return { file: f, source: PIN[f]?.source ?? null, status: a?.status ?? null, bytes: PIN[f]?.bytes ?? null, sha256: PIN[f]?.sha256 ?? null } }) : null
+  // the kernel witnesses of the vectors: every receipt Lean wrote for a file this suite is judged by, its seal checked, and the files with none
+  const named = (v: string) => v.replace(/^.*\//, '').replace(/\.json$/, '')
+  const kernel = (RECEIPTS as readonly { file: string; product: string; vectors: string; cases: readonly string[]; ok: boolean; receipt: string }[]).filter((r) => files.includes(named(r.vectors))).map((r) => ({ vectors: named(r.vectors), file: r.file, product: r.product, cases: r.cases.length, ok: r.ok, receipt: r.receipt, sealed: seal(r.receipt).valid }))
+  const witnesses = { kernel, cases: kernel.reduce((n, w) => n + w.cases, 0), holds: kernel.length > 0 && kernel.every((w) => w.ok && w.sealed), unwitnessed: files.filter((f) => !kernel.some((w) => w.vectors === f)) }
   return {
-    phase: 'term' as const, kind: 'suite' as const, term: suite, ...row,
+    phase: 'term' as const, kind: 'suite' as const, term: suite, ...row, online, witnesses,
     log: { rfc: 6962, root: all.provenance.log.root, index, included: merkleVerify(leaves[index]!, merkleProof(leaves, index), merkleRoot(leaves)) },
     signature: all.provenance.signature, owed: all.owed.filter((o) => o.suite === suite),
     next: { tool: all.rows[(index + 1) % all.rows.length]!.suite, arguments: {} },

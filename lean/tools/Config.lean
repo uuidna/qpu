@@ -42,7 +42,7 @@ def wranglerText : String :=
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
        , ("dev", obj [("enable_containers", false)])
-       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", (2 : Nat))]])
+       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", (3750 : Nat))]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
        , ("observability", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩)]) ]).pretty ++ "\n"
 

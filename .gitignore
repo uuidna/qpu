@@ -114,3 +114,7 @@ worker-configuration.d.ts
 
 # Local delivery bundle (tarball + unpacked copy), not source
 QPU-Google-QAI/
+
+/lean/vectors/*.lean
+/vectors/nist/*
+!/vectors/nist/acvp.json

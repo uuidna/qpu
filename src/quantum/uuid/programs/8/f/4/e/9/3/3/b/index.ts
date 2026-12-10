@@ -238,13 +238,14 @@ const extend = defineTool('extension', {
     const host = typeof args.host === 'string' ? args.host : QPU_MCP
     const direction = String(args.direction ?? 'both')
     if (isObj(args.call)) {
-      const c = args.call as { tool?: string; arguments?: Record<string, unknown> }
+      const c = args.call as { tool?: string; arguments?: Record<string, unknown>; timeoutMs?: number }
       if (!c.tool) throw new Error(PROSE.quantumProcessingToolboxesExtension_s38)
       const access = askPayloadRbac(mcpHostList(), host, 'tools/call', typeof args.role === 'string' ? args.role : undefined)
       if (!access.access) return { phase: 'refused' as const, host: urlHost(host), door: `${urlHost(host)}:${c.tool}`, rbac: access, says: proseFill(PROSE.quantumProcessingToolboxesExtension_says39, access.role, access.action) }
-      const request = { method: 'POST' as const, url: host, accept: PROSE.quantumProcessingToolboxesExtension_accept24, body: rpcBody('tools/call', { name: c.tool, arguments: c.arguments ?? {} }) }
-      if (typeof args.answer !== 'string') return { phase: 'request' as const, host: urlHost(host), door: `${urlHost(host)}:${c.tool}`, request, rbac: access, note: PROSE.quantumProcessingToolboxesExtension_note40 }
-      const read = getAnswer(args.answer)
+      const request = { method: 'POST' as const, url: host, accept: PROSE.quantumProcessingToolboxesExtension_accept24, body: rpcBody('tools/call', { name: c.tool, arguments: c.arguments ?? {} }), ...(typeof c.timeoutMs === 'number' && c.timeoutMs > 0 ? { timeoutMs: Math.min(c.timeoutMs, 300000) } : {}) }
+      const answered = typeof args.answer === 'string' ? args.answer : Array.isArray(args.answers) && typeof (args.answers[0] as { text?: unknown } | undefined)?.text === 'string' ? (args.answers[0] as { text: string }).text : null
+      if (answered === null) return { phase: 'request' as const, host: urlHost(host), door: `${urlHost(host)}:${c.tool}`, request, requestList: [{ id: `extend:${urlHost(host)}:${c.tool}`, ...request }], rbac: access, note: PROSE.quantumProcessingToolboxesExtension_note40 }
+      const read = getAnswer(answered)
       return { phase: 'served' as const, host: urlHost(host), door: `${urlHost(host)}:${c.tool}`, request, rbac: access, ok: read.ok, result: read.result, error: read.error }
     }
     const role = typeof args.role === 'string' ? args.role : undefined

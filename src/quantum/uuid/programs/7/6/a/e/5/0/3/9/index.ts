@@ -177,6 +177,7 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   const response = await handler(plain ? new Request(request, { headers }) : request, env, { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as Parameters<typeof handler>[2])
   if (!plain || !(response.headers.get('content-type') ?? '').includes('text/event-stream')) return response
   const messages = (await response.text()).split('\n').filter((line) => line.startsWith('data: ')).map((line) => line.slice(6))
-  const answered = new Headers(response.headers); answered.set('content-type', 'application/json'); answered.delete('content-length')
+  // the stream's no-transform is dropped with the stream: one JSON document is what Cloudflare compresses, and no-transform forbids it
+  const answered = new Headers(response.headers); answered.set('content-type', 'application/json'); answered.set('cache-control', 'no-cache'); answered.delete('content-length')
   return new Response(messages.length === 1 ? messages[0] : `[${messages.join(',')}]`, { status: response.status, headers: answered })
 }

@@ -1,0 +1,445 @@
+{
+ "product": "ACVP-AES-GCM-1.0",
+ "vectors": "vectors/nist/ACVP-AES-GCM-1.0.json",
+ "port": "lean/vectors/port/AesGcm.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/AesGcm.lean",
+   "product": "ACVP-AES-GCM-1.0",
+   "vectors": "vectors/nist/ACVP-AES-GCM-1.0.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3",
+    "v_tc4",
+    "v_tc5",
+    "v_tc6",
+    "v_tc7",
+    "v_tc8",
+    "v_tc9",
+    "v_tc10",
+    "v_tc11",
+    "v_tc12",
+    "v_tc13",
+    "v_tc14",
+    "v_tc15",
+    "v_tc16",
+    "v_tc17",
+    "v_tc18",
+    "v_tc19",
+    "v_tc20",
+    "v_tc21",
+    "v_tc22",
+    "v_tc23",
+    "v_tc24",
+    "v_tc25",
+    "v_tc26",
+    "v_tc27",
+    "v_tc28",
+    "v_tc29",
+    "v_tc30",
+    "v_tc31",
+    "v_tc32",
+    "v_tc33",
+    "v_tc34",
+    "v_tc35",
+    "v_tc36",
+    "v_tc37",
+    "v_tc38",
+    "v_tc39",
+    "v_tc40",
+    "v_tc41",
+    "v_tc42",
+    "v_tc43",
+    "v_tc44",
+    "v_tc45",
+    "v_tc46",
+    "v_tc47",
+    "v_tc48",
+    "v_tc49",
+    "v_tc50",
+    "v_tc51",
+    "v_tc52",
+    "v_tc53",
+    "v_tc54",
+    "v_tc55",
+    "v_tc56",
+    "v_tc57",
+    "v_tc58",
+    "v_tc59",
+    "v_tc60"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "ACVP-AES-GCM/-/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "ACVP-AES-GCM/-/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "ACVP-AES-GCM/-/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc4",
+     "key": "ACVP-AES-GCM/-/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "ACVP-AES-GCM/-/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc6",
+     "key": "ACVP-AES-GCM/-/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc7",
+     "key": "ACVP-AES-GCM/-/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc8",
+     "key": "ACVP-AES-GCM/-/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc9",
+     "key": "ACVP-AES-GCM/-/9",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc10",
+     "key": "ACVP-AES-GCM/-/10",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc11",
+     "key": "ACVP-AES-GCM/-/11",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc12",
+     "key": "ACVP-AES-GCM/-/12",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc13",
+     "key": "ACVP-AES-GCM/-/13",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc14",
+     "key": "ACVP-AES-GCM/-/14",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc15",
+     "key": "ACVP-AES-GCM/-/15",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc16",
+     "key": "ACVP-AES-GCM/-/16",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc17",
+     "key": "ACVP-AES-GCM/-/17",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc18",
+     "key": "ACVP-AES-GCM/-/18",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc19",
+     "key": "ACVP-AES-GCM/-/19",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc20",
+     "key": "ACVP-AES-GCM/-/20",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc21",
+     "key": "ACVP-AES-GCM/-/21",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc22",
+     "key": "ACVP-AES-GCM/-/22",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc23",
+     "key": "ACVP-AES-GCM/-/23",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc24",
+     "key": "ACVP-AES-GCM/-/24",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc25",
+     "key": "ACVP-AES-GCM/-/25",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc26",
+     "key": "ACVP-AES-GCM/-/26",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc27",
+     "key": "ACVP-AES-GCM/-/27",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc28",
+     "key": "ACVP-AES-GCM/-/28",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc29",
+     "key": "ACVP-AES-GCM/-/29",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc30",
+     "key": "ACVP-AES-GCM/-/30",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc31",
+     "key": "ACVP-AES-GCM/-/31",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc32",
+     "key": "ACVP-AES-GCM/-/32",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc33",
+     "key": "ACVP-AES-GCM/-/33",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc34",
+     "key": "ACVP-AES-GCM/-/34",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc35",
+     "key": "ACVP-AES-GCM/-/35",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc36",
+     "key": "ACVP-AES-GCM/-/36",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc37",
+     "key": "ACVP-AES-GCM/-/37",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc38",
+     "key": "ACVP-AES-GCM/-/38",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc39",
+     "key": "ACVP-AES-GCM/-/39",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc40",
+     "key": "ACVP-AES-GCM/-/40",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc41",
+     "key": "ACVP-AES-GCM/-/41",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc42",
+     "key": "ACVP-AES-GCM/-/42",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc43",
+     "key": "ACVP-AES-GCM/-/43",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc44",
+     "key": "ACVP-AES-GCM/-/44",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc45",
+     "key": "ACVP-AES-GCM/-/45",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc46",
+     "key": "ACVP-AES-GCM/-/46",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc47",
+     "key": "ACVP-AES-GCM/-/47",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc48",
+     "key": "ACVP-AES-GCM/-/48",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc49",
+     "key": "ACVP-AES-GCM/-/49",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc50",
+     "key": "ACVP-AES-GCM/-/50",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc51",
+     "key": "ACVP-AES-GCM/-/51",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc52",
+     "key": "ACVP-AES-GCM/-/52",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc53",
+     "key": "ACVP-AES-GCM/-/53",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc54",
+     "key": "ACVP-AES-GCM/-/54",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc55",
+     "key": "ACVP-AES-GCM/-/55",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc56",
+     "key": "ACVP-AES-GCM/-/56",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc57",
+     "key": "ACVP-AES-GCM/-/57",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc58",
+     "key": "ACVP-AES-GCM/-/58",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc59",
+     "key": "ACVP-AES-GCM/-/59",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc60",
+     "key": "ACVP-AES-GCM/-/60",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "e05a084f-a7c0-79b0-b635-1b48dd524dd9",
+   "ms": 12592,
+   "wall": 14682,
+   "chars": 36416
+  }
+ ]
+}

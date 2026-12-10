@@ -1,0 +1,115 @@
+{
+ "product": "LMS-sigVer-1.0",
+ "vectors": "vectors/nist/LMS-sigVer-1.0.json",
+ "port": "lean/vectors/port/Lms.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/LmsSigVer0.lean",
+   "product": "LMS-sigVer-1.0",
+   "vectors": "vectors/nist/LMS-sigVer-1.0.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "LMS/sigVer/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "LMS/sigVer/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "LMS/sigVer/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "f3fe6e1d-ce7e-8a2f-b075-ad48ce15b03f",
+   "ms": 46494,
+   "wall": 47841,
+   "chars": 55999
+  },
+  {
+   "file": "lean/vectors/LmsSigVer1.lean",
+   "product": "LMS-sigVer-1.0",
+   "vectors": "vectors/nist/LMS-sigVer-1.0.json",
+   "cases": [
+    "v_tc4",
+    "v_tc5",
+    "v_tc6",
+    "v_tc7"
+   ],
+   "variants": [
+    {
+     "case": "v_tc4",
+     "key": "LMS/sigVer/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "LMS/sigVer/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc6",
+     "key": "LMS/sigVer/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc7",
+     "key": "LMS/sigVer/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "f3fe6e1d-ce7e-8a2f-b075-ad48ce15b03f",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "538fbb26-73fa-8725-984b-8c9e63055fe9",
+   "ms": 72042,
+   "wall": 72325,
+   "chars": 53081
+  },
+  {
+   "file": "lean/vectors/LmsSigVer2.lean",
+   "product": "LMS-sigVer-1.0",
+   "vectors": "vectors/nist/LMS-sigVer-1.0.json",
+   "cases": [
+    "v_tc8"
+   ],
+   "variants": [
+    {
+     "case": "v_tc8",
+     "key": "LMS/sigVer/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "538fbb26-73fa-8725-984b-8c9e63055fe9",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "68c28d16-dd82-6967-b58c-6ed9755d90f6",
+   "ms": 26694,
+   "wall": 26953,
+   "chars": 30335
+  }
+ ]
+}
