@@ -247,6 +247,82 @@ const fromQasm = (text: string): { operations: OperationJson[]; measure?: Measur
   }
   return { operations, phase, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
 }
+// Kickmix circuit text (.kmx) as kickmix's own documents state it (quantumlib/Qualtran, docs/kickmix/kickmix_format.md and kickmix_instructions.md,
+// read on 2026-12-08): a line is blank or one instruction, a comment runs from # to the line's end, and an instruction is an upper-case name, its
+// targets, an optional condition `if b<n>` and, for REGISTER and INFO_TAG, quoted text. Each name takes the targets its heading states: its
+// qubits, then a bit, then an exponent in decimal, checked as text and never read as a float. Two refusals are the ones kickmix's own reader
+// adds (kickmix/src/kickmix/circuit, read the same day): an instruction naming one qubit twice and a register name given twice; a refusal says
+// why in that reader's word where it has one. The counts by name add up to the instructions read (KickmixBridge.counts_sum). No state is
+// built and no cost is stated: the format document says no instruction creates a superposition, and its circuits name thousands of qubits.
+const KICKMIX: Readonly<Record<string, { qubits?: number; bit?: true; exponent?: true; condition?: 'must' | 'never' }>> = {
+  X: { qubits: 1 }, CX: { qubits: 2 }, CCX: { qubits: 3 }, Z: { qubits: 1 }, CZ: { qubits: 2 }, CCZ: { qubits: 3 }, Z_POW: { qubits: 1, exponent: true }, NEG: {},
+  SWAP: { qubits: 2 }, CSWAP: { qubits: 3 }, R: { qubits: 1 }, HMR: { qubits: 1, bit: true }, BIT_INVERT: { bit: true }, BIT_STORE0: { bit: true }, BIT_STORE1: { bit: true },
+  PUSH_CONDITION: { condition: 'must' }, POP_CONDITION: { condition: 'never' }, REGISTER: { condition: 'never' }, APPEND_TO_REGISTER: { condition: 'never' }, DEBUG_PRINT: {}, INFO_TAG: { condition: 'never' },
+}
+const KICKMIX_ESCAPES: Readonly<Record<string, string>> = { B: '\\', Q: '"', P: '#', n: '\n', r: '\r' }
+const fromKickmix = (text: string) => {
+  const counts = new Map<string, number>(), qubits = new Set<number>(), bits = new Set<number>(), registers = new Map<number, { name: string | null; qubits: number; bits: number }>()
+  const lines = text === '' ? [] : text.replace(/(\r\n|\r|\n)$/, '').split(/\r\n|\r|\n/)
+  let conditioned = 0
+  lines.forEach((raw, at) => {
+    const refuse = (why: string): never => { throw new ParamError(`kickmix line ${at + 1} is refused (${why}): ${raw}`) }
+    const hash = raw.indexOf('#'), body = hash < 0 ? raw : raw.slice(0, hash)
+    if (/[^\x00-\x7f]/.test(body)) refuse('not_ascii')
+    const quote = body.indexOf('"'), close = quote < 0 ? -1 : body.indexOf('"', quote + 1)
+    if (quote >= 0 && close < 0) refuse('expected_quoted_string')
+    const quoted = quote < 0 ? undefined : body.slice(quote + 1, close)
+    if (quoted !== undefined && /\\(?![BQPnr])/.test(quoted)) refuse('unknown_escape')
+    // the words are read with the quoted text taken out, so a condition written after it is still seen as one
+    const [name, ...words] = (quote < 0 ? body : `${body.slice(0, quote)} ${body.slice(close + 1)}`).split(/[ \t]+/).filter(Boolean)
+    if (name === undefined) return quoted === undefined ? undefined : refuse('unknown_operation')
+    const spec = Object.hasOwn(KICKMIX, name) ? KICKMIX[name]! : refuse('unknown_operation')
+    const id = (word: string | undefined, kinds: string, why: string): number => {
+      const digits = word !== undefined && kinds.includes(word[0] ?? ' ') && /^\d+$/.test(word.slice(1)) ? Number(word.slice(1)) : refuse(why)
+      return Number.isSafeInteger(digits) ? digits : refuse('number_too_large')
+    }
+    const named = (word: string | undefined, kinds: string, why: string) => { const n = id(word, kinds, why); (word![0] === 'q' ? qubits : bits).add(n); return n }
+    const register = (word: string | undefined) => { const n = id(word, 'r', 'expected_a_register_id'); if (!registers.has(n)) registers.set(n, { name: null, qubits: 0, bits: 0 }); return registers.get(n)! }
+    const conditional = words.at(-2) === 'if'
+    if (conditional) named(words.at(-1), 'b', 'expected_a_bit_id')
+    const targets = conditional ? words.slice(0, -2) : words
+    if (!conditional && spec.condition === 'must') refuse('missing_condition')
+    if (conditional && spec.condition === 'never') refuse('unexpected_condition')
+    if (quoted !== undefined && name !== 'REGISTER' && name !== 'INFO_TAG') refuse('unexpected_term')
+    let taken = 0
+    if (name === 'REGISTER') {
+      const declared = register(targets[taken++])
+      if (quoted) {
+        const given = quoted.replace(/\\([BQPnr])/g, (_, c: string) => KICKMIX_ESCAPES[c]!)
+        if ([...registers.values()].some((other) => other !== declared && other.name === given)) refuse('duplicate_register_name')
+        declared.name = given
+      }
+    } else if (name === 'APPEND_TO_REGISTER') {
+      const member = targets[taken++]
+      named(member, 'qb', 'expected_a_bit_or_qubit_id')
+      const to = register(targets[taken++])
+      if (member![0] === 'q') to.qubits++; else to.bits++
+    } else if (name === 'DEBUG_PRINT') {
+      for (; taken < targets.length; taken++) if (targets[taken]![0] === 'r') id(targets[taken], 'r', 'expected_a_bit_or_qubit_or_reg_id'); else named(targets[taken], 'qb', 'expected_a_bit_or_qubit_or_reg_id')
+    } else if (name === 'INFO_TAG') {
+      if (quoted === undefined) refuse('expected_quoted_string')
+    } else {
+      const acted = Array.from({ length: spec.qubits ?? 0 }, () => named(targets[taken++], 'q', 'expected_a_qubit_id'))
+      if (new Set(acted).size < acted.length) refuse('qubit_collision')
+      if (spec.bit) named(targets[taken++], 'b', 'expected_a_bit_id')
+      if (spec.exponent && !/^[-+]?\d+\.\d+$/.test(targets[taken++] ?? '')) refuse('expected_an_exponent')
+    }
+    if (taken < targets.length) refuse('unexpected_term')
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+    if (conditional) conditioned++
+  })
+  const largest = (ids: Iterable<number>) => { let most: number | null = null; for (const n of ids) if (most === null || n > most) most = n; return most }
+  return {
+    format: 'kickmix' as const, lines: lines.length, instructions: [...counts.values()].reduce((a, b) => a + b, 0),
+    counts: Object.fromEntries(Object.keys(KICKMIX).filter((name) => counts.has(name)).map((name) => [name, counts.get(name)!])), conditioned,
+    qubits: qubits.size, bits: bits.size, largestQubit: largest(qubits), largestBit: largest(bits), largestRegister: largest(registers.keys()),
+    registers: [...registers].sort(([a], [b]) => a - b).map(([n, r]) => ({ id: n, ...r })),
+  }
+}
 const fromCirq = (given: unknown): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
   const c = (typeof given === 'string' ? JSON.parse(given) : given) as CirqJson
   const qubit = (q: CirqJson): QubitJson => q.cirq_type === 'GridQubit' ? { kind: 'grid', row: Number(q.row), col: Number(q.col) } : q.cirq_type === 'NamedQubit' ? { kind: 'named', name: String(q.name) } : { kind: 'line', x: Number(q.x) }
@@ -1498,6 +1574,7 @@ const OWN: Tool[] = [
         stim: { type: 'string', description: PROSE.quantumProcessingMcp_stimText },
         qsim: { type: 'string', description: PROSE.quantumProcessingMcp_qsimText },
         qasm: { type: 'string', description: PROSE.quantumProcessingMcp_qasmText },
+        kickmix: { type: 'string', description: PROSE.quantumProcessingMcp_kickmixText },
         insert: INSERT_SCHEMA,
         device: { enum: Object.keys(DEVICES), description: PROSE.quantumProcessingMcp_description100 },
         measure: MEASURE_SCHEMA,
@@ -1511,6 +1588,7 @@ const OWN: Tool[] = [
     },
     run: (args) => {
       if (isObj(args.engine)) return engineCall(args.engine as Record<string, unknown>)
+      if (typeof args.kickmix === 'string') return fromKickmix(args.kickmix)
       const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
       if (!cirq && !stim && !Array.isArray(args.operations)) return unlimited() as never
       const operations = cirq?.operations ?? stim?.operations ?? (args.operations as OperationJson[])
