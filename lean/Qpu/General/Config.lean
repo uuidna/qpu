@@ -231,6 +231,23 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality", "useCase"]
 
+-- The ACVP cases a second product tests ("products testing products via product variants"): an algorithm, the field and value
+-- that pick its cases (the file's mode or a test-group field), and the mode whose port function checks each such case's own output,
+-- as the native ports state them (sigGen by sigVer, encapsulation by decapsulation, encrypt by decrypt). A case not picked here is
+-- checked against the ACVP reference output alone.
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def acvpTestedBy : List (String × String × String × String) :=
+  [ ("ML-DSA", "mode", "sigGen", "sigVer"), ("SLH-DSA", "mode", "sigGen", "sigVer"), ("EDDSA", "mode", "sigGen", "sigVer")
+  , ("ML-KEM", "function", "encapsulation", "decapsulation"), ("ACVP-AES-GCM", "direction", "encrypt", "decrypt") ]
+
 -- The two Lean prover duality poles carried as product variants on every theorem product: primal (constructive proof acceptance) and dual (contrapositive refutation rejection).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.

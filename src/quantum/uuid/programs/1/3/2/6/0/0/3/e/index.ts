@@ -10,8 +10,8 @@ import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.t
 export const PIPELINE = ['commit', 'push', 'ship'] as const
 export type Stage = (typeof PIPELINE)[number]
 
-/** A stage's context: its address is the receipt of { stage, head, branch, prev }, a UUID of the register, and prev is the context before it. */
-export const stageContext = (stage: Stage, head: string, branch: string, prev: string | null = null) => {
+/** A stage's context, of a hook's stage or of any exit of the runner: its address is the receipt of { stage, head, branch, prev }, a UUID of the register, and prev is the context before it. */
+export const stageContext = (stage: string, head: string, branch: string, prev: string | null = null) => {
   const r = receiptOf('pipeline', { stage, head, branch, prev }), c = quantumCapacity()
   return { stage, head, branch, prev, address: r.address, handle: r.handle, sealed: r.sealed, register: { free: c.register.free, full: c.full } }
 }

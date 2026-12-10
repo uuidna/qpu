@@ -51,6 +51,5 @@ jobs:
         if: steps.pr.outputs.number != '' && steps.green.outputs.pending == '0'
         run: |
           gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch --match-head-commit "$HEAD_SHA"
-          for workflow in ci deploy; do
-            gh workflow run "$workflow.yml" --ref main
-          done
+          gh workflow run ci.yml --ref main
+          gh workflow run deploy.yml --ref main -f pull_request="${{ steps.pr.outputs.number }}" -f head="$HEAD_SHA"
