@@ -632,6 +632,18 @@ const getWatchPage = (w: Watch, date: string): string => ['---', 'title: Reposit
   proseFill(PROSE.quantumProcessingToolboxesRepository_s105, w.npm.latest ?? 'not reached', w.npm.published ? ` (published ${w.npm.published})` : '', w.npm.behind === null ? '' : w.npm.behind ? `, behind the tree's ${w.version}` : ', the tree\'s version', w.workflows.remote ? w.workflows.remote.join(', ') : 'not reached', w.workflows.onlyRemote.length ? ` (only there: ${w.workflows.onlyRemote.join(', ')})` : '', w.workflows.onlyLocal.length ? ` (only here: ${w.workflows.onlyLocal.join(', ')})` : '', w.runs.latest.length ? w.runs.latest.map((x) => `${x.name} ${x.conclusion ?? 'running'}`).join(', ') : 'not reached'), '',
   '## Leads', '', ...(w.leads.length ? w.leads.map((l) => `- \`${l.id}\`: ${l.statement} — ${l.reason}`) : [PROSE.quantumProcessingToolboxesRepository_s106]), '', ...(w.refusals.length ? ['## Refused', '', ...w.refusals.map((r) => `- ${r}`), ''] : [])].join('\n')
 
+/** The hook asks getAccess before it clears a penalty: a clear named with a clearer's roles stands only when the rule abilities let that role clear
+ *  this penalty, by the same CanCanCan engine the waivers use (checkAccess over getAccess, textbook_abilities_merge, a cannot binds every role).
+ *  The abilities and roles come from the call, as the hook reads them from the RBAC the Payload layer holds; the pricing is never touched, only the
+ *  clear is gated: an unauthorised clear is priced as the penalty it leaves open, a clear with no roles is the legacy clearing, unchanged. */
+type ClearablePenalty = Parameters<typeof pricePenalty>[0] & { roles?: readonly ScopedRole[]; abilities?: readonly Ability[]; user?: { id?: string | null; tenants?: readonly string[] }; tenant?: string }
+const clearPenalty = (p: ClearablePenalty) => {
+  const gated = p.cleared === true && Array.isArray(p.roles)
+  const authorised = gated ? checkAccess((p.abilities ?? []) as readonly Ability[], p.roles ?? [], 'penalties', 'clear', { rule: p.rule, ...(p.tenant === undefined ? {} : { tenant: p.tenant }) }, p.user ?? {}) : null
+  const priced = pricePenalty(gated && authorised === false ? { ...p, cleared: false } : p)
+  return { ...priced, authorised, ...(gated ? { theorem: 'textbook_abilities_merge' as const } : {}) }
+}
+
 // the smoke after a deploy: every tenant host probed at every path once, its pages and its doors, so the requests are the hosts times the
 // probes (Config.deployed_probes_cover); the door plans and judges, the runner only fetches
 type SmokeProbe = { id: string; path: string; method: 'GET' | 'POST'; accept?: string; body?: unknown; holds?: (d: Record<string, any>) => boolean }
@@ -678,6 +690,7 @@ const repository = defineTool('repository', {
     if (isObj(args.plasma)) { const p = args.plasma as { texts?: Record<string, string>; answers?: { url?: string; status?: number; ok?: boolean }[] }; return { phase: 'plasma' as const, ...plasma(isObj(p.texts) ? p.texts : {}, p.answers) } }
     if (Array.isArray(args.penalties)) return { phase: 'penalties' as const, ...countPenalties(args.penalties as Parameters<typeof countPenalties>[0]), ...wayEvidence(args.e2e as E2eOutcomes | undefined), ...(isObj(args.literals) ? { literals: penaliseLiterals(args.literals as Record<string, string>) } : {}), ...(isObj(args.capacity) ? { capacity: getCapacity(args.capacity as CapacityInput) } : {}), ...(isObj(args.docs) ? { docs: listManualDocs((args.docs as { pages: { path: string; bytes: number }[] }).pages ?? [], (args.docs as { scripts?: Record<string, string> }).scripts ?? {}, (args.docs as { lean?: Record<string, string> }).lean ?? {}) } : {}) }
     if (isObj(args.violation)) { const v = args.violation as { kind: string; rule: string; evidence: string; theorem?: string }; return { phase: 'violation' as const, ...recordViolation(v.kind, v.rule, String(v.evidence), v.theorem ?? null) } }
+    if (isObj(args.penalty) && Array.isArray((args.penalty as { roles?: unknown }).roles)) return { phase: 'penalty' as const, ...clearPenalty(args.penalty as ClearablePenalty) }
     if (isObj(args.penalty)) return { phase: 'penalty' as const, ...pricePenalty(args.penalty as Parameters<typeof pricePenalty>[0]) }
     if (typeof args.workflow === 'string') { if (!WORKFLOWS.includes(args.workflow as WorkflowName)) throw new Error(`no workflow ${args.workflow}; the workflows are ${WORKFLOWS.join(', ')}`); return { workflow: getWorkflow(args.workflow as WorkflowName, { offline: args.offline === true }), ...(isObj(args.facts) ? { decision: decideWorkflow(args.workflow as WorkflowName, args.facts as WorkflowFacts) } : {}), ...(args.workflow === 'retire' && isObj(args.facts) ? { plans: ((args.facts as WorkflowFacts).workspaces ?? []).map((w) => planRetire(w, (args.facts as WorkflowFacts).branches ?? [])) } : args.workflow === 'catchup' && isObj(args.facts) ? { plans: ((args.facts as WorkflowFacts).catchup ?? []).map(planCatchup) } : {}), workflows: WORKFLOWS.length, rules: WORKFLOW_RULES.length, theorem: 'textbook_hook_workflows' } }
     if (isObj(args.release)) return gateNpmRelease(args.release as NpmPackageFacts)
@@ -749,6 +762,10 @@ export const REPOSITORY: Toolbox = {
       check('repository:waiver-by-abilities', byTenantAdmin.allowed && byTenantAdmin.rules.find((r) => r.rule === 'described')?.holds === true && !byMachine.allowed && byMachine.violated.includes('described'), PROSE.quantumProcessingToolboxesRepository_s132)
       check('repository:rename-is-no-new-export', rn.news.join() === 'fresh' && rn.unproven.join() === 'fresh' && only.added === only.removed && unheld.news.length === 3 && forged.unpaired.join() === 'src/quantum/x.ts:foo→readFoo', proseFill(PROSE.quantumProcessingToolboxesRepository_s133, rn.news.join()))
       check('repository:no-remote', createWatchRequests({ ...LOCAL, remote: null, conceptDoi: null, pkg: null }).length === 0 && getOwnerRepo('git@github.com:uuidna/qpu.git')?.repo === 'qpu', PROSE.quantumProcessingToolboxesRepository_s134)
+      const penaltyAbilities = [{ role: 'readability', can: ['read', 'clear'], subject: 'penalties', where: { rule: { equals: 'gts-style' } } }]
+      const clrPen = (role: string, rule: string) => clearPenalty({ rule, kind: 'dirty-code', cleared: true, by: 'u1', roles: [{ name: role }], abilities: penaltyAbilities })
+      const clearedPen = clrPen('readability', 'gts-style'), refusedRulePen = clrPen('readability', 'aip-design'), refusedRolePen = clrPen('author', 'gts-style')
+      check('repository:clear-by-abilities', clearedPen.authorised === true && clearedPen.kind === 'clearing' && refusedRulePen.authorised === false && refusedRulePen.kind === 'penalty' && refusedRolePen.authorised === false && refusedRolePen.kind === 'penalty', 'clear ' + clearedPen.kind + '/' + refusedRulePen.kind + '/' + refusedRolePen.kind)
       const w = getWatch(LOCAL, ANSWERS)
       const ids = w.leads.map((l) => l.id)
       check('repository:leads', ids.includes('branch-only-local-rebuild-phase-1') && ids.includes('branch-only-remote-clean') && ids.includes('tag-only-local-waves-complete') && ids.includes('tag-only-remote-v1-0-1') && ids.includes('tag-moved-v1-4-0') && ids.includes('release-without-tag-v0-9-0') && ids.includes('version-without-release-v1-4-0') && ids.includes('zenodo-without-release-1-1-1') && ids.includes('workspace-qpu-2') && ids.includes('npm-behind-1-0-1') && ids.includes('workflow-red-publish') && ids.includes('workflow-only-remote-publish-yml') && !ids.some((i) => i.startsWith('version-without-tag')), ids.join(', '))
