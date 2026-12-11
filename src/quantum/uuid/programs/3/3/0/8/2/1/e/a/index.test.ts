@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { NEXT_STEPS, planMachine } from './index.ts'
+import { NEXT_STEPS, planMachine, recordMachine } from './index.ts'
 
 const DIR = '.github/workflows'
 const workflows = Object.fromEntries(readdirSync(DIR).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(`${DIR}/${f}`, 'utf8')]))
@@ -139,4 +139,12 @@ test('every step a mode skips is run by a pipeline, so a run that skips it leave
 test('a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last', () => {
   const p = planMachine({ action: 'merge', branch: 'FETCH_HEAD' }, () => ({ allowed: true, says: '', violated: [], unknown: [] }))
   assert.deepEqual(p.allowed && p.command.args.slice(-3), ['-X', 'ours', 'FETCH_HEAD'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a run's record names what it was given on its input by digest, so two runs that differ only in their input are two records, and a run given nothing keeps the record it had. */
+test('a run\'s record names what it was given on its input by digest, so two runs that differ only in their input are two records, and a run given nothing keeps the record it had', () => {
+  const run = { action: 'patch', command: { cmd: 'git', args: ['apply', '-p1'] }, status: 0, stdout: '', stderr: '', ms: 15, root: '/r' }
+  const [a, b, again, none] = [recordMachine({ ...run, input: 'diff a' }), recordMachine({ ...run, input: 'diff b' }), recordMachine({ ...run, input: 'diff a' }), recordMachine(run)]
+  assert.deepEqual([a.entry.id === b.entry.id, a.entry.id === again.entry.id, (a.entry.body as { input?: string }).input?.length, 'input' in none.entry.body], [false, true, 64, false])
+  assert.equal(none.entry.id, recordMachine({ ...run, input: null }).entry.id)
 })

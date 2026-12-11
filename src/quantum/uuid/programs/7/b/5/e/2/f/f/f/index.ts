@@ -1,4 +1,4 @@
-// GENERATED from lean/tools/Address.lean by lake run index — do not edit. Lean proves uuid('x')==='af63f54c-8602-8170-8331-b95a7d569506' (native_decide).
+// GENERATED from lean/tools/Address.lean by lake run index — do not edit. Lean proves uuid('x')==='af63f54c-8602-8170-8331-b95a7d569506' (decide +kernel: Qpu.Address.uuid_x).
 const OFFSET = [0x2325, 0x8422, 0x9ce4, 0xcbf2]
 const MUL = 0x01b3
 const foldFrom = (state: readonly number[], text: string): number[] => {

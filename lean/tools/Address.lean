@@ -11,9 +11,9 @@ Run from the repository root: `lake env lean lean/tools/Address.lean`. The emitt
 
 namespace Qpu.Address
 
--- Sanity: the Lean fold reproduces the JavaScript output bit-for-bit (the generated TypeScript must agree).
--- A runtime sample, not a kernel recursion: the structure in `Seal.Address` is the proof; this pins the one witness value.
-#eval if uuid "x" = "af63f54c-8602-8170-8331-b95a7d569506" then "uuid_x ok" else "MISMATCH"
+-- The Lean fold reproduces the JavaScript output bit-for-bit (the generated TypeScript must agree): the kernel decides the one
+-- witness value in `Seal.Address` (uuid_x), so the header below names a theorem, not a sample.
+example : uuid "x" = "af63f54c-8602-8170-8331-b95a7d569506" := uuid_x
 
 /-! ## Emit the TypeScript
 
@@ -29,7 +29,7 @@ def addrOut : System.FilePath := ".lake" / "build" / "address-core.ts"
 /-- The generated TypeScript of the UUID core: the same algorithm the Lean above states, rendered with the Lean
     constants. `stamp`, `version` and `uuid` are exported; the folding helpers stay module-private. -/
 def addressCoreTs : String := String.intercalate "\n"
-  [ "// GENERATED from lean/tools/Address.lean by lake run index — do not edit. Lean proves uuid('x')==='" ++ uuid "x" ++ "' (native_decide)."
+  [ "// GENERATED from lean/tools/Address.lean by lake run index — do not edit. Lean proves uuid('x')==='" ++ uuid "x" ++ "' (decide +kernel: Qpu.Address.uuid_x)."
   , "const OFFSET = " ++ offsetTs
   , "const MUL = 0x" ++ hex4 MUL
   , "const foldFrom = (state: readonly number[], text: string): number[] => {"
