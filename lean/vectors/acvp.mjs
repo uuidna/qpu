@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // qpu's own canonicalText and uuid (Lean proves uuid in lean/tools/Address.lean): receipts and catalogue addresses are its
 import { canonicalText, uuid } from '../../src/quantum/uuid/programs/1/6/4/f/0/6/2/1/index.ts'
-import { PROVER_LIMITS } from '../../src/quantum/uuid/programs/6/a/b/e/3/a/d/f/index.ts'
+import { PROVER_LIMITS, packHolds, packOf } from '../../src/quantum/uuid/programs/6/a/b/e/3/a/d/f/index.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..', '..')
@@ -1759,10 +1759,10 @@ const capacityOf = (r) => {
 /** admit(jobs, run) → every job run, with as many in flight as the prover starts. Two limits are learned from its answers, never
  *  set: the starts a second, halved when it refuses for rate and raised by one every second a start is answered; and the calls in
  *  flight, cut to three quarters of those flying when it refuses for instances and raised by one per answer, never above the
- *  instances the lean door declares (PROVER_LIMITS.instances). run(job) returns 'refused' for a capacity refusal, and the job
+ *  checks the lean door's instances run at once (PROVER_LIMITS.instances × PROVER_LIMITS.cores). run(job) returns 'refused' for a capacity refusal, and the job
  *  waits its turn again; the capacity is filled, never exceeded. */
 async function admit(jobs, run) {
-  const ceiling = PROVER_LIMITS.instances, queue = [...jobs]
+  const ceiling = PROVER_LIMITS.instances * PROVER_LIMITS.cores, queue = [...jobs]
   let window = ceiling, rate = 16, tokens = rate, flying = 0, answered = 0, refused = 0, lastCut = { rate: 0, instances: 0 }
   const cut = (kind) => {
     const now = Date.now()
@@ -1800,21 +1800,29 @@ async function proveAll(Ps) {
   const timer = setInterval(flush, 10_000)
   for (let wave = 0; jobs.length && wave < 5; wave++) {
     const again = []
-    console.log(`wave ${wave + 1}: ${jobs.length} sources, admitted as the prover starts them (at most ${PROVER_LIMITS.instances} at once)`)
-    await admit(jobs, async ({ P, part }) => {
-      const text = sourceOf(P, part.cases), address = uuid(text), prev = byFile.get(part.file)
-      if (attested(prev) && prev.attestation.requisites.source.address === address) { kept++; return }
+    // a source whose receipt is attested at its address is kept; the rest are packed over the instances by their seconds (packOf),
+    // and a plan that leaves an instance it starts under-filled is refused before a source is sent (packHolds)
+    const owed = jobs.map((j) => ({ ...j, text: sourceOf(j.P, j.part.cases) })).filter((j) => {
+      const prev = byFile.get(j.part.file), held = attested(prev) && prev.attestation.requisites.source.address === uuid(j.text)
+      if (held) kept++
+      return !held
+    })
+    const at = packOf(owed.map((j) => j.part.cases.reduce((t, c) => t + secondsOf(j.P, c, rateFor(j.P)), SOURCE_OVERHEAD)))
+    if (!packHolds(at)) throw new Error(`wave ${wave + 1}: the plan of ${owed.length} sources leaves an instance it starts under-filled`)
+    owed.forEach((j, k) => { j.instance = at[k] })
+    console.log(`wave ${wave + 1}: ${owed.length} sources packed over ${new Set(at).size} instances of ${PROVER_LIMITS.cores} cores, admitted as the prover starts them`)
+    await admit(owed, async ({ P, part, text, instance }) => {
       writeFileSync(join(ROOT, part.file), text)
       const seconds = Math.max(300, Math.ceil(4 * part.cases.reduce((t, c) => t + secondsOf(P, c, rateFor(P)), SOURCE_OVERHEAD)))
       const t0 = Date.now()
-      let r = await call('lean', { source: text, seconds, toolchain: TOOLCHAIN })
+      let r = await call('lean', { source: text, seconds, toolchain: TOOLCHAIN, instance })
       const refusal = capacityOf(r)
       if (refusal) return refusal
       for (let tries = 0; r.ok === undefined && r.retryable !== false && !r.timedOut && tries < 20; tries++) {
         const pause = Math.min(60 * (tries + 1), 300)
         console.log(`${part.file}: no verdict (${JSON.stringify(r).slice(0, 300)}); again in ${pause} s`)
         await new Promise((ok) => setTimeout(ok, pause * 1000))
-        r = await call('lean', { source: text, seconds, toolchain: TOOLCHAIN })
+        r = await call('lean', { source: text, seconds, toolchain: TOOLCHAIN, instance })
         if (capacityOf(r)) return capacityOf(r)
       }
       sent++
@@ -1875,17 +1883,27 @@ function sourceAgain(P, e) {
  *  confirmed by qpu `verify`, and with --kernel the source sent to qpu `lean` again for the same receipt and an attestation that holds */
 async function verifyAll(Ps) {
   const kernel = argv.includes('--kernel')
-  const rows = await Promise.all(Ps.flatMap((P) => loadStore(P).sources.map(async (e) => {
-    const source = sourceAgain(P, e)
-    const why = []
+  const rows = Ps.flatMap((P) => loadStore(P).sources.map((e) => ({ P, e, source: sourceAgain(P, e), why: [] })))
+  await Promise.all(rows.map(async (row) => {
+    const { e, source, why } = row
     if (!attested(e)) why.push('attestation')
     if (uuid(source) !== e.attestation?.requisites?.source?.address) why.push('source')
     const v = await call('verify', { uuid: e.receipt, content: 'lean;' + canonicalText({ messages: e.messages, ok: e.ok, source, toolchain: e.toolchain }) })
     if (!v.valid) why.push('receipt')
-    if (kernel) { const again = await call('lean', { source, seconds: e.seconds ?? 300, toolchain: TOOLCHAIN }); if (!(again.ok && again.receipt?.address === e.receipt && again.attestation?.holds)) why.push('kernel') }
-    if (why.length) console.log(`${e.file}: ${why.join(', ')}`)
-    return { P, e, good: !why.length }
-  })))
+  }))
+  // with --kernel every source goes to qpu `lean` again as one wave, packed and admitted like prove's
+  if (kernel) {
+    const at = packOf(rows.map((r) => r.e.seconds ?? 300))
+    if (!packHolds(at)) throw new Error(`verify: the plan of ${rows.length} sources leaves an instance it starts under-filled`)
+    rows.forEach((r, k) => { r.instance = at[k] })
+    await admit(rows, async (row) => {
+      const again = await call('lean', { source: row.source, seconds: row.e.seconds ?? 300, toolchain: TOOLCHAIN, instance: row.instance })
+      const refusal = capacityOf(again)
+      if (refusal) return refusal
+      if (!(again.ok && again.receipt?.address === row.e.receipt && again.attestation?.holds)) row.why.push('kernel')
+    })
+  }
+  for (const r of rows) { r.good = !r.why.length; if (r.why.length) console.log(`${r.e.file}: ${r.why.join(', ')}`) }
   for (const P of Ps) { const mine = rows.filter((r) => r.P === P), good = mine.filter((r) => r.good); console.log(`${P.stem}: ${good.length}/${mine.length} receipts hold, ${good.reduce((n, r) => n + r.e.cases.length, 0)} cases`) }
   if (rows.some((r) => !r.good)) process.exitCode = 1
 }
@@ -1908,7 +1926,7 @@ if (cmd === 'ports') {
   const out = argv.find((a) => a.startsWith('--out='))?.slice(6)
   const text = sourceOf(P, cases)
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, `${stem}-${names.join('-')}.lean`), text) }
-  const t0 = Date.now(), r = await call('lean', { source: text, toolchain: TOOLCHAIN })
+  const t0 = Date.now(), r = await call('lean', { source: text, toolchain: TOOLCHAIN, instance: packOf([1])[0] })
   const errs = (r.messages ?? []).filter((m) => m.severity === 'error').map((m) => (m.data ?? m.text ?? JSON.stringify(m)).slice(0, 300))
   console.log(JSON.stringify({ stem, cases: names, cost: cases.map((c) => c.cost), proof: cases.map((c) => proofOf(P, c)), ok: r.ok ?? null, verdict: r.verdict ?? r.code ?? null, ms: r.ms ?? null, wall: Date.now() - t0, chars: text.length, errors: errs.slice(0, 3), receipt: r.receipt?.address ?? null, attestation: r.attestation ?? null }))
 } else if (cmd === 'parts') {
