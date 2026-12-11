@@ -2504,6 +2504,8 @@ type Held = Uint8Array | string
 const ZLIB = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process?.getBuiltinModule?.('node:zlib') as typeof import('node:zlib') | undefined
 const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
+/** The milliseconds each held answer took to compute: past the bound, an answer computed in under a second is forgotten before a costlier one. */
+const BALANCER_COST = new Map<string, number>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
 /** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
 export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 1 })) : text }
@@ -2511,13 +2513,14 @@ export const heldOf = (answer: { structured: unknown; widget: string }): Held =>
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */
 export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
-const remember = (address: string, answer: { structured: unknown; widget: string }): void => {
+const remember = (address: string, answer: { structured: unknown; widget: string }, ms: number): void => {
   const held = heldOf(answer), size = heldBytes(held)
   // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
   const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address) }
   if (size > ANSWER_MEMORY_BYTES) return
-  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) { const oldest = BALANCER.keys().next().value as string; BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0; BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_FORGOTTEN += 1 }
-  BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_BYTES += size
+  // the oldest answer computed in under a second goes first, so a call asked again is never slow because cheap answers pushed its answer out
+  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) { const oldest = [...BALANCER.keys()].find((a) => BALANCER_COST.get(a)! < 1000) ?? BALANCER.keys().next().value as string; BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0; BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_COST.delete(oldest); BALANCER_FORGOTTEN += 1 }
+  BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_COST.set(address, ms); BALANCER_BYTES += size
 }
 const recall = (address: string) => { const held = BALANCER.get(address); if (held === undefined) return undefined; BALANCER.delete(address); BALANCER.set(address, held); return unheld(held) }
 
@@ -2526,7 +2529,7 @@ let TELEPORT_HITS = 0
 
 export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, held]) => ({ address, ...unheld(held) }))
 
-export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }); TELEPORTED.add(b.address); n += 1 } return n }
+export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }, 1000); TELEPORTED.add(b.address); n += 1 } return n }
 
 const OBSERVED = new Map<string, { calls: number; misses: number; ms: number; bytes: number; servedMs: number }>()
 const NESTED: number[] = []
@@ -3401,7 +3404,7 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const structured = sealedBody ? sealedBody.value : ran.structured
       const widget = sealedWidget ? sealedWidget.text : ran.widget
       const carried = { found: (sealedBody?.found ?? 0) + (sealedWidget?.found ?? 0), redacted: (sealedBody?.redacted ?? 0) + (sealedWidget?.redacted ?? 0) }
-      if (!cached) { if (remembered) remember(address, { structured, widget }) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
+      if (!cached) { if (remembered) remember(address, { structured, widget }, tick() - started) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       const children = NESTED.pop() ?? 0; const elapsed = tick() - started
       if (NESTED.length) NESTED[NESTED.length - 1]! += elapsed
       const o = OBSERVED.get(found.name) ?? { calls: 0, misses: 0, ms: 0, bytes: 0, servedMs: 0 }
