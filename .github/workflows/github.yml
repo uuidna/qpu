@@ -39,4 +39,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: The issues every owed lead deserves, and every gh operation a landed lead names
-        run: node -e "import(\"./src/quantum/uuid/programs/7/b/0/4/c/3/6/8/index.ts\").then((m) => m.runGithub()).then((r) => process.exit(console.log(JSON.stringify(r, null, 2)) ?? (r.failed ? 1 : 0)))"
+        run: |
+          node -e "import(\"./src/quantum/uuid/programs/7/b/0/4/c/3/6/8/index.ts\").then((m) => m.runGithub()).then((r) => process.exit(console.log(JSON.stringify(r, null, 2)) ?? (r.failed ? 1 : 0)))"
