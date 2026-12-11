@@ -44,6 +44,7 @@ Author rules every agent (any model) obeys here. The theorem-backed form of each
 - Push is the hook chain's step after deploy, never by hand; `--no-verify` is never used.
 - One licence, stated the same way everywhere it is stated — CC BY-NC-ND 4.0 plus a commercial licence for partners; third-party licences are kept; `verify:licence` gates it.
 - Every repo is served by the Payload SDK (Next.js).
+- **Payload does all via hooks** (author, 2026-12-11, in each repo that uses Payload or serves MCP to Payload): "let payload do all via hooks to meet the standards as https://payloadcms.com/docs/getting-started/what-is-payload intoduction explains and links to all needed to achieve any goal is a rule to strictly follow via llm mcp wired to payload itself" — "so every widget is served from payload itself".
 
 <!-- BEGIN:nextjs-agent-rules -->
 
