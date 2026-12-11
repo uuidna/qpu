@@ -25,6 +25,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // qpu's own canonicalText and uuid (Lean proves uuid in lean/tools/Address.lean): receipts and catalogue addresses are its
 import { canonicalText, uuid } from '../../src/quantum/uuid/programs/1/6/4/f/0/6/2/1/index.ts'
+import { PROVER_LIMITS } from '../../src/quantum/uuid/programs/6/a/b/e/3/a/d/f/index.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..', '..')
@@ -1702,7 +1703,12 @@ async function callOnce(tool, args) {
     signal: AbortSignal.timeout(wait),
   })
   let text = await res.text()
-  if (/^(event|data):/m.test(text)) text = text.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5)).pop() ?? text
+  if (/^(event|data|:)/m.test(text)) {
+    const data = text.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5)).pop()
+    // a stream of keepalives alone closed before the answer: no answer at all, so call() sends it again
+    if (data === undefined) throw Object.assign(new SyntaxError(`${tool}: the stream closed before an answer`), { cause: { code: 'STREAM_CLOSED' } })
+    text = data
+  }
   const msg = JSON.parse(text)
   if (msg.error) throw new Error(`${tool}: ${JSON.stringify(msg.error)}`)
   const r = msg.result
@@ -1741,6 +1747,48 @@ function variantsOf(P, cases) {
   })
 }
 
+/** capacityOf(r) → which of the prover's capacities refused a call: 'rate' (too many containers started a second) or 'instances'
+ *  (every container instance running), or null when the answer is a verdict or any other no-verdict. Neither says anything about
+ *  the source: the same source is sent again once the prover starts it. */
+const capacityOf = (r) => {
+  if (r?.ok !== undefined || r?.retryable === false) return null
+  const said = JSON.stringify(r)
+  return /containers per second/i.test(said) ? 'rate' : /number of running container instances/i.test(said) ? 'instances' : null
+}
+
+/** admit(jobs, run) → every job run, with as many in flight as the prover starts. Two limits are learned from its answers, never
+ *  set: the starts a second, halved when it refuses for rate and raised by one every second a start is answered; and the calls in
+ *  flight, cut to three quarters of those flying when it refuses for instances and raised by one per answer, never above the
+ *  instances the lean door declares (PROVER_LIMITS.instances). run(job) returns 'refused' for a capacity refusal, and the job
+ *  waits its turn again; the capacity is filled, never exceeded. */
+async function admit(jobs, run) {
+  const ceiling = PROVER_LIMITS.instances, queue = [...jobs]
+  let window = ceiling, rate = 16, tokens = rate, flying = 0, answered = 0, refused = 0, lastCut = { rate: 0, instances: 0 }
+  const cut = (kind) => {
+    const now = Date.now()
+    if (now - lastCut[kind] < 2000) return
+    lastCut[kind] = now
+    if (kind === 'rate') rate = Math.max(1, rate / 2)
+    else window = Math.max(1, Math.floor((flying * 3) / 4))
+  }
+  await new Promise((done) => {
+    const tick = setInterval(() => {
+      tokens = Math.min(rate, tokens + rate / 10)
+      while (flying < window && queue.length && tokens >= 1) {
+        const job = queue.shift()
+        tokens--; flying++
+        run(job).then((outcome) => {
+          flying--
+          if (outcome === 'rate' || outcome === 'instances') { refused++; cut(outcome); queue.push(job) }
+          else { answered++; window = Math.min(ceiling, window + 1); rate += 1 / rate }
+        }, (e) => { flying--; console.log(`admit: ${e?.message ?? e}`); answered++ })
+      }
+      if (!queue.length && !flying) { clearInterval(tick); clearInterval(report); done() }
+    }, 100)
+    const report = setInterval(() => console.log(`admit: ${flying} in flight (window ${window}, ${rate.toFixed(1)} starts/s), ${queue.length} waiting, ${answered} answered, ${refused} refused for capacity`), 30_000)
+  })
+}
+
 /** proveAll(Ps) → every source of every product sent at once. A source whose kinds' axiom pins Lean corrected is sent again with
  *  them, four times at most; a receipt whose attestation does not hold is stored with it and counted red. */
 async function proveAll(Ps) {
@@ -1752,19 +1800,22 @@ async function proveAll(Ps) {
   const timer = setInterval(flush, 10_000)
   for (let wave = 0; jobs.length && wave < 5; wave++) {
     const again = []
-    console.log(`wave ${wave + 1}: ${jobs.length} sources at once`)
-    await Promise.all(jobs.map(async ({ P, part }) => {
+    console.log(`wave ${wave + 1}: ${jobs.length} sources, admitted as the prover starts them (at most ${PROVER_LIMITS.instances} at once)`)
+    await admit(jobs, async ({ P, part }) => {
       const text = sourceOf(P, part.cases), address = uuid(text), prev = byFile.get(part.file)
       if (attested(prev) && prev.attestation.requisites.source.address === address) { kept++; return }
       writeFileSync(join(ROOT, part.file), text)
       const seconds = Math.max(300, Math.ceil(4 * part.cases.reduce((t, c) => t + secondsOf(P, c, rateFor(P)), SOURCE_OVERHEAD)))
       const t0 = Date.now()
       let r = await call('lean', { source: text, seconds, toolchain: TOOLCHAIN })
+      const refusal = capacityOf(r)
+      if (refusal) return refusal
       for (let tries = 0; r.ok === undefined && r.retryable !== false && !r.timedOut && tries < 20; tries++) {
         const pause = Math.min(60 * (tries + 1), 300)
         console.log(`${part.file}: no verdict (${JSON.stringify(r).slice(0, 300)}); again in ${pause} s`)
         await new Promise((ok) => setTimeout(ok, pause * 1000))
         r = await call('lean', { source: text, seconds, toolchain: TOOLCHAIN })
+        if (capacityOf(r)) return capacityOf(r)
       }
       sent++
       if (!r.ok && learnPins(P, part.cases, r.messages ?? [])) { again.push({ P, part }); return }
@@ -1772,7 +1823,7 @@ async function proveAll(Ps) {
       byFile.set(part.file, entry); dirty.add(P)
       if (attested(entry)) kept++
       else { red++; const failed = Object.entries(r.attestation?.requisites ?? {}).filter(([, q]) => q.holds === false).map(([k]) => k); console.log(`${part.file}: ${r.verdict ?? r.code ?? r.ok} · attestation ${r.attestation?.holds ?? 'none'}${failed.length ? ` · failed ${failed.join(', ')}` : ''}${(r.attestation?.leads ?? []).length ? ` · leads ${JSON.stringify(r.attestation.leads)}` : ''}`) }
-    }))
+    })
     jobs = again
   }
   clearInterval(timer); flush()

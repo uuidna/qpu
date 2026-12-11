@@ -24,6 +24,17 @@ def hookText (hook : String) : String :=
     ++ "[ -n \"$moved\" ] || exit 0\n"
     ++ s!"exec node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts hook {hook} $moved\n"
 
+/-- The account's concurrent vCPU (developers.cloudflare.com/containers/platform/limits, Account limits), counted in sixteenths of
+    a core, the least a container is given (lite, 1/16 vCPU). -/
+def accountSixteenths : Nat := 15000 * 16
+/-- The sixteenths the account's other container applications reserve at their max_instances, as `wrangler containers info`
+    reports them: vibesdk-production-userappsandboxservice 10 instances of 2 vCPU, svilena 5 of 1/16. Cloudflare refuses an
+    application whose max_instances, with these, asks for more than the account holds ("Surpassed total account limits"). -/
+def otherSixteenths : Nat := 10 * 2 * 16 + 5 * 1
+/-- The prover's instances: every standard-4 instance (4 vCPU) the account has left. -/
+def proverInstances : Nat := (accountSixteenths - otherSixteenths) / (4 * 16)
+theorem prover_instances_fit : proverInstances * (4 * 16) + otherSixteenths ≤ accountSixteenths ∧ accountSixteenths < (proverInstances + 1) * (4 * 16) + otherSixteenths := by decide
+
 /-- Wrangler's configuration, written by Lean, so the Worker's routes are the tenants of `Config.tenants` and of no
     other list. `/api/mcp` is served by `serveMcp` and every other path is the VitePress site `lake run site` builds.
     The migrations repeat the tags the live Worker holds (v2 deleted its only class). The prover is the prover stage of
@@ -42,7 +53,7 @@ def wranglerText : String :=
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
        , ("dev", obj [("enable_containers", false)])
-       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", (3750 : Nat))]])
+       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", proverInstances)]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
        , ("observability", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩)]) ]).pretty ++ "\n"
 

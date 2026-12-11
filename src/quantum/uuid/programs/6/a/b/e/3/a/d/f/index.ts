@@ -11,11 +11,12 @@ import { sha256, utf8, hex, type AcvpPin } from '../../../../../../../../9/e/8/6
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 
 /** The prover's shape, stated once: the seconds Lean takes when the caller names none (a caller may name any), the instances the checks
- *  spread over (wrangler.jsonc max_instances: the account's 15,000 concurrent vCPU as standard-4 instances, four cores and 12 GiB each,
- *  the 3 GiB Mathlib loaded needs for every core), and the minutes an idle container stays
+ *  spread over (wrangler.jsonc max_instances: Config.proverInstances, every standard-4 instance of four cores and 12 GiB, the 3 GiB
+ *  Mathlib loaded needs for every core, that the account's 15,000 concurrent vCPU holds beside its other container applications;
+ *  prover_instances_fit), and the minutes an idle container stays
  *  loaded (prover-object.ts: INACTIVITY_TIMEOUT_MS). Nothing bounds a source's length or the checks at once: each instance checks as
  *  many as it has cores (alpine/prover-server.ts), and a check waits its turn rather than being refused. */
-export const PROVER_LIMITS = { seconds: 300, instances: 3750, idleMinutes: 10 } as const
+export const PROVER_LIMITS = { seconds: 300, instances: 3744, idleMinutes: 10 } as const
 /** The instance a source is checked on, named by its content address: the same source always meets the same instance, and distinct
  *  sources spread over all of them with no coordinator. */
 export const proverOf = (source: string) => `lean-${Number.parseInt(uuid(source).slice(0, 8), 16) % PROVER_LIMITS.instances}`
