@@ -192,7 +192,7 @@ test('a release waits while any published quantumlib example disagrees with the 
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced. */
 test('retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced', () => {
-  const w: RetireWorkspace = { path: '/r/qpu-x', name: 'qpu-x', branch: 'topic', head: 'a'.repeat(40), onBranch: true, uncommitted: 0, pushing: false, pushed: true }
+  const w: RetireWorkspace = { path: '/r/qpu-x', name: 'qpu-x', branch: 'topic', head: 'a'.repeat(40), onBranch: true, uncommitted: 0, pushing: false, pushed: true, differs: ['src/x.ts'] }
   type Plan = { branch: string | null; steps: { at: string; argv: string[]; input?: string }[]; refused: string | null }
   const ask = (workspaces?: readonly RetireWorkspace[], branches: readonly string[] = []) => call('repository', { workflow: 'retire', facts: workspaces ? { workspaces, branches } : {} }).result!.structuredContent as { plans: Plan[]; decision: { rules: { rule: string; holds: boolean | null }[] } }
   const planRetire = (x: RetireWorkspace, branches: readonly string[] = []) => ask([x], branches).plans[0]!
@@ -200,6 +200,15 @@ test('retiring a workspace never loses work: what it left uncommitted and a head
   // a clean workspace whose branch the remote holds at this head is only removed; one the remote lacks is pushed under its own name
   assert.deepEqual(argv(planRetire(w)), ['tree: git worktree remove /r/qpu-x'])
   assert.deepEqual(argv(planRetire({ ...w, pushed: false })), ['tree: git worktree remove /r/qpu-x', 'tree: git push -u origin refs/heads/topic:refs/heads/topic'])
+  // a branch whose work main already holds (merged, squashed or not) is never pushed back: merged into main it changes no file but those the
+  // generators write, and its ref is deleted only at the head measured; a hand-written file it would change, or one unmeasured, keeps the push
+  const deleted = ['tree: git worktree remove /r/qpu-x', `tree: git update-ref -d refs/heads/topic ${'a'.repeat(40)}`]
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: [] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['.zenodo.json', 'README.md', 'docs/mcp.md', 'src/quantum/theorems-index.ts'] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, differs: [] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['README.md', 'src/x.ts'] })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: null })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
+  assert.deepEqual(argv(planRetire({ ...w, branch: 'main', pushed: false, differs: [] })), ['tree: git worktree remove /r/qpu-x'])
   // work left uncommitted is kept on its own new branch first, so the branch in flight and its pull request are not touched
   const dirty = planRetire({ ...w, uncommitted: 3 })
   assert.equal(dirty.branch, 'kept/qpu-x')
@@ -260,4 +269,13 @@ test('the smoke after a deploy probes every tenant host at every path once, hold
   const some = smoke({ answers })
   assert.deepEqual([some.holds, some.right, some.wrong], [false, 12, [`${host} studio`, `${host} gqai`]])
   assert.match(some.checks.find((c: { id: string }) => c.id === `${host} gqai`).evidence, /answered 200/)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a new export is proven by one line of the example registry, the one traceability record, and every other hand-written file, the textbook's included, counts as code. */
+test('a new export is proven by one line of the example registry, the one traceability record, and every other hand-written file, the textbook\'s included, counts as code', () => {
+  const registry = 'src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts', textbook = 'src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
+  const rules = (diff: string) => Object.fromEntries((call('repository', { workflow: 'pre-commit', facts: { staged: { diff } } }).result!.structuredContent.decision.rules as { rule: string; holds: boolean | null }[]).map((r) => [r.rule, r.holds]))
+  const once = rules(`+++ b/scripts/x.ts\n-const a = 1\n-const b = 2\n+export const fooBar = 1\n+++ b/${registry}\n+// proven: fooBar — exercised by x\n`)
+  const grown = rules(`+++ b/${textbook}\n+export const grown = [1, 2, 3, 4, 5, 6]\n`)
+  assert.deepEqual([once.proven, grown.folded, grown.proven, readFileSync(textbook, 'utf8').split('\n').filter((l) => l.startsWith('// proven')).length], [true, false, false, 0])
 })
