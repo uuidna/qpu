@@ -6,7 +6,8 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { PROVER_LIMITS, PROVER_TOOLS, callProver, proverOf, type ProverNamespace } from './index.ts'
+import { PROVER_LIMITS, PROVER_TOOLS, KERNEL_AXIOMS, attestationOf, callProver, proverOf, requisitesOf, type ProverNamespace } from './index.ts'
+import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
 
 const recording = (reply: Record<string, unknown> | Error, status = 200) => {
@@ -125,4 +126,33 @@ test('a Lean that stops without a verdict is the prover\'s failure, answered 500
   } finally {
     server.kill(); rmSync(bin, { recursive: true, force: true })
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's attestation holds only when every requisite it raises holds, and a requisite a source does not raise is null. */
+test('a receipt\'s attestation holds only when every requisite it raises holds, and a requisite a source does not raise is null', async () => {
+  const toolchain = 'leanprover/lean4:v4.33.0', [id, pin] = Object.entries(ACVP.files as Record<string, { sha256: string }>)[0]!
+  const vector = (proof: string, axioms = 'depends on axioms: [propext]', sha = pin.sha256) => [
+    `-- vectors: ${id} · sha256 ${sha} · test`, 'namespace Vectors.T', `/-- tcId 1 -/\ntheorem v_tc1 : 2 + 2 = 4 := by ${proof}`, 'end Vectors.T',
+    `/-- info: 'Vectors.T.v_tc1' ${axioms} -/\n#guard_msgs (whitespace := lax) in #print axioms Vectors.T.v_tc1`, ''].join('\n')
+  const ok = { ok: true, messages: [], toolchain }, held = (source: string, v: { ok?: unknown; messages?: unknown; toolchain?: unknown } = ok, pinned: { toolchain?: string } = { toolchain }) => {
+    const q = requisitesOf(source, v, pinned)
+    return Object.fromEntries(Object.entries(q).map(([k, r]) => [k, r.holds]))
+  }
+  assert.deepEqual(held(vector('decide +kernel')), { source: true, verdict: true, kernel: true, axioms: true, toolchain: true, vectors: true })
+  assert.equal(held(vector('native_decide', `depends on axioms: [propext, Vectors.T.v_tc1._native.native_decide.ax_1_1]`)).kernel, false)
+  assert.equal(held(vector('decide +kernel', 'depends on axioms: [propext, Lean.ofReduceBool]')).axioms, false)
+  assert.equal(held(vector('decide +kernel').replace(/\/-- info:[\s\S]*$/, '')).axioms, false)
+  assert.equal(held(vector('decide +kernel', undefined, '0'.repeat(64))).vectors, false)
+  assert.equal(held(vector('decide +kernel'), ok, { toolchain: 'leanprover/lean4:v4.0.0' }).toolchain, false)
+  assert.deepEqual(held('example : True := trivial', ok, {}), { source: true, verdict: true, kernel: null, axioms: null, toolchain: null, vectors: null })
+  assert.equal(held(vector('decide +kernel'), { ok: false, messages: [{ severity: 'error', text: 'x' }], toolchain }).axioms, false)
+  // the door answers the attestation beside the receipt, for the toolchain its caller names: its handle sealed and its register filled
+  const ask = async (source: string) => bodyOf(await callProver(recording({ ok: true, timedOut: false, ms: 9, messages: [], toolchain }).prover, { source, toolchain }))
+  const whole = await ask(vector('decide +kernel')), again = await ask(vector('decide +kernel')), broken = await ask(vector('sorry'))
+  const q = whole.attestation.requisites
+  assert.deepEqual([whole.ok, whole.attestation.holds, q.receipt.holds, q.receipt.address === whole.receipt.address, q.capacity.holds, q.capacity.left, whole.attestation.leads.length, q.vectors.file, whole.attestation.standards.length > 0],
+    [true, true, true, true, true, 0, 0, id, true])
+  assert.deepEqual([broken.attestation.holds, broken.attestation.requisites.kernel.holds, whole.attestation.seal.address === again.attestation.seal.address, whole.attestation.seal.address !== broken.attestation.seal.address, KERNEL_AXIOMS.includes('propext')], [false, false, true, true, true])
+  // a receipt that names another content is not this verdict's
+  assert.equal(attestationOf(vector('decide +kernel'), ok, { toolchain }, { ...whole.receipt, address: '00000000-0000-1000-8000-000000000000' }).requisites.receipt.holds, false)
 })
