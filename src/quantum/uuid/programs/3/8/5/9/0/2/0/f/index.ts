@@ -49,6 +49,8 @@ import { developIdeas, ideaFilesFromLeads, nextIdeas, placeInIdea } from '../../
 import { followWave, processPhysics } from '../../../../../../../../9/0/e/0/c/2/f/4/index.ts'
 import '../../../../../../../../index.ts'
 import { driftPrograms } from '../../../../../../../../drift/index.ts'
+import { cnsaPrograms } from '../../../../../../../../cnsa/index.ts'
+import { TERMS_CURSOR, termTools } from '../../../../../../../../terms/index.ts'
 import { shadcnPrograms } from '../../../../../../../../shadcn/index.ts'
 import { GOOGLE_ENDPOINTS } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import manifest from '../../../../../../../../../../../../package.json' with { type: 'json' }
@@ -2990,11 +2992,12 @@ const OWN: Tool[] = [
   tool({
     name: 'clay',
     description: PROSE.quantumProcessingMcp_description288,
-    inputSchema: { type: 'object', properties: { thousand: { description: PROSE.quantumProcessingMcp_thousand1 }, walk: { description: PROSE.quantumProcessingMcp_walk }, name: { type: 'string', description: PROSE.quantumProcessingMcp_description289 }, lean: { type: 'boolean', description: PROSE.quantumProcessingMcp_description290 }, technique: { type: 'string', enum: ['reflection'], description: PROSE.quantumProcessingMcp_description291 }, unit: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description292 }, catalog: { type: 'boolean', description: PROSE.quantumProcessingMcp_description293 }, combinations: { type: 'boolean', description: PROSE.quantumProcessingMcp_description294 }, chess: { type: 'boolean', description: PROSE.quantumProcessingMcp_description295 }, nist: { type: 'object', description: PROSE.quantumProcessingMcp_description296 }, cern: { type: 'object', description: PROSE.quantumProcessingMcp_description297 }, solve: { type: 'boolean', description: PROSE.quantumProcessingMcp_description298 }, drift: { type: 'boolean', description: PROSE.quantumProcessingMcp_description299 }, readme: { description: PROSE.quantumProcessingMcp_description300 }, pravets: { type: 'boolean', description: PROSE.quantumProcessingMcp_description301 } } },
+    inputSchema: { type: 'object', properties: { thousand: { description: PROSE.quantumProcessingMcp_thousand1 }, walk: { description: PROSE.quantumProcessingMcp_walk }, name: { type: 'string', description: PROSE.quantumProcessingMcp_description289 }, lean: { type: 'boolean', description: PROSE.quantumProcessingMcp_description290 }, technique: { type: 'string', enum: ['reflection'], description: PROSE.quantumProcessingMcp_description291 }, unit: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description292 }, catalog: { type: 'boolean', description: PROSE.quantumProcessingMcp_description293 }, combinations: { type: 'boolean', description: PROSE.quantumProcessingMcp_description294 }, chess: { type: 'boolean', description: PROSE.quantumProcessingMcp_description295 }, nist: { type: 'object', description: PROSE.quantumProcessingMcp_description296 }, cern: { type: 'object', description: PROSE.quantumProcessingMcp_description297 }, solve: { type: 'boolean', description: PROSE.quantumProcessingMcp_description298 }, drift: { type: 'boolean', description: PROSE.quantumProcessingMcp_description299 }, cnsa: { type: 'boolean', description: PROSE.quantumProcessingMcp_descriptionCnsa }, readme: { description: PROSE.quantumProcessingMcp_description300 }, pravets: { type: 'boolean', description: PROSE.quantumProcessingMcp_description301 } } },
     run: (args) => {
       if (args.thousand === true || typeof args.thousand === 'string') return thousandTable(args.thousand) as never
       if (args.walk === true || isObj(args.walk)) return clayWalk(args.walk === true ? true : args.walk as Record<string, unknown>) as never
       if (args.drift === true) return driftPrograms() as never
+      if (args.cnsa === true) return cnsaPrograms() as never
       const base = recomputeClay()
       const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems, receipt: clayCaseReceipt(r.statement, theorems) } }) }
       if (args.chess === true) return recognise(all.relations.map((r) => ({ name: r.name, statement: r.statement, families: r.families ?? [], value: r.sides[0]!.value })), { nist: isObj(args.nist) ? args.nist as { outputValue?: string; pulseIndex?: number; period?: number; chainIndex?: number } : null, cern: isObj(args.cern) ? args.cern as { total?: number; records?: { id?: string; size?: number; checksum?: string; doi?: string }[] } : null })
@@ -3630,6 +3633,7 @@ const toolboxLean = (box: Toolbox) => {
   return lean
 }
 const NAMES = TOOLS.map((t) => t.name), VIEWS = [...NAMES, 'chat'] // the MCP Apps views: every tool's and the chat's
+const TERMS = termTools(new Set(NAMES))
 // the whole contract of a tool: what it is, what it takes, and what its worked examples answer with (the output schema tools/list states)
 const CONTRACTS = TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema, outputSchema: { type: 'object' as const, properties: OUTPUTS[name]?.properties ?? {} } }))
 /** The contract version: the package version and the content address of every tool's contract, derived from the code, never typed. */
@@ -3869,6 +3873,13 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
     // every tool declares its UI resource (MCP Apps, _meta.ui.resourceUri): a host that negotiates the extension renders the tool's result through it
     // every tool listed widget-skilled: its UI resource (the widget) and its toolbox's skill (the instructions a client follows, the directions it tests in)
     if (message.method === 'tools/list') {
+      // the term tools, page by page from the cursor terms:0 (MCP pagination): every CNSA suite and every kernel theorem, each called by its name
+      const cursor = (params as { cursor?: unknown }).cursor
+      if (typeof cursor === 'string') {
+        const page = TERMS.page(cursor)
+        if (!page) return fail(INVALID_PARAMS, cursor)
+        return ok({ tools: page.tools.map(({ name, description, inputSchema, toolbox }) => ({ name, description, inputSchema, annotations: { title: name, readOnlyHint: true, idempotentHint: true, openWorldHint: false }, _meta: { toolbox, contract: CONTRACT } })), ...(page.next ? { nextCursor: page.next } : {}) })
+      }
       // the list balanced to the request, over MCP alone: the tools a statement needs (the match tool decides the cluster), or the tools named, with brief
       // descriptions when asked, so the context a model carries stays small and never needs compacting; the context counted beside (textbook_context_balanced)
       // short by default: first sentences for every description, the toolbox's instructions left out; the full text for a toolbox, for tools named, or with full: true
@@ -3912,7 +3923,7 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const listed = accountBytes([JSON.stringify(list)]), whole = accountBytes([JSON.stringify(CONTRACTS)])
       const efficiency = measureContext(listed, whole)
       const kept = efficiency.tokens, fullTokens = efficiency.full, saved = efficiency.saved
-      return ok({ tools: list, _meta: { contract: CONTRACT, proof: PROOF, context: { tools: list.length, of: TOOLS.length, chars: listed.bytes, tokens: kept, fullChars: whole.bytes, fullTokens, saved, balanced: Boolean(wanted || cluster || !full), full, bytes: listed, efficiency, formula: { theorem: 'textbook_context_balanced' as const, lean: 'full - kept + kept = full' as const, full: fullTokens, kept, saved, holds: efficiency.holds }, bill: getBill({ tokens: kept, bits: listed.bits, coins: efficiency.coins, saved: { tokens: saved, bits: whole.bits - listed.bits } }), says: PROSE.quantumProcessingMcp_says422 } } })
+      return ok({ tools: list, _meta: { contract: CONTRACT, terms: { tools: TERMS.tools.length, cursor: TERMS_CURSOR }, proof: PROOF, context: { tools: list.length, of: TOOLS.length, chars: listed.bytes, tokens: kept, fullChars: whole.bytes, fullTokens, saved, balanced: Boolean(wanted || cluster || !full), full, bytes: listed, efficiency, formula: { theorem: 'textbook_context_balanced' as const, lean: 'full - kept + kept = full' as const, full: fullTokens, kept, saved, holds: efficiency.holds }, bill: getBill({ tokens: kept, bits: listed.bits, coins: efficiency.coins, saved: { tokens: saved, bits: whole.bits - listed.bits } }), says: PROSE.quantumProcessingMcp_says422 } } })
     }
     // the UI resources: one ui://qpu/<tool> per tool, the app shell served over the standard resource methods, nothing bypassed
     if (message.method === 'resources/list') return ok({ resources: [...VIEWS.map((v) => { const u = ui(v); return { uri: u.uri, name: u.name, description: v === 'chat' ? PROSE.quantumProcessingMcp_s423 : proseFill(PROSE.quantumProcessingMcp_s424, v), mimeType: u.mimeType, _meta: { ui: { csp: u.csp, prefersBorder: u.prefersBorder } } } }), { uri: RECEIPT_RESOURCE, name: 'qpu · receipt', description: PROSE.quantumProcessingMcp_receiptResource, mimeType: 'text/markdown', _meta: { receipt: { uuid: RECEIPT.uuid, sha256: RECEIPT.sha256 } } }, { uri: OPENAPI_RESOURCE, name: 'qpu · openapi', description: PROSE.quantumProcessingMcp_description426, mimeType: 'application/json' }, { uri: LEAN_RESOURCE, name: 'qpu · lean', description: PROSE.quantumProcessingMcp_description427, mimeType: 'application/json' }] })
@@ -3928,7 +3939,7 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       return read(u.mimeType, u.html, { _meta: { ui: { csp: u.csp, prefersBorder: u.prefersBorder } } })
     }
     if (message.method === 'tools/call') {
-      const found = TOOLS.find((t) => t.name === params.name)
+      const found = TOOLS.find((t) => t.name === params.name) ?? TERMS.tool(params.name)
       if (!found) return fail(METHOD_NOT_FOUND, `no tool ${String(params.name)}; the tools are ${NAMES.join(', ')}`)
       // The balancer: every tool is pure, so a call is a function of its arguments' canonical address (their keys in any order are one call);
       // computed once per process, served from memory after — the heavy computation inverted, the hardware cooled, the battery saved (lead qpu-balancer-perspective).

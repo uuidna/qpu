@@ -12,6 +12,7 @@ import { THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { CRYPTO } from './index.ts'
 import { cryptoHosts, CERN_ASPECTS, testOpenDataTheorem, type OpenDataTheoremCase } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
+import { CLOCK_STAMP, VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 const { qpu: QPU_HOST, cern: CERN_HOST } = cryptoHosts(cryptoConfig())
 const fetchText = (url: string, accept: string): Promise<{ status: number; text: string }> => new Promise((resolve) => {
   const u = new URL(url)
@@ -451,6 +452,8 @@ test('seal answers any caller\'s catalogue as is: the address split for indexing
   assert.equal(`${one.parts.handle}${one.parts.program.slice(0, 4)}`, one.address.replace(/-/g, '').slice(0, 12), 'the handle and the program read off the address')
   assert.equal(one.parts.tail, one.address.slice(-12))
   assert.ok(one.postQuantum, 'the full answer keeps its blocks')
+  assert.deepEqual(one.timestamp, CLOCK_STAMP, 'the full answer carries the stamp of the verified clock (ISO/IEC 18014-1)')
+  assert.deepEqual([one.timestamp.verified, one.timestamp.notBefore, one.timestamp.token], [true, VERIFIED_CLOCK.instant, VERIFIED_CLOCK.outputValue], 'the stamp is the newest verified pulse: the answer cannot precede its instant')
   assert.deepEqual(invoke('seal', { text: 'Договор за правна помощ', brief: true }), { bytes: one.bytes, sha256: one.sha256, address: one.address }, 'brief: only bytes, sha256 and address')
   const texts = ['SKU-1 · 120 BGN', 'SKU-2 · 80 EUR', 'consultation · 1 h']
   const batch = invoke('seal', { texts })
@@ -541,4 +544,27 @@ test('seal { kernel } recomputes the seals of Lean declarations outside Lean and
   assert.match(forged.refused, /not the fold of its digest/)
   const unrowed = invoke('seal', { kernel: { seals: seals([]), nodes } })
   assert.equal(unrowed.holds, false, 'a declaration node with no row is refused')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes. */
+test('attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes', () => {
+  const plan = invoke('attest', { op: 'vectors' })
+  assert.equal(plan.requests.length, 25)
+  for (const r of plan.requests) assert.ok(r.url.startsWith('https://') && r.bytes > 0 && /^[0-9a-f]{64}$/.test(r.sha256), r.id)
+  const wrong = invoke('attest', { op: 'vectors', answers: [{ id: 'EDDSA-KeyGen-1.0', text: '{}' }, { id: 'not-pinned', base64: 'e30=' }] })
+  assert.deepEqual([wrong.holds, wrong.checked.map((c: { holds: boolean }) => c.holds), wrong.checked[0].bytes, wrong.unpinned], [false, [false], 2, ['not-pinned']])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: seal { beacon } asks for the newest pulse, then the ones before it, and answers them verified and tested; seal { pdf } asks for base64 bytes. */
+test('seal { beacon } asks for the newest pulse, then the ones before it, and answers them verified and tested; seal { pdf } asks for base64 bytes', () => {
+  const nist = (TABLES.RECEIPT_VERIFICATION as unknown as { nist: { text: string }[] }).nist.slice(0, 2)
+  const first = invoke('seal', { beacon: { pulses: 2 } })
+  assert.deepEqual([first.phase, first.requestList[0].id, first.requestList[0].url === 'https://beacon.nist.gov/beacon/2.0/pulse/last'], ['requests', 'beacon-last', true])
+  const head = JSON.parse(nist[0]!.text).pulse
+  const second = invoke('seal', { beacon: { pulses: 2 }, answers: [{ id: 'beacon-last', status: 200, text: nist[0]!.text }], attempt: 1 })
+  assert.deepEqual([second.phase, second.stage, second.kept.length, second.requestList.map((q: { id: string }) => q.id)], ['requests', 'beacon', 1, [`beacon-${head.pulseIndex - 1}`]])
+  const done = invoke('seal', { beacon: { pulses: 2 }, answers: [{ id: 'beacon-last', status: 200, text: nist[0]!.text }, { id: `beacon-${head.pulseIndex - 1}`, status: 200, text: nist[1]!.text }], attempt: 2 })
+  assert.deepEqual([done.phase, done.pulses, done.verified, done.linked, done.owed, done.output.n], ['beacon', 2, 2, true, 0, 1024])
+  const pdf = invoke('seal', { pdf: { url: 'https://example.org/a.pdf' } })
+  assert.deepEqual([pdf.phase, pdf.requestList[0].as, pdf.requestList[0].accept], ['requests', 'base64', 'application/pdf'])
 })

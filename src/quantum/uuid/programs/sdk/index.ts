@@ -449,17 +449,20 @@ export const googleDiscoveryDocument = (origin = 'https://qpu.uuidna.com') => {
   }
 }
 
+/** One tool as a Gemini function declaration: its name in the characters Gemini takes, its schema in Gemini's OpenAPI subset. */
+const geminiDeclaration = (t: { name: string; description: string; inputSchema: unknown }) => ({
+  name: t.name.replace(/[^a-zA-Z0-9_.-]/g, '_'),
+  description: t.description,
+  parameters: toGeminiSchema(t.inputSchema),
+})
+
 /** Gemini API / Vertex AI / Google ADK / Antigravity functionDeclarations derived from QPU tools or a product's entanglement variants. */
 export const googleGeminiTools = (product?: string, limit?: number) => {
   const all = product
     ? sdkMcpTools(product, 1, limit ?? Math.max(1, catalogProduct(EXAMPLES, product).mcpTools.length)).docs
     : TOOLBOXES.flatMap((b) => b.tools)
   const chosen = typeof limit === 'number' && Number.isInteger(limit) && limit > 0 ? all.slice(0, limit) : all
-  const declarations = chosen.map((t) => ({
-    name: t.name.replace(/[^a-zA-Z0-9_.-]/g, '_'),
-    description: t.description,
-    parameters: toGeminiSchema(t.inputSchema),
-  }))
+  const declarations = chosen.map(geminiDeclaration)
   return {
     standard: 'gemini-function-declarations' as const,
     product: product ?? null,
@@ -467,6 +470,56 @@ export const googleGeminiTools = (product?: string, limit?: number) => {
     endpoint: `${SDK_API_PREFIX}/computations`,
     mcpEndpoint: `${SDK_API_PREFIX}/mcp`,
     tools: [{ functionDeclarations: declarations }],
+  }
+}
+
+/**
+ * The forms a model's API takes tool declarations in, each as its vendor documents it: Anthropic Messages (name, description,
+ * input_schema), OpenAI Responses (a flat function), Chat Completions as OpenAI and Mistral write it (a nested function), Amazon
+ * Bedrock Converse (toolSpec, its schema under inputSchema.json), Gemini (functionDeclarations) and the Antigravity SDK (an
+ * McpStreamableHttpServer, which names the tools it enables; that SDK reads no mcp_config.json).
+ */
+export const MODEL_TOOL_FORMS = ['anthropic', 'openai-responses', 'openai-chat', 'bedrock-converse', 'gemini', 'antigravity'] as const
+export type ModelToolForm = (typeof MODEL_TOOL_FORMS)[number]
+/** The vendor's own tool search, for the forms that document one: a tool marked defer_loading is in no context until that search finds it. */
+export const MODEL_TOOL_SEARCH: Readonly<Partial<Record<ModelToolForm, Readonly<Record<string, string>>>>> = {
+  anthropic: { type: 'tool_search_tool_regex_20251119', name: 'tool_search_tool_regex' },
+  'openai-responses': { type: 'tool_search' },
+}
+
+/**
+ * One tool list declared for one model: the QPU's tools, or a product's, a page of them, in the form asked. Every form of a list
+ * carries the same source address (the list's own), so two hosts of different models can tell they hold the same tools; the address
+ * is of what this form wrote. bytes is what the declarations weigh, which is what a model reads when they are not deferred.
+ */
+export const modelTools = (form: string, options: { product?: string; page?: number; limit?: number; defer?: boolean } = {}, origin = 'https://qpu.uuidna.com') => {
+  if (!(MODEL_TOOL_FORMS as readonly string[]).includes(form)) throw new Error(`form: ${MODEL_TOOL_FORMS.join(', ')}`)
+  const { product } = options
+  const all = (product ? sdkMcpTools(product, 1, Math.max(1, catalogProduct(EXAMPLES, product).mcpTools.length)).docs : TOOLBOXES.flatMap((b) => b.tools))
+    .map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema as unknown }))
+  const totalDocs = all.length, page = options.page ?? 1, limit = options.limit ?? Math.max(1, totalDocs)
+  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1) throw new Error(`page ${page}, limit ${limit}`)
+  const from = (page - 1) * limit, docs = all.slice(from, from + limit), totalPages = Math.ceil(totalDocs / limit)
+  const search = options.defer ? MODEL_TOOL_SEARCH[form as ModelToolForm] : undefined, defer = search ? { defer_loading: true } : {}
+  const declared: Record<string, unknown> =
+    form === 'anthropic' ? { tools: [...(search ? [search] : []), ...docs.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema, ...defer }))] }
+    : form === 'openai-responses' ? { tools: [...(search ? [search] : []), ...docs.map((t) => ({ type: 'function', name: t.name, description: t.description, parameters: t.inputSchema, strict: false, ...defer }))] }
+    : form === 'openai-chat' ? { tools: docs.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })) }
+    : form === 'bedrock-converse' ? { toolConfig: { tools: docs.map((t) => ({ toolSpec: { name: t.name, description: t.description, inputSchema: { json: t.inputSchema } } })) } }
+    : form === 'gemini' ? { tools: [{ functionDeclarations: docs.map(geminiDeclaration) }] }
+    : { server: { type: 'http', name: 'qpu', url: `${trimTrailingSlashes(origin)}${SDK_API_PREFIX}/mcp`, enabled_tools: docs.map((t) => t.name) } }
+  return {
+    standard: 'model-tool-declarations' as const,
+    form,
+    product: product ?? null,
+    source: uuid(canonicalText(all)),
+    address: uuid(canonicalText({ form, ...declared })),
+    bytes: JSON.stringify(declared).length,
+    deferred: Boolean(search),
+    mcpEndpoint: `${SDK_API_PREFIX}/mcp`,
+    totalDocs, limit, totalPages, page, pagingCounter: from + 1,
+    hasPrevPage: page > 1, hasNextPage: page < totalPages, prevPage: page > 1 ? page - 1 : null, nextPage: page < totalPages ? page + 1 : null,
+    ...declared,
   }
 }
 
@@ -875,6 +928,8 @@ export const sdkFindGlobal = (
         limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
       }, EXAMPLES, origin)
     }
+    const form = params?.get('form')
+    if (form) return modelTools(form, { product: params?.get('product') ?? undefined, page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params?.get('defer') === 'true' }, origin)
     return sdkMcpTools(params?.get('product') ?? undefined, page, limit)
   }
   if (slug === 'google') {

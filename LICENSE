@@ -6,6 +6,9 @@ Contact and sponsor: https://revolut.me/ceccec
 This work — @uuidna/qpu, qpu.uuidna.com, its source, and its documentation — is licensed under the
 Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.
 
+Exception: the contents of the `adapters/quantumlib/` directory are licensed under the Apache License, Version 2.0
+(see `adapters/quantumlib/LICENSE`). They contain no qpu source. This exception covers nothing outside that directory.
+
 You are free to:
   - Share — copy and redistribute the material in any medium or format, unchanged.
 

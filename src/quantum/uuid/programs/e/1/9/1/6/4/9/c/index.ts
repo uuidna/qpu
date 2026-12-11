@@ -1273,3 +1273,122 @@ export const testOpenDataTheorem = (entry: OpenDataTheoremCase, callDoor: (tool:
   return { id: entry.id, authority: entry.authority, aspect: entry.aspect, theorem: entry.theorem, tool: entry.tool, agrees, passed: agrees && sealed && THEOREM_KEYS.has(entry.theorem), address, sealed }
 }
 
+/** The text of a PDF (ISO 32000-1): every object read from the file (7.3.10) and from its object streams (7.5.7), each FlateDecode stream
+ *  inflated (7.4.4), the pages walked from the catalogue in order with their inherited resources (7.7.3), and each page's content stream
+ *  read for its text-showing operators (9.4.3: Tj, TJ, ' and ") under each font's ToUnicode CMap (9.10.3), else each code as Latin-1. A line
+ *  ends where the text moves down (Td, TD, T*, Tm) and where a text object ends (ET). Pure but for zlib, reached as the host provides it. */
+const PDF_ZLIB = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process?.getBuiltinModule?.('node:zlib') as typeof import('node:zlib') | undefined
+type PdfObject = { dict: string; stream: Uint8Array | null }
+const latinOf = (b: Uint8Array) => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return s }
+export const pdfText = (bytes: Uint8Array, range: { from?: number; to?: number } = {}) => {
+  const src = latinOf(bytes), objects = new Map<number, PdfObject>()
+  const inflate = (dict: string, raw: Uint8Array): Uint8Array | null => {
+    if (!/\/Filter/.test(dict)) return raw
+    if (!/\/Filter\s*\[?\s*\/FlateDecode\s*\]?/.test(dict) || !PDF_ZLIB) return null
+    try { return new Uint8Array(PDF_ZLIB.inflateSync(raw)) } catch { try { return new Uint8Array(PDF_ZLIB.inflateSync(raw, { finishFlush: PDF_ZLIB.constants.Z_SYNC_FLUSH })) } catch { return null } }
+  }
+  const head = /(\d+)\s+\d+\s+obj\b/g
+  for (let m = head.exec(src); m; m = head.exec(src)) {
+    const at = m.index + m[0].length, s0 = src.indexOf('stream', at), e0 = src.indexOf('endobj', at)
+    if (s0 >= 0 && (e0 < 0 || s0 < e0)) {
+      const dict = src.slice(at, s0); let start = s0 + 6; if (src[start] === '\r') start++; if (src[start] === '\n') start++
+      const len = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict), end = len ? start + Number(len[1]) : src.indexOf('endstream', start)
+      objects.set(Number(m[1]), { dict, stream: bytes.subarray(start, end) })
+      const after = src.indexOf('endobj', end); head.lastIndex = after < 0 ? end : after
+    } else { objects.set(Number(m[1]), { dict: src.slice(at, e0 < 0 ? undefined : e0), stream: null }); if (e0 >= 0) head.lastIndex = e0 }
+  }
+  for (const o of [...objects.values()]) if (o.stream && /\/Type\s*\/ObjStm/.test(o.dict)) {
+    const body = inflate(o.dict, o.stream); if (!body) continue
+    const text = latinOf(body), n = Number(/\/N\s+(\d+)/.exec(o.dict)?.[1] ?? 0), first = Number(/\/First\s+(\d+)/.exec(o.dict)?.[1] ?? 0)
+    const nums = text.slice(0, first).trim().split(/\s+/).map(Number)
+    for (let k = 0; k < n; k++) { const num = nums[2 * k]!, off = first + nums[2 * k + 1]!, next = k + 1 < n ? first + nums[2 * k + 3]! : text.length; if (!objects.has(num)) objects.set(num, { dict: text.slice(off, next), stream: null }) }
+  }
+  // a key's value in a dictionary: a dictionary or array taken whole, an indirect reference, or one token
+  const valueOf = (d: string | undefined, key: string): string | undefined => {
+    if (!d) return undefined
+    const m = new RegExp('/' + key + '(?![A-Za-z0-9])\\s*').exec(d); if (!m) return undefined
+    const i = m.index + m[0].length
+    if (d.startsWith('<<', i)) { let depth = 0; for (let j = i; j < d.length; j++) { if (d.startsWith('<<', j)) { depth++; j++ } else if (d.startsWith('>>', j)) { depth--; j++; if (!depth) return d.slice(i, j + 1) } } return d.slice(i) }
+    if (d[i] === '[') { let depth = 0; for (let j = i; j < d.length; j++) { if (d[j] === '[') depth++; else if (d[j] === ']' && !--depth) return d.slice(i, j + 1) } return d.slice(i) }
+    return /^\d+\s+\d+\s+R/.exec(d.slice(i))?.[0] ?? /^\/?[^\s/<>[\]()]+/.exec(d.slice(i))?.[0]
+  }
+  const refsIn = (v: string | undefined) => [...(v ?? '').matchAll(/(\d+)\s+\d+\s+R/g)].map((r) => Number(r[1]))
+  const deref = (v: string | undefined) => { const r = /^\s*(\d+)\s+\d+\s+R/.exec(v ?? ''); return r ? objects.get(Number(r[1]))?.dict : v }
+  // the pages in the order the page tree gives them, each with the resources it holds or inherits
+  const pages: { num: number; resources: string | undefined }[] = [], seen = new Set<number>()
+  const walk = (num: number, inherited: string | undefined) => {
+    if (seen.has(num)) return; seen.add(num); const o = objects.get(num); if (!o) return
+    const resources = deref(valueOf(o.dict, 'Resources')) ?? inherited
+    if (/\/Type\s*\/Pages\b/.test(o.dict)) for (const k of refsIn(valueOf(o.dict, 'Kids'))) walk(k, resources); else if (/\/Type\s*\/Page\b/.test(o.dict)) pages.push({ num, resources })
+  }
+  const root = [...src.matchAll(/\/Root\s+(\d+)\s+\d+\s+R/g)].at(-1), catalogue = root ? objects.get(Number(root[1])) : undefined
+  for (const p of refsIn(valueOf(catalogue?.dict, 'Pages')).slice(0, 1)) walk(p, undefined)
+  // a font's codes and what they stand for, from its ToUnicode CMap: the code width its codespace range gives, bfchar and bfrange
+  const cmaps = new Map<string, { width: number; map: Map<number, string> } | null>()
+  const utf16 = (h: string) => { let s = ''; for (let i = 0; i + 4 <= h.length; i += 4) s += String.fromCharCode(parseInt(h.slice(i, i + 4), 16)); return s }
+  const cmapOf = (fontRef: string | undefined) => {
+    const key = fontRef ?? ''; if (cmaps.has(key)) return cmaps.get(key)!
+    const font = deref(fontRef), tu = /^\s*(\d+)\s+\d+\s+R/.exec(valueOf(font, 'ToUnicode') ?? ''), o = tu ? objects.get(Number(tu[1])) : undefined, body = o?.stream ? inflate(o.dict, o.stream) : null
+    if (!body) { cmaps.set(key, null); return null }
+    const t = latinOf(body), map = new Map<number, string>(), width = (/begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(t)?.[1]?.length ?? 2) / 2
+    for (const b of t.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const p of b[1]!.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) map.set(parseInt(p[1]!, 16), utf16(p[2]!))
+    for (const b of t.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) for (const p of b[1]!.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[0-9a-fA-F]+>|\[[^\]]*\])/g)) {
+      const lo = parseInt(p[1]!, 16), hi = parseInt(p[2]!, 16)
+      if (p[3]!.startsWith('[')) [...p[3]!.matchAll(/<([0-9a-fA-F]+)>/g)].forEach((d, k) => map.set(lo + k, utf16(d[1]!)))
+      else { const d = p[3]!.slice(1, -1), base = parseInt(d.slice(-4), 16); for (let c = lo; c <= hi && c - lo < 0x10000; c++) map.set(c, utf16(d.slice(0, -4)) + String.fromCharCode(base + c - lo)) }
+    }
+    const got = { width, map }; cmaps.set(key, got); return got
+  }
+  const show = (raw: string, cmap: ReturnType<typeof cmapOf>) => {
+    if (!cmap) return raw
+    let s = ''; for (let i = 0; i + cmap.width <= raw.length; i += cmap.width) { let code = 0; for (let k = 0; k < cmap.width; k++) code = code * 256 + raw.charCodeAt(i + k); s += cmap.map.get(code) ?? '' }
+    return s
+  }
+  // a content stream read token by token: strings (literal and hex), names, numbers, arrays and operators; an inline image skipped whole
+  const textOf = (content: string, fonts: string | undefined) => {
+    const out: string[] = []; let line = '', cmap: ReturnType<typeof cmapOf> = null, stack: unknown[] = [], lastY: number | null = null
+    const arrays: unknown[][] = []
+    const push = (v: unknown) => (arrays.length ? arrays[arrays.length - 1]!.push(v) : stack.push(v))
+    const newline = () => { if (line.trim()) out.push(line.replace(/\s+/g, ' ').trim()); line = '' }
+    for (let i = 0; i < content.length; ) {
+      const c = content[i]!
+      if (/\s/.test(c)) { i++; continue }
+      if (c === '%') { while (i < content.length && content[i] !== '\n' && content[i] !== '\r') i++; continue }
+      if (c === '(') {
+        let depth = 1, s = ''; i++
+        while (i < content.length && depth) {
+          const d = content[i]!
+          if (d === '\\') { const e = content[i + 1] ?? ''; const oct = /^[0-7]{1,3}/.exec(content.slice(i + 1, i + 4)); if (oct) { s += String.fromCharCode(parseInt(oct[0], 8)); i += 1 + oct[0].length; continue } s += ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' } as Record<string, string>)[e] ?? (e === '\n' || e === '\r' ? '' : e); i += 2; continue }
+          if (d === '(') depth++; else if (d === ')' && !--depth) { i++; break }
+          s += d; i++
+        }
+        push({ str: s }); continue
+      }
+      if (c === '<' && content[i + 1] !== '<') { const j = content.indexOf('>', i); const h = content.slice(i + 1, j).replace(/\s+/g, ''); push({ str: latinOf(Uint8Array.from((h.length % 2 ? h + '0' : h).match(/../g) ?? [], (x) => parseInt(x, 16))) }); i = j + 1; continue }
+      if (c === '<' || c === '>') { i += 2; continue }
+      if (c === '[') { arrays.push([]); i++; continue }
+      if (c === ']') { const a = arrays.pop() ?? []; push(a); i++; continue }
+      if (c === '/') { const m = /^\/[^\s/<>[\]()%]*/.exec(content.slice(i))![0]; push(m); i += m.length; continue }
+      const num = /^[+-]?(\d+\.?\d*|\.\d+)/.exec(content.slice(i, i + 32)); if (num) { push(Number(num[0])); i += num[0].length; continue }
+      const op = /^[A-Za-z\x27\x22*]+/.exec(content.slice(i, i + 8))?.[0] ?? c; i += op.length
+      if (op === 'ID') { const j = content.indexOf('EI', i); i = j < 0 ? content.length : j + 2; stack = []; continue }
+      const strOf = (v: unknown) => show((v as { str?: string })?.str ?? '', cmap)
+      if (op === 'Tf') cmap = cmapOf(valueOf(deref(valueOf(fonts, 'Font')), String(stack[stack.length - 2] ?? '').slice(1)))
+      else if (op === 'Tj') line += strOf(stack[stack.length - 1])
+      else if (op === '\x27' || op === '\x22') { newline(); line += strOf(stack[stack.length - 1]) }
+      else if (op === 'TJ') for (const v of (stack[stack.length - 1] as unknown[]) ?? []) line += typeof v === 'number' ? (v < -200 ? ' ' : '') : strOf(v)
+      else if (op === 'Td' || op === 'TD') { if (Number(stack[stack.length - 1]) !== 0) newline(); else line += ' ' }
+      else if (op === 'Tm') { const y = Number(stack[stack.length - 1]); if (lastY !== null && y !== lastY) newline(); lastY = y }
+      else if (op === 'T*' || op === 'ET') newline()
+      stack = []
+    }
+    newline(); return out.join('\n')
+  }
+  const from = Math.max(1, range.from ?? 1), to = Math.min(pages.length, range.to ?? pages.length)
+  const text = pages.slice(from - 1, to).map((p, k) => {
+    const refs = refsIn(valueOf(objects.get(p.num)!.dict, 'Contents'))
+    const content = refs.map((r) => { const o = objects.get(r); const b = o?.stream ? inflate(o.dict, o.stream) : null; return b ? latinOf(b) : '' }).join('\n')
+    return { page: from + k, text: textOf(content, p.resources) }
+  })
+  return { format: 'PDF' as const, standard: 'ISO 32000-1' as const, bytes: bytes.length, objects: objects.size, pages: pages.length, from, to, inflates: PDF_ZLIB !== undefined, text }
+}
