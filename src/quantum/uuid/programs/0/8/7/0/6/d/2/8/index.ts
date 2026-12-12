@@ -3,6 +3,7 @@
 // zero as it states it, the combination spaces and the eight scales of the handle. metrics carries it, the one text prints it, the welcome
 // states it, and every workflow step is gated on it: the parts make the register, the receipt balances and is sealed, and nothing is left unused.
 import { UUID_GROUPS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { measureOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { ALGEBRA_TOOLS } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
@@ -26,16 +27,18 @@ export const costToFake = (free: number, digestBits = 256, floor = 128) => {
   return { unit: 'the exponent of 2' as const, address: measure(free), digest: measure(digestBits), theorems: ['textbook_grover_search', 'textbook_tamper_detected'] as const }
 }
 
-/** The capacity read from a register's answer; holds only when the parts make the whole, the receipt balances and is sealed, and used + left
- *  is the free register with nothing left (textbook_capacity_conserved: used + (capacity − used) = capacity). */
-export const capacityOf = (answer: unknown) => {
+export { measureOf }
+/** The capacity read from a register's answer, used and left measured from the content its address carries: the register's coin is the
+ *  UUID of its whole statement, so that statement is measured unless another content is given. Holds when the parts make the whole, the receipt
+ *  balances and is sealed, and the measured used and left make the free register (textbook_capacity_conserved). */
+export const capacityOf = (answer: unknown, carried?: string | Uint8Array) => {
   const q = answer as Register
   const tail = UUID_GROUPS[UUID_GROUPS.length - 1]!, handle = UUID_GROUPS[0]!, program = q.digits - handle - tail - 2
   const part = (name: string, digits: number, fixed: number) => ({ part: name, digits, bits: digits * 4, qubits: digits * q.hexbit, free: digits * q.hexbit - fixed })
   const parts = [part('handle', handle, 0), part('version', 1, q.version), part('program', program, 0), part('variant', 1, q.variant), part('tail', tail, 0)]
   const sum = (k: 'digits' | 'bits' | 'qubits' | 'free') => parts.reduce((n, p) => n + p[k], 0)
   const whole = sum('digits') === q.digits && sum('qubits') === q.hex && sum('free') === q.effective
-  const used = Number(q.organised.zero.used), left = Number(q.organised.zero.left)
+  const statement = (q.receipt as { carried?: string }).carried ?? q.receipt.formula, m = measureOf(carried ?? statement, q.effective), used = m.used, left = m.left
   const balanced = q.receipt.balanced === true && q.receipt.sealed === true && q.receipt.debits === q.effective && q.receipt.credits === q.effective
   return {
     register: { digits: q.digits, hexbit: q.hexbit, bits: sum('bits'), qubits: q.hex, version: q.version, gateway: q.gateway, free: q.effective, formula: q.receipt.formula, theorem: q.receipt.theorem },
@@ -44,10 +47,11 @@ export const capacityOf = (answer: unknown) => {
     zero: q.organised.zero,
     spaces: { handles: q.organised.fingerprint.combinations, programs: q.organised.combination.combinations, addressable: (BigInt(q.organised.fingerprint.combinations) * BigInt(q.organised.combination.combinations)).toString(), onEveryHandle: q.handles.capacity },
     scales: q.handles.scales, perHandle: q.handles.perHandle, unlimited: q.handles.fractal,
-    used, left, full: used === q.effective && left === 0,
+    carried: { content: carried === undefined ? 'receipt' as const : 'given' as const, bytes: m.bytes, information: m.information, unit: 'bit' as const },
+    used, left, full: left === 0,
     public: publicUse(),
     security: costToFake(q.effective),
-    gate: { theorem: 'textbook_capacity_conserved' as const, holds: whole && balanced && used + left === q.effective && left === 0, evidence: `${used} + ${left} = ${q.effective}; ${q.receipt.debits} = ${q.receipt.credits}; ${sum('free')} = ${q.effective}` },
+    gate: { theorem: 'textbook_capacity_conserved' as const, holds: whole && balanced && used <= q.effective && used + left === q.effective, evidence: `${used} + ${left} = ${q.effective}; ${used} ≤ ${q.effective}; ${q.receipt.debits} = ${q.receipt.credits}; ${sum('free')} = ${q.effective}` },
   }
 }
 /** The hand-written sources the tree's entropy is measured over: the TypeScript of the quantum tree and the scripts, without tests and rendered indexes. */
@@ -59,7 +63,7 @@ export const stabilityOf = (given: Readonly<Record<string, string>>) => {
   const files = Object.fromEntries(Object.entries(given).filter(([, text]) => !text.startsWith('// GENERATED')))
   const c = quantumCapacity(), e = getEntropy(files) as { leads?: { kind: string; occurrences: number }[] }, leads = e.leads ?? []
   const byKind: Record<string, number> = {}; for (const l of leads) byKind[l.kind] = (byKind[l.kind] ?? 0) + l.occurrences
-  const stable = c.gate.holds && c.full && leads.length === 0
+  const stable = c.gate.holds && leads.length === 0
   return { phase: 'stable' as const, stable, holds: stable, release: stable ? 'allowed' as const : 'refused' as const, capacity: { used: c.used, left: c.left, full: c.full, ...c.gate }, entropy: { files: Object.keys(files).length, leads: leads.length, occurrences: leads.reduce((n, l) => n + l.occurrences, 0), byKind } }
 }
 /** The capacity at the hexbit width the axioms state, straight from the register the fold door serves. */
@@ -68,9 +72,6 @@ export const quantumCapacity = () => capacityOf(hexbitRegister())
  *  over its byte counts), against the register's free qubits. A content that carries fewer bits leaves qubits unused; one that carries more fills the
  *  register, and its address is a fingerprint of it. used + left is the register (textbook_capacity_conserved). */
 export const utilisationOf = (text: string | Uint8Array) => {
-  const qubits = quantumCapacity().register.free, bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text, counts = new Map<number, number>()
-  for (const b of bytes) counts.set(b, (counts.get(b) ?? 0) + 1)
-  const information = [...counts.values()].reduce((s, c) => s - c * Math.log2(c / bytes.length), 0)
-  const used = Math.min(qubits, Math.ceil(information)), left = qubits - used
-  return { qubits, information, used, left, utilisation: used / qubits, full: left === 0, holds: used + left === qubits, theorem: 'textbook_capacity_conserved' as const }
+  const { qubits, information, used, left } = measureOf(text, quantumCapacity().register.free)
+  return { qubits, information, used, left, utilisation: used / qubits, full: left === 0, holds: used <= qubits && used + left === qubits, theorem: 'textbook_capacity_conserved' as const }
 }

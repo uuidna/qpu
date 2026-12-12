@@ -12,22 +12,22 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 
 | figure | measured | formula | receipt |
 | --- | --- | --- | --- |
-| register qubits | 122 | $32 \cdot 4 - 4 - 2 = 122$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| register bytes | 16 | $128 / 8 = 16$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| capacity ledger | 122 = 122, balanced true, sealed true | coin `f4827920-6282-7019-a18c-4f357720f345` | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| handles in the UUID space | 4294967296 | $16^{8} = 2^{32}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| qubits across every handle | 137438953472 | $2^{32} \cdot 32$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| programs | 1099511627776 | $16^{10} = 2^{40}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| addressable registers | 4722366482869645213696 | $2^{32} \cdot 2^{40} = 2^{72}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| each further hex digit | ×16 handles | $16^{d+1} = 16 \cdot 16^{d}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
-| state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `44f76e09-b077-7f11-88b4-e63b915b79f3` |
+| register qubits | 122 | $32 \cdot 4 - 4 - 2 = 122$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| register bytes | 16 | $128 / 8 = 16$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| capacity ledger | 122 = 122, balanced true, sealed true | coin `685e5132-849d-1cda-8196-b7704513f903` | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| handles in the UUID space | 4294967296 | $16^{8} = 2^{32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| qubits across every handle | 137438953472 | $2^{32} \cdot 32$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| programs | 1099511627776 | $16^{10} = 2^{40}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| addressable registers | 4722366482869645213696 | $2^{32} \cdot 2^{40} = 2^{72}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| each further hex digit | ×16 handles | $16^{d+1} = 16 \cdot 16^{d}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `bd9440a3-5b89-5dca-9581-e1a7c887ace0` |
 | kernel theorems | 1719 | $2564 - 845 = 1719$ | `ba250a0e-076c-4a88-a86c-b92372924f59` |
 | worked examples | 892 | $892$ | `ba250a0e-076c-4a88-a86c-b92372924f59` |
 | qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
-| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `e16f2a32-8116-5403-b006-a8434b7c01b7` |
+| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `59b8a356-99e4-3919-a85f-a405facc9b1d` |
 
 | verified through | what | measured | receipt |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ The computer these registers make is every circuit its quantum doors build: 62 w
 
 ## 4. Qubit capacity & utilisation
 
-Computational qubit capacity and utilisation are derived directly from the quantum receipt metadata (Qpu.Verify.Uuid.card\_128\_eq\_card\_122\_mul\_fixed, textbook\_capacity\_conserved): 122 free qubits of 128 total bits per 16-byte UUID register (122 used, 0 left, 100% utilisation, balanced and sealed at coin f4827920-6282-7019-a18c-4f357720f345, ISO 4217 currency XXX). Host memory capacity and live utilisation appear in the sealed hardware receipt below the hardware mark.
+Computational qubit capacity and utilisation are derived directly from the quantum receipt metadata (Qpu.Verify.Uuid.card\_128\_eq\_card\_122\_mul\_fixed, textbook\_capacity\_conserved): 122 free qubits of 128 total bits per 16-byte UUID register (122 used, 0 left, 100% utilisation, balanced and sealed at coin 685e5132-849d-1cda-8196-b7704513f903, ISO 4217 currency XXX). Host memory capacity and live utilisation appear in the sealed hardware receipt below the hardware mark.
 
 ### 4.1 Register band partition
 
@@ -127,7 +127,7 @@ Computational qubit capacity and utilisation are derived directly from the quant
 | credits | 122 |
 | balanced | true |
 | sealed | true |
-| coin | f4827920-6282-7019-a18c-4f357720f345 |
+| coin | 685e5132-849d-1cda-8196-b7704513f903 |
 | currency | XXX |
 | handles | 4294967296 |
 | programs | 1099511627776 |
@@ -315,18 +315,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 48770690-63c2-1172-8ce3-359b62368915 |
-| sha256 | a3b15ca5e1b61b22c9b7bc86adfdd5503490ab5a55fa605f9d6e934892d77518 |
+| uuid | 3876d601-4be2-6e32-a9ac-68d6d389a4a8 |
+| sha256 | 70143a0cf6475cffdfd4df1b4aeca491e20ded2681f778da6a6f0837b10abd5b |
 | merge | 81f056c7-13c9-7629-ac52-816f760b8c45 |
-| verify | `verify {"uuid":"48770690-63c2-1172-8ce3-359b62368915","content":"text"}` |
+| verify | `verify {"uuid":"3876d601-4be2-6e32-a9ac-68d6d389a4a8","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-11T14:35:26.467Z |
-| hardware | 4cfc009a-4960-151c-8379-a27441ec9daa |
+| issued | 2026-12-12T13:40:53.780Z |
+| hardware | 70396460-caa0-62cf-80fd-ad89cc496a3f |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 4cfc009a-4960-151c-8379-a27441ec9daa |
-| handle | `4cfc009a` |
-| sha256 | 2f2e9ee06464fee2eac31ca0a753f4246824db2b5e4038300eddfde530ccdc77 |
+| uuid | 70396460-caa0-62cf-80fd-ad89cc496a3f |
+| handle | `70396460` |
+| sha256 | 2b4c2d8698b227c82fd350078942702a1e193e42b01e8f57adc4da2ee64c0983 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-11T14:35:26.467Z |
+| issued | 2026-12-12T13:40:53.780Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 390246400 |
-| freeMemoryQubits | 47610060800 |
-| usedMemoryRegisters | 1757237248 |
-| usedMemoryQubits | 214382944256 |
-| memoryUtilisationPct | 81.83 |
-| processRssRegisters | 31421440 |
-| processRssQubits | 3833415680 |
+| freeMemoryRegisters | 66530304 |
+| freeMemoryQubits | 8116697088 |
+| usedMemoryRegisters | 2080953344 |
+| usedMemoryQubits | 253876307968 |
+| memoryUtilisationPct | 96.9 |
+| processRssRegisters | 33067008 |
+| processRssQubits | 4034174976 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 2064813600 |
+| cpuUserMs | 2194299120 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 804095310 |
-| cpuIdleMs | 3858143390 |
+| cpuSysMs | 865437890 |
+| cpuIdleMs | 4473658520 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 6243942400 |
-| load1 | 6.5634765625 |
-| load5 | 5.92578125 |
-| load15 | 5.18994140625 |
-| uptimeS | 771561 |
+| freeMemoryBytes | 1064484864 |
+| load1 | 17.39794921875 |
+| load5 | 19.7685546875 |
+| load15 | 20.17333984375 |
+| uptimeS | 854688 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 723228782592 |
-| diskAvailableBytes | 723228782592 |
+| diskFreeBytes | 695088967680 |
+| diskAvailableBytes | 695088967680 |
 | diskBlockBytes | 4096 |
-| inodes | 7073638017 |
-| inodesFree | 7062781080 |
+| inodes | 6800936171 |
+| inodesFree | 6787978200 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 502743040 |
-| heapTotalBytes | 260390912 |
-| heapUsedBytes | 118575640 |
-| externalBytes | 13950426 |
-| arrayBuffersBytes | 7372936 |
-| processUserMicros | 17867620 |
-| processSystemMicros | 242646 |
-| maxRssKb | 490976 |
-| pageFaults | 33134 |
+| rssBytes | 529072128 |
+| heapTotalBytes | 261275648 |
+| heapUsedBytes | 137271768 |
+| externalBytes | 18881244 |
+| arrayBuffersBytes | 12303754 |
+| processUserMicros | 20959165 |
+| processSystemMicros | 295518 |
+| maxRssKb | 516688 |
+| pageFaults | 34528 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 9764 |
+| contextSwitches | 16570 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 445d92d7, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15698 |
-| at | 2026-12-11T14:35:26.467Z |
+| buildMs | 19641 |
+| at | 2026-12-12T13:40:53.780Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 23.424 |
-| processCpuSeconds | 18.110266 |
-| processJoulesEstimate | 42.421 |
-| head | b5aadb759 |
+| systemWatts | 54.927 |
+| processCpuSeconds | 21.254683 |
+| processJoulesEstimate | 116.746 |
+| head | f1baafbb9 |
 
 | hardware.versions | value |
 | --- | --- |
