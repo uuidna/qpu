@@ -15,7 +15,7 @@ import { MACHINE_ACTIONS, MACHINE_RUNNER, LONG_ACTIONS, NEXT_STEPS, nextWaves, p
 import { billCloudflare, pricePenalty, countPenalties, getCapacity, plasma, type CapacityInput, type CloudflareUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { listLiterals, listManualDocs, ERROR_REMEDIES, FALLBACKS, ENTROPY_KINDS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { GOOGLE_HOST, QPU_MCP } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { checkAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -24,7 +24,7 @@ import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
-import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { hex, merkleProof, merkleRoot, merkleVerify, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { stamp } from '../../../../../../../../clock/index.ts'
 import { findStaleReceipts } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { createDeployedRequests, judgeDeployed, type DeployedAnswer } from '../../../../../../../7/8/4/5/6/e/5/index.ts'
@@ -35,7 +35,7 @@ import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
 import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { ML_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { isoCompliance, isoLiterals } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
@@ -202,7 +202,7 @@ const PROOF_FILES: readonly string[] = ['src/quantum/uuid/programs/9/d/4/f/e/4/4
 const newEntries = (diff: string, parents: readonly string[] = []): string[] => diff.split(/^diff --git /m).slice(1).filter((d) => /^new file mode/m.test(d)).map((d) => ({ path: /^\+\+\+ b\/(.+)$/m.exec(d)?.[1] ?? '', added: d.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n') })).filter((e) => e.path !== '' && e.path !== MACHINE_RUNNER && !parents.includes(e.path) && (e.path.startsWith('scripts/') || /process\.argv\[1\]|import\.meta\.main\b/.test(e.added))).map((e) => e.path)
 const getStaged = (diff: string, generated: readonly string[] = [], renames: readonly Rename[] = []) => {
   const side: Record<'+' | '-', Record<string, string>> = { '+': {}, '-': {} }; let file = ''
-  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && ![...GENERATED_FILES, ...generated].includes(file)) side[l[0]][file] = (side[l[0]][file] ?? '') + l.slice(1) + '\n' }
+  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && file !== '__proto__' && file !== 'constructor' && file !== 'prototype' && ![...GENERATED_FILES, ...generated].includes(file)) { const t = l[0] === '+' ? side['+'] : side['-']; t[file] = (t[file] ?? '') + l.slice(1) + '\n' } }
   const code = (t: Record<string, string>) => Object.entries(t).filter(([f]) => !PROOF_FILES.includes(f)), count = (t: Record<string, string>, bytes = true) => code(t).reduce((n, [, x]) => n + (bytes ? new TextEncoder().encode(x.replace(/\n/g, () => '')).length : x.split('\n').length - 1), 0)
   const declarations = (t: Record<string, string>) => code(t).flatMap(([file, x]) => [...x.matchAll(/^(export )?(?:async )?(?:const|function) ([A-Za-z_$][\w$]*)(.*)$/gm)].map((m) => ({ file, exported: !!m[1], name: m[2]!, rest: m[3]! })))
   // a rename is neither a new export nor growth: a removed and an added declaration of one file whose first lines agree once the commit's renames
@@ -416,9 +416,10 @@ export const RECEIPT_ELEMENTS: readonly { element: string; standard: string; hol
   { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']) },
   { element: 'nist verification', standard: ISO.iso10118_3, holds: (r) => { const n = verifiedBy(r)?.nist; return !!n && n.checked > 0 && n.passed === n.checked && n.clock?.holds === true } },
   { element: 'cern verification', standard: ISO.iso26324, holds: (r) => { const c = verifiedBy(r)?.cern; return !!c && c.records.length > 0 && c.records.every((x) => x.sealed && x.doiHolds && x.kernel) } },
+  { element: 'quantumlib verification', standard: ISO.iso4879, holds: (r) => { const q = verifiedBy(r)?.quantumlib; return !!q && q.total > 0 && q.agreed === q.total && q.disagreed.length === 0 } },
 ]
 /** Every receipt the tree holds, by the name a violation reports it under. */
-export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
+export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name: 'RECEIPT', receipt: RECEIPT as Receipt }, { name: 'RECEIPT_DEVICE', receipt: RECEIPT_DEVICE as Receipt }, { name: 'RECEIPT_KERNEL', receipt: RECEIPT_KERNEL as Receipt }, ...(RECEIPTS as readonly Receipt[]).map((r, i) => ({ name: typeof r['@id'] === 'string' ? r['@id'] : `RECEIPTS[${i}]`, receipt: r }))]
 /** Each receipt held against every element ISO asks of physical evidence: an element holds when the receipt carries it, or, for one a third
  *  party answers for, while its lead is owed; the gate holds only when no receipt lacks one, and names each that is lacking. */
 /** One receipt as evidence: its identifier and digest, and each element ISO asks of physical evidence decided, carried or owed by its lead,
@@ -433,6 +434,66 @@ export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.
   const owed = [...new Set(judged.flatMap((j) => j.elements.flatMap((e) => (e.owed ? [e.owed] : []))))]
   const violations = judged.flatMap((j) => j.elements.filter((e) => !e.holds && e.owed === null).map((e) => proseFill(PROSE.quantumProcessingToolboxesRepository_receiptLacks, j.name, e.element, e.standard)))
   return { holds: violations.length === 0, receipts: receipts.length, elements: RECEIPT_ELEMENTS.length, owed, violations, evidence: violations.length ? violations.join('; ') : proseFill(PROSE.quantumProcessingToolboxesRepository_receiptsWhole, receipts.length, RECEIPT_ELEMENTS.length, owed.join(', ') || '—') }
+}
+/** Every theorem the kernel's index holds as a leaf of the kernel receipt's tree, in the index's order: its address is Lean's own 128 bits
+ *  (four term hashes) with the variant fixed and the version stamped, its digest the SHA-256 of what the index states of it. */
+export const theoremLeaves = (): readonly { key: string; address: string; sha256: string }[] => (leavesHeld ??= THEOREMS.flatMap((t) => {
+  const h = (t as { hex?: string }).hex ?? ''
+  return /^[0-9a-f]{32}$/.test(h) ? [{ key: t.key, address: stampVersion(`${h.slice(0, 16)}${(8 | (parseInt(h[16] ?? '0', 16) & 3)).toString(16)}${h.slice(17)}`), sha256: hex(sha256(utf8(canonicalText({ key: t.key, module: t.module, statement: t.statement, axioms: t.axioms, deps: t.deps })))) }] : []
+}))
+let leavesHeld: readonly { key: string; address: string; sha256: string }[] | null = null, rootHeld: string | null = null
+const leafBytes = () => theoremLeaves().map((l) => utf8(l.address))
+/** The text a kernel receipt seals: its kind and the tree it states, so its identifier and digest are recomputed from the tree alone. */
+const kernelText = (tree: unknown) => `kernel;${canonicalText(tree)}`
+/** The kernel receipt read against the kernel: sealed when its identifier and digest are those of the tree it states, rooted when that tree
+ *  is RFC 6962 over as many leaves as the index holds and its root is the one recomputed here over every theorem's address. Every theorem
+ *  is included only when both hold; a receipt of another tree includes none (ISO/IEC 18014-3, textbook_chain_links_by_output). */
+export const kernelInclusion = (receipt: Receipt = RECEIPT_KERNEL as Receipt) => {
+  const tree = (isObj(receipt.tree) ? receipt.tree : {}) as { rfc?: unknown; root?: unknown; leaves?: unknown }, text = kernelText(tree), leaves = theoremLeaves()
+  const sealed = receipt.uuid === uuid(text) && receipt.sha256 === hex(sha256(utf8(text)))
+  const rooted = tree.rfc === 6962 && tree.leaves === leaves.length && tree.root === (rootHeld ??= hex(merkleRoot(leafBytes())))
+  return { receipt: String(receipt.uuid ?? ''), root: String(tree.root ?? ''), leaves: leaves.length, sealed, rooted, holds: sealed && rooted }
+}
+/** One theorem's audit path to the kernel receipt's root: each sibling hash bottom-up with its side, verified by folding the theorem's
+ *  address up it, so anyone checks the inclusion from the address, the path and the root without reading the tree; null for a name the
+ *  index does not hold. */
+export const theoremInclusion = (key: string, receipt: Receipt = RECEIPT_KERNEL as Receipt) => {
+  const leaves = theoremLeaves(), index = leaves.findIndex((l) => l.key === key)
+  if (index < 0) return null
+  const k = kernelInclusion(receipt), bytes = leafBytes(), path = merkleProof(bytes, index)
+  return { receipt: k.receipt, rfc: 6962 as const, index, leaves: leaves.length, leaf: leaves[index]!.address, root: k.root, path: path.map((s) => ({ hash: hex(s.hash), right: s.right })), verified: k.holds && merkleVerify(bytes[index]!, path, fromHex(k.root)) }
+}
+/** The sources that confirm one theorem, each with the element it is stated as and the standard of what it checks: NIST's verdicts by the
+ *  hash they chain, CERN's records by their DOI, a worked example as the test case it is. Only what NIST and CERN publish is public data:
+ *  a worked example is the processor's own replay, and the claims search (a theorem's own dated record, or a candidate work nobody has
+ *  read against it) is stated as no verification at all. */
+const THEOREM_SOURCES: readonly { source: string; element: string; standard: string; public: boolean }[] = [
+  { source: 'nist', element: 'nist verification', standard: ISO.iso10118_3, public: true },
+  { source: 'cern', element: 'cern verification', standard: ISO.iso26324, public: true },
+  { source: 'example', element: 'worked example', standard: ISO.iso29119_3, public: false },
+]
+const THEOREM_OWN = new Set(['identifier', 'digest']), RECEIPT_VERIFICATIONS = new Set(['nist verification', 'cern verification', 'quantumlib verification'])
+/** Every theorem as evidence, each element decided with nothing lacking left to read by hand. Its identifier and digest are its own. The
+ *  signature, time-stamp token, measurement, uncertainty and process record are the kernel receipt's, carried by the theorem only while
+ *  that receipt includes it, each naming the receipt; calibration and attestation are owed as that receipt owes them. A verification is
+ *  stated only by a source that confirms this theorem, as the evidence gate decides it (theoremEvidence) from the worked examples named:
+ *  what a receipt verified of other theorems is never lent to this one. A theorem no public source confirms owes that by its lead. */
+export const theoremReceipts = (named: readonly (string | undefined)[] = [], receipt: Receipt = RECEIPT_KERNEL as Receipt, signer = RECEIPT_SIGNER.key) => {
+  const k = kernelInclusion(receipt), carried = new Map(receiptEvidence('RECEIPT_KERNEL', receipt, signer).elements.map((e) => [e.element, e.holds] as const))
+  const confirmed = new Map(theoremEvidence(named).entries.map((e) => [e.key, e.confirmedBy] as const))
+  return theoremLeaves().map((l) => {
+    const own: Receipt = { uuid: l.address, sha256: l.sha256 }, by = confirmed.get(l.key) ?? [], sources = THEOREM_SOURCES.map((s) => ({ ...s, holds: by.includes(s.source) }))
+    const open = sources.some((s) => s.public && s.holds)
+    return { key: l.key, address: l.address, sha256: l.sha256, elements: [
+      ...RECEIPT_ELEMENTS.filter((e) => !RECEIPT_VERIFICATIONS.has(e.element)).map((e) => {
+        if (THEOREM_OWN.has(e.element)) return { element: e.element, standard: e.standard, holds: e.holds(own, signer), owed: null, by: null }
+        const holds = k.holds && carried.get(e.element) === true
+        return { element: e.element, standard: e.standard, holds, owed: holds ? null : owedLead(e.element), by: holds ? k.receipt : null }
+      }),
+      ...sources.filter((s) => s.holds).map((s) => ({ element: s.element, standard: s.standard, holds: s.holds, owed: null, by: null })),
+      ...(open ? [] : [{ element: 'public data verification', standard: ISO.iso26324, holds: open, owed: owedLead('public data verification'), by: null }]),
+    ] }
+  })
 }
 /** The standard whose process every gate runs, with the theorem that witnesses it. */
 const ISO_QUALITY = ISO_STANDARDS.find((s) => s.reference === ISO.iso9001)!

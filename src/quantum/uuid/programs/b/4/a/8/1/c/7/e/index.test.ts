@@ -130,7 +130,7 @@ test('every challenge and its solution stand in the README below the mark, with 
     // its solution, the content address and SHA-256 the solver sealed
     assert.ok(s.includes(c.address) && s.includes(c.sha256), `${c.id} solution`)
     // every theorem it rests on, with the formula Lean wrote
-    for (const t of [c.theorem, ...c.relatedTheorems]) assert.match(s, new RegExp('\\| `' + t + '` \\| \\$[^$]+\\$ \\|'), `${c.id}: ${t}`)
+    for (const t of [c.theorem, ...c.relatedTheorems]) assert.ok(s.split('| `' + t + '` | ').slice(1).some((rest) => /^\$[^$]+\$ \|/.test(rest)), `${c.id}: ${t}`)
     // its metrics compared only through the terms ISO/IEC 4879 defines
     for (const m of s.matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)) assert.ok(iso.has(m[1]!), `${c.id}: ${m[1]}`)
     // the device it was computed on names it
