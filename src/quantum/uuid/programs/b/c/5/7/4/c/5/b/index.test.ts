@@ -39,7 +39,9 @@ test('hundreds of agents on one list each have their own address and share, ever
   // agent i holds the positions i modulo the count, the share the shard door answers for that index
   const one = call('shard', { list, index: 7, count: 300 }).result!.structuredContent
   assert.deepEqual(r.rows[7].shareList, one.shareList)
-  assert.deepEqual([r.capacity.free, r.capacity.full, r.capacity.gate, r.capacity.most], [122, true, true, 4096])
+  // used and left are measured from the list and the count the group's address is the UUID of
+  assert.deepEqual([r.capacity.free, r.capacity.gate, r.capacity.most, r.capacity.used + r.capacity.left, r.capacity.used <= r.capacity.free], [122, true, 4096, 122, true])
+  assert.equal(r.capacity.full, r.capacity.left === 0)
   const secret = call('shard', { list, agents: 300, secret: 'only we know' }).result!.structuredContent, other = call('shard', { list, agents: 300, secret: 'someone else' }).result!.structuredContent
   assert.match(secret.room.id, /^[0-9a-f]{64}$/)
   assert.notEqual(secret.room.id, other.room.id)

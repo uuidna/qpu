@@ -377,6 +377,19 @@ export const uuidQubits = (width: number) => {
   qubitRegisters.set(width, counted)
   return counted
 }
+/** The Shannon information of a content in bits (IEC 80000-13): the sum of −c log₂(c/n) over its byte counts. */
+const informationOf = (text: string | Uint8Array) => {
+  const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text, counts = new Map<number, number>()
+  for (const b of bytes) counts.set(b, (counts.get(b) ?? 0) + 1)
+  return { bytes: bytes.length, information: [...counts.values()].reduce((s, c) => s - c * Math.log2(c / bytes.length), 0) }
+}
+/** A content measured into a register of `qubits`: used is its information rounded up and at most the register, left is the rest
+ *  (textbook_capacity_conserved: used ≤ qubits gives used + (qubits − used) = qubits). */
+export const measureOf = (text: string | Uint8Array, qubits: number) => {
+  const { bytes, information } = informationOf(text), used = Math.min(qubits, Math.ceil(information)), left = qubits - used
+  return { qubits, bytes, information, used, left }
+}
+
 const countQubits = (width: number) => {
   const digits = 32
   const hex = digits * width
@@ -386,18 +399,20 @@ const countQubits = (width: number) => {
   const effective = hex - version - gateway
   const handles = handleFractal(width)
   const formula = `${digits} * ${width} - ${width} - 2 = ${effective}`
-  const coin = uuid(formula)
-  const stamped = seal(coin)
   const line = { debit: 'usage:qubits' as const, credit: 'coins:register' as const, amount: effective, count: effective }
+  // the coin addresses the register's whole statement, every figure the receipt states, so the content its address carries is the receipt itself
+  const carried = canonicalText({ kind: 'iso-quantum', isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit', standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001], digits, hexbit: width, hex, version, gateway, variant, effective, formula, line })
+  const coin = uuid(carried)
+  const stamped = seal(coin)
   const balanced = line.amount === effective && line.amount === line.count
   const symbols = Array.from({ length: 16 }, (_, digit) => { const { seed, trinity } = hexTrinity(digit); return { digit, glyph: digit.toString(16), seed, trinity: [...trinity], qubits: width } })
   const byTrinity = TRINITIES.map((trinity) => { const members = symbols.filter((row) => row.trinity.join() === trinity.join()); return { trinity: [...trinity], glyphs: members.map((row) => row.glyph).join(''), symbols: members.length, qubits: members.length * width } })
-  const holds = hex === digits * width && version === width && gateway === 2 && variant === 2 && effective === hex - version - gateway && balanced && stamped.valid && uuid(formula) === coin && coin.length === 36 && byTrinity.reduce((sum, row) => sum + row.symbols, 0) === 16 && byTrinity.reduce((sum, row) => sum + row.qubits, 0) === 16 * width
+  const holds = hex === digits * width && version === width && gateway === 2 && variant === 2 && effective === hex - version - gateway && balanced && stamped.valid && uuid(carried) === coin && coin.length === 36 && byTrinity.reduce((sum, row) => sum + row.symbols, 0) === 16 && byTrinity.reduce((sum, row) => sum + row.qubits, 0) === 16 * width
   const receipt = {
     id: coin, coin, kind: 'iso-quantum' as const,
     isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit' as const,
     postulate: PROSE.quantumUuidIndex_postulate8,
-    module: 'uuid' as const, process: ISO.iso9001, documented: formula.length > 0, formula,
+    module: 'uuid' as const, process: ISO.iso9001, documented: formula.length > 0, formula, carried,
     standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001] as const,
     line, debits: line.amount, credits: line.amount, balanced, sealed: stamped.valid, holds,
     theorem: 'textbook_hexbit_gateway_ftl' as const,
@@ -413,8 +428,6 @@ const countQubits = (width: number) => {
     landauer: null,
     teleported,
     classical,
-    used: teleported + classical,
-    left: 0,
     programs: (16n ** 10n).toString(),
     reads: 10,
     walked,
@@ -698,7 +711,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
   const fromUuid = proseFill(PROSE.quantumUuidIndex_s15, hexColor)
-  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${cold.left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
+  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
   return {
     id,
     html: wrapped,

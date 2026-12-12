@@ -442,7 +442,7 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
     receipt = await runNext({ cwd: at, offline: flags.includes('--offline'), fast: flags.includes('--fast'), generators: plan.action === 'regenerate', onLine: (l) => { lines.push(l); if (STEP_LINE.test(l)) onProgress({ progress: ++progress, message: l }) } })
     run = { status: receipt.red ? 1 : 0, stdout: lines.join('\n'), stderr: '', ms: clock() - t0, timedOut: false }
   } else run = await spawnRun(plan.command.cmd, plan.command.args, { cwd: at, input: plan.input ?? null, onLine: (l) => onProgress({ progress: ++progress, message: l }) })
-  const record = repository({ machine: { record: { action: plan.action, command: plan.command, status: run.status, stdout: run.stdout, stderr: run.stderr, ms: run.ms, root: at, home: homedir() } } }) as { says: string; ok: boolean; redacted: number; entry: { id: string; kind: string; from: string; body: Record<string, unknown>; sha256: string } }
+  const record = repository({ machine: { record: { action: plan.action, command: plan.command, status: run.status, stdout: run.stdout, stderr: run.stderr, ms: run.ms, root: at, home: homedir(), input: plan.input ?? null } } }) as { says: string; ok: boolean; redacted: number; entry: { id: string; kind: string; from: string; body: Record<string, unknown>; sha256: string } }
   if (receipt) record.entry.body = { ...record.entry.body, receipt }
   // the verdict alone, read from the redacted output: each gate's line, each hook's decision and each red step, once each and whole, as the record holds it,
   // so a harness that repeats a commit or a push reads a few hundred bytes where the record holds tens of thousands; each line is held once, by
@@ -769,7 +769,17 @@ const workspacesOf = async (cwd: string) => {
   const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
   const here = realpathSync(await git(cwd, 'rev-parse', '--show-toplevel'))
   const blocks = (await git(cwd, 'worktree', 'list', '--porcelain')).split('\n\n').map((b) => new Map(b.split('\n').map((l) => { const i = l.indexOf(' '); return [i < 0 ? l : l.slice(0, i), i < 0 ? '' : l.slice(i + 1)] as const })))
-  const found: { path: string; name: string; branch: string | null; head: string; onBranch: boolean; uncommitted: number; pushing: boolean; pushed: boolean }[] = []
+  const found: { path: string; name: string; branch: string | null; head: string; onBranch: boolean; uncommitted: number; pushing: boolean; pushed: boolean; differs: string[] | null }[] = []
+  // the files main would change with the head merged into it (a conflicted file among them), those whose head on main names their generator left
+  // out; the door decides from them whether main already holds the work
+  const mainTree = await git(cwd, 'rev-parse', 'origin/main^{tree}')
+  const differsFrom = async (head: string) => {
+    const m = await spawnRun('git', ['merge-tree', '--write-tree', 'origin/main', head], { cwd }), tree = m.stdout.split('\n')[0]!.trim()
+    if ((m.status !== 0 && m.status !== 1) || !/^[0-9a-f]{40,64}$/.test(tree)) return null
+    const paths = (await git(cwd, 'diff', '--name-only', mainTree, tree)).split('\n').filter(Boolean), out: string[] = []
+    for (const p of paths) if (!GENERATED.test(headOf(await git(cwd, 'show', `origin/main:${p}`)))) out.push(p)
+    return out
+  }
   // the first block is the main working tree, never retired; nor is the workspace the runner stands in, nor one whose folder is gone
   for (const b of blocks.slice(1)) {
     const listed = b.get('worktree') ?? ''
@@ -782,7 +792,7 @@ const workspacesOf = async (cwd: string) => {
     const pidFile = join(path, '.qpu', 'chain', 'pid'), pid = existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0
     const pushing = pid > 0 && (() => { try { process.kill(pid, 0); return true } catch { return false } })()
     const pushed = branch !== null && (await git(cwd, 'ls-remote', '--heads', 'origin', `refs/heads/${branch}`)).split(/\s/)[0] === head
-    found.push({ path, name: basename(path), branch, head, onBranch, uncommitted, pushing, pushed })
+    found.push({ path, name: basename(path), branch, head, onBranch, uncommitted, pushing, pushed, differs: head === '' ? null : await differsFrom(head) })
   }
   return found
 }
