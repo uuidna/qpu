@@ -101,6 +101,9 @@ def applySignedH : Signed → Signed := liftSigned conjH
 def applySignedS : Signed → Signed := liftSigned conjS
 /-- Signed S† conjugation, implemented as three S conjugations. -/
 def applySignedSdg (v : Signed) : Signed := applySignedS (applySignedS (applySignedS v))
+theorem stabilizer_phase_dagger_undoes_phase (v : Signed) : applySignedSdg (applySignedS v) = v := by
+  rcases v with ⟨s, ⟨a, b⟩⟩; cases s <;> cases a <;> cases b <;> decide
+theorem stabilizer_phase_dagger_x : applySignedSdg (false, px) = (true, py) := by decide
 
 /-- Positive control: T has order 8 (from `QuantumGate.t_gate`). -/
 theorem test_t_order_is_eight : QuantumGate.SameW (QuantumGate.powW QuantumGate.TW 8) QuantumGate.idW :=

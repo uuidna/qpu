@@ -152,6 +152,12 @@
       "bytes": 2242078,
       "sha256": "161813f3e67428d2ec656ef63a179efa95cf649d321fa7f7ae9333c8f57cc59e",
       "file": "DetECDSA-SigGen-FIPS186-5.json"
+    },
+    "CODATA-2022-allascii": {
+      "source": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+      "bytes": 40801,
+      "sha256": "77fb90e66c40db3e6eb16630bc9c88e4c7c8beddbe5e71be406f2f26e3f67e67",
+      "file": "codata-2022-allascii.txt"
     }
   }
 }

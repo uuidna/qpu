@@ -27,11 +27,30 @@ theorem fusion : fused = faces * mint (bits + seed) ∧ faces = rays + rays := �
 namespace Coil
 open PhysicalConstant
 
-/-- the flux the coil threads, in units where hNum·10¹⁰ is one flux quantum -/
-def flux (M I : Nat) : Nat := M * I * 2 * eNum
+/-- the flux the coil threads, in units where planck_constant·10¹⁰ is one flux quantum -/
+def flux (M I : Nat) : Nat := M * I * 2 * elementary_charge
 
 /-- the qubit reads the flux modulo one flux quantum: a whole flux quantum added leaves it unchanged, for every M and every current -/
-theorem periodic (M I k : Nat) : (flux M I + k * (hNum * 10 ^ 10)) % (hNum * 10 ^ 10) = flux M I % (hNum * 10 ^ 10) :=
+theorem periodic (M I k : Nat) : (flux M I + k * (planck_constant * 10 ^ 10)) % (planck_constant * 10 ^ 10) = flux M I % (planck_constant * 10 ^ 10) :=
   Nat.add_mul_mod_self_right _ _ _
 
 end Coil
+
+/-- info: 'follow_the_coins' does not depend on any axioms -/
+#guard_msgs in #print axioms follow_the_coins
+/-- info: 'coil_is_faces' does not depend on any axioms -/
+#guard_msgs in #print axioms coil_is_faces
+/-- info: 'coil_efficiency' does not depend on any axioms -/
+#guard_msgs in #print axioms coil_efficiency
+/-- info: 'next_coil' does not depend on any axioms -/
+#guard_msgs in #print axioms next_coil
+/-- info: 'one_plus_six' does not depend on any axioms -/
+#guard_msgs in #print axioms one_plus_six
+/-- info: 'two_x_seven_coins' does not depend on any axioms -/
+#guard_msgs in #print axioms two_x_seven_coins
+/-- info: 'clay' does not depend on any axioms -/
+#guard_msgs in #print axioms clay
+/-- info: 'fusion' does not depend on any axioms -/
+#guard_msgs in #print axioms fusion
+/-- info: 'Coil.periodic' depends on axioms: [propext] -/
+#guard_msgs in #print axioms Coil.periodic

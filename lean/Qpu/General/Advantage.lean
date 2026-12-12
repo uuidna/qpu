@@ -145,4 +145,8 @@ def uuidSides : List Nat := List.replicate uuidGroups.sum 16
 to the same address steps through the space; the read costs its thirty-two digits. -/
 theorem uuid_address : uuidGroups.sum = 32 ∧ uuidSides.length = 32 ∧ space uuidSides = 2 ^ 128 := by decide
 
+theorem walk_of_holds (r : Receipt) (h : r.holds = true) : r.walk = rank r.sizes r.digits + 1 := by
+  rw [Receipt.walk, receipt_exact r h]
+theorem walk_at_last_uuid : (Receipt.mk uuidSides (space uuidSides - 1) []).walk = 2 ^ 128 := by decide
+
 end Advantage

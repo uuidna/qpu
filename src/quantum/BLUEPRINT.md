@@ -10,7 +10,7 @@
 
 | Theorem | Module | Statement |
 |---|---|---|
-| `Coil.periodic` | Qpu.Communication.Coil | `∀ (M I k : ℕ), (Coil.flux M I + k * (PhysicalConstant.hNum * 10 ^ 10)) % (PhysicalConstant.hNum * 10 ^ 10) = Coil.flux M I % (PhysicalConstant.hNum * 10 ^ 10)` |
+| `Coil.periodic` | Qpu.Communication.Coil | `∀ (M I k : ℕ), (Coil.flux M I + k * (PhysicalConstant.planck_constant * 10 ^ 10)) % (PhysicalConstant.planck_constant * 10 ^ 10) = Coil.flux M I % (PhysicalConstant.planck_constant * 10 ^ 10)` |
 | `QuantumCommunication.two_coins_one_qubit` | Qpu.Communication.QuantumCommunication | `QuantumCommunication.TwoCoins` |
 | `clay` | Qpu.Communication.Coil | `coins * rays = (seed + (mint n - coins)) * coins ∧ (seed + (mint n - coins)) * coins = coil` |
 | `coil_efficiency` | Qpu.Communication.Coil | `coil = faces ∧ faces = rays + rays ∧ coins * rays = faces` |
@@ -38,10 +38,10 @@
 
 | Theorem | Module | Statement |
 |---|---|---|
-| `JosephsonJunction.flux_quantum_definition` | Qpu.Information.PhysicalQubit.JosephsonJunction | `JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction.hExp = PhysicalConstant.hNum * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp` |
-| `JosephsonJunction.flux_quantum_josephson_reciprocal` | Qpu.Information.PhysicalQubit.JosephsonJunction | `JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp) = JosephsonJunction.phi0Den * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp)` |
-| `JosephsonJunction.flux_quantum_value` | Qpu.Information.PhysicalQubit.JosephsonJunction | `2067833848 * JosephsonJunction.phi0Den ≤ JosephsonJunction.phi0Num * 10 ^ 24 ∧ JosephsonJunction.phi0Num * 10 ^ 24 < 2067833849 * JosephsonJunction.phi0Den` |
-| `JosephsonJunction.josephson_constant_value` | Qpu.Information.PhysicalQubit.JosephsonJunction | `4835978484 * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp) * 10 ^ 9 ≤ 2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp * 10 ^ 4 ∧ 2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp * 10 ^ 4 < 4835978485 * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp) * 10 ^ 9` |
+| `JosephsonJunction.flux_quantum_definition` | Qpu.Information.PhysicalQubit.JosephsonJunction | `JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge) * 10 ^ JosephsonJunction.hExp = PhysicalConstant.planck_constant * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp` |
+| `JosephsonJunction.flux_quantum_josephson_reciprocal` | Qpu.Information.PhysicalQubit.JosephsonJunction | `JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp) = JosephsonJunction.phi0Den * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp)` |
+| `JosephsonJunction.flux_quantum_value` | Qpu.Information.PhysicalQubit.JosephsonJunction | `PhysicalConstant.magnetic_flux_quantum * JosephsonJunction.phi0Den ≤ JosephsonJunction.phi0Num * 10 ^ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row ∧ JosephsonJunction.phi0Num * 10 ^ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row < (PhysicalConstant.magnetic_flux_quantum + 1) * JosephsonJunction.phi0Den` |
+| `JosephsonJunction.josephson_constant_value` | Qpu.Information.PhysicalQubit.JosephsonJunction | `PhysicalConstant.josephson_constant * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp) * 10 ^ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row ≤ 2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp * 10 ^ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row ∧ 2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp * 10 ^ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row < (PhysicalConstant.josephson_constant + 1) * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp) * 10 ^ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row` |
 
 ## physical qubit, transmon (ISO/IEC 4879:2024 3.3.5; Koch et al. 2007, doi:10.1103/PhysRevA.76.042319)
 
@@ -85,7 +85,7 @@
 | `Qpu.Physics.EquivalencePrinciple.cern_alpha_g_rules_out_antigravity` | Qpu.Physics.EquivalencePrinciple | `0 < 75 - (13 + 16) ∧ 5 * (13 + 16) < 75 + 100` |
 | `Qpu.Physics.EquivalencePrinciple.de_sitter_vacuum_violates_sec` | Qpu.Physics.EquivalencePrinciple | `∀ (rho : ℚ), 0 < rho → rho + (-rho + (-rho + -rho)) < 0` |
 | `Qpu.Physics.EquivalencePrinciple.newton_attractive_sign` | Qpu.Physics.EquivalencePrinciple | `∀ (G M m r : ℚ), 0 < G → 0 < M → 0 < m → r ≠ 0 → 0 < G * M * m / (r * r)` |
-| `Qpu.Physics.EquivalencePrinciple.nist_codata_G_positive_interval` | Qpu.Physics.EquivalencePrinciple | `0 < 667430 - 15 ∧ 667430 - 15 < 667430 ∧ 667430 < 667430 + 15` |
+| `Qpu.Physics.EquivalencePrinciple.nist_codata_G_positive_interval` | Qpu.Physics.EquivalencePrinciple | `0 < PhysicalConstant.newtonian_constant_of_gravitation - PhysicalConstant.newtonian_constant_of_gravitation_uncertainty ∧ PhysicalConstant.newtonian_constant_of_gravitation - PhysicalConstant.newtonian_constant_of_gravitation_uncertainty < PhysicalConstant.newtonian_constant_of_gravitation ∧ PhysicalConstant.newtonian_constant_of_gravitation < PhysicalConstant.newtonian_constant_of_gravitation + PhysicalConstant.newtonian_constant_of_gravitation_uncertainty` |
 | `Qpu.Physics.EquivalencePrinciple.strong_energy_condition_nonneg` | Qpu.Physics.EquivalencePrinciple | `∀ (rho p : ℚ), 0 ≤ rho → 0 ≤ p → 0 ≤ rho + (p + p + p)` |
 | `Qpu.Physics.EquivalencePrinciple.weak_equivalence_mass_cancels` | Qpu.Physics.EquivalencePrinciple | `∀ (G M r m_i m_g a : ℚ), m_i ≠ 0 → m_i = m_g → m_i * a = G * M * m_g / (r * r) → a = G * M / (r * r)` |
 
@@ -110,8 +110,17 @@
 
 ## physical constant (SI 2019, ISO 80000-1)
 
-`Qpu.Physics.PhysicalConstant`. The defining constants the hardware reads, exact since the 2019 SI, each an integer mantissa: h = hNum × 10⁻⁴² J s, e = eNum × 10⁻²⁸ C, k_B = kNum × 10⁻²⁹ J/K, c in m/s, and ΔνCs in Hz, the caesium-133 hyperfine transition whose periods define the SI second. Every module states its identities cross-multiplied in integers.  NIST, CODATA 2022 adjustment, https://physics.nist.gov/cuu/Constants/Table/allascii.txt, read 2026-12-02, rows as written:  Boltzmann constant                          1.380 649 e-23     (exact)   J K^-1 elementary charge                           1.602 176 634 e-19 (exact)   C hyperfine transition frequency of Cs-133    9 192 631 770      (exact)   Hz Planck constant                             6.626 070 15 e-34  (exact)   J Hz^-1 speed of light in vacuum                    299 792 458        (exact)   m s^-1  Each row is `kNum`, `eNum`, `deltaNuCs`, `hNum` and `c` below, digit for digit.  CERN, the CNGS neutrino beam to Gran Sasso, measured against `c` (records as arXiv and the journals give them): OPERA, arXiv:1109.4897v4, doi:10.1007/JHEP10(2012)093: early arrival (6.5 ± 7.4 stat +8.3 −8.0 sys) ns over about 730 km, (v − c)/c = (2.7 ± 3.1 stat +3.4 −3.3 sys) × 10⁻⁶, which is within its uncertainty of zero. ICARUS, arXiv:1203.3433, doi:10.1016/j.physletb.2012.05.033: 7 events, arrival compatible with the speed of light. Neither measures a speed above `c`.
+`Qpu.Physics.PhysicalConstant`. CERN CNGS to Gran Sasso, measured against ``PhysicalConstant.speed_of_light_in_vacuum``: OPERA, arXiv:1109.4897v4, doi:10.1007/JHEP10(2012)093. ICARUS, arXiv:1203.3433, doi:10.1016/j.physletb.2012.05.033.  Decided by the kernel: ``JosephsonJunction.flux_quantum_definition``, ``JosephsonJunction.flux_quantum_value``, ``JosephsonJunction.josephson_constant_value``, ``JosephsonJunction.flux_quantum_josephson_reciprocal``, ``Transmon.sycamore``, ``Cryostat.qubit_cold_at_ten_millikelvin``, ``Cryostat.qubit_cold_below``, ``Cryostat.qubit_hot_at_room_temperature``, ``Cryostat.not_cold_at_room``, ``Coil.periodic``.
 
+| Theorem | Module | Statement |
+|---|---|---|
+| `PhysicalConstant.boltzmann_constant_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.boltzmann_constant = 1380649 ∧ PhysicalConstant.scale PhysicalConstant.boltzmann_constant_row = 29` |
+| `PhysicalConstant.elementary_charge_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.elementary_charge = 1602176634 ∧ PhysicalConstant.scale PhysicalConstant.elementary_charge_row = 28` |
+| `PhysicalConstant.josephson_constant_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.josephson_constant = 4835978484 ∧ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row = 4 ∧ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row = 9` |
+| `PhysicalConstant.magnetic_flux_quantum_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.magnetic_flux_quantum = 2067833848 ∧ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row = 24` |
+| `PhysicalConstant.newtonian_constant_of_gravitation_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.newtonian_constant_of_gravitation = 667430 ∧ PhysicalConstant.newtonian_constant_of_gravitation_uncertainty = 15 ∧ PhysicalConstant.scale PhysicalConstant.newtonian_constant_of_gravitation_row = 16 ∧ PhysicalConstant.uncertainty PhysicalConstant.planck_constant_row = 0` |
+| `PhysicalConstant.planck_constant_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.planck_constant = 662607015 ∧ PhysicalConstant.scale PhysicalConstant.planck_constant_row = 42` |
+| `PhysicalConstant.speed_of_light_in_vacuum_value` | Qpu.Physics.PhysicalConstant | `PhysicalConstant.speed_of_light_in_vacuum = 299792458 ∧ PhysicalConstant.scale PhysicalConstant.speed_of_light_in_vacuum_row = 0` |
 
 ## quantum entanglement (ISO/IEC 4879:2024 3.2.10)
 
@@ -161,17 +170,13 @@
 | `QuantumCircuit.routed_depth` | Qpu.Processing.QuantumCircuit | `∀ (d : ℕ), 1 ≤ d → QuantumCircuit.routedGates d = 2 * d - 1 ∧ QuantumCircuit.routedGates 2 = 3` |
 | `QuantumCircuit.swap_routing` | Qpu.Processing.QuantumCircuit | `Operator.Same 8 (Operator.mm 8 (Operator.mm 8 QuantumCircuit.swap01 QuantumCircuit.cnot12) QuantumCircuit.swap01) QuantumCircuit.cnot02` |
 
-## quantum computer design (ISO/IEC 4879:2024 3.4.10)
-
-`Qpu.Processing.QuantumComputer`. The design of qpu as a quantum computer, each part at the path of its ISO/IEC 4879:2024 term: the Hilbert space (3.2.1) and its operators (3.2.2), entanglement (3.2.10), quantum information (3.3.1), the qubit (3.3.3), the gate (3.4.2), the circuit (3.4.5), error correction (3.4.6), the processor (3.4.8) and its parallel layers, the algorithms (3.4.9), circuit-based computing (3.4.13) and communication (3.6.1), and the apparatus to its components: the transmon (3.3.5), its Josephson junction and flux-bias coil, the readout resonator, the tunable coupler, the dilution refrigerator and the attenuated drive wiring, exact from the SI-defined constants. Every part is a kernel-checked theorem whose statement says what its name claims, in exact integers or exact Gaussian integers, never floats.  Boundary: these theorems prove the DESIGN and its ALGORITHMS. Whether a device is a quantum computer depends on its qubits being physical registers that show quantum-mechanical behaviour, which is measured, not proved: the processor verdict of ISO/IEC 4879:2024 3.4.8 (`get_qc`) stays false until an apparatus exists whose measured outcomes realise this design.
-
-
 ## quantum computer: dilution refrigerator (ISO/IEC 4879:2024 3.4.10; SI 2019 kelvin)
 
 `Qpu.Processing.QuantumComputer.Cryostat`. Why the qubits sit at millikelvin: a qubit stays in its ground state when its transition energy h·f is many times the thermal energy k_B·T. With h and k_B exact (`PhysicalConstant`), the comparison is exact integer arithmetic. Frequencies are in hertz and temperatures in microkelvin.
 
 | Theorem | Module | Statement |
 |---|---|---|
+| `Cryostat.kelvin_scale_value` | Qpu.Processing.QuantumComputer.Cryostat | `Cryostat.kelvinScale = 10000000` |
 | `Cryostat.not_cold_at_room` | Qpu.Processing.QuantumComputer.Cryostat | `∀ (f T : ℕ), f ≤ 7000000000 → 300000000 ≤ T → ¬Cryostat.coldEnough f T 1` |
 | `Cryostat.qubit_cold_at_ten_millikelvin` | Qpu.Processing.QuantumComputer.Cryostat | `Cryostat.coldEnough 5000000000 10000 19` |
 | `Cryostat.qubit_cold_below` | Qpu.Processing.QuantumComputer.Cryostat | `∀ (f T : ℕ), 5000000000 ≤ f → T ≤ 10000 → Cryostat.coldEnough f T 19` |

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { request as httpsRequest } from 'node:https'
 import tls from 'node:tls'
 import test from 'node:test'
@@ -509,7 +510,9 @@ test('seal { kernel } recomputes the seals of Lean declarations outside Lean and
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes. */
 test('attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes', () => {
   const plan = invoke('attest', { op: 'vectors' })
-  assert.equal(plan.requests.length, 25)
+  // one request for each file acvp.json pins, read from the file rather than typed
+  const pinned = Object.keys((JSON.parse(readFileSync('vectors/nist/acvp.json', 'utf8')) as { files: Record<string, unknown> }).files)
+  assert.deepEqual(plan.requests.map((r: { id: string }) => r.id).sort(), pinned.sort())
   for (const r of plan.requests) assert.ok(r.url.startsWith('https://') && r.bytes > 0 && /^[0-9a-f]{64}$/.test(r.sha256), r.id)
   const wrong = invoke('attest', { op: 'vectors', answers: [{ id: 'EDDSA-KeyGen-1.0', text: '{}' }, { id: 'not-pinned', base64: 'e30=' }] })
   assert.deepEqual([wrong.holds, wrong.checked.map((c: { holds: boolean }) => c.holds), wrong.checked[0].bytes, wrong.unpinned], [false, [false], 2, ['not-pinned']])
