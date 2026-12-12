@@ -60,6 +60,18 @@ test('a browser at / and /mcp still gets the site, and a browser-based client fr
   assert.equal(r.status, 200, await r.clone().text())
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a client that accepts JSON alone is answered without no-transform, so the edge may compress the answer, and an event stream keeps it. */
+test('a client that accepts JSON alone is answered without no-transform, so the edge may compress the answer, and an event stream keeps it', async () => {
+  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' }
+  const plain = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', list, { accept: 'application/json' }), {})
+  assert.equal(plain.headers.get('content-type'), 'application/json')
+  assert.equal(plain.headers.get('cache-control'), 'no-cache')
+  assert.ok((await read(plain)).result.tools.length > 0)
+  const stream = await post(list)
+  assert.ok(stream.headers.get('content-type')?.includes('text/event-stream'))
+  assert.ok(stream.headers.get('cache-control')?.includes('no-transform'), String(stream.headers.get('cache-control')))
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every example's arguments satisfy the schema its tool advertises, so a client the SDK validates reaches what the kernel answers. */
 test('every example\'s arguments satisfy the schema its tool advertises, so a client the SDK validates reaches what the kernel answers', async () => {
   const [{ EXAMPLES }, { handle }, { z }] = await Promise.all([import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'), import('zod')])

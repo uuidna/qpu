@@ -17,7 +17,7 @@
    {"name": "PROVER", "class_name": "Prover"}]},
  "dev": {"enable_containers": false},
  "containers":
- [{"max_instances": 2,
+ [{"max_instances": 3744,
    "instance_type": "standard-4",
    "image_build_context": ".",
    "image": "./alpine/Dockerfile",

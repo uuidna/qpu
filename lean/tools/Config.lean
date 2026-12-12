@@ -24,6 +24,26 @@ def hookText (hook : String) : String :=
     ++ "[ -n \"$moved\" ] || exit 0\n"
     ++ s!"exec node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts hook {hook} $moved\n"
 
+/-- The account's concurrent vCPU (developers.cloudflare.com/containers/platform/limits, Account limits), counted in sixteenths of
+    a core, the least a container is given (lite, 1/16 vCPU). -/
+def accountSixteenths : Nat := 15000 * 16
+/-- The sixteenths the account's other container applications reserve at their max_instances, as `wrangler containers info`
+    reports them: vibesdk-production-userappsandboxservice 10 instances of 2 vCPU, svilena 5 of 1/16. Cloudflare refuses an
+    application whose max_instances, with these, asks for more than the account holds ("Surpassed total account limits"). -/
+def otherSixteenths : Nat := 10 * 2 * 16 + 5 * 1
+/-- The cores of one prover instance: standard-4's four vCPU, each checking one source at once (alpine/prover-server.ts AT_ONCE). -/
+def proverCores : Nat := 4
+/-- The prover's instances: every standard-4 instance the account has left. -/
+def proverInstances : Nat := (accountSixteenths - otherSixteenths) / (proverCores * 16)
+theorem prover_instances_fit : proverInstances * (proverCores * 16) + otherSixteenths ≤ accountSixteenths ∧ accountSixteenths < (proverInstances + 1) * (proverCores * 16) + otherSixteenths := by decide
+/-- A wave packed core by core (packOf): its k-th core is on instance k / proverCores, and a wave no larger than every core of
+    every instance stays on the declared instances. -/
+theorem pack_fits (k : Nat) (h : k < proverInstances * proverCores) : k / proverCores < proverInstances :=
+  (Nat.div_lt_iff_lt_mul (by decide)).2 h
+/-- Each instance holds exactly proverCores consecutive cores of a packed wave, so a wave fills every instance it starts but its last. -/
+theorem pack_exact (i k : Nat) : k / proverCores = i ↔ i * proverCores ≤ k ∧ k < (i + 1) * proverCores := by
+  unfold proverCores; omega
+
 /-- Wrangler's configuration, written by Lean, so the Worker's routes are the tenants of `Config.tenants` and of no
     other list. `/api/mcp` is served by `serveMcp` and every other path is the VitePress site `lake run site` builds.
     The migrations repeat the tags the live Worker holds (v2 deleted its only class). The prover is the prover stage of
@@ -42,7 +62,7 @@ def wranglerText : String :=
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
        , ("dev", obj [("enable_containers", false)])
-       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", (2 : Nat))]])
+       , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", proverInstances)]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
        , ("observability", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩)]) ]).pretty ++ "\n"
 
@@ -75,6 +95,9 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const INSERT_SCHEMA = \{ enum: {strings insertStrategies}, default: {(Json.str insertDefault).compress} }"
     , "/** The coin qubit space, from Config.coinQubitSpace: the most remembered results a computation keeps at once. */"
     , s!"export const COIN_QUBIT_SPACE = {coinQubitSpace}"
+    , "/** The prover's instances and the cores of each, from Config.proverInstances and Config.proverCores (prover_instances_fit, pack_exact). */"
+    , s!"export const PROVER_INSTANCES = {proverInstances}"
+    , s!"export const PROVER_CORES = {proverCores}"
     , "/** The bytes of answers a process remembers at once: 2 ^ 24, sixteen mebibytes, an eighth of the 128 MiB a Worker is given, each answer held as its text, deflated where zlib is at hand, and counted at the bytes its held form takes; the rest stays for the code itself and the request being answered, so the answers kept can never be what ends it; past it the oldest answer is forgotten. */"
     , s!"export const ANSWER_MEMORY_BYTES = {(2 : Nat) ^ 24}"
     , "/** The PBKDF2 iterations a password is hashed with, from Config.passwordHashIterations: the largest Payload offers that a Worker runs. */"

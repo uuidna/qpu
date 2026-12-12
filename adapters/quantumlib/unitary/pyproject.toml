@@ -1,0 +1,15 @@
+[project]
+name = "unitary-qpu"
+version = "1.1.1"
+description = "unitary pass-through adapter for the qpu service"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+dependencies = ["cirq-core"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["unitary_qpu"]

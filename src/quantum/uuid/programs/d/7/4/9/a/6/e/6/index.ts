@@ -12,7 +12,8 @@ import { CNSA_CORE, pqc, kemRound, dsaRound } from '../../../../../../../../4/3/
 import { summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { mayChoose, type Role } from '../../../../../../../../0/c/f/1/4/0/c/c/index.ts'
-import { sha256, hmacSha256, sha512, sha384, sha1, md5, sha3_256, sha3_512, shake128, shake256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { sha256, hmacSha256, sha512, sha384, sha1, md5, sha3_256, sha3_512, shake128, shake256, utf8, hex, acvpPinHolds, type AcvpPin } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { hssVerify } from '../../../../../../../../f/d/5/7/1/c/e/1/index.ts'
 import { fromHex } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import {
@@ -433,7 +434,7 @@ const seal = defineTool('crypto', {
 const attest = defineTool('crypto', {
   name: 'attest',
   description: PROSE.quantumProcessingToolboxesCrypto_description94,
-  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'read', 'experience'] }, nist: { description: PROSE.quantumProcessingToolboxesCrypto_description95 }, cern: { description: PROSE.quantumProcessingToolboxesCrypto_description96 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesCrypto_description97 }, answers: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, status: { type: 'integer' } } } }, now: { type: 'number', description: PROSE.quantumProcessingToolboxesCrypto_description98 } } },
+  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'read', 'experience', 'vectors'] }, nist: { description: PROSE.quantumProcessingToolboxesCrypto_description95 }, cern: { description: PROSE.quantumProcessingToolboxesCrypto_description96 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesCrypto_description97 }, answers: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, text: { type: 'string' }, base64: { type: 'string' }, status: { type: 'integer' } } } }, now: { type: 'number', description: PROSE.quantumProcessingToolboxesCrypto_description98 } } },
   run: (args, ctx) => {
     const cfg = tenantCrypto(args as Record<string, unknown>)
     const ATTEST_APIS = cfg.attestApis
@@ -442,6 +443,18 @@ const attest = defineTool('crypto', {
     if (op === 'experience') {
       if (args.cern !== undefined) return { op, ...cernOpenData(args.cern ?? true, cfg) } as never
       return { op, ...nistOpenData(args.nist ?? true) } as never
+    }
+    // NIST's files are held by nobody: the plan names each pinned source, the client fetches it, and the door admits only the pinned bytes
+    if (op === 'vectors') {
+      const pins = ACVP.files as Record<string, AcvpPin>, answers = (Array.isArray(args.answers) ? args.answers : []) as { id?: string; text?: string; base64?: string }[]
+      if (!answers.length) return { op, retrieved: ACVP.retrieved, requests: Object.entries(pins).map(([id, p]) => ({ id, url: p.source, bytes: p.bytes, sha256: p.sha256 })), theorems: ['textbook_sha256_is_64'] } as never
+      // an answer for a file acvp.json does not pin is named, not checked: nothing decides it, so the whole answer does not hold
+      const unpinned = answers.filter((a) => !pins[String(a.id)]).map((a) => String(a.id))
+      const checked = answers.filter((a) => pins[String(a.id)]).map((a) => ({
+        id: String(a.id),
+        ...acvpPinHolds(pins[String(a.id)]!, a.base64 !== undefined ? Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0)) : utf8(String(a.text ?? ''))),
+      }))
+      return { op, checked, unpinned, holds: unpinned.length === 0 && checked.every((c) => c.holds) } as never
     }
     if (op === 'plan') return { op, apis: ATTEST_APIS, iso: cfg.iso, requests: ATTEST_APIS.filter((a) => a.open && !a.url.startsWith('tls://') && a.id !== 'crt-sh').map((a) => ({ id: a.id, url: a.url, accept: a.id === 'csrc-pqc' ? 'text/html' : 'application/json' })).concat(hosts.slice(0, 1).map((h) => ({ id: 'crt-sh', url: ATTEST_APIS.find((a) => a.id === 'crt-sh')!.url.replace('<host>', h), accept: 'application/json' }))), liveCertificates: hosts.map((h) => ({ id: `tls:${h}`, host: h, port: 443, answers: '{ notBefore, notAfter, issuer } as the client read them' })), theorems: ['textbook_hash_bits', 'textbook_beacon_period', 'textbook_chain_index_steps', 'textbook_chain_links_by_output', 'textbook_precommitment_is_sha512', 'textbook_tree_size_positive', 'textbook_acme_resources_five', 'textbook_cve_id_well_formed', 'textbook_cvss_bounded', 'textbook_dates_ordered', 'textbook_total_at_least_page', 'textbook_size_nonnegative', 'textbook_adler32_width', 'textbook_doi_well_formed', 'textbook_cert_validity_bound', 'textbook_now_within_validity', 'textbook_pqc_standards_three'], coordination: PROSE.quantumProcessingToolboxesCrypto_coordination99 }
     assertRead(op)
