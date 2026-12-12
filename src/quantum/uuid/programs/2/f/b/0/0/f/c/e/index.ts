@@ -39,7 +39,7 @@ import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { leanPath, proofLines } from '../../../../../../../../e/1/c/6/d/e/b/3/index.ts'
-import { TABLE_ESCAPES, escapeTable, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { PAYLOAD_DOCS, type PayloadDocs } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
@@ -130,26 +130,18 @@ export const handleCatalog = (catalogue: readonly { name: string; toolbox: strin
   const variants = skills.flatMap((s, i) => s.parts!.map((p) => catalogDoc('variants', { title: `${s.name} / ${p.handle}`, product: products[i]!.id, options: [options.get(p.handle)!.id], _status: 'published', quantum: { receipt: p.uuid, program: { handle: p.handle, kind: p.kind, name: p.name }, outcome: { hour12: p.hour12, hour24: p.hour24, ...utilisationOf(p.text) } } })))
   return { phase: 'seeds' as const, standard: '@payloadcms/plugin-ecommerce' as const, order: ['variantTypes', 'variantOptions', 'products', 'variants'] as const, collections: { variantTypes: [type], variantOptions: [...options.values()], products, variants }, handles: named.size, unique: named.size === skills.reduce((n, s) => n + s.parts!.length, 0) }
 }
-/** Where Payload publishes the index of its stable documentation for agents, and the table the index is kept in. */
-export const PAYLOAD_DOCS_SOURCE = 'https://payloadcms.com/docs/v3/llms.txt'
+/** Payload's stable release, whose docs folder is its documentation, and the table the documentation is kept in. */
+export const PAYLOAD_DOCS_SOURCE = 'https://api.github.com/repos/payloadcms/payload/releases/latest'
 const PAYLOAD_DOCS_FILE = 'src/quantum/uuid/programs/1/5/0/9/4/2/4/4/index.ts'
-/** Payload's documentation index read line by line: its title, each part (##) and topic (###), and each page a link on payloadcms.com
- *  with Payload's own description; a link to any other host is not Payload's page and is left out. */
-export const payloadDocsFrom = (text: string, source: string): PayloadDocs => {
-  const docs: PayloadDocs = { title: null, source, parts: [] }
-  for (const line of text.split('\n')) {
-    if (line.startsWith('# ')) docs.title = line.slice(2).trim()
-    else if (line.startsWith('## ')) docs.parts.push({ part: line.slice(3).trim(), topics: [] })
-    else if (line.startsWith('### ')) docs.parts.at(-1)?.topics.push({ topic: line.slice(4).trim(), pages: [] })
-    else if (line.startsWith('- [')) {
-      const close = line.indexOf(']('), end = close >= 0 ? line.indexOf(')', close) : -1
-      if (close < 0 || end < 0) continue
-      const title = line.slice(3, close), url = line.slice(close + 2, end)
-      if (!hostIs(url, 'payloadcms.com')) continue
-      docs.parts.at(-1)?.topics.at(-1)?.pages.push({ title, url })
-    }
+/** Payload's documentation from a release: each docs/<topic>/<page>.mdx a page titled and ordered by its own frontmatter, none without a title. */
+export const payloadDocsFrom = (release: string, files: readonly { url: string; text: string }[], source: string): PayloadDocs => {
+  const topics = new Map<string, { title: string; url: string; order: number }[]>()
+  for (const { url, text } of files) {
+    const head = text.startsWith('---') ? text.split('\n---')[0]!.split('\n') : [], at = url.split('/'), topic = at.at(-3) === 'docs' && url.endsWith('.mdx') ? at.at(-2) : undefined
+    const field = (k: string) => { const v = head.find((l) => l.startsWith(k + ':'))?.slice(k.length + 1).trim(); return v && v.length > 1 && v.charAt(0) === v.charAt(v.length - 1) && !/\w/.test(v.charAt(0)) ? v.slice(1, -1) : v }, title = field('title')
+    if (topic && title) (topics.get(topic) ?? topics.set(topic, []).get(topic)!).push({ title, url, order: Number(field('order') ?? 0) })
   }
-  return docs
+  return { title: release, source, parts: [{ part: release, topics: [...topics].map(([topic, pages]) => ({ topic, pages: pages.sort((a, b) => a.order - b.order).map(({ title, url }) => ({ title, url })) })) }] }
 }
 const payloadDocsText = (docs: PayloadDocs) => [
   `// ${PROSE.quantumProcessingScriptDoors_payloadGenerated}`,
@@ -728,13 +720,18 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   if (args.skills === true) return qpuSkills(TOOLBOXES, QUANTUM_TERMS, ctx?.examples ?? [])
   // the payload skill rendered from the committed index, offline, so it is never stale beside the table it reads
   if (args.payloadSkill) { const p = payloadSkill(PAYLOAD_DOCS); return { phase: 'scripts-payload-skill' as const, pages: p?.pages ?? 0, uuid: p?.uuid ?? null, sealed: p?.sealed ?? false, files: p ? [{ path: p.path, text: p.text }] : [], links: p?.links ?? [] } }
-  // Payload's documentation index read online: asked for once, then parsed from the answer into the table the Payload skill renders
+  // Payload's documentation read online in stages, each answer sealed: the latest release, its tree, then each page of its docs folder
   if (args.payloadDocs) {
-    const answer = (Array.isArray(args.answers) ? (args.answers as { url?: string; status?: number; text?: string }[]) : []).find((a) => a.url === PAYLOAD_DOCS_SOURCE)
-    if (!answer) return { phase: 'scripts-payload-docs' as const, requestList: [{ url: PAYLOAD_DOCS_SOURCE, method: 'GET', accept: 'text/plain' }] }
-    if (answer.status !== 200 || typeof answer.text !== 'string') throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, String(answer.status)))
-    const docs = payloadDocsFrom(answer.text, PAYLOAD_DOCS_SOURCE), pages = docs.parts.reduce((n, p) => n + p.topics.reduce((m, t) => m + t.pages.length, 0), 0)
-    if (!pages) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, 'no page'))
+    const answers = (Array.isArray(args.answers) ? args.answers : []) as { url?: string; status?: number; text?: string }[], got = (url: string) => answers.find((a) => a.url === url)
+    const ask = (stage: string, urls: string[]) => ({ phase: 'scripts-payload-docs' as const, stage, retry: [{ says: stage }], kept: answers, requestList: urls.map((url) => ({ url, method: 'GET', accept: '*/*' })) })
+    const json = (url: string) => (got(url)?.status === 200 ? JSON.parse(got(url)!.text ?? '{}') : {})
+    if (!got(PAYLOAD_DOCS_SOURCE)) return ask('release', [PAYLOAD_DOCS_SOURCE])
+    const tag: string | undefined = json(PAYLOAD_DOCS_SOURCE).tag_name, repo = 'https://raw.githubusercontent.com/payloadcms/payload/' + tag + '/', tree = 'https://api.github.com/repos/payloadcms/payload/git/trees/' + tag + '?recursive=1'
+    if (tag && !got(tree)) return ask('tree', [tree])
+    const urls = ((json(tree).tree ?? []) as { path: string }[]).map((t) => t.path).filter((p) => p.startsWith('docs/') && p.endsWith('.mdx') && p.split('/').length === 3).map((p) => repo + p), owed = urls.filter((u) => !got(u))
+    if (owed.length) return ask('pages', owed)
+    const docs = payloadDocsFrom(tag ?? '', urls.map((u) => got(u)!).filter((a) => a.status === 200).map((a) => ({ url: a.url!, text: a.text ?? '' })), PAYLOAD_DOCS_SOURCE), pages = docs.parts[0]!.topics.reduce((m, t) => m + t.pages.length, 0)
+    if (!pages) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, tag ? 'no page' : String(got(PAYLOAD_DOCS_SOURCE)!.status)))
     return { phase: 'scripts-payload-docs' as const, path: PAYLOAD_DOCS_FILE, text: payloadDocsText(docs), pages, parts: docs.parts.length }
   }
   if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call })

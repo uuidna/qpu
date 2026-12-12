@@ -4,7 +4,11 @@
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { refusalOf, toolAnswer } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
-import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { quantumCapacity, utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { sha256, utf8, hex, type AcvpPin } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 
 /** The prover's shape, stated once: the seconds Lean takes when the caller names none (a caller may name any), the instances the checks
  *  spread over (wrangler.jsonc max_instances: the account's 15,000 concurrent vCPU as standard-4 instances, four cores and 12 GiB each,
@@ -19,8 +23,8 @@ export type ProverNamespace = { getByName(name: string): { fetch(request: Reques
 
 export const PROVER_TOOLS = [
   { name: 'lean', description: PROSE.quantumNetProver_lean, annotations: { title: 'lean', readOnlyHint: true, idempotentHint: true, openWorldHint: false }, _meta: { state: { writes: false, idempotent: true } },
-    outputSchema: { type: 'object', properties: { ok: { type: 'boolean' }, verdict: { type: 'string' }, timedOut: { type: 'boolean' }, ms: { type: 'integer' }, messages: { type: 'array' }, toolchain: { type: 'string' }, receipt: { type: 'object' } } },
-    inputSchema: { type: 'object', properties: { source: { type: 'string', minLength: 1, description: PROSE.quantumNetProver_source }, seconds: { type: 'integer', minimum: 1 }, gaps: { type: 'boolean', description: PROSE.quantumNetProver_gaps } } } },
+    outputSchema: { type: 'object', properties: { ok: { type: 'boolean' }, verdict: { type: 'string' }, timedOut: { type: 'boolean' }, ms: { type: 'integer' }, messages: { type: 'array' }, toolchain: { type: 'string' }, receipt: { type: 'object' }, attestation: { type: 'object' } } },
+    inputSchema: { type: 'object', properties: { source: { type: 'string', minLength: 1, description: PROSE.quantumNetProver_source }, seconds: { type: 'integer', minimum: 1 }, toolchain: { type: 'string', minLength: 1 }, gaps: { type: 'boolean', description: PROSE.quantumNetProver_gaps } } } },
 ] as const
 
 /** What the container's server answers a check with (alpine/prover-server.ts): Lean's verdict, or its own failure. */
@@ -30,6 +34,58 @@ const noVerdict = (code: 'time_limit' | 'prover_failed' | 'prover_unavailable', 
 const hasError = (messages: unknown) => Array.isArray(messages) && messages.some((m) => (m as { severity?: unknown } | null)?.severity === 'error')
 
 const answer = toolAnswer
+
+/** The axioms Lean's kernel rests on (propositional extensionality, quotient soundness, choice): a theorem stating any other axiom, the
+ *  native_decide axiom Lean.ofReduceBool among them, rests on something the kernel did not check. */
+export const KERNEL_AXIOMS = ['propext', 'Quot.sound', 'Classical.choice'] as const
+/** What lets a source reach a verdict the kernel did not reach itself: the compiler trusted (native_decide, decide +native,
+ *  Lean.ofReduceBool, implemented_by, extern), a gap left open (sorry, admit), an axiom of its own, or unsafe code. */
+const UNCHECKED = /\b(?:native_decide|ofReduceBool|implemented_by|extern|sorry|admit|unsafe)\b|\bdecide\s*\+native\b|^\s*(?:private\s+)?axiom\s/m
+/** A source with its comments removed: a doc comment and a line comment state nothing the kernel checks. */
+const code = (source: string) => source.replace(/\/-[\s\S]*?-\//g, '').replace(/--[^\n]*/g, '')
+type Requisite = { holds: boolean | null; standard: string; [k: string]: unknown }
+
+/** requisitesOf(source, verdict, pinned) → every requisite of a receipt, each checked here and named by the standard it meets (ISO,
+ *  generated from Qpu.General.Iso): the source addressed and digested, Lean's verdict, the kernel alone deciding, the axioms each
+ *  theorem states, the toolchain the caller pinned, and the NIST file the source names held to its pin in acvp.json. A requisite a
+ *  source does not raise is null, never true: no theorems, no vectors line, no toolchain named. */
+export const requisitesOf = (source: string, verdict: { ok?: unknown; messages?: unknown; toolchain?: unknown }, pinned: { toolchain?: unknown } = {}) => {
+  const body = code(source)
+  const theorems = [...body.matchAll(/^\s*(?:@\[[^\]]*\]\s*)?(?:theorem|lemma)\s+([^\s:(]+)/gm)].map((m) => m[1]!)
+  const guards = new Map([...source.matchAll(/^\/-- info: '([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms) -\/\s*\n#guard_msgs[^\n]*#print axioms (\S+)/gm)]
+    .filter((m) => m[1] === m[3]).map((m) => [m[1]!, (m[2] ?? '').split(',').map((a) => a.trim()).filter(Boolean)] as const))
+  const guardOf = (t: string) => [...guards.entries()].find(([name]) => name === t || name.endsWith(`.${t}`))?.[1]
+  const unguarded = theorems.filter((t) => !guardOf(t)), foreign = [...new Set([...guards.values()].flat().filter((a) => !(KERNEL_AXIOMS as readonly string[]).includes(a)))]
+  const accepted = verdict.ok === true && !hasError(verdict.messages)
+  const vectors = /^-- vectors: (\S+) · sha256 ([0-9a-f]{64})\b/m.exec(source), pin = vectors ? (ACVP.files as Record<string, AcvpPin>)[vectors[1]!] : undefined
+  const address = uuid(source), digest = hex(sha256(utf8(source)))
+  const r: Record<string, Requisite> = {
+    source: { holds: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(address) && digest.length === 64, standard: ISO.iso9834_8, address, sha256: digest, digest: ISO.iso10118_3 },
+    verdict: { holds: accepted, standard: ISO.iso29119_3 },
+    kernel: { holds: theorems.length ? !UNCHECKED.test(body) : null, standard: ISO.iso4879, theorems: theorems.length },
+    axioms: { holds: theorems.length ? accepted && unguarded.length === 0 && foreign.length === 0 : null, standard: ISO.iso4879, kernel: KERNEL_AXIOMS, unguarded, foreign },
+    toolchain: { holds: typeof pinned.toolchain === 'string' ? pinned.toolchain === verdict.toolchain : null, standard: ISO.iso12207, pinned: pinned.toolchain ?? null, ran: verdict.toolchain ?? null },
+    vectors: { holds: vectors ? pin?.sha256 === vectors[2] : null, standard: ISO.iso10118_3, file: vectors?.[1] ?? null, sha256: vectors?.[2] ?? null, pinned: pin?.sha256 ?? null, retrieved: vectors ? ACVP.retrieved : null },
+  }
+  return r
+}
+
+/** attestationOf(source, verdict, pinned, receipt) → the requisites and whether every one raised holds, sealed beside Lean's receipt as
+ *  the address of { receipt, requisites }: the receipt is unchanged, and the attestation names it. Two requisites are the receipt's own:
+ *  its handle placed and sealed, and the content it seals filling the handle's register (utilisationOf against the register's free
+ *  qubits, textbook_capacity_conserved). A register left partly unused is a gap, and a gap is a lead: a theorem not yet discovered. */
+export const attestationOf = (source: string, verdict: { ok?: unknown; messages?: unknown; toolchain?: unknown }, pinned: { toolchain?: unknown }, receipt: { address: string; handle?: string; path?: string; sealed?: boolean }) => {
+  const sealedText = `lean;${canonicalText({ source, ok: verdict.ok, messages: verdict.messages, toolchain: verdict.toolchain })}`
+  const u = utilisationOf(sealedText), register = quantumCapacity()
+  const requisites: Record<string, Requisite> = {
+    ...requisitesOf(source, verdict, pinned),
+    receipt: { holds: receipt.sealed === true && uuid(sealedText) === receipt.address, standard: ISO.iso9834_8, address: receipt.address, handle: receipt.handle ?? null, path: receipt.path ?? null },
+    capacity: { holds: register.gate.holds && u.full && u.holds, standard: ISO.iso4879, qubits: u.qubits, information: u.information, used: u.used, left: u.left, theorem: u.theorem, gate: register.gate.evidence },
+  }
+  const raised = Object.values(requisites).filter((q) => q.holds !== null)
+  const leads = u.left > 0 ? [{ kind: 'undiscovered-theorem', handle: receipt.handle ?? null, left: u.left, qubits: u.qubits, theorem: u.theorem }] : []
+  return { holds: raised.every((q) => q.holds === true), requisites, leads, standards: [...new Set(Object.values(requisites).flatMap((q) => [q.standard, ...(typeof q.digest === 'string' ? [q.digest] : [])]))], seal: receiptOf('lean-attestation', { receipt: receipt.address, requisites }) }
+}
 
 /** One lean tools/call against the prover: the source checked before the container is reached, and Lean's verdict sealed as a quantum receipt.
  *  A receipt is issued for a verdict alone: accepted (ok true), or rejected (ok false with at least one error message Lean wrote). It is the
@@ -56,5 +112,6 @@ export const callProver = async (prover: ProverNamespace, args: Record<string, u
   const accepted = status === 200 && v.ok === true && v.timedOut !== true && !hasError(v.messages), rejected = status === 200 && v.ok === false && v.timedOut !== true && hasError(v.messages)
   if (status === 200 && v.ok === false && v.timedOut === true) return noVerdict('time_limit', proseFill(PROSE.quantumNetProver_timeLimit, seconds), { timedOut: true, ms: v.ms, messages: v.messages, toolchain: v.toolchain })
   if (!accepted && !rejected) return noVerdict('prover_failed', proseFill(PROSE.quantumNetProver_failed, typeof v.exit === 'number' ? v.exit : `unknown, HTTP ${status}`), { status, exit: v.exit ?? null, signal: v.signal ?? null, stderr: typeof v.stderr === 'string' ? v.stderr : text, toolchain: v.toolchain })
-  return answer({ ok: accepted, verdict: accepted ? 'accepted' : 'rejected', timedOut: false, ms: v.ms, messages: v.messages, toolchain: v.toolchain, receipt: receiptOf('lean', { source: args.source, ok: v.ok, messages: v.messages, toolchain: v.toolchain }) }, !accepted)
+  const receipt = receiptOf('lean', { source: args.source, ok: v.ok, messages: v.messages, toolchain: v.toolchain })
+  return answer({ ok: accepted, verdict: accepted ? 'accepted' : 'rejected', timedOut: false, ms: v.ms, messages: v.messages, toolchain: v.toolchain, receipt, attestation: attestationOf(args.source, v, { toolchain: args.toolchain }, receipt) }, !accepted)
 }
