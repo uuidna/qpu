@@ -44,7 +44,7 @@ type WaveSummary = Record<string, { requests: number; ok: number; contracted: nu
 /** Every request, once per URL, with every lead it serves. */
 export const createWaveRequests = (leads: readonly Lead[], treeFacts: readonly Fact[] = TREE_FACTS): WaveRequest[] => {
   const requests = new Map<string, WaveRequest>()
-  const add = (id: string, f: Fact) => { for (const r of createVerifyRequests(f)) { const key = r.method === 'POST' ? `${r.url}#${JSON.stringify(r.body)}` : r.url; const cur = requests.get(key) ?? { verifier: r.verifier, url: r.url, check: r.check, leads: [], ...(r.method === 'POST' ? { method: r.method, body: r.body, accept: r.accept } : {}), ...(r.bearer ? { accept: r.accept, bearer: r.bearer } : {}) }; if (!cur.leads.includes(id)) cur.leads.push(id); requests.set(key, cur) } }
+  const add = (id: string, f: Fact) => { for (const r of createVerifyRequests(f)) { const key = r.method === 'POST' ? `${r.url}#${JSON.stringify(r.body)}` : r.url; const cur = requests.get(key) ?? { verifier: r.verifier, url: r.url, check: r.check, leads: [], ...(r.accept ? { accept: r.accept } : {}), ...(r.method === 'POST' ? { method: r.method, body: r.body } : {}), ...(r.bearer ? { bearer: r.bearer } : {}) }; if (!cur.leads.includes(id)) cur.leads.push(id); requests.set(key, cur) } }
   for (const lead of leads) for (const f of extractFacts(lead)) add(lead.id, f)
   for (const f of treeFacts) add(`tree:${f.kind}:${f.value}`, f)
   return [...requests.values()]

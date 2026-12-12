@@ -485,7 +485,7 @@ const shadcnTables = (answers: readonly { url: string; status?: number; text?: s
   const types = "'../../../../../../../../shadcn/create/index.ts'"
   const tables = [
     { handle: SHADCN_DESIGN_HANDLE, text: `// ${PROSE.quantumProcessingScriptDoors_shadcnDesignHeader}\nimport type { ShadcnDesign } from ${types}\nexport const SHADCN_DESIGN: ShadcnDesign = ${JSON.stringify(s.design)}\n` },
-    ...Object.entries(s.registry).map(([style, items]) => ({ handle: shadcnRegistryHandle(style), text: `// ${PROSE.quantumProcessingScriptDoors_shadcnRegistryHeader}\nimport type { ShadcnItem } from ${types}\nexport const SHADCN_STYLE = ${JSON.stringify(style)}\nexport const SHADCN_REGISTRY: readonly ShadcnItem[] = ${JSON.stringify(items)}\n` })),
+    ...Object.entries(s.registry).map(([style, items]) => ({ handle: shadcnRegistryHandle(style), text: `// ${PROSE.quantumProcessingScriptDoors_shadcnRegistryHeader}\nimport type { ShadcnItem, ShadcnSource } from ${types}\nexport const SHADCN_STYLE = ${JSON.stringify(style)}\nexport const SHADCN_REGISTRY: readonly ShadcnItem[] = ${JSON.stringify(items)}\nexport const SHADCN_SOURCES: readonly ShadcnSource[] = ${JSON.stringify(s.sources[style] ?? [])}\n` })),
   ]
   const folders = new Map(tables.flatMap((t) => [...t.handle].slice(0, -1).map((_, k) => { const prefix = t.handle.slice(0, k + 1); return [programIndex(prefix), `export const prefix = '${prefix}'\nexport const depth = ${k + 1}\nexport default { prefix, depth }\n`] as const })))
   return {

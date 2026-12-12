@@ -3,9 +3,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { SHADCN_DESIGN } from '../../3/3/f/b/b/6/0/1/index.ts'
-import { SHADCN_FIELDS, composeSystem, configAddress, configOfRank, configRank, designOf, sampleConfigs, spaceSize, statedValues, tokensCss } from './index.ts'
+import { SHADCN_FIELDS, SHADCN_ORIGIN, composeSystem, configAddress, configOfRank, configRank, designOf, sampleConfigs, spaceSize, statedValues, tokensCss } from './index.ts'
 import { shadcnRegistryHandle } from '../../2/f/b/0/0/f/c/e/index.ts'
-import { uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 
 const d = SHADCN_DESIGN
 const TOKENS = ['background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground', 'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground', 'accent', 'accent-foreground', 'destructive', 'border', 'input', 'ring', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground', 'sidebar-accent', 'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring']
@@ -68,4 +68,20 @@ test("every base and style's registry is held whole: the styles of a base hold t
   // the hooks, the lib and the fonts every base shares; its components are its own
   const shared = (kind: string) => [...names.values()].map((lists) => lists[0]!.filter((n) => n.startsWith(kind)))
   for (const kind of ['registry:hook:', 'registry:lib:', 'registry:font:']) for (const n of shared(kind)) assert.deepEqual(n, shared(kind)[0], kind)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every held registry item carries its source: the URL it was read from, the address and SHA-256 of shadcn's answer there, and the address of the item as held. */
+test("every held registry item carries its source: the URL it was read from, the address and SHA-256 of shadcn's answer there, and the address of the item as held", async () => {
+  for (const base of d.values.base) for (const style of d.values.style) {
+    const at = `${base}-${style}`, h = shadcnRegistryHandle(at)
+    const t = await import(`../../${[...h].join('/')}/index.ts`) as { SHADCN_REGISTRY: { name: string }[]; SHADCN_SOURCES?: { name: string; url: string; address: string; sha256: string; held: string }[] }
+    const sources = t.SHADCN_SOURCES ?? []
+    assert.deepEqual(sources.map((s) => s.name), t.SHADCN_REGISTRY.map((i) => i.name), at)
+    sources.forEach((s, k) => {
+      assert.equal(s.url, `${SHADCN_ORIGIN}/r/styles/${at}/${s.name}.json`)
+      assert.ok(seal(s.address).valid, s.url)
+      assert.match(s.sha256, /^[0-9a-f]{64}$/, s.url)
+      assert.equal(s.held, uuid(canonicalText(t.SHADCN_REGISTRY[k])), s.url)
+    })
+  }
 })

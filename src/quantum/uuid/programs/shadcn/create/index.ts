@@ -6,6 +6,7 @@
 // components of every base and style are shadcn's registry items, held whole; the site copies the ones a case needs, as the CLI does.
 import { PROSE, proseFill } from '../../5/9/e/4/9/1/a/4/index.ts'
 import { canonicalText, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { sha256 } from '../../9/e/8/6/7/0/6/8/index.ts'
 
 export const SHADCN_ORIGIN = 'https://ui.shadcn.com'
 /** The fields /init reads, in the order its schema checks them: the first refused one is the one it names. */
@@ -19,6 +20,9 @@ export type ShadcnSystem = { name: string; dependencies: string[]; registryDepen
 /** A registry item as shadcn serves it, its files with their source; every other field its registry-item schema allows (docs, categories,
  *  meta and the rest) is held as served. */
 export type ShadcnItem = { name: string; type: string; dependencies?: string[]; registryDependencies?: string[]; files: { path: string; type: string; target?: string; content: string }[] } & { [field: string]: unknown }
+/** Where a held item was read: its registry URL, the address and SHA-256 of the answer shadcn gave there (verify { uuid, content } decides the
+ *  address on a fresh read), and the address of the item as held, so a copy that changed no longer matches. */
+export type ShadcnSource = { name: string; url: string; address: string; sha256: string; held: string }
 /** The design system as learnt: the contract, the tokens of every base colour and theme, and what each other field changes. */
 export type ShadcnDesign = {
   origin: string
@@ -113,9 +117,10 @@ export const shadcnStage = (answers: readonly Answer[]) => {
   design.verified = sample.map((config, k) => { const answered = system(sampleUrls[k]!), composed = composeSystem(design, config); return { address: configAddress(config), holds: same(composed.cssVars, answered.cssVars) && same(composed.dependencies, [...answered.dependencies].sort()) } })
   const wrong = design.verified.findIndex((x) => !x.holds)
   if (wrong >= 0) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_shadcnComposition, design.verified.filter((x) => !x.holds).length, design.verified.length, sampleUrls[wrong]!))
-  const registry: Record<string, ShadcnItem[]> = {}
-  for (const u of items) { const style = u.split('/').at(-2)!, item = json(by.get(u)) as ShadcnItem | undefined; if (!item?.name) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_shadcnUnread, u, String(by.get(u)?.status))); (registry[style] ??= []).push({ ...item, files: Array.isArray(item.files) ? item.files : [] }) }
-  return { stage: 'done' as const, design, registry }
+  const registry: Record<string, ShadcnItem[]> = {}, sources: Record<string, ShadcnSource[]> = {}
+  const hexOf = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
+  for (const u of items) { const style = u.split('/').at(-2)!, answer = by.get(u), item = json(answer) as ShadcnItem | undefined; if (!item?.name) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_shadcnUnread, u, String(answer?.status))); const held: ShadcnItem = { ...item, files: Array.isArray(item.files) ? item.files : [] }; (registry[style] ??= []).push(held); (sources[style] ??= []).push({ name: held.name, url: u, address: uuid(answer!.text!), sha256: hexOf(sha256(new TextEncoder().encode(answer!.text!))), held: uuid(canonicalText(held)) }) }
+  return { stage: 'done' as const, design, registry, sources }
 }
 
 /** A configuration as one text, and its address. */

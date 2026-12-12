@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, tmpdir, totalmem } from 'node:os'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
@@ -142,7 +142,8 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return false
   const assets = join(cwd, 'docs', '.vitepress', 'dist'), made = !existsSync(assets)
   if (made) mkdirSync(assets, { recursive: true })
-  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
+  // CHOKIDAR_USEPOLLING prevents chokidar from opening >10k file descriptors across src/quantum and assets on macOS, which triggers spawn EBADF in workerd
+  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore', env: { ...process.env, CHOKIDAR_USEPOLLING: 'true' } })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
   // the server is unref'd: a live child would hold the step's event loop open, 'exit' would never fire, and stop would never run
   server.unref()
@@ -158,6 +159,7 @@ const STAGED_ROUNDS = 256
 const SPAWN_KEPT = 2 ** 26
 const SPAWN_HEAD = 2 ** 20
 const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
+  const stepStart = clock(), stepBudget = Number(process.env.QPU_STEP_BUDGET_MS) || 0
   const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
   const memory = memoryOf(cwd)
   balancerLoad(memory.read())
@@ -174,7 +176,34 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
     // each request is answered in its own space, sealed under its address; its lane is its host and the trinity of its address's first hex
     // digit (Sigma.hex_trinities_cover: the sixteen symbols fill three), a slow host holding only its own three lanes
     const hostOf = (url: string) => { try { return new URL(url).host } catch { return '' } }
-    const fetchAll = async (requests: Asked[], afresh = false) => { const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), lanes = new Map<string, { host: string; list: Asked[] }>(); for (const q of requests) { const host = hostOf(q.url), key = `${host} ${hexTrinity(parseInt(uuid(q.url)[0]!, 16)).trinity.join()}`; (lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q) } await Promise.all([...lanes.values()].map(async ({ host, list }) => { for (const q of list) { const dead = down.get(host); if (dead && dead.runs >= 3) { answers.push({ ...q, status: 0, ms: 0, text: dead.text }); continue } const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, ...(held.location ? { location: held.location } : {}), sealed: held.address }); continue } const t0 = performance.now(); try { const res = await fetch(q.url, { method: q.method, headers: { 'content-type': 'application/json', accept: q.accept, ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) }); const answer = { status: res.status, text: await res.text(), etag: res.headers.get('etag'), ...answeredFrom(res) }; down.delete(host); sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')); answers.push({ ...q, ...answer, ms: performance.now() - t0 }) } catch (e) { const text = String(e); down.set(host, { runs: (down.get(host)?.runs ?? 0) + 1, text }); answers.push({ ...q, status: 0, ms: performance.now() - t0, text }) } } })); return answers }
+    const isLocal = (host: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host)
+    const fetchAll = async (requests: Asked[], afresh = false) => {
+      const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), throttled = new Map<string, { runs: number; status: number; text: string }>(), lanes = new Map<string, { host: string; list: Asked[] }>()
+      for (const q of requests) { const host = hostOf(q.url), key = `${host} ${hexTrinity(parseInt(uuid(q.url)[0]!, 16)).trinity.join()}`; (lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q) }
+      await Promise.all([...lanes.values()].map(async ({ host, list }) => {
+        let fetchedHere = 0
+        for (const q of list) {
+          const dead = down.get(host); if (dead && dead.runs >= 3) { answers.push({ ...q, status: 0, ms: 0, text: dead.text }); continue }
+          const hit = throttled.get(host); if (hit && hit.runs >= 3) { answers.push({ ...q, status: hit.status, ms: 0, text: hit.text }); continue }
+          if (stepBudget > 0 && clock() - stepStart + 45_000 >= stepBudget) { answers.push({ ...q, status: 0, ms: 0, text: 'step budget margin' }); continue }
+          const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, ...(held.location ? { location: held.location } : {}), sealed: held.address }); continue }
+          // Pace consecutive uncached external fetches per lane so public APIs (OEIS, Wikipedia, DataCite, Crossref) are not burst-throttled
+          if (fetchedHere++ > 0 && !isLocal(host)) await new Promise((r) => setTimeout(r, 50))
+          const t0 = performance.now()
+          try {
+            // Omit undefined header values (Undici serializes accept: undefined literally, triggering 406 on Crossref/Zenodo/CERN)
+            const headers: Record<string, string> = { 'user-agent': 'qpu/1.1.1 (uuidna/qpu)', ...(q.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(q.accept ? { accept: q.accept } : {}), ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }
+            const res = await fetch(q.url, { method: q.method, headers, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) })
+            const answer = { status: res.status, text: await res.text(), etag: res.headers.get('etag'), ...answeredFrom(res) }
+            down.delete(host)
+            if (res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0')) throttled.set(host, { runs: (throttled.get(host)?.runs ?? 0) + 1, status: res.status, text: answer.text })
+            else { throttled.delete(host); sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')) }
+            answers.push({ ...q, ...answer, ms: performance.now() - t0 })
+          } catch (e) { const text = String(e); down.set(host, { runs: (down.get(host)?.runs ?? 0) + 1, text }); answers.push({ ...q, status: 0, ms: performance.now() - t0, text }) }
+        }
+      }))
+      return answers
+    }
     let answers = await fetchAll(s.requestList as Asked[])
     // in this process: the door's wrapper re-serialises e2e's bodies past a string's length
     if (tool === 'e2e') { const d = (await import('../../../../../../../../f/4/1/9/b/9/0/e/index.ts')).decodeE2e(answers as never); if (Number((d.outcomes as { uncorrectable?: number }).uncorrectable ?? 0) > 0) process.exitCode = 1; s = { phase: 'decoded', ...d.outcomes, combos: d.combos, copies: d.copies, uncorrectableLeads: d.leads.filter((l) => l.id.startsWith('e2e-uncorrectable')).map((l) => l.id).join(' ') } }
@@ -185,8 +214,12 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
         s = again.result?.structuredContent ?? null
         // a door learning in stages names the stage it asks for: its rounds are planned, not retries, and run to the larger cap
         if (!Array.isArray(s?.requestList) || !Array.isArray(s?.retry) || attempt >= (typeof s?.stage === 'string' ? STAGED_ROUNDS : 8)) break
+        const waitMs = typeof s.waitMs === 'number' ? s.waitMs : 0
+        if (typeof s?.stage !== 'string' && stepBudget > 0 && clock() - stepStart + waitMs + 30_000 >= stepBudget) {
+          const final = call(tool, { ...(args as object), answers, attempt: 8 }); if (!final.error) s = final.result?.structuredContent ?? s; break
+        }
         for (const r of s.retry as { says?: string }[]) console.log(`retry ${r.says ?? JSON.stringify(r)}`)
-        await new Promise((done) => setTimeout(done, typeof s.waitMs === 'number' ? s.waitMs : 0))
+        await new Promise((done) => setTimeout(done, waitMs))
         answers = [...(Array.isArray(s.kept) ? s.kept : []), ...await fetchAll(s.requestList as Asked[], true)]
       }
       // requests still owed when the attempts ran out are a gate that did not hold
@@ -322,8 +355,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
-    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), withheld = cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}
-    const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env: withheld }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs })
+    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), env = { ...(cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}), ...(s.via !== 'process' ? { QPU_STEP_BUDGET_MS: String(s.budgetMs) } : {}) }
+    const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs, env })
     const clocked = timed ? /\buser\s+([\d.]+)\s+sys\s+([\d.]+)/.exec(r.stderr) : null, cpuS = clocked ? Math.round((Number(clocked[1]) + Number(clocked[2])) * 1000) / 1000 : null
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
     const failing = [...new Set(out.split('\n').filter((l) => /^(✖|✗|not ok) |error TS\d+|^\s*AssertionError|^error:/.test(l)))]
@@ -343,22 +376,25 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   let tick = 0, seen = new Map<string, string>()
   const stampChanges = () => { tick++; for (const p of new Set([...seen.keys(), ...blobs.keys()])) if (seen.get(p) !== blobs.get(p)) changedAt.set(p, tick); seen = new Map(blobs) }
   const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = readsOf(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
-  for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
+  const runWave = async (inWave: NextStep[], attempt: number) => {
     await read(); index(); stampChanges()
-    const inWave = steps.filter((s) => s.wave === wave), measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, 1), lanes)
+    const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), lanes)
     if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
+    return results
+  }
+  for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
+    const inWave = steps.filter((s) => s.wave === wave), results = await runWave(inWave, 1)
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
   for (const s of failed) { say(`↻ retry ${s.name}`); await run(s, 2) }
   // settle: a step that read what a later wave wrote ran on a tree that no longer stands, so every such step runs again, wave by wave, until
-  // a pass leaves what each step read as it found it (a fixed point, at most three passes); a step whose reads did not move is not asked again,
-  // and a step that measures the device is not asked again either: its readings are new on every run, so asking would never settle
+  // a pass leaves what each non-entropy read as it found it (a fixed point, at most three passes); a step's own measured outputs stay in entropy
   for (let pass = 1; pass <= 3; pass++) {
     await read(); index(); stampChanges()
-    const stale = steps.filter((s) => !s.measures && ranAt.has(s.name) && behind(s))
+    const stale = steps.filter((s) => ranAt.has(s.name) && behind(s))
     if (!stale.length) break
     say(proseFill(PROSE.quantumProcessingMachineRun_settle, pass, stale.length))
-    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) { await read(); index(); stampChanges(); await pool(stale.filter((s) => s.wave === wave), (s) => run(s, 2 + pass), lanes) }
+    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) await runWave(stale.filter((s) => s.wave === wave), 2 + pass)
   }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
@@ -420,7 +456,7 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
 const serveLocal = async (cwd: string) => {
   const answers = async () => { try { return (await fetch('http://localhost:3000/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}', signal: within(5000) })).ok } catch { return false } }
   if (await answers()) return null
-  const child = spawn('npm', ['run', '-s', 'dev'], { cwd, detached: true, stdio: 'ignore' })
+  const child = spawn('npm', ['run', '-s', 'dev'], { cwd, detached: true, stdio: 'ignore', env: { ...process.env, CHOKIDAR_USEPOLLING: 'true' } })
   for (let i = 0; i < 90 && !(await answers()); i++) await new Promise((r) => setTimeout(r, 1000))
   return () => { try { process.kill(-child.pid!, 'SIGTERM') } catch { /* gone */ } }
 }
@@ -469,11 +505,24 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
  *  on any other tree reads that tree's own; git's own where none is named. */
 const indexEnv = (cwd: string) => (process.env.QPU_STAGED_INDEX && process.env.QPU_STAGED_AT === realpathSync(cwd) ? { GIT_INDEX_FILE: process.env.QPU_STAGED_INDEX } : undefined)
 
+/** The copies an author's answer seals: each file whose SHADCN_SOURCES name, item by item, the address of the item it holds. What such a
+ *  copy quotes is the author's, decided by its address and not by a typed path, so every finder leaves it out (textbook_court_audits_repo). */
+const sealedCopies = async (cwd: string, git: (...a: string[]) => Promise<string>): Promise<string[]> => {
+  const paths = (await git('grep', '-l', '-e', '^export const SHADCN_SOURCES', '--', 'src')).split('\n').filter(Boolean)
+  const sealed = await Promise.all(paths.map(async (p) => {
+    const t = await import(pathToFileURL(join(cwd, p)).href) as { SHADCN_REGISTRY?: readonly unknown[]; SHADCN_SOURCES?: readonly { held: string }[] }
+    const items = t.SHADCN_REGISTRY ?? [], sources = t.SHADCN_SOURCES ?? []
+    return items.length > 0 && sources.length === items.length && items.every((item, k) => sources[k]!.held === uuid(canonicalText(item))) ? `:!${p}` : null
+  }))
+  return sealed.filter((p): p is string => p !== null)
+}
+
 /** The fakes the table names, found in the tracked tree: each finder is one git command over its paths, and what a kernel theorem or the
  *  finder's standing list holds is no finding. The hooks decide by them, the `fakes` action prints them, and the deploy runs that action first. */
 const findFakes = async (cwd: string): Promise<string[]> => {
   const held = new Set<string>(THEOREMS.map((t) => t.key)), git = async (...a: string[]) => (await spawnRun('git', a, { cwd, env: indexEnv(cwd) })).stdout.trim()
-  return (await Promise.all(TABLES.FAKES.map(async (k) => [...new Set((await git(...k.git, '--', ...k.paths)).split('\n'))].filter((l) => l && !('standing' in k && (held.has(l) || (k.standing as readonly string[]).includes(l)))).map((l) => `${k.fake}: ${l}`)))).flat()
+  const sealed = await sealedCopies(cwd, git)
+  return (await Promise.all(TABLES.FAKES.map(async (k) => [...new Set((await git(...k.git, '--', ...k.paths, ...sealed)).split('\n'))].filter((l) => l && !('standing' in k && (held.has(l) || (k.standing as readonly string[]).includes(l)))).map((l) => `${k.fake}: ${l}`)))).flat()
 }
 
 /** A git hook as the client of its workflow (repository { workflow }): its steps walked as the door answers them (next run here, a command spawned,
