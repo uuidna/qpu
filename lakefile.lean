@@ -332,12 +332,13 @@ script leanfiles do
   IO.println s!"{files.length} Lean file(s), {evidence.length} kept as evidence and not checked, {skipped.length} skipped"
   return if skipped.isEmpty then 0 else 1
 
-/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, the claim manifest,
-that no Lean file is skipped, the rendered-file check and the draft applications. This is what CI runs. -/
+/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, that no Lean file is
+skipped, the rendered-file check and the draft applications. This is what CI runs. The claims are checked by the last
+two steps, which read `Qpu.Claims.Extract.claims`: the catalogue it renders is compared like every other rendered
+file, and the draft applications resolve each claim by its source. -/
 script verify do
   steps
     [ ("lake", #["build"])
-    , ("lake", #["exe", "claims"])
     , ("lake", #["run", "leanfiles"])
     , ("lake", #["run", "check"])
     , ("lake", #["env", "lean", applicationsFile]) ]
