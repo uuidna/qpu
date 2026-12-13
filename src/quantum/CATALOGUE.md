@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1737 |
+| products | 1747 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1737 products, 2 under a declared claim context and 1735 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1747 products, 2 under a declared claim context and 1745 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -13665,6 +13665,117 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 HilbertSpace.GI.re 0 = 0
+```
+
+## Qpu.Physics.Laureate
+
+### `Laureate.bell_named_but_not_a_laureate`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.holds (Laureate.bytes "violation of Bell inequalities") (Laureate.work Laureate.aspect) = true ∧
+  Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.aspect) = false ∧
+    Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.clauser) = false ∧
+      Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.zeilinger) = false
+```
+
+### `Laureate.circuit_quantisation_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2025 = 2025 ∧
+  [Laureate.surname Laureate.clarke, Laureate.surname Laureate.devoret, Laureate.surname Laureate.martinis] =
+      [Laureate.bytes "Clarke", Laureate.bytes "Devoret", Laureate.bytes "Martinis"] ∧
+    Laureate.work Laureate.clarke = Laureate.work Laureate.martinis ∧
+      Laureate.holds (Laureate.bytes "energy quantisation in an electric circuit") (Laureate.work Laureate.clarke) =
+        true
+```
+
+### `Laureate.elsewhere_unnamed`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(Laureate.elsewhere.all fun name => !Laureate.named.contains name) = true ∧ Laureate.elsewhere.length = 13
+```
+
+### `Laureate.entangled_photons_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2022 = 2022 ∧
+  [Laureate.surname Laureate.aspect, Laureate.surname Laureate.clauser, Laureate.surname Laureate.zeilinger] =
+      [Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger"] ∧
+    Laureate.work Laureate.aspect = Laureate.work Laureate.clauser ∧
+      Laureate.work Laureate.clauser = Laureate.work Laureate.zeilinger ∧
+        Laureate.holds (Laureate.bytes "pioneering quantum information science") (Laureate.work Laureate.aspect) = true
+```
+
+### `Laureate.josephson_names_the_effects`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1973 = 1973 ∧
+  Laureate.surname Laureate.josephson = Laureate.bytes "Josephson" ∧
+    Laureate.sortOrder Laureate.josephson = 3 ∧
+      Laureate.portion Laureate.josephson = Laureate.bytes "1/2" ∧
+        Laureate.holds (Laureate.bytes "generally known as the Josephson effects") (Laureate.work Laureate.josephson) =
+          true
+```
+
+### `Laureate.klitzing_names_the_quantized_hall`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1985 = 1985 ∧
+  Laureate.knownName Laureate.von_klitzing = Laureate.bytes "Klaus von Klitzing" ∧
+    Laureate.surname Laureate.von_klitzing = Laureate.bytes "Klitzing" ∧
+      Laureate.holds (Laureate.bytes "the quantized Hall effect") (Laureate.work Laureate.von_klitzing) = true
+```
+
+### `Laureate.named_ten`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.named.length = 10 ∧
+  Laureate.named =
+    [Laureate.bytes "Planck", Laureate.bytes "Pauli", Laureate.bytes "Josephson", Laureate.bytes "Klitzing",
+      Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger", Laureate.bytes "Clarke",
+      Laureate.bytes "Devoret", Laureate.bytes "Martinis"]
+```
+
+### `Laureate.pauli_names_the_principle`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1945 = 1945 ∧
+  Laureate.surname Laureate.pauli = Laureate.bytes "Pauli" ∧
+    Laureate.holds (Laureate.bytes "also called the Pauli Principle") (Laureate.work Laureate.pauli) = true
+```
+
+### `Laureate.planck_names_the_quantum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1918 = 1918 ∧
+  Laureate.surname Laureate.planck = Laureate.bytes "Planck" ∧
+    Laureate.holds (Laureate.bytes "his discovery of energy quanta") (Laureate.work Laureate.planck) = true
+```
+
+### `Laureate.records_ascend`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.ascending Laureate.years = true ∧ Laureate.years.length = 6
 ```
 
 ## Qpu.Physics.PhysicalConstant

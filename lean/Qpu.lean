@@ -61,6 +61,7 @@ import Qpu.Information.PhysicalQubit.Transmon
 import Qpu.Information.QuantumInformation
 import Qpu.Information.Qubit
 import Qpu.Physics.QuantumEntanglement
+import Qpu.Physics.Laureate
 import Qpu.Processing.CircuitBasedQuantumComputing
 import Qpu.Processing.QuantumAlgorithm
 import Qpu.Processing.QuantumCircuit
