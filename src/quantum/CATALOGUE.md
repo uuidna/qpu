@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1741 |
+| products | 1742 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1741 products, 2 under a declared claim context and 1739 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1742 products, 2 under a declared claim context and 1740 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -877,7 +877,7 @@ Witness: `Vocabulary.coding_threshold`.
 Witness: `Qpu.Verify.Correct.steane_corrects_one`.
 
 ```lean
-3 = 2 * 1 + 1
+Qpu.Verify.Correct.minDistance = 2 * 1 + 1
 ```
 
 ### 3.4.20 quantum coding
@@ -15742,7 +15742,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-3 < 2 * 2
+Qpu.Verify.Correct.minDistance < 2 * 2
 ```
 
 ### `Qpu.Verify.Correct.steane_corrects_one`
@@ -15750,7 +15750,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-3 = 2 * 1 + 1
+Qpu.Verify.Correct.minDistance = 2 * 1 + 1
+```
+
+### `Qpu.Verify.Correct.steane_min_distance_three`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.minDistance = 3
 ```
 
 ### `Qpu.Verify.Correct.steane_miscorrects_double_error`
