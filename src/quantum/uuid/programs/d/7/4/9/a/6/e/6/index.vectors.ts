@@ -13,11 +13,12 @@ import type { AcvpPort, PinPort } from '../../../../../../../../9/e/8/6/7/0/6/8/
 import { HASH_PIN_PORTS, HASH_PORTS } from '../../../../../../../../9/e/8/6/7/0/6/8/index.vectors.ts'
 import { CRYPTO_PIN_PORTS, CRYPTO_PORTS } from '../../../../../../../../4/3/a/3/9/a/e/6/index.vectors.ts'
 import { LMS_PORTS } from '../../../../../../../../f/d/5/7/1/c/e/1/index.vectors.ts'
+import { PHYSICS_PIN_PORTS } from '../../../../../../../../e/e/9/3/3/7/a/c/index.vectors.ts'
 
 /** Every ACVP product's modes, by algorithm and mode as the files name them. */
 export const PORTS: Readonly<Record<string, AcvpPort>> = { ...CRYPTO_PORTS, ...HASH_PORTS, ...LMS_PORTS }
 /** Every pinned file that is not ACVP, a product of its own, by its name in acvp.json. */
-export const PIN_PORTS: Readonly<Record<string, PinPort>> = { ...CRYPTO_PIN_PORTS, ...HASH_PIN_PORTS }
+export const PIN_PORTS: Readonly<Record<string, PinPort>> = { ...CRYPTO_PIN_PORTS, ...HASH_PIN_PORTS, ...PHYSICS_PIN_PORTS }
 
 type Files = Parameters<typeof catalogVectors>[0]
 type Variant = ReturnType<typeof catalogVectors>['variants'][number]
