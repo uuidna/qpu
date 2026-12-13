@@ -48,17 +48,33 @@ theorem, not a vocabulary.
 
 ## 3. The tiers
 
-**Nobel.** Verified against nobelprize.org: textbook_tsirelson and textbook_teleport_three_qubits
-from Physics 2022 (Aspect, Clauser, Zeilinger, "for experiments with entangled photons,
-establishing the violation of Bell inequalities and pioneering quantum information science");
-textbook_antimatter_total and textbook_penalty_antimatter_annihilates from Physics 1933
-(Schrödinger and Dirac) with Physics 1936 (Anderson, "for his discovery of the positron");
-textbook_h2_below_hartree_fock from Chemistry 1998 (Kohn, Pople). Outside Textbook.lean,
-JosephsonJunction, josephson_constant and the chsh and bell declarations take Physics 1973
-(Josephson) and Physics 2022. The superconducting qubit every Google processor here is built
-from is Physics 2025 (Clarke, Devoret, Martinis, "for the discovery of macroscopic quantum
-mechanical tunnelling and energy quantisation in an electric circuit"), while the device figures
-themselves are Google’s published spec.
+**Nobel.** A Nobel row defines a name when the row names that person. This is measured rather
+than inferred: lean/Qpu/Physics/Laureate.lean decodes the pinned response in the kernel, field by
+field over its bytes, for the physics category alone, pinned by its sha256. Over that pin the
+rows reach twelve namespaced declarations and no more: Josephson five, Pauli five, Planck two,
+and reach no one named by the 39 base names that carry a person. So no textbook_ base name sits
+in this tier. The rows also bind von Klitzing, from whom the tree has taken no name: a row
+authorising a name nobody has claimed, the harmless inverse of a name claiming a row that does
+not authorise it. Three backings have to be told apart: decided in the kernel over the
+pinned bytes (Physics 1973 Josephson; 2022 Aspect, Clauser and Zeilinger; 2025 Clarke, Devoret
+and Martinis), present in the pinned bytes with no theorem yet (1933 Schrödinger and Dirac; 1936
+Hess and Anderson), and attributed to a reading only (Chemistry 1998 Kohn and Pople, which the
+physics query does not cover).
+
+An earlier draft of this document put textbook_tsirelson, textbook_teleport_three_qubits,
+textbook_antimatter_total, textbook_penalty_antimatter_annihilates and
+textbook_h2_below_hartree_fock in this tier. That was wrong, and the error is worth keeping
+visible: it reasoned from the physics behind a thing to the source of its name. Tsirelson is not
+a laureate and the 2022 row names the Bell inequalities as the work while naming no laureate
+Bell; Hartree and Fock are reached by no category, so no chemistry pin would repair that row; and
+the antimatter and teleport names carry no person at all, so no row can be their naming source.
+
+An earlier count of the reached names said sixteen, including four from FermionBridge, because
+the string "Fermion" contains "Fermi". Fermions are named after Fermi and he is a laureate in
+the pinned rows, but those four names name a particle class and not a person, so the rows
+authorise none of them: the same reason the antimatter names fail. The honest figure is twelve.
+The two counts of the gap are not two measurements of one thing: 39 base names carry a person
+the rows do not reach, and 38 have no publication cited anywhere. Section 9 sets out the overlap.
 
 **A standard defines it**, the 20 the docstrings already cite: sha256_fips_180_4, sha3_fips_202,
 ml_dsa_fips_204, pqc_standards_three, iso_22739_hash_function, iso_22739_orphan_blocks,
@@ -156,6 +172,14 @@ exit, appliesTo pre-commit, pre-push and ci.
 - facts: every declaration the kernel holds, from the theorem index, against its defined place.
 - decide: holds only when each name’s defined place is recorded. It must test the record, never
   the shape of a name: a gate that tests shape passes an invented ISO-shaped name.
+- it must match the person, never the surname. The pinned laureate rows hold Clifford G. Shull
+  (1994), who is not the Clifford of the algebra; Simon van der Meer (1984), who is not the Simon
+  of the algorithm; and Norman F. Ramsey (1989), who is not the Ramsey of ramsey_three_three. A
+  gate matching surnames would authorise all three silently. The second failure mode is a
+  surname matching no person at all: four FermionBridge names matched Fermi because "Fermion"
+  contains it, and they name a particle class. Both are the failure of section 6, a test that
+  reads like a check and is really a filter on the wrong thing, and both were found by asking
+  whether the row names the person rather than whether the letters agree.
 - deciding theorem: Iso.clauses_numbered (Iso.lean:169) decides the numbering is whole, with no
   gap and no repeat. Injectivity is already stated in this style by
   Iso.lead_status_clause_injective (:363).
@@ -190,6 +214,15 @@ docstring, a #print axioms guard. arXiv metadata is dedicated CC0 1.0 and is pin
 is not, and arXiv’s API terms bar serving papers from your own servers. For the pre-arXiv work
 the equivalent is Crossref or DataCite metadata. Every identifier must be resolved from the
 source and pinned, never typed from memory.
+
+Nothing here is renamed, and one more reason stands beside the owner’s ruling: the kernel index
+test compares the theorems a Lean source declares against the generated index, and that index
+cannot be regenerated on this machine today. Any rename reds it until it can. A document that
+recommended renames it cannot land would be recommending a red tree.
+
+That gap is counted two ways and both belong here: 38 names whose work has no publication cited
+anywhere, and 39 base names carrying a person the laureate rows do not reach. Euler, Pascal,
+Gauss, Fermat and Fibonacci are in the second and not the first, since Mathlib names them.
 
 - The vocabulary of 38 of the 39 standards the register names: the tree holds the reference, not
   the terms.
