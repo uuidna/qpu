@@ -46,6 +46,7 @@ import Qpu.General.MachineLearning.ZeroShotLearning
 import Qpu.General.MachineLearning.HarmonicClosure
 import Qpu.Physics.HilbertSpace
 import Qpu.Physics.Operator
+import Qpu.Physics.PhysicalConstant
 import Qpu.Physics.EquivalencePrinciple
 import Qpu.Processing.Verify.Correct
 import Qpu.Processing.Verify.Cost
