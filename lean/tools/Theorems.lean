@@ -2,7 +2,6 @@ import Lean
 import Qpu
 import Tex
 import AuthorClaims
-import GateBaseline
 
 /-! # Theorems
 
@@ -35,6 +34,28 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
         else kernelDeps env self declaredSet rest visited acc
       | _ => kernelDeps env self declaredSet rest visited acc
 
+/-- The module a constant was declared in, or anonymous when the environment has none for it. -/
+private def moduleOf (env : Environment) (c : Name) : Name :=
+  (env.getModuleIdxFor? c).map (env.header.modules[·.toNat]!.module) |>.getD .anonymous
+
+/-- Whether a proof reaches a theorem of Mathlib: the constants of the proof are walked, descending
+    through the theorems of this tree, and each is asked which module declared it. Nothing is read
+    from a list, so a theorem added today is measured like any other. -/
+private partial def reachesMathlib (env : Environment) (roots : List Name)
+    (visited : Std.HashSet Name := {}) : Bool :=
+  match roots with
+  | [] => false
+  | c :: rest =>
+    if visited.contains c then reachesMathlib env rest visited else
+    let visited := visited.insert c
+    if (`Mathlib).isPrefixOf (moduleOf env c) then true
+    else match env.find? c with
+      | some (.thmInfo ti) =>
+        if (`Qpu).isPrefixOf (moduleOf env c) then
+          reachesMathlib env (ti.value.getUsedConstants.toList ++ rest) visited
+        else reachesMathlib env rest visited
+      | _ => reachesMathlib env rest visited
+
 #eval show MetaM Unit from do
   let env ← getEnv
   let declared ← Qpu.declaredTheorems
@@ -43,9 +64,6 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
   let mut rows : Array String := #[]
   let mut novelties : Array Json := #[]
   let mut sorried := 0
-  -- the theorems whose meaning does not reach the libraries, as the meaning gate names them; every other theorem's proof reaches a Mathlib
-  -- theorem or a named theorem of Lean core, Batteries or Std, or is a novelty the gate admits
-  let unbound : Std.HashSet String := meaningBaseline.foldl (fun s v => if v.startsWith "theorem " then s.insert ((v.drop 8).takeWhile (· != ':')).toString else s) {}
   let mut typeset : Std.HashMap String String := {}
   let mut hashed : Std.HashMap String Expr := {}
   -- one statement under many names: the guard below refuses two statements that typeset alike, and cannot see this
@@ -54,6 +72,11 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
   let mut restated : Array Json := #[]
   for (name, module) in declared do
     let info ← getConstInfo name
+    -- whether this proof reaches Mathlib, measured from the proof itself and not read from a frozen
+    -- list: a decided statement with no library dependency reaches nothing, and the row says so.
+    -- A theorem keeps its proof in thmInfo. `value!` panics for a theorem and yields the Inhabited
+    -- dummy expression, which uses no constants at all, so the proof is read from the constructor.
+    let bound := reachesMathlib env (match info with | .thmInfo ti => ti.value.getUsedConstants.toList | _ => [])
     let statement := (toString (← ppExpr info.type)).replace "\n" " "
     let tex := texOf statement
     -- a sign the table does not typeset would reach the reader as it is: the index is not written
@@ -98,7 +121,7 @@ private partial def kernelDeps (env : Environment) (self : Name) (declaredSet : 
     let deps := depSet.toArray.qsort (· < ·)
     let doc := ((← findDocString? env name).getD "").trimAscii.toString
     let fields : List (String × Json) :=
-      [("key", .str name.toString), ("module", .str module.toString), ("hex", .str hex), ("statement", .str statement), ("tex", .str tex), ("axioms", .arr (axioms.map fun a => Json.str a.toString)), ("deps", .arr (deps.map Json.str)), ("bound", .bool (!unbound.contains name.toString))]
+      [("key", .str name.toString), ("module", .str module.toString), ("hex", .str hex), ("statement", .str statement), ("tex", .str tex), ("axioms", .arr (axioms.map fun a => Json.str a.toString)), ("deps", .arr (deps.map Json.str)), ("bound", .bool bound)]
       ++ (match compared with
           | some (op, l, r) => [("op", .str op), ("lhs", .str (toString l)), ("rhs", .str (toString r))]
           | none => [])
