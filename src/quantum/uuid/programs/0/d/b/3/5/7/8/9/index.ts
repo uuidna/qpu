@@ -517,8 +517,8 @@ const sealedCopies = async (cwd: string, git: (...a: string[]) => Promise<string
   return sealed.filter((p): p is string => p !== null)
 }
 
-/** The fakes the table names, found in the tracked tree: each finder is one git command over its paths, and what a kernel theorem or the
- *  finder's standing list holds is no finding. The hooks decide by them, the `fakes` action prints them, and the deploy runs that action first. */
+/** The table's fakes in the tracked tree, one git command a finder; what a kernel theorem or the standing list holds is none. Hooks decide by
+ *  them, `fakes` prints them, the deploy runs it first. Once one shows in what the tree publishes, it is a product, its cases variants. */
 const findFakes = async (cwd: string): Promise<string[]> => {
   const held = new Set<string>(THEOREMS.map((t) => t.key)), git = async (...a: string[]) => (await spawnRun('git', a, { cwd, env: indexEnv(cwd) })).stdout.trim()
   const sealed = await sealedCopies(cwd, git)
