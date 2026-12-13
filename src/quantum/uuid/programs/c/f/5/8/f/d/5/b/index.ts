@@ -48,9 +48,10 @@ export const price = (qubits: number, m = market()) => {
 
 export const catalog = (cases: readonly { key: string; module: string; uuid: string; qubits?: number }[]) => {
   const coins = pack(cases), m = market()
-  if (!(REGISTER === LEAN_REGISTER && m.forged.refused && m.standard === ISO.iso4217)) throw new Error(PROSE.quantumProcessingCatalogIndex_s1)
+  const holds = REGISTER === LEAN_REGISTER && m.forged.refused && m.standard === ISO.iso4217
+  if (!holds) throw new Error(PROSE.quantumProcessingCatalogIndex_s1)
   return {
-    register: REGISTER, market: m, holds: true as const,
+    register: REGISTER, market: m, holds,
     products: coins.map((c) => ({ coin: c.uuid, module: c.module, used: c.used, keys: c.cases.map((x) => x.key), handle: channel(c.uuid).handle, amounts: price(c.used, m) })),
     variants: coins.flatMap((c) => cross(c.uuid).map((a) => ({ coin: c.uuid, address: a.uuid, direction: a.direction, amounts: price(Math.ceil(c.used / 8) || 0, m) }))),
   }

@@ -21,7 +21,7 @@ type NativeRun = (tool: string, args: Record<string, unknown>) => { ok: boolean;
 
 const registerCapacity = () => {
   const register = uuidQubits(4)
-  return { unlimited: true as const, ceiling: null, effective: register.effective, handles: register.handles.possible, scale: register.handles.capacity }
+  return { unlimited: register.handles.fractal, ceiling: null, effective: register.effective, handles: register.handles.possible, scale: register.handles.capacity }
 }
 const capacity = registerCapacity
 

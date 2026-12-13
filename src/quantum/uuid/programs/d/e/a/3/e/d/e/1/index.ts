@@ -15,6 +15,10 @@ export const LEAN_RESOURCE = "lean://qpu/theorems"
 export const INSERT_SCHEMA = { enum: ["EARLIEST","NEW","INLINE","NEW_THEN_INLINE"], default: "EARLIEST" }
 /** The coin qubit space, from Config.coinQubitSpace: the most remembered results a computation keeps at once. */
 export const COIN_QUBIT_SPACE = 16
+/** The register's axioms, each with the Lean definition that states it and the value the kernel computes. */
+export const AXIOM = { n: { formula: "[\"quantum\", \"processing\", \"unit\"].length", value: 3 }, seed: { formula: "mint (n - n)", value: 1 }, coins: { formula: "seed + seed", value: 2 }, rays: { formula: "n + coins + coins", value: 7 }, vertices: { formula: "mint n", value: 8 }, hexbit: { formula: "mint coins", value: 4 }, bits: { formula: "mint (n + coins)", value: 32 }, faces: { formula: "vertices + hexbit + coins", value: 14 }, amplitudes: { formula: "mint bits", value: 4294967296 }, fused: { formula: "faces * mint (bits + seed)", value: 120259084288 }, plane: { formula: "coins * coins * rays", value: 28 }, coil: { formula: "coins * rays", value: 14 }, hybridSpeed: { formula: "kvSpeed + r2Speed", value: 8 }, magicBlock: { formula: "faces + seed", value: 15 }, magicCubic: { formula: "plane + rays", value: 35 }, shorBase: { formula: "mint n", value: 8 }, shorModulus: { formula: "rays * (faces - seed)", value: 91 } } as const
+/** The UUID register from Qpu.Verify.Uuid, whose widths cite Qpu.Information.Qubit (free_is_the_held_qubits). The number REGISTER recomputes and the number LEAN_REGISTER reads out of a theorem string by regex both belong here. */
+export const UUID_REGISTER = { total: 128, version: 4, variant: 2, fixed: 6, free: 122, program: 16, message: 106 } as const
 /** The prover's instances and the cores of each, from Config.proverInstances and Config.proverCores (prover_instances_fit, pack_exact). */
 export const PROVER_INSTANCES = 3744
 export const PROVER_CORES = 4

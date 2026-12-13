@@ -21,7 +21,7 @@
 | `one_plus_six` | Qpu.Communication.Coil | `seed + (mint n - coins) = rays` |
 | `two_x_seven_coins` | Qpu.Communication.Coil | `coins * rays = (seed + (mint n - coins)) * coins` |
 
-## quantum communication, superdense coding and teleportation (ISO/IEC 4879:2024 3.6.1)
+## quantum communication (ISO/IEC 4879:2024 3.6.1)
 
 `Qpu.Communication.QuantumCommunication`. Teleportation on three qubits, exact over the Gaussian integers with the measurements deferred (the corrections applied as the controlled gates they condition): qubits 1 and 2 are made a Bell pair, qubit 0 is entangled with qubit 1 by CNOT and turned by Hadamard, then qubit 1 corrects qubit 2 by X and qubit 0 corrects it by Z. For each basis input `b` on qubit 0, every outcome of qubits 0 and 1 leaves qubit 2 holding `b` with the same weight; the circuit is linear, so every input state is carried across. No signalling: before the corrections arrive, qubit 2 alone is in the same state for every input, its reduced density diagonal with equal weights, so nothing of the input crosses until the two classical bits do; this holds on the six Pauli eigenstates, a set whose states determine any input. Superdense coding runs the exchange the other way: Alice writes two classical bits on her half of a Bell pair with I, X, Z or ZX, and Bob's CNOT then Hadamard returns exactly those two bits. Together they are two coins making a coil, named precisely: over one shared Bell pair, one qubit carries two classical bits and two carry one qubit.
 
@@ -242,7 +242,7 @@
 | `QuantumProcessor.sites_count` | Qpu.Processing.QuantumProcessor | `(QuantumProcessor.sites hexbit).length = Qubit.effective hexbit` |
 | `Qubit.couplers_formula` | Qpu.Information.Qubit | `∀ (w : ℕ), Qubit.gateway + 1 ≤ w → Qubit.couplers w = (Qubit.digits - coins) * (w - 1) + (w - Qubit.gateway - 1) + (Qubit.digits - coins - coins) * w + coins * (w - Qubit.gateway)` |
 
-## tunable coupler (ISO/IEC 4879:2024 3.4.8; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
+## tunable coupler (ISO/IEC 4879:2024 3.4.32; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
 
 `Qpu.Processing.QuantumProcessor.Coupler`. A transmon between two qubits, tuned by its own coil. The qubits couple directly by g₁₂ and through the coupler by g₁g₂/Δ, of opposite sign, so the coupling is off where g₁₂·Δ = g₁g₂. Sycamore tunes it from 55 MHz to −40 MHz, through zero (arXiv:1910.11333, SI I). Willow performs its CZ in 42 ns on the 105-qubit processor and 37 ns on the 72-qubit one (arXiv:2408.13687, SI I); a CZ made of one |11⟩ ↔ |02⟩ cycle takes t = 1/(2√2 g), so those times put g at 8.4 MHz and 9.5 MHz. Couplings in tenths of a MHz, times in ns.
 

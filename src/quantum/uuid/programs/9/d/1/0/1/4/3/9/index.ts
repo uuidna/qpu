@@ -2,6 +2,7 @@ import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.
 import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts'
 import { memo } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { uuidQubits } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { AXIOM } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 
 const MAX_SAFE = Number.MAX_SAFE_INTEGER
 const nat = (x: number, what: string): number => { if (!Number.isInteger(x) || x < 0 || x > MAX_SAFE) throw new Error(`${what} left the exact naturals: ${x}`); return x }
@@ -9,17 +10,19 @@ const nat = (x: number, what: string): number => { if (!Number.isInteger(x) || x
 export const mint = memo((k: number): number => (k === 0 ? 1 : nat(mint(k - 1) + mint(k - 1), 'mint')))
 export const choose = memo((n: number, k: number): number => (k === 0 ? 1 : n === 0 ? 0 : nat(choose(n - 1, k) + choose(n - 1, k - 1), 'choose')))
 
-export const n = ['quantum', 'processing', 'unit'].length
-const seed = mint(n - n)
-export const coins = seed + seed
-export const rays = n + coins + coins
-export const vertices = mint(n)
-const hexbit = mint(coins)
-export const bits = mint(n + coins)
-export const faces = vertices + hexbit + coins
-export const amplitudes = mint(bits)
-const fused = faces * mint(bits + seed)
-export const plane = coins * coins * rays
+// the axioms come from Lean: their formulas are the definitions in Qpu.General.Lattice and their values are computed
+// by the kernel, read here from the generated config. Nothing in this file recomputes them.
+export const n = AXIOM.n.value
+const seed = AXIOM.seed.value
+export const coins = AXIOM.coins.value
+export const rays = AXIOM.rays.value
+export const vertices = AXIOM.vertices.value
+const hexbit = AXIOM.hexbit.value
+export const bits = AXIOM.bits.value
+export const faces = AXIOM.faces.value
+export const amplitudes = AXIOM.amplitudes.value
+const fused = AXIOM.fused.value
+export const plane = AXIOM.plane.value
 
 const factorial = memo((k: number): number => (k === 0 ? 1 : nat(k * factorial(k - 1), 'factorial')))
 const triangular = memo((k: number): number => (k === 0 ? 0 : nat(k + triangular(k - 1), 'triangular')))
@@ -32,8 +35,8 @@ const half = (a: number, m: number): number => powMod(a, Math.floor(multiplicati
 
 export const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
 const totient = (nn: number): number => { let c = 0; for (let k = 1; k <= nn; k++) if (gcd(k, nn) === 1) c += 1; return c }
-const shorModulus = rays * (faces - seed)
-const shorBase = mint(n)
+const shorModulus = AXIOM.shorModulus.value
+const shorBase = AXIOM.shorBase.value
 
 const glProd = memo((nn: number, i: number): number => (i === 0 ? 1 : nat(Math.max(0, mint(nn) - mint(i - 1)) * glProd(nn, i - 1), 'glProd')))
 const fibAux = (k: number, a: number, b: number): number => (k === 0 ? a : fibAux(k - 1, b, nat(a + b, 'fibFusion')))
@@ -43,12 +46,12 @@ const chimera = (m: number): number => nat(vertices * m ** 2, 'chimera')
 const sympProd = memo((j: number): number => (j === 0 ? 1 : nat((mint(2 * j) - 1) * sympProd(j - 1), 'sympProd')))
 const symplectic = (nn: number): number => nat(mint(nn * nn) * sympProd(nn), 'symplectic')
 const cliffordOrder = (nn: number): number => nat(mint(2 * nn) * symplectic(nn), 'cliffordOrder')
-const coil = coins * rays
+const coil = AXIOM.coil.value
 const groverIters = (k: number): number => Math.floor(nat((plane * (faces - seed) - n * n) * mint(k), 'groverIters') / (coins * coins * (plane * hexbit + seed)))
 const groverSize = (k: number): number => mint(2 * k)
-const hybridSpeed = rays + seed
-const magicBlock = faces + seed
-const magicCubic = plane + rays
+const hybridSpeed = AXIOM.hybridSpeed.value
+const magicBlock = AXIOM.magicBlock.value
+const magicCubic = AXIOM.magicCubic.value
 const qaoaParams = (p: number): number => coins * p
 const qaoaZz = (p: number, e: number): number => nat(p * e, 'qaoaZz')
 const qaoaX = (p: number, q: number): number => nat(p * q, 'qaoaX')

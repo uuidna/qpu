@@ -17,7 +17,7 @@ const branchOk = (branch: string) => branch === 'latest-stable' || branch === 'e
 
 const register = () => {
   const counted = uuidQubits(4)
-  return { unlimited: true as const, ceiling: null, effective: counted.effective, handles: counted.handles.possible, scale: counted.handles.capacity }
+  return { unlimited: counted.handles.fractal, ceiling: null, effective: counted.effective, handles: counted.handles.possible, scale: counted.handles.capacity }
 }
 
 const indexUrl = (branch: string, repo: Repo, arch: Arch) => `${ORIGIN}/${branch}/${repo}/${arch}/APKINDEX.tar.gz`

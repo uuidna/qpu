@@ -69,9 +69,23 @@ def wranglerText : String :=
 /-- Where the rendered index is written. -/
 def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
 
+/-- The register's axioms: each a definition whose formula is its own body and whose value the kernel computes. The
+    name is written once here, the formula is read from the definition and the value from Lean's own evaluation, so
+    neither is restated in TypeScript. -/
+def registerAxioms : List (Prod Lean.Name Nat) :=
+  [ (``n, n), (``seed, seed), (``coins, coins), (``rays, rays), (``vertices, vertices), (``hexbit, hexbit)
+  , (``bits, bits), (``faces, faces), (``amplitudes, amplitudes), (``fused, fused), (``plane, plane)
+  , (``coil, coil), (``hybridSpeed, hybridSpeed), (``magicBlock, magicBlock), (``magicCubic, magicCubic)
+  , (``shorBase, shorBase), (``shorModulus, shorModulus) ]
+
 #eval show MetaM Unit from do
   let declared ← Qpu.declaredTheorems
   let strings (xs : List String) : String := (Json.arr (xs.map Json.str).toArray).compress
+  let mut axiomFields : Array String := #[]
+  for (name, value) in registerAxioms do
+    let info ← getConstInfo name
+    let formula := (toString (← ppExpr info.value!)).replace "\n" " "
+    axiomFields := axiomFields.push s!"{name.toString}: \{ formula: {(Json.str formula).compress}, value: {value} }"
   let mut formulaFields : Array String := #[]
   for f in formulas do
     unless declared.any (·.1 == f.witness) do
@@ -95,6 +109,10 @@ def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
     , s!"export const INSERT_SCHEMA = \{ enum: {strings insertStrategies}, default: {(Json.str insertDefault).compress} }"
     , "/** The coin qubit space, from Config.coinQubitSpace: the most remembered results a computation keeps at once. */"
     , s!"export const COIN_QUBIT_SPACE = {coinQubitSpace}"
+    , "/** The register's axioms, each with the Lean definition that states it and the value the kernel computes. */"
+    , s!"export const AXIOM = \{ {", ".intercalate axiomFields.toList} } as const"
+    , "/** The UUID register from Qpu.Verify.Uuid, whose widths cite Qpu.Information.Qubit (free_is_the_held_qubits). The number REGISTER recomputes and the number LEAN_REGISTER reads out of a theorem string by regex both belong here. */"
+    , s!"export const UUID_REGISTER = \{ total: {Qpu.Verify.Uuid.totalBits}, version: {Qpu.Verify.Uuid.versionBits}, variant: {Qpu.Verify.Uuid.variantBits}, fixed: {Qpu.Verify.Uuid.fixedBits}, free: {Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits}, program: {Qpu.Verify.Uuid.programBits}, message: {Qpu.Verify.Uuid.messageBits} } as const"
     , "/** The prover's instances and the cores of each, from Config.proverInstances and Config.proverCores (prover_instances_fit, pack_exact). */"
     , s!"export const PROVER_INSTANCES = {proverInstances}"
     , s!"export const PROVER_CORES = {proverCores}"
