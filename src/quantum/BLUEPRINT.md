@@ -237,7 +237,7 @@
 | `QuantumProcessor.sites_count` | Qpu.Processing.QuantumProcessor | `(QuantumProcessor.sites hexbit).length = Qubit.effective hexbit` |
 | `Qubit.couplers_formula` | Qpu.Information.Qubit | `∀ (w : ℕ), Qubit.gateway + 1 ≤ w → Qubit.couplers w = (Qubit.digits - coins) * (w - 1) + (w - Qubit.gateway - 1) + (Qubit.digits - coins - coins) * w + coins * (w - Qubit.gateway)` |
 
-## tunable coupler (ISO/IEC 4879:2024 3.4.8; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
+## tunable coupler (ISO/IEC 4879:2024 3.4.32; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
 
 `Qpu.Processing.QuantumProcessor.Coupler`. A transmon between two qubits, tuned by its own coil. The qubits couple directly by g₁₂ and through the coupler by g₁g₂/Δ, of opposite sign, so the coupling is off where g₁₂·Δ = g₁g₂. Sycamore tunes it from 55 MHz to −40 MHz, through zero (arXiv:1910.11333, SI I). Willow performs its CZ in 42 ns on the 105-qubit processor and 37 ns on the 72-qubit one (arXiv:2408.13687, SI I); a CZ made of one |11⟩ ↔ |02⟩ cycle takes t = 1/(2√2 g), so those times put g at 8.4 MHz and 9.5 MHz. Couplings in tenths of a MHz, times in ns.
 

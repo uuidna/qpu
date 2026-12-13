@@ -29,6 +29,6 @@ Lean writes one draft for each module whose doc carries frontmatter. Each is a d
 | [quantum error correction (ISO/IEC 4879:2024 3.4.6)](./processing-quantumerrorcorrection.md) | 5 |
 | [quantum gate (ISO/IEC 4879:2024 3.4.2, 3.4.3 unitary gate)](./processing-quantumgate.md) | 19 |
 | [quantum processor (ISO/IEC 4879:2024 3.4.8)](./processing-quantumprocessor.md) | 3 |
-| [tunable coupler (ISO/IEC 4879:2024 3.4.8; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)](./processing-quantumprocessor-coupler.md) | 2 |
+| [tunable coupler (ISO/IEC 4879:2024 3.4.32; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)](./processing-quantumprocessor-coupler.md) | 2 |
 | [quantum processor, parallel layers (ISO/IEC 4879:2024 3.4.8)](./processing-quantumprocessor-layers.md) | 3 |
 | [readout resonator (ISO/IEC 4879:2024 3.3.15 measurement; Koch et al. 2007, doi:10.1103/PhysRevA.76.042319)](./processing-quantumprocessor-readoutresonator.md) | 1 |

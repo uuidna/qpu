@@ -37,7 +37,7 @@ An exact quantum processing unit served over MCP, its theorems and its novelties
 - quantum error correction (ISO/IEC 4879:2024 3.4.6)
 - quantum gate (ISO/IEC 4879:2024 3.4.2, 3.4.3 unitary gate)
 - quantum processor (ISO/IEC 4879:2024 3.4.8)
-- tunable coupler (ISO/IEC 4879:2024 3.4.8; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
+- tunable coupler (ISO/IEC 4879:2024 3.4.32; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
 - quantum processor, parallel layers (ISO/IEC 4879:2024 3.4.8)
 - readout resonator (ISO/IEC 4879:2024 3.3.15 measurement; Koch et al. 2007, doi:10.1103/PhysRevA.76.042319)
 
@@ -49,7 +49,7 @@ Each novelty below was searched against the published art before it was claimed 
 
 ## Summary
 
-A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1703 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
+A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1731 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
 
 ## Brief description of the drawings
 
@@ -143,7 +143,7 @@ Module `Qpu.Processing.QuantumGate`, its draft: [processing-quantumgate](./proce
 
 Module `Qpu.Processing.QuantumProcessor`, its draft: [processing-quantumprocessor](./processing-quantumprocessor.md).
 
-### tunable coupler (ISO/IEC 4879:2024 3.4.8; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
+### tunable coupler (ISO/IEC 4879:2024 3.4.32; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
 
 Module `Qpu.Processing.QuantumProcessor.Coupler`, its draft: [processing-quantumprocessor-coupler](./processing-quantumprocessor-coupler.md).
 
@@ -176,4 +176,4 @@ Prior art: 8f1972b9-da78-721e-9d7e-cf6e117067ed (lean/dossiers/Polynomial.prod_c
 
 ## Abstract
 
-A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1703 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
+A formally verified quantum processing unit served over the Model Context Protocol is disclosed: 23 theoretical uses, 1731 theorems the Lean kernel accepted on the standard axioms, and 1 statements with no Mathlib equivalent, each with its prior-art dossier. Every statement is disclosed in full with the source that proves it, so the disclosure enables a person skilled in the art to carry it out and fixes its date of publication by the DOI of the release that carries it.
