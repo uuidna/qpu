@@ -74,7 +74,7 @@ the string "Fermion" contains "Fermi". Fermions are named after Fermi and he is 
 the pinned rows, but those four names name a particle class and not a person, so the rows
 authorise none of them: the same reason the antimatter names fail. The honest figure is twelve.
 The two counts of the gap are not two measurements of one thing: 39 base names carry a person
-the rows do not reach, and 38 have no publication cited anywhere. Section 9 sets out the overlap.
+the rows do not reach, and at least 39 have no publication cited. Section 9 sets out the overlap.
 
 **A standard defines it**, the 20 the docstrings already cite: sha256_fips_180_4, sha3_fips_202,
 ml_dsa_fips_204, pqc_standards_three, iso_22739_hash_function, iso_22739_orphan_blocks,
@@ -85,13 +85,22 @@ adler32_width, doi_well_formed, acme_resources_five, tuning_ratio, tree_size_pos
 **Mathlib names it**: the mathematics, among the 326 — euler_totient, euler_fermat, fibonacci,
 factorial, pascal_rule, gauss_triangular, power_of_two and their kind. Already compliant.
 
-**A person’s work Mathlib does not name — the gap, 38 names.** grover_search,
+**A person’s work Mathlib does not name — the gap, at least 39 names.** grover_search,
 grover_one_iteration, shor_nine_code, shor_fifteen_order, shor_narrowed_cells, shor_reduction,
 shor_sigma_root, simon, deutsch_jozsa, bernstein_vazirani, steane, steane_css, gottesman_knill,
 eastin_knill, solovay_kitaev, holevo, trotter, vqe, xeb, qaoa_params, qaoa_random_cut,
 reed_muller, reed_solomon_mds, golay_code, hamming_code, bch_code, ldpc_code, color_code_d5,
 toric_torus_code, surface_distance_ladder, repetition_code_tenth, concatenated_code, no_cloning,
-phase_estimation, qft_three_amplitudes, hadamard_amplitudes, hadamard_histogram, ising_fusion.
+phase_estimation, qft_three_amplitudes, hadamard_amplitudes, hadamard_histogram, ising_fusion,
+h2_below_hartree_fock.
+
+The count is a floor and not a measurement, which the earlier draft did not say. The list was
+built against the names this audit already suspected of carrying a person, never run
+mechanically over every name that carries one, so a name nobody suspected is not in it.
+h2_below_hartree_fock is the proof: correcting the Nobel tier moved it out of there and nobody
+added it here. The hole showed when this list was tested against a name it had never been
+pointed at, which is the check to repeat rather than a fact to read once. Until the
+discriminator runs over all 377 base names, read this as the names known to be in the gap.
 
 **A vendor’s or a body’s published figure**: the willow and sycamore figures, processor_cells,
 google_measured, cirq_exports, the roadmap rows, cloudflare_cost_gate, the alpine rows, the mcp
@@ -207,7 +216,7 @@ the structure fields Iso.lean:66 and :344, and read back as .witness at 63 sites
 
 ## 9. The next root, and what this does not decide
 
-The 38 names of the gap want a publication root in the shape NIST already has at
+The names of the gap want a publication root in the shape NIST already has at
 lean/Qpu/Processing/QuantumComputer/Cryostat.lean:52-57: a pinned content-addressed source, the
 row quoted as the source states it, named definitions carrying it, the proof’s provenance in the
 docstring, a #print axioms guard. arXiv metadata is dedicated CC0 1.0 and is pinnable; full text
@@ -220,8 +229,9 @@ test compares the theorems a Lean source declares against the generated index, a
 cannot be regenerated on this machine today. Any rename reds it until it can. A document that
 recommended renames it cannot land would be recommending a red tree.
 
-That gap is counted two ways and both belong here: 38 names whose work has no publication cited
-anywhere, and 39 base names carrying a person the laureate rows do not reach. Euler, Pascal,
+That gap is counted two ways and both belong here: the names whose work has no publication cited
+anywhere, a floor of 39 and not a measurement, and the 39 base names carrying a person the
+laureate rows do not reach. Euler, Pascal,
 Gauss, Fermat and Fibonacci are in the second and not the first, since Mathlib names them.
 
 - The vocabulary of 38 of the 39 standards the register names: the tree holds the reference, not
