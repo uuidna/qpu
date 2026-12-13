@@ -233,6 +233,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
   const wall0 = clock()
   const lanes = lanesNow()
+  // a step receipt is addressed by the step and the content of everything the step reads, so one kept in any checkout of this repository
+  // answers in every other: a fresh worktree holds none of its own and asks the common checkout before it runs a step a second time, and
+  // reads it where it lies rather than keeping a copy of an answer that already has an address
+  const common = dirname((await spawnRun('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: o.cwd })).stdout.trim())
   const head = (await spawnRun('git', ['rev-parse', '--short', 'HEAD'], { cwd: o.cwd })).stdout.trim()
   // the wildcard step expanded from tools/list: clone asked once for each toolbox the list names, the one door of a toolbox's selftest
   const expand = async (): Promise<NextStep[]> => {
@@ -297,6 +301,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   }
   const kept = (s: NextStep) => { const want = readsOf(s); return join(o.cwd, '.qpu', 'receipts', uuid(JSON.stringify(s) + [...blobs].filter(([p]) => want(p)).sort().join('\n')) + '.json') }
   // a package script `node --test <globs>` is one step for each file its globs match, so a test file whose reads did not change reads its receipt
+  const shared = (at: string) => join(common, '.qpu', 'receipts', basename(at))
   const perFile = (s: NextStep): NextStep[] => {
     if (s.via !== 'process' || s.cmd !== 'npm' || !s.args?.length) return [s]
     const name = s.args[0] === 'test' && s.args.length === 1 ? 'test' : s.args[0] === 'run' && s.args.length === 2 ? s.args[1]! : ''
@@ -316,9 +321,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
     if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
-    const t0 = clock(), at = kept(s)
+    const t0 = clock(), at = kept(s), from = existsSync(at) ? at : shared(at)
     ranAt.set(s.name, tick)
-    if (existsSync(at)) { receipt.steps.push({ ...readJson<any>(at), attempt }); say(`✓ ${s.name} (receipt ${at.slice(-41, -5)})`); return true }
+    if (existsSync(from)) { const had = (() => { try { return readJson<any>(from) } catch { return null } })(); if (had) { receipt.steps.push({ ...had, attempt }); say(`✓ ${s.name} (${from === at ? 'receipt' : 'common receipt'} ${basename(from, '.json')})`); return true } }
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
@@ -459,7 +464,11 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
   try {
     await git(['checkout-index', '--all', `--prefix=${dir}${sep}`])
     writeFileSync(join(dir, '.git'), `gitdir: ${gitDir}\n`)
-    for (const name of ['node_modules', '.lake', '.qpu']) { const top = join(cwd, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
+    // the cache is one directory for the tree and its copies: linked whole, so a kind of answer this tree has not kept before is kept where the
+    // tree can read it again rather than in a copy that is about to be deleted. Mirrored entry by entry it was not: a directory absent here
+    // became a real one in the copy, and every step receipt a run earned there died with it, so the next run ran every step again
+    mkdirSync(join(cwd, '.qpu'), { recursive: true }); symlinkSync(realpathSync(join(cwd, '.qpu')), join(dir, '.qpu'))
+    for (const name of ['node_modules', '.lake']) { const top = join(cwd, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
     // the command finds the repository through the copy's .git and is told the index by name; git's own variables are withheld from it, because a
     // tool it runs that keeps repositories of its own (Lake, in .lake/packages) would read this repository in their place and delete what it took for changed
     const index = process.env.GIT_INDEX_FILE ? resolve(cwd, process.env.GIT_INDEX_FILE) : undefined

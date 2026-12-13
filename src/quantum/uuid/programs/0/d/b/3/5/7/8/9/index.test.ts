@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { availableParallelism, tmpdir } from 'node:os'
+import { EOL, availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, unlinkedOnDisk, writtenState } from './index.ts'
@@ -315,4 +315,29 @@ test('catchup plans every branch behind its base and changes nothing until it is
     assert.match(readFileSync(join(at, 'a.txt'), 'utf8'), /^<<<<<<< /m)
     assert.equal(git(repo, 'rev-parse', 'topic'), topicAt)
   } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a copy keeps an answer where the tree reads it again, even of a kind the tree has never kept: the store is one directory for the tree and its copies, reached by one link, so a receipt a run earns in a copy that is about to be deleted is not deleted with it and the next run reads it instead of running the step again. */
+test('a copy keeps an answer where the tree reads it again, even of a kind the tree has never kept', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url))
+  const repo = mkdtempSync(join(tmpdir(), 'qpu-store-test-')), tools = mkdtempSync(join(tmpdir(), 'qpu-store-step-'))
+  const { GIT_DIR: _d, GIT_INDEX_FILE: _i, GIT_WORK_TREE: _w, ...env } = process.env
+  const git = (...a: string[]) => execFileSync('git', a, { cwd: repo, env, encoding: 'utf8' })
+  try {
+    git('init', '-q'); git('config', 'user.email', 'store@example.invalid'); git('config', 'user.name', 'store'); git('config', 'commit.gpgsign', 'false')
+    writeFileSync(join(repo, 'gate.txt'), 'green'); git('add', '.'); git('commit', '-q', '-m', 'first')
+    // the step keeps an answer under a kind of address this tree has never kept, and says what it reached the store through
+    const step = join(tools, 'step.mjs')
+    writeFileSync(step, [
+      "import { mkdirSync, writeFileSync, lstatSync } from 'node:fs'",
+      "mkdirSync('.qpu/receipts', { recursive: true })",
+      "writeFileSync('.qpu/receipts/kept.json', '{}')",
+      "console.log(lstatSync('.qpu').isSymbolicLink() ? 'linked' : 'mirrored')",
+    ].join(EOL))
+    const r = spawnSync(process.execPath, [runner, 'staged', process.execPath, step], { cwd: repo, env, encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /linked/, 'the copy reaches the store through one link, not a mirror of the entries it happened to find')
+    assert.ok(existsSync(join(repo, '.qpu', 'receipts', 'kept.json')), 'and the answer it kept is in the tree the copy was made from')
+    assert.ok(!existsSync(join(repo, '.qpu', 'receipts', 'receipts')), 'the store is not nested inside itself')
+  } finally { rmSync(repo, { recursive: true, force: true }); rmSync(tools, { recursive: true, force: true }) }
 })
