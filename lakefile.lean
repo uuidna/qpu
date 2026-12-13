@@ -30,6 +30,16 @@ lean_lib Index where
 lean_lib Seal where
   globs := #[.submodules `Seal]
 
+/-- The `#guard` checks of `Seal`, built by default: a failing check stops `lake build`. -/
+@[default_target]
+lean_lib SealTest where
+  roots := #[`SealTest]
+
+/-- `lake exe qpu [--<axis> v1,v2,…]… [--params file.json]`: the parametric seal tool (one tool, many cases). -/
+lean_exe qpu where
+  root := `Seal.Main
+  supportInterpreter := true
+
 /-! ## Scripts
 
 Lake is the one entry point. Every step that reads Lean or renders from it is a script here, so a workflow, a
