@@ -18,8 +18,10 @@ const FORMULAS = [
   '2 * (k + 1) = 2 * k + 2',
 ]
 
-/** A side of a closed comparison, evaluated: natural numbers joined by * and ^ (^ binds tighter, right to left). */
-const evaluate = (side: string): number => side.split('*').map((factor) => factor.split('^').map((n) => Number(n.trim())).reduceRight((exp, base) => base ** exp)).reduce((a, b) => a * b, 1)
+// The experiments are the closed comparisons declared by the module that states them. The module is the selector
+// because the shape of a statement is not one: cost and anchor theorems compare naturals too, and a bound taken
+// from those would put an unrelated figure where the page names a published runtime.
+const EXPERIMENTS = 'Qpu.General.Supremacy'
 
 export type Experiment = { key: string; statement: string; sides: [number, number] }
 /** The movie's clock, every value from the stream equality and the fold plan: the frames of a period and a frame's
@@ -43,8 +45,14 @@ export default defineLoader({
     // The experiments are found by the separation itself, never listed: a closed comparison of numbers a ≤ b states a
     // time within a bound, and the feasibility bound is the greatest such b; a closed comparison a < c is a separated
     // experiment exactly when the bound stands between its sides, a ≤ b and b < c.
-    const closed = THEOREMS.flatMap(({ key, statement }) => { const m = /^([\d\s*^]+)([<≤])([\d\s*^]+)$/.exec(statement); return m ? [{ key, statement, strict: m[2] === '<', sides: [evaluate(m[1]!), evaluate(m[3]!)] as [number, number] }] : [] })
-    // An absent bound is not an empty movie: it means the parse matched no closed comparison, and the page would then
+    // A side is the value the kernel decided, carried in the row as op, lhs and rhs, so nothing here reads a rendered
+    // statement: whnf reduced each side whole and the emitter wrote the decimal it reduced to. A row that lacks the
+    // three is not a closed comparison of naturals and is passed over, never guessed at from its text.
+    const closed = THEOREMS.flatMap(({ key, module, statement, op, lhs, rhs }) =>
+      module !== EXPERIMENTS || op === undefined || lhs === undefined || rhs === undefined
+        ? []
+        : [{ key, statement, strict: op === '<', sides: [Number(lhs), Number(rhs)] as [number, number] }])
+    // An absent bound is not an empty movie: it means no row carried a closed comparison, and the page would then
     // publish a separation with nothing behind it. Both halves refuse the build instead of rendering nothing.
     const within = closed.filter((c) => !c.strict)
     if (!within.length) throw new Error('no closed comparison states a time within a bound: the feasibility bound has no floor')
