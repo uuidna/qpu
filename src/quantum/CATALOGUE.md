@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1719 |
+| products | 1747 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1719 products, 2 under a declared claim context and 1717 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1747 products, 2 under a declared claim context and 1745 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -458,8 +458,8 @@ levelGap 0 = 1 ∧ levelGap 1 = 2 ∧ levelGap 2 = 4 ∧ levelGap 3 = 8
 Witness: `JosephsonJunction.flux_quantum_definition`.
 
 ```lean
-JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction.hExp =
-  PhysicalConstant.hNum * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
+JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge) * 10 ^ JosephsonJunction.hExp =
+  PhysicalConstant.planck_constant * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
 ```
 
 ### 3.2.5 quantum, noun
@@ -1234,8 +1234,8 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (M I k : ℕ),
-  (Coil.flux M I + k * (PhysicalConstant.hNum * 10 ^ 10)) % (PhysicalConstant.hNum * 10 ^ 10) =
-    Coil.flux M I % (PhysicalConstant.hNum * 10 ^ 10)
+  (Coil.flux M I + k * (PhysicalConstant.planck_constant * 10 ^ 10)) % (PhysicalConstant.planck_constant * 10 ^ 10) =
+    Coil.flux M I % (PhysicalConstant.planck_constant * 10 ^ 10)
 ```
 
 ### `clay`
@@ -1437,6 +1437,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Advantage.uuidGroups.sum = 32 ∧ Advantage.uuidSides.length = 32 ∧ Advantage.space Advantage.uuidSides = 2 ^ 128
+```
+
+### `Advantage.walk_at_last_uuid`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+{ sizes := Advantage.uuidSides, index := Advantage.space Advantage.uuidSides - 1, digits := [] }.walk = 2 ^ 128
+```
+
+### `Advantage.walk_of_holds`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (r : Advantage.Receipt), r.holds = true → r.walk = Advantage.rank r.sizes r.digits + 1
 ```
 
 ## Qpu.General.Cern
@@ -2132,6 +2148,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 coins + seed = n
 ```
 
+### `hybrid_cost_sum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+hybridCost = n
+```
+
 ### `hybrid_speed`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2728,6 +2752,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 faces = coins * rays ∧ faces = rays + rays
 ```
 
+### `scanner_radar`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+scanner + radar = coins
+```
+
 ### `seed_eq`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -3113,6 +3145,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (f : List ℤ → ℤ) (x b : List ℤ), x.length = b.length → (Qpu.Xai.ablation f x b).sum = f x - f b
+```
+
+### `Qpu.Xai.attention_concat_bounded`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {T₁ T₂ : ℕ} (A : Qpu.Xai.Attention T₁) (B : Qpu.Xai.Attention T₂),
+  ∀ w ∈ (Qpu.Xai.attention_concat A B).weights, w ≤ T₁ + T₂
+```
+
+### `Qpu.Xai.attention_concat_weights`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {T₁ T₂ : ℕ} (A : Qpu.Xai.Attention T₁) (B : Qpu.Xai.Attention T₂),
+  (Qpu.Xai.attention_concat A B).weights = A.weights ++ B.weights
 ```
 
 ### `Qpu.Xai.attention_rollout_normalised`
@@ -12900,6 +12950,16 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ## Qpu.General.Thousand
 
+### `Thousand.factorial_examples_below`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+factorial (Thousand.examplesBelow { family := "Combinatorics", name := "factorial", f := factorial }) ≥ Thousand.bound ∧
+  factorial (Thousand.examplesBelow { family := "Combinatorics", name := "factorial", f := factorial } - 1) <
+    Thousand.bound
+```
+
 ### `Thousand.meaning_sound`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -13266,8 +13326,8 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction.hExp =
-  PhysicalConstant.hNum * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
+JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge) * 10 ^ JosephsonJunction.hExp =
+  PhysicalConstant.planck_constant * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
 ```
 
 ### `JosephsonJunction.flux_quantum_josephson_reciprocal`
@@ -13275,8 +13335,8 @@ JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp) =
-  JosephsonJunction.phi0Den * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp)
+JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp) =
+  JosephsonJunction.phi0Den * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp)
 ```
 
 ### `JosephsonJunction.flux_quantum_value`
@@ -13284,8 +13344,10 @@ JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-2067833848 * JosephsonJunction.phi0Den ≤ JosephsonJunction.phi0Num * 10 ^ 24 ∧
-  JosephsonJunction.phi0Num * 10 ^ 24 < 2067833849 * JosephsonJunction.phi0Den
+PhysicalConstant.magnetic_flux_quantum * JosephsonJunction.phi0Den ≤
+    JosephsonJunction.phi0Num * 10 ^ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row ∧
+  JosephsonJunction.phi0Num * 10 ^ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row <
+    (PhysicalConstant.magnetic_flux_quantum + 1) * JosephsonJunction.phi0Den
 ```
 
 ### `JosephsonJunction.josephson_constant_value`
@@ -13293,10 +13355,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-4835978484 * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp) * 10 ^ 9 ≤
-    2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp * 10 ^ 4 ∧
-  2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp * 10 ^ 4 <
-    4835978485 * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp) * 10 ^ 9
+PhysicalConstant.josephson_constant * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp) *
+      10 ^ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row ≤
+    2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp *
+      10 ^ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row ∧
+  2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp *
+      10 ^ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row <
+    (PhysicalConstant.josephson_constant + 1) * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp) *
+      10 ^ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row
 ```
 
 ## Qpu.Information.PhysicalQubit.Transmon
@@ -13517,7 +13583,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-0 < 667430 - 15 ∧ 667430 - 15 < 667430 ∧ 667430 < 667430 + 15
+0 <
+    PhysicalConstant.newtonian_constant_of_gravitation -
+      PhysicalConstant.newtonian_constant_of_gravitation_uncertainty ∧
+  PhysicalConstant.newtonian_constant_of_gravitation - PhysicalConstant.newtonian_constant_of_gravitation_uncertainty <
+      PhysicalConstant.newtonian_constant_of_gravitation ∧
+    PhysicalConstant.newtonian_constant_of_gravitation <
+      PhysicalConstant.newtonian_constant_of_gravitation +
+        PhysicalConstant.newtonian_constant_of_gravitation_uncertainty
 ```
 
 ### `Qpu.Physics.EquivalencePrinciple.strong_energy_condition_nonneg`
@@ -13592,6 +13665,182 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 HilbertSpace.GI.re 0 = 0
+```
+
+## Qpu.Physics.Laureate
+
+### `Laureate.bell_named_but_not_a_laureate`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.holds (Laureate.bytes "violation of Bell inequalities") (Laureate.work Laureate.aspect) = true ∧
+  Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.aspect) = false ∧
+    Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.clauser) = false ∧
+      Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.zeilinger) = false
+```
+
+### `Laureate.circuit_quantisation_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2025 = 2025 ∧
+  [Laureate.surname Laureate.clarke, Laureate.surname Laureate.devoret, Laureate.surname Laureate.martinis] =
+      [Laureate.bytes "Clarke", Laureate.bytes "Devoret", Laureate.bytes "Martinis"] ∧
+    Laureate.work Laureate.clarke = Laureate.work Laureate.martinis ∧
+      Laureate.holds (Laureate.bytes "energy quantisation in an electric circuit") (Laureate.work Laureate.clarke) =
+        true
+```
+
+### `Laureate.elsewhere_unnamed`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(Laureate.elsewhere.all fun name => !Laureate.named.contains name) = true ∧ Laureate.elsewhere.length = 13
+```
+
+### `Laureate.entangled_photons_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2022 = 2022 ∧
+  [Laureate.surname Laureate.aspect, Laureate.surname Laureate.clauser, Laureate.surname Laureate.zeilinger] =
+      [Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger"] ∧
+    Laureate.work Laureate.aspect = Laureate.work Laureate.clauser ∧
+      Laureate.work Laureate.clauser = Laureate.work Laureate.zeilinger ∧
+        Laureate.holds (Laureate.bytes "pioneering quantum information science") (Laureate.work Laureate.aspect) = true
+```
+
+### `Laureate.josephson_names_the_effects`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1973 = 1973 ∧
+  Laureate.surname Laureate.josephson = Laureate.bytes "Josephson" ∧
+    Laureate.sortOrder Laureate.josephson = 3 ∧
+      Laureate.portion Laureate.josephson = Laureate.bytes "1/2" ∧
+        Laureate.holds (Laureate.bytes "generally known as the Josephson effects") (Laureate.work Laureate.josephson) =
+          true
+```
+
+### `Laureate.klitzing_names_the_quantized_hall`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1985 = 1985 ∧
+  Laureate.knownName Laureate.von_klitzing = Laureate.bytes "Klaus von Klitzing" ∧
+    Laureate.surname Laureate.von_klitzing = Laureate.bytes "Klitzing" ∧
+      Laureate.holds (Laureate.bytes "the quantized Hall effect") (Laureate.work Laureate.von_klitzing) = true
+```
+
+### `Laureate.named_ten`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.named.length = 10 ∧
+  Laureate.named =
+    [Laureate.bytes "Planck", Laureate.bytes "Pauli", Laureate.bytes "Josephson", Laureate.bytes "Klitzing",
+      Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger", Laureate.bytes "Clarke",
+      Laureate.bytes "Devoret", Laureate.bytes "Martinis"]
+```
+
+### `Laureate.pauli_names_the_principle`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1945 = 1945 ∧
+  Laureate.surname Laureate.pauli = Laureate.bytes "Pauli" ∧
+    Laureate.holds (Laureate.bytes "also called the Pauli Principle") (Laureate.work Laureate.pauli) = true
+```
+
+### `Laureate.planck_names_the_quantum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1918 = 1918 ∧
+  Laureate.surname Laureate.planck = Laureate.bytes "Planck" ∧
+    Laureate.holds (Laureate.bytes "his discovery of energy quanta") (Laureate.work Laureate.planck) = true
+```
+
+### `Laureate.records_ascend`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.ascending Laureate.years = true ∧ Laureate.years.length = 6
+```
+
+## Qpu.Physics.PhysicalConstant
+
+### `PhysicalConstant.boltzmann_constant_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.boltzmann_constant = 1380649 ∧ PhysicalConstant.scale PhysicalConstant.boltzmann_constant_row = 29
+```
+
+### `PhysicalConstant.elementary_charge_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.elementary_charge = 1602176634 ∧ PhysicalConstant.scale PhysicalConstant.elementary_charge_row = 28
+```
+
+### `PhysicalConstant.josephson_constant_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.josephson_constant = 4835978484 ∧
+  PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row = 4 ∧
+    PhysicalConstant.exponent PhysicalConstant.josephson_constant_row = 9
+```
+
+### `PhysicalConstant.magnetic_flux_quantum_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.magnetic_flux_quantum = 2067833848 ∧
+  PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row = 24
+```
+
+### `PhysicalConstant.newtonian_constant_of_gravitation_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.newtonian_constant_of_gravitation = 667430 ∧
+  PhysicalConstant.newtonian_constant_of_gravitation_uncertainty = 15 ∧
+    PhysicalConstant.scale PhysicalConstant.newtonian_constant_of_gravitation_row = 16 ∧
+      PhysicalConstant.uncertainty PhysicalConstant.planck_constant_row = 0
+```
+
+### `PhysicalConstant.planck_constant_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.planck_constant = 662607015 ∧ PhysicalConstant.scale PhysicalConstant.planck_constant_row = 42
+```
+
+### `PhysicalConstant.speed_of_light_in_vacuum_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.speed_of_light_in_vacuum = 299792458 ∧
+  PhysicalConstant.scale PhysicalConstant.speed_of_light_in_vacuum_row = 0
 ```
 
 ## Qpu.Physics.QuantumEntanglement
@@ -14383,6 +14632,14 @@ Operator.Same 8 (Operator.mm 8 (Operator.mm 8 QuantumCircuit.swap01 QuantumCircu
 
 ## Qpu.Processing.QuantumComputer.Cryostat
 
+### `Cryostat.kelvin_scale_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Cryostat.kelvinScale = 10000000
+```
+
 ### `Cryostat.not_cold_at_room`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -15111,6 +15368,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Qpu.Verify.Stabilizer.conjH Qpu.Verify.Stabilizer.pz = (false, Qpu.Verify.Stabilizer.px)
 ```
 
+### `Qpu.Verify.Stabilizer.stabilizer_phase_dagger_undoes_phase`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (v : Qpu.Verify.Stabilizer.Signed), Qpu.Verify.Stabilizer.applySignedSdg (Qpu.Verify.Stabilizer.applySignedS v) = v
+```
+
+### `Qpu.Verify.Stabilizer.stabilizer_phase_dagger_x`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Stabilizer.applySignedSdg (false, Qpu.Verify.Stabilizer.px) = (true, Qpu.Verify.Stabilizer.py)
+```
+
 ### `Qpu.Verify.Stabilizer.stabilizer_phase_x`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -15689,6 +15962,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (bits seams : ℕ), Qpu.Verify.Cost.verify ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.preimage (bits + 1)) (seams + 1)
+```
+
+### `Qpu.Verify.Cost.nist_pqc_ladder`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.category1 = Qpu.Verify.Cost.category2 ∧
+  Qpu.Verify.Cost.category2 < Qpu.Verify.Cost.category3 ∧ Qpu.Verify.Cost.category3 < Qpu.Verify.Cost.category5
 ```
 
 ### `Qpu.Verify.Cost.sha224_collision_below_category_one`

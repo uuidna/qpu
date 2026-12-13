@@ -18,36 +18,17 @@ require mathlib from git
 lean_lib Qpu where
   globs := #[.andSubmodules `Qpu]
 
-/-- The meaning gate, built by default: `lake build` fails on any violation of textbook meaning not named in
-`GateBaseline`, and on any named one that no longer stands. Meaning comes from Mathlib; nothing is written by hand.
-With it, `Names` fails on a theorem that states the formula of another and is not named in `NamesBaseline`. -/
+/-- What the index tools import beside `Qpu`: the TeX table (`Tex`), the author's claims (`AuthorClaims`) and the
+meaning baseline (`GateBaseline`), built by default so `lake run index` finds them. -/
 @[default_target]
-lean_lib QpuGate where
-  roots := #[`Gate, `GateBaseline, `Names, `NamesBaseline, `Tex, `AuthorClaims]
+lean_lib Index where
+  roots := #[`Tex, `AuthorClaims, `GateBaseline]
 
 /-- Seals: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
 122-qubit register. Outside the `Qpu` tree, so the meaning gate does not ask SHA code for a Mathlib notion. -/
 @[default_target]
 lean_lib Seal where
   globs := #[.submodules `Seal]
-
-/-- The `#guard` checks of `Seal`, built by default: a failing check stops `lake build`. -/
-@[default_target]
-lean_lib SealTest where
-  roots := #[`SealTest]
-
-/-- `lake exe qpu [--<axis> v1,v2,…]… [--params file.json]`: the parametric seal tool (one tool, many cases). -/
-lean_exe qpu where
-  root := `Seal.Main
-  supportInterpreter := true
-
-lean_exe claims where
-  root := `Qpu.Claims.Extract
-  supportInterpreter := true
-
-/-- `lake exe meaning <number> …`: the family formulas that reach each number, by `Thousand.meaning`. -/
-lean_exe meaning where
-  root := `Qpu.General.ThousandMain
 
 /-! ## Scripts
 

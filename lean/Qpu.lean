@@ -3,7 +3,6 @@ import Qpu.General.Mint
 import Qpu.General.Lattice
 import Qpu.General.Millennium
 import Qpu.Physics.Teleportation
-import Qpu.Processing.QuantumComputer
 import Qpu.Processing.Annealing
 import Qpu.Processing.Anyon
 import Qpu.General.Cern
@@ -47,7 +46,6 @@ import Qpu.General.MachineLearning.ZeroShotLearning
 import Qpu.General.MachineLearning.HarmonicClosure
 import Qpu.Physics.HilbertSpace
 import Qpu.Physics.Operator
-import Qpu.Physics.PhysicalConstant
 import Qpu.Physics.EquivalencePrinciple
 import Qpu.Processing.Verify.Correct
 import Qpu.Processing.Verify.Cost
@@ -63,6 +61,7 @@ import Qpu.Information.PhysicalQubit.Transmon
 import Qpu.Information.QuantumInformation
 import Qpu.Information.Qubit
 import Qpu.Physics.QuantumEntanglement
+import Qpu.Physics.Laureate
 import Qpu.Processing.CircuitBasedQuantumComputing
 import Qpu.Processing.QuantumAlgorithm
 import Qpu.Processing.QuantumCircuit

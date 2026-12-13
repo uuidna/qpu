@@ -208,7 +208,7 @@ test('retiring a workspace never loses work: what it left uncommitted and a head
   // generators write, and its ref is deleted only at the head measured; a hand-written file it would change, or one unmeasured, keeps the push
   const deleted = ['tree: git worktree remove /r/qpu-x', `tree: git update-ref -d refs/heads/topic ${'a'.repeat(40)}`]
   assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: [] })), deleted)
-  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['.zenodo.json', 'README.md', 'docs/mcp.md', 'src/quantum/theorems-index.ts'] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['.zenodo.json', 'README.md', 'docs/mcp.md', 'src/quantum/README.md'] })), deleted)
   assert.deepEqual(argv(planRetire({ ...w, differs: [] })), deleted)
   assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['README.md', 'src/x.ts'] })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
   assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: null })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
