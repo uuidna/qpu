@@ -49,8 +49,12 @@ theorem, not a vocabulary.
 ## 3. The tiers
 
 **Nobel.** A Nobel row defines a name when the row names that person. This is measured rather
-than inferred: lean/Qpu/Physics/Laureate.lean decodes the pinned response in the kernel, field by
-field over its bytes, for the physics category alone, pinned by its sha256. Over that pin the
+than inferred: lean/Qpu/Physics/Laureate.lean, landed as 1deeea74d, decodes the pinned response
+in the kernel, field by field over its bytes, for the physics category alone, pinned by its
+sha256. Its deciding theorems are planck_names_the_quantum, pauli_names_the_principle,
+josephson_names_the_effects, klitzing_names_the_quantized_hall, entangled_photons_shared,
+bell_named_but_not_a_laureate, circuit_quantisation_shared, records_ascend, named_ten and
+elsewhere_unnamed. Over that pin the
 rows reach twelve namespaced declarations and no more: Josephson five, Pauli five, Planck two,
 and reach no one named by the 39 base names that carry a person. So no textbook_ base name sits
 in this tier. The rows also bind von Klitzing, from whom the tree has taken no name: a row
@@ -224,10 +228,13 @@ is not, and arXiv’s API terms bar serving papers from your own servers. For th
 the equivalent is Crossref or DataCite metadata. Every identifier must be resolved from the
 source and pinned, never typed from memory.
 
-Nothing here is renamed, and one more reason stands beside the owner’s ruling: the kernel index
-test compares the theorems a Lean source declares against the generated index, and that index
-cannot be regenerated on this machine today. Any rename reds it until it can. A document that
-recommended renames it cannot land would be recommending a red tree.
+Nothing here is renamed, and one more reason stands beside the owner’s ruling: a rename has to
+move more than the Lean. The kernel index test compares the theorems a Lean source declares
+against the generated index, and the test at b/6/d/7/9/a/2/a/index.test.ts also compares against
+src/quantum/CATALOGUE.md, refusing an accepted theorem that carries no claim. So the Lean, the
+index and the catalogue move together or the tree reds. When this was first written the index was
+out of reach; 1deeea74d regenerated it, and main now holds eleven Laureate entries in the index
+and six of its claims in the catalogue. That changes a rename cost, not the conclusion.
 
 That gap is counted two ways and both belong here: the names whose work has no publication cited
 anywhere, a floor of 39 and not a measurement, and the 39 base names carrying a person the
