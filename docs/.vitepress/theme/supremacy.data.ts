@@ -29,7 +29,7 @@ export type MovieClock = { statement: string; frames: number; frameMs: number; p
 export type MovieData = {
   clock: MovieClock | null
   played: { formula: string; keys: string[] }[]
-  experiments: { bound: number | null; within: Experiment[]; separated: Experiment[] }
+  experiments: { bound: number; within: Experiment[]; separated: Experiment[] }
   missing: string[]
   willow: { quantum: string; classical: string; qubits: number; depth: number }
 }
@@ -44,8 +44,13 @@ export default defineLoader({
     // time within a bound, and the feasibility bound is the greatest such b; a closed comparison a < c is a separated
     // experiment exactly when the bound stands between its sides, a ≤ b and b < c.
     const closed = THEOREMS.flatMap(({ key, statement }) => { const m = /^([\d\s*^]+)([<≤])([\d\s*^]+)$/.exec(statement); return m ? [{ key, statement, strict: m[2] === '<', sides: [evaluate(m[1]!), evaluate(m[3]!)] as [number, number] }] : [] })
-    const within = closed.filter((c) => !c.strict), bound = within.length ? Math.max(...within.map((c) => c.sides[1])) : null
-    const separated = bound === null ? [] : closed.filter((c) => c.strict && c.sides[0] <= bound && bound < c.sides[1])
+    // An absent bound is not an empty movie: it means the parse matched no closed comparison, and the page would then
+    // publish a separation with nothing behind it. Both halves refuse the build instead of rendering nothing.
+    const within = closed.filter((c) => !c.strict)
+    if (!within.length) throw new Error('no closed comparison states a time within a bound: the feasibility bound has no floor')
+    const bound = Math.max(...within.map((c) => c.sides[1]))
+    const separated = closed.filter((c) => c.strict && c.sides[0] <= bound && bound < c.sides[1])
+    if (!separated.length) throw new Error(`no experiment is separated above the bound ${bound}`)
     const experiment = ({ key, statement, sides }: (typeof closed)[number]): Experiment => ({ key, statement, sides })
     // The clock is the scan stream the theme reads from the kernel's statement frames × milliseconds = key × vortex
     // (SCAN): its value is the period; the dial has as many hours as the key holds frames; an hour lasts as many

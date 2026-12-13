@@ -22,6 +22,7 @@ import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
 import { CLAIMS } from '../src/quantum/uuid/programs/7/2/b/f/9/7/c/c/index.ts'
 import { AUTHORSHIP_GROUNDS, CLAIMABLE, CLAIM_LIMITS, DISCLOSURE_GROUNDS, PRECEDENCE_GROUNDS } from '../src/quantum/uuid/programs/2/3/3/6/7/5/e/f/index.ts'
 import { uuid, uuidQubits, handleOf, LEAN_REGISTER, canonicalText } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
+import { UUID_REGISTER } from '../src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts'
 import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
@@ -130,9 +131,9 @@ const kernelOf = new Map(THEOREMS.map((t) => [t.key, t]))
 const leanFiles = Object.fromEntries([...new Set(stated.map((s) => kernelOf.get(s.key)!.module))].map((m) => [leanPath(m), readFileSync(leanPath(m), 'utf8')]))
 const lines = proofLines(stated.map((s) => kernelOf.get(s.key)!), leanFiles)
 const recomputed = catalogSummary(EXAMPLES).claimed
-// the capacity the abstract states, read from the register the code builds and the kernel's own statements, never a number typed here
+// the capacity the abstract states, read from the register the code builds and from the band widths Lean emits, never typed here and never scraped out of prose
 const uuidRegister = uuidQubits(4), { digits, hexbit: width, version, variant, effective: qubits } = uuidRegister
-const programs = Number(/= (\d+)$/.exec(kernelOf.get('Qpu.Verify.Uuid.program_capacity')!.statement)![1]), programQubits = Math.log2(programs), uuidBytes = (digits * width) / 8
+const programQubits = UUID_REGISTER.program, programs = 2 ** programQubits, uuidBytes = (digits * width) / 8
 const teleport = teleportProof()
 // the computer the abstract defines: every worked example of the quantum doors, replayed on this build, each named by the theorem that makes it true
 const COMPUTER = ['algorithm', 'circuit', 'processor', 'quantum-error-correction', 'echo']
