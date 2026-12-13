@@ -2,8 +2,9 @@
 // space reached by exactly one rank, and every base and style's registry held whole.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { SHADCN_DESIGN } from '../../3/3/f/b/b/6/0/1/index.ts'
-import { SHADCN_FIELDS, SHADCN_ORIGIN, composeSystem, configAddress, configOfRank, configRank, designOf, sampleConfigs, spaceSize, statedValues, tokensCss } from './index.ts'
+import { SHADCN_FIELDS, SHADCN_ORIGIN, composeSystem, configAddress, configOfRank, configRank, designOf, sampleConfigs, sealedCopy, spaceSize, statedValues, tokensCss } from './index.ts'
 import { shadcnRegistryHandle } from '../../2/f/b/0/0/f/c/e/index.ts'
 import { canonicalText, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 
@@ -83,5 +84,7 @@ test("every held registry item carries its source: the URL it was read from, the
       assert.match(s.sha256, /^[0-9a-f]{64}$/, s.url)
       assert.equal(s.held, uuid(canonicalText(t.SHADCN_REGISTRY[k])), s.url)
     })
+    assert.ok(sealedCopy(readFileSync(new URL(`../../${[...h].join('/')}/index.ts`, import.meta.url), 'utf8')), at)
   }
+  assert.ok(!sealedCopy('export const SHADCN_REGISTRY: X = [{"name":"a"}]\nexport const SHADCN_SOURCES: Y = [{"held":"0"}]'))
 })

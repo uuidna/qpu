@@ -15,7 +15,8 @@ import { MACHINE_ACTIONS, MACHINE_RUNNER, LONG_ACTIONS, NEXT_STEPS, nextWaves, p
 import { billCloudflare, pricePenalty, countPenalties, getCapacity, plasma, type CapacityInput, type CloudflareUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { listLiterals, listManualDocs, ERROR_REMEDIES, FALLBACKS, ENTROPY_KINDS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { sealedCopy } from '../../../../../../../../shadcn/create/index.ts'
 import { GOOGLE_HOST, QPU_MCP } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { checkAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -225,14 +226,6 @@ const VERDICT_LITERAL = /\b(?:holds|valid|verified|passed|proved|sealed)\s*:\s*(
 /** The added lines of hand-written code (no test, no proof table) that write a verdict as a literal; a line also on the removed side moved, so it is the tree's, not this commit's. */
 const listVerdictLiterals = (added: Record<string, string>, removed: Record<string, string>) => Object.entries(added).filter(([f]) => !f.endsWith('.test.ts') && !PROOF_FILES.includes(f))
   .flatMap(([file, text]) => text.split('\n').map((l) => l.trim()).filter((l) => VERDICT_LITERAL.test(l) && !Object.values(removed).some((r) => r.includes(l))).map((l) => `${file}: ${l}`))
-/** A copy an author's answer seals, read from its own staged text: its SHADCN_SOURCES name, item by item, the address of the SHADCN_REGISTRY
- *  item it holds. Such a copy stands where its author's name places it, not where the tree's algebra would, so the address rule leaves it out
- *  as the fakes finder does (textbook_court_audits_repo). */
-const sealedCopy = (text: string): boolean => {
-  const json = (name: string): unknown => { const m = new RegExp(`^export const ${name}: [^=]+ = (.+)$`, 'm').exec(text); try { return m ? JSON.parse(m[1]!) : null } catch { return null } }
-  const items = json('SHADCN_REGISTRY'), sources = json('SHADCN_SOURCES')
-  return Array.isArray(items) && Array.isArray(sources) && items.length > 0 && sources.length === items.length && items.every((item, k) => (sources[k] as { held?: unknown } | null)?.held === uuid(canonicalText(item)))
-}
 /** The new program files a staged diff adds whose path is not their Lean address: the hex of a path enters only through the algebra the
  *  witnesses meet in (programReceipt's address), each named with the address it derives or undecided; a sealed copy is the author's. */
 const listUnaddressed = (diff: string) => diff.split(/^diff --git /m).slice(1).filter((d) => /^new file mode/m.test(d))

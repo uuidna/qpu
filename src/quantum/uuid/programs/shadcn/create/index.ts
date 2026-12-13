@@ -23,6 +23,14 @@ export type ShadcnItem = { name: string; type: string; dependencies?: string[]; 
 /** Where a held item was read: its registry URL, the address and SHA-256 of the answer shadcn gave there (verify { uuid, content } decides the
  *  address on a fresh read), and the address of the item as held, so a copy that changed no longer matches. */
 export type ShadcnSource = { name: string; url: string; address: string; sha256: string; held: string }
+/** A copy its author's answer seals, read from its own text: its SHADCN_SOURCES name, item by item, the address of the SHADCN_REGISTRY item it
+ *  holds. What it quotes is the author's, decided by its address and not by a typed path, so the address rule and every finder leave it out
+ *  (textbook_court_audits_repo). */
+export const sealedCopy = (text: string): boolean => {
+  const json = (name: string): unknown => { const m = new RegExp(`^export const ${name}: [^=]+ = (.+)$`, 'm').exec(text); try { return m ? JSON.parse(m[1]!) : null } catch { return null } }
+  const items = json('SHADCN_REGISTRY'), sources = json('SHADCN_SOURCES')
+  return Array.isArray(items) && Array.isArray(sources) && items.length > 0 && sources.length === items.length && items.every((item, k) => (sources[k] as { held?: unknown } | null)?.held === uuid(canonicalText(item)))
+}
 /** The design system as learnt: the contract, the tokens of every base colour and theme, and what each other field changes. */
 export type ShadcnDesign = {
   origin: string

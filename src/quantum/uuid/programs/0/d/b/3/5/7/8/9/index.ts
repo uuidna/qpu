@@ -14,10 +14,11 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, tmpdir, totalmem } from 'node:os'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { sealedCopy } from '../../../../../../../../shadcn/create/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 
 export type MachineProgress = { progress: number; total?: number; message: string }
@@ -505,17 +506,9 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
  *  on any other tree reads that tree's own; git's own where none is named. */
 const indexEnv = (cwd: string) => (process.env.QPU_STAGED_INDEX && process.env.QPU_STAGED_AT === realpathSync(cwd) ? { GIT_INDEX_FILE: process.env.QPU_STAGED_INDEX } : undefined)
 
-/** The copies an author's answer seals: each file whose SHADCN_SOURCES name, item by item, the address of the item it holds. What such a
- *  copy quotes is the author's, decided by its address and not by a typed path, so every finder leaves it out (textbook_court_audits_repo). */
-const sealedCopies = async (cwd: string, git: (...a: string[]) => Promise<string>): Promise<string[]> => {
-  const paths = (await git('grep', '-l', '-e', '^export const SHADCN_SOURCES', '--', 'src')).split('\n').filter(Boolean)
-  const sealed = await Promise.all(paths.map(async (p) => {
-    const t = await import(pathToFileURL(join(cwd, p)).href) as { SHADCN_REGISTRY?: readonly unknown[]; SHADCN_SOURCES?: readonly { held: string }[] }
-    const items = t.SHADCN_REGISTRY ?? [], sources = t.SHADCN_SOURCES ?? []
-    return items.length > 0 && sources.length === items.length && items.every((item, k) => sources[k]!.held === uuid(canonicalText(item))) ? `:!${p}` : null
-  }))
-  return sealed.filter((p): p is string => p !== null)
-}
+/** The copies an author's answer seals (sealedCopy), each a path every finder leaves out: decided by its address, not by a typed path. */
+const sealedCopies = async (cwd: string, git: (...a: string[]) => Promise<string>): Promise<string[]> =>
+  (await git('grep', '-l', '-e', '^export const SHADCN_SOURCES', '--', 'src')).split('\n').filter((p) => p && sealedCopy(readFileSync(join(cwd, p), 'utf8'))).map((p) => `:!${p}`)
 
 /** The table's fakes in the tracked tree, one git command a finder; what a kernel theorem or the standing list holds is none. Hooks decide by
  *  them, `fakes` prints them, the deploy runs it first. Once one shows in what the tree publishes, it is a product, its cases variants. */
