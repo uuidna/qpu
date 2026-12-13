@@ -112,6 +112,9 @@ test('a mail longer than a message is cut to fit one message and says so, a html
   assert.deepEqual([cut.whole, JSON.stringify(cut).length <= LIMITS.text, cut.text.length > LIMITS.text / 2, cut.bytes], [false, true, true, utf8(long).byteLength])
   const html = ['Subject: html', 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', btoa('<html><style>p{}</style><body><h1>News</h1><p>A &amp; B</p></body></html>')].join('\r\n')
   assert.equal(mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8(html)).text, 'News\nA & B')
+  // a script's content holds a tag of its own and goes with it; an entity spelled out (&amp;lt;) is decoded once, not twice
+  const nested = ['Subject: html', 'Content-Type: text/html', '', '<div>x<script>var a = "<b>";</script>y</div><p>&amp;lt;b&amp;gt; stays literal</p>'].join('\r\n')
+  assert.equal(mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8(nested)).text, 'xy\n&lt;b&gt; stays literal')
   const bare = mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8('no headers at all'))
   assert.deepEqual([bare.subject, bare.messageId, bare.text, bare.whole], [null, null, '', true])
 })

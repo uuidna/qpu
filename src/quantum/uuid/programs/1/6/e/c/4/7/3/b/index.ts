@@ -6,6 +6,7 @@
 // digits after the plus sign of the recipient (RFC 5233 sub-addressing), so whoever drew the room reads its mail and nobody else.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { refusalOf, toolAnswer } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
+import { decodeEntities } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
@@ -91,8 +92,31 @@ const decoded = (body: string, encoding: string | null, charset: string | null):
   if (bytes === null) return body
   try { return new TextDecoder(charset ?? 'utf-8').decode(bytes) } catch { return new TextDecoder().decode(bytes) }
 }
-/** A html part as text: styles and scripts gone, each block element a line, every other tag a space, the five named entities as characters. */
-const untagged = (html: string): string => html.replace(/<(style|script)[\s\S]*?<\/\1>/gi, '').replace(/<\/?(?:p|div|br|h[1-6]|li|tr|table|blockquote|section|article|header|footer)\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
+/** The elements whose start or end tag makes a line of the text. */
+const BLOCK_ELEMENTS = new Set(['p', 'div', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'tr', 'table', 'blockquote', 'section', 'article', 'header', 'footer'])
+/** A html part as text, read once, character by character, never by a pattern replaced (a replaced pattern can leave a
+ *  second one behind): a style or script element goes with its content up to its own end tag, a block element's tag is
+ *  a line, every other tag a space, and the entities are decoded by the shared program, which decodes &amp; last. */
+const untagged = (html: string): string => {
+  const lower = html.toLowerCase()
+  let out = ''
+  for (let i = 0; i < html.length; i++) {
+    if (html.charAt(i) !== '<') { out += html.charAt(i); continue }
+    const close = html.indexOf('>', i)
+    if (close < 0) break
+    const tag = lower.slice(i + 1, close).replace(/^\//, '').split(/[\s/]/, 1)[0] ?? ''
+    if ((tag === 'style' || tag === 'script') && lower.charAt(i + 1) !== '/') {
+      const end = lower.indexOf(`</${tag}`, close + 1)
+      if (end < 0) break
+      const endClose = html.indexOf('>', end)
+      i = endClose < 0 ? html.length : endClose
+      continue
+    }
+    out += BLOCK_ELEMENTS.has(tag) ? '\n' : ' '
+    i = close
+  }
+  return decodeEntities(out).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
+}
 /** The texts of a message, part by part in order: the first text/plain part and the first text/html part with its tags removed. */
 const texts = (head: string, body: string, found: { plain: string | null; html: string | null }) => {
   const type = headerOf(head, 'content-type') ?? 'text/plain', kind = type.split(';')[0]!.trim().toLowerCase()
