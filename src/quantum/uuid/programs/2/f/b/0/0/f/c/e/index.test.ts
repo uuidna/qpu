@@ -4,7 +4,7 @@ import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { existsSync, lstatSync, readFileSync, readlinkSync } from 'node:fs'
 import { join } from 'node:path'
-import { PLUGIN_STANDARDS, qpuSkills } from './index.ts'
+import { PLUGIN_STANDARDS, qpuSkills, scripts } from './index.ts'
 import { TOOLBOXES } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
@@ -136,4 +136,15 @@ test('Payload\'s documentation index is read into parts, topics and pages, and a
   assert.equal(docs.title, 'Payload 3.x Documentation')
   assert.deepEqual(docs.parts.map((p) => [p.part, p.topics.map((t) => [t.topic, t.pages.map((g) => g.title)])]), [['Basics', [['Getting Started', ['What is Payload?']], ['Configuration', ['The Payload Config']]]], ['Ecosystem', [['Plugins', ['MCP']]]]])
   assert.deepEqual(docs.parts[0]!.topics[0]!.pages[0], { title: 'What is Payload?', url: 'https://payloadcms.com/docs/v3/getting-started/what-is-payload.md' })
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the outputs door keeps a tool's inputs on its own record, so an example named __proto__ cannot write onto every object. */
+test('the outputs door keeps a tool\'s inputs on its own record, so an example named __proto__ cannot write onto every object', () => {
+  const examples = [{ id: 'proto', tool: '__proto__', arguments: JSON.parse('{"polluted": 1, "__proto__": {"polluted": 2}}') as Record<string, unknown> }]
+  try {
+    scripts({ outputs: true }, { examples, call: () => ({}) })
+    assert.equal(({} as Record<string, unknown>).polluted, undefined)
+  } finally {
+    delete (Object.prototype as Record<string, unknown>).polluted
+  }
 })

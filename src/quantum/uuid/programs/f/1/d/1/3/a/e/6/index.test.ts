@@ -3,7 +3,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, type RetireWorkspace, type CatchupBranch } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, heldReceipts, kernelInclusion, measureDevice, receiptEvidence, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, theoremInclusion, theoremLeaves, theoremReceipts, type RetireWorkspace, type CatchupBranch } from './index.ts'
+import { RECEIPT_KERNEL } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { theoremEvidence, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
@@ -77,7 +81,7 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   assert.deepEqual([receiptSigned(signed, signer), receiptSigned(signed), receiptSigned({ ...signed, sha256: '1'.repeat(64) }, signer)], [true, false, false])
   assert.throws(() => signReceipt(whole, seed), /signs no receipt/)
   for (const e of RECEIPT_ELEMENTS) assert.ok(e.standard.length > 0, e.element)
-  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
+  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'quantumlib verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
   assert.deepEqual([bare.holds, bare.violations.length], [false, carried.length])
   for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(e.standard)), e.element)
   // the tree's own receipts, as the gate reads them before a commit
@@ -269,6 +273,64 @@ test('the smoke after a deploy probes every tenant host at every path once, hold
   const some = smoke({ answers })
   assert.deepEqual([some.holds, some.right, some.wrong], [false, 12, [`${host} studio`, `${host} gqai`]])
   assert.match(some.checks.find((c: { id: string }) => c.id === `${host} gqai`).evidence, /answered 200/)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the kernel receipt holds every theorem at its Lean address under one RFC 6962 root, verifies by its own content, is held and signed like every receipt, and a theorem's audit path reaches its root. */
+test('the kernel receipt holds every theorem at its Lean address under one RFC 6962 root, verifies by its own content, is held and signed like every receipt, and a theorem\'s audit path reaches its root', () => {
+  const leaves = theoremLeaves(), k = kernelInclusion()
+  // one leaf for each theorem, in the index's order; two names of one Lean term share its address, and each still has its own leaf
+  assert.equal(leaves.length, THEOREMS.length)
+  assert.deepEqual(leaves.map((l) => l.key), THEOREMS.map((t) => t.key))
+  assert.ok(leaves.every((l) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(l.address) && /^[0-9a-f]{64}$/.test(l.sha256)))
+  assert.deepEqual([k.receipt, k.leaves, k.sealed, k.rooted, k.holds], [(RECEIPT_KERNEL as { uuid: string }).uuid, leaves.length, true, true, true])
+  // held with every other receipt, each element carried or owed by its open lead
+  assert.ok(heldReceipts().some((r) => r.name === 'RECEIPT_KERNEL'))
+  const elements = receiptEvidence('RECEIPT_KERNEL', RECEIPT_KERNEL).elements
+  assert.deepEqual(elements.filter((e) => !e.holds).map((e) => [e.element, e.owed]), [['calibration', 'receipt-calibration'], ['attestation', 'receipt-attestation']])
+  // one theorem's audit path: as many siblings as the tree has levels at that leaf, verified by the seal door's own reading of RFC 6962
+  const at = leaves[7]!, path = theoremInclusion(at.key)!
+  assert.deepEqual([path.receipt, path.index, path.leaves, path.leaf, path.root, path.verified], [k.receipt, 7, leaves.length, at.address, k.root, true])
+  assert.ok(path.path.length > 0 && path.path.length <= Math.ceil(Math.log2(leaves.length)))
+  assert.equal((merkleTree({ leaf: at.address, proof: path.path, root: path.root }) as { verified: boolean }).verified, true)
+  // another theorem's address does not reach the root by this path, and a name the kernel does not hold has no path
+  assert.equal((merkleTree({ leaf: leaves[8]!.address, proof: path.path, root: path.root }) as { verified: boolean }).verified, false)
+  assert.equal(theoremInclusion('no_such_theorem'), null)
+  // a receipt of another tree includes none of them
+  const other = kernelInclusion({ ...RECEIPT_KERNEL, tree: { rfc: 6962, root: '0'.repeat(64), leaves: leaves.length } })
+  assert.deepEqual([other.sealed, other.rooted, other.holds], [false, false, false])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every theorem carries its own identifier and digest, the signature, time-stamp token, measurement, uncertainty and process record of the kernel receipt that includes it, and its verification by each source that confirms it, with nothing lacking. */
+test('every theorem carries its own identifier and digest, the signature, time-stamp token, measurement, uncertainty and process record of the kernel receipt that includes it, and its verification by each source that confirms it, with nothing lacking', () => {
+  const named = EXAMPLES.map((x) => x.theorem), rows = theoremReceipts(named), receipt = (RECEIPT_KERNEL as { uuid: string }).uuid
+  assert.equal(rows.length, THEOREMS.length)
+  const of = (key: string) => rows.find((r) => r.key === key)!, state = (r: (typeof rows)[number]) => Object.fromEntries(r.elements.map((e) => [e.element, e]))
+  for (const r of rows) {
+    const e = state(r)
+    assert.ok(r.elements.every((x) => x.holds || x.owed), `${r.key}: ${r.elements.filter((x) => !x.holds && !x.owed).map((x) => x.element).join(', ')}`)
+    assert.deepEqual(['identifier', 'digest'].map((n) => [e[n]!.holds, e[n]!.by]), [[true, null], [true, null]], r.key)
+    assert.deepEqual(['signature', 'time-stamp token', 'measurement', 'uncertainty', 'process record'].map((n) => [e[n]!.holds, e[n]!.by]), Array.from({ length: 5 }, () => [true, receipt]), r.key)
+    assert.deepEqual(['calibration', 'attestation'].map((n) => [e[n]!.holds, e[n]!.owed]), [[false, 'receipt-calibration'], [false, 'receipt-attestation']], r.key)
+  }
+  // a verification is stated of a theorem only by the source that confirms that theorem, as the evidence gate decides it
+  const doors = verifyingDoors(), evidence = theoremEvidence(named)
+  const holding = (element: string) => rows.filter((r) => r.elements.some((e) => e.element === element && e.holds)).map((r) => r.key).sort()
+  const confirmed = (source: string) => evidence.entries.filter((e) => e.confirmedBy.includes(source)).map((e) => e.key).sort()
+  assert.deepEqual(holding('nist verification'), [...doors.nist.theorems].sort())
+  assert.deepEqual(holding('cern verification'), [...doors.cern.theorems].sort())
+  assert.deepEqual(holding('open data verification'), [])
+  assert.deepEqual(holding('worked example'), confirmed('example'))
+  assert.ok(doors.nist.theorems.length > 0 && doors.cern.theorems.length > 0 && confirmed('opendata').length > 0 && confirmed('example').length > 0)
+  // the claims search confirms no theorem here: its own dated record or an unread candidate work is stated as no verification
+  // a theorem no public source confirms states no public verification: it is owed by the open lead, never shown as carried, and a
+  // worked example beside it is stated as a worked example; one a public source confirms owes none
+  const open = new Set([...confirmed('nist'), ...confirmed('cern')]), unconfirmed = evidence.entries.filter((e) => !open.has(e.key))
+  assert.ok(unconfirmed.length > 0 && unconfirmed.some((e) => e.confirmedBy.length === 0) && unconfirmed.some((e) => e.confirmedBy.includes('example')))
+  for (const e of unconfirmed) assert.deepEqual(of(e.key).elements.filter((x) => /verification|example/.test(x.element)).map((x) => [x.element, x.holds, x.owed]), [...(e.confirmedBy.includes('example') ? [['worked example', true, null]] : []), ['public data verification', false, 'theorem-public-data-unconfirmed']], e.key)
+  for (const key of open) assert.ok(!of(key).elements.some((e) => e.element === 'public data verification'), key)
+  // under a receipt of another tree nothing is carried by inclusion: the five elements are lacking, and each names no receipt
+  const stray = theoremReceipts(named, { ...RECEIPT_KERNEL, tree: { rfc: 6962, root: '0'.repeat(64), leaves: rows.length } })[0]!
+  assert.deepEqual(stray.elements.filter((e) => !e.holds && !e.owed).map((e) => e.element), ['signature', 'time-stamp token', 'measurement', 'uncertainty', 'process record'])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a new export is proven by one line of the example registry, the one traceability record, and every other hand-written file, the textbook's included, counts as code. */

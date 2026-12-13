@@ -6,7 +6,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import ReceiptCard from './ReceiptCard.vue'
 
-type Receipt = { '@id': string; identifier: string; name: string; text: string; isPartOf: string; keywords: string[]; citation: string[]; citedBy?: string[]; sha256: string; accent: string; elements: { element: string; standard: string; holds: boolean; owed: string | null }[] }
+type Receipt = { '@id': string; identifier: string; name: string; text: string; isPartOf: string; keywords: string[]; citation: string[]; citedBy?: string[]; sha256: string; accent: string; elements: { element: string; standard: string; holds: boolean; owed: string | null; by?: string | null }[]; inclusion?: { receipt: string; index: number; leaves: number; root: string; path: { hash: string; right: boolean }[]; verified: boolean } | null }
 const props = defineProps<{ id?: string }>()
 const q = ref(''), tags = ref<string[]>([]), page = ref(0)
 const items = ref<Receipt[]>([]), total = ref(0), counts = ref<{ tag: string; n: number }[]>([])
@@ -50,6 +50,7 @@ onMounted(() => {
         <pre class="statement"><code>{{ one.text }}</code></pre>
         <ul class="tags" aria-label="tags"><li v-for="t in one.keywords" :key="t"><a :href="`/?tag=${encodeURIComponent(t)}`">{{ t }}</a></li></ul>
         <ReceiptCard event="receipt" :data="{ ...one, uuid: one.identifier, name: 'ISO elements' }" />
+        <p v-if="one.inclusion" class="meta">{{ one.inclusion.verified ? 'included in' : 'not included in' }} kernel receipt <code>{{ one.inclusion.receipt }}</code> · leaf {{ one.inclusion.index + 1 }} of {{ one.inclusion.leaves }} · RFC 6962 audit path of {{ one.inclusion.path.length }} hashes to root <code>{{ one.inclusion.root.slice(0, 16) }}…</code></p>
         <h2>Cites</h2>
         <ul class="links"><li v-for="c in one.citation" :key="c"><a :href="pathOf(c)">{{ pathOf(c).slice(1) }}</a></li></ul>
         <h2>Cited by</h2>

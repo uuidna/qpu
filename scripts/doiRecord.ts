@@ -14,8 +14,8 @@ import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { TOOLBOXES, call } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
-import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
-import { RECEIPT, RECEIPTS, RECEIPT_DEVICE } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
+import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, kernelReceipt, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
 import { measureDevice, observeDevice, receiptSigned, receiptVerification, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { receiptBody } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import type { Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
@@ -28,7 +28,7 @@ const literature = [...new Map(CLAIMS.flatMap((c) => c.candidates).filter((w) =>
 // carries the signatures already committed, each verified under the pinned key, so a check reproduces the copies without the seed
 const seedFile = process.env.QPU_RECEIPT_SEED_FILE ?? join(homedir(), '.qpu', 'receipt-signing.seed')
 const seed = existsSync(seedFile) ? readFileSync(seedFile, 'utf8').trim() : null
-const committedSignatures = [RECEIPT, ...RECEIPTS, RECEIPT_DEVICE].map((r) => (r as Json).signature).filter((s) => s !== undefined)
+const committedSignatures = [RECEIPT, ...RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL].map((r) => (r as Json).signature).filter((s) => s !== undefined)
 // a receipt as the tree holds it: measured by the device that issued it, recorded by the step and commit that wrote it, and signed
 const evidentOf = (device: Json) => {
   const facts = receiptBody(device.additionalProperty) as Record<string, unknown>, measurement = measureDevice({ uuid: deviceVerifies(device).uuid, facts }), observation = observeDevice({ uuid: deviceVerifies(device).uuid, facts })
@@ -110,6 +110,7 @@ const copiesOf = (device: Json): readonly [string, string][] => {
     `export const RECEIPTS: readonly Record<string, unknown>[] = ${JSON.stringify(receipts.map(evident))}`,
     `// ${HARDWARE_MARK}`,
     `export const RECEIPT_DEVICE: Record<string, unknown> = ${JSON.stringify(evident(device))}`,
+    `export const RECEIPT_KERNEL: Record<string, unknown> = ${JSON.stringify(evident(kernelReceipt))}`,
     '',
   ].join('\n')
   return [

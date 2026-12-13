@@ -30,7 +30,7 @@ import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
 import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receiptText, type Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
-import { releaseConditions } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+import { releaseConditions, theoremLeaves } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { isoTermsOf, physicalEvidence } from '../src/quantum/uuid/programs/d/f/0/d/9/1/3/b/index.ts'
 import { ISO_4217_COIN, ISO_80000_UNITS, isoDocument, isoUnit, type IsoBlock } from '../src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/index.ts'
@@ -70,6 +70,13 @@ const root = (await answered('seal', { merkle: { leaves: addresses } })).root as
 const merged = { rfc: 6962, root, parts: addresses }
 const [mergedItem] = await sealAll([receiptText('qpu', merged)])
 const combination = receiptJsonLd({ kind: 'qpu', technique: asked('seal', { merkle: { leaves: ['uuid'] } }), body: merged, ...place, address: mergedItem!.address, sha256: mergedItem!.sha256, parts: bodies.map((b, i) => ({ kind: b.kind, address: addresses[i]! })) })
+// the kernel: every theorem the index holds at its Lean address, in the index's order, under the RFC 6962 root the seal door computes,
+// sealed as one receipt, so a theorem that is no part of the merge is still carried by a receipt through its audit path to this root
+const theoremAddresses = theoremLeaves().map((l) => l.address)
+const theoremTree = { rfc: 6962, root: (await answered('seal', { merkle: { leaves: theoremAddresses } })).root as string, leaves: theoremAddresses.length }
+const [theoremItem] = await sealAll([receiptText('kernel', theoremTree)])
+/** The kernel receipt: the tree of every theorem, identified and digested by the tree it states. */
+export const kernelReceipt = { uuid: theoremItem!.address, sha256: theoremItem!.sha256, kind: 'kernel', version: pkg.version, tree: theoremTree }
 /** The receipts the text is loaded from, the merge first and its parts in order: each a schema.org Dataset. */
 export const receipts: Json[] = [combination, ...parts]
 
@@ -114,7 +121,7 @@ const blocksOf = (r: Json, variables: 'variableMeasured' | 'additionalProperty' 
 type Token = { kind: 'code' | 'math' | 'url' | 'text'; text: string }
 const tokens = (s: string): Token[] => s.split(/(`[^`]+`|\$[^$\n]+\$|https?:\/\/[^\s)<>]+[^\s).,;:<>])/).filter(Boolean).map((t) => t.startsWith('`') ? { kind: 'code', text: t.slice(1, -1) } : t.length > 2 && t.startsWith('$') && t.endsWith('$') ? { kind: 'math', text: t.slice(1, -1) } : /^https?:/.test(t) ? { kind: 'url', text: t } : { kind: 'text', text: t })
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const inlineHtml = (s: string) => tokens(s).map((t) => t.kind === 'code' || t.kind === 'math' ? `<code>${escapeHtml(t.text)}</code>` : t.kind === 'url' ? `<a href="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)).join('')
+const inlineHtml = (s: string) => tokens(s).map((t) => t.kind === 'code' || t.kind === 'math' ? `<code>${escapeHtml(t.text)}</code>` : t.kind === 'url' ? `<a href="${escapeHtml(t.text).replace(/"/g, '&quot;')}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)).join('')
 const inlineMarkdown = (s: string) => tokens(s).map((t) => t.kind === 'code' ? `\`${t.text}\`` : t.kind === 'math' ? `$${t.text}$` : t.kind === 'url' ? `<${t.text}>` : t.text.replace(/([\\*_[\]<>|#{}])/g, '\\$1')).join('')
 // a bar inside a code span or a formula would end the cell: it is escaped, as a table reads it back
 const barred = (s: string) => s.split('|').join('\\|') // GFM: in a code span or a formula only the bar is escaped; a backslash there is literal ($\\forall$)

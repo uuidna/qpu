@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // One receipt building its own widget as it arrives: a held receipt lays out each element ISO asks of physical evidence one after the
-// other, carried or owed by its lead, then its measurements with their uncertainty and the process that recorded it; an answer shows the
+// other, carried (by the receipt itself, or by the receipt it names that includes it) or owed by its lead, then its measurements with their uncertainty and the process that recorded it; an answer shows the
 // widget it carries, drawn by the server's own stylesheet in a sandboxed frame that runs no script, and verifies itself through the
 // verify door with the canonical text it was sealed over.
 import { computed, onMounted, ref } from 'vue'
@@ -9,7 +9,7 @@ import { rpc } from './mcp'
 const props = defineProps<{ event: 'receipt' | 'answer'; data: Record<string, any>; css?: string }>()
 const frame = computed(() => `<!doctype html><meta charset="utf-8"><style>${props.css ?? ''} body { margin: 0; font: 13px system-ui, sans-serif; }</style>${props.data.widget ?? ''}`)
 const address = computed(() => String(props.data.uuid ?? props.data.address ?? ''))
-const elements = computed<{ element: string; standard: string; holds: boolean; owed: string | null }[]>(() => props.data.elements ?? [])
+const elements = computed<{ element: string; standard: string; holds: boolean; owed: string | null; by?: string | null }[]>(() => props.data.elements ?? [])
 const shown = ref(0)
 const built = computed(() => shown.value >= elements.value.length)
 const verified = ref<boolean | null>(null)
@@ -46,6 +46,7 @@ onMounted(async () => {
           <span>{{ e.element }}</span>
           <em>{{ e.standard }}</em>
           <small v-if="e.owed">owed by {{ e.owed }}</small>
+          <small v-else-if="e.by">carried by receipt {{ e.by.slice(0, 8) }}</small>
         </li>
       </ul>
       <table v-if="built && data.measurement?.length" class="measurements">

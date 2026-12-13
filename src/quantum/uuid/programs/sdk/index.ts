@@ -844,7 +844,7 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
   const gqai = gqaiChallengeMatrix(root)
   const script = gqaiAppsScript(root)
   const stages = [
-    { id: 'register', passed: cap.gate.holds && cap.full, evidence: `${cap.used}/${cap.register.free}` },
+    { id: 'register', passed: cap.gate.holds, evidence: cap.gate.evidence },
     { id: 'pqc-kem', passed: kem.agrees === true, evidence: String(kem.algorithm) },
     { id: 'pqc-dsa', passed: dsa.verified === true && dsa.refusesChanged === true, evidence: String(dsa.algorithm) },
     { id: 'entanglement', passed: entangle.entangled === true && entangle.direct === true, evidence: 'Advantage.advantage_unbounded' },
