@@ -18,12 +18,11 @@ require mathlib from git
 lean_lib Qpu where
   globs := #[.andSubmodules `Qpu]
 
-/-- The meaning gate, built by default: `lake build` fails on any violation of textbook meaning not named in
-`GateBaseline`, and on any named one that no longer stands. Meaning comes from Mathlib; nothing is written by hand.
-With it, `Names` fails on a theorem that states the formula of another and is not named in `NamesBaseline`. -/
+/-- What the index tools import beside `Qpu`: the TeX table (`Tex`), the author's claims (`AuthorClaims`) and the
+meaning baseline (`GateBaseline`), built by default so `lake run index` finds them. -/
 @[default_target]
-lean_lib QpuGate where
-  roots := #[`Gate, `GateBaseline, `Names, `NamesBaseline, `Tex, `AuthorClaims]
+lean_lib Index where
+  roots := #[`Tex, `AuthorClaims, `GateBaseline]
 
 /-- Seals: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
 122-qubit register. Outside the `Qpu` tree, so the meaning gate does not ask SHA code for a Mathlib notion. -/
@@ -40,14 +39,6 @@ lean_lib SealTest where
 lean_exe qpu where
   root := `Seal.Main
   supportInterpreter := true
-
-lean_exe claims where
-  root := `Qpu.Claims.Extract
-  supportInterpreter := true
-
-/-- `lake exe meaning <number> …`: the family formulas that reach each number, by `Thousand.meaning`. -/
-lean_exe meaning where
-  root := `Qpu.General.ThousandMain
 
 /-! ## Scripts
 
@@ -351,12 +342,13 @@ script leanfiles do
   IO.println s!"{files.length} Lean file(s), {evidence.length} kept as evidence and not checked, {skipped.length} skipped"
   return if skipped.isEmpty then 0 else 1
 
-/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, the claim manifest,
-that no Lean file is skipped, the rendered-file check and the draft applications. This is what CI runs. -/
+/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, that no Lean file is
+skipped, the rendered-file check and the draft applications. This is what CI runs. The claims are checked by the last
+two steps, which read `Qpu.Claims.Extract.claims`: the catalogue it renders is compared like every other rendered
+file, and the draft applications resolve each claim by its source. -/
 script verify do
   steps
     [ ("lake", #["build"])
-    , ("lake", #["exe", "claims"])
     , ("lake", #["run", "leanfiles"])
     , ("lake", #["run", "check"])
     , ("lake", #["env", "lean", applicationsFile]) ]

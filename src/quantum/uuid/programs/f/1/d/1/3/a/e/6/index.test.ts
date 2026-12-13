@@ -208,7 +208,7 @@ test('retiring a workspace never loses work: what it left uncommitted and a head
   // generators write, and its ref is deleted only at the head measured; a hand-written file it would change, or one unmeasured, keeps the push
   const deleted = ['tree: git worktree remove /r/qpu-x', `tree: git update-ref -d refs/heads/topic ${'a'.repeat(40)}`]
   assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: [] })), deleted)
-  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['.zenodo.json', 'README.md', 'docs/mcp.md', 'src/quantum/theorems-index.ts'] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['.zenodo.json', 'README.md', 'docs/mcp.md', 'src/quantum/README.md'] })), deleted)
   assert.deepEqual(argv(planRetire({ ...w, differs: [] })), deleted)
   assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['README.md', 'src/x.ts'] })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
   assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: null })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
@@ -339,5 +339,5 @@ test('a new export is proven by one line of the example registry, the one tracea
   const rules = (diff: string) => Object.fromEntries((call('repository', { workflow: 'pre-commit', facts: { staged: { diff } } }).result!.structuredContent.decision.rules as { rule: string; holds: boolean | null }[]).map((r) => [r.rule, r.holds]))
   const once = rules(`+++ b/scripts/x.ts\n-const a = 1\n-const b = 2\n+export const fooBar = 1\n+++ b/${registry}\n+// proven: fooBar — exercised by x\n`)
   const grown = rules(`+++ b/${textbook}\n+export const grown = [1, 2, 3, 4, 5, 6]\n`)
-  assert.deepEqual([once.proven, grown.folded, grown.proven, readFileSync(textbook, 'utf8').split('\n').filter((l) => l.startsWith('// proven')).length], [true, false, false, 0])
+  assert.deepEqual([once.proven, grown.folded, grown.proven, readFileSync(textbook, 'utf8').split('\n').filter((l) => l.startsWith('// proven')).length], [true, null, false, 0])
 })

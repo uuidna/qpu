@@ -385,7 +385,8 @@ The meaning of this notation is type-dependent.
 Conventions for notations in identifiers:
 
  * The recommended spelling of `*` in identifiers is `mul`.-/
-theorem thermal_eq_mul (millikelvin : Nat) : thermal millikelvin = 1380649 * millikelvin * 10 := rfl
+theorem thermal_eq_mul (millikelvin : Nat) : thermal millikelvin = 1380649 * millikelvin * 10 := by
+  rw [thermal, boltzmann, PhysicalConstant.boltzmann_constant_value.1]
 
 /-- `a / b` computes the result of dividing `a` by `b`.
 The meaning of this notation is type-dependent.

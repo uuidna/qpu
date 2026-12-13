@@ -69,4 +69,12 @@ Reading an address reduced modulo any multiple of the space gives the same varia
 A UUID is an address: thirty-two digits read it, one for each side, in a space of two to the power 128. A walk to the same address steps through the space; the read costs its thirty-two digits.
 \[ \mathrm{Advantage.uuidGroups.sum} = 32 \land \mathrm{Advantage.uuidSides.length} = 32 \land \mathrm{Advantage.space}\ \mathrm{Advantage.uuidSides} = 2 ^{128} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Advantage.lean\#L146}
+
+\paragraph{\texttt{Advantage.walk\_at\_last\_uuid}}
+\[ \{ \mathrm{sizes} := \mathrm{Advantage.uuidSides}, \mathrm{index} := \mathrm{Advantage.space}\ \mathrm{Advantage.uuidSides} - 1, \mathrm{digits} := [] \}\mathrm{.walk} = 2 ^{128} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Advantage.lean\#L150}
+
+\paragraph{\texttt{Advantage.walk\_of\_holds}}
+\[ \forall (r : \mathrm{Advantage.Receipt}), \mathrm{r.holds} = \mathrm{true} \to \mathrm{r.walk} = \mathrm{Advantage.rank}\ \mathrm{r.sizes}\ \mathrm{r.digits} + 1 \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Advantage.lean\#L148}
 \end{document}

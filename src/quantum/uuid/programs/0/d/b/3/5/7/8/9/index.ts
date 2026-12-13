@@ -233,6 +233,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
   const wall0 = clock()
   const lanes = lanesNow()
+  // a step receipt is addressed by the step and the content of everything the step reads, so one kept in any checkout of this repository
+  // answers in every other: a fresh worktree holds none of its own and asks the common checkout before it runs a step a second time, and
+  // reads it where it lies rather than keeping a copy of an answer that already has an address
+  const common = dirname((await spawnRun('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: o.cwd })).stdout.trim())
   const head = (await spawnRun('git', ['rev-parse', '--short', 'HEAD'], { cwd: o.cwd })).stdout.trim()
   // the wildcard step expanded from tools/list: clone asked once for each toolbox the list names, the one door of a toolbox's selftest
   const expand = async (): Promise<NextStep[]> => {
@@ -297,6 +301,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   }
   const kept = (s: NextStep) => { const want = readsOf(s); return join(o.cwd, '.qpu', 'receipts', uuid(JSON.stringify(s) + [...blobs].filter(([p]) => want(p)).sort().join('\n')) + '.json') }
   // a package script `node --test <globs>` is one step for each file its globs match, so a test file whose reads did not change reads its receipt
+  const shared = (at: string) => join(common, '.qpu', 'receipts', basename(at))
   const perFile = (s: NextStep): NextStep[] => {
     if (s.via !== 'process' || s.cmd !== 'npm' || !s.args?.length) return [s]
     const name = s.args[0] === 'test' && s.args.length === 1 ? 'test' : s.args[0] === 'run' && s.args.length === 2 ? s.args[1]! : ''
@@ -316,9 +321,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
     if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
-    const t0 = clock(), at = kept(s)
+    const t0 = clock(), at = kept(s), from = existsSync(at) ? at : shared(at)
     ranAt.set(s.name, tick)
-    if (existsSync(at)) { receipt.steps.push({ ...readJson<any>(at), attempt }); say(`✓ ${s.name} (receipt ${at.slice(-41, -5)})`); return true }
+    if (existsSync(from)) { const had = (() => { try { return readJson<any>(from) } catch { return null } })(); if (had) { receipt.steps.push({ ...had, attempt }); say(`✓ ${s.name} (${from === at ? 'receipt' : 'common receipt'} ${basename(from, '.json')})`); return true } }
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
@@ -375,23 +380,31 @@ type Plan = { allowed: boolean; action: string; command: { cmd: string; args: st
 export const runMachine = async (args: Record<string, unknown>, cwd: string, onProgress: (p: MachineProgress) => void = () => {}, o: { facts?: Record<string, unknown>; times?: Record<string, readonly number[]> } = {}) => {
   const { caller } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { caller: (name: string) => (a: Record<string, unknown>) => any }
   const repository = caller('repository')
-  let plan = repository({ machine: { plan: { ...args, facts: o.facts ?? {} } } }) as Plan
+  // the door reads the tree the hook reads: planned with no facts at all, every rule over the staged diff is unmeasured, and an unmeasured
+  // rule refuses, so a commit asked here could never be measured. A caller holding its own facts keeps them (the MCP door supplies them)
+  const { LITERAL_ROOTS } = await import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts')
+  const gitAt = async (...a: string[]) => (await spawnRun('git', a, { cwd, env: indexEnv(cwd) })).stdout.trim()
+  const facts = o.facts ?? (args.action === 'commit' ? { staged: await stagedOf(gitAt, LITERAL_ROOTS) } : {})
+  let plan = repository({ machine: { plan: { ...args, facts } } }) as Plan
   // a commit refused only by rules over what the generators write is repaired by them: the door runs them once, offline and fast, stages
-  // exactly the files that run changed, and plans the commit again; a rule with no repair, or one still violated, refuses as before
-  const decided = (plan as { decision?: { violated?: readonly string[] } | null }).decision, violated = decided?.violated ?? []
-  if (!plan.allowed && args.action === 'commit' && violated.length) {
+  // exactly the files that run changed, and plans the commit again; a rule with no repair, or one still violated, refuses as before. A rule
+  // the facts could not measure is repaired the same way: unmeasured refuses exactly as violated does, so it must be able to reopen too
+  const decided = (plan as { decision?: { violated?: readonly string[]; unknown?: readonly string[] } | null }).decision
+  const violated = decided?.violated ?? [], unmeasured = decided?.unknown ?? [], refused = [...violated, ...unmeasured]
+  if (!plan.allowed && args.action === 'commit' && refused.length) {
     const { WORKFLOW_RULES } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
-    const refusing = WORKFLOW_RULES.filter((w) => violated.includes(w.rule)), fixes = refusing.flatMap((w) => w.fix ?? [])
+    const refusing = WORKFLOW_RULES.filter((w) => refused.includes(w.rule)), fixes = refusing.flatMap((w) => w.fix ?? [])
     if (fixes.length || refusing.some((w) => w.repair === 'next')) {
       const changed = async () => new Map((await spawnRun('git', ['diff', '--name-only'], { cwd })).stdout.split('\n').filter(Boolean).map((p) => [p, existsSync(join(cwd, p)) ? readFileSync(join(cwd, p), 'utf8') : '']))
       const before = await changed()
-      onProgress({ progress: 0, message: proseFill(PROSE.quantumProcessingMachineRun_repair, violated.join(', ')) })
+      onProgress({ progress: 0, message: proseFill(PROSE.quantumProcessingMachineRun_repair, refused.join(', ')) })
       // each fix a refusing gate names, made as the door call it is, then the generators once so what the fixes wrote settles
       for (const f of fixes) { const r = await spawnRun(process.execPath, [SELF, 'step', f.tool, JSON.stringify(f.arguments), '--write'], { cwd, budgetMs: 600_000 }); onProgress({ progress: 0, message: `${r.status === 0 ? '✓' : '✗'} fix ${f.tool} ${JSON.stringify(f.arguments)}` }) }
       await runNext({ cwd, offline: true, fast: true, onLine: (l) => onProgress({ progress: 0, message: l }) })
       const wrote = [...(await changed())].filter(([p, text]) => before.get(p) !== text).map(([p]) => p)
       if (wrote.length) await spawnRun('git', ['add', '--', ...wrote], { cwd })
-      plan = repository({ machine: { plan: { ...args, facts: o.facts ?? {} } } }) as Plan
+      // the repair staged what it wrote, so the facts are read again: the second plan judges what is staged now, not what was staged before it
+      plan = repository({ machine: { plan: { ...args, facts: o.facts ?? (args.action === 'commit' ? { staged: await stagedOf(gitAt, LITERAL_ROOTS) } : {}) } } }) as Plan
     }
   }
   if (!plan.allowed) return { plan, answer: plan }
@@ -451,7 +464,11 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
   try {
     await git(['checkout-index', '--all', `--prefix=${dir}${sep}`])
     writeFileSync(join(dir, '.git'), `gitdir: ${gitDir}\n`)
-    for (const name of ['node_modules', '.lake', '.qpu']) { const top = join(cwd, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
+    // the cache is one directory for the tree and its copies: linked whole, so a kind of answer this tree has not kept before is kept where the
+    // tree can read it again rather than in a copy that is about to be deleted. Mirrored entry by entry it was not: a directory absent here
+    // became a real one in the copy, and every step receipt a run earned there died with it, so the next run ran every step again
+    mkdirSync(join(cwd, '.qpu'), { recursive: true }); symlinkSync(realpathSync(join(cwd, '.qpu')), join(dir, '.qpu'))
+    for (const name of ['node_modules', '.lake']) { const top = join(cwd, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
     // the command finds the repository through the copy's .git and is told the index by name; git's own variables are withheld from it, because a
     // tool it runs that keeps repositories of its own (Lake, in .lake/packages) would read this repository in their place and delete what it took for changed
     const index = process.env.GIT_INDEX_FILE ? resolve(cwd, process.env.GIT_INDEX_FILE) : undefined
@@ -489,6 +506,19 @@ export const writtenState = async (cwd: string): Promise<Map<string, string>> =>
   return new Map(paths.map((p, i) => [p, hashes[i] ?? '']))
 }
 const GENERATED = /^\/\/ generated by |(automatically|generated) by payload|generated by configure \{/im
+/** The staged facts every pre-commit rule over the diff reads: the diff across the literal roots, which of its files are generated, and the
+ *  paths a merge or a move already holds. It takes the git caller rather than making one, so the hook and the door read one tree the one way. */
+const stagedOf = async (git: (...a: string[]) => Promise<string>, roots: readonly string[]) => {
+  const diff = await git('diff', '--cached', '-U0', '--no-color', '--no-renames', '--', ...roots), generated: string[] = []
+  for (const f of [...diff.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]!)) if (GENERATED.test(headOf(await git('show', `:${f}`)))) generated.push(f)
+  // a merge adds no file the merged branch already holds: those paths are named, so a rule reading additions reads only this commit's own
+  const added = (await git('diff', '--cached', '--name-only', '--diff-filter=A', '--no-renames', '--', ...roots)).split('\n').filter(Boolean)
+  const merged = added.length && (await git('rev-parse', '-q', '--verify', 'MERGE_HEAD')) ? (await git('ls-tree', '-r', '--name-only', 'MERGE_HEAD', '--', ...added)).split('\n').filter(Boolean) : []
+  // a file this commit only moves is held already, under its old path
+  const moved = (await git('diff', '--cached', '--name-status', '--find-renames', '--diff-filter=R', '--', ...roots)).split('\n').flatMap((l) => { const [, , to] = l.split('\t'); return to ? [to] : [] })
+  const parents = [...merged, ...moved]
+  return { diff, generated, ...(parents.length ? { parents } : {}) }
+}
 /** The unlinked prose list as the tree holds it now, read from its generated file: a gate decided after the generators judges what they
  *  wrote, never the copy this process loaded before they ran. */
 export const unlinkedOnDisk = (cwd: string): string[] | null => {
@@ -547,15 +577,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   facts.iso = isoLiterals(Object.fromEntries((await git('ls-files', '--', 'src/quantum/uuid/programs', 'scripts')).split('\n').filter((p) => p.endsWith('.ts')).map((p) => [p, readFileSync(join(cwd, p), 'utf8')])))
   if (name === 'commit-msg') facts.message = readFileSync(rest[0]!, 'utf8')
   if (name === 'pre-commit') {
-    const diff = await git('diff', '--cached', '-U0', '--no-color', '--no-renames', '--', ...LITERAL_ROOTS), generated: string[] = []
-    for (const f of [...diff.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]!)) if (GENERATED.test(headOf(await git('show', `:${f}`)))) generated.push(f)
-    // a merge adds no file the merged branch already holds: those paths are named, so a rule reading additions reads only this commit's own
-    const added = (await git('diff', '--cached', '--name-only', '--diff-filter=A', '--no-renames', '--', ...LITERAL_ROOTS)).split('\n').filter(Boolean)
-    const merged = added.length && (await git('rev-parse', '-q', '--verify', 'MERGE_HEAD')) ? (await git('ls-tree', '-r', '--name-only', 'MERGE_HEAD', '--', ...added)).split('\n').filter(Boolean) : []
-    // a file this commit only moves is held already, under its old path
-    const moved = (await git('diff', '--cached', '--name-status', '--find-renames', '--diff-filter=R', '--', ...LITERAL_ROOTS)).split('\n').flatMap((l) => { const [, , to] = l.split('\t'); return to ? [to] : [] })
-    const parents = [...merged, ...moved]
-    facts.staged = { diff, generated, ...(parents.length ? { parents } : {}) }
+    facts.staged = await stagedOf(git, LITERAL_ROOTS)
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
     const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object) => unknown; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
