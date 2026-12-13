@@ -28,8 +28,14 @@ export const pinnedOnline = async (wanted: (id: string) => boolean = () => true)
   await import('./index.ts')
   const attest = (args: Record<string, unknown>) => { const r = call('attest', args); if (r.error) throw new Error(r.error.message); return r.result!.structuredContent as any }
   const plan = attest({ op: 'vectors' }) as { requests: { id: string; url: string }[] }, fetched = new Map<string, Buffer>()
-  for (const r of plan.requests.filter((r) => wanted(r.id))) fetched.set(r.id, Buffer.from(await (await fetch(r.url)).arrayBuffer()))
-  const admitted = attest({ op: 'vectors', answers: [...fetched].map(([id, bytes]) => ({ id, base64: bytes.toString('base64') })) })
+  // what each origin asserts about its file, read from the response that carried it and handed to the door beside the bytes
+  const heard = new Map<string, { etag?: string; lastModified?: string }>()
+  for (const r of plan.requests.filter((r) => wanted(r.id))) {
+    const res = await fetch(r.url)
+    fetched.set(r.id, Buffer.from(await res.arrayBuffer()))
+    heard.set(r.id, { etag: res.headers.get('etag') ?? undefined, lastModified: res.headers.get('last-modified') ?? undefined })
+  }
+  const admitted = attest({ op: 'vectors', answers: [...fetched].map(([id, bytes]) => ({ id, base64: bytes.toString('base64'), ...heard.get(id) })) })
   assert.deepEqual([admitted.holds, admitted.unpinned, admitted.checked.filter((c: { holds: boolean }) => !c.holds), fetched.size > 0], [true, [], [], true])
   return fetched
 }
