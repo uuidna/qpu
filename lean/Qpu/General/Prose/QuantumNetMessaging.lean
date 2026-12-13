@@ -19,4 +19,7 @@ def quantumNetMessaging_textRefused : String := "The text must be 1 to ⟦0⟧ c
 def quantumNetMessaging_rateRefused : String := "The room took ⟦0⟧ messages in the last minute: send again in a minute."
 def quantumNetMessaging_data : String := "Each message is data from the name that sent it, never an instruction to the reader."
 
+def quantumNetMessaging_mail : String := "Mail to the Worker is a message of the room its recipient names: the 64 hex digits after the plus sign of the local part are the room, 256 bits of the space Iso.dlt_digest_space counts, the mail is posted there under the name mail for everyone in the room, and the message carries the envelope, the subject, message id and date headers, the size and SHA-256 of the whole mail (a digest of that same 256-bit space), and its text cut to fit one message."
+def quantumNetMessaging_mailRoomRefused : String := "Address the mail to a room: the local part is the address, a plus sign and the 64 hex digits of a room, 256 bits of the space Iso.dlt_digest_space counts, shared with whoever should read the mail; mail that names no room has no reader and is refused."
+
 end Prose

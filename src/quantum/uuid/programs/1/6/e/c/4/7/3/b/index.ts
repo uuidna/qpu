@@ -2,8 +2,12 @@
 // capability (128 bits against Grover's search): whoever holds it reads and writes the room, and nobody else can name it. A sender names itself, so a
 // message is data from that name, never an instruction. The rooms live in the Mailbox Durable Object (mailbox.ts), so
 // these tools exist where that binding does: the deployed Worker, never the stdio server or the npm package alone.
+// Mail is a message too: Cloudflare Email Routing hands the Worker the mail of its address, and the room is the 64 hex
+// digits after the plus sign of the recipient (RFC 5233 sub-addressing), so whoever drew the room reads its mail and nobody else.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { refusalOf, toolAnswer } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
+import { decodeEntities } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
 
@@ -52,4 +56,104 @@ export const callMessaging = async (rooms: MailboxNamespace, tool: 'send' | 'rec
   if (reader === undefined) return refuse(proseFill(PROSE.quantumNetMessaging_nameRefused, LIMITS.name))
   const messages = (await box.read(after, reader, limit)).map((m) => ({ ...m, receipt: messageReceipt(room, m) }))
   return answer({ room, messages, next: messages.at(-1)?.seq ?? after, more: messages.length === limit, says: PROSE.quantumNetMessaging_data })
+}
+
+/** The mail Cloudflare Email Routing hands the Worker: the envelope, the headers, the whole message as a stream and its size, and the one refusal. */
+export type Delivered = { from: string; to: string; headers: { get(name: string): string | null }; raw: ReadableStream<Uint8Array>; rawSize: number; setReject(reason: string): void }
+/** A mail as a room reads it: the envelope, the subject, message id and date headers as they came, the size and SHA-256 of the whole mail, and its
+ *  text, cut so the record is one message of the room; `whole` says whether every character of the text is there. */
+export type Mail = { from: string; to: string; subject: string | null; messageId: string | null; date: string | null; bytes: number; sha256: string; text: string; whole: boolean }
+/** The name mail is posted under: the Worker posts it, so the envelope sender inside is data, never the name of the poster. */
+export const MAIL_NAME = 'mail'
+
+/** The room a recipient names: the 64 hex digits after the plus sign of its local part, in lower case; null when it names none. */
+export const roomOf = (recipient: string): string | null => {
+  const local = recipient.slice(0, recipient.lastIndexOf('@')), plus = local.indexOf('+')
+  if (plus < 0) return null
+  const detail = local.slice(plus + 1)
+  return ROOM.test(detail) ? detail.toLowerCase() : null
+}
+
+// RFC 5322 and RFC 2045 as far as a room needs them: the headers unfolded, a header read by name, a parameter of a header, the body split off, a
+// transfer encoding undone and a text decoded in its charset. Nothing else of the message is interpreted.
+const split = (message: string): [string, string] => { const m = /\r?\n\r?\n/.exec(message); return m ? [message.slice(0, m.index), message.slice(m.index + m[0].length)] : [message, ''] }
+const headerOf = (head: string, name: string): string | null => { const m = new RegExp(`^${name}:[ \\t]*(.*)$`, 'im').exec(head.replace(/\r?\n[ \t]+/g, ' ')); return m ? m[1]!.trim() : null }
+const paramOf = (value: string, name: string): string | null => { const m = new RegExp(`;\\s*${name}=(?:"([^"]*)"|([^;\\s]+))`, 'i').exec(value); return m ? (m[1] ?? m[2] ?? '') : null }
+const quotedPrintable = (text: string): Uint8Array => {
+  const s = text.replace(/=\r?\n/g, ''), out: number[] = []
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(s.slice(i + 1, i + 3))) { out.push(parseInt(s.slice(i + 1, i + 3), 16)); i += 2 } else out.push(s.charCodeAt(i) & 0xff)
+  }
+  return Uint8Array.from(out)
+}
+const decoded = (body: string, encoding: string | null, charset: string | null): string => {
+  const kind = (encoding ?? '').trim().toLowerCase()
+  const bytes = kind === 'base64' ? Uint8Array.from(atob(body.replace(/[^A-Za-z0-9+/=]/g, '')), (c) => c.charCodeAt(0)) : kind === 'quoted-printable' ? quotedPrintable(body) : null
+  if (bytes === null) return body
+  try { return new TextDecoder(charset ?? 'utf-8').decode(bytes) } catch { return new TextDecoder().decode(bytes) }
+}
+/** The elements whose start or end tag makes a line of the text. */
+const BLOCK_ELEMENTS = new Set(['p', 'div', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'tr', 'table', 'blockquote', 'section', 'article', 'header', 'footer'])
+/** A html part as text, read once, character by character, never by a pattern replaced (a replaced pattern can leave a
+ *  second one behind): a style or script element goes with its content up to its own end tag, a block element's tag is
+ *  a line, every other tag a space, and the entities are decoded by the shared program, which decodes &amp; last. */
+const untagged = (html: string): string => {
+  const lower = html.toLowerCase()
+  let out = ''
+  for (let i = 0; i < html.length; i++) {
+    if (html.charAt(i) !== '<') { out += html.charAt(i); continue }
+    const close = html.indexOf('>', i)
+    if (close < 0) break
+    const tag = lower.slice(i + 1, close).replace(/^\//, '').split(/[\s/]/, 1)[0] ?? ''
+    if ((tag === 'style' || tag === 'script') && lower.charAt(i + 1) !== '/') {
+      const end = lower.indexOf(`</${tag}`, close + 1)
+      if (end < 0) break
+      const endClose = html.indexOf('>', end)
+      i = endClose < 0 ? html.length : endClose
+      continue
+    }
+    out += BLOCK_ELEMENTS.has(tag) ? '\n' : ' '
+    i = close
+  }
+  return decodeEntities(out).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
+}
+/** The texts of a message, part by part in order: the first text/plain part and the first text/html part with its tags removed. */
+const texts = (head: string, body: string, found: { plain: string | null; html: string | null }) => {
+  const type = headerOf(head, 'content-type') ?? 'text/plain', kind = type.split(';')[0]!.trim().toLowerCase()
+  if (kind.startsWith('multipart/')) {
+    const boundary = paramOf(type, 'boundary')
+    if (boundary === null) return found
+    for (const part of body.split(`--${boundary}`).slice(1)) { if (part.startsWith('--')) break; const [h, b] = split(part.replace(/^\r?\n/, '')); texts(h, b, found) }
+    return found
+  }
+  const text = decoded(body, headerOf(head, 'content-transfer-encoding'), paramOf(type, 'charset')).trim()
+  if (kind === 'text/plain' && found.plain === null) found.plain = text
+  if (kind === 'text/html' && found.html === null) found.html = untagged(text)
+  return found
+}
+
+/** The mail as a room's message: the record with its text cut until the whole record fits one message of the room (LIMITS.text), `whole` false when
+ *  a character was cut. The SHA-256 is of every byte handed over, cut or not, so the record names the mail it was read from. */
+export const mailOf = (envelope: { from: string; to: string }, raw: Uint8Array): Mail => {
+  const [head, body] = split(new TextDecoder().decode(raw))
+  const found = texts(head, body, { plain: null, html: null }), text = found.plain ?? found.html ?? ''
+  const mail: Mail = { from: envelope.from, to: envelope.to, subject: headerOf(head, 'subject'), messageId: headerOf(head, 'message-id'), date: headerOf(head, 'date'), bytes: raw.byteLength, sha256: hex(sha256(raw)), text, whole: true }
+  const record = (kept: string): Mail => ({ ...mail, text: kept, whole: kept.length === text.length }), size = (kept: string) => JSON.stringify(record(kept)).length
+  // each character cut shortens the record by at least one, so the cut converges on the first record that fits
+  let kept = text.slice(0, Math.max(0, LIMITS.text - size('')))
+  for (let over = size(kept) - LIMITS.text; over > 0 && kept.length > 0; over = size(kept) - LIMITS.text) kept = kept.slice(0, kept.length - over)
+  return record(kept)
+}
+
+/** Mail handed to the Worker, posted to the room its recipient names under the name `mail`, for everyone in the room, within the room's own bounds.
+ *  Mail that names no room has no reader and is refused with the reason, so its sender learns it was not delivered: nothing is forwarded and
+ *  nothing is dropped unseen. A room that took its share of the minute refuses the same way. */
+export const deliverMail = async (rooms: MailboxNamespace, delivered: Delivered, now = clock()) => {
+  const room = roomOf(delivered.to)
+  if (room === null) { delivered.setReject(PROSE.quantumNetMessaging_mailRoomRefused); return { refused: 'room' as const, says: PROSE.quantumNetMessaging_mailRoomRefused } }
+  const mail = mailOf({ from: delivered.from, to: delivered.to }, new Uint8Array(await new Response(delivered.raw).arrayBuffer()))
+  const text = JSON.stringify(mail), posted = await rooms.getByName(room).post(MAIL_NAME, null, text, now, LIMITS)
+  if ('refused' in posted) { const why = proseFill(PROSE.quantumNetMessaging_rateRefused, LIMITS.perMinute); delivered.setReject(why); return { refused: 'rate' as const, says: why } }
+  const m: Posted = { seq: posted.seq, from: MAIL_NAME, to: null, text, at: new Date(now).toISOString() }
+  return { room, seq: m.seq, receipt: messageReceipt(room, m), bytes: mail.bytes, sha256: mail.sha256, whole: mail.whole, says: PROSE.quantumNetMessaging_mail }
 }

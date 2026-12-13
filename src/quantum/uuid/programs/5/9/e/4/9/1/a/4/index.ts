@@ -54,6 +54,8 @@ const SENTENCES = {
   quantumNetMessaging_for: "Read only what this name sent, what was sent to it, and what was sent to everyone.",
   quantumNetMessaging_from: "The name the message is sent under; a sender names itself, so the name is not proof of who sent it.",
   quantumNetMessaging_limit: "How many messages to read at most.",
+  quantumNetMessaging_mail: "Mail to the Worker is a message of the room its recipient names: the 64 hex digits after the plus sign of the local part are the room, 256 bits of the space Iso.dlt_digest_space counts, the mail is posted there under the name mail for everyone in the room, and the message carries the envelope, the subject, message id and date headers, the size and SHA-256 of the whole mail (a digest of that same 256-bit space), and its text cut to fit one message.",
+  quantumNetMessaging_mailRoomRefused: "Address the mail to a room: the local part is the address, a plus sign and the 64 hex digits of a room, 256 bits of the space Iso.dlt_digest_space counts, shared with whoever should read the mail; mail that names no room has no reader and is refused.",
   quantumNetMessaging_nameRefused: "A name must be text of 1 to ⟦0⟧ characters.",
   quantumNetMessaging_rateRefused: "The room took ⟦0⟧ messages in the last minute: send again in a minute.",
   quantumNetMessaging_receive: "Read a room's messages after a sequence number, oldest first; pass the last one received as after to read only what is new.",
