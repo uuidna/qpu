@@ -1,0 +1,19 @@
+# Copilot Instructions for uuidna/qpu
+
+Follow these rules across every GitHub Copilot coding-agent task and PR review in `uuidna/qpu`:
+
+1. **Always Improve Self First & Learn Both Ways**:
+   - Audit, patch, and verify `uuidna/qpu` itself first (`pnpm run typecheck`, `node --test`, zero open `pnpm audit` / GitHub Security alerts, zero QEC/shadcn/CNSA self-gaps) before opening or dispatching any upstream PR or external contribution.
+   - Gate external notifications and upstream contributions on `selfFirst.externalAllowed === true` and `selfFirst.externalContributionAllowed === true`.
+   - Harvest concrete lessons from every target repo and PR review (`BIDIRECTIONAL_CONTRIBUTION_LESSONS`) back into `uuidna/qpu` first, then contribute QPU's proven theorems and improvements upstream so both repositories improve continuously.
+2. **CNSA 2.0 across `gh` and `node` (`catalogCnsaGhNode`)**:
+   - Prefer `TLSv1.3` with `TLS_AES_256_GCM_SHA384`, `ML-KEM-1024`, `ML-DSA-87`, `SLH-DSA`, `SHA-384`/`SHA-512`, and `AES-256-GCM` with explicit AAD.
+   - Sign automated commits via GitHub GraphQL `createCommitOnBranch` and pin every third-party workflow `uses:` to a full 40-hex commit SHA.
+   - Keep `pnpm audit` and GitHub Security alerts at zero open vulnerabilities using `repair()` / `pnpm.overrides` and targeted fixes immediately.
+3. **Error Handling via QEC Fallbacks**:
+   - Route Worker, MCP, and SDK failures through `qecExecute` / `qecFallbackReceipt` (`7` Steane syndromes, majority-of-three repetition retry, bounded `σ∘σ = id` swaps). Never leak raw `error.message` or `error.stack` in HTTP JSON responses.
+4. **Strict shadcn Widgets**:
+   - Every UI widget in `src/quantum/uuid/programs/3/2/b/b/2/3/c/c/index.ts` and `src/quantum/uuid/programs/c/d/6/5/1/d/5/8/index.ts` uses `SHADCN_PRIMITIVES` CSS design tokens with `0` unused primitives (`auditStrictShadcnWidgets().unused.length === 0`) and passes `checkAccessibility`.
+5. **Doctrine & Hooks**:
+   - Never add `Co-Authored-By` trailers or `--no-verify`.
+   - Verify with `node --test` and `pnpm run typecheck` before committing.

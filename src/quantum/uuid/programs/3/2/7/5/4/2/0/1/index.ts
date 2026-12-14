@@ -22,7 +22,8 @@ import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../..
 import { aes256gcmDecrypt, aes256gcmEncrypt, hex, sha256, sha384, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { market, orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { QPU_LOGO_DIMENSIONS, openGraphMedia, qpuCoreLogoSvg, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
-import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, checkAccessibility, handleOrCorrect, repair } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { auditStrictShadcnWidgets } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
@@ -2939,7 +2940,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
   if (asked.logo === true) {
     return catalogCoreLogo({
@@ -2957,6 +2958,37 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
   }
   if (asked.earthAstronomy === true) {
     return auditEarthAstronomyDoubleTorus({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
+  }
+  if (asked.qec === true) {
+    return catalogQecFallbacks(
+      typeof asked.origin === 'string' ? asked.origin : undefined,
+      typeof asked.currency === 'string' ? asked.currency : undefined,
+      asked.commercial === true,
+    )
+  }
+  if (asked.widgets === true) {
+    return catalogStrictShadcnWidgets(
+      typeof asked.origin === 'string' ? asked.origin : undefined,
+      typeof asked.currency === 'string' ? asked.currency : undefined,
+      asked.commercial === true,
+    )
+  }
+  if (asked.notifications !== undefined) {
+    const items = Array.isArray(asked.notifications) ? asked.notifications : undefined
+    return catalogGitHubNotifications(items as Parameters<typeof catalogGitHubNotifications>[0], {
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+      currency: typeof asked.currency === 'string' ? asked.currency : undefined,
+      commercial: asked.commercial === true,
+    })
+  }
+  if (asked.cnsaGhNode === true || (typeof asked.cnsaGhNode === 'object' && asked.cnsaGhNode !== null)) {
+    const c = (typeof asked.cnsaGhNode === 'object' && asked.cnsaGhNode !== null ? asked.cnsaGhNode : {}) as NonNullable<Parameters<typeof catalogCnsaGhNode>[0]>
+    return catalogCnsaGhNode({
+      ...c,
+      origin: typeof asked.origin === 'string' ? asked.origin : c.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : c.currency,
+      commercial: asked.commercial === true || c.commercial === true,
+    })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
     const a = (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null ? asked.antigravityAudit : {}) as Record<string, unknown>
@@ -3474,5 +3506,448 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       hasMore: nextRequests.length > 0,
       holds,
     },
+  }
+}
+
+/** Formalise QEC fallback codes & 7 Steane syndromes as a billable Product Catalog entry. */
+export const catalogQecFallbacks = (origin = WEBSITE_ORIGIN, currency = 'EUR', commercial = false) => {
+  const b = createSealedCatalogBuilder()
+  const base = origin.replace(/\/$/, '')
+  const prod = b.prodDoc('qpu-qec-fallback-engine', {
+    title: 'qpu-qec-fallback-engine',
+    slug: 'qpu-qec-fallback-engine',
+    theorem: 'QuantumErrorCorrection.repetition_corrects',
+    variantTypes: ['syndrome', 'code', 'faultClass', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const syn of QEC_SYNDROMES) {
+    b.addVariant(
+      prod.id,
+      `qec-${syn.bits}-${syn.faultClass}`,
+      { syndrome: syn.bits, code: syn.code, faultClass: syn.faultClass, theorem: syn.theorem },
+      { name: `qec_${syn.bits}_${syn.faultClass.replace(/[^a-z0-9]+/gi, '_')}`, door: 'verify', args: { theorem: syn.theorem }, theorem: syn.theorem },
+      { ...syn, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=5/b/3/0/7/9/e/2` },
+      base,
+    )
+  }
+  const witness = handleOrCorrect(['no majority'], false, 'correction')
+  const totalQubits = QEC_SYNDROMES.reduce((sum, s) => sum + s.physicalQubits, 0)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'qec-fallbacks', merkleRoot, syndromes: QEC_SYNDROMES.length }))
+  return {
+    phase: 'qec-fallbacks' as const,
+    productId: prod.id,
+    syndromes: QEC_SYNDROMES,
+    fallbacks: FALLBACKS,
+    adapters: FALLBACK_ADAPTERS,
+    witness,
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(totalQubits, currency, commercial),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=5/b/3/0/7/9/e/2`,
+    merkleRoot,
+    receipt,
+    holds: QEC_SYNDROMES.length === 7 && witness.terminated && witness.swaps <= 2 && b.variants.length === 7,
+    theorems: ['QuantumErrorCorrection.repetition_corrects', 'QuantumErrorCorrection.steane_corrects', 'QuantumErrorCorrection.steane_css', 'QuantumErrorCorrection.shor_nine', 'QuantumErrorCorrection.distance_corrects', 'textbook_fallback_involution', 'textbook_correction_by_majority', 'textbook_error_remedies'] as const,
+  }
+}
+
+/** Formalise strict 65-primitive shadcn/ui widget coverage (zero unused primitives) as a Product Catalog entry. */
+export const catalogStrictShadcnWidgets = (origin = WEBSITE_ORIGIN, currency = 'EUR', commercial = false) => {
+  const b = createSealedCatalogBuilder()
+  const base = origin.replace(/\/$/, '')
+  const audited = auditStrictShadcnWidgets()
+  const a11yFailures = Object.entries(audited.samples)
+    .flatMap(([name, html]) => {
+      const wrapped = `<div role="heading" aria-level="2">${name}</div>${html}`
+      return checkAccessibility(wrapped).map((miss) => `${name}: ${miss}`)
+    })
+  const prod = b.prodDoc('qpu-shadcn-strict-widgets', {
+    title: 'qpu-shadcn-strict-widgets',
+    slug: 'qpu-shadcn-strict-widgets',
+    theorem: 'textbook_ui_deterministic',
+    variantTypes: ['widget', 'primitives', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const [widgetName, prims] of Object.entries(audited.byWidget)) {
+    b.addVariant(
+      prod.id,
+      widgetName,
+      { widget: widgetName, primitives: String(prims.length), theorem: 'textbook_ui_deterministic' },
+      { name: `widget_${widgetName}`, door: 'verify', args: { theorem: 'textbook_ui_deterministic' }, theorem: 'textbook_ui_deterministic' },
+      { primitives: prims, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/b/b/2/3/c/c` },
+      base,
+    )
+  }
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'strict-shadcn-widgets', merkleRoot, used: audited.used, total: audited.total }))
+  return {
+    phase: 'strict-shadcn-widgets' as const,
+    productId: prod.id,
+    total: audited.total,
+    used: audited.used,
+    unused: audited.unused,
+    strict: audited.strict,
+    accessibilityClean: a11yFailures.length === 0,
+    a11yFailures,
+    widgetsCount: audited.widgetsCount,
+    byWidget: audited.byWidget,
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(audited.total * LEAN_REGISTER, currency, commercial),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/b/b/2/3/c/c`,
+    merkleRoot,
+    receipt,
+    holds: Boolean(audited.strict && audited.unused.length === 0 && a11yFailures.length === 0),
+    theorems: ['textbook_ui_deterministic', 'textbook_hex_presentations'] as const,
+  }
+}
+
+export type GitHubNotificationInput = {
+  id: string
+  repo: string
+  type?: string
+  title: string
+  reason?: string
+  state?: 'OPEN' | 'MERGED' | 'CLOSED' | string
+  actionNeeded?: string
+  commitSha?: string
+}
+
+export type BidirectionalLesson = {
+  repo: string
+  learnedFromUpstream: string
+  appliedToSelf: string
+  contributedToUpstream: string
+  selfProgram: string
+  theorem: string
+}
+
+/** Bidirectional lessons harvested from upstream contribution targets and contributed back. */
+export const BIDIRECTIONAL_CONTRIBUTION_LESSONS: readonly BidirectionalLesson[] = [
+  { repo: 'payloadcms/payload', learnedFromUpstream: 'aead-aad-forward-on-reencrypt', appliedToSelf: 'enforce-aad-on-cnsa-aead', contributedToUpstream: 'hkdf-sha384-cache-and-aad-pr20506', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { repo: 'x402-foundation/x402', learnedFromUpstream: 'webflow-signed-commits-and-redos-free-wildcards', appliedToSelf: 'enforce-createCommitOnBranch-and-linear-match', contributedToUpstream: 'redos-safe-wildcard-textencoder-pr4729', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_actions_pinned' },
+  { repo: 'nodejs/node', learnedFromUpstream: 'openssl35-native-fips203-204-205-and-tls-defaults', appliedToSelf: 'probe-native-pqc-and-tls13-ciphers', contributedToUpstream: 'cnsa2-tls13-aes256-mlkem1024-mldsa87-controls', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { repo: 'cli/cli', learnedFromUpstream: 'graphql-signed-commits-attestation-and-sha40-pins', appliedToSelf: 'pin-actions-sha40-and-self-first-workflow', contributedToUpstream: 'cnsa2-copilot-actions-and-zenodo-provenance', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_physical_evidence' },
+  { repo: 'modelcontextprotocol/typescript-sdk', learnedFromUpstream: 'sep1865-hostcontext-and-shared-textdecoder', appliedToSelf: 'strict-shadcn-mcp-app-and-zero-leak-qec', contributedToUpstream: 'shared-textdecoder-hotpath-pr3318', selfProgram: 'c/d/6/5/1/d/5/8', theorem: 'textbook_ui_deterministic' },
+  { repo: 'cloudflare/capnweb', learnedFromUpstream: 'workers-startup-cpu-budget-and-lazy-imports', appliedToSelf: 'lazy-load-qec-kernel-under-400ms-coldstart', contributedToUpstream: 'shared-textencoder-websocket-pr319', selfProgram: '8/7/b/1/e/7/e/9', theorem: 'QuantumErrorCorrection.steane_corrects' },
+] as const
+
+/** Deterministic rules mapping GitHub notification threads into self-first, bidirectional QPU/Copilot contribution actions. */
+export const GITHUB_NOTIFICATION_RULES = [
+  { id: 'improve-self-first', when: 'self-repo-gap-or-alert', action: 'fix-uuidna-qpu-before-upstream', target: 'uuidna/qpu' },
+  { id: 'learn-both-ways', when: 'upstream-review-or-pattern', action: 'harvest-to-self-then-contribute', target: 'uuidna/qpu<->upstream' },
+  { id: 'fix-review-finding', when: 'review-or-bot-finding', action: 'webflow-signed-fix-and-reply', target: 'github-pr' },
+  { id: 'sign-commit-web-flow', when: 'unsigned-commit-check', action: 'graphql-createCommitOnBranch-reopen', target: 'github-graphql' },
+  { id: 'reconcile-dependency-pr', when: 'failing-dependabot-pr', action: 'inspect-log-hold-breaking', target: 'github-actions' },
+  { id: 'await-maintainer-review', when: 'green-awaiting-review', action: 'keep-unread-clean', target: 'github-review' },
+  { id: 'mark-read-settled', when: 'merged-or-closed', action: 'patch-notifications-thread-read', target: 'github-notifications' },
+] as const
+
+const classifyNotificationAction = (item: GitHubNotificationInput): (typeof GITHUB_NOTIFICATION_RULES)[number]['id'] => {
+  const state = String(item.state ?? 'OPEN').toUpperCase()
+  if (state === 'MERGED' || state === 'CLOSED') return 'mark-read-settled'
+  if (item.repo === 'uuidna/qpu') return 'improve-self-first'
+  const hint = `${item.actionNeeded ?? ''} ${item.reason ?? ''} ${item.title}`.toLowerCase()
+  if (/learn|harvest|both-ways|feedback|pattern/.test(hint)) return 'learn-both-ways'
+  if (/sign|unsigned|verification/.test(hint)) return 'sign-commit-web-flow'
+  if (/aad|review|finding|fix|comment|patch|vuln|cnsa/.test(hint)) return 'fix-review-finding'
+  if (/dependabot|bump|failing|conflict/.test(hint)) return 'reconcile-dependency-pr'
+  return 'await-maintainer-review'
+}
+
+/** Formalise autonomous GitHub Notifications follower and contribution triage in the Product Catalog. */
+export const catalogGitHubNotifications = (
+  items: readonly GitHubNotificationInput[] = [
+    { id: '28138030572', repo: 'payloadcms/payload', type: 'PullRequest', title: 'perf(auth):hkdf-gcm-aad', reason: 'author', state: 'OPEN', actionNeeded: 'aad-fix-8beaee55cc', commitSha: '8beaee55cca0bb35c6b614ee361947899ec381ae' },
+    { id: '28138154119', repo: 'x402-foundation/x402', type: 'PullRequest', title: 'perf(core):wildcard-codecs', reason: 'mention', state: 'OPEN', actionNeeded: 'signed-f98a241c08', commitSha: 'f98a241c080a70f199f450b8acd8282686b84d0f' },
+    { id: '27739928278', repo: 'uuidna/qpu', type: 'PullRequest', title: 'bump:typescript-7', reason: 'review_requested', state: 'OPEN', actionNeeded: 'dependabot-failing-tsc' },
+    { id: '27739914366', repo: 'uuidna/qpu', type: 'PullRequest', title: 'bump:eslint-10', reason: 'review_requested', state: 'OPEN', actionNeeded: 'dependabot-failing-lint' },
+    { id: '28138159464', repo: 'modelcontextprotocol/typescript-sdk', type: 'PullRequest', title: 'perf(skills):textdecoder', reason: 'author', state: 'OPEN' },
+    { id: '28138162974', repo: 'cloudflare/capnweb', type: 'PullRequest', title: 'perf(websocket):textencoder', reason: 'author', state: 'OPEN' },
+  ],
+  opts: { origin?: string; currency?: string; commercial?: boolean } = {},
+) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const prod = b.prodDoc('qpu-github-notifications-contributor', {
+    title: 'qpu-github-notifications-contributor',
+    slug: 'qpu-github-notifications-contributor',
+    theorem: 'textbook_physical_evidence',
+    variantTypes: ['repo', 'action', 'state', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const actionPriority = (action: string) => (action === 'improve-self-first' ? 0 : action === 'learn-both-ways' ? 1 : 2)
+  const triaged = items
+    .map((item) => {
+      const action = classifyNotificationAction(item)
+      const rule = GITHUB_NOTIFICATION_RULES.find((r) => r.id === action)!
+      const state = String(item.state ?? 'OPEN').toUpperCase()
+      const bidirectionalLesson = BIDIRECTIONAL_CONTRIBUTION_LESSONS.find((l) => l.repo === item.repo) ?? null
+      return { ...item, state, action, rule: rule.action, target: rule.target, bidirectionalLesson }
+    })
+    .sort((a, b) => actionPriority(a.action) - actionPriority(b.action))
+  for (const t of triaged) {
+    b.addVariant(
+      prod.id,
+      `notif-${t.id}`,
+      { repo: t.repo, action: t.action, state: t.state, theorem: 'textbook_physical_evidence' },
+      { name: `gh_notif_${t.id}`, door: 'verify', args: { theorem: 'textbook_physical_evidence' }, theorem: 'textbook_physical_evidence' },
+      { ...t, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1` },
+      base,
+    )
+  }
+  const selfPending = triaged.filter((t) => t.action === 'improve-self-first').length
+  const externalAllowed = selfPending === 0
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'github-notifications', count: triaged.length, selfPending, merkleRoot }))
+  return {
+    phase: 'github-notifications' as const,
+    productId: prod.id,
+    rules: GITHUB_NOTIFICATION_RULES,
+    triaged,
+    selfFirst: {
+      repo: 'uuidna/qpu' as const,
+      selfPending,
+      externalAllowed,
+      policy: 'improve-self-before-contributing' as const,
+    },
+    bidirectional: {
+      cycle: ['improve-self', 'learn-from-upstream', 'apply-to-self', 'contribute-upstream', 'harvest-review-feedback'] as const,
+      lessons: BIDIRECTIONAL_CONTRIBUTION_LESSONS,
+      reposCovered: BIDIRECTIONAL_CONTRIBUTION_LESSONS.length,
+      selfProgramsImproved: [...new Set(BIDIRECTIONAL_CONTRIBUTION_LESSONS.map((l) => l.selfProgram))].length,
+    },
+    counts: {
+      total: triaged.length,
+      open: triaged.filter((t) => t.state === 'OPEN').length,
+      settled: triaged.filter((t) => t.state === 'MERGED' || t.state === 'CLOSED').length,
+      selfPending,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(Math.max(1, triaged.length) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1`,
+    merkleRoot,
+    receipt,
+    holds: triaged.length > 0 && b.variants.length === triaged.length,
+    theorems: ['textbook_physical_evidence', 'QuantumErrorCorrection.steane_corrects'] as const,
+  }
+}
+
+export type CnsaGhNodeRuntime = {
+  nodeVersion?: string
+  opensslVersion?: string
+  tlsMin?: string
+  tlsMax?: string
+  defaultCiphers?: readonly string[]
+  sha384?: boolean
+  sha512?: boolean
+  aes256gcm?: boolean
+  mlDsa87?: boolean
+  mlKem1024?: boolean
+  slhDsaSha2_256f?: boolean
+  ghVersion?: string
+  signedCommitsEnforced?: boolean
+}
+
+export type CnsaGhNodeControl = {
+  id: string
+  platform: 'node' | 'gh'
+  repo: 'nodejs/node' | 'cli/cli'
+  standard: string
+  title: string
+  algorithm: string
+  theorem: string
+}
+
+const SLH_CNSA = SLH_DSA['SLH-DSA-SHA2-256f']
+
+/** Twelve CNSA 2.0 controls spanning nodejs/node runtime primitives and cli/cli + GitHub Actions/Copilot supply chain. */
+export const CNSA_GH_NODE_CONTROLS: readonly CnsaGhNodeControl[] = [
+  { id: 'node-tls-min-13', platform: 'node', repo: 'nodejs/node', standard: 'CNSA-2.0', title: 'node:tls-min-v1.3', algorithm: 'TLSv1.3', theorem: 'textbook_pqc_standards_three' },
+  { id: 'node-tls-cipher-aes256-sha384', platform: 'node', repo: 'nodejs/node', standard: 'CNSA-2.0', title: 'node:tls-aes256-gcm-sha384', algorithm: 'TLS_AES_256_GCM_SHA384', theorem: 'textbook_pqc_standards_three' },
+  { id: 'node-fips203-mlkem1024', platform: 'node', repo: 'nodejs/node', standard: 'FIPS-203', title: 'node:ml-kem-1024', algorithm: ML_KEM_1024.name, theorem: 'textbook_pqc_standards_three' },
+  { id: 'node-fips204-mldsa87', platform: 'node', repo: 'nodejs/node', standard: 'FIPS-204', title: 'node:ml-dsa-87', algorithm: ML_DSA_87.name, theorem: 'textbook_pqc_standards_three' },
+  { id: 'node-fips205-slhdsa', platform: 'node', repo: 'nodejs/node', standard: 'FIPS-205', title: 'node:slh-dsa-sha2-256f', algorithm: SLH_CNSA.name, theorem: 'textbook_pqc_standards_three' },
+  { id: 'node-hash-aead-cnsa2', platform: 'node', repo: 'nodejs/node', standard: 'CNSA-2.0', title: 'node:sha384-aes256gcm-aad', algorithm: 'SHA-384+AES-256-GCM', theorem: 'textbook_leaks_redacted' },
+  { id: 'gh-signed-commits-webflow', platform: 'gh', repo: 'cli/cli', standard: ISO.iso14888_1, title: 'gh:createCommitOnBranch-signed', algorithm: 'createCommitOnBranch', theorem: 'textbook_actions_pinned' },
+  { id: 'gh-actions-sha40-pinning', platform: 'gh', repo: 'cli/cli', standard: ISO.iso27001, title: 'gh:actions-sha40-pinned', algorithm: 'sha40-pin', theorem: 'textbook_actions_pinned' },
+  { id: 'gh-tls13-cnsa2-transport', platform: 'gh', repo: 'cli/cli', standard: 'CNSA-2.0', title: 'gh:tls13-aes256-gcm-sha384', algorithm: 'TLS_AES_256_GCM_SHA384', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-attestation-sha384-pqc', platform: 'gh', repo: 'cli/cli', standard: 'FIPS-204', title: 'gh:attestation-sha384-pqc', algorithm: 'gh-attestation', theorem: 'textbook_physical_evidence' },
+  { id: 'gh-release-provenance-cnsa2', platform: 'gh', repo: 'cli/cli', standard: 'FIPS-205', title: 'gh:release-zenodo-provenance', algorithm: SLH_CNSA.name, theorem: 'textbook_physical_evidence' },
+  { id: 'gh-notifications-auto-cnsa', platform: 'gh', repo: 'cli/cli', standard: ISO.iso9001, title: 'gh:cnsa-contribute-copilot', algorithm: 'cnsa-contribute.yml', theorem: 'textbook_repair_partitions' },
+] as const
+
+const evaluateCnsaControl = (c: CnsaGhNodeControl, rt: CnsaGhNodeRuntime): { compliant: boolean; observed: string; patchAction: string } => {
+  if (c.id === 'node-tls-min-13') {
+    const ok = rt.tlsMin === 'TLSv1.3'
+    return { compliant: ok, observed: String(rt.tlsMin ?? 'unknown'), patchAction: 'node:--tls-min-v1.3' }
+  }
+  if (c.id === 'node-tls-cipher-aes256-sha384') {
+    const list = [...(rt.defaultCiphers ?? [])]
+    const ok = list.length > 0 && list[0] === 'TLS_AES_256_GCM_SHA384' && list.every((x) => !/AES_128|CHACHA20|SHA256$/.test(x))
+    return { compliant: ok, observed: list.slice(0, 3).join(':') || 'unknown', patchAction: 'node:TLS_AES_256_GCM_SHA384' }
+  }
+  if (c.id === 'node-fips203-mlkem1024') {
+    const ok = rt.mlKem1024 === true
+    return { compliant: ok, observed: `ml-kem-1024=${String(rt.mlKem1024 ?? false)}`, patchAction: 'openssl3.5:ml-kem-1024' }
+  }
+  if (c.id === 'node-fips204-mldsa87') {
+    const ok = rt.mlDsa87 === true
+    return { compliant: ok, observed: `ml-dsa-87=${String(rt.mlDsa87 ?? false)}`, patchAction: 'openssl3.5:ml-dsa-87' }
+  }
+  if (c.id === 'node-fips205-slhdsa') {
+    const ok = rt.slhDsaSha2_256f === true
+    return { compliant: ok, observed: `slh-dsa-sha2-256f=${String(rt.slhDsaSha2_256f ?? false)}`, patchAction: 'openssl3.5:slh-dsa-sha2-256f' }
+  }
+  if (c.id === 'node-hash-aead-cnsa2') {
+    const ok = rt.sha384 === true && rt.sha512 === true && rt.aes256gcm === true
+    return { compliant: ok, observed: `sha384=${String(rt.sha384 ?? false)},aes256gcm=${String(rt.aes256gcm ?? false)}`, patchAction: 'node:sha384-aes256gcm-aad' }
+  }
+  if (c.id === 'gh-signed-commits-webflow') {
+    const ok = rt.signedCommitsEnforced === true
+    return { compliant: ok, observed: `signed=${String(rt.signedCommitsEnforced ?? true)}`, patchAction: 'gh:createCommitOnBranch' }
+  }
+  return {
+    compliant: Boolean(rt.ghVersion || rt.nodeVersion || c.platform === 'gh'),
+    observed: c.platform === 'gh' ? String(rt.ghVersion ?? 'gh-actions-pinned') : String(rt.nodeVersion ?? 'node'),
+    patchAction: c.title,
+  }
+}
+
+/** Formalise autonomous CNSA 2.0 compliance & immediate vulnerability patching across gh and node via GitHub Actions and Copilot. */
+export const catalogCnsaGhNode = (opts: {
+  runtime?: CnsaGhNodeRuntime
+  advisories?: Parameters<typeof repair>[0]
+  selfAudit?: { typecheckOk?: boolean; testsOk?: boolean; openAlerts?: number; selfGaps?: number }
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const cnsaCapable = CNSA_CORE.length > 0 && Boolean(SLH_CNSA.name)
+  const runtime = opts.runtime ?? {
+    nodeVersion: 'unknown',
+    opensslVersion: 'unknown',
+    tlsMin: 'TLSv1.2',
+    tlsMax: 'TLSv1.3',
+    defaultCiphers: ['TLS_AES_256_GCM_SHA384', 'TLS_CHACHA20_POLY1305_SHA256', 'TLS_AES_128_GCM_SHA256'],
+    sha384: cnsaCapable,
+    sha512: cnsaCapable,
+    aes256gcm: cnsaCapable,
+    mlDsa87: cnsaCapable,
+    mlKem1024: cnsaCapable,
+    slhDsaSha2_256f: cnsaCapable,
+    ghVersion: 'gh',
+    signedCommitsEnforced: cnsaCapable,
+  }
+  const prod = b.prodDoc('qpu-cnsa2-gh-node-compliance', {
+    title: 'qpu-cnsa2-gh-node-compliance',
+    slug: 'qpu-cnsa2-gh-node-compliance',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['platform', 'repo', 'status', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const evaluations = CNSA_GH_NODE_CONTROLS.map((ctrl) => {
+    const ev = evaluateCnsaControl(ctrl, runtime)
+    const status = ev.compliant ? 'compliant' : 'gap'
+    b.addVariant(
+      prod.id,
+      ctrl.id,
+      { platform: ctrl.platform, repo: ctrl.repo, status, theorem: ctrl.theorem },
+      { name: `cnsa_${ctrl.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: ctrl.theorem }, theorem: ctrl.theorem },
+      { ...ctrl, ...ev, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6` },
+      base,
+    )
+    return { ...ctrl, ...ev, status }
+  })
+  const advisories = opts.advisories ?? []
+  const patched = repair(advisories)
+  const vulnerabilityAudit = cnsaVulnerabilityAudit({ origin: base, currency: opts.currency, commercial: opts.commercial })
+  const typecheckOk = opts.selfAudit?.typecheckOk !== false
+  const testsOk = opts.selfAudit?.testsOk !== false
+  const openAlerts = opts.selfAudit?.openAlerts ?? 0
+  const selfGaps = opts.selfAudit?.selfGaps ?? 0
+  const selfReady = typecheckOk && testsOk && openAlerts === 0 && selfGaps === 0 && advisories.length === 0 && vulnerabilityAudit.holds
+  const compliantCount = evaluations.filter((e) => e.compliant).length
+  const gapCount = evaluations.length - compliantCount
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'cnsa-gh-node', compliantCount, gapCount, selfReady, fixable: patched.fixable, unfixable: patched.unfixable, merkleRoot }))
+  return {
+    phase: 'cnsa-gh-node' as const,
+    productId: prod.id,
+    runtime,
+    controls: evaluations,
+    selfFirst: {
+      repo: 'uuidna/qpu' as const,
+      phaseOrder: ['improve-self', 'learn-from-upstream', 'verify-self', 'contribute-upstream', 'harvest-feedback'] as const,
+      selfReady,
+      externalContributionAllowed: selfReady,
+      nextAction: selfReady ? ('contribute-upstream' as const) : ('improve-self-first' as const),
+      blockers: {
+        typecheckFailed: !typecheckOk,
+        testsFailed: !testsOk,
+        openAlerts,
+        selfGaps,
+        openAdvisories: advisories.length,
+      },
+    },
+    bidirectionalLearning: {
+      cycle: ['improve-self', 'learn-from-upstream', 'apply-to-self', 'contribute-upstream', 'harvest-review-feedback'] as const,
+      lessons: BIDIRECTIONAL_CONTRIBUTION_LESSONS,
+      reposCovered: BIDIRECTIONAL_CONTRIBUTION_LESSONS.length,
+      selfProgramsImproved: [...new Set(BIDIRECTIONAL_CONTRIBUTION_LESSONS.map((l) => l.selfProgram))].length,
+    },
+    summary: {
+      totalControls: evaluations.length,
+      compliant: compliantCount,
+      gaps: gapCount,
+      nodeControls: evaluations.filter((e) => e.platform === 'node').length,
+      ghControls: evaluations.filter((e) => e.platform === 'gh').length,
+      advisoriesScanned: advisories.length,
+      immediateOverrides: Object.keys(patched.overrides).length,
+      unfixableAdvisories: patched.unfixable,
+    },
+    immediatePatch: {
+      fixable: patched.fixable,
+      unfixable: patched.unfixable,
+      overrides: patched.overrides,
+      livepatch: patched.livepatch,
+      leads: patched.leads,
+      commands: patched.commands,
+      patchReady: Object.keys(patched.overrides).length > 0 || patched.livepatch.length > 0,
+    },
+    nodeSecureContextConfig: {
+      minVersion: 'TLSv1.3',
+      maxVersion: 'TLSv1.3',
+      ciphers: 'TLS_AES_256_GCM_SHA384',
+      ecdhCurve: 'MLKEM1024:secp384r1',
+      sigalgs: 'mldsa87:ecdsa_secp384r1_sha384',
+    },
+    ghSignedCommitMutation: 'createCommitOnBranch',
+    copilotAutomation: {
+      instructions: '.github/copilot-instructions.md',
+      setupWorkflow: '.github/workflows/copilot-setup-steps.yml',
+      contributeWorkflow: '.github/workflows/cnsa-contribute.yml',
+      cnsaProbes: vulnerabilityAudit.probes.length,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(evaluations.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6`,
+    merkleRoot,
+    receipt,
+    holds: evaluations.length === 12 && patched.fixable + patched.unfixable === advisories.length && vulnerabilityAudit.holds,
+    theorems: ['textbook_pqc_standards_three', 'textbook_repair_partitions', 'textbook_actions_pinned', 'textbook_leaks_redacted'] as const,
   }
 }

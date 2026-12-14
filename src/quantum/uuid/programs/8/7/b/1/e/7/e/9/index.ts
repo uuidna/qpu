@@ -16,6 +16,10 @@ let sdkMod: Promise<typeof import('../../../../../../../../sdk/index.ts')> | und
 const loadSdk = () => (sdkMod ??= import('../../../../../../../../sdk/index.ts'))
 let mailMod: Promise<typeof import('../../../../../../../../1/6/e/c/4/7/3/b/index.ts')> | undefined
 const loadMail = () => (mailMod ??= import('../../../../../../../../1/6/e/c/4/7/3/b/index.ts'))
+let qecMod: Promise<typeof import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts')> | undefined
+const loadQec = () => (qecMod ??= import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts'))
+let kernelMod: Promise<typeof import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')> | undefined
+const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'))
 
 // An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
 // _headers file the site build writes to the static assets it serves without the Worker, never to an answer the Worker gives, and an answer
@@ -24,6 +28,15 @@ const secured = (response: Response): Response => {
   if (response.status === 101) return response
   const answer = new Response(response.body, response)
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) answer.headers.set(name, value)
+  return answer
+}
+
+const withQecHeaders = (response: Response, qec: { outcome: string; bits: string; mode?: string; fallback?: { mode: string } }): Response => {
+  if (response.status === 101) return response
+  const answer = new Response(response.body, response)
+  answer.headers.set('x-qpu-qec-outcome', qec.outcome)
+  answer.headers.set('x-qpu-qec-syndrome', qec.bits)
+  answer.headers.set('x-qpu-qec-mode', qec.fallback?.mode ?? qec.mode ?? 'correction')
   return answer
 }
 
@@ -46,19 +59,33 @@ const withEdgeCache = async (request: Request, path: string, ctx: ExecutionConte
   if (!isEdgeCacheableGet(request, path)) return secured(await produce())
   const cache = edgeCacheStore()
   const cacheKey = new Request(request.url, { method: 'GET' })
+  let cacheDegraded = false
   if (cache) {
-    const hit = await cache.match(cacheKey)
-    if (hit) {
-      const cached = secured(hit)
-      cached.headers.set('x-qpu-edge-cache', 'HIT')
-      return cached
+    try {
+      const hit = await cache.match(cacheKey)
+      if (hit) {
+        const cached = secured(hit)
+        cached.headers.set('x-qpu-edge-cache', 'HIT')
+        return cached
+      }
+    } catch {
+      cacheDegraded = true
     }
   }
   const res = secured(await produce())
+  if (cacheDegraded) {
+    return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
+  }
   if (res.status === 200 && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
     if (!res.headers.has('cache-control')) res.headers.set('cache-control', CACHE_HEADER)
     res.headers.set('x-qpu-edge-cache', 'MISS')
-    if (cache) ctx?.waitUntil(cache.put(cacheKey, res.clone()))
+    if (cache) {
+      try {
+        ctx?.waitUntil(cache.put(cacheKey, res.clone()))
+      } catch {
+        return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
+      }
+    }
   }
   return res
 }
@@ -72,28 +99,91 @@ export default {
         return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request))
       }
       if (path === '/api/mcp' || (MCP_PATHS.includes(path) && (!['GET', 'HEAD'].includes(request.method) || (accept.includes('text/event-stream') && !accept.includes('text/html'))))) {
-        return secured(await (await loadMcp()).serveMcp(request, env))
+        const fallbackClone = request.method === 'POST' ? request.clone() : null
+        try {
+          return secured(await (await loadMcp()).serveMcp(request, env))
+        } catch (mcpError) {
+          if (fallbackClone) {
+            try {
+              const rpc = await fallbackClone.json() as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
+              const reply = (await loadKernel()).handle(rpc)
+              return secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))
+            } catch {
+              throw mcpError
+            }
+          }
+          throw mcpError
+        }
       }
       if (path.startsWith('/api/')) {
         return await withEdgeCache(request, path, ctx, async () => {
           const sdk = await loadSdk()
-          return sdk.isSdkRequest(request) ? sdk.serveSdk(request, env) : env.ASSETS.fetch(request)
+          if (!sdk.isSdkRequest(request)) return env.ASSETS.fetch(request)
+          try {
+            return await sdk.serveSdk(request, env)
+          } catch (sdkError) {
+            if (request.method !== 'GET') throw sdkError
+            const qec = await loadQec()
+            const res = await qec.qecExecute({
+              layer: 'sdk',
+              idempotent: true,
+              primary: () => sdk.serveSdk(request, env),
+              fallbacks: [
+                {
+                  name: 'stale-edge-cache',
+                  run: async () => {
+                    const cache = edgeCacheStore()
+                    const hit = cache ? await cache.match(new Request(request.url, { method: 'GET' })) : undefined
+                    if (!hit) throw sdkError
+                    return hit
+                  },
+                },
+                { name: 'static-assets', run: () => env.ASSETS.fetch(request) },
+              ],
+            })
+            if (!res.ok) throw res.error
+            return withQecHeaders(res.value, res.qec)
+          }
         })
       }
       return secured(await env.ASSETS.fetch(request))
     } catch (error) {
-      console.error(JSON.stringify({ message: 'worker_error', method: request.method, path, error: error instanceof Error ? error.message : String(error) }))
-      return secured(Response.json({ error: 'internal_error' }, { status: 500 }))
+      const qecModLoaded = await loadQec()
+      const layer = (path.startsWith('/api/mcp') || path === '/mcp') ? 'mcp' : path.startsWith('/api/') ? 'sdk' : 'worker'
+      const qec = qecModLoaded.qecFallbackReceipt(error, { layer, recovered: false })
+      console.error(JSON.stringify({ message: 'worker_qec_fallback', method: request.method, path, syndrome: qec.bits, outcome: qec.outcome, error: error instanceof Error ? error.message : String(error) }))
+      return secured(withQecHeaders(Response.json({ error: qec.publicError, qec }, { status: qec.httpStatus }), qec))
     }
   },
   scheduled: async (): Promise<void> => {
+    const qec = await loadQec()
     const { runAutonomousPipeline } = await loadSdk()
-    const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
-    if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
+    const res = await qec.qecExecute({
+      layer: 'scheduled',
+      idempotent: true,
+      primary: () => {
+        const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
+        if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
+        return receipt
+      },
+    })
+    if (!res.ok) {
+      console.error(JSON.stringify({ message: 'scheduled_qec_erasure', syndrome: res.qec.bits, address: res.qec.address }))
+      throw new Error(`pipeline_erasure:${res.qec.bits}`)
+    }
   },
   // the mail of the Worker's address: a message of the room its recipient names, or a refusal the sender reads (1/6/e/c/4/7/3/b)
   email: async (message: ForwardableEmailMessage, env: Env): Promise<void> => {
+    const qec = await loadQec()
     const { deliverMail } = await loadMail()
-    await deliverMail(env.MAILBOX, message)
+    const res = await qec.qecExecute({
+      layer: 'email',
+      idempotent: true,
+      primary: () => deliverMail(env.MAILBOX, message),
+    })
+    if (!res.ok) {
+      console.error(JSON.stringify({ message: 'email_qec_erasure', syndrome: res.qec.bits, address: res.qec.address }))
+      throw new Error(`email_erasure:${res.qec.bits}`)
+    }
   },
 }

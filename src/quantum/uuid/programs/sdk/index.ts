@@ -69,7 +69,8 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -1084,6 +1085,18 @@ export const sdkFindGlobal = (
     if (view === 'discovery-loop') {
       return followLeadsToConvergence(billingOpts(params, origin))
     }
+    if (view === 'qec') {
+      return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'widgets') {
+      return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'notifications') {
+      return catalogGitHubNotifications(undefined, billingOpts(params, origin))
+    }
+    if (view === 'cnsa-gh-node') {
+      return catalogCnsaGhNode(billingOpts(params, origin))
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1209,6 +1222,18 @@ export const sdkFindGlobal = (
     }
     if (view === 'discovery-loop') {
       return followLeadsToConvergence(billingOpts(params, origin))
+    }
+    if (view === 'qec') {
+      return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'widgets') {
+      return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'notifications') {
+      return catalogGitHubNotifications(undefined, billingOpts(params, origin))
+    }
+    if (view === 'cnsa-gh-node') {
+      return catalogCnsaGhNode(billingOpts(params, origin))
     }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
@@ -1597,7 +1622,8 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
     return jsonResponse({ error: `method ${request.method}` }, 405)
   } catch (error) {
     // the client is told what kind of request failed, never the exception's own text (CodeQL js/stack-trace-exposure)
-    return jsonResponse({ error: error instanceof SyntaxError ? 'invalid-json' : 'request-failed' }, 400)
+    const qec = qecFallbackReceipt(error, { layer: 'sdk', status: 400 })
+    return jsonResponse({ error: error instanceof SyntaxError ? 'invalid-json' : 'request-failed', qec }, 400)
   }
 }
 
@@ -1610,6 +1636,15 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
     if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : data.error?.message ?? `HTTP ${res.status}`)
     return data
   }
+  const qecGet = async <T>(url: string): Promise<T> => {
+    const out = await qecExecute({
+      layer: 'client',
+      idempotent: true,
+      primary: async () => readJson<T>(await fetcher(url)),
+    })
+    if (!out.ok) throw out.error
+    return out.value
+  }
   const qs = (query?: Record<string, string | number>) => {
     if (!query) return ''
     const p = new URLSearchParams()
@@ -1619,9 +1654,9 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
   }
   return {
     create: async ({ collection, data }) => readJson<{ id: PayloadRelationId }>(await fetcher(api(`/${collection}`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })),
-    find: async ({ collection, page = 1, limit = 100 }) => readJson(await fetcher(api(`/${collection}?page=${page}&limit=${limit}`))),
-    findByID: async ({ collection, id }) => readJson(await fetcher(api(`/${collection}/${encodeURIComponent(id)}`))),
-    findGlobal: async ({ slug, query }) => readJson(await fetcher(api(`/globals/${encodeURIComponent(slug)}${qs(query)}`))),
+    find: async ({ collection, page = 1, limit = 100 }) => qecGet(api(`/${collection}?page=${page}&limit=${limit}`)),
+    findByID: async ({ collection, id }) => qecGet(api(`/${collection}/${encodeURIComponent(id)}`)),
+    findGlobal: async ({ slug, query }) => qecGet(api(`/globals/${encodeURIComponent(slug)}${qs(query)}`)),
     updateGlobal: async ({ slug, data }) => readJson(await fetcher(api(`/globals/${encodeURIComponent(slug)}`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })),
     mcp: async (method, params = {}) => readJson(await fetcher(api('/mcp'), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })),
   }

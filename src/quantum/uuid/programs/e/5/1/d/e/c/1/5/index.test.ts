@@ -8,8 +8,8 @@ import { block, canonicalText, openGraphMediaUrl, uuid } from '../../../../../..
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
-import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, FREE_AI_SERVICES, antigravityActions, billQubits, catalogProduct, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, catalogCnsaGhNode, catalogGitHubNotifications, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -1890,4 +1890,174 @@ test('Product catalog formalises zero-crack 10D QPU core SVG logo across all dim
   assert.equal(imagineLogo.holds, true)
   assert.equal(imagineLogo.products.length, 1)
   assert.equal(runAutonomousPipeline(origin).coreLogo.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Error handling via QEC fallbacks covers 7 Steane syndromes, majority-of-three retry, strict 65-primitive shadcn widgets, MCP fail data, and SDK catalog views. */
+test('Error handling via QEC fallbacks covers 7 Steane syndromes, majority-of-three retry, strict 65-primitive shadcn widgets, MCP fail data, and SDK catalog views', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(QEC_SYNDROMES.length, 7)
+  assert.deepEqual(QEC_SYNDROMES.map((s) => s.syndrome), [1, 2, 3, 4, 5, 6, 7])
+  assert.equal(classifyQecSyndrome(new SyntaxError('bad json')).bits, '101')
+  assert.equal(classifyQecSyndrome(new Error('503 upstream'), { layer: 'client' }).bits, '001')
+  assert.equal(classifyQecSyndrome(new Error('boom'), { layer: 'mcp', code: 'refused' }).bits, '110')
+
+  const vote = qecMajorityVote([
+    { ok: false, error: new Error('flip') },
+    { ok: true, value: 'ok', digest: 'd1' },
+    { ok: true, value: 'ok', digest: 'd1' },
+  ])
+  assert.equal(vote.recovered, true)
+  assert.equal(vote.outcome, 'corrected')
+  assert.equal(vote.agreed, 2)
+
+  let count = 0
+  const retried = await qecExecute({
+    layer: 'sdk',
+    idempotent: true,
+    primary: () => {
+      count += 1
+      if (count === 1) throw new Error('503 transient')
+      return 'recovered-value'
+    },
+  })
+  assert.equal(retried.ok, true)
+  if (retried.ok) {
+    assert.equal(retried.value, 'recovered-value')
+    assert.equal(retried.qec.outcome, 'corrected')
+    assert.ok(retried.qec.fallback.swaps <= 2)
+  }
+
+  const fbChain = await qecExecute({
+    layer: 'worker',
+    idempotent: false,
+    primary: () => { throw new Error('primary-down') },
+    fallbacks: [{ name: 'secondary-mirror', run: () => 'mirror-ok' }],
+  })
+  assert.equal(fbChain.ok, true)
+  if (fbChain.ok) {
+    assert.equal(fbChain.qec.strategy, 'secondary-mirror')
+    assert.equal(fbChain.qec.outcome, 'corrected')
+  }
+
+  const erased = qecFallbackReceipt(new Error('secret-token-must-not-appear'))
+  assert.equal(JSON.stringify(erased).includes('secret-token-must-not-appear'), false)
+  assert.equal(erased.fallback.terminated, true)
+
+  const qecCat = catalogQecFallbacks(origin)
+  assert.equal(qecCat.holds, true)
+  assert.equal(qecCat.variants.length, 7)
+
+  const widgetCat = catalogStrictShadcnWidgets(origin)
+  assert.equal(widgetCat.holds, true)
+  assert.equal(widgetCat.used, 65)
+  assert.deepEqual(widgetCat.unused, [])
+  assert.equal(widgetCat.accessibilityClean, true)
+
+  const qecRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=qec`))
+  assert.equal(qecRes.status, 200)
+  assert.equal((await qecRes.json() as any).holds, true)
+
+  const widRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=widgets`))
+  assert.equal(widRes.status, 200)
+  assert.equal((await widRes.json() as any).used, 65)
+
+  const fallbacksReply = call('audit', { fallbacks: true }).result?.structuredContent as any
+  assert.equal(fallbacksReply.syndromes.length, 7)
+
+  const failReply = call('tools/no_such_method', {}) as any
+  assert.ok(failReply.error?.data?.qec)
+  assert.equal(failReply.error.data.qec.fallback.terminated, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications follower formalise 12 controls, live crypto/TLS probing, immediate advisory patching, and Copilot/Actions workflows. */
+test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications follower formalise 12 controls, live crypto/TLS probing, immediate advisory patching, and Copilot/Actions workflows', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const crypto = await import('node:crypto')
+  const tls = await import('node:tls')
+  const hasAlg = (alg: string) => { try { crypto.generateKeyPairSync(alg as any); return true } catch { return false } }
+  const runtime = {
+    nodeVersion: process.version,
+    opensslVersion: process.versions.openssl,
+    tlsMin: tls.DEFAULT_MIN_VERSION,
+    tlsMax: tls.DEFAULT_MAX_VERSION,
+    defaultCiphers: tls.DEFAULT_CIPHERS.split(':'),
+    sha384: crypto.getHashes().includes('sha384'),
+    sha512: crypto.getHashes().includes('sha512'),
+    aes256gcm: crypto.getCiphers().includes('aes-256-gcm'),
+    mlDsa87: hasAlg('ml-dsa-87'),
+    mlKem1024: hasAlg('ml-kem-1024'),
+    slhDsaSha2_256f: hasAlg('slh-dsa-sha2-256f'),
+    ghVersion: 'gh',
+    signedCommitsEnforced: true,
+  }
+  assert.equal(BIDIRECTIONAL_CONTRIBUTION_LESSONS.length, 6)
+  for (const l of BIDIRECTIONAL_CONTRIBUTION_LESSONS) {
+    assert.ok(l.repo.length > 0 && l.learnedFromUpstream.length > 0 && l.appliedToSelf.length > 0 && l.contributedToUpstream.length > 0 && l.selfProgram.length > 0)
+  }
+  assert.equal(CNSA_GH_NODE_CONTROLS.length, 12)
+  const report = catalogCnsaGhNode({
+    runtime,
+    advisories: [{ module: 'example-vuln', severity: 'high', vulnerable: '<2.0.0', patched: '>=2.0.0', cve: 'CVE-2026-0001' }],
+    origin,
+  })
+  assert.equal(report.holds, true)
+  assert.equal(report.summary.nodeControls, 6)
+  assert.equal(report.summary.ghControls, 6)
+  assert.equal(report.immediatePatch.patchReady, true)
+  assert.equal(report.immediatePatch.overrides['example-vuln@<2.0.0'], '>=2.0.0')
+  assert.equal(report.selfFirst.externalContributionAllowed, false)
+  assert.equal(report.selfFirst.nextAction, 'improve-self-first')
+  assert.equal(report.nodeSecureContextConfig.minVersion, 'TLSv1.3')
+  assert.equal(report.nodeSecureContextConfig.ciphers, 'TLS_AES_256_GCM_SHA384')
+  assert.equal(report.ghSignedCommitMutation, 'createCommitOnBranch')
+
+  const cleanReport = catalogCnsaGhNode({
+    runtime,
+    advisories: [],
+    selfAudit: { typecheckOk: true, testsOk: true, openAlerts: 0, selfGaps: 0 },
+    origin,
+  })
+  assert.equal(cleanReport.selfFirst.selfReady, true)
+  assert.equal(cleanReport.selfFirst.externalContributionAllowed, true)
+  assert.equal(cleanReport.selfFirst.nextAction, 'contribute-upstream')
+  assert.equal(cleanReport.bidirectionalLearning.reposCovered, 6)
+
+  assert.equal(GITHUB_NOTIFICATION_RULES.length, 7)
+  assert.equal(GITHUB_NOTIFICATION_RULES[0].id, 'improve-self-first')
+  assert.equal(GITHUB_NOTIFICATION_RULES[1].id, 'learn-both-ways')
+  const notifs = catalogGitHubNotifications(undefined, { origin })
+  assert.equal(notifs.holds, true)
+  assert.equal(notifs.counts.open, 6)
+  assert.equal(notifs.triaged[0].action, 'improve-self-first')
+  assert.equal(notifs.selfFirst.selfPending, 2)
+  assert.equal(notifs.selfFirst.externalAllowed, false)
+  assert.equal(notifs.bidirectional.reposCovered, 6)
+
+  const cleanNotifs = catalogGitHubNotifications([{ id: '1', repo: 'nodejs/node', title: 'cnsa-tls', state: 'OPEN' }], { origin })
+  assert.equal(cleanNotifs.selfFirst.externalAllowed, true)
+  assert.equal(cleanNotifs.triaged[0].bidirectionalLesson?.repo, 'nodejs/node')
+
+  const cnsaRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa-gh-node`))
+  assert.equal(cnsaRes.status, 200)
+  assert.equal((await cnsaRes.json() as any).holds, true)
+
+  const notifRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=notifications`))
+  assert.equal(notifRes.status, 200)
+  assert.equal((await notifRes.json() as any).holds, true)
+
+  const imagineCnsa = call('imagine', { catalog: { nist: { cnsaGhNode: true } } }).result?.structuredContent as any
+  assert.equal(imagineCnsa.phase, 'cnsa-gh-node')
+  assert.equal(imagineCnsa.holds, true)
+
+  for (const rel of ['.github/copilot-instructions.md', '.github/workflows/copilot-setup-steps.yml', '.github/workflows/cnsa-contribute.yml']) {
+    assert.equal(existsSync(join(root, rel)), true, rel)
+  }
+  const contributeWf = readFileSync(join(root, '.github/workflows/cnsa-contribute.yml'), 'utf8')
+  assert.ok(contributeWf.includes('improve-self-first') && contributeWf.includes('learn-and-contribute-both-ways'))
+  assert.ok(contributeWf.includes('needs: improve-self-first') && contributeWf.includes("self_ready == 'true'"))
+  assert.ok(contributeWf.includes('@copilot') && contributeWf.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'))
+  const copilotMd = readFileSync(join(root, '.github/copilot-instructions.md'), 'utf8').toLowerCase()
+  const agentsMd = readFileSync(join(root, 'AGENTS.md'), 'utf8').toLowerCase()
+  assert.ok(copilotMd.includes('improve self') && copilotMd.includes('both ways'))
+  assert.ok(agentsMd.includes('improve self') && agentsMd.includes('both ways'))
 })

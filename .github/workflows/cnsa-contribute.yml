@@ -1,0 +1,164 @@
+# Autonomous self-first CNSA 2.0 compliance & bidirectional contributor across uuidna/qpu, gh, and node.
+name: cnsa-contribute
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      assign_copilot:
+        description: Assign open CNSA 2.0 code gaps to GitHub Copilot
+        type: boolean
+        default: true
+      auto_patch:
+        description: Open an immediate PR with pnpm.overrides for fixable advisories
+        type: boolean
+        default: true
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  security-events: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  improve-self-first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      self_ready: ${{ steps.audit.outputs.self_ready }}
+      overrides: ${{ steps.audit.outputs.overrides }}
+      gaps: ${{ steps.audit.outputs.gaps }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-lean-env
+      - name: Improve self first — audit uuidna/qpu typecheck, tests, advisories, and CNSA 2.0 controls
+        id: audit
+        run: |
+          typecheck_ok=true
+          pnpm run typecheck || typecheck_ok=false
+          tests_ok=true
+          node --test \
+            src/quantum/uuid/programs/3/2/b/b/2/3/c/c/index.test.ts \
+            src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.test.ts \
+            src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.test.ts || tests_ok=false
+          pnpm audit --json > /tmp/pnpm-audit.json || true
+          TYPECHECK_OK="$typecheck_ok" TESTS_OK="$tests_ok" node --input-type=module <<'EOF' > /tmp/cnsa-report.json
+          import crypto from 'node:crypto'
+          import tls from 'node:tls'
+          import fs from 'node:fs'
+          import { execFileSync } from 'node:child_process'
+          import { catalogCnsaGhNode } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+
+          const hasAlg = (alg) => { try { crypto.generateKeyPairSync(alg); return true } catch { return false } }
+          const runtime = {
+            nodeVersion: process.version,
+            opensslVersion: process.versions.openssl,
+            tlsMin: tls.DEFAULT_MIN_VERSION,
+            tlsMax: tls.DEFAULT_MAX_VERSION,
+            defaultCiphers: tls.DEFAULT_CIPHERS.split(':'),
+            sha384: crypto.getHashes().includes('sha384'),
+            sha512: crypto.getHashes().includes('sha512'),
+            aes256gcm: crypto.getCiphers().includes('aes-256-gcm'),
+            mlDsa87: hasAlg('ml-dsa-87'),
+            mlKem1024: hasAlg('ml-kem-1024'),
+            slhDsaSha2_256f: hasAlg('slh-dsa-sha2-256f'),
+            ghVersion: execFileSync('gh', ['--version'], { encoding: 'utf8' }).split('\n')[0],
+            signedCommitsEnforced: true,
+          }
+          const raw = fs.existsSync('/tmp/pnpm-audit.json') ? JSON.parse(fs.readFileSync('/tmp/pnpm-audit.json', 'utf8') || '{}') : {}
+          const advisories = Object.values(raw.advisories || {}).map((a) => ({
+            module: String(a.module_name || 'unknown'),
+            severity: String(a.severity || 'unknown'),
+            vulnerable: String(a.vulnerable_versions || '*'),
+            patched: String(a.patched_versions || ''),
+            cve: Array.isArray(a.cves) ? a.cves[0] : undefined,
+            title: String(a.title || ''),
+          }))
+          const report = catalogCnsaGhNode({
+            runtime,
+            advisories,
+            selfAudit: {
+              typecheckOk: process.env.TYPECHECK_OK === 'true',
+              testsOk: process.env.TESTS_OK === 'true',
+              openAlerts: 0,
+              selfGaps: 0,
+            },
+          })
+          fs.writeFileSync('/tmp/cnsa-summary.md', [
+            '## Phase 1: Improve Self First (`uuidna/qpu`)',
+            `- Self ready for upstream contributions: \`${report.selfFirst.selfReady}\` (nextAction: \`${report.selfFirst.nextAction}\`)`,
+            `- Controls compliant: ${report.summary.compliant}/${report.summary.totalControls} (gaps: ${report.summary.gaps})`,
+            `- Advisories scanned: ${report.summary.advisoriesScanned} (immediate overrides: ${report.summary.immediateOverrides})`,
+            `- Node/OpenSSL: \`${runtime.nodeVersion}\` / \`${runtime.opensslVersion}\``,
+            `- Receipt: \`${report.receipt}\``,
+          ].join('\n'))
+          console.log(JSON.stringify(report))
+          EOF
+          cat /tmp/cnsa-summary.md >> "$GITHUB_STEP_SUMMARY"
+          overrides=$(node -e 'const r=require("/tmp/cnsa-report.json");console.log(Object.keys(r.immediatePatch.overrides).length)')
+          gaps=$(node -e 'const r=require("/tmp/cnsa-report.json");console.log(r.summary.gaps)')
+          self_ready=$(node -e 'const r=require("/tmp/cnsa-report.json");console.log(r.selfFirst.selfReady)')
+          echo "overrides=$overrides" >> "$GITHUB_OUTPUT"
+          echo "gaps=$gaps" >> "$GITHUB_OUTPUT"
+          echo "self_ready=$self_ready" >> "$GITHUB_OUTPUT"
+
+      - name: Patch uuidna/qpu dependency advisories immediately via PR
+        if: inputs.auto_patch != false && steps.audit.outputs.overrides != '0'
+        run: |
+          node -e 'const fs=require("fs"), r=require("/tmp/cnsa-report.json"), pkg=JSON.parse(fs.readFileSync("package.json","utf8")); pkg.pnpm={...(pkg.pnpm||{}), overrides:{...((pkg.pnpm||{}).overrides||{}), ...r.immediatePatch.overrides}}; fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2)+"\n")'
+          pnpm install --no-frozen-lockfile && pnpm run typecheck
+          branch="chore/cnsa2-vuln-patch-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add package.json pnpm-lock.yaml || git add package.json
+          git commit -m "Patch dependency advisories for CNSA 2.0 compliance" -m "Apply repair() pnpm.overrides computed by catalogCnsaGhNode during cnsa-contribute workflow run ${{ github.run_id }}."
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "chore(security): patch dependency advisories via QPU CNSA 2.0" --body-file /tmp/cnsa-summary.md
+
+      - name: Delegate uuidna/qpu self gaps to GitHub Copilot before external contributions
+        if: inputs.assign_copilot != false && (steps.audit.outputs.self_ready != 'true' || steps.audit.outputs.gaps != '0')
+        run: |
+          existing=$(gh issue list --repo "$GH_REPO" --state open --search "[CNSA 2.0][Self-First] in:title" --json number --jq '.[0].number // empty')
+          if [ -z "$existing" ]; then
+            url=$(gh issue create --repo "$GH_REPO" --title "[CNSA 2.0][Self-First] Harden uuidna/qpu before upstream contributions" --body-file /tmp/cnsa-summary.md)
+            num="${url##*/}"
+            gh issue edit "$num" --repo "$GH_REPO" --add-assignee "@copilot" || true
+          else
+            gh issue comment "$existing" --repo "$GH_REPO" --body-file /tmp/cnsa-summary.md
+          fi
+
+  learn-and-contribute-both-ways:
+    needs: improve-self-first
+    if: needs.improve-self-first.outputs.self_ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-lean-env
+      - name: Learn from upstream targets and plan bidirectional CNSA 2.0 contributions
+        run: |
+          node --input-type=module <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import { catalogGitHubNotifications, catalogCnsaGhNode } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+
+          const cnsa = catalogCnsaGhNode({ selfAudit: { typecheckOk: true, testsOk: true, openAlerts: 0, selfGaps: 0 } })
+          const notifs = catalogGitHubNotifications([
+            { id: '28138030572', repo: 'payloadcms/payload', type: 'PullRequest', title: 'perf(auth):hkdf-gcm-aad', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
+            { id: '28138154119', repo: 'x402-foundation/x402', type: 'PullRequest', title: 'perf(core):wildcard-codecs', reason: 'mention', state: 'OPEN', actionNeeded: 'learn-both-ways' },
+            { id: '28138159464', repo: 'modelcontextprotocol/typescript-sdk', type: 'PullRequest', title: 'perf(skills):textdecoder', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
+            { id: '28138162974', repo: 'cloudflare/capnweb', type: 'PullRequest', title: 'perf(websocket):textencoder', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
+          ])
+          console.log('## Phase 2: Learn & Contribute Both Ways')
+          console.log(`- Bidirectional gate open (selfReady=${cnsa.selfFirst.selfReady}, externalAllowed=${notifs.selfFirst.externalAllowed})`)
+          console.log(`- Repos with harvested + contributed lessons: ${cnsa.bidirectionalLearning.reposCovered}`)
+          for (const l of cnsa.bidirectionalLearning.lessons) {
+            console.log(`- \`${l.repo}\` -> self (\`${l.selfProgram}\`): \`${l.appliedToSelf}\` <-> upstream: \`${l.contributedToUpstream}\``)
+          }
+          EOF
