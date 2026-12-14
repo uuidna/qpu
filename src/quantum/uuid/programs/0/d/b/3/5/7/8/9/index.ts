@@ -13,7 +13,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { availableParallelism, freemem, homedir, tmpdir, totalmem } from 'node:os'
+import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
@@ -223,8 +223,9 @@ const reclaimable = () => {
     return Math.max(freemem(), page * (pages(/Pages free:\s+(\d+)/) + pages(/Pages inactive:\s+(\d+)/) + pages(/Pages speculative:\s+(\d+)/) + pages(/Pages purgeable:\s+(\d+)/)))
   } catch { return freemem() }
 }
-/** The runner's lanes: the cores scaled by the share of memory a new lane can have (Supremacy.lanes_pos, lanes_le_cores). */
-export const lanesNow = () => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem())))
+/** The runner's lanes: the cores scaled by the share of memory a new lane can have, and no more than the cores the load leaves idle, so a run
+ *  never adds lanes to a machine its load already fills (Supremacy.lanes_pos, lanes_le_cores). */
+export const lanesNow = (load = loadavg()[0]!) => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem()), availableParallelism() - Math.floor(load)))
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it. */
 export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }

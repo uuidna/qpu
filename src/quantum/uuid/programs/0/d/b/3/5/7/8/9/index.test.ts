@@ -16,6 +16,8 @@ test("the runner's lanes, read from node:os now, lie between one and the cores, 
   assert.ok(Number.isInteger(lanes))
   assert.ok(lanes >= 1, `lanes ${lanes} below one`)
   assert.ok(lanes <= cores, `lanes ${lanes} above the ${cores} cores`)
+  // the load leaves no more lanes than the cores it leaves idle: a load that fills every core runs one lane
+  for (const load of [0, cores - 1, cores, 4 * cores]) assert.ok(lanesNow(load) >= 1 && lanesNow(load) <= Math.max(1, cores - Math.floor(load)), `load ${load}`)
   for (const key of ['Supremacy.lanes_pos', 'Supremacy.lanes_le_cores']) assert.ok(THEOREMS.some((t) => t.key === key), `${key} is in the kernel index`)
 })
 
