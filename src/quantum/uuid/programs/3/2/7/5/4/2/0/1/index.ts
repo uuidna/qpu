@@ -21,7 +21,7 @@ import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { aes256gcmDecrypt, aes256gcmEncrypt, hex, sha256, sha384, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { market, orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
-import { openGraphMedia, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { QPU_LOGO_DIMENSIONS, openGraphMedia, qpuCoreLogoSvg, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
@@ -2557,6 +2557,116 @@ export const followLeadsToConvergence = (opts: {
   }
 }
 
+/** Formalise the zero-crack 10D QPU core animated SVG logo and every program animation under one unified Product Catalog product. */
+export const catalogCoreLogo = (opts: {
+  variant?: 'icon' | 'hero'
+  uuid?: string
+  program?: string
+  programs?: readonly string[]
+  theoremCount?: number
+  version?: string
+  metadata?: Record<string, unknown>
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const core = qpuCoreLogoSvg({
+    variant: opts.variant,
+    uuid: opts.uuid,
+    program: opts.program,
+    theoremCount: opts.theoremCount,
+    version: opts.version,
+    metadata: opts.metadata,
+  })
+  const b = createSealedCatalogBuilder()
+
+  const dimAxes = ['dimension', 'layer', 'harmonic', 'spin', 'theorem', 'edition', 'program'] as const
+  const unifiedProd = b.prodDoc('qpu-core-10d-logo', {
+    title: 'qpu-core-10d-logo',
+    slug: 'qpu-core-10d-logo',
+    theorem: 'textbook_double_torus',
+    variantTypes: dimAxes.map((a) => b.typeDoc(a).id),
+  })
+  for (const d of QPU_LOGO_DIMENSIONS) {
+    b.addVariant(
+      unifiedProd.id,
+      `dim-${d.dim}-${d.id}`,
+      {
+        dimension: `d${d.dim}`,
+        layer: d.layer,
+        harmonic: `t${d.durSeconds}s`,
+        spin: d.spin,
+        theorem: d.theorem,
+      },
+      { name: `core_dim_${d.dim}`, door: 'verify', args: { theorem: d.theorem }, theorem: d.theorem },
+      { ...d, superPeriodSeconds: core.periodSeconds },
+      origin,
+    )
+  }
+
+  for (const ed of ['hero', 'icon'] as const) {
+    b.addVariant(
+      unifiedProd.id,
+      `qpu-core-${ed}-svg`,
+      { edition: ed },
+      { name: `core_logo_${ed}`, door: 'imagine', args: { catalog: { nist: { logo: true, variant: ed } } }, theorem: 'textbook_ui_deterministic' },
+      { edition: ed, endpoint: `${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&variant=${ed}` },
+      origin,
+    )
+  }
+
+  const progList = [...new Set([...(opts.program ? [opts.program] : []), ...(opts.programs ?? [])].map((s) => String(s).trim()).filter(Boolean))]
+  for (const prog of progList) {
+    const safeSlug = prog.replace(/[^a-z0-9]+/gi, '_')
+    b.addVariant(
+      unifiedProd.id,
+      `program-${prog}`,
+      { program: prog, theorem: 'textbook_double_torus' },
+      { name: `core_prog_${safeSlug}`, door: 'imagine', args: { catalog: { nist: { logo: true, program: prog } } }, theorem: 'textbook_double_torus' },
+      { program: prog, endpoint: `${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${encodeURIComponent(prog)}` },
+      origin,
+    )
+  }
+
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'core-logo', variant: core.variant, program: core.program, merkleRoot, subject: core.uuid, dimensions: core.dimensions }))
+
+  return {
+    phase: 'core-logo' as const,
+    variant: core.variant,
+    program: core.program,
+    productId: unifiedProd.id,
+    svg: core.svg,
+    metrics: {
+      periodSeconds: core.periodSeconds,
+      dimensions: core.dimensions,
+      rosettas: core.rosettas,
+      folCircles: core.folCircles,
+      fruitCircles: core.fruitCircles,
+      pyramidFaces: core.pyramidFaces,
+      cuboctahedronFaces: core.cuboctahedronFaces,
+      hexbitFolds: core.hexbitFolds,
+      homologyGenerators: core.homologyGenerators,
+      deduplicatedNodes: core.deduplicatedNodes,
+      animations: core.animations,
+    },
+    hexbitDistribution: core.hexbitDistribution,
+    cracks: core.cracks,
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(b.variants.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    ogImage: `${origin.replace(/\/$/, '')}/api/globals/catalog?view=logo&format=svg&variant=${core.variant}&program=${encodeURIComponent(core.program)}`,
+    holds: Boolean(core.holds && core.hexbitDistribution.digitalAnalogCoupled && b.products.size === 1 && b.variants.length >= 12),
+    theorems: ['textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_ui_deterministic', 'textbook_hue_steps', 'textbook_capacity_conserved', 'Advantage.advantage_unbounded', 'textbook_unlimited_qubits', 'textbook_sigma_involution'] as const,
+  }
+}
+
 /** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
 export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
   const rate = market()
@@ -2829,8 +2939,16 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.logo === true) {
+    return catalogCoreLogo({
+      variant: asked.variant === 'icon' ? 'icon' : 'hero',
+      program: typeof asked.program === 'string' ? asked.program : undefined,
+      programs: Array.isArray(asked.programs) ? asked.programs.map(String) : undefined,
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+    })
+  }
   if (asked.discoveryLoop === true) {
     return followLeadsToConvergence({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
   }

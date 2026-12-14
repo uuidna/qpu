@@ -19,7 +19,7 @@ import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, catalogCloudflareDoubleTorus, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, followLeadsToConvergence, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runAutonomousPipeline, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, catalogCloudflareDoubleTorus, catalogCoreLogo, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, followLeadsToConvergence, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runAutonomousPipeline, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -324,6 +324,9 @@ test('zenodo JSON carries a complete SEO mesh across Zenodo legacy metadata fiel
   for (const entry of NIST_SEO_ALTERNATE_URLS) assert.ok(altIds.has(entry.identifier), entry.identifier)
   const relIds = new Set((raw.related_identifiers as Array<{ identifier: string }>).map((x) => x.identifier))
   for (const entry of NIST_SEO_RELATED_URLS) assert.ok(relIds.has(entry.identifier), entry.identifier)
+  for (const u of [`https://github.com/uuidna/qpu/releases/tag/v${raw.version}`, 'https://qpu.uuidna.com/releases', 'https://qpu.psg.bg', 'https://datacenter.iers.org/', 'https://gwosc.org/api/v2/event-versions/']) {
+    assert.ok(relIds.has(u), u)
+  }
   const refs = (raw.references as string[]).join('\n')
   for (const needle of ['FIPS 203', 'FIPS 204', 'FIPS 205', ISO.iso4879, 'RFC 9562']) assert.ok(refs.includes(needle), needle)
 })
@@ -1825,4 +1828,66 @@ test('Product catalog formalises 8 dual-pyramid 64-bit double-torus shards, 10 C
   const imagineLoop = call('imagine', { catalog: { nist: { discoveryLoop: true } } }).result?.structuredContent as any
   assert.equal(imagineLoop.phase, 'discovery-loop')
   assert.equal(imagineLoop.converged, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Product catalog formalises zero-crack 10D QPU core SVG logo across all dimensions and serves it over REST and MCP. */
+test('Product catalog formalises zero-crack 10D QPU core SVG logo across all dimensions and serves it over REST and MCP', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const hero = catalogCoreLogo({ variant: 'hero', origin })
+  const icon = catalogCoreLogo({ variant: 'icon', origin })
+  for (const res of [hero, icon]) {
+    assert.equal(res.phase, 'core-logo')
+    assert.equal(res.holds, true)
+    assert.deepEqual(res.cracks, [])
+    assert.equal(res.products.length, 1)
+    assert.equal(res.variants.length, 12)
+    assert.equal(res.metrics.periodSeconds, 54)
+    assert.equal(res.metrics.dimensions, 10)
+    assert.equal(res.metrics.rosettas, 4)
+    assert.equal(res.metrics.folCircles, 19)
+    assert.equal(res.metrics.fruitCircles, 13)
+    assert.equal(res.metrics.pyramidFaces, 8)
+    assert.equal(res.metrics.cuboctahedronFaces, 14)
+    assert.equal(res.metrics.hexbitFolds, 16)
+    assert.equal(res.metrics.homologyGenerators, 4)
+    assert.equal(res.metrics.deduplicatedNodes, 159)
+    assert.equal(res.hexbitDistribution.totalHexbits, 32)
+    assert.equal(res.hexbitDistribution.mirrorHexbits, 32)
+    assert.equal(res.hexbitDistribution.combinedHexbits, 64)
+    assert.equal(res.hexbitDistribution.northBits, 64)
+    assert.equal(res.hexbitDistribution.southBits, 64)
+    assert.equal(res.hexbitDistribution.octants.length, 8)
+    assert.equal(res.hexbitDistribution.dimensionalShift.scaleFactor, 2)
+    assert.equal(res.hexbitDistribution.dimensionalShift.shiftedHexbits, 64)
+    assert.equal(res.hexbitDistribution.dimensionalShift.shiftedNorthBits, 128)
+    assert.equal(res.hexbitDistribution.dimensionalShift.shiftedSouthBits, 128)
+    assert.equal(res.hexbitDistribution.digitalAnalogCoupled, true)
+    assert.ok(res.svg.includes('<defs>') && res.svg.includes('<use href="#qpu-fol-19"') && res.svg.includes('<use href="#qpu-fruit-13"') && res.svg.includes('<use href="#qpu-hexbit-node"') && res.svg.includes('data-torus="mirror"') && res.svg.includes('data-shifted-hexbits="64"'))
+    for (let d = 1; d <= 10; d++) assert.ok(res.svg.includes(`data-dim="${d}"`), `dim ${d}`)
+    assert.equal(/NaN|Infinity/.test(res.svg), false)
+    assert.deepEqual(checkAccessibility(res.svg), [])
+  }
+
+  const progAnim = catalogCoreLogo({
+    program: '8/9/f/f/0/b/a/3',
+    programs: ['3/2/7/5/4/2/0/1', '6/6/5/9/1/f/5/8', '8/7/b/1/e/7/e/9'],
+    origin,
+  })
+  assert.equal(progAnim.products.length, 1)
+  assert.equal(progAnim.variants.length, 16)
+  assert.equal(progAnim.holds, true)
+  assert.deepEqual(progAnim.cracks, [])
+  assert.ok(progAnim.svg.includes('data-program="8/9/f/f/0/b/a/3"'))
+
+  const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1`))
+  assert.equal(svgRes.status, 200)
+  assert.ok((svgRes.headers.get('content-type') ?? '').includes('image/svg+xml'))
+  const svgText = await svgRes.text()
+  assert.ok(svgText.includes('data-layer="qpu-core-10d"') && svgText.includes('data-program="3/2/7/5/4/2/0/1"'))
+
+  const imagineLogo = call('imagine', { catalog: { nist: { logo: true, variant: 'hero', program: '3/2/7/5/4/2/0/1' } } }).result?.structuredContent as any
+  assert.equal(imagineLogo.phase, 'core-logo')
+  assert.equal(imagineLogo.holds, true)
+  assert.equal(imagineLogo.products.length, 1)
+  assert.equal(runAutonomousPipeline(origin).coreLogo.holds, true)
 })

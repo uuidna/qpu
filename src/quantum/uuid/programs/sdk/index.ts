@@ -69,7 +69,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -149,6 +149,7 @@ export {
   auditEarthAstronomyDoubleTorus,
   auditSubscriptionPricing,
   catalogCloudflareDoubleTorus,
+  catalogCoreLogo,
   claimStripeEntitlement,
   createPsgStripeCheckout,
   createPsgStripeInvoice,
@@ -963,6 +964,7 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
   const earthAstro = auditEarthAstronomyDoubleTorus({ origin: root })
   const agyAudit = auditAntigravityQpuBridge({ origin: root })
   const discovery = followLeadsToConvergence({ origin: root })
+  const coreLogo = catalogCoreLogo({ variant: 'hero', origin: root })
   const followedLeads = [...earthAstro.leads, ...agyAudit.leads]
   const stages = [
     { id: 'register', passed: cap.gate.holds, evidence: cap.gate.evidence },
@@ -974,8 +976,8 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     { id: 'gqai-challenges', passed: gqai.allWitnessesAccepted === true && gqai.sealed === true && script.sealed === true && gqai.challenges.every((c) => c.witnessesAccepted && c.baseline.evidenceStatus === 'supported'), evidence: gqai.handle },
   ]
   const passed = stages.filter((s) => s.passed).length
-  const holds = Boolean(passed === stages.length && qfs.holds && cnsa.holds && streams.holds && doubleTorus.holds && earthAstro.holds && agyAudit.holds && discovery.holds)
-  const canonical = canonicalText({ origin: root, version: VERSION, stages, followedLeads: followedLeads.map((l) => l.uuid), discoveryReceipt: discovery.receipt })
+  const holds = Boolean(passed === stages.length && qfs.holds && cnsa.holds && streams.holds && doubleTorus.holds && earthAstro.holds && agyAudit.holds && discovery.holds && coreLogo.holds)
+  const canonical = canonicalText({ origin: root, version: VERSION, stages, followedLeads: followedLeads.map((l) => l.uuid), discoveryReceipt: discovery.receipt, coreLogoReceipt: coreLogo.receipt })
   const address = uuid(canonical)
   return {
     phase: 'pipeline-run' as const,
@@ -989,6 +991,7 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     doubleTorus: { holds: doubleTorus.holds, totalBits: doubleTorus.geometry.totalBits, receipt: doubleTorus.receipt },
     earthAstronomy: { holds: earthAstro.holds, totalLeads: earthAstro.leads.length, receipt: earthAstro.receipt },
     antigravityAudit: { holds: agyAudit.holds, totalGaps: agyAudit.totalGaps, openLeads: agyAudit.openLeads },
+    coreLogo: { holds: coreLogo.holds, dimensions: coreLogo.metrics.dimensions, cracks: coreLogo.cracks.length, variants: coreLogo.variants.length, receipt: coreLogo.receipt },
     discovery: {
       holds: discovery.holds,
       converged: discovery.converged,
@@ -1125,6 +1128,16 @@ export const sdkFindGlobal = (
         peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
         origin,
         title: params?.get('title') ?? undefined,
+      })
+    }
+    if (view === 'logo') {
+      const progsRaw = params?.get('programs')
+      return catalogCoreLogo({
+        variant: params?.get('variant') === 'icon' ? 'icon' : 'hero',
+        uuid: params?.get('uuid') ?? undefined,
+        program: params?.get('program') ?? undefined,
+        programs: progsRaw ? progsRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+        origin,
       })
     }
     if (view === 'animate') {
@@ -1487,7 +1500,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         return jsonResponse({ sdl: payloadGraphqlSdl(), capabilities: payloadRuntimeCapabilities() })
       }
-      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals') && url.searchParams.get('format') === 'svg') {
+      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals' || url.searchParams.get('view') === 'logo') && url.searchParams.get('format') === 'svg') {
         const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
         return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
       }
