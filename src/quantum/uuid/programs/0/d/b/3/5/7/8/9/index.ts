@@ -229,8 +229,9 @@ const reclaimable = () => {
  *  never adds lanes to a machine its load already fills (Supremacy.lanes_pos, lanes_le_cores). */
 export const lanesNow = (load = loadavg()[0]!) => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem()), availableParallelism() - Math.floor(load)))
 
-/** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it. */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
+/** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
+ *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; run?: string }
 /** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -380,6 +381,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
   receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0); receipt.speedup = receipt.wallMs ? Number((receipt.sumMs / receipt.wallMs).toFixed(2)) : null
   say(proseFill(PROSE.quantumProcessingMachineRun_s3, receipt.green, receipt.red, receipt.skipped, (receipt.wallMs / 1000).toFixed(1), receipt.lanes, receipt.speedup))
+  // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
+  // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
+  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs'); receipt.run = uuid(text)
+  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run}.json`), text)
   console.log(`RECEIPT ${JSON.stringify(receipt)}`)
   return receipt
 }

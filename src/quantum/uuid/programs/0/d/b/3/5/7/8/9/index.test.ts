@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 
@@ -173,6 +174,8 @@ test('each test file a package script names is a step of its own kept under the 
     // a test process this test starts runs as a test of its own, not as a child reporting to this runner
     const context = process.env.NODE_TEST_CONTEXT; delete process.env.NODE_TEST_CONTEXT
     const lines: string[] = [], r = await runNext({ cwd: repo, only: ['test'], onLine: (l) => lines.push(l) }).finally(() => { if (context !== undefined) process.env.NODE_TEST_CONTEXT = context })
+    // the run's own receipt outlives the console: kept in the store the tree and its copies share, under the address of its text (uuidna/qpu#251)
+    assert.equal(uuid(readFileSync(join(repo, '.qpu', 'runs', `${r.run}.json`), 'utf8')), r.run, 'the run receipt is kept under the address of its text')
     const state = (name: string) => { const s = r.steps.filter((x) => x.name === name).pop(); return !s ? 'absent' : s.status !== 'green' ? s.status : lines.some((l) => l.startsWith(`✓ ${name} (receipt `)) ? 'kept' : 'computed' }
     return { a: state('test:t/a_test.ts'), b: state('test:t/b_test.ts'), c: state('test:t/c_test.ts'), whole: state('test') }
   }
