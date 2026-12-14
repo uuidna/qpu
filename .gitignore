@@ -2,6 +2,8 @@
 
 /archive/*
 !/archive/.gitkeep
+# the workspaces a session works in beside the tree: each is a checkout of its own branch, never content of this one
+/.claude/worktrees/
 
 /src/docs
 /preview-runtimes/v4/src/generated
