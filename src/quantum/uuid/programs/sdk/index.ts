@@ -69,7 +69,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -132,6 +132,9 @@ export {
   WORKER_ROUTES,
   DEPENDENCY_SECURITY_AUDIT,
   ANTIGRAVITY_QPU_GAPS,
+  CLOUDFLARE_OPTIMISATIONS,
+  DOUBLE_TORUS_SHARDS,
+  EARTH_ASTRONOMY_REGISTRIES,
   GITHUB_REPO_SURFACES,
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
@@ -143,7 +146,9 @@ export {
   PRODUCT_TOOL_GRANTS,
   PSG_STRIPE_ACCOUNT,
   auditAntigravityQpuBridge,
+  auditEarthAstronomyDoubleTorus,
   auditSubscriptionPricing,
+  catalogCloudflareDoubleTorus,
   claimStripeEntitlement,
   createPsgStripeCheckout,
   createPsgStripeInvoice,
@@ -176,6 +181,7 @@ export {
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
+  followLeadsToConvergence,
 }
 export type {
   CatalogCollection,
@@ -953,6 +959,11 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
   const qfs = qfsPayloadStore({ origin: root })
   const cnsa = cnsaVulnerabilityAudit({ origin: root })
   const streams = channelSubscriptions({ origin: root })
+  const doubleTorus = catalogCloudflareDoubleTorus({ origin: root })
+  const earthAstro = auditEarthAstronomyDoubleTorus({ origin: root })
+  const agyAudit = auditAntigravityQpuBridge({ origin: root })
+  const discovery = followLeadsToConvergence({ origin: root })
+  const followedLeads = [...earthAstro.leads, ...agyAudit.leads]
   const stages = [
     { id: 'register', passed: cap.gate.holds, evidence: cap.gate.evidence },
     { id: 'pqc-kem', passed: kem.agrees === true, evidence: String(kem.algorithm) },
@@ -963,8 +974,8 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     { id: 'gqai-challenges', passed: gqai.allWitnessesAccepted === true && gqai.sealed === true && script.sealed === true && gqai.challenges.every((c) => c.witnessesAccepted && c.baseline.evidenceStatus === 'supported'), evidence: gqai.handle },
   ]
   const passed = stages.filter((s) => s.passed).length
-  const holds = passed === stages.length && qfs.holds && cnsa.holds && streams.holds
-  const canonical = canonicalText({ origin: root, version: VERSION, stages })
+  const holds = Boolean(passed === stages.length && qfs.holds && cnsa.holds && streams.holds && doubleTorus.holds && earthAstro.holds && agyAudit.holds && discovery.holds)
+  const canonical = canonicalText({ origin: root, version: VERSION, stages, followedLeads: followedLeads.map((l) => l.uuid), discoveryReceipt: discovery.receipt })
   const address = uuid(canonical)
   return {
     phase: 'pipeline-run' as const,
@@ -975,6 +986,19 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     passed,
     total: stages.length,
     streams: { mailbox: streams.mailbox, subscribed: streams.totalChannels, qfsHolds: qfs.holds, cnsaHolds: cnsa.holds },
+    doubleTorus: { holds: doubleTorus.holds, totalBits: doubleTorus.geometry.totalBits, receipt: doubleTorus.receipt },
+    earthAstronomy: { holds: earthAstro.holds, totalLeads: earthAstro.leads.length, receipt: earthAstro.receipt },
+    antigravityAudit: { holds: agyAudit.holds, totalGaps: agyAudit.totalGaps, openLeads: agyAudit.openLeads },
+    discovery: {
+      holds: discovery.holds,
+      converged: discovery.converged,
+      waves: discovery.waves.length,
+      domains: discovery.domainsDiscovered.length,
+      discoveries: discovery.discoveries.length,
+      hiddenUnlocked: discovery.hiddenPerspectives.unlocked.length,
+      receipt: discovery.receipt,
+    },
+    followedLeads,
     address,
     handle: handleOf(address),
     sha256: hex(sha256(utf8(canonical))),
@@ -1039,6 +1063,23 @@ export const sdkFindGlobal = (
         status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
         ...billingOpts(params, origin),
       })
+    }
+    if (view === 'cloudflare-ops' || view === 'double-torus') {
+      return catalogCloudflareDoubleTorus({
+        layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'earth-astronomy') {
+      return auditEarthAstronomyDoubleTorus({
+        domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'discovery-loop') {
+      return followLeadsToConvergence(billingOpts(params, origin))
     }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
@@ -1138,6 +1179,23 @@ export const sdkFindGlobal = (
         status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
         ...billingOpts(params, origin),
       })
+    }
+    if (view === 'cloudflare-ops' || view === 'double-torus') {
+      return catalogCloudflareDoubleTorus({
+        layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'earth-astronomy') {
+      return auditEarthAstronomyDoubleTorus({
+        domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'discovery-loop') {
+      return followLeadsToConvergence(billingOpts(params, origin))
     }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
@@ -1258,6 +1316,25 @@ export const sdkUpdateGlobal = (
       ...(typeof body.antigravityAudit === 'object' && body.antigravityAudit !== null ? body.antigravityAudit as Record<string, unknown> : {}),
       origin,
     } as Parameters<typeof auditAntigravityQpuBridge>[0])
+  }
+  if (slug === 'catalog' && (body.cloudflareOps !== undefined || body.doubleTorus !== undefined)) {
+    const raw = body.cloudflareOps ?? body.doubleTorus
+    return catalogCloudflareDoubleTorus({
+      ...(typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogCloudflareDoubleTorus>[0])
+  }
+  if (slug === 'catalog' && body.earthAstronomy !== undefined) {
+    return auditEarthAstronomyDoubleTorus({
+      ...(typeof body.earthAstronomy === 'object' && body.earthAstronomy !== null ? body.earthAstronomy as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof auditEarthAstronomyDoubleTorus>[0])
+  }
+  if (slug === 'catalog' && body.discoveryLoop !== undefined) {
+    return followLeadsToConvergence({
+      ...(typeof body.discoveryLoop === 'object' && body.discoveryLoop !== null ? body.discoveryLoop as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof followLeadsToConvergence>[0])
   }
   if (slug === 'catalog' && body.payloadDocs !== undefined) {
     return payloadDocsCatalog({

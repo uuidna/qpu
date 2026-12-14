@@ -19,7 +19,7 @@ import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAntigravityQpuBridge, auditSubscriptionPricing, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, catalogCloudflareDoubleTorus, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, followLeadsToConvergence, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runAutonomousPipeline, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -1750,4 +1750,79 @@ test('Bidirectional Antigravity and QPU gap audit formalises all 10 empirical ga
   const imagineAudit = call('imagine', { catalog: { nist: { antigravityAudit: true } } }).result?.structuredContent as any
   assert.equal(imagineAudit.phase, 'antigravity-qpu-bridge-audit')
   assert.equal(imagineAudit.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Product catalog formalises 8 dual-pyramid 64-bit double-torus shards, 10 Cloudflare optimisations, 10 Earth and Astronomy leads, and autonomous workflow execution. */
+test('Product catalog formalises 8 dual-pyramid 64-bit double-torus shards, 10 Cloudflare optimisations, 10 Earth and Astronomy leads, and autonomous workflow execution', async () => {
+  const origin = 'https://qpu.psg.bg'
+  assert.equal(DOUBLE_TORUS_SHARDS.length, 8)
+  assert.equal(DOUBLE_TORUS_SHARDS.filter((s) => s.pyramid === 'north').length, 4)
+  assert.equal(DOUBLE_TORUS_SHARDS.filter((s) => s.pyramid === 'south').length, 4)
+  assert.equal(CLOUDFLARE_OPTIMISATIONS.length, 10)
+  assert.equal(EARTH_ASTRONOMY_REGISTRIES.length, 10)
+
+  const cf = catalogCloudflareDoubleTorus({ origin })
+  assert.equal(cf.phase, 'cloudflare-double-torus')
+  assert.equal(cf.products.length, 2)
+  assert.equal(cf.variants.length, 18)
+  assert.equal(cf.geometry.totalBits, 64)
+  assert.equal(cf.holds, true)
+
+  const earthAstro = auditEarthAstronomyDoubleTorus({ origin })
+  assert.equal(earthAstro.phase, 'earth-astronomy-double-torus')
+  assert.equal(earthAstro.products.length, 3)
+  assert.equal(earthAstro.variants.length, 18)
+  assert.equal(earthAstro.leads.length, 10)
+  assert.equal(earthAstro.geometry.totalBits, 64)
+  assert.equal(earthAstro.holds, true)
+
+  const cfRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cloudflare-ops`))
+  assert.equal(cfRes.status, 200)
+  assert.equal((await cfRes.json() as any).holds, true)
+
+  const eaRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=earth-astronomy`))
+  assert.equal(eaRes.status, 200)
+  assert.equal((await eaRes.json() as any).leads.length, 10)
+
+  const southRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=double-torus&pyramid=south`))
+  assert.equal(southRes.status, 200)
+  assert.equal((await southRes.json() as any).variants.filter((v: any) => v.data.pyramid === 'south').length, 4)
+
+  const imagineEa = call('imagine', { catalog: { nist: { earthAstronomy: true } } }).result?.structuredContent as any
+  assert.equal(imagineEa.phase, 'earth-astronomy-double-torus')
+  assert.equal(imagineEa.holds, true)
+
+  const pipe = runAutonomousPipeline(origin)
+  assert.equal(pipe.holds, true)
+  assert.equal(pipe.followedLeads.length, 20)
+  assert.equal(pipe.doubleTorus.holds, true)
+  assert.equal(pipe.earthAstronomy.holds, true)
+  assert.equal(pipe.antigravityAudit.holds, true)
+  assert.equal(pipe.discovery.converged, true)
+  assert.equal(pipe.discovery.domains, 8)
+  assert.equal(pipe.discovery.hiddenUnlocked, 6)
+
+  const loop = followLeadsToConvergence({ origin })
+  assert.equal(loop.phase, 'discovery-loop')
+  assert.equal(loop.converged, true)
+  assert.ok(loop.waves.length >= 2)
+  assert.equal(loop.domainsDiscovered.length, 8)
+  assert.equal(loop.products.length, 9)
+  assert.equal(loop.hiddenPerspectives.unlocked.length, 6)
+  assert.equal(loop.hiddenPerspectives.remaining, 0)
+  assert.equal(loop.entropyRecycling.conserved, true)
+  assert.equal(loop.entropyRecycling.unaccountedEntropy, 0)
+  assert.ok(loop.entropyRecycling.recycledCount >= 1)
+  assert.ok(loop.entropyRecycling.qubitsReclaimed > 0)
+  assert.equal(loop.waves.every((w) => w.discoveriesProduced >= 1), true)
+  assert.equal(loop.qpuImprovements.length, 8)
+  assert.equal(loop.holds, true)
+
+  const loopRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=discovery-loop`))
+  assert.equal(loopRes.status, 200)
+  assert.equal((await loopRes.json() as any).converged, true)
+
+  const imagineLoop = call('imagine', { catalog: { nist: { discoveryLoop: true } } }).result?.structuredContent as any
+  assert.equal(imagineLoop.phase, 'discovery-loop')
+  assert.equal(imagineLoop.converged, true)
 })

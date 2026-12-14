@@ -26,6 +26,7 @@ import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/inde
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
 import { auditSubscriptionPricing, distributeAcrossPlugins, entangleMarketCatalog, payloadSecurityAudit, psgStripeCatalogue } from '../../../../../../../../sdk/payload/index.ts'
@@ -1948,6 +1949,614 @@ export const auditAntigravityQpuBridge = (opts: {
   }
 }
 
+export type DoubleTorusShard = {
+  shard: string
+  index: number
+  total: 8
+  pyramid: 'north' | 'south'
+  face: 1 | 2 | 3 | 4
+  octant: string
+  raRange: string
+  lonRange: string
+  bits: 8
+  bitOffset: number
+  workflow: string
+  lane: string
+  theorem: 'textbook_double_torus'
+}
+
+export const DOUBLE_TORUS_SHARDS: readonly DoubleTorusShard[] = [
+  { shard: '1/8', index: 1, total: 8, pyramid: 'north', face: 1, octant: 'N0', raRange: '0h-6h', lonRange: '0E-90E', bits: 8, bitOffset: 0, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '2/8', index: 2, total: 8, pyramid: 'north', face: 2, octant: 'N1', raRange: '6h-12h', lonRange: '90E-180E', bits: 8, bitOffset: 8, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '3/8', index: 3, total: 8, pyramid: 'north', face: 3, octant: 'N2', raRange: '12h-18h', lonRange: '180W-90W', bits: 8, bitOffset: 16, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '4/8', index: 4, total: 8, pyramid: 'north', face: 4, octant: 'N3', raRange: '18h-24h', lonRange: '90W-0W', bits: 8, bitOffset: 24, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '5/8', index: 5, total: 8, pyramid: 'south', face: 1, octant: 'S0', raRange: '0h-6h', lonRange: '0E-90E', bits: 8, bitOffset: 32, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '6/8', index: 6, total: 8, pyramid: 'south', face: 2, octant: 'S1', raRange: '6h-12h', lonRange: '90E-180E', bits: 8, bitOffset: 40, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '7/8', index: 7, total: 8, pyramid: 'south', face: 3, octant: 'S2', raRange: '12h-18h', lonRange: '180W-90W', bits: 8, bitOffset: 48, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+  { shard: '8/8', index: 8, total: 8, pyramid: 'south', face: 4, octant: 'S3', raRange: '18h-24h', lonRange: '90W-0W', bits: 8, bitOffset: 56, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
+] as const
+
+export type CloudflareOptimisationSpec = {
+  id: string
+  layer: 'zone' | 'worker' | 'ci'
+  category: 'security' | 'efficiency' | 'cost'
+  target: string
+  setting: string
+  theorem: string
+}
+
+export const CLOUDFLARE_OPTIMISATIONS: readonly CloudflareOptimisationSpec[] = [
+  { id: 'uuidna-ssl-strict', layer: 'zone', category: 'security', target: 'uuidna.com', setting: 'ssl=strict', theorem: 'textbook_pqc_standards_three' },
+  { id: 'uuidna-tls-12', layer: 'zone', category: 'security', target: 'uuidna.com', setting: 'min_tls_version=1.2', theorem: 'textbook_pqc_standards_three' },
+  { id: 'uuidna-hsts-1yr', layer: 'zone', category: 'security', target: 'uuidna.com', setting: 'hsts=31536000;subdomains;nosniff', theorem: 'textbook_google_one_door' },
+  { id: 'uuidna-tiered-cache', layer: 'zone', category: 'cost', target: 'uuidna.com', setting: 'tiered_caching=on', theorem: 'textbook_bill_covered' },
+  { id: 'psg-tiered-cache', layer: 'zone', category: 'cost', target: 'psg.bg', setting: 'tiered_caching=on', theorem: 'textbook_bill_covered' },
+  { id: 'worker-lazy-startup-10021', layer: 'worker', category: 'efficiency', target: 'qpu/worker', setting: 'lazy_import=302ms->110ms', theorem: 'textbook_capacity_conserved' },
+  { id: 'worker-edge-cache-pop', layer: 'worker', category: 'cost', target: 'qpu/worker', setting: 'caches.default=300s+swr3600s', theorem: 'textbook_bill_covered' },
+  { id: 'worker-structured-errors', layer: 'worker', category: 'security', target: 'qpu/worker', setting: 'json_500_no_passthrough', theorem: 'textbook_redact_before_publish' },
+  { id: 'worker-sampled-observability', layer: 'worker', category: 'cost', target: 'wrangler.jsonc', setting: 'logs=0.1;traces=0.05', theorem: 'textbook_bill_covered' },
+  { id: 'ci-factor-push-idempotent', layer: 'ci', category: 'efficiency', target: '.github/workflows/factor.yml', setting: 'dedup_chain_push+8x_slh_shards', theorem: 'textbook_double_torus' },
+] as const
+
+export type EarthAstronomyRegistry = {
+  id: string
+  domain: 'earth' | 'astronomy' | 'metrology'
+  authority: string
+  url: string
+  surface: string
+  lead: string
+  theorem: string
+  door: string
+  gapNote: string
+}
+
+export const EARTH_ASTRONOMY_REGISTRIES: readonly EarthAstronomyRegistry[] = [
+  { id: 'earth-iers-eop', domain: 'earth', authority: 'IERS/ITRF/WGS84', url: 'https://datacenter.iers.org/', surface: 'eop-ut1-utc-lod-pole', lead: 'earth-iers-eop-torus-phase', theorem: 'textbook_double_torus', door: 'attest', gapNote: 'eop-c04-bulletin-a-unfetched' },
+  { id: 'earth-noaa-igrf-wmm', domain: 'earth', authority: 'NOAA/IGRF-14/WMM', url: 'https://www.ncei.noaa.gov/products/world-magnetic-model', surface: 'geomagnetic-dipole-sh', lead: 'earth-noaa-geomagnetic-dipole', theorem: 'textbook_gravity_torus_sigma', door: 'fold', gapNote: 'secular-variation-coefficients-unfetched' },
+  { id: 'earth-usgs-icgem', domain: 'earth', authority: 'USGS/ICGEM/EGM2008', url: 'https://earthquake.usgs.gov/fdsnws/event/1/', surface: 'geoid-seismic-crust', lead: 'earth-usgs-icgem-geoid', theorem: 'textbook_cuboctahedron_faces', door: 'attest', gapNote: 'live-earthquake-geoid-stream-unwired' },
+  { id: 'earth-noaa-swpc', domain: 'earth', authority: 'NOAA-SWPC', url: 'https://services.swpc.noaa.gov/json/', surface: 'magnetosphere-kp-dst-wind', lead: 'earth-noaa-swpc-magnetosphere', theorem: 'textbook_toric_torus_code', door: 'attest', gapNote: 'kp-solar-wind-json-unfetched' },
+  { id: 'astro-jpl-horizons', domain: 'astronomy', authority: 'NASA-JPL/IAU-SOFA', url: 'https://ssd.jpl.nasa.gov/api/horizons.api', surface: 'barycentric-de440-ephemeris', lead: 'astro-jpl-horizons-ephemeris', theorem: 'textbook_double_torus', door: 'attest', gapNote: 'tdb-tt-relativity-ephemeris-unfetched' },
+  { id: 'astro-esa-gaia-icrs', domain: 'astronomy', authority: 'ESA-Gaia/CDS-SIMBAD', url: 'https://gea.esac.esa.int/tap-server/tap', surface: 'dr3-icrs-astrometry', lead: 'astro-esa-gaia-icrs-octants', theorem: 'textbook_cuboctahedron_faces', door: 'attest', gapNote: 'billion-star-tap-shard-unfetched' },
+  { id: 'astro-nasa-exoplanets', domain: 'astronomy', authority: 'NASA-Exoplanet-Archive', url: 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync', surface: 'pscomppars-habitable-worlds', lead: 'astro-nasa-exoplanet-tap', theorem: 'textbook_physical_evidence', door: 'attest', gapNote: 'confirmed-exoplanet-tap-unfetched' },
+  { id: 'astro-gwosc-codata-g', domain: 'astronomy', authority: 'GWOSC-LVK/CODATA-2022', url: 'https://gwosc.org/api/v2/event-versions/', surface: 'gravitational-waves-newton-g', lead: 'astro-gwosc-newton-g-gap', theorem: 'textbook_codata_g_ppb', door: 'verify', gapNote: 'newton-g-22474ppb-ununified' },
+  { id: 'astro-planck-jwst-h0', domain: 'astronomy', authority: 'ESA-Planck/JWST-MAST/PDG', url: 'https://mast.stsci.edu/api/v0.1/', surface: 'cmb-vs-cepheids-h0', lead: 'astro-hubble-tension-cmb-ladder', theorem: 'textbook_physical_evidence', door: 'attest', gapNote: 'h0-67.4-vs-73.0-tension-open' },
+  { id: 'metrology-bipm-codata-si', domain: 'metrology', authority: 'BIPM-KCDB/CODATA-2022/ISO-80000', url: 'https://physics.nist.gov/cuu/Constants/Table/allascii.txt', surface: 'si-2019-constants-bridge', lead: 'metrology-si-earth-astro-bridge', theorem: 'textbook_physical_evidence', door: 'verify', gapNote: 'si-to-iau-mass-time-bridge-open' },
+] as const
+
+const createSealedCatalogBuilder = () => {
+  const types = new Map<string, CatalogDoc<'variantTypes', Record<string, unknown>>>()
+  const options = new Map<string, CatalogDoc<'variantOptions', VariantOptionData>>()
+  const products = new Map<string, CatalogDoc<'products', Record<string, unknown>>>()
+  const variants: CatalogDoc<'variants', Record<string, unknown>>[] = []
+
+  const typeDoc = (name: string) =>
+    types.get(name) ?? types.set(name, catalogDoc('variantTypes', { name, label: name })).get(name)!
+  const optDoc = (axis: string, value: string) => {
+    const k = `${axis}=${value}`
+    return options.get(k) ?? options.set(k, catalogDoc('variantOptions', { variantType: typeDoc(axis).id, label: value, value } satisfies VariantOptionData)).get(k)!
+  }
+  const prodDoc = (key: string, data: Record<string, unknown>) =>
+    products.get(key) ?? products.set(key, catalogDoc('products', { ...data, enableVariants: true, _status: PUBLISHED })).get(key)!
+  const addVariant = (
+    productId: string,
+    title: string,
+    axes: Record<string, string>,
+    tool: { name: string; door: string; args: Record<string, unknown>; theorem: string },
+    meta: Record<string, unknown>,
+    origin: string,
+  ) => {
+    const optionIds = Object.entries(axes).filter(([, v]) => v).map(([k, v]) => optDoc(k, v).id)
+    const address = uuid(canonicalText({ product: productId, title, axes }))
+    const mcpTool: McpClientTool = {
+      name: `${tool.name}_${handleOf(address)}`,
+      title,
+      description: `${tool.name}:${title}`,
+      kind: 'useCase',
+      productId,
+      theorem: tool.theorem,
+      inputSchema: { type: 'object', properties: { arguments: { type: 'object', default: tool.args } } },
+      annotations: { title: `${tool.door}:${title}`, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      call: { method: 'tools/call', params: { name: tool.door, arguments: tool.args } },
+      rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: tool.door, arguments: tool.args } },
+    }
+    variants.push(catalogDoc('variants', {
+      title,
+      product: productId,
+      options: optionIds,
+      _status: PUBLISHED,
+      address,
+      ogImage: openGraphMediaUrl(address, origin),
+      theorem: tool.theorem,
+      ...meta,
+      mcpTool,
+    }))
+  }
+  return { types, options, products, variants, typeDoc, prodDoc, addVariant }
+}
+
+/** Dual-pyramid (4+4 = 8 shards, 8x8 = 64-bit double torus) CI architecture and Cloudflare optimisations as Payload products and variants. */
+export const catalogCloudflareDoubleTorus = (opts: {
+  layer?: 'zone' | 'worker' | 'ci'
+  pyramid?: 'north' | 'south'
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const b = createSealedCatalogBuilder()
+
+  const shardAxes = ['pyramid', 'face', 'shard', 'octant'] as const
+  const shardProd = b.prodDoc('double-torus-64bit-shards', {
+    title: 'double-torus-64bit-shards',
+    slug: 'double-torus-64bit-shards',
+    theorem: 'textbook_double_torus',
+    variantTypes: shardAxes.map((a) => b.typeDoc(a).id),
+  })
+  const cfAxes = ['layer', 'category', 'target'] as const
+  const cfProd = b.prodDoc('cloudflare-edge-optimisation', {
+    title: 'cloudflare-edge-optimisation',
+    slug: 'cloudflare-edge-optimisation',
+    theorem: 'textbook_bill_covered',
+    variantTypes: cfAxes.map((a) => b.typeDoc(a).id),
+  })
+
+  const shards = opts.pyramid ? DOUBLE_TORUS_SHARDS.filter((s) => s.pyramid === opts.pyramid) : DOUBLE_TORUS_SHARDS
+  for (const s of shards) {
+    b.addVariant(
+      shardProd.id,
+      `double-torus-${s.octant}-shard-${s.shard}`,
+      { pyramid: s.pyramid, face: `f${s.face}`, shard: s.shard, octant: s.octant },
+      { name: `torus_${s.octant}`, door: 'verify', args: { theorem: s.theorem }, theorem: s.theorem },
+      { ...s },
+      origin,
+    )
+  }
+
+  const cfOpts = opts.layer ? CLOUDFLARE_OPTIMISATIONS.filter((c) => c.layer === opts.layer) : CLOUDFLARE_OPTIMISATIONS
+  for (const c of cfOpts) {
+    b.addVariant(
+      cfProd.id,
+      c.id,
+      { layer: c.layer, category: c.category, target: c.target },
+      { name: `cf_${c.layer}`, door: 'imagine', args: { catalog: { nist: { cloudflareOps: true } } }, theorem: c.theorem },
+      { ...c },
+      origin,
+    )
+  }
+
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'cloudflare-double-torus', merkleRoot, variants: b.variants.length }))
+  const northCount = DOUBLE_TORUS_SHARDS.filter((s) => s.pyramid === 'north').length
+  const southCount = DOUBLE_TORUS_SHARDS.filter((s) => s.pyramid === 'south').length
+  const totalBits = DOUBLE_TORUS_SHARDS.reduce((n, s) => n + s.bits, 0)
+
+  return {
+    phase: 'cloudflare-double-torus' as const,
+    geometry: {
+      pyramids: 2,
+      facesPerPyramid: 4,
+      shards: DOUBLE_TORUS_SHARDS.length,
+      bitsPerShard: 8,
+      totalBits,
+      theorem: 'textbook_double_torus' as const,
+      dualTorusParity: northCount === 4 && southCount === 4 && totalBits === 64,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(b.variants.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    ogImage: openGraphMediaUrl(receipt, origin),
+    holds: Boolean(northCount === 4 && southCount === 4 && totalBits === 64 && CLOUDFLARE_OPTIMISATIONS.length === 10 && b.variants.length >= 1),
+    theorems: ['textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_bill_covered', 'textbook_capacity_conserved'] as const,
+  }
+}
+
+/** Earth geodesy, space weather, and celestial astronomy audited through the 64-bit dual-pyramid double torus into Payload products, variants, and open scientific leads. */
+export const auditEarthAstronomyDoubleTorus = (opts: {
+  domain?: 'earth' | 'astronomy' | 'metrology'
+  pyramid?: 'north' | 'south'
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const b = createSealedCatalogBuilder()
+
+  const octAxes = ['pyramid', 'face', 'octant', 'raRange', 'lonRange'] as const
+  const earthProd = b.prodDoc('earth-double-torus-audit', {
+    title: 'earth-double-torus-audit',
+    slug: 'earth-double-torus-audit',
+    theorem: 'textbook_double_torus',
+    variantTypes: octAxes.map((a) => b.typeDoc(a).id),
+  })
+  const astroProd = b.prodDoc('astronomy-celestial-octants', {
+    title: 'astronomy-celestial-octants',
+    slug: 'astronomy-celestial-octants',
+    theorem: 'textbook_cuboctahedron_faces',
+    variantTypes: ['domain', 'authority', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const siProd = b.prodDoc('si-metrology-constants-bridge', {
+    title: 'si-metrology-constants-bridge',
+    slug: 'si-metrology-constants-bridge',
+    theorem: 'textbook_codata_g_ppb',
+    variantTypes: ['domain', 'authority', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+
+  const octants = opts.pyramid ? DOUBLE_TORUS_SHARDS.filter((s) => s.pyramid === opts.pyramid) : DOUBLE_TORUS_SHARDS
+  for (const o of octants) {
+    b.addVariant(
+      earthProd.id,
+      `octant-${o.octant}-${o.raRange}`,
+      { pyramid: o.pyramid, face: `f${o.face}`, octant: o.octant, raRange: o.raRange, lonRange: o.lonRange },
+      { name: `octant_${o.octant}`, door: 'fold', args: { reflection: uuid(`double-torus:${o.octant}:${o.raRange}`) }, theorem: o.theorem },
+      { ...o },
+      origin,
+    )
+  }
+
+  const regs = opts.domain ? EARTH_ASTRONOMY_REGISTRIES.filter((r) => r.domain === opts.domain) : EARTH_ASTRONOMY_REGISTRIES
+  for (const r of regs) {
+    const prodId = r.domain === 'metrology' ? siProd.id : astroProd.id
+    const args = r.door === 'verify' ? { theorem: r.theorem } : { attest: r.url }
+    b.addVariant(
+      prodId,
+      r.id,
+      { domain: r.domain, authority: r.authority, theorem: r.theorem },
+      { name: r.id.replace(/-/g, '_'), door: r.door, args, theorem: r.theorem },
+      { ...r, status: 'open-lead' as const },
+      origin,
+    )
+  }
+
+  const leads = regs.map((r) => ({
+    id: r.lead,
+    registryId: r.id,
+    domain: r.domain,
+    authority: r.authority,
+    url: r.url,
+    status: 'open' as const,
+    theorem: r.theorem,
+    gapNote: r.gapNote,
+    uuid: uuid(`earth-astro-lead:${r.lead}`),
+  }))
+
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'earth-astronomy-double-torus', merkleRoot, variants: b.variants.length, leads: leads.length }))
+  const totalBits = DOUBLE_TORUS_SHARDS.reduce((n, s) => n + s.bits, 0)
+
+  return {
+    phase: 'earth-astronomy-double-torus' as const,
+    geometry: {
+      pyramids: 2,
+      facesPerPyramid: 4,
+      octants: DOUBLE_TORUS_SHARDS.length,
+      bitsPerOctant: 8,
+      totalBits,
+      theorem: 'textbook_double_torus' as const,
+    },
+    counts: {
+      earth: EARTH_ASTRONOMY_REGISTRIES.filter((r) => r.domain === 'earth').length,
+      astronomy: EARTH_ASTRONOMY_REGISTRIES.filter((r) => r.domain === 'astronomy').length,
+      metrology: EARTH_ASTRONOMY_REGISTRIES.filter((r) => r.domain === 'metrology').length,
+      octants: octants.length,
+      openLeads: leads.length,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    leads,
+    billing: billQubits(b.variants.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    ogImage: openGraphMediaUrl(receipt, origin),
+    holds: Boolean(EARTH_ASTRONOMY_REGISTRIES.length === 10 && totalBits === 64 && b.products.size === 3 && leads.length >= 1),
+    theorems: ['textbook_double_torus', 'textbook_gravity_torus_sigma', 'textbook_toric_torus_code', 'textbook_codata_g_ppb', 'textbook_cuboctahedron_faces'] as const,
+  }
+}
+
+export type DiscoveryDomain =
+  | 'earth'
+  | 'astronomy'
+  | 'metrology'
+  | 'cloudflare-edge'
+  | 'antigravity-qpu'
+  | 'nist-standards'
+  | 'quantum-physics'
+  | 'science-engineering'
+
+type DiscoveryTransition = {
+  leadId: string
+  domain: DiscoveryDomain
+  discoveryId: string
+  exposedKnowledge: string
+  theorem: string
+  authority: string
+  door: string
+  spawns: readonly string[]
+}
+
+const DISCOVERY_TRANSITIONS: readonly DiscoveryTransition[] = [
+  { leadId: 'earth-iers-eop-torus-phase', domain: 'earth', discoveryId: 'iers-ut1-tai-eop', exposedKnowledge: 'ut1-tai-tdb-relativistic-offset', theorem: 'textbook_double_torus', authority: 'IERS', door: 'attest', spawns: ['astro-jpl-horizons-ephemeris', 'nist-beacon-time-chain'] },
+  { leadId: 'earth-noaa-geomagnetic-dipole', domain: 'earth', discoveryId: 'noaa-igrf14-dipole', exposedKnowledge: 'dipole-octupole-sh-parity', theorem: 'textbook_gravity_torus_sigma', authority: 'NOAA-NCEI', door: 'fold', spawns: ['earth-noaa-swpc-magnetosphere'] },
+  { leadId: 'earth-usgs-icgem-geoid', domain: 'earth', discoveryId: 'usgs-egm2008-geoid', exposedKnowledge: 'geoid-spherical-harmonics-octants', theorem: 'textbook_cuboctahedron_faces', authority: 'USGS/ICGEM', door: 'attest', spawns: ['metrology-si-earth-astro-bridge'] },
+  { leadId: 'earth-noaa-swpc-magnetosphere', domain: 'earth', discoveryId: 'swpc-kp-dst-torus', exposedKnowledge: 'ring-current-toric-flux', theorem: 'textbook_toric_torus_code', authority: 'NOAA-SWPC', door: 'attest', spawns: ['science-hidden-perspectives-audit'] },
+  { leadId: 'astro-jpl-horizons-ephemeris', domain: 'astronomy', discoveryId: 'jpl-de440-barycentric', exposedKnowledge: 'icrs-barycenter-ephemeris-frame', theorem: 'textbook_double_torus', authority: 'NASA-JPL', door: 'attest', spawns: ['astro-esa-gaia-icrs-octants'] },
+  { leadId: 'astro-esa-gaia-icrs-octants', domain: 'astronomy', discoveryId: 'gaia-dr3-8-octants', exposedKnowledge: 'celestial-dual-pyramid-64bit', theorem: 'textbook_cuboctahedron_faces', authority: 'ESA-Gaia', door: 'attest', spawns: ['astro-nasa-exoplanet-tap', 'astro-gwosc-newton-g-gap'] },
+  { leadId: 'astro-nasa-exoplanet-tap', domain: 'astronomy', discoveryId: 'nasa-pscomppars-tap', exposedKnowledge: 'habitable-zone-spectral-tap', theorem: 'textbook_physical_evidence', authority: 'NASA-Exoplanet', door: 'attest', spawns: ['astro-hubble-tension-cmb-ladder'] },
+  { leadId: 'astro-gwosc-newton-g-gap', domain: 'astronomy', discoveryId: 'gwosc-lvk-g-bound', exposedKnowledge: 'newton-g-22474ppb-vs-lvk-strain', theorem: 'textbook_codata_g_ppb', authority: 'GWOSC-LVK', door: 'verify', spawns: ['quantum-cryo-planck-bridge', 'metrology-si-earth-astro-bridge'] },
+  { leadId: 'astro-hubble-tension-cmb-ladder', domain: 'astronomy', discoveryId: 'h0-planck-vs-sh0es', exposedKnowledge: 'h0-cmb-ladder-open-tension', theorem: 'textbook_physical_evidence', authority: 'ESA-Planck/MAST', door: 'attest', spawns: ['astro-jwst-redshift-parity'] },
+  { leadId: 'astro-jwst-redshift-parity', domain: 'science-engineering', discoveryId: 'jwst-early-galaxy-sed', exposedKnowledge: 'high-z-balmer-break-lead', theorem: 'textbook_physical_evidence', authority: 'STScI-MAST/JWST', door: 'attest', spawns: ['science-all-perspectives-exposed'] },
+  { leadId: 'metrology-si-earth-astro-bridge', domain: 'metrology', discoveryId: 'bipm-si-2019-bridge', exposedKnowledge: 'h-k-e-na-exact-si-definition', theorem: 'textbook_physical_evidence', authority: 'BIPM/NIST-CODATA', door: 'verify', spawns: ['nist-beacon-time-chain'] },
+  { leadId: 'nist-beacon-time-chain', domain: 'nist-standards', discoveryId: 'nist-beacon-pulse-link', exposedKnowledge: 'utc-512bit-pulse-chain', theorem: 'textbook_sha256_fips_180_4', authority: 'NIST-Beacon', door: 'attest', spawns: ['nist-acvp-pqc-vectors'] },
+  { leadId: 'nist-acvp-pqc-vectors', domain: 'nist-standards', discoveryId: 'nist-fips-203-204-205', exposedKnowledge: 'cnsa2-ml-kem-dsa-slh-vectors', theorem: 'textbook_pqc_standards_three', authority: 'NIST-CSRC', door: 'verify', spawns: ['cloudflare-edge-seed'] },
+  { leadId: 'quantum-cryo-planck-bridge', domain: 'quantum-physics', discoveryId: 'cryo-kb-t-hf-ratio', exposedKnowledge: 'sycamore-5ghz-vs-300k-ratio', theorem: 'textbook_capacity_conserved', authority: 'CODATA-2022', door: 'verify', spawns: ['science-clay-duality-1000bit'] },
+  { leadId: 'science-clay-duality-1000bit', domain: 'quantum-physics', discoveryId: 'clay-1000bit-double-torus', exposedKnowledge: `${LEAN_REGISTER}-qubit-clay-factor-duality`, theorem: 'textbook_double_torus', authority: 'Clay/Lean', door: 'verify', spawns: ['science-hidden-perspectives-audit'] },
+  { leadId: 'cloudflare-edge-seed', domain: 'cloudflare-edge', discoveryId: 'cloudflare-10021-edge-hsts', exposedKnowledge: 'worker-lazy-302ms-to-110ms-strict', theorem: 'textbook_bill_covered', authority: 'Cloudflare', door: 'imagine', spawns: ['antigravity-mcp-app-seed'] },
+  { leadId: 'antigravity-mcp-app-seed', domain: 'antigravity-qpu', discoveryId: 'agy-sep1865-qpu-bridge', exposedKnowledge: 'sep1865-hostcontext-ping-handshake', theorem: 'textbook_ui_deterministic', authority: 'AGY/MCP-Apps', door: 'imagine', spawns: ['science-hidden-perspectives-audit'] },
+  { leadId: 'science-hidden-perspectives-audit', domain: 'science-engineering', discoveryId: 'unlock-hidden-perspectives', exposedKnowledge: 'six-producer-trinity-perspectives', theorem: 'textbook_cuboctahedron_faces', authority: 'ISO-4879', door: 'verify', spawns: ['science-all-perspectives-exposed'] },
+  { leadId: 'science-all-perspectives-exposed', domain: 'science-engineering', discoveryId: 'fixed-point-convergence', exposedKnowledge: 'all-6-hidden-perspectives-unlocked', theorem: 'textbook_double_torus', authority: 'uuidna/qpu', door: 'verify', spawns: [] },
+] as const
+
+const QPU_IMPROVEMENTS = [
+  { id: 'frontier-edge-dedup', domain: 'science-engineering', theorem: 'textbook_capacity_conserved', recycles: 'cyclic-back-edge' },
+  { id: 'dual-pyramid-8x-sharding', domain: 'quantum-physics', theorem: 'textbook_double_torus', recycles: 'serial-slh-latency' },
+  { id: 'worker-lazy-startup-10021', domain: 'cloudflare-edge', theorem: 'textbook_capacity_conserved', recycles: 'cold-start-cpu-overflow' },
+  { id: 'worker-pop-edge-cache', domain: 'cloudflare-edge', theorem: 'textbook_bill_covered', recycles: 'redundant-read-invocations' },
+  { id: 'mcp-app-sep1865-theme', domain: 'antigravity-qpu', theorem: 'textbook_ui_deterministic', recycles: 'broken-dark-widget-frames' },
+  { id: 'zero-cap-streaming', domain: 'antigravity-qpu', theorem: 'textbook_capacity_conserved', recycles: 'truncated-slice-entropy' },
+  { id: 'merkle-entropy-ledger', domain: 'metrology', theorem: 'textbook_physical_evidence', recycles: 'duplicate-lead-noise' },
+  { id: 'idempotent-chain-push', domain: 'cloudflare-edge', theorem: 'textbook_double_torus', recycles: 'ref-lock-ci-waste' },
+] as const
+
+const DISCOVERY_MAP = new Map(DISCOVERY_TRANSITIONS.map((t) => [t.leadId, t]))
+
+const inferLeadDomain = (leadId: string): DiscoveryDomain => {
+  if (leadId.startsWith('earth-')) return 'earth'
+  if (leadId.startsWith('astro-')) return 'astronomy'
+  if (leadId.startsWith('metrology-')) return 'metrology'
+  if (leadId.startsWith('nist-')) return 'nist-standards'
+  if (leadId.startsWith('agy-') || leadId.startsWith('qpu-agy-') || leadId.startsWith('sep1865') || leadId.includes('agy')) return 'antigravity-qpu'
+  if (leadId.startsWith('worker-') || leadId.startsWith('uuidna-') || leadId.startsWith('psg-') || leadId.startsWith('ci-') || leadId.startsWith('cloudflare-')) return 'cloudflare-edge'
+  if (leadId.startsWith('quantum-') || leadId.includes('double-torus') || leadId.includes('clay')) return 'quantum-physics'
+  return 'science-engineering'
+}
+
+/** Closed-loop autonomous discovery workflow: feeds leads to discoveries, recycles duplicate/cyclic entropy into QPU improvements, and converges across all domains. */
+export const followLeadsToConvergence = (opts: {
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const b = createSealedCatalogBuilder()
+
+  const domainProducts = new Map<DiscoveryDomain, string>()
+  const axes = ['domain', 'wave', 'theorem'] as const
+  const domainProductFor = (domain: DiscoveryDomain) => {
+    const existing = domainProducts.get(domain)
+    if (existing) return existing
+    const p = b.prodDoc(`discovery-domain:${domain}`, {
+      title: `discovery-${domain}`,
+      slug: `discovery-${domain}`,
+      domain,
+      theorem: 'textbook_double_torus',
+      variantTypes: axes.map((a) => b.typeDoc(a).id),
+    })
+    domainProducts.set(domain, p.id)
+    return p.id
+  }
+
+  let frontier: string[] = [
+    ...EARTH_ASTRONOMY_REGISTRIES.map((r) => r.lead),
+    ...ANTIGRAVITY_QPU_GAPS.map((g) => g.lead),
+    ...CLOUDFLARE_OPTIMISATIONS.map((c) => c.id),
+    'nist-beacon-time-chain',
+    'quantum-cryo-planck-bridge',
+    'science-hidden-perspectives-audit',
+  ]
+  const initialSeeds = frontier.length
+  let spawnedEdgeCount = 0
+  const visited = new Set<string>()
+  const discoveries: {
+    wave: number
+    leadId: string
+    discoveryId: string
+    domain: DiscoveryDomain
+    exposedKnowledge: string
+    theorem: string
+    authority: string
+    spawnedLeads: readonly string[]
+    uuid: string
+  }[] = []
+  const recycledEdges: {
+    wave: number
+    leadId: string
+    reason: 'duplicate-seed' | 'cyclic-back-edge' | 'frontier-coalesced'
+    recycledInto: string
+    qubitsReclaimed: number
+    uuid: string
+  }[] = []
+  const improvementHits = new Map<string, number>(QPU_IMPROVEMENTS.map((i) => [i.id, 0]))
+  const recycle = (
+    waveNum: number,
+    leadId: string,
+    reason: 'duplicate-seed' | 'cyclic-back-edge' | 'frontier-coalesced',
+  ) => {
+    const target = QPU_IMPROVEMENTS[recycledEdges.length % QPU_IMPROVEMENTS.length]!
+    improvementHits.set(target.id, (improvementHits.get(target.id) ?? 0) + 1)
+    recycledEdges.push({
+      wave: waveNum,
+      leadId,
+      reason,
+      recycledInto: target.id,
+      qubitsReclaimed: LEAN_REGISTER,
+      uuid: uuid(`entropy-recycle:${waveNum}:${reason}:${leadId}:${recycledEdges.length}`),
+    })
+  }
+  const waves: { wave: number; leadsConsumed: number; discoveriesProduced: number; recycledInWave: number; newLeadsSpawned: number }[] = []
+  const allSpawned = new Set<string>()
+
+  let wave = 0
+  while (frontier.length > 0) {
+    wave += 1
+    const current = frontier
+    const next: string[] = []
+    const recycledBefore = recycledEdges.length
+    let produced = 0
+    for (const leadId of current) {
+      if (visited.has(leadId)) {
+        recycle(wave, leadId, 'duplicate-seed')
+        continue
+      }
+      visited.add(leadId)
+      const known = DISCOVERY_MAP.get(leadId)
+      const domain = known ? known.domain : inferLeadDomain(leadId)
+      const discoveryId = known ? known.discoveryId : `disc:${leadId}`
+      const exposedKnowledge = known ? known.exposedKnowledge : `verified:${leadId}`
+      const theorem = known ? known.theorem : 'textbook_physical_evidence'
+      const authority = known ? known.authority : 'uuidna/qpu'
+      const door = known ? known.door : 'verify'
+      const spawns = known ? known.spawns : (domain === 'cloudflare-edge' ? ['cloudflare-edge-seed'] : domain === 'antigravity-qpu' ? ['antigravity-mcp-app-seed'] : ['science-hidden-perspectives-audit'])
+
+      const productId = domainProductFor(domain)
+      const args = door === 'verify' ? { theorem } : door === 'imagine' ? { catalog: { nist: { discoveryLoop: true } } } : { attest: leadId }
+      b.addVariant(
+        productId,
+        discoveryId,
+        { domain, wave: `w${wave}`, theorem },
+        { name: discoveryId.replace(/[^a-z0-9]+/gi, '_'), door, args, theorem },
+        { wave, leadId, exposedKnowledge, authority, spawns },
+        origin,
+      )
+
+      discoveries.push({
+        wave,
+        leadId,
+        discoveryId,
+        domain,
+        exposedKnowledge,
+        theorem,
+        authority,
+        spawnedLeads: spawns,
+        uuid: uuid(`discovery:${wave}:${leadId}:${discoveryId}`),
+      })
+      produced += 1
+
+      for (const s of spawns) {
+        allSpawned.add(s)
+        spawnedEdgeCount += 1
+        if (visited.has(s)) {
+          recycle(wave, s, 'cyclic-back-edge')
+        } else if (next.includes(s)) {
+          recycle(wave, s, 'frontier-coalesced')
+        } else {
+          next.push(s)
+        }
+      }
+    }
+    const nextFrontier: string[] = []
+    for (const s of next) {
+      if (visited.has(s)) {
+        recycle(wave, s, 'frontier-coalesced')
+      } else {
+        nextFrontier.push(s)
+      }
+    }
+    waves.push({
+      wave,
+      leadsConsumed: current.length,
+      discoveriesProduced: produced,
+      recycledInWave: recycledEdges.length - recycledBefore,
+      newLeadsSpawned: nextFrontier.length,
+    })
+    frontier = nextFrontier
+  }
+
+  const recycleProd = b.prodDoc('qpu-entropy-recycling', {
+    title: 'qpu-entropy-recycling',
+    slug: 'qpu-entropy-recycling',
+    theorem: 'textbook_capacity_conserved',
+    variantTypes: ['domain', 'wave', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const qpuImprovements = QPU_IMPROVEMENTS.map((imp) => {
+    const recycledHits = improvementHits.get(imp.id) ?? 0
+    b.addVariant(
+      recycleProd.id,
+      imp.id,
+      { domain: imp.domain, wave: 'recycle', theorem: imp.theorem },
+      { name: imp.id.replace(/[^a-z0-9]+/gi, '_'), door: 'verify', args: { theorem: imp.theorem }, theorem: imp.theorem },
+      { ...imp, recycledHits },
+      origin,
+    )
+    return {
+      ...imp,
+      recycledHits,
+      uuid: uuid(`qpu-improvement:${imp.id}:${recycledHits}`),
+    }
+  })
+
+  const totalEdgesProcessed = initialSeeds + spawnedEdgeCount
+  const unaccountedEntropy = totalEdgesProcessed - (discoveries.length + recycledEdges.length)
+  const qubitsReclaimed = recycledEdges.length * LEAN_REGISTER
+  const conserved = Boolean(unaccountedEntropy === 0 && recycledEdges.length >= 1 && discoveries.length >= 20)
+
+  const hidden = unlockHiddenPerspectives(true)
+  const domainsDiscovered = [...domainProducts.keys()]
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'discovery-loop', merkleRoot, waves: waves.length, discoveries: discoveries.length, recycled: recycledEdges.length, domains: domainsDiscovered.length }))
+  const converged = Boolean(frontier.length === 0 && waves.length >= 2 && waves.at(-1)?.newLeadsSpawned === 0)
+
+  return {
+    phase: 'discovery-loop' as const,
+    converged,
+    waves,
+    domainsDiscovered,
+    discoveries,
+    spawnedLeads: [...allSpawned],
+    entropyRecycling: {
+      initialSeeds,
+      spawnedEdgeCount,
+      totalEdgesProcessed,
+      consumedDiscoveries: discoveries.length,
+      recycledCount: recycledEdges.length,
+      unaccountedEntropy,
+      qubitsReclaimed,
+      conserved,
+      recycledEdges,
+    },
+    qpuImprovements,
+    hiddenPerspectives: {
+      unlocked: [...hidden.unlocked],
+      remaining: HIDDEN_PERSPECTIVES.length - hidden.unlocked.length,
+      holds: hidden.holds,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(b.variants.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    ogImage: openGraphMediaUrl(receipt, origin),
+    holds: Boolean(
+      converged &&
+      conserved &&
+      domainsDiscovered.length === 8 &&
+      hidden.unlocked.length === HIDDEN_PERSPECTIVES.length &&
+      discoveries.length >= 20 &&
+      waves.every((w) => w.discoveriesProduced >= 1),
+    ),
+    theorems: ['textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_physical_evidence', 'textbook_codata_g_ppb', 'textbook_capacity_conserved'] as const,
+  }
+}
+
 /** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
 export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
   const rate = market()
@@ -2220,8 +2829,17 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.discoveryLoop === true) {
+    return followLeadsToConvergence({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
+  }
+  if (asked.cloudflareOps === true || asked.doubleTorus === true) {
+    return catalogCloudflareDoubleTorus({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
+  }
+  if (asked.earthAstronomy === true) {
+    return auditEarthAstronomyDoubleTorus({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
+  }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
     const a = (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null ? asked.antigravityAudit : {}) as Record<string, unknown>
     return auditAntigravityQpuBridge({
