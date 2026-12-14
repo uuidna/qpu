@@ -23,7 +23,7 @@ import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
-import { catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary } from '../3/2/7/5/4/2/0/1/index.ts'
+import { FREE_AI_SERVICES, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, combineGoals, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -912,6 +912,19 @@ export const sdkFindGlobal = (
   const limit = limitRaw === null || limitRaw === undefined ? 100 : Number(limitRaw)
   const view = params?.get('view')
   if (slug === 'catalog') {
+    if (view === 'billing') {
+      return billQubits(params?.get('qubits') ? Number(params.get('qubits')) : LEAN_REGISTER, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'goals') {
+      return combineGoals({
+        family: params?.get('family') ?? undefined,
+        origin,
+        page,
+        limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
+        currency: params?.get('currency') ?? undefined,
+        commercial: params?.get('commercial') === 'true',
+      })
+    }
     if (view === 'og') {
       const peersParam = params?.get('peers')
       return openGraphMedia({
@@ -965,6 +978,16 @@ export const sdkFindGlobal = (
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
+    if (view === 'free-ai') {
+      const plan = routeTokenExpensive({
+        task: params?.get('task') ?? undefined,
+        estimatedTokens: params?.get('tokens') ? Number(params.get('tokens')) : 4096,
+        provider: params?.get('provider') ?? undefined,
+        origin,
+      })
+      const tools = modelTools(plan.provider.form, { product: params?.get('product') ?? undefined, page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit }, origin)
+      return { ...plan, servicesCount: FREE_AI_SERVICES.length, modelTools: tools }
+    }
     if (view === 'nist' || view === 'global') {
       const isGlobal = view === 'global' || params?.get('global') === 'true'
       const nist = catalogNist(nistParams(params, page, limitRaw, limit, {
@@ -972,7 +995,7 @@ export const sdkFindGlobal = (
         ...(isGlobal ? { global: true } : {}),
       }))
       const form = params?.get('form')
-      if (form) return modelTools(form, { product: isGlobal ? 'global' : 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params?.get('defer') === 'true', tools: nist.docs }, origin)
+      if (form) return modelTools(form, { product: isGlobal ? 'global' : 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params?.get('defer') === 'true', tools: 'docs' in nist ? nist.docs : undefined }, origin)
       return nist
     }
     if (view === 'seo') {
@@ -1016,6 +1039,22 @@ export const sdkUpdateGlobal = (
       ...(typeof body.animate === 'object' && body.animate !== null ? body.animate as Record<string, unknown> : { unverified: true }),
       namedExamples: EXAMPLES.map((e) => e.theorem),
     })
+  }
+  if (slug === 'catalog' && body.billing !== undefined) {
+    const b = (typeof body.billing === 'object' && body.billing !== null ? body.billing : {}) as { qubits?: unknown; currency?: unknown; commercial?: unknown }
+    return billQubits(typeof b.qubits === 'number' ? b.qubits : typeof body.billing === 'number' ? body.billing : LEAN_REGISTER, typeof b.currency === 'string' ? b.currency : 'EUR', b.commercial === true)
+  }
+  if (slug === 'catalog' && body.offload !== undefined) {
+    return routeTokenExpensive({
+      ...(typeof body.offload === 'object' && body.offload !== null ? body.offload as Record<string, unknown> : { estimatedTokens: 4096 }),
+      origin,
+    } as Parameters<typeof routeTokenExpensive>[0])
+  }
+  if (slug === 'catalog' && body.goals !== undefined) {
+    return combineGoals({
+      ...(typeof body.goals === 'object' && body.goals !== null ? body.goals as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof combineGoals>[0])
   }
   if (slug === 'catalog' && body.og !== undefined) {
     return openGraphMedia((typeof body.og === 'object' && body.og !== null
@@ -1071,7 +1110,7 @@ export const serveSdk = async (request: Request): Promise<Response> => {
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
-      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og') && url.searchParams.get('format') === 'svg') {
+      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals') && url.searchParams.get('format') === 'svg') {
         const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
         return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
       }

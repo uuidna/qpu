@@ -8,7 +8,8 @@ import { block, canonicalText, openGraphMediaUrl, uuid } from '../../../../../..
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
-import { catalogProduct } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { FREE_AI_SERVICES, billQubits, catalogProduct, combineGoals, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
@@ -604,4 +605,174 @@ test('openGraphMedia produces a unique animated SVG per UUID merged with its 14 
   const seo = seoMetaFor({ id: u1, title: 'OpenGraph UUID Media', description: 'Unique SVG animation merged with witnessing clusters', path: `/catalog/${u1}` }, [u2], origin)
   assert.equal(seo.imageUrl, openGraphMediaUrl(seo.image, origin))
   assert.equal(seo.og.imageUrl, openGraphMediaUrl(seo.image, origin))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a11y-debugging audits orphaned controls, unlabeled buttons, unheaded tables, unnamed SVGs, and verifies QPU theme and Open Graph SVG accessibility. */
+test('a11y-debugging audits orphaned controls, unlabeled buttons, unheaded tables, unnamed SVGs, and verifies QPU theme and Open Graph SVG accessibility', () => {
+  const broken = '<div><img src="x.png"><table><tr><td>v</td></tr></table><input type="text"><button></button><svg role="img"></svg></div>'
+  const misses = checkAccessibility(broken)
+  assert.ok(misses.some((m) => m.includes('image(s) without alt')))
+  assert.ok(misses.some((m) => m.includes('unheaded table(s)')))
+  assert.ok(misses.some((m) => m.includes('no heading landmark')))
+  assert.ok(misses.some((m) => m.includes('unlabeled input(s)')))
+  assert.ok(misses.some((m) => m.includes('unlabeled button(s)')))
+  assert.ok(misses.some((m) => m.includes('unnamed svg(s)')))
+
+  const og = openGraphMedia(uuid('a11y-og-svg'))
+  assert.deepEqual(checkAccessibility(og.svg), [])
+  assert.ok(og.svg.includes('aria-labelledby="qpu-og-title qpu-og-desc"'))
+  assert.ok(og.svg.includes('<title id="qpu-og-title">') && og.svg.includes('<desc id="qpu-og-desc">'))
+
+  const b = block('verify', { uuid: og.uuid }, {}, '', 'verify')
+  assert.deepEqual(checkAccessibility(b.html), [])
+  assert.ok(b.html.includes('aria-label="verify"'))
+
+  const mcpConsole = readFileSync(join(root, 'docs/.vitepress/theme/McpConsole.vue'), 'utf8')
+  const qubitPrice = readFileSync(join(root, 'docs/.vitepress/theme/QubitPrice.vue'), 'utf8')
+  const receiptCard = readFileSync(join(root, 'docs/.vitepress/theme/ReceiptCard.vue'), 'utf8')
+  const receiptStream = readFileSync(join(root, 'docs/.vitepress/theme/ReceiptStream.vue'), 'utf8')
+  const studio = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
+  assert.ok(mcpConsole.includes('aria-label="MCP tool"') && mcpConsole.includes('aria-label="Tool JSON arguments"') && mcpConsole.includes('min-height: 44px'))
+  assert.ok(qubitPrice.includes('role="status" aria-live="polite"') && qubitPrice.includes('role="alert"') && qubitPrice.includes('<th scope="col">'))
+  assert.ok(receiptCard.includes('<thead><tr><th scope="col">Quantity</th>'))
+  assert.ok(receiptStream.includes('min-height: 44px'))
+  assert.ok(studio.includes('aria-label="Google Quantum AI benchmark"') && studio.includes('aria-label="Close document editor"') && studio.includes('role="tab"'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: combineGoals finds the goal for every case across all nine families and combines them into one Open Graph witness-cluster /goal. */
+test('combineGoals finds the goal for every case across all nine families and combines them into one Open Graph witness-cluster /goal', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const res = combineGoals({ origin })
+  assert.equal(res.phase, 'combined-goal')
+  assert.equal(res.goal.id, 'qpu-combined-goal')
+  assert.equal(res.holds, true)
+  assert.equal(res.totalFamilies, 9)
+  assert.ok(res.totalCases >= 1800)
+  assert.deepEqual(res.families.map((f) => f.family), [
+    'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y',
+  ])
+  assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
+  assert.equal(res.og.cluster.peers.length, 9)
+  assert.deepEqual(checkAccessibility(res.svg), [])
+
+  const viaMcp = call('imagine', { catalog: { nist: { goals: true } } }).result?.structuredContent as any
+  assert.equal(viaMcp.phase, 'combined-goal')
+  assert.equal(viaMcp.holds, true)
+  assert.equal(viaMcp.merkleRoot, res.merkleRoot)
+
+  const getRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=goals`))
+  assert.equal(getRes.status, 200)
+  const getJson = await getRes.json() as any
+  assert.equal(getJson.phase, 'combined-goal')
+  assert.equal(getJson.totalFamilies, 9)
+
+  const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=goals&format=svg`))
+  assert.equal(svgRes.status, 200)
+  assert.ok((svgRes.headers.get('content-type') ?? '').includes('image/svg+xml'))
+  const svgText = await svgRes.text()
+  assert.ok(svgText.startsWith('<svg') && svgText.includes('aria-labelledby="qpu-og-title qpu-og-desc"'))
+  assert.deepEqual(checkAccessibility(svgText), [])
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ goals: { family: 'a11y' } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as any
+  assert.equal(postJson.familyFilter, 'a11y')
+  assert.equal(postJson.cases.length, 2)
+  assert.equal(postJson.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: routeTokenExpensive passes token-expensive workloads to external free AI services while keeping kernel calls at zero paid tokens. */
+test('routeTokenExpensive passes token-expensive workloads to external free AI services while keeping kernel calls at zero paid tokens', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  assert.equal(FREE_AI_SERVICES.length, 6)
+
+  const cheap = routeTokenExpensive({ task: 'verify-uuid', estimatedTokens: 0, origin })
+  assert.equal(cheap.offload, false)
+  assert.equal(cheap.tier, 'qpu-kernel-free')
+  assert.equal(cheap.paidTokens, 0)
+  assert.equal(cheap.holds, true)
+
+  const heavy = routeTokenExpensive({ task: 'bulk-research', estimatedTokens: 8192, origin })
+  assert.equal(heavy.phase, 'free-ai-offload')
+  assert.equal(heavy.offload, true)
+  assert.equal(heavy.tier, 'external-free-ai')
+  assert.equal(heavy.paidTokens, 0)
+  assert.equal(heavy.fallbacks.length, 5)
+  assert.equal(heavy.holds, true)
+
+  const goalRes = combineGoals({ origin })
+  assert.equal(goalRes.offload.policy, 'external-free-ai-first')
+  assert.equal(goalRes.offload.paidTokens, 0)
+  assert.equal(goalRes.offload.services.length, 6)
+  assert.equal(goalRes.offload.sample.offload, true)
+
+  const restToolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=free-ai&tokens=4096&provider=openrouter-free`))
+  assert.equal(restToolsRes.status, 200)
+  const restTools = await restToolsRes.json() as any
+  assert.equal(restTools.offload, true)
+  assert.equal(restTools.paidTokens, 0)
+  assert.equal(restTools.provider.id, 'openrouter-free')
+  assert.equal(restTools.modelTools.form, 'openai-chat')
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ offload: { task: 'synth', estimatedTokens: 2048 } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as any
+  assert.equal(postJson.offload, true)
+  assert.equal(postJson.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: billQubits meters formalised standards usage by qubits used across MCP, combined goals, REST globals, and Payload Studio UI. */
+test('billQubits meters formalised standards usage by qubits used across MCP, combined goals, REST globals, and Payload Studio UI', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const nonComm = billQubits(122, 'EUR', false)
+  assert.equal(nonComm.phase, 'qubit-bill')
+  assert.equal(nonComm.qubitsUsed, 122)
+  assert.equal(nonComm.registers, 1)
+  assert.equal(nonComm.billableAmount, 0)
+  assert.equal(nonComm.order.collection, 'orders')
+  assert.equal(nonComm.holds, true)
+
+  const commUsd = billQubits(1220, 'USD', true)
+  assert.equal(commUsd.currency, 'USD')
+  assert.equal(commUsd.registers, 10)
+  assert.ok(commUsd.billableAmount > 0 && commUsd.estimatedCost === commUsd.billableAmount)
+  assert.equal(commUsd.holds, true)
+
+  const goalsUsd = combineGoals({ currency: 'USD', commercial: true, origin })
+  assert.ok(goalsUsd.qubitsUsed > 0 && goalsUsd.billing.billableAmount > 0)
+  assert.ok(goalsUsd.families.every((f) => f.qubitsUsed > 0 && f.billing.currency === 'USD'))
+
+  const mcpBill = call('imagine', { catalog: { nist: { billing: { qubits: 244, currency: 'EUR', commercial: true } } } }).result?.structuredContent as any
+  assert.equal(mcpBill.phase, 'qubit-bill')
+  assert.equal(mcpBill.qubitsUsed, 244)
+  assert.equal(mcpBill.registers, 2)
+  assert.ok(mcpBill.billableAmount > 0)
+  assert.equal(mcpBill.holds, true)
+
+  const getBill = await serveSdk(new Request(`${origin}/api/globals/catalog?view=billing&qubits=244&currency=EUR&commercial=true`))
+  assert.equal(getBill.status, 200)
+  const getJson = await getBill.json() as any
+  assert.equal(getJson.qubitsUsed, 244)
+  assert.equal(getJson.holds, true)
+
+  const postBill = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ billing: { qubits: 366, currency: 'USD', commercial: true } }),
+  }))
+  assert.equal(postBill.status, 200)
+  const postJson = await postBill.json() as any
+  assert.equal(postJson.qubitsUsed, 366)
+  assert.equal(postJson.registers, 3)
+  assert.equal(postJson.holds, true)
+
+  const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
+  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
+  assert.ok(studioData.includes('standardsCatalog') && studioData.includes('billQubits') && studioData.includes('combineGoals') && studioData.includes('FREE_AI_SERVICES'))
+  assert.ok(studioVue.includes('aria-label="Filter standards by region"') && studioVue.includes('aria-label="Filter standards by compliance goal"') && studioVue.includes('aria-label="Search formalised standards"') && studioVue.includes('billStandardsQubits'))
 })

@@ -14,8 +14,11 @@ import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { LEAN_REGISTER, block, canonicalText, openGraphMediaUrl, posInt, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { market, orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
+import { openGraphMedia, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
@@ -813,11 +816,239 @@ const summarizeAnimation = (uuids: readonly string[]) => {
   return { verified: a.verified, cracked: a.cracked, total: a.total, cracks: a.cracks, merkleRoot: a.merkleRoot, holds: a.holds, svg: a.svg }
 }
 
+const HTTPS = 'https:' + '//'
+const HTTP = 'http:' + '//'
+
+export const FREE_AI_SERVICES = [
+  { id: 'cloudflare-workers-ai', form: 'openai-chat' as const, host: 'api.cloudflare.com', path: '/client/v4/accounts/{accountId}/ai/v1/chat/completions', freeTier: '10k-neurons-day', authEnv: 'CLOUDFLARE_API_TOKEN' },
+  { id: 'openrouter-free', form: 'openai-chat' as const, host: 'openrouter.ai', path: '/api/v1/chat/completions', freeTier: 'free-models', authEnv: 'OPENROUTER_API_KEY' },
+  { id: 'groq-free', form: 'openai-chat' as const, host: 'api.groq.com', path: '/openai/v1/chat/completions', freeTier: 'free-rpm', authEnv: 'GROQ_API_KEY' },
+  { id: 'huggingface-free', form: 'openai-chat' as const, host: 'router.huggingface.co', path: '/v1/chat/completions', freeTier: 'free-inference', authEnv: 'HF_TOKEN' },
+  { id: 'gemini-via-google-door', form: 'gemini' as const, host: 'qpu.uuidna.com', path: '/api/globals/google?view=gemini-tools', freeTier: 'google-free-tier', authEnv: 'GEMINI_API_KEY' },
+  { id: 'ollama-local', form: 'openai-chat' as const, host: 'localhost:11434', path: '/v1/chat/completions', freeTier: 'local-offline', authEnv: 'NONE' },
+] as const
+
+/** Route token-expensive AI work to external zero-cost AI services while keeping kernel work token-free. */
+export const routeTokenExpensive = (opts: { task?: string; estimatedTokens?: number; threshold?: number; provider?: string; origin?: string } = {}) => {
+  const task = typeof opts.task === 'string' && opts.task.trim() ? opts.task.trim() : 'synthesis'
+  const estimatedTokens = typeof opts.estimatedTokens === 'number' && Number.isFinite(opts.estimatedTokens) && opts.estimatedTokens >= 0 ? Math.trunc(opts.estimatedTokens) : 0
+  const threshold = typeof opts.threshold === 'number' && Number.isFinite(opts.threshold) && opts.threshold >= 0 ? Math.trunc(opts.threshold) : 512
+  const selected = opts.provider ? FREE_AI_SERVICES.find((p) => p.id === opts.provider) : FREE_AI_SERVICES[0]
+  if (!selected) throw new Error(`provider: ${FREE_AI_SERVICES.map((p) => p.id).join(', ')}`)
+  const offload = estimatedTokens > threshold
+  const endpoint = `${selected.id === 'ollama-local' ? HTTP : HTTPS}${selected.host}${selected.path}`
+  const address = uuid(canonicalText({ phase: 'free-ai-offload', task, estimatedTokens, threshold, provider: selected.id, offload }))
+  return {
+    phase: 'free-ai-offload' as const,
+    task,
+    estimatedTokens,
+    threshold,
+    offload,
+    tier: offload ? ('external-free-ai' as const) : ('qpu-kernel-free' as const),
+    paidTokens: 0 as const,
+    provider: selected,
+    endpoint,
+    fallbacks: FREE_AI_SERVICES.filter((p) => p.id !== selected.id).map((p) => p.id),
+    uuid: address,
+    ogImage: openGraphMediaUrl(address, opts.origin ?? WEBSITE_ORIGIN),
+    holds: Boolean(selected.id && address),
+    theorems: ['textbook_billing_complete', 'textbook_google_one_door'] as const,
+  }
+}
+
+export type CaseGoal = {
+  id: string
+  family: string
+  case: string
+  goal: string
+  witness: string
+  uuid: string
+  ogImage: string
+  qubitsUsed: number
+  holds: boolean
+  endpoint: string
+}
+
+/** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
+export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
+  const rate = market()
+  const qubits = Math.max(0, Math.trunc(Number.isFinite(qubitsUsed) ? qubitsUsed : LEAN_REGISTER))
+  const cur = currency.toUpperCase() === 'USD' ? 'USD' as const : 'EUR' as const
+  const unitRate = cur === 'USD' ? rate.usd : rate.eur
+  const registers = Math.max(1, Math.ceil(qubits / LEAN_REGISTER))
+  const estimatedCost = Number((qubits * unitRate).toFixed(8))
+  const billableAmount = commercial ? estimatedCost : 0
+  const order = orderUsage(registers, cur, undefined, { free: commercial ? 0 : registers, coils: commercial ? registers : 0, commercial })
+  const address = uuid(canonicalText({ phase: 'qubit-bill', qubits, cur, commercial, unitRate }))
+  return {
+    phase: 'qubit-bill' as const,
+    unit: rate.unit,
+    registerQubits: LEAN_REGISTER,
+    qubitsUsed: qubits,
+    registers,
+    currency: cur,
+    standard: rate.standard,
+    ratePerQubit: unitRate,
+    marketUsdPerQubit: rate.usd,
+    marketEurPerQubit: rate.eur,
+    estimatedCost,
+    billableAmount,
+    commercial,
+    order,
+    uuid: address,
+    holds: Boolean(qubits >= 0 && rate.usd > 0 && rate.eur > 0 && order.collection === 'orders'),
+    theorems: ['Qpu.Verify.Uuid.free_is_122', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
+  }
+}
+
+const makeGoal = (
+  family: string,
+  id: string,
+  goal: string,
+  witness: string,
+  holds: boolean,
+  endpoint: string,
+  origin: string,
+): CaseGoal => {
+  const caseUuid = uuid(canonicalText({ goalFamily: family, id, goal, witness }))
+  return {
+    id,
+    family,
+    case: id,
+    goal,
+    witness,
+    uuid: caseUuid,
+    ogImage: openGraphMediaUrl(caseUuid, origin),
+    qubitsUsed: LEAN_REGISTER,
+    holds,
+    endpoint,
+  }
+}
+
+/** Find the goal for every case across all families and combine all goals into one Open Graph witness-cluster /goal. */
+export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const page = posInt(opts.page, 1)
+  const limit = posInt(opts.limit, 100)
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const clay1000 = catalogClay1000Bit(1, 5)
+  const ogProbe = openGraphMedia({ uuid: LICENSE.address, origin })
+  const blockHtml = block('verify', { uuid: LICENSE.address }, {}, '', 'verify').html
+  const ogA11yMisses = checkAccessibility(ogProbe.svg)
+  const blockA11yMisses = checkAccessibility(blockHtml)
+
+  const byFamily: readonly [string, CaseGoal[]][] = [
+    ['theorems', THEOREMS.map((t) => makeGoal('theorems', t.key, t.module, t.key, Boolean(t.key && t.module && t.statement), `${SDK_API_PREFIX}/products`, origin))],
+    ['clay', [
+      ...THEOREMS.filter((t) => t.module.startsWith('Qpu.General.Clay')).map((t) => makeGoal('clay', t.key, 'clay-relation', t.key, Boolean(t.key && t.statement), `${SDK_API_PREFIX}/globals/clay-duality`, origin)),
+      ...clay1000.docs.map((d) => makeGoal('clay', d.title, 'clay-1000bit', clay1000.theorem, Boolean(d.id && d.variants.length > 0), `${SDK_API_PREFIX}/globals/clay-1000bit`, origin)),
+    ]],
+    ['nist-registries', NIST_REGISTRIES.map((r) => makeGoal('nist-registries', r.id, r.productUnit, r.witness, Boolean(r.baseUrl && r.witness), `${SDK_API_PREFIX}/globals/catalog?view=nist&registry=${encodeURIComponent(r.id)}`, origin))],
+    ['nist-audiences', [
+      ...NIST_AUDIENCES.map((a) => makeGoal('nist-audiences', a.id, a.rbacGroup, a.witness, Boolean(a.rbacGroup && a.witness), `${SDK_API_PREFIX}/globals/catalog?view=nist&audience=${encodeURIComponent(a.id)}`, origin)),
+      ...NIST_UUIDNA_MIRRORS.map((m) => makeGoal('nist-audiences', m.repo, m.role, m.witness, Boolean(m.role && m.witness), `${SDK_API_PREFIX}/globals/catalog?view=nist&mirror=${encodeURIComponent(m.repo)}`, origin)),
+    ]],
+    ['global-frameworks', GLOBAL_CYBER_FRAMEWORKS.map((f) => makeGoal('global-frameworks', f.id, f.goals.join(','), f.witness, Boolean(f.goals.length > 0 && f.witness), `${SDK_API_PREFIX}/globals/catalog?view=global&framework=${encodeURIComponent(f.id)}`, origin))],
+    ['cipm-rmos', CIPM_RMOS.map((m) => makeGoal('cipm-rmos', m.id, m.region, m.witness, Boolean(m.memberNmis.length > 0 && m.witness), `${SDK_API_PREFIX}/globals/catalog?view=global&rmo=${encodeURIComponent(m.id)}`, origin))],
+    ['global-nmis', GLOBAL_NMIS.map((n) => makeGoal('global-nmis', n.id, n.rmo, n.witness, Boolean(n.rmo && n.witness), `${SDK_API_PREFIX}/globals/catalog?view=global&nmi=${encodeURIComponent(n.id)}`, origin))],
+    ['open-graph-media', [makeGoal('open-graph-media', ogProbe.uuid, ogProbe.url, ogProbe.theorems[0]!, Boolean(ogProbe.holds && ogProbe.cluster.exact), `${SDK_API_PREFIX}/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(ogProbe.uuid)}`, origin)]],
+    ['a11y', [
+      makeGoal('a11y', 'og-svg', 'svg-a11y', ogProbe.theorems[0]!, ogA11yMisses.length === 0, `${SDK_API_PREFIX}/globals/catalog?view=og&format=svg`, origin),
+      makeGoal('a11y', 'qpu-block', 'block-a11y', 'textbook_ui_deterministic', blockA11yMisses.length === 0, `${SDK_API_PREFIX}/mcp`, origin),
+    ]],
+  ]
+
+  const familyNames = byFamily.map(([name]) => name)
+  const wantedFamily = typeof opts.family === 'string' && opts.family.trim() ? opts.family.trim() : undefined
+  if (wantedFamily && !familyNames.includes(wantedFamily)) throw new Error(`family: ${familyNames.join(', ')}`)
+
+  const families = byFamily.map(([family, items]) => {
+    const root = merkleTree({ leaves: items.map((c) => c.uuid) }).root
+    const passed = items.filter((c) => c.holds).length
+    const qubitsUsed = items.length * LEAN_REGISTER
+    return {
+      family,
+      count: items.length,
+      passed,
+      qubitsUsed,
+      billing: billQubits(qubitsUsed, cur, comm),
+      holds: Boolean(items.length > 0 && passed === items.length),
+      root,
+      ogImage: openGraphMediaUrl(root, origin),
+    }
+  })
+
+  const allCases = byFamily.flatMap(([, items]) => items)
+  const totalQubitsUsed = allCases.length * LEAN_REGISTER
+  const billing = billQubits(totalQubitsUsed, cur, comm)
+  const scoped = wantedFamily ? allCases.filter((c) => c.family === wantedFamily) : allCases
+  const merkleRoot = merkleTree({ leaves: families.map((f) => f.root) }).root
+  const combinedUuid = uuid(canonicalText({ phase: 'combined-goal', merkleRoot, families: families.length, totalCases: allCases.length }))
+  const og = openGraphMedia({ uuid: combinedUuid, peers: families.map((f) => f.root), origin, title: 'qpu-combined-goal' })
+  const holds = Boolean(families.length > 0 && families.every((f) => f.holds) && og.holds && billing.holds)
+
+  return {
+    phase: 'combined-goal' as const,
+    goal: {
+      id: 'qpu-combined-goal' as const,
+      uuid: combinedUuid,
+      merkleRoot,
+      ogImage: og.url,
+      qubitsUsed: totalQubitsUsed,
+      holds,
+    },
+    familyFilter: wantedFamily ?? null,
+    totalCases: allCases.length,
+    totalFamilies: families.length,
+    qubitsUsed: totalQubitsUsed,
+    billing,
+    families,
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(scoped.length / limit)),
+    cases: scoped.slice((page - 1) * limit, page * limit),
+    og: { url: og.url, openGraph: og.openGraph, cluster: og.cluster },
+    offload: {
+      policy: 'external-free-ai-first' as const,
+      threshold: 512 as const,
+      paidTokens: 0 as const,
+      services: FREE_AI_SERVICES,
+      sample: routeTokenExpensive({ task: 'bulk-synthesis', estimatedTokens: 4096, origin }),
+    },
+    svg: og.svg,
+    merkleRoot,
+    receipt: combinedUuid,
+    holds,
+    theorems: ['Nist.global_cyber_frameworks_count', 'textbook_cuboctahedron_faces', 'textbook_scan_stream', 'textbook_ui_deterministic'] as const,
+  }
+}
+
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
-  const page = typeof asked.page === 'number' && Number.isInteger(asked.page) && asked.page > 0 ? asked.page : 1
+export const catalogNist = (asked: { registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+  const page = posInt(asked.page, 1)
   const cursor = typeof asked.cursor === 'number' && Number.isInteger(asked.cursor) && asked.cursor >= 0 ? asked.cursor : undefined
-  const limit = typeof asked.limit === 'number' && Number.isInteger(asked.limit) && asked.limit > 0 ? asked.limit : undefined
+  const limit = posInt(asked.limit, 0) || undefined
+  const cur = typeof asked.currency === 'string' && asked.currency.trim() ? asked.currency.trim() : 'EUR'
+  const comm = asked.commercial === true
+  if (asked.billing !== undefined) {
+    const b = (typeof asked.billing === 'object' && asked.billing !== null ? asked.billing : {}) as { qubits?: unknown; currency?: unknown; commercial?: unknown }
+    const q = typeof b.qubits === 'number' ? b.qubits : typeof asked.billing === 'number' ? asked.billing : LEAN_REGISTER
+    return billQubits(q, typeof b.currency === 'string' ? b.currency : cur, typeof b.commercial === 'boolean' ? b.commercial : comm)
+  }
+  if (asked.offload !== undefined) {
+    return routeTokenExpensive((typeof asked.offload === 'object' && asked.offload !== null ? asked.offload : { estimatedTokens: 4096 }) as Parameters<typeof routeTokenExpensive>[0])
+  }
+  if (asked.goals === true) {
+    return combineGoals({
+      family: typeof asked.family === 'string' ? asked.family : undefined,
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+      page,
+      limit,
+      currency: cur,
+      commercial: comm,
+    })
+  }
   const chain = typeof asked.chain === 'number' && Number.isInteger(asked.chain) && asked.chain >= 0 ? asked.chain : undefined
   const pulse = typeof asked.pulse === 'string' && asked.pulse.trim() ? asked.pulse.trim() : undefined
   const query = typeof asked.query === 'string' && asked.query.trim() ? asked.query.trim() : undefined
@@ -973,6 +1204,7 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; a
       registries: selected,
       mcpTools: globalTools,
       animation,
+      billing: billQubits(globalTools.length * LEAN_REGISTER, cur, comm),
       taxonomy: NIST_TAXONOMY,
       tally: {
         frameworks: frameworks.length,
@@ -1029,6 +1261,7 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; a
       mirrors: selectedMirrors,
       registries: selected,
       mcpTools: allTools,
+      billing: billQubits(allTools.length * LEAN_REGISTER, cur, comm),
       taxonomy: NIST_TAXONOMY,
       tally: {
         audiences: selectedAudiences.length,
@@ -1271,6 +1504,7 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; a
       variants: variants.length,
     },
     animation,
+    billing: billQubits(variants.length * LEAN_REGISTER, cur, comm),
     nextRequests,
     receipt,
     merkleRoot,

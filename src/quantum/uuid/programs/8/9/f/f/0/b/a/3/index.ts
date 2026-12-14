@@ -6,7 +6,7 @@
 // textbook_phase_bits), folded with the device's own crypto nonce into a seed the seal tool takes (entropy). Used in the Open Graph
 // image of every block (an animated SVG: a scraper shows one frame, a stream reads the link) and in the shadcn items (the CSS of the stream).
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SCAN, KEY, ANGLES, coilColour, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -209,7 +209,11 @@ const renderClusterSvg = (
   })
   const sweep = `<rect x="24" y="456" width="30" height="148" fill="#ffffff" opacity="0.28"><animate attributeName="x" from="24" to="1144" dur="${dur}" repeatCount="indefinite"/></rect>`
   const metaJson = xmlEscape(JSON.stringify({ '@context': SCHEMA_ORG, '@type': 'ImageObject', encodingFormat: 'image/svg+xml', identifier: subject, contentUrl: openGraphMediaUrl(subject, origin), license: LICENSE.deed }))
-  return `<svg xmlns="${SVG_NS}" viewBox="0 0 1200 630" width="1200" height="630" role="img" data-uuid="${subject}" data-period-ms="${SCAN.periodMs}" data-frames="${SCAN.frames}" data-witnesses="${witnesses.length}" data-clusters="${1 + cluster.peers.length}" data-dimensions="4" data-cracks="${allCracks.length}"><title>QPU ${subject}</title><metadata>${metaJson}</metadata><style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect width="1200" height="630" fill="#0b0d12"/>${sigmaChords}${witnessNodes}${hubWheel}${hubRing}<circle cx="${pcx}" cy="${pcy}" r="168" stroke="#334155" stroke-width="1" stroke-dasharray="4 6" fill="none"/>${peerCenter}${peerLayer}${bars.join('')}${sweep}</svg>`
+  const ogTitleId = 'qpu-og-title'
+  const ogDescId = 'qpu-og-desc'
+  const labelledBy = `aria-labelledby="${ogTitleId} ${ogDescId}"`
+  const rootAttrs = [`xmlns="${SVG_NS}"`, `viewBox="0 0 1200 630"`, `width="1200"`, `height="630"`, `role="img"`, labelledBy, `data-uuid="${subject}"`, `data-period-ms="${SCAN.periodMs}"`, `data-frames="${SCAN.frames}"`, `data-witnesses="${witnesses.length}"`, `data-clusters="${1 + cluster.peers.length}"`, `data-dimensions="4"`, `data-cracks="${allCracks.length}"`].join(' ')
+  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect width="1200" height="630" fill="#0b0d12"/>${sigmaChords}${witnessNodes}${hubWheel}${hubRing}<circle cx="${pcx}" cy="${pcy}" r="168" stroke="#334155" stroke-width="1" stroke-dasharray="4 6" fill="none"/>${peerCenter}${peerLayer}${bars.join('')}${sweep}</svg>`
 }
 
 /** Decode unverified theorem or catalog UUIDs into 36-frame harmonic animation streams merged with cuboctahedron witnessing clusters. */
@@ -307,8 +311,8 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
     }
   })
 
-  const page = typeof opts.page === 'number' && Number.isInteger(opts.page) && opts.page > 0 ? opts.page : 1
-  const limit = typeof opts.limit === 'number' && Number.isInteger(opts.limit) && opts.limit > 0 ? opts.limit : 16
+  const page = posInt(opts.page, 1)
+  const limit = posInt(opts.limit, 16)
   const slice = decoded.slice((page - 1) * limit, page * limit)
   const validSliceUuids = slice.filter((r) => r.sealValid).map((r) => r.uuid)
   const rays = validSliceUuids.length >= 2

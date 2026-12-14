@@ -31,14 +31,14 @@ const usd = (base: string) => `$${(Number(base) / 1e6).toFixed(6)}`
 
 <template>
   <div class="qubit-price">
-    <p v-if="state === 'loading'" class="hint">Pricing {{ props.tool ?? 'clay' }} from the live quantum market…</p>
-    <p v-else-if="state === 'free'" class="hint">Monetisation is off on this deployment — every tool call is free.</p>
-    <p v-else-if="state === 'error'" class="err">Could not read a live price. {{ message }}</p>
+    <p v-if="state === 'loading'" class="hint" role="status" aria-live="polite">Pricing {{ props.tool ?? 'clay' }} from the live quantum market…</p>
+    <p v-else-if="state === 'free'" class="hint" role="status" aria-live="polite">Monetisation is off on this deployment — every tool call is free.</p>
+    <p v-else-if="state === 'error'" class="err" role="alert">Could not read a live price. {{ message }}</p>
     <template v-else-if="challenge">
       <div class="price">{{ usd(challenge.maxAmountRequired) }}<span class="per">/ call</span></div>
       <div class="detail">{{ challenge.extra?.qubits }} qubits × ${{ Number(challenge.extra?.marketFloorPerQubitUsd).toExponential(3) }}/qubit (fused market floor), below the ${{ Number(challenge.extra?.cheapestRealCallUsd).toFixed(4) }} cheapest real quantum call — paid in {{ challenge.network }} USDC.</div>
       <table v-if="challenge.extra?.market">
-        <thead><tr><th>Provider</th><th>Device</th><th>Qubits</th><th>$/shot</th></tr></thead>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Device</th><th scope="col">Qubits</th><th scope="col">$/shot</th></tr></thead>
         <tbody>
           <tr v-for="d in challenge.extra.market" :key="d.device"><td>{{ d.provider }}</td><td>{{ d.device }}</td><td>{{ d.qubits }}</td><td>${{ d.perShotUsd }}</td></tr>
         </tbody>

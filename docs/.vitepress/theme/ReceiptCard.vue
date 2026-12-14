@@ -50,7 +50,8 @@ onMounted(async () => {
         </li>
       </ul>
       <table v-if="built && data.measurement?.length" class="measurements">
-        <tr v-for="m in data.measurement" :key="m.quantity"><td>{{ m.quantity }}</td><td>{{ m.value }} {{ m.unit }}</td><td>± {{ m.uncertainty }}</td></tr>
+        <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th><th scope="col">Uncertainty</th></tr></thead>
+        <tbody><tr v-for="m in data.measurement" :key="m.quantity"><td>{{ m.quantity }}</td><td>{{ m.value }} {{ m.unit }}</td><td>± {{ m.uncertainty }}</td></tr></tbody>
       </table>
       <p v-if="built && data.process" class="process">{{ data.process }}</p>
     </template>

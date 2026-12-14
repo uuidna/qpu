@@ -45,24 +45,25 @@ const run = async () => {
 <template>
   <div class="mcp-console">
     <div class="row">
-      <select v-model="selected" :disabled="busy || !tools.length">
+      <select v-model="selected" aria-label="MCP tool" :disabled="busy || !tools.length">
         <option v-for="t in tools" :key="t.name" :value="t.name">{{ t.name }}</option>
       </select>
-      <input v-model="args" spellcheck="false" placeholder='{"selftest": true}' />
-      <button :disabled="busy || !selected" @click="run">{{ busy ? 'Running…' : 'Call' }}</button>
+      <input v-model="args" aria-label="Tool JSON arguments" spellcheck="false" placeholder='{"selftest": true}' />
+      <button type="button" :disabled="busy || !selected" @click="run">{{ busy ? 'Running…' : 'Call' }}</button>
     </div>
-    <p v-if="!tools.length && !error" class="hint">Loading the live tool catalogue from {{ endpoint }}…</p>
-    <p v-if="error" class="err">{{ error }}</p>
-    <pre v-if="result"><code>{{ result }}</code></pre>
+    <p v-if="!tools.length && !error" class="hint" role="status" aria-live="polite">Loading the live tool catalogue from {{ endpoint }}…</p>
+    <p v-if="error" class="err" role="alert">{{ error }}</p>
+    <pre v-if="result" aria-live="polite"><code>{{ result }}</code></pre>
   </div>
 </template>
 
 <style scoped>
 .mcp-console { border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 12px; margin: 16px 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row select, .row input { padding: 6px 8px; border: 1px solid var(--vp-c-divider); border-radius: 6px; background: var(--vp-c-bg); color: var(--vp-c-text-1); }
+.row select, .row input { min-height: 44px; padding: 6px 10px; border: 1px solid var(--vp-c-divider); border-radius: 6px; background: var(--vp-c-bg); color: var(--vp-c-text-1); }
 .row input { flex: 1; min-width: 160px; font-family: var(--vp-font-family-mono); }
-.row button { padding: 6px 14px; border-radius: 6px; border: 0; background: var(--vp-c-brand-1); color: #fff; cursor: pointer; }
+.row button { min-height: 44px; min-width: 44px; padding: 6px 16px; border-radius: 6px; border: 0; background: var(--vp-c-brand-1); color: #fff; cursor: pointer; }
+.row select:focus-visible, .row input:focus-visible, .row button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .row button:disabled { opacity: .5; cursor: default; }
 .hint { color: var(--vp-c-text-2); font-size: 14px; margin: 10px 0 0; }
 .err { color: var(--vp-c-danger-1); font-size: 14px; }

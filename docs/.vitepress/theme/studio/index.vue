@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { data } from './index.data'
 import { rpc } from '../mcp'
 
-type StudioView = 'dashboard' | 'collections' | 'pqc' | 'entanglement' | 'builder' | 'possibilities'
+type StudioView = 'dashboard' | 'collections' | 'standards' | 'pqc' | 'entanglement' | 'builder' | 'possibilities'
 type EditTab = 'fields' | 'preview' | 'versions' | 'api'
 type FieldTab = 'overview' | 'proof' | 'mcp'
 type ThemeMode = 'a432-harmonic' | 'obsidian-pqc' | 'paper-iso'
@@ -51,11 +51,11 @@ interface BuilderBlock {
 }
 
 const I18N: Record<LocaleCode, Record<string, string>> = {
-  en: { studio: 'Post-Quantum Payload Studio', dashboard: 'Dashboard', collections: 'Collections', pqc: 'PQC Crypto Lab', entanglement: 'Entanglement Graph', builder: 'Blocks & Live Preview', possibilities: 'Payload UI Matrix', search: 'Search documents, theorems, tools…', preview: 'Live Preview', publish: 'Publish Sealed', draft: 'Save Draft' },
-  bg: { studio: 'Постквантово Payload Студио', dashboard: 'Табло', collections: 'Колекции', pqc: 'PQC Крипто Лаб', entanglement: 'Граф на сплитания', builder: 'Блокове и преглед', possibilities: 'Payload UI Матрица', search: 'Търсене на документи, теореми, инструменти…', preview: 'Преглед на живо', publish: 'Публикувай', draft: 'Запази чернова' },
-  de: { studio: 'Post-Quanten Payload Studio', dashboard: 'Übersicht', collections: 'Sammlungen', pqc: 'PQC-Krypto-Labor', entanglement: 'Verschränkungsgraph', builder: 'Blöcke & Live-Vorschau', possibilities: 'Payload UI Matrix', search: 'Dokumente, Theoreme, Tools suchen…', preview: 'Live-Vorschau', publish: 'Veröffentlichen', draft: 'Entwurf speichern' },
-  fr: { studio: 'Studio Payload Post-Quantique', dashboard: 'Tableau de bord', collections: 'Collections', pqc: 'Labo Crypto PQC', entanglement: 'Graphe d’intrication', builder: 'Blocs & Aperçu', possibilities: 'Matrice UI Payload', search: 'Rechercher documents, théorèmes, outils…', preview: 'Aperçu en direct', publish: 'Publier scellé', draft: 'Brouillon' },
-  ja: { studio: 'ポスト量子 Payload スタジオ', dashboard: 'ダッシュボード', collections: 'コレクション', pqc: 'PQC 暗号ラボ', entanglement: 'もつれグラフ', builder: 'ブロック＆プレビュー', possibilities: 'Payload UI 一覧', search: 'ドキュメント・定理・ツールを検索…', preview: 'ライブプレビュー', publish: '公開（封印済）', draft: '下書き保存' },
+  en: { studio: 'Post-Quantum Payload Studio', dashboard: 'Dashboard', standards: 'Standards Catalog', collections: 'Collections', pqc: 'PQC Crypto Lab', entanglement: 'Entanglement Graph', builder: 'Blocks & Live Preview', possibilities: 'Payload UI Matrix', search: 'Search documents, theorems, tools…', preview: 'Live Preview', publish: 'Publish Sealed', draft: 'Save Draft' },
+  bg: { studio: 'Постквантово Payload Студио', dashboard: 'Табло', standards: 'Каталог стандарти', collections: 'Колекции', pqc: 'PQC Крипто Лаб', entanglement: 'Граф на сплитания', builder: 'Блокове и преглед', possibilities: 'Payload UI Матрица', search: 'Търсене на документи, теореми, инструменти…', preview: 'Преглед на живо', publish: 'Публикувай', draft: 'Запази чернова' },
+  de: { studio: 'Post-Quanten Payload Studio', dashboard: 'Übersicht', standards: 'Standardkatalog', collections: 'Sammlungen', pqc: 'PQC-Krypto-Labor', entanglement: 'Verschränkungsgraph', builder: 'Blöcke & Live-Vorschau', possibilities: 'Payload UI Matrix', search: 'Dokumente, Theoreme, Tools suchen…', preview: 'Live-Vorschau', publish: 'Veröffentlichen', draft: 'Entwurf speichern' },
+  fr: { studio: 'Studio Payload Post-Quantique', dashboard: 'Tableau de bord', standards: 'Catalogue normes', collections: 'Collections', pqc: 'Labo Crypto PQC', entanglement: 'Graphe d’intrication', builder: 'Blocs & Aperçu', possibilities: 'Matrice UI Payload', search: 'Rechercher documents, théorèmes, outils…', preview: 'Aperçu en direct', publish: 'Publier scellé', draft: 'Brouillon' },
+  ja: { studio: 'ポスト量子 Payload スタジオ', dashboard: 'ダッシュボード', standards: '標準カタログ', collections: 'コレクション', pqc: 'PQC 暗号ラボ', entanglement: 'もつれグラフ', builder: 'ブロック＆プレビュー', possibilities: 'Payload UI 一覧', search: 'ドキュメント・定理・ツールを検索…', preview: 'ライブプレビュー', publish: '公開（封印済）', draft: '下書き保存' },
 }
 
 const manifest = data.manifest
@@ -121,6 +121,79 @@ const runSeoMcpAudit = async (target = 'products') => {
     pushToast('SEO Seed', `${target} seed`, 'info')
   }
 }
+
+// Formalised Standards Product Catalog + Qubit Billing state
+const standardsTab = ref<'frameworks' | 'metrology' | 'nist' | 'iso' | 'goals'>('frameworks')
+const standardsRegion = ref('all')
+const standardsGoal = ref('all')
+const standardsQuery = ref('')
+const standardsCurrency = ref<'EUR' | 'USD'>('EUR')
+const standardsCommercial = ref(true)
+const standardsMcpResult = ref<Record<string, unknown> | null>(null)
+const standardsOgUrl = ref(data.standardsCatalog.goals.goal.ogImage)
+
+const filteredFrameworks = computed(() => {
+  const q = standardsQuery.value.trim().toLowerCase()
+  return data.standardsCatalog.global.frameworks.filter((f) =>
+    (standardsRegion.value === 'all' || f.region === standardsRegion.value || f.region === 'global')
+    && (standardsGoal.value === 'all' || (f.goals as readonly string[]).includes(standardsGoal.value))
+    && (!q || `${f.id} ${f.title} ${f.witness}`.toLowerCase().includes(q)),
+  )
+})
+const filteredRmos = computed(() => {
+  const q = standardsQuery.value.trim().toLowerCase()
+  return data.standardsCatalog.global.rmos.filter((m) =>
+    (standardsRegion.value === 'all' || m.region === standardsRegion.value)
+    && (!q || `${m.id} ${m.name} ${m.witness}`.toLowerCase().includes(q)),
+  )
+})
+const filteredNmis = computed(() => {
+  const q = standardsQuery.value.trim().toLowerCase()
+  return data.standardsCatalog.global.nmis.filter((n) =>
+    (standardsRegion.value === 'all' || n.region === standardsRegion.value)
+    && (!q || `${n.id} ${n.name} ${n.country} ${n.witness}`.toLowerCase().includes(q)),
+  )
+})
+const filteredRegistries = computed(() => {
+  const q = standardsQuery.value.trim().toLowerCase()
+  return data.standardsCatalog.nist.registries.filter((r) => !q || `${r.id} ${r.title} ${r.witness}`.toLowerCase().includes(q))
+})
+const activeQubitsUsed = computed(() => {
+  const count = standardsTab.value === 'frameworks'
+    ? filteredFrameworks.value.length
+    : standardsTab.value === 'metrology'
+      ? filteredRmos.value.length + filteredNmis.value.length
+      : standardsTab.value === 'nist'
+        ? filteredRegistries.value.length
+        : standardsTab.value === 'iso'
+          ? data.collections.standards.docs.length
+          : data.standardsCatalog.goals.totalCases
+  return Math.max(1, count) * data.standardsCatalog.billingSample.registerQubits
+})
+const activeBillableCost = computed(() => {
+  const rate = standardsCurrency.value === 'USD'
+    ? data.standardsCatalog.billingSample.marketUsdPerQubit
+    : data.standardsCatalog.billingSample.marketEurPerQubit
+  return standardsCommercial.value ? (activeQubitsUsed.value * rate).toFixed(6) : '0.000000'
+})
+
+const selectStandardsOg = (url: string) => {
+  standardsOgUrl.value = url
+}
+
+const runStandardsMcp = async (args: Record<string, unknown>) => {
+  try {
+    const res = await rpc('tools/call', { name: 'imagine', arguments: { catalog: { nist: args } } })
+    standardsMcpResult.value = res
+    pushToast('Standards MCP', 'Live call ok', 'ok')
+  } catch {
+    standardsMcpResult.value = { args, seed: data.standardsCatalog.global.billing }
+    pushToast('Standards Seed', 'Seed preview shown', 'info')
+  }
+}
+
+const billStandardsQubits = () =>
+  runStandardsMcp({ billing: { qubits: activeQubitsUsed.value, currency: standardsCurrency.value, commercial: standardsCommercial.value } })
 
 // Theorem Entanglement Graph + ListDrawer state
 const focusTheorem = ref(data.entangledCatalog[0]?.theorem ?? 'Advantage.advantage_unbounded')
@@ -686,10 +759,10 @@ onBeforeUnmount(() => {
       </div>
       <!-- Payload admin.components.actions -->
       <div class="pq-banner__actions">
-        <button class="pq-btn pq-btn--ghost" title="Command Palette (⌘K)" @click="cmdOpen = true">
+        <button type="button" class="pq-btn pq-btn--ghost" title="Command Palette (⌘K)" @click="cmdOpen = true">
           <span>⌘K</span> Search
         </button>
-        <button class="pq-btn pq-btn--ghost" :class="{ 'is-active': splitPreview }" @click="splitPreview = !splitPreview">
+        <button type="button" class="pq-btn pq-btn--ghost" :class="{ 'is-active': splitPreview }" @click="splitPreview = !splitPreview">
           {{ t('preview') }}
         </button>
         <select v-model="themeMode" class="pq-select" aria-label="Theme">
@@ -697,7 +770,7 @@ onBeforeUnmount(() => {
           <option value="obsidian-pqc">Obsidian PQC</option>
           <option value="paper-iso">Paper ISO</option>
         </select>
-        <button class="pq-btn pq-btn--accent" @click="accountOpen = true">PQC Identity</button>
+        <button type="button" class="pq-btn pq-btn--accent" @click="accountOpen = true">PQC Identity</button>
       </div>
     </header>
 
@@ -710,7 +783,7 @@ onBeforeUnmount(() => {
             <span>{{ t('studio') }}</span>
             <small>{{ manifest.standard }} · v{{ manifest.version }}</small>
           </div>
-          <button class="pq-icon-btn" :title="navCollapsed ? 'Expand nav' : 'Collapse nav'" @click="navCollapsed = !navCollapsed">
+          <button type="button" class="pq-icon-btn" :title="navCollapsed ? 'Expand nav' : 'Collapse nav'" :aria-label="navCollapsed ? 'Expand navigation' : 'Collapse navigation'" :aria-expanded="String(!navCollapsed)" @click="navCollapsed = !navCollapsed">
             {{ navCollapsed ? '→' : '←' }}
           </button>
         </div>
@@ -734,8 +807,12 @@ onBeforeUnmount(() => {
         <nav class="pq-nav__groups">
           <div class="pq-nav__group">
             <div v-if="!navCollapsed" class="pq-nav__group-label">Workspace</div>
-            <button class="pq-nav__item" :class="{ 'is-active': activeView === 'dashboard' }" @click="activeView = 'dashboard'">
+            <button type="button" class="pq-nav__item" :class="{ 'is-active': activeView === 'dashboard' }" @click="activeView = 'dashboard'">
               <span>◈</span><span v-if="!navCollapsed">{{ t('dashboard') }}</span>
+            </button>
+            <button type="button" class="pq-nav__item" :class="{ 'is-active': activeView === 'standards' }" @click="activeView = 'standards'">
+              <span>❖</span><span v-if="!navCollapsed">{{ t('standards') }}</span>
+              <span v-if="!navCollapsed" class="pq-badge">{{ data.standardsCatalog.goals.totalFamilies }}</span>
             </button>
             <button class="pq-nav__item" :class="{ 'is-active': activeView === 'pqc' }" @click="activeView = 'pqc'">
               <span>⛨</span><span v-if="!navCollapsed">{{ t('pqc') }}</span>
@@ -943,7 +1020,7 @@ onBeforeUnmount(() => {
                 </div>
               </div>
               <div class="pq-filter-bar" style="margin-top: 12px">
-                <select v-model="gqaiBenchmark" class="pq-select">
+                <select v-model="gqaiBenchmark" class="pq-select" aria-label="Google Quantum AI benchmark">
                   <option v-for="ch in data.gqai.challenges" :key="ch.id" :value="ch.id">{{ ch.title }}</option>
                 </select>
                 <label class="pq-mini-label">Qubits<input v-model.number="gqaiQubits" type="number" min="1" class="pq-input" /></label>
@@ -988,12 +1065,160 @@ onBeforeUnmount(() => {
                 <h3>Scoped Policy Engine</h3>
                 <p class="pq-muted">{{ data.rbac.subjects }} subjects · {{ data.rbac.abilities }} abilities · ML-DSA-65 · {{ data.rbac.handle }}</p>
                 <div class="pq-row-gap">
-                  <button class="pq-btn" @click="openGlobalDrawer('rbac')">Inspect JSON</button>
+                  <button type="button" class="pq-btn" @click="openGlobalDrawer('rbac')">Inspect JSON</button>
+                </div>
+              </div>
+
+              <div class="pq-card">
+                <div class="pq-card__row">
+                  <span class="pq-eyebrow">Global Product Catalog</span>
+                  <span class="pq-badge">{{ data.standardsCatalog.billingSample.registerQubits }} qubits/std</span>
+                </div>
+                <h3>Formalised Standards</h3>
+                <p class="pq-muted">{{ data.collections.standards.totalDocs }} ISO · {{ data.standardsCatalog.nist.registries.length }} NIST · {{ data.standardsCatalog.global.frameworks.length }} Global · {{ data.standardsCatalog.global.rmos.length }} RMOs · {{ data.standardsCatalog.global.nmis.length }} NMIs</p>
+                <div class="pq-row-gap">
+                  <button type="button" class="pq-btn pq-btn--accent" @click="activeView = 'standards'">Open Catalog</button>
+                  <button type="button" class="pq-btn" @click="billStandardsQubits">Bill Qubits</button>
                 </div>
               </div>
             </div>
 
             <pre v-if="seoAuditResult" class="pq-code">{{ JSON.stringify(seoAuditResult, null, 2) }}</pre>
+          </section>
+
+          <!-- VIEW 1B: FORMALISED STANDARDS PRODUCT CATALOG (MCP + QUBIT BILLING + OG SVG) -->
+          <section v-else-if="activeView === 'standards'" class="pq-section">
+            <div class="pq-card">
+              <div class="pq-card__row">
+                <div>
+                  <span class="pq-eyebrow">ISO · NIST · CIPM MRA · Global Crosswalk</span>
+                  <h2>Standards Product Catalog ({{ activeQubitsUsed }} qubits · {{ activeBillableCost }} {{ standardsCurrency }})</h2>
+                </div>
+                <div class="pq-row-gap">
+                  <button type="button" class="pq-btn pq-btn--accent" @click="billStandardsQubits">Bill Qubits via MCP</button>
+                  <button type="button" class="pq-btn" @click="runStandardsMcp({ offload: { task: 'standards-synthesis', estimatedTokens: 4096 } })">Route Free AI</button>
+                </div>
+              </div>
+              <div class="pq-filter-bar" style="margin-top: 12px">
+                <select v-model="standardsRegion" class="pq-select" aria-label="Filter standards by region">
+                  <option value="all">All regions ({{ data.standardsCatalog.nist.taxonomy.globalRegions.length }})</option>
+                  <option v-for="reg in data.standardsCatalog.nist.taxonomy.globalRegions" :key="reg" :value="reg">{{ reg }}</option>
+                </select>
+                <select v-model="standardsGoal" class="pq-select" aria-label="Filter standards by compliance goal">
+                  <option value="all">All goals ({{ data.standardsCatalog.nist.taxonomy.complianceGoals.length }})</option>
+                  <option v-for="g in data.standardsCatalog.nist.taxonomy.complianceGoals" :key="g" :value="g">{{ g }}</option>
+                </select>
+                <input v-model="standardsQuery" type="search" class="pq-input" aria-label="Search formalised standards" placeholder="Filter by id, title, or theorem" />
+                <select v-model="standardsCurrency" class="pq-select" aria-label="Billing currency">
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                </select>
+                <label class="pq-mini-label"><input v-model="standardsCommercial" type="checkbox" /> Commercial</label>
+              </div>
+            </div>
+
+            <div class="pq-tabs" role="tablist">
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'frameworks')" class="pq-tab" :class="{ 'is-active': standardsTab === 'frameworks' }" @click="standardsTab = 'frameworks'">Global Frameworks ({{ filteredFrameworks.length }})</button>
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'metrology')" class="pq-tab" :class="{ 'is-active': standardsTab === 'metrology' }" @click="standardsTab = 'metrology'">CIPM MRA ({{ filteredRmos.length + filteredNmis.length }})</button>
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'nist')" class="pq-tab" :class="{ 'is-active': standardsTab === 'nist' }" @click="standardsTab = 'nist'">NIST Architecture ({{ filteredRegistries.length }})</button>
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'iso')" class="pq-tab" :class="{ 'is-active': standardsTab === 'iso' }" @click="standardsTab = 'iso'">ISO/IEC ({{ data.collections.standards.docs.length }})</button>
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'goals')" class="pq-tab" :class="{ 'is-active': standardsTab === 'goals' }" @click="standardsTab = 'goals'">Combined /goal ({{ data.standardsCatalog.goals.totalFamilies }})</button>
+            </div>
+
+            <div v-if="standardsTab === 'frameworks'" class="pq-card">
+              <table class="pq-table">
+                <thead><tr><th scope="col">ID</th><th scope="col">Framework</th><th scope="col">Region</th><th scope="col">Witness</th><th scope="col">Qubits</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="f in filteredFrameworks" :key="f.id">
+                    <td><code>{{ f.id }}</code></td>
+                    <td>{{ f.title }}</td>
+                    <td>{{ f.region }}</td>
+                    <td><code>{{ f.witness }}</code></td>
+                    <td>{{ data.standardsCatalog.billingSample.registerQubits }}</td>
+                    <td>
+                      <button type="button" class="pq-btn" @click="runStandardsMcp({ global: true, framework: f.id, currency: standardsCurrency, commercial: standardsCommercial })">Run MCP</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else-if="standardsTab === 'metrology'" class="pq-card">
+              <table class="pq-table">
+                <thead><tr><th scope="col">Type</th><th scope="col">ID</th><th scope="col">Institute</th><th scope="col">Witness</th><th scope="col">Qubits</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="m in filteredRmos" :key="m.id">
+                    <td>RMO</td>
+                    <td><code>{{ m.id }}</code></td>
+                    <td>{{ m.name }}</td>
+                    <td><code>{{ m.witness }}</code></td>
+                    <td>{{ data.standardsCatalog.billingSample.registerQubits }}</td>
+                    <td><button type="button" class="pq-btn" @click="runStandardsMcp({ global: true, rmo: m.id, currency: standardsCurrency, commercial: standardsCommercial })">Run MCP</button></td>
+                  </tr>
+                  <tr v-for="n in filteredNmis" :key="n.id">
+                    <td>NMI</td>
+                    <td><code>{{ n.id }}</code></td>
+                    <td>{{ n.name }} ({{ n.country }})</td>
+                    <td><code>{{ n.witness }}</code></td>
+                    <td>{{ data.standardsCatalog.billingSample.registerQubits }}</td>
+                    <td><button type="button" class="pq-btn" @click="runStandardsMcp({ global: true, nmi: n.id, currency: standardsCurrency, commercial: standardsCommercial })">Run MCP</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else-if="standardsTab === 'nist'" class="pq-card">
+              <table class="pq-table">
+                <thead><tr><th scope="col">Registry</th><th scope="col">Host</th><th scope="col">Witness</th><th scope="col">Qubits</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="r in filteredRegistries" :key="r.id">
+                    <td><code>{{ r.id }}</code></td>
+                    <td>{{ r.siteHost }}</td>
+                    <td><code>{{ r.witness }}</code></td>
+                    <td>{{ data.standardsCatalog.billingSample.registerQubits }}</td>
+                    <td><button type="button" class="pq-btn" @click="runStandardsMcp({ registry: r.id, currency: standardsCurrency, commercial: standardsCommercial })">Run MCP</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else-if="standardsTab === 'iso'" class="pq-card">
+              <table class="pq-table">
+                <thead><tr><th scope="col">Standard</th><th scope="col">Title</th><th scope="col">Qubits</th><th scope="col">ID</th></tr></thead>
+                <tbody>
+                  <tr v-for="s in data.collections.standards.docs" :key="String(s.id)">
+                    <td><strong>{{ s.reference ?? s.id }}</strong></td>
+                    <td>{{ s.title }}</td>
+                    <td>{{ data.standardsCatalog.billingSample.registerQubits }}</td>
+                    <td><code>{{ s.id }}</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else class="pq-card">
+              <table class="pq-table">
+                <thead><tr><th scope="col">Family</th><th scope="col">Cases</th><th scope="col">Qubits</th><th scope="col">Root</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="fam in data.standardsCatalog.goals.families" :key="fam.family">
+                    <td><strong>{{ fam.family }}</strong></td>
+                    <td>{{ fam.count }}</td>
+                    <td>{{ fam.qubitsUsed }}</td>
+                    <td><code>{{ fam.root.slice(0, 12) }}</code></td>
+                    <td>
+                      <button type="button" class="pq-btn" @click="selectStandardsOg(fam.ogImage)">Inspect OG SVG</button>
+                      <button type="button" class="pq-btn" @click="runStandardsMcp({ goals: true, family: fam.family, currency: standardsCurrency, commercial: standardsCommercial })">Run MCP</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pq-card">
+              <h3>Open Graph Witness-Cluster SVG ({{ standardsOgUrl }})</h3>
+              <img :src="standardsOgUrl" alt="Open Graph UUID multidimensional witness-cluster SVG animation" style="width: 100%; max-width: 720px; border-radius: 8px; border: 1px solid var(--vp-c-divider);" />
+            </div>
+            <pre v-if="standardsMcpResult" class="pq-code" aria-live="polite">{{ JSON.stringify(standardsMcpResult, null, 2) }}</pre>
           </section>
 
           <!-- VIEW 2: COLLECTIONS (LIST VIEW + FULL DOCUMENT EDITOR) -->
@@ -1013,16 +1238,16 @@ onBeforeUnmount(() => {
                     <span class="pq-muted">{{ autosavedAt }}</span>
                     <button class="pq-btn" @click="saveVersion('draft')">{{ t('draft') }}</button>
                     <button class="pq-btn pq-btn--accent" @click="saveVersion('published')">{{ t('publish') }}</button>
-                    <button class="pq-btn pq-btn--ghost" @click="editingDoc = null">✕</button>
+                    <button type="button" class="pq-btn pq-btn--ghost" aria-label="Close document editor" @click="editingDoc = null">✕</button>
                   </div>
                 </div>
                 <h2>{{ draftTitle }}</h2>
                 <!-- DocumentTabs -->
                 <div class="pq-tabs" role="tablist">
-                  <button class="pq-tab" :class="{ 'is-active': editTab === 'fields' }" @click="editTab = 'fields'">Edit Fields</button>
-                  <button class="pq-tab" :class="{ 'is-active': editTab === 'preview' }" @click="editTab = 'preview'">Live Preview</button>
-                  <button class="pq-tab" :class="{ 'is-active': editTab === 'versions' }" @click="editTab = 'versions'">Versions &amp; Diff ({{ versions.length }})</button>
-                  <button class="pq-tab" :class="{ 'is-active': editTab === 'api' }" @click="editTab = 'api'">API &amp; Google Adapters</button>
+                  <button type="button" role="tab" :aria-selected="String(editTab === 'fields')" class="pq-tab" :class="{ 'is-active': editTab === 'fields' }" @click="editTab = 'fields'">Edit Fields</button>
+                  <button type="button" role="tab" :aria-selected="String(editTab === 'preview')" class="pq-tab" :class="{ 'is-active': editTab === 'preview' }" @click="editTab = 'preview'">Live Preview</button>
+                  <button type="button" role="tab" :aria-selected="String(editTab === 'versions')" class="pq-tab" :class="{ 'is-active': editTab === 'versions' }" @click="editTab = 'versions'">Versions &amp; Diff ({{ versions.length }})</button>
+                  <button type="button" role="tab" :aria-selected="String(editTab === 'api')" class="pq-tab" :class="{ 'is-active': editTab === 'api' }" @click="editTab = 'api'">API &amp; Google Adapters</button>
                 </div>
               </div>
 

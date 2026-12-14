@@ -316,18 +316,35 @@ export const getBill = (u: { tokens?: number; bits?: number; ms?: number; temper
 /** Audit a handler against the example registry and the leads it serves. Pure: no I/O. */
 /** What a screen reader or a braille display needs of a widget, measured on its HTML: a name on every image, a header row on every
  * table, words in every link, a heading to land on. Each miss is named; an empty list is a pass. */
-const checkAccessibility = (html: string): string[] => {
+export const checkAccessibility = (html: string): string[] => {
   const misses: string[] = []
   const imgs = html.match(/<img\b[^>]*>/gi) ?? []
   const unnamed = imgs.filter((t) => !/\balt="[^"]+"/i.test(t)).length
-  if (unnamed) misses.push(`${unnamed} image(s) without alt text`)
+  if (unnamed) misses.push(`${unnamed} image(s) without alt`)
   const tables = html.match(/<table\b[\s\S]*?<\/table>/gi) ?? []
   const unheaded = tables.filter((t) => !/<th\b/i.test(t)).length
-  if (unheaded) misses.push(`${unheaded} table(s) without a header cell`)
+  if (unheaded) misses.push(`${unheaded} unheaded table(s)`)
   const links: string[] = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? []
   const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && stripTags(a).trim() === '').length
-  if (wordless) misses.push(`${wordless} link(s) without words`)
-  if (!/<h[1-6]\b|role="heading"/i.test(html)) misses.push('no heading to land on')
+  if (wordless) misses.push(`${wordless} unlabeled link(s)`)
+  const noHeading = !/<h[1-6]\b|role="heading"/i.test(html)
+  const isStandaloneSvg = /^\s*<svg\b/i.test(html)
+  if (noHeading && !isStandaloneSvg) misses.push('no heading landmark')
+  const withoutLabelWrappers = html.replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, '')
+  const controls = withoutLabelWrappers.match(/<(?:input|select|textarea)\b[^>]*>/gi) ?? []
+  const orphaned = controls.filter((tag) => {
+    if (/\btype=["']hidden["']/i.test(tag)) return false
+    if (/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(tag)) return false
+    const id = /\bid=["']([^"']+)["']/i.exec(tag)?.[1]
+    return !(id && new RegExp(`<label\\b[^>]*\\bfor=["']${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'i').test(html))
+  }).length
+  if (orphaned) misses.push(`${orphaned} unlabeled input(s)`)
+  const buttons: string[] = html.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi) ?? []
+  const unlabeledButtons = buttons.filter((b) => !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(b) && stripTags(b).trim() === '').length
+  if (unlabeledButtons) misses.push(`${unlabeledButtons} unlabeled button(s)`)
+  const svgs: string[] = html.match(/<svg\b[^>]*role=["']img["'][^>]*>[\s\S]*?<\/svg>/gi) ?? []
+  const unnamedSvgs = svgs.filter((s) => !/<title\b[^>]*>[\s\S]*?<\/title>/i.test(s) && !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(s)).length
+  if (unnamedSvgs) misses.push(`${unnamedSvgs} unnamed svg(s)`)
   return misses
 }
 

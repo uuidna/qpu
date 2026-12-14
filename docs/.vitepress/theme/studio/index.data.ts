@@ -11,6 +11,7 @@ import type {
 import type { quantumPivot } from '../../../../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
 import type { gqaiAppsScript, gqaiChallengeMatrix } from '../../../../src/quantum/uuid/programs/gqai/index.ts'
 import type { ecommerceSeoToolboxes } from '../../../../src/quantum/uuid/programs/seo/index.ts'
+import type { FREE_AI_SERVICES, billQubits, catalogNist, combineGoals } from '../../../../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import type { clay1000Research } from '../../../../src/quantum/uuid/programs/clay/thousand/index.ts'
 import type { rbacAudit } from '../../../../src/quantum/uuid/programs/rbac/index.ts'
 import type { dsaRound, kemRound } from '../../../../src/quantum/uuid/programs/4/3/a/3/9/a/e/6/index.ts'
@@ -26,6 +27,13 @@ export type StudioSeed = {
   seoToolboxes: ReturnType<typeof ecommerceSeoToolboxes>
   clay1000: ReturnType<typeof clay1000Research>
   rbac: ReturnType<typeof rbacAudit>
+  standardsCatalog: {
+    nist: Extract<ReturnType<typeof catalogNist>, { phase: 'nist-architecture' }>
+    global: Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
+    goals: ReturnType<typeof combineGoals>
+    freeAiServices: typeof FREE_AI_SERVICES
+    billingSample: ReturnType<typeof billQubits>
+  }
   period: string
   featuredProduct: Record<string, unknown>
   collections: {
@@ -77,18 +85,20 @@ export default defineLoader({
       { quantumPivot },
       { gqaiAppsScript, gqaiChallengeMatrix },
       { ecommerceSeoToolboxes },
+      { FREE_AI_SERVICES, billQubits, catalogNist, combineGoals },
       { clay1000Research },
       { rbacAudit },
       { EXAMPLES },
       { dsaRound, kemRound },
       { THEOREMS },
-      { style },
+      { style, LEAN_REGISTER },
       { LICENSE },
     ] = await Promise.all([
       import('../../../../src/quantum/uuid/programs/sdk/index.ts'),
       import('../../../../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'),
       import('../../../../src/quantum/uuid/programs/gqai/index.ts'),
       import('../../../../src/quantum/uuid/programs/seo/index.ts'),
+      import('../../../../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'),
       import('../../../../src/quantum/uuid/programs/clay/thousand/index.ts'),
       import('../../../../src/quantum/uuid/programs/rbac/index.ts'),
       import('../../../../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'),
@@ -132,6 +142,13 @@ export default defineLoader({
       seoToolboxes,
       clay1000,
       rbac,
+      standardsCatalog: {
+        nist: catalogNist({ architecture: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'nist-architecture' }>,
+        global: catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>,
+        goals: combineGoals({ page: 1, limit: 24 }),
+        freeAiServices: FREE_AI_SERVICES,
+        billingSample: billQubits(LEAN_REGISTER, 'EUR', true),
+      },
       featuredProduct,
       collections: {
         products: sdkCollection('products', 1, 24),

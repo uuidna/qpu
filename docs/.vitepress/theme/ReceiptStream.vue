@@ -81,7 +81,7 @@ onMounted(() => {
 .search { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--vp-c-text-2); }
 .search input { padding: 8px 10px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg); color: var(--vp-c-text-1); font-size: 15px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0; }
-.tags button, .tags a { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); text-decoration: none; cursor: pointer; }
+.tags button, .tags a { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); text-decoration: none; cursor: pointer; }
 .tags button[aria-pressed='true'] { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 .tags small { color: var(--vp-c-text-2); }
 .bar { font-size: 13px; color: var(--vp-c-text-2); font-variant-numeric: tabular-nums; }
@@ -90,6 +90,6 @@ onMounted(() => {
 .card p, .statement { font-family: var(--vp-font-family-mono); font-size: 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .card small, .meta { font-size: 12px; color: var(--vp-c-text-2); }
 .links { font-family: var(--vp-font-family-mono); font-size: 12px; }
-.more { margin: 12px 0; padding: 6px 14px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg-soft); cursor: pointer; }
+.more { min-height: 44px; min-width: 44px; margin: 12px 0; padding: 8px 16px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg-soft); cursor: pointer; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 </style>
