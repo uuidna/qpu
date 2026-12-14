@@ -129,7 +129,7 @@ const RETIRE_BASE = 'main'
 const planRetire = (w: RetireWorkspace, branches: readonly string[] = []) => {
   const kept = `kept/${w.name}`, keeps = w.uncommitted > 0 || !w.onBranch
   if (keeps && branches.includes(kept)) return { path: w.path, name: w.name, branch: null, steps: [], refused: proseFill(PROSE.quantumProcessingToolboxesRepository_keptTaken, kept) }
-  const branch = keeps ? kept : w.branch, landed = w.differs !== null && w.differs.every((p) => [...HOOK_STAGED, ...GENERATED_FILES].includes(p))
+  const branch = keeps ? kept : w.branch, landed = w.differs !== null && w.differs.every((p) => HOOK_STAGED.includes(p))
   const message = `${proseFill(PROSE.quantumProcessingToolboxesRepository_keptCommit, w.name, w.uncommitted)}\n`
   const steps: { at: 'workspace' | 'tree'; argv: string[]; input?: string }[] = keeps
     ? [{ at: 'workspace', argv: ['git', 'switch', '-c', kept] }, ...(w.uncommitted > 0 ? [{ at: 'workspace' as const, argv: ['git', 'add', '-A'] }, { at: 'workspace' as const, argv: ['git', 'commit', '-F', '-'], input: message }] : [])]
@@ -202,7 +202,7 @@ const PROOF_FILES: readonly string[] = ['src/quantum/uuid/programs/9/d/4/f/e/4/4
 const newEntries = (diff: string, parents: readonly string[] = []): string[] => diff.split(/^diff --git /m).slice(1).filter((d) => /^new file mode/m.test(d)).map((d) => ({ path: /^\+\+\+ b\/(.+)$/m.exec(d)?.[1] ?? '', added: d.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n') })).filter((e) => e.path !== '' && e.path !== MACHINE_RUNNER && !parents.includes(e.path) && (e.path.startsWith('scripts/') || /process\.argv\[1\]|import\.meta\.main\b/.test(e.added))).map((e) => e.path)
 const getStaged = (diff: string, generated: readonly string[] = [], renames: readonly Rename[] = []) => {
   const side: Record<'+' | '-', Record<string, string>> = { '+': {}, '-': {} }; let file = ''
-  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && file !== '__proto__' && file !== 'constructor' && file !== 'prototype' && ![...GENERATED_FILES, ...generated].includes(file)) { const t = l[0] === '+' ? side['+'] : side['-']; t[file] = (t[file] ?? '') + l.slice(1) + '\n' } }
+  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && file !== '__proto__' && file !== 'constructor' && file !== 'prototype' && !generated.includes(file)) { const t = l[0] === '+' ? side['+'] : side['-']; t[file] = (t[file] ?? '') + l.slice(1) + '\n' } }
   const code = (t: Record<string, string>) => Object.entries(t).filter(([f]) => !PROOF_FILES.includes(f)), count = (t: Record<string, string>, bytes = true) => code(t).reduce((n, [, x]) => n + (bytes ? new TextEncoder().encode(x.replace(/\n/g, () => '')).length : x.split('\n').length - 1), 0)
   const declarations = (t: Record<string, string>) => code(t).flatMap(([file, x]) => [...x.matchAll(/^(export )?(?:async )?(?:const|function) ([A-Za-z_$][\w$]*)(.*)$/gm)].map((m) => ({ file, exported: !!m[1], name: m[2]!, rest: m[3]! })))
   // a rename is neither a new export nor growth: a removed and an added declaration of one file whose first lines agree once the commit's renames
@@ -254,7 +254,6 @@ const planSteps = (steps: readonly { name: string; key: string | null; outputs?:
   const run = plan.filter((p) => !p.reuse).map((p) => p.name), reuse = plan.filter((p) => p.reuse).map((p) => p.name)
   return { plan, run, reuse, steps: steps.length, says: proseFill(PROSE.quantumProcessingToolboxesRepository_says16, run.length, steps.length, reuse.length), theorem: 'textbook_hook_steps_monotone' }
 }
-export const GENERATED_FILES = TABLES.GENERATED_FILES
 /** The author's conditions on a release (2026-11-30, widened 2026-12-01): the 1000-bit RSA-class test integer factored through the
  *  QPU, as algorithm { factor } answers it, complete, and every one of the seven Clay problems both proved and verified. Proved: a
  *  theorem the kernel accepts whose statement is the problem as Mathlib states it, resting on no axiom beyond Lean's three; a problem

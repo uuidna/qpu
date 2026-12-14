@@ -540,7 +540,8 @@ export const stagedOf = async (git: (...a: string[]) => Promise<string>, roots: 
   // a merge's own code is what neither parent holds: the diff against HEAD kept only where the diff against the merged branch agrees (mergeOwn)
   const merging = await git('rev-parse', '-q', '--verify', 'MERGE_HEAD'), read = (...against: string[]) => git('diff', '--cached', '-U0', '--no-color', '--no-renames', ...against, '--', ...roots)
   const diff = merging ? mergeOwn(await read(), await read(merging)) : await read(), generated: string[] = []
-  for (const f of [...diff.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]!)) if (GENERATED.test(headOf(await git('show', `:${f}`)))) generated.push(f)
+  // generated is what names its generator in its head, or carries the device's reading below the hardware mark (the copies of the one text)
+  for (const f of [...diff.matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]!)) { const text = await git('show', `:${f}`); if (GENERATED.test(headOf(text)) || text.includes(HARDWARE_MARK)) generated.push(f) }
   // a file this commit only moves is held already, under its old path
   const moved = (await git('diff', '--cached', '--name-status', '--find-renames', '--diff-filter=R', '--', ...roots)).split('\n').flatMap((l) => { const [, , to] = l.split('\t'); return to ? [to] : [] })
   return { diff, generated, ...(moved.length ? { parents: moved } : {}) }
