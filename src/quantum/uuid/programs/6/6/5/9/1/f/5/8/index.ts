@@ -90,8 +90,14 @@ export const buildReleaseNotes = (input: {
 
   const refs = (Array.isArray(input.zenodo.references) ? input.zenodo.references : []).filter((r: unknown): r is string => typeof r === 'string' && isNormativeRef(r))
   const commits = (input.commits ?? []).map((c) => c.trim()).filter(Boolean).map((line) => {
-    const m = /^([0-9a-f]{7,40})\s+(.+)$/i.exec(line)
-    return m ? `- [\`${m[1]}\`](${repo}/commit/${m[1]}) ${m[2]}` : `- ${line}`
+    let i = 0
+    while (i < line.length && i < 40 && /[0-9a-fA-F]/.test(line[i]!)) i += 1
+    if (i >= 7 && i <= 40 && i < line.length && /\s/.test(line[i]!)) {
+      const sha = line.slice(0, i)
+      const rest = line.slice(i).trimStart()
+      if (rest.length > 0) return `- [\`${sha}\`](${repo}/commit/${sha}) ${rest}`
+    }
+    return `- ${line}`
   })
 
   const row = (k: string, u: string) => ['|', k, '|', `[${u}](${u})`, '|'].join(' ')

@@ -74,6 +74,7 @@ const addressOfHex = (h: string): string => stamp(`${h.slice(0, 16)}${(8 | (pars
 const SVG_NS = 'http:' + '//www.w3.org/2000/svg'
 const SCHEMA_ORG = 'https:' + '//schema.org'
 const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const xmlAttrEscape = (s: string) => xmlEscape(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 const spokeWheel = (cx: number, cy: number, radius: number, wheelUuid: string, dur: string, reverse = false, strokeW = 3): string => {
   const spokes = programHues(wheelUuid).steps.map((s, i) => {
@@ -659,7 +660,7 @@ export const qpuCoreLogoSvg = (opts: {
   const hud = isHero
     ? [
         `<text x="480" y="510" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#cbd5e1">${['Double-Torus', '10D', '4x(19-FoL+13-Fruit)', '8-Pyramids', '14-Cuboctahedron', '16-Hexbits', 'H1=Z4', 'T=54s', '0-Cracks'].join(' · ')}</text>`,
-        `<text x="480" y="527" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#7dd3fc">${[programLabel, `v${version}`, shortHandle, `${theoremCount}-theorems`, `uuid:${subject}`].join(' · ')}</text>`,
+        `<text x="480" y="527" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#7dd3fc">${[xmlEscape(programLabel), `v${version}`, shortHandle, `${theoremCount}-theorems`, `uuid:${subject}`].join(' · ')}</text>`,
       ].join('')
     : ''
 
@@ -671,7 +672,7 @@ export const qpuCoreLogoSvg = (opts: {
   const css = '<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>'
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${subject}" data-program="${xmlEscape(programLabel)}" data-theorem-count="${theoremCount}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${xmlAttrEscape(subject)}" data-program="${xmlAttrEscape(programLabel)}" data-theorem-count="${theoremCount}">`,
     `<title id="qpu-core-title">${xmlEscape(titleText)}</title>`,
     metaXml,
     css,
