@@ -434,6 +434,12 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
     receipt = await runNext({ cwd: at, offline: flags.includes('--offline'), fast: flags.includes('--fast'), generators: plan.action === 'regenerate', onLine: (l) => { lines.push(l); if (STEP_LINE.test(l)) onProgress({ progress: ++progress, message: l }) } })
     run = { status: receipt.red ? 1 : 0, stdout: lines.join('\n'), stderr: '', ms: clock() - t0, timedOut: false }
   } else run = await spawnRun(plan.command.cmd, plan.command.args, { cwd: at, input: plan.input ?? null, onLine: (l) => onProgress({ progress: ++progress, message: l }) })
+  // a merge left with conflicts: the generated files are taken from the base before any generator runs, and only a hand-written conflict
+  // keeps the merge red, named for its author (uuidna/qpu#254)
+  if (plan.action === 'merge' && run.status !== 0 && (await spawnRun('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { cwd: at })).status === 0) {
+    const taken = await takeGenerated(async (...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim())
+    run = { ...run, status: taken.hand.length ? run.status : 0, stdout: `${run.stdout}\n${JSON.stringify(taken)}` }
+  }
   const record = repository({ machine: { record: { action: plan.action, command: plan.command, status: run.status, stdout: run.stdout, stderr: run.stderr, ms: run.ms, root: at, home: homedir(), input: plan.input ?? null } } }) as { says: string; ok: boolean; redacted: number; entry: { id: string; kind: string; from: string; body: Record<string, unknown>; sha256: string } }
   if (receipt) record.entry.body = { ...record.entry.body, receipt }
   // the verdict alone, read from the redacted output: each gate's line, each hook's decision and each red step, once each and whole, as the record holds it,
@@ -533,6 +539,15 @@ export const stageWritten = async (git: (...a: string[]) => Promise<string>, cwd
   if (red) return { drifted: written, staged: [] as string[] }
   const files = [...new Set([...named.filter((p) => existsSync(join(cwd, p))), ...written])]; if (files.length) await git('add', '-A', '--', ...files)
   return { drifted: [] as string[], staged: written }
+}
+/** A merge of the base left with conflicts: each conflicted file whose base copy is generated (its head names its generator, or it carries the
+ *  device's reading below the hardware mark) is taken from the base and staged, so the generators run over the base's own copy and its exports,
+ *  as the catchup plan takes them; a hand-written conflict is left as git left it, for its author (uuidna/qpu#254). */
+export const takeGenerated = async (git: (...a: string[]) => Promise<string>) => {
+  const left = (await git('diff', '--name-only', '--diff-filter=U')).split('\n').filter(Boolean), generated: string[] = [], hand: string[] = []
+  for (const p of left) { const base = await git('show', `MERGE_HEAD:${p}`); (GENERATED.test(headOf(base)) || base.includes(HARDWARE_MARK) ? generated : hand).push(p) }
+  if (generated.length) { await git('checkout', '--theirs', '--', ...generated); await git('add', '--', ...generated) }
+  return { generated, hand }
 }
 /** A merge's own diff (uuidna/qpu#247): of the diff against HEAD, each line added or removed that the diff against the merged branch shows too,
  *  as often as both show it, since a line either parent holds is that parent's. A file left with no line of its own is not this commit's, and a
