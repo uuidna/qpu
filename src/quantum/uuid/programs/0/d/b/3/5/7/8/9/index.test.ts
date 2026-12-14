@@ -424,3 +424,24 @@ test('a copy keeps an answer where the tree reads it again, even of a kind the t
     assert.ok(!existsSync(join(repo, '.qpu', 'receipts', 'receipts')), 'the store is not nested inside itself')
   } finally { rmSync(repo, { recursive: true, force: true }); rmSync(tools, { recursive: true, force: true }) }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a linked worktree falls back to the main repository node_modules in staged. */
+test('a linked worktree falls back to the main repository node_modules in staged', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url))
+  const repo = mkdtempSync(join(tmpdir(), 'qpu-wt-main-')), wt = join(tmpdir(), 'qpu-wt-leaf-' + process.pid)
+  const { GIT_DIR: _d, GIT_INDEX_FILE: _i, GIT_WORK_TREE: _w, ...env } = process.env
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' })
+  try {
+    git(repo, 'init', '-q'); git(repo, 'config', 'user.email', 'wt@example.invalid'); git(repo, 'config', 'user.name', 'wt'); git(repo, 'config', 'commit.gpgsign', 'false')
+    writeFileSync(join(repo, 'gate.txt'), 'ok'); git(repo, 'add', '.'); git(repo, 'commit', '-q', '-m', 'init')
+    mkdirSync(join(repo, 'node_modules', 'demo-pkg'), { recursive: true })
+    writeFileSync(join(repo, 'node_modules', 'demo-pkg', 'index.js'), 'module.exports = 42')
+    git(repo, 'worktree', 'add', '-q', '-b', 'wt-leaf', wt, 'HEAD')
+    const r = spawnSync(process.execPath, [runner, 'staged', process.execPath, '-e', "console.log(require('demo-pkg'))"], { cwd: wt, env, encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /^42/m)
+  } finally {
+    try { git(repo, 'worktree', 'remove', '--force', wt) } catch { /* ignore */ }
+    rmSync(wt, { recursive: true, force: true }); rmSync(repo, { recursive: true, force: true })
+  }
+})
