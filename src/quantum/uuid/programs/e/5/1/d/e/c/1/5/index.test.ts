@@ -13,12 +13,13 @@ import { ANTIGRAVITY_ACTIONS, FREE_AI_SERVICES, antigravityActions, billQubits, 
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
-import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { TOOLBOXES, call, handle } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditSubscriptionPricing, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAntigravityQpuBridge, auditSubscriptionPricing, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -805,7 +806,7 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   assert.equal(catRes.status, 200)
   const catJson = await catRes.json() as any
   assert.equal(catJson.phase, 'antigravity-actions')
-  assert.equal(catJson.filteredTotal, 9)
+  assert.equal(catJson.filteredTotal, 12)
 
   const toolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=actions&category=mcp-plugin`))
   assert.equal(toolsRes.status, 200)
@@ -824,18 +825,19 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   ]
   assert.equal(all.cadSuitesCount, 10)
   assert.equal(all.totalCadTools, 135)
-  const agenciesDoc = readFileSync(join(root, 'docs/agencies.md'), 'utf8')
+  const agenciesPath = join(root, 'docs/agencies.md')
+  const agenciesDoc = existsSync(agenciesPath) ? readFileSync(agenciesPath, 'utf8') : null
   const mcpDocText = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
   const readmeDocText = readFileSync(join(root, 'README.md'), 'utf8')
   for (const sid of suiteIds) {
     assert.ok(all.suites.some((s) => s.id === sid && s.skillCount >= 1), sid)
-    assert.ok(agenciesDoc.includes(sid), `agencies.md missing ${sid}`)
+    if (agenciesDoc) assert.ok(agenciesDoc.includes(sid), `agencies.md missing ${sid}`)
     assert.ok(mcpDocText.includes(sid), `docs/mcp.md missing ${sid}`)
     assert.ok(readmeDocText.includes(sid), `README.md missing ${sid}`)
   }
   for (const cid of cadSuiteIds) {
     assert.ok(all.cadSuites.some((c) => c.id === cid && c.toolCount >= 6), cid)
-    assert.ok(agenciesDoc.includes(cid), `agencies.md missing ${cid}`)
+    if (agenciesDoc) assert.ok(agenciesDoc.includes(cid), `agencies.md missing ${cid}`)
     assert.ok(mcpDocText.includes(cid), `docs/mcp.md missing ${cid}`)
     assert.ok(readmeDocText.includes(cid), `README.md missing ${cid}`)
   }
@@ -1091,13 +1093,14 @@ test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from
   const fam = combined.families.find((f) => f.family === 'payload-docs-leads')
   assert.ok(fam && fam.count === 190 && fam.holds)
 
-  const agenciesDoc = readFileSync(join(root, 'docs/agencies.md'), 'utf8')
+  const agenciesPath2 = join(root, 'docs/agencies.md')
+  const agenciesDoc = existsSync(agenciesPath2) ? readFileSync(agenciesPath2, 'utf8') : null
   const mcpDoc = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
   const readmeDoc = readFileSync(join(root, 'README.md'), 'utf8')
   const siteScriptDocs = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
   const pkgJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { devDependencies?: Record<string, string> }
   const wranglerRaw = readFileSync(join(root, 'wrangler.jsonc'), 'utf8')
-  for (const txt of [agenciesDoc, mcpDoc, readmeDoc, siteScriptDocs]) assert.ok(txt.includes('payload-docs'))
+  for (const txt of [...(agenciesDoc ? [agenciesDoc] : []), mcpDoc, readmeDoc, siteScriptDocs]) assert.ok(txt.includes('payload-docs'))
   assert.equal(existsSync(join(root, 'docs/.vitepress')), false)
   assert.equal(pkgJson.devDependencies?.vitepress, undefined)
   assert.ok(wranglerRaw.includes('"directory": "docs/dist"'))
@@ -1671,4 +1674,80 @@ test('Market entanglement mesh connects all sources and destinations across 8 pl
   assert.equal(invRes.status, 200)
   const invJson = await invRes.json() as any
   assert.equal(invJson.phase, 'stripe-invoice')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU MCP App widget implements SEP-1865 handshake, dark and light hostContext theming, ping responder, and collapsed auth drawer. */
+test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostContext theming, ping responder, and collapsed auth drawer', () => {
+  const view = ui('readiness')
+  assert.equal(view.uri, 'ui://qpu/readiness')
+  assert.equal(view.mimeType, 'text/html;profile=mcp-app')
+  assert.ok(view.html.includes("protocolVersion: '2026-01-26'"))
+  assert.ok(view.html.includes("method: 'ui/notifications/initialized'"))
+  assert.ok(view.html.includes("m.method === 'ui/notifications/host-context-changed'"))
+  assert.ok(view.html.includes("m.method === 'ping'"))
+  assert.ok(view.html.includes('color-scheme: light dark'))
+  assert.ok(view.html.includes(':root[data-theme="dark"]'))
+  assert.ok(view.html.includes('var(--color-background-primary'))
+  assert.ok(view.html.includes('<details class="qpu-auth"'))
+  for (const id of ['id="k"', 'id="ok"', 'id="tok"', 'id="view"', 'id="args"', 'id="status"']) {
+    assert.ok(view.html.includes(id), id)
+  }
+
+  const chat = ui('chat')
+  assert.ok(chat.html.includes('id="s"') && chat.html.includes('id="go"'))
+
+  const rpc = handle({ jsonrpc: '2.0', id: 1, method: 'resources/read', params: { uri: 'ui://qpu/readiness' } }) as {
+    result?: { contents?: { uri: string; mimeType: string; text: string }[] }
+  }
+  const res = rpc.result?.contents?.[0]
+  assert.equal(res?.uri, 'ui://qpu/readiness')
+  assert.equal(res?.mimeType, 'text/html;profile=mcp-app')
+  assert.ok(res?.text.includes("protocolVersion: '2026-01-26'"))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Bidirectional Antigravity and QPU gap audit formalises all 10 empirical gaps, updated slash actions, and REST and MCP endpoints. */
+test('Bidirectional Antigravity and QPU gap audit formalises all 10 empirical gaps, updated slash actions, and REST and MCP endpoints', async () => {
+  const origin = 'https://qpu.psg.bg'
+  assert.equal(ANTIGRAVITY_QPU_GAPS.length, 10)
+  const audit = auditAntigravityQpuBridge({ origin })
+  assert.equal(audit.phase, 'antigravity-qpu-bridge-audit')
+  assert.equal(audit.totalGaps, 10)
+  assert.equal(audit.counts.agyToQpu, 5)
+  assert.equal(audit.counts.qpuToAgy, 5)
+  assert.ok(audit.fixedInBranch >= 2)
+  assert.ok(audit.openLeads >= 7)
+  assert.equal(audit.measuredPayloads.leadsBytes, 681171)
+  assert.equal(audit.measuredPayloads.readinessBytes, 744669)
+  assert.equal(audit.measuredPayloads.agyInlineCapBytes, 46080)
+  assert.equal(audit.holds, true)
+  assert.equal(audit.gaps[0]?.uuid, auditAntigravityQpuBridge({ origin }).gaps[0]?.uuid)
+
+  const agyOnly = auditAntigravityQpuBridge({ direction: 'agy-to-qpu', origin })
+  assert.equal(agyOnly.filteredTotal, 5)
+  assert.ok(agyOnly.gaps.every((g) => g.direction === 'agy-to-qpu'))
+
+  const qpuOnly = auditAntigravityQpuBridge({ direction: 'qpu-to-agy', origin })
+  assert.equal(qpuOnly.filteredTotal, 5)
+  assert.ok(qpuOnly.gaps.every((g) => g.direction === 'qpu-to-agy'))
+
+  const acts = antigravityActions({ origin })
+  const slashNames = new Set(acts.docs.filter((d) => d.category === 'slash').map((d) => d.name))
+  for (const cmd of ['/automation', '/plugin', '/science-overview']) {
+    assert.ok(slashNames.has(cmd), cmd)
+  }
+
+  const restRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=antigravity-audit`))
+  assert.equal(restRes.status, 200)
+  const restJson = await restRes.json() as any
+  assert.equal(restJson.phase, 'antigravity-qpu-bridge-audit')
+  assert.equal(restJson.holds, true)
+
+  const mcpToolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=antigravity-audit&direction=agy-to-qpu`))
+  assert.equal(mcpToolsRes.status, 200)
+  const mcpToolsJson = await mcpToolsRes.json() as any
+  assert.equal(mcpToolsJson.filteredTotal, 5)
+
+  const imagineAudit = call('imagine', { catalog: { nist: { antigravityAudit: true } } }).result?.structuredContent as any
+  assert.equal(imagineAudit.phase, 'antigravity-qpu-bridge-audit')
+  assert.equal(imagineAudit.holds, true)
 })

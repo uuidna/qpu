@@ -342,7 +342,10 @@ export const checkAccessibility = (html: string): string[] => {
   const buttons: string[] = html.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi) ?? []
   const unlabeledButtons = buttons.filter((b) => !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(b) && stripTags(b).trim() === '').length
   if (unlabeledButtons) misses.push(`${unlabeledButtons} unlabeled button(s)`)
-  const svgs: string[] = html.match(/<svg\b[^>]*role=["']img["'][^>]*>[\s\S]*?<\/svg>/gi) ?? []
+  const svgs: string[] = (html.match(/<svg\b[\s\S]*?<\/svg>/gi) ?? []).filter((s) => {
+    const closeTag = s.indexOf('>')
+    return closeTag > 0 && /\brole=["']img["']/i.test(s.slice(0, closeTag + 1))
+  })
   const unnamedSvgs = svgs.filter((s) => !/<title\b[^>]*>[\s\S]*?<\/title>/i.test(s) && !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(s)).length
   if (unnamedSvgs) misses.push(`${unnamedSvgs} unnamed svg(s)`)
   return misses

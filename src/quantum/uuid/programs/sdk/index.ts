@@ -69,7 +69,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { FREE_AI_SERVICES, antigravityActions, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -131,6 +131,7 @@ export {
   SDK_VOCABULARY,
   WORKER_ROUTES,
   DEPENDENCY_SECURITY_AUDIT,
+  ANTIGRAVITY_QPU_GAPS,
   GITHUB_REPO_SURFACES,
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
@@ -141,6 +142,7 @@ export {
   PLUGIN_AUTOMATION_MESH,
   PRODUCT_TOOL_GRANTS,
   PSG_STRIPE_ACCOUNT,
+  auditAntigravityQpuBridge,
   auditSubscriptionPricing,
   claimStripeEntitlement,
   createPsgStripeCheckout,
@@ -1031,6 +1033,13 @@ export const sdkFindGlobal = (
     if (view === 'disclosure') return planVulnerabilityDisclosure({ region: params?.get('region') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'streams') return channelSubscriptions({ region: params?.get('region') ?? undefined, kind: params?.get('kind') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'antigravity-audit') {
+      return auditAntigravityQpuBridge({
+        direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
+        status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1123,6 +1132,13 @@ export const sdkFindGlobal = (
   }
   if (slug === 'mcp-tools') {
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'antigravity-audit') {
+      return auditAntigravityQpuBridge({
+        direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
+        status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1237,6 +1253,12 @@ export const sdkUpdateGlobal = (
       origin,
     } as Parameters<typeof antigravityActions>[0])
   }
+  if (slug === 'catalog' && body.antigravityAudit !== undefined) {
+    return auditAntigravityQpuBridge({
+      ...(typeof body.antigravityAudit === 'object' && body.antigravityAudit !== null ? body.antigravityAudit as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof auditAntigravityQpuBridge>[0])
+  }
   if (slug === 'catalog' && body.payloadDocs !== undefined) {
     return payloadDocsCatalog({
       ...(typeof body.payloadDocs === 'object' && body.payloadDocs !== null ? body.payloadDocs as Record<string, unknown> : {}),
@@ -1317,7 +1339,7 @@ export const isSdkRequest = (request: Request): boolean => {
   if (['/api/stripe/checkout', '/api/stripe/payment-intent', '/api/stripe/payment-link', '/api/stripe/invoice', '/api/stripe/portal', '/api/stripe/usage', '/api/stripe/webhook', '/api/payments/stripe/webhooks'].includes(path)) {
     return request.method === 'POST' || request.method === 'OPTIONS'
   }
-  const parts = path.slice(SDK_API_PREFIX.length + 1).replace(/\/+$/, '').split('/').filter(Boolean)
+  const parts = trimTrailingSlashes(path.slice(SDK_API_PREFIX.length + 1)).split('/').filter(Boolean)
   if (!parts.length || parts.length > 2) return false
   const [head, second] = parts
   if (head === 'mcp') return false
@@ -1332,7 +1354,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: SDK_CORS_HEADERS })
   const url = new URL(request.url)
   const origin = url.origin
-  const parts = url.pathname.slice(SDK_API_PREFIX.length + 1).replace(/\/+$/, '').split('/').filter(Boolean)
+  const parts = trimTrailingSlashes(url.pathname.slice(SDK_API_PREFIX.length + 1)).split('/').filter(Boolean)
   const [head, rawSecond] = parts
   const second = rawSecond ? decodeURIComponent(rawSecond) : undefined
   const page = Number(url.searchParams.get('page') ?? '1')

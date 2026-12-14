@@ -1,5 +1,6 @@
 // Payload 4.0.0-beta.14 runtime engine implementing all 32 topics (190 pages), recursive dependency audit, and GHSA mitigations.
 import { escapeRegExp } from '../../3/2/b/b/2/3/c/c/index.ts'
+import { trimTrailingSlashes } from '../path/index.ts'
 import { canonicalText, LEAN_REGISTER, openGraphMediaUrl, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { CATALOGUE, billCloudflare, combinationVariants, market } from '../../4/5/8/2/8/f/3/f/index.ts'
 import { hex, hmacSha256, sameHex, sha256, unhex, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
@@ -378,9 +379,10 @@ export const payloadGraphqlSdl = (): string => [
 ].join('\n')
 
 const extractSelections = (query: string): string[] => {
-  const m = /\{([\s\S]*)\}/.exec(query)
-  if (!m) return []
-  const inner = m[1]!
+  const open = query.indexOf('{')
+  const close = query.lastIndexOf('}')
+  if (open < 0 || close <= open) return []
+  const inner = query.slice(open + 1, close)
   const names: string[] = []
   let depth = 0
   let cur = ''
@@ -3139,7 +3141,7 @@ export const entangleMarketCatalog = (
   opts: { origin?: string; segment?: string; rail?: string; region?: string } = {},
 ) => {
   const origin = opts.origin?.trim() || `${HTTPS}qpu.psg.bg`
-  const originBase = origin.replace(/\/+$/, '')
+  const originBase = trimTrailingSlashes(origin)
   const segFilter = opts.segment?.trim() || undefined
   const railFilter = opts.rail?.trim() || undefined
   const regionFilter = opts.region?.trim() || undefined

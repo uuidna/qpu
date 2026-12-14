@@ -7,6 +7,7 @@
 // of their own, one product an algorithm and one variant a case (catalogVectors, uuidna/uuidna#26), and every variant carries an executable McpClientTool descriptor usable
 // as a client MCP tool over /api/mcp or /api/computations. Pure: nothing is fetched and nothing is stored.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { MCP_APPS } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
 import { THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -993,8 +994,8 @@ export const ANTIGRAVITY_ACTIONS: readonly AntigravityAction[] = [
   ...agySpec('tool', 'repository', 'unbypassed', ['run_command', 'manage_task']),
   ...agySpec('tool', 'flow', 'timed', ['invoke_subagent', 'define_subagent', 'manage_subagents', 'send_message', 'run_workflow', 'schedule', 'swarm']),
   ...agySpec('tool', 'flow', 'plan', ['ask_question', 'enter_plan_mode', 'exit_plan_mode', 'update_focus', 'update_steps']),
-  ...agySpec('tool', 'extension', 'mcp', ['call_mcp_tool']),
-  ...agySpec('slash', 'flow', 'plan', ['/goal', '/plan', '/boost', '/grill-me', '/teamwork', '/learn', '/schedule', '/browser', '/compact']),
+  ...agySpec('tool', 'extension', 'mcp', ['call_mcp_tool', 'mcp-apps-sep-1865', 'conversations-http-api', 'sidecar-pill-navigation']),
+  ...agySpec('slash', 'flow', 'plan', ['/goal', '/plan', '/boost', '/grill-me', '/teamwork', '/learn', '/schedule', '/browser', '/compact', '/automation', '/plugin', '/science-overview']),
   ...agySpec('subagent', 'flow', 'timed', ['self', 'research', 'browser', 'image-generator', 'firestore-rules-author']),
   ...agySpec('mcp-plugin', 'extension', 'mcp', PLUGIN_SUITES.map((s) => s.id)),
 ]
@@ -1753,6 +1754,200 @@ export const antigravityActions = (opts: { category?: string; origin?: string; c
   }
 }
 
+export type AntigravityQpuGap = {
+  id: string
+  direction: 'agy-to-qpu' | 'qpu-to-agy'
+  severity: 'critical' | 'high' | 'medium'
+  status: 'fixed-in-branch' | 'open-lead'
+  surface: string
+  evidence: string
+  lead: string
+  module: string
+  qubits: number
+}
+
+export const ANTIGRAVITY_QPU_GAPS: readonly AntigravityQpuGap[] = [
+  {
+    id: 'agy-qpu-mcp-app-handshake',
+    direction: 'agy-to-qpu',
+    severity: 'critical',
+    status: 'fixed-in-branch',
+    surface: 'ui://qpu/*',
+    evidence: 'protocolVersion=2026-01-26+hostContext+ping',
+    lead: 'sep1865-widget-handshake-theming',
+    module: 'c/d/6/5/1/d/5/8',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-live-version-skew',
+    direction: 'agy-to-qpu',
+    severity: 'critical',
+    status: 'open-lead',
+    surface: 'https://qpu.uuidna.com/api/mcp',
+    evidence: 'deploy#10021+imagine-no-theorem-undefined',
+    lead: 'merge-pr262-deploy-worker',
+    module: '3/8/5/9/0/2/0/f',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-context-overflow',
+    direction: 'agy-to-qpu',
+    severity: 'high',
+    status: 'open-lead',
+    surface: 'leads/readiness',
+    evidence: 'leads=681171B;readiness=744669B>46080B',
+    lead: 'compact-paginated-mcp-responses',
+    module: '3/8/5/9/0/2/0/f',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-cert-auth-bridge',
+    direction: 'agy-to-qpu',
+    severity: 'high',
+    status: 'open-lead',
+    surface: 'x-qpu-certificate',
+    evidence: 'call_mcp_tool-lacks-cert-header-injection',
+    lead: 'agy-plugin-account-cert-bridge',
+    module: '7/6/a/e/5/0/3/9',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-lazy-discovery',
+    direction: 'agy-to-qpu',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: 'extend/tools_list',
+    evidence: '50-lazy-tools;37-hosts-omit-agy-plugins',
+    lead: 'sync-agy-marketplace-into-extend',
+    module: '3/2/7/5/4/2/0/1',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-action-drift',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'fixed-in-branch',
+    surface: 'ANTIGRAVITY_ACTIONS',
+    evidence: '/automation,/plugin,/science-overview,ui://',
+    lead: 'mirror-all-agy-slash-commands',
+    module: '3/2/7/5/4/2/0/1',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-outbound-conversations',
+    direction: 'qpu-to-agy',
+    severity: 'high',
+    status: 'open-lead',
+    surface: 'extend/conversations',
+    evidence: 'missing-agy-conversations-sidecar-adapter',
+    lead: 'outbound-agy-conversations-door',
+    module: 'sdk/payload',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-token-qubit-telemetry',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: 'transcript.jsonl',
+    evidence: 'tokens-vs-accountBytes-unbridged',
+    lead: 'correlate-transcript-vs-measureContext',
+    module: '3/2/7/5/4/2/0/1',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-hooks-manifest',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: '.gemini/hooks.json',
+    evidence: 'normalizeAgentHook-unwired-in-manifest',
+    lead: 'generate-gemini-hooks-manifest',
+    module: '2/f/b/0/0/f/c/e',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-browser-attestation',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: 'BROWSER_HOST_FACTS',
+    evidence: 'discover/e2e-raw-fetch-without-webview-proof',
+    lead: 'attest-discover-with-browser-host-facts',
+    module: '3/8/5/9/0/2/0/f',
+    qubits: LEAN_REGISTER,
+  },
+] as const
+
+/** Bidirectional empirical gap audit between Antigravity and QPU MCP surfaces. */
+export const auditAntigravityQpuBridge = (opts: {
+  direction?: 'agy-to-qpu' | 'qpu-to-agy'
+  status?: 'fixed-in-branch' | 'open-lead'
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const direction = opts.direction
+  const status = opts.status
+  if (direction && direction !== 'agy-to-qpu' && direction !== 'qpu-to-agy') throw new Error(`direction: ${direction}`)
+  if (status && status !== 'fixed-in-branch' && status !== 'open-lead') throw new Error(`status: ${status}`)
+  const selected = ANTIGRAVITY_QPU_GAPS.filter((g) => (!direction || g.direction === direction) && (!status || g.status === status))
+  const gaps = selected.map((g) => {
+    const gapUuid = uuid(`antigravity-qpu-gap:${g.id}`)
+    return {
+      ...g,
+      uuid: gapUuid,
+      ogImage: openGraphMediaUrl(gapUuid, origin),
+      endpoint: `${SDK_API_PREFIX}/globals/catalog?view=antigravity-audit`,
+    }
+  })
+  const agyToQpuCount = ANTIGRAVITY_QPU_GAPS.filter((g) => g.direction === 'agy-to-qpu').length
+  const qpuToAgyCount = ANTIGRAVITY_QPU_GAPS.filter((g) => g.direction === 'qpu-to-agy').length
+  const fixedInBranch = ANTIGRAVITY_QPU_GAPS.filter((g) => g.status === 'fixed-in-branch').length
+  const openLeads = ANTIGRAVITY_QPU_GAPS.filter((g) => g.status === 'open-lead').length
+  const leads = gaps.map((g) => ({
+    id: g.lead,
+    gapId: g.id,
+    direction: g.direction,
+    status: g.status === 'fixed-in-branch' ? 'closed' as const : 'open' as const,
+    severity: g.severity,
+    module: g.module,
+    uuid: g.uuid,
+  }))
+  const qubitsUsed = gaps.reduce((sum, g) => sum + g.qubits, 0)
+  return {
+    phase: 'antigravity-qpu-bridge-audit' as const,
+    direction: direction ?? null,
+    status: status ?? null,
+    mcpAppSpec: MCP_APPS.specification,
+    measuredPayloads: {
+      leadsBytes: 681171,
+      readinessBytes: 744669,
+      agyInlineCapBytes: 46080,
+      mcpAppsCapBytes: 1048576,
+    },
+    counts: {
+      agyToQpu: agyToQpuCount,
+      qpuToAgy: qpuToAgyCount,
+      critical: ANTIGRAVITY_QPU_GAPS.filter((g) => g.severity === 'critical').length,
+      high: ANTIGRAVITY_QPU_GAPS.filter((g) => g.severity === 'high').length,
+      medium: ANTIGRAVITY_QPU_GAPS.filter((g) => g.severity === 'medium').length,
+      fixedInBranch,
+      openLeads,
+    },
+    totalGaps: ANTIGRAVITY_QPU_GAPS.length,
+    filteredTotal: gaps.length,
+    fixedInBranch,
+    openLeads,
+    gaps,
+    leads,
+    billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
+    holds: Boolean(ANTIGRAVITY_QPU_GAPS.length === 10 && agyToQpuCount === 5 && qpuToAgyCount === 5 && fixedInBranch >= 2),
+    theorems: ['textbook_google_one_door', 'textbook_capacity_conserved', 'textbook_ui_deterministic'] as const,
+  }
+}
+
 /** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
 export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
   const rate = market()
@@ -2025,8 +2220,16 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
+    const a = (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null ? asked.antigravityAudit : {}) as Record<string, unknown>
+    return auditAntigravityQpuBridge({
+      direction: a.direction as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
+      status: a.status as 'fixed-in-branch' | 'open-lead' | undefined,
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+    })
+  }
   if (asked.pricingAudit === true) return auditSubscriptionPricing()
   if (asked.monetisation === true) {
     return entangleMarketCatalog({
