@@ -555,12 +555,13 @@ export const unlinkedOnDisk = (cwd: string): string[] | null => {
 }
 const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   // the workflow before a push decides on the commit it pushes alone: HEAD's tree checked out on its own, so work going on beside it decides
-  // nothing and a push started apart from a session cannot be broken by edits made after the commit
+  // nothing and a push started apart from a session cannot be broken by edits made after the commit; the refs git names on stdin go with it
   if (name === 'pre-push' && !process.env.QPU_STAGED_FROM) {
     const at = mkdtempSync(join(tmpdir(), 'qpu-pushed-')), index = join(at, 'index'), held = process.env.GIT_INDEX_FILE
+    const refs = process.stdin.isTTY ? [] : readFileSync(0, 'utf8').split('\n').flatMap((l) => l.split(' ')[2] ?? [])
     if ((await spawnRun('git', ['read-tree', 'HEAD'], { cwd, env: { ...process.env, GIT_INDEX_FILE: index } })).status !== 0) { rmSync(at, { recursive: true, force: true }); console.log(PROSE.quantumProcessingMachineRun_pushedUnread); return 1 }
     process.env.GIT_INDEX_FILE = index
-    try { return (await inStagedTree(cwd, process.execPath, [MACHINE_RUNNER, 'hook', name, ...rest], (l) => console.log(l))).status === 0 ? 0 : 1 }
+    try { return (await inStagedTree(cwd, process.execPath, [MACHINE_RUNNER, 'hook', name, ...rest.slice(0, 2), ...refs], (l) => console.log(l))).status === 0 ? 0 : 1 }
     finally { if (held === undefined) delete process.env.GIT_INDEX_FILE; else process.env.GIT_INDEX_FILE = held; rmSync(at, { recursive: true, force: true }) }
   }
   // the workflow before a commit decides on the staged tree alone: the hook runs itself again in a checkout of the index, and obeys that run
@@ -572,6 +573,8 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   const after = (AFTER_HOOKS as readonly string[]).includes(name)
   const w = ask({ workflow: name, offline: !after }).workflow as { steps: { id: string; kind: string; detach?: boolean; cmd?: string; args?: string[]; files?: string[] }[] }
   const facts: Record<string, unknown> = { branch: await git('branch', '--show-current') }
+  // the remote's own answer for each ref pushed (the branch, where git named none), asked before any step so a ref it declines runs none
+  if (name === 'pre-push') facts.remote = await remoteRules(cwd, rest.length > 2 ? rest.slice(2) : [`refs/heads/${facts.branch}`])
   // first and fast: a rule the door marks first is decided before any step runs, and a workflow it refuses runs none
   const first = after ? [] : (ask({ workflow: name, facts }).decision as { rules: { rule: string; first?: boolean; holds: boolean | null; evidence: string }[] }).rules.filter((r) => r.first && r.holds === false)
   if (first.length) { for (const r of first) console.log(`✗ ${r.rule}: ${r.evidence}`); console.log(`hook ${name}: refused first: ${first.map((r) => r.rule).join(', ')}`); return 1 }
@@ -633,24 +636,29 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   const d = ask({ workflow: name, facts }).decision as Decision
   for (const r of d.rules) console.log(`${r.holds === true ? '✓' : r.holds === false ? '✗' : '?'} ${r.rule}: ${r.evidence}`)
   console.log(`hook ${name}: ${after ? 'reported' : d.allowed && !red ? 'allowed' : 'refused'}${d.says ? `: ${d.says}` : ''}`)
-  // one pipeline: the hook after a stage starts the next, handing it this stage's context; a rule that does not hold, a detached head or QPU_HOLD starts nothing
+  // one pipeline: the hook after a stage starts the next, handing it this stage's context; a rule that does not hold or a detached head starts nothing
   const branch = String(facts.branch ?? ''), chain = w.steps.find((s) => s.detach && (s.id === 'push' || s.id === 'ship'))
-  if (after && chain && branch && !process.env.QPU_HOLD && d.rules.every((r) => r.holds !== false)) {
+  if (after && chain && branch && d.rules.every((r) => r.holds !== false)) {
     const { pipelineContexts } = await import('../../../../../../../../1/3/2/6/0/0/3/e/index.ts'), head = await git('rev-parse', 'HEAD'), contexts = pipelineContexts(head, branch)
     if (chain.id === 'push') {
       console.log(`context commit ${contexts.commit.address}`)
+      // where the remote admits no direct push to the branch, or did not answer, the commit goes to a branch of its own named by its context, and that push opens the pull request
+      const { admitsDirect } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts'), [to] = await remoteRules(cwd, [`refs/heads/${branch}`])
+      const args = admitsDirect(to?.rules, to?.base) ? chain.args ?? [] : (chain.args ?? []).filter((a) => a !== '-u').map((a) => a === 'HEAD' ? `HEAD:refs/heads/ship/${handleOf(contexts.commit.address)}` : a)
       // detached: the push and its pre-push gate outlive the session that committed; its log is read by the next session's start
-      console.log(`chain push: started, log ${startChain(cwd, head, chain.cmd!, chain.args ?? [], { QPU_CONTEXT: contexts.commit.address })}`)
-    } else if (branch !== 'main' && rest.some((x, i) => i % 3 === 2 && x === `refs/remotes/origin/${branch}` && rest[i - 1] === head)) {
-      // this push moved the branch to this commit: its pull request is opened where none is and the branch is ahead of main
-      const open = await spawnRun('gh', ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'url', '--jq', '.[0].url'], { cwd }), ahead = Number(await git('rev-list', '--count', `origin/main..${head}`))
+      console.log(`chain push: started ${args.join(' ')}, log ${startChain(cwd, head, chain.cmd!, args, { QPU_CONTEXT: contexts.commit.address })}`)
+    } else {
+      // the branch this push moved to this commit, other than the remote's default: its pull request is opened where none is and it is ahead of the default
+      const base = (await git('rev-parse', '--abbrev-ref', 'origin/HEAD')).replace(/^origin\//, ''), shipped = rest.flatMap((x, i) => i % 3 === 2 && rest[i - 1] === head && x.startsWith('refs/remotes/origin/') ? [x.slice(20)] : []).find((b) => b !== base)
+      if (!shipped) return 0
+      const open = await spawnRun('gh', ['pr', 'list', '--head', shipped, '--state', 'open', '--json', 'url', '--jq', '.[0].url'], { cwd }), ahead = Number(await git('rev-list', '--count', `origin/${base}..${head}`))
       console.log(`context push ${contexts.push.address}`)
       if (open.status === 0 && open.stdout.trim()) console.log(`chain ship: ${open.stdout.trim()}`)
       else if (open.status === 0 && ahead > 0) {
         const body = `${await git('log', '-1', '--format=%b')}\n\ncontext: ${contexts.ship.address} (ship) ← ${contexts.push.address} (push) ← ${contexts.commit.address} (commit)`
-        const made = await spawnRun(chain.cmd!, [...(chain.args ?? []), '--head', branch, '--title', await git('log', '-1', '--format=%s'), '--body', body], { cwd })
+        const made = await spawnRun(chain.cmd!, [...(chain.args ?? []), '--head', shipped, '--title', await git('log', '-1', '--format=%s'), '--body', body], { cwd })
         console.log(`chain ship: ${made.status === 0 ? made.stdout.trim().split('\n').pop() : `exit ${made.status} ${made.stderr.trim().split('\n').pop()}`}`)
-      } else console.log(`chain ship: none, ${open.status === 0 ? `${ahead} commit(s) ahead of main` : `gh exit ${open.status} ${open.stderr.trim().split('\n').pop()}`}`)
+      } else console.log(`chain ship: none, ${open.status === 0 ? `${ahead} commit(s) ahead of ${base}` : `gh exit ${open.status} ${open.stderr.trim().split('\n').pop()}`}`)
     }
   }
   // the act has already happened: a workflow after it reports and never refuses
@@ -662,6 +670,13 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
  *  decision is printed as the harness reads it: deny where a rule refuses, ask where every refused rule is one the owner confirms, nothing where all hold. */
 /** Where a detached chain writes: one log per commit and the running push's process id, under the tree's own ignored folder. */
 const chainDir = (cwd: string) => join(cwd, '.qpu', 'chain')
+/** The rule types the remote applies to each ref, as it answers them (GitHub's rules for a branch); null where it gave no answer, which admits no direct push. */
+// the remote's rule types for each ref, and whether it is the default branch; a read the network did not answer is asked again a bounded number
+// of times, and one still unanswered stays unread: a timeout is no answer
+const remoteRules = async (cwd: string, refs: readonly string[]) => { const base = `refs/heads/${(await spawnRun('git', ['rev-parse', '--abbrev-ref', 'origin/HEAD'], { cwd })).stdout.trim().replace(/^origin\//, '')}`; return Promise.all(refs.map(async (ref) => {
+  for (const _ of [0, 1, 2]) { const r = await spawnRun('gh', ['api', `repos/{owner}/{repo}/rules/branches/${ref.replace(/^refs\/heads\//, '')}`, '--jq', '[.[].type]'], { cwd }); try { if (r.status === 0) return { ref, base: ref === base, rules: JSON.parse(r.stdout) as string[] } } catch { break } }
+  return { ref, base: ref === base, rules: null }
+})) }
 /** The push started apart from the session: its own process group, its output to the commit's log, so no session's end stops it. */
 export const startChain = (cwd: string, head: string, cmd: string, args: readonly string[], env: Record<string, string> = {}): string => {
   const dir = chainDir(cwd); mkdirSync(dir, { recursive: true })

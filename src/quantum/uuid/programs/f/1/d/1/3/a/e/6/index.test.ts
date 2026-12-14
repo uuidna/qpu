@@ -144,6 +144,11 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   assert.deepEqual(gateTheGates(), [])
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
   assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
+  // a push to a ref the remote admits only through a pull request, or whose rules were not read, is refused before any step; one it admits passes
+  const admitted = WORKFLOW_RULES.find((r) => r.rule === 'admitted')!
+  assert.ok(admitted.first && admitted.appliesTo.includes('pre-push'))
+  // a rules read that timed out is no answer: the branch the push is on is kept, and only the default branch waits for its rules
+  for (const [rules, base, holds] of [[[], false, true], [['non_fast_forward'], false, true], [['pull_request', 'non_fast_forward'], false, false], [null, false, true], [null, true, false]] as const) assert.equal(admitted.decide({ remote: [{ ref: 'refs/heads/x', base, rules }] }).holds, holds)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused. */
