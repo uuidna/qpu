@@ -22,7 +22,7 @@ const secured = (response: Response): Response => {
 
 export default {
   fetch: async (request: Request, env: Env): Promise<Response> =>
-    secured(await (isReceipts(request) ? serveReceipts(request) : isMcp(request) ? serveMcp(request, env) : isSdkRequest(request) ? serveSdk(request) : env.ASSETS.fetch(request))),
+    secured(await (isReceipts(request) ? serveReceipts(request) : isMcp(request) ? serveMcp(request, env) : isSdkRequest(request) ? serveSdk(request, env) : env.ASSETS.fetch(request))),
   scheduled: async (): Promise<void> => {
     const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
     if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)

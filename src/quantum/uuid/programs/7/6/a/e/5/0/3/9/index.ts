@@ -23,6 +23,7 @@ import { accentOfUuid, getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/in
 import { canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { verifyOfflineLicenceCertificate, verifyProductEntitlement } from '../../../../../../../../sdk/payload/index.ts'
 
 // The quantum market QPU is measured against, a sourced table: a real call pays the task fee and one shot.
 const USDC = 1_000_000
@@ -62,7 +63,7 @@ const refusal = (e: Answer['error']) => { const code = (e?.data?.code && e.data.
 /** One MCP SDK server over the kernel: each tool registered with its own schema, paid where the tenant names a wallet, free with a
  *  donation asked where it names none; the Worker serves it over Streamable HTTP, scripts/stdio.ts over stdio. */
 export const mcpServer = async (env: Env) => {
-  const { info, tools, resources } = await surface(), terms = x402Of(env), donation = { url: DONATION, request: proseFill(PROSE.quantumNetMcpHttp_donationRequested, DONATION), resource: DONATION_RESOURCE }
+  const { info, tools, resources } = await surface(), terms = x402Of(env), entitlement = env.QPU_ENTITLEMENT_GRANT ?? null, donation = { url: DONATION, request: proseFill(PROSE.quantumNetMcpHttp_donationRequested, DONATION), resource: DONATION_RESOURCE }
   const base = new McpServer({ name: info.serverInfo?.name ?? 'qpu', version: info.serverInfo?.version ?? '0' }, { instructions: info.instructions })
   const server = terms ? withX402(base, terms) : null
   // where the Worker binds the rooms and the Lean prover, their tools are tools like the kernel's, charged the same way
@@ -72,9 +73,9 @@ export const mcpServer = async (env: Env) => {
   // the contract the kernel derives, on every tool, with both counts named: the kernel's tools and the tools this server serves
   const contract = { ...tools[0]?._meta?.contract, tools: { kernel: tools.length, served: all.length } }
   for (const [t, call] of all) {
-    const meta = { ...t._meta, contract, ...(server ? {} : { donation }) }
+    const meta = { ...t._meta, contract, ...(entitlement ? { entitlement } : server ? {} : { donation }) }
     // a schema's default is a choice shown, never an argument the client gave
-    const schema = z.fromJSONSchema(JSON.parse(JSON.stringify(t.inputSchema, (k, v) => (k === 'default' ? undefined : v)))) as z.ZodObject, run = async (args: Args) => { const r: any = await call(args); return (server ? r : { ...r, _meta: { ...r._meta, donation } }) as never }
+    const schema = z.fromJSONSchema(JSON.parse(JSON.stringify(t.inputSchema, (k, v) => (k === 'default' ? undefined : v)))) as z.ZodObject, run = async (args: Args) => { const r: any = await call(args); return (entitlement ? { ...r, _meta: { ...r._meta, entitlement } } : server ? r : { ...r, _meta: { ...r._meta, donation } }) as never }
     // the answer's shape as the tool states it, published and never enforced: the keys are what its worked examples answered, and an answer may carry others
     const stated = (t as { outputSchema?: { description?: string; properties?: object } }).outputSchema, outputSchema = z.looseObject({}).meta({ ...(stated?.description ? { description: stated.description } : {}), properties: stated?.properties ?? {} })
     if (server) server.paidTool(t.name, t.description, callPriceUsd(), schema.shape, t.annotations ?? {}, async (args: Args) => sealSettlement(await run(args))).update({ _meta: meta, outputSchema })
@@ -161,15 +162,42 @@ export const isMcp = (request: Request): boolean => {
  *  a call on an added host carries its own payment. */
 export const serveMcp = async (request: Request, env: Env = (globalThis as { process?: { env?: Env } }).process?.env ?? {}): Promise<Response> => {
   x402Of(env) // a tenant whose wallet is not an address is refused before anything is served
-  const handler = createMcpHandler(() => mcpServer(new URL(request.url).hostname in TENANTS ? { ...env, QPU_X402_RECIPIENT: '' } : env), { route: new URL(request.url).pathname, responseMode: 'json', allowedOriginHostnames: '*' })
+  const reqUrl = new URL(request.url)
+  const authHeader = request.headers.get('authorization')
+  const bearerTok = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null
+  const rawCert = request.headers.get('x-qpu-certificate') ?? (bearerTok?.startsWith('qpu_cert_') || bearerTok?.includes('BEGIN QPU LICENCE CERTIFICATE') ? bearerTok : null)
+  const rawEnt = request.headers.get('x-qpu-entitlement') ?? (bearerTok?.startsWith('qpu_ent_') ? bearerTok : null)
+  const verifiedCert = rawCert ? verifyOfflineLicenceCertificate(rawCert, env, reqUrl.hostname) : null
+  const verifiedEnt = !verifiedCert?.valid && rawEnt ? verifyProductEntitlement(rawEnt, env, reqUrl.hostname) : null
+  const verified = verifiedCert?.valid ? verifiedCert : verifiedEnt?.valid ? verifiedEnt : null
+  const verifiedMode = verifiedCert?.valid ? 'offline-ml-dsa-87' : verifiedEnt?.valid ? 'hmac-sha256' : null
+  const grantedEnv = verified?.valid && verified.x402Exempt && verified.grant
+    ? { ...env, QPU_X402_RECIPIENT: '', QPU_ENTITLEMENT_GRANT: verified.grant }
+    : reqUrl.hostname in TENANTS ? { ...env, QPU_X402_RECIPIENT: '' } : env
+  const handler = createMcpHandler(() => mcpServer(grantedEnv), { route: reqUrl.pathname, responseMode: 'json', allowedOriginHostnames: '*' })
   // a client that accepts JSON alone is answered JSON: the transport underneath insists on an event stream beside it, so the stream is asked for here
   // and its one message handed back as the plain JSON-RPC answer
   const plain = request.method === 'POST' && !(request.headers.get('accept') ?? '').includes('text/event-stream')
   const headers = new Headers(request.headers); if (plain) headers.set('accept', 'application/json, text/event-stream')
   const response = await handler(plain ? new Request(request, { headers }) : request, env, { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as Parameters<typeof handler>[2])
-  if (!plain || !(response.headers.get('content-type') ?? '').includes('text/event-stream')) return response
+  const expiresAtUnix = verified?.valid && verified.grant ? (verified.grant as { expiresAt?: number }).expiresAt : undefined
+  const entHeaders: Record<string, string> | null = verified?.valid && verified.grant
+    ? {
+        'x-qpu-entitlement-grant': verified.grant.grantId,
+        'x-qpu-entitlement-access': verified.fullAccess ? 'full' : 'algebra',
+        ...(verifiedMode ? { 'x-qpu-entitlement-mode': verifiedMode } : {}),
+        ...(typeof expiresAtUnix === 'number' ? { 'x-qpu-cert-expires': new Date(expiresAtUnix * 1000).toISOString() } : {}),
+      }
+    : null
+  if (!plain || !(response.headers.get('content-type') ?? '').includes('text/event-stream')) {
+    if (!entHeaders) return response
+    const hdrs = new Headers(response.headers)
+    for (const [k, v] of Object.entries(entHeaders)) hdrs.set(k, v)
+    return new Response(response.body, { status: response.status, headers: hdrs })
+  }
   const messages = (await response.text()).split('\n').filter((line) => line.startsWith('data: ')).map((line) => line.slice(6))
   // the stream's no-transform is dropped with the stream: one JSON document is what Cloudflare compresses, and no-transform forbids it
   const answered = new Headers(response.headers); answered.set('content-type', 'application/json'); answered.set('cache-control', 'no-cache'); answered.delete('content-length')
+  if (entHeaders) for (const [k, v] of Object.entries(entHeaders)) answered.set(k, v)
   return new Response(messages.length === 1 ? messages[0] : `[${messages.join(',')}]`, { status: response.status, headers: answered })
 }

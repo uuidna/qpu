@@ -26,14 +26,29 @@ import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7
 import {
   DEPENDENCY_SECURITY_AUDIT,
   GITHUB_REPO_SURFACES,
+  MARKET_PLAYER_SEGMENTS,
+  MONETISATION_RAILS,
   PAYLOAD_BETA_VERSION,
   PAYLOAD_FIELD_TYPES,
   PAYLOAD_QUERY_PRESETS,
   PAYLOAD_SECURITY_ADVISORIES,
   PLUGIN_AUTOMATION_MESH,
+  PRODUCT_TOOL_GRANTS,
+  PSG_STRIPE_ACCOUNT,
+  auditSubscriptionPricing,
+  claimStripeEntitlement,
+  createPsgStripeCheckout,
+  createPsgStripeInvoice,
+  createPsgStripePaymentIntent,
+  createPsgStripePaymentLink,
+  createPsgStripePortal,
   diagnoseScaleGaps,
   distributeAcrossPlugins,
+  entangleMarketCatalog,
   executePayloadGraphQL,
+  handlePsgStripeWebhook,
+  issueOfflineLicenceCertificate,
+  issueProductEntitlement,
   lexicalToHtml,
   lexicalToMarkdown,
   lexicalToPlaintext,
@@ -41,10 +56,18 @@ import {
   payloadGraphqlSdl,
   payloadRuntimeCapabilities,
   payloadSecurityAudit,
+  psgCertificateIssuerPublicKey,
+  psgStripeCatalogue,
   queryPayloadDocs,
+  reportPsgStripeQubitUsage,
+  revokeProductEntitlement,
   runPayloadHooks,
   runPluginAutomation,
+  toolsForPurchasedProduct,
   validatePayloadFields,
+  verifyOfflineLicenceCertificate,
+  verifyProductEntitlement,
+  verifyStripeWebhookSignature,
 } from './payload/index.ts'
 import { FREE_AI_SERVICES, antigravityActions, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
@@ -109,14 +132,29 @@ export {
   WORKER_ROUTES,
   DEPENDENCY_SECURITY_AUDIT,
   GITHUB_REPO_SURFACES,
+  MARKET_PLAYER_SEGMENTS,
+  MONETISATION_RAILS,
   PAYLOAD_BETA_VERSION,
   PAYLOAD_FIELD_TYPES,
   PAYLOAD_QUERY_PRESETS,
   PAYLOAD_SECURITY_ADVISORIES,
   PLUGIN_AUTOMATION_MESH,
+  PRODUCT_TOOL_GRANTS,
+  PSG_STRIPE_ACCOUNT,
+  auditSubscriptionPricing,
+  claimStripeEntitlement,
+  createPsgStripeCheckout,
+  createPsgStripeInvoice,
+  createPsgStripePaymentIntent,
+  createPsgStripePaymentLink,
+  createPsgStripePortal,
   diagnoseScaleGaps,
   distributeAcrossPlugins,
+  entangleMarketCatalog,
   executePayloadGraphQL,
+  handlePsgStripeWebhook,
+  issueOfflineLicenceCertificate,
+  issueProductEntitlement,
   lexicalToHtml,
   lexicalToMarkdown,
   lexicalToPlaintext,
@@ -124,10 +162,18 @@ export {
   payloadGraphqlSdl,
   payloadRuntimeCapabilities,
   payloadSecurityAudit,
+  psgCertificateIssuerPublicKey,
+  psgStripeCatalogue,
   queryPayloadDocs,
+  reportPsgStripeQubitUsage,
+  revokeProductEntitlement,
   runPayloadHooks,
   runPluginAutomation,
+  toolsForPurchasedProduct,
   validatePayloadFields,
+  verifyOfflineLicenceCertificate,
+  verifyProductEntitlement,
+  verifyStripeWebhookSignature,
 }
 export type {
   CatalogCollection,
@@ -988,6 +1034,15 @@ export const sdkFindGlobal = (
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
+    if (view === 'stripe') return psgStripeCatalogue()
+    if (view === 'monetisation') {
+      return entangleMarketCatalog({
+        origin,
+        segment: params?.get('segment') ?? undefined,
+        rail: params?.get('rail') ?? undefined,
+        region: params?.get('region') ?? undefined,
+      })
+    }
     if (view === 'plugin-mesh') {
       return distributeAcrossPlugins({
         tenant: params?.get('tenant') ?? undefined,
@@ -1071,6 +1126,15 @@ export const sdkFindGlobal = (
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
+    if (view === 'stripe') return psgStripeCatalogue()
+    if (view === 'monetisation') {
+      return entangleMarketCatalog({
+        origin,
+        segment: params?.get('segment') ?? undefined,
+        rail: params?.get('rail') ?? undefined,
+        region: params?.get('region') ?? undefined,
+      })
+    }
     if (view === 'free-ai') {
       const plan = routeTokenExpensive({
         task: params?.get('task') ?? undefined,
@@ -1244,6 +1308,15 @@ export const sdkUpdateGlobal = (
 export const isSdkRequest = (request: Request): boolean => {
   const path = new URL(request.url).pathname
   if (!path.startsWith(`${SDK_API_PREFIX}/`)) return false
+  if (path === '/api/stripe/catalogue' || path === '/api/stripe/pricing-audit' || path === '/api/stripe/monetisation') {
+    return request.method === 'GET' || request.method === 'OPTIONS'
+  }
+  if (path === '/api/stripe/entitlement' || path === '/api/stripe/certificate') {
+    return request.method === 'GET' || request.method === 'POST' || request.method === 'OPTIONS'
+  }
+  if (['/api/stripe/checkout', '/api/stripe/payment-intent', '/api/stripe/payment-link', '/api/stripe/invoice', '/api/stripe/portal', '/api/stripe/usage', '/api/stripe/webhook', '/api/payments/stripe/webhooks'].includes(path)) {
+    return request.method === 'POST' || request.method === 'OPTIONS'
+  }
   const parts = path.slice(SDK_API_PREFIX.length + 1).replace(/\/+$/, '').split('/').filter(Boolean)
   if (!parts.length || parts.length > 2) return false
   const [head, second] = parts
@@ -1255,7 +1328,7 @@ export const isSdkRequest = (request: Request): boolean => {
 }
 
 /** Cloudflare Worker fetch handler implementing standard Payload REST operations (collections and globals only; MCP stays on /api/mcp). */
-export const serveSdk = async (request: Request): Promise<Response> => {
+export const serveSdk = async (request: Request, env: Record<string, unknown> = {}): Promise<Response> => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: SDK_CORS_HEADERS })
   const url = new URL(request.url)
   const origin = url.origin
@@ -1266,6 +1339,42 @@ export const serveSdk = async (request: Request): Promise<Response> => {
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
+      if (url.pathname === '/api/stripe/pricing-audit') {
+        return jsonResponse(auditSubscriptionPricing())
+      }
+      if (url.pathname === '/api/stripe/monetisation') {
+        return jsonResponse(entangleMarketCatalog({
+          origin,
+          segment: url.searchParams.get('segment') ?? undefined,
+          rail: url.searchParams.get('rail') ?? undefined,
+          region: url.searchParams.get('region') ?? undefined,
+        }))
+      }
+      if (url.pathname === '/api/stripe/catalogue') {
+        const curParam = url.searchParams.get('currencies')
+        const curs = curParam ? curParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined
+        const baseCat = psgStripeCatalogue(curs)
+        return jsonResponse(url.searchParams.get('audit') === 'true'
+          ? { ...baseCat, pricingAudit: auditSubscriptionPricing() }
+          : baseCat)
+      }
+      if (url.pathname === '/api/stripe/certificate') {
+        const authHdr = request.headers.get('authorization')
+        const bearerTok = authHdr?.startsWith('Bearer ') ? authHdr.slice(7).trim() : null
+        const rawCert = request.headers.get('x-qpu-certificate') ?? (bearerTok?.startsWith('qpu_cert_') || bearerTok?.includes('BEGIN QPU LICENCE CERTIFICATE') ? bearerTok : null)
+        if (rawCert) {
+          return jsonResponse(verifyOfflineLicenceCertificate(rawCert, env, url.hostname))
+        }
+        return jsonResponse(psgCertificateIssuerPublicKey(env))
+      }
+      if (url.pathname === '/api/stripe/entitlement') {
+        const authHdr = request.headers.get('authorization')
+        const tok = request.headers.get('x-qpu-certificate')
+          ?? request.headers.get('x-qpu-entitlement')
+          ?? (authHdr?.startsWith('Bearer qpu_') ? authHdr.slice(7).trim() : undefined)
+        const sid = url.searchParams.get('session_id') ?? undefined
+        return jsonResponse(await claimStripeEntitlement({ sessionId: sid, token: tok, domain: url.hostname }, env))
+      }
       if (head === 'graphql' && !second) {
         if (url.searchParams.get('sdl') === 'true') {
           return new Response(payloadGraphqlSdl(), { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', ...SDK_CORS_HEADERS } })
@@ -1316,7 +1425,43 @@ export const serveSdk = async (request: Request): Promise<Response> => {
     }
     if (request.method === 'POST') {
       const raw = await request.text()
+      if (url.pathname === '/api/stripe/webhook' || url.pathname === '/api/payments/stripe/webhooks') {
+        const res = handlePsgStripeWebhook(raw, request.headers.get('stripe-signature'), env, undefined, origin)
+        return jsonResponse(res.body, res.status)
+      }
       const body = raw.trim() ? JSON.parse(raw) as Record<string, unknown> : {}
+      if (url.pathname === '/api/stripe/checkout') {
+        return jsonResponse(await createPsgStripeCheckout(body as Parameters<typeof createPsgStripeCheckout>[0], env))
+      }
+      if (url.pathname === '/api/stripe/payment-intent') {
+        return jsonResponse(await createPsgStripePaymentIntent(body as Parameters<typeof createPsgStripePaymentIntent>[0], env))
+      }
+      if (url.pathname === '/api/stripe/payment-link') {
+        return jsonResponse(await createPsgStripePaymentLink(body as Parameters<typeof createPsgStripePaymentLink>[0], env))
+      }
+      if (url.pathname === '/api/stripe/invoice') {
+        return jsonResponse(await createPsgStripeInvoice(body as Parameters<typeof createPsgStripeInvoice>[0], env))
+      }
+      if (url.pathname === '/api/stripe/portal') {
+        return jsonResponse(await createPsgStripePortal(body as Parameters<typeof createPsgStripePortal>[0], env))
+      }
+      if (url.pathname === '/api/stripe/usage') {
+        return jsonResponse(await reportPsgStripeQubitUsage(body as Parameters<typeof reportPsgStripeQubitUsage>[0], env))
+      }
+      if (url.pathname === '/api/stripe/entitlement') {
+        return jsonResponse(await claimStripeEntitlement(body as Parameters<typeof claimStripeEntitlement>[0], env))
+      }
+      if (url.pathname === '/api/stripe/certificate') {
+        const rawCert = body.certificate ?? body.token
+        const dom = typeof body.domain === 'string' ? body.domain : url.hostname
+        if (rawCert) {
+          return jsonResponse(verifyOfflineLicenceCertificate(rawCert as Parameters<typeof verifyOfflineLicenceCertificate>[0], env, dom))
+        }
+        if (typeof body.sessionId === 'string') {
+          return jsonResponse(await claimStripeEntitlement({ sessionId: body.sessionId, domain: dom }, env))
+        }
+        return jsonResponse({ error: 'certificate-or-session-required' }, 400)
+      }
       if (head === 'graphql' && !second) {
         return jsonResponse(executePayloadGraphQL(String(body.query ?? ''), {
           collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),

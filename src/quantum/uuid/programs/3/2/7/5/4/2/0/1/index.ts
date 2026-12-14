@@ -27,7 +27,7 @@ import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
-import { distributeAcrossPlugins, payloadSecurityAudit } from '../../../../../../../../sdk/payload/index.ts'
+import { auditSubscriptionPricing, distributeAcrossPlugins, entangleMarketCatalog, payloadSecurityAudit, psgStripeCatalogue } from '../../../../../../../../sdk/payload/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -2025,8 +2025,16 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.pricingAudit === true) return auditSubscriptionPricing()
+  if (asked.monetisation === true) {
+    return entangleMarketCatalog({
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+      region: typeof asked.region === 'string' ? asked.region : undefined,
+    })
+  }
+  if (asked.stripe === true) return { ...psgStripeCatalogue(), pricingAudit: auditSubscriptionPricing(), monetisation: entangleMarketCatalog() }
   if (asked.plugins === true || (typeof asked.plugins === 'object' && asked.plugins !== null)) {
     const p = (typeof asked.plugins === 'object' && asked.plugins !== null ? asked.plugins : {}) as { tenant?: unknown; psgCount?: unknown }
     return distributeAcrossPlugins({

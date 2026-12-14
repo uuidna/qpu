@@ -10,14 +10,15 @@ import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { ANTIGRAVITY_ACTIONS, FREE_AI_SERVICES, antigravityActions, billQubits, catalogProduct, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
-import { hex, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
-import { MODEL_TOOL_FORMS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, diagnoseScaleGaps, distributeAcrossPlugins, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, queryPayloadDocs, runPayloadHooks, runPluginAutomation, serveSdk, validatePayloadFields } from '../../../../../../../../sdk/index.ts'
+import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
+import { MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditSubscriptionPricing, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -1231,4 +1232,443 @@ test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from
   const imaginePlugins = call('imagine', { catalog: { nist: { plugins: { tenant: 'psg', psgCount: 300 } } } }).result?.structuredContent as any
   assert.equal(imaginePlugins.phase, 'plugin-mesh')
   assert.equal(imaginePlugins.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Stripe monetisation via live psg.bg account serves catalogue, Checkout Sessions, PaymentIntents, Billing Portal, metered qubit usage, and multi-v1 webhooks wired to all ten Payload plugins. */
+test('Stripe monetisation via live psg.bg account serves catalogue, Checkout Sessions, PaymentIntents, Billing Portal, metered qubit usage, and multi-v1 webhooks wired to all ten Payload plugins', async () => {
+  assert.equal(PSG_STRIPE_ACCOUNT.accountId, 'acct_1ITmgQDPkFDeXjBc')
+  assert.equal(PSG_STRIPE_ACCOUNT.accountName, 'psg.bg')
+  assert.equal(PSG_STRIPE_ACCOUNT.livemode, true)
+
+  const cat = psgStripeCatalogue()
+  assert.equal(cat.holds, true)
+  assert.equal(cat.baseProducts.length, 9)
+  assert.equal(cat.combinationProducts.length, 8)
+  assert.equal(cat.totalProducts, 17)
+
+  const origin = 'https://qpu.psg.bg'
+  const catRes = await serveSdk(new Request(`${origin}/api/stripe/catalogue`))
+  assert.equal(catRes.status, 200)
+  assert.equal((await catRes.json() as any).totalProducts, 17)
+
+  const globalStripe = await serveSdk(new Request(`${origin}/api/globals/catalog?view=stripe`))
+  assert.equal(globalStripe.status, 200)
+  assert.equal((await globalStripe.json() as any).holds, true)
+
+  const imagineStripe = call('imagine', { catalog: { nist: { stripe: true } } }).result?.structuredContent as any
+  assert.equal(imagineStripe.phase, 'stripe-catalogue')
+  assert.equal(imagineStripe.holds, true)
+
+  const plannedCheckout = await createPsgStripeCheckout({
+    product: 'qpu-domain',
+    variant: 'monthly',
+    subject: 'acme-corp',
+    successUrl: `${origin}/studio?paid=1`,
+    cancelUrl: `${origin}/studio?paid=0`,
+  })
+  assert.equal(plannedCheckout.holds, true)
+  assert.equal(plannedCheckout.live, false)
+  assert.equal(plannedCheckout.account, 'acct_1ITmgQDPkFDeXjBc')
+
+  let seenAuth = ''
+  let seenIdem = ''
+  const mockFetch = (async (_url: string, init?: RequestInit) => {
+    seenAuth = String((init?.headers as Record<string, string>)?.authorization ?? '')
+    seenIdem = String((init?.headers as Record<string, string>)?.['idempotency-key'] ?? '')
+    return new Response(JSON.stringify({ id: 'cs_live_1', object: 'checkout.session' }), { status: 200 })
+  }) as typeof fetch
+
+  const liveCheckout = await createPsgStripeCheckout(
+    { product: 'qpu-seat', variant: 'monthly', subject: 'acme-corp', successUrl: `${origin}/ok`, cancelUrl: `${origin}/no` },
+    { STRIPE_SECRET_KEY_PSG: 'unit-psg-key' },
+    mockFetch,
+  )
+  assert.equal(liveCheckout.holds, true)
+  assert.equal(liveCheckout.live, true)
+  assert.equal(seenAuth, 'Bearer unit-psg-key')
+  assert.equal(seenIdem.length, 36)
+
+  const plannedPi = await createPsgStripePaymentIntent({ amount: 4320, currency: 'eur', subject: 'acme-corp' })
+  assert.equal(plannedPi.holds, true)
+  assert.equal(plannedPi.live, false)
+
+  const plannedPortal = await createPsgStripePortal({ customer: 'cus_psg_1', returnUrl: `${origin}/studio` })
+  assert.equal(plannedPortal.holds, true)
+  assert.equal(plannedPortal.live, false)
+
+  const plannedUsage = await reportPsgStripeQubitUsage({ customer: 'cus_psg_1', qubits: 1220, timestamp: 1_797_000_000 })
+  assert.equal(plannedUsage.holds, true)
+  assert.equal(plannedUsage.eventName, 'qpu_qubits_used')
+  assert.equal(plannedUsage.qubits, 1220)
+
+  const hookSecret = 'unit-webhook-signing-key'
+  const nowSec = Math.floor(Date.now() / 1000)
+  const eventBody = JSON.stringify({
+    id: 'evt_psg_live_1',
+    type: 'checkout.session.completed',
+    created: nowSec,
+    data: { object: { customer: 'cus_psg_1', amount_total: 43200, currency: 'eur', metadata: { tenant: 'psg', subject: 'acme-corp', product: 'qpu-domain', variant: 'yearly' } } },
+  })
+  const v1Sig = hex(hmacSha256(utf8(hookSecret), utf8(`${nowSec}.${eventBody}`)))
+  const multiSigHeader = `t=${nowSec},v1=${'0'.repeat(64)},v1=${v1Sig}`
+
+  assert.equal(verifyStripeWebhookSignature(hookSecret, multiSigHeader, eventBody, nowSec).valid, true)
+  assert.equal(verifyStripeWebhookSignature(hookSecret, multiSigHeader, eventBody, nowSec + 400).valid, false)
+
+  const unconfigured = await serveSdk(new Request(`${origin}/api/payments/stripe/webhooks`, { method: 'POST', body: eventBody }))
+  assert.equal(unconfigured.status, 503)
+
+  const invalidSig = await serveSdk(
+    new Request(`${origin}/api/payments/stripe/webhooks`, { method: 'POST', headers: { 'stripe-signature': `t=${nowSec},v1=${'f'.repeat(64)}` }, body: eventBody }),
+    { STRIPE_WEBHOOK_SECRET_PSG: hookSecret },
+  )
+  assert.equal(invalidSig.status, 401)
+
+  const okRes = await serveSdk(
+    new Request(`${origin}/api/payments/stripe/webhooks`, { method: 'POST', headers: { 'stripe-signature': multiSigHeader }, body: eventBody }),
+    { STRIPE_WEBHOOK_SECRET_PSG: hookSecret },
+  )
+  assert.equal(okRes.status, 200)
+  const okJson = await okRes.json() as any
+  assert.equal(okJson.received, true)
+  assert.equal(okJson.verified, true)
+  assert.equal(okJson.account, 'acct_1ITmgQDPkFDeXjBc')
+  assert.equal(okJson.state, 'granted')
+  assert.equal(okJson.automation.pluginsExecuted, 10)
+  assert.equal(okJson.holds, true)
+  assert.equal(okJson.entitlement?.signed, true)
+  assert.equal(okJson.entitlement?.grant?.fullAccess, true)
+  assert.equal(okJson.entitlement?.grant?.x402Exempt, true)
+  assert.deepEqual(okJson.entitlement?.grant?.tools, ['*'])
+  assert.equal(okJson.entitlement?.grant?.plugins.length, 10)
+
+  const token = String(okJson.entitlement.token)
+  assert.equal(PRODUCT_TOOL_GRANTS['qpu-domain']?.fullAccess, true)
+  assert.equal(toolsForPurchasedProduct('qpu-combination', 'c7').fullAccess, true)
+  assert.equal(verifyProductEntitlement(token, { STRIPE_WEBHOOK_SECRET_PSG: hookSecret }, 'qpu.psg.bg', nowSec).valid, true)
+
+  const claimedTokRes = await serveSdk(
+    new Request(`${origin}/api/stripe/entitlement`, { headers: { authorization: `Bearer ${token}` } }),
+    { STRIPE_WEBHOOK_SECRET_PSG: hookSecret },
+  )
+  assert.equal(claimedTokRes.status, 200)
+  const claimedTokJson = await claimedTokRes.json() as any
+  assert.equal(claimedTokJson.claimed, true)
+  assert.equal(claimedTokJson.fullAccess, true)
+
+  const paidSessionRes = await claimStripeEntitlement(
+    { sessionId: 'cs_live_paid_1' },
+    { STRIPE_SECRET_KEY_PSG: 'unit-psg-key', STRIPE_WEBHOOK_SECRET_PSG: hookSecret },
+    (async () => new Response(JSON.stringify({ id: 'cs_live_paid_1', payment_status: 'paid', status: 'complete', customer: 'cus_psg_1', metadata: { tenant: 'psg', subject: 'acme-corp', product: 'qpu-tenant', variant: 'yearly' } }), { status: 200 })) as typeof fetch,
+  )
+  assert.equal(paidSessionRes.holds, true)
+  assert.equal(paidSessionRes.claimed, true)
+  assert.equal((paidSessionRes as any).entitlement.grant.fullAccess, true)
+
+  const entEnv = {
+    QPU_X402_RECIPIENT: '0x1111111111111111111111111111111111111111',
+    STRIPE_WEBHOOK_SECRET_PSG: hookSecret,
+  }
+  const mcpBody = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'verify', arguments: { uuid: '49635069-2437-11e0-8000-000000000000' } } })
+
+  // A token scoped to psg domains does not unlock an unlicensed custom host (falls back to x402 PAYMENT_REQUIRED)
+  const unlicensedHostRes = await serveMcp(new Request('https://custom.example.com/api/mcp', {
+    method: 'POST',
+    headers: { host: 'custom.example.com', 'content-type': 'application/json', accept: 'application/json', 'x-qpu-entitlement': token },
+    body: mcpBody,
+  }), entEnv)
+  assert.equal(unlicensedHostRes.status, 200)
+  assert.equal(unlicensedHostRes.headers.get('x-qpu-entitlement-access'), null)
+  const unlicensedRpc = await unlicensedHostRes.json() as any
+  assert.equal(unlicensedRpc.result?._meta?.['x402/error']?.error, 'PAYMENT_REQUIRED')
+
+  // A token whose domains include '*' or the host unlocks full tool access with zero x402 wall
+  const fullEnt = issueProductEntitlement({
+    subject: 'erpax-user',
+    product: 'prod_UKTrBQgbvtilqy',
+    domains: ['*'],
+    issuedAt: nowSec,
+  }, { STRIPE_WEBHOOK_SECRET_PSG: hookSecret })
+  assert.equal(fullEnt.grant.fullAccess, true)
+  const paidHostReq = new Request('https://custom.example.com/api/mcp', {
+    method: 'POST',
+    headers: {
+      host: 'custom.example.com',
+      'content-type': 'application/json',
+      accept: 'application/json',
+      'x-qpu-entitlement': String(fullEnt.token),
+    },
+    body: mcpBody,
+  })
+  assert.equal(isMcp(paidHostReq), true)
+  const paidHostRes = await serveMcp(paidHostReq, entEnv)
+  assert.equal(paidHostRes.status, 200)
+  assert.equal(paidHostRes.headers.get('x-qpu-entitlement-access'), 'full')
+  assert.ok(paidHostRes.headers.get('x-qpu-entitlement-grant'))
+  const paidRpc = await paidHostRes.json() as any
+  assert.equal(paidRpc.result?._meta?.['x402/error'], undefined)
+  assert.equal(paidRpc.result?._meta?.entitlement?.fullAccess, true)
+
+  const refundBody = JSON.stringify({
+    id: 'evt_psg_refund_1',
+    type: 'charge.refunded',
+    created: nowSec + 5,
+    data: { object: { customer: 'cus_psg_1', metadata: { tenant: 'psg', subject: 'acme-corp', product: 'qpu-domain', variant: 'yearly' } } },
+  })
+  const refundSig = `t=${nowSec + 5},v1=${hex(hmacSha256(utf8(hookSecret), utf8(`${nowSec + 5}.${refundBody}`)))}`
+  const refundRes = handlePsgStripeWebhook(refundBody, refundSig, { STRIPE_WEBHOOK_SECRET_PSG: hookSecret }, nowSec + 5, origin)
+  assert.equal(refundRes.status, 200)
+  assert.equal(refundRes.body.state, 'revoked')
+  assert.equal((refundRes.body.entitlement as any).status, 'revoked')
+  assert.equal(verifyProductEntitlement(token, { STRIPE_WEBHOOK_SECRET_PSG: hookSecret }, 'qpu.psg.bg', nowSec + 5).valid, false)
+  revokeProductEntitlement('unit-cleanup')
+
+  assert.equal(handlePsgStripeWebhook(eventBody, multiSigHeader, { STRIPE_WEBHOOK_SECRET_PSG: hookSecret }, nowSec, origin).status, 200)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Subscription pricing audit and offline FIPS 204 ML-DSA-87 licence certificates. */
+test('Subscription pricing audit and offline FIPS 204 ML-DSA-87 licence certificates', async () => {
+  const origin = 'https://qpu.psg.bg'
+  const audit = auditSubscriptionPricing()
+  assert.equal(audit.phase, 'pricing-audit')
+  assert.equal(audit.account, 'acct_1ITmgQDPkFDeXjBc')
+  assert.equal(audit.holds, true)
+  assert.equal(audit.findings.length, 8)
+  assert.ok(audit.findings.some((f) => f.id === 'price-inversion-seat-vs-domain' && f.severity === 'critical'))
+  assert.ok(audit.findings.some((f) => f.id === 'erpax-wildcard-cannibalisation' && f.severity === 'critical'))
+  assert.ok(audit.x402Arbitrage.ratio > 200)
+  assert.equal(audit.fxParity.bgnPeg, 1.95583)
+  assert.equal(audit.cloudflareUnitEconomics.covered, true)
+  assert.equal(audit.recommendedLadder.length, 7)
+  assert.equal(PRODUCT_TOOL_GRANTS['prod_UKTrBQgbvtilqy']?.tier, 'partner-seat')
+  assert.equal(PRODUCT_TOOL_GRANTS['prod_UKTrBQgbvtilqy']?.maxDomains, 1)
+  assert.equal(toolsForPurchasedProduct('prod_UKTrBQgbvtilqy', 'yearly').durationDays, 366)
+  assert.equal(toolsForPurchasedProduct('qpu-seat', 'yearly').offlineCertMaxDays, 366)
+
+  const auditRes = await serveSdk(new Request(`${origin}/api/stripe/pricing-audit`))
+  assert.equal(auditRes.status, 200)
+  const auditJson = await auditRes.json() as any
+  assert.equal(auditJson.holds, true)
+
+  const catAuditRes = await serveSdk(new Request(`${origin}/api/stripe/catalogue?audit=true`))
+  assert.equal(catAuditRes.status, 200)
+  const catAuditJson = await catAuditRes.json() as any
+  assert.equal(catAuditJson.pricingAudit.holds, true)
+
+  const tenantMonthlyCheckout = await createPsgStripeCheckout({
+    product: 'qpu-tenant',
+    variant: 'monthly',
+    interval: 'month',
+    subject: 'acme-team',
+    trialDays: 14,
+    successUrl: `${origin}/ok`,
+    cancelUrl: `${origin}/cancel`,
+  })
+  assert.equal(tenantMonthlyCheckout.live, false)
+  const tenantReqForm = (tenantMonthlyCheckout as any).request.form
+  assert.equal(tenantReqForm['tax_id_collection[enabled]'], 'true')
+  assert.equal(tenantReqForm.allow_promotion_codes, 'true')
+  assert.equal(tenantReqForm['subscription_data[metadata][product]'], 'qpu-tenant')
+  assert.equal(tenantReqForm['subscription_data[trial_period_days]'], '14')
+  assert.equal(tenantReqForm['line_items[0][price_data][unit_amount]'], '21600')
+
+  const seatYearlyCheckout = await createPsgStripeCheckout({
+    product: 'qpu-seat',
+    variant: 'yearly',
+    interval: 'year',
+    subject: 'indie-dev',
+    successUrl: `${origin}/ok`,
+    cancelUrl: `${origin}/cancel`,
+  })
+  assert.equal(seatYearlyCheckout.live, false)
+  const seatReqForm = (seatYearlyCheckout as any).request.form
+  assert.equal(seatReqForm['line_items[0][price_data][unit_amount]'], '27000')
+  assert.equal(seatReqForm['line_items[0][price_data][recurring][interval]'], 'year')
+
+  const hookSecret = 'offline-cert-webhook-secret'
+  const issuerSeed = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+  const signerEnv = { STRIPE_WEBHOOK_SECRET_PSG: hookSecret, QPU_CERT_ISSUER_SEED: issuerSeed }
+  const pubInfo = psgCertificateIssuerPublicKey({ QPU_CERT_ISSUER_SEED: issuerSeed })
+  assert.equal(pubInfo.configured, true)
+  assert.equal(pubInfo.algorithm, 'ML-DSA-87')
+  const pubOnlyEnv = { QPU_CERT_ISSUER_PUBLIC_KEY: String(pubInfo.publicKeyHex) }
+
+  const pkRes = await serveSdk(new Request(`${origin}/api/stripe/certificate`), pubOnlyEnv)
+  assert.equal(pkRes.status, 200)
+  const pkJson = await pkRes.json() as any
+  assert.equal(pkJson.publicKeyHex, pubInfo.publicKeyHex)
+
+  const nowSec = Math.floor(Date.now() / 1000)
+  const subEnd = nowSec + 45 * 86400
+  const invoiceEventBody = JSON.stringify({
+    id: 'evt_psg_invoice_cert_1',
+    type: 'invoice.paid',
+    created: nowSec,
+    data: {
+      object: {
+        customer: 'cus_offline_1',
+        subscription: 'sub_offline_1',
+        amount_paid: 216000,
+        currency: 'eur',
+        lines: { data: [{ period: { end: subEnd } }] },
+        metadata: { tenant: 'psg', subject: 'acme-offline', product: 'qpu-tenant', variant: 'yearly', domains: '*' },
+      },
+    },
+  })
+  const invSig = `t=${nowSec},v1=${hex(hmacSha256(utf8(hookSecret), utf8(`${nowSec}.${invoiceEventBody}`)))}`
+  const hookRes = await serveSdk(
+    new Request(`${origin}/api/payments/stripe/webhooks`, { method: 'POST', headers: { 'stripe-signature': invSig }, body: invoiceEventBody }),
+    signerEnv,
+  )
+  assert.equal(hookRes.status, 200)
+  const hookJson = await hookRes.json() as any
+  assert.equal(hookJson.certificate?.signed, true)
+  assert.equal(hookJson.certificate?.algorithm, 'ML-DSA-87')
+  assert.equal(hookJson.certificate?.certificate?.payload?.notAfterUnix, subEnd)
+  assert.equal(hookJson.certificate?.certificate?.payload?.expirySource, 'stripe-subscription-period')
+  assert.equal(hookJson.entitlement?.grant?.expiresAt, subEnd)
+
+  const compactCert = String(hookJson.certificate.compact)
+  const pemCert = String(hookJson.certificate.pem)
+  const jsonCert = hookJson.certificate.certificate
+  assert.ok(compactCert.startsWith('qpu_cert_'))
+  assert.ok(pemCert.includes('-----BEGIN QPU LICENCE CERTIFICATE-----'))
+
+  // Offline verification requires ONLY the issuer's ML-DSA-87 public key (zero private secret)
+  assert.equal(verifyOfflineLicenceCertificate(compactCert, pubOnlyEnv, 'airgap.internal', nowSec + 100).valid, true)
+  assert.equal(verifyOfflineLicenceCertificate(pemCert, pubOnlyEnv, 'airgap.internal', nowSec + 100).valid, true)
+  assert.equal(verifyOfflineLicenceCertificate(jsonCert, String(pubInfo.publicKeyHex), 'airgap.internal', nowSec + 100).valid, true)
+
+  // Refusals: expired (+1s), tampered payload, wrong issuer public key, domain mismatch
+  assert.equal(verifyOfflineLicenceCertificate(compactCert, pubOnlyEnv, 'airgap.internal', subEnd + 1).reason, 'expired')
+  const tamperedCompact = `qpu_cert_${compactCert.slice(9).replace(/^./, (c) => (c === 'A' ? 'B' : 'A'))}`
+  assert.equal(verifyOfflineLicenceCertificate(tamperedCompact, pubOnlyEnv, 'airgap.internal', nowSec + 100).valid, false)
+  const otherPub = psgCertificateIssuerPublicKey({ QPU_CERT_ISSUER_SEED: 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210' })
+  assert.equal(verifyOfflineLicenceCertificate(compactCert, { QPU_CERT_ISSUER_PUBLIC_KEY: String(otherPub.publicKeyHex) }, 'airgap.internal', nowSec + 100).reason, 'untrusted-issuer-public-key')
+
+  const domainScopedCert = issueOfflineLicenceCertificate({
+    subject: 'single-domain-client',
+    product: 'qpu-domain',
+    variant: 'monthly',
+    domains: ['qpu.psg.bg'],
+    issuedAt: nowSec,
+    expiresAt: nowSec + 30 * 86400,
+  }, signerEnv)
+  assert.equal(verifyOfflineLicenceCertificate(String(domainScopedCert.compact), pubOnlyEnv, 'other.example.com', nowSec + 10).reason, 'domain-mismatch')
+
+  const verifyPostRes = await serveSdk(new Request(`${origin}/api/stripe/certificate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ certificate: pemCert, domain: 'airgap.internal' }),
+  }), pubOnlyEnv)
+  assert.equal(verifyPostRes.status, 200)
+  const verifyPostJson = await verifyPostRes.json() as any
+  assert.equal(verifyPostJson.valid, true)
+  assert.equal(verifyPostJson.offlineVerified, true)
+
+  // serveMcp unlocks full tool access offline using ONLY QPU_CERT_ISSUER_PUBLIC_KEY + x-qpu-certificate
+  const offlineMcpRes = await serveMcp(new Request('https://airgap.example.com/api/mcp', {
+    method: 'POST',
+    headers: {
+      host: 'airgap.example.com',
+      'content-type': 'application/json',
+      accept: 'application/json',
+      'x-qpu-certificate': compactCert,
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'verify', arguments: { uuid: '49635069-2437-11e0-8000-000000000000' } } }),
+  }), {
+    QPU_X402_RECIPIENT: '0x1111111111111111111111111111111111111111',
+    QPU_CERT_ISSUER_PUBLIC_KEY: String(pubInfo.publicKeyHex),
+  })
+  assert.equal(offlineMcpRes.status, 200)
+  assert.equal(offlineMcpRes.headers.get('x-qpu-entitlement-mode'), 'offline-ml-dsa-87')
+  assert.equal(offlineMcpRes.headers.get('x-qpu-entitlement-access'), 'full')
+  assert.equal(offlineMcpRes.headers.get('x-qpu-cert-expires'), new Date(subEnd * 1000).toISOString())
+  const offlineRpc = await offlineMcpRes.json() as any
+  assert.equal(offlineRpc.result?._meta?.['x402/error'], undefined)
+  assert.equal(offlineRpc.result?._meta?.entitlement?.fullAccess, true)
+
+  // Subscription deletion revokes the certificate
+  const subDelBody = JSON.stringify({
+    id: 'evt_psg_sub_del_1',
+    type: 'customer.subscription.deleted',
+    created: nowSec + 10,
+    data: { object: { id: 'sub_offline_1', customer: 'cus_offline_1', metadata: { tenant: 'psg', subject: 'acme-offline', product: 'qpu-tenant', variant: 'yearly' } } },
+  })
+  const subDelSig = `t=${nowSec + 10},v1=${hex(hmacSha256(utf8(hookSecret), utf8(`${nowSec + 10}.${subDelBody}`)))}`
+  const delRes = handlePsgStripeWebhook(subDelBody, subDelSig, signerEnv, nowSec + 10, origin)
+  assert.equal(delRes.status, 200)
+  assert.equal((delRes.body.certificate as any).status, 'revoked')
+  assert.equal(verifyOfflineLicenceCertificate(compactCert, pubOnlyEnv, 'airgap.internal', nowSec + 15).reason, 'revoked')
+  revokeProductEntitlement('offline-cert-cleanup')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Market entanglement mesh connects all sources and destinations across 8 player segments and 10 token-free monetisation rails with zero gaps. */
+test('Market entanglement mesh connects all sources and destinations across 8 player segments and 10 token-free monetisation rails with zero gaps', async () => {
+  const origin = 'https://qpu.psg.bg'
+  assert.equal(MARKET_PLAYER_SEGMENTS.length, 8)
+  assert.equal(MONETISATION_RAILS.length, 10)
+  assert.ok(MONETISATION_RAILS.every((r) => r.llmTokensPerCall === 0))
+
+  const mesh = entangleMarketCatalog({ origin })
+  assert.equal(mesh.phase, 'market-entanglement')
+  assert.equal(mesh.llmTokensUsed, 0)
+  assert.equal(mesh.autonomousOfflineCapable, true)
+  assert.equal(mesh.holds, true)
+  assert.deepEqual(mesh.gaps, {
+    uncoveredSegments: 0,
+    uncoveredRails: 0,
+    uncoveredRegistries: 0,
+    uncoveredFrameworks: 0,
+    uncoveredRmos: 0,
+    uncoveredNmis: 0,
+    uncoveredMirrors: 0,
+    uncoveredPlugins: 0,
+    brokenLinkCount: 0,
+  })
+  assert.ok(mesh.totalEdges > 100)
+  assert.equal(mesh.edges[0]?.jsonLd['@type'], 'Product')
+  assert.equal(mesh.edges[0]?.jsonLd.offers['@type'], 'Offer')
+
+  const govEu = entangleMarketCatalog({ origin, segment: 'government-nmi-standards', region: 'eu' })
+  assert.ok(govEu.filteredEdgesCount > 0)
+  assert.ok(govEu.edges.every((e) => e.segments.includes('government-nmi-standards') && (e.region === 'eu' || e.region === 'global')))
+
+  const plannedLink = await createPsgStripePaymentLink({ product: 'qpu-seat', variant: 'yearly', interval: 'year', subject: 'eu-dev' })
+  assert.equal(plannedLink.holds, true)
+  assert.equal(plannedLink.unitAmount, 27000)
+  assert.equal((plannedLink as any).request.form['tax_id_collection[enabled]'], 'true')
+
+  const plannedInv = await createPsgStripeInvoice({ customer: 'cus_enterprise_1', product: 'qpu-enterprise', purchaseOrder: 'PO-2026-QPU-01', daysUntilDue: 30 })
+  assert.equal(plannedInv.holds, true)
+  assert.equal(plannedInv.daysUntilDue, 30)
+  assert.equal((plannedInv as any).request.form.collection_method, 'send_invoice')
+
+  const meshRes = await serveSdk(new Request(`${origin}/api/stripe/monetisation`))
+  assert.equal(meshRes.status, 200)
+  const meshJson = await meshRes.json() as any
+  assert.equal(meshJson.holds, true)
+
+  const globalRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=monetisation&rail=offline-ml-dsa-87-certificates`))
+  assert.equal(globalRes.status, 200)
+  const globalJson = await globalRes.json() as any
+  assert.ok(globalJson.filteredEdgesCount > 0)
+
+  const plRes = await serveSdk(new Request(`${origin}/api/stripe/payment-link`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ product: 'qpu-domain', variant: 'monthly', subject: 'sme-client' }),
+  }))
+  assert.equal(plRes.status, 200)
+  const plJson = await plRes.json() as any
+  assert.equal(plJson.phase, 'stripe-payment-link')
+
+  const invRes = await serveSdk(new Request(`${origin}/api/stripe/invoice`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ customer: 'cus_nmi_1', product: 'qpu-tenant', variant: 'yearly' }),
+  }))
+  assert.equal(invRes.status, 200)
+  const invJson = await invRes.json() as any
+  assert.equal(invJson.phase, 'stripe-invoice')
 })
