@@ -139,9 +139,10 @@ const planRetire = (w: RetireWorkspace, branches: readonly string[] = []) => {
 /** A branch the catchup workflow brings up to its base, as git measures it: its name, the base merged into it, the workspace it is merged in,
  *  how many commits of the base it lacks, the files that conflicted which a generator writes (its name in their head, or written again by the
  *  generators) and those written by hand, and whether
- *  the e2e gate decoded and a dry-run deploy built over the merged tree (null until they ran). */
+ *  the e2e gate decoded and a dry-run deploy built over the merged tree (null until they ran). held: a worktree already holds the branch, and
+ *  path is that worktree's: git adds no second worktree for a branch one holds, so the base is merged where the branch is held. */
 export type CatchupStep = { at: 'workspace' | 'tree'; argv: string[]; input?: string; mayFail?: boolean }
-export type CatchupBranch = { name: string; base: string; path: string; behind: number; generated: readonly string[]; hand: readonly string[]; e2e: boolean | null; deploy: boolean | null }
+export type CatchupBranch = { name: string; base: string; path: string; behind: number; generated: readonly string[]; hand: readonly string[]; e2e: boolean | null; deploy: boolean | null; held?: boolean }
 /** One branch's catch-up planned, nothing run: each argument vector in order, with where it runs, in four phases. The base is merged in the
  *  branch's own workspace; every file that conflicts is taken from the base by the runner and the generators run over it, a file they write
  *  being theirs and every other file the author's, its conflict restored; the generators and the e2e gate are the runner's own next steps;
@@ -150,7 +151,7 @@ export type CatchupBranch = { name: string; base: string; path: string; behind: 
 const CATCHUP_GENERATORS = ['prose:links', 'tex:gen', 'outputs:gen', 'skills:gen']
 const planCatchup = (b: CatchupBranch) => {
   const next = (name: string): CatchupStep => { const s = NEXT_STEPS.find((x) => x.name === name)!; return { at: 'workspace', argv: ['node', MACHINE_RUNNER, 'step', String(s.tool), JSON.stringify(s.arguments), ...(s.via === 'generator' ? ['--write'] : [])] } }
-  const prepare: CatchupStep[] = [{ at: 'tree', argv: ['git', 'worktree', 'add', b.path, b.name] }, { at: 'workspace', argv: ['git', 'merge', '--no-ff', '--no-commit', b.base], mayFail: true }]
+  const prepare: CatchupStep[] = [...(b.held ? [] : [{ at: 'tree' as const, argv: ['git', 'worktree', 'add', b.path, b.name] }]), { at: 'workspace', argv: ['git', 'merge', '--no-ff', '--no-commit', b.base], mayFail: true }]
   const regenerate: CatchupStep[] = [{ at: 'workspace', argv: ['lake', 'run', 'index'] }, ...CATCHUP_GENERATORS.map(next)]
   const verify: CatchupStep[] = [next('e2e'), { at: 'workspace', argv: ['pnpm', 'exec', 'wrangler', 'deploy', '--dry-run', '--containers-rollout=none'] }]
   const commit: CatchupStep[] = [{ at: 'workspace', argv: ['git', 'add', '-A'] }, { at: 'workspace', argv: ['git', 'commit', '-F', '-'], input: `${proseFill(PROSE.quantumProcessingToolboxesRepository_caughtCommit, b.name, b.base, b.generated.length)}\n` }]
