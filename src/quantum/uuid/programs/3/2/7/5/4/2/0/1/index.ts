@@ -15,9 +15,10 @@ import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { NIST_REGISTRIES, NIST_TAXONOMY } from '../../../../../../../../nist/index.ts'
+import { NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -788,8 +789,8 @@ const xmlTags = (xml: string, tag: string): string[] =>
 const firstTag = (chunk: string, tag: string): string =>
   new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(chunk)?.[1]?.trim() ?? ''
 
-/** Unbounded two-phase NIST-to-Payload catalog planner & streaming compiler across all 16 live public NIST registries. */
-export const catalogNist = (asked: { registries?: unknown; registry?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+/** Unbounded two-phase NIST-to-Payload catalog planner & streaming compiler across all 16 live public NIST registries, 4 audiences, and 8 uuidna/* mirrors. */
+export const catalogNist = (asked: { registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   const page = typeof asked.page === 'number' && Number.isInteger(asked.page) && asked.page > 0 ? asked.page : 1
   const cursor = typeof asked.cursor === 'number' && Number.isInteger(asked.cursor) && asked.cursor >= 0 ? asked.cursor : undefined
   const limit = typeof asked.limit === 'number' && Number.isInteger(asked.limit) && asked.limit > 0 ? asked.limit : undefined
@@ -797,13 +798,41 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
   const pulse = typeof asked.pulse === 'string' && asked.pulse.trim() ? asked.pulse.trim() : undefined
   const query = typeof asked.query === 'string' && asked.query.trim() ? asked.query.trim() : undefined
 
+  const audienceId = typeof asked.audience === 'string' && asked.audience.trim() ? asked.audience.trim() : undefined
+  const audience = audienceId ? NIST_AUDIENCES.find((a) => a.id === audienceId) : undefined
+  if (audienceId && !audience) throw new Error(`audience: ${NIST_AUDIENCES.map((a) => a.id).join(', ')}`)
+
+  const mirrorRaw = typeof asked.mirror === 'string' && asked.mirror.trim() ? asked.mirror.trim() : undefined
+  const mirror = mirrorRaw ? NIST_UUIDNA_MIRRORS.find((m) => m.repo === mirrorRaw || m.repo === `uuidna/${mirrorRaw}`) : undefined
+  if (mirrorRaw && !mirror) throw new Error(`mirror: ${NIST_UUIDNA_MIRRORS.map((m) => m.repo).join(', ')}`)
+
+  const site = typeof asked.site === 'string' && asked.site.trim() ? asked.site.trim() : undefined
+  if (site && !(NIST_TAXONOMY.siteHosts as readonly string[]).includes(site)) throw new Error(`site: ${NIST_TAXONOMY.siteHosts.join(', ')}`)
+
   const wantedIds = Array.isArray(asked.registries)
     ? asked.registries.map(String)
     : typeof asked.registry === 'string' && asked.registry.trim()
       ? [asked.registry.trim()]
       : null
-  const selected = wantedIds ? NIST_REGISTRIES.filter((r) => wantedIds.includes(r.id)) : [...NIST_REGISTRIES]
+  const selected = NIST_REGISTRIES.filter((r) =>
+    (!wantedIds || wantedIds.includes(r.id))
+    && (!audience || r.audiences.includes(audience.id))
+    && (!mirror || r.uuidnaRepo === mirror.repo || mirror.registries.includes(r.id) || mirror.siteHosts.includes(r.siteHost))
+    && (!site || r.siteHost === site),
+  )
   if (!selected.length) throw new Error(`registry: ${NIST_REGISTRIES.map((r) => r.id).join(', ')}`)
+
+  const selectedAudiences = audience
+    ? [audience]
+    : mirror
+      ? NIST_AUDIENCES.filter((a) => mirror.audiences.includes(a.id))
+      : [...NIST_AUDIENCES]
+  const selectedMirrors = mirror
+    ? [mirror]
+    : NIST_UUIDNA_MIRRORS.filter((m) =>
+        (!audience || m.audiences.includes(audience.id))
+        && (!site || m.siteHosts.includes(site)),
+      )
 
   const mkReq = (r: NistRegistrySpec, opts: { page: number; cursor?: number; limit?: number; chain?: number; pulse?: string; query?: string }, customUrl?: string) => {
     const url = customUrl ?? buildNistUrl(r, opts)
@@ -811,41 +840,102 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
     return { registry: r.id, title: r.title, format: r.format, pagination: r.pagination, url, method: 'GET' as const, address, witness: r.witness, door: r.door }
   }
 
-  const registryTools: McpClientTool[] = selected.map((r) => {
-    const productId = uuid(canonicalText({ nistRegistryProduct: r.id }))
-    const lim = limit ?? r.defaultLimit
-    const callArgs = { catalog: { nist: { registry: r.id, page, limit: lim } } }
-    const q = new URLSearchParams({ view: 'nist', registry: r.id, page: String(page), limit: String(lim) })
-    return {
-      name: `nist_registry_${r.id.replace(/-/g, '_')}`,
-      title: r.title,
-      description: `${r.id}:${r.productUnit}`,
-      kind: 'useCase' as const,
-      productId,
-      theorem: r.witness,
-      inputSchema: {
-        type: 'object',
-        properties: {
-          page: { type: 'integer', minimum: 1, default: page },
-          limit: { type: 'integer', minimum: 1, default: lim },
-          cursor: { type: 'integer', minimum: 0 },
-          query: { type: 'string' },
-          answers: { type: 'array' },
-        },
-      },
-      annotations: { title: r.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-      call: { method: 'tools/call' as const, params: { name: 'imagine', arguments: callArgs } },
-      rest: { method: 'POST' as const, path: `${SDK_API_PREFIX}/globals/catalog?${q.toString()}`, body: { nist: { registry: r.id, page, limit: lim } } },
-    }
+  const nistInputProps = (lim: number) => ({
+    page: { type: 'integer', minimum: 1, default: page },
+    limit: { type: 'integer', minimum: 1, default: lim },
+    cursor: { type: 'integer', minimum: 0 },
+    query: { type: 'string' },
+    answers: { type: 'array' },
   })
+  const makeScopeTool = (name: string, title: string, description: string, productId: string, theorem: string, lim: number, nistArg: Record<string, unknown>, q: URLSearchParams): McpClientTool => ({
+    name,
+    title,
+    description,
+    kind: 'useCase',
+    productId,
+    theorem,
+    inputSchema: { type: 'object', properties: nistInputProps(lim) },
+    annotations: { title, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    call: { method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { nist: nistArg } } } },
+    rest: { method: 'POST', path: `${SDK_API_PREFIX}/globals/catalog?${q.toString()}`, body: { nist: nistArg } },
+  })
+  const audienceTools: McpClientTool[] = selectedAudiences.map((a) => {
+    const lim = limit ?? 100
+    return makeScopeTool(
+      `nist_audience_${a.id.replace(/-/g, '_')}`,
+      a.title,
+      `${a.id}:${a.rbacGroup}`,
+      uuid(canonicalText({ nistAudienceProduct: a.id })),
+      a.witness,
+      lim,
+      { audience: a.id, page, limit: lim },
+      new URLSearchParams({ view: 'nist', audience: a.id, page: String(page), limit: String(lim) }),
+    )
+  })
+  const mirrorTools: McpClientTool[] = selectedMirrors.map((m) => {
+    const shortRepo = m.repo.replace(/^uuidna\//, '')
+    const lim = limit ?? 100
+    return makeScopeTool(
+      `nist_mirror_${shortRepo.replace(/-/g, '_')}`,
+      m.repo,
+      `${m.pkg}:${m.role}`,
+      uuid(canonicalText({ nistMirrorProduct: m.repo })),
+      m.witness,
+      lim,
+      { mirror: m.repo, page, limit: lim },
+      new URLSearchParams({ view: 'nist', mirror: m.repo, page: String(page), limit: String(lim) }),
+    )
+  })
+  const registryTools: McpClientTool[] = selected.map((r) => {
+    const lim = limit ?? r.defaultLimit
+    return makeScopeTool(
+      `nist_registry_${r.id.replace(/-/g, '_')}`,
+      r.title,
+      `${r.id}:${r.productUnit}`,
+      uuid(canonicalText({ nistRegistryProduct: r.id })),
+      r.witness,
+      lim,
+      { registry: r.id, page, limit: lim },
+      new URLSearchParams({ view: 'nist', registry: r.id, page: String(page), limit: String(lim) }),
+    )
+  })
+  const allTools: McpClientTool[] = [...audienceTools, ...mirrorTools, ...registryTools]
+  const source = new URL(NIST_REGISTRIES[9]!.baseUrl).origin
+  const filters = { audience: audience?.id ?? null, mirror: mirror?.repo ?? null, site: site ?? null }
+
+  if (asked.architecture === true) {
+    const receipt = uuid(canonicalText({ phase: 'nist-architecture', audiences: selectedAudiences.map((a) => a.id), mirrors: selectedMirrors.map((m) => m.repo), registries: selected.map((r) => r.id) }))
+    return {
+      phase: 'nist-architecture' as const,
+      source,
+      filters,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
+      registries: selected,
+      mcpTools: allTools,
+      taxonomy: NIST_TAXONOMY,
+      tally: {
+        audiences: selectedAudiences.length,
+        mirrors: selectedMirrors.length,
+        siteHosts: NIST_TAXONOMY.siteHosts.length,
+        registries: selected.length,
+        mcpTools: allTools.length,
+        holds: Boolean(selectedAudiences.length && selectedMirrors.length && selected.length && allTools.length),
+      },
+      receipt,
+    }
+  }
 
   if (asked.toolsOnly === true) {
-    const receipt = uuid(canonicalText({ phase: 'nist-mcp-tools', registries: selected.map((r) => r.id), page, limit }))
+    const receipt = uuid(canonicalText({ phase: 'nist-mcp-tools', registries: selected.map((r) => r.id), filters, page, limit }))
     return {
       phase: 'nist-mcp-tools' as const,
-      source: new URL(NIST_REGISTRIES[9]!.baseUrl).origin,
-      totalDocs: registryTools.length,
-      docs: registryTools,
+      source,
+      filters,
+      totalDocs: allTools.length,
+      docs: allTools,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
       registries: selected,
       taxonomy: NIST_TAXONOMY,
       receipt,
@@ -854,13 +944,16 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
 
   if (!Array.isArray(asked.answers)) {
     const requests = selected.map((r) => mkReq(r, { page, cursor, limit, chain, pulse, query }))
-    const receipt = uuid(canonicalText({ phase: 'requests', requests: requests.map((r) => r.address) }))
+    const receipt = uuid(canonicalText({ phase: 'requests', requests: requests.map((r) => r.address), filters }))
     return {
       phase: 'requests' as const,
-      source: new URL(NIST_REGISTRIES[9]!.baseUrl).origin,
+      source,
+      filters,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
       registries: selected,
       requests,
-      mcpTools: registryTools,
+      mcpTools: allTools,
       nextCall: { method: 'tools/call' as const, params: { name: 'imagine', arguments: { catalog: { nist: { answers: [] } } } } },
       taxonomy: NIST_TAXONOMY,
       unbounded: Boolean(selected.length),
@@ -885,7 +978,12 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
   const prodDoc = (key: string, data: Record<string, unknown>) =>
     products.get(key) ?? products.set(key, catalogDoc('products', { ...data, enableVariants: true, _status: PUBLISHED })).get(key)!
   const addVariant = (r: NistRegistrySpec, productId: string, title: string, axes: Record<string, string>, meta: Record<string, unknown>) => {
-    const optionIds = [optDoc('registry', r.id).id, ...Object.entries(axes).filter(([, v]) => v).map(([k, v]) => optDoc(k, v).id)]
+    const optionIds = [
+      optDoc('registry', r.id).id,
+      optDoc('mirror', r.uuidnaRepo).id,
+      ...r.audiences.map((a) => optDoc('audience', a).id),
+      ...Object.entries(axes).filter(([, v]) => v).map(([k, v]) => optDoc(k, v).id),
+    ]
     const address = uuid(canonicalText({ registry: r.id, product: productId, title, axes }))
     const args = r.door === 'attest' ? { nist: true } : { theorem: r.witness }
     const mcpTool: McpClientTool = {
@@ -900,7 +998,7 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
       call: { method: 'tools/call', params: { name: r.door, arguments: args } },
       rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: r.door, arguments: args } },
     }
-    variants.push(catalogDoc('variants', { title, product: productId, options: optionIds, _status: PUBLISHED, address, registry: r.id, url: meta.url ?? r.baseUrl, witness: r.witness, module: r.module, ...meta, mcpTool }))
+    variants.push(catalogDoc('variants', { title, product: productId, options: optionIds, _status: PUBLISHED, address, registry: r.id, audiences: r.audiences, uuidnaRepo: r.uuidnaRepo, siteHost: r.siteHost, mirrorPath: r.mirrorPath, url: meta.url ?? r.baseUrl, witness: r.witness, module: r.module, ...meta, mcpTool }))
   }
 
   for (const ans of asked.answers as NistAnswer[]) {
@@ -1039,9 +1137,12 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
   const merkleRoot = variants.length ? merkleTree({ leaves: variants.map((v) => String(v.data.address)) }).root : uuid('empty')
   const receipt = uuid(canonicalText({ phase: 'nist-catalog', compiledRegistries, merkleRoot, products: productList.length, variants: variants.length }))
   const holds = variants.length > 0 && productList.length > 0 && variants.every((v) => Boolean(v.id && (v.data.mcpTool as McpClientTool | undefined)?.call?.params?.name))
+  const animation = verifyAnimationStream({ uuids: variants.map((v) => String(v.data.address)), limit: 12 })
   return {
     phase: 'nist-catalog' as const,
     taxonomy: NIST_TAXONOMY,
+    audiences: NIST_AUDIENCES,
+    mirrors: NIST_UUIDNA_MIRRORS,
     variantTypes: typeList,
     variantOptions: optionList,
     products: productList,
@@ -1052,6 +1153,15 @@ export const catalogNist = (asked: { registries?: unknown; registry?: unknown; c
       variantOptions: optionList.length,
       products: productList.length,
       variants: variants.length,
+    },
+    animation: {
+      verified: animation.verified,
+      cracked: animation.cracked,
+      total: animation.total,
+      cracks: animation.cracks,
+      merkleRoot: animation.merkleRoot,
+      holds: animation.holds,
+      svg: animation.svg,
     },
     nextRequests,
     receipt,

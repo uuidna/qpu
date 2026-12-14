@@ -21,6 +21,7 @@ import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '.
 import { clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
+import { verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
@@ -476,10 +477,10 @@ export const MODEL_TOOL_SEARCH: Readonly<Partial<Record<ModelToolForm, Readonly<
  * carries the same source address (the list's own), so two hosts of different models can tell they hold the same tools; the address
  * is of what this form wrote. bytes is what the declarations weigh, which is what a model reads when they are not deferred.
  */
-export const modelTools = (form: string, options: { product?: string; page?: number; limit?: number; defer?: boolean } = {}, origin = 'https://qpu.uuidna.com') => {
+export const modelTools = (form: string, options: { product?: string; page?: number; limit?: number; defer?: boolean; tools?: readonly { name: string; description: string; inputSchema: unknown }[] } = {}, origin = 'https://qpu.uuidna.com') => {
   if (!(MODEL_TOOL_FORMS as readonly string[]).includes(form)) throw new Error(`form: ${MODEL_TOOL_FORMS.join(', ')}`)
   const { product } = options
-  const all = (product ? sdkMcpTools(product, 1, Math.max(1, catalogProduct(EXAMPLES, product).mcpTools.length)).docs : TOOLBOXES.flatMap((b) => b.tools))
+  const all = (options.tools ? options.tools : product ? sdkMcpTools(product, 1, Math.max(1, catalogProduct(EXAMPLES, product).mcpTools.length)).docs : TOOLBOXES.flatMap((b) => b.tools))
     .map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema as unknown }))
   const totalDocs = all.length, page = options.page ?? 1, limit = options.limit ?? Math.max(1, totalDocs)
   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1) throw new Error(`page ${page}, limit ${limit}`)
@@ -884,9 +885,28 @@ export const sdkFindGlobal = (
   const limitRaw = params?.get('limit')
   const limit = limitRaw === null || limitRaw === undefined ? 100 : Number(limitRaw)
   if (slug === 'catalog') {
+    if (params?.get('view') === 'animate') {
+      const uuidParam = params.get('uuid')
+      const uuidsParam = params.get('uuids')
+      return verifyAnimationStream({
+        ...(uuidParam
+          ? { uuid: uuidParam }
+          : uuidsParam
+            ? { uuids: uuidsParam.split(',').map((s) => s.trim()).filter(Boolean) }
+            : { unverified: params.get('unverified') !== 'false' }),
+        strictSeams: params.get('strictSeams') === 'true',
+        page,
+        limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
+        namedExamples: EXAMPLES.map((e) => e.theorem),
+      })
+    }
     if (params?.get('view') === 'nist') {
       return catalogNist({
         registry: params.get('registry') ?? undefined,
+        audience: params.get('audience') ?? undefined,
+        mirror: params.get('mirror') ?? undefined,
+        site: params.get('site') ?? undefined,
+        architecture: params.get('architecture') === 'true' || undefined,
         page,
         limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
         cursor: params.get('cursor') ? Number(params.get('cursor')) : undefined,
@@ -917,12 +937,18 @@ export const sdkFindGlobal = (
   }
   if (slug === 'mcp-tools') {
     if (params?.get('view') === 'nist') {
-      return catalogNist({
+      const nist = catalogNist({
         toolsOnly: true,
         registry: params.get('registry') ?? undefined,
+        audience: params.get('audience') ?? undefined,
+        mirror: params.get('mirror') ?? undefined,
+        site: params.get('site') ?? undefined,
         page,
         limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
       })
+      const form = params.get('form')
+      if (form) return modelTools(form, { product: 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params.get('defer') === 'true', tools: nist.docs }, origin)
+      return nist
     }
     if (params?.get('view') === 'seo') {
       return ecommerceSeoMcp({
@@ -960,6 +986,12 @@ export const sdkUpdateGlobal = (
   body: Record<string, unknown> = {},
   origin = 'https://qpu.uuidna.com',
 ): Record<string, unknown> => {
+  if (slug === 'catalog' && body.animate !== undefined) {
+    return verifyAnimationStream({
+      ...(typeof body.animate === 'object' && body.animate !== null ? body.animate as Record<string, unknown> : { unverified: true }),
+      namedExamples: EXAMPLES.map((e) => e.theorem),
+    })
+  }
   if (slug === 'catalog' && (body.nist !== undefined || Array.isArray(body.answers))) {
     return catalogNist((typeof body.nist === 'object' && body.nist !== null ? body.nist : body) as Parameters<typeof catalogNist>[0])
   }
@@ -1002,6 +1034,10 @@ export const serveSdk = async (request: Request): Promise<Response> => {
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
+      if (head === 'globals' && second === 'catalog' && url.searchParams.get('view') === 'animate' && url.searchParams.get('format') === 'svg') {
+        const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
+        return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
+      }
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
         return jsonResponse(sdkFindGlobal(second as SdkGlobal, origin, url.searchParams))
       }

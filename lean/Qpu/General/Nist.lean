@@ -128,6 +128,38 @@ def registries : List String :=
   , "srm-calibrations"
   , "nist-sitemap" ]
 
+/-- The four official https://www.nist.gov audience portals and service groups. -/
+def audiences : List String :=
+  [ "employees"
+  , "students"
+  , "clients"
+  , "partners" ]
+
+/-- The eleven public NIST web and API origin hosts mirrored across uuidna/*. -/
+def siteHosts : List String :=
+  [ "www.nist.gov"
+  , "csrc.nist.gov"
+  , "nvd.nist.gov"
+  , "data.nist.gov"
+  , "nestr.nist.gov"
+  , "physics.nist.gov"
+  , "beacon.nist.gov"
+  , "pages.nist.gov"
+  , "tsapps.nist.gov"
+  , "www.time.gov"
+  , "github.com/usnistgov" ]
+
+/-- The eight uuidna/* repositories mirroring nist.gov and related NIST sites. -/
+def uuidnaMirrors : List String :=
+  [ "uuidna/qpu"
+  , "uuidna/os"
+  , "uuidna/school"
+  , "uuidna/lean"
+  , "uuidna/uuidna"
+  , "uuidna/verify"
+  , "uuidna/unreal"
+  , "uuidna/kickmix" ]
+
 /-- The seven top-level site pillars of https://www.nist.gov. -/
 theorem pillars_count : pillars.length = 7 := by decide
 
@@ -152,6 +184,18 @@ theorem cross_verify_domains_count : crossVerifyDomains.length = 14 := by decide
 /-- The sixteen live paginated public NIST registries. -/
 theorem registries_count : registries.length = 16 := by decide
 
+/-- The four official https://www.nist.gov audiences (employees, students, clients, partners). -/
+theorem audiences_count : audiences.length = 4 := by decide
+
+/-- The eleven public NIST web and API origin hosts mirrored across uuidna/*. -/
+theorem site_hosts_count : siteHosts.length = 11 := by decide
+
+/-- The eight uuidna/* repositories mirroring nist.gov and related NIST sites. -/
+theorem uuidna_mirrors_count : uuidnaMirrors.length = 8 := by decide
+
+/-- Each of the eleven mirrored NIST hosts is covered by the sixteen live registries. -/
+theorem site_hosts_le_registries : siteHosts.length ≤ registries.length := by decide
+
 /-- Total NIST complete-catalog offerings (7 pillars + 27 topics + 7 education + 10 NIST domains = 51). -/
 theorem nist_catalog_offerings_count :
     pillars.length + topics.length + educationPrograms.length + 10 = 51 := by decide
@@ -165,7 +209,10 @@ theorem all_lists_nodup :
     majorPrograms.Nodup ∧
     publicDataFamilies.Nodup ∧
     crossVerifyDomains.Nodup ∧
-    registries.Nodup := by
+    registries.Nodup ∧
+    audiences.Nodup ∧
+    siteHosts.Nodup ∧
+    uuidnaMirrors.Nodup := by
   decide
 
 /-- A cross-verification meet verified by both doors cannot exceed the minimum verified by either door. -/

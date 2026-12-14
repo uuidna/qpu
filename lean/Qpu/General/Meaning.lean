@@ -812,3 +812,15 @@ theorem crossVerifyDomains_eq_cons : Nist.crossVerifyDomains = List.cons (Nist.c
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`. -/
 theorem registries_eq_cons : Nist.registries = List.cons (Nist.registries.headD default) Nist.registries.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem audiences_eq_cons : Nist.audiences = List.cons (Nist.audiences.headD default) Nist.audiences.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem siteHosts_eq_cons : Nist.siteHosts = List.cons (Nist.siteHosts.headD default) Nist.siteHosts.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem uuidnaMirrors_eq_cons : Nist.uuidnaMirrors = List.cons (Nist.uuidnaMirrors.headD default) Nist.uuidnaMirrors.tail := rfl

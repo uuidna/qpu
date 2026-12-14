@@ -9,8 +9,10 @@ import { catalogProduct } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts
 import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY } from '../../../../../../../../nist/index.ts'
-import { serveSdk } from '../../../../../../../../sdk/index.ts'
+import { NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
+import { MODEL_TOOL_FORMS, serveSdk } from '../../../../../../../../sdk/index.ts'
+import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
+import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { evidenceOf, propositionOf, theoremEvidence, theoremFeed, verifyingDoors } from './index.ts'
 
 const root = join(import.meta.dirname, '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..')
@@ -109,6 +111,10 @@ test('all twelve Lean NIST theorems covering 7 pillars, 27 topics, 7 education p
     'Nist.public_data_families_count',
     'Nist.cross_verify_domains_count',
     'Nist.registries_count',
+    'Nist.audiences_count',
+    'Nist.site_hosts_count',
+    'Nist.uuidna_mirrors_count',
+    'Nist.site_hosts_le_registries',
     'Nist.nist_catalog_offerings_count',
     'Nist.all_lists_nodup',
     'Nist.honesty_cross_meet_le',
@@ -129,7 +135,7 @@ test('imagine catalog nist plans all sixteen live paginated NIST registries and 
   assert.equal(plan.unbounded, true)
   assert.equal(plan.registries.length, 16)
   assert.equal(plan.requests.length, 16)
-  assert.equal(plan.mcpTools.length, 16)
+  assert.equal(plan.mcpTools.length, 28)
   assert.equal(plan.nextCall.params.name, 'imagine')
   assert.equal(plan.taxonomy.pillars.length, NIST_TAXONOMY.pillars.length)
   assert.equal(plan.taxonomy.topics.length, NIST_TAXONOMY.topics.length)
@@ -259,6 +265,10 @@ test('imagine catalog nist plans all sixteen live paginated NIST registries and 
   assert.equal(compiled.variants.length, 13)
   assert.equal(compiled.mcpTools.length, 13)
   assert.equal(compiled.collections.variants, 13)
+  assert.equal(compiled.animation.holds, true)
+  assert.equal(compiled.animation.verified, 13)
+  assert.equal(compiled.animation.cracked, 0)
+  assert.ok(compiled.animation.svg.includes('<svg'))
   assert.ok(compiled.tally.totalUpstreamReported > 1_600_000)
   assert.ok(/^[0-9a-f]{64}$/.test(compiled.merkleRoot))
   assert.equal(compiled.nextRequests.length, 5)
@@ -266,8 +276,12 @@ test('imagine catalog nist plans all sixteen live paginated NIST registries and 
   for (const d of [...compiled.variantTypes, ...compiled.variantOptions, ...compiled.products, ...compiled.variants]) {
     assert.equal(d.id, uuid(`${d.collection};${canonicalText(d.data)}`), d.collection)
   }
-  for (const v of compiled.variants as Array<{ data: { mcpTool: { call: { params: { name: string } } } } }>) {
+  for (const v of compiled.variants as Array<{ data: { audiences: string[]; uuidnaRepo: string; siteHost: string; mirrorPath: string; mcpTool: { call: { params: { name: string } } } } }>) {
     assert.ok(toolNames.has(v.data.mcpTool.call.params.name))
+    assert.ok(Array.isArray(v.data.audiences) && v.data.audiences.length >= 1)
+    assert.ok(v.data.uuidnaRepo.startsWith('uuidna/'))
+    assert.ok(typeof v.data.siteHost === 'string' && v.data.siteHost.length > 0)
+    assert.ok(v.data.mirrorPath.startsWith('/'))
   }
 })
 
@@ -320,19 +334,19 @@ test('Payload REST globals serve NIST catalog plans, registry MCP tools, and mul
   const planBody = await planRes.json() as any
   assert.equal(planBody.phase, 'requests')
   assert.equal(planBody.requests.length, 16)
-  assert.equal(planBody.mcpTools.length, 16)
+  assert.equal(planBody.mcpTools.length, 28)
 
   const toolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=nist`))
   assert.equal(toolsRes.status, 200)
   const toolsBody = await toolsRes.json() as any
   assert.equal(toolsBody.phase, 'nist-mcp-tools')
-  assert.equal(toolsBody.totalDocs, 16)
-  for (const t of toolsBody.docs as Array<{ name: string; call: { params: { name: string } }; rest: { method: string; path: string; body: { nist: { registry: string } } } }>) {
-    assert.ok(t.name.startsWith('nist_registry_'), t.name)
+  assert.equal(toolsBody.totalDocs, 28)
+  for (const t of toolsBody.docs as Array<{ name: string; call: { params: { name: string } }; rest: { method: string; path: string; body: { nist: Record<string, unknown> } } }>) {
+    assert.ok(t.name.startsWith('nist_audience_') || t.name.startsWith('nist_mirror_') || t.name.startsWith('nist_registry_'), t.name)
     assert.equal(t.call.params.name, 'imagine')
     assert.equal(t.rest.method, 'POST')
     assert.ok(t.rest.path.includes('view=nist'), t.rest.path)
-    assert.ok(typeof t.rest.body.nist.registry === 'string')
+    assert.ok(typeof t.rest.body.nist === 'object' && t.rest.body.nist !== null)
   }
 
   const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
@@ -354,4 +368,121 @@ test('Payload REST globals serve NIST catalog plans, registry MCP tools, and mul
   assert.equal(postBody.tally.holds, true)
   assert.equal(postBody.mcpTools.length, 1)
   assert.equal(postBody.collections.variants, 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: NIST catalog mirrors nist.gov and related sites across all eight uuidna/* repositories and serves all four audiences and all six model tool forms. */
+test('NIST catalog mirrors nist.gov and related sites across all eight uuidna/* repositories and serves all four audiences and all six model tool forms', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const arch = call('imagine', { catalog: { nist: { architecture: true } } }).result?.structuredContent as any
+  assert.equal(arch.phase, 'nist-architecture')
+  assert.equal(arch.audiences.length, 4)
+  assert.equal(arch.mirrors.length, 8)
+  assert.equal(arch.registries.length, 16)
+  assert.equal(arch.mcpTools.length, 28)
+  assert.equal(arch.tally.siteHosts, 11)
+  assert.equal(arch.tally.holds, true)
+  assert.equal((quantumOs.catalog.nist({ architecture: true }) as { tally?: { holds?: boolean } }).tally?.holds, true)
+
+  for (const aud of NIST_AUDIENCES) {
+    const res = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist&audience=${aud.id}`))
+    assert.equal(res.status, 200)
+    const body = await res.json() as any
+    assert.equal(body.phase, 'requests')
+    assert.equal(body.filters.audience, aud.id)
+    assert.ok(body.requests.length > 0, aud.id)
+    assert.ok(body.mcpTools.length > 0, aud.id)
+  }
+
+  for (const m of NIST_UUIDNA_MIRRORS) {
+    const res = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist&mirror=${encodeURIComponent(m.repo)}`))
+    assert.equal(res.status, 200)
+    const body = await res.json() as any
+    assert.equal(body.phase, 'requests')
+    assert.equal(body.filters.mirror, m.repo)
+    assert.ok(body.requests.length > 0, m.repo)
+    assert.ok(body.mcpTools.length > 0, m.repo)
+  }
+
+  const sources = new Set<string>()
+  for (const form of MODEL_TOOL_FORMS) {
+    const res = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=nist&form=${form}`))
+    assert.equal(res.status, 200)
+    const body = await res.json() as any
+    assert.equal(body.form, form)
+    assert.equal(body.totalDocs, 28)
+    sources.add(body.source)
+  }
+  assert.equal(sources.size, 1)
+
+  const studentGeminiRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=nist&audience=students&form=gemini`))
+  assert.equal(studentGeminiRes.status, 200)
+  const studentGemini = await studentGeminiRes.json() as any
+  assert.equal(studentGemini.form, 'gemini')
+  assert.ok(Array.isArray(studentGemini.tools?.[0]?.functionDeclarations) && studentGemini.tools[0].functionDeclarations.length > 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: verify animate decodes all unverified theorem UUIDs into 36-frame animations and catches any seal, frame, dash, or hue crack visually and algorithmically. */
+test('verify animate decodes all unverified theorem UUIDs into 36-frame animations and catches any seal, frame, dash, or hue crack visually and algorithmically', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const allUnverified = call('verify', { animate: true }).result?.structuredContent as any
+  assert.equal(allUnverified.phase, 'animation-verify')
+  assert.equal(allUnverified.mode, 'unverified')
+  assert.ok(allUnverified.total >= 600, `expected >=600 unverified theorems, got ${allUnverified.total}`)
+  assert.equal(allUnverified.verified, allUnverified.total)
+  assert.equal(allUnverified.cracked, 0)
+  assert.equal(allUnverified.cracks.length, 0)
+  assert.equal(allUnverified.holds, true)
+  const periodDur = `dur="${(allUnverified.periodMs / 1000).toFixed(3)}s"`
+  assert.ok(allUnverified.svg.includes('<svg') && allUnverified.svg.includes(periodDur))
+  assert.equal(allUnverified.svg.includes('qpu-crack'), false)
+
+  const u = uuid('nist-animation-stream-test')
+  const tampered = u.slice(0, -1) + (u.endsWith('0') ? '1' : '0')
+  const badSeal = call('verify', { animate: { uuid: tampered } }).result?.structuredContent as any
+  assert.equal(badSeal.holds, false)
+  assert.equal(badSeal.cracked, 1)
+  assert.ok(badSeal.cracks.some((c: { kind: string }) => c.kind === 'seal'))
+  assert.ok(badSeal.svg.includes('qpu-crack'))
+
+  const baseSamples = toFrames(u).map((f) => ({ t: f.start + 54, hue: f.hue }))
+  const missingFrame = call('verify', { animate: { uuid: u, samples: baseSamples.filter((_, i) => i !== 7) } }).result?.structuredContent as any
+  assert.equal(missingFrame.holds, false)
+  assert.equal(missingFrame.cracked, 1)
+  assert.ok(missingFrame.cracks.some((c: { kind: string; frame: number }) => c.kind === 'frames' && c.frame === 7))
+  assert.ok(missingFrame.svg.includes('qpu-crack'))
+
+  const hueDriftSamples = baseSamples.map((s, i) => (i === 3 && s.hue !== null ? { ...s, hue: (s.hue + 45) % 360 } : s))
+  const hueCrack = call('verify', { animate: { uuid: u, samples: hueDriftSamples } }).result?.structuredContent as any
+  assert.equal(hueCrack.holds, false)
+  assert.ok(hueCrack.cracks.some((c: { kind: string; frame: number }) => c.kind === 'hue' && c.frame === 3))
+  assert.ok(hueCrack.svg.includes('qpu-crack'))
+
+  const dashDriftSamples = baseSamples.map((s, i) => (i === 8 ? { ...s, hue: 90 } : s))
+  const dashCrack = call('verify', { animate: { uuid: u, samples: dashDriftSamples } }).result?.structuredContent as any
+  assert.equal(dashCrack.holds, false)
+  assert.ok(dashCrack.cracks.some((c: { kind: string; frame: number }) => c.kind === 'dashes' && c.frame === 8))
+  assert.ok(dashCrack.svg.includes('qpu-crack'))
+
+  const jsonRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=animate&limit=6`))
+  assert.equal(jsonRes.status, 200)
+  const jsonBody = await jsonRes.json() as any
+  assert.equal(jsonBody.holds, true)
+  assert.equal(jsonBody.verified, jsonBody.total)
+  assert.equal(jsonBody.rows.length, 6)
+
+  const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=animate&format=svg&limit=4`))
+  assert.equal(svgRes.status, 200)
+  assert.ok((svgRes.headers.get('content-type') ?? '').includes('image/svg+xml'))
+  const svgText = await svgRes.text()
+  assert.ok(svgText.startsWith('<svg') && svgText.includes(periodDur))
+
+  const postCrackRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ animate: { uuid: tampered } }),
+  }))
+  assert.equal(postCrackRes.status, 200)
+  const postCrack = await postCrackRes.json() as any
+  assert.equal(postCrack.holds, false)
+  assert.equal(postCrack.cracked, 1)
+  assert.ok(postCrack.svg.includes('qpu-crack'))
 })

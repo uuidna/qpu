@@ -6,7 +6,7 @@ import ubuntu from '../../../../../../../../c/a/a/c/7/1/f/b/index.ts'
 import { uuid, reflection, seal, style, neighbours, block, verify, coins, organiseQubits, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { catalogClay1000Bit, catalogClayDuality, catalogInteract, catalogMcpTools, catalogOrder, catalogProduct, catalogSeeds, catalogSummary } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { catalogClay1000Bit, catalogClayDuality, catalogInteract, catalogMcpTools, catalogNist, catalogOrder, catalogProduct, catalogSeeds, catalogSummary } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_VARIANT_TYPES,
@@ -84,7 +84,7 @@ export const quantumOs = {
   packages: portPackages,
   systems: { alpine, debian, ubuntu, packages: portPackages },
   kernel: { uuid, reflection, seal, style, neighbours, block, verify, coins, organiseQubits, capacity: quantumCapacity, stable: stabilityOf, stableSource, theorems: THEOREMS.length, kernelTheorems: KERNEL_THEOREMS, sorry: SORRIED },
-  catalog: { collections: CATALOG_COLLECTIONS, variantTypes: CATALOG_VARIANT_TYPES, summary: catalogSummary, product: catalogProduct, interact: catalogInteract, clayDuality: catalogClayDuality, clay1000Bit: catalogClay1000Bit, mcpTools: catalogMcpTools, seeds: catalogSeeds, order: catalogOrder },
+  catalog: { collections: CATALOG_COLLECTIONS, variantTypes: CATALOG_VARIANT_TYPES, summary: catalogSummary, product: catalogProduct, interact: catalogInteract, clayDuality: catalogClayDuality, clay1000Bit: catalogClay1000Bit, mcpTools: catalogMcpTools, nist: catalogNist, seeds: catalogSeeds, order: catalogOrder },
   sdk: { collections: SDK_COLLECTIONS, globals: SDK_GLOBALS, workerRoutes: WORKER_ROUTES, payloadUiPossibilities: PAYLOAD_UI_POSSIBILITIES, pqcAlgorithms: PQC_ALGORITHMS, payloadUi: payloadUiManifest, pipeline: pipelineManifest, runPipeline: runAutonomousPipeline, summary: sdkSummary, collection: sdkCollection, findById: sdkFindById, findGlobal: sdkFindGlobal, updateGlobal: sdkUpdateGlobal, compute: sdkCompute, interact: sdkInteract, mcpTools: sdkMcpTools, productRoutes: sdkProductRoutes, isSdkRequest, serveSdk, createQpuSdk },
   google: { discovery: googleDiscoveryDocument, geminiTools: googleGeminiTools, openapi: googleOpenapiDocument, integrations: googleIntegrations, enhance: googleEnhance },
   mcp: { handle, handleBatch, call, caller, chat, toolboxes: TOOLBOXES },

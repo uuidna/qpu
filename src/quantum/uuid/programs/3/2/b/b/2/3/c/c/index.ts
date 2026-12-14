@@ -333,12 +333,20 @@ export const ledgerWidget = (d: { total: number; held: number; witnessed: number
     table(['Witness', 'Claimed', 'Status', 'Aspects', 'Next'], d.rows.map((r) => [r.witness ?? '', r.claimed ?? '', r.status, r.aspects.map((a) => (a.example ? `${a.theorem} (${a.example})` : a.theorem)).join(', '), r.next?.tool ?? ''])),
     table(['Cost'], [[d.cost]]),
   ])
-export const verifyWidget = (d: { uuid: string; valid: boolean; decided: number; cost: string; checks: readonly { check: string; passed: boolean | null; evidence: string }[] }): string =>
-  stack([
-    cards([['UUID', d.uuid], ['Valid', mark(d.valid)], ['Checks decided', String(d.decided)]]),
-    table(['Check', 'Result', 'Evidence'], d.checks.map((c) => [c.check, mark(c.passed), c.evidence])),
-    table(['Cost'], [[d.cost]]),
-  ])
+export const verifyWidget = (d: { phase?: string; mode?: string; verified?: number; total?: number; cracked?: number; periodMs?: number; holds?: boolean; svg?: string; cracks?: readonly { kind?: unknown; uuid?: unknown; frame?: unknown; expected?: unknown; found?: unknown }[]; uuid?: string; valid?: boolean; decided?: number; cost?: string; checks?: readonly { check: string; passed: boolean | null; evidence: string }[] }): string =>
+  d.phase === 'animation-verify' && typeof d.svg === 'string'
+    ? stack([
+        cards([['Mode', String(d.mode ?? 'unverified')], ['Verified', `${d.verified ?? 0}/${d.total ?? 0}`], ['Cracked', String(d.cracked ?? 0)], ['Period', `${d.periodMs ?? 3888} ms`], ['Holds', mark(Boolean(d.holds))]]),
+        d.svg,
+        ...(Array.isArray(d.cracks) && d.cracks.length
+          ? [table(['Kind', 'UUID', 'Frame', 'Expected', 'Found'], d.cracks.map((c) => [String(c.kind ?? ''), String(c.uuid ?? ''), String(c.frame ?? ''), String(c.expected ?? ''), String(c.found ?? '')]))]
+          : []),
+      ])
+    : stack([
+        cards([['UUID', String(d.uuid ?? '')], ['Valid', mark(d.valid ?? null)], ['Checks decided', String(d.decided ?? 0)]]),
+        table(['Check', 'Result', 'Evidence'], (d.checks ?? []).map((c) => [c.check, mark(c.passed), c.evidence])),
+        table(['Cost'], [[String(d.cost ?? '')]]),
+      ])
 
 /** A flow tool's result: its scalar fields as cards (phase, counts, verdicts), its check table when it is a selftest. */
 // a cell already rendered (a form), beside the escaped text cells: the user's act in the UI is a plain form post, no script

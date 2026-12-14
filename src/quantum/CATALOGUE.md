@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1767 |
+| products | 1774 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1767 products, 2 under a declared claim context and 1765 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1774 products, 2 under a declared claim context and 1772 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -5293,6 +5293,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Config.agentWriteTools = Config.agentWriteTools.headD default :: Config.agentWriteTools.tail
 ```
 
+### `audiences_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.audiences = Nist.audiences.headD default :: Nist.audiences.tail
+```
+
 ### `catalogCollections_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5717,6 +5725,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Config.securityHeaders = Config.securityHeaders.headD default :: Config.securityHeaders.tail
 ```
 
+### `siteHosts_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts = Nist.siteHosts.headD default :: Nist.siteHosts.tail
+```
+
 ### `six_mul_choose_three_eq_trinities`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5875,6 +5891,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Iso.useCases = Iso.useCases.headD default :: Iso.useCases.tail
+```
+
+### `uuidnaMirrors_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.uuidnaMirrors = Nist.uuidnaMirrors.headD default :: Nist.uuidnaMirrors.tail
 ```
 
 ### `workerRoutes_eq_cons`
@@ -6060,7 +6084,18 @@ Nist.pillars.Nodup ∧
   Nist.topics.Nodup ∧
     Nist.educationPrograms.Nodup ∧
       Nist.laboratories.Nodup ∧
-        Nist.majorPrograms.Nodup ∧ Nist.publicDataFamilies.Nodup ∧ Nist.crossVerifyDomains.Nodup ∧ Nist.registries.Nodup
+        Nist.majorPrograms.Nodup ∧
+          Nist.publicDataFamilies.Nodup ∧
+            Nist.crossVerifyDomains.Nodup ∧
+              Nist.registries.Nodup ∧ Nist.audiences.Nodup ∧ Nist.siteHosts.Nodup ∧ Nist.uuidnaMirrors.Nodup
+```
+
+### `Nist.audiences_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.audiences.length = 4
 ```
 
 ### `Nist.cross_verify_domains_count`
@@ -6135,12 +6170,36 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Nist.registries.length = 16
 ```
 
+### `Nist.site_hosts_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts.length = 11
+```
+
+### `Nist.site_hosts_le_registries`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts.length ≤ Nist.registries.length
+```
+
 ### `Nist.topics_count`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 Nist.topics.length = 27
+```
+
+### `Nist.uuidna_mirrors_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.uuidnaMirrors.length = 8
 ```
 
 ### `Nist.variant_space_product_ge`

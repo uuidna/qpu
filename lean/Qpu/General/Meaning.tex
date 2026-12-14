@@ -45,6 +45,11 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \[ \mathrm{Config.agentWriteTools} = \mathrm{Config.agentWriteTools.headD}\ \mathrm{default} :: \mathrm{Config.agentWriteTools.tail} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L597}
 
+\paragraph{\texttt{audiences\_eq\_cons}}
+The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.
+\[ \mathrm{Nist.audiences} = \mathrm{Nist.audiences.headD}\ \mathrm{default} :: \mathrm{Nist.audiences.tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L818}
+
 \paragraph{\texttt{catalogCollections\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.catalogCollections} = \mathrm{Config.catalogCollections.headD}\ \mathrm{default} :: \mathrm{Config.catalogCollections.tail} \]
@@ -310,6 +315,11 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \[ \mathrm{Config.securityHeaders} = \mathrm{Config.securityHeaders.headD}\ \mathrm{default} :: \mathrm{Config.securityHeaders.tail} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L707}
 
+\paragraph{\texttt{siteHosts\_eq\_cons}}
+The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.
+\[ \mathrm{Nist.siteHosts} = \mathrm{Nist.siteHosts.headD}\ \mathrm{default} :: \mathrm{Nist.siteHosts.tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L822}
+
 \paragraph{\texttt{six\_mul\_choose\_three\_eq\_trinities}}
 Mixing textbooks in trinities, three at a time: six times the trinities of `t` textbooks is `t * (t - 1) * (t - 2)`, for every `t`. The count the nested catalogue states for its textbooks is this law at their number.
 \[ \forall (t : \mathbb{N}), 6 \cdot \mathrm{choose}\ t\ 3 = t \cdot (t - 1) \cdot (t - 2) \]
@@ -409,6 +419,11 @@ Twice the pairs of `t` things is `t * (t - 1)`, for every `t`: no division.
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Iso.useCases} = \mathrm{Iso.useCases.headD}\ \mathrm{default} :: \mathrm{Iso.useCases.tail} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L751}
+
+\paragraph{\texttt{uuidnaMirrors\_eq\_cons}}
+The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.
+\[ \mathrm{Nist.uuidnaMirrors} = \mathrm{Nist.uuidnaMirrors.headD}\ \mathrm{default} :: \mathrm{Nist.uuidnaMirrors.tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L826}
 
 \paragraph{\texttt{workerRoutes\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
