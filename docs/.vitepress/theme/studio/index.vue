@@ -123,9 +123,11 @@ const runSeoMcpAudit = async (target = 'products') => {
 }
 
 // Formalised Standards Product Catalog + Qubit Billing state
-const standardsTab = ref<'frameworks' | 'metrology' | 'nist' | 'iso' | 'goals'>('frameworks')
+const standardsTab = ref<'frameworks' | 'metrology' | 'nist' | 'iso' | 'goals' | 'actions' | 'cnsa'>('frameworks')
 const standardsRegion = ref('all')
 const standardsGoal = ref('all')
+const standardsActionCategory = ref<'all' | 'hook' | 'tool' | 'slash' | 'subagent' | 'mcp-plugin'>('all')
+const backendOrigin = ref('')
 const standardsQuery = ref('')
 const standardsCurrency = ref<'EUR' | 'USD'>('EUR')
 const standardsCommercial = ref(true)
@@ -158,6 +160,13 @@ const filteredRegistries = computed(() => {
   const q = standardsQuery.value.trim().toLowerCase()
   return data.standardsCatalog.nist.registries.filter((r) => !q || `${r.id} ${r.title} ${r.witness}`.toLowerCase().includes(q))
 })
+const filteredActions = computed(() => {
+  const q = standardsQuery.value.trim().toLowerCase()
+  return data.standardsCatalog.actions.docs.filter((a) =>
+    (standardsActionCategory.value === 'all' || a.category === standardsActionCategory.value)
+    && (!q || `${a.name} ${a.category} ${a.toolbox} ${a.gate}`.toLowerCase().includes(q)),
+  )
+})
 const activeQubitsUsed = computed(() => {
   const count = standardsTab.value === 'frameworks'
     ? filteredFrameworks.value.length
@@ -167,7 +176,11 @@ const activeQubitsUsed = computed(() => {
         ? filteredRegistries.value.length
         : standardsTab.value === 'iso'
           ? data.collections.standards.docs.length
-          : data.standardsCatalog.goals.totalCases
+          : standardsTab.value === 'actions'
+            ? filteredActions.value.length
+            : standardsTab.value === 'cnsa'
+              ? data.standardsCatalog.cnsaAudit.totalProbes
+              : data.standardsCatalog.goals.totalCases
   return Math.max(1, count) * data.standardsCatalog.billingSample.registerQubits
 })
 const activeBillableCost = computed(() => {
@@ -194,6 +207,23 @@ const runStandardsMcp = async (args: Record<string, unknown>) => {
 
 const billStandardsQubits = () =>
   runStandardsMcp({ billing: { qubits: activeQubitsUsed.value, currency: standardsCurrency.value, commercial: standardsCommercial.value } })
+
+const runStandardsRest = async (view: string) => {
+  const base = backendOrigin.value.trim().replace(/\/+$/, '')
+  const url = `${base}/api/globals/catalog?view=${encodeURIComponent(view)}&currency=${encodeURIComponent(standardsCurrency.value)}&commercial=${String(standardsCommercial.value)}`
+  try {
+    const res = await fetch(url)
+    const layer = res.headers.get('X-QPU-Layer') ?? 'backend-payload-qfs'
+    const suite = res.headers.get('X-QPU-Suite') ?? 'CNSA-2.0'
+    const sha384 = res.headers.get('X-QPU-SHA384') ?? ''
+    const body = await res.json() as Record<string, unknown>
+    standardsMcpResult.value = { endpoint: url, headers: { layer, suite, sha384 }, body }
+    pushToast('QFS Backend', `${layer} · ${suite}`, 'ok')
+  } catch {
+    standardsMcpResult.value = { endpoint: url, offlineSeed: view === 'qfs' ? data.standardsCatalog.qfs : data.standardsCatalog.cnsaAudit }
+    pushToast('QFS Seed', 'Offline QFS snapshot', 'info')
+  }
+}
 
 // Theorem Entanglement Graph + ListDrawer state
 const focusTheorem = ref(data.entangledCatalog[0]?.theorem ?? 'Advantage.advantage_unbounded')
@@ -1123,6 +1153,8 @@ onBeforeUnmount(() => {
               <button type="button" role="tab" :aria-selected="String(standardsTab === 'nist')" class="pq-tab" :class="{ 'is-active': standardsTab === 'nist' }" @click="standardsTab = 'nist'">NIST Architecture ({{ filteredRegistries.length }})</button>
               <button type="button" role="tab" :aria-selected="String(standardsTab === 'iso')" class="pq-tab" :class="{ 'is-active': standardsTab === 'iso' }" @click="standardsTab = 'iso'">ISO/IEC ({{ data.collections.standards.docs.length }})</button>
               <button type="button" role="tab" :aria-selected="String(standardsTab === 'goals')" class="pq-tab" :class="{ 'is-active': standardsTab === 'goals' }" @click="standardsTab = 'goals'">Combined /goal ({{ data.standardsCatalog.goals.totalFamilies }})</button>
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'actions')" class="pq-tab" :class="{ 'is-active': standardsTab === 'actions' }" @click="standardsTab = 'actions'">Antigravity Actions ({{ filteredActions.length }})</button>
+              <button type="button" role="tab" :aria-selected="String(standardsTab === 'cnsa')" class="pq-tab" :class="{ 'is-active': standardsTab === 'cnsa' }" @click="standardsTab = 'cnsa'">QFS &amp; CNSA 2.0 ({{ data.standardsCatalog.cnsaAudit.passedProbes }}/{{ data.standardsCatalog.cnsaAudit.totalProbes }})</button>
             </div>
 
             <div v-if="standardsTab === 'frameworks'" class="pq-card">
@@ -1196,7 +1228,7 @@ onBeforeUnmount(() => {
               </table>
             </div>
 
-            <div v-else class="pq-card">
+            <div v-else-if="standardsTab === 'goals'" class="pq-card">
               <table class="pq-table">
                 <thead><tr><th scope="col">Family</th><th scope="col">Cases</th><th scope="col">Qubits</th><th scope="col">Root</th><th scope="col">Actions</th></tr></thead>
                 <tbody>
@@ -1209,6 +1241,114 @@ onBeforeUnmount(() => {
                       <button type="button" class="pq-btn" @click="selectStandardsOg(fam.ogImage)">Inspect OG SVG</button>
                       <button type="button" class="pq-btn" @click="runStandardsMcp({ goals: true, family: fam.family, currency: standardsCurrency, commercial: standardsCommercial })">Run MCP</button>
                     </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else-if="standardsTab === 'actions'" class="pq-card">
+              <div class="pq-row-gap" style="margin-bottom: 12px" role="group" aria-label="Filter installed Antigravity actions by category">
+                <button
+                  v-for="cat in (['all', ...data.standardsCatalog.actions.categories] as const)"
+                  :key="cat"
+                  type="button"
+                  class="pq-tab"
+                  :aria-pressed="String(standardsActionCategory === cat)"
+                  :class="{ 'is-active': standardsActionCategory === cat }"
+                  @click="standardsActionCategory = cat"
+                >
+                  {{ cat }}
+                </button>
+              </div>
+              <table class="pq-table" aria-label="Installed Antigravity actions">
+                <thead><tr><th scope="col">Action</th><th scope="col">Category</th><th scope="col">Toolbox</th><th scope="col">Gate</th><th scope="col">Qubits</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="act in filteredActions" :key="act.id">
+                    <td><strong>{{ act.name }}</strong></td>
+                    <td><code>{{ act.category }}</code></td>
+                    <td><code>{{ act.toolbox }}</code></td>
+                    <td><code>{{ act.gate }}</code></td>
+                    <td>{{ act.qubits }}</td>
+                    <td>
+                      <button type="button" class="pq-btn" @click="selectStandardsOg(act.ogImage)">Inspect OG SVG</button>
+                      <button type="button" class="pq-btn" @click="runStandardsMcp({ actions: { category: act.category, currency: standardsCurrency, commercial: standardsCommercial } })">Run MCP</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h4 style="margin-top: 16px">Covered Antigravity Plugin Suites ({{ data.standardsCatalog.actions.suitesCount }} · {{ data.standardsCatalog.actions.totalSkillsCovered }} skills)</h4>
+              <table class="pq-table" aria-label="Covered Antigravity plugin suites">
+                <thead><tr><th scope="col">Suite</th><th scope="col">Domain</th><th scope="col">Standard</th><th scope="col">Skills ({{ data.standardsCatalog.actions.totalSkillsCovered }})</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="suite in data.standardsCatalog.actions.suites" :key="suite.id">
+                    <td><strong>{{ suite.id }}</strong></td>
+                    <td><code>{{ suite.domain }}</code></td>
+                    <td><code>{{ suite.standard }}</code></td>
+                    <td>{{ suite.skillCount }} · <code>{{ suite.skills.slice(0, 4).join(', ') }}</code></td>
+                    <td><button type="button" class="pq-btn" @click="selectStandardsOg(suite.ogImage)">Inspect OG SVG</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-else class="pq-card">
+              <div class="pq-card__row" style="margin-bottom: 12px">
+                <div>
+                  <span class="pq-eyebrow">{{ data.standardsCatalog.qfs.layer }} · {{ data.standardsCatalog.qfs.storage }} · sharedSecrets {{ data.standardsCatalog.qfs.separation.sharedSecrets }}</span>
+                  <h3>CNSA 2.0 Vulnerability Audit ({{ data.standardsCatalog.cnsaAudit.passedProbes }}/{{ data.standardsCatalog.cnsaAudit.totalProbes }} · {{ data.standardsCatalog.cnsaAudit.vulnerabilitiesFound }} vulnerabilities)</h3>
+                </div>
+                <div class="pq-row-gap">
+                  <button type="button" class="pq-btn pq-btn--accent" @click="runStandardsRest('cnsa-audit&fresh=true')">Run Live CNSA 2.0 Audit</button>
+                  <button type="button" class="pq-btn" @click="runStandardsRest('qfs')">Verify QFS Backend</button>
+                  <button type="button" class="pq-btn" @click="runStandardsRest('disclosure')">Verify Disclosure Channels</button>
+                  <button type="button" class="pq-btn" @click="runStandardsRest('streams')">Manage Autonomous Streams</button>
+                </div>
+              </div>
+              <div class="pq-filter-bar" style="margin-bottom: 12px">
+                <input v-model="backendOrigin" type="url" class="pq-input" aria-label="Payload QFS backend origin" placeholder="Same-origin backend (e.g. https://qpu.uuidna.com)" />
+                <span>Files on QFS Binding-0: {{ data.standardsCatalog.qfs.filesCount }} · Verified: {{ data.standardsCatalog.qfs.verifiedDocs }} · Refused: {{ data.standardsCatalog.qfs.refusedCount }}</span>
+              </div>
+              <table class="pq-table" aria-label="CNSA 2.0 vulnerability probes">
+                <thead><tr><th scope="col">Probe</th><th scope="col">Algorithm</th><th scope="col">Standard</th><th scope="col">Severity</th><th scope="col">Verdict</th><th scope="col">Qubits</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  <tr v-for="probe in data.standardsCatalog.cnsaAudit.probes" :key="probe.variantId">
+                    <td><strong>{{ probe.id }}</strong></td>
+                    <td><code>{{ probe.algorithm }}</code></td>
+                    <td>{{ probe.standard }}</td>
+                    <td>{{ probe.severity }}</td>
+                    <td><code>{{ probe.passed && !probe.vulnerable ? 'PASS' : 'VULNERABLE' }}</code></td>
+                    <td>{{ probe.qubitsUsed }}</td>
+                    <td>
+                      <button type="button" class="pq-btn" @click="selectStandardsOg(probe.ogImage)">Inspect OG SVG</button>
+                      <button type="button" class="pq-btn" @click="runStandardsMcp({ cnsaAudit: { fresh: true, currency: standardsCurrency, commercial: standardsCommercial } })">Run Probe</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h4 style="margin-top: 16px">Official Coordinated Vulnerability Disclosure Channels ({{ data.standardsCatalog.cnsaAudit.disclosure.institutionsCount }}) · {{ data.standardsCatalog.cnsaAudit.disclosure.status }}</h4>
+              <table class="pq-table" aria-label="Official vulnerability disclosure institutions">
+                <thead><tr><th scope="col">Institution</th><th scope="col">Region</th><th scope="col">Law</th><th scope="col">Format</th><th scope="col">SLA (h)</th><th scope="col">Official Channel</th></tr></thead>
+                <tbody>
+                  <tr v-for="inst in data.standardsCatalog.cnsaAudit.disclosure.institutions" :key="inst.id">
+                    <td><strong>{{ inst.name }}</strong></td>
+                    <td><code>{{ inst.region }}</code></td>
+                    <td><code>{{ inst.law }}</code></td>
+                    <td><code>{{ inst.format }}</code></td>
+                    <td>{{ inst.slaHours }}h</td>
+                    <td><code>{{ inst.endpoint }}</code></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h4 style="margin-top: 16px">Autonomous Stream Subscriptions via {{ data.standardsCatalog.streams.mailbox }} ({{ data.standardsCatalog.streams.totalChannels }})</h4>
+              <table class="pq-table" aria-label="Autonomous qpu@uuidna.com channel streams">
+                <thead><tr><th scope="col">Channel</th><th scope="col">Kind</th><th scope="col">Cadence</th><th scope="col">Address (qpu+&lt;handle&gt;@uuidna.com)</th><th scope="col">Upstream Feed</th></tr></thead>
+                <tbody>
+                  <tr v-for="ch in data.standardsCatalog.streams.channels" :key="ch.uuid">
+                    <td><strong>{{ ch.name }}</strong></td>
+                    <td><code>{{ ch.kind }}</code></td>
+                    <td>{{ ch.cadence }}</td>
+                    <td><code>{{ ch.recipient }}</code></td>
+                    <td><code>{{ ch.sourceUrl }}</code></td>
                   </tr>
                 </tbody>
               </table>

@@ -10,7 +10,7 @@ import { callEnvelope, listTools } from '../d/e/7/d/b/7/1/6/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { TENANTS } from '../3/a/4/f/9/2/3/c/index.ts'
 import { VERSION } from '../c/0/7/0/9/8/4/3/index.ts'
-import { hex, sha256, utf8 } from '../9/e/8/6/7/0/6/8/index.ts'
+import { hex, sha256, sha384, utf8 } from '../9/e/8/6/7/0/6/8/index.ts'
 import { OFFICIAL_PLUGINS } from '../d/e/a/3/e/d/e/1/index.ts'
 import { quantumCapacity } from '../0/8/7/0/6/d/2/8/index.ts'
 import { dsaRound, kemRound } from '../4/3/a/3/9/a/e/6/index.ts'
@@ -23,7 +23,7 @@ import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
-import { FREE_AI_SERVICES, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, combineGoals, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { FREE_AI_SERVICES, antigravityActions, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -350,8 +350,22 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => T
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...SDK_CORS_HEADERS } })
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'ETag'].join(', ')
+const jsonResponse = (body: unknown, status = 200) => {
+  const serialized = JSON.stringify(body)
+  return new Response(serialized, {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      ...SDK_CORS_HEADERS,
+      'Access-Control-Expose-Headers': EXPOSE_HEADERS,
+      'X-QPU-Layer': 'backend-payload-qfs',
+      'X-QPU-Storage': 'qfs-binding0',
+      'X-QPU-Suite': 'CNSA-2.0',
+      'X-QPU-SHA384': hex(sha384(utf8(serialized))),
+    },
+  })
+}
 
 const payloadPackageOps = (root: string) =>
   payloadOperations(
@@ -844,6 +858,9 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
   })
   const gqai = gqaiChallengeMatrix(root)
   const script = gqaiAppsScript(root)
+  const qfs = qfsPayloadStore({ origin: root })
+  const cnsa = cnsaVulnerabilityAudit({ origin: root })
+  const streams = channelSubscriptions({ origin: root })
   const stages = [
     { id: 'register', passed: cap.gate.holds, evidence: cap.gate.evidence },
     { id: 'pqc-kem', passed: kem.agrees === true, evidence: String(kem.algorithm) },
@@ -854,7 +871,7 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     { id: 'gqai-challenges', passed: gqai.allWitnessesAccepted === true && gqai.sealed === true && script.sealed === true && gqai.challenges.every((c) => c.witnessesAccepted && c.baseline.evidenceStatus === 'supported'), evidence: gqai.handle },
   ]
   const passed = stages.filter((s) => s.passed).length
-  const holds = passed === stages.length
+  const holds = passed === stages.length && qfs.holds && cnsa.holds && streams.holds
   const canonical = canonicalText({ origin: root, version: VERSION, stages })
   const address = uuid(canonical)
   return {
@@ -865,6 +882,7 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     holds,
     passed,
     total: stages.length,
+    streams: { mailbox: streams.mailbox, subscribed: streams.totalChannels, qfsHolds: qfs.holds, cnsaHolds: cnsa.holds },
     address,
     handle: handleOf(address),
     sha256: hex(sha256(utf8(canonical))),
@@ -901,6 +919,12 @@ const nistParams = (
   ...extra,
 })
 
+const billingOpts = (params: URLSearchParams | undefined, origin: string) => ({
+  origin,
+  currency: params?.get('currency') ?? 'EUR',
+  commercial: params?.get('commercial') === 'true',
+})
+
 /** Read one Lean-configured Payload Global via standard GET /api/globals/{slug}. */
 export const sdkFindGlobal = (
   slug: SdkGlobal,
@@ -912,6 +936,11 @@ export const sdkFindGlobal = (
   const limit = limitRaw === null || limitRaw === undefined ? 100 : Number(limitRaw)
   const view = params?.get('view')
   if (slug === 'catalog') {
+    if (view === 'qfs') return qfsPayloadStore(billingOpts(params, origin))
+    if (view === 'cnsa-audit') return cnsaVulnerabilityAudit({ ...billingOpts(params, origin), fresh: params?.get('fresh') === 'true' })
+    if (view === 'disclosure') return planVulnerabilityDisclosure({ region: params?.get('region') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'streams') return channelSubscriptions({ region: params?.get('region') ?? undefined, kind: params?.get('kind') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'billing') {
       return billQubits(params?.get('qubits') ? Number(params.get('qubits')) : LEAN_REGISTER, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
     }
@@ -978,6 +1007,7 @@ export const sdkFindGlobal = (
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
+    if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'free-ai') {
       const plan = routeTokenExpensive({
         task: params?.get('task') ?? undefined,
@@ -1049,6 +1079,36 @@ export const sdkUpdateGlobal = (
       ...(typeof body.offload === 'object' && body.offload !== null ? body.offload as Record<string, unknown> : { estimatedTokens: 4096 }),
       origin,
     } as Parameters<typeof routeTokenExpensive>[0])
+  }
+  if (slug === 'catalog' && body.qfs !== undefined) {
+    return qfsPayloadStore({
+      ...(typeof body.qfs === 'object' && body.qfs !== null ? body.qfs as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof qfsPayloadStore>[0])
+  }
+  if (slug === 'catalog' && body.cnsaAudit !== undefined) {
+    return cnsaVulnerabilityAudit({
+      ...(typeof body.cnsaAudit === 'object' && body.cnsaAudit !== null ? body.cnsaAudit as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof cnsaVulnerabilityAudit>[0])
+  }
+  if (slug === 'catalog' && body.disclosure !== undefined) {
+    return planVulnerabilityDisclosure({
+      ...(typeof body.disclosure === 'object' && body.disclosure !== null ? body.disclosure as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof planVulnerabilityDisclosure>[0])
+  }
+  if (slug === 'catalog' && body.streams !== undefined) {
+    return manageChannelStreams({
+      ...(typeof body.streams === 'object' && body.streams !== null ? body.streams as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof manageChannelStreams>[0])
+  }
+  if (slug === 'catalog' && body.actions !== undefined) {
+    return antigravityActions({
+      ...(typeof body.actions === 'object' && body.actions !== null ? body.actions as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof antigravityActions>[0])
   }
   if (slug === 'catalog' && body.goals !== undefined) {
     return combineGoals({

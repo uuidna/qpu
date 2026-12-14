@@ -15,7 +15,7 @@ const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
-import { catalogSummary } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { antigravityActions, catalogNist, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
@@ -28,6 +28,7 @@ import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
+import { ISO } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receiptText, type Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
 import { releaseConditions, theoremLeaves } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
@@ -301,6 +302,30 @@ const standing = await (async () => {
   const computer = String(w.state)
   return { stated: problems.filter((p) => p.stated).length, proved: problems.filter((p) => p.proved).length, verified: problems.filter((p) => p.verified).length, computer, both: (r.verifiedByBoth ?? []).length }
 })()
+const qfsSnap = qfsPayloadStore({ origin: SITE })
+const cnsaSnap = cnsaVulnerabilityAudit({ origin: SITE })
+const streamsSnap = channelSubscriptions({ origin: SITE })
+const globalSnap = catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
+const goalsSnap = combineGoals({ origin: SITE })
+const actionsSnap = antigravityActions({ origin: SITE })
+const streamByInst = new Map(streamsSnap.channels.map((c) => [c.id, c.recipient]))
+const agencyRows: string[][] = [
+  ['backend-qfs', ISO.iso9834_8, `${qfsSnap.layer} · ${qfsSnap.storage} · sharedSecrets ${qfsSnap.separation.sharedSecrets}`, `${SITE}/api/globals/catalog?view=qfs`],
+  ['cnsa-2.0', 'FIPS 203/204/205', `${cnsaSnap.passedProbes}/${cnsaSnap.totalProbes} · ${cnsaSnap.vulnerabilitiesFound} vuln · ${cnsaSnap.suite.join(', ')}`, `${SITE}/api/globals/catalog?view=cnsa-audit`],
+  ['global-crosswalk', 'NIST/NIS2/CIPM', `${globalSnap.frameworks.length} fw · ${globalSnap.rmos.length} RMO · ${globalSnap.nmis.length} NMI · ${globalSnap.registries.length} NIST`, `${SITE}/api/globals/catalog?view=global`],
+  ['disclosure-cvd', 'NIST SP 800-61r3', `${cnsaSnap.disclosure.institutionsCount} agencies · ${cnsaSnap.disclosure.status}`, `${SITE}/api/globals/catalog?view=disclosure`],
+  ['stream-channels', 'RFC 5233', `${streamsSnap.totalChannels} streams · ${streamsSnap.mailbox}`, `${SITE}/api/globals/catalog?view=streams`],
+  ['combined-goal', ISO.iso4879, `${goalsSnap.totalFamilies} families · ${goalsSnap.totalCases} cases`, `${SITE}/api/globals/catalog?view=goals`],
+  ['qubit-billing', ISO.iso4217, `${goalsSnap.billing.registerQubits} qubits/reg · ${goalsSnap.billing.currency}`, `${SITE}/api/globals/catalog?view=billing`],
+  ['antigravity-actions', 'Agent Plugins 1.0', `${actionsSnap.total} actions · ${actionsSnap.suitesCount} suites · ${actionsSnap.totalSkillsCovered} skills`, `${SITE}/api/globals/catalog?view=actions`],
+]
+const agencyChannelRows: string[][] = cnsaSnap.disclosure.institutions.map((i) => [
+  i.name, i.region, i.law, `${i.slaHours}h`, i.endpoint, code(streamByInst.get(i.id) ?? streamsSnap.mailbox),
+])
+const pluginSuitesRows: string[][] = actionsSnap.suites.map((s) => [
+  code(s.id), s.domain, s.standard, s.skills.map((k) => code(k)).join(', '), String(s.skillCount),
+])
+
 const lead: IsoBlock[] = [
   // the abstract first: the register and its capacity, the author's thesis, and what this build proves beside what stays open
   { kind: 'h2', text: 'Abstract' },
@@ -337,11 +362,33 @@ const lead: IsoBlock[] = [
   { kind: 'table', head: ['client', 'connect'], rows: connect },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_auth, payloadKey) },
   { kind: 'code', text: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'metrics', arguments: {} } }) },
-  { kind: 'table', head: ['surface', 'endpoint'], rows: [['mcp', MCP], ['studio', `${SITE}/studio`], ['payload-ui', `${SITE}/api/globals/payload-ui`], ['pipeline', `${SITE}/api/globals/pipeline`], ['google', `${SITE}/api/globals/google`]] },
+  { kind: 'table', head: ['surface', 'endpoint'], rows: [
+    ['mcp', MCP],
+    ['studio', `${SITE}/studio`],
+    ['agencies', `${SITE}/agencies`],
+    ['catalog-nist', `${SITE}/api/globals/catalog?view=nist`],
+    ['catalog-global', `${SITE}/api/globals/catalog?view=global`],
+    ['catalog-qfs', `${SITE}/api/globals/catalog?view=qfs`],
+    ['catalog-cnsa-audit', `${SITE}/api/globals/catalog?view=cnsa-audit`],
+    ['catalog-disclosure', `${SITE}/api/globals/catalog?view=disclosure`],
+    ['catalog-streams', `${SITE}/api/globals/catalog?view=streams`],
+    ['catalog-goals', `${SITE}/api/globals/catalog?view=goals`],
+    ['catalog-billing', `${SITE}/api/globals/catalog?view=billing`],
+    ['catalog-og-svg', `${SITE}/api/globals/catalog?view=og&format=svg`],
+    ['catalog-actions', `${SITE}/api/globals/catalog?view=actions`],
+    ['free-ai-offload', `${SITE}/api/globals/mcp-tools?view=free-ai`],
+    ['payload-ui', `${SITE}/api/globals/payload-ui`],
+    ['pipeline', `${SITE}/api/globals/pipeline`],
+    ['google', `${SITE}/api/globals/google`],
+  ] },
   { kind: 'p', text: proseFill(PROSE.quantumProcessingMcp_improve, SITE, LICENSE.spdx) },
   { kind: 'h3', text: '6.5 Toolboxes' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_toolboxes, TOOLBOXES.length, TOOLBOXES.reduce((n, b) => n + b.tools.length, 0)) },
   { kind: 'table', head: ['toolbox', 'tools', 'what it serves'], rows: TOOLBOXES.map((b) => [code(b.name), b.tools.map((t) => code(typeof t === "string" ? t : t.name)).join(', '), b.idea]) },
+  { kind: 'h3', text: '6.6 Agency readiness' },
+  { kind: 'table', head: ['capability', 'standard', 'measured', 'endpoint'], rows: agencyRows },
+  { kind: 'table', head: ['agency', 'region', 'law', 'sla', 'channel', 'stream'], rows: agencyChannelRows },
+  { kind: 'table', head: ['suite', 'domain', 'standard', 'skills', 'count'], rows: pluginSuitesRows },
   { kind: 'h2', text: '7. Cryptographic and quantum receipts' },
 ]
 // the author's claims, below the mark beside the challenges: they name theorems the NIST and CERN doors do not both verify, so they stand

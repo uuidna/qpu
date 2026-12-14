@@ -241,6 +241,18 @@ Reading needs no key. A call that Payload's MCP plugin scopes to a user carries 
 | --- | --- |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 | studio | <https://qpu.uuidna.com/studio> |
+| agencies | <https://qpu.uuidna.com/agencies> |
+| catalog-nist | <https://qpu.uuidna.com/api/globals/catalog?view=nist> |
+| catalog-global | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
+| catalog-qfs | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
+| catalog-cnsa-audit | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-audit> |
+| catalog-disclosure | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
+| catalog-streams | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
+| catalog-goals | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| catalog-billing | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
+| catalog-og-svg | <https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg> |
+| catalog-actions | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+| free-ai-offload | <https://qpu.uuidna.com/api/globals/mcp-tools?view=free-ai> |
 | payload-ui | <https://qpu.uuidna.com/api/globals/payload-ui> |
 | pipeline | <https://qpu.uuidna.com/api/globals/pipeline> |
 | google | <https://qpu.uuidna.com/api/globals/google> |
@@ -264,6 +276,61 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | `standards` | `jsonld`, `codes`, `validate` | the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts |
 | `extension` | `extend` | QPU the natural extension of every MCP and every MCP of QPU: a host's tools read into doors of this catalogue by the same reading discovery uses, a foreign door served by one request the client fetches, and this catalogue expressed as the registration any MCP client mounts; tenant configurable through the hosts and tokens a tenant names |
 | `crypto` | `fold`, `seal`, `attest` | the split folds: what a place cannot hold is folded into pieces it can, each addressed by content and the whole by its pieces; a key names its piece; the bound is a reflective boundary that decides by comparison before computing |
+
+### 6.6 Agency readiness
+
+| capability | standard | measured | endpoint |
+| --- | --- | --- | --- |
+| backend-qfs | ISO/IEC 9834-8 | backend-payload-qfs · qfs-binding0 · sharedSecrets 0 | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
+| cnsa-2.0 | FIPS 203/204/205 | 10/10 · 0 vuln · ML-KEM-1024, ML-DSA-87, HSS/LMS, SHA-384, SHA-512, AES-256-GCM | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-audit> |
+| global-crosswalk | NIST/NIS2/CIPM | 15 fw · 6 RMO · 16 NMI · 16 NIST | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
+| disclosure-cvd | NIST SP 800-61r3 | 18 agencies · clear | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
+| stream-channels | RFC 5233 | 30 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
+| combined-goal | ISO/IEC 4879:2024 | 12 families · 1999 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| qubit-billing | ISO 4217 | 122 qubits/reg · EUR | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
+| antigravity-actions | Agent Plugins 1.0 | 61 actions · 18 suites · 195 skills | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+
+| agency | region | law | sla | channel | stream |
+| --- | --- | --- | --- | --- | --- |
+| NIST CVD | us | SP-800-61r3 | 24h | <https://www.nist.gov/disclosure> | `qpu+e8de992c@uuidna.com` |
+| NIST CMVP | us | FIPS-140-3 | 24h | <https://csrc.nist.gov/projects/cryptographic-module-validation-program> | `qpu+7732708b@uuidna.com` |
+| NIST NVD | us | CVE-CNA | 72h | <https://nvd.nist.gov/vuln> | `qpu+8383b0dd@uuidna.com` |
+| CISA VDP | us | CIRCIA-6USC681b | 72h | <https://www.cisa.gov/report> | `qpu+06858f91@uuidna.com` |
+| CERT/CC | us | ISO-29147 | 72h | <https://kb.cert.org/vince> | `qpu+466b551b@uuidna.com` |
+| NSA CCC | us | CNSA-2.0 | 24h | <https://www.nsa.gov/About/Cybersecurity-Collaboration-Center> | `qpu+26dffa1e@uuidna.com` |
+| ENISA EUVD | eu | EU-NIS2-CRA | 24h | <https://euvd.enisa.europa.eu/api/vulnerabilities> | `qpu+43516c21@uuidna.com` |
+| CERT-EU | eu | EU-2023-2841 | 24h | <https://cert.europa.eu/contact> | `qpu+d19c1ba9@uuidna.com` |
+| ESMA DORA | eu | EU-DORA | 24h | <https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation> | `qpu+4bb45cba@uuidna.com` |
+| UK NCSC | uk | UK-NIS-2018 | 72h | <https://www.ncsc.gov.uk/information/report-a-vulnerability> | `qpu+17993eef@uuidna.com` |
+| BSI Germany | eu | DE-BSIG-NIS2 | 24h | <https://www.bsi.bund.de/EN/IT-Sicherheitsvorfall> | `qpu+e423a750@uuidna.com` |
+| ANSSI CERT-FR | eu | FR-NIS2 | 24h | <https://www.cert.ssi.gouv.fr/alerte> | `qpu+0944df64@uuidna.com` |
+| JPCERT/CC | apac | JP-EWP | 72h | <https://www.jpcert.or.jp/english/vh/vul-info.html> | `qpu+acf603ff@uuidna.com` |
+| ACSC Australia | apac | AU-SOCI | 12h | <https://www.cyber.gov.au/report-and-recover/report> | `qpu+fdc6e2bc@uuidna.com` |
+| SingCERT | apac | SG-CSA | 24h | <https://www.csa.gov.sg/singcert/reporting> | `qpu+6578f3b4@uuidna.com` |
+| CCCS Canada | apac | CA-CCCS | 72h | <https://www.cyber.gc.ca/en/incident-management> | `qpu+80938ce2@uuidna.com` |
+| BIPM CIPM | global | CIPM-MRA | 72h | <https://www.bipm.org/en/cipm-mra> | `qpu+0b1e8d1c@uuidna.com` |
+| FIRST CSIRT | global | ISO-29147-30111 | 72h | <https://www.first.org/members/teams> | `qpu+6ddf5a8d@uuidna.com` |
+
+| suite | domain | standard | skills | count |
+| --- | --- | --- | --- | --- |
+| `genomics` | bioinformatics | GA4GH-ClinVar | `clinvar-database`, `dbsnp-database`, `embl-ebi-ols`, `encode-ccres-database`, `ensembl-database`, `gnomad-database`, `gtex-database`, `jaspar-database`, `opentargets-database`, `quickgo-database`, `ucsc-conservation-and-tfbs`, `unibind-database`, `alphagenome-atlas-website-links`, `alphagenome-single-variant-analysis`, `alphagenome-variant-impact-score` | 15 |
+| `mass-spectrometry` | analytical-chemistry | NIST-AMDIS-MS2 | `adduct-mass`, `magma`, `sirius`, `spectral-coverage`, `gnps-spectral-search`, `metfrag`, `mona-spectral-search`, `neutral-loss-lookup`, `spectrum-preprocessing`, `credentials` | 10 |
+| `chemistry` | cheminformatics | IUPAC-RDKit-ChEMBL | `chembl-database`, `cheminformatics-cofolding`, `cheminformatics-core`, `cheminformatics-doc2mol`, `cheminformatics-ml`, `cheminformatics-physics`, `cheminformatics-reactions`, `pubchem-database`, `rdkit-general`, `rdkit-smiles-validation`, `uv` | 11 |
+| `robotics` | manipulation-sim2real | MuJoCo-IEEE-P1872 | `fr3-duo-control`, `i2rt-yam-bringup`, `i2rt-yam-ik`, `motion-planning`, `mujoco-accelerated`, `mujoco-audit`, `mujoco-gui`, `mujoco-parity`, `mujoco-playground`, `mujoco-playground-rl`, `mujoco-python`, `mujoco-rendering`, `mujoco-showcase-shot`, `mujoco-spec-editing`, `mujoco-studio`, `mujoco-studio-sidecar`, `pick-and-place`, `rgb-object-localization`, `share-example`, `sim2real-gauntlet`, `sim2real-iteration`, `so101-bringup`, `visual-servoing`, `workspace-calibration` | 24 |
+| `structural-biology` | macromolecular-3d | PDBx-mmCIF-UniProt | `alphafold-database-fetch-and-analyze`, `alphafold-kinome`, `biomolecular-structure-viewer`, `foldseek-structural-search`, `human-protein-atlas-database`, `interpro-database`, `ncbi-sequence-fetch`, `pdb-database`, `protein-sequence-msa`, `protein-sequence-similarity-search`, `pymol`, `reactome-database`, `string-database`, `uniprot-database` | 14 |
+| `scientific-literature` | bibliometrics-fda | ISO 690:2021 | `citation-check-viewer`, `citation-checker`, `clinical-trials-database`, `curated-dataset-viewer`, `dataset-curator`, `literature-search-arxiv`, `literature-search-biorxiv`, `literature-search-europepmc`, `literature-search-openalex`, `map-ncbi-taxonomy`, `map-uberon`, `openfda-database`, `paper-finder`, `paper-processing`, `pubmed-database` | 15 |
+| `cad` | mcad-ecad-cae | STEP-AP242-SPICE | `cad-ecad`, `cad-mcad`, `cad-simulation`, `gemcad-cots`, `gemcad-integrations`, `gemcad-opensource`, `gemcad-plm`, `gemcad-spice-power` | 8 |
+| `cloudflare` | edge-workers-zero-trust | Workers-RFC-9110 | `agents-sdk`, `artifacts`, `basin`, `cf-cli`, `cloudflare`, `cloudflare-app-bootstrap`, `cloudflare-email-service`, `cloudflare-one`, `cloudflare-one-migrations`, `durable-objects`, `flagship`, `frameworks-on-cloudflare`, `gateway-workers`, `k2`, `nextjs-on-cloudflare`, `sandbox-migrate-to-next`, `sandbox-next`, `sandbox-stable`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `workers-development`, `workers-profiling`, `wrangler` | 24 |
+| `firebase` | cloud-auth-rules | OAuth2-Firestore | `extension-to-functions-codebase`, `firebase-ai-logic-basics`, `firebase-app-hosting-basics`, `firebase-auth-basics`, `firebase-basics`, `firebase-crashlytics`, `firebase-data-connect`, `firebase-firestore`, `firebase-hosting-basics`, `firebase-remote-config-basics`, `firebase-security-rules-auditor`, `firestore-rules-creation`, `xcode-project-setup` | 13 |
+| `chrome-devtools` | browser-a11y-cdp | W3C-CDP-WCAG | `a11y-debugging`, `chrome-devtools`, `chrome-extensions`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `modern-web-guidance`, `troubleshooting` | 9 |
+| `gemini-api` | multimodal-ai | Gemini-OpenAPI-3.1 | `gemini-api-cli`, `gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api` | 4 |
+| `google-workspace` | productivity-docs | Google-Workspace-API | `gcalendar`, `gdocs`, `gdrive`, `gmail`, `gsheets`, `gslides` | 6 |
+| `android` | mobile-compose | Android-Compose-ADB | `android-cli`, `android-device-hub`, `compose-preview` | 3 |
+| `stripe` | payments-billing | Stripe-PCI-DSS | `stripe_implementation_planner`, `search_stripe_documentation`, `stripe_search`, `stripe_api_search`, `stripe_api_details`, `stripe_api_read`, `stripe_api_write`, `atlas_company_formation`, `stripe_analytics`, `manage_stripe_accounts` | 10 |
+| `antigravity-sdk` | agent-runtime | Agent-Plugins-1.0 | `google-antigravity-sdk`, `antigravity-guide`, `agy-customizations`, `automation`, `conversations`, `generative_ui`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `plugin`, `run-workflow`, `workflow-skill-creator` | 12 |
+| `science-overview` | science-portal | ISO/IEC 17025:2017 | `science-overview` | 1 |
+| `psg` | payload-edge | Payload-v4-D1-R2 | `payload`, `payload-cloudflare-stack`, `psg-mcp-connector`, `psg-platform` | 4 |
+| `qpu` | quantum-os | ISO/IEC 4879:2024 | `qpu`, `qpu-billing`, `qpu-crypto`, `qpu-extension`, `qpu-flow`, `qpu-google`, `qpu-language`, `qpu-legal`, `qpu-raid`, `qpu-repository`, `qpu-standards`, `qpu-tree` | 12 |
 
 ## 7. Cryptographic and quantum receipts
 
@@ -315,18 +382,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 2169c293-0be2-348f-b0f9-15dffdd244f7 |
-| sha256 | 5353d87bb0eb8a55cd24e06881fd61fee90979de1189f765191889320ad828db |
+| uuid | 7ef0589c-b865-5779-8ea0-9091c650f757 |
+| sha256 | 485cb4d05e2d60c96296ca43378fc2adcfa500458ef4632c40aea60506284dd6 |
 | merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
-| verify | `verify {"uuid":"2169c293-0be2-348f-b0f9-15dffdd244f7","content":"text"}` |
+| verify | `verify {"uuid":"7ef0589c-b865-5779-8ea0-9091c650f757","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-14T16:24:07.215Z |
-| hardware | b6eb4dc3-d1a6-8ca4-9e5a-3a3017e4a9de |
+| issued | 2026-12-14T17:12:29.490Z |
+| hardware | fd086473-35fe-7ef7-875c-bbf49951b8bf |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +402,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | b6eb4dc3-d1a6-8ca4-9e5a-3a3017e4a9de |
-| handle | `b6eb4dc3` |
-| sha256 | 55324feafa3da3b8774ef17a04b49566bb83d909a9fc87d6f597dff2f3989d8f |
+| uuid | fd086473-35fe-7ef7-875c-bbf49951b8bf |
+| handle | `fd086473` |
+| sha256 | c3e390facc4f272c3fd3ca0fcff581e8cc17e0ee539f94c27e05a2a8c6fddd34 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-14T16:24:07.215Z |
+| issued | 2026-12-14T17:12:29.490Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 247521280 |
-| freeMemoryQubits | 30197596160 |
-| usedMemoryRegisters | 1899962368 |
-| usedMemoryQubits | 231795408896 |
-| memoryUtilisationPct | 88.47 |
-| processRssRegisters | 32984064 |
-| processRssQubits | 4024055808 |
+| freeMemoryRegisters | 215535616 |
+| freeMemoryQubits | 26295345152 |
+| usedMemoryRegisters | 1931948032 |
+| usedMemoryQubits | 235697659904 |
+| memoryUtilisationPct | 89.96 |
+| processRssRegisters | 33077248 |
+| processRssQubits | 4035424256 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +431,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 356468770 |
+| cpuUserMs | 364040340 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 136397830 |
-| cpuIdleMs | 641459170 |
+| cpuSysMs | 138499320 |
+| cpuIdleMs | 660705530 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 3960340480 |
-| load1 | 3.88671875 |
-| load5 | 4.3134765625 |
-| load15 | 4.98291015625 |
-| uptimeS | 113755 |
+| freeMemoryBytes | 3448569856 |
+| load1 | 4.45703125 |
+| load5 | 4.828125 |
+| load15 | 4.62939453125 |
+| uptimeS | 116657 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 687396167680 |
-| diskAvailableBytes | 687396167680 |
+| diskFreeBytes | 687135092736 |
+| diskAvailableBytes | 687135092736 |
 | diskBlockBytes | 4096 |
-| inodes | 6731503516 |
-| inodesFree | 6712853200 |
+| inodes | 6728957077 |
+| inodesFree | 6710303640 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 527745024 |
-| heapTotalBytes | 263733248 |
-| heapUsedBytes | 121055576 |
-| externalBytes | 14013915 |
-| arrayBuffersBytes | 7436425 |
-| processUserMicros | 17140664 |
-| processSystemMicros | 325575 |
-| maxRssKb | 515392 |
-| pageFaults | 34680 |
+| rssBytes | 529235968 |
+| heapTotalBytes | 270090240 |
+| heapUsedBytes | 150158296 |
+| externalBytes | 14488487 |
+| arrayBuffersBytes | 7910997 |
+| processUserMicros | 17202279 |
+| processSystemMicros | 329634 |
+| maxRssKb | 516848 |
+| pageFaults | 34782 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 12137 |
+| contextSwitches | 10229 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 445d92d7, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15052 |
-| at | 2026-12-14T16:24:07.215Z |
+| buildMs | 15069 |
+| at | 2026-12-14T17:12:29.490Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 27.157 |
-| processCpuSeconds | 17.466239 |
-| processJoulesEstimate | 47.433 |
-| head | 1ce88acb6 |
+| systemWatts | 18.314 |
+| processCpuSeconds | 17.531913 |
+| processJoulesEstimate | 32.108 |
+| head | 40a5e1614 |
 
 | hardware.versions | value |
 | --- | --- |

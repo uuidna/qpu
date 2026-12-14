@@ -627,9 +627,23 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
     // plugin with no command typed. The hooks beside them are the harness gate, built from the Config constants (the
     // hooks, and the write, spawn and shell tools a pre-tool hook reviews) and run by the machine runner.
     { path: '.claude/settings.json', text: json(claudeSettings(name, owner)) },
+    { path: `${claudeRoot}/hooks.json`, text: json(antigravityHooks(`../../${MACHINE_RUNNER}`)) },
+    { path: '.agents/hooks.json', text: json(antigravityHooks(`../${MACHINE_RUNNER}`)) },
   ]
   return { files }
 }
+const antigravityHooks = (runner: string) => ({
+  'qpu-session': {
+    SessionStart: [{ type: 'command', command: `node "${runner}" hook session-start --antigravity` }],
+  },
+  'qpu-gate': {
+    enabled: false,
+    PreToolUse: [{
+      matcher: 'write_file|edit_file|run_command|invoke_subagent|run_workflow',
+      hooks: [{ type: 'command', command: `node "${runner}" hook pre-tool --antigravity` }],
+    }],
+  },
+})
 /** Claude Code's own names for the events the agent hooks answer (its documented hook events) */
 const CLAUDE_HOOK_EVENTS = { 'session-start': 'SessionStart', 'pre-tool': 'PreToolUse' } as const satisfies Record<(typeof AGENT_HOOKS)[number], string>
 const claudeSettings = (name: string, owner: string) => {

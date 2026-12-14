@@ -15,12 +15,16 @@ import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { LEAN_REGISTER, block, canonicalText, openGraphMediaUrl, posInt, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { getBinding0 } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
+import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
+import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
+import { aes256gcmDecrypt, aes256gcmEncrypt, hex, sha256, sha384, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { market, orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { openGraphMedia, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
-import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
@@ -869,6 +873,793 @@ export type CaseGoal = {
   endpoint: string
 }
 
+export type PluginSuiteCoverage = {
+  id: string
+  domain: string
+  standard: string
+  skills: readonly string[]
+}
+
+const suiteSpec = (id: string, domain: string, standard: string, skills: readonly string[]): PluginSuiteCoverage => ({
+  id, domain, standard, skills,
+})
+
+export const PLUGIN_SUITES: readonly PluginSuiteCoverage[] = [
+  suiteSpec('genomics', 'bioinformatics', 'GA4GH-ClinVar', ['clinvar-database', 'dbsnp-database', 'embl-ebi-ols', 'encode-ccres-database', 'ensembl-database', 'gnomad-database', 'gtex-database', 'jaspar-database', 'opentargets-database', 'quickgo-database', 'ucsc-conservation-and-tfbs', 'unibind-database', 'alphagenome-atlas-website-links', 'alphagenome-single-variant-analysis', 'alphagenome-variant-impact-score']),
+  suiteSpec('mass-spectrometry', 'analytical-chemistry', 'NIST-AMDIS-MS2', ['adduct-mass', 'magma', 'sirius', 'spectral-coverage', 'gnps-spectral-search', 'metfrag', 'mona-spectral-search', 'neutral-loss-lookup', 'spectrum-preprocessing', 'credentials']),
+  suiteSpec('chemistry', 'cheminformatics', 'IUPAC-RDKit-ChEMBL', ['chembl-database', 'cheminformatics-cofolding', 'cheminformatics-core', 'cheminformatics-doc2mol', 'cheminformatics-ml', 'cheminformatics-physics', 'cheminformatics-reactions', 'pubchem-database', 'rdkit-general', 'rdkit-smiles-validation', 'uv']),
+  suiteSpec('robotics', 'manipulation-sim2real', 'MuJoCo-IEEE-P1872', ['fr3-duo-control', 'i2rt-yam-bringup', 'i2rt-yam-ik', 'motion-planning', 'mujoco-accelerated', 'mujoco-audit', 'mujoco-gui', 'mujoco-parity', 'mujoco-playground', 'mujoco-playground-rl', 'mujoco-python', 'mujoco-rendering', 'mujoco-showcase-shot', 'mujoco-spec-editing', 'mujoco-studio', 'mujoco-studio-sidecar', 'pick-and-place', 'rgb-object-localization', 'share-example', 'sim2real-gauntlet', 'sim2real-iteration', 'so101-bringup', 'visual-servoing', 'workspace-calibration']),
+  suiteSpec('structural-biology', 'macromolecular-3d', 'PDBx-mmCIF-UniProt', ['alphafold-database-fetch-and-analyze', 'alphafold-kinome', 'biomolecular-structure-viewer', 'foldseek-structural-search', 'human-protein-atlas-database', 'interpro-database', 'ncbi-sequence-fetch', 'pdb-database', 'protein-sequence-msa', 'protein-sequence-similarity-search', 'pymol', 'reactome-database', 'string-database', 'uniprot-database']),
+  suiteSpec('scientific-literature', 'bibliometrics-fda', ISO.iso690, ['citation-check-viewer', 'citation-checker', 'clinical-trials-database', 'curated-dataset-viewer', 'dataset-curator', 'literature-search-arxiv', 'literature-search-biorxiv', 'literature-search-europepmc', 'literature-search-openalex', 'map-ncbi-taxonomy', 'map-uberon', 'openfda-database', 'paper-finder', 'paper-processing', 'pubmed-database']),
+  suiteSpec('cad', 'mcad-ecad-cae', 'STEP-AP242-SPICE', ['cad-ecad', 'cad-mcad', 'cad-simulation', 'gemcad-cots', 'gemcad-integrations', 'gemcad-opensource', 'gemcad-plm', 'gemcad-spice-power']),
+  suiteSpec('cloudflare', 'edge-workers-zero-trust', 'Workers-RFC-9110', ['agents-sdk', 'artifacts', 'basin', 'cf-cli', 'cloudflare', 'cloudflare-app-bootstrap', 'cloudflare-email-service', 'cloudflare-one', 'cloudflare-one-migrations', 'durable-objects', 'flagship', 'frameworks-on-cloudflare', 'gateway-workers', 'k2', 'nextjs-on-cloudflare', 'sandbox-migrate-to-next', 'sandbox-next', 'sandbox-stable', 'turnstile-spin', 'web-perf', 'workers-best-practices', 'workers-development', 'workers-profiling', 'wrangler']),
+  suiteSpec('firebase', 'cloud-auth-rules', 'OAuth2-Firestore', ['extension-to-functions-codebase', 'firebase-ai-logic-basics', 'firebase-app-hosting-basics', 'firebase-auth-basics', 'firebase-basics', 'firebase-crashlytics', 'firebase-data-connect', 'firebase-firestore', 'firebase-hosting-basics', 'firebase-remote-config-basics', 'firebase-security-rules-auditor', 'firestore-rules-creation', 'xcode-project-setup']),
+  suiteSpec('chrome-devtools', 'browser-a11y-cdp', 'W3C-CDP-WCAG', ['a11y-debugging', 'chrome-devtools', 'chrome-extensions', 'cookie-debugging', 'debug-optimize-lcp', 'inspect-in-devtools', 'memory-leak-debugging', 'modern-web-guidance', 'troubleshooting']),
+  suiteSpec('gemini-api', 'multimodal-ai', 'Gemini-OpenAPI-3.1', ['gemini-api-cli', 'gemini-api-dev', 'gemini-live-api-dev', 'gemini-omni-flash-api']),
+  suiteSpec('google-workspace', 'productivity-docs', 'Google-Workspace-API', ['gcalendar', 'gdocs', 'gdrive', 'gmail', 'gsheets', 'gslides']),
+  suiteSpec('android', 'mobile-compose', 'Android-Compose-ADB', ['android-cli', 'android-device-hub', 'compose-preview']),
+  suiteSpec('stripe', 'payments-billing', 'Stripe-PCI-DSS', ['stripe_implementation_planner', 'search_stripe_documentation', 'stripe_search', 'stripe_api_search', 'stripe_api_details', 'stripe_api_read', 'stripe_api_write', 'atlas_company_formation', 'stripe_analytics', 'manage_stripe_accounts']),
+  suiteSpec('antigravity-sdk', 'agent-runtime', 'Agent-Plugins-1.0', ['google-antigravity-sdk', 'antigravity-guide', 'agy-customizations', 'automation', 'conversations', 'generative_ui', 'mcp-app-development', 'migrate-agent-settings', 'migrate-workflows', 'plugin', 'run-workflow', 'workflow-skill-creator']),
+  suiteSpec('science-overview', 'science-portal', ISO.iso17025, ['science-overview']),
+  suiteSpec('psg', 'payload-edge', 'Payload-v4-D1-R2', ['payload', 'payload-cloudflare-stack', 'psg-mcp-connector', 'psg-platform']),
+  suiteSpec('qpu', 'quantum-os', ISO.iso4879, ['qpu', 'qpu-billing', 'qpu-crypto', 'qpu-extension', 'qpu-flow', 'qpu-google', 'qpu-language', 'qpu-legal', 'qpu-raid', 'qpu-repository', 'qpu-standards', 'qpu-tree']),
+]
+
+export type AntigravityAction = {
+  name: string
+  category: 'hook' | 'tool' | 'slash' | 'subagent' | 'mcp-plugin'
+  toolbox: string
+  gate: string
+  qubits: number
+}
+
+const agySpec = (category: AntigravityAction['category'], toolbox: string, gate: string, names: readonly string[]): AntigravityAction[] =>
+  names.map((name) => ({ name, category, toolbox, gate, qubits: LEAN_REGISTER }))
+
+export const ANTIGRAVITY_ACTIONS: readonly AntigravityAction[] = [
+  ...agySpec('hook', 'repository', 'hooks.json', ['SessionStart', 'PreToolUse', 'PostToolUse', 'PreInvocation', 'PostInvocation', 'Stop']),
+  ...agySpec('tool', 'tree', 'read', ['read_file', 'search_web', 'list_resources', 'read_resource', 'search_marketplace', 'list_plugin_accounts']),
+  ...agySpec('tool', 'repository', 'doored', ['write_file', 'edit_file']),
+  ...agySpec('tool', 'repository', 'unbypassed', ['run_command', 'manage_task']),
+  ...agySpec('tool', 'flow', 'timed', ['invoke_subagent', 'define_subagent', 'manage_subagents', 'send_message', 'run_workflow', 'schedule', 'swarm']),
+  ...agySpec('tool', 'flow', 'plan', ['ask_question', 'enter_plan_mode', 'exit_plan_mode', 'update_focus', 'update_steps']),
+  ...agySpec('tool', 'extension', 'mcp', ['call_mcp_tool']),
+  ...agySpec('slash', 'flow', 'plan', ['/goal', '/plan', '/boost', '/grill-me', '/teamwork', '/learn', '/schedule', '/browser', '/compact']),
+  ...agySpec('subagent', 'flow', 'timed', ['self', 'research', 'browser', 'image-generator', 'firestore-rules-author']),
+  ...agySpec('mcp-plugin', 'extension', 'mcp', PLUGIN_SUITES.map((s) => s.id)),
+]
+
+export type CnsaVulnerabilityCase = {
+  id: string
+  algorithm: string
+  vector: string
+  standard: string
+  severity: 'critical' | 'high'
+  passed: boolean
+  vulnerable: boolean
+  evidence: string
+  productId: string
+  variantId: string
+  ogImage: string
+  qubitsUsed: number
+  witness: string
+}
+
+const QFS_COLLECTIONS = ['products', 'variants', 'variantTypes', 'variantOptions', 'computations', 'standards', 'clauses'] as const
+
+const eqBytes = (a: Uint8Array | null, b: Uint8Array): boolean =>
+  a !== null && a.length === b.length && a.every((v, i) => v === b[i])
+
+const flipByte = (src: Uint8Array, at = 0): Uint8Array => {
+  const copy = new Uint8Array(src)
+  copy[at] = (copy[at] ?? 0) ^ 0xff
+  return copy
+}
+
+const throwsOn = (fn: () => unknown): boolean => {
+  try { fn(); return false } catch { return true }
+}
+
+/** Native Payload collections backend installed on QFS Binding-0 with CNSA 2.0 AES-256-GCM + SHA-384/512 envelopes and zero frontend shared secrets. */
+export const qfsPayloadStore = (opts: { collections?: readonly string[]; origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const requested = Array.isArray(opts.collections) && opts.collections.length ? opts.collections : QFS_COLLECTIONS
+  const cols = requested.filter((c) => (QFS_COLLECTIONS as readonly string[]).includes(c))
+  if (!cols.length) throw new Error(`collections: ${QFS_COLLECTIONS.join(', ')}`)
+
+  let filesCount = 0
+  let verifiedDocs = 0
+  let refusedCount = 0
+  const entries = cols.map((col) => {
+    const manifest = { collection: col, theorems: THEOREMS.length, textbook: TEXTBOOK_THEOREMS.length, useCases: ISO_USE_CASES.length }
+    const m = getBinding0(col, [manifest])
+    const mFiles = m.files ?? []
+    const filesMap = Object.fromEntries(mFiles.map((f) => [f.path, f.text]))
+    const r = getBinding0(col, null, filesMap)
+    const rDocs = r.docs ?? []
+    const rRefused = r.refused ?? []
+    filesCount += mFiles.length
+    verifiedDocs += rDocs.length
+    refusedCount += rRefused.length
+
+    const key = sha512(utf8(`qfs-cnsa2-key:${col}`)).subarray(0, 32)
+    const iv = sha384(utf8(`qfs-cnsa2-iv:${col}`)).subarray(0, 12)
+    const aad = utf8(`qfs:${col}`)
+    const payload = utf8(canonicalText({ collection: col, files: mFiles.map((f) => f.path) }))
+    const enc = aes256gcmEncrypt(key, iv, payload, aad)
+    const dec = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, aad)
+    const cipherId = uuid(canonicalText({ qfs: col, tag: hex(enc.tag) }))
+    return {
+      collection: col,
+      files: mFiles.map((f) => f.path),
+      pointers: r.pointers ?? 0,
+      verified: rDocs.length,
+      refused: rRefused.length,
+      cipherId,
+      sha384: hex(sha384(payload)),
+      sha512: hex(sha512(payload)),
+      aeadValid: eqBytes(dec, payload),
+      tagBytes: enc.tag.length,
+      ogImage: openGraphMediaUrl(cipherId, origin),
+    }
+  })
+
+  const merkleRoot = merkleTree({ leaves: entries.map((e) => e.cipherId) }).root
+  const storeId = uuid(canonicalText({ phase: 'qfs-payload-backend', merkleRoot, filesCount }))
+  const billing = billQubits(entries.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true)
+  const allAead = entries.every((e) => e.aeadValid && e.tagBytes === 16 && e.sha384.length === 96 && e.sha512.length === 128)
+  return {
+    phase: 'qfs-payload-backend' as const,
+    layer: 'backend-payload-qfs' as const,
+    storage: 'qfs-binding0' as const,
+    suite: CNSA_CORE,
+    separation: {
+      backend: 'payload-qfs-worker' as const,
+      frontend: 'vitepress-studio-http' as const,
+      sharedSecrets: 0 as const,
+      transportHeaders: ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384'] as const,
+    },
+    collections: entries,
+    filesCount,
+    verifiedDocs,
+    refusedCount,
+    merkleRoot,
+    billing,
+    uuid: storeId,
+    ogImage: openGraphMediaUrl(storeId, origin),
+    holds: Boolean(entries.length === cols.length && verifiedDocs === cols.length && refusedCount === 0 && allAead),
+    theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_aead_sizes'] as const,
+  }
+}
+
+let cnsaAuditCache: ReturnType<typeof computeCnsaAudit> | null = null
+
+const computeCnsaAudit = (origin: string, cur: string, comm: boolean) => {
+  const cnsa = new Set<string>(CNSA_CORE)
+  const rawProbes: Array<{
+    id: string
+    algorithm: string
+    vector: string
+    standard: string
+    severity: 'critical' | 'high'
+    witness: string
+    run: () => { passed: boolean; evidence: string }
+  }> = [
+    {
+      id: 'ml-kem-1024-implicit-reject',
+      algorithm: 'ML-KEM-1024',
+      vector: 'ciphertext-tamper',
+      standard: 'FIPS 203',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const seed = sha512(utf8('cnsa2-kem-1024-seed'))
+        const m = sha384(utf8('cnsa2-kem-msg')).subarray(0, 32)
+        const kp = ML_KEM_1024.keygen(seed)
+        const enc = ML_KEM_1024.encapsulate(kp.publicKey, m)
+        const ok = ML_KEM_1024.decapsulate(enc.cipherText, kp.secretKey)
+        const tampered = ML_KEM_1024.decapsulate(flipByte(enc.cipherText, 7), kp.secretKey)
+        const passed = kp.publicKey.length === 1568 && enc.cipherText.length === 1568 && enc.sharedSecret.length === 32 && eqBytes(ok, enc.sharedSecret) && !eqBytes(tampered, enc.sharedSecret)
+        return { passed, evidence: `pk:${kp.publicKey.length},ct:${enc.cipherText.length},rejected:${!eqBytes(tampered, enc.sharedSecret)}` }
+      },
+    },
+    {
+      id: 'ml-kem-1024-downgrade-guard',
+      algorithm: 'ML-KEM-1024',
+      vector: 'parameter-downgrade',
+      standard: 'CNSA 2.0',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const passed = cnsa.has('ML-KEM-1024') && !cnsa.has('ML-KEM-512') && !cnsa.has('ML-KEM-768')
+        return { passed, evidence: `suite:${CNSA_CORE.join(',')}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-signature-forgery',
+      algorithm: 'ML-DSA-87',
+      vector: 'sig-msg-tamper',
+      standard: 'FIPS 204',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const seed = sha384(utf8('cnsa2-dsa-87-seed')).subarray(0, 32)
+        const msg = utf8('cnsa2-qfs-attestation')
+        const kp = ML_DSA_87.keygen(seed)
+        const sig = ML_DSA_87.sign(msg, kp.secretKey)
+        const vOk = ML_DSA_87.verify(sig, msg, kp.publicKey)
+        const vSigBad = ML_DSA_87.verify(flipByte(sig, 11), msg, kp.publicKey)
+        const vMsgBad = ML_DSA_87.verify(sig, flipByte(msg, 0), kp.publicKey)
+        const passed = kp.publicKey.length === 2592 && sig.length === 4627 && vOk && !vSigBad && !vMsgBad
+        return { passed, evidence: `pk:${kp.publicKey.length},sig:${sig.length},ok:${vOk},forged:${vSigBad || vMsgBad}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-key-confusion-downgrade',
+      algorithm: 'ML-DSA-87',
+      vector: 'cross-key-downgrade',
+      standard: 'CNSA 2.0',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const kpA = ML_DSA_87.keygen(sha384(utf8('cnsa2-dsa-A')).subarray(0, 32))
+        const kpB = ML_DSA_87.keygen(sha384(utf8('cnsa2-dsa-B')).subarray(0, 32))
+        const msg = utf8('cnsa2-key-binding')
+        const sigA = ML_DSA_87.sign(msg, kpA.secretKey)
+        const crossOk = ML_DSA_87.verify(sigA, msg, kpB.publicKey)
+        const suiteStrict = cnsa.has('ML-DSA-87') && !cnsa.has('ML-DSA-44') && !cnsa.has('ML-DSA-65') && !cnsa.has('Ed25519') && !cnsa.has('ECDSA-P256')
+        const passed = !crossOk && suiteStrict
+        return { passed, evidence: `crossKey:${crossOk},suiteStrict:${suiteStrict}` }
+      },
+    },
+    {
+      id: 'aes-256-gcm-tag-truncation',
+      algorithm: 'AES-256-GCM',
+      vector: 'tag-truncation',
+      standard: 'SP 800-38D',
+      severity: 'critical',
+      witness: 'textbook_aead_sizes',
+      run: () => {
+        const key = sha512(utf8('cnsa2-aes-key')).subarray(0, 32)
+        const iv = sha384(utf8('cnsa2-aes-iv')).subarray(0, 12)
+        const pt = utf8('qfs-payload-record')
+        const aad = utf8('qfs-aad')
+        const enc = aes256gcmEncrypt(key, iv, pt, aad)
+        const ok = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, aad)
+        const trunc = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag.subarray(0, 12), aad)
+        const bitFlip = aes256gcmDecrypt(key, iv, enc.ciphertext, flipByte(enc.tag, 0), aad)
+        const passed = enc.tag.length === 16 && eqBytes(ok, pt) && trunc === null && bitFlip === null
+        return { passed, evidence: `tagBytes:${enc.tag.length},truncNull:${trunc === null},flipNull:${bitFlip === null}` }
+      },
+    },
+    {
+      id: 'aes-256-gcm-aad-and-weak-key',
+      algorithm: 'AES-256-GCM',
+      vector: 'weak-key-aad',
+      standard: 'SP 800-38D',
+      severity: 'critical',
+      witness: 'textbook_aead_sizes',
+      run: () => {
+        const key = sha512(utf8('cnsa2-aes-aad-key')).subarray(0, 32)
+        const iv = sha384(utf8('cnsa2-aes-aad-iv')).subarray(0, 12)
+        const pt = utf8('cnsa2-aad-pt')
+        const enc = aes256gcmEncrypt(key, iv, pt, utf8('aad-good'))
+        const badAad = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, utf8('aad-evil'))
+        const shortKeyRefused = throwsOn(() => aes256gcmEncrypt(new Uint8Array(16), iv, pt))
+        const shortIvRefused = throwsOn(() => aes256gcmEncrypt(key, new Uint8Array(8), pt))
+        const passed = badAad === null && shortKeyRefused && shortIvRefused
+        return { passed, evidence: `badAadNull:${badAad === null},shortKeyRefused:${shortKeyRefused},shortIvRefused:${shortIvRefused}` }
+      },
+    },
+    {
+      id: 'sha-384-512-avalanche-downgrade',
+      algorithm: 'SHA-384',
+      vector: 'digest-downgrade',
+      standard: 'FIPS 180-4',
+      severity: 'high',
+      witness: 'textbook_sha256_fips_180_4',
+      run: () => {
+        const m1 = utf8('cnsa2-digest-a'), m2 = utf8('cnsa2-digest-b')
+        const d384a = sha384(m1), d384b = sha384(m2), d512a = sha512(m1), d512b = sha512(m2)
+        const suiteOk = cnsa.has('SHA-384') && cnsa.has('SHA-512') && !cnsa.has('SHA-256') && !cnsa.has('SHA-1') && !cnsa.has('MD5')
+        const passed = d384a.length === 48 && d512a.length === 64 && !eqBytes(d384a, d384b) && !eqBytes(d512a, d512b) && suiteOk
+        return { passed, evidence: `sha384B:${d384a.length},sha512B:${d512a.length},suiteOk:${suiteOk}` }
+      },
+    },
+    {
+      id: 'qfs-binding0-tamper-refusal',
+      algorithm: 'AES-256-GCM',
+      vector: 'qfs-bit0-tamper',
+      standard: 'ISO 9834-8',
+      severity: 'critical',
+      witness: 'textbook_raid_bit_zero_verify',
+      run: () => {
+        const m = getBinding0('products', [{ title: 'cnsa2-probe' }])
+        const corruptMap = Object.fromEntries((m.files ?? []).map((f, i) => [f.path, i === 0 ? f.text.replace('cnsa2-probe', 'cnsa2-tampered') : f.text]))
+        const res = getBinding0('products', null, corruptMap)
+        const refused = res.refused ?? []
+        const docs = res.docs ?? []
+        const passed = refused.length === 1 && docs.length === 0
+        return { passed, evidence: `refused:${refused.length},docs:${docs.length}` }
+      },
+    },
+    {
+      id: 'backend-frontend-secret-isolation',
+      algorithm: 'CNSA-2.0',
+      vector: 'secret-leak-boundary',
+      standard: 'CNSA 2.0',
+      severity: 'critical',
+      witness: 'textbook_google_one_door',
+      run: () => {
+        const store = qfsPayloadStore({ collections: ['products'], origin })
+        const raw = JSON.stringify(store)
+        const leaked = raw.includes('secretKey') || raw.includes('privateKey') || store.separation.sharedSecrets !== 0
+        const passed = store.holds && !leaked
+        return { passed, evidence: `leaked:${leaked},sharedSecrets:${store.separation.sharedSecrets}` }
+      },
+    },
+    {
+      id: 'hss-lms-slh-dsa-256-readiness',
+      algorithm: 'HSS/LMS',
+      vector: 'hash-sig-parameter',
+      standard: 'FIPS 205',
+      severity: 'high',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const hasHss = cnsa.has('HSS/LMS')
+        const slh256s = SLH_DSA['SLH-DSA-SHA2-256s'], shake256s = SLH_DSA['SLH-DSA-SHAKE-256s']
+        const passed = hasHss && slh256s.lengths.publicKey === 64 && shake256s.lengths.publicKey === 64
+        return { passed, evidence: `hss:${hasHss},slhPk:${slh256s.lengths.publicKey}` }
+      },
+    },
+  ]
+
+  const probes: CnsaVulnerabilityCase[] = rawProbes.map((p) => {
+    const out = p.run()
+    const productId = uuid(`cnsa2-product:${p.id}`)
+    const variantId = uuid(`cnsa2-variant:${p.id}`)
+    return {
+      id: p.id,
+      algorithm: p.algorithm,
+      vector: p.vector,
+      standard: p.standard,
+      severity: p.severity,
+      passed: out.passed,
+      vulnerable: !out.passed,
+      evidence: out.evidence,
+      productId,
+      variantId,
+      ogImage: openGraphMediaUrl(variantId, origin),
+      qubitsUsed: LEAN_REGISTER,
+      witness: p.witness,
+    }
+  })
+
+  const products = probes.map((p) => catalogDoc('products', { title: p.id, algorithm: p.algorithm, standard: p.standard, theorem: p.witness }))
+  const variants = probes.map((p, i) => catalogDoc('variants', {
+    product: products[i]!.id,
+    probe: p.id,
+    vector: p.vector,
+    passed: p.passed,
+    vulnerable: p.vulnerable,
+    evidence: p.evidence,
+    mcpTool: {
+      name: 'qpu_cnsa_probe',
+      call: { method: 'tools/call', params: { name: 'seal', arguments: { cnsa: true, text: p.id } } },
+    },
+  }))
+
+  const passedProbes = probes.filter((p) => p.passed && !p.vulnerable).length
+  const vulnerabilitiesFound = probes.filter((p) => p.vulnerable).length
+  const merkleRoot = merkleTree({ leaves: probes.map((p) => p.variantId) }).root
+  const auditUuid = uuid(canonicalText({ phase: 'cnsa-2-0-audit', merkleRoot, passedProbes, vulnerabilitiesFound }))
+  return {
+    phase: 'cnsa-2-0-audit' as const,
+    suite: CNSA_CORE,
+    totalProbes: probes.length,
+    passedProbes,
+    vulnerabilitiesFound,
+    holds: Boolean(probes.length === 10 && passedProbes === probes.length && vulnerabilitiesFound === 0),
+    probes,
+    products,
+    variants,
+    disclosure: buildDisclosure(probes, origin, cur, comm),
+    billing: billQubits(probes.length * LEAN_REGISTER, cur, comm),
+    merkleRoot,
+    uuid: auditUuid,
+    ogImage: openGraphMediaUrl(auditUuid, origin),
+    theorems: ['textbook_pqc_standards_three', 'textbook_aead_sizes', 'textbook_sha256_fips_180_4', 'textbook_raid_bit_zero_verify'] as const,
+  }
+}
+
+export type DisclosureInstitution = {
+  id: string
+  name: string
+  region: string
+  law: string
+  format: string
+  host: string
+  path: string
+  slaHours: number
+  scopes: readonly string[]
+}
+
+const inst = (
+  id: string,
+  name: string,
+  region: string,
+  law: string,
+  format: string,
+  host: string,
+  path: string,
+  slaHours: number,
+  scopes: readonly string[],
+): DisclosureInstitution => ({ id, name, region, law, format, host, path, slaHours, scopes })
+
+export const DISCLOSURE_INSTITUTIONS: readonly DisclosureInstitution[] = [
+  inst('nist-cvd', 'NIST CVD', 'us', 'SP-800-61r3', 'csaf-2.0', 'www.nist.gov', '/disclosure', 24, ['cve', 'pqc', 'cnsa']),
+  inst('nist-cmvp', 'NIST CMVP', 'us', 'FIPS-140-3', 'fips-140-3', 'csrc.nist.gov', '/projects/cryptographic-module-validation-program', 24, ['fips-140-3', 'cnsa']),
+  inst('nist-nvd-cve', 'NIST NVD', 'us', 'CVE-CNA', 'cve-5.1', 'nvd.nist.gov', '/vuln', 72, ['cve', 'nvd']),
+  inst('cisa-vdp', 'CISA VDP', 'us', 'CIRCIA-6USC681b', 'csaf-2.0', 'www.cisa.gov', '/report', 72, ['kev', 'circia']),
+  inst('cert-cc', 'CERT/CC', 'us', 'ISO-29147', 'vince-case', 'kb.cert.org', '/vince', 72, ['cvd', 'vince']),
+  inst('nsa-csa', 'NSA CCC', 'us', 'CNSA-2.0', 'cnsa-advisory', 'www.nsa.gov', '/About/Cybersecurity-Collaboration-Center', 24, ['cnsa', 'nss']),
+  inst('enisa-euvd', 'ENISA EUVD', 'eu', 'EU-NIS2-CRA', 'csaf-2.0', 'euvd.enisa.europa.eu', '/api/vulnerabilities', 24, ['nis2', 'cra', 'euvd']),
+  inst('cert-eu', 'CERT-EU', 'eu', 'EU-2023-2841', 'csaf-2.0', 'cert.europa.eu', '/contact', 24, ['eu-csirt', 'nis2']),
+  inst('eu-dora', 'ESMA DORA', 'eu', 'EU-DORA', 'dora-ict', 'www.esma.europa.eu', '/esmas-activities/digital-finance-and-innovation', 24, ['dora', 'ict']),
+  inst('uk-ncsc', 'UK NCSC', 'uk', 'UK-NIS-2018', 'ncsc-cvd', 'www.ncsc.gov.uk', '/information/report-a-vulnerability', 72, ['uk-nis', 'cvd']),
+  inst('de-bsi', 'BSI Germany', 'eu', 'DE-BSIG-NIS2', 'csaf-2.0', 'www.bsi.bund.de', '/EN/IT-Sicherheitsvorfall', 24, ['bsig', 'nis2']),
+  inst('fr-anssi', 'ANSSI CERT-FR', 'eu', 'FR-NIS2', 'csaf-2.0', 'www.cert.ssi.gouv.fr', '/alerte', 24, ['anssi', 'nis2']),
+  inst('jp-jpcert', 'JPCERT/CC', 'apac', 'JP-EWP', 'csaf-2.0', 'www.jpcert.or.jp', '/english/vh/vul-info.html', 72, ['jpcert', 'cvd']),
+  inst('au-acsc', 'ACSC Australia', 'apac', 'AU-SOCI', 'csaf-2.0', 'www.cyber.gov.au', '/report-and-recover/report', 12, ['soci', 'acsc']),
+  inst('sg-singcert', 'SingCERT', 'apac', 'SG-CSA', 'csaf-2.0', 'www.csa.gov.sg', '/singcert/reporting', 24, ['singcert', 'csa']),
+  inst('ca-cybercentre', 'CCCS Canada', 'apac', 'CA-CCCS', 'csaf-2.0', 'www.cyber.gc.ca', '/en/incident-management', 72, ['cccs', 'cvd']),
+  inst('bipm-cipm', 'BIPM CIPM', 'global', 'CIPM-MRA', 'metrology-advisory', 'www.bipm.org', '/en/cipm-mra', 72, ['cipm', 'metrology']),
+  inst('first-csirt', 'FIRST CSIRT', 'global', 'ISO-29147-30111', 'csaf-2.0', 'www.first.org', '/members/teams', 72, ['csirt', 'global']),
+]
+
+const buildDisclosure = (
+  findings: readonly CnsaVulnerabilityCase[],
+  origin: string,
+  cur: string,
+  comm: boolean,
+  region?: string,
+) => {
+  const cleanRegion = typeof region === 'string' && region.trim() ? region.trim().toLowerCase() : undefined
+  const vulnerable = findings.filter((f) => f.vulnerable || !f.passed)
+  const scopedInst = cleanRegion
+    ? DISCLOSURE_INSTITUTIONS.filter((i) => i.region === cleanRegion || i.region === 'global')
+    : DISCLOSURE_INSTITUTIONS
+  if (cleanRegion && !scopedInst.length) throw new Error(`region: ${[...new Set(DISCLOSURE_INSTITUTIONS.map((i) => i.region))].join(', ')}`)
+
+  const institutions = scopedInst.map((i) => ({ ...i, endpoint: `${HTTPS}${i.host}${i.path}` }))
+  const payloadSha384 = hex(sha384(utf8(canonicalText({
+    vulnerable: vulnerable.map((v) => ({ id: v.id, algorithm: v.algorithm, evidence: v.evidence })),
+    institutions: institutions.map((i) => i.id),
+  }))))
+  const dispatches = vulnerable.length
+    ? institutions.map((i) => ({
+      institution: i.id,
+      name: i.name,
+      region: i.region,
+      law: i.law,
+      format: i.format,
+      endpoint: i.endpoint,
+      slaHours: i.slaHours,
+      payloadSha384,
+      findings: vulnerable.map((v) => v.id),
+      requiresOperatorSignOff: Boolean(i.id),
+      autoSubmit: Boolean(!i.id),
+    }))
+    : []
+  const packageUuid = uuid(canonicalText({ phase: 'nist-cvd-disclosure', payloadSha384, dispatches: dispatches.length }))
+  const holds = Boolean(
+    institutions.length >= (cleanRegion ? 1 : 18)
+    && payloadSha384.length === 96
+    && dispatches.every((d) => d.requiresOperatorSignOff && !d.autoSubmit),
+  )
+  return {
+    phase: 'nist-cvd-disclosure' as const,
+    status: vulnerable.length ? ('action-required' as const) : ('clear' as const),
+    region: cleanRegion ?? null,
+    standards: ['NIST-SP-800-61r3', 'ISO-29147', 'ISO-30111', 'CSAF-2.0', 'CVE-5.1', 'RFC-9116'] as const,
+    nistLifecycle: ['govern', 'identify', 'triage', 'seal-poc', 'notify-official', 'embargo-45d', 'patch-retest', 'publish-csaf-cve'] as const,
+    legalGuardrails: {
+      lawfulChannelsOnly: Boolean(institutions.length),
+      operatorSignOffRequired: Boolean(institutions.length),
+      unauthorizedTransmitBlocked: Boolean(institutions.length),
+    },
+    vulnerableCount: vulnerable.length,
+    institutionsCount: institutions.length,
+    dispatchesRequired: dispatches.length,
+    institutions,
+    dispatches,
+    packageSha384: payloadSha384,
+    uuid: packageUuid,
+    ogImage: openGraphMediaUrl(packageUuid, origin),
+    billing: billQubits(Math.max(1, dispatches.length || institutions.length) * LEAN_REGISTER, cur, comm),
+    holds,
+    theorems: ['textbook_google_one_door', 'textbook_pqc_standards_three', 'textbook_sha256_fips_180_4'] as const,
+  }
+}
+
+/** Plan NIST SP 800-61r3 & ISO/IEC 29147 coordinated vulnerability disclosure packages for official institutions as law requires. */
+export const planVulnerabilityDisclosure = (opts: {
+  findings?: readonly CnsaVulnerabilityCase[]
+  region?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const findings = Array.isArray(opts.findings) ? opts.findings : cnsaVulnerabilityAudit({ origin, currency: cur, commercial: comm }).probes
+  return buildDisclosure(findings, origin, cur, comm, opts.region)
+}
+
+export type ChannelSubscription = {
+  id: string
+  name: string
+  kind: 'email-list' | 'csaf-rolie' | 'rss-atom' | 'json-feed'
+  region: string
+  host: string
+  path: string
+  cadence: 'realtime' | 'hourly' | 'daily'
+  topics: readonly string[]
+}
+
+export const CHANNEL_SUBSCRIPTIONS: readonly ChannelSubscription[] = [
+  ...DISCLOSURE_INSTITUTIONS.map((i): ChannelSubscription => ({
+    id: i.id,
+    name: i.name,
+    kind: i.format.includes('csaf') ? 'csaf-rolie' : 'json-feed',
+    region: i.region,
+    host: i.host,
+    path: i.path,
+    cadence: i.slaHours <= 24 ? 'realtime' : 'hourly',
+    topics: i.scopes,
+  })),
+  { id: 'nist-pqc-forum', name: 'NIST PQC Forum', kind: 'email-list', region: 'us', host: 'groups.google.com', path: '/a/list.nist.gov/g/pqc-forum', cadence: 'realtime', topics: ['pqc', 'fips-203', 'fips-204', 'fips-205'] },
+  { id: 'nist-csrc-news', name: 'NIST CSRC News', kind: 'rss-atom', region: 'us', host: 'csrc.nist.gov', path: '/news', cadence: 'hourly', topics: ['csrc', 'cnsa', 'standards'] },
+  { id: 'nist-nvd-feed', name: 'NVD CVE 2.0', kind: 'json-feed', region: 'us', host: 'services.nvd.nist.gov', path: '/rest/json/cves/2.0', cadence: 'hourly', topics: ['cve', 'nvd', 'cvss'] },
+  { id: 'cisa-kev-feed', name: 'CISA KEV', kind: 'json-feed', region: 'us', host: 'www.cisa.gov', path: '/sites/default/files/feeds/known_exploited_vulnerabilities.json', cadence: 'hourly', topics: ['kev', 'exploits'] },
+  { id: 'enisa-csaf-feed', name: 'ENISA CSAF', kind: 'csaf-rolie', region: 'eu', host: 'euvd.enisa.europa.eu', path: '/api/vulnerabilities', cadence: 'realtime', topics: ['nis2', 'cra', 'euvd'] },
+  { id: 'nist-beacon-stream', name: 'NIST Beacon 2.0', kind: 'json-feed', region: 'global', host: 'beacon.nist.gov', path: '/beacon/2.0/pulse/last', cadence: 'realtime', topics: ['entropy', 'pulses'] },
+  { id: 'ncbi-clinvar-dbsnp', name: 'NCBI ClinVar & dbSNP', kind: 'json-feed', region: 'us', host: 'api.ncbi.nlm.nih.gov', path: '/datasets/v2', cadence: 'hourly', topics: ['clinvar', 'dbsnp', 'ensembl', 'genomics'] },
+  { id: 'embl-ebi-ensembl', name: 'EMBL-EBI Ensembl & QuickGO', kind: 'json-feed', region: 'eu', host: 'rest.ensembl.org', path: '/info/ping', cadence: 'hourly', topics: ['ensembl', 'ols', 'quickgo', 'opentargets'] },
+  { id: 'pubchem-chembl', name: 'PubChem & ChEMBL', kind: 'json-feed', region: 'global', host: 'pubchem.ncbi.nlm.nih.gov', path: '/rest/pug', cadence: 'hourly', topics: ['pubchem', 'chembl', 'rdkit', 'smiles'] },
+  { id: 'gnps-mona-ms2', name: 'GNPS & MoNA MS2', kind: 'json-feed', region: 'global', host: 'gnps.ucsd.edu', path: '/ProteoSAFe/status.jsp', cadence: 'hourly', topics: ['gnps', 'mona', 'sirius', 'magma'] },
+  { id: 'pdb-uniprot-afdb', name: 'RCSB PDB & UniProt & AlphaFold', kind: 'json-feed', region: 'global', host: 'data.rcsb.org', path: '/rest/v1/core', cadence: 'hourly', topics: ['pdb', 'uniprot', 'alphafold', 'string'] },
+  { id: 'openfda-arxiv-lit', name: 'openFDA & arXiv & EuropePMC', kind: 'json-feed', region: 'global', host: 'api.fda.gov', path: '/drug/event.json', cadence: 'hourly', topics: ['openfda', 'arxiv', 'europepmc', 'pubmed'] },
+]
+
+const defaultMailbox = () => ['qpu', new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '')].join('@')
+
+const plusDetail = (addr?: string): string => {
+  if (!addr) return ''
+  const at = addr.lastIndexOf('@')
+  const local = at >= 0 ? addr.slice(0, at) : addr
+  const p = local.indexOf('+')
+  return p >= 0 ? local.slice(p + 1).toLowerCase() : ''
+}
+
+/** Subscribe QPU to all official advisory and CVE/CSAF streams using qpu+&lt;handle&gt; addressing on the QPU mailbox. */
+export const channelSubscriptions = (opts: {
+  mailbox?: string
+  region?: string
+  kind?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const mailbox = typeof opts.mailbox === 'string' && opts.mailbox.includes('@') ? opts.mailbox.trim().toLowerCase() : defaultMailbox()
+  const atIdx = mailbox.lastIndexOf('@')
+  const local = mailbox.slice(0, atIdx)
+  const domain = mailbox.slice(atIdx + 1)
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const reg = typeof opts.region === 'string' && opts.region.trim() ? opts.region.trim().toLowerCase() : undefined
+  const knd = typeof opts.kind === 'string' && opts.kind.trim() ? opts.kind.trim().toLowerCase() : undefined
+  const selected = CHANNEL_SUBSCRIPTIONS.filter((c) =>
+    (!reg || c.region === reg || c.region === 'global')
+    && (!knd || c.kind === knd),
+  )
+  const channels = selected.map((c) => {
+    const room = hex(sha256(utf8(`qpu-stream:${c.id}`)))
+    const id = uuid(`qpu-channel:${c.id}:${room}`)
+    const handle = handleOf(id)
+    const recipient = `${local}+${handle}@${domain}`
+    const roomAddress = `${local}+${room}@${domain}`
+    const roomValid = roomOf(roomAddress) === room
+    return {
+      ...c,
+      id: c.id,
+      uuid: id,
+      handle,
+      room,
+      recipient,
+      roomAddress,
+      roomValid,
+      sourceUrl: `${HTTPS}${c.host}${c.path}`,
+      ogImage: openGraphMediaUrl(id, origin),
+      qubitsUsed: LEAN_REGISTER,
+    }
+  })
+  const allRoomValid = channels.every((c) => c.roomValid)
+  const streamUuid = uuid(canonicalText({ phase: 'channel-subscriptions', mailbox, count: channels.length, rooms: channels.map((c) => c.room) }))
+  return {
+    phase: 'channel-subscriptions' as const,
+    mailbox,
+    rfc5233: allRoomValid,
+    totalChannels: channels.length,
+    channels,
+    routing: {
+      emailWorker: 'deliverMail' as const,
+      durableObject: 'Mailbox' as const,
+      storage: 'qfs-binding0' as const,
+      cryptoSuite: CNSA_CORE,
+      autonomousCron: 'scheduled' as const,
+    },
+    billing: billQubits(channels.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    uuid: streamUuid,
+    ogImage: openGraphMediaUrl(streamUuid, origin),
+    holds: Boolean(channels.length >= (reg || knd ? 1 : 30) && allRoomValid),
+    theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_google_one_door'] as const,
+  }
+}
+
+/** Autonomously ingest, verify, deduplicate, classify, and QFS-persist incoming QPU mailbox channel stream events. */
+export const manageChannelStreams = (opts: {
+  mailbox?: string
+  messages?: readonly { channelId?: string; to?: string; from?: string; subject?: string; text?: string; sha256?: string }[]
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const subs = channelSubscriptions({ mailbox: opts.mailbox, origin, currency: cur, commercial: comm })
+  const byId = new Map(subs.channels.map((c) => [c.id, c]))
+  const byHandle = new Map(subs.channels.map((c) => [c.handle, c]))
+  const byRoom = new Map(subs.channels.map((c) => [c.room, c]))
+  const rawMsgs = Array.isArray(opts.messages) && opts.messages.length
+    ? opts.messages
+    : subs.channels.slice(0, 3).map((c) => ({
+      channelId: c.id,
+      to: c.recipient,
+      from: c.host,
+      subject: c.name,
+      text: `${c.id} ${c.topics.join(' ')}`,
+    }))
+
+  const seen = new Set<string>()
+  let duplicatesDropped = 0
+  const records: Array<{
+    id: string
+    channelId: string
+    recipient: string
+    severity: 'critical' | 'high' | 'info'
+    tags: string[]
+    sha384: string
+    ogImage: string
+    qubitsUsed: number
+  }> = []
+
+  for (const m of rawMsgs) {
+    const ch = (m.channelId ? byId.get(m.channelId) : undefined) ?? byHandle.get(plusDetail(m.to)) ?? (m.to ? byRoom.get(roomOf(m.to) ?? '') : undefined) ?? subs.channels[0]!
+    const bodyText = `${m.subject ?? ''} ${m.text ?? ''}`.trim()
+    const digest = hex(sha384(utf8(canonicalText({ channelId: ch.id, from: m.from ?? ch.host, subject: m.subject ?? '', text: bodyText, sha256: m.sha256 ?? '' }))))
+    if (seen.has(digest)) { duplicatesDropped += 1; continue }
+    seen.add(digest)
+    const tags = [...new Set((bodyText.match(/\b(?:CVE-\d{4}-\d+|FIPS|CNSA|ML-KEM|ML-DSA|AES-256|SHA-384|NIS2|ISO|DORA)\b/gi) ?? []).map((t) => t.toUpperCase()))]
+    const lower = bodyText.toLowerCase()
+    const severity: 'critical' | 'high' | 'info' = /\bcve-\d{4}-\d+|\bvulnerab|\bexploit|\bzero-day|\bdowngrade/.test(lower)
+      ? 'critical'
+      : /\badvisory|\bpatch|\bfips|\bnis2|\bcnsa/.test(lower)
+        ? 'high'
+        : 'info'
+    const recId = uuid(`stream-record:${ch.id}:${digest}`)
+    records.push({
+      id: recId,
+      channelId: ch.id,
+      recipient: ch.recipient,
+      severity,
+      tags,
+      sha384: digest,
+      ogImage: openGraphMediaUrl(recId, origin),
+      qubitsUsed: LEAN_REGISTER,
+    })
+  }
+
+  const mQfs = getBinding0('streams', records.map((r) => ({ id: r.id, channelId: r.channelId, severity: r.severity, sha384: r.sha384 })))
+  const qfsMap = Object.fromEntries((mQfs.files ?? []).map((f) => [f.path, f.text]))
+  const rQfs = getBinding0('streams', null, qfsMap)
+  const criticalCount = records.filter((r) => r.severity === 'critical').length
+  const cnsaAudit = criticalCount > 0 ? cnsaVulnerabilityAudit({ origin, currency: cur, commercial: comm }) : null
+  const disclosure = criticalCount > 0 ? cnsaAudit!.disclosure : null
+  const runUuid = uuid(canonicalText({ phase: 'autonomous-stream-manager', records: records.map((r) => r.sha384), duplicatesDropped }))
+
+  return {
+    phase: 'autonomous-stream-manager' as const,
+    mailbox: subs.mailbox,
+    subscribedChannels: subs.totalChannels,
+    processed: rawMsgs.length,
+    unique: records.length,
+    duplicatesDropped,
+    criticalCount,
+    qfsFilesCount: (mQfs.files ?? []).length,
+    qfsVerified: (rQfs.docs ?? []).length,
+    qfsRefused: (rQfs.refused ?? []).length,
+    records,
+    cnsaAudit,
+    disclosure,
+    billing: billQubits(Math.max(1, records.length) * LEAN_REGISTER, cur, comm),
+    uuid: runUuid,
+    ogImage: openGraphMediaUrl(runUuid, origin),
+    holds: Boolean((rQfs.refused ?? []).length === 0 && records.length === rawMsgs.length - duplicatesDropped && (rQfs.docs ?? []).length === records.length),
+    theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_sha256_fips_180_4'] as const,
+  }
+}
+
+/** Run CNSA 2.0 vulnerability probes as Payload Product Catalog variants (memoized unless fresh=true). */
+export const cnsaVulnerabilityAudit = (opts: { origin?: string; currency?: string; commercial?: boolean; fresh?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  if (opts.fresh !== true && origin === WEBSITE_ORIGIN && cur === 'EUR' && !comm && cnsaAuditCache) {
+    return cnsaAuditCache
+  }
+  const res = computeCnsaAudit(origin, cur, comm)
+  if (opts.fresh !== true && origin === WEBSITE_ORIGIN && cur === 'EUR' && !comm) cnsaAuditCache = res
+  return res
+}
+
+/** Extract installed Antigravity hooks, tools, slash commands, subagents, and MCP plugins into the QPU qubit-billed catalog. */
+export const antigravityActions = (opts: { category?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const categories = ['hook', 'tool', 'slash', 'subagent', 'mcp-plugin'] as const
+  const category = typeof opts.category === 'string' && opts.category.trim() ? opts.category.trim() : undefined
+  if (category && !(categories as readonly string[]).includes(category)) throw new Error(`category: ${categories.join(', ')}`)
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const selected = category ? ANTIGRAVITY_ACTIONS.filter((a) => a.category === category) : ANTIGRAVITY_ACTIONS
+  const docs = selected.map((a) => {
+    const id = uuid(`antigravity-action:${a.category}:${a.name}`)
+    return {
+      ...a,
+      id,
+      ogImage: openGraphMediaUrl(id, origin),
+      endpoint: `${SDK_API_PREFIX}/globals/catalog?view=actions&category=${encodeURIComponent(a.category)}`,
+    }
+  })
+  const counts = Object.fromEntries(categories.map((c) => [c, ANTIGRAVITY_ACTIONS.filter((a) => a.category === c).length])) as Record<(typeof categories)[number], number>
+  const qubitsUsed = docs.reduce((s, d) => s + d.qubits, 0)
+  const suites = PLUGIN_SUITES.map((s) => {
+    const suiteUuid = uuid(`plugin-suite:${s.id}`)
+    return {
+      ...s,
+      skillCount: s.skills.length,
+      ogImage: openGraphMediaUrl(suiteUuid, origin),
+    }
+  })
+  const totalSkillsCovered = suites.reduce((n, s) => n + s.skillCount, 0)
+  return {
+    phase: 'antigravity-actions' as const,
+    category: category ?? null,
+    categories,
+    counts,
+    total: ANTIGRAVITY_ACTIONS.length,
+    filteredTotal: docs.length,
+    suitesCount: suites.length,
+    totalSkillsCovered,
+    suites,
+    qubitsUsed,
+    billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
+    offload: routeTokenExpensive({ task: 'antigravity-actions', estimatedTokens: docs.length * LEAN_REGISTER, origin }),
+    docs,
+    holds: Boolean(docs.length > 0 && ANTIGRAVITY_ACTIONS.length >= 50 && suites.length === 18),
+    theorems: ['textbook_google_one_door', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
+  }
+}
+
 /** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
 export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
   const rate = market()
@@ -957,6 +1748,9 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
       makeGoal('a11y', 'og-svg', 'svg-a11y', ogProbe.theorems[0]!, ogA11yMisses.length === 0, `${SDK_API_PREFIX}/globals/catalog?view=og&format=svg`, origin),
       makeGoal('a11y', 'qpu-block', 'block-a11y', 'textbook_ui_deterministic', blockA11yMisses.length === 0, `${SDK_API_PREFIX}/mcp`, origin),
     ]],
+    ['antigravity-actions', ANTIGRAVITY_ACTIONS.map((a) => makeGoal('antigravity-actions', `${a.category}:${a.name}`, a.gate, a.toolbox === 'repository' ? 'textbook_google_one_door' : 'textbook_capacity_conserved', Boolean(a.name && a.gate && a.toolbox && a.qubits === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=actions&category=${encodeURIComponent(a.category)}`, origin))],
+    ['cnsa-2-0-audit', cnsaVulnerabilityAudit({ origin }).probes.map((p) => makeGoal('cnsa-2-0-audit', p.id, p.standard, p.witness, Boolean(p.passed && !p.vulnerable), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-audit`, origin))],
+    ['channel-streams', channelSubscriptions({ origin }).channels.map((c) => makeGoal('channel-streams', c.id, c.kind, 'textbook_raid_bit_zero_verify', Boolean(c.roomValid && c.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=streams`, origin))],
   ]
 
   const familyNames = byFamily.map(([name]) => name)

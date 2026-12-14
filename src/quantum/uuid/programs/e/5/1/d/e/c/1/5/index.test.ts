@@ -9,7 +9,10 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { FREE_AI_SERVICES, billQubits, catalogProduct, combineGoals, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, FREE_AI_SERVICES, antigravityActions, billQubits, catalogProduct, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { hex, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
+import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
@@ -646,13 +649,13 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(res.phase, 'combined-goal')
   assert.equal(res.goal.id, 'qpu-combined-goal')
   assert.equal(res.holds, true)
-  assert.equal(res.totalFamilies, 9)
+  assert.equal(res.totalFamilies, 12)
   assert.ok(res.totalCases >= 1800)
   assert.deepEqual(res.families.map((f) => f.family), [
-    'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y',
+    'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams',
   ])
   assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
-  assert.equal(res.og.cluster.peers.length, 9)
+  assert.equal(res.og.cluster.peers.length, 12)
   assert.deepEqual(checkAccessibility(res.svg), [])
 
   const viaMcp = call('imagine', { catalog: { nist: { goals: true } } }).result?.structuredContent as any
@@ -664,7 +667,7 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(getRes.status, 200)
   const getJson = await getRes.json() as any
   assert.equal(getJson.phase, 'combined-goal')
-  assert.equal(getJson.totalFamilies, 9)
+  assert.equal(getJson.totalFamilies, 12)
 
   const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=goals&format=svg`))
   assert.equal(svgRes.status, 200)
@@ -773,6 +776,264 @@ test('billQubits meters formalised standards usage by qubits used across MCP, co
 
   const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
   const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
-  assert.ok(studioData.includes('standardsCatalog') && studioData.includes('billQubits') && studioData.includes('combineGoals') && studioData.includes('FREE_AI_SERVICES'))
+  assert.ok(studioData.includes('standardsCatalog') && studioData.includes('billQubits') && studioData.includes('combineGoals') && studioData.includes('FREE_AI_SERVICES') && studioData.includes('antigravityActions'))
   assert.ok(studioVue.includes('aria-label="Filter standards by region"') && studioVue.includes('aria-label="Filter standards by compliance goal"') && studioVue.includes('aria-label="Search formalised standards"') && studioVue.includes('billStandardsQubits'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: installed Antigravity actions extract cleanly into the qubit-billed QPU catalog, 10-family combineGoals, Studio UI, and dual-protocol agent hook runner. */
+test('installed Antigravity actions extract cleanly into the qubit-billed QPU catalog, 10-family combineGoals, Studio UI, and dual-protocol agent hook runner', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  assert.ok(ANTIGRAVITY_ACTIONS.length >= 55)
+  const all = antigravityActions({ origin, currency: 'EUR', commercial: true })
+  assert.equal(all.phase, 'antigravity-actions')
+  assert.equal(all.holds, true)
+  assert.equal(all.categories.length, 5)
+  assert.equal(all.filteredTotal, ANTIGRAVITY_ACTIONS.length)
+  assert.equal(all.qubitsUsed, ANTIGRAVITY_ACTIONS.length * 122)
+  assert.equal(all.billing.registers, ANTIGRAVITY_ACTIONS.length)
+  assert.ok(all.billing.billableAmount > 0 && all.offload.paidTokens === 0)
+  for (const d of all.docs) {
+    assert.equal(d.id, uuid(`antigravity-action:${d.category}:${d.name}`))
+    assert.ok(d.ogImage.includes(`uuid=${d.id}`))
+  }
+
+  const hooksOnly = antigravityActions({ category: 'hook', origin })
+  assert.equal(hooksOnly.counts.hook, 6)
+  assert.equal(hooksOnly.filteredTotal, 6)
+
+  const combined = combineGoals({ origin })
+  assert.equal(combined.totalFamilies, 12)
+  const agyFam = combined.families.find((f) => f.family === 'antigravity-actions')
+  assert.ok(agyFam && agyFam.count === ANTIGRAVITY_ACTIONS.length && agyFam.holds)
+
+  const catRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=actions&category=slash`))
+  assert.equal(catRes.status, 200)
+  const catJson = await catRes.json() as any
+  assert.equal(catJson.phase, 'antigravity-actions')
+  assert.equal(catJson.filteredTotal, 9)
+
+  const toolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=actions&category=mcp-plugin`))
+  assert.equal(toolsRes.status, 200)
+  const toolsJson = await toolsRes.json() as any
+  assert.equal(toolsJson.filteredTotal, 18)
+  assert.equal(all.suitesCount, 18)
+  assert.ok(all.totalSkillsCovered >= 150)
+  const suiteIds = [
+    'genomics', 'mass-spectrometry', 'chemistry', 'robotics', 'structural-biology', 'scientific-literature',
+    'cad', 'cloudflare', 'firebase', 'chrome-devtools', 'gemini-api', 'google-workspace',
+    'android', 'stripe', 'antigravity-sdk', 'science-overview', 'psg', 'qpu',
+  ]
+  const agenciesDoc = readFileSync(join(root, 'docs/agencies.md'), 'utf8')
+  const mcpDocText = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
+  const readmeDocText = readFileSync(join(root, 'README.md'), 'utf8')
+  for (const sid of suiteIds) {
+    assert.ok(all.suites.some((s) => s.id === sid && s.skillCount >= 1), sid)
+    assert.ok(agenciesDoc.includes(sid), `agencies.md missing ${sid}`)
+    assert.ok(mcpDocText.includes(sid), `docs/mcp.md missing ${sid}`)
+    assert.ok(readmeDocText.includes(sid), `README.md missing ${sid}`)
+  }
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ actions: { category: 'subagent' } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as any
+  assert.equal(postJson.filteredTotal, 5)
+
+  const agyNorm = normalizeAgentHook({
+    hookEventName: 'PreToolUse',
+    transcriptPath: '/tmp/t.jsonl',
+    toolCall: { name: 'write_file', args: { Path: '/tmp/x.ts' } },
+  })
+  assert.deepEqual(agyNorm, {
+    isAntigravity: true,
+    toolName: 'Write',
+    filePath: '/tmp/x.ts',
+    command: undefined,
+    transcript: '/tmp/t.jsonl',
+    eventName: 'PreToolUse',
+  })
+  assert.deepEqual(formatAgentHook(true, 'PreToolUse', 'allow', ''), { decision: 'allow' })
+  assert.deepEqual(formatAgentHook(true, 'PreToolUse', 'deny', 'doored'), { decision: 'deny', reason: 'doored' })
+
+  const claudeNorm = normalizeAgentHook({
+    hook_event_name: 'PreToolUse',
+    transcript_path: '/tmp/c.jsonl',
+    tool_name: 'Bash',
+    tool_input: { command: 'ls' },
+  })
+  assert.equal(claudeNorm.isAntigravity, false)
+  assert.equal(claudeNorm.toolName, 'Bash')
+  assert.equal(claudeNorm.command, 'ls')
+  assert.equal(formatAgentHook(false, 'PreToolUse', 'allow', ''), null)
+  assert.deepEqual(formatAgentHook(false, 'PreToolUse', 'deny', 'unbypassed'), {
+    hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'unbypassed' },
+  })
+
+  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
+  assert.ok(studioVue.includes('Installed Antigravity actions') && studioVue.includes('Filter installed Antigravity actions by category'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA 2.0 compliance with 10 vulnerability probes in the product catalog. */
+test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA 2.0 compliance with 10 vulnerability probes in the product catalog', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const qfs = qfsPayloadStore({ origin, currency: 'EUR', commercial: true })
+  assert.equal(qfs.phase, 'qfs-payload-backend')
+  assert.equal(qfs.layer, 'backend-payload-qfs')
+  assert.equal(qfs.storage, 'qfs-binding0')
+  assert.equal(qfs.separation.sharedSecrets, 0)
+  assert.equal(qfs.refusedCount, 0)
+  assert.equal(qfs.collections.length, 7)
+  assert.equal(qfs.holds, true)
+  const rawQfs = JSON.stringify(qfs)
+  assert.equal(rawQfs.includes('secretKey') || rawQfs.includes('privateKey'), false)
+
+  const audit = cnsaVulnerabilityAudit({ origin, fresh: true })
+  assert.equal(audit.phase, 'cnsa-2-0-audit')
+  assert.equal(audit.totalProbes, 10)
+  assert.equal(audit.passedProbes, 10)
+  assert.equal(audit.vulnerabilitiesFound, 0)
+  assert.equal(audit.holds, true)
+  assert.equal(audit.products.length, 10)
+  assert.equal(audit.variants.length, 10)
+  assert.ok(audit.probes.every((p) => p.passed && !p.vulnerable && p.qubitsUsed === 122 && p.ogImage.includes('view=og&format=svg')))
+
+  const combined = combineGoals({ origin })
+  assert.equal(combined.totalFamilies, 12)
+  const cnsaFam = combined.families.find((f) => f.family === 'cnsa-2-0-audit')
+  assert.ok(cnsaFam && cnsaFam.count === 10 && cnsaFam.holds)
+
+  const getQfs = await serveSdk(new Request(`${origin}/api/globals/catalog?view=qfs`))
+  assert.equal(getQfs.status, 200)
+  assert.equal(getQfs.headers.get('X-QPU-Layer'), 'backend-payload-qfs')
+  assert.equal(getQfs.headers.get('X-QPU-Storage'), 'qfs-binding0')
+  assert.equal(getQfs.headers.get('X-QPU-Suite'), 'CNSA-2.0')
+  const qfsBody = await getQfs.text()
+  assert.equal(getQfs.headers.get('X-QPU-SHA384'), hex(sha384(utf8(qfsBody))))
+  assert.equal((JSON.parse(qfsBody) as any).holds, true)
+
+  const getAudit = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa-audit&fresh=true`))
+  assert.equal(getAudit.status, 200)
+  const auditBody = await getAudit.text()
+  assert.equal(getAudit.headers.get('X-QPU-SHA384'), hex(sha384(utf8(auditBody))))
+  assert.equal((JSON.parse(auditBody) as any).vulnerabilitiesFound, 0)
+
+  const postQfs = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ qfs: { collections: ['products', 'variants'] } }),
+  }))
+  assert.equal(postQfs.status, 200)
+  assert.equal((await postQfs.json() as any).collections.length, 2)
+
+  const postAudit = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ cnsaAudit: { fresh: true, currency: 'USD', commercial: true } }),
+  }))
+  assert.equal(postAudit.status, 200)
+  const postAuditJson = await postAudit.json() as any
+  assert.equal(postAuditJson.totalProbes, 10)
+  assert.equal(postAuditJson.vulnerabilitiesFound, 0)
+
+  const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
+  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
+  assert.ok(studioData.includes('qfsPayloadStore') && studioData.includes('cnsaVulnerabilityAudit'))
+  assert.ok(studioVue.includes('backendOrigin') && studioVue.includes('CNSA 2.0 vulnerability probes') && studioVue.includes('Official vulnerability disclosure institutions'))
+
+  assert.equal(audit.disclosure.status, 'clear')
+  assert.equal(audit.disclosure.institutionsCount, 18)
+  assert.equal(audit.disclosure.dispatchesRequired, 0)
+
+  const simVuln = { ...audit.probes[0]!, passed: false, vulnerable: true, evidence: 'simulated-regression' }
+  const plan = planVulnerabilityDisclosure({ findings: [simVuln], origin })
+  assert.equal(plan.phase, 'nist-cvd-disclosure')
+  assert.equal(plan.status, 'action-required')
+  assert.equal(plan.vulnerableCount, 1)
+  assert.equal(plan.dispatchesRequired, 18)
+  assert.equal(plan.packageSha384.length, 96)
+  for (const needed of ['nist-cvd', 'nist-cmvp', 'nist-nvd-cve', 'cisa-vdp', 'cert-cc', 'nsa-csa', 'enisa-euvd', 'uk-ncsc', 'bipm-cipm']) {
+    assert.ok(plan.dispatches.some((d) => d.institution === needed && d.requiresOperatorSignOff && !d.autoSubmit), needed)
+  }
+
+  const getDisc = await serveSdk(new Request(`${origin}/api/globals/catalog?view=disclosure`))
+  assert.equal(getDisc.status, 200)
+  assert.equal(getDisc.headers.get('X-QPU-Suite'), 'CNSA-2.0')
+  const discBody = await getDisc.text()
+  assert.equal(getDisc.headers.get('X-QPU-SHA384'), hex(sha384(utf8(discBody))))
+  assert.equal((JSON.parse(discBody) as any).institutionsCount, 18)
+
+  const postDisc = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ disclosure: { findings: [simVuln] } }),
+  }))
+  assert.equal(postDisc.status, 200)
+  const postDiscJson = await postDisc.json() as any
+  assert.equal(postDiscJson.status, 'action-required')
+  assert.equal(postDiscJson.dispatchesRequired, 18)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to all 30 official channels via RFC 5233 rooms and triage incoming streams on QFS. */
+test('channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to all 30 official channels via RFC 5233 rooms and triage incoming streams on QFS', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const subs = channelSubscriptions({ origin })
+  assert.equal(subs.phase, 'channel-subscriptions')
+  assert.equal(subs.mailbox, 'qpu@uuidna.com')
+  assert.equal(subs.totalChannels, 30)
+  assert.equal(subs.rfc5233, true)
+  assert.equal(subs.holds, true)
+  for (const ch of subs.channels) {
+    assert.equal(ch.recipient, `qpu+${ch.handle}@uuidna.com`, ch.id)
+    assert.match(ch.recipient, /^qpu\+[0-9a-f]{8}@uuidna\.com$/)
+    assert.equal(roomOf(ch.roomAddress), ch.room, ch.id)
+  }
+
+  const nistCh = subs.channels.find((c) => c.id === 'nist-cvd')!
+  const dupMsg = { to: nistCh.recipient, from: 'alerts@nist.gov', subject: 'CVE-2026-9999 ML-KEM-1024 advisory', text: 'Critical CVE-2026-9999 vulnerability affecting CNSA ML-KEM-1024' }
+  const managed = manageChannelStreams({
+    origin,
+    messages: [
+      dupMsg,
+      dupMsg,
+      { channelId: 'nist-beacon-stream', subject: 'Pulse 42', text: 'Routine FIPS randomness pulse' },
+    ],
+  })
+  assert.equal(managed.phase, 'autonomous-stream-manager')
+  assert.equal(managed.processed, 3)
+  assert.equal(managed.unique, 2)
+  assert.equal(managed.duplicatesDropped, 1)
+  assert.equal(managed.criticalCount, 1)
+  assert.equal(managed.qfsRefused, 0)
+  assert.equal(managed.qfsVerified, 2)
+  assert.equal(managed.holds, true)
+  assert.equal(managed.records[0]!.channelId, 'nist-cvd')
+  assert.ok(managed.records[0]!.tags.includes('CVE-2026-9999') && managed.records[0]!.tags.includes('CNSA'))
+  assert.ok(managed.cnsaAudit && managed.disclosure && managed.disclosure.institutionsCount === 18)
+
+  const getStreams = await serveSdk(new Request(`${origin}/api/globals/catalog?view=streams`))
+  assert.equal(getStreams.status, 200)
+  const getBody = await getStreams.text()
+  assert.equal(getStreams.headers.get('X-QPU-SHA384'), hex(sha384(utf8(getBody))))
+  assert.equal((JSON.parse(getBody) as any).totalChannels, 30)
+
+  const postStreams = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ streams: { messages: [dupMsg] } }),
+  }))
+  assert.equal(postStreams.status, 200)
+  assert.equal((await postStreams.json() as any).criticalCount, 1)
+
+  const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
+  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
+  assert.ok(studioData.includes('channelSubscriptions'))
+  assert.ok(studioVue.includes('Autonomous qpu@uuidna.com channel streams') && studioVue.includes('Manage Autonomous Streams'))
+
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  const pkgReadme = readFileSync(join(root, 'src/quantum/README.md'), 'utf8')
+  const mcpDoc = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
+  const vpConfig = readFileSync(join(root, 'docs/.vitepress/config.ts'), 'utf8')
+  for (const docText of [readme, pkgReadme, mcpDoc]) {
+    for (const needle of ['cnsa-audit', 'disclosure', 'streams', '/agencies']) assert.ok(docText.includes(needle), needle)
+  }
+  assert.ok(mcpDoc.includes('X-QPU-SHA384') && mcpDoc.includes('qpu+<handle>@uuidna.com'))
+  assert.ok(vpConfig.includes("link: '/agencies'"))
 })

@@ -327,7 +327,7 @@ export default defineConfig({
       ...[...sections].flatMap(([section, list]) => [`## ${section}`, '', ...list.map(([, p]) => `- [${p.title}](${p.url}): ${p.description}`), '']),
       '## Cite', '', `- [${AUTHOR.name}](${ORCID}): ${proseFill(PROSE.siteVitepressConfig_citeAuthor, AUTHOR.name, AUTHOR.identifier.value)}`, `- [${SOFTWARE.name}](${SOFTWARE.sameAs}): ${proseFill(PROSE.siteVitepressConfig_citeWork, UNIT_CONCEPT_DOI)}`,
       ...SOFTWARE.citation.map((c) => `- [${c.name}](${c.sameAs}): ${proseFill(PROSE.siteVitepressConfig_citeRecord, c.identifier.value)}`), '',
-      '## Optional', '', `- [llms-full.txt](${HOST}/llms-full.txt): the Markdown source of every page`, `- [Source](${REPOSITORY}): the repository`, '',
+      '## Optional', '', `- [Agencies](${HOST}/agencies): CNSA 2.0, QFS, CVD, streams`, `- [llms-full.txt](${HOST}/llms-full.txt): the Markdown source of every page`, `- [Source](${REPOSITORY}): the repository`, '',
     ].join('\n'))
     // a page a route wrote has no file of its own: its Markdown is the route's content
     const routed = new Map(siteConfig.dynamicRoutes.map((r) => [r.path, r.content ?? '']))
@@ -341,6 +341,7 @@ export default defineConfig({
     logo: { src: '/favicon.svg', alt: NAME },
     nav: [
       { text: 'Studio', link: '/studio' },
+      { text: 'Agencies', link: '/agencies' },
       { text: 'Products', link: '/catalog/' },
       { text: 'Catalogue', link: '/catalogue' },
       { text: 'Draft applications', link: '/patents/' },
@@ -348,6 +349,7 @@ export default defineConfig({
       { text: PROSE.siteVitepressConfig_possibilities, link: '/vitepress' },
       { text: 'MCP', items: [
         { text: 'Live endpoint /api/mcp', link: '/api/mcp', target: '_blank' },
+        { text: 'Agency REST & CNSA 2.0', link: '/mcp' },
         { text: 'Server Card', link: '/api/mcp/server-card', target: '_blank' },
         { text: 'llms.txt', link: '/llms.txt', target: '_blank' },
       ] },

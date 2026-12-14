@@ -56,6 +56,12 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   // and keeps the harness gate: one hook per agent hook, the pre-tool hook reviewing every write, spawn and shell tool
   assert.deepEqual(Object.keys(settings.hooks).sort(), ['PreToolUse', 'SessionStart'])
   assert.equal(settings.hooks.PreToolUse[0].matcher, 'Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow|Bash')
+  const agyHooks = read(`${claudeRoot}/hooks.json`), wsHooks = read('.agents/hooks.json')
+  assert.equal(agyHooks['qpu-gate'].enabled, false)
+  assert.equal(agyHooks['qpu-gate'].PreToolUse[0].matcher, 'write_file|edit_file|run_command|invoke_subagent|run_workflow')
+  assert.ok(agyHooks['qpu-session'].SessionStart[0].command.includes('--antigravity'))
+  assert.equal(wsHooks['qpu-gate'].enabled, false)
+  assert.ok(wsHooks['qpu-session'].SessionStart[0].command.includes('../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'))
   for (const s of skills.catalogue) { assert.match(s.path, /^skills\/qpu[^/]*\/SKILL\.md$/); assert.equal(lstatSync(join(root, s.path.replace(/\/SKILL\.md$/, ''))).isDirectory(), true, s.path); for (const l of s.links) assert.equal(readlinkSync(join(root, l.path)), l.target, l.path) }
   for (const f of files.filter((f) => !f.path.endsWith('/SKILL.md'))) assert.equal(readFileSync(join(root, f.path), 'utf8'), f.text, f.path)
 })
