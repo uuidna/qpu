@@ -31,6 +31,7 @@
     "./engine": "./uuid/programs/b/f/6/7/0/2/c/f/index.ts",
     "./page-seed": "./uuid/programs/3/9/4/0/5/6/c/e/index.ts",
     "./iso": "./uuid/programs/b/4/2/5/4/0/d/7/index.ts",
+    "./nist": "./uuid/programs/nist/index.ts",
     "./nested": "./uuid/programs/1/8/a/3/8/3/8/c/index.ts",
     "./waves": "./uuid/programs/8/d/7/0/6/e/9/6/index.ts",
     "./mcp-apps": "./uuid/programs/c/d/6/5/1/d/5/8/index.ts",

@@ -2,7 +2,7 @@
 // certificate (ISO/IEC 14888-2), that certificate's path to the root the registry pins (ISO/IEC 9594-8), its output recomputed, and the
 // pulses linked by their outputs; every digest by the seal. Its meaning is the kernel's: Iso.not_before, a receipt carrying a pulse's output
 // cannot precede its instant; textbook_chain_links_by_output for the links.
-import { hex, sha512 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { hex, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { rsaVerifies } from '../../../../../../../../4/5/1/0/7/2/e/6/index.ts'
 import { pathValid } from '../../../../../../../../a/1/4/a/4/e/6/1/index.ts'
@@ -13,7 +13,7 @@ type BeaconPulse = { uri: string; version: string; cipherSuite: number; period: 
 /** The bytes NIST signs (Beacon 2.0): each string and byte field after its 4-byte big-endian length, each count in 4 or 8 bytes. */
 const pulseSigned = (p: BeaconPulse) => {
   const u = (v: number, n: number) => { const b = new Uint8Array(n); let x = BigInt(v); for (let i = n - 1; i >= 0; i--) { b[i] = Number(x & 0xffn); x >>= 8n } return b }
-  const field = (b: Uint8Array) => joined(u(b.length, 4), b), text = (s: string) => field(new TextEncoder().encode(s)), raw = (h: string) => field(bytesOf(h))
+  const field = (b: Uint8Array) => joined(u(b.length, 4), b), text = (s: string) => field(utf8(s)), raw = (h: string) => field(bytesOf(h))
   return joined(text(p.uri), text(p.version), u(p.cipherSuite, 4), u(p.period, 4), raw(p.certificateId), u(p.chainIndex, 8), u(p.pulseIndex, 8), text(p.timeStamp), raw(p.localRandomValue),
     raw(p.external.sourceId), u(p.external.statusCode, 4), raw(p.external.value), ...p.listValues.map((l) => raw(l.value)), raw(p.precommitmentValue), u(p.statusCode, 4))
 }

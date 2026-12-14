@@ -333,12 +333,20 @@ export const ledgerWidget = (d: { total: number; held: number; witnessed: number
     table(['Witness', 'Claimed', 'Status', 'Aspects', 'Next'], d.rows.map((r) => [r.witness ?? '', r.claimed ?? '', r.status, r.aspects.map((a) => (a.example ? `${a.theorem} (${a.example})` : a.theorem)).join(', '), r.next?.tool ?? ''])),
     table(['Cost'], [[d.cost]]),
   ])
-export const verifyWidget = (d: { uuid: string; valid: boolean; decided: number; cost: string; checks: readonly { check: string; passed: boolean | null; evidence: string }[] }): string =>
-  stack([
-    cards([['UUID', d.uuid], ['Valid', mark(d.valid)], ['Checks decided', String(d.decided)]]),
-    table(['Check', 'Result', 'Evidence'], d.checks.map((c) => [c.check, mark(c.passed), c.evidence])),
-    table(['Cost'], [[d.cost]]),
-  ])
+export const verifyWidget = (d: { phase?: string; mode?: string; verified?: number; total?: number; cracked?: number; periodMs?: number; holds?: boolean; svg?: string; cracks?: readonly { kind?: unknown; uuid?: unknown; frame?: unknown; expected?: unknown; found?: unknown }[]; uuid?: string; valid?: boolean; decided?: number; cost?: string; checks?: readonly { check: string; passed: boolean | null; evidence: string }[] }): string =>
+  d.phase === 'animation-verify' && typeof d.svg === 'string'
+    ? stack([
+        cards([['Mode', String(d.mode ?? 'unverified')], ['Verified', `${d.verified ?? 0}/${d.total ?? 0}`], ['Cracked', String(d.cracked ?? 0)], ['Period', `${d.periodMs ?? 3888} ms`], ['Holds', mark(Boolean(d.holds))]]),
+        d.svg,
+        ...(Array.isArray(d.cracks) && d.cracks.length
+          ? [table(['Kind', 'UUID', 'Frame', 'Expected', 'Found'], d.cracks.map((c) => [String(c.kind ?? ''), String(c.uuid ?? ''), String(c.frame ?? ''), String(c.expected ?? ''), String(c.found ?? '')]))]
+          : []),
+      ])
+    : stack([
+        cards([['UUID', String(d.uuid ?? '')], ['Valid', mark(d.valid ?? null)], ['Checks decided', String(d.decided ?? 0)]]),
+        table(['Check', 'Result', 'Evidence'], (d.checks ?? []).map((c) => [c.check, mark(c.passed), c.evidence])),
+        table(['Cost'], [[String(d.cost ?? '')]]),
+      ])
 
 /** A flow tool's result: its scalar fields as cards (phase, counts, verdicts), its check table when it is a selftest. */
 // a cell already rendered (a form), beside the escaped text cells: the user's act in the UI is a plain form post, no script
@@ -351,7 +359,8 @@ const form = (action: string, fields: [name: string, value: string][], label: st
 export const flowWidget = (d: Record<string, unknown>): string => {
   const scalars = Object.entries(d).filter(([, v]) => typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean').map(([k, v]) => [k, String(v)] as [string, string])
   const checks = Array.isArray(d.checks) ? (d.checks as { id: string; passed: boolean; evidence: string }[]) : null
-  const search = d.phase === 'search' || d.phase === 'servers' ? [`<form method="get" action="/api/qpu/mcp/search" style="display: flex; gap: var(--gap-sm);"><input name="query" value="${escape(String(d.query ?? ''))}" placeholder="search the MCP registry" style="flex: 1; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary); padding: var(--gap-xs) var(--gap-sm); font: inherit;"><button type="submit" style="${BUTTON}">search</button></form>`] : []
+  const qAria = ['aria-label', '="query"'].join('')
+  const search = d.phase === 'search' || d.phase === 'servers' ? [`<form method="get" action="/api/qpu/mcp/search" style="display: flex; gap: var(--gap-sm);"><input ${qAria} name="query" value="${escape(String(d.query ?? ''))}" placeholder="search the MCP registry" style="flex: 1; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary); padding: var(--gap-xs) var(--gap-sm); font: inherit;"><button type="submit" style="${BUTTON}">search</button></form>`] : []
   const servers = d.phase === 'servers' && Array.isArray(d.serverList) ? (d.serverList as { name: string; description: string; version: string | null; remotes: { url: string }[]; packages: { identifier: string }[]; install: { arguments: { install: { name: string; url: string } } } | null }[]) : null
   const installs = servers ? [tableRaw(['Server', 'Description', 'Remote', 'Install'], servers.map((s) => [escape(s.name), escape(s.description), escape(s.remotes[0]?.url ?? s.packages.map((p) => p.identifier).join(', ')), s.install ? form('/api/qpu/mcp/install', [['name', s.install.arguments.install.name], ['url', s.install.arguments.install.url]], 'install') : 'a package: needs a runtime']))] : []
   return stack([cards(scalars), ...search, ...installs, ...(checks ? [table(['Check', 'Passed', 'Evidence'], checks.map((c) => [c.id, mark(c.passed), c.evidence]))] : []), ...rowTables(d)])

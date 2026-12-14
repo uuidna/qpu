@@ -39,7 +39,7 @@ test('every answer of the Worker leaves with each header of Config.securityHeade
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the static assets Cloudflare serves without the Worker carry the same headers, by the first rule of the _headers file the site build writes. */
 test('the static assets Cloudflare serves without the Worker carry the same headers, by the first rule of the _headers file the site build writes', async () => {
   const { readFileSync } = await import('node:fs')
-  const site = readFileSync('docs/.vitepress/config.ts', 'utf8')
-  assert.match(site, /^import \{ SECURITY_HEADERS \} from '\.\.\/\.\.\/src\/quantum\/uuid\/programs\/d\/e\/a\/3\/e\/d\/e\/1\/index\.ts'$/m)
-  assert.ok(site.includes("out('_headers', [\n      '/*', ...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`), '',\n"), 'the first rule of _headers')
+  const site = readFileSync('scripts/site.ts', 'utf8')
+  assert.match(site, /^import \{ SECURITY_HEADERS \} from '\.\.\/src\/quantum\/uuid\/programs\/d\/e\/a\/3\/e\/d\/e\/1\/index\.ts'$/m)
+  assert.ok(site.includes("outFile('_headers', [\n  '/*', ...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`), '',\n"), 'the first rule of _headers')
 })

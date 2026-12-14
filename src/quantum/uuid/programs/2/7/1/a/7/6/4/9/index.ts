@@ -4,6 +4,7 @@
 import { COIN_QUBIT_SPACE, UUID_GROUPS, UUID_SHAPE } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 export type BlockTests = {
   passed: boolean
   count: number
@@ -30,8 +31,15 @@ export type BlockTests = {
   }
 }
 
-type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'article:author': string; license: string }
+export const openGraphMediaUrl = (address: string, origin = WEBSITE_ORIGIN): string =>
+  `${trimTrailingSlashes(origin)}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(address)}`
+
+export const posInt = (n: unknown, fallback: number): number =>
+  typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : fallback
+
+type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'og:image': string; 'og:image:secure_url': string; 'og:image:type': 'image/svg+xml'; 'og:image:width': '1200'; 'og:image:height': '630'; 'article:author': string; license: string }
 type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string } } }
+import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
@@ -377,9 +385,10 @@ export const uuidQubits = (width: number) => {
   qubitRegisters.set(width, counted)
   return counted
 }
+const UTF8_ENCODER = new TextEncoder()
 /** The Shannon information of a content in bits (IEC 80000-13): the sum of −c log₂(c/n) over its byte counts. */
 const informationOf = (text: string | Uint8Array) => {
-  const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text, counts = new Map<number, number>()
+  const bytes = typeof text === 'string' ? UTF8_ENCODER.encode(text) : text, counts = new Map<number, number>()
   for (const b of bytes) counts.set(b, (counts.get(b) ?? 0) + 1)
   return { bytes: bytes.length, information: [...counts.values()].reduce((s, c) => s - c * Math.log2(c / bytes.length), 0) }
 }
@@ -700,7 +709,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   // the page of a call is its address, which its arguments already decide: carrying them in the URL repeated them in every link
   const page = `qpu://tools/${tool}/${id}`
   const laid = presentation(id)
-  const type = `<nav class="qpu-type">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
+  const type = `<nav class="qpu-type" aria-label="${tool}">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
   // A heading to land on: what a screen reader announces first, and what the audit's accessibility check measures.
   const heading = `<div role="heading" aria-level="2" style="font-size: var(--font-size-footnote); color: var(--text-muted); margin-bottom: var(--gap-sm, 6px);">${tool} · ${escape(description)}</div>`
   // the wrapper: https://ui.shadcn.com/create, and the cascade computed from this address (ISO 12647-2 CMYK, the tail colour)
@@ -716,7 +725,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
     id,
     html: wrapped,
     theme: { key: KEY, hue: hue(KEY), cmyk: cmykOfUuid(id), accent: accentOfUuid(id), create },
-    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
+    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'og:image': openGraphMediaUrl(id), 'og:image:secure_url': openGraphMediaUrl(id), 'og:image:type': 'image/svg+xml', 'og:image:width': '1200', 'og:image:height': '630', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
     shadcn: {
       $schema: 'https://ui.shadcn.com/schema/registry-item.json',
       create,

@@ -13,6 +13,7 @@ import { homedir } from 'node:os'
 import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { TOOLBOXES, call } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
+import { NIST_SEO_ALTERNATE_URLS, NIST_SEO_KEYWORDS, NIST_SEO_REFERENCES, NIST_SEO_RELATED_URLS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { HARDWARE_MARK, above, beforeHardware, claimed, deviceVerifies, hardware, htmlWithDevice, kernelReceipt, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
@@ -66,36 +67,60 @@ const citationOf = (record: { title: string; version: string; keywords: string[]
 // every copy with a device receipt below its mark: this build's when writing, the committed one when checking
 const copiesOf = (device: Json): readonly [string, string][] => {
   const { uuid: deviceUuid, sha256: deviceSha256 } = deviceVerifies(device), evident = evidentOf(device)
+  const authorOrcid = LICENSE.orcid.slice(LICENSE.orcid.lastIndexOf('/') + 1)
   const record = {
     title,
     version: pkg.version,
     upload_type: 'software',
     access_right: 'open',
     license: LICENSE.spdx.toLowerCase(),
-    creators: [{ name: LICENSE.author, orcid: LICENSE.orcid.slice(LICENSE.orcid.lastIndexOf('/') + 1) }],
+    imprint_publisher: PROSE.scriptsDoiRecord_zenodoPublisher,
+    creators: [{ name: LICENSE.author, affiliation: PROSE.scriptsDoiRecord_zenodoPublisher, orcid: authorOrcid }],
+    contributors: [
+      { name: LICENSE.author, affiliation: PROSE.scriptsDoiRecord_zenodoPublisher, orcid: authorOrcid, type: 'ContactPerson' },
+      { name: LICENSE.author, affiliation: PROSE.scriptsDoiRecord_zenodoPublisher, orcid: authorOrcid, type: 'RightsHolder' },
+      { name: LICENSE.author, affiliation: PROSE.scriptsDoiRecord_zenodoPublisher, orcid: authorOrcid, type: 'DataCurator' },
+    ],
     description: htmlWithDevice(device),
+    method: PROSE.scriptsDoiRecord_zenodoMethod,
     // the build receipt that generated this release, line by line, and the device that minted it after the hardware mark
     notes: [
       `receipt ${receipt.uuid}`, `sha256 ${receipt.sha256}`, `merge ${receipt.merge.uuid}`, `root ${receipt.merge.root}`, `rfc ${receipt.merge.rfc}`,
       ...receipt.parts.map((p) => `part ${p.kind} ${p.uuid}`), `verify ${JSON.stringify({ uuid: receipt.uuid, content: 'text' })}`, `mcp ${receipt.mcp}`,
+      PROSE.scriptsDoiRecord_zenodoNistCoverage, 'cross-verify-domains 14',
       // every theorem the author claims, its precedence holding: the theorem, the dated record it rests on, and its date
       ...claimed.map((c) => { const p = c.precedence as { record?: string; date?: string }; return `claim ${c.theorem} ${p.record ?? ''} ${p.date ?? ''}` }),
       HARDWARE_MARK, `hardware ${deviceUuid}`, `hardware.sha256 ${deviceSha256}`,
     ].join('\n'),
-    // what a search for the work asks for, then the toolboxes it is served by
-    keywords: ['lean4', 'formal-verification', 'theorem-proving', 'mcp', 'model-context-protocol', 'sha-3', 'post-quantum-cryptography', 'uuid', ...TOOLBOXES.map((b) => b.name)],
+    // what a search for the work asks for, then the toolboxes and NIST pillars it is served by
+    keywords: [...NIST_SEO_KEYWORDS, ...TOOLBOXES.map((b) => b.name)],
+    dates: [
+      { start: '2026-10-05', type: 'Created', description: PROSE.scriptsDoiRecord_zenodoDateCreated },
+      { start: '2026-12-14', type: 'Updated', description: PROSE.scriptsDoiRecord_zenodoDateUpdated },
+    ],
+    locations: [
+      { lat: 42.6977, lon: 23.3219, place: 'Sofia, Bulgaria', description: PROSE.scriptsDoiRecord_zenodoSofia },
+      { lat: 39.1348, lon: -77.2185, place: 'Gaithersburg, Maryland, USA', description: PROSE.scriptsDoiRecord_zenodoNist },
+      { lat: 46.233, lon: 6.0557, place: 'Meyrin, Geneva, Switzerland', description: PROSE.scriptsDoiRecord_zenodoCern },
+    ],
+    alternate_identifiers: [
+      { identifier: `urn:uuid:${receipt.uuid}`, scheme: 'urn' },
+      ...NIST_SEO_ALTERNATE_URLS,
+    ],
     related_identifiers: [
       { identifier: `urn:uuid:${receipt.uuid}`, relation: 'isIdenticalTo', scheme: 'urn' },
       { identifier: UNIT_CONCEPT_DOI, relation: 'isVersionOf', scheme: 'doi' },
       ...PRECEDENCE.filter((p) => p.doi !== UNIT_CONCEPT_DOI).map((p) => ({ identifier: p.doi, relation: 'references', scheme: 'doi' })),
       { identifier: `https://github.com/${RELEASE_REPOSITORY}`, relation: 'isSupplementTo', scheme: 'url' },
+      ...NIST_SEO_RELATED_URLS,
       // the literature OpenAlex matched to the theorems by meaning: works the record is compared with, referenced (DataCite References),
       // not cited, since no theorem's literature is recognised as its source
       ...literature.map((w) => ({ identifier: w.doi, relation: 'references', scheme: 'doi', resource_type: 'publication' })),
     ],
-    // the same works as ISO 690 references: the author's dated records first, whose dates are the precedence, then the matched literature
+    // the same works as ISO 690 references: the author's dated records first, then normative NIST/ISO/IETF specs, then the matched literature
     references: [
       ...PRECEDENCE.map((p) => `${LICENSE.author} (${p.year}). ${p.title}. Zenodo. https://doi.org/${p.doi}`),
+      ...NIST_SEO_REFERENCES,
       ...literature.map((w) => `${w.title} (${w.date.slice(0, 4)}). https://doi.org/${w.doi}`),
     ],
     language: 'eng',

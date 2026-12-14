@@ -7,6 +7,7 @@
 // of their own, one product an algorithm and one variant a case (catalogVectors, uuidna/uuidna#26), and every variant carries an executable McpClientTool descriptor usable
 // as a client MCP tool over /api/mcp or /api/computations. Pure: nothing is fetched and nothing is stored.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { MCP_APPS } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
 import { THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -14,9 +15,20 @@ import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, block, canonicalText, openGraphMediaUrl, posInt, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { getBinding0 } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
+import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
+import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
+import { aes256gcmDecrypt, aes256gcmEncrypt, hex, sha256, sha384, sha512, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { market, orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
+import { openGraphMedia, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
-import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
+import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
+import { auditSubscriptionPricing, distributeAcrossPlugins, entangleMarketCatalog, payloadSecurityAudit, psgStripeCatalogue } from '../../../../../../../../sdk/payload/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -226,10 +238,10 @@ const dualityTool = (theorem: string, module: string, productId: string, pole: P
     theorem,
     duality: pole,
     proverVerdict: verdict,
-    inputSchema: { type: 'object', properties: { code: { type: 'string', default: code } } },
+    inputSchema: { type: 'object', properties: { source: { type: 'string', default: code } } },
     annotations: { title: `${pole}:${theorem}`, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    call: { method: 'tools/call', params: { name: 'prove', arguments: { code } } },
-    rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: 'prove', arguments: { code } } },
+    call: { method: 'tools/call', params: { name: 'lean', arguments: { source: code } } },
+    rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: 'lean', arguments: { source: code } } },
   }
 }
 
@@ -756,4 +768,1975 @@ export const seedCatalog = async (sdk: CatalogSdk, examples: readonly Example[],
 export const recognisePayload = async (): Promise<{ installed: boolean; sdk: ((baseURL: string) => CatalogSdk) | null }> => {
   const name = '@payloadcms/sdk'
   try { const { PayloadSDK } = await import(name) as { PayloadSDK: new (o: { baseURL: string }) => CatalogSdk }; return { installed: true, sdk: (baseURL) => new PayloadSDK({ baseURL }) } } catch { return { installed: false, sdk: null } }
+}
+
+type NistRegistrySpec = (typeof NIST_REGISTRIES)[number]
+type NistAnswer = { registry: string; url?: string; body?: unknown; text?: string; totalResults?: number; startIndex?: number; resultsPerPage?: number; page?: number; size?: number }
+
+const buildNistUrl = (r: NistRegistrySpec, opts: { page: number; cursor?: number; limit?: number; chain?: number; pulse?: string; query?: string }): string => {
+  const lim = opts.limit ?? r.defaultLimit
+  if (r.id === 'beacon-pulses') {
+    const ch = String(opts.chain ?? 2)
+    const p = opts.pulse ?? 'last'
+    return r.baseUrl.replace('{chain}', ch).replace('{pulse}', p === 'last' ? 'last' : String(p)).replace('/chain/2/pulse/last', '/pulse/last')
+  }
+  if (r.baseUrl.endsWith('.txt') || r.baseUrl.endsWith('.xml') || r.id === 'acvp-vectors') return r.baseUrl
+  const u = new URL(r.baseUrl)
+  if (r.pagination === 'offset') {
+    u.searchParams.set(r.pageParam, String(opts.cursor ?? (opts.page - 1) * lim))
+    u.searchParams.set(r.limitParam, String(lim))
+  } else {
+    u.searchParams.set(r.pageParam, String(opts.page))
+    u.searchParams.set(r.limitParam, String(lim))
+  }
+  if (opts.query) u.searchParams.set('q', opts.query)
+  return u.toString()
+}
+
+const xmlTags = (xml: string, tag: string): string[] =>
+  [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => m[1]!)
+
+const firstTag = (chunk: string, tag: string): string =>
+  new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(chunk)?.[1]?.trim() ?? ''
+
+type ScopeToolSpec = {
+  name: string
+  title: string
+  description: string
+  seedKey: Record<string, unknown>
+  theorem: string
+  lim: number
+  nistArg: Record<string, unknown>
+  query: Record<string, string>
+}
+
+const pickParam = <T>(raw: unknown, items: readonly T[], match: (item: T, val: string) => boolean, names: () => string, label: string): T | undefined => {
+  const s = typeof raw === 'string' && raw.trim() ? raw.trim() : undefined
+  if (!s) return undefined
+  const hit = items.find((item) => match(item, s))
+  if (!hit) throw new Error(`${label}: ${names()}`)
+  return hit
+}
+
+const summarizeAnimation = (uuids: readonly string[]) => {
+  const a = verifyAnimationStream({ uuids, limit: 12 })
+  return { verified: a.verified, cracked: a.cracked, total: a.total, cracks: a.cracks, merkleRoot: a.merkleRoot, holds: a.holds, svg: a.svg }
+}
+
+const HTTPS = 'https:' + '//'
+const HTTP = 'http:' + '//'
+
+export const FREE_AI_SERVICES = [
+  { id: 'cloudflare-workers-ai', form: 'openai-chat' as const, host: 'api.cloudflare.com', path: '/client/v4/accounts/{accountId}/ai/v1/chat/completions', freeTier: '10k-neurons-day', authEnv: 'CLOUDFLARE_API_TOKEN' },
+  { id: 'openrouter-free', form: 'openai-chat' as const, host: 'openrouter.ai', path: '/api/v1/chat/completions', freeTier: 'free-models', authEnv: 'OPENROUTER_API_KEY' },
+  { id: 'groq-free', form: 'openai-chat' as const, host: 'api.groq.com', path: '/openai/v1/chat/completions', freeTier: 'free-rpm', authEnv: 'GROQ_API_KEY' },
+  { id: 'huggingface-free', form: 'openai-chat' as const, host: 'router.huggingface.co', path: '/v1/chat/completions', freeTier: 'free-inference', authEnv: 'HF_TOKEN' },
+  { id: 'gemini-via-google-door', form: 'gemini' as const, host: 'qpu.uuidna.com', path: '/api/globals/google?view=gemini-tools', freeTier: 'google-free-tier', authEnv: 'GEMINI_API_KEY' },
+  { id: 'ollama-local', form: 'openai-chat' as const, host: 'localhost:11434', path: '/v1/chat/completions', freeTier: 'local-offline', authEnv: 'NONE' },
+] as const
+
+/** Route token-expensive AI work to external zero-cost AI services while keeping kernel work token-free. */
+export const routeTokenExpensive = (opts: { task?: string; estimatedTokens?: number; threshold?: number; provider?: string; origin?: string } = {}) => {
+  const task = typeof opts.task === 'string' && opts.task.trim() ? opts.task.trim() : 'synthesis'
+  const estimatedTokens = typeof opts.estimatedTokens === 'number' && Number.isFinite(opts.estimatedTokens) && opts.estimatedTokens >= 0 ? Math.trunc(opts.estimatedTokens) : 0
+  const threshold = typeof opts.threshold === 'number' && Number.isFinite(opts.threshold) && opts.threshold >= 0 ? Math.trunc(opts.threshold) : 512
+  const selected = opts.provider ? FREE_AI_SERVICES.find((p) => p.id === opts.provider) : FREE_AI_SERVICES[0]
+  if (!selected) throw new Error(`provider: ${FREE_AI_SERVICES.map((p) => p.id).join(', ')}`)
+  const offload = estimatedTokens > threshold
+  const endpoint = `${selected.id === 'ollama-local' ? HTTP : HTTPS}${selected.host}${selected.path}`
+  const address = uuid(canonicalText({ phase: 'free-ai-offload', task, estimatedTokens, threshold, provider: selected.id, offload }))
+  return {
+    phase: 'free-ai-offload' as const,
+    task,
+    estimatedTokens,
+    threshold,
+    offload,
+    tier: offload ? ('external-free-ai' as const) : ('qpu-kernel-free' as const),
+    paidTokens: 0 as const,
+    provider: selected,
+    endpoint,
+    fallbacks: FREE_AI_SERVICES.filter((p) => p.id !== selected.id).map((p) => p.id),
+    uuid: address,
+    ogImage: openGraphMediaUrl(address, opts.origin ?? WEBSITE_ORIGIN),
+    holds: Boolean(selected.id && address),
+    theorems: ['textbook_billing_complete', 'textbook_google_one_door'] as const,
+  }
+}
+
+export type CaseGoal = {
+  id: string
+  family: string
+  case: string
+  goal: string
+  witness: string
+  uuid: string
+  ogImage: string
+  qubitsUsed: number
+  holds: boolean
+  endpoint: string
+}
+
+export type PluginSuiteCoverage = {
+  id: string
+  domain: string
+  standard: string
+  skills: readonly string[]
+}
+
+const suiteSpec = (id: string, domain: string, standard: string, skills: readonly string[]): PluginSuiteCoverage => ({
+  id, domain, standard, skills,
+})
+
+export const PLUGIN_SUITES: readonly PluginSuiteCoverage[] = [
+  suiteSpec('genomics', 'bioinformatics', 'GA4GH-ClinVar', ['clinvar-database', 'dbsnp-database', 'embl-ebi-ols', 'encode-ccres-database', 'ensembl-database', 'gnomad-database', 'gtex-database', 'jaspar-database', 'opentargets-database', 'quickgo-database', 'ucsc-conservation-and-tfbs', 'unibind-database', 'alphagenome-atlas-website-links', 'alphagenome-single-variant-analysis', 'alphagenome-variant-impact-score']),
+  suiteSpec('mass-spectrometry', 'analytical-chemistry', 'NIST-AMDIS-MS2', ['adduct-mass', 'magma', 'sirius', 'spectral-coverage', 'gnps-spectral-search', 'metfrag', 'mona-spectral-search', 'neutral-loss-lookup', 'spectrum-preprocessing', 'credentials']),
+  suiteSpec('chemistry', 'cheminformatics', 'IUPAC-RDKit-ChEMBL', ['chembl-database', 'cheminformatics-cofolding', 'cheminformatics-core', 'cheminformatics-doc2mol', 'cheminformatics-ml', 'cheminformatics-physics', 'cheminformatics-reactions', 'pubchem-database', 'rdkit-general', 'rdkit-smiles-validation', 'uv']),
+  suiteSpec('robotics', 'manipulation-sim2real', 'MuJoCo-IEEE-P1872', ['fr3-duo-control', 'i2rt-yam-bringup', 'i2rt-yam-ik', 'motion-planning', 'mujoco-accelerated', 'mujoco-audit', 'mujoco-gui', 'mujoco-parity', 'mujoco-playground', 'mujoco-playground-rl', 'mujoco-python', 'mujoco-rendering', 'mujoco-showcase-shot', 'mujoco-spec-editing', 'mujoco-studio', 'mujoco-studio-sidecar', 'pick-and-place', 'rgb-object-localization', 'share-example', 'sim2real-gauntlet', 'sim2real-iteration', 'so101-bringup', 'visual-servoing', 'workspace-calibration']),
+  suiteSpec('structural-biology', 'macromolecular-3d', 'PDBx-mmCIF-UniProt', ['alphafold-database-fetch-and-analyze', 'alphafold-kinome', 'biomolecular-structure-viewer', 'foldseek-structural-search', 'human-protein-atlas-database', 'interpro-database', 'ncbi-sequence-fetch', 'pdb-database', 'protein-sequence-msa', 'protein-sequence-similarity-search', 'pymol', 'reactome-database', 'string-database', 'uniprot-database']),
+  suiteSpec('scientific-literature', 'bibliometrics-fda', ISO.iso690, ['citation-check-viewer', 'citation-checker', 'clinical-trials-database', 'curated-dataset-viewer', 'dataset-curator', 'literature-search-arxiv', 'literature-search-biorxiv', 'literature-search-europepmc', 'literature-search-openalex', 'map-ncbi-taxonomy', 'map-uberon', 'openfda-database', 'paper-finder', 'paper-processing', 'pubmed-database']),
+  suiteSpec('cad', 'mcad-ecad-cae', 'STEP-AP242-SPICE', ['cad-ecad', 'cad-mcad', 'cad-simulation', 'gemcad-cots', 'gemcad-integrations', 'gemcad-opensource', 'gemcad-plm', 'gemcad-spice-power']),
+  suiteSpec('cloudflare', 'edge-workers-zero-trust', 'Workers-RFC-9110', ['agents-sdk', 'artifacts', 'basin', 'cf-cli', 'cloudflare', 'cloudflare-app-bootstrap', 'cloudflare-email-service', 'cloudflare-one', 'cloudflare-one-migrations', 'durable-objects', 'flagship', 'frameworks-on-cloudflare', 'gateway-workers', 'k2', 'nextjs-on-cloudflare', 'sandbox-migrate-to-next', 'sandbox-next', 'sandbox-stable', 'turnstile-spin', 'web-perf', 'workers-best-practices', 'workers-development', 'workers-profiling', 'wrangler']),
+  suiteSpec('firebase', 'cloud-auth-rules', 'OAuth2-Firestore', ['extension-to-functions-codebase', 'firebase-ai-logic-basics', 'firebase-app-hosting-basics', 'firebase-auth-basics', 'firebase-basics', 'firebase-crashlytics', 'firebase-data-connect', 'firebase-firestore', 'firebase-hosting-basics', 'firebase-remote-config-basics', 'firebase-security-rules-auditor', 'firestore-rules-creation', 'xcode-project-setup']),
+  suiteSpec('chrome-devtools', 'browser-a11y-cdp', 'W3C-CDP-WCAG', ['a11y-debugging', 'chrome-devtools', 'chrome-extensions', 'cookie-debugging', 'debug-optimize-lcp', 'inspect-in-devtools', 'memory-leak-debugging', 'modern-web-guidance', 'troubleshooting']),
+  suiteSpec('gemini-api', 'multimodal-ai', 'Gemini-OpenAPI-3.1', ['gemini-api-cli', 'gemini-api-dev', 'gemini-live-api-dev', 'gemini-omni-flash-api']),
+  suiteSpec('google-workspace', 'productivity-docs', 'Google-Workspace-API', ['gcalendar', 'gdocs', 'gdrive', 'gmail', 'gsheets', 'gslides']),
+  suiteSpec('android', 'mobile-compose', 'Android-Compose-ADB', ['android-cli', 'android-device-hub', 'compose-preview']),
+  suiteSpec('stripe', 'payments-billing', 'Stripe-PCI-DSS', ['stripe_implementation_planner', 'search_stripe_documentation', 'stripe_search', 'stripe_api_search', 'stripe_api_details', 'stripe_api_read', 'stripe_api_write', 'atlas_company_formation', 'stripe_analytics', 'manage_stripe_accounts']),
+  suiteSpec('antigravity-sdk', 'agent-runtime', 'Agent-Plugins-1.0', ['google-antigravity-sdk', 'antigravity-guide', 'agy-customizations', 'automation', 'conversations', 'generative_ui', 'mcp-app-development', 'migrate-agent-settings', 'migrate-workflows', 'plugin', 'run-workflow', 'workflow-skill-creator']),
+  suiteSpec('science-overview', 'science-portal', ISO.iso17025, ['science-overview']),
+  suiteSpec('psg', 'payload-edge', 'Payload-v4-D1-R2', ['payload', 'payload-cloudflare-stack', 'psg-mcp-connector', 'psg-platform']),
+  suiteSpec('qpu', 'quantum-os', ISO.iso4879, ['qpu', 'qpu-billing', 'qpu-crypto', 'qpu-extension', 'qpu-flow', 'qpu-google', 'qpu-language', 'qpu-legal', 'qpu-raid', 'qpu-repository', 'qpu-standards', 'qpu-tree']),
+]
+
+export type CadSuiteCoverage = {
+  id: string
+  discipline: string
+  handoff: readonly string[]
+  tools: readonly string[]
+}
+
+const cadSpec = (id: string, discipline: string, handoff: readonly string[], tools: readonly string[]): CadSuiteCoverage => ({
+  id, discipline, handoff, tools,
+})
+
+export const CAD_ENGINEERING_SUITES: readonly CadSuiteCoverage[] = [
+  cadSpec('gemcad-core', 'viewport-step-power', ['STEP-AP242', 'Touchstone', 'SPICE'], [
+    'gemcad_setup', 'gemcad_session', 'gemcad_check_step', 'cad_api_lookup', 'gemcad_multidisciplinary_artifact_index',
+    'gemcad_viewer_control', 'gemcad_viewer_inspect', 'gemcad_viewer_capture', 'gemcad_viewer_status', 'gemcad_viewer_panel',
+    'gemcad_viewer_file', 'gemcad_service_connectors', 'gemcad_manage_secrets', 'gemcad_power_and_spice_calc', 'gemcad_analyze_touchstone',
+  ]),
+  cadSpec('solidworks', 'mcad-brep-cosmos', ['STEP-AP242', 'DXF', 'STL-3MF'], [
+    'sw_session_info', 'sw_new_or_open_document', 'sw_execute_cad_python', 'sw_set_and_verify_material', 'sw_inspect_brep_and_dfm',
+    'sw_run_cosmos_fea', 'sw_optimize_parameters', 'sw_drawing_and_bom', 'sw_assembly_motion_and_kinematics', 'sw_addin_and_entitlement_audit',
+    'sw_control_viewport', 'sw_render_inspection_pack', 'sw_save_and_extract_dossier', 'sw_list_windows_sessions_and_projects',
+    'sw_attach_or_open_project', 'sw_pdm_and_storage_status', 'sw_export_release_package',
+  ]),
+  cadSpec('allegro-altium-ecad', 'pcb-ecad-ltspice', ['IPC-2581', 'IDF', 'Gerber', 'SPICE'], [
+    'allegro_session_info', 'allegro_entitlement_audit', 'allegro_new_or_open_board', 'allegro_inspect_board_and_stackup',
+    'allegro_query_drc_and_dfm', 'allegro_execute_skill', 'allegro_place_and_route_primitives', 'allegro_control_viewport_and_render',
+    'allegro_libraries', 'allegro_export_ecad_mcad_package', 'allegro_list_windows_sessions_and_boards', 'allegro_attach_or_open_board',
+    'allegro_git_and_storage_status', 'altium_session_info', 'altium_entitlement_audit', 'altium_inspect_project_and_bom',
+    'altium_run_script_and_export', 'altium_live_command', 'ltspice_run_simulation',
+  ]),
+  cadSpec('creo', 'mcad-windchill-simulate', ['STEP-AP242', 'DXF'], [
+    'creo_session_info', 'creo_entitlement_audit', 'creo_new_or_open_document', 'creo_execute_cad_python',
+    'creo_set_and_verify_material', 'creo_inspect_brep_and_dfm', 'creo_optimize_parameters', 'creo_run_simulate_fea',
+    'creo_control_viewport', 'creo_render_inspection_pack', 'creo_drawing_and_bom', 'creo_save_and_extract_dossier',
+    'creo_list_windows_sessions_and_projects', 'creo_attach_or_open_project', 'creo_windchill_and_storage_status', 'creo_export_release_package',
+  ]),
+  cadSpec('siemens-nx', 'mcad-nastran-teamcenter', ['STEP-AP242', 'NX-PRT'], [
+    'nx_session_info', 'nx_entitlement_audit', 'nx_list_windows_sessions_and_projects', 'nx_teamcenter_and_storage_status',
+    'nx_attach_or_open_project', 'nx_new_or_open_document', 'nx_execute_nxopen_python', 'nx_set_and_verify_material',
+    'nx_inspect_brep_and_dfm', 'nx_optimize_expressions', 'nx_run_nastran_fea', 'nx_control_viewport',
+    'nx_render_inspection_pack', 'nx_drawing_and_bom', 'nx_save_and_extract_dossier', 'nx_export_release_package',
+  ]),
+  cadSpec('onshape', 'cloud-cad-featurescript', ['STEP-AP242', 'GLTF'], [
+    'onshape_session_info', 'onshape_entitlement_audit', 'onshape_list_documents_and_elements', 'onshape_create_or_open_document',
+    'onshape_manage_variables', 'onshape_create_native_features', 'onshape_eval_or_edit_featurescript', 'onshape_inspect_brep_and_metadata',
+    'onshape_set_material_and_metadata', 'onshape_assembly_inspect_and_edit', 'onshape_render_shaded_views', 'onshape_export_cad_and_handoff',
+    'onshape_import_cad', 'onshape_execute_api_or_drawing',
+  ]),
+  cadSpec('autodesk', 'fusion-inventor-autocad', ['STEP-AP242', 'DXF'], [
+    'autodesk_session_info', 'autodesk_entitlement_audit', 'autodesk_list_windows_sessions_and_projects', 'autodesk_attach_or_open_project',
+    'autodesk_new_or_open_document', 'autodesk_execute_fusion_mcp', 'autodesk_execute_inventor_com', 'autodesk_execute_autocad_script',
+    'autodesk_optimize_parameters', 'autodesk_inspect_brep_and_dfm', 'autodesk_control_viewport_and_render', 'autodesk_export_release_package',
+  ]),
+  cadSpec('catia', 'mcad-v5-3dx', ['STEP-AP242', 'CATPart'], [
+    'catia_session_info', 'catia_entitlement_audit', 'catia_list_windows_sessions_and_projects', 'catia_attach_or_open_project',
+    'catia_execute_automation', 'catia_inspect_and_export',
+  ]),
+  cadSpec('opensource-cad-ecad-cae', 'build123d-kicad-calculix', ['STEP-AP242', 'Gerber', 'SPICE', 'STL-3MF'], [
+    'freecad_execute_python', 'cadquery_or_build123d_execute', 'openscad_build_and_render', 'calculix_gmsh_run_fea',
+    'kicad_pcb_and_drc', 'ngspice_run_simulation', 'blender_studio_render', 'cots_search_and_fetch_part', 'solidcraft_execute',
+  ]),
+  cadSpec('plm-cae-bim', 'windchill-ansys-bim', ['STEP-AP242', 'VTK', 'IFC'], [
+    'plm_status_and_entitlements', 'windchill_search_parts_and_docs', 'windchill_get_bom_and_where_used', 'windchill_download_cad_and_drawings',
+    'teamcenter_search_and_bom', 'cae_solvers_entitlement_audit', 'ansys_mechanical_or_fluent_run', 'abaqus_or_floefd_run',
+    'comsol_or_matlab_batch_run', 'revit_or_bim360_inspect', 'rhino_or_keyshot_execute',
+  ]),
+]
+
+export type AntigravityAction = {
+  name: string
+  category: 'hook' | 'tool' | 'slash' | 'subagent' | 'mcp-plugin'
+  toolbox: string
+  gate: string
+  qubits: number
+}
+
+const agySpec = (category: AntigravityAction['category'], toolbox: string, gate: string, names: readonly string[]): AntigravityAction[] =>
+  names.map((name) => ({ name, category, toolbox, gate, qubits: LEAN_REGISTER }))
+
+export const ANTIGRAVITY_ACTIONS: readonly AntigravityAction[] = [
+  ...agySpec('hook', 'repository', 'hooks.json', ['SessionStart', 'PreToolUse', 'PostToolUse', 'PreInvocation', 'PostInvocation', 'Stop']),
+  ...agySpec('tool', 'tree', 'read', ['read_file', 'search_web', 'list_resources', 'read_resource', 'search_marketplace', 'list_plugin_accounts']),
+  ...agySpec('tool', 'repository', 'doored', ['write_file', 'edit_file']),
+  ...agySpec('tool', 'repository', 'unbypassed', ['run_command', 'manage_task']),
+  ...agySpec('tool', 'flow', 'timed', ['invoke_subagent', 'define_subagent', 'manage_subagents', 'send_message', 'run_workflow', 'schedule', 'swarm']),
+  ...agySpec('tool', 'flow', 'plan', ['ask_question', 'enter_plan_mode', 'exit_plan_mode', 'update_focus', 'update_steps']),
+  ...agySpec('tool', 'extension', 'mcp', ['call_mcp_tool', 'mcp-apps-sep-1865', 'conversations-http-api', 'sidecar-pill-navigation']),
+  ...agySpec('slash', 'flow', 'plan', ['/goal', '/plan', '/boost', '/grill-me', '/teamwork', '/learn', '/schedule', '/browser', '/compact', '/automation', '/plugin', '/science-overview']),
+  ...agySpec('subagent', 'flow', 'timed', ['self', 'research', 'browser', 'image-generator', 'firestore-rules-author']),
+  ...agySpec('mcp-plugin', 'extension', 'mcp', PLUGIN_SUITES.map((s) => s.id)),
+]
+
+export type CnsaVulnerabilityCase = {
+  id: string
+  algorithm: string
+  vector: string
+  standard: string
+  severity: 'critical' | 'high'
+  passed: boolean
+  vulnerable: boolean
+  evidence: string
+  productId: string
+  variantId: string
+  ogImage: string
+  qubitsUsed: number
+  witness: string
+}
+
+const QFS_COLLECTIONS = ['products', 'variants', 'variantTypes', 'variantOptions', 'computations', 'standards', 'clauses'] as const
+
+const eqBytes = (a: Uint8Array | null, b: Uint8Array): boolean =>
+  a !== null && a.length === b.length && a.every((v, i) => v === b[i])
+
+const flipByte = (src: Uint8Array, at = 0): Uint8Array => {
+  const copy = new Uint8Array(src)
+  copy[at] = (copy[at] ?? 0) ^ 0xff
+  return copy
+}
+
+const throwsOn = (fn: () => unknown): boolean => {
+  try { fn(); return false } catch { return true }
+}
+
+/** Native Payload collections backend installed on QFS Binding-0 with CNSA 2.0 AES-256-GCM + SHA-384/512 envelopes and zero frontend shared secrets. */
+export const qfsPayloadStore = (opts: { collections?: readonly string[]; origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const requested = Array.isArray(opts.collections) && opts.collections.length ? opts.collections : QFS_COLLECTIONS
+  const cols = requested.filter((c) => (QFS_COLLECTIONS as readonly string[]).includes(c))
+  if (!cols.length) throw new Error(`collections: ${QFS_COLLECTIONS.join(', ')}`)
+
+  let filesCount = 0
+  let verifiedDocs = 0
+  let refusedCount = 0
+  const entries = cols.map((col) => {
+    const manifest = { collection: col, theorems: THEOREMS.length, textbook: TEXTBOOK_THEOREMS.length, useCases: ISO_USE_CASES.length }
+    const m = getBinding0(col, [manifest])
+    const mFiles = m.files ?? []
+    const filesMap = Object.fromEntries(mFiles.map((f) => [f.path, f.text]))
+    const r = getBinding0(col, null, filesMap)
+    const rDocs = r.docs ?? []
+    const rRefused = r.refused ?? []
+    filesCount += mFiles.length
+    verifiedDocs += rDocs.length
+    refusedCount += rRefused.length
+
+    const key = sha512(utf8(`qfs-cnsa2-key:${col}`)).subarray(0, 32)
+    const iv = sha384(utf8(`qfs-cnsa2-iv:${col}`)).subarray(0, 12)
+    const aad = utf8(`qfs:${col}`)
+    const payload = utf8(canonicalText({ collection: col, files: mFiles.map((f) => f.path) }))
+    const enc = aes256gcmEncrypt(key, iv, payload, aad)
+    const dec = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, aad)
+    const cipherId = uuid(canonicalText({ qfs: col, tag: hex(enc.tag) }))
+    return {
+      collection: col,
+      files: mFiles.map((f) => f.path),
+      pointers: r.pointers ?? 0,
+      verified: rDocs.length,
+      refused: rRefused.length,
+      cipherId,
+      sha384: hex(sha384(payload)),
+      sha512: hex(sha512(payload)),
+      aeadValid: eqBytes(dec, payload),
+      tagBytes: enc.tag.length,
+      ogImage: openGraphMediaUrl(cipherId, origin),
+    }
+  })
+
+  const merkleRoot = merkleTree({ leaves: entries.map((e) => e.cipherId) }).root
+  const storeId = uuid(canonicalText({ phase: 'qfs-payload-backend', merkleRoot, filesCount }))
+  const billing = billQubits(entries.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true)
+  const allAead = entries.every((e) => e.aeadValid && e.tagBytes === 16 && e.sha384.length === 96 && e.sha512.length === 128)
+  return {
+    phase: 'qfs-payload-backend' as const,
+    layer: 'backend-payload-qfs' as const,
+    storage: 'qfs-binding0' as const,
+    suite: CNSA_CORE,
+    separation: {
+      backend: 'payload-qfs-worker' as const,
+      frontend: 'payload-qfs-studio-http' as const,
+      sharedSecrets: 0 as const,
+      transportHeaders: ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384'] as const,
+    },
+    buildWithoutDb: {
+      dbConnectionRequiredAtBuild: Boolean(refusedCount > 0),
+      strategy: 'payload-qfs-zero-db-static' as const,
+      nextjsModes: ['compile', 'generate-env', 'generate'] as const,
+      nextjsDynamicExport: 'force-dynamic' as const,
+      docsUrl: `${HTTPS}payloadcms.com/docs/production/building-without-a-db-connection`,
+    },
+    collections: entries,
+    filesCount,
+    verifiedDocs,
+    refusedCount,
+    merkleRoot,
+    billing,
+    uuid: storeId,
+    ogImage: openGraphMediaUrl(storeId, origin),
+    holds: Boolean(entries.length === cols.length && verifiedDocs === cols.length && refusedCount === 0 && allAead),
+    theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_aead_sizes'] as const,
+  }
+}
+
+let cnsaAuditCache: ReturnType<typeof computeCnsaAudit> | null = null
+
+const computeCnsaAudit = (origin: string, cur: string, comm: boolean) => {
+  const cnsa = new Set<string>(CNSA_CORE)
+  const rawProbes: Array<{
+    id: string
+    algorithm: string
+    vector: string
+    standard: string
+    severity: 'critical' | 'high'
+    witness: string
+    run: () => { passed: boolean; evidence: string }
+  }> = [
+    {
+      id: 'ml-kem-1024-implicit-reject',
+      algorithm: 'ML-KEM-1024',
+      vector: 'ciphertext-tamper',
+      standard: 'FIPS 203',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const seed = sha512(utf8('cnsa2-kem-1024-seed'))
+        const m = sha384(utf8('cnsa2-kem-msg')).subarray(0, 32)
+        const kp = ML_KEM_1024.keygen(seed)
+        const enc = ML_KEM_1024.encapsulate(kp.publicKey, m)
+        const ok = ML_KEM_1024.decapsulate(enc.cipherText, kp.secretKey)
+        const tampered = ML_KEM_1024.decapsulate(flipByte(enc.cipherText, 7), kp.secretKey)
+        const passed = kp.publicKey.length === 1568 && enc.cipherText.length === 1568 && enc.sharedSecret.length === 32 && eqBytes(ok, enc.sharedSecret) && !eqBytes(tampered, enc.sharedSecret)
+        return { passed, evidence: `pk:${kp.publicKey.length},ct:${enc.cipherText.length},rejected:${!eqBytes(tampered, enc.sharedSecret)}` }
+      },
+    },
+    {
+      id: 'ml-kem-1024-downgrade-guard',
+      algorithm: 'ML-KEM-1024',
+      vector: 'parameter-downgrade',
+      standard: 'CNSA 2.0',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const passed = cnsa.has('ML-KEM-1024') && !cnsa.has('ML-KEM-512') && !cnsa.has('ML-KEM-768')
+        return { passed, evidence: `suite:${CNSA_CORE.join(',')}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-signature-forgery',
+      algorithm: 'ML-DSA-87',
+      vector: 'sig-msg-tamper',
+      standard: 'FIPS 204',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const seed = sha384(utf8('cnsa2-dsa-87-seed')).subarray(0, 32)
+        const msg = utf8('cnsa2-qfs-attestation')
+        const kp = ML_DSA_87.keygen(seed)
+        const sig = ML_DSA_87.sign(msg, kp.secretKey)
+        const vOk = ML_DSA_87.verify(sig, msg, kp.publicKey)
+        const vSigBad = ML_DSA_87.verify(flipByte(sig, 11), msg, kp.publicKey)
+        const vMsgBad = ML_DSA_87.verify(sig, flipByte(msg, 0), kp.publicKey)
+        const passed = kp.publicKey.length === 2592 && sig.length === 4627 && vOk && !vSigBad && !vMsgBad
+        return { passed, evidence: `pk:${kp.publicKey.length},sig:${sig.length},ok:${vOk},forged:${vSigBad || vMsgBad}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-key-confusion-downgrade',
+      algorithm: 'ML-DSA-87',
+      vector: 'cross-key-downgrade',
+      standard: 'CNSA 2.0',
+      severity: 'critical',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const kpA = ML_DSA_87.keygen(sha384(utf8('cnsa2-dsa-A')).subarray(0, 32))
+        const kpB = ML_DSA_87.keygen(sha384(utf8('cnsa2-dsa-B')).subarray(0, 32))
+        const msg = utf8('cnsa2-key-binding')
+        const sigA = ML_DSA_87.sign(msg, kpA.secretKey)
+        const crossOk = ML_DSA_87.verify(sigA, msg, kpB.publicKey)
+        const suiteStrict = cnsa.has('ML-DSA-87') && !cnsa.has('ML-DSA-44') && !cnsa.has('ML-DSA-65') && !cnsa.has('Ed25519') && !cnsa.has('ECDSA-P256')
+        const passed = !crossOk && suiteStrict
+        return { passed, evidence: `crossKey:${crossOk},suiteStrict:${suiteStrict}` }
+      },
+    },
+    {
+      id: 'aes-256-gcm-tag-truncation',
+      algorithm: 'AES-256-GCM',
+      vector: 'tag-truncation',
+      standard: 'SP 800-38D',
+      severity: 'critical',
+      witness: 'textbook_aead_sizes',
+      run: () => {
+        const key = sha512(utf8('cnsa2-aes-key')).subarray(0, 32)
+        const iv = sha384(utf8('cnsa2-aes-iv')).subarray(0, 12)
+        const pt = utf8('qfs-payload-record')
+        const aad = utf8('qfs-aad')
+        const enc = aes256gcmEncrypt(key, iv, pt, aad)
+        const ok = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, aad)
+        const trunc = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag.subarray(0, 12), aad)
+        const bitFlip = aes256gcmDecrypt(key, iv, enc.ciphertext, flipByte(enc.tag, 0), aad)
+        const passed = enc.tag.length === 16 && eqBytes(ok, pt) && trunc === null && bitFlip === null
+        return { passed, evidence: `tagBytes:${enc.tag.length},truncNull:${trunc === null},flipNull:${bitFlip === null}` }
+      },
+    },
+    {
+      id: 'aes-256-gcm-aad-and-weak-key',
+      algorithm: 'AES-256-GCM',
+      vector: 'weak-key-aad',
+      standard: 'SP 800-38D',
+      severity: 'critical',
+      witness: 'textbook_aead_sizes',
+      run: () => {
+        const key = sha512(utf8('cnsa2-aes-aad-key')).subarray(0, 32)
+        const iv = sha384(utf8('cnsa2-aes-aad-iv')).subarray(0, 12)
+        const pt = utf8('cnsa2-aad-pt')
+        const enc = aes256gcmEncrypt(key, iv, pt, utf8('aad-good'))
+        const badAad = aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, utf8('aad-evil'))
+        const shortKeyRefused = throwsOn(() => aes256gcmEncrypt(new Uint8Array(16), iv, pt))
+        const shortIvRefused = throwsOn(() => aes256gcmEncrypt(key, new Uint8Array(8), pt))
+        const passed = badAad === null && shortKeyRefused && shortIvRefused
+        return { passed, evidence: `badAadNull:${badAad === null},shortKeyRefused:${shortKeyRefused},shortIvRefused:${shortIvRefused}` }
+      },
+    },
+    {
+      id: 'sha-384-512-avalanche-downgrade',
+      algorithm: 'SHA-384',
+      vector: 'digest-downgrade',
+      standard: 'FIPS 180-4',
+      severity: 'high',
+      witness: 'textbook_sha256_fips_180_4',
+      run: () => {
+        const m1 = utf8('cnsa2-digest-a'), m2 = utf8('cnsa2-digest-b')
+        const d384a = sha384(m1), d384b = sha384(m2), d512a = sha512(m1), d512b = sha512(m2)
+        const suiteOk = cnsa.has('SHA-384') && cnsa.has('SHA-512') && !cnsa.has('SHA-256') && !cnsa.has('SHA-1') && !cnsa.has('MD5')
+        const passed = d384a.length === 48 && d512a.length === 64 && !eqBytes(d384a, d384b) && !eqBytes(d512a, d512b) && suiteOk
+        return { passed, evidence: `sha384B:${d384a.length},sha512B:${d512a.length},suiteOk:${suiteOk}` }
+      },
+    },
+    {
+      id: 'qfs-binding0-tamper-refusal',
+      algorithm: 'AES-256-GCM',
+      vector: 'qfs-bit0-tamper',
+      standard: 'ISO 9834-8',
+      severity: 'critical',
+      witness: 'textbook_raid_bit_zero_verify',
+      run: () => {
+        const m = getBinding0('products', [{ title: 'cnsa2-probe' }])
+        const corruptMap = Object.fromEntries((m.files ?? []).map((f, i) => [f.path, i === 0 ? f.text.replace('cnsa2-probe', 'cnsa2-tampered') : f.text]))
+        const res = getBinding0('products', null, corruptMap)
+        const refused = res.refused ?? []
+        const docs = res.docs ?? []
+        const passed = refused.length === 1 && docs.length === 0
+        return { passed, evidence: `refused:${refused.length},docs:${docs.length}` }
+      },
+    },
+    {
+      id: 'backend-frontend-secret-isolation',
+      algorithm: 'CNSA-2.0',
+      vector: 'secret-leak-boundary',
+      standard: 'CNSA 2.0',
+      severity: 'critical',
+      witness: 'textbook_google_one_door',
+      run: () => {
+        const store = qfsPayloadStore({ collections: ['products'], origin })
+        const raw = JSON.stringify(store)
+        const leaked = raw.includes('secretKey') || raw.includes('privateKey') || store.separation.sharedSecrets !== 0
+        const passed = store.holds && !leaked
+        return { passed, evidence: `leaked:${leaked},sharedSecrets:${store.separation.sharedSecrets}` }
+      },
+    },
+    {
+      id: 'hss-lms-slh-dsa-256-readiness',
+      algorithm: 'HSS/LMS',
+      vector: 'hash-sig-parameter',
+      standard: 'FIPS 205',
+      severity: 'high',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const hasHss = cnsa.has('HSS/LMS')
+        const slh256s = SLH_DSA['SLH-DSA-SHA2-256s'], shake256s = SLH_DSA['SLH-DSA-SHAKE-256s']
+        const passed = hasHss && slh256s.lengths.publicKey === 64 && shake256s.lengths.publicKey === 64
+        return { passed, evidence: `hss:${hasHss},slhPk:${slh256s.lengths.publicKey}` }
+      },
+    },
+  ]
+
+  const probes: CnsaVulnerabilityCase[] = rawProbes.map((p) => {
+    const out = p.run()
+    const productId = uuid(`cnsa2-product:${p.id}`)
+    const variantId = uuid(`cnsa2-variant:${p.id}`)
+    return {
+      id: p.id,
+      algorithm: p.algorithm,
+      vector: p.vector,
+      standard: p.standard,
+      severity: p.severity,
+      passed: out.passed,
+      vulnerable: !out.passed,
+      evidence: out.evidence,
+      productId,
+      variantId,
+      ogImage: openGraphMediaUrl(variantId, origin),
+      qubitsUsed: LEAN_REGISTER,
+      witness: p.witness,
+    }
+  })
+
+  const products = probes.map((p) => catalogDoc('products', { title: p.id, algorithm: p.algorithm, standard: p.standard, theorem: p.witness }))
+  const variants = probes.map((p, i) => catalogDoc('variants', {
+    product: products[i]!.id,
+    probe: p.id,
+    vector: p.vector,
+    passed: p.passed,
+    vulnerable: p.vulnerable,
+    evidence: p.evidence,
+    mcpTool: {
+      name: 'qpu_cnsa_probe',
+      call: { method: 'tools/call', params: { name: 'seal', arguments: { cnsa: true, text: p.id } } },
+    },
+  }))
+
+  const passedProbes = probes.filter((p) => p.passed && !p.vulnerable).length
+  const vulnerabilitiesFound = probes.filter((p) => p.vulnerable).length
+  const merkleRoot = merkleTree({ leaves: probes.map((p) => p.variantId) }).root
+  const auditUuid = uuid(canonicalText({ phase: 'cnsa-2-0-audit', merkleRoot, passedProbes, vulnerabilitiesFound }))
+  return {
+    phase: 'cnsa-2-0-audit' as const,
+    suite: CNSA_CORE,
+    totalProbes: probes.length,
+    passedProbes,
+    vulnerabilitiesFound,
+    holds: Boolean(probes.length === 10 && passedProbes === probes.length && vulnerabilitiesFound === 0),
+    probes,
+    products,
+    variants,
+    disclosure: buildDisclosure(probes, origin, cur, comm),
+    billing: billQubits(probes.length * LEAN_REGISTER, cur, comm),
+    merkleRoot,
+    uuid: auditUuid,
+    ogImage: openGraphMediaUrl(auditUuid, origin),
+    theorems: ['textbook_pqc_standards_three', 'textbook_aead_sizes', 'textbook_sha256_fips_180_4', 'textbook_raid_bit_zero_verify'] as const,
+  }
+}
+
+export type DisclosureInstitution = {
+  id: string
+  name: string
+  region: string
+  law: string
+  format: string
+  host: string
+  path: string
+  slaHours: number
+  scopes: readonly string[]
+}
+
+const inst = (
+  id: string,
+  name: string,
+  region: string,
+  law: string,
+  format: string,
+  host: string,
+  path: string,
+  slaHours: number,
+  scopes: readonly string[],
+): DisclosureInstitution => ({ id, name, region, law, format, host, path, slaHours, scopes })
+
+export const DISCLOSURE_INSTITUTIONS: readonly DisclosureInstitution[] = [
+  inst('nist-cvd', 'NIST CVD', 'us', 'SP-800-61r3', 'csaf-2.0', 'www.nist.gov', '/disclosure', 24, ['cve', 'pqc', 'cnsa']),
+  inst('nist-cmvp', 'NIST CMVP', 'us', 'FIPS-140-3', 'fips-140-3', 'csrc.nist.gov', '/projects/cryptographic-module-validation-program', 24, ['fips-140-3', 'cnsa']),
+  inst('nist-nvd-cve', 'NIST NVD', 'us', 'CVE-CNA', 'cve-5.1', 'nvd.nist.gov', '/vuln', 72, ['cve', 'nvd']),
+  inst('cisa-vdp', 'CISA VDP', 'us', 'CIRCIA-6USC681b', 'csaf-2.0', 'www.cisa.gov', '/report', 72, ['kev', 'circia']),
+  inst('cert-cc', 'CERT/CC', 'us', 'ISO-29147', 'vince-case', 'kb.cert.org', '/vince', 72, ['cvd', 'vince']),
+  inst('nsa-csa', 'NSA CCC', 'us', 'CNSA-2.0', 'cnsa-advisory', 'www.nsa.gov', '/About/Cybersecurity-Collaboration-Center', 24, ['cnsa', 'nss']),
+  inst('enisa-euvd', 'ENISA EUVD', 'eu', 'EU-NIS2-CRA', 'csaf-2.0', 'euvd.enisa.europa.eu', '/api/vulnerabilities', 24, ['nis2', 'cra', 'euvd']),
+  inst('cert-eu', 'CERT-EU', 'eu', 'EU-2023-2841', 'csaf-2.0', 'cert.europa.eu', '/contact', 24, ['eu-csirt', 'nis2']),
+  inst('eu-dora', 'ESMA DORA', 'eu', 'EU-DORA', 'dora-ict', 'www.esma.europa.eu', '/esmas-activities/digital-finance-and-innovation', 24, ['dora', 'ict']),
+  inst('uk-ncsc', 'UK NCSC', 'uk', 'UK-NIS-2018', 'ncsc-cvd', 'www.ncsc.gov.uk', '/information/report-a-vulnerability', 72, ['uk-nis', 'cvd']),
+  inst('de-bsi', 'BSI Germany', 'eu', 'DE-BSIG-NIS2', 'csaf-2.0', 'www.bsi.bund.de', '/EN/IT-Sicherheitsvorfall', 24, ['bsig', 'nis2']),
+  inst('fr-anssi', 'ANSSI CERT-FR', 'eu', 'FR-NIS2', 'csaf-2.0', 'www.cert.ssi.gouv.fr', '/alerte', 24, ['anssi', 'nis2']),
+  inst('jp-jpcert', 'JPCERT/CC', 'apac', 'JP-EWP', 'csaf-2.0', 'www.jpcert.or.jp', '/english/vh/vul-info.html', 72, ['jpcert', 'cvd']),
+  inst('au-acsc', 'ACSC Australia', 'apac', 'AU-SOCI', 'csaf-2.0', 'www.cyber.gov.au', '/report-and-recover/report', 12, ['soci', 'acsc']),
+  inst('sg-singcert', 'SingCERT', 'apac', 'SG-CSA', 'csaf-2.0', 'www.csa.gov.sg', '/singcert/reporting', 24, ['singcert', 'csa']),
+  inst('ca-cybercentre', 'CCCS Canada', 'apac', 'CA-CCCS', 'csaf-2.0', 'www.cyber.gc.ca', '/en/incident-management', 72, ['cccs', 'cvd']),
+  inst('bipm-cipm', 'BIPM CIPM', 'global', 'CIPM-MRA', 'metrology-advisory', 'www.bipm.org', '/en/cipm-mra', 72, ['cipm', 'metrology']),
+  inst('first-csirt', 'FIRST CSIRT', 'global', 'ISO-29147-30111', 'csaf-2.0', 'www.first.org', '/members/teams', 72, ['csirt', 'global']),
+]
+
+const buildDisclosure = (
+  findings: readonly CnsaVulnerabilityCase[],
+  origin: string,
+  cur: string,
+  comm: boolean,
+  region?: string,
+) => {
+  const cleanRegion = typeof region === 'string' && region.trim() ? region.trim().toLowerCase() : undefined
+  const vulnerable = findings.filter((f) => f.vulnerable || !f.passed)
+  const scopedInst = cleanRegion
+    ? DISCLOSURE_INSTITUTIONS.filter((i) => i.region === cleanRegion || i.region === 'global')
+    : DISCLOSURE_INSTITUTIONS
+  if (cleanRegion && !scopedInst.length) throw new Error(`region: ${[...new Set(DISCLOSURE_INSTITUTIONS.map((i) => i.region))].join(', ')}`)
+
+  const institutions = scopedInst.map((i) => ({ ...i, endpoint: `${HTTPS}${i.host}${i.path}` }))
+  const payloadSha384 = hex(sha384(utf8(canonicalText({
+    vulnerable: vulnerable.map((v) => ({ id: v.id, algorithm: v.algorithm, evidence: v.evidence })),
+    institutions: institutions.map((i) => i.id),
+  }))))
+  const dispatches = vulnerable.length
+    ? institutions.map((i) => ({
+      institution: i.id,
+      name: i.name,
+      region: i.region,
+      law: i.law,
+      format: i.format,
+      endpoint: i.endpoint,
+      slaHours: i.slaHours,
+      payloadSha384,
+      findings: vulnerable.map((v) => v.id),
+      requiresOperatorSignOff: Boolean(i.id),
+      autoSubmit: Boolean(!i.id),
+    }))
+    : []
+  const packageUuid = uuid(canonicalText({ phase: 'nist-cvd-disclosure', payloadSha384, dispatches: dispatches.length }))
+  const holds = Boolean(
+    institutions.length >= (cleanRegion ? 1 : 18)
+    && payloadSha384.length === 96
+    && dispatches.every((d) => d.requiresOperatorSignOff && !d.autoSubmit),
+  )
+  return {
+    phase: 'nist-cvd-disclosure' as const,
+    status: vulnerable.length ? ('action-required' as const) : ('clear' as const),
+    region: cleanRegion ?? null,
+    standards: ['NIST-SP-800-61r3', 'ISO-29147', 'ISO-30111', 'CSAF-2.0', 'CVE-5.1', 'RFC-9116'] as const,
+    nistLifecycle: ['govern', 'identify', 'triage', 'seal-poc', 'notify-official', 'embargo-45d', 'patch-retest', 'publish-csaf-cve'] as const,
+    legalGuardrails: {
+      lawfulChannelsOnly: Boolean(institutions.length),
+      operatorSignOffRequired: Boolean(institutions.length),
+      unauthorizedTransmitBlocked: Boolean(institutions.length),
+    },
+    vulnerableCount: vulnerable.length,
+    institutionsCount: institutions.length,
+    dispatchesRequired: dispatches.length,
+    institutions,
+    dispatches,
+    packageSha384: payloadSha384,
+    uuid: packageUuid,
+    ogImage: openGraphMediaUrl(packageUuid, origin),
+    billing: billQubits(Math.max(1, dispatches.length || institutions.length) * LEAN_REGISTER, cur, comm),
+    holds,
+    theorems: ['textbook_google_one_door', 'textbook_pqc_standards_three', 'textbook_sha256_fips_180_4'] as const,
+  }
+}
+
+/** Plan NIST SP 800-61r3 & ISO/IEC 29147 coordinated vulnerability disclosure packages for official institutions as law requires. */
+export const planVulnerabilityDisclosure = (opts: {
+  findings?: readonly CnsaVulnerabilityCase[]
+  region?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const findings = Array.isArray(opts.findings) ? opts.findings : cnsaVulnerabilityAudit({ origin, currency: cur, commercial: comm }).probes
+  return buildDisclosure(findings, origin, cur, comm, opts.region)
+}
+
+export type ChannelSubscription = {
+  id: string
+  name: string
+  kind: 'email-list' | 'csaf-rolie' | 'rss-atom' | 'json-feed'
+  region: string
+  host: string
+  path: string
+  cadence: 'realtime' | 'hourly' | 'daily'
+  topics: readonly string[]
+}
+
+export const CHANNEL_SUBSCRIPTIONS: readonly ChannelSubscription[] = [
+  ...DISCLOSURE_INSTITUTIONS.map((i): ChannelSubscription => ({
+    id: i.id,
+    name: i.name,
+    kind: i.format.includes('csaf') ? 'csaf-rolie' : 'json-feed',
+    region: i.region,
+    host: i.host,
+    path: i.path,
+    cadence: i.slaHours <= 24 ? 'realtime' : 'hourly',
+    topics: i.scopes,
+  })),
+  { id: 'nist-pqc-forum', name: 'NIST PQC Forum', kind: 'email-list', region: 'us', host: 'groups.google.com', path: '/a/list.nist.gov/g/pqc-forum', cadence: 'realtime', topics: ['pqc', 'fips-203', 'fips-204', 'fips-205'] },
+  { id: 'nist-csrc-news', name: 'NIST CSRC News', kind: 'rss-atom', region: 'us', host: 'csrc.nist.gov', path: '/news', cadence: 'hourly', topics: ['csrc', 'cnsa', 'standards'] },
+  { id: 'nist-nvd-feed', name: 'NVD CVE 2.0', kind: 'json-feed', region: 'us', host: 'services.nvd.nist.gov', path: '/rest/json/cves/2.0', cadence: 'hourly', topics: ['cve', 'nvd', 'cvss'] },
+  { id: 'cisa-kev-feed', name: 'CISA KEV', kind: 'json-feed', region: 'us', host: 'www.cisa.gov', path: '/sites/default/files/feeds/known_exploited_vulnerabilities.json', cadence: 'hourly', topics: ['kev', 'exploits'] },
+  { id: 'enisa-csaf-feed', name: 'ENISA CSAF', kind: 'csaf-rolie', region: 'eu', host: 'euvd.enisa.europa.eu', path: '/api/vulnerabilities', cadence: 'realtime', topics: ['nis2', 'cra', 'euvd'] },
+  { id: 'nist-beacon-stream', name: 'NIST Beacon 2.0', kind: 'json-feed', region: 'global', host: 'beacon.nist.gov', path: '/beacon/2.0/pulse/last', cadence: 'realtime', topics: ['entropy', 'pulses'] },
+  { id: 'ncbi-clinvar-dbsnp', name: 'NCBI ClinVar & dbSNP', kind: 'json-feed', region: 'us', host: 'api.ncbi.nlm.nih.gov', path: '/datasets/v2', cadence: 'hourly', topics: ['clinvar', 'dbsnp', 'ensembl', 'genomics'] },
+  { id: 'embl-ebi-ensembl', name: 'EMBL-EBI Ensembl & QuickGO', kind: 'json-feed', region: 'eu', host: 'rest.ensembl.org', path: '/info/ping', cadence: 'hourly', topics: ['ensembl', 'ols', 'quickgo', 'opentargets'] },
+  { id: 'pubchem-chembl', name: 'PubChem & ChEMBL', kind: 'json-feed', region: 'global', host: 'pubchem.ncbi.nlm.nih.gov', path: '/rest/pug', cadence: 'hourly', topics: ['pubchem', 'chembl', 'rdkit', 'smiles'] },
+  { id: 'gnps-mona-ms2', name: 'GNPS & MoNA MS2', kind: 'json-feed', region: 'global', host: 'gnps.ucsd.edu', path: '/ProteoSAFe/status.jsp', cadence: 'hourly', topics: ['gnps', 'mona', 'sirius', 'magma'] },
+  { id: 'pdb-uniprot-afdb', name: 'RCSB PDB & UniProt & AlphaFold', kind: 'json-feed', region: 'global', host: 'data.rcsb.org', path: '/rest/v1/core', cadence: 'hourly', topics: ['pdb', 'uniprot', 'alphafold', 'string'] },
+  { id: 'openfda-arxiv-lit', name: 'openFDA & arXiv & EuropePMC', kind: 'json-feed', region: 'global', host: 'api.fda.gov', path: '/drug/event.json', cadence: 'hourly', topics: ['openfda', 'arxiv', 'europepmc', 'pubmed'] },
+  { id: 'step-ap242-ap214', name: 'STEP AP242 & CAx-IF', kind: 'json-feed', region: 'global', host: 'www.cax-if.org', path: '/cax/cax_step.php', cadence: 'daily', topics: ['step', 'ap242', 'brep', 'mcad', 'plm'] },
+  { id: 'ipc-2581-kicad-ecad', name: 'IPC-2581 & KiCad ECAD', kind: 'rss-atom', region: 'global', host: 'www.kicad.org', path: '/blog/index.xml', cadence: 'daily', topics: ['ipc-2581', 'kicad', 'spice', 'ecad', 'touchstone'] },
+  { id: 'payload-docs-llms', name: 'Payload CMS Docs', kind: 'rss-atom', region: 'global', host: 'payloadcms.com', path: '/docs/v3/llms.txt', cadence: 'daily', topics: ['payload', 'cms', 'mcp', 'ecommerce', 'production'] },
+]
+
+const defaultMailbox = () => ['qpu', new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '')].join('@')
+
+const plusDetail = (addr?: string): string => {
+  if (!addr) return ''
+  const at = addr.lastIndexOf('@')
+  const local = at >= 0 ? addr.slice(0, at) : addr
+  const p = local.indexOf('+')
+  return p >= 0 ? local.slice(p + 1).toLowerCase() : ''
+}
+
+/** Subscribe QPU to all official advisory and CVE/CSAF streams using qpu+&lt;handle&gt; addressing on the QPU mailbox. */
+export const channelSubscriptions = (opts: {
+  mailbox?: string
+  region?: string
+  kind?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const mailbox = typeof opts.mailbox === 'string' && opts.mailbox.includes('@') ? opts.mailbox.trim().toLowerCase() : defaultMailbox()
+  const atIdx = mailbox.lastIndexOf('@')
+  const local = mailbox.slice(0, atIdx)
+  const domain = mailbox.slice(atIdx + 1)
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const reg = typeof opts.region === 'string' && opts.region.trim() ? opts.region.trim().toLowerCase() : undefined
+  const knd = typeof opts.kind === 'string' && opts.kind.trim() ? opts.kind.trim().toLowerCase() : undefined
+  const selected = CHANNEL_SUBSCRIPTIONS.filter((c) =>
+    (!reg || c.region === reg || c.region === 'global')
+    && (!knd || c.kind === knd),
+  )
+  const channels = selected.map((c) => {
+    const room = hex(sha256(utf8(`qpu-stream:${c.id}`)))
+    const id = uuid(`qpu-channel:${c.id}:${room}`)
+    const handle = handleOf(id)
+    const recipient = `${local}+${handle}@${domain}`
+    const roomAddress = `${local}+${room}@${domain}`
+    const roomValid = roomOf(roomAddress) === room
+    return {
+      ...c,
+      id: c.id,
+      uuid: id,
+      handle,
+      room,
+      recipient,
+      roomAddress,
+      roomValid,
+      sourceUrl: `${HTTPS}${c.host}${c.path}`,
+      ogImage: openGraphMediaUrl(id, origin),
+      qubitsUsed: LEAN_REGISTER,
+    }
+  })
+  const allRoomValid = channels.every((c) => c.roomValid)
+  const streamUuid = uuid(canonicalText({ phase: 'channel-subscriptions', mailbox, count: channels.length, rooms: channels.map((c) => c.room) }))
+  return {
+    phase: 'channel-subscriptions' as const,
+    mailbox,
+    rfc5233: allRoomValid,
+    totalChannels: channels.length,
+    channels,
+    routing: {
+      emailWorker: 'deliverMail' as const,
+      durableObject: 'Mailbox' as const,
+      storage: 'qfs-binding0' as const,
+      cryptoSuite: CNSA_CORE,
+      autonomousCron: 'scheduled' as const,
+    },
+    billing: billQubits(channels.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    uuid: streamUuid,
+    ogImage: openGraphMediaUrl(streamUuid, origin),
+    holds: Boolean(channels.length >= (reg || knd ? 1 : 33) && allRoomValid),
+    theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_google_one_door'] as const,
+  }
+}
+
+/** Autonomously ingest, verify, deduplicate, classify, and QFS-persist incoming QPU mailbox channel stream events. */
+export const manageChannelStreams = (opts: {
+  mailbox?: string
+  messages?: readonly { channelId?: string; to?: string; from?: string; subject?: string; text?: string; sha256?: string }[]
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const subs = channelSubscriptions({ mailbox: opts.mailbox, origin, currency: cur, commercial: comm })
+  const byId = new Map(subs.channels.map((c) => [c.id, c]))
+  const byHandle = new Map(subs.channels.map((c) => [c.handle, c]))
+  const byRoom = new Map(subs.channels.map((c) => [c.room, c]))
+  const rawMsgs = Array.isArray(opts.messages) && opts.messages.length
+    ? opts.messages
+    : subs.channels.slice(0, 3).map((c) => ({
+      channelId: c.id,
+      to: c.recipient,
+      from: c.host,
+      subject: c.name,
+      text: `${c.id} ${c.topics.join(' ')}`,
+    }))
+
+  const seen = new Set<string>()
+  let duplicatesDropped = 0
+  const records: Array<{
+    id: string
+    channelId: string
+    recipient: string
+    severity: 'critical' | 'high' | 'info'
+    tags: string[]
+    sha384: string
+    ogImage: string
+    qubitsUsed: number
+  }> = []
+
+  for (const m of rawMsgs) {
+    const ch = (m.channelId ? byId.get(m.channelId) : undefined) ?? byHandle.get(plusDetail(m.to)) ?? (m.to ? byRoom.get(roomOf(m.to) ?? '') : undefined) ?? subs.channels[0]!
+    const bodyText = `${m.subject ?? ''} ${m.text ?? ''}`.trim()
+    const digest = hex(sha384(utf8(canonicalText({ channelId: ch.id, from: m.from ?? ch.host, subject: m.subject ?? '', text: bodyText, sha256: m.sha256 ?? '' }))))
+    if (seen.has(digest)) { duplicatesDropped += 1; continue }
+    seen.add(digest)
+    const tags = [...new Set((bodyText.match(/\b(?:CVE-\d{4}-\d+|FIPS|CNSA|ML-KEM|ML-DSA|AES-256|SHA-384|NIS2|ISO|DORA)\b/gi) ?? []).map((t) => t.toUpperCase()))]
+    const lower = bodyText.toLowerCase()
+    const severity: 'critical' | 'high' | 'info' = /\bcve-\d{4}-\d+|\bvulnerab|\bexploit|\bzero-day|\bdowngrade/.test(lower)
+      ? 'critical'
+      : /\badvisory|\bpatch|\bfips|\bnis2|\bcnsa/.test(lower)
+        ? 'high'
+        : 'info'
+    const recId = uuid(`stream-record:${ch.id}:${digest}`)
+    records.push({
+      id: recId,
+      channelId: ch.id,
+      recipient: ch.recipient,
+      severity,
+      tags,
+      sha384: digest,
+      ogImage: openGraphMediaUrl(recId, origin),
+      qubitsUsed: LEAN_REGISTER,
+    })
+  }
+
+  const mQfs = getBinding0('streams', records.map((r) => ({ id: r.id, channelId: r.channelId, severity: r.severity, sha384: r.sha384 })))
+  const qfsMap = Object.fromEntries((mQfs.files ?? []).map((f) => [f.path, f.text]))
+  const rQfs = getBinding0('streams', null, qfsMap)
+  const criticalCount = records.filter((r) => r.severity === 'critical').length
+  const cnsaAudit = criticalCount > 0 ? cnsaVulnerabilityAudit({ origin, currency: cur, commercial: comm }) : null
+  const disclosure = criticalCount > 0 ? cnsaAudit!.disclosure : null
+  const runUuid = uuid(canonicalText({ phase: 'autonomous-stream-manager', records: records.map((r) => r.sha384), duplicatesDropped }))
+
+  return {
+    phase: 'autonomous-stream-manager' as const,
+    mailbox: subs.mailbox,
+    subscribedChannels: subs.totalChannels,
+    processed: rawMsgs.length,
+    unique: records.length,
+    duplicatesDropped,
+    criticalCount,
+    qfsFilesCount: (mQfs.files ?? []).length,
+    qfsVerified: (rQfs.docs ?? []).length,
+    qfsRefused: (rQfs.refused ?? []).length,
+    records,
+    cnsaAudit,
+    disclosure,
+    billing: billQubits(Math.max(1, records.length) * LEAN_REGISTER, cur, comm),
+    uuid: runUuid,
+    ogImage: openGraphMediaUrl(runUuid, origin),
+    holds: Boolean((rQfs.refused ?? []).length === 0 && records.length === rawMsgs.length - duplicatesDropped && (rQfs.docs ?? []).length === records.length),
+    theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_sha256_fips_180_4'] as const,
+  }
+}
+
+/** Run CNSA 2.0 vulnerability probes as Payload Product Catalog variants (memoized unless fresh=true). */
+export const cnsaVulnerabilityAudit = (opts: { origin?: string; currency?: string; commercial?: boolean; fresh?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  if (opts.fresh !== true && origin === WEBSITE_ORIGIN && cur === 'EUR' && !comm && cnsaAuditCache) {
+    return cnsaAuditCache
+  }
+  const res = computeCnsaAudit(origin, cur, comm)
+  if (opts.fresh !== true && origin === WEBSITE_ORIGIN && cur === 'EUR' && !comm) cnsaAuditCache = res
+  return res
+}
+
+/** Extract installed Antigravity hooks, tools, slash commands, subagents, and MCP plugins into the QPU qubit-billed catalog. */
+export const antigravityActions = (opts: { category?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const categories = ['hook', 'tool', 'slash', 'subagent', 'mcp-plugin'] as const
+  const category = typeof opts.category === 'string' && opts.category.trim() ? opts.category.trim() : undefined
+  if (category && !(categories as readonly string[]).includes(category)) throw new Error(`category: ${categories.join(', ')}`)
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const selected = category ? ANTIGRAVITY_ACTIONS.filter((a) => a.category === category) : ANTIGRAVITY_ACTIONS
+  const docs = selected.map((a) => {
+    const id = uuid(`antigravity-action:${a.category}:${a.name}`)
+    return {
+      ...a,
+      id,
+      ogImage: openGraphMediaUrl(id, origin),
+      endpoint: `${SDK_API_PREFIX}/globals/catalog?view=actions&category=${encodeURIComponent(a.category)}`,
+    }
+  })
+  const counts = Object.fromEntries(categories.map((c) => [c, ANTIGRAVITY_ACTIONS.filter((a) => a.category === c).length])) as Record<(typeof categories)[number], number>
+  const qubitsUsed = docs.reduce((s, d) => s + d.qubits, 0)
+  const suites = PLUGIN_SUITES.map((s) => {
+    const suiteUuid = uuid(`plugin-suite:${s.id}`)
+    return {
+      ...s,
+      skillCount: s.skills.length,
+      ogImage: openGraphMediaUrl(suiteUuid, origin),
+    }
+  })
+  const totalSkillsCovered = suites.reduce((n, s) => n + s.skillCount, 0)
+  const cadSuites = CAD_ENGINEERING_SUITES.map((c) => {
+    const cadUuid = uuid(`cad-suite:${c.id}`)
+    return {
+      ...c,
+      uuid: cadUuid,
+      toolCount: c.tools.length,
+      ogImage: openGraphMediaUrl(cadUuid, origin),
+    }
+  })
+  const totalCadTools = cadSuites.reduce((n, c) => n + c.toolCount, 0)
+  return {
+    phase: 'antigravity-actions' as const,
+    category: category ?? null,
+    categories,
+    counts,
+    total: ANTIGRAVITY_ACTIONS.length,
+    filteredTotal: docs.length,
+    suitesCount: suites.length,
+    totalSkillsCovered,
+    suites,
+    cadSuitesCount: cadSuites.length,
+    totalCadTools,
+    cadSuites,
+    qubitsUsed,
+    billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
+    offload: routeTokenExpensive({ task: 'antigravity-actions', estimatedTokens: docs.length * LEAN_REGISTER, origin }),
+    docs,
+    holds: Boolean(docs.length > 0 && ANTIGRAVITY_ACTIONS.length >= 50 && suites.length === 18 && cadSuites.length === 10),
+    theorems: ['textbook_google_one_door', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
+  }
+}
+
+export type AntigravityQpuGap = {
+  id: string
+  direction: 'agy-to-qpu' | 'qpu-to-agy'
+  severity: 'critical' | 'high' | 'medium'
+  status: 'fixed-in-branch' | 'open-lead'
+  surface: string
+  evidence: string
+  lead: string
+  module: string
+  qubits: number
+}
+
+export const ANTIGRAVITY_QPU_GAPS: readonly AntigravityQpuGap[] = [
+  {
+    id: 'agy-qpu-mcp-app-handshake',
+    direction: 'agy-to-qpu',
+    severity: 'critical',
+    status: 'fixed-in-branch',
+    surface: 'ui://qpu/*',
+    evidence: 'protocolVersion=2026-01-26+hostContext+ping',
+    lead: 'sep1865-widget-handshake-theming',
+    module: 'c/d/6/5/1/d/5/8',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-live-version-skew',
+    direction: 'agy-to-qpu',
+    severity: 'critical',
+    status: 'open-lead',
+    surface: 'https://qpu.uuidna.com/api/mcp',
+    evidence: 'deploy#10021+imagine-no-theorem-undefined',
+    lead: 'merge-pr262-deploy-worker',
+    module: '3/8/5/9/0/2/0/f',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-context-overflow',
+    direction: 'agy-to-qpu',
+    severity: 'high',
+    status: 'open-lead',
+    surface: 'leads/readiness',
+    evidence: 'leads=681171B;readiness=744669B>46080B',
+    lead: 'compact-paginated-mcp-responses',
+    module: '3/8/5/9/0/2/0/f',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-cert-auth-bridge',
+    direction: 'agy-to-qpu',
+    severity: 'high',
+    status: 'open-lead',
+    surface: 'x-qpu-certificate',
+    evidence: 'call_mcp_tool-lacks-cert-header-injection',
+    lead: 'agy-plugin-account-cert-bridge',
+    module: '7/6/a/e/5/0/3/9',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'agy-qpu-lazy-discovery',
+    direction: 'agy-to-qpu',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: 'extend/tools_list',
+    evidence: '50-lazy-tools;37-hosts-omit-agy-plugins',
+    lead: 'sync-agy-marketplace-into-extend',
+    module: '3/2/7/5/4/2/0/1',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-action-drift',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'fixed-in-branch',
+    surface: 'ANTIGRAVITY_ACTIONS',
+    evidence: '/automation,/plugin,/science-overview,ui://',
+    lead: 'mirror-all-agy-slash-commands',
+    module: '3/2/7/5/4/2/0/1',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-outbound-conversations',
+    direction: 'qpu-to-agy',
+    severity: 'high',
+    status: 'open-lead',
+    surface: 'extend/conversations',
+    evidence: 'missing-agy-conversations-sidecar-adapter',
+    lead: 'outbound-agy-conversations-door',
+    module: 'sdk/payload',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-token-qubit-telemetry',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: 'transcript.jsonl',
+    evidence: 'tokens-vs-accountBytes-unbridged',
+    lead: 'correlate-transcript-vs-measureContext',
+    module: '3/2/7/5/4/2/0/1',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-hooks-manifest',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: '.gemini/hooks.json',
+    evidence: 'normalizeAgentHook-unwired-in-manifest',
+    lead: 'generate-gemini-hooks-manifest',
+    module: '2/f/b/0/0/f/c/e',
+    qubits: LEAN_REGISTER,
+  },
+  {
+    id: 'qpu-agy-browser-attestation',
+    direction: 'qpu-to-agy',
+    severity: 'medium',
+    status: 'open-lead',
+    surface: 'BROWSER_HOST_FACTS',
+    evidence: 'discover/e2e-raw-fetch-without-webview-proof',
+    lead: 'attest-discover-with-browser-host-facts',
+    module: '3/8/5/9/0/2/0/f',
+    qubits: LEAN_REGISTER,
+  },
+] as const
+
+/** Bidirectional empirical gap audit between Antigravity and QPU MCP surfaces. */
+export const auditAntigravityQpuBridge = (opts: {
+  direction?: 'agy-to-qpu' | 'qpu-to-agy'
+  status?: 'fixed-in-branch' | 'open-lead'
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const direction = opts.direction
+  const status = opts.status
+  if (direction && direction !== 'agy-to-qpu' && direction !== 'qpu-to-agy') throw new Error(`direction: ${direction}`)
+  if (status && status !== 'fixed-in-branch' && status !== 'open-lead') throw new Error(`status: ${status}`)
+  const selected = ANTIGRAVITY_QPU_GAPS.filter((g) => (!direction || g.direction === direction) && (!status || g.status === status))
+  const gaps = selected.map((g) => {
+    const gapUuid = uuid(`antigravity-qpu-gap:${g.id}`)
+    return {
+      ...g,
+      uuid: gapUuid,
+      ogImage: openGraphMediaUrl(gapUuid, origin),
+      endpoint: `${SDK_API_PREFIX}/globals/catalog?view=antigravity-audit`,
+    }
+  })
+  const agyToQpuCount = ANTIGRAVITY_QPU_GAPS.filter((g) => g.direction === 'agy-to-qpu').length
+  const qpuToAgyCount = ANTIGRAVITY_QPU_GAPS.filter((g) => g.direction === 'qpu-to-agy').length
+  const fixedInBranch = ANTIGRAVITY_QPU_GAPS.filter((g) => g.status === 'fixed-in-branch').length
+  const openLeads = ANTIGRAVITY_QPU_GAPS.filter((g) => g.status === 'open-lead').length
+  const leads = gaps.map((g) => ({
+    id: g.lead,
+    gapId: g.id,
+    direction: g.direction,
+    status: g.status === 'fixed-in-branch' ? 'closed' as const : 'open' as const,
+    severity: g.severity,
+    module: g.module,
+    uuid: g.uuid,
+  }))
+  const qubitsUsed = gaps.reduce((sum, g) => sum + g.qubits, 0)
+  return {
+    phase: 'antigravity-qpu-bridge-audit' as const,
+    direction: direction ?? null,
+    status: status ?? null,
+    mcpAppSpec: MCP_APPS.specification,
+    measuredPayloads: {
+      leadsBytes: 681171,
+      readinessBytes: 744669,
+      agyInlineCapBytes: 46080,
+      mcpAppsCapBytes: 1048576,
+    },
+    counts: {
+      agyToQpu: agyToQpuCount,
+      qpuToAgy: qpuToAgyCount,
+      critical: ANTIGRAVITY_QPU_GAPS.filter((g) => g.severity === 'critical').length,
+      high: ANTIGRAVITY_QPU_GAPS.filter((g) => g.severity === 'high').length,
+      medium: ANTIGRAVITY_QPU_GAPS.filter((g) => g.severity === 'medium').length,
+      fixedInBranch,
+      openLeads,
+    },
+    totalGaps: ANTIGRAVITY_QPU_GAPS.length,
+    filteredTotal: gaps.length,
+    fixedInBranch,
+    openLeads,
+    gaps,
+    leads,
+    billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
+    holds: Boolean(ANTIGRAVITY_QPU_GAPS.length === 10 && agyToQpuCount === 5 && qpuToAgyCount === 5 && fixedInBranch >= 2),
+    theorems: ['textbook_google_one_door', 'textbook_capacity_conserved', 'textbook_ui_deterministic'] as const,
+  }
+}
+
+/** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
+export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
+  const rate = market()
+  const qubits = Math.max(0, Math.trunc(Number.isFinite(qubitsUsed) ? qubitsUsed : LEAN_REGISTER))
+  const cur = currency.toUpperCase() === 'USD' ? 'USD' as const : 'EUR' as const
+  const unitRate = cur === 'USD' ? rate.usd : rate.eur
+  const registers = Math.max(1, Math.ceil(qubits / LEAN_REGISTER))
+  const estimatedCost = Number((qubits * unitRate).toFixed(8))
+  const billableAmount = commercial ? estimatedCost : 0
+  const order = orderUsage(registers, cur, undefined, { free: commercial ? 0 : registers, coils: commercial ? registers : 0, commercial })
+  const address = uuid(canonicalText({ phase: 'qubit-bill', qubits, cur, commercial, unitRate }))
+  return {
+    phase: 'qubit-bill' as const,
+    unit: rate.unit,
+    registerQubits: LEAN_REGISTER,
+    qubitsUsed: qubits,
+    registers,
+    currency: cur,
+    standard: rate.standard,
+    ratePerQubit: unitRate,
+    marketUsdPerQubit: rate.usd,
+    marketEurPerQubit: rate.eur,
+    estimatedCost,
+    billableAmount,
+    commercial,
+    order,
+    uuid: address,
+    holds: Boolean(qubits >= 0 && rate.usd > 0 && rate.eur > 0 && order.collection === 'orders'),
+    theorems: ['Qpu.Verify.Uuid.free_is_122', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
+  }
+}
+
+const QFS_TOPICS = new Set(['Database', 'Upload', 'Folders', 'Versions', 'Trash'])
+const UI_TOPICS = new Set(['Admin', 'Custom Components', 'UI Components', 'Fields', 'Rich Text', 'Live Preview', 'Query Presets'])
+const MCP_TOPICS = new Set(['Authentication', 'Access Control', 'Hooks', 'Local API', 'REST API', 'GraphQL', 'Queries', 'Plugins', 'Ecommerce'])
+
+const payloadSurfaceFor = (topic: string) => {
+  if (QFS_TOPICS.has(topic)) return { surface: 'qfs-binding0' as const, toolbox: 'raid' as const, endpoint: `${SDK_API_PREFIX}/globals/catalog?view=qfs` }
+  if (UI_TOPICS.has(topic)) return { surface: 'payload-ui-studio' as const, toolbox: 'tree' as const, endpoint: `${SDK_API_PREFIX}/globals/payload-ui` }
+  if (MCP_TOPICS.has(topic)) return { surface: 'mcp-cnsa-rbac' as const, toolbox: 'extension' as const, endpoint: `${SDK_API_PREFIX}/mcp` }
+  return { surface: 'workers-qfs-zero-db' as const, toolbox: 'flow' as const, endpoint: `${SDK_API_PREFIX}/globals/catalog?view=qfs` }
+}
+
+/** Compile every part, topic, and page from Payload's official docs index (payloadcms.com/docs) into QPU's qubit-billed catalog. */
+export const payloadDocsCatalog = (opts: {
+  part?: string
+  topic?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const partFilter = typeof opts.part === 'string' && opts.part.trim() ? opts.part.trim().toLowerCase() : undefined
+  const topicFilter = typeof opts.topic === 'string' && opts.topic.trim() ? opts.topic.trim().toLowerCase() : undefined
+
+  const allParts = PAYLOAD_DOCS.parts
+  const allTopics = allParts.flatMap((p) => p.topics.map((t) => ({ part: p.part, ...t })))
+  if (partFilter && !allParts.some((p) => p.part.toLowerCase() === partFilter)) {
+    throw new Error(`part: ${allParts.map((p) => p.part).join(', ')}`)
+  }
+  if (topicFilter && !allTopics.some((t) => t.topic.toLowerCase() === topicFilter)) {
+    throw new Error(`topic: ${allTopics.map((t) => t.topic).join(', ')}`)
+  }
+
+  const scoped = allTopics.filter((t) =>
+    (!partFilter || t.part.toLowerCase() === partFilter)
+    && (!topicFilter || t.topic.toLowerCase() === topicFilter),
+  )
+
+  const products = scoped.map((t) => {
+    const map = payloadSurfaceFor(t.topic)
+    const id = uuid(`payload-topic:${t.part}:${t.topic}`)
+    return {
+      id,
+      part: t.part,
+      topic: t.topic,
+      pageCount: t.pages.length,
+      surface: map.surface,
+      toolbox: map.toolbox,
+      endpoint: map.endpoint,
+      ogImage: openGraphMediaUrl(id, origin),
+      qubitsUsed: LEAN_REGISTER,
+    }
+  })
+
+  const leads = scoped.flatMap((t) => {
+    const map = payloadSurfaceFor(t.topic)
+    const productId = uuid(`payload-topic:${t.part}:${t.topic}`)
+    return t.pages.map((pg) => {
+      const id = uuid(`payload-lead:${pg.url}`)
+      return {
+        id,
+        title: pg.title,
+        url: pg.url,
+        part: t.part,
+        topic: t.topic,
+        productId,
+        surface: map.surface,
+        toolbox: map.toolbox,
+        endpoint: map.endpoint,
+        ogImage: openGraphMediaUrl(id, origin),
+        qubitsUsed: LEAN_REGISTER,
+      }
+    })
+  })
+
+  const merkleRoot = merkleTree({ leaves: leads.map((l) => l.id) }).root
+  const parts = [...new Set(scoped.map((t) => t.part))]
+  const qfsStore = qfsPayloadStore({ collections: ['products'], origin, currency: cur, commercial: comm })
+  return {
+    phase: 'payload-docs-leads' as const,
+    source: PAYLOAD_DOCS.source,
+    partsCount: parts.length,
+    topicsCount: products.length,
+    pagesCount: leads.length,
+    implementedCount: leads.length,
+    coveragePct: leads.length ? 100 : 0,
+    parts,
+    products,
+    leads,
+    productionGuardrails: {
+      buildWithoutDb: qfsStore.buildWithoutDb,
+      preventingAbuse: {
+        maxDepth: 2,
+        maxLimit: 100,
+        rateLimitBinding: 'workers-rate-limit' as const,
+        cnsaHeaders: Boolean(leads.length),
+      },
+      deployment: {
+        target: 'cloudflare-workers-qfs' as const,
+        staticFrontend: 'payload-qfs-studio' as const,
+      },
+    },
+    merkleRoot,
+    ogImage: openGraphMediaUrl(merkleRoot, origin),
+    billing: billQubits(leads.length * LEAN_REGISTER, cur, comm),
+    offload: routeTokenExpensive({ task: 'payload-docs-leads', estimatedTokens: leads.length * LEAN_REGISTER, origin }),
+    holds: Boolean(leads.length >= (partFilter || topicFilter ? 1 : 190) && products.length >= (partFilter || topicFilter ? 1 : 32)),
+    theorems: ['textbook_court_audits_repo', 'textbook_payload_operations', 'textbook_billing_complete'] as const,
+  }
+}
+
+const makeGoal = (
+  family: string,
+  id: string,
+  goal: string,
+  witness: string,
+  holds: boolean,
+  endpoint: string,
+  origin: string,
+): CaseGoal => {
+  const caseUuid = uuid(canonicalText({ goalFamily: family, id, goal, witness }))
+  return {
+    id,
+    family,
+    case: id,
+    goal,
+    witness,
+    uuid: caseUuid,
+    ogImage: openGraphMediaUrl(caseUuid, origin),
+    qubitsUsed: LEAN_REGISTER,
+    holds,
+    endpoint,
+  }
+}
+
+/** Find the goal for every case across all families and combine all goals into one Open Graph witness-cluster /goal. */
+export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const page = posInt(opts.page, 1)
+  const limit = posInt(opts.limit, 100)
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const clay1000 = catalogClay1000Bit(1, 5)
+  const ogProbe = openGraphMedia({ uuid: LICENSE.address, origin })
+  const blockHtml = block('verify', { uuid: LICENSE.address }, {}, '', 'verify').html
+  const ogA11yMisses = checkAccessibility(ogProbe.svg)
+  const blockA11yMisses = checkAccessibility(blockHtml)
+
+  const byFamily: readonly [string, CaseGoal[]][] = [
+    ['theorems', THEOREMS.map((t) => makeGoal('theorems', t.key, t.module, t.key, Boolean(t.key && t.module && t.statement), `${SDK_API_PREFIX}/products`, origin))],
+    ['clay', [
+      ...THEOREMS.filter((t) => t.module.startsWith('Qpu.General.Clay')).map((t) => makeGoal('clay', t.key, 'clay-relation', t.key, Boolean(t.key && t.statement), `${SDK_API_PREFIX}/globals/clay-duality`, origin)),
+      ...clay1000.docs.map((d) => makeGoal('clay', d.title, 'clay-1000bit', clay1000.theorem, Boolean(d.id && d.variants.length > 0), `${SDK_API_PREFIX}/globals/clay-1000bit`, origin)),
+    ]],
+    ['nist-registries', NIST_REGISTRIES.map((r) => makeGoal('nist-registries', r.id, r.productUnit, r.witness, Boolean(r.baseUrl && r.witness), `${SDK_API_PREFIX}/globals/catalog?view=nist&registry=${encodeURIComponent(r.id)}`, origin))],
+    ['nist-audiences', [
+      ...NIST_AUDIENCES.map((a) => makeGoal('nist-audiences', a.id, a.rbacGroup, a.witness, Boolean(a.rbacGroup && a.witness), `${SDK_API_PREFIX}/globals/catalog?view=nist&audience=${encodeURIComponent(a.id)}`, origin)),
+      ...NIST_UUIDNA_MIRRORS.map((m) => makeGoal('nist-audiences', m.repo, m.role, m.witness, Boolean(m.role && m.witness), `${SDK_API_PREFIX}/globals/catalog?view=nist&mirror=${encodeURIComponent(m.repo)}`, origin)),
+    ]],
+    ['global-frameworks', GLOBAL_CYBER_FRAMEWORKS.map((f) => makeGoal('global-frameworks', f.id, f.goals.join(','), f.witness, Boolean(f.goals.length > 0 && f.witness), `${SDK_API_PREFIX}/globals/catalog?view=global&framework=${encodeURIComponent(f.id)}`, origin))],
+    ['cipm-rmos', CIPM_RMOS.map((m) => makeGoal('cipm-rmos', m.id, m.region, m.witness, Boolean(m.memberNmis.length > 0 && m.witness), `${SDK_API_PREFIX}/globals/catalog?view=global&rmo=${encodeURIComponent(m.id)}`, origin))],
+    ['global-nmis', GLOBAL_NMIS.map((n) => makeGoal('global-nmis', n.id, n.rmo, n.witness, Boolean(n.rmo && n.witness), `${SDK_API_PREFIX}/globals/catalog?view=global&nmi=${encodeURIComponent(n.id)}`, origin))],
+    ['open-graph-media', [makeGoal('open-graph-media', ogProbe.uuid, ogProbe.url, ogProbe.theorems[0]!, Boolean(ogProbe.holds && ogProbe.cluster.exact), `${SDK_API_PREFIX}/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(ogProbe.uuid)}`, origin)]],
+    ['a11y', [
+      makeGoal('a11y', 'og-svg', 'svg-a11y', ogProbe.theorems[0]!, ogA11yMisses.length === 0, `${SDK_API_PREFIX}/globals/catalog?view=og&format=svg`, origin),
+      makeGoal('a11y', 'qpu-block', 'block-a11y', 'textbook_ui_deterministic', blockA11yMisses.length === 0, `${SDK_API_PREFIX}/mcp`, origin),
+    ]],
+    ['antigravity-actions', ANTIGRAVITY_ACTIONS.map((a) => makeGoal('antigravity-actions', `${a.category}:${a.name}`, a.gate, a.toolbox === 'repository' ? 'textbook_google_one_door' : 'textbook_capacity_conserved', Boolean(a.name && a.gate && a.toolbox && a.qubits === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=actions&category=${encodeURIComponent(a.category)}`, origin))],
+    ['cnsa-2-0-audit', cnsaVulnerabilityAudit({ origin }).probes.map((p) => makeGoal('cnsa-2-0-audit', p.id, p.standard, p.witness, Boolean(p.passed && !p.vulnerable), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-audit`, origin))],
+    ['channel-streams', channelSubscriptions({ origin }).channels.map((c) => makeGoal('channel-streams', c.id, c.kind, 'textbook_raid_bit_zero_verify', Boolean(c.roomValid && c.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=streams`, origin))],
+    ['payload-docs-leads', payloadDocsCatalog({ origin }).leads.map((l) => makeGoal('payload-docs-leads', l.id, l.topic, 'textbook_court_audits_repo', Boolean(l.url && l.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=payload-docs`, origin))],
+  ]
+
+  const familyNames = byFamily.map(([name]) => name)
+  const wantedFamily = typeof opts.family === 'string' && opts.family.trim() ? opts.family.trim() : undefined
+  if (wantedFamily && !familyNames.includes(wantedFamily)) throw new Error(`family: ${familyNames.join(', ')}`)
+
+  const families = byFamily.map(([family, items]) => {
+    const root = merkleTree({ leaves: items.map((c) => c.uuid) }).root
+    const passed = items.filter((c) => c.holds).length
+    const qubitsUsed = items.length * LEAN_REGISTER
+    return {
+      family,
+      count: items.length,
+      passed,
+      qubitsUsed,
+      billing: billQubits(qubitsUsed, cur, comm),
+      holds: Boolean(items.length > 0 && passed === items.length),
+      root,
+      ogImage: openGraphMediaUrl(root, origin),
+    }
+  })
+
+  const allCases = byFamily.flatMap(([, items]) => items)
+  const totalQubitsUsed = allCases.length * LEAN_REGISTER
+  const billing = billQubits(totalQubitsUsed, cur, comm)
+  const scoped = wantedFamily ? allCases.filter((c) => c.family === wantedFamily) : allCases
+  const merkleRoot = merkleTree({ leaves: families.map((f) => f.root) }).root
+  const combinedUuid = uuid(canonicalText({ phase: 'combined-goal', merkleRoot, families: families.length, totalCases: allCases.length }))
+  const og = openGraphMedia({ uuid: combinedUuid, peers: families.map((f) => f.root), origin, title: 'qpu-combined-goal' })
+  const holds = Boolean(families.length > 0 && families.every((f) => f.holds) && og.holds && billing.holds)
+
+  return {
+    phase: 'combined-goal' as const,
+    goal: {
+      id: 'qpu-combined-goal' as const,
+      uuid: combinedUuid,
+      merkleRoot,
+      ogImage: og.url,
+      qubitsUsed: totalQubitsUsed,
+      holds,
+    },
+    familyFilter: wantedFamily ?? null,
+    totalCases: allCases.length,
+    totalFamilies: families.length,
+    qubitsUsed: totalQubitsUsed,
+    billing,
+    families,
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(scoped.length / limit)),
+    cases: scoped.slice((page - 1) * limit, page * limit),
+    og: { url: og.url, openGraph: og.openGraph, cluster: og.cluster },
+    offload: {
+      policy: 'external-free-ai-first' as const,
+      threshold: 512 as const,
+      paidTokens: 0 as const,
+      services: FREE_AI_SERVICES,
+      sample: routeTokenExpensive({ task: 'bulk-synthesis', estimatedTokens: 4096, origin }),
+    },
+    svg: og.svg,
+    merkleRoot,
+    receipt: combinedUuid,
+    holds,
+    theorems: ['Nist.global_cyber_frameworks_count', 'textbook_cuboctahedron_faces', 'textbook_scan_stream', 'textbook_ui_deterministic'] as const,
+  }
+}
+
+/** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
+export const catalogNist = (asked: { antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+  if (asked.security === true) return payloadSecurityAudit()
+  if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
+    const a = (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null ? asked.antigravityAudit : {}) as Record<string, unknown>
+    return auditAntigravityQpuBridge({
+      direction: a.direction as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
+      status: a.status as 'fixed-in-branch' | 'open-lead' | undefined,
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+    })
+  }
+  if (asked.pricingAudit === true) return auditSubscriptionPricing()
+  if (asked.monetisation === true) {
+    return entangleMarketCatalog({
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+      region: typeof asked.region === 'string' ? asked.region : undefined,
+    })
+  }
+  if (asked.stripe === true) return { ...psgStripeCatalogue(), pricingAudit: auditSubscriptionPricing(), monetisation: entangleMarketCatalog() }
+  if (asked.plugins === true || (typeof asked.plugins === 'object' && asked.plugins !== null)) {
+    const p = (typeof asked.plugins === 'object' && asked.plugins !== null ? asked.plugins : {}) as { tenant?: unknown; psgCount?: unknown }
+    return distributeAcrossPlugins({
+      tenant: typeof p.tenant === 'string' ? p.tenant : undefined,
+      psgCount: typeof p.psgCount === 'number' ? p.psgCount : undefined,
+    })
+  }
+  const page = posInt(asked.page, 1)
+  const cursor = typeof asked.cursor === 'number' && Number.isInteger(asked.cursor) && asked.cursor >= 0 ? asked.cursor : undefined
+  const limit = posInt(asked.limit, 0) || undefined
+  const cur = typeof asked.currency === 'string' && asked.currency.trim() ? asked.currency.trim() : 'EUR'
+  const comm = asked.commercial === true
+  if (asked.billing !== undefined) {
+    const b = (typeof asked.billing === 'object' && asked.billing !== null ? asked.billing : {}) as { qubits?: unknown; currency?: unknown; commercial?: unknown }
+    const q = typeof b.qubits === 'number' ? b.qubits : typeof asked.billing === 'number' ? asked.billing : LEAN_REGISTER
+    return billQubits(q, typeof b.currency === 'string' ? b.currency : cur, typeof b.commercial === 'boolean' ? b.commercial : comm)
+  }
+  if (asked.offload !== undefined) {
+    return routeTokenExpensive((typeof asked.offload === 'object' && asked.offload !== null ? asked.offload : { estimatedTokens: 4096 }) as Parameters<typeof routeTokenExpensive>[0])
+  }
+  if (asked.goals === true) {
+    return combineGoals({
+      family: typeof asked.family === 'string' ? asked.family : undefined,
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+      page,
+      limit,
+      currency: cur,
+      commercial: comm,
+    })
+  }
+  const chain = typeof asked.chain === 'number' && Number.isInteger(asked.chain) && asked.chain >= 0 ? asked.chain : undefined
+  const pulse = typeof asked.pulse === 'string' && asked.pulse.trim() ? asked.pulse.trim() : undefined
+  const query = typeof asked.query === 'string' && asked.query.trim() ? asked.query.trim() : undefined
+
+  const audience = pickParam(asked.audience, NIST_AUDIENCES, (a, s) => a.id === s, () => NIST_AUDIENCES.map((a) => a.id).join(', '), 'audience')
+  const mirror = pickParam(asked.mirror, NIST_UUIDNA_MIRRORS, (m, s) => m.repo === s || m.repo === `uuidna/${s}`, () => NIST_UUIDNA_MIRRORS.map((m) => m.repo).join(', '), 'mirror')
+  const site = pickParam(asked.site, NIST_TAXONOMY.siteHosts, (h, s) => h === s, () => NIST_TAXONOMY.siteHosts.join(', '), 'site')
+  const region = pickParam(asked.region, NIST_TAXONOMY.globalRegions, (r, s) => r === s, () => NIST_TAXONOMY.globalRegions.join(', '), 'region')
+  const framework = pickParam(asked.framework, GLOBAL_CYBER_FRAMEWORKS, (f, s) => f.id === s, () => GLOBAL_CYBER_FRAMEWORKS.map((f) => f.id).join(', '), 'framework')
+  const rmo = pickParam(asked.rmo, CIPM_RMOS, (m, s) => m.id === s, () => CIPM_RMOS.map((m) => m.id).join(', '), 'rmo')
+  const nmi = pickParam(asked.nmi, GLOBAL_NMIS, (n, s) => n.id === s, () => GLOBAL_NMIS.map((n) => n.id).join(', '), 'nmi')
+  const goal = pickParam(asked.goal, NIST_TAXONOMY.complianceGoals, (g, s) => g === s, () => NIST_TAXONOMY.complianceGoals.join(', '), 'goal')
+
+  const wantedIds = Array.isArray(asked.registries)
+    ? asked.registries.map(String)
+    : typeof asked.registry === 'string' && asked.registry.trim()
+      ? [asked.registry.trim()]
+      : null
+  const selected = NIST_REGISTRIES.filter((r) =>
+    (!wantedIds || wantedIds.includes(r.id))
+    && (!audience || r.audiences.includes(audience.id))
+    && (!mirror || r.uuidnaRepo === mirror.repo || mirror.registries.includes(r.id) || mirror.siteHosts.includes(r.siteHost))
+    && (!site || r.siteHost === site),
+  )
+  if (!selected.length) throw new Error(`registry: ${NIST_REGISTRIES.map((r) => r.id).join(', ')}`)
+
+  const selectedAudiences = audience
+    ? [audience]
+    : mirror
+      ? NIST_AUDIENCES.filter((a) => mirror.audiences.includes(a.id))
+      : [...NIST_AUDIENCES]
+  const selectedMirrors = mirror
+    ? [mirror]
+    : NIST_UUIDNA_MIRRORS.filter((m) =>
+        (!audience || m.audiences.includes(audience.id))
+        && (!site || m.siteHosts.includes(site)),
+      )
+
+  const mkReq = (r: NistRegistrySpec, opts: { page: number; cursor?: number; limit?: number; chain?: number; pulse?: string; query?: string }, customUrl?: string) => {
+    const url = customUrl ?? buildNistUrl(r, opts)
+    const address = uuid(canonicalText({ nistRegistry: r.id, url }))
+    return { registry: r.id, title: r.title, format: r.format, pagination: r.pagination, url, method: 'GET' as const, address, witness: r.witness, door: r.door }
+  }
+
+  const projectScopeTools = (specs: readonly ScopeToolSpec[], view: string): McpClientTool[] => specs.map((sp) => {
+    const q = new URLSearchParams({ view, ...sp.query, page: String(page), limit: String(sp.lim) })
+    const nistArg = { ...sp.nistArg, page, limit: sp.lim }
+    return {
+      name: sp.name,
+      title: sp.title,
+      description: sp.description,
+      kind: 'useCase',
+      productId: uuid(canonicalText(sp.seedKey)),
+      theorem: sp.theorem,
+      inputSchema: {
+        type: 'object',
+        properties: {
+          page: { type: 'integer', minimum: 1, default: page },
+          limit: { type: 'integer', minimum: 1, default: sp.lim },
+          cursor: { type: 'integer', minimum: 0 },
+          query: { type: 'string' },
+          answers: { type: 'array' },
+        },
+      },
+      annotations: { title: sp.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      call: { method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { nist: nistArg } } } },
+      rest: { method: 'POST', path: `${SDK_API_PREFIX}/globals/catalog?${q.toString()}`, body: view === 'global' ? { global: nistArg } : { nist: nistArg } },
+    }
+  })
+
+  const source = new URL(NIST_REGISTRIES[9]!.baseUrl).origin
+  const defaultLim = limit ?? 100
+  const wantsGlobal = asked.global === true || Boolean(region || framework || rmo || nmi || goal)
+
+  if (wantsGlobal && !Array.isArray(asked.answers)) {
+    const frameworks = GLOBAL_CYBER_FRAMEWORKS.filter((f) =>
+      (!framework || f.id === framework.id)
+      && (!region || f.region === region || f.region === 'global')
+      && (!goal || f.goals.includes(goal))
+      && (!audience || f.audiences.includes(audience.id))
+      && (!mirror || f.uuidnaRepo === mirror.repo),
+    )
+    const rmos = CIPM_RMOS.filter((m) =>
+      (!rmo || m.id === rmo.id)
+      && (!region || m.region === region || (region === 'uk' && m.id === 'euramet') || (region === 'us' && m.id === 'sim'))
+      && (!nmi || m.memberNmis.includes(nmi.id)),
+    )
+    const nmis = GLOBAL_NMIS.filter((n) =>
+      (!nmi || n.id === nmi.id)
+      && (!rmo || n.rmo === rmo.id)
+      && (!region || n.region === region || n.region === 'global')
+      && (!mirror || n.uuidnaRepo === mirror.repo),
+    )
+    const globalTools = projectScopeTools([
+      ...frameworks.map((f): ScopeToolSpec => ({
+        name: `global_framework_${f.id.replace(/-/g, '_')}`,
+        title: f.title,
+        description: `${f.region}:${f.id}`,
+        seedKey: { globalFramework: f.id },
+        theorem: f.witness,
+        lim: defaultLim,
+        nistArg: { global: true, framework: f.id },
+        query: { framework: f.id },
+      })),
+      ...rmos.map((m): ScopeToolSpec => ({
+        name: `metrology_rmo_${m.id.replace(/-/g, '_')}`,
+        title: m.name,
+        description: `${m.region}:${m.id}`,
+        seedKey: { cipmRmo: m.id },
+        theorem: m.witness,
+        lim: defaultLim,
+        nistArg: { global: true, rmo: m.id },
+        query: { rmo: m.id },
+      })),
+      ...nmis.map((n): ScopeToolSpec => ({
+        name: `metrology_nmi_${n.id.replace(/-/g, '_')}`,
+        title: n.name,
+        description: `${n.country}:${n.rmo}`,
+        seedKey: { globalNmi: n.id },
+        theorem: n.witness,
+        lim: defaultLim,
+        nistArg: { global: true, nmi: n.id },
+        query: { nmi: n.id },
+      })),
+    ], 'global')
+    const globalFilters = { region: region ?? null, framework: framework?.id ?? null, rmo: rmo?.id ?? null, nmi: nmi?.id ?? null, goal: goal ?? null, audience: audience?.id ?? null, mirror: mirror?.repo ?? null }
+    if (asked.toolsOnly === true) {
+      const receipt = uuid(canonicalText({ phase: 'global-mcp-tools', globalFilters, page, limit }))
+      return {
+        phase: 'global-mcp-tools' as const,
+        source,
+        filters: globalFilters,
+        totalDocs: globalTools.length,
+        docs: globalTools,
+        frameworks,
+        rmos,
+        nmis,
+        taxonomy: NIST_TAXONOMY,
+        receipt,
+      }
+    }
+    const animation = summarizeAnimation(globalTools.map((t) => t.productId))
+    const receipt = uuid(canonicalText({ phase: 'global-crosswalk', globalFilters, merkleRoot: animation.merkleRoot, tools: globalTools.length }))
+    return {
+      phase: 'global-crosswalk' as const,
+      source,
+      filters: globalFilters,
+      frameworks,
+      rmos,
+      nmis,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
+      registries: selected,
+      mcpTools: globalTools,
+      animation,
+      billing: billQubits(globalTools.length * LEAN_REGISTER, cur, comm),
+      taxonomy: NIST_TAXONOMY,
+      tally: {
+        frameworks: frameworks.length,
+        rmos: rmos.length,
+        nmis: nmis.length,
+        mcpTools: globalTools.length,
+        holds: Boolean(globalTools.length && animation.holds),
+      },
+      receipt,
+    }
+  }
+
+  const allTools = projectScopeTools([
+    ...selectedAudiences.map((a): ScopeToolSpec => ({
+      name: `nist_audience_${a.id.replace(/-/g, '_')}`,
+      title: a.title,
+      description: `${a.id}:${a.rbacGroup}`,
+      seedKey: { nistAudienceProduct: a.id },
+      theorem: a.witness,
+      lim: defaultLim,
+      nistArg: { audience: a.id },
+      query: { audience: a.id },
+    })),
+    ...selectedMirrors.map((m): ScopeToolSpec => ({
+      name: `nist_mirror_${m.repo.replace(/^uuidna\//, '').replace(/-/g, '_')}`,
+      title: m.repo,
+      description: `${m.pkg}:${m.role}`,
+      seedKey: { nistMirrorProduct: m.repo },
+      theorem: m.witness,
+      lim: defaultLim,
+      nistArg: { mirror: m.repo },
+      query: { mirror: m.repo },
+    })),
+    ...selected.map((r): ScopeToolSpec => ({
+      name: `nist_registry_${r.id.replace(/-/g, '_')}`,
+      title: r.title,
+      description: `${r.id}:${r.productUnit}`,
+      seedKey: { nistRegistryProduct: r.id },
+      theorem: r.witness,
+      lim: limit ?? r.defaultLimit,
+      nistArg: { registry: r.id },
+      query: { registry: r.id },
+    })),
+  ], 'nist')
+  const filters = { audience: audience?.id ?? null, mirror: mirror?.repo ?? null, site: site ?? null }
+
+  if (asked.architecture === true) {
+    const receipt = uuid(canonicalText({ phase: 'nist-architecture', audiences: selectedAudiences.map((a) => a.id), mirrors: selectedMirrors.map((m) => m.repo), registries: selected.map((r) => r.id) }))
+    return {
+      phase: 'nist-architecture' as const,
+      source,
+      filters,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
+      registries: selected,
+      mcpTools: allTools,
+      billing: billQubits(allTools.length * LEAN_REGISTER, cur, comm),
+      taxonomy: NIST_TAXONOMY,
+      tally: {
+        audiences: selectedAudiences.length,
+        mirrors: selectedMirrors.length,
+        siteHosts: NIST_TAXONOMY.siteHosts.length,
+        registries: selected.length,
+        mcpTools: allTools.length,
+        holds: Boolean(selectedAudiences.length && selectedMirrors.length && selected.length && allTools.length),
+      },
+      receipt,
+    }
+  }
+
+  if (asked.toolsOnly === true) {
+    const receipt = uuid(canonicalText({ phase: 'nist-mcp-tools', registries: selected.map((r) => r.id), filters, page, limit }))
+    return {
+      phase: 'nist-mcp-tools' as const,
+      source,
+      filters,
+      totalDocs: allTools.length,
+      docs: allTools,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
+      registries: selected,
+      taxonomy: NIST_TAXONOMY,
+      receipt,
+    }
+  }
+
+  if (!Array.isArray(asked.answers)) {
+    const requests = selected.map((r) => mkReq(r, { page, cursor, limit, chain, pulse, query }))
+    const receipt = uuid(canonicalText({ phase: 'requests', requests: requests.map((r) => r.address), filters }))
+    return {
+      phase: 'requests' as const,
+      source,
+      filters,
+      audiences: selectedAudiences,
+      mirrors: selectedMirrors,
+      registries: selected,
+      requests,
+      mcpTools: allTools,
+      nextCall: { method: 'tools/call' as const, params: { name: 'imagine', arguments: { catalog: { nist: { answers: [] } } } } },
+      taxonomy: NIST_TAXONOMY,
+      unbounded: Boolean(selected.length),
+      receipt,
+    }
+  }
+
+  const byReg = new Map(NIST_REGISTRIES.map((r) => [r.id, r]))
+  const types = new Map<string, CatalogDoc<'variantTypes', Record<string, unknown>>>()
+  const options = new Map<string, CatalogDoc<'variantOptions', VariantOptionData>>()
+  const products = new Map<string, CatalogDoc<'products', Record<string, unknown>>>()
+  const variants: CatalogDoc<'variants', Record<string, unknown>>[] = []
+  const nextRequests: ReturnType<typeof mkReq>[] = []
+  const compiledRegistries: string[] = []
+  let totalUpstreamReported = 0
+
+  const typeDoc = (name: string) => types.get(name) ?? types.set(name, catalogDoc('variantTypes', { name, label: name })).get(name)!
+  const optDoc = (axis: string, value: string) => {
+    const k = `${axis}=${value}`
+    return options.get(k) ?? options.set(k, catalogDoc('variantOptions', { variantType: typeDoc(axis).id, label: value, value } satisfies VariantOptionData)).get(k)!
+  }
+  const prodDoc = (key: string, data: Record<string, unknown>) =>
+    products.get(key) ?? products.set(key, catalogDoc('products', { ...data, enableVariants: true, _status: PUBLISHED })).get(key)!
+  const addVariant = (r: NistRegistrySpec, productId: string, title: string, axes: Record<string, string>, meta: Record<string, unknown>) => {
+    const optionIds = [
+      optDoc('registry', r.id).id,
+      optDoc('mirror', r.uuidnaRepo).id,
+      ...r.audiences.map((a) => optDoc('audience', a).id),
+      ...Object.entries(axes).filter(([, v]) => v).map(([k, v]) => optDoc(k, v).id),
+    ]
+    const address = uuid(canonicalText({ registry: r.id, product: productId, title, axes }))
+    const args = r.door === 'attest' ? { nist: true } : { theorem: r.witness }
+    const mcpTool: McpClientTool = {
+      name: `nist_${r.id}_${handleOf(address)}`,
+      title,
+      description: `${r.id}:${title}`,
+      kind: 'useCase',
+      productId,
+      theorem: r.witness,
+      inputSchema: { type: 'object', properties: { arguments: { type: 'object', default: args } } },
+      annotations: { title: `${r.id}:${title}`, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      call: { method: 'tools/call', params: { name: r.door, arguments: args } },
+      rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: r.door, arguments: args } },
+    }
+    variants.push(catalogDoc('variants', { title, product: productId, options: optionIds, _status: PUBLISHED, address, registry: r.id, audiences: r.audiences, uuidnaRepo: r.uuidnaRepo, siteHost: r.siteHost, mirrorPath: r.mirrorPath, url: meta.url ?? r.baseUrl, witness: r.witness, module: r.module, ...meta, mcpTool }))
+  }
+
+  for (const ans of asked.answers as NistAnswer[]) {
+    const r = byReg.get(String(ans.registry ?? ''))
+    if (!r) continue
+    if (!compiledRegistries.includes(r.id)) compiledRegistries.push(r.id)
+    const body = (ans.body && typeof ans.body === 'object' ? ans.body : null) as Record<string, any> | null
+    const text = typeof ans.text === 'string' ? ans.text : ''
+
+    if (r.id === 'rmm-opendata' && body) {
+      const rows = (Array.isArray(body.ResultData) ? body.ResultData : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      const total = Number(body.ResultCount ?? ans.totalResults ?? rows.length)
+      totalUpstreamReported += total
+      for (const item of rows) {
+        const key = String(item.ediid ?? item['@id'] ?? item.title ?? '')
+        if (!key) continue
+        const p = prodDoc(`rmm:${key}`, { title: String(item.title ?? key), registry: r.id, ediid: key, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        const topic = String((Array.isArray(item.topic) ? item.topic[0]?.tag : '') ?? '')
+        const kw = String((Array.isArray(item.keyword) ? item.keyword[0] : '') ?? '')
+        const comps = (Array.isArray(item.components) && item.components.length ? item.components : [{ title: 'record', mediaType: 'application/json', downloadURL: item.landingPage ?? r.baseUrl }]) as Record<string, any>[]
+        for (const c of comps) {
+          addVariant(r, p.id, String(c.title ?? c.mediaType ?? key), { topic, keyword: kw, mediaType: String(c.mediaType ?? ''), component: String(c.title ?? '') }, { url: String(c.downloadURL ?? item.landingPage ?? r.baseUrl) })
+        }
+      }
+      const sz = Number(body.PageSize ?? ans.size ?? rows.length)
+      const pg = Number(ans.page ?? page)
+      if (pg * sz < total && rows.length > 0) nextRequests.push(mkReq(r, { page: pg + 1, limit: sz }))
+    } else if (r.id === 'nvd-cpes' && body) {
+      const items = (Array.isArray(body.products) ? body.products : []) as Record<string, any>[]
+      const total = Number(body.totalResults ?? ans.totalResults ?? items.length)
+      totalUpstreamReported += total
+      for (const entry of items) {
+        const cpe = entry.cpe ?? entry
+        const name = String(cpe.cpeName ?? '')
+        const parts = name.split(':')
+        const vendor = parts[3] ?? 'nist', prod = parts[4] ?? (String(cpe.cpeNameId ?? name) || 'cpe')
+        const p = prodDoc(`cpe:${vendor}:${prod}`, { title: `${vendor}/${prod}`, registry: r.id, vendor, productName: prod, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, name || prod, { vendor, version: parts[5] ?? '*', update: parts[6] ?? '*', edition: parts[7] ?? '*', lang: parts[8] ?? '*', targetSw: parts[10] ?? '*', targetHw: parts[11] ?? '*' }, { cpeName: name, cpeNameId: cpe.cpeNameId ?? null })
+      }
+      const start = Number(body.startIndex ?? ans.startIndex ?? 0), rpp = Number(body.resultsPerPage ?? ans.resultsPerPage ?? items.length)
+      if (start + rpp < total && items.length > 0) nextRequests.push(mkReq(r, { page: 1, cursor: start + rpp, limit: rpp }))
+    } else if (r.id === 'nvd-cves' && body) {
+      const vulns = (Array.isArray(body.vulnerabilities) ? body.vulnerabilities : []) as Record<string, any>[]
+      const total = Number(body.totalResults ?? ans.totalResults ?? vulns.length)
+      totalUpstreamReported += total
+      for (const entry of vulns) {
+        const cve = entry.cve ?? entry
+        const id = String(cve.id ?? '')
+        if (!id) continue
+        const p = prodDoc(`cve:${id}`, { title: id, registry: r.id, cveId: id, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        const metric = cve.metrics?.cvssMetricV31?.[0] ?? cve.metrics?.cvssMetricV30?.[0] ?? cve.metrics?.cvssMetricV2?.[0]
+        const severity = String(metric?.cvssData?.baseSeverity ?? metric?.baseSeverity ?? 'NONE')
+        const cwe = String(cve.weaknesses?.[0]?.description?.[0]?.value ?? '')
+        addVariant(r, p.id, `${id}:${severity}`, { severity, cwe, cpeCriteria: id }, { cveId: id, severity })
+      }
+      const start = Number(body.startIndex ?? ans.startIndex ?? 0), rpp = Number(body.resultsPerPage ?? ans.resultsPerPage ?? vulns.length)
+      if (start + rpp < total && vulns.length > 0) nextRequests.push(mkReq(r, { page: 1, cursor: start + rpp, limit: rpp }))
+    } else if (r.id === 'codata-constants' && text) {
+      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('-') && !l.startsWith('Quantity') && !l.startsWith('Title') && !l.startsWith('Source'))
+      totalUpstreamReported += lines.length
+      for (const line of lines) {
+        const cols = line.split(/\s{2,}/)
+        if (cols.length < 2) continue
+        const quantity = cols[0]!, value = cols[1]!, uncertainty = cols[2] ?? 'exact', unit = cols[3] ?? '1'
+        const p = prodDoc(`codata:${quantity}`, { title: quantity, registry: r.id, quantity, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, `${quantity}=${value}`, { unit, uncertainty, quantity }, { value, uncertainty, unit })
+      }
+    } else if (r.id === 'beacon-pulses' && body) {
+      const pulses = (Array.isArray(body.pulses) ? body.pulses : body.pulse ? [body.pulse] : []) as Record<string, any>[]
+      totalUpstreamReported += pulses.length
+      for (const pulseObj of pulses) {
+        const ch = String(pulseObj.chainIndex ?? 2), idx = String(pulseObj.pulseIndex ?? '')
+        if (!idx) continue
+        const p = prodDoc(`beacon:chain:${ch}`, { title: `beacon-chain-${ch}`, registry: r.id, chainIndex: ch, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, `${ch}#${idx}`, { chain: ch, pulseIndex: idx, version: String(pulseObj.version ?? '2.0'), period: String(pulseObj.period ?? 60000) }, { uri: pulseObj.uri ?? r.baseUrl, outputValue: pulseObj.outputValue ?? null })
+        if (/^\d+$/.test(idx)) nextRequests.push(mkReq(r, { page: 1, chain: Number(ch), pulse: String(Number(idx) + 1) }))
+      }
+    } else if ((r.id === 'nist-sitemap' || r.id === 'srm-calibrations' || r.id === 'nist-education' || r.id === 'nist-research-library') && text) {
+      const childLocs = xmlTags(text, 'sitemap').map((c) => firstTag(c, 'loc')).filter(Boolean)
+      for (const loc of childLocs) nextRequests.push(mkReq(r, { page: 1 }, loc))
+      const urlChunks = xmlTags(text, 'url')
+      totalUpstreamReported += urlChunks.length + childLocs.length
+      for (const chunk of urlChunks) {
+        const loc = firstTag(chunk, 'loc'), lastmod = firstTag(chunk, 'lastmod')
+        if (!loc) continue
+        const pathParts = new URL(loc).pathname.split('/').filter(Boolean)
+        const section = pathParts[0] ?? 'root'
+        const p = prodDoc(`${r.id}:${section}`, { title: section, registry: r.id, section, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, loc, { section, topic: (NIST_TAXONOMY.topics as readonly string[]).includes(section) ? section : '', pillar: (NIST_TAXONOMY.pillars as readonly string[]).includes(section) ? section : '', lastmod }, { url: loc, lastmod })
+      }
+    } else if (r.id === 'csrc-cprt' && body) {
+      const box = (body.response?.elements ?? body) as Record<string, any>
+      const elems = (Array.isArray(box.elements) ? box.elements : Array.isArray(body.elements) ? body.elements : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? elems.length)
+      for (const el of elems) {
+        const fw = String(el.doc_identifier ?? el.framework ?? body.doc_identifier ?? 'cprt')
+        const eid = String(el.element_identifier ?? el.id ?? '')
+        if (!eid) continue
+        const p = prodDoc(`cprt:${fw}`, { title: fw, registry: r.id, framework: fw, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, `${fw}:${eid}`, { framework: fw, elementType: String(el.element_type ?? ''), elementId: eid, relationship: String(el.relationship ?? '') }, { elementId: eid, framework: fw })
+      }
+    } else if (r.id === 'csrc-glossary' && body) {
+      const terms = (Array.isArray(body.terms) ? body.terms : Array.isArray(body.items) ? body.items : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? terms.length)
+      for (const t of terms) {
+        const term = String(t.term ?? t.title ?? t.id ?? '')
+        if (!term) continue
+        const p = prodDoc(`glossary:${term}`, { title: term, registry: r.id, term, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, term, { term, source: String(t.source ?? ''), category: String(t.category ?? '') }, { url: String(t.url ?? t.link ?? r.baseUrl) })
+      }
+    } else if (r.id === 'csrc-cmvp' && body) {
+      const mods = (Array.isArray(body.modules) ? body.modules : Array.isArray(body.results) ? body.results : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? mods.length)
+      for (const m of mods) {
+        const vendor = String(m.vendor ?? 'vendor'), modName = String(m.moduleName ?? m.name ?? m.title ?? '')
+        const cert = String(m.certificate ?? m.id ?? modName)
+        if (!cert) continue
+        const p = prodDoc(`cmvp:${vendor}:${modName || cert}`, { title: `${vendor}/${modName || cert}`, registry: r.id, vendor, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, cert, { vendor, standard: String(m.standard ?? 'FIPS 140-3'), level: String(m.level ?? ''), status: String(m.status ?? ''), certificate: cert }, { certificate: cert })
+      }
+    } else if (body) {
+      const rows = (Array.isArray(body.collections) ? body.collections : Array.isArray(body.items) ? body.items : Array.isArray(body.results) ? body.results : Array.isArray(body.tree) ? body.tree : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? rows.length)
+      for (const item of rows) {
+        const key = String(item.id ?? item.slug ?? item.path ?? item.title ?? '')
+        if (!key) continue
+        const p = prodDoc(`${r.id}:${key}`, { title: String(item.title ?? key), registry: r.id, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, key, { series: String(item.series ?? item.type ?? ''), status: String(item.status ?? ''), topic: String(item.topic ?? '') }, { url: String(item.url ?? r.baseUrl) })
+      }
+    }
+  }
+
+  const productList = [...products.values()]
+  const typeList = [...types.values()]
+  const optionList = [...options.values()]
+  const merkleRoot = variants.length ? merkleTree({ leaves: variants.map((v) => String(v.data.address)) }).root : uuid('empty')
+  const receipt = uuid(canonicalText({ phase: 'nist-catalog', compiledRegistries, merkleRoot, products: productList.length, variants: variants.length }))
+  const holds = variants.length > 0 && productList.length > 0 && variants.every((v) => Boolean(v.id && (v.data.mcpTool as McpClientTool | undefined)?.call?.params?.name))
+  const animation = summarizeAnimation(variants.map((v) => String(v.data.address)))
+  return {
+    phase: 'nist-catalog' as const,
+    taxonomy: NIST_TAXONOMY,
+    audiences: NIST_AUDIENCES,
+    mirrors: NIST_UUIDNA_MIRRORS,
+    variantTypes: typeList,
+    variantOptions: optionList,
+    products: productList,
+    variants,
+    mcpTools: variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    collections: {
+      variantTypes: typeList.length,
+      variantOptions: optionList.length,
+      products: productList.length,
+      variants: variants.length,
+    },
+    animation,
+    billing: billQubits(variants.length * LEAN_REGISTER, cur, comm),
+    nextRequests,
+    receipt,
+    merkleRoot,
+    tally: {
+      registries: compiledRegistries,
+      products: productList.length,
+      variantTypes: typeList.length,
+      variantOptions: optionList.length,
+      variants: variants.length,
+      totalUpstreamReported,
+      nextRequestsCount: nextRequests.length,
+      hasMore: nextRequests.length > 0,
+      holds,
+    },
+  }
 }

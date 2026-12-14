@@ -347,14 +347,14 @@ export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.ke
   const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
   if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
   const message = receiptMessage(r)
-  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(new TextEncoder().encode(message), k.secretKey, { deterministic: true })) }
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(utf8(message), k.secretKey, { deterministic: true })) }
 }
 /** Whether a receipt's signature is the signer's over this receipt's identifier and digest, verified by the ML-DSA set the receipt names, so
  *  receipts signed before and after a rotation of the signer each verify under their own key. */
 export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
   const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
   if (!isObj(s) || typeof s.algorithm !== 'string' || !Object.hasOwn(ML_DSA, s.algorithm) || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
-  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer))
+  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), utf8(s.message), fromHex(signer))
 }
 /** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
  *  (Iso.gum_rectangular), to four significant digits. */
