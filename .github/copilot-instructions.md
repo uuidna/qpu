@@ -5,6 +5,7 @@ Follow these rules across every GitHub Copilot coding-agent task and PR review i
 1. **Always Improve Self First & Learn Both Ways**:
    - Audit, patch, and verify `uuidna/qpu` itself first (`pnpm run typecheck`, `node --test`, zero open `pnpm audit` / GitHub Security alerts, zero QEC/shadcn/CNSA self-gaps) before opening or dispatching any upstream PR or external contribution.
    - Gate external notifications and upstream contributions on `selfFirst.externalAllowed === true` and `selfFirst.externalContributionAllowed === true`.
+   - Enforce the 4-stage CNSA 2.0 order **scan -> follow -> self-patch -> patch-upstream** (`planCnsaContributionCycle`) across `uuidna/qpu`, `github`, `quantumlib`, and `leanprover` (`catalogUpstreamEcosystem`, 18 flagship repositories), and prove institutional grant eligibility (`catalogInstitutionalGrants`) via verified PQC security and efficiency gains.
    - Harvest concrete lessons from every target repo and PR review (`BIDIRECTIONAL_CONTRIBUTION_LESSONS`) back into `uuidna/qpu` first, then contribute QPU's proven theorems and improvements upstream so both repositories improve continuously.
 2. **CNSA 2.0 across `gh` and `node` (`catalogCnsaGhNode`)**:
    - Prefer `TLSv1.3` with `TLS_AES_256_GCM_SHA384`, `ML-KEM-1024`, `ML-DSA-87`, `SLH-DSA`, `SHA-384`/`SHA-512`, and `AES-256-GCM` with explicit AAD.

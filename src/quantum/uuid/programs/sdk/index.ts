@@ -69,7 +69,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -1100,6 +1100,19 @@ export const sdkFindGlobal = (
     if (view === 'github-rest-guides') {
       return catalogGitHubRestGuides(billingOpts(params, origin))
     }
+    if (view === 'ecosystem') {
+      const org = params?.get('org')
+      return catalogUpstreamEcosystem({
+        org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'grants') {
+      return catalogInstitutionalGrants({
+        region: params?.get('region') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1240,6 +1253,19 @@ export const sdkFindGlobal = (
     }
     if (view === 'github-rest-guides') {
       return catalogGitHubRestGuides(billingOpts(params, origin))
+    }
+    if (view === 'ecosystem') {
+      const org = params?.get('org')
+      return catalogUpstreamEcosystem({
+        org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'grants') {
+      return catalogInstitutionalGrants({
+        region: params?.get('region') ?? undefined,
+        ...billingOpts(params, origin),
+      })
     }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()

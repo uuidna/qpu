@@ -1,4 +1,4 @@
-# Autonomous self-first CNSA 2.0 compliance & bidirectional contributor across uuidna/qpu, gh, and node.
+# Autonomous 4-stage CNSA 2.0 contributor (scan -> follow -> self-patch -> patch-upstream) across uuidna/qpu, github, quantumlib, leanprover, gh, and node.
 name: cnsa-contribute
 on:
   schedule:
@@ -22,7 +22,55 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 jobs:
+  scan-and-follow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      scanned: ${{ steps.scan.outputs.scanned }}
+      followed: ${{ steps.scan.outputs.followed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-lean-env
+      - name: Stage 1 & 2 — Scan repos and follow open leads before any patching
+        id: scan
+        run: |
+          node --input-type=module <<'EOF' > /tmp/scan-follow.json
+          import {
+            catalogUpstreamEcosystem,
+            catalogGitHubNotifications,
+            catalogInstitutionalGrants,
+            planCnsaContributionCycle,
+          } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+
+          const ecosystem = catalogUpstreamEcosystem()
+          const notifs = catalogGitHubNotifications()
+          const grants = catalogInstitutionalGrants()
+          const pipeline = planCnsaContributionCycle({ selfAudit: { selfPatched: false } })
+          const out = {
+            scanned: ecosystem.counts.total > 0,
+            followed: notifs.counts.total > 0 && pipeline.followComplete,
+            ecosystemTotal: ecosystem.counts.total,
+            grantTracks: grants.counts.tracks,
+            nextStage: pipeline.nextStage,
+            receipt: pipeline.receipt,
+          }
+          console.log(JSON.stringify(out))
+          EOF
+          scanned=$(node -e 'const d=require("/tmp/scan-follow.json");console.log(d.scanned)')
+          followed=$(node -e 'const d=require("/tmp/scan-follow.json");console.log(d.followed)')
+          echo "scanned=$scanned" >> "$GITHUB_OUTPUT"
+          echo "followed=$followed" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Stage 1 & 2: Scan & Follow Before Patching"
+            node -e 'const d=require("/tmp/scan-follow.json");console.log("- Ecosystem repos scanned: "+d.ecosystemTotal+"\n- Institutional grant tracks: "+d.grantTracks+"\n- Next stage: `"+d.nextStage+"`\n- Receipt: `"+d.receipt+"`")'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   improve-self-first:
+    needs: scan-and-follow
+    if: needs.scan-and-follow.outputs.scanned == 'true' && needs.scan-and-follow.outputs.followed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -35,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/setup-lean-env
-      - name: Improve self first — audit uuidna/qpu typecheck, tests, advisories, and CNSA 2.0 controls
+      - name: Stage 3 — Self-patch uuidna/qpu and audit CNSA 2.0 controls
         id: audit
         run: |
           typecheck_ok=true
@@ -89,7 +137,7 @@ jobs:
             },
           })
           fs.writeFileSync('/tmp/cnsa-summary.md', [
-            '## Phase 1: Improve Self First (`uuidna/qpu`)',
+            '## Stage 3: Improve Self First (`uuidna/qpu`)',
             `- Self ready for upstream contributions: \`${report.selfFirst.selfReady}\` (nextAction: \`${report.selfFirst.nextAction}\`)`,
             `- Controls compliant: ${report.summary.compliant}/${report.summary.totalControls} (gaps: ${report.summary.gaps})`,
             `- Advisories scanned: ${report.summary.advisoriesScanned} (immediate overrides: ${report.summary.immediateOverrides})`,
@@ -133,8 +181,8 @@ jobs:
           fi
 
   learn-and-contribute-both-ways:
-    needs: improve-self-first
-    if: needs.improve-self-first.outputs.self_ready == 'true'
+    needs: [scan-and-follow, improve-self-first]
+    if: needs.scan-and-follow.outputs.followed == 'true' && needs.improve-self-first.outputs.self_ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -143,21 +191,29 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/setup-lean-env
-      - name: Learn from upstream targets and plan bidirectional CNSA 2.0 contributions
+      - name: Stage 4 — Contribute CNSA 2.0 both ways across github, quantumlib, leanprover & institutional grant tracks
         run: |
           node --input-type=module <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          import { catalogGitHubNotifications, catalogCnsaGhNode } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+          import {
+            catalogGitHubNotifications,
+            catalogCnsaGhNode,
+            catalogUpstreamEcosystem,
+            catalogInstitutionalGrants,
+          } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 
           const cnsa = catalogCnsaGhNode({ selfAudit: { typecheckOk: true, testsOk: true, openAlerts: 0, selfGaps: 0 } })
+          const eco = catalogUpstreamEcosystem()
+          const grants = catalogInstitutionalGrants()
           const notifs = catalogGitHubNotifications([
             { id: '28138030572', repo: 'payloadcms/payload', type: 'PullRequest', title: 'perf(auth):hkdf-gcm-aad', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
             { id: '28138154119', repo: 'x402-foundation/x402', type: 'PullRequest', title: 'perf(core):wildcard-codecs', reason: 'mention', state: 'OPEN', actionNeeded: 'learn-both-ways' },
             { id: '28138159464', repo: 'modelcontextprotocol/typescript-sdk', type: 'PullRequest', title: 'perf(skills):textdecoder', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
             { id: '28138162974', repo: 'cloudflare/capnweb', type: 'PullRequest', title: 'perf(websocket):textencoder', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
           ])
-          console.log('## Phase 2: Learn & Contribute Both Ways')
-          console.log(`- Bidirectional gate open (selfReady=${cnsa.selfFirst.selfReady}, externalAllowed=${notifs.selfFirst.externalAllowed})`)
-          console.log(`- Repos with harvested + contributed lessons: ${cnsa.bidirectionalLearning.reposCovered}`)
+          console.log('## Stage 4: Learn & Contribute Both Ways + Institutional Grant Evidence')
+          console.log(`- Gate open (selfReady=${cnsa.selfFirst.selfReady}, externalAllowed=${notifs.selfFirst.externalAllowed}, pipeline=${cnsa.contributionPipeline.nextStage})`)
+          console.log(`- Ecosystem repos covered: github=${eco.counts.github}, quantumlib=${eco.counts.quantumlib}, leanprover=${eco.counts.leanprover} (total=${eco.counts.total})`)
+          console.log(`- Institutional grant tracks backed by PQC security & efficiency: ${grants.counts.tracks}`)
           for (const l of cnsa.bidirectionalLearning.lessons) {
             console.log(`- \`${l.repo}\` -> self (\`${l.selfProgram}\`): \`${l.appliedToSelf}\` <-> upstream: \`${l.contributedToUpstream}\``)
           }

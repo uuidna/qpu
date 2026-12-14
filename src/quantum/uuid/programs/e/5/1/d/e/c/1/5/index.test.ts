@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildGitHubRestRequest, catalogCnsaGhNode, catalogGitHubNotifications, catalogGitHubRestGuides, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planGitHubRateLimitBackoff, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildGitHubRestRequest, catalogCnsaGhNode, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -1990,7 +1990,7 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
     ghVersion: 'gh',
     signedCommitsEnforced: true,
   }
-  assert.equal(BIDIRECTIONAL_CONTRIBUTION_LESSONS.length, 6)
+  assert.equal(BIDIRECTIONAL_CONTRIBUTION_LESSONS.length, 9)
   for (const l of BIDIRECTIONAL_CONTRIBUTION_LESSONS) {
     assert.ok(l.repo.length > 0 && l.learnedFromUpstream.length > 0 && l.appliedToSelf.length > 0 && l.contributedToUpstream.length > 0 && l.selfProgram.length > 0)
   }
@@ -2020,7 +2020,7 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   assert.equal(cleanReport.selfFirst.selfReady, true)
   assert.equal(cleanReport.selfFirst.externalContributionAllowed, true)
   assert.equal(cleanReport.selfFirst.nextAction, 'contribute-upstream')
-  assert.equal(cleanReport.bidirectionalLearning.reposCovered, 6)
+  assert.equal(cleanReport.bidirectionalLearning.reposCovered, 9)
 
   assert.equal(GITHUB_NOTIFICATION_RULES.length, 7)
   assert.equal(GITHUB_NOTIFICATION_RULES[0].id, 'improve-self-first')
@@ -2031,7 +2031,7 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   assert.equal(notifs.triaged[0].action, 'improve-self-first')
   assert.equal(notifs.selfFirst.selfPending, 2)
   assert.equal(notifs.selfFirst.externalAllowed, false)
-  assert.equal(notifs.bidirectional.reposCovered, 6)
+  assert.equal(notifs.bidirectional.reposCovered, 9)
 
   const cleanNotifs = catalogGitHubNotifications([{ id: '1', repo: 'nodejs/node', title: 'cnsa-tls', state: 'OPEN' }], { origin })
   assert.equal(cleanNotifs.selfFirst.externalAllowed, true)
@@ -2053,8 +2053,9 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
     assert.equal(existsSync(join(root, rel)), true, rel)
   }
   const contributeWf = readFileSync(join(root, '.github/workflows/cnsa-contribute.yml'), 'utf8')
+  assert.ok(contributeWf.includes('scan-and-follow') && contributeWf.includes('needs: scan-and-follow'))
   assert.ok(contributeWf.includes('improve-self-first') && contributeWf.includes('learn-and-contribute-both-ways'))
-  assert.ok(contributeWf.includes('needs: improve-self-first') && contributeWf.includes("self_ready == 'true'"))
+  assert.ok(contributeWf.includes("self_ready == 'true'"))
   assert.ok(contributeWf.includes('@copilot') && contributeWf.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'))
   const copilotMd = readFileSync(join(root, '.github/copilot-instructions.md'), 'utf8').toLowerCase()
   const agentsMd = readFileSync(join(root, 'AGENTS.md'), 'utf8').toLowerCase()
@@ -2102,4 +2103,55 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   const imagineRest = call('imagine', { catalog: { nist: { githubRestGuides: true } } }).result?.structuredContent as any
   assert.equal(imagineRest.phase, 'github-rest-guides')
   assert.equal(imagineRest.holds, true)
+
+  assert.deepEqual(CNSA_CONTRIBUTION_PIPELINE_STAGES, ['scan', 'follow', 'self-patch', 'patch-upstream'])
+  const needScan = planCnsaContributionCycle({ selfAudit: { scanned: false } })
+  assert.equal(needScan.canSelfPatch, false)
+  assert.equal(needScan.canPatchUpstream, false)
+  assert.equal(needScan.nextStage, 'scan')
+
+  const needFollow = planCnsaContributionCycle({ selfAudit: { scanned: true, followed: false } })
+  assert.equal(needFollow.canSelfPatch, false)
+  assert.equal(needFollow.canPatchUpstream, false)
+  assert.equal(needFollow.nextStage, 'follow')
+
+  const needSelfPatch = planCnsaContributionCycle({ selfAudit: { scanned: true, followed: true, selfPatched: false } })
+  assert.equal(needSelfPatch.canSelfPatch, true)
+  assert.equal(needSelfPatch.canPatchUpstream, false)
+  assert.equal(needSelfPatch.nextStage, 'self-patch')
+
+  const readyUpstream = planCnsaContributionCycle({ selfAudit: { scanned: true, followed: true, selfPatched: true } })
+  assert.equal(readyUpstream.canSelfPatch, true)
+  assert.equal(readyUpstream.canPatchUpstream, true)
+  assert.equal(readyUpstream.nextStage, 'patch-upstream')
+
+  assert.equal(UPSTREAM_ECOSYSTEM_ORGS.length, 18)
+  const eco = catalogUpstreamEcosystem({ origin })
+  assert.equal(eco.holds, true)
+  assert.deepEqual(eco.counts, { total: 18, github: 6, quantumlib: 6, leanprover: 6 })
+  const leanEco = catalogUpstreamEcosystem({ org: 'leanprover', origin })
+  assert.equal(leanEco.repos.length, 6)
+  const ecoRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=ecosystem`))
+  assert.equal(ecoRes.status, 200)
+  assert.equal((await ecoRes.json() as any).counts.total, 18)
+  const imagineEco = call('imagine', { catalog: { nist: { ecosystem: true } } }).result?.structuredContent as any
+  assert.equal(imagineEco.phase, 'upstream-ecosystem')
+  assert.equal(imagineEco.holds, true)
+
+  assert.equal(INSTITUTIONAL_GRANT_TRACKS.length, 8)
+  const grants = catalogInstitutionalGrants({ origin })
+  assert.equal(grants.holds, true)
+  assert.equal(grants.thesis, 'grants-won-by-mass-pqc-security-and-efficiency-contributions')
+  assert.equal(grants.counts.tracks, 8)
+  assert.equal(grants.massContributionPlan.queuedForPatch, 18)
+  assert.ok(grants.massContributionPlan.waveCount >= 1)
+  assert.equal(grants.massContributionPlan.mutationSpacingMs, 1000)
+  assert.equal(planMassContributionWaves({ batchSize: 5 }).waveCount, 4)
+  assert.equal(planMassContributionWaves({ selfAudit: { selfPatched: false } }).dispatchedAllowed, false)
+  const grantsRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=grants`))
+  assert.equal(grantsRes.status, 200)
+  assert.equal((await grantsRes.json() as any).counts.tracks, 8)
+  const imagineGrants = call('imagine', { catalog: { nist: { grants: true } } }).result?.structuredContent as any
+  assert.equal(imagineGrants.phase, 'institutional-grants')
+  assert.equal(imagineGrants.holds, true)
 })
