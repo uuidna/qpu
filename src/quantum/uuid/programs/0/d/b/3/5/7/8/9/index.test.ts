@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { EOL, availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, unlinkedOnDisk, writtenState } from './index.ts'
+import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -203,6 +203,28 @@ test('the files a run writes are read off the tree whatever their format, new on
     writeFileSync(join(dir, 'Config.tex'), 'b\n'); mkdirSync(join(dir, 'skills')); writeFileSync(join(dir, 'skills', 'SKILL.md'), 'new\n')
     const after = await writtenState(dir)
     assert.deepEqual([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p).sort(), ['Config.tex', 'skills/SKILL.md'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge counts as its own only the code neither parent holds, so a catch-up adds nothing and an edit made in it is read. */
+test('a merge counts as its own only the code neither parent holds, so a catch-up adds nothing and an edit made in it is read', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-merged-'))
+  try {
+    const env = { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined, GIT_WORK_TREE: undefined }
+    const git = async (...a: string[]) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, env, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    const put = (p: string, s: string) => { mkdirSync(join(dir, 'src'), { recursive: true }); writeFileSync(join(dir, p), s) }
+    await git('init', '-q', '-b', 'main'); put('src/a.ts', 'export const a = 1\n'); await git('add', '.'); await git('commit', '-qm', 'base')
+    await git('checkout', '-qb', 'topic'); put('src/a.ts', 'export const a = 3\n'); put('src/b.ts', 'export const b = 2\n'); await git('add', '.'); await git('commit', '-qm', 'topic')
+    // the catch-up as uuidna/qpu#247 measured it: the base moved after the branch left it, and the base is merged into the branch
+    await git('checkout', '-q', 'main'); put('src/d.ts', 'export const d = 5\n'); await git('add', '.'); await git('commit', '-qm', 'main moves')
+    await git('checkout', '-q', 'topic'); await git('merge', '-q', '--no-ff', '--no-commit', 'main')
+    // the variants: the catch-up as git stages it, the same merge with an edit of its own
+    for (const v of [{ path: '', own: [], generated: [] }, { path: 'src/c.ts', own: ['+export const c = 4'], generated: [] }]) {
+      if (v.path) { put(v.path, 'export const c = 4\n'); await git('add', '.') }
+      const { diff, generated } = await stagedOf(git, ['src'])
+      assert.deepEqual(generated, v.generated)
+      assert.deepEqual(diff.split('\n').filter((l) => /^\+[^+]/.test(l)), v.own)
+    }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
