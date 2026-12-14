@@ -922,19 +922,28 @@ const runCatchup = async (rest: readonly string[], cwd: string): Promise<number>
   const all = (await git(cwd, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).split('\n').filter(Boolean)
   const counted = async (range: string) => Number(await git(cwd, 'rev-list', '--count', range))
   const names = named.length ? named : (await Promise.all(all.map(async (n) => ((await counted(`${n}..${base}`)) > 0 && (await counted(`${base}..${n}`)) > 0 ? n : null)))).filter((n): n is string => n !== null)
+  // the worktree that holds each branch, as git lists them: a branch one holds is merged there, since git adds no second worktree for it
+  const holders = new Map((await git(cwd, 'worktree', 'list', '--porcelain')).split('\n\n').flatMap((w) => {
+    const at = /^worktree (.+)$/m.exec(w)?.[1], branch = /^branch refs\/heads\/(.+)$/m.exec(w)?.[1]
+    return at && branch ? [[branch, at] as const] : []
+  }))
   let red = false
   for (const name of names) {
     if (!all.includes(name)) { console.log(`✗ ${name}: no local branch`); red = true; continue }
-    const behind = await counted(`${name}..${base}`), path = join(top, '.claude', 'worktrees', name)
+    const holder = holders.get(name), held = holder !== undefined
+    const behind = await counted(`${name}..${base}`), path = holder ?? join(top, '.claude', 'worktrees', name)
     // the conflicts git's own merge would leave, read without touching a tree
     const trial = (await git(cwd, 'merge-tree', '--write-tree', '--name-only', base, name)).split('\n\n')[0]!.split('\n').slice(1).filter(Boolean)
     const marked: string[] = [], other: string[] = []
     for (const p of trial) ((await headed(base, p)) ? marked : other).push(p)
-    let b: Branch = { name, base, path, behind, generated: marked, hand: [], e2e: null, deploy: null }
+    let b: Branch = { name, base, path, behind, generated: marked, hand: [], e2e: null, deploy: null, ...(held ? { held } : {}) }
     const { plan } = ask(b)
     if (!confirm || !named.length) { console.log(`${name} (behind ${behind}, ${trial.length} conflict(s), ${marked.length} named generated${other.length ? `, read after the generators: ${other.join(', ')}` : ''}): ${[...plan.prepare, ...plan.regenerate, ...plan.verify, ...plan.commit].map(shown).join(' → ')}`); continue }
     if (!behind) { console.log(`✓ ${name}: ${base} held`); continue }
-    if (existsSync(path)) { console.log(`✗ ${name}: ${path} exists`); red = true; continue }
+    if (!held && existsSync(path)) { console.log(`✗ ${name}: ${path} exists`); red = true; continue }
+    // a held worktree is merged in only as its holder handed it over: work left uncommitted there would be swept into the merge's commit
+    const unsaved = held ? (await git(path, 'status', '--porcelain')).split('\n').filter(Boolean) : []
+    if (unsaved.length) { console.log(`✗ ${name}: ${path} holds ${unsaved.length} uncommitted change(s)`); red = true; continue }
     if (!(await run(b, plan.prepare))) { red = true; continue }
     // every conflicted file taken from the base, the branch's own tables written again over the base's, then the generators run over it
     const left = (await git(path, 'diff', '--name-only', '--diff-filter=U')).split('\n').filter(Boolean)
