@@ -253,6 +253,8 @@ test('catching a branch up with its base merges it in its own workspace, has the
   // the merge is made in a workspace of its own and may stop on conflicts; nothing is committed by it
   assert.deepEqual(argv(plan.prepare), ['tree: git worktree add /r/.claude/worktrees/topic topic', 'workspace: git merge --no-ff --no-commit origin/main'])
   assert.equal(plan.prepare[1]!.mayFail, true)
+  // a branch a worktree already holds is merged there: git adds no second worktree for a branch one holds
+  assert.deepEqual(argv(ask([{ ...b, held: true }]).plans[0]!.prepare), ['workspace: git merge --no-ff --no-commit origin/main'])
   // the generators run over the merged tree, then the e2e gate and a dry-run deploy, then the commit
   assert.equal(plan.regenerate[0]!.argv.join(' '), 'lake run index')
   assert.ok(plan.regenerate.slice(1).every((s) => s.argv.includes('--write')))
