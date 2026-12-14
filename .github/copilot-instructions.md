@@ -10,6 +10,7 @@ Follow these rules across every GitHub Copilot coding-agent task and PR review i
    - Prefer `TLSv1.3` with `TLS_AES_256_GCM_SHA384`, `ML-KEM-1024`, `ML-DSA-87`, `SLH-DSA`, `SHA-384`/`SHA-512`, and `AES-256-GCM` with explicit AAD.
    - Sign automated commits via GitHub GraphQL `createCommitOnBranch` and pin every third-party workflow `uses:` to a full 40-hex commit SHA.
    - Keep `pnpm audit` and GitHub Security alerts at zero open vulnerabilities using `repair()` / `pnpm.overrides` and targeted fixes immediately.
+   - Follow all 10 GitHub REST API v`2022-11-28` guides (`catalogGitHubRestGuides`): send `Accept: application/vnd.github+json`, cache with `ETag`/`If-None-Match` (`304`), paginate via `Link` headers, honor `Retry-After`/`X-Poll-Interval`, space mutations `>= 1s`, seal secrets with `crypto_box_seal`, and use Checks/Git Database APIs atomically.
 3. **Error Handling via QEC Fallbacks**:
    - Route Worker, MCP, and SDK failures through `qecExecute` / `qecFallbackReceipt` (`7` Steane syndromes, majority-of-three repetition retry, bounded `σ∘σ = id` swaps). Never leak raw `error.message` or `error.stack` in HTTP JSON responses.
 4. **Strict shadcn Widgets**:

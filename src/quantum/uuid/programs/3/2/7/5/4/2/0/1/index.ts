@@ -2940,7 +2940,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; githubRestGuides?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
   if (asked.logo === true) {
     return catalogCoreLogo({
@@ -2988,6 +2988,13 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       origin: typeof asked.origin === 'string' ? asked.origin : c.origin,
       currency: typeof asked.currency === 'string' ? asked.currency : c.currency,
       commercial: asked.commercial === true || c.commercial === true,
+    })
+  }
+  if (asked.githubRestGuides === true) {
+    return catalogGitHubRestGuides({
+      origin: typeof asked.origin === 'string' ? asked.origin : undefined,
+      currency: typeof asked.currency === 'string' ? asked.currency : undefined,
+      commercial: asked.commercial === true,
     })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
@@ -3607,6 +3614,152 @@ export const catalogStrictShadcnWidgets = (origin = WEBSITE_ORIGIN, currency = '
   }
 }
 
+export const GITHUB_REST_VERSION = '2022-11-28' as const
+
+export type GitHubRestGuide = {
+  slug: string
+  url: string
+  apiDomain: string
+  primitives: string
+  qpuSelfProgram: string
+  bidirectionalUse: string
+  theorem: string
+}
+
+/** All ten official GitHub REST API guides mapped to QPU self-programs and bidirectional automation primitives. */
+export const GITHUB_REST_GUIDES: readonly GitHubRestGuide[] = [
+  { slug: 'building-a-ci-server', url: 'https://docs.github.com/en/rest/guides/building-a-ci-server', apiDomain: 'ci-statuses', primitives: 'statuses-api+webhooks', qpuSelfProgram: '0/d/b/3/5/7/8/9', bidirectionalUse: 'emit-commit-statuses-from-precommit-and-ci', theorem: 'textbook_commit_green' },
+  { slug: 'delivering-deployments', url: 'https://docs.github.com/en/rest/guides/delivering-deployments', apiDomain: 'deployments', primitives: 'deployments-api+deployment-statuses', qpuSelfProgram: '8/7/b/1/e/7/e/9', bidirectionalUse: 'track-worker-and-release-deployments', theorem: 'textbook_physical_evidence' },
+  { slug: 'discovering-resources-for-a-user', url: 'https://docs.github.com/en/rest/guides/discovering-resources-for-a-user', apiDomain: 'user-discovery', primitives: 'oauth-scopes+org-repo-enumeration', qpuSelfProgram: '3/2/7/5/4/2/0/1', bidirectionalUse: 'discover-notifications-and-target-repos', theorem: 'textbook_physical_evidence' },
+  { slug: 'encrypting-secrets-for-the-rest-api', url: 'https://docs.github.com/en/rest/guides/encrypting-secrets-for-the-rest-api', apiDomain: 'sealed-box-secrets', primitives: 'libsodium-crypto_box_seal+actions-secrets', qpuSelfProgram: '4/3/a/3/9/a/e/6', bidirectionalUse: 'seal-ci-secrets-without-plaintext-exposure', theorem: 'textbook_leaks_redacted' },
+  { slug: 'rendering-data-as-graphs', url: 'https://docs.github.com/en/rest/guides/rendering-data-as-graphs', apiDomain: 'graph-rendering', primitives: 'repo-stats+svg-double-torus-visualisation', qpuSelfProgram: '3/2/b/b/2/3/c/c', bidirectionalUse: 'render-zero-crack-svg-telemetry-and-widgets', theorem: 'textbook_ui_deterministic' },
+  { slug: 'scripting-with-the-rest-api-and-javascript', url: 'https://docs.github.com/en/rest/guides/scripting-with-the-rest-api-and-javascript', apiDomain: 'js-rest-scripting', primitives: 'accept-vnd-github-json+api-2022-11-28+etag-304+link-pagination', qpuSelfProgram: '3/2/7/5/4/2/0/1', bidirectionalUse: 'zero-waste-conditional-rest-clients-in-node', theorem: 'textbook_actions_pinned' },
+  { slug: 'scripting-with-the-rest-api-and-ruby', url: 'https://docs.github.com/en/rest/guides/scripting-with-the-rest-api-and-ruby', apiDomain: 'ruby-rest-scripting', primitives: 'octokit-rb+automated-rest-scripting', qpuSelfProgram: '3/2/7/5/4/2/0/1', bidirectionalUse: 'cross-language-rest-parity-for-upstream-repos', theorem: 'textbook_actions_pinned' },
+  { slug: 'using-the-rest-api-to-interact-with-checks', url: 'https://docs.github.com/en/rest/guides/using-the-rest-api-to-interact-with-checks', apiDomain: 'checks-api', primitives: 'check-suites+check-runs+inline-annotations', qpuSelfProgram: '0/d/b/3/5/7/8/9', bidirectionalUse: 'publish-qec-and-cnsa2-check-run-annotations', theorem: 'textbook_commit_green' },
+  { slug: 'using-the-rest-api-to-interact-with-your-git-database', url: 'https://docs.github.com/en/rest/guides/using-the-rest-api-to-interact-with-your-git-database', apiDomain: 'git-database', primitives: 'blobs+trees+commits+refs-atomic-writes', qpuSelfProgram: '3/2/7/5/4/2/0/1', bidirectionalUse: 'atomic-verified-multi-file-commits-via-api', theorem: 'textbook_actions_pinned' },
+  { slug: 'working-with-comments', url: 'https://docs.github.com/en/rest/guides/working-with-comments', apiDomain: 'comments-api', primitives: 'issue-pr-commit-comments+reactions+markdown', qpuSelfProgram: '5/b/3/0/7/9/e/2', bidirectionalUse: 'triage-review-findings-and-harvest-lessons', theorem: 'QuantumErrorCorrection.steane_corrects' },
+] as const
+
+/** Build a compliant GitHub REST API request with ETag conditional caching and mutation spacing. */
+export const buildGitHubRestRequest = (input: {
+  path: string
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
+  etag?: string
+  tokenPresent?: boolean
+}) => {
+  const method = input.method ?? 'GET'
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': GITHUB_REST_VERSION,
+  }
+  if (input.etag) headers['If-None-Match'] = input.etag
+  return {
+    url: `https://api.github.com/${input.path.replace(/^\/+/, '')}`,
+    method,
+    headers,
+    conditional: Boolean(input.etag),
+    authenticated: input.tokenPresent !== false,
+    minDelayMs: method === 'GET' ? 0 : 1000,
+  }
+}
+
+/** Parse RFC 8288 GitHub REST Link pagination headers into typed next/prev/first/last URLs. */
+export const parseGitHubLinkHeader = (header: string) => {
+  const rels: { next: string | null; prev: string | null; first: string | null; last: string | null } = {
+    next: null,
+    prev: null,
+    first: null,
+    last: null,
+  }
+  for (const m of header.matchAll(/<([^>]+)>;\s*rel="([^"]+)"/g)) {
+    const [, url, rel] = m
+    if (rel === 'next' || rel === 'prev' || rel === 'first' || rel === 'last') rels[rel] = url
+  }
+  return rels
+}
+
+/** Plan GitHub REST backoff from HTTP 304 ETag, Retry-After, X-RateLimit-Reset, and X-Poll-Interval headers. */
+export const planGitHubRateLimitBackoff = (
+  headers: { status?: number; retryAfter?: string | number; remaining?: string | number; resetEpoch?: string | number; pollInterval?: string | number },
+  nowEpochSec = 0,
+) => {
+  if (headers.status === 304) {
+    return { action: 'use-cache' as const, waitSeconds: 0, quotaCost: 0, reason: 'etag-not-modified' as const }
+  }
+  const retryAfterSec = Number(headers.retryAfter ?? 0)
+  if (retryAfterSec > 0) {
+    return { action: 'wait-retry-after' as const, waitSeconds: retryAfterSec, quotaCost: 1, reason: 'secondary-rate-limit' as const }
+  }
+  const remaining = headers.remaining === undefined ? 1 : Number(headers.remaining)
+  const resetSec = Number(headers.resetEpoch ?? 0)
+  if (remaining <= 0 && resetSec > nowEpochSec) {
+    return { action: 'wait-reset' as const, waitSeconds: resetSec - nowEpochSec, quotaCost: 1, reason: 'primary-rate-limit-exhausted' as const }
+  }
+  if (headers.status === 403 || headers.status === 429) {
+    return { action: 'backoff-exponential' as const, waitSeconds: 60, quotaCost: 1, reason: 'rate-limit-status' as const }
+  }
+  const pollSec = Number(headers.pollInterval ?? 0)
+  if (pollSec > 0) {
+    return { action: 'honor-poll-interval' as const, waitSeconds: pollSec, quotaCost: 1, reason: 'x-poll-interval' as const }
+  }
+  return { action: 'proceed' as const, waitSeconds: 0, quotaCost: 1, reason: 'quota-available' as const }
+}
+
+/** Formalise all ten official GitHub REST API guides and rate-limit guardrails in the Product Catalog. */
+export const catalogGitHubRestGuides = (opts: { origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const prod = b.prodDoc('qpu-github-rest-guides', {
+    title: 'qpu-github-rest-guides',
+    slug: 'qpu-github-rest-guides',
+    theorem: 'textbook_actions_pinned',
+    variantTypes: ['apiDomain', 'slug', 'selfProgram', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const g of GITHUB_REST_GUIDES) {
+    b.addVariant(
+      prod.id,
+      g.slug,
+      { apiDomain: g.apiDomain, slug: g.slug, selfProgram: g.qpuSelfProgram, theorem: g.theorem },
+      { name: `gh_rest_${g.slug.replace(/-/g, '_')}`, door: 'verify', args: { theorem: g.theorem }, theorem: g.theorem },
+      { ...g, apiVersion: GITHUB_REST_VERSION, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${g.qpuSelfProgram}` },
+      base,
+    )
+  }
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'github-rest-guides', count: GITHUB_REST_GUIDES.length, version: GITHUB_REST_VERSION, merkleRoot }))
+  return {
+    phase: 'github-rest-guides' as const,
+    productId: prod.id,
+    apiVersion: GITHUB_REST_VERSION,
+    source: 'https://docs.github.com/en/rest/guides' as const,
+    guides: GITHUB_REST_GUIDES,
+    rateLimitPolicy: {
+      conditionalHeader: 'If-None-Match' as const,
+      notModifiedQuotaCost: 0,
+      paginationHeader: 'Link' as const,
+      mutationSpacingMs: 1000,
+      maxConcurrentSafe: 50,
+      pollHeader: 'X-Poll-Interval' as const,
+      apiVersion: GITHUB_REST_VERSION,
+    },
+    selfFirst: {
+      repo: 'uuidna/qpu' as const,
+      policy: 'improve-self-before-contributing' as const,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(GITHUB_REST_GUIDES.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1`,
+    merkleRoot,
+    receipt,
+    holds: b.variants.length === 10 && GITHUB_REST_GUIDES.every((g) => g.url.startsWith('https://docs.github.com/en/rest/guides/')),
+    theorems: ['textbook_actions_pinned', 'textbook_physical_evidence', 'textbook_commit_green', 'textbook_leaks_redacted'] as const,
+  }
+}
+
 export type GitHubNotificationInput = {
   id: string
   repo: string
@@ -3937,6 +4090,8 @@ export const catalogCnsaGhNode = (opts: {
       setupWorkflow: '.github/workflows/copilot-setup-steps.yml',
       contributeWorkflow: '.github/workflows/cnsa-contribute.yml',
       cnsaProbes: vulnerabilityAudit.probes.length,
+      githubRestGuidesCount: GITHUB_REST_GUIDES.length,
+      githubRestApiVersion: GITHUB_REST_VERSION,
     },
     products: [...b.products.values()],
     variants: b.variants,

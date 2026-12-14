@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, catalogCnsaGhNode, catalogGitHubNotifications, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildGitHubRestRequest, catalogCnsaGhNode, catalogGitHubNotifications, catalogGitHubRestGuides, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planGitHubRateLimitBackoff, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -2060,4 +2060,46 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   const agentsMd = readFileSync(join(root, 'AGENTS.md'), 'utf8').toLowerCase()
   assert.ok(copilotMd.includes('improve self') && copilotMd.includes('both ways'))
   assert.ok(agentsMd.includes('improve self') && agentsMd.includes('both ways'))
+
+  assert.equal(GITHUB_REST_VERSION, '2022-11-28')
+  assert.equal(GITHUB_REST_GUIDES.length, 10)
+  for (const slug of [
+    'building-a-ci-server',
+    'delivering-deployments',
+    'encrypting-secrets-for-the-rest-api',
+    'using-the-rest-api-to-interact-with-checks',
+    'using-the-rest-api-to-interact-with-your-git-database',
+    'working-with-comments',
+  ]) {
+    assert.ok(GITHUB_REST_GUIDES.some((g) => g.slug === slug), slug)
+  }
+  const getReq = buildGitHubRestRequest({ path: '/notifications', method: 'GET', etag: '"abc"' })
+  assert.equal(getReq.headers.Accept, 'application/vnd.github+json')
+  assert.equal(getReq.headers['X-GitHub-Api-Version'], '2022-11-28')
+  assert.equal(getReq.headers['If-None-Match'], '"abc"')
+  assert.equal(getReq.minDelayMs, 0)
+  const postReq = buildGitHubRestRequest({ path: '/repos/uuidna/qpu/issues', method: 'POST' })
+  assert.equal(postReq.minDelayMs, 1000)
+
+  const links = parseGitHubLinkHeader('<https://api.github.com/n?page=2>; rel="next", <https://api.github.com/n?page=5>; rel="last", <https://api.github.com/n?page=1>; rel="first"')
+  assert.equal(links.next, 'https://api.github.com/n?page=2')
+  assert.equal(links.last, 'https://api.github.com/n?page=5')
+  assert.equal(links.first, 'https://api.github.com/n?page=1')
+  assert.equal(links.prev, null)
+
+  assert.equal(planGitHubRateLimitBackoff({ status: 304 }).action, 'use-cache')
+  assert.equal(planGitHubRateLimitBackoff({ status: 304 }).quotaCost, 0)
+  assert.equal(planGitHubRateLimitBackoff({ status: 403, retryAfter: 60 }).waitSeconds, 60)
+  assert.equal(planGitHubRateLimitBackoff({ remaining: 0, resetEpoch: 200 }, 150).action, 'wait-reset')
+  assert.equal(planGitHubRateLimitBackoff({ pollInterval: 60 }).action, 'honor-poll-interval')
+
+  const restCatalog = catalogGitHubRestGuides({ origin })
+  assert.equal(restCatalog.holds, true)
+  assert.equal(restCatalog.guides.length, 10)
+  const restRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=github-rest-guides`))
+  assert.equal(restRes.status, 200)
+  assert.equal((await restRes.json() as any).guides.length, 10)
+  const imagineRest = call('imagine', { catalog: { nist: { githubRestGuides: true } } }).result?.structuredContent as any
+  assert.equal(imagineRest.phase, 'github-rest-guides')
+  assert.equal(imagineRest.holds, true)
 })
