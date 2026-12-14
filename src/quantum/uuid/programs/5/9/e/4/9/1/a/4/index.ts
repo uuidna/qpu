@@ -1294,6 +1294,7 @@ const SENTENCES = {
   quantumProcessingMachineRun_fixNone: "red, and no failure names a fix: read the failures for how to proceed (textbook_court_audits_repo)",
   quantumProcessingMachineRun_fixStill: "still red after ⟦0⟧ fix(es): what stands needs more than a door call (textbook_court_audits_repo)",
   quantumProcessingMachineRun_greenCovered: "⟦0⟧ green, ⟦1⟧ skipped, 0 red; each skipped step run by a pipeline that names it (textbook_commit_green)",
+  quantumProcessingMachineRun_greenRead: "read from the run whose receipt is kept at ⟦0⟧, of ⟦1⟧ (textbook_commit_green)",
   quantumProcessingMachineRun_pushedUnread: "hook pre-push: refused: HEAD could not be read into an index of its own, so the commit it pushes cannot be checked out and judged apart from the tree (textbook_court_audits_repo)",
   quantumProcessingMachineRun_repair: "↻ repair: ⟦0⟧ refused the commit over what the generators write, so they run once and the commit is planned again (textbook_hook_steps_monotone)",
   quantumProcessingMachineRun_s3: "next: ⟦0⟧ green, ⟦1⟧ red, ⟦2⟧ skipped in ⟦3⟧ s (⟦4⟧ lanes, speedup ⟦5⟧)",
