@@ -21,7 +21,7 @@ import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '.
 import { clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
-import { verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
+import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
@@ -875,6 +875,32 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
   }
 }
 
+const nistParams = (
+  params: URLSearchParams | undefined,
+  page: number,
+  limitRaw: string | null | undefined,
+  limit: number,
+  extra: Record<string, unknown> = {},
+): Parameters<typeof catalogNist>[0] => ({
+  registry: params?.get('registry') ?? undefined,
+  audience: params?.get('audience') ?? undefined,
+  mirror: params?.get('mirror') ?? undefined,
+  site: params?.get('site') ?? undefined,
+  region: params?.get('region') ?? undefined,
+  framework: params?.get('framework') ?? undefined,
+  rmo: params?.get('rmo') ?? undefined,
+  nmi: params?.get('nmi') ?? undefined,
+  goal: params?.get('goal') ?? undefined,
+  architecture: params?.get('architecture') === 'true' || undefined,
+  page,
+  limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
+  cursor: params?.get('cursor') ? Number(params.get('cursor')) : undefined,
+  chain: params?.get('chain') ? Number(params.get('chain')) : undefined,
+  pulse: params?.get('pulse') ?? undefined,
+  query: params?.get('query') ?? undefined,
+  ...extra,
+})
+
 /** Read one Lean-configured Payload Global via standard GET /api/globals/{slug}. */
 export const sdkFindGlobal = (
   slug: SdkGlobal,
@@ -884,76 +910,75 @@ export const sdkFindGlobal = (
   const page = Number(params?.get('page') ?? '1')
   const limitRaw = params?.get('limit')
   const limit = limitRaw === null || limitRaw === undefined ? 100 : Number(limitRaw)
+  const view = params?.get('view')
   if (slug === 'catalog') {
-    if (params?.get('view') === 'animate') {
-      const uuidParam = params.get('uuid')
-      const uuidsParam = params.get('uuids')
+    if (view === 'og') {
+      const peersParam = params?.get('peers')
+      return openGraphMedia({
+        uuid: params?.get('uuid') ?? undefined,
+        peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+        origin,
+        title: params?.get('title') ?? undefined,
+      })
+    }
+    if (view === 'animate') {
+      const uuidParam = params?.get('uuid')
+      const uuidsParam = params?.get('uuids')
+      const peersParam = params?.get('peers')
       return verifyAnimationStream({
         ...(uuidParam
           ? { uuid: uuidParam }
           : uuidsParam
             ? { uuids: uuidsParam.split(',').map((s) => s.trim()).filter(Boolean) }
-            : { unverified: params.get('unverified') !== 'false' }),
-        strictSeams: params.get('strictSeams') === 'true',
+            : { unverified: params?.get('unverified') !== 'false' }),
+        peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+        origin,
+        strictSeams: params?.get('strictSeams') === 'true',
         page,
         limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
         namedExamples: EXAMPLES.map((e) => e.theorem),
       })
     }
-    if (params?.get('view') === 'nist') {
-      return catalogNist({
-        registry: params.get('registry') ?? undefined,
-        audience: params.get('audience') ?? undefined,
-        mirror: params.get('mirror') ?? undefined,
-        site: params.get('site') ?? undefined,
-        architecture: params.get('architecture') === 'true' || undefined,
-        page,
-        limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
-        cursor: params.get('cursor') ? Number(params.get('cursor')) : undefined,
-        chain: params.get('chain') ? Number(params.get('chain')) : undefined,
-        pulse: params.get('pulse') ?? undefined,
-        query: params.get('query') ?? undefined,
-      })
+    if (view === 'nist' || view === 'global') {
+      return catalogNist(nistParams(params, page, limitRaw, limit, {
+        ...(view === 'global' || params?.get('global') === 'true' ? { global: true } : {}),
+      }))
     }
-    if (params?.get('view') === 'seo') {
+    if (view === 'seo') {
       return ecommerceSeoMcp({
-        target: params.get('target') ?? undefined,
-        tool: params.get('tool') ?? undefined,
-        id: params.get('id') ?? undefined,
+        target: params?.get('target') ?? undefined,
+        tool: params?.get('tool') ?? undefined,
+        id: params?.get('id') ?? undefined,
         limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
       }, EXAMPLES, origin)
     }
     return sdkSummary()
   }
   if (slug === 'payload-ui') {
-    if (params?.get('view') === 'rbac') return rbacAudit(origin)
+    if (view === 'rbac') return rbacAudit(origin)
     return payloadUiManifest(origin)
   }
   if (slug === 'pipeline') return pipelineManifest(origin)
   if (slug === 'clay-duality') return sdkClayDuality()
   if (slug === 'clay-1000bit') {
-    if (params?.get('view') === 'research') return clay1000Research(origin)
+    if (view === 'research') return clay1000Research(origin)
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
-    if (params?.get('view') === 'nist') {
-      const nist = catalogNist({
+    if (view === 'nist' || view === 'global') {
+      const isGlobal = view === 'global' || params?.get('global') === 'true'
+      const nist = catalogNist(nistParams(params, page, limitRaw, limit, {
         toolsOnly: true,
-        registry: params.get('registry') ?? undefined,
-        audience: params.get('audience') ?? undefined,
-        mirror: params.get('mirror') ?? undefined,
-        site: params.get('site') ?? undefined,
-        page,
-        limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
-      })
-      const form = params.get('form')
-      if (form) return modelTools(form, { product: 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params.get('defer') === 'true', tools: nist.docs }, origin)
+        ...(isGlobal ? { global: true } : {}),
+      }))
+      const form = params?.get('form')
+      if (form) return modelTools(form, { product: isGlobal ? 'global' : 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params?.get('defer') === 'true', tools: nist.docs }, origin)
       return nist
     }
-    if (params?.get('view') === 'seo') {
+    if (view === 'seo') {
       return ecommerceSeoMcp({
         toolsOnly: true,
-        target: params.get('target') ?? undefined,
+        target: params?.get('target') ?? undefined,
         limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
       }, EXAMPLES, origin)
     }
@@ -992,8 +1017,20 @@ export const sdkUpdateGlobal = (
       namedExamples: EXAMPLES.map((e) => e.theorem),
     })
   }
-  if (slug === 'catalog' && (body.nist !== undefined || Array.isArray(body.answers))) {
-    return catalogNist((typeof body.nist === 'object' && body.nist !== null ? body.nist : body) as Parameters<typeof catalogNist>[0])
+  if (slug === 'catalog' && body.og !== undefined) {
+    return openGraphMedia((typeof body.og === 'object' && body.og !== null
+      ? { ...(body.og as Record<string, unknown>), origin }
+      : { uuid: typeof body.og === 'string' ? body.og : undefined, origin }) as Parameters<typeof openGraphMedia>[0])
+  }
+  if (slug === 'catalog' && (body.nist !== undefined || body.global !== undefined || Array.isArray(body.answers))) {
+    const raw = typeof body.nist === 'object' && body.nist !== null
+      ? body.nist as Record<string, unknown>
+      : typeof body.global === 'object' && body.global !== null
+        ? { ...(body.global as Record<string, unknown>), global: true }
+        : body.global === true
+          ? { ...body, global: true }
+          : body
+    return catalogNist(raw as Parameters<typeof catalogNist>[0])
   }
   if (slug === 'catalog' && (body.seo !== undefined || body.attach !== undefined || body.target !== undefined)) {
     return ecommerceSeoMcp(body.seo ?? body, EXAMPLES, origin)
@@ -1034,7 +1071,7 @@ export const serveSdk = async (request: Request): Promise<Response> => {
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
-      if (head === 'globals' && second === 'catalog' && url.searchParams.get('view') === 'animate' && url.searchParams.get('format') === 'svg') {
+      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og') && url.searchParams.get('format') === 'svg') {
         const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
         return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
       }

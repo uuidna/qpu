@@ -4,6 +4,7 @@
 import { COIN_QUBIT_SPACE, UUID_GROUPS, UUID_SHAPE } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 export type BlockTests = {
   passed: boolean
   count: number
@@ -30,7 +31,10 @@ export type BlockTests = {
   }
 }
 
-type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'article:author': string; license: string }
+export const openGraphMediaUrl = (address: string, origin = WEBSITE_ORIGIN): string =>
+  `${origin.replace(/\/+$/, '')}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(address)}`
+
+type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'og:image': string; 'og:image:secure_url': string; 'og:image:type': 'image/svg+xml'; 'og:image:width': '1200'; 'og:image:height': '630'; 'article:author': string; license: string }
 type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string } } }
 import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
@@ -716,7 +720,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
     id,
     html: wrapped,
     theme: { key: KEY, hue: hue(KEY), cmyk: cmykOfUuid(id), accent: accentOfUuid(id), create },
-    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
+    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'og:image': openGraphMediaUrl(id), 'og:image:secure_url': openGraphMediaUrl(id), 'og:image:type': 'image/svg+xml', 'og:image:width': '1200', 'og:image:height': '630', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
     shadcn: {
       $schema: 'https://ui.shadcn.com/schema/registry-item.json',
       create,

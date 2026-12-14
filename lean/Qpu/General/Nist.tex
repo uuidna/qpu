@@ -11,82 +11,112 @@
 \noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean}
 
 \paragraph{\texttt{Nist.all\_lists\_nodup}}
-Every NIST registry list is duplicate-free (`List.Nodup`).
-\[ \mathrm{Nist.pillars.Nodup} \land \mathrm{Nist.topics.Nodup} \land \mathrm{Nist.educationPrograms.Nodup} \land \mathrm{Nist.laboratories.Nodup} \land \mathrm{Nist.majorPrograms.Nodup} \land \mathrm{Nist.publicDataFamilies.Nodup} \land \mathrm{Nist.crossVerifyDomains.Nodup} \land \mathrm{Nist.registries.Nodup} \land \mathrm{Nist.audiences.Nodup} \land \mathrm{Nist.siteHosts.Nodup} \land \mathrm{Nist.uuidnaMirrors.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L204}
+Every NIST and global registry list is duplicate-free (`List.Nodup`).
+\[ \mathrm{Nist.pillars.Nodup} \land \mathrm{Nist.topics.Nodup} \land \mathrm{Nist.educationPrograms.Nodup} \land \mathrm{Nist.laboratories.Nodup} \land \mathrm{Nist.majorPrograms.Nodup} \land \mathrm{Nist.publicDataFamilies.Nodup} \land \mathrm{Nist.crossVerifyDomains.Nodup} \land \mathrm{Nist.registries.Nodup} \land \mathrm{Nist.audiences.Nodup} \land \mathrm{Nist.siteHosts.Nodup} \land \mathrm{Nist.uuidnaMirrors.Nodup} \land \mathrm{Nist.globalRegions.Nodup} \land \mathrm{Nist.globalCyberFrameworks.Nodup} \land \mathrm{Nist.cipmRmos.Nodup} \land \mathrm{Nist.globalNmis.Nodup} \land \mathrm{Nist.complianceGoals.Nodup} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L287}
 
 \paragraph{\texttt{Nist.audiences\_count}}
 The four official https://www.nist.gov audiences (employees, students, clients, partners).
 \[ \mathrm{Nist.audiences.length} = 4 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L188}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L253}
+
+\paragraph{\texttt{Nist.cipm\_rmo\_nmi\_coverage}}
+Every CIPM MRA regional metrology organization spans the sixteen mapped NMIs.
+\[ \mathrm{Nist.cipmRmos.length} \le \mathrm{Nist.globalNmis.length} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L280}
+
+\paragraph{\texttt{Nist.cipm\_rmos\_count}}
+The six CIPM Mutual Recognition Arrangement regional metrology organizations.
+\[ \mathrm{Nist.cipmRmos.length} = 6 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L271}
+
+\paragraph{\texttt{Nist.compliance\_goals\_count}}
+The four compliance and traceability goals served by the global crosswalk.
+\[ \mathrm{Nist.complianceGoals.length} = 4 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L277}
 
 \paragraph{\texttt{Nist.cross\_verify\_domains\_count}}
 The fourteen public cross-verification domains (10 NIST + 4 peer domains).
 \[ \mathrm{Nist.crossVerifyDomains.length} = 14 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L182}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L247}
 
 \paragraph{\texttt{Nist.education\_programs\_count}}
 The seven NIST education programs (including NEST-R and Classroom).
 \[ \mathrm{Nist.educationPrograms.length} = 7 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L170}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L235}
+
+\paragraph{\texttt{Nist.global\_cyber\_frameworks\_count}}
+The fifteen cybersecurity, AI governance, and privacy frameworks in the global crosswalk.
+\[ \mathrm{Nist.globalCyberFrameworks.length} = 15 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L268}
+
+\paragraph{\texttt{Nist.global\_nmis\_count}}
+The sixteen BIPM and national metrology institutes in the global crosswalk.
+\[ \mathrm{Nist.globalNmis.length} = 16 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L274}
+
+\paragraph{\texttt{Nist.global\_regions\_count}}
+The nine geographic and regulatory jurisdictions in the global crosswalk.
+\[ \mathrm{Nist.globalRegions.length} = 9 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L265}
 
 \paragraph{\texttt{Nist.honesty\_cross\_meet\_le}}
 A cross-verification meet verified by both doors cannot exceed the minimum verified by either door.
 \[ \forall (a\ b\ m : \mathbb{N}), m \le a \to m \le b \to m \le \mathrm{min}\ a\ b \]
-\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L219}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L307}
 
 \paragraph{\texttt{Nist.laboratories\_count}}
 The six NIST research laboratories (CTL, EL, ITL, MML, NCNR, PML).
 \[ \mathrm{Nist.laboratories.length} = 6 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L173}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L238}
 
 \paragraph{\texttt{Nist.major\_programs\_count}}
 The five NIST major programs (Baldrige, CHIPS, MEP, OAM, NCCoE).
 \[ \mathrm{Nist.majorPrograms.length} = 5 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L176}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L241}
 
 \paragraph{\texttt{Nist.nist\_catalog\_offerings\_count}}
 Total NIST complete-catalog offerings (7 pillars + 27 topics + 7 education + 10 NIST domains = 51).
 \[ \mathrm{Nist.pillars.length} + \mathrm{Nist.topics.length} + \mathrm{Nist.educationPrograms.length} + 10 = 51 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L200}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L283}
 
 \paragraph{\texttt{Nist.pillars\_count}}
 The seven top-level site pillars of https://www.nist.gov.
 \[ \mathrm{Nist.pillars.length} = 7 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L164}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L229}
 
 \paragraph{\texttt{Nist.public\_data\_families\_count}}
 The sixteen public NIST data and reference families.
 \[ \mathrm{Nist.publicDataFamilies.length} = 16 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L179}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L244}
 
 \paragraph{\texttt{Nist.registries\_count}}
 The sixteen live paginated public NIST registries.
 \[ \mathrm{Nist.registries.length} = 16 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L185}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L250}
 
 \paragraph{\texttt{Nist.site\_hosts\_count}}
 The eleven public NIST web and API origin hosts mirrored across uuidna/*.
 \[ \mathrm{Nist.siteHosts.length} = 11 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L191}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L256}
 
 \paragraph{\texttt{Nist.site\_hosts\_le\_registries}}
 Each of the eleven mirrored NIST hosts is covered by the sixteen live registries.
 \[ \mathrm{Nist.siteHosts.length} \le \mathrm{Nist.registries.length} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L197}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L262}
 
 \paragraph{\texttt{Nist.topics\_count}}
 All 27 official topics on https://www.nist.gov/topics.
 \[ \mathrm{Nist.topics.length} = 27 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L167}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L232}
 
 \paragraph{\texttt{Nist.uuidna\_mirrors\_count}}
 The eight uuidna/* repositories mirroring nist.gov and related NIST sites.
 \[ \mathrm{Nist.uuidnaMirrors.length} = 8 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L194}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L259}
 
 \paragraph{\texttt{Nist.variant\_space\_product\_ge}}
 Multiplicative variant-option product over non-empty axes dominates every single axis without caps.
 \[ \forall (a\ b : \mathbb{N}), 1 \le a \to 1 \le b \to a \le a \cdot b \land b \le a \cdot b \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L223}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L311}
 \end{document}

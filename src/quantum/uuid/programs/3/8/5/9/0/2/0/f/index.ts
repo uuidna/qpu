@@ -2507,7 +2507,7 @@ const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
 /** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
-export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 1 })) : text }
+export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 6 })) : text }
 /** The bytes a held answer takes: the length of its deflated bytes, or two for each UTF-16 code unit of its text. */
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */

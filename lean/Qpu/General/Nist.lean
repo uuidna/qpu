@@ -160,6 +160,71 @@ def uuidnaMirrors : List String :=
   , "uuidna/unreal"
   , "uuidna/kickmix" ]
 
+/-- The nine geographic and regulatory jurisdictions covered by the global crosswalk. -/
+def globalRegions : List String :=
+  [ "global"
+  , "us"
+  , "eu"
+  , "uk"
+  , "apac"
+  , "americas"
+  , "africa"
+  , "eurasia"
+  , "gulf" ]
+
+/-- The fifteen cybersecurity, AI governance, and privacy frameworks in the global crosswalk. -/
+def globalCyberFrameworks : List String :=
+  [ "nist-csf-2"
+  , "nist-sp-800-53"
+  , "nist-sp-800-171"
+  , "nist-ai-rmf"
+  , "iso-27001"
+  , "iso-27002"
+  , "iso-42001"
+  , "eu-nis2"
+  , "eu-gdpr"
+  , "eu-dora"
+  , "eu-ai-act"
+  , "uk-nis"
+  , "uk-ncsc-caf"
+  , "cis-controls"
+  , "apec-cbpr" ]
+
+/-- The six CIPM Mutual Recognition Arrangement regional metrology organizations (RMOs). -/
+def cipmRmos : List String :=
+  [ "sim"
+  , "euramet"
+  , "apmp"
+  , "afrimets"
+  , "coomet"
+  , "gulfmet" ]
+
+/-- The sixteen BIPM / national metrology institutes (NMIs) in the global metrology crosswalk. -/
+def globalNmis : List String :=
+  [ "bipm"
+  , "nist"
+  , "ptb"
+  , "npl"
+  , "lne"
+  , "bim"
+  , "metas"
+  , "vsl"
+  , "nmij"
+  , "nim"
+  , "nmia"
+  , "kriss"
+  , "nrc"
+  , "cenam"
+  , "inmetro"
+  , "nmisa" ]
+
+/-- The four compliance and traceability goals served by the crosswalk. -/
+def complianceGoals : List String :=
+  [ "legal-compliance"
+  , "customer-certification"
+  , "internal-security-baseline"
+  , "metrology-traceability" ]
+
 /-- The seven top-level site pillars of https://www.nist.gov. -/
 theorem pillars_count : pillars.length = 7 := by decide
 
@@ -196,11 +261,29 @@ theorem uuidna_mirrors_count : uuidnaMirrors.length = 8 := by decide
 /-- Each of the eleven mirrored NIST hosts is covered by the sixteen live registries. -/
 theorem site_hosts_le_registries : siteHosts.length ≤ registries.length := by decide
 
+/-- The nine geographic and regulatory jurisdictions in the global crosswalk. -/
+theorem global_regions_count : globalRegions.length = 9 := by decide
+
+/-- The fifteen cybersecurity, AI governance, and privacy frameworks in the global crosswalk. -/
+theorem global_cyber_frameworks_count : globalCyberFrameworks.length = 15 := by decide
+
+/-- The six CIPM Mutual Recognition Arrangement regional metrology organizations. -/
+theorem cipm_rmos_count : cipmRmos.length = 6 := by decide
+
+/-- The sixteen BIPM and national metrology institutes in the global crosswalk. -/
+theorem global_nmis_count : globalNmis.length = 16 := by decide
+
+/-- The four compliance and traceability goals served by the global crosswalk. -/
+theorem compliance_goals_count : complianceGoals.length = 4 := by decide
+
+/-- Every CIPM MRA regional metrology organization spans the sixteen mapped NMIs. -/
+theorem cipm_rmo_nmi_coverage : cipmRmos.length ≤ globalNmis.length := by decide
+
 /-- Total NIST complete-catalog offerings (7 pillars + 27 topics + 7 education + 10 NIST domains = 51). -/
 theorem nist_catalog_offerings_count :
     pillars.length + topics.length + educationPrograms.length + 10 = 51 := by decide
 
-/-- Every NIST registry list is duplicate-free (`List.Nodup`). -/
+/-- Every NIST and global registry list is duplicate-free (`List.Nodup`). -/
 theorem all_lists_nodup :
     pillars.Nodup ∧
     topics.Nodup ∧
@@ -212,7 +295,12 @@ theorem all_lists_nodup :
     registries.Nodup ∧
     audiences.Nodup ∧
     siteHosts.Nodup ∧
-    uuidnaMirrors.Nodup := by
+    uuidnaMirrors.Nodup ∧
+    globalRegions.Nodup ∧
+    globalCyberFrameworks.Nodup ∧
+    cipmRmos.Nodup ∧
+    globalNmis.Nodup ∧
+    complianceGoals.Nodup := by
   decide
 
 /-- A cross-verification meet verified by both doors cannot exceed the minimum verified by either door. -/

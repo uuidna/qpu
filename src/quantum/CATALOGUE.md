@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1774 |
+| products | 1785 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1774 products, 2 under a declared claim context and 1772 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1785 products, 2 under a declared claim context and 1783 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -5365,12 +5365,28 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (t : ℕ), choose (t + 1) 2 = choose t 2 + t
 ```
 
+### `cipmRmos_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos = Nist.cipmRmos.headD default :: Nist.cipmRmos.tail
+```
+
 ### `cliffordOrder_eq_mul`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 ∀ (nn : ℕ), cliffordOrder nn = 2 ^ (2 * nn) * (2 ^ (nn * nn) * ∏ i ∈ Finset.range nn, (2 ^ (2 * (i + 1)) - 1))
+```
+
+### `complianceGoals_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.complianceGoals = Nist.complianceGoals.headD default :: Nist.complianceGoals.tail
 ```
 
 ### `crossVerifyDomains_eq_cons`
@@ -5427,6 +5443,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (fuel a b : ℕ), b ≤ fuel → gcdAux fuel a b = a.gcd b
+```
+
+### `globalCyberFrameworks_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalCyberFrameworks = Nist.globalCyberFrameworks.headD default :: Nist.globalCyberFrameworks.tail
+```
+
+### `globalNmis_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalNmis = Nist.globalNmis.headD default :: Nist.globalNmis.tail
+```
+
+### `globalRegions_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalRegions = Nist.globalRegions.headD default :: Nist.globalRegions.tail
 ```
 
 ### `groverIters_eq_div`
@@ -6087,7 +6127,13 @@ Nist.pillars.Nodup ∧
         Nist.majorPrograms.Nodup ∧
           Nist.publicDataFamilies.Nodup ∧
             Nist.crossVerifyDomains.Nodup ∧
-              Nist.registries.Nodup ∧ Nist.audiences.Nodup ∧ Nist.siteHosts.Nodup ∧ Nist.uuidnaMirrors.Nodup
+              Nist.registries.Nodup ∧
+                Nist.audiences.Nodup ∧
+                  Nist.siteHosts.Nodup ∧
+                    Nist.uuidnaMirrors.Nodup ∧
+                      Nist.globalRegions.Nodup ∧
+                        Nist.globalCyberFrameworks.Nodup ∧
+                          Nist.cipmRmos.Nodup ∧ Nist.globalNmis.Nodup ∧ Nist.complianceGoals.Nodup
 ```
 
 ### `Nist.audiences_count`
@@ -6096,6 +6142,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Nist.audiences.length = 4
+```
+
+### `Nist.cipm_rmo_nmi_coverage`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos.length ≤ Nist.globalNmis.length
+```
+
+### `Nist.cipm_rmos_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos.length = 6
+```
+
+### `Nist.compliance_goals_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.complianceGoals.length = 4
 ```
 
 ### `Nist.cross_verify_domains_count`
@@ -6112,6 +6182,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Nist.educationPrograms.length = 7
+```
+
+### `Nist.global_cyber_frameworks_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalCyberFrameworks.length = 15
+```
+
+### `Nist.global_nmis_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalNmis.length = 16
+```
+
+### `Nist.global_regions_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalRegions.length = 9
 ```
 
 ### `Nist.honesty_cross_meet_le`

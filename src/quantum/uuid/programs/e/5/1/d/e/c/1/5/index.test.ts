@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
-import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { block, canonicalText, openGraphMediaUrl, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
+import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { catalogProduct } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
+import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { MODEL_TOOL_FORMS, serveSdk } from '../../../../../../../../sdk/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -485,4 +488,120 @@ test('verify animate decodes all unverified theorem UUIDs into 36-frame animatio
   assert.equal(postCrack.holds, false)
   assert.equal(postCrack.cracked, 1)
   assert.ok(postCrack.svg.includes('qpu-crack'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: global standards and CIPM MRA metrology crosswalk consolidates 15 cyber frameworks, 6 RMOs, and 16 NMIs across all 9 regions and 4 compliance goals. */
+test('global standards and CIPM MRA metrology crosswalk consolidates 15 cyber frameworks, 6 RMOs, and 16 NMIs across all 9 regions and 4 compliance goals', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  assert.equal(GLOBAL_CYBER_FRAMEWORKS.length, 15)
+  assert.equal(CIPM_RMOS.length, 6)
+  assert.equal(GLOBAL_NMIS.length, 16)
+  assert.equal(NIST_TAXONOMY.globalRegions.length, 9)
+  assert.equal(NIST_TAXONOMY.complianceGoals.length, 4)
+
+  const all = call('imagine', { catalog: { nist: { global: true } } }).result?.structuredContent as any
+  assert.equal(all.phase, 'global-crosswalk')
+  assert.equal(all.frameworks.length, 15)
+  assert.equal(all.rmos.length, 6)
+  assert.equal(all.nmis.length, 16)
+  assert.equal(all.mcpTools.length, 37)
+  assert.equal(all.tally.holds, true)
+  assert.equal(all.animation.holds, true)
+  assert.equal(all.animation.cracked, 0)
+
+  const eu = call('imagine', { catalog: { nist: { region: 'eu' } } }).result?.structuredContent as any
+  assert.equal(eu.phase, 'global-crosswalk')
+  assert.ok(eu.frameworks.some((f: { id: string }) => f.id === 'eu-nis2'))
+  assert.ok(eu.frameworks.some((f: { id: string }) => f.id === 'eu-gdpr'))
+  assert.ok(eu.frameworks.some((f: { id: string }) => f.id === 'eu-dora'))
+  assert.ok(eu.frameworks.some((f: { id: string }) => f.id === 'eu-ai-act'))
+  assert.ok(eu.frameworks.some((f: { id: string }) => f.id === 'iso-27001'))
+  assert.ok(eu.rmos.some((m: { id: string }) => m.id === 'euramet'))
+  assert.ok(eu.nmis.some((n: { id: string }) => n.id === 'ptb'))
+
+  const uk = call('imagine', { catalog: { nist: { region: 'uk' } } }).result?.structuredContent as any
+  assert.ok(uk.frameworks.some((f: { id: string }) => f.id === 'uk-nis'))
+  assert.ok(uk.frameworks.some((f: { id: string }) => f.id === 'uk-ncsc-caf'))
+  assert.ok(uk.rmos.some((m: { id: string }) => m.id === 'euramet'))
+  assert.ok(uk.nmis.some((n: { id: string }) => n.id === 'npl'))
+
+  const apac = call('imagine', { catalog: { nist: { region: 'apac', goal: 'legal-compliance' } } }).result?.structuredContent as any
+  assert.ok(apac.frameworks.some((f: { id: string }) => f.id === 'apec-cbpr'))
+  assert.ok(apac.rmos.some((m: { id: string }) => m.id === 'apmp'))
+  assert.ok(apac.nmis.some((n: { id: string }) => n.id === 'nmij' || n.id === 'nim'))
+
+  const restGlobal = await serveSdk(new Request(`${origin}/api/globals/catalog?view=global`))
+  assert.equal(restGlobal.status, 200)
+  const restJson = await restGlobal.json() as any
+  assert.equal(restJson.phase, 'global-crosswalk')
+  assert.equal(restJson.mcpTools.length, 37)
+
+  const geminiToolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=global&form=gemini`))
+  assert.equal(geminiToolsRes.status, 200)
+  const geminiTools = await geminiToolsRes.json() as any
+  assert.equal(geminiTools.form, 'gemini')
+  assert.ok(Array.isArray(geminiTools.tools?.[0]?.functionDeclarations) && geminiTools.tools[0].functionDeclarations.length === 37)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: openGraphMedia produces a unique animated SVG per UUID merged with its 14 cuboctahedron witnessing animations in multidimensional clusters. */
+test('openGraphMedia produces a unique animated SVG per UUID merged with its 14 cuboctahedron witnessing animations in multidimensional clusters', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const u1 = uuid('og-cluster-alpha')
+  const u2 = uuid('og-cluster-beta')
+  const og1 = openGraphMedia(u1)
+  const og2 = openGraphMedia(u2)
+  assert.equal(og1.phase, 'open-graph-media')
+  assert.equal(og1.kind, 'product')
+  assert.equal(og1.mediaType, 'image/svg+xml')
+  assert.equal(og1.width, 1200)
+  assert.equal(og1.height, 630)
+  assert.equal(og1.holds, true)
+  assert.equal(og1.cracks.length, 0)
+  assert.equal(og1.cluster.dimensions, 4)
+  assert.equal(og1.cluster.witnesses, 14)
+  assert.equal(og1.cluster.squares, 6)
+  assert.equal(og1.cluster.triangles, 8)
+  assert.equal(og1.cluster.exact, true)
+  assert.notEqual(og1.svg, og2.svg)
+  assert.ok(og1.svg.includes(`data-uuid="${u1}"`))
+  assert.ok(og2.svg.includes(`data-uuid="${u2}"`))
+  assert.ok(og1.svg.includes('data-witnesses="14"') && og1.svg.includes('data-dimensions="4"'))
+  assert.ok(og1.svg.includes('data-face="square"') && og1.svg.includes('data-face="triangle"'))
+
+  const peerWitness = checkWitnesses(u1).witnesses[0]!.uuid
+  const merged = openGraphMedia({ uuid: u1, peers: [peerWitness, u2], origin })
+  assert.equal(merged.holds, true)
+  assert.equal(merged.cluster.peers.length, 2)
+  assert.ok(merged.cluster.sharedWitnesses.length > 0)
+  assert.ok(merged.svg.includes('qpu-cluster-merge'))
+  assert.ok(merged.svg.includes(`data-peer="${u2}"`))
+
+  const jsonRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=og&uuid=${u1}`))
+  assert.equal(jsonRes.status, 200)
+  const jsonBody = await jsonRes.json() as any
+  assert.equal(jsonBody.phase, 'open-graph-media')
+  assert.equal(jsonBody.uuid, u1)
+
+  const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=og&format=svg&uuid=${u1}&peers=${u2}`))
+  assert.equal(svgRes.status, 200)
+  assert.ok((svgRes.headers.get('content-type') ?? '').includes('image/svg+xml'))
+  const svgText = await svgRes.text()
+  const periodDur = `dur="${(og1.periodMs / 1000).toFixed(3)}s"`
+  assert.ok(svgText.startsWith('<svg') && svgText.includes(periodDur) && svgText.includes(`data-peer="${u2}"`))
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ og: { uuid: u1, peers: [u2] } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as any
+  assert.equal(postJson.holds, true)
+  assert.equal(postJson.cluster.peers.length, 1)
+
+  const b = block('verify', { uuid: u1 }, {}, '', 'x')
+  assert.equal(b.openGraph['og:image'], openGraphMediaUrl(b.id))
+  assert.equal(b.openGraph['og:image:type'], 'image/svg+xml')
+  const seo = seoMetaFor({ id: u1, title: 'OpenGraph UUID Media', description: 'Unique SVG animation merged with witnessing clusters', path: `/catalog/${u1}` }, [u2], origin)
+  assert.equal(seo.imageUrl, openGraphMediaUrl(seo.image, origin))
+  assert.equal(seo.og.imageUrl, openGraphMediaUrl(seo.image, origin))
 })

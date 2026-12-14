@@ -824,3 +824,23 @@ theorem siteHosts_eq_cons : Nist.siteHosts = List.cons (Nist.siteHosts.headD def
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`. -/
 theorem uuidnaMirrors_eq_cons : Nist.uuidnaMirrors = List.cons (Nist.uuidnaMirrors.headD default) Nist.uuidnaMirrors.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem globalRegions_eq_cons : Nist.globalRegions = List.cons (Nist.globalRegions.headD default) Nist.globalRegions.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem globalCyberFrameworks_eq_cons : Nist.globalCyberFrameworks = List.cons (Nist.globalCyberFrameworks.headD default) Nist.globalCyberFrameworks.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem cipmRmos_eq_cons : Nist.cipmRmos = List.cons (Nist.cipmRmos.headD default) Nist.cipmRmos.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem globalNmis_eq_cons : Nist.globalNmis = List.cons (Nist.globalNmis.headD default) Nist.globalNmis.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem complianceGoals_eq_cons : Nist.complianceGoals = List.cons (Nist.complianceGoals.headD default) Nist.complianceGoals.tail := rfl

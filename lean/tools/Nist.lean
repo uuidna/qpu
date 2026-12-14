@@ -92,6 +92,80 @@ private def mirrorSpecs : List MirrorSpec :=
   , { repo := "uuidna/unreal", pkg := "@uuidna/unreal", url := "https://github.com/uuidna/unreal", role := "interactive-3d-metrology-stem-simulation", siteHosts := ["physics.nist.gov", "www.nist.gov", "nestr.nist.gov"], pillars := ["education", "topics", "labs-major-programs"], audiences := ["students", "employees", "partners"], registries := ["codata-constants", "nist-education", "nestr-education"], witness := ``Nist.topics_count }
   , { repo := "uuidna/kickmix", pkg := "@uuidna/kickmix", url := "https://github.com/uuidna/kickmix", role := "apache2-passthrough-mcp-partner-adapter", siteHosts := ["csrc.nist.gov", "data.nist.gov", "nvd.nist.gov"], pillars := ["services-resources", "publications"], audiences := ["clients", "partners"], registries := ["rmm-opendata", "csrc-publications", "csrc-cprt", "nvd-cves", "nvd-cpes"], witness := ``Nist.major_programs_count } ]
 
+private structure CyberFrameworkSpec where
+  id : String
+  title : String
+  region : String
+  binding : Bool
+  nistCounterparts : List String
+  goals : List String
+  url : String
+  audiences : List String
+  uuidnaRepo : String
+  witness : Name
+
+private def cyberFrameworkSpecs : List CyberFrameworkSpec :=
+  [ { id := "nist-csf-2", title := "NIST Cybersecurity Framework (CSF) 2.0", region := "us", binding := false, nistCounterparts := [], goals := ["internal-security-baseline", "customer-certification"], url := "https://csrc.nist.gov/pubs/cswp/29/the-nist-cybersecurity-framework-csf-20/final", audiences := ["employees", "clients", "partners", "students"], uuidnaRepo := "uuidna/qpu", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "nist-sp-800-53", title := "NIST SP 800-53 Rev. 5 Security and Privacy Controls", region := "us", binding := false, nistCounterparts := [], goals := ["internal-security-baseline", "legal-compliance"], url := "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", audiences := ["employees", "clients", "partners"], uuidnaRepo := "uuidna/qpu", witness := ``Iso.security_controls }
+  , { id := "nist-sp-800-171", title := "NIST SP 800-171 Rev. 3 Protecting CUI", region := "us", binding := false, nistCounterparts := [], goals := ["legal-compliance", "customer-certification"], url := "https://csrc.nist.gov/pubs/sp/800/171/r3/final", audiences := ["clients", "partners", "employees"], uuidnaRepo := "uuidna/verify", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "nist-ai-rmf", title := "NIST AI Risk Management Framework (AI RMF 1.0)", region := "us", binding := false, nistCounterparts := [], goals := ["internal-security-baseline"], url := "https://www.nist.gov/itl/ai-risk-management-framework", audiences := ["employees", "clients", "partners", "students"], uuidnaRepo := "uuidna/qpu", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "iso-27001", title := "ISO/IEC 27001:2022 Information Security Management Systems", region := "global", binding := false, nistCounterparts := ["nist-csf-2", "nist-sp-800-53"], goals := ["customer-certification", "internal-security-baseline", "legal-compliance"], url := "https://www.iso.org/standard/27001", audiences := ["clients", "partners", "employees"], uuidnaRepo := "uuidna/verify", witness := ``Iso.security_controls }
+  , { id := "iso-27002", title := "ISO/IEC 27002:2022 Information Security Controls", region := "global", binding := false, nistCounterparts := ["nist-sp-800-53", "nist-csf-2"], goals := ["internal-security-baseline", "customer-certification"], url := "https://www.iso.org/standard/75652.html", audiences := ["clients", "partners", "employees"], uuidnaRepo := "uuidna/verify", witness := ``Iso.security_controls }
+  , { id := "iso-42001", title := "ISO/IEC 42001:2023 Artificial Intelligence Management System", region := "global", binding := false, nistCounterparts := ["nist-ai-rmf"], goals := ["customer-certification", "internal-security-baseline"], url := "https://www.iso.org/standard/81230.html", audiences := ["clients", "partners", "employees"], uuidnaRepo := "uuidna/qpu", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "eu-nis2", title := "EU NIS2 Directive (EU 2022/2555)", region := "eu", binding := true, nistCounterparts := ["nist-csf-2", "nist-sp-800-53", "iso-27001"], goals := ["legal-compliance"], url := "https://digital-strategy.ec.europa.eu/en/policies/nis2-directive", audiences := ["clients", "partners", "employees"], uuidnaRepo := "uuidna/os", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "eu-gdpr", title := "EU General Data Protection Regulation (GDPR 2016/679)", region := "eu", binding := true, nistCounterparts := ["nist-sp-800-53", "nist-csf-2"], goals := ["legal-compliance"], url := "https://eur-lex.europa.eu/eli/reg/2016/679/oj", audiences := ["clients", "partners", "students", "employees"], uuidnaRepo := "uuidna/school", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "eu-dora", title := "EU Digital Operational Resilience Act (DORA 2022/2554)", region := "eu", binding := true, nistCounterparts := ["nist-csf-2", "nist-sp-800-53", "iso-27001"], goals := ["legal-compliance"], url := "https://eur-lex.europa.eu/eli/reg/2022/2554/oj", audiences := ["clients", "partners"], uuidnaRepo := "uuidna/verify", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "eu-ai-act", title := "EU Artificial Intelligence Act (Regulation 2024/1689)", region := "eu", binding := true, nistCounterparts := ["nist-ai-rmf", "iso-42001"], goals := ["legal-compliance"], url := "https://eur-lex.europa.eu/eli/reg/2024/1689/oj", audiences := ["clients", "partners", "employees", "students"], uuidnaRepo := "uuidna/qpu", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "uk-nis", title := "UK Network and Information Systems Regulations", region := "uk", binding := true, nistCounterparts := ["nist-csf-2", "eu-nis2", "iso-27001"], goals := ["legal-compliance"], url := "https://www.ncsc.gov.uk/collection/caf", audiences := ["clients", "partners"], uuidnaRepo := "uuidna/verify", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "uk-ncsc-caf", title := "UK NCSC Cyber Assessment Framework (CAF)", region := "uk", binding := false, nistCounterparts := ["nist-csf-2", "iso-27001"], goals := ["internal-security-baseline", "legal-compliance"], url := "https://www.ncsc.gov.uk/collection/caf", audiences := ["clients", "partners", "employees"], uuidnaRepo := "uuidna/os", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "cis-controls", title := "CIS Critical Security Controls v8", region := "global", binding := false, nistCounterparts := ["nist-csf-2", "nist-sp-800-53", "iso-27001"], goals := ["internal-security-baseline"], url := "https://www.cisecurity.org/controls", audiences := ["clients", "partners", "employees", "students"], uuidnaRepo := "uuidna/kickmix", witness := ``Nist.global_cyber_frameworks_count }
+  , { id := "apec-cbpr", title := "APEC Cross-Border Privacy Rules (CBPR) System", region := "apac", binding := false, nistCounterparts := ["eu-gdpr", "nist-csf-2"], goals := ["customer-certification", "legal-compliance"], url := "https://www.apec.org/", audiences := ["clients", "partners"], uuidnaRepo := "uuidna/os", witness := ``Nist.global_cyber_frameworks_count } ]
+
+private structure RmoSpec where
+  id : String
+  name : String
+  region : String
+  url : String
+  memberNmis : List String
+  witness : Name
+
+private def rmoSpecs : List RmoSpec :=
+  [ { id := "sim", name := "Sistema Interamericano de Metrología (SIM)", region := "americas", url := "https://sim-metrologia.org/", memberNmis := ["nist", "nrc", "cenam", "inmetro"], witness := ``Nist.cipm_rmos_count }
+  , { id := "euramet", name := "European Association of National Metrology Institutes (EURAMET)", region := "eu", url := "https://www.euramet.org/", memberNmis := ["ptb", "npl", "lne", "bim", "metas", "vsl"], witness := ``Nist.cipm_rmos_count }
+  , { id := "apmp", name := "Asia Pacific Metrology Programme (APMP)", region := "apac", url := "https://www.apmpweb.org/", memberNmis := ["nmij", "nim", "nmia", "kriss"], witness := ``Nist.cipm_rmos_count }
+  , { id := "afrimets", name := "Intra-Africa Metrology System (AFRIMETS)", region := "africa", url := "https://www.afrimets.org/", memberNmis := ["nmisa"], witness := ``Nist.cipm_rmos_count }
+  , { id := "coomet", name := "Euro-Asian Cooperation of National Metrological Institutions (COOMET)", region := "eurasia", url := "https://www.coomet.org/", memberNmis := ["ptb", "bim"], witness := ``Nist.cipm_rmos_count }
+  , { id := "gulfmet", name := "GSO Gulf Association for Metrology (GULFMET)", region := "gulf", url := "https://www.gulfmet.org/", memberNmis := ["bipm"], witness := ``Nist.cipm_rmos_count } ]
+
+private structure NmiSpec where
+  id : String
+  name : String
+  country : String
+  rmo : String
+  region : String
+  url : String
+  kcdbTraceable : Bool
+  uuidnaRepo : String
+  witness : Name
+
+private def nmiSpecs : List NmiSpec :=
+  [ { id := "bipm", name := "International Bureau of Weights and Measures (BIPM / CIPM MRA KCDB)", country := "International", rmo := "euramet", region := "global", url := "https://www.bipm.org/", kcdbTraceable := true, uuidnaRepo := "uuidna/qpu", witness := ``Nist.cipm_rmo_nmi_coverage }
+  , { id := "nist", name := "National Institute of Standards and Technology (NIST)", country := "US", rmo := "sim", region := "us", url := "https://www.nist.gov/", kcdbTraceable := true, uuidnaRepo := "uuidna/qpu", witness := ``Nist.global_nmis_count }
+  , { id := "ptb", name := "Physikalisch-Technische Bundesanstalt (PTB)", country := "DE", rmo := "euramet", region := "eu", url := "https://www.ptb.de/", kcdbTraceable := true, uuidnaRepo := "uuidna/verify", witness := ``Iso.gum_rectangular }
+  , { id := "npl", name := "National Physical Laboratory (NPL)", country := "GB", rmo := "euramet", region := "uk", url := "https://www.npl.co.uk/", kcdbTraceable := true, uuidnaRepo := "uuidna/verify", witness := ``Iso.gum_rectangular }
+  , { id := "lne", name := "Laboratoire national de métrologie et d'essais (LNE)", country := "FR", rmo := "euramet", region := "eu", url := "https://www.lne.fr/", kcdbTraceable := true, uuidnaRepo := "uuidna/os", witness := ``Iso.gum_rectangular }
+  , { id := "bim", name := "Bulgarian Institute of Metrology (BIM)", country := "BG", rmo := "euramet", region := "eu", url := "https://www.bim.government.bg/", kcdbTraceable := true, uuidnaRepo := "uuidna/os", witness := ``Iso.gum_rectangular }
+  , { id := "metas", name := "Federal Institute of Metrology (METAS)", country := "CH", rmo := "euramet", region := "eu", url := "https://www.metas.ch/", kcdbTraceable := true, uuidnaRepo := "uuidna/lean", witness := ``Iso.gum_rectangular }
+  , { id := "vsl", name := "Van Swinden Laboratorium (VSL)", country := "NL", rmo := "euramet", region := "eu", url := "https://www.vsl.nl/", kcdbTraceable := true, uuidnaRepo := "uuidna/lean", witness := ``Iso.gum_rectangular }
+  , { id := "nmij", name := "National Metrology Institute of Japan (NMIJ / AIST)", country := "JP", rmo := "apmp", region := "apac", url := "https://unit.aist.go.jp/nmij/english/", kcdbTraceable := true, uuidnaRepo := "uuidna/qpu", witness := ``Nist.global_nmis_count }
+  , { id := "nim", name := "National Institute of Metrology (NIM China)", country := "CN", rmo := "apmp", region := "apac", url := "https://en.nim.ac.cn/", kcdbTraceable := true, uuidnaRepo := "uuidna/verify", witness := ``Nist.global_nmis_count }
+  , { id := "nmia", name := "National Measurement Institute, Australia (NMIA)", country := "AU", rmo := "apmp", region := "apac", url := "https://www.industry.gov.au/national-measurement-institute", kcdbTraceable := true, uuidnaRepo := "uuidna/os", witness := ``Nist.global_nmis_count }
+  , { id := "kriss", name := "Korea Research Institute of Standards and Science (KRISS)", country := "KR", rmo := "apmp", region := "apac", url := "https://www.kriss.re.kr/eng/", kcdbTraceable := true, uuidnaRepo := "uuidna/lean", witness := ``Nist.global_nmis_count }
+  , { id := "nrc", name := "National Research Council Canada — Metrology (NRC)", country := "CA", rmo := "sim", region := "americas", url := "https://nrc.canada.ca/", kcdbTraceable := true, uuidnaRepo := "uuidna/school", witness := ``Nist.global_nmis_count }
+  , { id := "cenam", name := "Centro Nacional de Metrología (CENAM)", country := "MX", rmo := "sim", region := "americas", url := "https://www.gob.mx/cenam", kcdbTraceable := true, uuidnaRepo := "uuidna/school", witness := ``Nist.global_nmis_count }
+  , { id := "inmetro", name := "Instituto Nacional de Metrologia, Qualidade e Tecnologia (INMETRO)", country := "BR", rmo := "sim", region := "americas", url := "https://www.gov.br/inmetro/", kcdbTraceable := true, uuidnaRepo := "uuidna/kickmix", witness := ``Nist.global_nmis_count }
+  , { id := "nmisa", name := "National Metrology Institute of South Africa (NMISA)", country := "ZA", rmo := "afrimets", region := "africa", url := "https://www.nmisa.org/", kcdbTraceable := true, uuidnaRepo := "uuidna/uuidna", witness := ``Nist.global_nmis_count } ]
+
 private def crossVerifyUrl (dom : String) : String :=
   match dom with
   | "www.nist.gov" => "https://www.nist.gov/"
@@ -131,6 +205,12 @@ private def crossVerifyUrl (dom : String) : String :=
     , ``Nist.site_hosts_count
     , ``Nist.uuidna_mirrors_count
     , ``Nist.site_hosts_le_registries
+    , ``Nist.global_regions_count
+    , ``Nist.global_cyber_frameworks_count
+    , ``Nist.cipm_rmos_count
+    , ``Nist.global_nmis_count
+    , ``Nist.compliance_goals_count
+    , ``Nist.cipm_rmo_nmi_coverage
     , ``Nist.nist_catalog_offerings_count
     , ``Nist.all_lists_nodup
     , ``Nist.honesty_cross_meet_le
@@ -143,6 +223,12 @@ private def crossVerifyUrl (dom : String) : String :=
     throwError "audienceSpecs ids do not match Nist.audiences"
   unless mirrorSpecs.map (·.repo) == uuidnaMirrors do
     throwError "mirrorSpecs repos do not match Nist.uuidnaMirrors"
+  unless cyberFrameworkSpecs.map (·.id) == globalCyberFrameworks do
+    throwError "cyberFrameworkSpecs ids do not match Nist.globalCyberFrameworks"
+  unless rmoSpecs.map (·.id) == cipmRmos do
+    throwError "rmoSpecs ids do not match Nist.cipmRmos"
+  unless nmiSpecs.map (·.id) == globalNmis do
+    throwError "nmiSpecs ids do not match Nist.globalNmis"
 
   for r in registrySpecs do
     if r.audiences.isEmpty || !r.audiences.all (· ∈ audiences) then
@@ -157,6 +243,15 @@ private def crossVerifyUrl (dom : String) : String :=
   for a in audienceSpecs do
     unless a.pillars.all (· ∈ pillars) && a.primaryMirrors.all (· ∈ uuidnaMirrors) && a.registries.all (· ∈ registries) do
       throwError "audienceSpec {a.id} references unknown pillar, mirror, or registry"
+  for f in cyberFrameworkSpecs do
+    unless f.region ∈ globalRegions && f.goals.all (· ∈ complianceGoals) && f.audiences.all (· ∈ audiences) && f.uuidnaRepo ∈ uuidnaMirrors do
+      throwError "cyberFrameworkSpec {f.id} references unknown region, goal, audience, or mirror"
+  for m in rmoSpecs do
+    unless m.region ∈ globalRegions && m.memberNmis.all (· ∈ globalNmis) do
+      throwError "rmoSpec {m.id} references unknown region or NMI"
+  for n in nmiSpecs do
+    unless n.rmo ∈ cipmRmos && n.region ∈ globalRegions && n.uuidnaRepo ∈ uuidnaMirrors do
+      throwError "nmiSpec {n.id} references unknown RMO, region, or mirror"
 
   let mut regRows : Array Json := #[]
   for r in registrySpecs do
@@ -209,6 +304,49 @@ private def crossVerifyUrl (dom : String) : String :=
       , ("witness", .str wStr)
       , ("module", .str mStr) ])
 
+  let mut frameworkRows : Array Json := #[]
+  for f in cyberFrameworkSpecs do
+    let (wStr, mStr, _) ← witnessed f.witness
+    frameworkRows := frameworkRows.push (Json.mkObj
+      [ ("id", .str f.id)
+      , ("title", .str f.title)
+      , ("region", .str f.region)
+      , ("binding", .bool f.binding)
+      , ("nistCounterparts", Json.arr (f.nistCounterparts.map .str).toArray)
+      , ("goals", Json.arr (f.goals.map .str).toArray)
+      , ("url", .str f.url)
+      , ("audiences", Json.arr (f.audiences.map .str).toArray)
+      , ("uuidnaRepo", .str f.uuidnaRepo)
+      , ("witness", .str wStr)
+      , ("module", .str mStr) ])
+
+  let mut rmoRows : Array Json := #[]
+  for m in rmoSpecs do
+    let (wStr, mStr, _) ← witnessed m.witness
+    rmoRows := rmoRows.push (Json.mkObj
+      [ ("id", .str m.id)
+      , ("name", .str m.name)
+      , ("region", .str m.region)
+      , ("url", .str m.url)
+      , ("memberNmis", Json.arr (m.memberNmis.map .str).toArray)
+      , ("witness", .str wStr)
+      , ("module", .str mStr) ])
+
+  let mut nmiRows : Array Json := #[]
+  for n in nmiSpecs do
+    let (wStr, mStr, _) ← witnessed n.witness
+    nmiRows := nmiRows.push (Json.mkObj
+      [ ("id", .str n.id)
+      , ("name", .str n.name)
+      , ("country", .str n.country)
+      , ("rmo", .str n.rmo)
+      , ("region", .str n.region)
+      , ("url", .str n.url)
+      , ("kcdbTraceable", .bool n.kcdbTraceable)
+      , ("uuidnaRepo", .str n.uuidnaRepo)
+      , ("witness", .str wStr)
+      , ("module", .str mStr) ])
+
   let taxonomy := Json.mkObj
     [ ("pillars", Json.arr (pillars.map .str).toArray)
     , ("topics", Json.arr (topics.map .str).toArray)
@@ -220,7 +358,12 @@ private def crossVerifyUrl (dom : String) : String :=
     , ("registries", Json.arr (registries.map .str).toArray)
     , ("audiences", Json.arr (audiences.map .str).toArray)
     , ("siteHosts", Json.arr (siteHosts.map .str).toArray)
-    , ("uuidnaMirrors", Json.arr (uuidnaMirrors.map .str).toArray) ]
+    , ("uuidnaMirrors", Json.arr (uuidnaMirrors.map .str).toArray)
+    , ("globalRegions", Json.arr (globalRegions.map .str).toArray)
+    , ("globalCyberFrameworks", Json.arr (globalCyberFrameworks.map .str).toArray)
+    , ("cipmRmos", Json.arr (cipmRmos.map .str).toArray)
+    , ("globalNmis", Json.arr (globalNmis.map .str).toArray)
+    , ("complianceGoals", Json.arr (complianceGoals.map .str).toArray) ]
 
   let keywords : List String :=
     [ "lean4", "formal-verification", "theorem-proving", "mcp", "mcp-server"
@@ -233,7 +376,10 @@ private def crossVerifyUrl (dom : String) : String :=
     , "csrc", "cprt", "cmvp", "nist-research-library"
     , "nist-publications", "nist-topics", "nist-labs-major-programs", "nist-services-resources"
     , "nist-news-events", "nist-about", "nist-education"
-    , "iso-4879-2024", "iso-9834-8", "rfc-9562", "uuid", "sha-3", "sha-384", "merkle-tree"
+    , "iso-4879-2024", "iso-9834-8", "iso-27001", "iso-27002", "iso-42001"
+    , "eu-nis2", "eu-dora", "eu-ai-act", "gdpr", "uk-ncsc-caf", "cis-controls", "apec-cbpr"
+    , "bipm", "cipm-mra", "euramet", "apmp", "afrimets", "coomet", "gulfmet", "ptb", "npl"
+    , "rfc-9562", "uuid", "sha-3", "sha-384", "merkle-tree"
     , "payloadcms", "cloudflare-workers", "mathlib", "cirq", "quantumlib", "uuidna"
     , "uuidna-os", "uuidna-school", "uuidna-lean" ]
 
@@ -259,6 +405,13 @@ private def crossVerifyUrl (dom : String) : String :=
     , Json.mkObj [("identifier", .str "https://github.com/uuidna/os"), ("relation", .str "isSupplementedBy"), ("scheme", .str "url")]
     , Json.mkObj [("identifier", .str "https://github.com/uuidna/school"), ("relation", .str "isSupplementedBy"), ("scheme", .str "url")]
     , Json.mkObj [("identifier", .str "https://github.com/uuidna/kickmix"), ("relation", .str "isSupplementedBy"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://www.iso.org/standard/27001"), ("relation", .str "references"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://www.iso.org/standard/81230.html"), ("relation", .str "references"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://digital-strategy.ec.europa.eu/en/policies/nis2-directive"), ("relation", .str "references"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://www.bipm.org/"), ("relation", .str "references"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://www.euramet.org/"), ("relation", .str "references"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://www.ptb.de/"), ("relation", .str "references"), ("scheme", .str "url")]
+    , Json.mkObj [("identifier", .str "https://www.npl.co.uk/"), ("relation", .str "references"), ("scheme", .str "url")]
     , Json.mkObj [("identifier", .str "https://www.npmjs.com/package/@uuidna/qpu"), ("relation", .str "isIdenticalTo"), ("scheme", .str "url"), ("resource_type", .str "software")] ]
   let pillarRelated := pillars.map fun s =>
     Json.mkObj [("identifier", .str s!"https://www.nist.gov/{s}"), ("relation", .str "references"), ("scheme", .str "url")]
@@ -282,7 +435,11 @@ private def crossVerifyUrl (dom : String) : String :=
     , "NIST (2026). NIST Research Library & Digital Collections. https://www.nist.gov/nist-research-library"
     , "ISO/IEC (2024). ISO/IEC 4879:2024 Information technology — Quantum computing — Vocabulary. https://www.iso.org/standard/80432.html"
     , "ISO/IEC (2014). ISO/IEC 9834-8:2014 Procedures for the operation of object identifier registration authorities — UUIDs. https://www.iso.org/standard/62795.html"
-    , "IETF (2024). RFC 9562: Universally Unique IDentifiers (UUIDs). https://www.rfc-editor.org/rfc/rfc9562" ]
+    , "IETF (2024). RFC 9562: Universally Unique IDentifiers (UUIDs). https://www.rfc-editor.org/rfc/rfc9562"
+    , "ISO/IEC (2022). ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems. https://www.iso.org/standard/27001"
+    , "ISO/IEC (2023). ISO/IEC 42001:2023 Information technology — Artificial intelligence — Management system. https://www.iso.org/standard/81230.html"
+    , "European Union (2022). Directive (EU) 2022/2555 (NIS2 Directive). https://digital-strategy.ec.europa.eu/en/policies/nis2-directive"
+    , "BIPM / CIPM (1999). CIPM Mutual Recognition Arrangement (MRA) & Key Comparison Database (KCDB). https://www.bipm.org/" ]
 
   let text := "\n".intercalate (
     [ "// GENERATED by lake run index from Qpu.General.Nist. Do not edit: Lean is the author and the kernel decides."
@@ -298,7 +455,19 @@ private def crossVerifyUrl (dom : String) : String :=
     , "export const NIST_UUIDNA_MIRRORS: readonly { repo: string; pkg: string; url: string; role: string; siteHosts: readonly string[]; pillars: readonly string[]; audiences: readonly string[]; registries: readonly string[]; witness: string; module: string }[] = [" ]
     ++ mirrorRows.toList.map (fun r => s!"  {r.compress},") ++
     [ "]"
-    , "/** Complete https://www.nist.gov taxonomy formalized in Qpu.General.Nist (7 pillars, 27 topics, 7 edu, 6 labs, 5 programs, 16 data families, 14 domains, 16 registries, 4 audiences, 11 site hosts, 8 uuidna/* mirrors). */"
+    , "/** The fifteen global cybersecurity, AI governance, and privacy frameworks mapped to NIST counterparts in Qpu.General.Nist. */"
+    , "export const GLOBAL_CYBER_FRAMEWORKS: readonly { id: string; title: string; region: string; binding: boolean; nistCounterparts: readonly string[]; goals: readonly string[]; url: string; audiences: readonly string[]; uuidnaRepo: string; witness: string; module: string }[] = [" ]
+    ++ frameworkRows.toList.map (fun r => s!"  {r.compress},") ++
+    [ "]"
+    , "/** The six CIPM MRA regional metrology organizations (SIM, EURAMET, APMP, AFRIMETS, COOMET, GULFMET) formalized in Qpu.General.Nist. */"
+    , "export const CIPM_RMOS: readonly { id: string; name: string; region: string; url: string; memberNmis: readonly string[]; witness: string; module: string }[] = [" ]
+    ++ rmoRows.toList.map (fun r => s!"  {r.compress},") ++
+    [ "]"
+    , "/** The sixteen BIPM and national metrology institutes (NMIs) formalized in Qpu.General.Nist. */"
+    , "export const GLOBAL_NMIS: readonly { id: string; name: string; country: string; rmo: string; region: string; url: string; kcdbTraceable: boolean; uuidnaRepo: string; witness: string; module: string }[] = [" ]
+    ++ nmiRows.toList.map (fun r => s!"  {r.compress},") ++
+    [ "]"
+    , "/** Complete https://www.nist.gov and global standards/metrology taxonomy formalized in Qpu.General.Nist. */"
     , s!"export const NIST_TAXONOMY = {taxonomy.compress} as const"
     , "/** Zenodo SEO keywords derived from Lean's Qpu.General.Nist and Qpu.General.Iso registries. */"
     , s!"export const NIST_SEO_KEYWORDS: readonly string[] = {(Json.arr (keywords.map .str).toArray).compress}"
