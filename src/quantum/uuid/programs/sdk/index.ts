@@ -23,7 +23,30 @@ import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
-import { FREE_AI_SERVICES, antigravityActions, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import {
+  DEPENDENCY_SECURITY_AUDIT,
+  GITHUB_REPO_SURFACES,
+  PAYLOAD_BETA_VERSION,
+  PAYLOAD_FIELD_TYPES,
+  PAYLOAD_QUERY_PRESETS,
+  PAYLOAD_SECURITY_ADVISORIES,
+  PLUGIN_AUTOMATION_MESH,
+  diagnoseScaleGaps,
+  distributeAcrossPlugins,
+  executePayloadGraphQL,
+  lexicalToHtml,
+  lexicalToMarkdown,
+  lexicalToPlaintext,
+  payloadBetaConfigSummary,
+  payloadGraphqlSdl,
+  payloadRuntimeCapabilities,
+  payloadSecurityAudit,
+  queryPayloadDocs,
+  runPayloadHooks,
+  runPluginAutomation,
+  validatePayloadFields,
+} from './payload/index.ts'
+import { FREE_AI_SERVICES, antigravityActions, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -84,6 +107,27 @@ export {
   SDK_GLOBALS,
   SDK_VOCABULARY,
   WORKER_ROUTES,
+  DEPENDENCY_SECURITY_AUDIT,
+  GITHUB_REPO_SURFACES,
+  PAYLOAD_BETA_VERSION,
+  PAYLOAD_FIELD_TYPES,
+  PAYLOAD_QUERY_PRESETS,
+  PAYLOAD_SECURITY_ADVISORIES,
+  PLUGIN_AUTOMATION_MESH,
+  diagnoseScaleGaps,
+  distributeAcrossPlugins,
+  executePayloadGraphQL,
+  lexicalToHtml,
+  lexicalToMarkdown,
+  lexicalToPlaintext,
+  payloadBetaConfigSummary,
+  payloadGraphqlSdl,
+  payloadRuntimeCapabilities,
+  payloadSecurityAudit,
+  queryPayloadDocs,
+  runPayloadHooks,
+  runPluginAutomation,
+  validatePayloadFields,
 }
 export type {
   CatalogCollection,
@@ -941,6 +985,21 @@ export const sdkFindGlobal = (
     if (view === 'disclosure') return planVulnerabilityDisclosure({ region: params?.get('region') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'streams') return channelSubscriptions({ region: params?.get('region') ?? undefined, kind: params?.get('kind') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'payload-runtime') return payloadRuntimeCapabilities()
+    if (view === 'payload-security') return payloadSecurityAudit()
+    if (view === 'plugin-mesh') {
+      return distributeAcrossPlugins({
+        tenant: params?.get('tenant') ?? undefined,
+        psgCount: params?.get('psgCount') ? Number(params.get('psgCount')) : undefined,
+        sampleCase: {
+          ...(params?.get('event') ? { kind: params.get('event') as Parameters<typeof runPluginAutomation>[0]['kind'] } : {}),
+          ...(params?.get('id') ? { id: params.get('id')! } : {}),
+          ...(params?.get('title') ? { title: params.get('title')! } : {}),
+        },
+        origin,
+      })
+    }
     if (view === 'billing') {
       return billQubits(params?.get('qubits') ? Number(params.get('qubits')) : LEAN_REGISTER, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
     }
@@ -998,6 +1057,7 @@ export const sdkFindGlobal = (
   }
   if (slug === 'payload-ui') {
     if (view === 'rbac') return rbacAudit(origin)
+    if (view === 'plugin-mesh') return distributeAcrossPlugins({ origin })
     return payloadUiManifest(origin)
   }
   if (slug === 'pipeline') return pipelineManifest(origin)
@@ -1008,6 +1068,9 @@ export const sdkFindGlobal = (
   }
   if (slug === 'mcp-tools') {
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'payload-runtime') return payloadRuntimeCapabilities()
+    if (view === 'payload-security') return payloadSecurityAudit()
     if (view === 'free-ai') {
       const plan = routeTokenExpensive({
         task: params?.get('task') ?? undefined,
@@ -1110,6 +1173,38 @@ export const sdkUpdateGlobal = (
       origin,
     } as Parameters<typeof antigravityActions>[0])
   }
+  if (slug === 'catalog' && body.payloadDocs !== undefined) {
+    return payloadDocsCatalog({
+      ...(typeof body.payloadDocs === 'object' && body.payloadDocs !== null ? body.payloadDocs as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof payloadDocsCatalog>[0])
+  }
+  if (slug === 'catalog' && body.payloadRuntime !== undefined) {
+    const rt = (typeof body.payloadRuntime === 'object' && body.payloadRuntime !== null ? body.payloadRuntime : {}) as {
+      lexical?: unknown
+      graphql?: string
+      collection?: SdkCollection
+      query?: Record<string, unknown>
+    }
+    if (rt.lexical && typeof rt.lexical === 'object') {
+      const ast = rt.lexical as Parameters<typeof lexicalToHtml>[0]
+      return { html: lexicalToHtml(ast), markdown: lexicalToMarkdown(ast), plaintext: lexicalToPlaintext(ast) }
+    }
+    if (typeof rt.graphql === 'string') {
+      return executePayloadGraphQL(rt.graphql, {
+        collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),
+        global: (g) => sdkFindGlobal(g as SdkGlobal, origin),
+      })
+    }
+    if (rt.query) {
+      const col = rt.collection ?? 'products'
+      return queryPayloadDocs(sdkCollection(col, 1, 5000).docs, rt.query as Parameters<typeof queryPayloadDocs>[1])
+    }
+    return payloadRuntimeCapabilities()
+  }
+  if (slug === 'catalog' && body.pluginAutomation !== undefined && typeof body.pluginAutomation === 'object' && body.pluginAutomation !== null) {
+    return runPluginAutomation(body.pluginAutomation as Parameters<typeof runPluginAutomation>[0], origin)
+  }
   if (slug === 'catalog' && body.goals !== undefined) {
     return combineGoals({
       ...(typeof body.goals === 'object' && body.goals !== null ? body.goals as Record<string, unknown> : {}),
@@ -1153,6 +1248,7 @@ export const isSdkRequest = (request: Request): boolean => {
   if (!parts.length || parts.length > 2) return false
   const [head, second] = parts
   if (head === 'mcp') return false
+  if (head === 'graphql') return !second && (request.method === 'GET' || request.method === 'POST')
   if (head === 'globals') return Boolean(second && SDK_GLOBAL_SET.has(second))
   if (!SDK_COLLECTION_SET.has(head!)) return false
   return request.method !== 'POST' || !second
@@ -1170,6 +1266,19 @@ export const serveSdk = async (request: Request): Promise<Response> => {
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
+      if (head === 'graphql' && !second) {
+        if (url.searchParams.get('sdl') === 'true') {
+          return new Response(payloadGraphqlSdl(), { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', ...SDK_CORS_HEADERS } })
+        }
+        const q = url.searchParams.get('query')
+        if (q) {
+          return jsonResponse(executePayloadGraphQL(q, {
+            collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),
+            global: (g) => sdkFindGlobal(g as SdkGlobal, origin),
+          }))
+        }
+        return jsonResponse({ sdl: payloadGraphqlSdl(), capabilities: payloadRuntimeCapabilities() })
+      }
       if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals') && url.searchParams.get('format') === 'svg') {
         const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
         return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
@@ -1179,7 +1288,27 @@ export const serveSdk = async (request: Request): Promise<Response> => {
       }
       if (head && SDK_COLLECTION_SET.has(head)) {
         const col = head as SdkCollection
-        if (!second) return jsonResponse(sdkCollection(col, page, limit))
+        if (!second) {
+          const whereRaw = url.searchParams.get('where')
+          const sort = url.searchParams.get('sort') ?? undefined
+          const selectRaw = url.searchParams.get('select')
+          const depthRaw = url.searchParams.get('depth')
+          const preset = url.searchParams.get('preset') as keyof typeof PAYLOAD_QUERY_PRESETS | null
+          const trash = url.searchParams.get('trash') === 'true'
+          if (whereRaw || sort || selectRaw || depthRaw || preset || trash) {
+            return jsonResponse(queryPayloadDocs(sdkCollection(col, 1, 5000).docs, {
+              where: whereRaw ? JSON.parse(whereRaw) as Record<string, unknown> : undefined,
+              sort,
+              select: selectRaw ? selectRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+              depth: depthRaw ? Number(depthRaw) : undefined,
+              page,
+              limit,
+              trash,
+              preset: preset ?? undefined,
+            }))
+          }
+          return jsonResponse(sdkCollection(col, page, limit))
+        }
         const found = sdkFindById(col, second)
         return found ? jsonResponse(found) : jsonResponse({ error: `not found: ${col}/${second}` }, 404)
       }
@@ -1188,6 +1317,12 @@ export const serveSdk = async (request: Request): Promise<Response> => {
     if (request.method === 'POST') {
       const raw = await request.text()
       const body = raw.trim() ? JSON.parse(raw) as Record<string, unknown> : {}
+      if (head === 'graphql' && !second) {
+        return jsonResponse(executePayloadGraphQL(String(body.query ?? ''), {
+          collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),
+          global: (g) => sdkFindGlobal(g as SdkGlobal, origin),
+        }))
+      }
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
         return jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin))
       }

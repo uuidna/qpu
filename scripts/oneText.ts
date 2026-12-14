@@ -15,7 +15,7 @@ const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
-import { antigravityActions, catalogNist, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { antigravityActions, catalogNist, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
@@ -308,22 +308,27 @@ const streamsSnap = channelSubscriptions({ origin: SITE })
 const globalSnap = catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
 const goalsSnap = combineGoals({ origin: SITE })
 const actionsSnap = antigravityActions({ origin: SITE })
+const payloadDocsSnap = payloadDocsCatalog({ origin: SITE })
 const streamByInst = new Map(streamsSnap.channels.map((c) => [c.id, c.recipient]))
 const agencyRows: string[][] = [
-  ['backend-qfs', ISO.iso9834_8, `${qfsSnap.layer} · ${qfsSnap.storage} · sharedSecrets ${qfsSnap.separation.sharedSecrets}`, `${SITE}/api/globals/catalog?view=qfs`],
+  ['backend-qfs', ISO.iso9834_8, `${qfsSnap.layer} · ${qfsSnap.storage} · sharedSecrets ${qfsSnap.separation.sharedSecrets} · dbAtBuild ${qfsSnap.buildWithoutDb.dbConnectionRequiredAtBuild}`, `${SITE}/api/globals/catalog?view=qfs`],
   ['cnsa-2.0', 'FIPS 203/204/205', `${cnsaSnap.passedProbes}/${cnsaSnap.totalProbes} · ${cnsaSnap.vulnerabilitiesFound} vuln · ${cnsaSnap.suite.join(', ')}`, `${SITE}/api/globals/catalog?view=cnsa-audit`],
   ['global-crosswalk', 'NIST/NIS2/CIPM', `${globalSnap.frameworks.length} fw · ${globalSnap.rmos.length} RMO · ${globalSnap.nmis.length} NMI · ${globalSnap.registries.length} NIST`, `${SITE}/api/globals/catalog?view=global`],
   ['disclosure-cvd', 'NIST SP 800-61r3', `${cnsaSnap.disclosure.institutionsCount} agencies · ${cnsaSnap.disclosure.status}`, `${SITE}/api/globals/catalog?view=disclosure`],
   ['stream-channels', 'RFC 5233', `${streamsSnap.totalChannels} streams · ${streamsSnap.mailbox}`, `${SITE}/api/globals/catalog?view=streams`],
   ['combined-goal', ISO.iso4879, `${goalsSnap.totalFamilies} families · ${goalsSnap.totalCases} cases`, `${SITE}/api/globals/catalog?view=goals`],
   ['qubit-billing', ISO.iso4217, `${goalsSnap.billing.registerQubits} qubits/reg · ${goalsSnap.billing.currency}`, `${SITE}/api/globals/catalog?view=billing`],
-  ['antigravity-actions', 'Agent Plugins 1.0', `${actionsSnap.total} actions · ${actionsSnap.suitesCount} suites · ${actionsSnap.totalSkillsCovered} skills`, `${SITE}/api/globals/catalog?view=actions`],
+  ['antigravity-actions', 'Agent Plugins 1.0', `${actionsSnap.total} actions · ${actionsSnap.suitesCount}/${actionsSnap.totalSkillsCovered} · ${actionsSnap.cadSuitesCount} CAD/${actionsSnap.totalCadTools}`, `${SITE}/api/globals/catalog?view=actions`],
+  ['payload-docs', ISO.iso12207, `${payloadDocsSnap.partsCount} · ${payloadDocsSnap.topicsCount} · ${payloadDocsSnap.pagesCount}`, `${SITE}/api/globals/catalog?view=payload-docs`],
 ]
 const agencyChannelRows: string[][] = cnsaSnap.disclosure.institutions.map((i) => [
   i.name, i.region, i.law, `${i.slaHours}h`, i.endpoint, code(streamByInst.get(i.id) ?? streamsSnap.mailbox),
 ])
 const pluginSuitesRows: string[][] = actionsSnap.suites.map((s) => [
   code(s.id), s.domain, s.standard, s.skills.map((k) => code(k)).join(', '), String(s.skillCount),
+])
+const cadSuitesRows: string[][] = actionsSnap.cadSuites.map((c) => [
+  code(c.id), c.discipline, c.handoff.join(', '), c.tools.map((t) => code(t)).join(', '), String(c.toolCount),
 ])
 
 const lead: IsoBlock[] = [
@@ -389,6 +394,7 @@ const lead: IsoBlock[] = [
   { kind: 'table', head: ['capability', 'standard', 'measured', 'endpoint'], rows: agencyRows },
   { kind: 'table', head: ['agency', 'region', 'law', 'sla', 'channel', 'stream'], rows: agencyChannelRows },
   { kind: 'table', head: ['suite', 'domain', 'standard', 'skills', 'count'], rows: pluginSuitesRows },
+  { kind: 'table', head: ['suite', 'discipline', 'handoff', 'tools', 'count'], rows: cadSuitesRows },
   { kind: 'h2', text: '7. Cryptographic and quantum receipts' },
 ]
 // the author's claims, below the mark beside the challenges: they name theorems the NIST and CERN doors do not both verify, so they stand

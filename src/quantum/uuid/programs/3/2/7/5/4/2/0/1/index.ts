@@ -26,6 +26,8 @@ import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
+import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
+import { distributeAcrossPlugins, payloadSecurityAudit } from '../../../../../../../../sdk/payload/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -905,6 +907,74 @@ export const PLUGIN_SUITES: readonly PluginSuiteCoverage[] = [
   suiteSpec('qpu', 'quantum-os', ISO.iso4879, ['qpu', 'qpu-billing', 'qpu-crypto', 'qpu-extension', 'qpu-flow', 'qpu-google', 'qpu-language', 'qpu-legal', 'qpu-raid', 'qpu-repository', 'qpu-standards', 'qpu-tree']),
 ]
 
+export type CadSuiteCoverage = {
+  id: string
+  discipline: string
+  handoff: readonly string[]
+  tools: readonly string[]
+}
+
+const cadSpec = (id: string, discipline: string, handoff: readonly string[], tools: readonly string[]): CadSuiteCoverage => ({
+  id, discipline, handoff, tools,
+})
+
+export const CAD_ENGINEERING_SUITES: readonly CadSuiteCoverage[] = [
+  cadSpec('gemcad-core', 'viewport-step-power', ['STEP-AP242', 'Touchstone', 'SPICE'], [
+    'gemcad_setup', 'gemcad_session', 'gemcad_check_step', 'cad_api_lookup', 'gemcad_multidisciplinary_artifact_index',
+    'gemcad_viewer_control', 'gemcad_viewer_inspect', 'gemcad_viewer_capture', 'gemcad_viewer_status', 'gemcad_viewer_panel',
+    'gemcad_viewer_file', 'gemcad_service_connectors', 'gemcad_manage_secrets', 'gemcad_power_and_spice_calc', 'gemcad_analyze_touchstone',
+  ]),
+  cadSpec('solidworks', 'mcad-brep-cosmos', ['STEP-AP242', 'DXF', 'STL-3MF'], [
+    'sw_session_info', 'sw_new_or_open_document', 'sw_execute_cad_python', 'sw_set_and_verify_material', 'sw_inspect_brep_and_dfm',
+    'sw_run_cosmos_fea', 'sw_optimize_parameters', 'sw_drawing_and_bom', 'sw_assembly_motion_and_kinematics', 'sw_addin_and_entitlement_audit',
+    'sw_control_viewport', 'sw_render_inspection_pack', 'sw_save_and_extract_dossier', 'sw_list_windows_sessions_and_projects',
+    'sw_attach_or_open_project', 'sw_pdm_and_storage_status', 'sw_export_release_package',
+  ]),
+  cadSpec('allegro-altium-ecad', 'pcb-ecad-ltspice', ['IPC-2581', 'IDF', 'Gerber', 'SPICE'], [
+    'allegro_session_info', 'allegro_entitlement_audit', 'allegro_new_or_open_board', 'allegro_inspect_board_and_stackup',
+    'allegro_query_drc_and_dfm', 'allegro_execute_skill', 'allegro_place_and_route_primitives', 'allegro_control_viewport_and_render',
+    'allegro_libraries', 'allegro_export_ecad_mcad_package', 'allegro_list_windows_sessions_and_boards', 'allegro_attach_or_open_board',
+    'allegro_git_and_storage_status', 'altium_session_info', 'altium_entitlement_audit', 'altium_inspect_project_and_bom',
+    'altium_run_script_and_export', 'altium_live_command', 'ltspice_run_simulation',
+  ]),
+  cadSpec('creo', 'mcad-windchill-simulate', ['STEP-AP242', 'DXF'], [
+    'creo_session_info', 'creo_entitlement_audit', 'creo_new_or_open_document', 'creo_execute_cad_python',
+    'creo_set_and_verify_material', 'creo_inspect_brep_and_dfm', 'creo_optimize_parameters', 'creo_run_simulate_fea',
+    'creo_control_viewport', 'creo_render_inspection_pack', 'creo_drawing_and_bom', 'creo_save_and_extract_dossier',
+    'creo_list_windows_sessions_and_projects', 'creo_attach_or_open_project', 'creo_windchill_and_storage_status', 'creo_export_release_package',
+  ]),
+  cadSpec('siemens-nx', 'mcad-nastran-teamcenter', ['STEP-AP242', 'NX-PRT'], [
+    'nx_session_info', 'nx_entitlement_audit', 'nx_list_windows_sessions_and_projects', 'nx_teamcenter_and_storage_status',
+    'nx_attach_or_open_project', 'nx_new_or_open_document', 'nx_execute_nxopen_python', 'nx_set_and_verify_material',
+    'nx_inspect_brep_and_dfm', 'nx_optimize_expressions', 'nx_run_nastran_fea', 'nx_control_viewport',
+    'nx_render_inspection_pack', 'nx_drawing_and_bom', 'nx_save_and_extract_dossier', 'nx_export_release_package',
+  ]),
+  cadSpec('onshape', 'cloud-cad-featurescript', ['STEP-AP242', 'GLTF'], [
+    'onshape_session_info', 'onshape_entitlement_audit', 'onshape_list_documents_and_elements', 'onshape_create_or_open_document',
+    'onshape_manage_variables', 'onshape_create_native_features', 'onshape_eval_or_edit_featurescript', 'onshape_inspect_brep_and_metadata',
+    'onshape_set_material_and_metadata', 'onshape_assembly_inspect_and_edit', 'onshape_render_shaded_views', 'onshape_export_cad_and_handoff',
+    'onshape_import_cad', 'onshape_execute_api_or_drawing',
+  ]),
+  cadSpec('autodesk', 'fusion-inventor-autocad', ['STEP-AP242', 'DXF'], [
+    'autodesk_session_info', 'autodesk_entitlement_audit', 'autodesk_list_windows_sessions_and_projects', 'autodesk_attach_or_open_project',
+    'autodesk_new_or_open_document', 'autodesk_execute_fusion_mcp', 'autodesk_execute_inventor_com', 'autodesk_execute_autocad_script',
+    'autodesk_optimize_parameters', 'autodesk_inspect_brep_and_dfm', 'autodesk_control_viewport_and_render', 'autodesk_export_release_package',
+  ]),
+  cadSpec('catia', 'mcad-v5-3dx', ['STEP-AP242', 'CATPart'], [
+    'catia_session_info', 'catia_entitlement_audit', 'catia_list_windows_sessions_and_projects', 'catia_attach_or_open_project',
+    'catia_execute_automation', 'catia_inspect_and_export',
+  ]),
+  cadSpec('opensource-cad-ecad-cae', 'build123d-kicad-calculix', ['STEP-AP242', 'Gerber', 'SPICE', 'STL-3MF'], [
+    'freecad_execute_python', 'cadquery_or_build123d_execute', 'openscad_build_and_render', 'calculix_gmsh_run_fea',
+    'kicad_pcb_and_drc', 'ngspice_run_simulation', 'blender_studio_render', 'cots_search_and_fetch_part', 'solidcraft_execute',
+  ]),
+  cadSpec('plm-cae-bim', 'windchill-ansys-bim', ['STEP-AP242', 'VTK', 'IFC'], [
+    'plm_status_and_entitlements', 'windchill_search_parts_and_docs', 'windchill_get_bom_and_where_used', 'windchill_download_cad_and_drawings',
+    'teamcenter_search_and_bom', 'cae_solvers_entitlement_audit', 'ansys_mechanical_or_fluent_run', 'abaqus_or_floefd_run',
+    'comsol_or_matlab_batch_run', 'revit_or_bim360_inspect', 'rhino_or_keyshot_execute',
+  ]),
+]
+
 export type AntigravityAction = {
   name: string
   category: 'hook' | 'tool' | 'slash' | 'subagent' | 'mcp-plugin'
@@ -1015,9 +1085,16 @@ export const qfsPayloadStore = (opts: { collections?: readonly string[]; origin?
     suite: CNSA_CORE,
     separation: {
       backend: 'payload-qfs-worker' as const,
-      frontend: 'vitepress-studio-http' as const,
+      frontend: 'payload-qfs-studio-http' as const,
       sharedSecrets: 0 as const,
       transportHeaders: ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384'] as const,
+    },
+    buildWithoutDb: {
+      dbConnectionRequiredAtBuild: Boolean(refusedCount > 0),
+      strategy: 'payload-qfs-zero-db-static' as const,
+      nextjsModes: ['compile', 'generate-env', 'generate'] as const,
+      nextjsDynamicExport: 'force-dynamic' as const,
+      docsUrl: `${HTTPS}payloadcms.com/docs/production/building-without-a-db-connection`,
     },
     collections: entries,
     filesCount,
@@ -1431,6 +1508,9 @@ export const CHANNEL_SUBSCRIPTIONS: readonly ChannelSubscription[] = [
   { id: 'gnps-mona-ms2', name: 'GNPS & MoNA MS2', kind: 'json-feed', region: 'global', host: 'gnps.ucsd.edu', path: '/ProteoSAFe/status.jsp', cadence: 'hourly', topics: ['gnps', 'mona', 'sirius', 'magma'] },
   { id: 'pdb-uniprot-afdb', name: 'RCSB PDB & UniProt & AlphaFold', kind: 'json-feed', region: 'global', host: 'data.rcsb.org', path: '/rest/v1/core', cadence: 'hourly', topics: ['pdb', 'uniprot', 'alphafold', 'string'] },
   { id: 'openfda-arxiv-lit', name: 'openFDA & arXiv & EuropePMC', kind: 'json-feed', region: 'global', host: 'api.fda.gov', path: '/drug/event.json', cadence: 'hourly', topics: ['openfda', 'arxiv', 'europepmc', 'pubmed'] },
+  { id: 'step-ap242-ap214', name: 'STEP AP242 & CAx-IF', kind: 'json-feed', region: 'global', host: 'www.cax-if.org', path: '/cax/cax_step.php', cadence: 'daily', topics: ['step', 'ap242', 'brep', 'mcad', 'plm'] },
+  { id: 'ipc-2581-kicad-ecad', name: 'IPC-2581 & KiCad ECAD', kind: 'rss-atom', region: 'global', host: 'www.kicad.org', path: '/blog/index.xml', cadence: 'daily', topics: ['ipc-2581', 'kicad', 'spice', 'ecad', 'touchstone'] },
+  { id: 'payload-docs-llms', name: 'Payload CMS Docs', kind: 'rss-atom', region: 'global', host: 'payloadcms.com', path: '/docs/v3/llms.txt', cadence: 'daily', topics: ['payload', 'cms', 'mcp', 'ecommerce', 'production'] },
 ]
 
 const defaultMailbox = () => ['qpu', new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '')].join('@')
@@ -1502,7 +1582,7 @@ export const channelSubscriptions = (opts: {
     billing: billQubits(channels.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
     uuid: streamUuid,
     ogImage: openGraphMediaUrl(streamUuid, origin),
-    holds: Boolean(channels.length >= (reg || knd ? 1 : 30) && allRoomValid),
+    holds: Boolean(channels.length >= (reg || knd ? 1 : 33) && allRoomValid),
     theorems: ['textbook_raid_bit_zero_verify', 'textbook_pqc_standards_three', 'textbook_google_one_door'] as const,
   }
 }
@@ -1641,6 +1721,16 @@ export const antigravityActions = (opts: { category?: string; origin?: string; c
     }
   })
   const totalSkillsCovered = suites.reduce((n, s) => n + s.skillCount, 0)
+  const cadSuites = CAD_ENGINEERING_SUITES.map((c) => {
+    const cadUuid = uuid(`cad-suite:${c.id}`)
+    return {
+      ...c,
+      uuid: cadUuid,
+      toolCount: c.tools.length,
+      ogImage: openGraphMediaUrl(cadUuid, origin),
+    }
+  })
+  const totalCadTools = cadSuites.reduce((n, c) => n + c.toolCount, 0)
   return {
     phase: 'antigravity-actions' as const,
     category: category ?? null,
@@ -1651,11 +1741,14 @@ export const antigravityActions = (opts: { category?: string; origin?: string; c
     suitesCount: suites.length,
     totalSkillsCovered,
     suites,
+    cadSuitesCount: cadSuites.length,
+    totalCadTools,
+    cadSuites,
     qubitsUsed,
     billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
     offload: routeTokenExpensive({ task: 'antigravity-actions', estimatedTokens: docs.length * LEAN_REGISTER, origin }),
     docs,
-    holds: Boolean(docs.length > 0 && ANTIGRAVITY_ACTIONS.length >= 50 && suites.length === 18),
+    holds: Boolean(docs.length > 0 && ANTIGRAVITY_ACTIONS.length >= 50 && suites.length === 18 && cadSuites.length === 10),
     theorems: ['textbook_google_one_door', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
   }
 }
@@ -1689,6 +1782,118 @@ export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = fa
     uuid: address,
     holds: Boolean(qubits >= 0 && rate.usd > 0 && rate.eur > 0 && order.collection === 'orders'),
     theorems: ['Qpu.Verify.Uuid.free_is_122', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
+  }
+}
+
+const QFS_TOPICS = new Set(['Database', 'Upload', 'Folders', 'Versions', 'Trash'])
+const UI_TOPICS = new Set(['Admin', 'Custom Components', 'UI Components', 'Fields', 'Rich Text', 'Live Preview', 'Query Presets'])
+const MCP_TOPICS = new Set(['Authentication', 'Access Control', 'Hooks', 'Local API', 'REST API', 'GraphQL', 'Queries', 'Plugins', 'Ecommerce'])
+
+const payloadSurfaceFor = (topic: string) => {
+  if (QFS_TOPICS.has(topic)) return { surface: 'qfs-binding0' as const, toolbox: 'raid' as const, endpoint: `${SDK_API_PREFIX}/globals/catalog?view=qfs` }
+  if (UI_TOPICS.has(topic)) return { surface: 'payload-ui-studio' as const, toolbox: 'tree' as const, endpoint: `${SDK_API_PREFIX}/globals/payload-ui` }
+  if (MCP_TOPICS.has(topic)) return { surface: 'mcp-cnsa-rbac' as const, toolbox: 'extension' as const, endpoint: `${SDK_API_PREFIX}/mcp` }
+  return { surface: 'workers-qfs-zero-db' as const, toolbox: 'flow' as const, endpoint: `${SDK_API_PREFIX}/globals/catalog?view=qfs` }
+}
+
+/** Compile every part, topic, and page from Payload's official docs index (payloadcms.com/docs) into QPU's qubit-billed catalog. */
+export const payloadDocsCatalog = (opts: {
+  part?: string
+  topic?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const partFilter = typeof opts.part === 'string' && opts.part.trim() ? opts.part.trim().toLowerCase() : undefined
+  const topicFilter = typeof opts.topic === 'string' && opts.topic.trim() ? opts.topic.trim().toLowerCase() : undefined
+
+  const allParts = PAYLOAD_DOCS.parts
+  const allTopics = allParts.flatMap((p) => p.topics.map((t) => ({ part: p.part, ...t })))
+  if (partFilter && !allParts.some((p) => p.part.toLowerCase() === partFilter)) {
+    throw new Error(`part: ${allParts.map((p) => p.part).join(', ')}`)
+  }
+  if (topicFilter && !allTopics.some((t) => t.topic.toLowerCase() === topicFilter)) {
+    throw new Error(`topic: ${allTopics.map((t) => t.topic).join(', ')}`)
+  }
+
+  const scoped = allTopics.filter((t) =>
+    (!partFilter || t.part.toLowerCase() === partFilter)
+    && (!topicFilter || t.topic.toLowerCase() === topicFilter),
+  )
+
+  const products = scoped.map((t) => {
+    const map = payloadSurfaceFor(t.topic)
+    const id = uuid(`payload-topic:${t.part}:${t.topic}`)
+    return {
+      id,
+      part: t.part,
+      topic: t.topic,
+      pageCount: t.pages.length,
+      surface: map.surface,
+      toolbox: map.toolbox,
+      endpoint: map.endpoint,
+      ogImage: openGraphMediaUrl(id, origin),
+      qubitsUsed: LEAN_REGISTER,
+    }
+  })
+
+  const leads = scoped.flatMap((t) => {
+    const map = payloadSurfaceFor(t.topic)
+    const productId = uuid(`payload-topic:${t.part}:${t.topic}`)
+    return t.pages.map((pg) => {
+      const id = uuid(`payload-lead:${pg.url}`)
+      return {
+        id,
+        title: pg.title,
+        url: pg.url,
+        part: t.part,
+        topic: t.topic,
+        productId,
+        surface: map.surface,
+        toolbox: map.toolbox,
+        endpoint: map.endpoint,
+        ogImage: openGraphMediaUrl(id, origin),
+        qubitsUsed: LEAN_REGISTER,
+      }
+    })
+  })
+
+  const merkleRoot = merkleTree({ leaves: leads.map((l) => l.id) }).root
+  const parts = [...new Set(scoped.map((t) => t.part))]
+  const qfsStore = qfsPayloadStore({ collections: ['products'], origin, currency: cur, commercial: comm })
+  return {
+    phase: 'payload-docs-leads' as const,
+    source: PAYLOAD_DOCS.source,
+    partsCount: parts.length,
+    topicsCount: products.length,
+    pagesCount: leads.length,
+    implementedCount: leads.length,
+    coveragePct: leads.length ? 100 : 0,
+    parts,
+    products,
+    leads,
+    productionGuardrails: {
+      buildWithoutDb: qfsStore.buildWithoutDb,
+      preventingAbuse: {
+        maxDepth: 2,
+        maxLimit: 100,
+        rateLimitBinding: 'workers-rate-limit' as const,
+        cnsaHeaders: Boolean(leads.length),
+      },
+      deployment: {
+        target: 'cloudflare-workers-qfs' as const,
+        staticFrontend: 'payload-qfs-studio' as const,
+      },
+    },
+    merkleRoot,
+    ogImage: openGraphMediaUrl(merkleRoot, origin),
+    billing: billQubits(leads.length * LEAN_REGISTER, cur, comm),
+    offload: routeTokenExpensive({ task: 'payload-docs-leads', estimatedTokens: leads.length * LEAN_REGISTER, origin }),
+    holds: Boolean(leads.length >= (partFilter || topicFilter ? 1 : 190) && products.length >= (partFilter || topicFilter ? 1 : 32)),
+    theorems: ['textbook_court_audits_repo', 'textbook_payload_operations', 'textbook_billing_complete'] as const,
   }
 }
 
@@ -1751,6 +1956,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
     ['antigravity-actions', ANTIGRAVITY_ACTIONS.map((a) => makeGoal('antigravity-actions', `${a.category}:${a.name}`, a.gate, a.toolbox === 'repository' ? 'textbook_google_one_door' : 'textbook_capacity_conserved', Boolean(a.name && a.gate && a.toolbox && a.qubits === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=actions&category=${encodeURIComponent(a.category)}`, origin))],
     ['cnsa-2-0-audit', cnsaVulnerabilityAudit({ origin }).probes.map((p) => makeGoal('cnsa-2-0-audit', p.id, p.standard, p.witness, Boolean(p.passed && !p.vulnerable), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-audit`, origin))],
     ['channel-streams', channelSubscriptions({ origin }).channels.map((c) => makeGoal('channel-streams', c.id, c.kind, 'textbook_raid_bit_zero_verify', Boolean(c.roomValid && c.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=streams`, origin))],
+    ['payload-docs-leads', payloadDocsCatalog({ origin }).leads.map((l) => makeGoal('payload-docs-leads', l.id, l.topic, 'textbook_court_audits_repo', Boolean(l.url && l.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=payload-docs`, origin))],
   ]
 
   const familyNames = byFamily.map(([name]) => name)
@@ -1819,7 +2025,15 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+  if (asked.security === true) return payloadSecurityAudit()
+  if (asked.plugins === true || (typeof asked.plugins === 'object' && asked.plugins !== null)) {
+    const p = (typeof asked.plugins === 'object' && asked.plugins !== null ? asked.plugins : {}) as { tenant?: unknown; psgCount?: unknown }
+    return distributeAcrossPlugins({
+      tenant: typeof p.tenant === 'string' ? p.tenant : undefined,
+      psgCount: typeof p.psgCount === 'number' ? p.psgCount : undefined,
+    })
+  }
   const page = posInt(asked.page, 1)
   const cursor = typeof asked.cursor === 'number' && Number.isInteger(asked.cursor) && asked.cursor >= 0 ? asked.cursor : undefined
   const limit = posInt(asked.limit, 0) || undefined

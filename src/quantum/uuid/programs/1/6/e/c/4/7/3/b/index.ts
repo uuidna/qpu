@@ -6,7 +6,7 @@
 // digits after the plus sign of the recipient (RFC 5233 sub-addressing), so whoever drew the room reads its mail and nobody else.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { refusalOf, toolAnswer } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
-import { decodeEntities } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { decodeEntities, escapeRegExp } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
@@ -76,9 +76,10 @@ export const roomOf = (recipient: string): string | null => {
 
 // RFC 5322 and RFC 2045 as far as a room needs them: the headers unfolded, a header read by name, a parameter of a header, the body split off, a
 // transfer encoding undone and a text decoded in its charset. Nothing else of the message is interpreted.
+const UTF8_DECODER = new TextDecoder()
 const split = (message: string): [string, string] => { const m = /\r?\n\r?\n/.exec(message); return m ? [message.slice(0, m.index), message.slice(m.index + m[0].length)] : [message, ''] }
-const headerOf = (head: string, name: string): string | null => { const m = new RegExp(`^${name}:[ \\t]*(.*)$`, 'im').exec(head.replace(/\r?\n[ \t]+/g, ' ')); return m ? m[1]!.trim() : null }
-const paramOf = (value: string, name: string): string | null => { const m = new RegExp(`;\\s*${name}=(?:"([^"]*)"|([^;\\s]+))`, 'i').exec(value); return m ? (m[1] ?? m[2] ?? '') : null }
+const headerOf = (head: string, name: string): string | null => { const m = new RegExp(`^${escapeRegExp(name)}:[ \\t]*(.*)$`, 'im').exec(head.replace(/\r?\n[ \t]+/g, ' ')); return m ? m[1]!.trim() : null }
+const paramOf = (value: string, name: string): string | null => { const m = new RegExp(`;\\s*${escapeRegExp(name)}=(?:"([^"]*)"|([^;\\s]+))`, 'i').exec(value); return m ? (m[1] ?? m[2] ?? '') : null }
 const quotedPrintable = (text: string): Uint8Array => {
   const s = text.replace(/=\r?\n/g, ''), out: number[] = []
   for (let i = 0; i < s.length; i++) {
@@ -90,7 +91,9 @@ const decoded = (body: string, encoding: string | null, charset: string | null):
   const kind = (encoding ?? '').trim().toLowerCase()
   const bytes = kind === 'base64' ? Uint8Array.from(atob(body.replace(/[^A-Za-z0-9+/=]/g, '')), (c) => c.charCodeAt(0)) : kind === 'quoted-printable' ? quotedPrintable(body) : null
   if (bytes === null) return body
-  try { return new TextDecoder(charset ?? 'utf-8').decode(bytes) } catch { return new TextDecoder().decode(bytes) }
+  const enc = (charset ?? 'utf-8').trim().toLowerCase()
+  if (enc === 'utf-8' || enc === 'utf8') return UTF8_DECODER.decode(bytes)
+  try { return new TextDecoder(charset!).decode(bytes) } catch { return UTF8_DECODER.decode(bytes) }
 }
 /** The elements whose start or end tag makes a line of the text. */
 const BLOCK_ELEMENTS = new Set(['p', 'div', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'tr', 'table', 'blockquote', 'section', 'article', 'header', 'footer'])
@@ -135,7 +138,7 @@ const texts = (head: string, body: string, found: { plain: string | null; html: 
 /** The mail as a room's message: the record with its text cut until the whole record fits one message of the room (LIMITS.text), `whole` false when
  *  a character was cut. The SHA-256 is of every byte handed over, cut or not, so the record names the mail it was read from. */
 export const mailOf = (envelope: { from: string; to: string }, raw: Uint8Array): Mail => {
-  const [head, body] = split(new TextDecoder().decode(raw))
+  const [head, body] = split(UTF8_DECODER.decode(raw))
   const found = texts(head, body, { plain: null, html: null }), text = found.plain ?? found.html ?? ''
   const mail: Mail = { from: envelope.from, to: envelope.to, subject: headerOf(head, 'subject'), messageId: headerOf(head, 'message-id'), date: headerOf(head, 'date'), bytes: raw.byteLength, sha256: hex(sha256(raw)), text, whole: true }
   const record = (kept: string): Mail => ({ ...mail, text: kept, whole: kept.length === text.length }), size = (kept: string) => JSON.stringify(record(kept)).length

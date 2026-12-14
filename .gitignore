@@ -83,7 +83,7 @@ lean/**/*.out
 lean/**/*.fls
 lean/**/*.fdb_latexmk
 lean/**/*.xdv
-# the VitePress site is rendered from the seeds and from Lean (lake run seed); only its config and the routes of its catalog are kept
+# the Payload QFS site is rendered from the seeds and from Lean (lake run seed); only its theme and public manifests are kept
 docs/*
 !docs/mcp.md
 !docs/public/
@@ -91,12 +91,9 @@ docs/public/*
 !docs/public/configs.json
 !docs/public/manifest.webmanifest
 !docs/public/receipt.json
-!docs/.vitepress/
-docs/.vitepress/*
-!docs/.vitepress/config.ts
-!docs/.vitepress/catalog-routes.ts
-!docs/.vitepress/theme/
-!docs/.vitepress/theme/**
+!docs/public/advantage.css
+!docs/theme/
+!docs/theme/**
 
 # Payload migration schema snapshots are derived dev artifacts (used only by `payload migrate:create`,
 # never at runtime); only the .ts up/down pairs are tracked and run.

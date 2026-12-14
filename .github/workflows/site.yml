@@ -1,5 +1,5 @@
-# The VitePress site: the same seeds Payload writes, and the draft applications Lean writes. It builds without
-# Payload, its database or any secret, so the pages and the MCP catalogue stay available when Payload fails.
+# The Payload QFS site: the same seeds Payload writes, and the draft applications Lean writes. It builds without
+# a database connection or any secret (`docs/dist`), so the pages and the MCP catalogue stay available cleanly.
 name: site
 on:
   push:
@@ -18,15 +18,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        # the whole history: VitePress reads each page's last commit for lastUpdated, the sitemap's lastmod and dateModified
+        # the whole history: each page records its last commit for lastUpdated, the sitemap's lastmod and dateModified
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-lean-env
       - name: No sentence is typed in TypeScript
         run: lake run prose
-      - name: Seeds and Lean write the pages, VitePress builds them
+      - name: Seeds and Lean write the pages, Payload QFS site builder compiles them
         run: lake run site
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: site
-          path: docs/.vitepress/dist
+          path: docs/dist

@@ -123,11 +123,12 @@ export const isReceipts = (request: Request): boolean => request.method === 'GET
  *  (address, digest, proof) with its widget and the canonical text that verifies it; a client builds each one's widget as it arrives, with
  *  the one stylesheet every widget is drawn by, sent first. The
  *  stream yields after every event, so each reaches the client the moment it is sealed, and ends with the count. */
+const SSE_ENCODER = new TextEncoder()
 export const serveReceipts = (request: Request): Response => {
   if (new URL(request.url).pathname === '/api/feed') return serveFeed(new URL(request.url))
   const url = new URL(request.url), limit = Math.max(0, Math.min(Number(url.searchParams.get('limit') ?? 48) || 0, EXAMPLES.length)), tool = url.searchParams.get('tool')
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>(), writer = writable.getWriter(), encoder = new TextEncoder()
-  const send = async (event: string, data: unknown) => { await writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((r) => setTimeout(r, 0)) }
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>(), writer = writable.getWriter()
+  const send = async (event: string, data: unknown) => { await writer.write(SSE_ENCODER.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((r) => setTimeout(r, 0)) }
   void (async () => {
     await send('style', { css: getCss() })
     const held = heldReceipts()

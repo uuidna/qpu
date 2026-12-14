@@ -384,9 +384,10 @@ export const uuidQubits = (width: number) => {
   qubitRegisters.set(width, counted)
   return counted
 }
+const UTF8_ENCODER = new TextEncoder()
 /** The Shannon information of a content in bits (IEC 80000-13): the sum of −c log₂(c/n) over its byte counts. */
 const informationOf = (text: string | Uint8Array) => {
-  const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text, counts = new Map<number, number>()
+  const bytes = typeof text === 'string' ? UTF8_ENCODER.encode(text) : text, counts = new Map<number, number>()
   for (const b of bytes) counts.set(b, (counts.get(b) ?? 0) + 1)
   return { bytes: bytes.length, information: [...counts.values()].reduce((s, c) => s - c * Math.log2(c / bytes.length), 0) }
 }

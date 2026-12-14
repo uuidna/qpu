@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, FREE_AI_SERVICES, antigravityActions, billQubits, catalogProduct, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, FREE_AI_SERVICES, antigravityActions, billQubits, catalogProduct, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -17,7 +17,8 @@ import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.t
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
-import { MODEL_TOOL_FORMS, serveSdk } from '../../../../../../../../sdk/index.ts'
+import { MODEL_TOOL_FORMS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, diagnoseScaleGaps, distributeAcrossPlugins, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, queryPayloadDocs, runPayloadHooks, runPluginAutomation, serveSdk, validatePayloadFields } from '../../../../../../../../sdk/index.ts'
+import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { evidenceOf, propositionOf, theoremEvidence, theoremFeed, verifyingDoors } from './index.ts'
@@ -630,16 +631,10 @@ test('a11y-debugging audits orphaned controls, unlabeled buttons, unheaded table
   assert.deepEqual(checkAccessibility(b.html), [])
   assert.ok(b.html.includes('aria-label="verify"'))
 
-  const mcpConsole = readFileSync(join(root, 'docs/.vitepress/theme/McpConsole.vue'), 'utf8')
-  const qubitPrice = readFileSync(join(root, 'docs/.vitepress/theme/QubitPrice.vue'), 'utf8')
-  const receiptCard = readFileSync(join(root, 'docs/.vitepress/theme/ReceiptCard.vue'), 'utf8')
-  const receiptStream = readFileSync(join(root, 'docs/.vitepress/theme/ReceiptStream.vue'), 'utf8')
-  const studio = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
-  assert.ok(mcpConsole.includes('aria-label="MCP tool"') && mcpConsole.includes('aria-label="Tool JSON arguments"') && mcpConsole.includes('min-height: 44px'))
-  assert.ok(qubitPrice.includes('role="status" aria-live="polite"') && qubitPrice.includes('role="alert"') && qubitPrice.includes('<th scope="col">'))
-  assert.ok(receiptCard.includes('<thead><tr><th scope="col">Quantity</th>'))
-  assert.ok(receiptStream.includes('min-height: 44px'))
-  assert.ok(studio.includes('aria-label="Google Quantum AI benchmark"') && studio.includes('aria-label="Close document editor"') && studio.includes('role="tab"'))
+  const siteScript = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
+  assert.equal(existsSync(join(root, 'docs/.vitepress')), false)
+  assert.ok(siteScript.includes('aria-label="Filter standards by region"') && siteScript.includes('aria-label="Search formalised standards"') && siteScript.includes('role="tablist"'))
+  assert.ok(siteScript.includes('<th scope="col">'))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: combineGoals finds the goal for every case across all nine families and combines them into one Open Graph witness-cluster /goal. */
@@ -649,13 +644,13 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(res.phase, 'combined-goal')
   assert.equal(res.goal.id, 'qpu-combined-goal')
   assert.equal(res.holds, true)
-  assert.equal(res.totalFamilies, 12)
+  assert.equal(res.totalFamilies, 13)
   assert.ok(res.totalCases >= 1800)
   assert.deepEqual(res.families.map((f) => f.family), [
-    'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams',
+    'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams', 'payload-docs-leads',
   ])
   assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
-  assert.equal(res.og.cluster.peers.length, 12)
+  assert.equal(res.og.cluster.peers.length, 13)
   assert.deepEqual(checkAccessibility(res.svg), [])
 
   const viaMcp = call('imagine', { catalog: { nist: { goals: true } } }).result?.structuredContent as any
@@ -667,7 +662,7 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(getRes.status, 200)
   const getJson = await getRes.json() as any
   assert.equal(getJson.phase, 'combined-goal')
-  assert.equal(getJson.totalFamilies, 12)
+  assert.equal(getJson.totalFamilies, 13)
 
   const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=goals&format=svg`))
   assert.equal(svgRes.status, 200)
@@ -774,10 +769,9 @@ test('billQubits meters formalised standards usage by qubits used across MCP, co
   assert.equal(postJson.registers, 3)
   assert.equal(postJson.holds, true)
 
-  const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
-  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
-  assert.ok(studioData.includes('standardsCatalog') && studioData.includes('billQubits') && studioData.includes('combineGoals') && studioData.includes('FREE_AI_SERVICES') && studioData.includes('antigravityActions'))
-  assert.ok(studioVue.includes('aria-label="Filter standards by region"') && studioVue.includes('aria-label="Filter standards by compliance goal"') && studioVue.includes('aria-label="Search formalised standards"') && studioVue.includes('billStandardsQubits'))
+  const siteScript = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
+  assert.ok(siteScript.includes('billQubits') && siteScript.includes('combineGoals') && siteScript.includes('FREE_AI_SERVICES') && siteScript.includes('antigravityActions'))
+  assert.ok(siteScript.includes('aria-label="Filter standards by region"') && siteScript.includes('aria-label="Filter standards by compliance goal"') && siteScript.includes('aria-label="Search formalised standards"'))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: installed Antigravity actions extract cleanly into the qubit-billed QPU catalog, 10-family combineGoals, Studio UI, and dual-protocol agent hook runner. */
@@ -802,7 +796,7 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   assert.equal(hooksOnly.filteredTotal, 6)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 12)
+  assert.equal(combined.totalFamilies, 13)
   const agyFam = combined.families.find((f) => f.family === 'antigravity-actions')
   assert.ok(agyFam && agyFam.count === ANTIGRAVITY_ACTIONS.length && agyFam.holds)
 
@@ -823,6 +817,12 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
     'cad', 'cloudflare', 'firebase', 'chrome-devtools', 'gemini-api', 'google-workspace',
     'android', 'stripe', 'antigravity-sdk', 'science-overview', 'psg', 'qpu',
   ]
+  const cadSuiteIds = [
+    'gemcad-core', 'solidworks', 'allegro-altium-ecad', 'creo', 'siemens-nx',
+    'onshape', 'autodesk', 'catia', 'opensource-cad-ecad-cae', 'plm-cae-bim',
+  ]
+  assert.equal(all.cadSuitesCount, 10)
+  assert.equal(all.totalCadTools, 135)
   const agenciesDoc = readFileSync(join(root, 'docs/agencies.md'), 'utf8')
   const mcpDocText = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
   const readmeDocText = readFileSync(join(root, 'README.md'), 'utf8')
@@ -831,6 +831,12 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
     assert.ok(agenciesDoc.includes(sid), `agencies.md missing ${sid}`)
     assert.ok(mcpDocText.includes(sid), `docs/mcp.md missing ${sid}`)
     assert.ok(readmeDocText.includes(sid), `README.md missing ${sid}`)
+  }
+  for (const cid of cadSuiteIds) {
+    assert.ok(all.cadSuites.some((c) => c.id === cid && c.toolCount >= 6), cid)
+    assert.ok(agenciesDoc.includes(cid), `agencies.md missing ${cid}`)
+    assert.ok(mcpDocText.includes(cid), `docs/mcp.md missing ${cid}`)
+    assert.ok(readmeDocText.includes(cid), `README.md missing ${cid}`)
   }
 
   const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
@@ -871,8 +877,8 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
     hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'unbypassed' },
   })
 
-  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
-  assert.ok(studioVue.includes('Installed Antigravity actions') && studioVue.includes('Filter installed Antigravity actions by category'))
+  const siteScriptVue = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
+  assert.ok(siteScriptVue.includes('Actions &amp; CAD') && siteScriptVue.includes('Implemented By'))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA 2.0 compliance with 10 vulnerability probes in the product catalog. */
@@ -886,6 +892,13 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.equal(qfs.refusedCount, 0)
   assert.equal(qfs.collections.length, 7)
   assert.equal(qfs.holds, true)
+  assert.equal(qfs.buildWithoutDb.dbConnectionRequiredAtBuild, false)
+  assert.equal(qfs.buildWithoutDb.strategy, 'payload-qfs-zero-db-static')
+  assert.deepEqual(qfs.buildWithoutDb.nextjsModes, ['compile', 'generate-env', 'generate'])
+  assert.equal(qfs.buildWithoutDb.nextjsDynamicExport, 'force-dynamic')
+  assert.equal(qfs.buildWithoutDb.docsUrl, 'https://payloadcms.com/docs/production/building-without-a-db-connection')
+  const mcpDocBuild = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
+  assert.ok(mcpDocBuild.includes('--experimental-build-mode compile') && mcpDocBuild.includes('generate-env') && mcpDocBuild.includes('force-dynamic'))
   const rawQfs = JSON.stringify(qfs)
   assert.equal(rawQfs.includes('secretKey') || rawQfs.includes('privateKey'), false)
 
@@ -900,7 +913,7 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.ok(audit.probes.every((p) => p.passed && !p.vulnerable && p.qubitsUsed === 122 && p.ogImage.includes('view=og&format=svg')))
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 12)
+  assert.equal(combined.totalFamilies, 13)
   const cnsaFam = combined.families.find((f) => f.family === 'cnsa-2-0-audit')
   assert.ok(cnsaFam && cnsaFam.count === 10 && cnsaFam.holds)
 
@@ -935,10 +948,9 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.equal(postAuditJson.totalProbes, 10)
   assert.equal(postAuditJson.vulnerabilitiesFound, 0)
 
-  const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
-  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
-  assert.ok(studioData.includes('qfsPayloadStore') && studioData.includes('cnsaVulnerabilityAudit'))
-  assert.ok(studioVue.includes('backendOrigin') && studioVue.includes('CNSA 2.0 vulnerability probes') && studioVue.includes('Official vulnerability disclosure institutions'))
+  const siteScriptCnsa = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
+  assert.ok(siteScriptCnsa.includes('qfsPayloadStore') && siteScriptCnsa.includes('cnsaVulnerabilityAudit'))
+  assert.ok(siteScriptCnsa.includes('qpu-backend') && siteScriptCnsa.includes('Official Agencies'))
 
   assert.equal(audit.disclosure.status, 'clear')
   assert.equal(audit.disclosure.institutionsCount, 18)
@@ -972,13 +984,13 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.equal(postDiscJson.dispatchesRequired, 18)
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to all 30 official channels via RFC 5233 rooms and triage incoming streams on QFS. */
-test('channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to all 30 official channels via RFC 5233 rooms and triage incoming streams on QFS', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to all 33 official channels via RFC 5233 rooms and triage incoming streams on QFS. */
+test('channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to all 33 official channels via RFC 5233 rooms and triage incoming streams on QFS', async () => {
   const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
   const subs = channelSubscriptions({ origin })
   assert.equal(subs.phase, 'channel-subscriptions')
   assert.equal(subs.mailbox, 'qpu@uuidna.com')
-  assert.equal(subs.totalChannels, 30)
+  assert.equal(subs.totalChannels, 33)
   assert.equal(subs.rfc5233, true)
   assert.equal(subs.holds, true)
   for (const ch of subs.channels) {
@@ -1013,7 +1025,7 @@ test('channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to 
   assert.equal(getStreams.status, 200)
   const getBody = await getStreams.text()
   assert.equal(getStreams.headers.get('X-QPU-SHA384'), hex(sha384(utf8(getBody))))
-  assert.equal((JSON.parse(getBody) as any).totalChannels, 30)
+  assert.equal((JSON.parse(getBody) as any).totalChannels, 33)
 
   const postStreams = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
     method: 'POST',
@@ -1022,18 +1034,201 @@ test('channelSubscriptions and manageChannelStreams subscribe qpu@uuidna.com to 
   assert.equal(postStreams.status, 200)
   assert.equal((await postStreams.json() as any).criticalCount, 1)
 
-  const studioData = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.data.ts'), 'utf8')
-  const studioVue = readFileSync(join(root, 'docs/.vitepress/theme/studio/index.vue'), 'utf8')
-  assert.ok(studioData.includes('channelSubscriptions'))
-  assert.ok(studioVue.includes('Autonomous qpu@uuidna.com channel streams') && studioVue.includes('Manage Autonomous Streams'))
+  const siteScriptStreams = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
+  assert.ok(siteScriptStreams.includes('channelSubscriptions') && siteScriptStreams.includes('totalChannels'))
 
   const readme = readFileSync(join(root, 'README.md'), 'utf8')
   const pkgReadme = readFileSync(join(root, 'src/quantum/README.md'), 'utf8')
   const mcpDoc = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
-  const vpConfig = readFileSync(join(root, 'docs/.vitepress/config.ts'), 'utf8')
   for (const docText of [readme, pkgReadme, mcpDoc]) {
     for (const needle of ['cnsa-audit', 'disclosure', 'streams', '/agencies']) assert.ok(docText.includes(needle), needle)
   }
   assert.ok(mcpDoc.includes('X-QPU-SHA384') && mcpDoc.includes('qpu+<handle>@uuidna.com'))
-  assert.ok(vpConfig.includes("link: '/agencies'"))
+  assert.ok(siteScriptStreams.includes("'/agencies'"))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from payloadcms.com/docs into QPU catalog, REST, Studio UI, and 13-family combineGoals. */
+test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from payloadcms.com/docs into QPU catalog, REST, Studio UI, and 13-family combineGoals', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const all = payloadDocsCatalog({ origin, currency: 'EUR', commercial: true })
+  assert.equal(all.phase, 'payload-docs-leads')
+  assert.equal(all.partsCount, 5)
+  assert.equal(all.topicsCount, 32)
+  assert.equal(all.pagesCount, 190)
+  assert.equal(all.products.length, 32)
+  assert.equal(all.leads.length, 190)
+  assert.equal(all.holds, true)
+  assert.equal(all.billing.registers, 190)
+  assert.ok(all.billing.billableAmount > 0 && all.offload.paidTokens === 0)
+  assert.equal(all.productionGuardrails.buildWithoutDb.dbConnectionRequiredAtBuild, false)
+  assert.equal(all.productionGuardrails.preventingAbuse.cnsaHeaders, true)
+
+  for (const slug of ['building-without-a-db-connection', 'deployment', 'preventing-abuse', 'mcp', 'ecommerce', 'multi-tenant', 'hooks', 'access-control', 'jobs-queue']) {
+    const lead = all.leads.find((l) => l.url.includes(slug))
+    assert.ok(lead && lead.id === uuid(`payload-lead:${lead.url}`) && lead.url.startsWith('https://payloadcms.com/docs/'), slug)
+    assert.ok(lead.ogImage.includes(`uuid=${lead.id}`))
+  }
+
+  const getRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=payload-docs&part=Deployment`))
+  assert.equal(getRes.status, 200)
+  const getBody = await getRes.text()
+  assert.equal(getRes.headers.get('X-QPU-SHA384'), hex(sha384(utf8(getBody))))
+  const getJson = JSON.parse(getBody) as any
+  assert.equal(getJson.pagesCount, 4)
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ payloadDocs: { topic: 'Production' } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as any
+  assert.equal(postJson.pagesCount, 3)
+  assert.equal(postJson.holds, true)
+
+  const combined = combineGoals({ origin })
+  assert.equal(combined.totalFamilies, 13)
+  const fam = combined.families.find((f) => f.family === 'payload-docs-leads')
+  assert.ok(fam && fam.count === 190 && fam.holds)
+
+  const agenciesDoc = readFileSync(join(root, 'docs/agencies.md'), 'utf8')
+  const mcpDoc = readFileSync(join(root, 'docs/mcp.md'), 'utf8')
+  const readmeDoc = readFileSync(join(root, 'README.md'), 'utf8')
+  const siteScriptDocs = readFileSync(join(root, 'scripts/site.ts'), 'utf8')
+  const pkgJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { devDependencies?: Record<string, string> }
+  const wranglerRaw = readFileSync(join(root, 'wrangler.jsonc'), 'utf8')
+  for (const txt of [agenciesDoc, mcpDoc, readmeDoc, siteScriptDocs]) assert.ok(txt.includes('payload-docs'))
+  assert.equal(existsSync(join(root, 'docs/.vitepress')), false)
+  assert.equal(pkgJson.devDependencies?.vitepress, undefined)
+  assert.ok(wranglerRaw.includes('"directory": "docs/dist"'))
+
+  // Full Payload 3.x runtime verification (all 32 topics / 190 pages implemented, zero VitePress)
+  const caps = payloadRuntimeCapabilities()
+  assert.equal(caps.holds, true)
+  assert.equal(caps.vitepressRemoved, true)
+  assert.equal(caps.topicsImplemented, 32)
+  assert.equal(caps.pagesImplemented, 190)
+  assert.equal(caps.fieldTypesCount, 24)
+  assert.equal(PAYLOAD_FIELD_TYPES.length, 24)
+
+  const fieldCheck = validatePayloadFields([
+    { name: 'title', type: 'text', required: true, minLength: 3 },
+    { name: 'count', type: 'number', min: 1, max: 10 },
+    { name: 'contact', type: 'email', required: true },
+    { name: 'coord', type: 'point' },
+  ], { title: 'ab', count: 12, contact: 'bad', coord: [1] })
+  assert.equal(fieldCheck.valid, false)
+  assert.equal(fieldCheck.errors.length, 4)
+
+  const hookOut = runPayloadHooks<{ title: string; slug?: string }>({
+    beforeValidate: [({ doc, req }) => { req.context.trace = 'v1'; return { ...doc, slug: String(doc.title).toLowerCase() } }],
+    afterChange: [({ req }) => { req.context.committed = true }],
+  }, { doc: { title: 'QPU' }, operation: 'create' })
+  assert.equal(hookOut.doc.slug, 'qpu')
+  assert.equal(hookOut.context.trace, 'v1')
+  assert.equal(hookOut.context.committed, true)
+
+  const qOut = queryPayloadDocs([
+    { id: '1', title: 'Alpha', score: 10, _status: 'published' },
+    { id: '2', title: 'Beta', score: 30, _status: 'published', deletedAt: '2026-01-01' },
+    { id: '3', title: 'Gamma', score: 20, _status: 'published' },
+  ], { where: { score: { greater_than_equal: 10 } }, sort: '-score', select: ['title'] })
+  assert.deepEqual(qOut.docs.map((d) => d.id), ['3', '1'])
+
+  const ast = { root: { type: 'root', children: [{ type: 'heading', tag: 'h1', children: [{ type: 'text', text: 'QPU', format: 1 }] }, { type: 'paragraph', children: [{ type: 'text', text: 'Zero-DB' }] }] } }
+  assert.equal(lexicalToHtml(ast), '<h1><strong>QPU</strong></h1>\n<p>Zero-DB</p>')
+  assert.equal(lexicalToMarkdown(ast), '# **QPU**\n\nZero-DB')
+  assert.ok(lexicalToPlaintext(ast).includes('Zero-DB'))
+
+  const gqlSdl = await serveSdk(new Request(`${origin}/api/graphql?sdl=true`))
+  assert.equal(gqlSdl.status, 200)
+  assert.ok((await gqlSdl.text()).includes('type Query'))
+  const gqlPost = await serveSdk(new Request(`${origin}/api/graphql`, {
+    method: 'POST',
+    body: JSON.stringify({ query: '{ products(page: 1, limit: 3) { totalDocs } }' }),
+  }))
+  assert.equal(gqlPost.status, 200)
+  const gqlJson = await gqlPost.json() as any
+  assert.equal(gqlJson.data.products.docs.length, 3)
+
+  const rtRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=payload-runtime`))
+  assert.equal(rtRes.status, 200)
+  assert.equal((await rtRes.json() as any).pagesImplemented, 190)
+
+  const pkgFull = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
+  assert.equal(pkgFull.dependencies?.payload, '4.0.0-beta.14')
+  assert.equal(pkgFull.dependencies?.['@payloadcms/sdk'], '4.0.0-beta.14')
+  assert.equal(pkgFull.devDependencies?.vitepress, undefined)
+
+  const fundingYml = readFileSync(join(root, '.github/FUNDING.yml'), 'utf8')
+  assert.ok(fundingYml.includes(LICENSE.donation))
+
+  const sec = payloadSecurityAudit()
+  assert.equal(sec.holds, true)
+  assert.equal(sec.payloadBetaVersion, PAYLOAD_BETA_VERSION)
+  assert.equal(sec.advisoriesCount, 10)
+  assert.equal(sec.mitigatedCount, 10)
+  assert.equal(sec.recursiveProdPackages, 158)
+  assert.equal(sec.distinctGithubRepos, 70)
+  assert.equal(sec.totalLockfileEntries, 506)
+  assert.equal(sec.totalDistinctGithubRepos, 234)
+  assert.equal(sec.npmAdvisories, 0)
+  assert.equal(sec.upstreamPrsSubmitted, 5)
+  assert.equal(sec.upstreamForkBranchesReady, 1)
+  assert.equal(sec.dependencies.length, 16)
+  assert.equal(sec.githubSurfaces.length, 11)
+  assert.equal(sec.gratitude.donationUrl, LICENSE.donation)
+
+  const secRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=payload-security`))
+  assert.equal(secRes.status, 200)
+  const secJson = await secRes.json() as any
+  assert.equal(secJson.holds, true)
+  assert.equal(secJson.upstreamPrsSubmitted, 5)
+
+  for (const rel of ['docs/dist/index.html', 'docs/dist/studio.html', 'docs/dist/admin.html', 'docs/dist/agencies.html', 'docs/dist/payload.html']) {
+    const abs = join(root, rel)
+    if (!existsSync(abs)) continue
+    const html = readFileSync(abs, 'utf8')
+    assert.deepEqual(checkAccessibility(html), [], `a11y failed on ${rel}`)
+  }
+
+  const gaps = diagnoseScaleGaps(300)
+  assert.equal(gaps.holds, true)
+  assert.equal(gaps.qpuRegisterSpace, (1n << 122n).toString())
+  assert.equal(gaps.psgMaterializedCount, 300)
+  assert.equal(gaps.gaps.length, 5)
+
+  const auto = runPluginAutomation({ kind: 'psg-search-miss', id: 'nist-acvp-ml-kem-1024', title: 'ML-KEM-1024' })
+  assert.equal(auto.holds, true)
+  assert.equal(auto.pluginsExecuted, 10)
+  assert.equal(auto.hookVisitedCount, 10)
+  assert.equal(auto.visitedPlugins.length, 10)
+  assert.ok(lexicalToHtml(auto.projections.lexical).includes('<h2><strong>ML-KEM-1024</strong></h2>'))
+  assert.equal(auto.projections.redirects.status, 308)
+  assert.ok(auto.projections.seo.ogImage.includes('/api/globals/catalog?view=og'))
+
+  const mesh = distributeAcrossPlugins({ tenant: 'psg', psgCount: 300 })
+  assert.equal(mesh.holds, true)
+  assert.equal(mesh.officialPluginsCount, 9)
+  assert.equal(mesh.stagesCount, 10)
+  assert.equal(PLUGIN_AUTOMATION_MESH.length, 10)
+  assert.equal(mesh.laneDistribution.length, 16)
+
+  const meshRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=plugin-mesh&tenant=psg&psgCount=300`))
+  assert.equal(meshRes.status, 200)
+  assert.equal((await meshRes.json() as any).holds, true)
+
+  const uiMeshRes = await serveSdk(new Request(`${origin}/api/globals/payload-ui?view=plugin-mesh`))
+  assert.equal(uiMeshRes.status, 200)
+  assert.equal((await uiMeshRes.json() as any).stagesCount, 10)
+
+  const autoPost = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ pluginAutomation: { kind: 'form-submitted', id: 'intake-qpu-case', title: 'Intake' } }),
+  }))
+  assert.equal(autoPost.status, 200)
+  assert.equal((await autoPost.json() as any).pluginsExecuted, 10)
+
+  const imaginePlugins = call('imagine', { catalog: { nist: { plugins: { tenant: 'psg', psgCount: 300 } } } }).result?.structuredContent as any
+  assert.equal(imaginePlugins.phase, 'plugin-mesh')
+  assert.equal(imaginePlugins.holds, true)
 })

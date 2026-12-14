@@ -281,14 +281,15 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 
 | capability | standard | measured | endpoint |
 | --- | --- | --- | --- |
-| backend-qfs | ISO/IEC 9834-8 | backend-payload-qfs · qfs-binding0 · sharedSecrets 0 | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
+| backend-qfs | ISO/IEC 9834-8 | backend-payload-qfs · qfs-binding0 · sharedSecrets 0 · dbAtBuild false | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
 | cnsa-2.0 | FIPS 203/204/205 | 10/10 · 0 vuln · ML-KEM-1024, ML-DSA-87, HSS/LMS, SHA-384, SHA-512, AES-256-GCM | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-audit> |
 | global-crosswalk | NIST/NIS2/CIPM | 15 fw · 6 RMO · 16 NMI · 16 NIST | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
 | disclosure-cvd | NIST SP 800-61r3 | 18 agencies · clear | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
-| stream-channels | RFC 5233 | 30 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
-| combined-goal | ISO/IEC 4879:2024 | 12 families · 1999 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| stream-channels | RFC 5233 | 33 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
+| combined-goal | ISO/IEC 4879:2024 | 13 families · 2192 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
 | qubit-billing | ISO 4217 | 122 qubits/reg · EUR | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
-| antigravity-actions | Agent Plugins 1.0 | 61 actions · 18 suites · 195 skills | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+| antigravity-actions | Agent Plugins 1.0 | 61 actions · 18/195 · 10 CAD/135 | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+| payload-docs | ISO/IEC/IEEE 12207:2026 | 5 · 32 · 190 | <https://qpu.uuidna.com/api/globals/catalog?view=payload-docs> |
 
 | agency | region | law | sla | channel | stream |
 | --- | --- | --- | --- | --- | --- |
@@ -331,6 +332,19 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | `science-overview` | science-portal | ISO/IEC 17025:2017 | `science-overview` | 1 |
 | `psg` | payload-edge | Payload-v4-D1-R2 | `payload`, `payload-cloudflare-stack`, `psg-mcp-connector`, `psg-platform` | 4 |
 | `qpu` | quantum-os | ISO/IEC 4879:2024 | `qpu`, `qpu-billing`, `qpu-crypto`, `qpu-extension`, `qpu-flow`, `qpu-google`, `qpu-language`, `qpu-legal`, `qpu-raid`, `qpu-repository`, `qpu-standards`, `qpu-tree` | 12 |
+
+| suite | discipline | handoff | tools | count |
+| --- | --- | --- | --- | --- |
+| `gemcad-core` | viewport-step-power | STEP-AP242, Touchstone, SPICE | `gemcad_setup`, `gemcad_session`, `gemcad_check_step`, `cad_api_lookup`, `gemcad_multidisciplinary_artifact_index`, `gemcad_viewer_control`, `gemcad_viewer_inspect`, `gemcad_viewer_capture`, `gemcad_viewer_status`, `gemcad_viewer_panel`, `gemcad_viewer_file`, `gemcad_service_connectors`, `gemcad_manage_secrets`, `gemcad_power_and_spice_calc`, `gemcad_analyze_touchstone` | 15 |
+| `solidworks` | mcad-brep-cosmos | STEP-AP242, DXF, STL-3MF | `sw_session_info`, `sw_new_or_open_document`, `sw_execute_cad_python`, `sw_set_and_verify_material`, `sw_inspect_brep_and_dfm`, `sw_run_cosmos_fea`, `sw_optimize_parameters`, `sw_drawing_and_bom`, `sw_assembly_motion_and_kinematics`, `sw_addin_and_entitlement_audit`, `sw_control_viewport`, `sw_render_inspection_pack`, `sw_save_and_extract_dossier`, `sw_list_windows_sessions_and_projects`, `sw_attach_or_open_project`, `sw_pdm_and_storage_status`, `sw_export_release_package` | 17 |
+| `allegro-altium-ecad` | pcb-ecad-ltspice | IPC-2581, IDF, Gerber, SPICE | `allegro_session_info`, `allegro_entitlement_audit`, `allegro_new_or_open_board`, `allegro_inspect_board_and_stackup`, `allegro_query_drc_and_dfm`, `allegro_execute_skill`, `allegro_place_and_route_primitives`, `allegro_control_viewport_and_render`, `allegro_libraries`, `allegro_export_ecad_mcad_package`, `allegro_list_windows_sessions_and_boards`, `allegro_attach_or_open_board`, `allegro_git_and_storage_status`, `altium_session_info`, `altium_entitlement_audit`, `altium_inspect_project_and_bom`, `altium_run_script_and_export`, `altium_live_command`, `ltspice_run_simulation` | 19 |
+| `creo` | mcad-windchill-simulate | STEP-AP242, DXF | `creo_session_info`, `creo_entitlement_audit`, `creo_new_or_open_document`, `creo_execute_cad_python`, `creo_set_and_verify_material`, `creo_inspect_brep_and_dfm`, `creo_optimize_parameters`, `creo_run_simulate_fea`, `creo_control_viewport`, `creo_render_inspection_pack`, `creo_drawing_and_bom`, `creo_save_and_extract_dossier`, `creo_list_windows_sessions_and_projects`, `creo_attach_or_open_project`, `creo_windchill_and_storage_status`, `creo_export_release_package` | 16 |
+| `siemens-nx` | mcad-nastran-teamcenter | STEP-AP242, NX-PRT | `nx_session_info`, `nx_entitlement_audit`, `nx_list_windows_sessions_and_projects`, `nx_teamcenter_and_storage_status`, `nx_attach_or_open_project`, `nx_new_or_open_document`, `nx_execute_nxopen_python`, `nx_set_and_verify_material`, `nx_inspect_brep_and_dfm`, `nx_optimize_expressions`, `nx_run_nastran_fea`, `nx_control_viewport`, `nx_render_inspection_pack`, `nx_drawing_and_bom`, `nx_save_and_extract_dossier`, `nx_export_release_package` | 16 |
+| `onshape` | cloud-cad-featurescript | STEP-AP242, GLTF | `onshape_session_info`, `onshape_entitlement_audit`, `onshape_list_documents_and_elements`, `onshape_create_or_open_document`, `onshape_manage_variables`, `onshape_create_native_features`, `onshape_eval_or_edit_featurescript`, `onshape_inspect_brep_and_metadata`, `onshape_set_material_and_metadata`, `onshape_assembly_inspect_and_edit`, `onshape_render_shaded_views`, `onshape_export_cad_and_handoff`, `onshape_import_cad`, `onshape_execute_api_or_drawing` | 14 |
+| `autodesk` | fusion-inventor-autocad | STEP-AP242, DXF | `autodesk_session_info`, `autodesk_entitlement_audit`, `autodesk_list_windows_sessions_and_projects`, `autodesk_attach_or_open_project`, `autodesk_new_or_open_document`, `autodesk_execute_fusion_mcp`, `autodesk_execute_inventor_com`, `autodesk_execute_autocad_script`, `autodesk_optimize_parameters`, `autodesk_inspect_brep_and_dfm`, `autodesk_control_viewport_and_render`, `autodesk_export_release_package` | 12 |
+| `catia` | mcad-v5-3dx | STEP-AP242, CATPart | `catia_session_info`, `catia_entitlement_audit`, `catia_list_windows_sessions_and_projects`, `catia_attach_or_open_project`, `catia_execute_automation`, `catia_inspect_and_export` | 6 |
+| `opensource-cad-ecad-cae` | build123d-kicad-calculix | STEP-AP242, Gerber, SPICE, STL-3MF | `freecad_execute_python`, `cadquery_or_build123d_execute`, `openscad_build_and_render`, `calculix_gmsh_run_fea`, `kicad_pcb_and_drc`, `ngspice_run_simulation`, `blender_studio_render`, `cots_search_and_fetch_part`, `solidcraft_execute` | 9 |
+| `plm-cae-bim` | windchill-ansys-bim | STEP-AP242, VTK, IFC | `plm_status_and_entitlements`, `windchill_search_parts_and_docs`, `windchill_get_bom_and_where_used`, `windchill_download_cad_and_drawings`, `teamcenter_search_and_bom`, `cae_solvers_entitlement_audit`, `ansys_mechanical_or_fluent_run`, `abaqus_or_floefd_run`, `comsol_or_matlab_batch_run`, `revit_or_bim360_inspect`, `rhino_or_keyshot_execute` | 11 |
 
 ## 7. Cryptographic and quantum receipts
 
@@ -382,18 +396,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 7ef0589c-b865-5779-8ea0-9091c650f757 |
-| sha256 | 485cb4d05e2d60c96296ca43378fc2adcfa500458ef4632c40aea60506284dd6 |
+| uuid | 8afc53fc-b0ac-8907-a57a-86178df96465 |
+| sha256 | f58b8567d643897bf6da646a755e3a213f2df3cfeb83c0e9c11d7278ba76afd4 |
 | merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
-| verify | `verify {"uuid":"7ef0589c-b865-5779-8ea0-9091c650f757","content":"text"}` |
+| verify | `verify {"uuid":"8afc53fc-b0ac-8907-a57a-86178df96465","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-14T17:30:58.029Z |
-| hardware | 0a3f9968-9692-7319-bd8f-818249e1a010 |
+| issued | 2026-12-14T19:23:26.870Z |
+| hardware | e23a9929-440e-1075-b11b-4e39adf9250c |
 
 <details>
 <summary>hardware</summary>
@@ -402,24 +416,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 0a3f9968-9692-7319-bd8f-818249e1a010 |
-| handle | `0a3f9968` |
-| sha256 | e4fd92ace6b07b97ab18c5e4c3ac9c5154eb4ac6fa6bea5e2ee1c2608dcc258c |
+| uuid | e23a9929-440e-1075-b11b-4e39adf9250c |
+| handle | `e23a9929` |
+| sha256 | be8777c64c972d57eb7c311d7ef89dec5831f2d1564d5d32ff0be20f33819afc |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-14T17:30:58.029Z |
+| issued | 2026-12-14T19:23:26.870Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 278319104 |
-| freeMemoryQubits | 33954930688 |
-| usedMemoryRegisters | 1869164544 |
-| usedMemoryQubits | 228038074368 |
-| memoryUtilisationPct | 87.04 |
-| processRssRegisters | 33207296 |
-| processRssQubits | 4051290112 |
+| freeMemoryRegisters | 588341248 |
+| freeMemoryQubits | 71777632256 |
+| usedMemoryRegisters | 1559142400 |
+| usedMemoryQubits | 190215372800 |
+| memoryUtilisationPct | 72.6 |
+| processRssRegisters | 32873472 |
+| processRssQubits | 4010563584 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -431,48 +445,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 366316850 |
+| cpuUserMs | 385078600 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 139041000 |
-| cpuIdleMs | 668942580 |
+| cpuSysMs | 144841230 |
+| cpuIdleMs | 711590380 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 4453105664 |
-| load1 | 4.65966796875 |
-| load5 | 4.814453125 |
-| load15 | 4.29296875 |
-| uptimeS | 117766 |
+| freeMemoryBytes | 9413459968 |
+| load1 | 4.69091796875 |
+| load5 | 5.34619140625 |
+| load15 | 4.99072265625 |
+| uptimeS | 124514 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 687023947776 |
-| diskAvailableBytes | 687023947776 |
+| diskFreeBytes | 681049899008 |
+| diskAvailableBytes | 681049899008 |
 | diskBlockBytes | 4096 |
-| inodes | 6727876029 |
-| inodesFree | 6709218240 |
+| inodes | 6669712572 |
+| inodesFree | 6650877920 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 531316736 |
-| heapTotalBytes | 271843328 |
-| heapUsedBytes | 152877728 |
-| externalBytes | 14816516 |
-| arrayBuffersBytes | 8239026 |
-| processUserMicros | 17513786 |
-| processSystemMicros | 330501 |
-| maxRssKb | 518880 |
-| pageFaults | 34996 |
+| rssBytes | 525975552 |
+| heapTotalBytes | 265863168 |
+| heapUsedBytes | 149292816 |
+| externalBytes | 14874068 |
+| arrayBuffersBytes | 8296578 |
+| processUserMicros | 17663920 |
+| processSystemMicros | 348726 |
+| maxRssKb | 513664 |
+| pageFaults | 34701 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 9459 |
+| contextSwitches | 11739 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 445d92d7, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15358 |
-| at | 2026-12-14T17:30:58.029Z |
+| buildMs | 15504 |
+| at | 2026-12-14T19:23:26.870Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 20.488 |
-| processCpuSeconds | 17.844287 |
-| processJoulesEstimate | 36.559 |
-| head | 0f947820e |
+| systemWatts | 25.541 |
+| processCpuSeconds | 18.012646 |
+| processJoulesEstimate | 46.006 |
+| head | c85670d54 |
 
 | hardware.versions | value |
 | --- | --- |
