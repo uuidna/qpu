@@ -150,6 +150,11 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   // a rules read that timed out is no answer: the branch the push is on is kept, and only the default branch waits for its rules
   for (const [rules, base, holds] of [[[], false, true], [['non_fast_forward'], false, true], [['pull_request', 'non_fast_forward'], false, false], [null, false, true], [null, true, false]] as const) assert.equal(admitted.decide({ remote: [{ ref: 'refs/heads/x', base, rules }] }).holds, holds)
 })
+  // green names the run whose receipt it read, by the receipt's address and time, so a verdict that does not move is traced to its run
+  const green = WORKFLOW_RULES.find((r) => r.rule === 'green')!, run = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }], run: THEOREMS[0]!.key, date: THEOREMS[1]!.key } })
+  assert.ok(run.holds === true && run.evidence.includes(THEOREMS[0]!.key) && run.evidence.includes(THEOREMS[1]!.key), run.evidence)
+  // a receipt that names no run reads as before: the run's sentence is added to the evidence, never put in place of it
+  const plain = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }] } }).evidence; assert.ok(run.evidence.startsWith(plain) && run.evidence.length > plain.length, plain)
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused. */
 test('a receipt\'s signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused', () => {

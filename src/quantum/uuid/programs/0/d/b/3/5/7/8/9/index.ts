@@ -229,8 +229,9 @@ const reclaimable = () => {
  *  never adds lanes to a machine its load already fills (Supremacy.lanes_pos, lanes_le_cores). */
 export const lanesNow = (load = loadavg()[0]!) => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem()), availableParallelism() - Math.floor(load)))
 
-/** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it. */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null }
+/** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
+ *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; run?: string }
 /** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -380,6 +381,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
   receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0); receipt.speedup = receipt.wallMs ? Number((receipt.sumMs / receipt.wallMs).toFixed(2)) : null
   say(proseFill(PROSE.quantumProcessingMachineRun_s3, receipt.green, receipt.red, receipt.skipped, (receipt.wallMs / 1000).toFixed(1), receipt.lanes, receipt.speedup))
+  // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
+  // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
+  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs'); receipt.run = uuid(text)
+  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run}.json`), text)
   console.log(`RECEIPT ${JSON.stringify(receipt)}`)
   return receipt
 }
@@ -429,6 +434,12 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
     receipt = await runNext({ cwd: at, offline: flags.includes('--offline'), fast: flags.includes('--fast'), generators: plan.action === 'regenerate', onLine: (l) => { lines.push(l); if (STEP_LINE.test(l)) onProgress({ progress: ++progress, message: l }) } })
     run = { status: receipt.red ? 1 : 0, stdout: lines.join('\n'), stderr: '', ms: clock() - t0, timedOut: false }
   } else run = await spawnRun(plan.command.cmd, plan.command.args, { cwd: at, input: plan.input ?? null, onLine: (l) => onProgress({ progress: ++progress, message: l }) })
+  // a merge left with conflicts: the generated files are taken from the base before any generator runs, and only a hand-written conflict
+  // keeps the merge red, named for its author (uuidna/qpu#254)
+  if (plan.action === 'merge' && run.status !== 0 && (await spawnRun('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { cwd: at })).status === 0) {
+    const taken = await takeGenerated(async (...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim())
+    run = { ...run, status: taken.hand.length ? run.status : 0, stdout: `${run.stdout}\n${JSON.stringify(taken)}` }
+  }
   const record = repository({ machine: { record: { action: plan.action, command: plan.command, status: run.status, stdout: run.stdout, stderr: run.stderr, ms: run.ms, root: at, home: homedir(), input: plan.input ?? null } } }) as { says: string; ok: boolean; redacted: number; entry: { id: string; kind: string; from: string; body: Record<string, unknown>; sha256: string } }
   if (receipt) record.entry.body = { ...record.entry.body, receipt }
   // the verdict alone, read from the redacted output: each gate's line, each hook's decision and each red step, once each and whole, as the record holds it,
@@ -516,6 +527,28 @@ export const writtenState = async (cwd: string): Promise<Map<string, string>> =>
   return new Map(paths.map((p, i) => [p, hashes[i] ?? '']))
 }
 const GENERATED = /^\/\/ generated by |(automatically|generated) by payload|generated by configure \{/im
+/** The stage step after the gate's run: what the generators wrote, read off the tree, never off a list (a changed file whose head names its
+ *  generator, or any file the run changed, whatever its format: .tex, SKILL.md and settings JSON carry no header). After a green run it is
+ *  staged with the commit, beside the files the step names; after a red one nothing is staged and each is named drifted, a staged copy that is
+ *  not what its generator writes, so a stale index reads as a stale index and not as what the stale copy lacks (uuidna/qpu#252). */
+export const stageWritten = async (git: (...a: string[]) => Promise<string>, cwd: string, before: Map<string, string> | null, named: readonly string[], red: boolean) => {
+  const changed = (await git('diff', '--name-only')).split('\n').filter((p) => p && existsSync(join(cwd, p)))
+  const after = before ? await writtenState(cwd) : null
+  const ran = after ? [...after].filter(([p, h]) => before!.get(p) !== h).map(([p]) => p) : []
+  const written = [...new Set([...changed.filter((p) => GENERATED.test(headOf(readFileSync(join(cwd, p), 'utf8')))), ...ran])]
+  if (red) return { drifted: written, staged: [] as string[] }
+  const files = [...new Set([...named.filter((p) => existsSync(join(cwd, p))), ...written])]; if (files.length) await git('add', '-A', '--', ...files)
+  return { drifted: [] as string[], staged: written }
+}
+/** A merge of the base left with conflicts: each conflicted file whose base copy is generated (its head names its generator, or it carries the
+ *  device's reading below the hardware mark) is taken from the base and staged, so the generators run over the base's own copy and its exports,
+ *  as the catchup plan takes them; a hand-written conflict is left as git left it, for its author (uuidna/qpu#254). */
+export const takeGenerated = async (git: (...a: string[]) => Promise<string>) => {
+  const left = (await git('diff', '--name-only', '--diff-filter=U')).split('\n').filter(Boolean), generated: string[] = [], hand: string[] = []
+  for (const p of left) { const base = await git('show', `MERGE_HEAD:${p}`); (GENERATED.test(headOf(base)) || base.includes(HARDWARE_MARK) ? generated : hand).push(p) }
+  if (generated.length) { await git('checkout', '--theirs', '--', ...generated); await git('add', '--', ...generated) }
+  return { generated, hand }
+}
 /** A merge's own diff (uuidna/qpu#247): of the diff against HEAD, each line added or removed that the diff against the merged branch shows too,
  *  as often as both show it, since a line either parent holds is that parent's. A file left with no line of its own is not this commit's, and a
  *  file is new only where neither parent holds it. */
@@ -580,19 +613,13 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
   if (first.length) { for (const r of first) console.log(`✗ ${r.rule}: ${r.evidence}`); console.log(`hook ${name}: refused first: ${first.map((r) => r.rule).join(', ')}`); return 1 }
   let red = false, before: Map<string, string> | null = null
   for (const s of w.steps) {
-    if (red || s.detach || (s.kind !== 'run' && s.kind !== 'stage')) continue
+    if (s.detach || (s.kind !== 'run' && s.kind !== 'stage')) continue
+    // the stage step runs after a red run too, naming what it would have staged as drifted, so the rules decide with the stale index named
     if (s.kind === 'stage') {
-      // a changed file whose head names its generator is staged with the commit
-      const changed = (await git('diff', '--name-only')).split('\n').filter((p) => p && existsSync(join(cwd, p)))
-      // what the generators wrote is read off the tree, never off a list: a file the run changed is staged whatever its format (.tex, SKILL.md,
-      // settings JSON carry no header), so no generated file is left stale beside the commit
-      const after = before ? await writtenState(cwd) : null
-      const ran = after ? [...after].filter(([p, h]) => before!.get(p) !== h).map(([p]) => p) : []
-      const written = [...new Set([...changed.filter((p) => GENERATED.test(headOf(readFileSync(join(cwd, p), 'utf8')))), ...ran])]
-      const files = [...new Set([...(s.files ?? []).filter((p) => existsSync(join(cwd, p))), ...written])]; if (files.length) await git('add', '-A', '--', ...files)
-      facts.automated = { drifted: [] as string[], staged: written }
+      facts.automated = await stageWritten(git, cwd, before, s.files ?? [], red)
       continue
     }
+    if (red) continue
     if (s.args?.[1] === 'next') { before = await writtenState(cwd); const r = await runNext({ cwd, offline: s.args.includes('--offline'), fast: s.args.includes('--fast') }); facts.receipt = r; red = r.red > 0; continue }
     const served = s.id === 'e2e' ? await serveLocal(cwd) : null
     const r = await spawnRun(s.cmd!, s.args ?? [], { cwd, onLine: (l) => console.log(l) }); red = r.status !== 0

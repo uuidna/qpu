@@ -135,10 +135,11 @@ test('every step a mode skips is run by a pipeline, so a run that skips it leave
   assert.deepEqual(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, { 'x.yml': 'run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast' }), [])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last. */
-test('a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge of the base into a branch resolves no hunk to either side by itself, and names the base last. */
+test('a merge of the base into a branch resolves no hunk to either side by itself, and names the base last', () => {
   const p = planMachine({ action: 'merge', branch: 'FETCH_HEAD' }, () => ({ allowed: true, says: '', violated: [], unknown: [] }))
-  assert.deepEqual(p.allowed && p.command.args.slice(-3), ['-X', 'ours', 'FETCH_HEAD'])
+  // a conflicted generated file is the runner's to take from the base (uuidna/qpu#254), and a hand-written one the author's: -X ours would keep the branch's copy of both
+  assert.deepEqual(p.allowed && [p.command.args.at(-1), p.command.args.includes('-X')], ['FETCH_HEAD', false])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a run's record names what it was given on its input by digest, so two runs that differ only in their input are two records, and a run given nothing keeps the record it had. */
