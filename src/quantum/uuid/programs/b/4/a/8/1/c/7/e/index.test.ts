@@ -109,11 +109,12 @@ test('the one text states only theorems Lean holds that a source verifies in its
   // a receipt of anything but a verified theorem is refused, and so is a verified theorem left out
   assert.equal(gateVerified(RECEIPT_TEXT, [...RECEIPTS, { alternateName: 'capacity', isBasedOn: [] }]).holds, false)
   assert.equal(gateVerified(RECEIPT_TEXT, RECEIPTS.slice(0, -1)).holds, false)
-  // the rule is the first of every workflow, marked to be decided before any step, and it holds on this tree
+  // the rule is the first of every workflow, marked to be decided before any step, and it holds on this tree; before a push the remote's
+  // admission of each ref is decided first beside it
   for (const workflow of WORKFLOWS) {
     const rules = (await rpc('tools/call', { name: 'repository', arguments: { workflow, facts: {} } })).structuredContent.decision.rules as { rule: string; first?: boolean; holds: boolean | null; theorem: string }[]
     assert.deepEqual([rules[0]!.rule, rules[0]!.first, rules[0]!.holds, rules[0]!.theorem], ['verified', true, true, 'textbook_physical_evidence'], workflow)
-    assert.deepEqual(rules.filter((r) => r.first).map((r) => r.rule), ['verified'], workflow)
+    assert.deepEqual(rules.filter((r) => r.first).map((r) => r.rule), ['verified', ...(workflow === 'pre-push' ? ['admitted'] : [])], workflow)
   }
 })
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every challenge and its solution stand in the README below the mark, with its theorems' formulas, its metrics compared only through ISO/IEC 4879 terms, and the hardware receipt it was computed on. */

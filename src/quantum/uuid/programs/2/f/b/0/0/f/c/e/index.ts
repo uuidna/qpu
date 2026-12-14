@@ -594,13 +594,14 @@ const disclosure = (lean: Readonly<Record<string, string>>, examples: readonly {
 }
 
 // The QPU as an agent plugin for every harness, from one source: one name, version, description, author, licence, repository, the skills the
-// generator writes and the hosted MCP server, each written in the form its vendor documents. Agent Plugins 1.0 (agent-plugins.org: root plugin.json,
-// root mcp.json, skills/), which OpenAI Codex, Cursor, VS Code and the Copilot CLI read; Claude Code (.claude-plugin/plugin.json and its marketplace);
+// generator writes and the hosted MCP server, each written in the form its vendor documents. Agent Plugins 1.0 (agent-plugins.org: plugin.json and
+// mcp.json at the plugin's root, skills/), which OpenAI Codex, Cursor, VS Code and the Copilot CLI read; Claude Code (.claude-plugin/plugin.json and its marketplace);
 // Gemini CLI (gemini-extension.json, httpUrl for Streamable HTTP); Antigravity (.antigravity-plugin/plugin.json, mcp_config.json with serverUrl); the
 // marketplaces of Codex (.agents/plugins/marketplace.json) and Cursor (.cursor-plugin/marketplace.json); and the MCP Registry's server.json. Every harness
 // reads the skills from skills/. Claude Code alone loads the .mcp.json at a plugin's root, merged with what its manifest declares and with no way to
-// leave it out, and the root of this repository holds the developers' own stdio server there; so the Claude plugin has a root of its own,
-// plugins/qpu, holding its manifest and the same skills, and the marketplace names that root. Nothing is typed here.
+// leave it out, and the root of this repository holds the developers' own stdio server there; so the plugin has a root of its own, plugins/qpu,
+// holding every harness's manifest that installs from a folder and the same skills, and every marketplace names that root. Gemini's extension and
+// the registry's server.json stay at the repository's root, where those harnesses read them. Nothing is typed here.
 export const PLUGIN_STANDARDS = {
   agentPlugins: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', agentPluginsMcp: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
   registry: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
@@ -610,16 +611,16 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
   const about = { version: VERSION, description: QPU_PACKAGE.description, author, homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: skills.map((s) => s.name) }
   const json = (o: unknown) => `${JSON.stringify(o, null, 2)}\n`
   const files = [
-    { path: 'plugin.json', text: json({ $schema: PLUGIN_STANDARDS.agentPlugins, name, ...about }) },
-    { path: 'mcp.json', text: json({ $schema: PLUGIN_STANDARDS.agentPluginsMcp, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
+    { path: `${claudeRoot}/plugin.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPlugins, name, ...about }) },
+    { path: `${claudeRoot}/mcp.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPluginsMcp, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
     { path: `${claudeRoot}/.claude-plugin/plugin.json`, text: json({ name, ...about, mcpServers: { [name]: { type: 'http', url: WEBSITE_CLIENT } }, network: { hosts: [new URL(WEBSITE_CLIENT).host] } }) },
     { path: '.claude-plugin/marketplace.json', text: json({ name: owner, owner: author, description: about.description, plugins: [{ name, source: `./${claudeRoot}`, description: about.description, version: VERSION }] }) },
     ...skills.map((s) => ({ path: `${claudeRoot}/${s.path}`, text: s.text })),
     { path: 'gemini-extension.json', text: json({ name, version: VERSION, description: about.description, mcpServers: { [name]: { httpUrl: WEBSITE_CLIENT } } }) },
-    { path: '.antigravity-plugin/plugin.json', text: json({ name, displayName: QPU_PACKAGE.description, ...about }) },
-    { path: 'mcp_config.json', text: json({ mcpServers: { [name]: { serverUrl: WEBSITE_CLIENT } } }) },
-    { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, source: { source: 'local', path: './' }, policy: { installation: 'AVAILABLE' } }] }) },
-    { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, source: './' }] }) },
+    { path: `${claudeRoot}/.antigravity-plugin/plugin.json`, text: json({ name, displayName: QPU_PACKAGE.description, ...about }) },
+    { path: `${claudeRoot}/mcp_config.json`, text: json({ mcpServers: { [name]: { serverUrl: WEBSITE_CLIENT } } }) },
+    { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, source: { source: 'local', path: `./${claudeRoot}` }, policy: { installation: 'AVAILABLE' } }] }) },
+    { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, source: `./${claudeRoot}` }] }) },
     { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: name, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }] }) },
     // THE PLUGIN INSTALLS ITSELF. Claude Code reads a project's .claude/settings.json: extraKnownMarketplaces registers this
     // repository as a marketplace and enabledPlugins enables the plugin it lists, so opening the repository offers the

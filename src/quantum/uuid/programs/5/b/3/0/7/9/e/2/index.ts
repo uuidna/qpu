@@ -414,12 +414,15 @@ export const auditPrograms = (paths: unknown, files?: Readonly<Record<string, st
     statement: `${r.path} is not a UUID program: ${r.iso.length ? proseFill(PROSE.quantumProcessingAudit_s67, r.iso.map((x) => `${x.clause} ${x.name}`).join(', ')) : PROSE.quantumProcessingAudit_s68}` }))
   return { phase: 'programs' as const, files: rows.length, programs: rows.length - leads.length, leads, theorem: 'textbook_programs_partition', says: proseFill(PROSE.quantumProcessingAudit_says69, rows.length - leads.length, rows.length, leads.length) }
 }
-/** tsc --noUnusedLocals read as leads; with the files it names, those files without their unused imports and top-level declarations */
+/** tsc --noUnusedLocals read as leads; with the files it names, those files without their unused imports and top-level declarations. The one
+ *  run of the compiler is also the type check: an error of another kind, or a line the compiler did not write, does not hold */
 export const removeDead = (output: string, files?: Readonly<Record<string, string>>) => {
   const found = [...output.matchAll(/^(\S+?)\((\d+),(\d+)\): error TS(6133|6192|6196|6198|6199): (?:'([^']+)')?/gm)].map((m) => ({ file: m[1]!, line: Number(m[2]), col: Number(m[3]), code: m[4]!, name: m[5] ?? null }))
+  const lines = output.split('\n').filter((l) => l.trim() && !/^\s/.test(l)), errors = lines.filter((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l)).length - found.length
+  const holds = errors === 0 && lines.every((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l))
   const leads = found.map((f) => ({ id: `dead:${f.file}:${f.line}:${f.col}`, statement: `${f.name ?? 'an import declaration'} is declared and never read`, status: 'open' as const, tool: 'audit' as const }))
   const paths = [...new Set(found.map((f) => f.file))]
-  if (!files) return { phase: 'dead' as const, findings: found.length, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
+  if (!files) return { phase: 'dead' as const, findings: found.length, errors, holds, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
   const out: { path: string; text: string }[] = []; let fixed = 0
   for (const path of paths) {
     const text = files[path]; if (typeof text !== 'string') continue
@@ -446,7 +449,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
     const next = lines.filter((x): x is string => x !== null).join('\n')
     if (next !== text) out.push({ path, text: next })
   }
-  return { phase: 'dead' as const, findings: found.length, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
+  return { phase: 'dead' as const, findings: found.length, errors, holds, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
 }
 /** The one table's hits in a text, the notations set aside marked: every scanner reads the table through this */
 const leakHits = (text: string) => LEAK_PATTERNS.flatMap((p) => [...text.matchAll(p.re)].map((m) => ({ kind: p.kind, aside: NOT_A_LEAK(p.kind, m[0]) })))

@@ -37,13 +37,16 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.notEqual(claudeRoot, ''); assert.equal(existsSync(join(root, claudeRoot, '.mcp.json')), false); assert.equal(existsSync(join(root, '.claude-plugin/plugin.json')), false)
   // a skill's text reads the terms and examples the runner passes, so the copy is read against the skill the runner wrote
   for (const s of skills.catalogue) assert.equal(readFileSync(join(root, claudeRoot, s.path), 'utf8'), readFileSync(join(root, s.path), 'utf8'), s.path)
-  const portable = read('plugin.json'), claude = read(`${claudeRoot}/.claude-plugin/plugin.json`), gemini = read('gemini-extension.json'), agy = read('.antigravity-plugin/plugin.json'), registry = read('server.json')
+  // every harness that installs a plugin from a folder is pointed at that root, and no copy of its manifest is left at the repository's
+  const portable = read(`${claudeRoot}/plugin.json`), claude = read(`${claudeRoot}/.claude-plugin/plugin.json`), gemini = read('gemini-extension.json'), agy = read(`${claudeRoot}/.antigravity-plugin/plugin.json`), registry = read('server.json')
+  assert.deepEqual([read('.cursor-plugin/marketplace.json').plugins[0].source, read('.agents/plugins/marketplace.json').plugins[0].source.path], [`./${claudeRoot}`, `./${claudeRoot}`])
+  for (const p of ['plugin.json', 'mcp.json', '.antigravity-plugin/plugin.json', 'mcp_config.json']) assert.equal(existsSync(join(root, p)), false, p)
   assert.deepEqual([portable.$schema, portable.name, portable.version, portable.license, portable.author.name], [PLUGIN_STANDARDS.agentPlugins, 'qpu', VERSION, LICENSE.spdx, LICENSE.author])
   for (const m of [claude, gemini, agy, registry]) assert.deepEqual([m.version, m.description], [portable.version, portable.description])
-  assert.deepEqual(read('mcp.json').mcpServers.qpu, { type: 'streamable-http', url: WEBSITE_CLIENT })
+  assert.deepEqual(read(`${claudeRoot}/mcp.json`).mcpServers.qpu, { type: 'streamable-http', url: WEBSITE_CLIENT })
   assert.deepEqual(claude.mcpServers.qpu, { type: 'http', url: WEBSITE_CLIENT })
   assert.deepEqual(gemini.mcpServers.qpu, { httpUrl: WEBSITE_CLIENT })
-  assert.deepEqual(read('mcp_config.json').mcpServers.qpu, { serverUrl: WEBSITE_CLIENT })
+  assert.deepEqual(read(`${claudeRoot}/mcp_config.json`).mcpServers.qpu, { serverUrl: WEBSITE_CLIENT })
   assert.deepEqual(registry.remotes, [{ type: 'streamable-http', url: WEBSITE_CLIENT }])
   for (const m of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json', '.agents/plugins/marketplace.json']) assert.deepEqual(read(m).plugins.map((p: { name: string }) => p.name), ['qpu'], m)
   // the plugin installs itself: the project settings register this repository's marketplace and enable the plugin it lists
