@@ -154,6 +154,7 @@ test('each test file a package script names is a step of its own kept under the 
     // c lists a directory, so it reads what no literal names: the whole tree
     'c.ts': "import { readdirSync } from 'node:fs'\nexport const c = () => readdirSync('.').length > 0\n",
     't/c_test.ts': "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\nimport { c } from '../c.ts'\ntest('c', () => assert.ok(c()))\n",
+    'README.md': 'text\n<!-- hardware -->\nissued 1\n',
     '.gitignore': '.qpu/\n',
   }
   const write = (f: string, t: string) => { mkdirSync(join(repo, f, '..'), { recursive: true }); writeFileSync(join(repo, f), t) }
@@ -170,6 +171,9 @@ test('each test file a package script names is a step of its own kept under the 
     git('add', '.'); git('commit', '-q', '-m', 'first')
     assert.deepEqual(await run(), { a: 'computed', b: 'computed', c: 'computed', whole: 'absent' }, 'the script is one step for each test file, each computed once')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'nothing read changed: every step reads its receipt')
+    // a record the commit's own stage step writes is read by no test that does not name it, even one that lists the tree
+    write('README.md', 'other text\n<!-- hardware -->\nissued 2\n')
+    assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'the stage step wrote its record again: no test that does not name it computes')
     write('loose.txt', 'still read by no test\n')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'computed', whole: 'absent' }, 'a file no literal names changes no address but that of a test which lists the tree')
     write('data/b.txt', 'three\n')

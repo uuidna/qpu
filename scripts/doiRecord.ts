@@ -14,7 +14,7 @@ import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { TOOLBOXES, call } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
-import { HARDWARE_MARK, above, claimed, deviceVerifies, hardware, htmlWithDevice, kernelReceipt, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
+import { HARDWARE_MARK, above, beforeHardware, claimed, deviceVerifies, hardware, htmlWithDevice, kernelReceipt, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
 import { measureDevice, observeDevice, receiptSigned, receiptVerification, signReceipt } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { receiptBody } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
@@ -127,13 +127,15 @@ const committedDevice = RECEIPT_DEVICE as Json, sealed = deviceVerifies(committe
 // the device receipt the copies carry: this build's own where the seed signs it, the committed one on a check and on a machine without the seed
 const carried = check || !seed
 let drift = check && !sealed.holds ? 1 : 0
-for (const [path, text] of copiesOf(carried ? committedDevice : hardware.jsonLd)) {
-  let committed = ''
-  try { committed = readFileSync(path, 'utf8') } catch { committed = '' }
+const copies = copiesOf(carried ? committedDevice : hardware.jsonLd).map(([path, text]) => { let committed = ''; try { committed = readFileSync(path, 'utf8') } catch { committed = '' } return { path, text, committed } })
+// the copies are written again only where the text above some copy's hardware mark moved, and then all of them, so every copy carries one device:
+// the stamp below the mark alone (when, on which device) moves at every run
+const moved = copies.some((c) => beforeHardware(c.committed) !== beforeHardware(c.text))
+for (const { path, text, committed } of copies) {
   const agrees = committed === text
-  if (!check && committed !== text) writeFileSync(path, text)
+  if (!check && moved && !agrees) writeFileSync(path, text)
   if (check && !agrees) drift += 1
-  console.log(JSON.stringify({ check, agrees, written: !check && committed !== text, path }))
+  console.log(JSON.stringify({ check, agrees, written: !check && moved && !agrees, path }))
 }
 console.log(JSON.stringify({ receipt: receipt.uuid, merge: receipt.merge.uuid, parts: receipt.parts.length, verified: verified.length, hardware: carried ? sealed.uuid : hardware.uuid, sealed: sealed.holds }))
 if (drift > 0) {

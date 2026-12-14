@@ -255,12 +255,16 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   // substitution, walked through every script it reaches) and the package files; tsc the TypeScript and JSON files; lake the Lean tree; any
   // other step the whole tree. A green answer that asks nothing of the world is kept under that address and read again in 0 seconds
   const lines = async (...a: string[]) => (await spawnRun('git', a, { cwd: o.cwd })).stdout.split('\n').filter(Boolean)
+  // a record the commit's own stage step writes is its content above the hardware mark: the telemetry below it (the issued stamp, the device read
+  // then) differs at every run and decides no step
+  const { HOOK_STAGED } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
   let blobs = new Map<string, string>()
   const read = async () => {
     blobs = new Map((await lines('ls-files', '-s')).map((l) => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]!]))
     const loose = [...await lines('diff', '--name-only'), ...await lines('ls-files', '-o', '--exclude-standard')], present = loose.filter((p) => existsSync(join(o.cwd, p)) || !blobs.delete(p))
     const hashed = present.length ? (await spawnRun('git', ['hash-object', '--stdin-paths'], { cwd: o.cwd, input: present.join('\n') })).stdout.split('\n') : []
     present.forEach((p, i) => blobs.set(p, hashed[i]!))
+    for (const p of HOOK_STAGED) if (blobs.has(p) && existsSync(join(o.cwd, p))) blobs.set(p, uuid(readFileSync(join(o.cwd, p), 'utf8').split(HARDWARE_MARK)[0]!))
   }
   let under = new Map<string, string[]>(), edges = new Map<string, string[]>(), reads = new Map<string, Set<string>>()
   const index = () => {
@@ -300,7 +304,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     if (s.via === 'process' && s.cmd === 'npx' && s.args?.[0] === 'tsc') return (p) => /\.[cm]?tsx?$|\.json$/.test(p) || PACKAGE.test(p)
     return () => true
   }
-  const kept = (s: NextStep) => { const want = readsOf(s); return join(o.cwd, '.qpu', 'receipts', uuid(JSON.stringify(s) + [...blobs].filter(([p]) => want(p)).sort().join('\n')) + '.json') }
+  // the records the stage step writes are read by a generator, which keeps its whole address, and by a test whose own text names them; by no other step
+  const keyed = (s: NextStep): ((p: string) => boolean) => { const want = readsOf(s), entry = entryOf.get(s.name), text = entry && existsSync(join(o.cwd, entry)) ? readFileSync(join(o.cwd, entry), 'utf8') : ''; return (p) => want(p) && (s.via === 'generator' || !HOOK_STAGED.includes(p) || text.includes(p)) }
+  const kept = (s: NextStep) => { const want = keyed(s); return join(o.cwd, '.qpu', 'receipts', uuid(JSON.stringify(s) + [...blobs].filter(([p]) => want(p)).sort().join('\n')) + '.json') }
   // a package script `node --test <globs>` is one step for each file its globs match, so a test file whose reads did not change reads its receipt
   const shared = (at: string) => join(common, '.qpu', 'receipts', basename(at))
   const perFile = (s: NextStep): NextStep[] => {
@@ -348,7 +354,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const ranAt = new Map<string, number>(), changedAt = new Map<string, number>(), entropy = new Set<string>()
   let tick = 0, seen = new Map<string, string>()
   const stampChanges = () => { tick++; for (const p of new Set([...seen.keys(), ...blobs.keys()])) if (seen.get(p) !== blobs.get(p)) changedAt.set(p, tick); seen = new Map(blobs) }
-  const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = readsOf(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
+  const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = keyed(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
   for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
     await read(); index(); stampChanges()
     const inWave = steps.filter((s) => s.wave === wave), measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, 1), lanes)

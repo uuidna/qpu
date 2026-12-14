@@ -118,7 +118,7 @@ export type WorkflowFacts = { /** the branch the workflow runs on */ branch?: st
  *  those whose head names their generator left out (null when unmeasured). */
 export type RetireWorkspace = { path: string; name: string; branch: string | null; head: string; onBranch: boolean; uncommitted: number; pushing: boolean; pushed: boolean; differs: readonly string[] | null }
 /** The files the pre-commit hook writes and stages itself: written by the generators, never by hand. */
-const HOOK_STAGED: readonly string[] = ['docs/mcp.md', 'docs/.vitepress/config.mts', 'src/quantum/uuid/programs/1/f/2/7/c/5/1/c/index.ts', 'src/quantum/STATUS.md', 'README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', 'docs/public/manifest.webmanifest', 'docs/public/configs.json']
+export const HOOK_STAGED: readonly string[] = ['docs/mcp.md', 'docs/.vitepress/config.mts', 'src/quantum/uuid/programs/1/f/2/7/c/5/1/c/index.ts', 'src/quantum/STATUS.md', 'README.md', 'src/quantum/README.md', '.zenodo.json', 'src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts', 'docs/public/manifest.webmanifest', 'docs/public/configs.json']
 /** The branch retiring never pushes to: work reaches it through land, never from a workspace being removed. */
 const RETIRE_BASE = 'main'
 /** One workspace's retirement planned, nothing run: the branch its work is kept on and each argument vector in order, with where it runs (in the
