@@ -21,6 +21,17 @@ test("the runner's lanes, read from node:os now, lie between one and the cores, 
   for (const key of ['Supremacy.lanes_pos', 'Supremacy.lanes_le_cores']) assert.ok(THEOREMS.some((t) => t.key === key), `${key} is in the kernel index`)
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a command a step runs answers with its stdout, and with its stderr only where it failed and answered nothing. */
+test('a command a step runs answers with its stdout, and with its stderr only where it failed and answered nothing', () => {
+  const step = (script: string) => spawnSync(process.execPath, [fileURLToPath(new URL('./index.ts', import.meta.url)), 'step', 'audit', JSON.stringify({ dead: { output: { $run: { cmd: process.execPath, args: ['-e', script] } } } })], { encoding: 'utf8' }).stdout
+  const said = (out: string) => JSON.parse(/^answered (.+)$/m.exec(out)?.[1] ?? 'null') as { findings: number; errors: number; holds: boolean } | null
+  // the compiler's one finding, with the warning npm writes for a config key it does not know: the report holds
+  const warned = said(step("process.stdout.write(\"a.ts(1,10): error TS6133: 'b' is declared but its value is never read.\\n\"); process.stderr.write('npm warn Unknown project config\\n')"))
+  assert.deepEqual([warned?.findings, warned?.errors, warned?.holds], [1, 0, true])
+  // a compiler that crashed answers nothing on stdout: its stderr is the report, and it does not hold
+  assert.equal(said(step("process.stderr.write('RangeError: Maximum call stack size exceeded\\n'); process.exit(1)"))?.holds, false)
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a step run on the staged tree decides by the index alone, an unstaged change in the same file deciding nothing, and what it stages reaches the working tree only where no unstaged edit stood. */
 test('a step run on the staged tree decides by the index alone, an unstaged change in the same file deciding nothing, and what it stages reaches the working tree only where no unstaged edit stood', () => {
   const runner = fileURLToPath(new URL('./index.ts', import.meta.url))

@@ -6,7 +6,7 @@ QPU is a formally verified quantum processing unit served over MCP. Its register
 
 The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
 
-Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1747 kernel theorems and 891 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1747 kernel theorems and 892 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
 
 Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
 
@@ -23,8 +23,8 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `bd9440a3-5b89-5dca-9581-e1a7c887ace0` |
-| kernel theorems | 1747 | $2624 - 877 = 1747$ | `c26e6637-2241-81a7-9b53-bb68dc4f4bbf` |
-| worked examples | 891 | $891$ | `c26e6637-2241-81a7-9b53-bb68dc4f4bbf` |
+| kernel theorems | 1747 | $2624 - 877 = 1747$ | `afd5aeec-bf31-7c5c-9e38-49eaa5120e42` |
+| worked examples | 892 | $892$ | `afd5aeec-bf31-7c5c-9e38-49eaa5120e42` |
 | qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
 | 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `59b8a356-99e4-3919-a85f-a405facc9b1d` |
@@ -88,8 +88,8 @@ One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant q
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
 | 1 · kernel | Lean 4 theorems (0 sorry) | 1747 declared / 2624 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1747 products / 27178 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1786 edges / 27178 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 2 · catalog | Payload products & variants | 1747 products / 27192 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1786 edges / 27192 tools | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 39 standards (37 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
@@ -315,18 +315,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | f148f43d-dbde-689a-b178-946fbfe5d503 |
-| sha256 | ab5db8cccbb025451e864b95a1b70bc52332ab63a286be0cf6bfa30744a36b46 |
+| uuid | bcfd8ae5-e573-5aca-8dc4-b464ce45a3ca |
+| sha256 | 59b902fffea2e71c379987c8b39f00b956e8d7d689c348e06ff501090cea2084 |
 | merge | 81f056c7-13c9-7629-ac52-816f760b8c45 |
-| verify | `verify {"uuid":"f148f43d-dbde-689a-b178-946fbfe5d503","content":"text"}` |
+| verify | `verify {"uuid":"bcfd8ae5-e573-5aca-8dc4-b464ce45a3ca","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-14T02:17:08.024Z |
-| hardware | 4315d4bf-bd40-66ed-a3cf-4efe575b41fa |
+| issued | 2026-12-14T02:40:52.885Z |
+| hardware | 7ec294d2-f4d6-3818-a0c4-b7aca5a27581 |
 
 <details>
 <summary>hardware</summary>
@@ -335,24 +335,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 4315d4bf-bd40-66ed-a3cf-4efe575b41fa |
-| handle | `4315d4bf` |
-| sha256 | c40e48c98e52f2566d6623d3ddb93afb60a4484bc370693b5e150db9ba1922f8 |
+| uuid | 7ec294d2-f4d6-3818-a0c4-b7aca5a27581 |
+| handle | `7ec294d2` |
+| sha256 | 526c701c6568c19b751e392764a36b7e76a518b5dc158ea396a74eeb26e73441 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-14T02:17:08.024Z |
+| issued | 2026-12-14T02:40:52.885Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 722286592 |
-| freeMemoryQubits | 88118964224 |
-| usedMemoryRegisters | 1425197056 |
-| usedMemoryQubits | 173874040832 |
-| memoryUtilisationPct | 66.37 |
-| processRssRegisters | 32429056 |
-| processRssQubits | 3956344832 |
+| freeMemoryRegisters | 934025216 |
+| freeMemoryQubits | 113951076352 |
+| usedMemoryRegisters | 1213458432 |
+| usedMemoryQubits | 148041928704 |
+| memoryUtilisationPct | 56.51 |
+| processRssRegisters | 32073728 |
+| processRssQubits | 3912994816 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -364,48 +364,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 269509030 |
+| cpuUserMs | 274580100 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 102210370 |
-| cpuIdleMs | 256189160 |
+| cpuSysMs | 103304400 |
+| cpuIdleMs | 264246100 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 11556585472 |
-| load1 | 7.24853515625 |
-| load5 | 12.37109375 |
-| load15 | 15.1806640625 |
-| uptimeS | 62936 |
+| freeMemoryBytes | 14944403456 |
+| load1 | 2.509765625 |
+| load5 | 4.0185546875 |
+| load15 | 6.78125 |
+| uptimeS | 64360 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 641280909312 |
-| diskAvailableBytes | 641280909312 |
+| diskFreeBytes | 641127268352 |
+| diskAvailableBytes | 641127268352 |
 | diskBlockBytes | 4096 |
-| inodes | 6281831284 |
-| inodesFree | 6262508880 |
+| inodes | 6280585459 |
+| inodesFree | 6261008480 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 518864896 |
-| heapTotalBytes | 265437184 |
-| heapUsedBytes | 117519112 |
-| externalBytes | 15802293 |
-| arrayBuffersBytes | 9224803 |
-| processUserMicros | 18593373 |
-| processSystemMicros | 265026 |
-| maxRssKb | 506720 |
-| pageFaults | 33929 |
+| rssBytes | 513179648 |
+| heapTotalBytes | 266452992 |
+| heapUsedBytes | 115044160 |
+| externalBytes | 14328719 |
+| arrayBuffersBytes | 7751229 |
+| processUserMicros | 17140429 |
+| processSystemMicros | 223935 |
+| maxRssKb | 501168 |
+| pageFaults | 33883 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 21796 |
+| contextSwitches | 6732 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 445d92d7, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 16160 |
-| at | 2026-12-14T02:17:08.024Z |
+| buildMs | 15532 |
+| at | 2026-12-14T02:40:52.885Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 41.116 |
-| processCpuSeconds | 18.858399 |
-| processJoulesEstimate | 77.538 |
-| head | 9d692566d |
+| systemWatts | 18.777 |
+| processCpuSeconds | 17.364364 |
+| processJoulesEstimate | 32.605 |
+| head | 9b02c88a2 |
 
 | hardware.versions | value |
 | --- | --- |

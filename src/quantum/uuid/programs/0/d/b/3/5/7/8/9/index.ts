@@ -70,7 +70,9 @@ const resolveArgs = async (x: unknown, cwd: string, call: Call): Promise<unknown
   const o = x as Record<string, unknown>
   if (typeof o.$file === 'string' && Object.keys(o).length === 1) return readFileSync(join(cwd, o.$file), 'utf8')
   if (o.$device === true && Object.keys(o).length === 1) return readDevice(cwd)
-  if (o.$run && typeof o.$run === 'object' && Object.keys(o).length === 1) { const e = o.$run as { cmd: string; args: string[] }; const r = await spawnRun(e.cmd, e.args, { cwd }); return r.stdout + r.stderr }
+  // a command answers with its stdout: what the package manager or the shell writes beside it on stderr is no line of that answer, and only a
+  // command that failed and answered nothing is read by its stderr, so a crash is still a report that does not hold
+  if (o.$run && typeof o.$run === 'object' && Object.keys(o).length === 1) { const e = o.$run as { cmd: string; args: string[] }; const r = await spawnRun(e.cmd, e.args, { cwd }); return r.status !== 0 && !r.stdout.trim() ? r.stderr : r.stdout }
   // { $lean: true }: every module the Lean UUID programs reach from the root, as { path: text }
   if (o.$lean === true && Object.keys(o).length === 1) return Object.fromEntries((await import('../../../../../../../../lean/index.ts')).leanPrograms().rows.map((row) => [row.source, readFileSync(join(cwd, row.source), 'utf8')]))
   if (o.$exec && typeof o.$exec === 'object' && Object.keys(o).length === 1) {
@@ -301,7 +303,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const entry = entryOf.get(s.name)
     if (entry) { const set = closure(entry); return (p) => set.has(p) }
     if (s.cmd === 'lake') return (p) => /\.lean$|^lake/.test(p)
-    if (s.via === 'process' && s.cmd === 'npx' && s.args?.[0] === 'tsc') return (p) => /\.[cm]?tsx?$|\.json$/.test(p) || PACKAGE.test(p)
+    // the compiler reads the TypeScript and JSON files, run as a step of its own or by the door that reads its report
+    if ((s.cmd === 'npx' && s.args?.[0] === 'tsc') || /"\$run":\{"cmd":"npx","args":\["tsc"/.test(JSON.stringify(s.arguments ?? {}))) return (p) => /\.[cm]?tsx?$|\.json$/.test(p) || PACKAGE.test(p)
     return () => true
   }
   // the records the stage step writes are read by a generator, which keeps its whole address, and by a test whose own text names them; by no other step
