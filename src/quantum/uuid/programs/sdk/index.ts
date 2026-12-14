@@ -22,7 +22,7 @@ import { clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
-import { catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogProduct, catalogSeeds, catalogSummary } from '../3/2/7/5/4/2/0/1/index.ts'
+import { catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary } from '../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -884,6 +884,17 @@ export const sdkFindGlobal = (
   const limitRaw = params?.get('limit')
   const limit = limitRaw === null || limitRaw === undefined ? 100 : Number(limitRaw)
   if (slug === 'catalog') {
+    if (params?.get('view') === 'nist') {
+      return catalogNist({
+        registry: params.get('registry') ?? undefined,
+        page,
+        limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
+        cursor: params.get('cursor') ? Number(params.get('cursor')) : undefined,
+        chain: params.get('chain') ? Number(params.get('chain')) : undefined,
+        pulse: params.get('pulse') ?? undefined,
+        query: params.get('query') ?? undefined,
+      })
+    }
     if (params?.get('view') === 'seo') {
       return ecommerceSeoMcp({
         target: params.get('target') ?? undefined,
@@ -905,6 +916,14 @@ export const sdkFindGlobal = (
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
+    if (params?.get('view') === 'nist') {
+      return catalogNist({
+        toolsOnly: true,
+        registry: params.get('registry') ?? undefined,
+        page,
+        limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
+      })
+    }
     if (params?.get('view') === 'seo') {
       return ecommerceSeoMcp({
         toolsOnly: true,
@@ -941,6 +960,9 @@ export const sdkUpdateGlobal = (
   body: Record<string, unknown> = {},
   origin = 'https://qpu.uuidna.com',
 ): Record<string, unknown> => {
+  if (slug === 'catalog' && (body.nist !== undefined || Array.isArray(body.answers))) {
+    return catalogNist((typeof body.nist === 'object' && body.nist !== null ? body.nist : body) as Parameters<typeof catalogNist>[0])
+  }
   if (slug === 'catalog' && (body.seo !== undefined || body.attach !== undefined || body.target !== undefined)) {
     return ecommerceSeoMcp(body.seo ?? body, EXAMPLES, origin)
   }

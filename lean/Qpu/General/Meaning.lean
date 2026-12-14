@@ -11,6 +11,7 @@ import Qpu.General.Lattice
 import Qpu.General.Advantage
 import Qpu.General.Config
 import Qpu.General.Iso
+import Qpu.General.Nist
 import Qpu.General.MachineLearning.FederatedLearning
 import Qpu.Application.Shor
 import Qpu.Application.Grover
@@ -779,3 +780,35 @@ theorem thermal_ne_two_pow (m k : Nat) : thermal m ≠ 2 ^ k := by
 theorem limbs16_cover (b : Nat) : 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b) := by
   have h := Nat.div_add_mod (b + 15) 16
   omega
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem pillars_eq_cons : Nist.pillars = List.cons (Nist.pillars.headD default) Nist.pillars.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem topics_eq_cons : Nist.topics = List.cons (Nist.topics.headD default) Nist.topics.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem educationPrograms_eq_cons : Nist.educationPrograms = List.cons (Nist.educationPrograms.headD default) Nist.educationPrograms.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem laboratories_eq_cons : Nist.laboratories = List.cons (Nist.laboratories.headD default) Nist.laboratories.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem majorPrograms_eq_cons : Nist.majorPrograms = List.cons (Nist.majorPrograms.headD default) Nist.majorPrograms.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem publicDataFamilies_eq_cons : Nist.publicDataFamilies = List.cons (Nist.publicDataFamilies.headD default) Nist.publicDataFamilies.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem crossVerifyDomains_eq_cons : Nist.crossVerifyDomains = List.cons (Nist.crossVerifyDomains.headD default) Nist.crossVerifyDomains.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem registries_eq_cons : Nist.registries = List.cons (Nist.registries.headD default) Nist.registries.tail := rfl

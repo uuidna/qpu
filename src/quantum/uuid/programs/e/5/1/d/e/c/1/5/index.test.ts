@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { evidenceOf, propositionOf, theoremEvidence, theoremFeed } from './index.ts'
+import { RECEIPT, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { catalogProduct } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { TOOLBOXES, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY } from '../../../../../../../../nist/index.ts'
+import { serveSdk } from '../../../../../../../../sdk/index.ts'
+import { evidenceOf, propositionOf, theoremEvidence, theoremFeed, verifyingDoors } from './index.ts'
+
+const root = join(import.meta.dirname, '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..')
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: each theorem is decided with no hand: verified by a call or a worked example, algebraic by Mathlib, support under either, pending while a call is owed, and unverifiable only after every call with no witness. */
 test('each theorem is decided with no hand: verified by a call or a worked example, algebraic by Mathlib, support under either, pending while a call is owed, and unverifiable only after every call with no witness', () => {
@@ -49,4 +61,297 @@ test('the feed of unique theorems names every declared theorem exactly once, as 
   assert.ok(feed.unique < feed.declared)
   // a module's own theorem names its entry before a textbook fact stating the same
   assert.equal(feed.entries.find((e) => e.aliases.includes('textbook_teleport_three_qubits'))?.key, 'QuantumCommunication.teleport_exact')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the text receipt verifies RECEIPT_TEXT and the README does not instruct verifying the merge UUID as text. */
+test('the text receipt verifies RECEIPT_TEXT and the README does not instruct verifying the merge UUID as text', () => {
+  const validText = call('verify', { uuid: RECEIPT.uuid, content: RECEIPT_TEXT }).result?.structuredContent as { valid?: boolean }
+  const validMerge = call('verify', { uuid: RECEIPT.merge.uuid, content: RECEIPT_TEXT }).result?.structuredContent as { valid?: boolean }
+  assert.equal(validText.valid, true)
+  assert.equal(validMerge.valid, false)
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  assert.ok(readme.includes(`Welcome. This build's Merkle merge receipt is ${RECEIPT.merge.uuid}`))
+  assert.equal(readme.includes(`verify { uuid: "${RECEIPT.merge.uuid}", content }`), false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: verified through NIST and CERN counts match verifyingDoors with zero intersection mismatch and honest disclosures. */
+test('verified through NIST and CERN counts match verifyingDoors with zero intersection mismatch and honest disclosures', () => {
+  const doors = verifyingDoors()
+  assert.deepEqual([doors.nist.holds, doors.cern.holds], [true, true])
+  const both = doors.nist.theorems.filter((t) => doors.cern.theorems.includes(t))
+  assert.equal(both.length, 0)
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  assert.ok(readme.includes(`${doors.nist.theorems.length} theorems, 0 verified by both`))
+  assert.ok(readme.includes(`${doors.cern.theorems.length} theorems, 0 verified by both`))
+  assert.ok(readme.includes('self-assessed, uncertified'))
+  assert.ok(readme.includes('partial emulation'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: duality tools target the live lean MCP door instead of prove. */
+test('duality tools target the live lean MCP door instead of prove', () => {
+  const product = catalogProduct(EXAMPLES, 'Qpu.Verify.Uuid.free_is_122')
+  assert.equal(product.dualityVariants.length, 2)
+  for (const variant of product.dualityVariants) {
+    assert.equal(variant.data.mcpTool.call.params.name, 'lean')
+    assert.equal(variant.data.mcpTool.rest.body.tool, 'lean')
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: all twelve Lean NIST theorems covering 7 pillars, 27 topics, 7 education programs, 6 labs, 5 major programs, 16 data families, 14 cross-verify domains, and 16 registries hold with zero sorryAx. */
+test('all twelve Lean NIST theorems covering 7 pillars, 27 topics, 7 education programs, 6 labs, 5 major programs, 16 data families, 14 cross-verify domains, and 16 registries hold with zero sorryAx', () => {
+  const byKey = new Map(THEOREMS.map((t) => [t.key, t]))
+  const required = [
+    'Nist.pillars_count',
+    'Nist.topics_count',
+    'Nist.education_programs_count',
+    'Nist.laboratories_count',
+    'Nist.major_programs_count',
+    'Nist.public_data_families_count',
+    'Nist.cross_verify_domains_count',
+    'Nist.registries_count',
+    'Nist.nist_catalog_offerings_count',
+    'Nist.all_lists_nodup',
+    'Nist.honesty_cross_meet_le',
+    'Nist.variant_space_product_ge',
+  ]
+  for (const key of required) {
+    const t = byKey.get(key)
+    assert.ok(t, key)
+    assert.equal(t.module, 'Qpu.General.Nist', key)
+    assert.equal((t.axioms ?? []).includes('sorryAx'), false, key)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: imagine catalog nist plans all sixteen live paginated NIST registries and compiles unbounded multi-registry answers into sealed Payload products, variantOptions, variants, and pagination cursors. */
+test('imagine catalog nist plans all sixteen live paginated NIST registries and compiles unbounded multi-registry answers into sealed Payload products, variantOptions, variants, and pagination cursors', () => {
+  const plan = call('imagine', { catalog: { nist: true } }).result?.structuredContent as any
+  assert.equal(plan.phase, 'requests')
+  assert.equal(plan.unbounded, true)
+  assert.equal(plan.registries.length, 16)
+  assert.equal(plan.requests.length, 16)
+  assert.equal(plan.mcpTools.length, 16)
+  assert.equal(plan.nextCall.params.name, 'imagine')
+  assert.equal(plan.taxonomy.pillars.length, NIST_TAXONOMY.pillars.length)
+  assert.equal(plan.taxonomy.topics.length, NIST_TAXONOMY.topics.length)
+  assert.equal(plan.taxonomy.registries.length, 16)
+  for (const req of plan.requests as Array<{ address: string; url: string; method: string }>) {
+    assert.equal(req.method, 'GET')
+    assert.equal(req.address.length, 36)
+    assert.ok(req.url.startsWith('https://'), req.url)
+  }
+
+  const compiled = call('imagine', {
+    catalog: {
+      nist: {
+        answers: [
+          {
+            registry: 'rmm-opendata',
+            page: 1,
+            size: 1,
+            body: {
+              ResultCount: 4500,
+              PageSize: 1,
+              ResultData: [
+                {
+                  ediid: 'ark:/88434/mds2-0001',
+                  title: 'NIST Quantum Reference Dataset',
+                  topic: [{ tag: 'quantum-information-science' }],
+                  keyword: ['pqc', 'quantum'],
+                  components: [{ title: 'JSON bundle', mediaType: 'application/json', downloadURL: 'https://data.nist.gov/rmm/records/mds2-0001' }],
+                },
+              ],
+            },
+          },
+          {
+            registry: 'nvd-cpes',
+            body: {
+              totalResults: 1350000,
+              startIndex: 0,
+              resultsPerPage: 2,
+              products: [
+                { cpe: { cpeNameId: 'id-1', cpeName: 'cpe:2.3:a:openssl:openssl:3.0.1:*:*:*:*:*:*:*' } },
+                { cpe: { cpeNameId: 'id-2', cpeName: 'cpe:2.3:a:openssl:openssl:3.0.2:-:*:*:en:linux:x64:*' } },
+              ],
+            },
+          },
+          {
+            registry: 'nvd-cves',
+            body: {
+              totalResults: 280000,
+              startIndex: 0,
+              resultsPerPage: 1,
+              vulnerabilities: [
+                {
+                  cve: {
+                    id: 'CVE-2026-0001',
+                    metrics: { cvssMetricV31: [{ cvssData: { baseSeverity: 'HIGH' } }] },
+                    weaknesses: [{ description: [{ value: 'CWE-79' }] }],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            registry: 'codata-constants',
+            text: [
+              '  Quantity                                                       Value                 Uncertainty          Unit',
+              '------------------------------------------------------------------------------------------------------------------------------',
+              'speed of light in vacuum                                  299792458             (exact)              m s^-1',
+              'Planck constant                                           6.62607015e-34        (exact)              J Hz^-1',
+            ].join('\n'),
+          },
+          {
+            registry: 'beacon-pulses',
+            body: { pulse: { chainIndex: 2, pulseIndex: 42, version: '2.0', period: 60000, uri: 'https://beacon.nist.gov/beacon/2.0/chain/2/pulse/42' } },
+          },
+          {
+            registry: 'nist-sitemap',
+            text: [
+              '<sitemapindex><sitemap><loc>https://www.nist.gov/sitemap.xml?page=2</loc></sitemap></sitemapindex>',
+              '<urlset><url><loc>https://www.nist.gov/quantum-information-science</loc><lastmod>2026-12-01</lastmod></url></urlset>',
+            ].join(''),
+          },
+          {
+            registry: 'csrc-cprt',
+            body: {
+              elements: [
+                { doc_identifier: 'CSF 2.0', element_identifier: 'GV.OC-01', element_type: 'subcategory' },
+              ],
+            },
+          },
+          {
+            registry: 'csrc-glossary',
+            body: {
+              terms: [
+                { term: 'Zero Trust Architecture', source: 'SP 800-207', category: 'cybersecurity', url: 'https://csrc.nist.gov/glossary/term/zero_trust_architecture' },
+              ],
+            },
+          },
+          {
+            registry: 'csrc-cmvp',
+            body: {
+              modules: [
+                { vendor: 'Example HSM', moduleName: 'CryptoModule v2', standard: 'FIPS 140-3', level: '3', status: 'Active', certificate: '4901' },
+              ],
+            },
+          },
+          {
+            registry: 'nist-education',
+            text: '<urlset><url><loc>https://www.nist.gov/education/si-superheroes</loc><lastmod>2026-11-15</lastmod></url></urlset>',
+          },
+          {
+            registry: 'nist-research-library',
+            body: {
+              collections: [
+                { id: 'nist-digital-archives', title: 'NIST Digital Archives Collection', series: 'Technical Note', url: 'https://www.nist.gov/nist-research-library' },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  }).result?.structuredContent as any
+
+  assert.equal(compiled.phase, 'nist-catalog')
+  assert.equal(compiled.tally.holds, true)
+  assert.equal(compiled.tally.hasMore, true)
+  assert.equal(compiled.products.length, 12)
+  assert.equal(compiled.variants.length, 13)
+  assert.equal(compiled.mcpTools.length, 13)
+  assert.equal(compiled.collections.variants, 13)
+  assert.ok(compiled.tally.totalUpstreamReported > 1_600_000)
+  assert.ok(/^[0-9a-f]{64}$/.test(compiled.merkleRoot))
+  assert.equal(compiled.nextRequests.length, 5)
+  const toolNames = new Set(TOOLBOXES.flatMap((b) => b.tools.map((t) => t.name)))
+  for (const d of [...compiled.variantTypes, ...compiled.variantOptions, ...compiled.products, ...compiled.variants]) {
+    assert.equal(d.id, uuid(`${d.collection};${canonicalText(d.data)}`), d.collection)
+  }
+  for (const v of compiled.variants as Array<{ data: { mcpTool: { call: { params: { name: string } } } } }>) {
+    assert.ok(toolNames.has(v.data.mcpTool.call.params.name))
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: zenodo JSON carries a complete SEO mesh across Zenodo legacy metadata fields linking QPU MCP, Lean 4, and all NIST pillars and domains. */
+test('zenodo JSON carries a complete SEO mesh across Zenodo legacy metadata fields linking QPU MCP, Lean 4, and all NIST pillars and domains', () => {
+  const raw = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8')) as Record<string, any>
+  assert.equal(raw.title, RECEIPT.title)
+  assert.equal(raw.license, 'cc-by-nc-nd-4.0')
+  assert.equal(raw.access_right, 'open')
+  assert.equal(raw.upload_type, 'software')
+  assert.equal(raw.language, 'eng')
+  assert.ok(typeof raw.imprint_publisher === 'string' && raw.imprint_publisher.length > 0)
+  assert.ok(Array.isArray(raw.creators) && raw.creators.length > 0 && raw.creators[0].orcid && raw.creators[0].affiliation)
+  const contributorTypes = new Set((raw.contributors as Array<{ type: string }>).map((c) => c.type))
+  for (const role of ['ContactPerson', 'RightsHolder', 'DataCurator']) assert.ok(contributorTypes.has(role), role)
+  assert.ok(typeof raw.method === 'string' && raw.method.includes('Lean 4') && raw.method.includes('14 public NIST'))
+  assert.ok(typeof raw.notes === 'string' && raw.notes.includes('nist-registries 16') && raw.notes.includes('cross-verify-domains 14'))
+  assert.ok(Array.isArray(raw.keywords) && raw.keywords.length >= 45)
+  for (const kw of ['qpu', 'mcp-server', 'lean4', 'nist-pqc', 'nist-topics', 'nist-education', 'fips-203', 'fips-204', 'fips-205']) {
+    assert.ok((raw.keywords as string[]).includes(kw), kw)
+  }
+  assert.ok(Array.isArray(raw.dates) && raw.dates.some((d: { type: string; start: string }) => d.type === 'Created' && /^\d{4}-\d{2}-\d{2}$/.test(d.start)))
+  assert.ok(raw.dates.some((d: { type: string; start: string }) => d.type === 'Updated' && /^\d{4}-\d{2}-\d{2}$/.test(d.start)))
+  assert.ok(Array.isArray(raw.locations) && raw.locations.length >= 3)
+  for (const loc of raw.locations as Array<{ lat: number; lon: number; place: string }>) {
+    assert.ok(typeof loc.lat === 'number' && typeof loc.lon === 'number' && typeof loc.place === 'string')
+  }
+  const altIds = new Set((raw.alternate_identifiers as Array<{ identifier: string }>).map((x) => x.identifier))
+  assert.ok(altIds.has(`urn:uuid:${RECEIPT.uuid}`))
+  for (const entry of NIST_SEO_ALTERNATE_URLS) assert.ok(altIds.has(entry.identifier), entry.identifier)
+  const relIds = new Set((raw.related_identifiers as Array<{ identifier: string }>).map((x) => x.identifier))
+  for (const entry of NIST_SEO_RELATED_URLS) assert.ok(relIds.has(entry.identifier), entry.identifier)
+  const refs = (raw.references as string[]).join('\n')
+  for (const needle of ['FIPS 203', 'FIPS 204', 'FIPS 205', ISO.iso4879, 'RFC 9562']) assert.ok(refs.includes(needle), needle)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: TOOLBOXES.md and LAYOUT.md match live tools and test conventions. */
+test('TOOLBOXES.md and LAYOUT.md match live tools and test conventions', () => {
+  const toolboxes = readFileSync(join(root, 'src', 'quantum', 'TOOLBOXES.md'), 'utf8')
+  const layout = readFileSync(join(root, 'src', 'quantum', 'LAYOUT.md'), 'utf8')
+  assert.ok(toolboxes.includes('`apis`') && toolboxes.includes('50 live tools'))
+  assert.ok(layout.includes('*.test.ts'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload REST globals serve NIST catalog plans, registry MCP tools, and multi-registry compilation directly. */
+test('Payload REST globals serve NIST catalog plans, registry MCP tools, and multi-registry compilation directly', async () => {
+  const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
+  const planRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist`))
+  assert.equal(planRes.status, 200)
+  const planBody = await planRes.json() as any
+  assert.equal(planBody.phase, 'requests')
+  assert.equal(planBody.requests.length, 16)
+  assert.equal(planBody.mcpTools.length, 16)
+
+  const toolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=nist`))
+  assert.equal(toolsRes.status, 200)
+  const toolsBody = await toolsRes.json() as any
+  assert.equal(toolsBody.phase, 'nist-mcp-tools')
+  assert.equal(toolsBody.totalDocs, 16)
+  for (const t of toolsBody.docs as Array<{ name: string; call: { params: { name: string } }; rest: { method: string; path: string; body: { nist: { registry: string } } } }>) {
+    assert.ok(t.name.startsWith('nist_registry_'), t.name)
+    assert.equal(t.call.params.name, 'imagine')
+    assert.equal(t.rest.method, 'POST')
+    assert.ok(t.rest.path.includes('view=nist'), t.rest.path)
+    assert.ok(typeof t.rest.body.nist.registry === 'string')
+  }
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({
+      nist: {
+        answers: [
+          {
+            registry: 'csrc-glossary',
+            body: { terms: [{ term: 'Post-Quantum Cryptography', source: 'NIST', category: 'crypto' }] },
+          },
+        ],
+      },
+    }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postBody = await postRes.json() as any
+  assert.equal(postBody.phase, 'nist-catalog')
+  assert.equal(postBody.tally.holds, true)
+  assert.equal(postBody.mcpTools.length, 1)
+  assert.equal(postBody.collections.variants, 1)
 })

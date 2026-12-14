@@ -17,6 +17,7 @@ import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { canonicalText, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { NIST_REGISTRIES, NIST_TAXONOMY } from '../../../../../../../../nist/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -226,10 +227,10 @@ const dualityTool = (theorem: string, module: string, productId: string, pole: P
     theorem,
     duality: pole,
     proverVerdict: verdict,
-    inputSchema: { type: 'object', properties: { code: { type: 'string', default: code } } },
+    inputSchema: { type: 'object', properties: { source: { type: 'string', default: code } } },
     annotations: { title: `${pole}:${theorem}`, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-    call: { method: 'tools/call', params: { name: 'prove', arguments: { code } } },
-    rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: 'prove', arguments: { code } } },
+    call: { method: 'tools/call', params: { name: 'lean', arguments: { source: code } } },
+    rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: 'lean', arguments: { source: code } } },
   }
 }
 
@@ -756,4 +757,315 @@ export const seedCatalog = async (sdk: CatalogSdk, examples: readonly Example[],
 export const recognisePayload = async (): Promise<{ installed: boolean; sdk: ((baseURL: string) => CatalogSdk) | null }> => {
   const name = '@payloadcms/sdk'
   try { const { PayloadSDK } = await import(name) as { PayloadSDK: new (o: { baseURL: string }) => CatalogSdk }; return { installed: true, sdk: (baseURL) => new PayloadSDK({ baseURL }) } } catch { return { installed: false, sdk: null } }
+}
+
+type NistRegistrySpec = (typeof NIST_REGISTRIES)[number]
+type NistAnswer = { registry: string; url?: string; body?: unknown; text?: string; totalResults?: number; startIndex?: number; resultsPerPage?: number; page?: number; size?: number }
+
+const buildNistUrl = (r: NistRegistrySpec, opts: { page: number; cursor?: number; limit?: number; chain?: number; pulse?: string; query?: string }): string => {
+  const lim = opts.limit ?? r.defaultLimit
+  if (r.id === 'beacon-pulses') {
+    const ch = String(opts.chain ?? 2)
+    const p = opts.pulse ?? 'last'
+    return r.baseUrl.replace('{chain}', ch).replace('{pulse}', p === 'last' ? 'last' : String(p)).replace('/chain/2/pulse/last', '/pulse/last')
+  }
+  if (r.baseUrl.endsWith('.txt') || r.baseUrl.endsWith('.xml') || r.id === 'acvp-vectors') return r.baseUrl
+  const u = new URL(r.baseUrl)
+  if (r.pagination === 'offset') {
+    u.searchParams.set(r.pageParam, String(opts.cursor ?? (opts.page - 1) * lim))
+    u.searchParams.set(r.limitParam, String(lim))
+  } else {
+    u.searchParams.set(r.pageParam, String(opts.page))
+    u.searchParams.set(r.limitParam, String(lim))
+  }
+  if (opts.query) u.searchParams.set('q', opts.query)
+  return u.toString()
+}
+
+const xmlTags = (xml: string, tag: string): string[] =>
+  [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) => m[1]!)
+
+const firstTag = (chunk: string, tag: string): string =>
+  new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(chunk)?.[1]?.trim() ?? ''
+
+/** Unbounded two-phase NIST-to-Payload catalog planner & streaming compiler across all 16 live public NIST registries. */
+export const catalogNist = (asked: { registries?: unknown; registry?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+  const page = typeof asked.page === 'number' && Number.isInteger(asked.page) && asked.page > 0 ? asked.page : 1
+  const cursor = typeof asked.cursor === 'number' && Number.isInteger(asked.cursor) && asked.cursor >= 0 ? asked.cursor : undefined
+  const limit = typeof asked.limit === 'number' && Number.isInteger(asked.limit) && asked.limit > 0 ? asked.limit : undefined
+  const chain = typeof asked.chain === 'number' && Number.isInteger(asked.chain) && asked.chain >= 0 ? asked.chain : undefined
+  const pulse = typeof asked.pulse === 'string' && asked.pulse.trim() ? asked.pulse.trim() : undefined
+  const query = typeof asked.query === 'string' && asked.query.trim() ? asked.query.trim() : undefined
+
+  const wantedIds = Array.isArray(asked.registries)
+    ? asked.registries.map(String)
+    : typeof asked.registry === 'string' && asked.registry.trim()
+      ? [asked.registry.trim()]
+      : null
+  const selected = wantedIds ? NIST_REGISTRIES.filter((r) => wantedIds.includes(r.id)) : [...NIST_REGISTRIES]
+  if (!selected.length) throw new Error(`registry: ${NIST_REGISTRIES.map((r) => r.id).join(', ')}`)
+
+  const mkReq = (r: NistRegistrySpec, opts: { page: number; cursor?: number; limit?: number; chain?: number; pulse?: string; query?: string }, customUrl?: string) => {
+    const url = customUrl ?? buildNistUrl(r, opts)
+    const address = uuid(canonicalText({ nistRegistry: r.id, url }))
+    return { registry: r.id, title: r.title, format: r.format, pagination: r.pagination, url, method: 'GET' as const, address, witness: r.witness, door: r.door }
+  }
+
+  const registryTools: McpClientTool[] = selected.map((r) => {
+    const productId = uuid(canonicalText({ nistRegistryProduct: r.id }))
+    const lim = limit ?? r.defaultLimit
+    const callArgs = { catalog: { nist: { registry: r.id, page, limit: lim } } }
+    const q = new URLSearchParams({ view: 'nist', registry: r.id, page: String(page), limit: String(lim) })
+    return {
+      name: `nist_registry_${r.id.replace(/-/g, '_')}`,
+      title: r.title,
+      description: `${r.id}:${r.productUnit}`,
+      kind: 'useCase' as const,
+      productId,
+      theorem: r.witness,
+      inputSchema: {
+        type: 'object',
+        properties: {
+          page: { type: 'integer', minimum: 1, default: page },
+          limit: { type: 'integer', minimum: 1, default: lim },
+          cursor: { type: 'integer', minimum: 0 },
+          query: { type: 'string' },
+          answers: { type: 'array' },
+        },
+      },
+      annotations: { title: r.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      call: { method: 'tools/call' as const, params: { name: 'imagine', arguments: callArgs } },
+      rest: { method: 'POST' as const, path: `${SDK_API_PREFIX}/globals/catalog?${q.toString()}`, body: { nist: { registry: r.id, page, limit: lim } } },
+    }
+  })
+
+  if (asked.toolsOnly === true) {
+    const receipt = uuid(canonicalText({ phase: 'nist-mcp-tools', registries: selected.map((r) => r.id), page, limit }))
+    return {
+      phase: 'nist-mcp-tools' as const,
+      source: new URL(NIST_REGISTRIES[9]!.baseUrl).origin,
+      totalDocs: registryTools.length,
+      docs: registryTools,
+      registries: selected,
+      taxonomy: NIST_TAXONOMY,
+      receipt,
+    }
+  }
+
+  if (!Array.isArray(asked.answers)) {
+    const requests = selected.map((r) => mkReq(r, { page, cursor, limit, chain, pulse, query }))
+    const receipt = uuid(canonicalText({ phase: 'requests', requests: requests.map((r) => r.address) }))
+    return {
+      phase: 'requests' as const,
+      source: new URL(NIST_REGISTRIES[9]!.baseUrl).origin,
+      registries: selected,
+      requests,
+      mcpTools: registryTools,
+      nextCall: { method: 'tools/call' as const, params: { name: 'imagine', arguments: { catalog: { nist: { answers: [] } } } } },
+      taxonomy: NIST_TAXONOMY,
+      unbounded: Boolean(selected.length),
+      receipt,
+    }
+  }
+
+  const byReg = new Map(NIST_REGISTRIES.map((r) => [r.id, r]))
+  const types = new Map<string, CatalogDoc<'variantTypes', Record<string, unknown>>>()
+  const options = new Map<string, CatalogDoc<'variantOptions', VariantOptionData>>()
+  const products = new Map<string, CatalogDoc<'products', Record<string, unknown>>>()
+  const variants: CatalogDoc<'variants', Record<string, unknown>>[] = []
+  const nextRequests: ReturnType<typeof mkReq>[] = []
+  const compiledRegistries: string[] = []
+  let totalUpstreamReported = 0
+
+  const typeDoc = (name: string) => types.get(name) ?? types.set(name, catalogDoc('variantTypes', { name, label: name })).get(name)!
+  const optDoc = (axis: string, value: string) => {
+    const k = `${axis}=${value}`
+    return options.get(k) ?? options.set(k, catalogDoc('variantOptions', { variantType: typeDoc(axis).id, label: value, value } satisfies VariantOptionData)).get(k)!
+  }
+  const prodDoc = (key: string, data: Record<string, unknown>) =>
+    products.get(key) ?? products.set(key, catalogDoc('products', { ...data, enableVariants: true, _status: PUBLISHED })).get(key)!
+  const addVariant = (r: NistRegistrySpec, productId: string, title: string, axes: Record<string, string>, meta: Record<string, unknown>) => {
+    const optionIds = [optDoc('registry', r.id).id, ...Object.entries(axes).filter(([, v]) => v).map(([k, v]) => optDoc(k, v).id)]
+    const address = uuid(canonicalText({ registry: r.id, product: productId, title, axes }))
+    const args = r.door === 'attest' ? { nist: true } : { theorem: r.witness }
+    const mcpTool: McpClientTool = {
+      name: `nist_${r.id}_${handleOf(address)}`,
+      title,
+      description: `${r.id}:${title}`,
+      kind: 'useCase',
+      productId,
+      theorem: r.witness,
+      inputSchema: { type: 'object', properties: { arguments: { type: 'object', default: args } } },
+      annotations: { title: `${r.id}:${title}`, readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      call: { method: 'tools/call', params: { name: r.door, arguments: args } },
+      rest: { method: 'POST', path: `${SDK_API_PREFIX}/computations`, body: { tool: r.door, arguments: args } },
+    }
+    variants.push(catalogDoc('variants', { title, product: productId, options: optionIds, _status: PUBLISHED, address, registry: r.id, url: meta.url ?? r.baseUrl, witness: r.witness, module: r.module, ...meta, mcpTool }))
+  }
+
+  for (const ans of asked.answers as NistAnswer[]) {
+    const r = byReg.get(String(ans.registry ?? ''))
+    if (!r) continue
+    if (!compiledRegistries.includes(r.id)) compiledRegistries.push(r.id)
+    const body = (ans.body && typeof ans.body === 'object' ? ans.body : null) as Record<string, any> | null
+    const text = typeof ans.text === 'string' ? ans.text : ''
+
+    if (r.id === 'rmm-opendata' && body) {
+      const rows = (Array.isArray(body.ResultData) ? body.ResultData : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      const total = Number(body.ResultCount ?? ans.totalResults ?? rows.length)
+      totalUpstreamReported += total
+      for (const item of rows) {
+        const key = String(item.ediid ?? item['@id'] ?? item.title ?? '')
+        if (!key) continue
+        const p = prodDoc(`rmm:${key}`, { title: String(item.title ?? key), registry: r.id, ediid: key, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        const topic = String((Array.isArray(item.topic) ? item.topic[0]?.tag : '') ?? '')
+        const kw = String((Array.isArray(item.keyword) ? item.keyword[0] : '') ?? '')
+        const comps = (Array.isArray(item.components) && item.components.length ? item.components : [{ title: 'record', mediaType: 'application/json', downloadURL: item.landingPage ?? r.baseUrl }]) as Record<string, any>[]
+        for (const c of comps) {
+          addVariant(r, p.id, String(c.title ?? c.mediaType ?? key), { topic, keyword: kw, mediaType: String(c.mediaType ?? ''), component: String(c.title ?? '') }, { url: String(c.downloadURL ?? item.landingPage ?? r.baseUrl) })
+        }
+      }
+      const sz = Number(body.PageSize ?? ans.size ?? rows.length)
+      const pg = Number(ans.page ?? page)
+      if (pg * sz < total && rows.length > 0) nextRequests.push(mkReq(r, { page: pg + 1, limit: sz }))
+    } else if (r.id === 'nvd-cpes' && body) {
+      const items = (Array.isArray(body.products) ? body.products : []) as Record<string, any>[]
+      const total = Number(body.totalResults ?? ans.totalResults ?? items.length)
+      totalUpstreamReported += total
+      for (const entry of items) {
+        const cpe = entry.cpe ?? entry
+        const name = String(cpe.cpeName ?? '')
+        const parts = name.split(':')
+        const vendor = parts[3] ?? 'nist', prod = parts[4] ?? (String(cpe.cpeNameId ?? name) || 'cpe')
+        const p = prodDoc(`cpe:${vendor}:${prod}`, { title: `${vendor}/${prod}`, registry: r.id, vendor, productName: prod, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, name || prod, { vendor, version: parts[5] ?? '*', update: parts[6] ?? '*', edition: parts[7] ?? '*', lang: parts[8] ?? '*', targetSw: parts[10] ?? '*', targetHw: parts[11] ?? '*' }, { cpeName: name, cpeNameId: cpe.cpeNameId ?? null })
+      }
+      const start = Number(body.startIndex ?? ans.startIndex ?? 0), rpp = Number(body.resultsPerPage ?? ans.resultsPerPage ?? items.length)
+      if (start + rpp < total && items.length > 0) nextRequests.push(mkReq(r, { page: 1, cursor: start + rpp, limit: rpp }))
+    } else if (r.id === 'nvd-cves' && body) {
+      const vulns = (Array.isArray(body.vulnerabilities) ? body.vulnerabilities : []) as Record<string, any>[]
+      const total = Number(body.totalResults ?? ans.totalResults ?? vulns.length)
+      totalUpstreamReported += total
+      for (const entry of vulns) {
+        const cve = entry.cve ?? entry
+        const id = String(cve.id ?? '')
+        if (!id) continue
+        const p = prodDoc(`cve:${id}`, { title: id, registry: r.id, cveId: id, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        const metric = cve.metrics?.cvssMetricV31?.[0] ?? cve.metrics?.cvssMetricV30?.[0] ?? cve.metrics?.cvssMetricV2?.[0]
+        const severity = String(metric?.cvssData?.baseSeverity ?? metric?.baseSeverity ?? 'NONE')
+        const cwe = String(cve.weaknesses?.[0]?.description?.[0]?.value ?? '')
+        addVariant(r, p.id, `${id}:${severity}`, { severity, cwe, cpeCriteria: id }, { cveId: id, severity })
+      }
+      const start = Number(body.startIndex ?? ans.startIndex ?? 0), rpp = Number(body.resultsPerPage ?? ans.resultsPerPage ?? vulns.length)
+      if (start + rpp < total && vulns.length > 0) nextRequests.push(mkReq(r, { page: 1, cursor: start + rpp, limit: rpp }))
+    } else if (r.id === 'codata-constants' && text) {
+      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('-') && !l.startsWith('Quantity') && !l.startsWith('Title') && !l.startsWith('Source'))
+      totalUpstreamReported += lines.length
+      for (const line of lines) {
+        const cols = line.split(/\s{2,}/)
+        if (cols.length < 2) continue
+        const quantity = cols[0]!, value = cols[1]!, uncertainty = cols[2] ?? 'exact', unit = cols[3] ?? '1'
+        const p = prodDoc(`codata:${quantity}`, { title: quantity, registry: r.id, quantity, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, `${quantity}=${value}`, { unit, uncertainty, quantity }, { value, uncertainty, unit })
+      }
+    } else if (r.id === 'beacon-pulses' && body) {
+      const pulses = (Array.isArray(body.pulses) ? body.pulses : body.pulse ? [body.pulse] : []) as Record<string, any>[]
+      totalUpstreamReported += pulses.length
+      for (const pulseObj of pulses) {
+        const ch = String(pulseObj.chainIndex ?? 2), idx = String(pulseObj.pulseIndex ?? '')
+        if (!idx) continue
+        const p = prodDoc(`beacon:chain:${ch}`, { title: `beacon-chain-${ch}`, registry: r.id, chainIndex: ch, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, `${ch}#${idx}`, { chain: ch, pulseIndex: idx, version: String(pulseObj.version ?? '2.0'), period: String(pulseObj.period ?? 60000) }, { uri: pulseObj.uri ?? r.baseUrl, outputValue: pulseObj.outputValue ?? null })
+        if (/^\d+$/.test(idx)) nextRequests.push(mkReq(r, { page: 1, chain: Number(ch), pulse: String(Number(idx) + 1) }))
+      }
+    } else if ((r.id === 'nist-sitemap' || r.id === 'srm-calibrations' || r.id === 'nist-education' || r.id === 'nist-research-library') && text) {
+      const childLocs = xmlTags(text, 'sitemap').map((c) => firstTag(c, 'loc')).filter(Boolean)
+      for (const loc of childLocs) nextRequests.push(mkReq(r, { page: 1 }, loc))
+      const urlChunks = xmlTags(text, 'url')
+      totalUpstreamReported += urlChunks.length + childLocs.length
+      for (const chunk of urlChunks) {
+        const loc = firstTag(chunk, 'loc'), lastmod = firstTag(chunk, 'lastmod')
+        if (!loc) continue
+        const pathParts = new URL(loc).pathname.split('/').filter(Boolean)
+        const section = pathParts[0] ?? 'root'
+        const p = prodDoc(`${r.id}:${section}`, { title: section, registry: r.id, section, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, loc, { section, topic: (NIST_TAXONOMY.topics as readonly string[]).includes(section) ? section : '', pillar: (NIST_TAXONOMY.pillars as readonly string[]).includes(section) ? section : '', lastmod }, { url: loc, lastmod })
+      }
+    } else if (r.id === 'csrc-cprt' && body) {
+      const box = (body.response?.elements ?? body) as Record<string, any>
+      const elems = (Array.isArray(box.elements) ? box.elements : Array.isArray(body.elements) ? body.elements : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? elems.length)
+      for (const el of elems) {
+        const fw = String(el.doc_identifier ?? el.framework ?? body.doc_identifier ?? 'cprt')
+        const eid = String(el.element_identifier ?? el.id ?? '')
+        if (!eid) continue
+        const p = prodDoc(`cprt:${fw}`, { title: fw, registry: r.id, framework: fw, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, `${fw}:${eid}`, { framework: fw, elementType: String(el.element_type ?? ''), elementId: eid, relationship: String(el.relationship ?? '') }, { elementId: eid, framework: fw })
+      }
+    } else if (r.id === 'csrc-glossary' && body) {
+      const terms = (Array.isArray(body.terms) ? body.terms : Array.isArray(body.items) ? body.items : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? terms.length)
+      for (const t of terms) {
+        const term = String(t.term ?? t.title ?? t.id ?? '')
+        if (!term) continue
+        const p = prodDoc(`glossary:${term}`, { title: term, registry: r.id, term, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, term, { term, source: String(t.source ?? ''), category: String(t.category ?? '') }, { url: String(t.url ?? t.link ?? r.baseUrl) })
+      }
+    } else if (r.id === 'csrc-cmvp' && body) {
+      const mods = (Array.isArray(body.modules) ? body.modules : Array.isArray(body.results) ? body.results : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? mods.length)
+      for (const m of mods) {
+        const vendor = String(m.vendor ?? 'vendor'), modName = String(m.moduleName ?? m.name ?? m.title ?? '')
+        const cert = String(m.certificate ?? m.id ?? modName)
+        if (!cert) continue
+        const p = prodDoc(`cmvp:${vendor}:${modName || cert}`, { title: `${vendor}/${modName || cert}`, registry: r.id, vendor, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, cert, { vendor, standard: String(m.standard ?? 'FIPS 140-3'), level: String(m.level ?? ''), status: String(m.status ?? ''), certificate: cert }, { certificate: cert })
+      }
+    } else if (body) {
+      const rows = (Array.isArray(body.collections) ? body.collections : Array.isArray(body.items) ? body.items : Array.isArray(body.results) ? body.results : Array.isArray(body.tree) ? body.tree : Array.isArray(ans.body) ? ans.body : []) as Record<string, any>[]
+      totalUpstreamReported += Number(body.totalResults ?? body.total ?? rows.length)
+      for (const item of rows) {
+        const key = String(item.id ?? item.slug ?? item.path ?? item.title ?? '')
+        if (!key) continue
+        const p = prodDoc(`${r.id}:${key}`, { title: String(item.title ?? key), registry: r.id, variantTypes: r.variantAxes.map((a) => typeDoc(a).id), theorem: r.witness, module: r.module })
+        addVariant(r, p.id, key, { series: String(item.series ?? item.type ?? ''), status: String(item.status ?? ''), topic: String(item.topic ?? '') }, { url: String(item.url ?? r.baseUrl) })
+      }
+    }
+  }
+
+  const productList = [...products.values()]
+  const typeList = [...types.values()]
+  const optionList = [...options.values()]
+  const merkleRoot = variants.length ? merkleTree({ leaves: variants.map((v) => String(v.data.address)) }).root : uuid('empty')
+  const receipt = uuid(canonicalText({ phase: 'nist-catalog', compiledRegistries, merkleRoot, products: productList.length, variants: variants.length }))
+  const holds = variants.length > 0 && productList.length > 0 && variants.every((v) => Boolean(v.id && (v.data.mcpTool as McpClientTool | undefined)?.call?.params?.name))
+  return {
+    phase: 'nist-catalog' as const,
+    taxonomy: NIST_TAXONOMY,
+    variantTypes: typeList,
+    variantOptions: optionList,
+    products: productList,
+    variants,
+    mcpTools: variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    collections: {
+      variantTypes: typeList.length,
+      variantOptions: optionList.length,
+      products: productList.length,
+      variants: variants.length,
+    },
+    nextRequests,
+    receipt,
+    merkleRoot,
+    tally: {
+      registries: compiledRegistries,
+      products: productList.length,
+      variantTypes: typeList.length,
+      variantOptions: optionList.length,
+      variants: variants.length,
+      totalUpstreamReported,
+      nextRequestsCount: nextRequests.length,
+      hasMore: nextRequests.length > 0,
+      holds,
+    },
+  }
 }

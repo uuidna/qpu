@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1747 |
+| products | 1767 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1747 products, 2 under a declared claim context and 1745 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1767 products, 2 under a declared claim context and 1765 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -5365,6 +5365,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (nn : ℕ), cliffordOrder nn = 2 ^ (2 * nn) * (2 ^ (nn * nn) * ∏ i ∈ Finset.range nn, (2 ^ (2 * (i + 1)) - 1))
 ```
 
+### `crossVerifyDomains_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.crossVerifyDomains = Nist.crossVerifyDomains.headD default :: Nist.crossVerifyDomains.tail
+```
+
+### `educationPrograms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.educationPrograms = Nist.educationPrograms.headD default :: Nist.educationPrograms.tail
+```
+
 ### `factorial_eq_nat_factorial`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5485,6 +5501,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m : ℕ), isingFusion m = 2 ^ (m - 1)
 ```
 
+### `laboratories_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.laboratories = Nist.laboratories.headD default :: Nist.laboratories.tail
+```
+
 ### `levelGap_eq_two_pow`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5499,6 +5523,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (b : ℕ), 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b)
+```
+
+### `majorPrograms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.majorPrograms = Nist.majorPrograms.headD default :: Nist.majorPrograms.tail
 ```
 
 ### `mint_eq_two_pow`
@@ -5549,6 +5581,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m k : ℕ), pegasus m ≠ 2 ^ k
 ```
 
+### `pillars_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars = Nist.pillars.headD default :: Nist.pillars.tail
+```
+
 ### `powModAux_eq`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5579,6 +5619,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Config.proverDualities = Config.proverDualities.headD default :: Config.proverDualities.tail
+```
+
+### `publicDataFamilies_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.publicDataFamilies = Nist.publicDataFamilies.headD default :: Nist.publicDataFamilies.tail
 ```
 
 ### `qaoaParams_eq_mul`
@@ -5635,6 +5683,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 3 * choose 122 3 = (122 - 2) * choose 122 2 ∧ 2 * choose 122 2 = 122 * (122 - 1)
+```
+
+### `registries_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.registries = Nist.registries.headD default :: Nist.registries.tail
 ```
 
 ### `sdkCollections_eq_cons`
@@ -5755,6 +5811,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (m k : ℕ), thermal m ≠ 2 ^ k
+```
+
+### `topics_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.topics = Nist.topics.headD default :: Nist.topics.tail
 ```
 
 ### `totient_eq_nat_totient`
@@ -5983,6 +6047,108 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 mint 0 = 1
+```
+
+## Qpu.General.Nist
+
+### `Nist.all_lists_nodup`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.Nodup ∧
+  Nist.topics.Nodup ∧
+    Nist.educationPrograms.Nodup ∧
+      Nist.laboratories.Nodup ∧
+        Nist.majorPrograms.Nodup ∧ Nist.publicDataFamilies.Nodup ∧ Nist.crossVerifyDomains.Nodup ∧ Nist.registries.Nodup
+```
+
+### `Nist.cross_verify_domains_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.crossVerifyDomains.length = 14
+```
+
+### `Nist.education_programs_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.educationPrograms.length = 7
+```
+
+### `Nist.honesty_cross_meet_le`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b m : ℕ), m ≤ a → m ≤ b → m ≤ min a b
+```
+
+### `Nist.laboratories_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.laboratories.length = 6
+```
+
+### `Nist.major_programs_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.majorPrograms.length = 5
+```
+
+### `Nist.nist_catalog_offerings_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.length + Nist.topics.length + Nist.educationPrograms.length + 10 = 51
+```
+
+### `Nist.pillars_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.length = 7
+```
+
+### `Nist.public_data_families_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.publicDataFamilies.length = 16
+```
+
+### `Nist.registries_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.registries.length = 16
+```
+
+### `Nist.topics_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.topics.length = 27
+```
+
+### `Nist.variant_space_product_ge`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℕ), 1 ≤ a → 1 ≤ b → a ≤ a * b ∧ b ≤ a * b
 ```
 
 ## Qpu.General.Pi
