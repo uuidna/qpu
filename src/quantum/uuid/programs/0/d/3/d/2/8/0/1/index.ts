@@ -6,11 +6,11 @@ import { defineTool, createChecks, isObj, type Toolbox } from '../../../../../..
 import { blockJsonLd, pageJsonLd, offerJsonLd, listCodes, validateCodes, validateStandards, verifyIsoOnline, verifyIsoQuantumEquivalence, STANDARDS, detectStandard, ISO_DIMENSIONS } from '../../../../../../../1/7/0/5/2/4/8/index.ts'
 import { LOCALES } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { isoClassify } from '../../../../../../../b/7/1/f/2/4/6/index.ts'
-import { physicalEvidence, type DeviceReadings } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
+import { physicalEvidence, quantumVocabulary, type DeviceReadings } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { CATALOGUE } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { askedPaths } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_CLAUSES, ISO_SAYS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { SPONGES } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { readDoi, readAnswer } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 
@@ -82,11 +82,20 @@ const classifyFiles = (paths: unknown, files?: Readonly<Record<string, string>>)
   return { phase: 'classify' as const, files: Object.keys(classified).length, classified, byDimension, unclassified, theorem: 'textbook_iso_classify', says: proseFill(PROSE.quantumProcessingToolboxesStandards_says7, Object.keys(classified).length - unclassified.length, Object.keys(classified).length, unclassified.length) }
 }
 
+// each ISO/IEC 4879:2024 term through validate: its clauses as Lean's register states them, run and sealed, and the next term's call
+const termName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+const TERMS = [...new Set(ISO_CLAUSES.map((c) => termName(c.name)))]
+const termAnswer = (term: string) => {
+  const clauses = ISO_CLAUSES.filter((c) => termName(c.name) === term).map((c) => ({ ...c, ...quantumVocabulary().find((v) => v.clause === c.clause) }))
+  return { phase: 'term' as const, term, clauses, holds: clauses.every((c) => c.holds && c.sealed), next: { tool: 'validate', arguments: { term: TERMS[(TERMS.indexOf(term) + 1) % TERMS.length] } } }
+}
+
 const validate = defineTool('standards', {
   name: 'validate',
   description: PROSE.quantumProcessingToolboxesStandards_description8,
-  inputSchema: { type: 'object', properties: { bound: { type: 'integer', minimum: 1, description: 'standards per slice (default 6)' }, online: { description: PROSE.quantumProcessingToolboxesStandards_description9 }, classify: { description: PROSE.quantumProcessingToolboxesStandards_description10 }, files: { type: 'object' }, physical: { description: '{ device }: the hardware ISO terms with the readings of the device the client runs on' }, sponge: { type: 'boolean', description: PROSE.quantumProcessingToolboxesStandards_sponge }, doi: { type: 'string', description: PROSE.quantumProcessingToolboxesStandards_doi }, handle: { type: 'object', description: PROSE.quantumProcessingToolboxesStandards_handle } } },
+  inputSchema: { type: 'object', properties: { term: { enum: TERMS, description: ISO_SAYS }, bound: { type: 'integer', minimum: 1, description: 'standards per slice (default 6)' }, online: { description: PROSE.quantumProcessingToolboxesStandards_description9 }, classify: { description: PROSE.quantumProcessingToolboxesStandards_description10 }, files: { type: 'object' }, physical: { description: '{ device }: the hardware ISO terms with the readings of the device the client runs on' }, sponge: { type: 'boolean', description: PROSE.quantumProcessingToolboxesStandards_sponge }, doi: { type: 'string', description: PROSE.quantumProcessingToolboxesStandards_doi }, handle: { type: 'object', description: PROSE.quantumProcessingToolboxesStandards_handle } } },
   run: (args, ctx) => {
+    if (typeof args.term === 'string' && TERMS.includes(args.term)) return termAnswer(args.term) as never
     if (args.sponge === true) return { phase: 'sponge' as const, rows: SPONGES, holds: SPONGES.every((r) => r.rate + r.capacity === 1600 && r.capacity === 2 * r.strength), theorem: 'textbook_sponge_width' } as never
     if (typeof args.doi === 'string') { const answer = isObj(args.handle) ? readAnswer({ verifier: 'doi-org', check: '' }, JSON.stringify(args.handle)) : null; return { phase: 'doi' as const, ...readDoi(args.doi), ...(answer ? { resolved: answer.status, holds: answer.holds } : {}), theorem: 'textbook_doi_resolution' } as never }
     if (isObj(args.physical)) return physicalEvidence((args.physical as { device?: DeviceReadings }).device) as never
@@ -112,6 +121,7 @@ export const STANDARDS_BOX: Toolbox = {
     { id: 'standards-iso-online', tool: 'validate', theorem: 'textbook_iso_rows_verified', arguments: { online: true }, shows: PROSE.quantumProcessingToolboxesStandards_shows13, expect: (s) => (s.phase === 'requests' && s.source === 'https://www.iso.org/open-data.html' && s.request.url === s.source && s.request.accept === 'text/html' && s.dataset === 'iso_deliverables_metadata' && s.asked === ISO_DIMENSIONS.length && s.holds === false && s.verified === 0 && s.rows.every((r: { verified: boolean }) => r.verified === false) && s.research.source === 'doi' && s.research.standards.join() === 'ISO 690,ISO 26324' && s.research.ecosystem.some((item: { url: string }) => item.url === 'https://api.crossref.org') && s.research.ecosystem.some((item: { url: string }) => item.url === 'https://api.datacite.org') ? null : JSON.stringify({ phase: s.phase, url: s.request?.url, holds: s.holds, research: s.research?.source })) },
     { id: 'standards-iso-page', tool: 'validate', theorem: 'textbook_iso_rows_verified', arguments: { online: { status: 200, text: '<a href="https://www.iso.org/open-data/iso_deliverables_metadata.jsonl">JSONLines</a>' } }, shows: PROSE.quantumProcessingToolboxesStandards_shows14, expect: (s) => (s.phase === 'requests' && s.holds === false && s.verified === 0 && s.source === 'https://www.iso.org/open-data.html' && s.request.url === 'https://www.iso.org/open-data/iso_deliverables_metadata.jsonl' && s.request.accept === 'application/x-ndjson' ? null : JSON.stringify({ phase: s.phase, url: s.request?.url })) },
     { id: 'standards-iso-joined', tool: 'validate', theorem: 'textbook_iso_rows_verified', arguments: { online: { status: 200, text: '{"reference":"ISO 9001:2015","id":1,"currentStage":9093}\n' } }, shows: PROSE.quantumProcessingToolboxesStandards_shows15, expect: (s) => { const named = s.rows.find((r: { dimension: string }) => r.dimension === ISO.iso9001); return s.phase === 'verified' && s.holds === false && named?.verified === true && named.reference === 'ISO 9001:2015' && named.url === 'https://www.iso.org/standard/1.html' && s.verified === 1 ? null : JSON.stringify({ verified: s.verified, named }) } },
+    ...TERMS.map((term) => ({ id: `term-${term}`, tool: 'validate', theorem: 'Iso.clauses_numbered', arguments: { term }, shows: ISO_CLAUSES.find((c) => termName(c.name) === term)!.says, made: true as const, expect: (s: { holds?: boolean; term?: string }) => (s.holds ? null : s.term!) })),
   ],
   skill: {
     instructions: PROSE.quantumProcessingToolboxesStandards_instructions16,
