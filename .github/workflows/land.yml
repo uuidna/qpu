@@ -49,6 +49,15 @@ jobs:
       - name: merge, then start the deploy
         if: steps.pr.outputs.number != '' && steps.green.outputs.pending == '0'
         run: |
+          state=$(gh pr view "${{ steps.pr.outputs.number }}" --json mergeStateStatus --jq .mergeStateStatus)
+          if [ "$state" = "BEHIND" ]; then
+            gh pr update-branch "${{ steps.pr.outputs.number }}" || true
+            exit 0
+          fi
+          if [ "$state" = "DIRTY" ] || [ "$state" = "BLOCKED" ] || [ "$state" = "DRAFT" ]; then
+            echo "skipping auto-merge: PR #${{ steps.pr.outputs.number }} mergeStateStatus=$state"
+            exit 0
+          fi
           gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch --match-head-commit "$HEAD_SHA"
           gh workflow run deploy.yml --ref main -f pull_request="${{ steps.pr.outputs.number }}" -f head="$HEAD_SHA"
           for w in alpine lean-verify site test; do gh workflow run "$w.yml" --ref main; done

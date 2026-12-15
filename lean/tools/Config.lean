@@ -61,9 +61,11 @@ def wranglerText : String :=
        , ("migrations", Json.arr #[ obj [("tag", "v1"), ("new_sqlite_classes", strs ["DocketObject"])], obj [("tag", "v2"), ("deleted_classes", strs ["DocketObject"])]
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
+       , ("triggers", obj [("crons", strs ["*/30 * * * *"])])
        , ("dev", obj [("enable_containers", false)])
        , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", proverInstances)]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
+       , ("send_email", Json.arr #[obj [("name", "EMAIL")]])
        , ("ai", obj [("binding", "AI"), ("remote", true)])
        , ("observability", obj
            [ ("enabled", true)

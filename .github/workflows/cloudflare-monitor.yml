@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
@@ -171,6 +172,19 @@ jobs:
           ], { encoding: 'utf8' }).trim()
 
           if (!report.holds) {
+            let aiHint = ''
+            try {
+              const aiRes = await fetch('https://qpu.uuidna.com/api/ai/research', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ pipeline: 'lead-routing-and-priority', state: { worker: 'qpu', breaches: report.breaches, top404s: top404s.slice(0, 5) } }),
+                signal: AbortSignal.timeout(15000),
+              })
+              if (aiRes.ok) {
+                const aiData = await aiRes.json()
+                aiHint = `\n#### Workers AI Triage (\`${aiData.modelId || 'workers-ai'}\`)\n\`\`\`json\n${JSON.stringify(aiData.answers || aiData.plan || aiData, null, 2).slice(0, 2000)}\n\`\`\`\n`
+              }
+            } catch {}
             const body = [
               `### Cloudflare Edge SLO Breach (\`qpu\`, last ${windowHours}h)`,
               `- **Receipt**: \`${report.receipt}\``,
@@ -188,12 +202,13 @@ jobs:
               '```json',
               JSON.stringify(accountErrors, null, 2),
               '```',
+              aiHint,
             ].join('\n')
             if (existing) {
-              execFileSync('gh', ['issue', 'comment', existing, '--repo', repo, '--body', body], { stdio: 'inherit' })
+              execFileSync('gh', ['issue', 'comment', existing, '--repo', repo, '--body-file', '-'], { input: body, encoding: 'utf8' })
             } else {
               const title = `[Cloudflare Alert] qpu SLO breach (receipt ${report.receipt.slice(0, 8)})`
-              const url = execFileSync('gh', ['issue', 'create', '--repo', repo, '--title', title, '--body', body], { encoding: 'utf8' }).trim()
+              const url = execFileSync('gh', ['issue', 'create', '--repo', repo, '--title', title, '--body-file', '-'], { input: body, encoding: 'utf8' }).trim()
               const num = url.split('/').pop()
               if (process.env.ASSIGN_TOKEN && num) {
                 try { execFileSync('gh', ['issue', 'edit', num, '--repo', repo, '--add-assignee', '@copilot'], { env: { ...process.env, GH_TOKEN: process.env.ASSIGN_TOKEN } }) } catch {}

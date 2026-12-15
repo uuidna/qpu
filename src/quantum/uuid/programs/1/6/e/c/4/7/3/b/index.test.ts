@@ -2,7 +2,7 @@
 // the per-minute share and the retention. The Durable Object's SQL itself answers in the Worker (wrangler dev e2e).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LIMITS, MAIL_NAME, MESSAGING_TOOLS, callMessaging, deliverMail, mailOf, roomOf, type Delivered, type Limits, type Mail, type MailboxNamespace, type Posted } from './index.ts'
+import { LIMITS, MAIL_DOMAINS, MAIL_MAX_BYTES, MAIL_NAME, MESSAGING_TOOLS, MTA_STS_POLICY, callMessaging, deliverMail, mailOf, roomOf, sendMail, validateOutgoingMail, type Delivered, type Limits, type Mail, type MailboxNamespace, type Posted } from './index.ts'
 import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 const memory = (): MailboxNamespace => {
@@ -117,4 +117,62 @@ test('a mail longer than a message is cut to fit one message and says so, a html
   assert.equal(mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8(nested)).text, 'xy\n&lt;b&gt; stays literal')
   const bare = mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8('no headers at all'))
   assert.deepEqual([bare.subject, bare.messageId, bare.text, bare.whole], [null, null, '', true])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: incoming and outgoing mail enforce DMARC, RFC 2047, RFC 3834 loop suppression, CRLF protection, and QPU receipts */
+test('incoming and outgoing mail enforce DMARC, RFC 2047, RFC 3834 loop suppression, CRLF protection, and QPU receipts', async () => {
+  const rooms = memory()
+  const rfc2047Raw = [
+    'From: sender@example.com',
+    `To: qpu+${room}@uuidna.com`,
+    'Subject: =?UTF-8?B?U1RBUiDwn5Kv?= =?UTF-8?Q?_check?=',
+    'Authentication-Results: mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass; arc=none',
+    'Auto-Submitted: auto-replied',
+    '',
+    'ok',
+  ].join('\r\n')
+  const decoded = mailOf({ from: 'sender@example.com', to: `qpu+${room}@uuidna.com` }, utf8(rfc2047Raw))
+  assert.equal(decoded.subject, 'STAR 💯 check')
+  assert.deepEqual(decoded.auth, { spf: 'pass', dkim: 'pass', dmarc: 'pass', arc: 'none' })
+  assert.equal(decoded.autoSubmitted, 'auto-replied')
+
+  const spoofed = delivered('spoof@example.com', `qpu+${room}@uuidna.com`, [
+    'From: spoof@example.com',
+    'Authentication-Results: mx.cloudflare.net; spf=fail; dkim=fail; dmarc=fail',
+    '',
+    'spoofed',
+  ].join('\r\n'))
+  const dmarcRes = await deliverMail(rooms, spoofed, 9_000)
+  assert.equal('refused' in dmarcRes ? dmarcRes.refused : null, 'dmarc')
+  assert.equal(spoofed.rejected, '550 5.7.1 DMARC fail')
+
+  const big = delivered('big@example.com', `qpu+${room}@uuidna.com`, 'Subject: big\r\n\r\nhi')
+  big.rawSize = MAIL_MAX_BYTES + 1
+  const sizeRes = await deliverMail(rooms, big, 9_001)
+  assert.equal('refused' in sizeRes ? sizeRes.refused : null, 'size')
+  assert.match(MTA_STS_POLICY, /^version: STSv1\nmode: enforce\n/)
+  assert.ok(MAIL_DOMAINS.includes('uuidna.com'))
+
+  const d = validateOutgoingMail({ from: 'x@evil.example', to: 'u@example.com', subject: 'hi', text: 'body' })
+  assert.equal('refused' in d ? d.refused : null, 'domain')
+  const crlf = validateOutgoingMail({ from: 'qpu@uuidna.com', to: 'u@example.com', subject: 'hi\r\nBcc: z@example.com', text: 'body' })
+  assert.equal('refused' in crlf ? crlf.refused : null, 'crlf')
+  const loopAuto = validateOutgoingMail({ from: 'qpu@uuidna.com', to: 'u@example.com', subject: 're', text: 'body', incomingAutoSubmitted: 'auto-generated' })
+  assert.equal('refused' in loopAuto ? loopAuto.refused : null, 'loop')
+  const loopBounce = validateOutgoingMail({ from: 'qpu@uuidna.com', to: 'u@example.com', subject: 're', text: 'body', incomingReturnPath: '<>' })
+  assert.equal('refused' in loopBounce ? loopBounce.refused : null, 'loop')
+
+  const sentPayloads: Record<string, unknown>[] = []
+  const binding = { send: async (m: Record<string, unknown>) => { sentPayloads.push(m); return { messageId: '<out-1@uuidna.com>' } } }
+  const out = await sendMail(binding, { from: { email: 'qpu@uuidna.com', name: 'QPU' }, to: 'user@example.com', subject: 'Status report', text: 'All gates hold <100%>' }, 12_000)
+  assert.equal('refused' in out, false)
+  if ('messageId' in out) {
+    assert.equal(out.messageId, '<out-1@uuidna.com>')
+    assert.equal(out.receipt.sealed, true)
+    assert.equal(sentPayloads[0]?.html, '<pre>All gates hold &lt;100%&gt;</pre>')
+    const hdrs = sentPayloads[0]?.headers as Record<string, string>
+    assert.equal(hdrs['Auto-Submitted'], 'auto-generated')
+    assert.equal(hdrs['X-Auto-Response-Suppress'], 'OOF, AutoReply')
+    assert.equal(hdrs['X-QPU-Receipt'], out.receipt.address)
+  }
 })

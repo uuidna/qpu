@@ -35,7 +35,7 @@ test('Lean generates the SDK collections, variant types and Cloudflare Worker ro
   assert.deepEqual([...CATALOG_VARIANT_TYPES], ['example', 'witness', 'entanglement', 'duality', 'useCase'])
   assert.deepEqual([...SDK_COLLECTIONS], ['variantTypes', 'variantOptions', 'products', 'variants', 'computations', 'standards', 'clauses'])
   assert.deepEqual([...SDK_GLOBALS], ['catalog', 'payload-ui', 'pipeline', 'clay-duality', 'clay-1000bit', 'google', 'mcp-tools'])
-  assert.deepEqual([...WORKER_ROUTES], ['/', '/mcp', '/api/*'])
+  assert.deepEqual([...WORKER_ROUTES], ['/', '/mcp', '/api/*', '/.well-known/*'])
   assert.equal(SDK_API_PREFIX, '/api')
   const summary = sdkSummary()
   assert.equal(summary.collections.products, THEOREMS.length)

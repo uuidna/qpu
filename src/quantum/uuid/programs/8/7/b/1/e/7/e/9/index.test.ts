@@ -89,6 +89,11 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
   assert.equal(fav.headers.get('location'), '/favicon.svg')
   assert.ok((fav.headers.get('cache-control') ?? '').includes('max-age=86400'))
 
+  const mtaSts = await worker.fetch(new Request('https://qpu.uuidna.com/.well-known/mta-sts.txt'), env(page))
+  carries(mtaSts, 'mta-sts')
+  assert.equal(mtaSts.status, 200)
+  assert.match(await mtaSts.text(), /^version: STSv1\nmode: enforce\n/)
+
   const pagesRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/pages?page=1&limit=5'), env(page))
   carries(pagesRes, 'api-pages')
   assert.equal(pagesRes.status, 200)

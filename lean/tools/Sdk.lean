@@ -237,6 +237,7 @@ private def acvpTestedByJson : String :=
     , "  MAILBOX: M"
     , "  PROVER: P"
     , "  AI?: { run: (model: string, inputs: Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> }"
+    , "  EMAIL?: { send: (message: Record<string, unknown>) => Promise<{ messageId: string }> }"
     , "}"
     , "/** One Payload UI possibility mapped onto the Post-Quantum Studio. */"
     , "export type PayloadUiPossibilityRow = {"
