@@ -28,6 +28,7 @@ jobs:
       EVENT_NAME: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-node-pnpm
       - name: Query Cloudflare Workers observability & evaluate QPU SLOs
         run: |
           cat << 'EOF' > /tmp/cf-monitor.mjs

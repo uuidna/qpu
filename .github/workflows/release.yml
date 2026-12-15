@@ -41,7 +41,7 @@ jobs:
         run: |
           sha=$GITHUB_SHA
           if head=$(git rev-parse -q --verify 'HEAD^2') && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$head^{tree}")" ]; then sha=$head; fi
-          for workflow in alpine lean-verify site test
+          for workflow in ci
           do
             passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&per_page=100" \
               --jq "[.workflow_runs[] | select(.name == \"$workflow\" and .conclusion == \"success\")] | length")

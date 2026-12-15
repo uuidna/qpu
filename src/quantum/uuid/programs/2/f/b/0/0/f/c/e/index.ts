@@ -369,7 +369,13 @@ export const clayContent = (files?: Readonly<Record<string, string>>) => {
   const resolve = (n: string): string => { const held = resolved.get(n); if (held !== undefined) return held; let t = blocks.find((x) => x.name === n)?.text ?? ''; for (const o of names) if (o !== n) t = t.replace(new RegExp(`\\b${o}\\b`, 'g'), () => uuid(resolve(o))); resolved.set(n, t); return t }
   const riemann = between(files[CLAY_SOURCES.riemann] ?? '', 'def RiemannHypothesis', '\n\n')?.replace(/\s+/g, ' ').trim() ?? ''
   const content = (id: string) => (id === 'riemann' ? riemann : CLAY_DEFS[id] ? resolve(CLAY_DEFS[id]!) : '')
-  const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)); return c ? { ...p, content: c } : p })
+  // each stated problem's `_stated` witness in Qpu.General.Millennium, read from this source: the notation it states → the theorem's key.
+  // the witness proves `S ∨ ¬S` by `em _` and decides nothing; the gate reads S from it and counts only a kernel proof of S (or of ¬S where
+  // Clay accepts either), never the problem's name. A problem with no such witness carries none, so the gate has nothing to read for it.
+  const statedKey = new Map<string, string>()
+  for (const line of src.split('\n')) { const m = /^theorem\s+(\w+_stated)\s*:\s*([A-Za-z]+)\s*∨/.exec(line); if (m) statedKey.set(m[2]!, `Millennium.${m[1]!}`) }
+  const witnessOf = (id: string) => { const key = CLAY_DEFS[id] ? statedKey.get(CLAY_DEFS[id]!) : undefined; return key && THEOREMS.some((t) => t.key === key) ? key : undefined }
+  const rows = (TABLES.CLAY_PROBLEMS as readonly Record<string, unknown>[]).map((p) => { const c = content(String(p.id)); const w = p.statement !== null ? witnessOf(String(p.id)) : undefined; return { ...p, ...(c ? { content: c } : {}), ...(w ? { witness: w } : {}) } })
   const written = tablesIndex({ CLAY_PROBLEMS: rows as unknown as Record<string, unknown>[] }, TABLES as Record<string, unknown>)
   return { ...written, phase: 'scripts-clay-content' as const, contents: rows.filter((r) => typeof r.content === 'string').length }
 }
