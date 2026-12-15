@@ -2,6 +2,14 @@
 
 Skills: `.agents/skills/`, written by `textbook { scripts: { skills: true } }` over MCP tools/call.
 
+## Work through GitHub issues
+
+GitHub is the memory and Cloudflare the manifestation. Every agent and team takes work from the issues of uuidna/qpu, so all work is shared:
+
+- Each lead still owed is an issue labelled `lead`, opened, rewritten, reopened and closed by the `github` workflow (`runGithub` in `src/quantum/uuid/programs/7/b/0/4/c/3/6/8`). Read the issue before starting, and name it in every commit and pull request (`Closes #N` or `Part of #N`).
+- Anything found outside the issue in hand is recorded as a lead, never kept in a session: the workflow opens its issue for whoever takes it.
+- An agent runs no gh write itself. A tag, release, issue, label, comment, security alert or workflow run is a lead with `run: { tool: 'gh', arguments: { args, unless } }`; the workflow runs it once the lead has landed on main. Merges stay with land, secrets and deleting the repository are refused by code (`ghOperations`).
+
 ## Architecture doctrine
 
 Author rules every agent (any model) obeys here. The theorem-backed form of each lands as a toolbox direction or a `lead`; until then these are the binding prose.
@@ -40,6 +48,7 @@ Author rules every agent (any model) obeys here. The theorem-backed form of each
 - Push is the hook chain's step after deploy, never by hand; `--no-verify` is never used.
 - One licence, stated the same way everywhere it is stated — CC BY-NC-ND 4.0 plus a commercial licence for partners; third-party licences are kept; `verify:licence` gates it.
 - Every repo is served by the Payload SDK (Next.js).
+- **Payload does all via hooks** (author, 2026-12-11, in each repo that uses Payload or serves MCP to Payload): "let payload do all via hooks to meet the standards as https://payloadcms.com/docs/getting-started/what-is-payload intoduction explains and links to all needed to achieve any goal is a rule to strictly follow via llm mcp wired to payload itself" — "so every widget is served from payload itself".
 
 <!-- BEGIN:nextjs-agent-rules -->
 

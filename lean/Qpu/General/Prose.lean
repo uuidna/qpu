@@ -61,6 +61,7 @@ import Qpu.General.Prose.QuantumProcessingMcp
 import Qpu.General.Prose.QuantumProcessingMcpApps
 import Qpu.General.Prose.QuantumProcessingPayloadVocabulary
 import Qpu.General.Prose.QuantumProcessingProcessor
+import Qpu.General.Prose.QuantumProcessingQfs
 import Qpu.General.Prose.QuantumProcessingQuantumVocabulary
 import Qpu.General.Prose.QuantumProcessingReadiness
 import Qpu.General.Prose.QuantumProcessingRelease

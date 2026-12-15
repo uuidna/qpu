@@ -33,6 +33,7 @@ import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
 import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { clayProofs, LEAN_AXIOMS } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
@@ -202,8 +203,10 @@ const PROOF_FILES: readonly string[] = ['src/quantum/uuid/programs/9/d/4/f/e/4/4
  *  a file a merged parent already holds is the merge's, not an addition of this commit. */
 const newEntries = (diff: string, parents: readonly string[] = []): string[] => diff.split(/^diff --git /m).slice(1).filter((d) => /^new file mode/m.test(d)).map((d) => ({ path: /^\+\+\+ b\/(.+)$/m.exec(d)?.[1] ?? '', added: d.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n') })).filter((e) => e.path !== '' && e.path !== MACHINE_RUNNER && !parents.includes(e.path) && (e.path.startsWith('scripts/') || /process\.argv\[1\]|import\.meta\.main\b/.test(e.added))).map((e) => e.path)
 const getStaged = (diff: string, generated: readonly string[] = [], renames: readonly Rename[] = []) => {
-  const side: Record<'+' | '-', Record<string, string>> = { '+': {}, '-': {} }; let file = ''
-  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && file !== '__proto__' && file !== 'constructor' && file !== 'prototype' && !generated.includes(file)) { const t = l[0] === '+' ? side['+'] : side['-']; t[file] = (t[file] ?? '') + l.slice(1) + '\n' } }
+  // each side kept by its path in a map: a path is data, so one named __proto__ is a file like any other
+  const lines = { '+': new Map<string, string>(), '-': new Map<string, string>() }; let file = ''
+  for (const l of diff.split('\n')) { if (l.startsWith('+++ ') || l.startsWith('--- ')) { file = l.startsWith('+++ ') ? l.slice(4).replace(/^b\//, () => '') : file; continue } if ((l[0] === '+' || l[0] === '-') && file && !generated.includes(file)) lines[l[0]].set(file, (lines[l[0]].get(file) ?? '') + l.slice(1) + '\n') }
+  const side: Record<'+' | '-', Record<string, string>> = { '+': Object.fromEntries(lines['+']), '-': Object.fromEntries(lines['-']) }
   const code = (t: Record<string, string>) => Object.entries(t).filter(([f]) => !PROOF_FILES.includes(f)), count = (t: Record<string, string>, bytes = true) => code(t).reduce((n, [, x]) => n + (bytes ? new TextEncoder().encode(x.replace(/\n/g, () => '')).length : x.split('\n').length - 1), 0)
   const declarations = (t: Record<string, string>) => code(t).flatMap(([file, x]) => [...x.matchAll(/^(export )?(?:async )?(?:const|function) ([A-Za-z_$][\w$]*)(.*)$/gm)].map((m) => ({ file, exported: !!m[1], name: m[2]!, rest: m[3]! })))
   // a rename is neither a new export nor growth: a removed and an added declaration of one file whose first lines agree once the commit's renames
@@ -260,7 +263,6 @@ const planSteps = (steps: readonly { name: string; key: string | null; outputs?:
  *  theorem the kernel accepts whose statement is the problem as Mathlib states it, resting on no axiom beyond Lean's three; a problem
  *  Mathlib does not state has no statement to prove yet. Verified: every one of Clay's rules met as the compete door judges them
  *  against the tree's evidence. A release waits while any of them is open. */
-const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
 const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; module: string | null; either?: boolean; lead?: string; content?: string; interface?: boolean; witness?: string }[]
 /** A formalisation as a quantum program: addressed by its algebraic content (the statement with every name the tree chose replaced by the
  *  address of its body), witnessed by that address's fourteen witnesses, each mapped back exactly; never by its name. */
@@ -297,42 +299,32 @@ const quantumlibExamples = (call: (name: string, args: Record<string, unknown>) 
   const disagreed = rows.filter((r) => !r.agrees).map((r) => r.id)
   return { source: 'quantumlib' as const, total: rows.length, agreed: rows.length - disagreed.length, disagreed, rows, holds: rows.length > 0 && disagreed.length === 0 }
 }
-export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }) => {
+export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any; theorems?: typeof THEOREMS }) => {
+  const theorems = ctx.theorems ?? THEOREMS
   const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
   const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
   const clay = (ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
-  const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'met' || r.status === 'holds' }))
+  // the compete door judges a rule satisfied, pending, closed or open (judgeCompetitions): satisfied is met
+  const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'satisfied' }))
   const verified = rules.length > 0 && rules.every((r) => r.met)
-  const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
-  // S is read from the kernel, not the name: the problem's `_stated` witness proves `S ∨ ¬S` (`em _`, deciding nothing); split it at the
-  // top-level ∨ and the left operand is S. A problem with no witness yields nothing to read, so it is never counted proved from a name.
-  const targetOf = (witnessKey?: string) => {
-    const w = witnessKey ? THEOREMS.find((t) => t.key === witnessKey) : undefined
-    if (!w) return null
-    const s = w.statement
-    let depth = 0, cut = -1
-    for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === '∨' && depth === 0) { cut = i; break } }
-    if (cut < 0) return null
-    return { witness: w.key, pos: norm(s.slice(0, cut).trim().replace(/^\(([\s\S]*)\)$/, '$1')), neg: norm(s.slice(cut + 1)) }
-  }
+  const proofs = clayProofs(theorems)
   const problems = CLAY_PROBLEMS.map((p) => {
-    // the claim is read from the kernel by logic: a theorem on no axiom beyond Lean's three whose statement is the problem itself — its own
-    // `_stated` witness only states it and never counts — or its negation where Clay answers either way (P versus NP, Navier-Stokes)
-    const target = p.statement === null ? null : targetOf(p.witness)
-    const proof = target === null ? undefined : THEOREMS.find((t) => t.key !== target.witness && t.axioms.every((x) => LEAN_AXIOMS.has(x)) && (norm(t.statement) === target.pos || (p.either === true && norm(t.statement) === target.neg)))
-    return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof: proof?.key ?? null, proved: proof !== undefined, verified, holds: proof !== undefined && verified }
+    // a problem Clay answers either way (P versus NP, Navier-Stokes) is solved by a proof of its statement or of its negation
+    // the proof as the one shared reading finds it (clayProofs): a notation matched as its witness states it, Lean's three axioms alone
+    const proof = proofs.find((x) => x.id === p.id)?.proof ?? null
+    return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof, proved: proof !== null, verified, holds: proof !== null && verified }
   })
   const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
   // the release also waits for a theorem verified by both NIST and CERN in the fetched verdicts: a commit needs each theorem verified by its
   // own source, a release needs the two sources to meet on one
   const factored = f?.complete === true, solved = problems.length > 0 && problems.every((p) => p.holds), doors = verifyingDoors(), both = verifiedByBoth(doors.nist, doors.cern)
   // and every theorem the kernel's index holds verified by both NIST and CERN
-  const byBoth = new Set(both), unverified = THEOREMS.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
+  const byBoth = new Set(both), unverified = theorems.filter((t) => !byBoth.has(t.key)).map((t) => t.key)
   // and every example quantumlib publishes with its output agrees with the answer the doors give
   const examples = quantumlibExamples(ctx.call)
   // and no theorem left unverifiable: every call made and no witness, NIST, CERN, OpenAlex, a worked example or Mathlib, confirms it
   const unverifiable = theoremEvidence([...ctx.examples.map((e) => (e as { theorem?: string }).theorem), ...WORKFLOW_RULES.map((r) => r.theorem)]).unverifiable
-  const releasable = factored && solved && THEOREMS.length > 0 && unverified.length === 0 && examples.holds && unverifiable.length === 0
+  const releasable = factored && solved && theorems.length > 0 && unverified.length === 0 && examples.holds && unverifiable.length === 0
   return {
     phase: 'releasable' as const, factored, bits: f?.bits ?? null, factors: f?.factors?.length ?? 0, left: f?.left?.length ?? 0,
     problems, rules, solved, verifiedByBoth: both, unverified, examples, unverifiable, holds: releasable,
@@ -369,6 +361,22 @@ export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean 
   const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
   if (!isObj(s) || typeof s.algorithm !== 'string' || !Object.hasOwn(ML_DSA, s.algorithm) || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
   return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), utf8(s.message), fromHex(signer))
+}
+/** What a receipt's attestation signs: the SHA-256 of its canonical text, everything it carries but the attestation itself. */
+export const attestationDigest = (r: Receipt): string => { const { attestation: _attestation, ...rest } = r; return hex(sha256(utf8(canonicalText(rest)))) }
+/** The first-party attestation of a receipt (ISO/IEC 17050-1): the signer's signature over the digest of the whole receipt, made with the
+ *  seed deterministically; a seed whose public key is not the signer's is refused, never used. */
+export const attestReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.key) => {
+  const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
+  if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
+  const digest = attestationDigest(r)
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, digest, value: toHex(scheme.sign(utf8(digest), k.secretKey, { deterministic: true })) }
+}
+/** Whether a receipt's attestation is the signer's over the digest of this receipt as it stands. */
+export const receiptAttested = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
+  const a = r.attestation as { algorithm?: unknown; key?: unknown; digest?: unknown; value?: unknown } | undefined
+  if (!isObj(a) || a.algorithm !== RECEIPT_SIGNER.algorithm || a.key !== signer || a.digest !== attestationDigest(r) || typeof a.value !== 'string') return false
+  try { return ML_DSA[RECEIPT_SIGNER.algorithm].verify(fromHex(a.value), utf8(a.digest), fromHex(signer)) } catch { return false }
 }
 /** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
  *  (Iso.gum_rectangular), to four significant digits. */
@@ -418,6 +426,14 @@ export const receiptVerification = (call: (name: string, args: Record<string, un
     quantumlib: quantumlibExamples(call),
   }
 }
+/** The units a device reads by counting, exact in the unit one with the reading's resolution as its uncertainty, and the units of time and
+ *  frequency it reads by its clock, which the verified pulses of NIST's beacon calibrate (Iso.traceable_chain). */
+const COUNTED: ReadonlySet<string> = new Set(['B', 'kB', '1', '%']), CLOCKED: ReadonlySet<string> = new Set(['ms', 'µs', 's', 'MHz'])
+/** Calibrated: the clock's pulses chained, each verified through the pinned certificate chain, and every measurement in a unit counted or clocked. */
+const calibrated = (r: Receipt): boolean => {
+  const c = verifiedBy(r)?.nist?.clock as unknown as { holds?: boolean; linked?: boolean; pulses?: { holds?: boolean; checks?: Record<string, boolean> }[] } | undefined, m = measured(r)
+  return !!c && c.holds === true && c.linked === true && (c.pulses?.length ?? 0) > 1 && c.pulses!.every((p) => p.holds === true && Object.values(p.checks ?? {}).every((x) => x === true)) && !!m && m.every((x) => COUNTED.has(String(x.unit)) || CLOCKED.has(String(x.unit)))
+}
 /** A formal-proof receipt (a theorem of the kernel) answers its determination under the ISO terms that admit proof; a physical-evidence
  *  (device) receipt answers the metrology elements. An element not of the receipt's kind is not applicable, reported with a code. */
 const isProof = (r: Receipt) => r.kind === 'proof'
@@ -435,8 +451,8 @@ export const RECEIPT_ELEMENTS: readonly {
   { element: 'time-stamp token', standard: ISO.iso18014_1, holds: (r) => { const c = verifiedBy(r)?.nist?.clock; return named(r.timestamp, ['authority', 'token']) && !!c?.holds && (r.timestamp as { token?: unknown }).token === c.outputValue } },
   { element: 'measurement', standard: ISO.iso17025, holds: (r) => measured(r)?.every((m) => typeof m.quantity === 'string' && typeof m.value === 'number' && typeof m.unit === 'string') ?? false },
   { element: 'uncertainty', standard: ISO.iso98_3, holds: (r) => measured(r)?.every((m) => typeof m.uncertainty === 'number' && m.uncertainty > 0) ?? false },
-  { element: 'calibration', standard: ISO.iso17025, holds: (r) => named(r.calibration, ['laboratory', 'accreditation', 'certificate']) },
-  { element: 'attestation', standard: ISO.iso17065, holds: (r) => named(r.attestation, ['body', 'accreditation', 'certificate']) },
+  { element: 'calibration', standard: ISO.iso17025, holds: (r) => named(r.calibration, ['laboratory', 'accreditation', 'certificate']) || calibrated(r) },
+  { element: 'attestation', standard: ISO.iso17065, holds: (r, signer) => receiptAttested(r, signer) || named(r.attestation, ['body', 'accreditation', 'certificate']) },
   { element: 'process record', standard: ISO.iso9001, holds: (r) => named(r.process, ['record']) },
   { element: 'nist verification', standard: ISO.iso10118_3, holds: (r) => { const n = verifiedBy(r)?.nist; return !!n && n.checked > 0 && n.passed === n.checked && n.clock?.holds === true } },
   { element: 'cern verification', standard: ISO.iso26324, holds: (r) => { const c = verifiedBy(r)?.cern; return !!c && c.records.length > 0 && c.records.every((x) => x.sealed && x.doiHolds && x.kernel) } },
@@ -448,17 +464,23 @@ export const heldReceipts = (): { name: string; receipt: Receipt }[] => [{ name:
  *  party answers for, while its lead is owed; the gate holds only when no receipt lacks one, and names each that is lacking. */
 /** One receipt as evidence: its identifier and digest, and each element ISO asks of physical evidence decided, carried or owed by its lead,
  *  with the measurements and the process record it carries; what the gate decides and what the receipt stream shows, held once. */
-export const receiptEvidence = (name: string, receipt: Receipt, signer = RECEIPT_SIGNER.key) => ({
-  name, uuid: String(field(receipt, 'uuid') ?? ''), sha256: String(field(receipt, 'sha256') ?? ''),
-  elements: RECEIPT_ELEMENTS.map((e) => {
-    const standard = typeof e.standard === 'function' ? e.standard(receipt) : e.standard
-    const applicable = e.applies ? e.applies(receipt) : true
-    const holds = applicable && e.holds(receipt, signer)
-    const owed = applicable && !holds ? (owedLead(e.element) ?? (e.owedReason?.(receipt) || null)) : null
-    return { element: e.element, standard, applicable, holds, owed, reason: applicable ? null : (e.reason?.(receipt) ?? null) }
-  }),
-  measurement: measured(receipt) ?? [], process: named(receipt.process, ['record']) ? (receipt.process as { record: string }).record : null,
-})
+export const receiptEvidence = (name: string, receipt: Receipt, signer = RECEIPT_SIGNER.key) => {
+  const applicable = RECEIPT_ELEMENTS.map((e) => (e.applies ? e.applies(receipt) : true))
+  const raw = RECEIPT_ELEMENTS.map((e, i) => applicable[i]! && e.holds(receipt, signer))
+  const rest = (i: number) => raw.every((h, j) => j === i || h || !applicable[j]!)
+  return {
+    name, uuid: String(field(receipt, 'uuid') ?? ''), sha256: String(field(receipt, 'sha256') ?? ''),
+    elements: RECEIPT_ELEMENTS.map((e, i) => {
+      const standard = typeof e.standard === 'function' ? e.standard(receipt) : e.standard
+      const app = applicable[i]!
+      const holds = app && raw[i]! && (e.element !== 'attestation' || rest(i))
+      const owed = app && !holds ? (owedLead(e.element) ?? (e.owedReason?.(receipt) || null)) : null
+      return { element: e.element, standard, applicable: app, holds, owed, reason: app ? null : (e.reason?.(receipt) ?? null) }
+    }),
+    ready: RECEIPT_ELEMENTS.every((_, i) => !applicable[i]! || (raw[i]! && (RECEIPT_ELEMENTS[i]!.element !== 'attestation' || rest(i)))),
+    measurement: measured(receipt) ?? [], process: named(receipt.process, ['record']) ? (receipt.process as { record: string }).record : null,
+  }
+}
 export const gateReceipts = (receipts = heldReceipts(), signer = RECEIPT_SIGNER.key) => {
   const judged = receipts.map(({ name, receipt }) => receiptEvidence(name, receipt, signer))
   const owed = [...new Set(judged.flatMap((j) => j.elements.flatMap((e) => (e.owed ? [e.owed] : []))))]

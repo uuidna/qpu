@@ -150,4 +150,6 @@ def quantumProcessingToolboxesLegal_shows143 : String := "A 405 at a gate is the
 
 def quantumProcessingToolboxesLegal_agnostic : String := "an agnostic host's answers, the JSON text of each door's result followed by more parts, are read to the same audit as the objects themselves"
 
+def quantumProcessingToolboxesLegal_claySolution : String := "the solution rule is satisfied by a kernel proof of one of the seven, and open while none exists, one of the conditions textbook_clay_conditions conjoins"
+
 end Prose

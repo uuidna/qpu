@@ -58,7 +58,7 @@ The list whose first element is `head`, where `tail` is the rest of the list. Us
 \paragraph{\texttt{catalogVariantTypes\_eq\_cons}}
 The list whose first element is `head`, where `tail` is the rest of the list. Usually written `head :: tail`.   Conventions for notations in identifiers:   * The recommended spelling of `::` in identifiers is `cons`.   * The recommended spelling of `[a]` in identifiers is `singleton`.
 \[ \mathrm{Config.catalogVariantTypes} = \mathrm{Config.catalogVariantTypes.headD}\ \mathrm{default} :: \mathrm{Config.catalogVariantTypes.tail} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L652}
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean\#L652}
 
 \paragraph{\texttt{chimera\_eq\_mul}}
 `a * b` computes the product of `a` and `b`. The meaning of this notation is type-dependent.   Conventions for notations in identifiers:   * The recommended spelling of `*` in identifiers is `mul`.

@@ -41,14 +41,19 @@ Shor-style nesting: each inner block decoded by `maj3`, blocks by `maj3`, still 
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean\#L30}
 
 \paragraph{\texttt{Qpu.Verify.Correct.steane\_cannot\_correct\_two}}
-Control: distance 3 cannot promise two corrections.
-\[ 3 < 2 \cdot 2 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean\#L87}
+Control: the decided distance cannot promise two corrections.
+\[ \mathrm{Qpu.Verify.Correct.minDistance} < 2 \cdot 2 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean\#L107}
 
 \paragraph{\texttt{Qpu.Verify.Correct.steane\_corrects\_one}}
-Distance arithmetic: d = 2t + 1 pins t = 1 for Steane's d = 3.
-\[ 3 = 2 \cdot 1 + 1 \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean\#L85}
+Distance arithmetic: d = 2t + 1 pins t = 1 for the decided distance.
+\[ \mathrm{Qpu.Verify.Correct.minDistance} = 2 \cdot 1 + 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean\#L105}
+
+\paragraph{\texttt{Qpu.Verify.Correct.steane\_min\_distance\_three}}
+steaneH has distance 3: every nonzero vector of weight below 3 fails its checks, and one of weight 3 passes. The 3 that the corrections rest on is decided from the matrix, not typed beside it.
+\[ \mathrm{Qpu.Verify.Correct.minDistance} = 3 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean\#L102}
 
 \paragraph{\texttt{Qpu.Verify.Correct.steane\_miscorrects\_double\_error}}
 Failure control: a two-bit error is miscorrected to a third position — this is exactly why Steane has distance 3, not 4.

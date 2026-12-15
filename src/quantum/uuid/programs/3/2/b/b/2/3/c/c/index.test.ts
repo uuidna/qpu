@@ -63,5 +63,8 @@ test('Strict shadcn primitives cover all 65 registry components across all widge
   }
   const repCall = flowWidget({ phase: 'flow', workflows: 12, rules: 33, theorem: 'textbook_hook_workflows', says: 'long value that must span full width cleanly' })
   assert.ok(repCall.includes('grid-column: 1 / -1;'), 'long card spans full grid width without truncation')
+  assert.ok(repCall.includes('word-break: break-word;'), 'snake_case theorem wraps cleanly')
   assert.ok(repCall.includes('data-slot="card-description"') && repCall.includes('data-slot="card-content"'), 'strict shadcn Card slots')
+  const exprCall = flowWidget({ phase: 'flow', texts: 2, sentences: 25, theorem: 'textbook_expressions_evaluate' })
+  assert.ok(exprCall.includes('font-size: 12px;') && exprCall.includes('grid-column: 1 / -1;'), 'long snake_case theorem expands full width at readable 12px')
 })

@@ -13,15 +13,15 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1787 |
-| standards | 39 (37 witnessed) |
+| products | 1844 |
+| standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1787 products, 2 under a declared claim context and 1785 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1844 products, 2 under a declared claim context and 1842 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -328,7 +328,12 @@ Witness: `textbook_chain_links_by_output`.
 
 ### ISO/IEC 17025:2017
 
-Named by the tree.
+Witness: `Iso.traceable_chain`.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (variance : ι → ℚ),
+  (∀ i ∈ s, 0 ≤ variance i) → ∀ {i : ι}, i ∈ s → variance i ≤ ∑ j ∈ s, variance j
+```
 
 ### ISO/IEC Guide 98-3:2008
 
@@ -336,6 +341,14 @@ Witness: `Iso.gum_rectangular`.
 
 ```lean
 ∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
+### ISO/IEC 17050-1:2004
+
+Witness: `Iso.declared_only_whole`.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (verdict : ι → Bool), s.inf verdict = ⊤ ↔ ∀ i ∈ s, verdict i = ⊤
 ```
 
 ### ISO/IEC 17065:2012
@@ -877,7 +890,7 @@ Witness: `Vocabulary.coding_threshold`.
 Witness: `Qpu.Verify.Correct.steane_corrects_one`.
 
 ```lean
-3 = 2 * 1 + 1
+Qpu.Verify.Correct.minDistance = 2 * 1 + 1
 ```
 
 ### 3.4.20 quantum coding
@@ -2010,6 +2023,16 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (paths : List String), (Config.tenants ×ˢ paths).length = Config.tenants.length * paths.length
 ```
 
+### `Config.dnode_type_is_variant_type`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.catalogVariantTypes = List.map Prod.fst Config.dnodeTypes ∧
+  List.map Prod.snd Config.dnodeTypes = List.map (fun x => x + 1) (List.range Config.dnodeObjects.length) ∧
+    Config.dnodeObjects.length < 2 ^ Config.dnodeTypeBits
+```
+
 ### `Config.git_hooks_are_workflows`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2251,6 +2274,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Iso.letterCodes 3 = 17576 ∧ 10 ^ 3 = 1000
 ```
 
+### `Iso.declared_only_whole`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (verdict : ι → Bool), s.inf verdict = ⊤ ↔ ∀ i ∈ s, verdict i = ⊤
+```
+
 ### `Iso.dlt_architecture_layers`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2434,7 +2465,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 39 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 37
+Iso.standards.length = 40 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 39
 ```
 
 ### `Iso.swid_asset_tags`
@@ -2459,6 +2490,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 8 + 1 = 9 ∧ "4H95J0R2X".length = 9
+```
+
+### `Iso.traceable_chain`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {ι : Type u_1} (s : Finset ι) (variance : ι → ℚ),
+  (∀ i ∈ s, 0 ≤ variance i) → ∀ {i : ι}, i ∈ s → variance i ≤ ∑ j ∈ s, variance j
 ```
 
 ### `Iso.tuning_octaves`
@@ -11272,6 +11312,366 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ {ι : Type u_1} (edges : Finset ι) (w : ι → ℚ), (∑ e ∈ edges, w e) * (1 / 2) = ∑ e ∈ edges, w e * (1 / 2)
 ```
 
+### `textbook_qfs_arc_eviction`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (ghostRecent ghostFrequent : Bool),
+  (ghostRecent || ghostFrequent) = true ↔ ¬(ghostRecent = false ∧ ghostFrequent = false)
+```
+
+### `textbook_qfs_arc_eviction_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (ghostRecent ghostFrequent : Bool),
+  ¬(ghostRecent = false ∧ ghostFrequent = false) ↔ (ghostRecent || ghostFrequent) = true
+```
+
+### `textbook_qfs_arc_ghosts_bounded`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (held ghost bound : Fin 5), ↑held ≤ ↑bound → ↑ghost ≤ ↑bound → ↑held + ↑ghost ≤ 2 * ↑bound
+```
+
+### `textbook_qfs_arc_ghosts_bounded_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (held ghost bound : Fin 5), ¬↑held + ↑ghost ≤ 2 * ↑bound → ¬(↑held ≤ ↑bound ∧ ↑ghost ≤ ↑bound)
+```
+
+### `textbook_qfs_arc_target`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (p step bound : Fin 8), min (↑p + ↑step) ↑bound ≤ ↑bound ∧ ↑p - ↑step ≤ ↑p
+```
+
+### `textbook_qfs_arc_target_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (p step bound : Fin 8), ↑bound ≥ min (↑p + ↑step) ↑bound ∧ ↑p ≥ ↑p - ↑step
+```
+
+### `textbook_qfs_bonus_length`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+6 * 8 = 3 * 16 ∧ 6 * 8 = 1 * 48 ∧ 6 * 8 = 2 * 24 ∧ 4 * 8 = 1 * 32 ∧ 3 * 8 = 1 * 24
+```
+
+### `textbook_qfs_bonus_length_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (σ : ℕ),
+  σ - 3 * 16 = σ - 6 * 8 ∧
+    σ - 1 * 48 = σ - 6 * 8 ∧ σ - 2 * 24 = σ - 6 * 8 ∧ σ - 1 * 32 = σ - 4 * 8 ∧ σ - 1 * 24 = σ - 3 * 8
+```
+
+### `textbook_qfs_bonus_within`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+3 * 16 = 48 ∧ 1 * 48 = 48 ∧ 2 * 24 = 48 ∧ 1 * 32 ≤ 48 ∧ 1 * 24 ≤ 48
+```
+
+### `textbook_qfs_bonus_within_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (σ : ℕ), σ - 48 = σ - 3 * 16 ∧ σ - 48 = σ - 1 * 48 ∧ σ - 48 = σ - 2 * 24 ∧ σ - 48 ≤ σ - 1 * 32 ∧ σ - 48 ≤ σ - 1 * 24
+```
+
+### `textbook_qfs_checksum_beside`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a c : Fin 4), (↑a * 4 + ↑c) / 4 = ↑a
+```
+
+### `textbook_qfs_checksum_beside_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a c : Fin 4), ↑a = (↑a * 4 + ↑c) / 4
+```
+
+### `textbook_qfs_checksum_property`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+128 < 256 ∧ 256 < 384 ∧ 512 ≥ 384
+```
+
+### `textbook_qfs_checksum_property_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (σ : ℕ), 256 ≤ σ → 384 ≤ σ → σ - 256 < σ - 128 ∧ σ - 384 < σ - 256 ∧ σ - 512 ≤ σ - 384
+```
+
+### `textbook_qfs_compress_under_checksum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (stored given : Fin 8), ↑stored ≤ ↑given → ↑stored + (↑given - ↑stored) = ↑given
+```
+
+### `textbook_qfs_compress_under_checksum_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (stored given : Fin 8), ¬↑stored + (↑given - ↑stored) = ↑given → ¬↑stored ≤ ↑given
+```
+
+### `textbook_qfs_ditto`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (nibble : Fin 16), ↑nibble + (15 - ↑nibble) = 15 ∧ 15 - ↑nibble ≠ ↑nibble
+```
+
+### `textbook_qfs_ditto_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (nibble : Fin 16), 15 = ↑nibble + (15 - ↑nibble) ∧ ↑nibble ≠ 15 - ↑nibble
+```
+
+### `textbook_qfs_dnode_type`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+2 ^ 8 = 256 ∧ ∀ (place : Fin 255), ↑place + 1 ≠ 0 ∧ ↑place + 1 < 2 ^ 8
+```
+
+### `textbook_qfs_dnode_type_first`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : Fin 7) (after : Fin 8), (↑after * 256 + ↑t) % 256 = ↑t ∧ (↑after * 256 + ↑t) / 256 = ↑after
+```
+
+### `textbook_qfs_dnode_type_first_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : Fin 7) (after : Fin 8), ↑t = (↑after * 256 + ↑t) % 256 ∧ ↑after = (↑after * 256 + ↑t) / 256
+```
+
+### `textbook_qfs_dnode_type_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (σ : ℕ), σ - 256 = σ - 2 ^ 8 ∧ ∀ (place : Fin 255), 0 ≠ ↑place + 1
+```
+
+### `textbook_qfs_payload_bytes`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+14139 + 3905 + 2526 + 4877 + 6699 + 5442 + 14038 + 13405 + 1757 = 66788
+```
+
+### `textbook_qfs_payload_bytes_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (σ : ℕ), σ - 66788 = σ - (14139 + 3905 + 2526 + 4877 + 6699 + 5442 + 14038 + 13405 + 1757)
+```
+
+### `textbook_qfs_quota`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (own below limit : Fin 8), ↑own + ↑below ≤ ↑limit → ↑own ≤ ↑limit
+```
+
+### `textbook_qfs_quota_ledger`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (whole quota : Fin 8), (↑whole ≤ ↑quota ↔ ↑whole - ↑quota = 0) ∧ ↑whole + (↑quota - ↑whole) = max ↑whole ↑quota
+```
+
+### `textbook_qfs_quota_ledger_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (whole quota : Fin 8), (↑whole - ↑quota = 0 ↔ ↑whole ≤ ↑quota) ∧ max ↑whole ↑quota = ↑whole + (↑quota - ↑whole)
+```
+
+### `textbook_qfs_quota_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (own below limit : Fin 8), ¬↑own ≤ ↑limit → ¬↑own + ↑below ≤ ↑limit
+```
+
+### `textbook_qfs_reachable`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (unnamed missing corrupt : Fin 8), ↑unnamed + ↑missing + ↑corrupt = 0 ↔ ↑unnamed = 0 ∧ ↑missing = 0 ∧ ↑corrupt = 0
+```
+
+### `textbook_qfs_reachable_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (unnamed missing corrupt : Fin 8), ↑unnamed = 0 ∧ ↑missing = 0 ∧ ↑corrupt = 0 ↔ ↑unnamed + ↑missing + ↑corrupt = 0
+```
+
+### `textbook_qfs_reclaim`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (named unnamed : Fin 8), ↑named + ↑unnamed = ↑unnamed + ↑named ∧ (↑unnamed = 0 ↔ ↑named + ↑unnamed = ↑named)
+```
+
+### `textbook_qfs_reclaim_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (named unnamed : Fin 8), ↑unnamed + ↑named = ↑named + ↑unnamed ∧ (↑named + ↑unnamed = ↑named ↔ ↑unnamed = 0)
+```
+
+### `textbook_qfs_scrub`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (verified silent missing : Fin 8),
+  (↑silent + ↑missing = 0 ↔ ↑verified + ↑silent + ↑missing = ↑verified) ∧
+    ↑verified + ↑silent + ↑missing = ↑missing + ↑silent + ↑verified
+```
+
+### `textbook_qfs_scrub_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (verified silent missing : Fin 8),
+  (↑verified + ↑silent + ↑missing = ↑verified ↔ ↑silent + ↑missing = 0) ∧
+    ↑missing + ↑silent + ↑verified = ↑verified + ↑silent + ↑missing
+```
+
+### `textbook_qfs_snapshot_clone`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : Fin 8), ↑t + 1 ≠ ↑t ∧ ↑t + 1 - ↑t = 1
+```
+
+### `textbook_qfs_snapshot_clone_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : Fin 8), ↑t ≠ ↑t + 1 ∧ 1 = ↑t + 1 - ↑t
+```
+
+### `textbook_qfs_spacemap_span`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+16 ^ 12 = 281474976710656
+```
+
+### `textbook_qfs_spacemap_span_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (σ : ℕ), σ - 281474976710656 = σ - 16 ^ 12
+```
+
+### `textbook_qfs_txg`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (group : Fin 64), ↑group < ↑group + 1
+```
+
+### `textbook_qfs_txg_current`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (named head : Fin 8), ↑named = ↑head ↔ ¬↑named < ↑head ∧ ¬↑head < ↑named
+```
+
+### `textbook_qfs_txg_current_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (named head : Fin 8), ¬↑named < ↑head ∧ ¬↑head < ↑named ↔ ↑named = ↑head
+```
+
+### `textbook_qfs_txg_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (group : Fin 64), ↑group + 1 > ↑group
+```
+
+### `textbook_qfs_txg_reversible`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : Fin 8), ↑t + 1 - 1 = ↑t ∧ ↑t + 1 ≠ ↑t
+```
+
+### `textbook_qfs_txg_reversible_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : Fin 8), ↑t = ↑t + 1 - 1 ∧ ↑t ≠ ↑t + 1
+```
+
 ### `textbook_qft_three_amplitudes`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: algorithm-qft-3.
@@ -13304,6 +13704,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   (family, name, k) ∈ Thousand.meaning n → ∃ F ∈ Thousand.formulas, F.family = family ∧ F.name = name ∧ F.f k = n
 ```
 
+### `Thousand.mixedRadix_roundtrip`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (rs : List ℕ), (∀ r ∈ rs, 0 < r) → ∀ k < rs.prod, Thousand.mixedRadixRank rs (Thousand.mixedRadixUnrank rs k) = k
+```
+
 ### `Thousand.reflect_add`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -13326,6 +13734,38 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ {x : ℕ}, x < Thousand.bound → 0 < Thousand.reflect x
+```
+
+### `Thousand.thousand_double_torus_partition`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+8 * 125 = 1000 ∧ 327680 = 8 * 40960 ∧ 5243696 = 8 * 655462 ∧ 10584000 = 8 * 1323000 ∧ 136 = 8 * 17 ∧ 680 = 8 * 85
+```
+
+### `Thousand.thousand_variant_products_eq`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+[5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2].prod = 327680
+```
+
+### `Thousand.thousand_variants_total_eq`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+327680 * 16 + 17 * 16 / 2 + 17 * 16 * 15 / 6 = 5243696
+```
+
+### `Thousand.thousand_willow_uuid_embed`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+105 < 122 ∧ 122 < 1000 ∧ (1000 + 15) / 16 = 63
 ```
 
 ## Qpu.General.Vocabulary
@@ -16188,7 +16628,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-3 < 2 * 2
+Qpu.Verify.Correct.minDistance < 2 * 2
 ```
 
 ### `Qpu.Verify.Correct.steane_corrects_one`
@@ -16196,7 +16636,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-3 = 2 * 1 + 1
+Qpu.Verify.Correct.minDistance = 2 * 1 + 1
+```
+
+### `Qpu.Verify.Correct.steane_min_distance_three`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.minDistance = 3
 ```
 
 ### `Qpu.Verify.Correct.steane_miscorrects_double_error`
@@ -16639,6 +17087,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
       Qpu.Verify.Uuid.encode p m < 2 ^ (Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits)
 ```
 
+### `Qpu.Verify.Uuid.fixed_is_six`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Uuid.fixedBits = 6
+```
+
 ### `Qpu.Verify.Uuid.fold_128_to_122_fiber`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -16654,6 +17110,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits = 122
+```
+
+### `Qpu.Verify.Uuid.free_is_the_held_qubits`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits = Qubit.effective hexbit
+```
+
+### `Qpu.Verify.Uuid.message_is_106`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Uuid.messageBits = 106
 ```
 
 ### `Qpu.Verify.Uuid.program_capacity`
@@ -16678,6 +17150,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Qpu.Verify.Uuid.decode (Qpu.Verify.Uuid.encode 65535 42) = (65535, 42)
+```
+
+### `Qpu.Verify.Uuid.total_is_128`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Uuid.totalBits = 128
 ```
 
 ### `Qpu.Verify.Uuid.variant_nibble_valid`

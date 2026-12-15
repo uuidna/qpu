@@ -1,4 +1,5 @@
 import Mathlib.Data.Fintype.BigOperators
+import Qpu.Information.Qubit
 
 /-
   Qpu.Verify.Uuid — the one place the UUID's layout is stated: 128 bits, of which 6 are fixed by ISO/IEC 9834-8 and
@@ -7,14 +8,29 @@ import Mathlib.Data.Fintype.BigOperators
 -/
 namespace Qpu.Verify.Uuid
 
-/-- Total handle width. -/
-def totalBits : Nat := 128
-/-- Protocol-fixed bits (version + variant). -/
-def fixedBits : Nat := 6
+/-- Total handle width: the `Qubit.digits` of one address, `hexbit` qubits each. -/
+def totalBits : Nat := Qubit.digits * hexbit
+/-- The version field of ISO/IEC 9834-8: one hexadecimal digit of the address, so `hexbit` qubits wide. -/
+def versionBits : Nat := hexbit
+/-- The variant field of ISO/IEC 9834-8: the bits its digit gives to the RFC prefix, named `Qubit.gateway`
+    where that module defines it from `coins` and proves it two (`Qubit.gateway_two`). -/
+def variantBits : Nat := Qubit.gateway
+/-- Protocol-fixed bits: the version field and the variant field. -/
+def fixedBits : Nat := versionBits + variantBits
 /-- Program band width. -/
 def programBits : Nat := 16
-/-- Message band width. -/
-def messageBits : Nat := 106
+/-- Message band width: the free qubits the program band leaves. -/
+def messageBits : Nat := totalBits - fixedBits - programBits
+
+/-- The thirty-two digits of `hexbit` qubits are the standard's 128 bits. -/
+theorem total_is_128 : totalBits = 128 := by decide
+/-- The version's four qubits and the variant's two are the standard's six fixed bits. -/
+theorem fixed_is_six : fixedBits = 6 := by decide
+/-- The message band is 106 qubits. -/
+theorem message_is_106 : messageBits = 106 := by decide
+/-- The free qubits are the ones the device holds: `Qubit.effective` at `hexbit` width. That module proves
+    `effective w = digits * w - w - gateway` for any width; this file instantiates it and restates nothing. -/
+theorem free_is_the_held_qubits : totalBits - fixedBits = Qubit.effective hexbit := by decide
 
 /-- A UUID is 128 bits: 6 are fixed by ISO/IEC 9834-8 (4 version, 2 variant), and the other 122 are its free qubits.
     The handle is the first 32 of the 128 bits, not the 122. -/

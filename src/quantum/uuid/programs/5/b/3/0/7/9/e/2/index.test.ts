@@ -42,3 +42,25 @@ test('the quantum advantage is unlimited by default and needs no interaction to 
   const schema = list.find((t) => t.name === 'metrics')!.inputSchema.properties ?? {}
   assert.deepEqual(Object.keys(schema), ['artefacts'], 'the metric takes the run and nothing else: no token, no approval')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: auditSecurity normalises mixed-case RFC 9110 headers, tolerates partial inputs, and listRemedies covers #287 SQLite and Workers errors. */
+test('auditSecurity normalises mixed-case RFC 9110 headers, tolerates partial inputs, and listRemedies covers #287 SQLite and Workers errors', async () => {
+  const { auditSecurity, listRemedies } = await import('./index.ts')
+  const mixed = auditSecurity(
+    {
+      hosts: [{ host: 'qpu.uuidna.com', status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization', 'Strict-Transport-Security': 'max-age=31536000', 'X-Content-Type-Options': 'nosniff' } }],
+      payloadMcp: { unauthenticated: 401 },
+    },
+    { vulnerabilities: {}, leaks: 0, envExampleValueless: true, access: { entries: { update: 'no one' }, tenants: { write: 'super admin' } }, hooks: ['collisionGuard', 'firstUserBootstrap', 'appRequest'], signing: 'ML-DSA', theorems: 10 },
+  )
+  assert.equal(mixed.failed, 0, JSON.stringify(mixed.leads))
+  const partial = auditSecurity({ hosts: [{ host: 'partial.example', status: 200 }] }, {})
+  assert.ok(partial.total >= 10 && Array.isArray(partial.leads))
+  const remedies = listRemedies([
+    'SQLITE_BUSY_RECOVERY during wrangler dev',
+    'Cloudflare Error 1102 exceeded CPU limit on n >= 16',
+    'Execution timed out after 30s',
+    'updateGlobal failed with SQLITE_BUSY',
+  ])
+  assert.equal(remedies.remedied, 4, JSON.stringify(remedies))
+})

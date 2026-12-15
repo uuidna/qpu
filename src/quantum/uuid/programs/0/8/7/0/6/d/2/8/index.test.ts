@@ -119,23 +119,24 @@ test('no hand-written program types a figure of the register: its qubits, its fo
   assert.deepEqual(typed, [])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: no hand-written program types a figure of the register: its qubits, its formula and a UUID's handle are read from the kernel and the groups Lean states, never written as numbers. */
-test('no hand-written program types a figure of the register: its qubits, its formula and a UUID\'s handle are read from the kernel and the groups Lean states, never written as numbers', async () => {
-  const { execFileSync } = await import('node:child_process')
-  const { readFileSync } = await import('node:fs')
-  const { LEAN_REGISTER, handleOf } = await import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts')
-  const { THEOREMS } = await import('../../../../../../../../3/f/0/e/7/a/6/f/index.ts')
-  // every figure looked for is computed: the register the kernel decided, its formula as Lean states it, and the handle's width from a UUID cut by handleOf
-  const formula = THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')!.statement.split('∧')[0]!.split('=')[0]!.trim()
-  const width = handleOf('0123456789abcdef0123456789abcdef').length
-  const figure = new RegExp(`(?<![\\w.])${LEAN_REGISTER}(?![\\w.])`), formulaRe = new RegExp(formula.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'))
-  const cut = new RegExp(`(?:[aA]ddress|[uU]uid|order\\.id)\\.slice\\(0, ?${width}\\)`)
-  assert.equal(Number.isInteger(LEAN_REGISTER), true)
-  const files = execFileSync('git', ['ls-files', 'src/quantum', 'scripts'], { encoding: 'utf8' }).split('\n').filter((f) => /\.ts$/.test(f) && !/(\.test\.ts|_test\.ts|\.d\.ts)$/.test(f))
-  const typed = files.flatMap((f) => {
-    const text = readFileSync(f, 'utf8')
-    if (text.startsWith('// GENERATED')) return []
-    return text.split('\n').flatMap((line, i) => { const code = line.trim(); return !/^(\/\/|\*|\/\*)/.test(code) && (figure.test(code) || formulaRe.test(code) || cut.test(code)) ? [`${f}:${i + 1}`] : [] })
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every conjunct of the capacity gate can fail, so a register that does not balance, is not sealed, books a debit its credit does not match, or leaves a qubit unused, is refused. One case over the variants of one product: the gate is worth reading only if its verdict turns on the answer (textbook_qfs_reachable, free_is_122). */
+test('every conjunct of the capacity gate can fail, so a register that does not balance, is not sealed, books a debit its credit does not match, or leaves a qubit unused, is refused', () => {
+  const register = (over: Record<string, unknown> = {}, receipt: Record<string, unknown> = {}) => ({
+    digits: 32, hexbit: 4, hex: 128, version: 4, variant: 2, gateway: 2, effective: 122, ...over,
+    receipt: { coin: 'c', formula: 'f', carried: Array.from({ length: 64 }, (_, i) => String.fromCharCode(33 + i)).join(''), theorem: 'textbook_hexbit_gateway_ftl', balanced: true, sealed: true, debits: 122, credits: 122, line: { debit: 'usage:qubits', credit: 'coins:register' }, ...receipt },
+    organised: { zero: {}, fingerprint: { combinations: '4294967296' }, combination: { combinations: '1099511627776' } },
+    handles: { scales: [], perHandle: 32, fractal: true },
   })
-  assert.deepEqual(typed, [])
+  const honest = capacityOf(register())
+  assert.equal(honest.gate.holds, true, 'the register that balances, is sealed and leaves nothing unused passes')
+  assert.equal(honest.full, true)
+  const cases = [
+    { name: 'a debit its credit does not match', q: register({}, { debits: 121 }) },
+    { name: 'a credit its debit does not match', q: register({}, { credits: 121 }) },
+    { name: 'a receipt that does not balance', q: register({}, { balanced: false }) },
+    { name: 'a receipt that is not sealed', q: register({}, { sealed: false }) },
+    { name: 'parts that do not make the whole', q: register({ digits: 31 }) },
+  ]
+  assert.deepEqual(cases.filter((c) => capacityOf(c.q).gate.holds).map((c) => c.name), [], 'no register that loses a conjunct passes the gate')
+  assert.equal(capacityOf(register({}, { carried: 'a' })).full, false, 'and a register with a qubit left is not full')
 })

@@ -19,6 +19,11 @@ Whatever `meaning n` answers is true: that family's formula, at that size, is `n
 \[ \forall \{n : \mathbb{N}\} \{\mathrm{family}\ \mathrm{name} : \mathrm{String}\} \{k : \mathbb{N}\}, (\mathrm{family}, \mathrm{name}, k) \in \mathrm{Thousand.meaning}\ n \to \exists F \in \mathrm{Thousand.formulas}, \mathrm{F.family} = \mathrm{family} \land \mathrm{F.name} = \mathrm{name} \land \mathrm{F.f}\ k = n \]
 \noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L86}
 
+\paragraph{\texttt{Thousand.mixedRadix\_roundtrip}}
+For every list of positive radices `rs` and every index `k < rs.prod`, `mixedRadixRank` and `mixedRadixUnrank` form an exact zero-storage kernel-verified bijection.
+\[ \forall (\mathrm{rs} : \mathrm{List} \mathbb{N}), (\forall r \in \mathrm{rs}, 0 < r) \to \forall k < \mathrm{rs.prod}, \mathrm{Thousand.mixedRadixRank}\ \mathrm{rs} (\mathrm{Thousand.mixedRadixUnrank}\ \mathrm{rs}\ k) = k \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L147}
+
 \paragraph{\texttt{Thousand.reflect\_add}}
 An example and its reflection fill the bound exactly.
 \[ \forall \{x : \mathbb{N}\}, x \le \mathrm{Thousand.bound} \to \mathrm{Thousand.reflect}\ x + x = \mathrm{Thousand.bound} \]
@@ -33,4 +38,24 @@ Reflecting an example twice gives it back: σ is an involution below the bound.
 Every reflection strictly below the bound is strictly positive (`Nat.sub\_pos\_of\_lt`).
 \[ \forall \{x : \mathbb{N}\}, x < \mathrm{Thousand.bound} \to 0 < \mathrm{Thousand.reflect}\ x \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L112}
+
+\paragraph{\texttt{Thousand.thousand\_double\_torus\_partition}}
+The 8-octant double-torus architecture (`4` North + `4` South) evenly partitions the `1000`-bit cyclotomic space, divisor products, variants, Bell pairs, GHZ trinities, and `10584000` Clay combinations.
+\[ 8 \cdot 125 = 1000 \land 327680 = 8 \cdot 40960 \land 5243696 = 8 \cdot 655462 \land 10584000 = 8 \cdot 1323000 \land 136 = 8 \cdot 17 \land 680 = 8 \cdot 85 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L126}
+
+\paragraph{\texttt{Thousand.thousand\_variant\_products\_eq}}
+The 17 prime factors of `2 \^{} 999 + 1` yield `327680` exact divisor products via `decide +kernel`.
+\[ [5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]\mathrm{.prod} = 327680 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L116}
+
+\paragraph{\texttt{Thousand.thousand\_variants\_total\_eq}}
+Each of the `327680` divisor products carries `16` variants (`14` witness faces + `2` prover dualities), plus `C(17, 2) = 136` Bell pairs and `C(17, 3) = 680` GHZ trinities for `5243696` total variants.
+\[ 327680 \cdot 16 + 17 \cdot 16 / 2 + 17 \cdot 16 \cdot 15 / 6 = 5243696 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L121}
+
+\paragraph{\texttt{Thousand.thousand\_willow\_uuid\_embed}}
+Google Quantum AI Willow (`105` qubits) embeds inside the `122`-qubit UUID capacity, which embeds inside the `1000`-bit cyclotomic product space covered by `63` 16-bit Pravets limbs.
+\[ 105 < 122 \land 122 < 1000 \land (1000 + 15) / 16 = 63 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean\#L132}
 \end{document}

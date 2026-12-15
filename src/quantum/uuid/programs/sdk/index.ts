@@ -19,10 +19,10 @@ import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
 import { shadcnSurfaces } from '../shadcn/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
-import { clay1000Research } from '../clay/thousand/index.ts'
+import { clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
-import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
+import { DOUBLE_TORUS_CLAY_LAYERS, doubleTorusClayParity, doubleTorusMovieScript, openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import {
   COLLECTION_PROSE_VALIDATION_RULES,
@@ -75,7 +75,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { collapseGates } from '../f/1/d/1/3/a/e/6/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
@@ -173,6 +173,7 @@ export {
   catalogCryptoMarketCnsa2,
   catalogDevelopAllLeads,
   catalogNistHdymi,
+  catalogPluginUseCases,
   catalogReadmeTodo,
   catalogTheoremSecurityScan,
   classifySecurityTheorem,
@@ -221,6 +222,9 @@ export {
   followLeadsToConvergence,
   optimizeUuidQubitSpace,
   collapseGates,
+  DOUBLE_TORUS_CLAY_LAYERS,
+  doubleTorusClayParity,
+  doubleTorusMovieScript,
 }
 export type {
   CatalogCollection,
@@ -1132,12 +1136,16 @@ export const sdkFindGlobal = (
     if (view === 'disclosure') return planVulnerabilityDisclosure({ region: params?.get('region') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'streams') return channelSubscriptions({ region: params?.get('region') ?? undefined, kind: params?.get('kind') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'plugin-cases') return catalogPluginUseCases({ suite: params?.get('suite') ?? undefined, case: params?.get('case') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'antigravity-audit') {
       return auditAntigravityQpuBridge({
         direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
         status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
         ...billingOpts(params, origin),
       })
+    }
+    if (view === 'cmi-google-1000bit') {
+      return clay1000CmiGoogleProof(origin)
     }
     if (view === 'cloudflare-ops' || view === 'double-torus') {
       return catalogCloudflareDoubleTorus({
@@ -1160,6 +1168,11 @@ export const sdkFindGlobal = (
     }
     if (view === 'gate-fold') {
       return collapseGates()
+    }
+    if (view === 'movie') {
+      const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, origin })
+      const script = doubleTorusMovieScript()
+      return { ...doubleTorusClayParity(og.uuid, og.svg, script), scriptUrl: `${origin}/movie.js`, scriptBytes: script.length, openGraph: og.openGraph }
     }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({
@@ -1295,6 +1308,17 @@ export const sdkFindGlobal = (
         title: params?.get('title') ?? undefined,
       })
     }
+    if (view === 'movie') {
+      const subject = params?.get('uuid') ?? LICENSE.address
+      const og = openGraphMedia({ uuid: subject, origin })
+      const script = doubleTorusMovieScript()
+      return {
+        ...doubleTorusClayParity(og.uuid, og.svg, script),
+        scriptUrl: `${origin}/movie.js`,
+        scriptBytes: script.length,
+        openGraph: og.openGraph,
+      }
+    }
     if (view === 'logo') {
       const progsRaw = params?.get('programs')
       return catalogCoreLogo({
@@ -1347,16 +1371,21 @@ export const sdkFindGlobal = (
   if (slug === 'clay-duality') return sdkClayDuality()
   if (slug === 'clay-1000bit') {
     if (view === 'research') return clay1000Research(origin)
+    if (view === 'cmi-google') return clay1000CmiGoogleProof(origin)
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'plugin-cases') return catalogPluginUseCases({ suite: params?.get('suite') ?? undefined, case: params?.get('case') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'antigravity-audit') {
       return auditAntigravityQpuBridge({
         direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
         status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
         ...billingOpts(params, origin),
       })
+    }
+    if (view === 'cmi-google-1000bit') {
+      return clay1000CmiGoogleProof(origin)
     }
     if (view === 'cloudflare-ops' || view === 'double-torus') {
       return catalogCloudflareDoubleTorus({
@@ -1379,6 +1408,11 @@ export const sdkFindGlobal = (
     }
     if (view === 'gate-fold') {
       return collapseGates()
+    }
+    if (view === 'movie') {
+      const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, origin })
+      const script = doubleTorusMovieScript()
+      return { ...doubleTorusClayParity(og.uuid, og.svg, script), scriptUrl: `${origin}/movie.js`, scriptBytes: script.length, openGraph: og.openGraph }
     }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({

@@ -1,12 +1,13 @@
 import { FACTOR_CERTIFICATES, createImpossible, decodeImpossible, testPrimality } from '../../b/1/c/2/3/6/2/1/index.ts'
-import { catalogClay1000Bit } from '../../3/2/7/5/4/2/0/1/index.ts'
+import { DOUBLE_TORUS_SHARDS, catalogClay1000Bit } from '../../3/2/7/5/4/2/0/1/index.ts'
 import { recomputeClay, reflectionOfRegister } from '../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../3/8/5/9/0/2/0/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../3/4/7/e/0/c/e/0/index.ts'
 import { THOUSAND, THOUSAND_SHARED, THOUSAND_WALK } from '../../6/6/3/7/3/f/6/6/index.ts'
 import { LICENSE } from '../../a/f/3/d/e/a/5/f/index.ts'
 import { hex, sha256, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
-import { canonicalText, seal, uuid, handleOf } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, fullRegisterCapacity, seal, uuid, handleOf } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { GQAI_WITNESS_MATRIX } from '../../gqai/index.ts'
 import { recomputeClayPravets } from '../index.ts'
 import { trimTrailingSlashes } from '../../sdk/path/index.ts'
 import { ISO } from '../../b/4/2/5/4/0/d/7/index.ts'
@@ -216,6 +217,190 @@ export const clay1000Research = (origin = 'https://qpu.uuidna.com') => {
   const address = uuid(canonical)
   return {
     ...summary,
+    address,
+    handle: handleOf(address),
+    sha256: hex(sha256(utf8(canonical))),
+    sealed: seal(address).valid,
+    standard: ISO.iso4879,
+    licence: LICENSE.spdx,
+    verify: { method: 'tools/call' as const, params: { name: 'verify' as const, arguments: { uuid: address, content: canonical } } },
+  }
+}
+
+/** 1000-bit double-torus product variant options for CMI and Google Quantum AI. */
+export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com') => {
+  const root = trimTrailingSlashes(origin)
+  const research = clay1000Research(root)
+  const cat1000 = catalogClay1000Bit(1, 5)
+  const combos = call('clay', { combinations: true }).result!.structuredContent as {
+    phase: string
+    depth: number
+    space: string
+    crossVerified: boolean
+    rows: readonly { problem: string; products: number; combinations: string; solved: boolean; address: string }[]
+  }
+  const foldProven = call('fold', { proven: true }).result!.structuredContent as {
+    verified: boolean
+    address: string
+    sealed: boolean
+  }
+  const releasable = call('repository', { releasable: true }).result!.structuredContent as {
+    holds: boolean
+    factor?: { holds?: boolean }
+    clay?: { stated?: number; proved?: number; verified?: number; problems?: readonly { id: string; stated: boolean; proved: boolean; proof: string | null }[] }
+  }
+  const processor = call('processor', {}).result!.structuredContent as { name: string; qubits: number; belowThreshold: boolean }
+  const echo = call('echo_benchmark', {}).result!.structuredContent as { processor: string; qubits: number; speedup: number }
+  const roadmap = call('roadmap', {}).result!.structuredContent as { milestones: readonly unknown[]; applications: readonly unknown[] }
+  const circuit = call('circuit', {
+    device: 'Willow',
+    operations: [
+      { gate: 'H', qubits: [{ kind: 'grid', row: 5, col: 2 }] },
+      { gate: 'CZ', qubits: [{ kind: 'grid', row: 5, col: 2 }, { kind: 'grid', row: 5, col: 3 }] },
+    ],
+  }).result!.structuredContent as {
+    qubits: readonly string[]
+    amplitudes: readonly { re: number; im: number }[]
+    next_superposition: string
+  }
+
+  const totalCombinations = Number(combos.space)
+  const octantCount = DOUBLE_TORUS_SHARDS.length
+  const bitsPerOctant = cat1000.bits / octantCount
+  const productsPerOctant = cat1000.totalProducts / octantCount
+  const variantsPerOctant = cat1000.totalVariants / octantCount
+  const clayCombinationsPerOctant = totalCombinations / octantCount
+  const octants = DOUBLE_TORUS_SHARDS.map((s) => ({
+    shard: s.shard,
+    pyramid: s.pyramid,
+    octant: s.octant,
+    bitsPerOctant,
+    productsPerOctant,
+    variantsPerOctant,
+    clayCombinationsPerOctant,
+    bellPairsPerOctant: cat1000.bellPairs / octantCount,
+    ghzTrinitiesPerOctant: cat1000.ghzTrinities / octantCount,
+    theorem: s.theorem,
+  }))
+
+  const primeVariantTypes = cat1000.primes.map((p, index) => ({
+    id: `vt-prime-${index}`,
+    label: `prime-${index}-bits-${p.bits}`,
+    radix: cat1000.radices[index]!,
+    bits: p.bits,
+  }))
+  const variantOptions = [
+    ...primeVariantTypes.flatMap((vt) =>
+      Array.from({ length: vt.radix }, (_, e) => ({
+        variantType: vt.id,
+        label: `${vt.id}-exp-${e}`,
+        value: String(e),
+      })),
+    ),
+    ...octants.map((o) => ({
+      variantType: 'vt-double-torus-octant',
+      label: `${o.pyramid}-${o.octant}`,
+      value: o.shard,
+    })),
+  ]
+
+  const theorems = [
+    'Thousand.thousand_variant_products_eq',
+    'Thousand.thousand_variants_total_eq',
+    'Thousand.thousand_double_torus_partition',
+    'Thousand.thousand_willow_uuid_embed',
+    'Thousand.mixedRadix_roundtrip',
+    'textbook_double_torus',
+    'Polynomial.prod_cyclotomic_eq_X_pow_add_one',
+    'Witness.witness_unique',
+    'relation_36',
+    'relation_105',
+  ] as const
+
+  const circuitHolds = Array.isArray(circuit.amplitudes) && circuit.amplitudes.length === 4 && seal(circuit.next_superposition).valid
+  const partitionHolds =
+    octantCount === 8 &&
+    Number.isInteger(bitsPerOctant) &&
+    Number.isInteger(productsPerOctant) &&
+    Number.isInteger(variantsPerOctant) &&
+    Number.isInteger(clayCombinationsPerOctant) &&
+    totalCombinations === 10584000
+  const holds =
+    research.holds &&
+    foldProven.verified &&
+    foldProven.sealed &&
+    combos.crossVerified &&
+    partitionHolds &&
+    processor.qubits === 105 &&
+    circuitHolds
+
+  const cmiStated = releasable.clay?.stated ?? 0
+  const cmiProved = releasable.clay?.proved ?? 0
+  const cmiVerified = releasable.clay?.verified ?? 0
+
+  const summary = {
+    phase: 'clay-1000bit-cmi-google-double-torus' as const,
+    origin: root,
+    holds,
+    storedCombinations: 0,
+    doubleTorus: {
+      octants: octantCount,
+      bitsPerOctant,
+      productsPerOctant,
+      variantsPerOctant,
+      clayCombinationsPerOctant,
+      bellPairsPerOctant: cat1000.bellPairs / octantCount,
+      ghzTrinitiesPerOctant: cat1000.ghzTrinities / octantCount,
+      partitionHolds,
+      shards: octants,
+    },
+    productVariantOptions: {
+      bits: cat1000.bits,
+      limbs16: research.cyclotomic1000.limbs16,
+      variantTypes: primeVariantTypes.length + 1,
+      variantOptions: variantOptions.length,
+      totalProducts: cat1000.totalProducts,
+      variantsPerProduct: cat1000.variantsPerProduct,
+      bellPairs: cat1000.bellPairs,
+      ghzTrinities: cat1000.ghzTrinities,
+      totalVariants: cat1000.totalVariants,
+      sampleProducts: cat1000.docs.map((d) => ({ id: d.id, title: d.title, index: d.index, exact: d.exact, variantCount: d.variants.length })),
+      fold1000BitSealed: foldProven.sealed,
+    },
+    cmi: {
+      registerRelations: research.register.holding,
+      textbookGapsResolved: research.textbookGaps.resolved,
+      familyProblemsSolved: combos.rows.length,
+      combinations: totalCombinations,
+      crossVerified: combos.crossVerified,
+      releasableHolds: releasable.holds,
+      statedInLean: cmiStated,
+      provedInKernel: cmiProved,
+      verifiedByCmi: cmiVerified,
+    },
+    googleQuantumAi: {
+      processor: processor.name,
+      qubits: processor.qubits,
+      belowThreshold: processor.belowThreshold,
+      echoSpeedup: echo.speedup,
+      echoQubits: echo.qubits,
+      milestones: roadmap.milestones.length,
+      applications: roadmap.applications.length,
+      witnessMatrixRows: GQAI_WITNESS_MATRIX.length,
+      circuitQubits: circuit.qubits,
+      nextSuperposition: circuit.next_superposition,
+      circuitHolds,
+    },
+    theorems,
+    researchAddress: research.address,
+  }
+
+  const canonical = canonicalText(summary)
+  const address = uuid(canonical)
+  const qubits = fullRegisterCapacity(canonical)
+  return {
+    ...summary,
+    qubits,
     address,
     handle: handleOf(address),
     sha256: hex(sha256(utf8(canonical))),

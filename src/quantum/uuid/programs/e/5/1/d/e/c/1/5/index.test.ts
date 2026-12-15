@@ -839,13 +839,13 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   const toolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=actions&category=mcp-plugin`))
   assert.equal(toolsRes.status, 200)
   const toolsJson = await toolsRes.json() as any
-  assert.equal(toolsJson.filteredTotal, 18)
-  assert.equal(all.suitesCount, 18)
-  assert.ok(all.totalSkillsCovered >= 150)
+  assert.equal(toolsJson.filteredTotal, 20)
+  assert.equal(all.suitesCount, 20)
+  assert.ok(all.totalSkillsCovered >= 170)
   const suiteIds = [
     'genomics', 'mass-spectrometry', 'chemistry', 'robotics', 'structural-biology', 'scientific-literature',
     'cad', 'cloudflare', 'firebase', 'chrome-devtools', 'gemini-api', 'google-workspace',
-    'android', 'stripe', 'antigravity-sdk', 'science-overview', 'psg', 'qpu',
+    'android', 'stripe', 'figma', 'linear', 'antigravity-sdk', 'science-overview', 'psg', 'qpu',
   ]
   const cadSuiteIds = [
     'gemcad-core', 'solidworks', 'allegro-altium-ecad', 'creo', 'siemens-nx',
@@ -1716,6 +1716,9 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes('color-scheme: light dark'))
   assert.ok(view.html.includes(':root[data-theme="dark"]'))
   assert.ok(view.html.includes('var(--color-background-primary'))
+  assert.ok(view.html.includes('.qpu-block { background: var(--card) !important; color: var(--card-foreground) !important;'))
+  assert.ok(view.html.includes('a.qpu-type { display: inline-flex !important;'))
+  assert.ok(view.html.includes(".qpu-block > nav.qpu-type"))
   assert.ok(view.html.includes('<details class="qpu-auth"'))
   for (const id of ['id="k"', 'id="ok"', 'id="tok"', 'id="view"', 'id="args"', 'id="status"']) {
     assert.ok(view.html.includes(id), id)
@@ -2659,4 +2662,45 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
 
   const wranglerJsonText = readFileSync(join(root, 'wrangler.jsonc'), 'utf8')
   assert.ok(wranglerJsonText.includes('"ai"') && wranglerJsonText.includes('"binding": "AI"'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: All 20 installed plugin suites and individual skill use cases compile as full-utilisation UUID-program catalog variants. */
+test('All 20 installed plugin suites and individual skill use cases compile as full-utilisation UUID-program catalog variants', async () => {
+  const { catalogPluginUseCases } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { TABLES } = await import('../../../../../../../../1/2/a/4/3/2/a/8/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+  const all = catalogPluginUseCases({ origin, currency: 'EUR', commercial: true })
+  assert.equal(all.phase, 'plugin-use-cases')
+  assert.equal(all.suitesCount, 20)
+  assert.equal(all.productsCount, 20)
+  assert.ok(all.casesCount >= 180)
+  assert.equal(all.allFullUtilisation, true)
+  assert.equal(all.holds, true)
+  assert.ok(all.variants.every((v) => v.full && v.left === 0 && v.qubits === v.effective && v.sealed))
+
+  const res = await serveSdk(new Request(`${origin}/api/globals/catalog?view=plugin-cases&suite=figma&case=figma-use`))
+  assert.equal(res.status, 200)
+  const figmaCase = await res.json() as any
+  assert.equal(figmaCase.suitesCount, 1)
+  assert.equal(figmaCase.casesCount, 1)
+  assert.equal(figmaCase.variants[0]?.case, 'figma-use')
+  assert.equal(figmaCase.allFullUtilisation, true)
+
+  const precedents = TABLES.PRECEDENCE as readonly { doi: string }[]
+  assert.equal(precedents[0]?.doi, '10.5281/zenodo.21781602')
+  assert.ok(precedents.some((p) => p.doi === '10.5281/zenodo.21781603'))
+
+  const { DOUBLE_TORUS_CLAY_LAYERS, doubleTorusClayParity, doubleTorusMovieScript } = await import('../../../../../../../../8/9/f/f/0/b/a/3/index.ts')
+  assert.equal(DOUBLE_TORUS_CLAY_LAYERS.length, 7)
+  const script = doubleTorusMovieScript()
+  const parity = doubleTorusClayParity(LICENSE.address, openGraphMedia(LICENSE.address).svg, script)
+  assert.deepEqual([parity.clayCount, parity.openCount, parity.resolvedCount, parity.holds], [7, 6, 1, true], JSON.stringify(parity.gaps))
+  const broken = doubleTorusClayParity(LICENSE.address, '<svg></svg>', '/* empty */')
+  assert.equal(broken.holds, false)
+  assert.ok(broken.gaps.length >= 7)
+  const movieRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=movie`))
+  assert.equal(movieRes.status, 200)
+  const movieJson = await movieRes.json() as any
+  assert.equal(movieJson.holds, true)
+  assert.equal(movieJson.layersCount, 7)
 })

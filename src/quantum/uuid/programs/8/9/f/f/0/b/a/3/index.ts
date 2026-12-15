@@ -15,6 +15,7 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { theoremEvidence } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 
 /** Usage rated by the chain's combinatorics: a stream of n samples is a chain of n − 1 links; every full period (36 frames, 35 links) is one call;
  *  the first period is the coin (verification is algebra, free), every further period a coil (the fusion: the device keeps streaming under the
@@ -75,6 +76,51 @@ const SVG_NS = 'http:' + '//www.w3.org/2000/svg'
 const SCHEMA_ORG = 'https:' + '//schema.org'
 const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const xmlAttrEscape = (s: string) => xmlEscape(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+/** Genus-2 Double-Torus surface & perspective constants shared identically by background movie, OG SVG, and Clay 6+1 parity checks. */
+export const TORUS_LOBE_OFFSET = 9 * 2
+export const TORUS_RING_R = 5 * 4
+export const TORUS_TUBE_R_BASE = 7
+export const OBLIQUE_VIEW_TILT = -Math.asin(7 / (5 * 4))
+
+export const doubleTorusSurface = (theta: number, phi: number, digit: number, lobe: number) => {
+  const tubeR = TORUS_TUBE_R_BASE + digit * (2 / 5)
+  const ribbon = TORUS_RING_R + tubeR * Math.cos(phi)
+  return {
+    x: lobe * TORUS_LOBE_OFFSET + ribbon * Math.cos(theta),
+    y: ribbon * Math.sin(theta),
+    z: tubeR * Math.sin(phi),
+  }
+}
+
+const rotate3D = (x: number, y: number, z: number, rz: number, rx: number, ry: number) => {
+  const c1 = Math.cos(rz), s1 = Math.sin(rz), x1 = x * c1 - y * s1, y1 = x * s1 + y * c1
+  const c2 = Math.cos(rx), s2 = Math.sin(rx), y2 = y1 * c2 - z * s2, z2 = y1 * s2 + z * c2
+  const c3 = Math.cos(ry), s3 = Math.sin(ry)
+  return { X: x1 * c3 + z2 * s3, Y: y2, Z: -x1 * s3 + z2 * c3 }
+}
+
+const projectPerspective = (z: number) => 3 / Math.max(0.5, 3 - z)
+
+export type DoubleTorusClayLayer = {
+  layer: 1 | 2 | 3 | 4 | 5 | 6 | 7
+  id: string
+  clay: string
+  status: 'open' | 'resolved'
+  geometry: string
+  theorem: string
+}
+
+/** Exact 6+1 (= 7) Clay Millennium problems folded 1-to-1 onto the Double-Torus geometry for movie & Open Graph animations. */
+export const DOUBLE_TORUS_CLAY_LAYERS: readonly DoubleTorusClayLayer[] = [
+  { layer: 1, id: 'clay-1-riemann', clay: 'riemann', status: 'open', geometry: 'genus-2-pair-merge-reflection', theorem: 'textbook_sigma_involution' },
+  { layer: 2, id: 'clay-2-p-vs-np', clay: 'p-vs-np', status: 'open', geometry: 'wired-uuid-plasma-streams', theorem: 'textbook_scan_stream' },
+  { layer: 3, id: 'clay-3-navier-stokes', clay: 'navier-stokes', status: 'open', geometry: 'counter-rotating-lobes-homology-flow', theorem: 'textbook_double_torus' },
+  { layer: 4, id: 'clay-4-yang-mills', clay: 'yang-mills', status: 'open', geometry: 'plasma-void-cuboctahedron-mass-gap', theorem: 'textbook_cuboctahedron_faces' },
+  { layer: 5, id: 'clay-5-bsd', clay: 'birch-swinnerton-dyer', status: 'open', geometry: 'cardinal-merkaba-fol-fruit-lattice', theorem: 'textbook_toric_torus_code' },
+  { layer: 6, id: 'clay-6-hodge', clay: 'hodge', status: 'open', geometry: 'octant-algebraic-cycles-cluster-merge', theorem: 'textbook_hue_steps' },
+  { layer: 7, id: 'clay-7-poincare', clay: 'poincare', status: 'resolved', geometry: 'genus-2-topological-closure', theorem: 'textbook_physical_evidence' },
+] as const
 
 const spokeWheel = (cx: number, cy: number, radius: number, wheelUuid: string, dur: string, reverse = false, strokeW = 3): string => {
   const spokes = programHues(wheelUuid).steps.map((s, i) => {
@@ -208,14 +254,46 @@ const renderClusterSvg = (
     })
     return [...cells, ...rowCracks]
   })
+  // Layer 3 (Navier-Stokes counter-rotating genus-2 double-torus lobes in true 3D perspective)
+  const nibbles = subject.replace(/-/g, '').split('').map((c) => Number.parseInt(c, 16) || 0)
+  const extent = TORUS_LOBE_OFFSET + TORUS_RING_R + TORUS_TUBE_R_BASE + 6
+  const torusLobesSvg = [-1, 1].map((lobe, li) => {
+    const ringPts: string[] = []
+    for (let k = 0; k < 24; k += 1) {
+      const th = (k / 24) * Math.PI * 2
+      const ph = lobe * (k / 24) * Math.PI * 4
+      const nib = nibbles[(k + li * 16) % nibbles.length] ?? 0
+      const p3 = doubleTorusSurface(th, ph, nib, lobe)
+      const rv = rotate3D(p3.x / extent, p3.y / extent, p3.z / extent, li * 0.4, OBLIQUE_VIEW_TILT, 0)
+      const persp = projectPerspective(rv.Z)
+      const sx = (cx + rv.X * persp * 116).toFixed(1)
+      const sy = (cy + rv.Y * persp * 116).toFixed(1)
+      ringPts.push(`${sx},${sy}`)
+    }
+    const rotDur = lobe < 0 ? dur : keyDur
+    const rotDeg = lobe < 0 ? '0 360' : '360 0'
+    return `<g data-torus-lobe="${lobe}"><polygon points="${ringPts.join(' ')}" fill="none" stroke="url(#qpuTorusStroke)" stroke-width="1.4" opacity="0.48"><animateTransform attributeName="transform" type="rotate" from="${rotDeg.split(' ')[0]} ${cx + lobe * 48} ${cy}" to="${rotDeg.split(' ')[1]} ${cx + lobe * 48} ${cy}" dur="${rotDur}" repeatCount="indefinite"/></polygon></g>`
+  }).join('')
   const sweep = `<rect x="24" y="456" width="30" height="148" fill="#ffffff" opacity="0.28"><animate attributeName="x" from="24" to="1144" dur="${dur}" repeatCount="indefinite"/></rect>`
-  const metaJson = xmlEscape(JSON.stringify({ '@context': SCHEMA_ORG, '@type': 'ImageObject', encodingFormat: 'image/svg+xml', identifier: subject, contentUrl: openGraphMediaUrl(subject, origin), license: LICENSE.deed }))
+  const c0 = style(subject).vars['--qpu-accent']
+  const c1 = style(reflUuid).vars['--qpu-accent']
+  const defs = `<defs><radialGradient id="qpuOgBg" cx="50%" cy="46%" r="78%"><stop offset="0%" stop-color="#0f1c30"/><stop offset="58%" stop-color="#091020"/><stop offset="100%" stop-color="#03050b"/></radialGradient><linearGradient id="qpuTorusStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient></defs>`
+  const layer1 = `<g data-clay-layer="1" data-clay="riemann" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[0].geometry}">${hubWheel}</g>`
+  const layer2 = `<g data-clay-layer="2" data-clay="p-vs-np" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[1].geometry}">${bars.join('')}${sweep}</g>`
+  const layer3 = `<g data-clay-layer="3" data-clay="navier-stokes" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[2].geometry}">${torusLobesSvg}</g>`
+  const layer4 = `<g data-clay-layer="4" data-clay="yang-mills" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[3].geometry}">${hubRing}${witnessNodes}</g>`
+  const layer5 = `<g data-clay-layer="5" data-clay="birch-swinnerton-dyer" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[4].geometry}">${sigmaChords}</g>`
+  const layer6 = `<g data-clay-layer="6" data-clay="hodge" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[5].geometry}">${peerCenter}${peerLayer}</g>`
+  const layer7 = `<g data-clay-layer="7" data-clay="poincare" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[6].geometry}"><circle cx="${pcx}" cy="${pcy}" r="168" stroke="${c0}" stroke-width="1.2" stroke-dasharray="4 6" fill="none"/><text x="600" y="34" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#cbd5e1">${['Double-Torus', 'Clay 6+1=7', 'χ(Σ₂)=-2', 'H₁=ℤ⁴', shortUuidTag(subject)].join(' · ')}</text></g>`
+  const metaJson = xmlEscape(JSON.stringify({ '@context': SCHEMA_ORG, '@type': 'ImageObject', encodingFormat: 'image/svg+xml', identifier: subject, contentUrl: openGraphMediaUrl(subject, origin), license: LICENSE.deed, clayParity: '6+1=7' }))
   const ogTitleId = 'qpu-og-title'
   const ogDescId = 'qpu-og-desc'
   const labelledBy = `aria-labelledby="${ogTitleId} ${ogDescId}"`
-  const rootAttrs = [`xmlns="${SVG_NS}"`, `viewBox="0 0 1200 630"`, `width="1200"`, `height="630"`, `role="img"`, labelledBy, `data-uuid="${subject}"`, `data-period-ms="${SCAN.periodMs}"`, `data-frames="${SCAN.frames}"`, `data-witnesses="${witnesses.length}"`, `data-clusters="${1 + cluster.peers.length}"`, `data-dimensions="4"`, `data-cracks="${allCracks.length}"`].join(' ')
-  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect width="1200" height="630" fill="#0b0d12"/>${sigmaChords}${witnessNodes}${hubWheel}${hubRing}<circle cx="${pcx}" cy="${pcy}" r="168" stroke="#334155" stroke-width="1" stroke-dasharray="4 6" fill="none"/>${peerCenter}${peerLayer}${bars.join('')}${sweep}</svg>`
+  const rootAttrs = [`xmlns="${SVG_NS}"`, `viewBox="0 0 1200 630"`, `width="1200"`, `height="630"`, `role="img"`, labelledBy, `data-uuid="${subject}"`, `data-period-ms="${SCAN.periodMs}"`, `data-frames="${SCAN.frames}"`, `data-witnesses="${witnesses.length}"`, `data-clusters="${1 + cluster.peers.length}"`, `data-dimensions="4"`, `data-clay-parity="6+1=7"`, `data-clay-layers="${DOUBLE_TORUS_CLAY_LAYERS.length}"`, `data-cracks="${allCracks.length}"`].join(' ')
+  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>${defs}<rect width="1200" height="630" fill="url(#qpuOgBg)"/>${layer5}${layer3}${layer4}${layer1}${layer6}${layer7}${layer2}</svg>`
 }
+
+const shortUuidTag = (u: string) => u.slice(0, 8)
 
 /** Decode unverified theorem or catalog UUIDs into 36-frame harmonic animation streams merged with cuboctahedron witnessing clusters. */
 export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean } = {}) => {
@@ -395,6 +473,8 @@ export const openGraphMedia = (
   const title = isStr ? undefined : input.title
   const anim = verifyAnimationStream({ uuid: subject, peers, origin })
   const url = openGraphMediaUrl(subject, origin)
+  const og = anim.openGraph
+  const parity = doubleTorusClayParity(subject, anim.svg, doubleTorusMovieScript())
   return {
     phase: 'open-graph-media' as const,
     kind: 'product' as const,
@@ -403,8 +483,9 @@ export const openGraphMedia = (
     width: 1200 as const,
     height: 630 as const,
     url,
-    openGraph: anim.openGraph,
+    openGraph: og,
     cluster: anim.cluster,
+    clayParity: parity,
     product: {
       collection: 'products' as const,
       id: subject,
@@ -764,5 +845,105 @@ export const qpuCoreLogoSvg = (opts: {
     cracks,
     holds: Boolean(cracks.length === 0 && hexbitDistribution.digitalAnalogCoupled),
     svg,
+  }
+}
+
+/** Browser-safe 6+1 Double-Torus background movie renderer using true 3D oblique perspective divide (zero +0.35*z faking). */
+export const doubleTorusMovieScript = (): string => `;(() => {
+const c = document.getElementById('qpu-bg-movie');
+if (!c || !c.getContext) return;
+const ctx = c.getContext('2d');
+if (!ctx) return;
+const layers = ${JSON.stringify(DOUBLE_TORUS_CLAY_LAYERS)};
+const LOBE = ${TORUS_LOBE_OFFSET}, RING = ${TORUS_RING_R}, BASE = ${TORUS_TUBE_R_BASE}, TILT = ${OBLIQUE_VIEW_TILT};
+const TAU = Math.PI * 2, PERIOD = ${SCAN.periodMs * 28}, EXT = LOBE + RING + BASE + 6;
+const raw = (c.dataset.uuid || '${LICENSE.address}').replace(/-/g, '');
+const nibs = Array.from({ length: 32 }, (_, i) => Number.parseInt(raw[i % raw.length] || '0', 16) || 0);
+const doubleTorusSurface = (th, ph, d, lobe) => { const tr = BASE + d * 0.4, rb = RING + tr * Math.cos(ph); return { x: lobe * LOBE + rb * Math.cos(th), y: rb * Math.sin(th), z: tr * Math.sin(ph) }; };
+const rot3 = (x, y, z, rz, rx) => { const c1 = Math.cos(rz), s1 = Math.sin(rz), x1 = x * c1 - y * s1, y1 = x * s1 + y * c1, c2 = Math.cos(rx), s2 = Math.sin(rx); return { X: x1, Y: y1 * c2 - z * s2, Z: y1 * s2 + z * c2 }; };
+const perspective = (z) => 3 / Math.max(0.5, 3 - z);
+const reduceMql = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+const darkMql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+let start = performance.now(), raf = 0;
+const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.max(1, Math.floor(innerWidth * dpr)); c.height = Math.max(1, Math.floor(innerHeight * dpr)); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+const frame = (now) => {
+  const w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.28;
+  const dark = !darkMql || darkMql.matches;
+  const red = Boolean(reduceMql && reduceMql.matches);
+  const p = red ? 0 : ((now - start) % PERIOD) / PERIOD;
+  const ang = p * TAU * 18;
+  ctx.clearRect(0, 0, w, h);
+  const bg = ctx.createRadialGradient(cx, cy * 0.9, 12, cx, cy, Math.max(w, h) * 0.72);
+  bg.addColorStop(0, dark ? 'rgba(14, 34, 58, 0.94)' : 'rgba(235, 244, 255, 0.94)');
+  bg.addColorStop(1, dark ? 'rgba(5, 9, 18, 0.98)' : 'rgba(220, 232, 248, 0.98)');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  const pts = [];
+  for (let i = 0; i < 64; i += 1) {
+    const lobe = i < 32 ? -1 : 1, d = nibs[i % 32], th = (i / 32) * TAU, ph = lobe * th * 2 + ang * 0.25;
+    const s = doubleTorusSurface(th, ph, d, lobe);
+    const rv = rot3(s.x / EXT, s.y / EXT, s.z / EXT, ang * (lobe < 0 ? 1 : -1) * 0.08, TILT);
+    const zp = perspective(rv.Z);
+    pts.push({ x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc, z: zp, d, lobe, hue: (d * 22.5 + p * 360) % 360 });
+  }
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 32; i += 1) {
+    const a = pts[i], b = pts[63 - i];
+    ctx.strokeStyle = 'hsla(' + Math.round(a.hue) + ',65%,' + (dark ? '56%' : '42%') + ',0.22)';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  const order = [...pts].sort((u, v) => u.z - v.z);
+  for (const pt of order) {
+    ctx.fillStyle = 'hsla(' + Math.round(pt.hue) + ',78%,' + (dark ? '66%' : '36%') + ',0.72)';
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(1.5, pt.z * 2.1), 0, TAU); ctx.fill();
+  }
+  for (let k = 0; k < layers.length; k += 1) {
+    const r = sc * (0.28 + k * 0.14), a0 = ang * (k % 2 === 0 ? 0.04 : -0.04);
+    ctx.strokeStyle = 'hsla(' + ((k * 51 + Math.round(p * 360)) % 360) + ',72%,' + (dark ? '62%' : '38%') + ',' + (layers[k].status === 'resolved' ? '0.35' : '0.16') + ')';
+    ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.4, r * 0.72, a0 * 0.15, 0, TAU); ctx.stroke();
+  }
+  if (!red && !document.hidden) raf = requestAnimationFrame(frame);
+};
+resize(); window.addEventListener('resize', resize);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); });
+raf = requestAnimationFrame(frame);
+})();`
+
+/** Verify 1-to-1 parity between Clay 6+1 (TABLES.CLAY_PROBLEMS), DOUBLE_TORUS_CLAY_LAYERS, OG SVG, and movie.js: any diff surfaces as a gap. */
+export const doubleTorusClayParity = (
+  subjectUuid: string = LICENSE.address,
+  ogSvg: string = renderClusterSvg([{ uuid: subjectUuid, frames: toFrames(subjectUuid), cracks: [] }], [], buildWitnessCluster(subjectUuid, []), WEBSITE_ORIGIN),
+  movieScript: string = doubleTorusMovieScript(),
+) => {
+  const problems = TABLES.CLAY_PROBLEMS as readonly { id: string }[]
+  const gaps: string[] = []
+  const resolvedIds = new Set(DOUBLE_TORUS_CLAY_LAYERS.filter((l) => l.status === 'resolved').map((l) => l.clay))
+  const openCount = DOUBLE_TORUS_CLAY_LAYERS.filter((l) => l.status === 'open').length
+  const resolvedCount = DOUBLE_TORUS_CLAY_LAYERS.filter((l) => l.status === 'resolved').length
+  if (problems.length !== 7 || DOUBLE_TORUS_CLAY_LAYERS.length !== 7 || openCount !== 6 || resolvedCount !== 1) {
+    gaps.push(`clay-6plus1-count:${problems.length}/${DOUBLE_TORUS_CLAY_LAYERS.length}`)
+  }
+  for (const p of problems) {
+    if (!DOUBLE_TORUS_CLAY_LAYERS.some((l) => l.clay === p.id)) gaps.push(`missing-layer-for-clay:${p.id}`)
+  }
+  for (const l of DOUBLE_TORUS_CLAY_LAYERS) {
+    if (!problems.some((p) => p.id === l.clay)) gaps.push(`unknown-clay-in-layer:${l.clay}`)
+    if (!ogSvg.includes(`data-clay-layer="${l.layer}"`)) gaps.push(`og-missing-layer:${l.layer}:${l.clay}`)
+    if (!movieScript.includes(l.id)) gaps.push(`movie-missing-layer:${l.id}`)
+  }
+  if (!ogSvg.includes('data-clay-parity="6+1=7"')) gaps.push('og-missing-parity-attr')
+  if (!movieScript.includes('doubleTorusSurface') || !movieScript.includes('perspective')) gaps.push('movie-missing-real-3d-projection')
+  if (movieScript.includes('+ 0.35 * z')) gaps.push('movie-uses-fake-z-offset')
+  return {
+    phase: 'double-torus-clay-parity' as const,
+    uuid: subjectUuid,
+    clayCount: problems.length,
+    openCount,
+    resolvedCount,
+    resolved: [...resolvedIds],
+    layersCount: DOUBLE_TORUS_CLAY_LAYERS.length,
+    layers: DOUBLE_TORUS_CLAY_LAYERS,
+    gaps,
+    holds: gaps.length === 0,
+    theorem: 'textbook_double_torus' as const,
   }
 }

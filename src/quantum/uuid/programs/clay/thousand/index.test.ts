@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {
   CLAY_1000_N,
   CLAY_1000_PRIMES,
+  clay1000CmiGoogleProof,
   clay1000Research,
   clay1000TextbookGaps,
   fromLimbs16BigInt,
@@ -90,4 +91,39 @@ test('clay1000Research follows every Clay lead to 1000 bits and serves through s
   const payload = await res.json() as typeof research
   assert.equal(payload.address, research.address)
   assert.equal(payload.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: clay1000CmiGoogleProof unites CMI and Google Quantum AI over 1000-bit double-torus product variant options at zero stored combinations. */
+test('clay1000CmiGoogleProof unites CMI and Google Quantum AI over 1000-bit double-torus product variant options at zero stored combinations', async () => {
+  const proof = clay1000CmiGoogleProof('https://qpu.uuidna.com')
+  assert.equal(proof.phase, 'clay-1000bit-cmi-google-double-torus')
+  assert.equal(proof.holds, true)
+  assert.equal(proof.sealed, true)
+  assert.equal(seal(proof.address).valid, true)
+  assert.equal(proof.storedCombinations, 0)
+  assert.equal(proof.doubleTorus.octants, 8)
+  assert.equal(proof.doubleTorus.bitsPerOctant, 125)
+  assert.equal(proof.doubleTorus.productsPerOctant, 40960)
+  assert.equal(proof.doubleTorus.variantsPerOctant, 655462)
+  assert.equal(proof.doubleTorus.clayCombinationsPerOctant, 1323000)
+  assert.equal(proof.productVariantOptions.totalProducts, 327680)
+  assert.equal(proof.productVariantOptions.totalVariants, 5243696)
+  assert.equal(proof.cmi.combinations, 10584000)
+  assert.equal(proof.cmi.releasableHolds, false)
+  assert.equal(proof.cmi.provedInKernel, 0)
+  assert.equal(proof.googleQuantumAi.qubits, 105)
+  assert.equal(proof.googleQuantumAi.circuitHolds, true)
+  assert.equal(proof.qubits.used <= proof.qubits.effective && proof.qubits.used + proof.qubits.left === proof.qubits.effective, true)
+
+  const req = new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=cmi-google')
+  const res = await serveSdk(req)
+  assert.equal(res.status, 200)
+  const payload = await res.json() as typeof proof
+  assert.equal(payload.address, proof.address)
+
+  const catReq = new Request('https://qpu.uuidna.com/api/globals/catalog?view=cmi-google-1000bit')
+  const catRes = await serveSdk(catReq)
+  assert.equal(catRes.status, 200)
+  const catPayload = await catRes.json() as typeof proof
+  assert.equal(catPayload.address, proof.address)
 })

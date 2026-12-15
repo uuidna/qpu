@@ -15,6 +15,9 @@ test('the leak scanner is linear on adversarial input and still finds a real add
   const aside = listLeaks({ f: `${'ok@' + ['example', 'com'].join('.')} ${at('00000000-0000-4000-8000-000000000000')}` })
   assert.equal(aside.byKind.email, 0)
   assert.equal(aside.setAside, 2)
+  // a program in Python at a program address is admitted as a file and as a named path; any other Python file, and a run of one by hand, stay findings
+  const py = (stem: string) => [stem, 'py'].join('.'), program = py('src/quantum/uuid/programs/9/e/8/6/7/0/6/8/index')
+  assert.deepEqual([listLeaks({ [program]: 'x = 1' }).byKind.python, listLeaks({ f: `see ${program}` }).byKind.python, listLeaks({ [py('adapters/python/qpu')]: 'x = 1' }).byKind.python, listLeaks({ [py('src/quantum/uuid/programs/9/e/8/6/7/0/6/8/client')]: 'x = 1' }).byKind.python, listLeaks({ f: `python3 ${program}` }).byKind.python].map((found) => found ?? 0), [0, 0, 1, 1, 1])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a token leak is sealed by the Lean formula found - redacted = 0. */

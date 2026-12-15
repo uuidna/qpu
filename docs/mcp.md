@@ -96,16 +96,18 @@ The Payload backend (`backend-payload-qfs` on QFS Binding-0 content-addressed RA
 | Payload Docs Leads | `/api/globals/catalog?view=payload-docs` | 5 parts, 32 topics, 190 `payloadcms.com/docs` leads mapped to QPU |
 | Combined `/goal` | `/api/globals/catalog?view=goals` | 13-family unified Open Graph witness-cluster goal |
 | Qubit Billing | `/api/globals/catalog?view=billing` | Metered usage by 122-qubit registers (`EUR` / `USD`) |
-| Open Graph SVG | `/api/globals/catalog?view=og&format=svg` | Per-UUID 4D animated witness-cluster SVG |
+| Open Graph SVG | `/api/globals/catalog?view=og&format=svg` | Per-UUID 6+1 Double-Torus animated witness-cluster SVG |
+| Double-Torus Movie | `/api/globals/catalog?view=movie` | 6+1 Double-Torus Clay parity check and `/movie.js` canvas |
+| Plugin Use Cases | `/api/globals/catalog?view=plugin-cases` | All 20 installed plugin use cases at full qubit utilisation |
 | Free AI Offload | `/api/globals/mcp-tools?view=free-ai` | Zero-cost external AI routing (`paidTokens: 0`) |
 
 ## Autonomous Streams (`qpu+<handle>@uuidna.com`)
 
 Cloudflare Email Routing delivers agency bulletins and advisories sent to `qpu+<handle>@uuidna.com` (with 256-bit `Mailbox` Durable Object capability isolation) into QFS Binding-0 (`POST /api/globals/catalog` `{ streams: { messages } }`), deduplicating by SHA-384 and automatically re-running CNSA 2.0 & NIST SP 800-61r3 disclosure checks on any critical advisory.
 
-## Installed Plugin Suites (18)
+## Installed Plugin Suites (20)
 
-QPU exposes all 18 installed Antigravity plugin suites and their skills uniformly through `GET/POST /api/globals/catalog?view=actions` (`mcp-plugin` actions + `suites`): `genomics`, `mass-spectrometry`, `chemistry`, `robotics`, `structural-biology`, `scientific-literature`, `cad`, `cloudflare`, `firebase`, `chrome-devtools`, `gemini-api`, `google-workspace`, `android`, `stripe`, `antigravity-sdk`, `science-overview`, `psg`, `qpu`.
+QPU exposes all 20 installed Antigravity plugin suites and their skills uniformly through `GET/POST /api/globals/catalog?view=actions` (`mcp-plugin` actions + `suites`) and `/api/globals/catalog?view=plugin-cases`: `genomics`, `mass-spectrometry`, `chemistry`, `robotics`, `structural-biology`, `scientific-literature`, `cad`, `cloudflare`, `firebase`, `chrome-devtools`, `gemini-api`, `google-workspace`, `android`, `stripe`, `figma`, `linear`, `antigravity-sdk`, `science-overview`, `psg`, `qpu`.
 
 ## CAD, ECAD, CAE & PLM Suites (10)
 

@@ -125,3 +125,6 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.23156998
     description: "Author record of precedence (ISO 26324, textbook_novelty_claimed)"
+  - type: doi
+    value: 10.5281/zenodo.21781603
+    description: "Author record of precedence (ISO 26324, textbook_novelty_claimed)"
