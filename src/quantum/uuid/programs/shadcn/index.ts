@@ -11,7 +11,51 @@ export const SHADCN_MCP = {
   command: 'npx' as const,
   args: ['shadcn@latest', 'mcp'] as const,
   registry: 'https://ui.shadcn.com/r/index.json' as const,
+  registries: 'https://ui.shadcn.com/r/registries.json' as const,
+  blocks: 'https://ui.shadcn.com/blocks' as const,
+  charts: 'https://ui.shadcn.com/charts' as const,
+  directory: 'https://ui.shadcn.com/docs/directory' as const,
+  typeset: 'https://ui.shadcn.com/typeset' as const,
   create: 'https://ui.shadcn.com/create' as const,
+}
+
+/** Block, chart, and typeset contracts across all five ui.shadcn.com surfaces. */
+export const SHADCN_BLOCK_FAMILIES = ['dashboard', 'sidebar', 'login', 'signup', 'calendar', 'otp', 'products'] as const
+export const SHADCN_CHART_FAMILIES = ['area', 'bar', 'line', 'pie', 'radar', 'radial', 'tooltip'] as const
+export const SHADCN_TYPESET_TOKENS = {
+  surface: 'https://ui.shadcn.com/typeset' as const,
+  selector: '.typeset' as const,
+  proseClass: 'typeset' as const,
+  variables: ['--typeset-font-sans', '--typeset-font-mono', '--typeset-measure', '--typeset-leading'] as const,
+} as const
+export const SHADCN_SURFACES = [
+  { id: 'blocks' as const, url: 'https://ui.shadcn.com/blocks' as const, registryUrl: 'https://ui.shadcn.com/r/styles/new-york-v4/registry.json' as const, itemType: 'registry:block' as const, families: SHADCN_BLOCK_FAMILIES },
+  { id: 'charts' as const, url: 'https://ui.shadcn.com/charts' as const, registryUrl: 'https://ui.shadcn.com/r/styles/new-york-v4/registry.json' as const, itemType: 'chart-block' as const, families: SHADCN_CHART_FAMILIES },
+  { id: 'directory' as const, url: 'https://ui.shadcn.com/docs/directory' as const, registryUrl: 'https://ui.shadcn.com/r/registries.json' as const, itemType: 'registry:directory' as const, families: ['@shadcn', '@magicui', '@aceternity', '@originui', '@reui', '@kibo'] as const },
+  { id: 'typeset' as const, url: 'https://ui.shadcn.com/typeset' as const, registryUrl: 'https://ui.shadcn.com/r/index.json' as const, itemType: 'typography' as const, families: SHADCN_TYPESET_TOKENS.variables },
+  { id: 'create' as const, url: 'https://ui.shadcn.com/create' as const, registryUrl: 'https://ui.shadcn.com/init' as const, itemType: 'registry:theme' as const, families: ['vega', 'nova', 'maia', 'lyra', 'mira'] as const },
+] as const
+
+export const shadcnSurfaces = (address?: string) => {
+  const rows = SHADCN_SURFACES.map((surface) => {
+    const rowAddress = uuid(`shadcn-surface\n${surface.id}\n${surface.url}`)
+    const check = seal(rowAddress)
+    return { ...surface, address: rowAddress, sealed: check.valid }
+  })
+  const focus = address && seal(address).valid ? address : rows[0]!.address
+  return {
+    phase: 'shadcn-surfaces' as const,
+    origin: 'https://ui.shadcn.com' as const,
+    count: rows.length,
+    focus,
+    surfaces: rows,
+    blockFamilies: SHADCN_BLOCK_FAMILIES,
+    chartFamilies: SHADCN_CHART_FAMILIES,
+    typeset: SHADCN_TYPESET_TOKENS,
+    mcp: SHADCN_MCP,
+    holds: rows.length === 5 && rows.every((r) => r.sealed),
+    theorem: 'textbook_uuid_is_36' as const,
+  }
 }
 
 /** The registry:ui items of https://ui.shadcn.com/r/index.json, in the order the registry lists them. */

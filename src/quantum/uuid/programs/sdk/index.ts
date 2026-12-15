@@ -17,6 +17,7 @@ import { dsaRound, kemRound } from '../4/3/a/3/9/a/e/6/index.ts'
 import { createOpenapi } from '../0/1/7/0/5/2/4/8/index.ts'
 import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
+import { shadcnSurfaces } from '../shadcn/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
@@ -1148,6 +1149,9 @@ export const sdkFindGlobal = (
     if (view === 'workers-ai') {
       return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
     }
+    if (view === 'shadcn-surfaces') {
+      return shadcnSurfaces(params?.get('address') ?? undefined)
+    }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({
         domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
@@ -1357,6 +1361,9 @@ export const sdkFindGlobal = (
     }
     if (view === 'workers-ai') {
       return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
+    }
+    if (view === 'shadcn-surfaces') {
+      return shadcnSurfaces(params?.get('address') ?? undefined)
     }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({

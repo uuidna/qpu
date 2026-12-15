@@ -31,5 +31,5 @@
  {"run_worker_first": ["/", "/mcp", "/api/*"],
   "directory": "docs/dist",
   "binding": "ASSETS"},
- "ai": {"remote": false, "binding": "AI"},
+ "ai": {"remote": true, "binding": "AI"},
  "$schema": "node_modules/wrangler/config-schema.json"}

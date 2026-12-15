@@ -6,6 +6,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
+import { apisDoors } from '../../../../../../../../apis/index.ts'
 
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'cloudflare:workers' ? { url: 'data:text/javascript,export class DurableObject {}', shortCircuit: true } : next(specifier, context)) })
 const worker = (await import(new URL('./index.ts', import.meta.url).href) as { default: { fetch: (request: Request, env: Record<string, unknown>) => Promise<Response> } }).default
@@ -138,4 +140,17 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
   assert.equal(aiLiveJson.truthBoundary, 'ai-proposal-requires-lean-kernel')
   assert.equal(aiLiveJson.holds, true)
   assert.equal(aiLiveJson.answers?.machine_solvable?.noul, 0.94)
+
+  const surfaces = shadcnSurfaces()
+  assert.equal(surfaces.count, 5)
+  assert.equal(surfaces.holds, true)
+  assert.deepEqual(surfaces.surfaces.map((s) => s.id), ['blocks', 'charts', 'directory', 'typeset', 'create'])
+  const doors = apisDoors('https://qpu.uuidna.com')
+  assert.equal(doors.byProvider.shadcn, 7)
+  assert.equal(doors.total, 37)
+  const surfRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=shadcn-surfaces'), env(page))
+  assert.equal(surfRes.status, 200)
+  const surfJson = await surfRes.json() as { count: number; holds: boolean }
+  assert.equal(surfJson.count, 5)
+  assert.equal(surfJson.holds, true)
 })
