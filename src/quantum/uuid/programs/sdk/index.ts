@@ -1618,6 +1618,7 @@ export const sdkUpdateGlobal = (
 /** Whether a Cloudflare Worker request targets a standard Payload package REST route (collections or globals, excluding /api/mcp). */
 export const isSdkRequest = (request: Request): boolean => {
   const path = new URL(request.url).pathname
+  if (path === '/goal') return request.method === 'GET' || request.method === 'OPTIONS'
   if (!path.startsWith(`${SDK_API_PREFIX}/`)) return false
   if (path === '/api/stripe/catalogue' || path === '/api/stripe/pricing-audit' || path === '/api/stripe/monetisation') {
     return request.method === 'GET' || request.method === 'OPTIONS'
@@ -1650,6 +1651,20 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
+      if (url.pathname === '/goal') {
+        const g = combineGoals({
+          family: url.searchParams.get('family') ?? undefined,
+          origin,
+          page: Number.isFinite(page) && page > 0 ? Math.floor(page) : 1,
+          limit: url.searchParams.get('limit') === null ? undefined : (Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 100),
+          currency: url.searchParams.get('currency') ?? undefined,
+          commercial: url.searchParams.get('commercial') === 'true',
+        })
+        if (url.searchParams.get('format') === 'svg') {
+          return new Response(String(g.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
+        }
+        return jsonResponse(g)
+      }
       if (url.pathname === '/api/stripe/pricing-audit') {
         return jsonResponse(auditSubscriptionPricing())
       }

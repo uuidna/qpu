@@ -649,13 +649,23 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(res.phase, 'combined-goal')
   assert.equal(res.goal.id, 'qpu-combined-goal')
   assert.equal(res.holds, true)
-  assert.equal(res.totalFamilies, 13)
-  assert.ok(res.totalCases >= 1800)
+  assert.equal(res.totalFamilies, 22)
+  assert.ok(res.totalCases >= 2000)
   assert.deepEqual(res.families.map((f) => f.family), [
     'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams', 'payload-docs-leads',
+    'double-torus-cloudflare', 'earth-astronomy-leads', 'qec-shadcn-ui', 'cnsa-global-discovery', 'collection-prose-gate', 'nist-hdymi', 'commerce-policies-issues', 'develop-leads', 'crypto-market-cnsa2',
   ])
   assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
-  assert.equal(res.og.cluster.peers.length, 13)
+  assert.equal(res.og.cluster.peers.length, 22)
+  assert.equal(res.shards.length, 8)
+  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 22)
+  const warmT0 = performance.now()
+  const warmRes = combineGoals({ origin, family: 'a11y', currency: 'USD', commercial: true })
+  const warmElapsed = performance.now() - warmT0
+  assert.equal(warmRes.merkleRoot, res.merkleRoot)
+  assert.equal(warmRes.receipt, res.receipt)
+  assert.equal(warmRes.cases.length, 2)
+  assert.ok(warmElapsed < 25, `warm /goal took ${warmElapsed}ms`)
   assert.deepEqual(checkAccessibility(res.svg), [])
 
   const viaMcp = call('imagine', { catalog: { nist: { goals: true } } }).result?.structuredContent as any
@@ -667,7 +677,18 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(getRes.status, 200)
   const getJson = await getRes.json() as any
   assert.equal(getJson.phase, 'combined-goal')
-  assert.equal(getJson.totalFamilies, 13)
+  assert.equal(getJson.totalFamilies, 22)
+
+  const directGoalRes = await serveSdk(new Request(`${origin}/goal`))
+  assert.equal(directGoalRes.status, 200)
+  const directGoalJson = await directGoalRes.json() as any
+  assert.equal(directGoalJson.phase, 'combined-goal')
+  assert.equal(directGoalJson.totalFamilies, 22)
+  assert.equal(directGoalJson.holds, true)
+  const directGoalSvg = await serveSdk(new Request(`${origin}/goal?format=svg`))
+  assert.equal(directGoalSvg.status, 200)
+  assert.ok((directGoalSvg.headers.get('content-type') ?? '').includes('image/svg+xml'))
+  assert.deepEqual(checkAccessibility(await directGoalSvg.text()), [])
 
   const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=goals&format=svg`))
   assert.equal(svgRes.status, 200)
@@ -801,7 +822,7 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   assert.equal(hooksOnly.filteredTotal, 6)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 13)
+  assert.equal(combined.totalFamilies, 22)
   const agyFam = combined.families.find((f) => f.family === 'antigravity-actions')
   assert.ok(agyFam && agyFam.count === ANTIGRAVITY_ACTIONS.length && agyFam.holds)
 
@@ -919,7 +940,7 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.ok(audit.probes.every((p) => p.passed && !p.vulnerable && p.qubitsUsed === 122 && p.ogImage.includes('view=og&format=svg')))
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 13)
+  assert.equal(combined.totalFamilies, 22)
   const cnsaFam = combined.families.find((f) => f.family === 'cnsa-2-0-audit')
   assert.ok(cnsaFam && cnsaFam.count === 10 && cnsaFam.holds)
 
@@ -1092,7 +1113,7 @@ test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from
   assert.equal(postJson.holds, true)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 13)
+  assert.equal(combined.totalFamilies, 22)
   const fam = combined.families.find((f) => f.family === 'payload-docs-leads')
   assert.ok(fam && fam.count === 190 && fam.holds)
 

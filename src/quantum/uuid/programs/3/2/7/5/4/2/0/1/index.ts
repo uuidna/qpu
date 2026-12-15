@@ -2842,18 +2842,48 @@ const makeGoal = (
   }
 }
 
-/** Find the goal for every case across all families and combine all goals into one Open Graph witness-cluster /goal. */
-export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
-  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
-  const page = posInt(opts.page, 1)
-  const limit = posInt(opts.limit, 100)
-  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
-  const comm = opts.commercial === true
+type CombinedGoalFamily = {
+  family: string
+  count: number
+  passed: number
+  qubitsUsed: number
+  holds: boolean
+  root: string
+  ogImage: string
+}
+
+type CombinedGoalBase = {
+  origin: string
+  familyNames: string[]
+  familyMap: Map<string, CaseGoal[]>
+  families: CombinedGoalFamily[]
+  shards: {
+    shard: string
+    pyramid: 'north' | 'south'
+    octant: string
+    familyCount: number
+    caseCount: number
+    families: string[]
+  }[]
+  allCases: CaseGoal[]
+  totalQubitsUsed: number
+  merkleRoot: string
+  combinedUuid: string
+  og: ReturnType<typeof openGraphMedia>
+  offloadSample: ReturnType<typeof routeTokenExpensive>
+  allFamiliesHold: boolean
+}
+
+const GOAL_BASE_CACHE = new Map<string, CombinedGoalBase>()
+
+const buildCombinedGoalBase = (origin: string): CombinedGoalBase => {
   const clay1000 = catalogClay1000Bit(1, 5)
   const ogProbe = openGraphMedia({ uuid: LICENSE.address, origin })
   const blockHtml = block('verify', { uuid: LICENSE.address }, {}, '', 'verify').html
   const ogA11yMisses = checkAccessibility(ogProbe.svg)
   const blockA11yMisses = checkAccessibility(blockHtml)
+  const shadcnAudit = auditStrictShadcnWidgets()
+  const developPlan = catalogDevelopAllLeads({ origin })
 
   const byFamily: readonly [string, CaseGoal[]][] = [
     ['theorems', THEOREMS.map((t) => makeGoal('theorems', t.key, t.module, t.key, Boolean(t.key && t.module && t.statement), `${SDK_API_PREFIX}/products`, origin))],
@@ -2878,22 +2908,58 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
     ['cnsa-2-0-audit', cnsaVulnerabilityAudit({ origin }).probes.map((p) => makeGoal('cnsa-2-0-audit', p.id, p.standard, p.witness, Boolean(p.passed && !p.vulnerable), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-audit`, origin))],
     ['channel-streams', channelSubscriptions({ origin }).channels.map((c) => makeGoal('channel-streams', c.id, c.kind, 'textbook_raid_bit_zero_verify', Boolean(c.roomValid && c.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=streams`, origin))],
     ['payload-docs-leads', payloadDocsCatalog({ origin }).leads.map((l) => makeGoal('payload-docs-leads', l.id, l.topic, 'textbook_court_audits_repo', Boolean(l.url && l.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=payload-docs`, origin))],
+    ['double-torus-cloudflare', [
+      ...DOUBLE_TORUS_SHARDS.map((s) => makeGoal('double-torus-cloudflare', s.shard, s.octant, s.theorem, Boolean(s.bits === 8 && s.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cloudflare`, origin)),
+      ...CLOUDFLARE_OPTIMISATIONS.map((c) => makeGoal('double-torus-cloudflare', c.id, c.layer, c.theorem, Boolean(c.setting && c.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cloudflare`, origin)),
+    ]],
+    ['earth-astronomy-leads', EARTH_ASTRONOMY_REGISTRIES.map((e) => makeGoal('earth-astronomy-leads', e.id, e.domain, e.theorem, Boolean(e.url && e.lead && e.theorem), `${SDK_API_PREFIX}/globals/catalog?view=earth-astronomy`, origin))],
+    ['qec-shadcn-ui', [
+      ...QEC_SYNDROMES.map((s) => makeGoal('qec-shadcn-ui', `qec-${s.bits}`, s.code, s.theorem, Boolean(s.bits && s.theorem), `${SDK_API_PREFIX}/globals/catalog?view=qec`, origin)),
+      ...Object.keys(shadcnAudit.byWidget).map((w) => makeGoal('qec-shadcn-ui', `widget-${w}`, 'shadcn-strict', 'textbook_ui_deterministic', Boolean(shadcnAudit.strict), `${SDK_API_PREFIX}/globals/catalog?view=widgets`, origin)),
+    ]],
+    ['cnsa-global-discovery', [
+      ...CNSA_GLOBAL_TARGET_REPOS.map((r) => makeGoal('cnsa-global-discovery', r.repo, r.tier, r.theorem, Boolean(r.repo && r.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-discovery&tier=${encodeURIComponent(r.tier)}`, origin)),
+      ...CNSA_DISCOVERY_QUERIES.map((q) => makeGoal('cnsa-global-discovery', q.id, q.kind, q.theorem, Boolean(q.path && q.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-discovery`, origin)),
+    ]],
+    ['collection-prose-gate', Object.keys(COLLECTION_PROSE_VALIDATION_RULES).map((col) => makeGoal('collection-prose-gate', col, 'prose-rule', 'textbook_payload_operations', Boolean(col), `${SDK_API_PREFIX}/globals/catalog?view=prose-gate&collection=${encodeURIComponent(col)}`, origin))],
+    ['nist-hdymi', NIST_HDYMI_STORIES.map((st) => makeGoal('nist-hdymi', st.slug, st.category, st.theorem, Boolean(st.url && st.theorem), `${SDK_API_PREFIX}/globals/catalog?view=nist-hdymi&category=${encodeURIComponent(st.category)}`, origin))],
+    ['commerce-policies-issues', [
+      ...COMMERCE_POLICIES.map((p) => makeGoal('commerce-policies-issues', p.id, p.policy, p.theorem, Boolean(p.control && p.theorem), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&policy=${encodeURIComponent(p.policy)}`, origin)),
+      ...COMMERCE_ISSUES.map((i) => makeGoal('commerce-policies-issues', i.id, i.bureau, i.theorem, Boolean(i.url && i.theorem), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&issue=${encodeURIComponent(i.id)}`, origin)),
+      ...COMMERCE_WORK_PATHWAYS.map((w) => makeGoal('commerce-policies-issues', w.id, w.portal, w.theorem, Boolean(w.portalUrl && w.theorem), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&pathway=${encodeURIComponent(w.id)}`, origin)),
+      ...COMMERCE_REALTIME_FEEDS.map((f) => makeGoal('commerce-policies-issues', f.id, f.kind, 'textbook_physical_evidence', Boolean(f.url), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies`, origin)),
+    ]],
+    ['develop-leads', developPlan.waves.map((w) => makeGoal('develop-leads', w.tool, String(w.leadCount), 'textbook_lead_cells', Boolean(w.tool && w.leadCount > 0), `${SDK_API_PREFIX}/globals/catalog?view=develop-leads&tool=${encodeURIComponent(w.tool)}`, origin))],
+    ['crypto-market-cnsa2', [
+      ...CRYPTO_MARKET_ECDLP_NETWORKS.map((n) => makeGoal('crypto-market-cnsa2', n.symbol, n.repo, n.theorem, Boolean(n.onSpendProbDistributed > n.onSpendProbSingle), `${SDK_API_PREFIX}/globals/catalog?view=crypto-cnsa2&network=${encodeURIComponent(n.id)}`, origin)),
+      ...CRYPTO_PQC_REWARD_TRACKS.map((r) => makeGoal('crypto-market-cnsa2', r.id, r.foundation, r.theorem, Boolean(r.rewardUsd > 0 && r.portalUrl), `${SDK_API_PREFIX}/globals/catalog?view=crypto-cnsa2`, origin)),
+    ]],
   ]
 
+  const familyMap = new Map<string, CaseGoal[]>(byFamily)
   const familyNames = byFamily.map(([name]) => name)
-  const wantedFamily = typeof opts.family === 'string' && opts.family.trim() ? opts.family.trim() : undefined
-  if (wantedFamily && !familyNames.includes(wantedFamily)) throw new Error(`family: ${familyNames.join(', ')}`)
+  const shards = DOUBLE_TORUS_SHARDS.map((s) => ({
+    shard: s.shard,
+    pyramid: s.pyramid,
+    octant: s.octant,
+    familyCount: 0,
+    caseCount: 0,
+    families: [] as string[],
+  }))
 
-  const families = byFamily.map(([family, items]) => {
+  const families: CombinedGoalFamily[] = byFamily.map(([family, items], idx) => {
     const root = merkleTree({ leaves: items.map((c) => c.uuid) }).root
     const passed = items.filter((c) => c.holds).length
     const qubitsUsed = items.length * LEAN_REGISTER
+    const sh = shards[idx % shards.length]!
+    sh.familyCount += 1
+    sh.caseCount += items.length
+    sh.families.push(family)
     return {
       family,
       count: items.length,
       passed,
       qubitsUsed,
-      billing: billQubits(qubitsUsed, cur, comm),
       holds: Boolean(items.length > 0 && passed === items.length),
       root,
       ogImage: openGraphMediaUrl(root, origin),
@@ -2902,44 +2968,85 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 
   const allCases = byFamily.flatMap(([, items]) => items)
   const totalQubitsUsed = allCases.length * LEAN_REGISTER
-  const billing = billQubits(totalQubitsUsed, cur, comm)
-  const scoped = wantedFamily ? allCases.filter((c) => c.family === wantedFamily) : allCases
   const merkleRoot = merkleTree({ leaves: families.map((f) => f.root) }).root
   const combinedUuid = uuid(canonicalText({ phase: 'combined-goal', merkleRoot, families: families.length, totalCases: allCases.length }))
   const og = openGraphMedia({ uuid: combinedUuid, peers: families.map((f) => f.root), origin, title: 'qpu-combined-goal' })
-  const holds = Boolean(families.length > 0 && families.every((f) => f.holds) && og.holds && billing.holds)
+  const offloadSample = routeTokenExpensive({ task: 'bulk-synthesis', estimatedTokens: 4096, origin })
+  const allFamiliesHold = Boolean(families.length > 0 && families.every((f) => f.holds) && og.holds && shards.every((s) => s.familyCount > 0))
+
+  return {
+    origin,
+    familyNames,
+    familyMap,
+    families,
+    shards,
+    allCases,
+    totalQubitsUsed,
+    merkleRoot,
+    combinedUuid,
+    og,
+    offloadSample,
+    allFamiliesHold,
+  }
+}
+
+/** Find the goal for every case across all 22 families and combine all goals into one memoized Open Graph witness-cluster /goal. */
+export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const page = posInt(opts.page, 1)
+  const limit = posInt(opts.limit, 100)
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+
+  let cached = GOAL_BASE_CACHE.get(origin)
+  if (!cached) {
+    cached = buildCombinedGoalBase(origin)
+    GOAL_BASE_CACHE.set(origin, cached)
+  }
+
+  const wantedFamily = typeof opts.family === 'string' && opts.family.trim() ? opts.family.trim() : undefined
+  if (wantedFamily && !cached.familyMap.has(wantedFamily)) throw new Error(`family: ${cached.familyNames.join(', ')}`)
+
+  const scoped = wantedFamily ? cached.familyMap.get(wantedFamily)! : cached.allCases
+  const billing = billQubits(cached.totalQubitsUsed, cur, comm)
+  const families = cached.families.map((f) => ({
+    ...f,
+    billing: billQubits(f.qubitsUsed, cur, comm),
+  }))
+  const holds = Boolean(cached.allFamiliesHold && billing.holds)
 
   return {
     phase: 'combined-goal' as const,
     goal: {
       id: 'qpu-combined-goal' as const,
-      uuid: combinedUuid,
-      merkleRoot,
-      ogImage: og.url,
-      qubitsUsed: totalQubitsUsed,
+      uuid: cached.combinedUuid,
+      merkleRoot: cached.merkleRoot,
+      ogImage: cached.og.url,
+      qubitsUsed: cached.totalQubitsUsed,
       holds,
     },
     familyFilter: wantedFamily ?? null,
-    totalCases: allCases.length,
+    totalCases: cached.allCases.length,
     totalFamilies: families.length,
-    qubitsUsed: totalQubitsUsed,
+    qubitsUsed: cached.totalQubitsUsed,
     billing,
     families,
+    shards: cached.shards,
     page,
     limit,
     totalPages: Math.max(1, Math.ceil(scoped.length / limit)),
     cases: scoped.slice((page - 1) * limit, page * limit),
-    og: { url: og.url, openGraph: og.openGraph, cluster: og.cluster },
+    og: { url: cached.og.url, openGraph: cached.og.openGraph, cluster: cached.og.cluster },
     offload: {
       policy: 'external-free-ai-first' as const,
       threshold: 512 as const,
       paidTokens: 0 as const,
       services: FREE_AI_SERVICES,
-      sample: routeTokenExpensive({ task: 'bulk-synthesis', estimatedTokens: 4096, origin }),
+      sample: cached.offloadSample,
     },
-    svg: og.svg,
-    merkleRoot,
-    receipt: combinedUuid,
+    svg: cached.og.svg,
+    merkleRoot: cached.merkleRoot,
+    receipt: cached.combinedUuid,
     holds,
     theorems: ['Nist.global_cyber_frameworks_count', 'textbook_cuboctahedron_faces', 'textbook_scan_stream', 'textbook_ui_deterministic'] as const,
   }
