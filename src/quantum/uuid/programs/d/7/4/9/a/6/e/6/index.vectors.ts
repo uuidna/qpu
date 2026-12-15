@@ -13,11 +13,12 @@ import type { AcvpPort, PinPort } from '../../../../../../../../9/e/8/6/7/0/6/8/
 import { HASH_PIN_PORTS, HASH_PORTS } from '../../../../../../../../9/e/8/6/7/0/6/8/index.vectors.ts'
 import { CRYPTO_PIN_PORTS, CRYPTO_PORTS } from '../../../../../../../../4/3/a/3/9/a/e/6/index.vectors.ts'
 import { LMS_PORTS } from '../../../../../../../../f/d/5/7/1/c/e/1/index.vectors.ts'
+import { PHYSICS_PIN_PORTS } from '../../../../../../../../e/e/9/3/3/7/a/c/index.vectors.ts'
 
 /** Every ACVP product's modes, by algorithm and mode as the files name them. */
 export const PORTS: Readonly<Record<string, AcvpPort>> = { ...CRYPTO_PORTS, ...HASH_PORTS, ...LMS_PORTS }
 /** Every pinned file that is not ACVP, a product of its own, by its name in acvp.json. */
-export const PIN_PORTS: Readonly<Record<string, PinPort>> = { ...CRYPTO_PIN_PORTS, ...HASH_PIN_PORTS }
+export const PIN_PORTS: Readonly<Record<string, PinPort>> = { ...CRYPTO_PIN_PORTS, ...HASH_PIN_PORTS, ...PHYSICS_PIN_PORTS }
 
 type Files = Parameters<typeof catalogVectors>[0]
 type Variant = ReturnType<typeof catalogVectors>['variants'][number]
@@ -28,8 +29,14 @@ export const pinnedOnline = async (wanted: (id: string) => boolean = () => true)
   await import('./index.ts')
   const attest = (args: Record<string, unknown>) => { const r = call('attest', args); if (r.error) throw new Error(r.error.message); return r.result!.structuredContent as any }
   const plan = attest({ op: 'vectors' }) as { requests: { id: string; url: string }[] }, fetched = new Map<string, Buffer>()
-  for (const r of plan.requests.filter((r) => wanted(r.id))) fetched.set(r.id, Buffer.from(await (await fetch(r.url)).arrayBuffer()))
-  const admitted = attest({ op: 'vectors', answers: [...fetched].map(([id, bytes]) => ({ id, base64: bytes.toString('base64') })) })
+  // what each origin asserts about its file, read from the response that carried it and handed to the door beside the bytes
+  const heard = new Map<string, { etag?: string; lastModified?: string }>()
+  for (const r of plan.requests.filter((r) => wanted(r.id))) {
+    const res = await fetch(r.url)
+    fetched.set(r.id, Buffer.from(await res.arrayBuffer()))
+    heard.set(r.id, { etag: res.headers.get('etag') ?? undefined, lastModified: res.headers.get('last-modified') ?? undefined })
+  }
+  const admitted = attest({ op: 'vectors', answers: [...fetched].map(([id, bytes]) => ({ id, base64: bytes.toString('base64'), ...heard.get(id) })) })
   assert.deepEqual([admitted.holds, admitted.unpinned, admitted.checked.filter((c: { holds: boolean }) => !c.holds), fetched.size > 0], [true, [], [], true])
   return fetched
 }

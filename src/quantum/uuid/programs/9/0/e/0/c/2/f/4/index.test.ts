@@ -203,7 +203,7 @@ test('a drift wave runs in every Clay family and names the next family', () => {
   const lean = readFileSync('lean/Qpu/General/Program.lean', 'utf8')
   const root = readFileSync('lean/Qpu.lean', 'utf8')
   assert.match(root, /import Qpu\.General\.Program/)
-  for (const name of clay?.theorems ?? []) assert.match(lean, new RegExp(`theorem ${name}`))
+  for (const name of clay?.theorems ?? []) assert.ok(lean.includes(`theorem ${name}`), name)
   assert.match(lean, /def schema : List Nat := \[0, 1, 1, 1, 1, 0, 2, 2, 3, 1\]/)
   assert.match(lean, /rotN 1 schema = \[1, 1, 1, 1, 0, 2, 2, 3, 1, 0\]/)
   assert.match(lean, /familyNext 18 = 65535/)

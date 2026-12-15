@@ -8,7 +8,9 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { NEXT_STEPS, planMachine, recordMachine } from './index.ts'
 
 const DIR = '.github/workflows'
+const ACTIONS_DIR = '.github/actions'
 const workflows = Object.fromEntries(readdirSync(DIR).filter((f) => f.endsWith('.yml')).map((f) => [f, readFileSync(`${DIR}/${f}`, 'utf8')]))
+const actions = Object.fromEntries(readdirSync(ACTIONS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => [`actions/${d.name}/action.yml`, readFileSync(`${ACTIONS_DIR}/${d.name}/action.yml`, 'utf8')]))
 const nameOf = (text: string) => /^name:\s*(\S+)/m.exec(text)?.[1] ?? ''
 /** The events a workflow starts on: the keys under its top-level on:. */
 const triggers = (text: string) => { const block = /^on:\n((?: {2}[^\n]*\n)+)/m.exec(text)?.[1] ?? ''; return [...block.matchAll(/^ {2}([a-z_]+):/gm)].map((m) => m[1]!) }
@@ -21,13 +23,13 @@ const waitedOn = (/workflows:\s*\[([^\]]+)\]/.exec(land)?.[1] ?? '').split(',').
 test('every workflow has one name, and every action it uses is pinned to a commit', () => {
   const names = Object.values(workflows).map(nameOf)
   assert.equal(new Set(names).size, names.length)
-  for (const [file, text] of Object.entries(workflows)) for (const m of text.matchAll(/uses:\s*([^\s#]+)/g)) if (!m[1]!.startsWith('./')) assert.match(m[1]!, /@[0-9a-f]{40}$/, `${file}: ${m[1]}`)
+  for (const [file, text] of Object.entries({ ...workflows, ...actions })) for (const m of text.matchAll(/uses:\s*([^\s#]+)/g)) if (!m[1]!.startsWith('./')) assert.match(m[1]!, /@[0-9a-f]{40}$/, `${file}: ${m[1]}`)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: no workflow runs a download unchecked, and elan is one release whose SHA-256 is checked before it runs. */
 test('no workflow runs a download unchecked, and elan is one release whose SHA-256 is checked before it runs', () => {
   // a download piped into a shell runs whatever the address holds on the day of the run
-  for (const [file, text] of Object.entries(workflows)) assert.doesNotMatch(text, /\b(?:curl|wget)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/, file)
+  for (const [file, text] of Object.entries({ ...workflows, ...actions })) assert.doesNotMatch(text, /\b(?:curl|wget)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/, file)
   const action = readFileSync('.github/actions/elan/action.yml', 'utf8')
   assert.doesNotMatch(action, /\b(?:curl|wget)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/)
   // one release by its tag, never a branch or the latest one
@@ -38,10 +40,11 @@ test('no workflow runs a download unchecked, and elan is one release whose SHA-2
   assert.match(action, /ELAN_SHA256: [0-9a-f]{64}\n/)
   const checked = action.indexOf('sha256sum --check'), unpacked = action.indexOf('tar -x'), ran = action.indexOf('./elan-init ')
   assert.ok(checked > 0 && checked < unpacked && unpacked < ran, `checked ${checked}, unpacked ${unpacked}, ran ${ran}`)
-  // every workflow that keeps elan's toolchains installs elan through that one action
-  const withLean = Object.entries(workflows).filter(([, text]) => text.includes('.elan/toolchains')).map(([file]) => file)
+  // every workflow or composite action that keeps elan's toolchains installs elan through that one action
+  const all = { ...workflows, ...actions }
+  const withLean = Object.entries(all).filter(([, text]) => text.includes('.elan/toolchains')).map(([file]) => file)
   assert.ok(withLean.length > 0)
-  assert.deepEqual(withLean.filter((file) => !workflows[file]!.includes('uses: ./.github/actions/elan\n')), [])
+  assert.deepEqual(withLean.filter((file) => !all[file]!.includes('uses: ./.github/actions/elan\n')), [])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the prose gate reads the scripts and the documents beside the programs, and every finding that stands is named on a list that only shrinks. */
@@ -135,10 +138,11 @@ test('every step a mode skips is run by a pipeline, so a run that skips it leave
   assert.deepEqual(coveredBy(NEXT_STEPS.find((s) => s.name === 'metrics')!, { 'x.yml': 'run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --fast' }), [])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last. */
-test('a merge of the base into a branch resolves a hunk both sides changed to the branch, and names the base last', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge of the base into a branch resolves no hunk to either side by itself, and names the base last. */
+test('a merge of the base into a branch resolves no hunk to either side by itself, and names the base last', () => {
   const p = planMachine({ action: 'merge', branch: 'FETCH_HEAD' }, () => ({ allowed: true, says: '', violated: [], unknown: [] }))
-  assert.deepEqual(p.allowed && p.command.args.slice(-3), ['-X', 'ours', 'FETCH_HEAD'])
+  // a conflicted generated file is the runner's to take from the base (uuidna/qpu#254), and a hand-written one the author's: -X ours would keep the branch's copy of both
+  assert.deepEqual(p.allowed && [p.command.args.at(-1), p.command.args.includes('-X')], ['FETCH_HEAD', false])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a run's record names what it was given on its input by digest, so two runs that differ only in their input are two records, and a run given nothing keeps the record it had. */

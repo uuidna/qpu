@@ -1,5 +1,6 @@
 import Qpu.General.Mint
 import Qpu.General.Lattice
+import Qpu.Physics.PhysicalConstant
 
 /-! # Qpu.Physics.EnergyGap
 Many-body physics gap scaling for quantum simulation, exact Nat on the doubling mint: the energy gap at level k
@@ -10,8 +11,8 @@ The level gap is `levelGap`; `gap` is the BCS gap of a critical temperature, wit
 digits), the transmon temperature and cooling, which Qpu.Sigma and the Josephson junction read. -/
 
 
-def planck : Nat := 662607015
-def boltzmann : Nat := 1380649
+def planck : Nat := PhysicalConstant.planck_constant
+def boltzmann : Nat := PhysicalConstant.boltzmann_constant
 def transmon : Nat := 5
 def photon : Nat := planck * transmon
 /-- `a * b` computes the product of `a` and `b`.
@@ -21,12 +22,12 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `*` in identifiers is `mul`.-/
 def thermal (millikelvin : Nat) : Nat := boltzmann * millikelvin * 10
-theorem temperature : photon / thermal 10 = 23 ∧ photon / thermal 100 = 2 ∧ photon / thermal 4000 = 0 ∧ 4000 / 100 = 40 ∧ 100 / 10 = 10 ∧ 10 < 35 := ⟨rfl, rfl, rfl, rfl, rfl, Nat.le_of_ble_eq_true rfl⟩
+theorem temperature : photon / thermal 10 = 23 ∧ photon / thermal 100 = 2 ∧ photon / thermal 4000 = 0 ∧ 4000 / 100 = 40 ∧ 100 / 10 = 10 ∧ 10 < 35 := by decide +kernel
 def bcs : Nat := 352
 def aluminium : Nat := 1200
 def niobium : Nat := 9260
 def gap (tc : Nat) : Nat := bcs * boltzmann * tc / planck / 10
-theorem superconductivity : aluminium > 10 ∧ niobium > aluminium ∧ bcs / 100 = 3 ∧ gap aluminium = 88 ∧ gap aluminium > transmon ∧ gap niobium = 679 := ⟨Nat.le_of_ble_eq_true rfl, Nat.le_of_ble_eq_true rfl, rfl, rfl, Nat.le_of_ble_eq_true rfl, rfl⟩
+theorem superconductivity : aluminium > 10 ∧ niobium > aluminium ∧ bcs / 100 = 3 ∧ gap aluminium = 88 ∧ gap aluminium > transmon ∧ gap niobium = 679 := by decide +kernel
 /-- COOLING: for every t, a, n with 0 < t and 0 < a, 0 < t * a ^ n; with a < b as well, t * a ^ n * a < t * a ^ n * b. -/
 theorem cooling_stays_positive (t a n : Nat) (ht : 0 < t) (ha : 0 < a) : 0 < t * a ^ n :=
   Nat.mul_pos ht (Nat.pow_pos ha)
