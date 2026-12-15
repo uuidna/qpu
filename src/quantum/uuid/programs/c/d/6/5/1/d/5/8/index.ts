@@ -16,43 +16,48 @@ export const ui = (tool: string, key: number = KEY): { uri: string; name: string
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>qpu · ${tool}</title>
 <style>
-:root { color-scheme: light dark; --a432-key: ${key}; --a432-accent: ${accent}; --qpu-coin: ${accent}; --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%); --chart-1: ${accent}; --chart-2: hsl(${(hue(key) + 72) % 360} 62% 46%); --chart-3: hsl(${(hue(key) + 144) % 360} 58% 44%); --chart-4: hsl(${(hue(key) + 216) % 360} 60% 48%); --chart-5: hsl(${(hue(key) + 288) % 360} 60% 46%); --background: var(--color-background-primary, var(--surface-2)); --foreground: var(--color-text-primary, var(--text-primary)); --card: var(--color-background-secondary, var(--surface-1)); --card-foreground: var(--color-text-primary, var(--text-primary)); --muted: var(--color-background-tertiary, var(--surface-1)); --muted-foreground: var(--color-text-tertiary, var(--text-muted)); --primary: var(--a432-accent); --primary-foreground: var(--color-background-primary, var(--surface-2)); --secondary: var(--color-background-secondary, var(--surface-1)); --secondary-foreground: var(--color-text-primary, var(--text-primary)); --accent: var(--a432-accent); --border: var(--color-border-primary, var(--border)); --input: var(--color-border-primary, var(--border)); --ring: var(--a432-accent); ${UI_TOKENS.map(([t, h, d]) => `${t}: var(${h}, ${d});`).join(' ')} }
+:root { color-scheme: light dark; --a432-key: ${key}; --a432-accent: ${accent}; --qpu-coin: ${accent}; --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%); --chart-1: hsl(12 76% 61%); --chart-2: hsl(173 58% 39%); --chart-3: hsl(197 37% 24%); --chart-4: hsl(43 74% 66%); --chart-5: hsl(27 87% 67%); ${UI_TOKENS.map(([t, h, d]) => `${t}: var(${h}, ${d});`).join(' ')} --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; --background: var(--color-background-primary); --foreground: var(--color-text-primary); --card: #ffffff; --card-foreground: #09090b; --popover: #ffffff; --popover-foreground: #09090b; --primary: #18181b; --primary-foreground: #fafafa; --secondary: #f4f4f5; --secondary-foreground: #18181b; --muted: #f4f4f5; --muted-foreground: #71717a; --accent: #f4f4f5; --accent-foreground: #18181b; --destructive: #ef4444; --destructive-foreground: #fafafa; --border: #e4e4e7; --input: #e4e4e7; --ring: #18181b; --radius: 0.5rem; --surface-1: #f4f4f5; --surface-2: #ffffff; --text-primary: #09090b; --text-secondary: #52525b; --text-muted: #71717a; --fill-accent: #18181b; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --color-background-primary: #18181b; --color-background-secondary: #27272a; --color-background-tertiary: #1f1f23; --color-border-primary: #3f3f46; --color-text-primary: #f4f4f5; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; }
+  :root:not([data-theme="light"]) { --color-background-primary: #09090b; --color-background-secondary: #27272a; --color-background-tertiary: #18181b; --color-border-primary: #27272a; --color-text-primary: #fafafa; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; --card: #09090b; --card-foreground: #fafafa; --popover: #09090b; --popover-foreground: #fafafa; --primary: #fafafa; --primary-foreground: #18181b; --secondary: #27272a; --secondary-foreground: #fafafa; --muted: #27272a; --muted-foreground: #a1a1aa; --accent: #27272a; --accent-foreground: #fafafa; --destructive: #7f1d1d; --destructive-foreground: #fafafa; --border: #27272a; --input: #27272a; --ring: #d4d4d8; --chart-1: hsl(220 70% 50%); --chart-2: hsl(160 60% 45%); --chart-3: hsl(30 80% 55%); --chart-4: hsl(280 65% 60%); --chart-5: hsl(340 75% 55%); --surface-1: #18181b; --surface-2: #09090b; --text-primary: #fafafa; --text-secondary: #d4d4d8; --text-muted: #a1a1aa; --fill-accent: #fafafa; }
 }
-:root[data-theme="dark"] { --color-background-primary: #18181b; --color-background-secondary: #27272a; --color-background-tertiary: #1f1f23; --color-border-primary: #3f3f46; --color-text-primary: #f4f4f5; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; }
-:root[data-theme="light"] { --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #fafafa; --color-border-primary: #e4e4e7; --color-text-primary: #18181b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; }
-html, body { margin: 0; padding: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); background: var(--background); }
-body { padding: 6px; box-sizing: border-box; }
-.qpu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-sm); margin-bottom: var(--gap-sm); font-size: var(--font-size-footnote); color: var(--color-text-secondary, var(--text-secondary)); }
-.qpu-title { display: inline-flex; align-items: center; gap: var(--gap-xs); font-weight: 600; color: var(--foreground); }
-.qpu-pill { padding: 1px 6px; border-radius: 999px; border: thin solid var(--border); background: var(--card); color: var(--color-text-secondary, var(--text-secondary)); font-size: 11px; }
-.qpu-pill[data-state="ok"] { border-color: var(--qpu-accent, var(--accent)); color: var(--foreground); }
-.qpu-pill[data-state="error"] { border-color: #ef4444; color: #ef4444; }
-details.qpu-auth, details.qpu-raw { font-size: var(--font-size-footnote); color: var(--color-text-secondary, var(--text-secondary)); }
-details.qpu-auth > summary, details.qpu-raw > summary { cursor: pointer; user-select: none; list-style: none; padding: 2px 6px; border-radius: var(--radius); border: thin solid var(--border); display: inline-block; }
-details.qpu-auth[open] { width: 100%; margin-top: var(--gap-xs); }
-.qpu-block { border-left: 3px solid var(--qpu-accent, var(--accent)); padding-left: var(--pad-sm); }
+:root[data-theme="dark"] { --color-background-primary: #09090b; --color-background-secondary: #27272a; --color-background-tertiary: #18181b; --color-border-primary: #27272a; --color-text-primary: #fafafa; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; --card: #09090b; --card-foreground: #fafafa; --popover: #09090b; --popover-foreground: #fafafa; --primary: #fafafa; --primary-foreground: #18181b; --secondary: #27272a; --secondary-foreground: #fafafa; --muted: #27272a; --muted-foreground: #a1a1aa; --accent: #27272a; --accent-foreground: #fafafa; --destructive: #7f1d1d; --destructive-foreground: #fafafa; --border: #27272a; --input: #27272a; --ring: #d4d4d8; --chart-1: hsl(220 70% 50%); --chart-2: hsl(160 60% 45%); --chart-3: hsl(30 80% 55%); --chart-4: hsl(280 65% 60%); --chart-5: hsl(340 75% 55%); --surface-1: #18181b; --surface-2: #09090b; --text-primary: #fafafa; --text-secondary: #d4d4d8; --text-muted: #a1a1aa; --fill-accent: #fafafa; }
+:root[data-theme="light"] { --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; }
+body { padding: 8px; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.qpu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 12px; color: var(--muted-foreground); }
+.qpu-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--foreground); }
+.qpu-pill { padding: 1px 8px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 11px; font-weight: 500; }
+.qpu-pill[data-state="ok"] { border-color: var(--border); color: var(--foreground); }
+.qpu-pill[data-state="error"] { border-color: var(--destructive); color: var(--destructive-foreground); background: var(--destructive); }
+details.qpu-auth, details.qpu-raw { font-size: 12px; color: var(--muted-foreground); }
+details.qpu-auth > summary, details.qpu-raw > summary { cursor: pointer; user-select: none; list-style: none; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); display: inline-flex; align-items: center; font-weight: 500; }
+details.qpu-auth[open] { width: 100%; margin-top: 6px; }
+.qpu-view { min-width: 0; }
 [data-shadcn] { box-sizing: border-box; }
-.qpu-args { color: var(--muted-foreground); font-size: var(--font-size-footnote); margin-bottom: var(--gap-xs); white-space: pre-wrap; word-break: break-word; }
-.qpu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 4px; margin-bottom: 6px; }
-.qpu-kv { padding: 4px 8px; border-radius: var(--radius); border: thin solid var(--border); background: var(--card); font-size: var(--font-size-footnote); overflow: hidden; }
+[data-slot="table-row"]:hover { background: var(--muted); }
+.qpu-args { color: var(--muted-foreground); font-size: 12px; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
+.qpu-args:empty { display: none; }
+.qpu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.qpu-kv { padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); font-size: 12px; min-width: 0; overflow: hidden; }
 .qpu-kv b { display: block; font-size: 11px; color: var(--muted-foreground); font-weight: 500; }
-.qpu-kv span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.qpu-verify { display: flex; flex-direction: column; gap: var(--pad-sm); margin-top: var(--pad-sm); }
-.qpu-verify div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-sm); }
-.qpu-ask, #view label { display: flex; gap: var(--pad-sm); align-items: center; margin-top: var(--gap-xs); }
-.qpu-ask input { flex: 1; min-width: 0; font: inherit; padding: 3px 8px; border: thin solid var(--input); border-radius: var(--radius); background: var(--card); color: var(--foreground); }
-.qpu-verify button, .qpu-ask button { font: inherit; font-size: var(--font-size-footnote); padding: 3px var(--pad-sm); border-radius: var(--radius); border: thin solid var(--qpu-accent, currentColor); background: transparent; color: var(--foreground); cursor: pointer; }
-.qpu-verify button:first-child { background: var(--qpu-accent, currentColor); color: var(--primary-foreground); }
-.qpu-verify span { font-size: var(--font-size-footnote); }
-pre { background: var(--card); color: var(--foreground); border: thin solid var(--border); border-radius: var(--radius); padding: var(--pad-sm); overflow: auto; max-height: 280px; margin: var(--gap-xs) 0 0; font-size: var(--font-size-footnote); white-space: pre-wrap; word-break: break-word; }
+.qpu-kv span { display: block; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.qpu-verify { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.qpu-verify div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qpu-ask, #view label { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.qpu-ask input { flex: 1; min-width: 0; font: inherit; padding: 4px 8px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); }
+.qpu-verify button, .qpu-ask button { font: inherit; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); cursor: pointer; }
+.qpu-verify button:first-child, .qpu-ask button { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.qpu-verify span { font-size: 12px; color: var(--muted-foreground); }
+pre { background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; overflow: auto; max-height: 280px; margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 </style></head>
 <body>
 <div data-slot="menubar" data-shadcn="menubar" class="qpu-bar"><span class="qpu-title"><span>qpu · ${tool}</span><span id="status" data-slot="badge" data-shadcn="badge" data-variant="secondary" class="qpu-pill" data-state="init">init</span></span><details class="qpu-auth" data-slot="collapsible" data-shadcn="collapsible"><summary data-slot="collapsible-trigger">Auth</summary><div data-slot="field" data-shadcn="field" class="qpu-ask"><span data-slot="input-group" data-shadcn="input-group"><input data-slot="input" data-shadcn="input" id="k" type="password" autocomplete="off" spellcheck="false" aria-label="token"></span><button data-slot="button" data-shadcn="button" id="ok" type="button">Accept</button><span id="tok"></span></div></details></div>
 ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask"><input data-slot="input" data-shadcn="input" id="s" aria-label="problem"><button data-slot="button" data-shadcn="button" id="go" type="button">Ask</button></div>' : ''}
 <div id="args" data-slot="sonner" data-shadcn="sonner" class="qpu-args" role="status" aria-live="polite"></div>
-<div id="view" data-slot="${tool === 'chat' ? 'message-scroller' : 'card'}" data-shadcn="${tool === 'chat' ? 'message-scroller' : 'card'}" class="qpu-block" data-tool="${tool}">${tool === 'chat' ? '<div data-slot="message" data-shadcn="message"><div data-slot="bubble" data-shadcn="bubble"></div></div>' : `<span data-slot="spinner" data-shadcn="spinner"></span> ${PROSE.quantumProcessingMcpApps_s1}<div data-slot="skeleton" data-shadcn="skeleton"></div>`}</div>
+<div id="view" data-slot="${tool === 'chat' ? 'message-scroller' : 'card-group'}" data-shadcn="${tool === 'chat' ? 'message-scroller' : 'card'}" class="qpu-view" data-tool="${tool}">${tool === 'chat' ? '<div data-slot="message" data-shadcn="message"><div data-slot="bubble" data-shadcn="bubble"></div></div>' : `<span data-slot="spinner" data-shadcn="spinner"></span> ${PROSE.quantumProcessingMcpApps_s1}<div data-slot="skeleton" data-shadcn="skeleton"></div>`}</div>
 <script>
 (function () {
   var seq = 0, view = document.getElementById('view'), args = document.getElementById('args'), statusEl = document.getElementById('status'), pending = {}

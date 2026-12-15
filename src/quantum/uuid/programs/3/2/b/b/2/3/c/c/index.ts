@@ -50,16 +50,16 @@ const el = (
     : `<${tag}${attrStr(merged)}>${body}</${tag}>`
 }
 
-const CARD_STYLE = 'background: var(--card, var(--surface-1)); color: var(--card-foreground, var(--text-primary)); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad-sm); display: flex; flex-direction: column; gap: var(--gap-xs);'
-const MUTED_STYLE = 'background: var(--muted, var(--surface-1)); color: var(--muted-foreground, var(--text-muted)); border-radius: var(--radius);'
-const PANEL_STYLE = 'background: var(--card, var(--surface-2)); color: var(--card-foreground, var(--text-primary)); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap-xs) var(--pad-sm);'
-const CTRL_STYLE = 'display: inline-flex; align-items: center; gap: var(--gap-xs); border: 1px solid var(--input, var(--border)); border-radius: var(--radius); background: var(--secondary, var(--surface-1)); color: var(--secondary-foreground, var(--text-primary)); padding: 2px 8px; font-size: var(--font-size-footnote);'
-const BTN_STYLE = 'cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius); background: var(--primary, var(--surface-1)); color: var(--primary-foreground, var(--text-primary)); padding: var(--gap-xs) var(--gap-sm); font: inherit;'
+const CARD_STYLE = 'background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow: hidden;'
+const MUTED_STYLE = 'background: var(--muted); color: var(--muted-foreground); border-radius: var(--radius);'
+const PANEL_STYLE = 'background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; min-width: 0;'
+const CTRL_STYLE = 'display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--secondary); color: var(--secondary-foreground); padding: 2px 8px; font-size: 12px;'
+const BTN_STYLE = 'cursor: pointer; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 500;'
 
 /** All 65 shadcn/ui registry primitives strictly typed and rendered with CSS design tokens: zero unused primitives. */
 export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
-  accordion: el('section', 'accordion', 'display: grid; gap: var(--gap-xs); border-top: 1px solid var(--border); padding-top: var(--gap-xs);'),
-  alert: el('div', 'alert', `${PANEL_STYLE} border-left: 3px solid var(--primary, var(--fill-accent));`, { role: 'status' }),
+  accordion: el('section', 'accordion', 'display: grid; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; min-width: 0;'),
+  alert: el('div', 'alert', `${CARD_STYLE} flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px;`, { role: 'status' }),
   'alert-dialog': el('div', 'alert-dialog', `${PANEL_STYLE} font-size: var(--font-size-footnote);`, { role: 'region', 'aria-label': 'Verification summary' }),
   'aspect-ratio': el('div', 'aspect-ratio', 'position: relative; width: 100%; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border);'),
   attachment: el('span', 'attachment', CTRL_STYLE),
@@ -105,7 +105,7 @@ export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
   questionnaire: el('div', 'questionnaire', `${PANEL_STYLE} display: grid; gap: var(--gap-xs); font-size: var(--font-size-footnote);`),
   'radio-group': el('div', 'radio-group', 'display: inline-flex; flex-wrap: wrap; gap: var(--gap-xs); font-size: var(--font-size-footnote);', { role: 'radiogroup', 'aria-label': 'Parity channel' }),
   resizable: el('div', 'resizable', 'display: grid; gap: var(--gap-sm);'),
-  'scroll-area': el('div', 'scroll-area', `${PANEL_STYLE} overflow-x: auto;`),
+  'scroll-area': el('div', 'scroll-area', 'overflow-x: auto; width: 100%; min-width: 0;'),
   select: el('div', 'select', CTRL_STYLE),
   separator: el('hr', 'separator', 'border: 0; border-top: 1px solid var(--border); margin: 0;', { 'data-orientation': 'horizontal', role: 'none' }),
   sheet: el('aside', 'sheet', `${PANEL_STYLE} font-size: var(--font-size-footnote);`),
@@ -127,30 +127,35 @@ export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
 
 const s = SHADCN_PRIMITIVES
 
-const VAL_STYLE = 'font-size: var(--font-size-body, 14px); font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--card-foreground, var(--text-primary));'
+const KPI_VAL_STYLE = 'font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--card-foreground);'
+const WIDE_VAL_STYLE = 'font-size: 12px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; color: var(--card-foreground);'
 
 const cards = (items: [label: string, value: string][]): string =>
   items.length === 0
     ? s.empty('0 items')
-    : `<div data-slot="card-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: var(--gap-xs);">${items
-        .map(([label, value]) => s.card(`<div data-slot="card-header" style="display: grid; gap: 2px;"><div data-slot="card-title">${s.label(escape(label))}</div></div><div data-slot="card-content" style="${VAL_STYLE}">${escape(value)}</div>`))
+    : `<div data-slot="card-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; min-width: 0;">${items
+        .map(([label, value]) => {
+          const wide = value.length > 22
+          const valStyle = wide ? WIDE_VAL_STYLE : KPI_VAL_STYLE
+          return s.card(`<div data-slot="card-header" style="display: grid; gap: 2px; min-width: 0;"><div data-slot="card-description" style="font-size: 11px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, wide ? { style: 'grid-column: 1 / -1;' } : {})
+        })
         .join('')}</div>`
 
 const bar = (percent: number): string =>
-  s.progress(`<div data-slot="progress-indicator" style="width: ${Math.min(100, Math.max(0, percent)).toFixed(2)}%; height: 100%; background: var(--primary, var(--fill-accent));"></div>`)
+  s.progress(`<div data-slot="progress-indicator" style="width: ${Math.min(100, Math.max(0, percent)).toFixed(2)}%; height: 100%; background: var(--primary);"></div>`)
 
-const CELL = 'padding: var(--gap-xs) var(--gap-sm); border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums;'
+const CELL = 'padding: 6px 10px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;'
 // status cells, coloured and moved by the stylesheet
 const STATUS: Record<string, string> = { '✓': 'pass', '✗': 'fail', 'not decided': 'pending', served: 'pass', partial: 'pending', open: 'pending', blocked: 'fail', out_of_scope: 'fail' }
 const mark = (passed: boolean | null): string => (passed === null ? 'not decided' : passed ? '✓' : '✗')
 const renderTable = (head: string[], rows: string[][], raw = false): string => {
-  const thead = `<thead data-slot="table-header" style="position: sticky; top: 0; background: var(--card, var(--surface-1)); z-index: 1;"><tr data-slot="table-row">${head.map((h) => `<th data-slot="table-head" style="text-align: left; color: var(--muted-foreground, var(--text-secondary)); font-weight: 500; ${CELL}">${escape(h)}</th>`).join('')}</tr></thead>`
+  const thead = `<thead data-slot="table-header" style="position: sticky; top: 0; background: var(--muted); z-index: 1;"><tr data-slot="table-row">${head.map((h) => `<th data-slot="table-head" style="text-align: left; color: var(--muted-foreground); font-size: 11px; font-weight: 500; ${CELL}">${escape(h)}</th>`).join('')}</tr></thead>`
   const tbody = rows.length === 0
     ? '<tbody data-slot="table-body"></tbody>'
     : `<tbody data-slot="table-body">${rows
-        .map((r) => `<tr data-slot="table-row">${r.map((cellVal) => `<td data-slot="table-cell"${!raw && STATUS[cellVal] ? ` data-status="${STATUS[cellVal]}"` : ''} style="color: var(--foreground, var(--text-primary)); ${CELL}">${raw ? cellVal : escape(cellVal)}</td>`).join('')}</tr>`)
+        .map((r) => `<tr data-slot="table-row">${r.map((cellVal) => `<td data-slot="table-cell"${!raw && STATUS[cellVal] ? ` data-status="${STATUS[cellVal]}"` : ''} style="color: var(--foreground); font-size: 12px; ${CELL}">${raw ? cellVal : escape(cellVal)}</td>`).join('')}</tr>`)
         .join('')}</tbody>`
-  const inner = `<div data-slot="table-container" style="max-height: 320px; overflow: auto; width: 100%;">${s.table(`${thead}${tbody}`)}${rows.length === 0 ? s.empty('0 rows') : ''}</div>`
+  const inner = `<div data-slot="table-container" style="max-height: 320px; overflow: auto; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);">${s.table(`${thead}${tbody}`)}${rows.length === 0 ? s.empty('0 rows') : ''}</div>`
   return s['scroll-area'](inner)
 }
 const table = (head: string[], rows: string[][]): string => renderTable(head, rows)
@@ -533,7 +538,7 @@ export const flowWidget = (d: Record<string, unknown>): string => {
   const servers = d.phase === 'servers' && Array.isArray(d.serverList) ? (d.serverList as { name: string; description: string; version: string | null; remotes: { url: string }[]; packages: { identifier: string }[]; install: { arguments: { install: { name: string; url: string } } } | null }[]) : null
   const installs = servers ? [tableRaw(['Server', 'Description', 'Remote', 'Install'], servers.map((srv) => [escape(srv.name), escape(srv.description), escape(srv.remotes[0]?.url ?? srv.packages.map((p) => p.identifier).join(', ')), srv.install ? form('/api/qpu/mcp/install', [['name', srv.install.arguments.install.name], ['url', srv.install.arguments.install.url]], 'install') : 'a package: needs a runtime']))] : []
   return stack([
-    s.command(`${s.combobox(escape(String(d.phase ?? 'flow')))}${s.pagination(`${scalars.length} scalars`)}`),
+    s.command(`${s.combobox(escape(String(d.phase ?? 'flow')))}${s.pagination(`${scalars.length} scalars`)}`, { style: 'justify-content: space-between;' }),
     cards(scalars),
     ...search,
     ...installs,
@@ -621,12 +626,13 @@ export const auditStrictShadcnWidgets = () => {
   const htmlList = Object.values(samples)
   const trailingSep = `${s.separator('')}</div>`
   const trailingHr = htmlList.some((html) => html.endsWith(trailingSep))
+  const hasOverrides = htmlList.some((html) => /border-left:\s*3px/.test(html))
   const docsConformant = Boolean(
-    htmlList.every((html) => (!html.includes('data-slot="card"') || (html.includes('data-slot="card-header"') && html.includes('data-slot="card-title"') && html.includes('data-slot="card-content"')))
+    htmlList.every((html) => (!html.includes('data-slot="card"') || (html.includes('data-slot="card-header"') && html.includes('data-slot="card-description"') && html.includes('data-slot="card-title"') && html.includes('data-slot="card-content"')))
       && (!html.includes('data-slot="table"') || (html.includes('data-slot="table-container"') && html.includes('data-slot="table-header"') && html.includes('data-slot="table-body"')))),
-  ) && !trailingHr
+  ) && !trailingHr && !hasOverrides
   const spaceOptimal = Boolean(
-    htmlList.some((html) => html.includes('minmax(112px, 1fr)') && html.includes('max-height: 320px') && html.includes('position: sticky') && html.includes('tabular-nums')),
+    htmlList.some((html) => html.includes('minmax(128px, 1fr)') && html.includes('max-height: 320px') && html.includes('position: sticky') && html.includes('overflow-wrap: anywhere') && html.includes('tabular-nums')),
   )
   const digest = Object.keys(samples).sort().map((k) => `${k}\n${samples[k]}`).join('\n')
   const address = uuid(digest)

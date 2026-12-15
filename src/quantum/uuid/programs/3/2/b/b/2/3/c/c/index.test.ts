@@ -57,7 +57,11 @@ test('Strict shadcn primitives cover all 65 registry components across all widge
   assert.equal(audit.qubits.teleport, 1)
   for (const [name, html] of Object.entries(audit.samples)) {
     assert.equal(/style="[^"]*#[0-9a-f]{3,6}\b/i.test(html), false, `${name} raw hex in style`)
+    assert.equal(/border-left:\s*3px/.test(html), false, `${name} custom left border override`)
     const misses = checkAccessibility(`<div role="heading" aria-level="2">${name}</div>${html}`)
     assert.deepEqual(misses, [], `${name} a11y`)
   }
+  const repCall = flowWidget({ phase: 'flow', workflows: 12, rules: 33, theorem: 'textbook_hook_workflows', says: 'long value that must span full width cleanly' })
+  assert.ok(repCall.includes('grid-column: 1 / -1;'), 'long card spans full grid width without truncation')
+  assert.ok(repCall.includes('data-slot="card-description"') && repCall.includes('data-slot="card-content"'), 'strict shadcn Card slots')
 })
