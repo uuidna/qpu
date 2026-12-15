@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildGitHubRestRequest, catalogCnsaGhNode, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -2154,4 +2154,68 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   const imagineGrants = call('imagine', { catalog: { nist: { grants: true } } }).result?.structuredContent as any
   assert.equal(imagineGrants.phase, 'institutional-grants')
   assert.equal(imagineGrants.holds, true)
+
+  assert.equal(CNSA_TARGET_TIERS.length, 5)
+  assert.equal(CNSA_GLOBAL_TARGET_REPOS.length, 52)
+  assert.equal(new Set(CNSA_GLOBAL_TARGET_REPOS.map((r) => r.repo.toLowerCase())).size, 52)
+  assert.deepEqual(
+    CNSA_TARGET_TIERS.slice(0, 4).map((tier) => CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier === tier).length),
+    [16, 16, 10, 10],
+  )
+  assert.equal(CNSA_DISCOVERY_QUERIES.length, 8)
+
+  const extracted = extractGitHubReposFromText([
+    'https://github.com/openssl/openssl.git',
+    'git+https://github.com/rustls/rustls.git#main',
+    'github:panva/jose',
+    'https://github.com/settings/tokens',
+    'https://github.com/topics/pqc',
+    'https://github.com/OPENSSL/openssl',
+  ].join('\n'))
+  assert.deepEqual(extracted, ['openssl/openssl', 'panva/jose', 'rustls/rustls'])
+  const t0 = performance.now()
+  const hostile = extractGitHubReposFromText('github.com/'.repeat(10_000) + 'https://github.com/cloudflare/circl')
+  assert.ok(performance.now() - t0 < 200)
+  assert.deepEqual(hostile, ['cloudflare/circl'])
+
+  const etagPlan = planCnsaDiscoveryRequests({ etags: { 'gh-search-pqc': '"etag-1"' } })
+  assert.equal(etagPlan.apiVersion, '2022-11-28')
+  assert.equal(etagPlan.followStrategy, 'etag-ledger-zero-inbox-flood')
+  const pqcFeed = etagPlan.queryRequests.find((q) => q.id === 'gh-search-pqc')!
+  assert.equal(pqcFeed.request.headers['If-None-Match'], '"etag-1"')
+  assert.equal(etagPlan.watchMutations.length, 0)
+  const watchPlan = planCnsaDiscoveryRequests({ includeWatchMutations: true })
+  assert.equal(watchPlan.watchMutations.length, 52)
+  assert.equal(watchPlan.watchMutations[0].request.method, 'PUT')
+  assert.equal(watchPlan.watchMutations[0].request.minDelayMs, 1000)
+
+  const globalDisc = catalogCnsaGlobalDiscovery({
+    discoveredRepos: ['example-org/pqc-demo', 'openssl/openssl', 'https://github.com/sigstore/rekor.git'],
+    origin,
+  })
+  assert.equal(globalDisc.holds, true)
+  assert.equal(globalDisc.products.length, 3)
+  assert.deepEqual(
+    globalDisc.products.map((p) => p.data.slug),
+    ['qpu-cnsa2-global-targets', 'qpu-cnsa2-discovery-feeds', 'qpu-cnsa2-contribution-waves'],
+  )
+  assert.equal(globalDisc.counts.totalUniqueRepos, 66)
+  assert.equal(globalDisc.counts.dynamicDiscovered, 2)
+  const tier5Only = catalogCnsaGlobalDiscovery({
+    tier: 'tier5-dynamic-long-tail',
+    discoveredRepos: ['example-org/pqc-demo', 'openssl/openssl'],
+    origin,
+  })
+  assert.equal(tier5Only.holds, true)
+  assert.deepEqual(tier5Only.targets.map((t) => t.repo), ['example-org/pqc-demo'])
+
+  const discRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa-discovery`))
+  assert.equal(discRes.status, 200)
+  assert.equal((await discRes.json() as any).holds, true)
+
+  const imagineDisc = call('imagine', { catalog: { nist: { cnsaDiscovery: true } } }).result?.structuredContent as any
+  assert.equal(imagineDisc.phase, 'cnsa-global-discovery')
+  assert.equal(imagineDisc.holds, true)
+
+  assert.ok(contributeWf.includes('catalogCnsaGlobalDiscovery') && contributeWf.includes('extractGitHubReposFromText'))
 })

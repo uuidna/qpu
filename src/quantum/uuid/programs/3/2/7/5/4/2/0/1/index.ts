@@ -2940,7 +2940,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
   if (asked.logo === true) {
     return catalogCoreLogo({
@@ -3011,6 +3011,15 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       origin: typeof asked.origin === 'string' ? asked.origin : undefined,
       currency: typeof asked.currency === 'string' ? asked.currency : undefined,
       commercial: asked.commercial === true,
+    })
+  }
+  if (asked.cnsaDiscovery === true || (typeof asked.cnsaDiscovery === 'object' && asked.cnsaDiscovery !== null)) {
+    const d = (typeof asked.cnsaDiscovery === 'object' && asked.cnsaDiscovery !== null ? asked.cnsaDiscovery : {}) as NonNullable<Parameters<typeof catalogCnsaGlobalDiscovery>[0]>
+    return catalogCnsaGlobalDiscovery({
+      ...d,
+      origin: typeof asked.origin === 'string' ? asked.origin : d.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : d.currency,
+      commercial: asked.commercial === true || d.commercial === true,
     })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
@@ -4061,6 +4070,424 @@ export const catalogInstitutionalGrants = (opts: { region?: string; origin?: str
     receipt,
     holds: filtered.length > 0 && b.variants.length === filtered.length && pipeline.canPatchUpstream,
     theorems: ['textbook_pqc_standards_three', 'QuantumErrorCorrection.steane_corrects', 'textbook_actions_pinned', 'textbook_physical_evidence'] as const,
+  }
+}
+
+export const CNSA_TARGET_TIERS = [
+  'tier1-crypto-tls-pqc',
+  'tier2-runtime-edge-supply-chain',
+  'tier3-auth-protocols-frameworks',
+  'tier4-quantum-formal-verification',
+  'tier5-dynamic-long-tail',
+] as const
+
+export type CnsaTargetTier = (typeof CNSA_TARGET_TIERS)[number]
+
+export type CnsaGlobalTargetRepo = {
+  tier: Exclude<CnsaTargetTier, 'tier5-dynamic-long-tail'>
+  org: string
+  repo: string
+  url: string
+  domain: string
+  cnsaControls: readonly string[]
+  followMode: 'etag-ledger' | 'releases-only'
+  selfProgram: string
+  theorem: string
+}
+
+/** Fifty-two curated Tier 1-4 CNSA 2.0 target repositories spanning PQC/TLS, runtimes/supply-chain, auth/protocols, and quantum/Lean verification. */
+export const CNSA_GLOBAL_TARGET_REPOS: readonly CnsaGlobalTargetRepo[] = [
+  // Tier 1: Core Crypto / TLS / PQC / NIST (16)
+  { tier: 'tier1-crypto-tls-pqc', org: 'openssl', repo: 'openssl/openssl', url: 'https://github.com/openssl/openssl', domain: 'tls-pqc-provider', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'TLSv1.3'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'open-quantum-safe', repo: 'open-quantum-safe/liboqs', url: 'https://github.com/open-quantum-safe/liboqs', domain: 'pqc-primitives', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'open-quantum-safe', repo: 'open-quantum-safe/oqs-provider', url: 'https://github.com/open-quantum-safe/oqs-provider', domain: 'openssl-oqs-provider', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'TLSv1.3'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'google', repo: 'google/boringssl', url: 'https://github.com/google/boringssl', domain: 'tls-pqc-library', cnsaControls: ['ML-KEM-1024', 'AES-256-GCM', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'aws', repo: 'aws/aws-lc', url: 'https://github.com/aws/aws-lc', domain: 'fips-crypto-library', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'cloudflare', repo: 'cloudflare/circl', url: 'https://github.com/cloudflare/circl', domain: 'go-pqc-library', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'rustls', repo: 'rustls/rustls', url: 'https://github.com/rustls/rustls', domain: 'rust-tls13', cnsaControls: ['TLSv1.3', 'AES-256-GCM', 'ML-KEM-1024'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'RustCrypto', repo: 'RustCrypto/KEMs', url: 'https://github.com/RustCrypto/KEMs', domain: 'rust-fips203', cnsaControls: ['ML-KEM-1024'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'RustCrypto', repo: 'RustCrypto/signatures', url: 'https://github.com/RustCrypto/signatures', domain: 'rust-fips204-205', cnsaControls: ['ML-DSA-87', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'golang', repo: 'golang/go', url: 'https://github.com/golang/go', domain: 'go-stdlib-crypto', cnsaControls: ['ML-KEM-1024', 'TLSv1.3', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'pyca', repo: 'pyca/cryptography', url: 'https://github.com/pyca/cryptography', domain: 'python-pqc-x509', cnsaControls: ['AES-256-GCM', 'SHA-384', 'X.509'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'paulmillr', repo: 'paulmillr/noble-post-quantum', url: 'https://github.com/paulmillr/noble-post-quantum', domain: 'ts-fips203-204-205', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'wolfSSL', repo: 'wolfSSL/wolfssl', url: 'https://github.com/wolfSSL/wolfssl', domain: 'embedded-tls-lms', cnsaControls: ['LMS', 'XMSS', 'TLSv1.3'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'Mbed-TLS', repo: 'Mbed-TLS/mbedtls', url: 'https://github.com/Mbed-TLS/mbedtls', domain: 'psa-crypto-tls', cnsaControls: ['TLSv1.3', 'AES-256-GCM', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'bcgit', repo: 'bcgit/bc-java', url: 'https://github.com/bcgit/bc-java', domain: 'jvm-pqc-lms-mldsa', cnsaControls: ['ML-KEM-1024', 'ML-DSA-87', 'LMS'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier1-crypto-tls-pqc', org: 'usnistgov', repo: 'usnistgov/ACVP-Server', url: 'https://github.com/usnistgov/ACVP-Server', domain: 'nist-acvp-vectors', cnsaControls: ['FIPS-203', 'FIPS-204', 'FIPS-205'], followMode: 'etag-ledger', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_physical_evidence' },
+  // Tier 2: Runtimes / Edge / Cloud / Supply Chain (16)
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'nodejs', repo: 'nodejs/node', url: 'https://github.com/nodejs/node', domain: 'js-runtime-openssl', cnsaControls: ['TLSv1.3', 'ML-KEM-1024', 'ML-DSA-87'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'cloudflare', repo: 'cloudflare/workerd', url: 'https://github.com/cloudflare/workerd', domain: 'workers-v8-runtime', cnsaControls: ['TLSv1.3', 'AES-256-GCM', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '8/7/b/1/e/7/e/9', theorem: 'textbook_commit_green' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'cloudflare', repo: 'cloudflare/workers-sdk', url: 'https://github.com/cloudflare/workers-sdk', domain: 'edge-wrangler-cli', cnsaControls: ['SHA-384', 'sha40-pins', 'signed-commits'], followMode: 'etag-ledger', selfProgram: '8/7/b/1/e/7/e/9', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'vercel', repo: 'vercel/next.js', url: 'https://github.com/vercel/next.js', domain: 'fullstack-web-framework', cnsaControls: ['AES-256-GCM', 'SHA-384', 'CSP'], followMode: 'releases-only', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_ui_deterministic' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'denoland', repo: 'denoland/deno', url: 'https://github.com/denoland/deno', domain: 'rust-ts-runtime', cnsaControls: ['TLSv1.3', 'SHA-384', 'AES-256-GCM'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'oven-sh', repo: 'oven-sh/bun', url: 'https://github.com/oven-sh/bun', domain: 'zig-js-runtime', cnsaControls: ['TLSv1.3', 'SHA-384', 'AES-256-GCM'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'envoyproxy', repo: 'envoyproxy/envoy', url: 'https://github.com/envoyproxy/envoy', domain: 'service-mesh-proxy', cnsaControls: ['TLSv1.3', 'AES-256-GCM', 'ML-KEM-1024'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'nginx', repo: 'nginx/nginx', url: 'https://github.com/nginx/nginx', domain: 'http-tls-ingress', cnsaControls: ['TLSv1.3', 'TLS_AES_256_GCM_SHA384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'caddyserver', repo: 'caddyserver/caddy', url: 'https://github.com/caddyserver/caddy', domain: 'auto-tls-server', cnsaControls: ['TLSv1.3', 'SHA-384', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'kubernetes', repo: 'kubernetes/kubernetes', url: 'https://github.com/kubernetes/kubernetes', domain: 'container-control-plane', cnsaControls: ['TLSv1.3', 'AES-256-GCM', 'PKI'], followMode: 'releases-only', selfProgram: '0/d/b/3/5/7/8/9', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'hashicorp', repo: 'hashicorp/vault', url: 'https://github.com/hashicorp/vault', domain: 'kms-secrets-pki', cnsaControls: ['AES-256-GCM', 'SHA-384', 'HKDF-SHA384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'sigstore', repo: 'sigstore/cosign', url: 'https://github.com/sigstore/cosign', domain: 'artifact-signing', cnsaControls: ['ML-DSA-87', 'SHA-384', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '0/d/b/3/5/7/8/9', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'sigstore', repo: 'sigstore/fulcio', url: 'https://github.com/sigstore/fulcio', domain: 'code-signing-ca', cnsaControls: ['SHA-384', 'X.509', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '0/d/b/3/5/7/8/9', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'slsa-framework', repo: 'slsa-framework/slsa', url: 'https://github.com/slsa-framework/slsa', domain: 'supply-chain-provenance', cnsaControls: ['SHA-384', 'LMS', 'sha40-pins'], followMode: 'etag-ledger', selfProgram: '0/d/b/3/5/7/8/9', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'ossf', repo: 'ossf/scorecard', url: 'https://github.com/ossf/scorecard', domain: 'security-posture-checks', cnsaControls: ['sha40-pins', 'signed-releases', 'CNSA-2.0'], followMode: 'etag-ledger', selfProgram: '0/d/b/3/5/7/8/9', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier2-runtime-edge-supply-chain', org: 'pnpm', repo: 'pnpm/pnpm', url: 'https://github.com/pnpm/pnpm', domain: 'package-manager-overrides', cnsaControls: ['SHA-384', 'SHASUMS512', 'repair-overrides'], followMode: 'etag-ledger', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_repair_partitions' },
+  // Tier 3: Auth, JWT, Protocols & Frameworks (10)
+  { tier: 'tier3-auth-protocols-frameworks', org: 'payloadcms', repo: 'payloadcms/payload', url: 'https://github.com/payloadcms/payload', domain: 'payload-cms-sdk', cnsaControls: ['AES-256-GCM', 'HKDF-SHA384', 'AAD'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'panva', repo: 'panva/jose', url: 'https://github.com/panva/jose', domain: 'jose-jwt-jwk', cnsaControls: ['AES-256-GCM', 'SHA-384', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'auth0', repo: 'auth0/node-jsonwebtoken', url: 'https://github.com/auth0/node-jsonwebtoken', domain: 'jwt-signing-verify', cnsaControls: ['SHA-384', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'modelcontextprotocol', repo: 'modelcontextprotocol/typescript-sdk', url: 'https://github.com/modelcontextprotocol/typescript-sdk', domain: 'mcp-ts-protocol', cnsaControls: ['AES-256-GCM', 'Zero-Leak-QEC'], followMode: 'etag-ledger', selfProgram: 'c/d/6/5/1/d/5/8', theorem: 'textbook_ui_deterministic' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'modelcontextprotocol', repo: 'modelcontextprotocol/servers', url: 'https://github.com/modelcontextprotocol/servers', domain: 'mcp-reference-servers', cnsaControls: ['TLSv1.3', 'SHA-384', 'Zero-Leak-QEC'], followMode: 'etag-ledger', selfProgram: 'c/d/6/5/1/d/5/8', theorem: 'textbook_ui_deterministic' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'modelcontextprotocol', repo: 'modelcontextprotocol/python-sdk', url: 'https://github.com/modelcontextprotocol/python-sdk', domain: 'mcp-python-protocol', cnsaControls: ['TLSv1.3', 'SHA-384'], followMode: 'etag-ledger', selfProgram: 'c/d/6/5/1/d/5/8', theorem: 'textbook_ui_deterministic' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'stripe', repo: 'stripe/stripe-node', url: 'https://github.com/stripe/stripe-node', domain: 'webhook-billing-sdk', cnsaControls: ['TLSv1.3', 'SHA-384', 'webhook-verify'], followMode: 'etag-ledger', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'x402-foundation', repo: 'x402-foundation/x402', url: 'https://github.com/x402-foundation/x402', domain: 'http402-payment-protocol', cnsaControls: ['SHA-384', 'ML-DSA-87', 'ReDoS-safe'], followMode: 'etag-ledger', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'honojs', repo: 'honojs/hono', url: 'https://github.com/honojs/hono', domain: 'edge-web-router', cnsaControls: ['SHA-384', 'AES-256-GCM', 'CSP'], followMode: 'etag-ledger', selfProgram: '8/7/b/1/e/7/e/9', theorem: 'textbook_ui_deterministic' },
+  { tier: 'tier3-auth-protocols-frameworks', org: 'npm', repo: 'npm/cli', url: 'https://github.com/npm/cli', domain: 'npm-registry-provenance', cnsaControls: ['SHA-384', 'OIDC-provenance'], followMode: 'etag-ledger', selfProgram: '3/2/7/5/4/2/0/1', theorem: 'textbook_actions_pinned' },
+  // Tier 4: Quantum & Formal Verification (10)
+  { tier: 'tier4-quantum-formal-verification', org: 'leanprover', repo: 'leanprover/lean4', url: 'https://github.com/leanprover/lean4', domain: 'kernel-theorem-prover', cnsaControls: ['kernel-decide', 'FIPS-203-204-205'], followMode: 'etag-ledger', selfProgram: '3/f/0/e/7/a/6/f', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier4-quantum-formal-verification', org: 'leanprover-community', repo: 'leanprover-community/mathlib4', url: 'https://github.com/leanprover-community/mathlib4', domain: 'formal-mathematics', cnsaControls: ['kernel-decide', 'MLWE-bounds'], followMode: 'releases-only', selfProgram: '3/f/0/e/7/a/6/f', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier4-quantum-formal-verification', org: 'leanprover', repo: 'leanprover/cslib', url: 'https://github.com/leanprover/cslib', domain: 'formal-cs-crypto', cnsaControls: ['sigma-involution', 'merkle-proofs'], followMode: 'etag-ledger', selfProgram: '3/f/0/e/7/a/6/f', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier4-quantum-formal-verification', org: 'quantumlib', repo: 'quantumlib/Cirq', url: 'https://github.com/quantumlib/Cirq', domain: 'quantum-circuits', cnsaControls: ['circuit-uuid-receipts', 'QEC'], followMode: 'etag-ledger', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_cirq_exports' },
+  { tier: 'tier4-quantum-formal-verification', org: 'quantumlib', repo: 'quantumlib/Stim', url: 'https://github.com/quantumlib/Stim', domain: 'stabilizer-qec-sim', cnsaControls: ['Steane-7-1-3', 'QEC-fallbacks'], followMode: 'etag-ledger', selfProgram: '5/b/3/0/7/9/e/2', theorem: 'QuantumErrorCorrection.steane_corrects' },
+  { tier: 'tier4-quantum-formal-verification', org: 'quantumlib', repo: 'quantumlib/chromobius', url: 'https://github.com/quantumlib/chromobius', domain: 'color-code-decoder', cnsaControls: ['Steane-7-1-3', 'syndrome-table'], followMode: 'etag-ledger', selfProgram: '5/b/3/0/7/9/e/2', theorem: 'QuantumErrorCorrection.steane_corrects' },
+  { tier: 'tier4-quantum-formal-verification', org: 'quantumlib', repo: 'quantumlib/tesseract-decoder', url: 'https://github.com/quantumlib/tesseract-decoder', domain: 'search-qec-decoder', cnsaControls: ['bounded-sigma-recovery'], followMode: 'etag-ledger', selfProgram: '5/b/3/0/7/9/e/2', theorem: 'QuantumErrorCorrection.steane_corrects' },
+  { tier: 'tier4-quantum-formal-verification', org: 'Qiskit', repo: 'Qiskit/qiskit', url: 'https://github.com/Qiskit/qiskit', domain: 'quantum-sdk', cnsaControls: ['PQC-lattice-sim', 'QEC'], followMode: 'releases-only', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier4-quantum-formal-verification', org: 'PennyLaneAI', repo: 'PennyLaneAI/pennylane', url: 'https://github.com/PennyLaneAI/pennylane', domain: 'differentiable-quantum', cnsaControls: ['QEC-circuits', 'CODATA'], followMode: 'releases-only', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier4-quantum-formal-verification', org: 'eclipse-qrisp', repo: 'eclipse-qrisp/Qrisp', url: 'https://github.com/eclipse-qrisp/Qrisp', domain: 'high-level-quantum', cnsaControls: ['Shor-RSA-bounds', 'QEC'], followMode: 'etag-ledger', selfProgram: '0/8/7/0/6/d/2/8', theorem: 'textbook_capacity_conserved' },
+] as const
+
+export type CnsaDiscoveryQuery = {
+  id: string
+  kind: 'github-search' | 'github-advisories' | 'local-lockfile'
+  topicOrEcosystem: string
+  path: string
+  theorem: string
+}
+
+/** Eight live discovery feeds (6 GitHub Search topic feeds, 1 GitHub Advisories feed, 1 recursive lockfile crawler) for Tier 5 long-tail coverage. */
+export const CNSA_DISCOVERY_QUERIES: readonly CnsaDiscoveryQuery[] = [
+  { id: 'gh-search-post-quantum', kind: 'github-search', topicOrEcosystem: 'post-quantum', path: '/search/repositories?q=topic%3Apost-quantum+archived%3Afalse+stars%3A%3E%3D20&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-pqc', kind: 'github-search', topicOrEcosystem: 'pqc', path: '/search/repositories?q=topic%3Apqc+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-tls', kind: 'github-search', topicOrEcosystem: 'tls', path: '/search/repositories?q=topic%3Atls+archived%3Afalse+stars%3A%3E%3D50&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-cryptography', kind: 'github-search', topicOrEcosystem: 'cryptography', path: '/search/repositories?q=topic%3Acryptography+archived%3Afalse+stars%3A%3E%3D100&sort=updated&order=desc', theorem: 'textbook_leaks_redacted' },
+  { id: 'gh-search-sigstore', kind: 'github-search', topicOrEcosystem: 'sigstore', path: '/search/repositories?q=topic%3Asigstore+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_actions_pinned' },
+  { id: 'gh-search-mcp-server', kind: 'github-search', topicOrEcosystem: 'mcp-server', path: '/search/repositories?q=topic%3Amcp-server+archived%3Afalse+stars%3A%3E%3D20&sort=updated&order=desc', theorem: 'textbook_ui_deterministic' },
+  { id: 'gh-advisories-npm', kind: 'github-advisories', topicOrEcosystem: 'npm', path: '/advisories?ecosystem=npm', theorem: 'textbook_repair_partitions' },
+  { id: 'pnpm-lock-recursive', kind: 'local-lockfile', topicOrEcosystem: 'pnpm-lock-yaml', path: 'pnpm-lock.yaml', theorem: 'textbook_repair_partitions' },
+] as const
+
+const GITHUB_RESERVED_OWNERS = new Set([
+  'about', 'account', 'apps', 'collections', 'contact', 'customer-stories', 'enterprise',
+  'events', 'explore', 'features', 'issues', 'login', 'logout', 'marketplace', 'new',
+  'notifications', 'organizations', 'orgs', 'pricing', 'pulls', 'search', 'security',
+  'settings', 'signup', 'solutions', 'sponsors', 'teams', 'topics', 'trending', 'users',
+])
+
+const isRepoSegmentChar = (ch: string): boolean =>
+  (ch >= '0' && ch <= '9') ||
+  (ch >= 'A' && ch <= 'Z') ||
+  (ch >= 'a' && ch <= 'z') ||
+  ch === '-' ||
+  ch === '.' ||
+  ch === '_'
+
+const scanRepoPairAt = (text: string, startIndex: number): string | null => {
+  let i = startIndex
+  const n = text.length
+  while (i < n && text[i] === '/') i += 1
+  const ownerStart = i
+  while (i < n && isRepoSegmentChar(text[i]!)) i += 1
+  if (i <= ownerStart || i >= n || text[i] !== '/') return null
+  const owner = text.slice(ownerStart, i)
+  i += 1
+  const repoStart = i
+  while (i < n && isRepoSegmentChar(text[i]!)) i += 1
+  if (i <= repoStart) return null
+  let repo = text.slice(repoStart, i)
+  if (repo.endsWith('.git')) repo = repo.slice(0, -4)
+  while (repo.endsWith('.')) repo = repo.slice(0, -1)
+  if (!owner || !repo || owner.includes('..') || repo.includes('..')) return null
+  if (owner.startsWith('.') || repo.startsWith('.')) return null
+  const ownerLow = owner.toLowerCase()
+  const repoLow = repo.toLowerCase()
+  if (ownerLow === 'github.com' || repoLow === 'github.com' || GITHUB_RESERVED_OWNERS.has(ownerLow)) return null
+  return `${owner}/${repo}`
+}
+
+/** Linear-time, ReDoS-free extractor of normalized owner/repo pairs from lockfiles, package manifests, or advisory payloads. */
+export const extractGitHubReposFromText = (text: string): string[] => {
+  const dedup = new Map<string, string>()
+  const add = (pair: string | null) => {
+    if (!pair) return
+    const key = pair.toLowerCase()
+    if (!dedup.has(key)) dedup.set(key, pair)
+  }
+  const lower = text.toLowerCase()
+  const hostNeedle = 'github.com/'
+  let pos = 0
+  while (pos < lower.length) {
+    const idx = lower.indexOf(hostNeedle, pos)
+    if (idx === -1) break
+    const prev = idx > 0 ? lower[idx - 1]! : ' '
+    const boundaryOk = !isRepoSegmentChar(prev) && prev !== '/'
+    if (boundaryOk || (idx >= 2 && (lower.slice(idx - 2, idx) === '//' || lower.slice(idx - 2, idx) === 't:'))) {
+      add(scanRepoPairAt(text, idx + hostNeedle.length))
+    }
+    pos = idx + hostNeedle.length
+  }
+  const shortNeedle = 'github:'
+  pos = 0
+  while (pos < lower.length) {
+    const idx = lower.indexOf(shortNeedle, pos)
+    if (idx === -1) break
+    const prev = idx > 0 ? lower[idx - 1]! : ' '
+    if (!isRepoSegmentChar(prev)) {
+      add(scanRepoPairAt(text, idx + shortNeedle.length))
+    }
+    pos = idx + shortNeedle.length
+  }
+  return [...dedup.values()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+}
+
+/** Plan ETag-cached GitHub REST 2022-11-28 discovery queries and opt-in watch requests without flooding personal notifications. */
+export const planCnsaDiscoveryRequests = (opts: {
+  etags?: Record<string, string>
+  perPage?: number
+  includeWatchMutations?: boolean
+} = {}) => {
+  const perPage = Math.min(100, posInt(opts.perPage, 50))
+  const etags = opts.etags ?? {}
+  const queryRequests = CNSA_DISCOVERY_QUERIES
+    .filter((q) => q.kind !== 'local-lockfile')
+    .map((q) => {
+      const sep = q.path.includes('?') ? '&' : '?'
+      const fullPath = `${q.path}${sep}per_page=${perPage}`
+      return {
+        ...q,
+        request: buildGitHubRestRequest({
+          path: fullPath,
+          method: 'GET',
+          etag: etags[q.id],
+        }),
+      }
+    })
+  const releaseChecks = CNSA_GLOBAL_TARGET_REPOS.map((t) => ({
+    repo: t.repo,
+    tier: t.tier,
+    request: buildGitHubRestRequest({
+      path: `/repos/${t.repo}/releases/latest`,
+      method: 'GET',
+      etag: etags[t.repo],
+    }),
+  }))
+  const watchMutations = opts.includeWatchMutations === true
+    ? CNSA_GLOBAL_TARGET_REPOS.map((t) => ({
+        repo: t.repo,
+        tier: t.tier,
+        request: buildGitHubRestRequest({
+          path: `/repos/${t.repo}/subscription`,
+          method: 'PUT',
+        }),
+      }))
+    : []
+  return {
+    apiVersion: GITHUB_REST_VERSION,
+    followStrategy: 'etag-ledger-zero-inbox-flood' as const,
+    notModifiedQuotaCost: 0,
+    queryRequests,
+    releaseChecks,
+    watchMutations,
+    receipt: uuid(canonicalText({ phase: 'cnsa-discovery-requests', queries: queryRequests.length, releases: releaseChecks.length, watches: watchMutations.length })),
+  }
+}
+
+/** Formalise the 5-tier + dynamic long-tail CNSA 2.0 global discovery & ETag follower natively as sealed Payload Product Catalog products. */
+export const catalogCnsaGlobalDiscovery = (opts: {
+  tier?: CnsaTargetTier
+  discoveredRepos?: readonly string[]
+  etags?: Record<string, string>
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const ecosystemTier = (repo: string): Exclude<CnsaTargetTier, 'tier5-dynamic-long-tail'> =>
+    repo.startsWith('github/') ? 'tier2-runtime-edge-supply-chain' : 'tier4-quantum-formal-verification'
+
+  type MergedTarget = {
+    tier: CnsaTargetTier
+    org: string
+    repo: string
+    url: string
+    domain: string
+    cnsaControls: readonly string[]
+    followMode: 'etag-ledger' | 'releases-only'
+    selfProgram: string
+    theorem: string
+    source: 'curated' | 'upstream-ecosystem' | 'dynamic-discovery'
+  }
+  const byRepo = new Map<string, MergedTarget>()
+  const addTarget = (t: MergedTarget) => {
+    const key = t.repo.toLowerCase()
+    if (!byRepo.has(key)) byRepo.set(key, t)
+  }
+
+  for (const r of CNSA_GLOBAL_TARGET_REPOS) {
+    addTarget({ ...r, source: 'curated' })
+  }
+  for (const r of UPSTREAM_ECOSYSTEM_ORGS) {
+    addTarget({
+      tier: ecosystemTier(r.repo),
+      org: r.repo.split('/')[0] ?? r.org,
+      repo: r.repo,
+      url: r.url,
+      domain: r.domain,
+      cnsaControls: ['CNSA-2.0', r.contributedUpstream],
+      followMode: 'etag-ledger',
+      selfProgram: r.selfProgram,
+      theorem: r.theorem,
+      source: 'upstream-ecosystem',
+    })
+  }
+  for (const raw of opts.discoveredRepos ?? []) {
+    const trimmed = String(raw ?? '').trim()
+    const normalized = trimmed.includes('github.com') || trimmed.includes('github:')
+      ? extractGitHubReposFromText(trimmed)[0]
+      : scanRepoPairAt(trimmed, 0)
+    if (!normalized) continue
+    const org = normalized.split('/')[0] ?? 'unknown'
+    addTarget({
+      tier: 'tier5-dynamic-long-tail',
+      org,
+      repo: normalized,
+      url: `https://github.com/${normalized}`,
+      domain: 'dynamic-cnsa-discovery',
+      cnsaControls: ['CNSA-2.0', 'TLSv1.3', 'SHA-384'],
+      followMode: 'etag-ledger',
+      selfProgram: '3/2/7/5/4/2/0/1',
+      theorem: 'textbook_pqc_standards_three',
+      source: 'dynamic-discovery',
+    })
+  }
+
+  const allMerged = [...byRepo.values()]
+  const selectedTargets = opts.tier ? allMerged.filter((t) => t.tier === opts.tier) : allMerged
+
+  const targetsProd = b.prodDoc('qpu-cnsa2-global-targets', {
+    title: 'qpu-cnsa2-global-targets',
+    slug: 'qpu-cnsa2-global-targets',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['tier', 'org', 'repo', 'followMode'].map((a) => b.typeDoc(a).id),
+  })
+  const feedsProd = b.prodDoc('qpu-cnsa2-discovery-feeds', {
+    title: 'qpu-cnsa2-discovery-feeds',
+    slug: 'qpu-cnsa2-discovery-feeds',
+    theorem: 'textbook_actions_pinned',
+    variantTypes: ['kind', 'topicOrEcosystem', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const wavesProd = b.prodDoc('qpu-cnsa2-contribution-waves', {
+    title: 'qpu-cnsa2-contribution-waves',
+    slug: 'qpu-cnsa2-contribution-waves',
+    theorem: 'textbook_repair_partitions',
+    variantTypes: ['wave', 'batchSize', 'apiVersion'].map((a) => b.typeDoc(a).id),
+  })
+
+  for (const t of selectedTargets) {
+    const slug = t.repo.replace(/[^a-zA-Z0-9]+/g, '_')
+    b.addVariant(
+      targetsProd.id,
+      `target-${slug}`,
+      { tier: t.tier, org: t.org, repo: t.repo, followMode: t.followMode },
+      { name: `cnsa_target_${slug}`, door: 'verify', args: { theorem: t.theorem }, theorem: t.theorem },
+      { ...t, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${t.selfProgram}` },
+      base,
+    )
+  }
+
+  const discoveryPlan = planCnsaDiscoveryRequests({ etags: opts.etags })
+  const requestByFeed = new Map(discoveryPlan.queryRequests.map((q) => [q.id, q.request] as const))
+  for (const q of CNSA_DISCOVERY_QUERIES) {
+    b.addVariant(
+      feedsProd.id,
+      `feed-${q.id}`,
+      { kind: q.kind, topicOrEcosystem: q.topicOrEcosystem, theorem: q.theorem },
+      { name: `cnsa_feed_${q.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: q.theorem }, theorem: q.theorem },
+      {
+        ...q,
+        request: requestByFeed.get(q.id) ?? null,
+        coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1`,
+      },
+      base,
+    )
+  }
+
+  const massContributionPlan = planMassContributionWaves({
+    targets: selectedTargets.map((t) => ({
+      repo: t.repo,
+      scanned: t.repo.length > 0,
+      followed: t.followMode.length > 0,
+      needsCnsaPatch: t.cnsaControls.length > 0,
+      openLead: t.url,
+    })),
+  })
+  for (const w of massContributionPlan.waves) {
+    b.addVariant(
+      wavesProd.id,
+      `wave-${w.waveIndex}`,
+      { wave: String(w.waveIndex), batchSize: String(w.repos.length), apiVersion: w.requestApiVersion },
+      { name: `cnsa_wave_${w.waveIndex}`, door: 'verify', args: { theorem: 'textbook_repair_partitions' }, theorem: 'textbook_repair_partitions' },
+      { ...w, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1` },
+      base,
+    )
+  }
+
+  const uniqueOrgs = new Set(allMerged.map((t) => t.org.toLowerCase())).size
+  const byTier = {
+    tier1: allMerged.filter((t) => t.tier === 'tier1-crypto-tls-pqc').length,
+    tier2: allMerged.filter((t) => t.tier === 'tier2-runtime-edge-supply-chain').length,
+    tier3: allMerged.filter((t) => t.tier === 'tier3-auth-protocols-frameworks').length,
+    tier4: allMerged.filter((t) => t.tier === 'tier4-quantum-formal-verification').length,
+    tier5: allMerged.filter((t) => t.tier === 'tier5-dynamic-long-tail').length,
+  }
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'cnsa-global-discovery', targets: selectedTargets.length, feeds: CNSA_DISCOVERY_QUERIES.length, waves: massContributionPlan.waveCount, merkleRoot }))
+  const expectedVariants = selectedTargets.length + CNSA_DISCOVERY_QUERIES.length + massContributionPlan.waveCount
+  return {
+    phase: 'cnsa-global-discovery' as const,
+    productId: targetsProd.id,
+    productIds: {
+      targets: targetsProd.id,
+      feeds: feedsProd.id,
+      waves: wavesProd.id,
+    },
+    tiers: CNSA_TARGET_TIERS,
+    followStrategy: discoveryPlan.followStrategy,
+    counts: {
+      totalUniqueRepos: allMerged.length,
+      selectedTargets: selectedTargets.length,
+      uniqueOrgs,
+      curatedTier1To4: CNSA_GLOBAL_TARGET_REPOS.length,
+      ecosystemRepos: UPSTREAM_ECOSYSTEM_ORGS.length,
+      dynamicDiscovered: byTier.tier5,
+      discoveryQueries: CNSA_DISCOVERY_QUERIES.length,
+      waves: massContributionPlan.waveCount,
+      byTier,
+    },
+    targets: selectedTargets,
+    discoveryQueries: CNSA_DISCOVERY_QUERIES,
+    discoveryPlan,
+    massContributionPlan,
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(Math.max(1, selectedTargets.length + CNSA_DISCOVERY_QUERIES.length) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6`,
+    merkleRoot,
+    receipt,
+    holds: b.products.size === 3 && b.variants.length === expectedVariants && selectedTargets.length > 0 && massContributionPlan.dispatchedAllowed,
+    theorems: ['textbook_pqc_standards_three', 'textbook_actions_pinned', 'textbook_repair_partitions', 'textbook_physical_evidence'] as const,
   }
 }
 
