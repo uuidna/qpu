@@ -869,15 +869,16 @@ const HTTPS = 'https:' + '//'
 const HTTP = 'http:' + '//'
 
 export const FREE_AI_SERVICES = [
-  { id: 'cloudflare-workers-ai', form: 'openai-chat' as const, host: 'api.cloudflare.com', path: '/client/v4/accounts/{accountId}/ai/v1/chat/completions', freeTier: '10k-neurons-day', authEnv: 'CLOUDFLARE_API_TOKEN' },
-  { id: 'openrouter-free', form: 'openai-chat' as const, host: 'openrouter.ai', path: '/api/v1/chat/completions', freeTier: 'free-models', authEnv: 'OPENROUTER_API_KEY' },
-  { id: 'groq-free', form: 'openai-chat' as const, host: 'api.groq.com', path: '/openai/v1/chat/completions', freeTier: 'free-rpm', authEnv: 'GROQ_API_KEY' },
-  { id: 'huggingface-free', form: 'openai-chat' as const, host: 'router.huggingface.co', path: '/v1/chat/completions', freeTier: 'free-inference', authEnv: 'HF_TOKEN' },
-  { id: 'gemini-via-google-door', form: 'gemini' as const, host: 'qpu.uuidna.com', path: '/api/globals/google?view=gemini-tools', freeTier: 'google-free-tier', authEnv: 'GEMINI_API_KEY' },
-  { id: 'ollama-local', form: 'openai-chat' as const, host: 'localhost:11434', path: '/v1/chat/completions', freeTier: 'local-offline', authEnv: 'NONE' },
+  { id: 'ollama-local', lane: 'free-ai-agent' as const, form: 'openai-chat' as const, host: 'localhost:11434', path: '/v1/chat/completions', freeTier: 'local-offline', authEnv: 'NONE' },
+  { id: 'openrouter-free', lane: 'free-ai-agent' as const, form: 'openai-chat' as const, host: 'openrouter.ai', path: '/api/v1/chat/completions', freeTier: 'free-models', authEnv: 'OPENROUTER_API_KEY' },
+  { id: 'groq-free', lane: 'free-ai-agent' as const, form: 'openai-chat' as const, host: 'api.groq.com', path: '/openai/v1/chat/completions', freeTier: 'free-rpm', authEnv: 'GROQ_API_KEY' },
+  { id: 'huggingface-free', lane: 'free-ai-agent' as const, form: 'openai-chat' as const, host: 'router.huggingface.co', path: '/v1/chat/completions', freeTier: 'free-inference', authEnv: 'HF_TOKEN' },
+  { id: 'gemini-via-google-door', lane: 'free-ai-agent' as const, form: 'gemini' as const, host: 'qpu.uuidna.com', path: '/api/globals/google?view=gemini-tools', freeTier: 'google-free-tier', authEnv: 'GEMINI_API_KEY' },
+  { id: 'cloudflare-workers-ai', lane: 'cloudflare' as const, form: 'openai-chat' as const, host: 'api.cloudflare.com', path: '/client/v4/accounts/{accountId}/ai/v1/chat/completions', freeTier: '10k-neurons-day', authEnv: 'CLOUDFLARE_API_TOKEN' },
+  { id: 'github-models-copilot', lane: 'github' as const, form: 'openai-chat' as const, host: 'models.github.ai', path: '/inference/chat/completions', freeTier: 'github-models-free', authEnv: 'GITHUB_TOKEN' },
 ] as const
 
-/** Route token-expensive AI work to external zero-cost AI services while keeping kernel work token-free. */
+/** Route token-expensive AI work to free AI agents first, then Cloudflare Workers AI, then GitHub while keeping kernel work token-free. */
 export const routeTokenExpensive = (opts: { task?: string; estimatedTokens?: number; threshold?: number; provider?: string; origin?: string } = {}) => {
   const task = typeof opts.task === 'string' && opts.task.trim() ? opts.task.trim() : 'synthesis'
   const estimatedTokens = typeof opts.estimatedTokens === 'number' && Number.isFinite(opts.estimatedTokens) && opts.estimatedTokens >= 0 ? Math.trunc(opts.estimatedTokens) : 0
@@ -889,6 +890,7 @@ export const routeTokenExpensive = (opts: { task?: string; estimatedTokens?: num
   const address = uuid(canonicalText({ phase: 'free-ai-offload', task, estimatedTokens, threshold, provider: selected.id, offload }))
   return {
     phase: 'free-ai-offload' as const,
+    cascade: ['free-ai-agent', 'cloudflare', 'github'] as const,
     task,
     estimatedTokens,
     threshold,
