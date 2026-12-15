@@ -23,7 +23,7 @@ import { aes256gcmDecrypt, aes256gcmEncrypt, hex, sha256, sha384, sha512, utf8 }
 import { market, orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { QPU_LOGO_DIMENSIONS, openGraphMedia, qpuCoreLogoSvg, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, checkAccessibility, handleOrCorrect, repair } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { auditStrictShadcnWidgets } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { auditStrictShadcnWidgets, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
@@ -4351,7 +4351,7 @@ export const catalogCnsaGlobalDiscovery = (opts: {
   }
   for (const raw of opts.discoveredRepos ?? []) {
     const trimmed = String(raw ?? '').trim()
-    const normalized = trimmed.includes('github.com') || trimmed.includes('github:')
+    const normalized = hostIs(trimmed, 'github.com') || trimmed.toLowerCase().startsWith('github:')
       ? extractGitHubReposFromText(trimmed)[0]
       : scanRepoPairAt(trimmed, 0)
     if (!normalized) continue
