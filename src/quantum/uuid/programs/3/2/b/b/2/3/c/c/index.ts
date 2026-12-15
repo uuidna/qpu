@@ -196,6 +196,12 @@ type CircuitView =
   | { qubits: string[]; probabilities: number[]; trace: number; purity: number; expectations: number[] }
   | { format: 'kickmix'; lines: number; instructions: number; counts: Record<string, number>; conditioned: number; qubits: number; bits: number; largestQubit: number | null; largestBit: number | null; largestRegister: number | null; registers: { id: number; name: string | null; qubits: number; bits: number }[] }
 
+/** The rows a widget draws: two hexbits' worth of basis states, 16², the heaviest first and then by index. The widget is a preview; the
+ *  full answer stays in structuredContent under its address, so a register of any width renders in bounded size. */
+const HEXBIT_STATES = 2 ** 4
+const PREVIEW_ROWS = HEXBIT_STATES ** 2
+const preview = <R extends { k: number; p: number }>(rows: R[]): R[] => rows.length <= PREVIEW_ROWS ? rows : [...rows].sort((a, b) => b.p - a.p || a.k - b.k).slice(0, PREVIEW_ROWS).sort((a, b) => a.k - b.k)
+
 export const circuitWidget = (d: CircuitView): string => {
   // a kickmix circuit is shown as what was read of it: no state is built for it
   if ('format' in d) {
@@ -210,7 +216,7 @@ export const circuitWidget = (d: CircuitView): string => {
   }
   if ('probabilities' in d) {
     const width = Math.max(1, Math.round(Math.log2(d.probabilities.length)))
-    const rows = d.probabilities.map((p, k) => ({ k, p })).filter((r) => r.p > 1e-12)
+    const all = d.probabilities.map((p, k) => ({ k, p })).filter((r) => r.p > 1e-12), rows = preview(all)
     return stack([
       s.tabs(`${s.badge('density')}${s['toggle-group'](`${s.toggle(`Tr ${d.trace.toFixed(3)}`)}${s.toggle(`γ ${d.purity.toFixed(3)}`)}`)}`),
       cards([['Trace', d.trace.toFixed(6)], ['Purity', d.purity.toFixed(6)], ['Basis states with weight', String(rows.length)]]),
@@ -222,7 +228,7 @@ export const circuitWidget = (d: CircuitView): string => {
   }
   if ('amplitudes' in d) {
     const width = Math.max(1, Math.round(Math.log2(d.amplitudes.length)))
-    const rows = d.amplitudes.map((a, k) => ({ k, p: a.re * a.re + a.im * a.im })).filter((r) => r.p > 1e-12)
+    const all = d.amplitudes.map((a, k) => ({ k, p: a.re * a.re + a.im * a.im })).filter((r) => r.p > 1e-12), rows = preview(all)
     return stack([
       s.tabs(`${s.badge('statevector')}${s['toggle-group'](`${s.toggle(`${width}q`)}${s.toggle(`${rows.length} basis`)}`)}`),
       cards([['Qubits', String(width)], ['Basis states with weight', String(rows.length)]]),
@@ -233,7 +239,7 @@ export const circuitWidget = (d: CircuitView): string => {
   }
   const width = d.bitstrings[0]?.length ?? 1
   const total = d.bitstrings.length
-  const rows = Object.entries(d.histogram).map(([value, count]) => ({ bits: Number(value).toString(2).padStart(width, '0'), count, share: (count / total) * 100 }))
+  const all = Object.entries(d.histogram).map(([value, count]) => ({ k: Number(value), p: count, bits: Number(value).toString(2).padStart(width, '0'), count, share: (count / total) * 100 })), rows = preview(all)
   return stack([
     s.tabs(`${s.badge('samples')}${s['toggle-group'](`${s.toggle(`${total} shots`)}${s.toggle(escape(d.key))}`)}`),
     cards([['Repetitions', String(total)], ['Measurement key', d.key], ['Distinct outcomes', String(rows.length)]]),

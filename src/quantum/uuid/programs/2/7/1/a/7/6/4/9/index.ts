@@ -54,6 +54,10 @@ export const stylesheet = getCss
 import { LICENSE, attributionHtml } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
+/** Open Graph's description is a sentence or two, not the answer: the answer itself when short, else its first 2^10 characters and an
+ *  ellipsis; the full answer stays in structuredContent under its address, so a register of any width describes itself in bounded size. */
+const OG_DESCRIPTION = 2 ** 10
+const ogDescription = (text: string): string => (text.length <= OG_DESCRIPTION ? text : `${text.slice(0, OG_DESCRIPTION - 1)}…`)
 export type Block = { id: string; html: string; theme: { key: number; hue: number; cmyk: { c: number; m: number; y: number; k: number }; accent: string; create: 'https://ui.shadcn.com/create' }; openGraph: OpenGraph; shadcn: RegistryItem; tests: BlockTests }
 
 /** FNV-1a 64 in 16-bit limbs, low first, continued over text: fold(a + b) is foldFrom(foldFrom(OFFSET, a), b). O(n), no BigInt. */
