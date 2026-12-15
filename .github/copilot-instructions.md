@@ -19,3 +19,6 @@ Follow these rules across every GitHub Copilot coding-agent task and PR review i
 5. **Doctrine & Hooks**:
    - Never add `Co-Authored-By` trailers or `--no-verify`.
    - Verify with `node --test` and `pnpm run typecheck` before committing.
+6. **Realtime Commerce Issues & Collection Prose Gate**:
+   - Enforce `COLLECTION_PROSE_VALIDATION_RULES` (`validateQpuProseField`, `fixCollectionProseDoc`, `createPayloadProseHooks`) across all 7 `SDK_COLLECTIONS` so ungrounded prose never enters Product Catalog records.
+   - Track all 13 `COMMERCE_POLICIES` (`commerce.gov/about/policies`, VDP, OMB M-16-21 `code.json` 2.0.0), all 11 `COMMERCE_ISSUES` (`commerce.gov/issues`), and all 6 `COMMERCE_WORK_PATHWAYS` (`commerce.gov/work-with-us`), dispatching incoming Federal Register Commerce API, zero-key Grants.gov `DOC`/`DOC-NIST` `search2` API, and NIST News RSS announcements in real time via `planCommerceIssueCopilotDispatch` and `.github/workflows/commerce-issues-copilot.yml`.
