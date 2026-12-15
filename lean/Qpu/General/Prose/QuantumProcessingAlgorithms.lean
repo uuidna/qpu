@@ -20,4 +20,9 @@ def quantumProcessingAlgorithms_s13 : String := "the order is odd: this a yields
 def quantumProcessingAlgorithms_s14 : String := "a^(r/2) ≡ −1 mod N: this a yields only the trivial factor; another a is tried"
 def quantumProcessingAlgorithms_why15 : String := "gcd(a^(r/2) ± 1, N) splits N: a ⟦0⟧-bit factoring finished from its order, the product checked"
 
+def quantumProcessingAlgorithms_s16 : String := "constant loads estimated at n/2 set bits each, n the bit length textbook_phase_bits bounds"
+def quantumProcessingAlgorithms_s17 : String := "OpenQASM export takes line qubits, not ⟦0⟧: one register q, each qubit one index (QasmBridge.registers_flatten)"
+def quantumProcessingAlgorithms_s18 : String := "OpenQASM export takes gates and measurements only, on one register q (QasmBridge.registers_flatten)"
+def quantumProcessingAlgorithms_s19 : String := "gate ⟦0⟧ has no OpenQASM 2.0 form here: refused by name, never approximated (textbook_refuse_is_refuse)"
+
 end Prose

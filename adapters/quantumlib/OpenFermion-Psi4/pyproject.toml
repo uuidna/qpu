@@ -1,0 +1,15 @@
+[project]
+name = "openfermion-psi4-qpu"
+version = "1.1.1"
+description = "OpenFermion-Psi4 pass-through adapter for the qpu service"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+dependencies = ["openfermion"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["openfermion_psi4_qpu"]

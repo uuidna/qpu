@@ -1,8 +1,8 @@
 // ISO/IEC/IEEE 29119-3 test cases for stateful hash-based signatures (ISO/IEC 14888-4, NIST SP 800-208): HSS over LMS held against the test
-// cases of RFC 8554 Appendix F, verified, tampered and reproduced byte for byte from the published seeds.
+// cases of RFC 8554 Appendix F, verified, tampered and reproduced byte for byte from the published seeds; NIST's ACVP LMS cases as the LMS product tests them, online, each handed through its port (index.vectors.ts).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { hssPublicKey, hssSign, hssVerify, lmsSign } from './index.ts'
+import { hssPublicKey, hssSign, hssVerify, LMOTS_TYPES, LMS_TYPES, lmsPublicKey, lmsSign, lmsVerify } from './index.ts'
 
 const bytes = (h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16)))
 const hexOf = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
@@ -142,4 +142,19 @@ test('a spent LMS key is refused, and a signature with one one-time key does not
   assert.notEqual(hexOf(a), hexOf(b))
   const swapped = a.slice(); swapped.set(b.subarray(4, 8), 4)
   assert.equal(hssVerify(publicKey, message, swapped), false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every SP 800-208 family (SHA-256/256, SHA-256/192, SHAKE256/256, SHAKE256/192) at every Winternitz width signs and verifies, and refuses a mismatched pairing. */
+test('every SP 800-208 family (SHA-256/256, SHA-256/192, SHAKE256/256, SHAKE256/192) at every Winternitz width signs and verifies, and refuses a mismatched pairing', () => {
+  assert.equal(Object.keys(LMOTS_TYPES).length, 16); assert.equal(Object.keys(LMS_TYPES).length, 20)
+  assert.deepEqual([5, 6, 7, 8].map((c) => [LMOTS_TYPES[c]!.name, LMOTS_TYPES[c]!.p, LMOTS_TYPES[c]!.ls]), [['LMOTS_SHA256_N24_W1', 200, 8], ['LMOTS_SHA256_N24_W2', 101, 6], ['LMOTS_SHA256_N24_W4', 51, 4], ['LMOTS_SHA256_N24_W8', 26, 0]])
+  assert.deepEqual([1, 2, 3, 4].map((c) => [LMOTS_TYPES[c]!.p, LMOTS_TYPES[c]!.ls]), [[265, 7], [133, 6], [67, 4], [34, 0]])
+  const message = new TextEncoder().encode('every family')
+  for (const [lmsType, firstOts] of [[5, 1], [10, 5], [15, 9], [20, 13]] as const) for (let w = 0; w < 4; w += 1) {
+    const otsType = firstOts + w, m = LMS_TYPES[lmsType]!.m, key = { lmsType, otsType, I: new Uint8Array(16).fill(lmsType), seed: new Uint8Array(m).fill(otsType) }
+    const pk = lmsPublicKey(key), { signature } = lmsSign(key, 3, message)
+    assert.equal(pk.length, 24 + m); assert.equal(lmsVerify(pk, message, signature), true, `${LMS_TYPES[lmsType]!.name}/${LMOTS_TYPES[otsType]!.name}`)
+    assert.equal(lmsVerify(pk, new TextEncoder().encode('another'), signature), false)
+  }
+  assert.throws(() => lmsPublicKey({ lmsType: 10, otsType: 1, I: new Uint8Array(16), seed: new Uint8Array(24) }))
 })

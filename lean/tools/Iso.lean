@@ -5,7 +5,8 @@ import Qpu
 
 Lean writes the register of standards the code reads: the groups and terms of ISO/IEC 4879:2024, each term with the
 theorem that witnesses it and that theorem's statement as the kernel accepted it, and every standard the tree names,
-each with its witness or marked open. A witness that is not a theorem the author declared stops the run: the register
+each with its witness or marked open, and the use cases the standards define, each with its witness, the door that
+serves it and the arguments it calls the door with. A witness that is not a theorem the author declared stops the run: the register
 cannot be written with a clause the kernel does not carry.
 
 Run from the repository root: `lake env lean lean/tools/Iso.lean`.
@@ -44,6 +45,21 @@ def isoKey (reference : String) : String :=
       open_ := open_ + 1
       let sentence := s!"{s.reference} is named by the tree."
       standardRows := standardRows.push (Json.mkObj [("reference", .str s.reference), ("says", .str sentence), ("witness", .null)])
+  -- every use case names a standard of the register, calls its door with JSON, and every application ISO/IEC 4879:2024
+  -- defines (3.5 and 3.6) is a use case of it, in the order the standard numbers them
+  let mut useCaseRows : Array Json := #[]
+  for (standard, name, witness, door, call) in useCases do
+    unless standards.any (·.reference == standard) do
+      throwError "the use case {name} names {standard}, which is not a standard of the register"
+    let arguments ← match Json.parse call with
+      | .ok j => pure j
+      | .error e => throwError "the use case {name} of {standard} calls {door} with arguments that are not JSON: {e}"
+    let sentence := s!"{standard} defines the use case {name}, witnessed by the theorem {witness} and served by the door {door}."
+    useCaseRows := useCaseRows.push (Json.mkObj ([("standard", .str standard), ("name", .str name), ("says", .str sentence)] ++ (← witnessed witness) ++ [("door", .str door), ("arguments", arguments)]))
+  let applications := (clauses.filter (·.group ≥ 5)).map (·.name)
+  let used := (useCases.filter (·.1 == vocabulary)).map (·.2.1)
+  unless used == applications do
+    throwError "the applications of {vocabulary} are {applications}, and its use cases are {used}"
   let groupRows := groups.map fun (g, title, n) => Json.mkObj [("group", .str s!"3.{g}"), ("title", .str title), ("terms", .num n)]
   let references := Json.arr (standards.map fun s => Json.str s.reference).toArray
   let keyed := standards.map fun s => (isoKey s.reference, s.reference)
@@ -69,7 +85,11 @@ def isoKey (reference : String) : String :=
     , s!"export const ISO = {isoMap.compress} as const"
     , "/** Every standard the tree names, with the theorem that states a fact it fixes, where the tree holds one. */"
     , "export const ISO_STANDARDS: readonly { reference: string; says: string; witness: string | null; module?: string; statement?: string }[] = [" ]
-    ++ standardRows.toList.map (fun row => s!"  {row.compress},") ++ [ "]", "" ])
+    ++ standardRows.toList.map (fun row => s!"  {row.compress},") ++
+    [ "]"
+    , "/** Every use case the standards define: its standard, its name, the theorem that witnesses it with its statement, and the door that serves it with the arguments it is called with. */"
+    , "export const ISO_USE_CASES: readonly { standard: string; name: string; says: string; witness: string; module: string; statement: string; door: string; arguments: Record<string, unknown> }[] = [" ]
+    ++ useCaseRows.toList.map (fun row => s!"  {row.compress},") ++ [ "]", "" ])
   IO.FS.createDirAll (".lake" / "build")
   IO.FS.writeFile isoOut text
-  IO.println s!"wrote {clauseRows.size} clause(s), all witnessed, and {standardRows.size} standard(s), {standardRows.size - open_} witnessed, to {isoOut}"
+  IO.println s!"wrote {clauseRows.size} clause(s), all witnessed, {standardRows.size} standard(s), {standardRows.size - open_} witnessed, and {useCaseRows.size} use case(s), to {isoOut}"

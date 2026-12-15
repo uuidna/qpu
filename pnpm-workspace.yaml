@@ -1,5 +1,13 @@
+packages:
+  - adapters/*
 allowBuilds:
   '@sentry/cli': false
   '@vercel/git-hooks': false
   esbuild: true
   workerd: true
+# Patched releases of transitive dependencies Dependabot flags (#114): wrangler > miniflare pulls undici, sharp and ws; vitepress > vite pulls terser.
+overrides:
+  undici@7: ^7.30.5
+  sharp@0.35: ^0.35.6
+  ws@8: ^8.23.1
+  terser@5: ^5.51.4

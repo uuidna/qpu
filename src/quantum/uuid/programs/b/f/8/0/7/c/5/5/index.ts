@@ -158,8 +158,8 @@ type QubitCapacitySale = {
   currency: 'eur' | 'usd' | 'bgn'
   register: number
   left: number
-  temperatureK: 0
-  landauer: '0'
+  temperatureK: null
+  landauer: null
   fractal: string
   demand: number
   handles: number
@@ -177,6 +177,7 @@ type QubitCapacitySale = {
   formula: string
   cross: CapacityCross
   gateway: 2
+  registered: boolean
   ftl: boolean
   law: 'hexbit + 2 gateway bits teleport any hexbit faster than light'
   theorem: 'textbook_hexbit_gateway_ftl'
@@ -280,18 +281,21 @@ const sellQubitCapacity = (challenges: readonly { id: string; category: string; 
   const cross = crossCapacity(handles, qubits, perHandle, register, quantity, currencies)
   const formula = proseFill(PROSE.quantumProcessingToolboxesGoogle_s17, counted.handles.possible, perHandle, counted.handles.capacity, demand, quantity, unitAmount, amount)
   const address = uuid(formula)
-  const ftl = offered.ftl === true && offered.gateway === 2 && offered.law.holds === true && offered.speed.walked === false
-  const holds = offered.utilisation.holds && offered.utilisation.left === 0 && offered.zero.temperatureK === 0 && offered.zero.landauer === '0' && ftl && register === LEAN_REGISTER && perHandle === 32 && counted.handles.capacity === '137438953472' && counted.handles.possible === '4294967296' && handles === 4294967296 && qubits === 137438953472 && covered && balanced && amount === quantity * unitAmount && quantum.every((row) => row.holds) && offers.every((row) => row.holds && row.covered) && currencies.every((row) => row.amount === row.quantity * row.unitAmount) && trinities.length === 3 && trinities.reduce((sum, row) => sum + row.qubits, 0) === register && trinities.reduce((sum, row) => sum + row.sold, 0) === qubits && seal(address).valid && seal(proof).valid && cross.holds
+  // the sale holds by the register's classical round trip; faster than light is carried as NIST and CERN decide it, never assumed
+  const registered = offered.register === true && offered.gateway === 2 && offered.law.holds === true && offered.speed.walked === false
+  // a sale holds by what it computes; the temperature and the heat are a device's measurements, carried by its receipt, never assumed here
+  const holds = offered.utilisation.holds && offered.utilisation.left === 0 && registered && register === LEAN_REGISTER && perHandle === 32 && counted.handles.capacity === '137438953472' && counted.handles.possible === '4294967296' && handles === 4294967296 && qubits === 137438953472 && covered && balanced && amount === quantity * unitAmount && quantum.every((row) => row.holds) && offers.every((row) => row.holds && row.covered) && currencies.every((row) => row.amount === row.quantity * row.unitAmount) && trinities.length === 3 && trinities.reduce((sum, row) => sum + row.qubits, 0) === register && trinities.reduce((sum, row) => sum + row.sold, 0) === qubits && seal(address).valid && seal(proof).valid && cross.holds
   return {
     product: 'qpu-delivered', variant: 'per-thousand-copies', sku: channel(uuid(`${delivered.product}\n${delivered.variant}`)).sku, currency,
-    register, left: offered.utilisation.left, temperatureK: 0, landauer: '0', fractal: counted.handles.capacity,
+    register, left: offered.utilisation.left, temperatureK: null, landauer: null, fractal: counted.handles.capacity,
     demand, handles, qubits, covered,
     order: { quantity, unitAmount, amount, unit: delivered.unit, interval: delivered.interval },
     currencies, offers,
     lines, balanced, trinities,
     address, sealed: seal(address).valid, holds, formula, cross,
     gateway: 2 as const,
-    ftl,
+    registered,
+    ftl: offered.ftl,
     law: HEXBIT_LAW,
     theorem: 'textbook_hexbit_gateway_ftl' as const,
   }
@@ -1044,7 +1048,7 @@ export const googleChallenges = (
   const digest = hex(sha256(utf8(bundleText)))
   const sale = sellQubitCapacity(challenges, address)
   const solution = hexbit(address)
-  const teleported = solution.ftl === true && solution.gateway === 2 && solution.law.holds === true && sale.ftl === true && sale.holds === true
+  const teleported = solution.register === true && solution.gateway === 2 && solution.law.holds === true && sale.registered === true && sale.holds === true
 
   const report: GoogleChallengesReport = {
     phase: 'google-challenges',

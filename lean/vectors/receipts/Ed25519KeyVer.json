@@ -1,0 +1,53 @@
+{
+ "product": "EDDSA-KeyVer-1.0",
+ "vectors": "vectors/nist/EDDSA-KeyVer-1.0.json",
+ "port": "lean/vectors/port/Ed25519.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/Ed25519KeyVer.lean",
+   "product": "EDDSA-KeyVer-1.0",
+   "vectors": "vectors/nist/EDDSA-KeyVer-1.0.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3",
+    "v_tc4"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "EDDSA/keyVer/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "EDDSA/keyVer/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "EDDSA/keyVer/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc4",
+     "key": "EDDSA/keyVer/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "61bcd053-d455-8251-bf59-6a377647434c",
+   "ms": 2867,
+   "wall": 3273,
+   "chars": 20672
+  }
+ ]
+}

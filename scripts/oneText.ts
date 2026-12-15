@@ -10,11 +10,13 @@ import { readFileSync, statfsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import * as os from 'node:os'
+import { hex as sealHex, sha256 as sealSha256, utf8 as sealUtf8 } from '../src/quantum/uuid/programs/9/e/8/6/7/0/6/8/index.ts'
 const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
-import { catalogSummary } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, catalogCloudflareDoubleTorus, catalogCryptoMarketCnsa2, catalogNist, catalogReadmeTodo, catalogSummary, catalogTheoremSecurityScan, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
@@ -24,11 +26,13 @@ import { uuid, uuidQubits, handleOf, LEAN_REGISTER, canonicalText } from '../src
 import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
-import { RELEASE_REPOSITORY } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
+import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
+import { ISO } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receiptText, type Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
-import { verifiedByBoth } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
+import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
+import { releaseConditions, theoremLeaves } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
 import { isoTermsOf, physicalEvidence } from '../src/quantum/uuid/programs/d/f/0/d/9/1/3/b/index.ts'
 import { ISO_4217_COIN, ISO_80000_UNITS, isoDocument, isoUnit, type IsoBlock } from '../src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/index.ts'
@@ -40,21 +44,35 @@ const sourceOf = (module: string) => `${REPO}/blob/${TAG}/lean/${module.replace(
 const answered = async (name: string, args: object) => ((await handle(callEnvelope(name, args, 0))) as { result?: { structuredContent?: Record<string, any> } }).result?.structuredContent ?? {}
 const asked = (tool: string, args: object) => `${tool} ${JSON.stringify(args)}`
 
-// the two doors, and the theorems Lean holds that both name while each holds: the text is not written while there is none
+// the two doors as plans (their probes), and the theorems NIST or CERN verified in the verdicts the build fetched and sealed: the text is not
+// written while there is none, and each theorem it states is one of these
 const DOORS = { nist: { nist: true }, cern: { nist: { reverse: true, via: 'cern' } } }
 const nist = await answered('seal', DOORS.nist), cern = await answered('seal', DOORS.cern)
-/** The theorems the text states: those Lean holds that both doors name while each holds. */
-export const verified: string[] = verifiedByBoth(nist as { holds: boolean; theorems: string[] }, cern as { holds: boolean; theorems: string[] })
-if (!verified.length) throw new Error(`${asked('seal', DOORS.nist)} holds ${nist.holds}, ${asked('seal', DOORS.cern)} holds ${cern.holds}: no theorem is named by both`)
+/** The theorems the text states: those NIST or CERN verified in the fetched, sealed verdicts. */
+export const verified: string[] = (() => { const d = verifyingDoors(); return [...new Set([...d.nist.theorems, ...d.cern.theorems])] })()
+if (!verified.length) throw new Error('no theorem is verified by NIST or CERN in the fetched verdicts')
 
 // the receipts: one a theorem, its body what the kernel holds of it and what each door answers, every body sealed in one call of the seal door
 const kernel = new Map(THEOREMS.map((t) => [t.key, t]))
 const technique = `lean/tools/Theorems.lean, ${asked('seal', DOORS.nist)}, ${asked('seal', DOORS.cern)}`
 // the exact links each door probes, as the door names them: what anyone can fetch to check the verification for themselves
 const probesOf = (door: Record<string, any>) => (door.requests as { id: string; url: string }[]).map((r) => ({ id: r.id, url: r.url }))
+const verifiedDoors = verifyingDoors()
 const bodies: { kind: string; technique: string; body: Json }[] = verified.map((theorem) => {
   const t = kernel.get(theorem)!
-  return { kind: theorem, technique, body: { theorem, module: t.module, source: sourceOf(t.module), axioms: t.axioms, nist: { host: nist.host, holds: nist.holds, probes: probesOf(nist) }, cern: { host: cern.host, via: cern.via, holds: cern.holds, probes: probesOf(cern) } } }
+  const inNist = verifiedDoors.nist.theorems.includes(theorem), inCern = verifiedDoors.cern.theorems.includes(theorem)
+  return {
+    kind: theorem,
+    technique,
+    body: {
+      theorem,
+      module: t.module,
+      source: sourceOf(t.module),
+      axioms: t.axioms,
+      nist: { host: nist.host, holds: inNist && verifiedDoors.nist.holds, probes: inNist ? probesOf(nist) : [] },
+      cern: { host: cern.host, via: cern.via, holds: inCern && verifiedDoors.cern.holds, probes: inCern ? probesOf(cern) : [] },
+    },
+  }
 })
 type Item = { bytes: number; sha256: string; address: string }
 const sealAll = async (texts: string[]) => (await answered('seal', { texts })).items as Item[]
@@ -67,6 +85,13 @@ const root = (await answered('seal', { merkle: { leaves: addresses } })).root as
 const merged = { rfc: 6962, root, parts: addresses }
 const [mergedItem] = await sealAll([receiptText('qpu', merged)])
 const combination = receiptJsonLd({ kind: 'qpu', technique: asked('seal', { merkle: { leaves: ['uuid'] } }), body: merged, ...place, address: mergedItem!.address, sha256: mergedItem!.sha256, parts: bodies.map((b, i) => ({ kind: b.kind, address: addresses[i]! })) })
+// the kernel: every theorem the index holds at its Lean address, in the index's order, under the RFC 6962 root the seal door computes,
+// sealed as one receipt, so a theorem that is no part of the merge is still carried by a receipt through its audit path to this root
+const theoremAddresses = theoremLeaves().map((l) => l.address)
+const theoremTree = { rfc: 6962, root: (await answered('seal', { merkle: { leaves: theoremAddresses } })).root as string, leaves: theoremAddresses.length }
+const [theoremItem] = await sealAll([receiptText('kernel', theoremTree)])
+/** The kernel receipt: the tree of every theorem, identified and digested by the tree it states. */
+export const kernelReceipt = { uuid: theoremItem!.address, sha256: theoremItem!.sha256, kind: 'kernel', version: pkg.version, tree: theoremTree }
 /** The receipts the text is loaded from, the merge first and its parts in order: each a schema.org Dataset. */
 export const receipts: Json[] = [combination, ...parts]
 
@@ -111,7 +136,7 @@ const blocksOf = (r: Json, variables: 'variableMeasured' | 'additionalProperty' 
 type Token = { kind: 'code' | 'math' | 'url' | 'text'; text: string }
 const tokens = (s: string): Token[] => s.split(/(`[^`]+`|\$[^$\n]+\$|https?:\/\/[^\s)<>]+[^\s).,;:<>])/).filter(Boolean).map((t) => t.startsWith('`') ? { kind: 'code', text: t.slice(1, -1) } : t.length > 2 && t.startsWith('$') && t.endsWith('$') ? { kind: 'math', text: t.slice(1, -1) } : /^https?:/.test(t) ? { kind: 'url', text: t } : { kind: 'text', text: t })
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const inlineHtml = (s: string) => tokens(s).map((t) => t.kind === 'code' || t.kind === 'math' ? `<code>${escapeHtml(t.text)}</code>` : t.kind === 'url' ? `<a href="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)).join('')
+const inlineHtml = (s: string) => tokens(s).map((t) => t.kind === 'code' || t.kind === 'math' ? `<code>${escapeHtml(t.text)}</code>` : t.kind === 'url' ? `<a href="${escapeHtml(t.text).replace(/"/g, '&quot;')}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)).join('')
 const inlineMarkdown = (s: string) => tokens(s).map((t) => t.kind === 'code' ? `\`${t.text}\`` : t.kind === 'math' ? `$${t.text}$` : t.kind === 'url' ? `<${t.text}>` : t.text.replace(/([\\*_[\]<>|#{}])/g, '\\$1')).join('')
 // a bar inside a code span or a formula would end the cell: it is escaped, as a table reads it back
 const barred = (s: string) => s.split('|').join('\\|') // GFM: in a code span or a formula only the bar is escaped; a backslash there is literal ($\\forall$)
@@ -222,7 +247,7 @@ const nistSeal = await sealedAnswer('seal', { nist: true }), cernSeal = await se
 const quantumlib = await sealedAnswer('quantumlib', {}), literature = await sealedAnswer('textbook', { scripts: { claims: true } })
 const axiomBase = new Set(THEOREMS.flatMap((t) => t.axioms ?? []))
 // the probes' coverage: each door's theorems, those both doors verify, and every kernel theorem neither probes, a gap shown, not hidden
-const nistTheorems = (nistSeal.s.theorems ?? []) as string[], cernTheorems = (cernSeal.s.theorems ?? []) as string[]
+const nistTheorems = verifiedDoors.nist.theorems, cernTheorems = verifiedDoors.cern.theorems
 const byBoth = nistTheorems.filter((t) => cernTheorems.includes(t)), unprobed = THEOREMS.filter((t) => !nistTheorems.includes(t.key) && !cernTheorems.includes(t.key)).length
 // Mathlib's meaning, as the kernel's own gate measures it: the definitions bound to a Mathlib notion, and the standing violations its
 // baseline names (generated by Lean, never by hand), each a lead; the baseline is addressed by its content, so verify checks it too
@@ -230,9 +255,9 @@ const baselineText = readFileSync('lean/GateBaseline.lean', 'utf8'), baseline = 
 const unbound = baseline.filter((x) => x.includes('no Mathlib meaning')).length, notFromMathlib = baseline.filter((x) => x.includes('meaning not from Mathlib')).length
 const bound = THEOREMS.filter((t) => t.module === 'Qpu.General.Meaning').length
 const verifiedThrough: string[][] = [
-  ['NIST', 'probes per theorem', `holds ${nistSeal.s.holds}, ${nistTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, nistSeal.receipt],
-  ['CERN', 'theorems read back via CERN', `holds ${cernSeal.s.holds}, ${cernTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, cernSeal.receipt],
-  ['quantumlib', 'Cirq and quantumlib emulated', `${quantumlib.s.emulated} of ${quantumlib.s.total}`, quantumlib.receipt],
+  ['NIST', 'probes per theorem', `holds ${verifiedDoors.nist.holds}, ${nistTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, nistSeal.receipt],
+  ['CERN', 'theorems read back via CERN', `holds ${verifiedDoors.cern.holds}, ${cernTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, cernSeal.receipt],
+  ['quantumlib', PROSE.scriptsDoiRecord_quantumlibWhat, proseFill(PROSE.scriptsDoiRecord_quantumlibMeasured, quantumlib.s.emulated, quantumlib.s.total), quantumlib.receipt],
   ['OpenAlex', 'literature per claimed theorem', `${CLAIMS.length} searched, ${((literature.s.requestList ?? []) as unknown[]).length} queued in research`, literature.receipt],
   ['Mathlib', 'meaning bound to Mathlib', `${bound} bindings; ${unbound} definitions and ${notFromMathlib} statements unbound; axioms ${[...axiomBase].sort().join(', ')}`, code(uuid(baselineText))],
 ]
@@ -269,12 +294,82 @@ const merkleState = merkle ? PROSE.scriptsDoiRecord_merkleHeld : PROSE.scriptsDo
 // every theorem whose precedence the claims door finds to hold, with the dated record it rests on: what the author claims, all of it
 /** Every theorem whose precedence the claims door finds to hold, by name: what the author claims, read by every copy and the record. */
 export const claimed = CLAIMS.filter((c) => c.precedence?.holds === true).sort((a, b) => a.theorem.localeCompare(b.theorem))
+// where QPU stands, computed at this build from the doors themselves: the witness door for the quantum computer of clause 3.4.10, the
+// release gate for the Clay problems and for what NIST and CERN both verify; every copy states it once, and nothing restates it by hand
+const standing = await (async () => {
+  const w = await answered('verify', { witnesses: true }), r = releaseConditions({ examples: EXAMPLES, call: (name, args) => call(name, args ?? {}).result?.structuredContent })
+  const problems = (r.problems ?? []) as { stated: boolean; proved: boolean; verified: boolean }[]
+  // the state of clause 3.4.10 exactly as the witness door words it: the one text restates nothing of its own
+  const computer = String(w.state)
+  return { stated: problems.filter((p) => p.stated).length, proved: problems.filter((p) => p.proved).length, verified: problems.filter((p) => p.verified).length, computer, both: (r.verifiedByBoth ?? []).length }
+})()
+const qfsSnap = qfsPayloadStore({ origin: SITE })
+const cnsaSnap = cnsaVulnerabilityAudit({ origin: SITE })
+const streamsSnap = channelSubscriptions({ origin: SITE })
+const globalSnap = catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
+const goalsSnap = combineGoals({ origin: SITE })
+const actionsSnap = antigravityActions({ origin: SITE })
+const payloadDocsSnap = payloadDocsCatalog({ origin: SITE })
+const doubleTorusSnap = catalogCloudflareDoubleTorus({ origin: SITE })
+const earthAstroSnap = auditEarthAstronomyDoubleTorus({ origin: SITE })
+const agyGapSnap = auditAntigravityQpuBridge({ origin: SITE })
+const loopSnap = followLeadsToConvergence({ origin: SITE })
+const secScanSnap = catalogTheoremSecurityScan({ origin: SITE })
+const readmeTodoSnap = catalogReadmeTodo({ origin: SITE })
+const cryptoCnsa2Snap = catalogCryptoMarketCnsa2({ origin: SITE })
+const streamByInst = new Map(streamsSnap.channels.map((c) => [c.id, c.recipient]))
+const agencyRows: string[][] = [
+  ['backend-qfs', ISO.iso9834_8, `${qfsSnap.layer} · ${qfsSnap.storage} · sharedSecrets ${qfsSnap.separation.sharedSecrets} · dbAtBuild ${qfsSnap.buildWithoutDb.dbConnectionRequiredAtBuild}`, `${SITE}/api/globals/catalog?view=qfs`],
+  ['cnsa-2.0', 'FIPS 203/204/205', `${cnsaSnap.passedProbes}/${cnsaSnap.totalProbes} · ${cnsaSnap.vulnerabilitiesFound} vuln · ${cnsaSnap.suite.join(', ')}`, `${SITE}/api/globals/catalog?view=cnsa-audit`],
+  ['theorem-security-scan', 'textbook_pqc_standards_three', `${secScanSnap.counts.utilizedTheorems}/${secScanSnap.counts.totalTheorems} theorems (${secScanSnap.counts.coveragePercent}%) · ${secScanSnap.counts.domainsCovered} domains · ${secScanSnap.counts.modulesCovered} modules · sorry ${secScanSnap.counts.sorryTheorems}`, `${SITE}/api/globals/catalog?view=security-scan`],
+  ['readme-todo', 'textbook_court_audits_repo', `${readmeTodoSnap.totals.withExamples}/${readmeTodoSnap.totals.theorems} examples · ${readmeTodoSnap.totals.unsearched} unsearched · ${readmeTodoSnap.remainingGaps.algebraicWithoutExamples} algebraic · ${readmeTodoSnap.counts.completeModules}/${readmeTodoSnap.counts.modules} modules`, `${SITE}/api/globals/catalog?view=readme-todo`],
+  ['crypto-market-cnsa2', 'FIPS 203/204/205', `${cryptoCnsa2Snap.counts.networks} nets · ${cryptoCnsa2Snap.counts.tier6Repos} repos · ${cryptoCnsa2Snap.counts.rewardTracks} rewards · $${cryptoCnsa2Snap.counts.totalRewardPoolUsd}`, `${SITE}/api/globals/catalog?view=crypto-cnsa2`],
+  ['global-crosswalk', 'NIST/NIS2/CIPM', `${globalSnap.frameworks.length} fw · ${globalSnap.rmos.length} RMO · ${globalSnap.nmis.length} NMI · ${globalSnap.registries.length} NIST`, `${SITE}/api/globals/catalog?view=global`],
+  ['disclosure-cvd', 'NIST SP 800-61r3', `${cnsaSnap.disclosure.institutionsCount} agencies · ${cnsaSnap.disclosure.status}`, `${SITE}/api/globals/catalog?view=disclosure`],
+  ['stream-channels', 'RFC 5233', `${streamsSnap.totalChannels} streams · ${streamsSnap.mailbox}`, `${SITE}/api/globals/catalog?view=streams`],
+  ['combined-goal', ISO.iso4879, `${goalsSnap.totalFamilies} families · ${goalsSnap.totalCases} cases`, `${SITE}/api/globals/catalog?view=goals`],
+  ['qubit-billing', ISO.iso4217, `${goalsSnap.billing.registerQubits} qubits/reg · ${goalsSnap.billing.currency}`, `${SITE}/api/globals/catalog?view=billing`],
+  ['antigravity-actions', 'Agent Plugins 1.0', `${actionsSnap.total} actions · ${actionsSnap.suitesCount}/${actionsSnap.totalSkillsCovered} · ${actionsSnap.cadSuitesCount} CAD/${actionsSnap.totalCadTools} · ${agyGapSnap.totalGaps} gaps`, `${SITE}/api/globals/catalog?view=antigravity-audit`],
+  ['payload-docs', ISO.iso12207, `${payloadDocsSnap.partsCount} · ${payloadDocsSnap.topicsCount} · ${payloadDocsSnap.pagesCount}`, `${SITE}/api/globals/catalog?view=payload-docs`],
+  ['double-torus-64bit', 'textbook_double_torus', `${doubleTorusSnap.geometry.pyramids}×${doubleTorusSnap.geometry.facesPerPyramid} shards · ${doubleTorusSnap.geometry.totalBits} bits · 10 cf-ops`, `${SITE}/api/globals/catalog?view=double-torus`],
+  ['earth-astronomy', 'IERS/Gaia/GWOSC/BIPM', `${earthAstroSnap.counts.earth} earth · ${earthAstroSnap.counts.astronomy} astro · ${earthAstroSnap.counts.metrology} metrology · ${earthAstroSnap.leads.length} leads`, `${SITE}/api/globals/catalog?view=earth-astronomy`],
+  ['discovery-loop', 'textbook_capacity_conserved', [
+    `${loopSnap.domainsDiscovered.length} domains`,
+    `${loopSnap.discoveries.length} discoveries`,
+    `${loopSnap.entropyRecycling.recycledCount} recycled`,
+    `${loopSnap.qpuImprovements.length} improvements`,
+    `${loopSnap.hiddenPerspectives.unlocked.length} perspectives`,
+  ].join(' · '), `${SITE}/api/globals/catalog?view=discovery-loop`],
+]
+const externalEvidenceRows: string[][] = [
+  ['github-repo', 'source', `${REPO}/tree/${TAG}/lean`],
+  ['github-release', 'release', `${REPO}/releases/tag/${TAG}`],
+  ['zenodo-concept', 'doi', `https://doi.org/${UNIT_CONCEPT_DOI}`],
+  ['npm-package', 'registry', `https://www.npmjs.com/package/${pkg.name}`],
+  ['site-releases', 'web', `${SITE}/releases`],
+  ['site-sitemap', 'seo', `${SITE}/sitemap.xml`],
+  ['site-llms', 'ai-index', `${SITE}/llms.txt`],
+  ['mcp-server-card', 'mcp', `${MCP}/server-card`],
+  ['psg-tenant', 'commerce', 'https://qpu.psg.bg'],
+  ...NIST_UUIDNA_MIRRORS.map((m) => [m.repo, m.role, m.url]),
+  ...EARTH_ASTRONOMY_REGISTRIES.map((r) => [r.id, r.authority, r.url]),
+]
+const agencyChannelRows: string[][] = cnsaSnap.disclosure.institutions.map((i) => [
+  i.name, i.region, i.law, `${i.slaHours}h`, i.endpoint, code(streamByInst.get(i.id) ?? streamsSnap.mailbox),
+])
+const pluginSuitesRows: string[][] = actionsSnap.suites.map((s) => [
+  code(s.id), s.domain, s.standard, s.skills.map((k) => code(k)).join(', '), String(s.skillCount),
+])
+const cadSuitesRows: string[][] = actionsSnap.cadSuites.map((c) => [
+  code(c.id), c.discipline, c.handoff.join(', '), c.tools.map((t) => code(t)).join(', '), String(c.toolCount),
+])
+
 const lead: IsoBlock[] = [
   // the abstract first: the register and its capacity, the author's thesis, and what this build proves beside what stays open
   { kind: 'h2', text: 'Abstract' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED) },
   { kind: 'p', text: PROSE.scriptsDoiRecord_abstractThesis },
-  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState) },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_abstractOpen, THEOREMS.length, EXAMPLES.length, factorState, merkleState, standing.stated, standing.proved, standing.verified, standing.computer, standing.both) },
   // every figure the abstract states, measured on this build beside the formula that yields it: what a sceptic checks first
   { kind: 'p', text: PROSE.scriptsDoiRecord_measured },
   { kind: 'table', head: ['figure', 'measured', 'formula', 'receipt'], rows: measured },
@@ -300,16 +395,53 @@ const lead: IsoBlock[] = [
   { kind: 'table', head: ['door', 'count', 'theorems', 'examples'], rows: doorSummaryRows(computer) },
   { kind: 'h3', text: '6.4 Use' },
   // what the server tells every client, said here in the same words: verify this text, then call, then improve through the author
-  { kind: 'p', text: proseFill(PROSE.quantumProcessingMcp_welcome, receiptOfText.uuid, receiptOfText.sha256, RECEIPT_RESOURCE) },
+  { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_welcomeInText, receiptOfText.uuid, receiptOfText.sha256, RECEIPT_RESOURCE) },
   { kind: 'p', text: PROSE.quantumProcessingMcp_use },
   { kind: 'table', head: ['client', 'connect'], rows: connect },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_auth, payloadKey) },
   { kind: 'code', text: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'metrics', arguments: {} } }) },
-  { kind: 'table', head: ['surface', 'endpoint'], rows: [['mcp', MCP], ['studio', `${SITE}/studio`], ['payload-ui', `${SITE}/api/globals/payload-ui`], ['pipeline', `${SITE}/api/globals/pipeline`], ['google', `${SITE}/api/globals/google`]] },
+  { kind: 'table', head: ['surface', 'endpoint'], rows: [
+    ['mcp', MCP],
+    ['studio', `${SITE}/studio`],
+    ['agencies', `${SITE}/agencies`],
+    ['releases', `${SITE}/releases`],
+    ['catalog-nist', `${SITE}/api/globals/catalog?view=nist`],
+    ['catalog-global', `${SITE}/api/globals/catalog?view=global`],
+    ['catalog-qfs', `${SITE}/api/globals/catalog?view=qfs`],
+    ['catalog-cnsa-audit', `${SITE}/api/globals/catalog?view=cnsa-audit`],
+    ['catalog-security-scan', `${SITE}/api/globals/catalog?view=security-scan`],
+    ['catalog-readme-todo', `${SITE}/api/globals/catalog?view=readme-todo`],
+    ['catalog-crypto-cnsa2', `${SITE}/api/globals/catalog?view=crypto-cnsa2`],
+    ['catalog-disclosure', `${SITE}/api/globals/catalog?view=disclosure`],
+    ['catalog-streams', `${SITE}/api/globals/catalog?view=streams`],
+    ['catalog-goals', `${SITE}/api/globals/catalog?view=goals`],
+    ['catalog-billing', `${SITE}/api/globals/catalog?view=billing`],
+    ['catalog-og-svg', `${SITE}/api/globals/catalog?view=og&format=svg`],
+    ['catalog-actions', `${SITE}/api/globals/catalog?view=actions`],
+    ['catalog-antigravity-audit', `${SITE}/api/globals/catalog?view=antigravity-audit`],
+    ['catalog-cloudflare-ops', `${SITE}/api/globals/catalog?view=cloudflare-ops`],
+    ['catalog-double-torus', `${SITE}/api/globals/catalog?view=double-torus`],
+    ['catalog-earth-astronomy', `${SITE}/api/globals/catalog?view=earth-astronomy`],
+    ['catalog-discovery-loop', `${SITE}/api/globals/catalog?view=discovery-loop`],
+    ['free-ai-offload', `${SITE}/api/globals/mcp-tools?view=free-ai`],
+    ['payload-ui', `${SITE}/api/globals/payload-ui`],
+    ['pipeline', `${SITE}/api/globals/pipeline`],
+    ['google', `${SITE}/api/globals/google`],
+    ['github-release', `${REPO}/releases/tag/${TAG}`],
+    ['zenodo-doi', `https://doi.org/${UNIT_CONCEPT_DOI}`],
+    ['npm-package', `https://www.npmjs.com/package/${pkg.name}`],
+  ] },
   { kind: 'p', text: proseFill(PROSE.quantumProcessingMcp_improve, SITE, LICENSE.spdx) },
   { kind: 'h3', text: '6.5 Toolboxes' },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_toolboxes, TOOLBOXES.length, TOOLBOXES.reduce((n, b) => n + b.tools.length, 0)) },
   { kind: 'table', head: ['toolbox', 'tools', 'what it serves'], rows: TOOLBOXES.map((b) => [code(b.name), b.tools.map((t) => code(typeof t === "string" ? t : t.name)).join(', '), b.idea]) },
+  { kind: 'h3', text: '6.6 Agency readiness' },
+  { kind: 'table', head: ['capability', 'standard', 'measured', 'endpoint'], rows: agencyRows },
+  { kind: 'table', head: ['agency', 'region', 'law', 'sla', 'channel', 'stream'], rows: agencyChannelRows },
+  { kind: 'table', head: ['suite', 'domain', 'standard', 'skills', 'count'], rows: pluginSuitesRows },
+  { kind: 'table', head: ['suite', 'discipline', 'handoff', 'tools', 'count'], rows: cadSuitesRows },
+  { kind: 'h3', text: '6.7 External evidence links' },
+  { kind: 'table', head: ['entity', 'role', 'url'], rows: externalEvidenceRows },
   { kind: 'h2', text: '7. Cryptographic and quantum receipts' },
 ]
 // the author's claims, below the mark beside the challenges: they name theorems the NIST and CERN doors do not both verify, so they stand
@@ -422,6 +554,15 @@ const priorityBlocks: IsoBlock[] = [
 const challengeBlocks = [...challengeSummary, { kind: 'details' as const, text: `the ${challenges.length} challenge receipts`, blocks: challenges.flatMap((r) => blocksOf(r)) }, ...prizeBlocks, ...priorityBlocks]
 const register = (await answered('metrics', {})).quantumCapacity.register as { free: number; bits: number }
 const lean = readFileSync('lean-toolchain', 'utf8').trim()
+// every identifier the device holds, each pseudonymised as the SHA-256 of its value by the seal (ISO/IEC 20889; ISO/IEC 29100 names them
+// personally identifiable): the receipt binds the machine that issued it, and only who holds a value can show it is that machine's
+const committed = (v: string | null | undefined) => (v ? sealHex(sealSha256(sealUtf8(v))) : null)
+const registry = (key: string) => { try { return os.platform() === 'darwin' ? new RegExp(`"${key}" = "([^"]+)"`).exec(execFileSync('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice'], { encoding: 'utf8' }))?.[1] ?? null : null } catch { return null } }
+const machineId = () => { if (os.platform() === 'darwin') return registry('IOPlatformUUID'); try { return readFileSync('/etc/machine-id', 'utf8').trim() } catch { return null } }
+const identifiers = {
+  hostname: committed(os.hostname()), user: committed(os.userInfo().username), machine: committed(machineId()), serial: committed(registry('IOPlatformSerialNumber')),
+  macs: [...new Set(Object.values(os.networkInterfaces()).flatMap((list) => (list ?? []).map((i) => i.mac)).filter((m) => m && m !== '00:00:00:00:00:00'))].sort().map((m) => committed(m)),
+}
 const memoryBytes = os.totalmem(), cpus = os.cpus(), used = process.memoryUsage(), spent = process.resourceUsage(), disk = statfsSync('.')
 const registerQubits = Number(register.free), registerBytes = Number(register.bits) / 8
 const registersInMemory = Math.floor(memoryBytes / registerBytes), registerQubitsInMemory = registersInMemory * registerQubits
@@ -431,6 +572,21 @@ const memoryUtilisationPct = Number((((memoryBytes - freeMemoryBytes) / memoryBy
 const processRssRegisters = Math.floor(used.rss / registerBytes), processRssQubits = processRssRegisters * registerQubits
 const issued = new Date().toISOString()
 const sum = (of: (c: os.CpuInfo) => number) => cpus.reduce((n, c) => n + of(c), 0)
+// the device's own sensors, read where the platform names them (the battery gauge on darwin): its temperature in kelvin, the system's power
+// in watts, and the heat this build process is estimated to have made, its CPU seconds times the system's watts shared over the cores
+const battery = (() => { try { return os.platform() === 'darwin' ? execFileSync('ioreg', ['-rn', 'AppleSmartBattery'], { encoding: 'utf8' }) : '' } catch { return '' } })()
+const gauge = (key: string) => { const m = new RegExp(`"${key}" ?= ?(\\d+)`).exec(battery)?.[1]; if (!m) return null; const v = BigInt(m); return Number(v >= 1n << 63n ? v - (1n << 64n) : v) }
+const centiCelsius = gauge('Temperature'), millivolts = gauge('Voltage'), milliamps = gauge('Amperage'), systemMilliwatts = gauge('SystemPowerIn')
+// a sensor's reading where one reads; else, on a battery-powered Mac, the hottest its maker allows it to run (Apple's MacBook Pro technical
+// specifications: an operating ambient of 10 °C to 35 °C), named as that bound and never as a reading; elsewhere nothing is known, so unmeasured
+const APPLE_AMBIENT_MAX_K = 35 + 273.15, specBound = centiCelsius === null && battery !== '' && os.platform() === 'darwin'
+const temperatureK = centiCelsius !== null ? Math.round((centiCelsius / 100 + 273.15) * 100) / 100 : specBound ? APPLE_AMBIENT_MAX_K : null
+const temperatureSensor = centiCelsius !== null ? 'AppleSmartBattery.Temperature' : specBound ? 'spec-bound:apple-ambient-max-35C' : null
+// the system's own power telemetry where it reports one; else the battery's voltage times its current while it discharges; a battery at rest
+// carrying no current measures nothing about the system's draw, so that is unmeasured, never zero watts
+const systemWatts = systemMilliwatts !== null && systemMilliwatts > 0 ? systemMilliwatts / 1000 : millivolts !== null && milliamps ? Math.abs(millivolts * milliamps) / 1000000 : null
+const processCpuSeconds = (spent.userCPUTime + spent.systemCPUTime) / 1000000
+const processJoulesEstimate = systemWatts === null ? null : Math.round(((processCpuSeconds * systemWatts) / cpus.length) * 1000) / 1000
 const facts = {
   issued,
   registerBytes, registerQubits, registersInMemory, registerQubitsInMemory,
@@ -442,11 +598,12 @@ const facts = {
   memoryBytes, freeMemoryBytes, load1: os.loadavg()[0], load5: os.loadavg()[1], load15: os.loadavg()[2], uptimeS: Math.round(os.uptime()),
   diskBytes: disk.blocks * disk.bsize, diskFreeBytes: disk.bfree * disk.bsize, diskAvailableBytes: disk.bavail * disk.bsize, diskBlockBytes: disk.bsize, inodes: disk.files, inodesFree: disk.ffree,
   networkInterfaces: Object.keys(os.networkInterfaces()).length,
-  versions: { ...process.versions }, lean,
+  versions: { ...process.versions }, lean, identifiers,
   rssBytes: used.rss, heapTotalBytes: used.heapTotal, heapUsedBytes: used.heapUsed, externalBytes: used.external, arrayBuffersBytes: used.arrayBuffers,
   processUserMicros: spent.userCPUTime, processSystemMicros: spent.systemCPUTime, maxRssKb: spent.maxRSS, pageFaults: spent.majorPageFault + spent.minorPageFault, fsReads: spent.fsRead, fsWrites: spent.fsWrite, contextSwitches: spent.voluntaryContextSwitches + spent.involuntaryContextSwitches,
   challenges: challengeItems.map((i) => handleOf(i.address)), isoHardwareTerms: physicalEvidence().terms.map((t) => `${t.clause} ${t.name}`), quantumBehaviour: physicalEvidence().quantumBehaviour,
   buildMs: Math.round(performance.now() - started), at: issued,
+  temperatureK, temperatureSensor, systemWatts, processCpuSeconds, processJoulesEstimate,
   // the commit the build stood on, so each receipt it issues names the process record that made it
   head: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(),
 }

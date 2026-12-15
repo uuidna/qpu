@@ -28,6 +28,7 @@ import Qpu.Processing.Qft
 import Qpu.Processing.Verify.Correct
 import Qpu.Processing.Verify.Uuid
 import Qpu.Application.Qaoa
+import Qpu.Application.Grover
 import Qpu.Communication.QuantumCommunication
 
 /-! # Qpu.General.Iso
@@ -43,7 +44,10 @@ gap and no repeat.
 `standards` lists every standard the tree names. A standard has a witness when a theorem of the tree states a fact
 the standard fixes; a standard with none is listed by its name, and is never left out.
 
-The configuration that code reads (the clause list, the standards list) is written from this module by
+`useCases` lists the use cases the standards define, each with the theorem that witnesses it and the door of the
+processor that serves it, called with the arguments it names.
+
+The configuration that code reads (the clause list, the standards list, the use cases) is written from this module by
 `tools/Iso.lean`; nothing of it is typed a second time. -/
 
 namespace Iso
@@ -339,6 +343,27 @@ structure Standard where
   /-- the theorem that states a fact the standard fixes, when the tree has one -/
   witness : Option Lean.Name
 
+/-- ISO/IEC 14888-2, signatures whose security rests on integer factorization, as RSA verifies one: Euler's theorem, a unit m of ZMod n
+raised to φ(n) is one, so (m^e)^d = m^(k·φ(n)+1) = m whenever e·d is one more than a multiple of φ(n). From Mathlib's `ZMod.pow_totient`. -/
+theorem rsa_verifies {n : ℕ} [NeZero n] (m : (ZMod n)ˣ) : m ^ n.totient = 1 := ZMod.pow_totient m
+
+/-- ISO/IEC 9594-8, a certification path valid at an instant: an instant lies in two validity periods exactly when it lies in the one from
+the later start to the earlier end. From Mathlib's `Set.Icc_inter_Icc`. -/
+theorem validity_meet (a b c d : ℕ) : Set.Icc a b ∩ Set.Icc c d = Set.Icc (a ⊔ c) (b ⊓ d) := Set.Icc_inter_Icc
+
+/-- ISO/IEC 18014-1, a time-stamp as the quantum clock gives one: a receipt that carries a pulse's output, unpredictable before the pulse,
+cannot precede it, so the pulse's instant bounds the receipt and every later one from below. From Mathlib's `le_trans`. -/
+theorem not_before (pulse receipt later : ℕ) (h₁ : pulse ≤ receipt) (h₂ : receipt ≤ later) : pulse ≤ later := le_trans h₁ h₂
+
+/-- The five statuses of a lead, in their order served, partial, blocked, out of scope, open, each bound to the ISO 9001:2015 clause that
+defines that state of a requirement: 8.6 (release of products and services), 8.7 (control of nonconforming outputs), 10.2 (nonconformity
+and corrective action, recorded with its date and evidence), 4.3 (determining the scope of the quality management system), 8.2.2
+(determining the requirements for products and services). No two statuses share a clause: the clause vector has a left inverse, so it is
+injective. From Mathlib's `Function.LeftInverse.injective`. -/
+theorem lead_status_clause_injective : Function.Injective ![("8.6" : String), "8.7", "10.2", "4.3", "8.2.2"] :=
+  Function.LeftInverse.injective (g := fun s => if s = "8.6" then 0 else if s = "8.7" then 1 else if s = "10.2" then 2 else
+    if s = "4.3" then 3 else 4) (by decide)
+
 /-- Every standard the tree names, with its witness when it has one. -/
 def standards : List Standard :=
   [ ⟨"ISO/IEC 4879:2024", some ``vocabulary_whole⟩
@@ -373,17 +398,59 @@ def standards : List Standard :=
   , ⟨"ISO/IEC 27001:2022", some ``security_controls⟩
   -- the standards a receipt of physical evidence answers to: the digest (SHA-256 is one of 10118-3's dedicated hash-functions) and the
   -- signature (ML-DSA, a signature with appendix) that make it integral and attributable, the uncertainty its measurement carries, and the
-  -- three a third party answers for, owed as leads: the time-stamp, the laboratory's calibration and the body that attests it
+  -- the time-stamp given by the verified quantum clock; two a third party answers for, owed as leads: the laboratory's calibration and the
+  -- body that attests it
   , ⟨"ISO/IEC 10118-3:2018", some ``textbook_sha256_fips_180_4⟩
   , ⟨"ISO/IEC 14888-1:2008", some ``textbook_ml_dsa_fips_204⟩
-  , ⟨"ISO/IEC 18014-1:2008", none⟩
+  , ⟨"ISO/IEC 14888-2:2008", some ``rsa_verifies⟩
+  , ⟨"ISO/IEC 9594-8:2020", some ``validity_meet⟩
+  , ⟨"ISO/IEC 18014-1:2008", some ``not_before⟩
+  , ⟨"ISO/IEC 18014-3:2009", some ``textbook_chain_links_by_output⟩
   , ⟨"ISO/IEC 17025:2017", none⟩
   , ⟨"ISO/IEC Guide 98-3:2008", some ``gum_rectangular⟩
   , ⟨"ISO/IEC 17065:2012", none⟩ ]
 
-/-- The register names thirty-six standards, thirty-three of them with a witness: the time-stamp, calibration and attestation a third party
-answers for have none, and each is owed as an open lead. -/
+/-- The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers
+for have none, and each is owed as an open lead. -/
 theorem standards_count :
-    standards.length = 36 ∧ (standards.filter (·.witness.isSome)).length = 33 := by decide
+    standards.length = 39 ∧ (standards.filter (·.witness.isSome)).length = 37 := by decide
+
+/-! ## The use cases the standards define
+
+`useCases` lists every use case the standards define, each a tuple of the standard that defines it (its reference as
+`standards` writes it), the use case as the standard names it, the theorem that witnesses it, the door of the processor
+that serves it, and the arguments the door is called with, as JSON: the applications of ISO/IEC 4879:2024 (3.5 and 3.6),
+each served by the door that computes it or, where no door computes it, by `verify`, which looks its theorem up; and the
+use cases of the identifier, digest, signature and currency standards the processor serves. A witness is a name the
+compiler resolves; `tools/Iso.lean` stops the run when a use case names a standard the register lacks, when its
+arguments are not JSON, or when an application of ISO/IEC 4879:2024 is not a use case of it. -/
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def useCases : List (String × String × Lean.Name × String × String) :=
+  [ (vocabulary, "quantum simulation", ``textbook_trotter, "algorithm", "{\"name\":\"trotter\",\"theta\":1}")
+  , (vocabulary, "quantum machine learning", ``textbook_vqe, "algorithm", "{\"name\":\"vqe\",\"steps\":20}")
+  , (vocabulary, "sampling algorithm", ``textbook_xeb, "algorithm", "{\"name\":\"xeb\",\"qubits\":4,\"depth\":12}")
+  , (vocabulary, "optimization", ``qaoa_all, "algorithm", "{\"name\":\"qaoa\",\"nodes\":12}")
+  , (vocabulary, "linear systems solving", ``Vocabulary.linear_system_solved, "verify", "{\"theorem\":\"Vocabulary.linear_system_solved\"}")
+  , (vocabulary, "search algorithm", ``grover_all, "algorithm", "{\"name\":\"grover\",\"qubits\":2}")
+  , (vocabulary, "hidden subgroup", ``textbook_simon, "algorithm", "{\"name\":\"simon\",\"qubits\":2}")
+  , (vocabulary, "boson sampling", ``Vocabulary.bosons_bunch, "verify", "{\"theorem\":\"Vocabulary.bosons_bunch\"}")
+  , (vocabulary, "quantum communication", ``textbook_teleport_three_qubits, "algorithm", "{\"name\":\"teleportation\"}")
+  , (vocabulary, "quantum cryptography", ``Vocabulary.key_sifting, "verify", "{\"theorem\":\"Vocabulary.key_sifting\"}")
+  , (vocabulary, "quantum sensor", ``Vocabulary.sensing_gain, "textbook", "{\"evaluate\":{\"theorem\":\"Vocabulary.sensing_gain\",\"values\":{\"n\":\"1\"}}}")
+  , (vocabulary, "quantum sensing", ``Vocabulary.sensing_gain, "textbook", "{\"evaluate\":{\"theorem\":\"Vocabulary.sensing_gain\",\"values\":{\"n\":\"1\"}}}")
+  , ("ISO 4217", "currency exchange rates", ``textbook_market_iso_4217, "currency", "{\"op\":\"market\"}")
+  , ("ISO/IEC 9834-8", "a text addressed by its UUID", ``textbook_uuid_core, "seal", "{\"text\":\"sku 42\"}")
+  , ("ISO/IEC 10118-3:2018", "a text hashed by SHA-256", ``textbook_sha256_fips_180_4, "seal", "{\"text\":\"nist\",\"fips180\":true}")
+  , ("ISO/IEC 14888-1:2008", "a digital signature with appendix", ``textbook_signature_over_digest, "seal", "{\"text\":\"qpu\",\"sign\":{\"algorithm\":\"ML-DSA-65\",\"seed\":\"0707070707070707070707070707070707070707070707070707070707070707\"}}") ]
+
 
 end Iso

@@ -414,7 +414,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   const coverage = top ? top.hits / Math.max(1, substantive.length) : 0
   const reason = top && top.hits >= 2 && coverage < 0.5 && found.length === 0 ? proseFill(PROSE.quantumProcessingMatch_s19, Math.round(coverage * 100), top.kind, top.id)
     : !top || top.hits < 2 ? PROSE.quantumProcessingMatch_s20 : null
-  if (reason || !top) return { statement, verdict: 'unknown', evidence: [reason!], ...around, lead: { ...asLead, status: 'blocked', reason: reason! } }
+  if (reason || !top) return { statement, verdict: 'unknown', evidence: [reason!], ...around, lead: { ...asLead, status: 'open', tool: 'discover', reason: reason! } }
   if (top.kind === 'lead') {
     const lead = leads.find((l) => l.id === top.id)!
     // a lead's status is the docket's record, never a witness recomputed now: served by a door the matcher does not call (calling imagine or
@@ -423,9 +423,9 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     if (lead.status === 'served' && lead.tool) {
       const { call, reply } = replay({ kind: 'tool', id: lead.tool, score: 0, hits: 0, text: '' })
       if ('result' in reply) return { statement, verdict: 'served', evidence: [`lead ${lead.id} is served by ${lead.tool}; called it`], tool: lead.tool, call, result: reply.result.structuredContent, ...around, lead: { ...lead, statement } }
-      return { statement, verdict: 'impossible', evidence: [`lead ${lead.id} names ${lead.tool}, which refused: ${reply.error.message}`], tool: lead.tool, call, ...around, lead: { ...lead, status: 'blocked', reason: reply.error.message } }
+      return { statement, verdict: 'impossible', evidence: [`lead ${lead.id} names ${lead.tool}, which refused: ${reply.error.message}`], tool: lead.tool, call, ...around, lead: { ...lead, status: 'open', reason: reply.error.message } }
     }
-    return { statement, verdict: 'unknown', evidence: [`lead ${lead.id} is ${lead.status}: ${lead.reason ?? 'no reason recorded'}`], ...around, lead: { ...lead, statement } }
+    return { statement, verdict: 'unknown', evidence: [`lead ${lead.id} is ${lead.status}: ${lead.reason ?? 'no reason recorded'}`, proseFill(PROSE.quantumProcessingMatch_openLead, lead.id, lead.status)], ...around, lead: { ...lead, statement } }
   }
   const { example, tool, call, reply } = replay(top)
   if ('result' in reply) {
@@ -436,7 +436,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     if (share < 0.7 || (example && why !== null)) return { statement, verdict: 'unknown', evidence: [proseFill(PROSE.quantumProcessingMatch_s22, example ? `example ${example.id}` : `tool ${tool}`, why !== null ? `does not replay as documented (${why})` : `covers only ${Math.round(share * 100)}% of the statement`)], tool: 'discover', coverage, ...around, lead: { ...asLead, status: 'open', tool: 'discover', reason: proseFill(PROSE.quantumProcessingMatch_reason23, Math.round(share * 100)) } }
     return { statement, verdict: 'served', evidence: [example ? `example ${example.id}: ${why ?? 'as documented'}` : `tool ${tool} answered the call`], tool, call, result: reply.result.structuredContent, example: example?.id, coverage, weak: coverage < 0.7, ...around, lead: { ...asLead, status: 'served', tool } }
   }
-  return { statement, verdict: 'impossible', evidence: [`tool ${tool} refused: ${reply.error.message}`], tool, call, ...around, lead: { ...asLead, status: 'blocked', reason: reply.error.message } }
+  return { statement, verdict: 'impossible', evidence: [`tool ${tool} refused: ${reply.error.message}`], tool, call, ...around, lead: { ...asLead, status: 'open', tool, reason: reply.error.message } }
   }
   /** One statement decided through its witnesses: its bounds against the door that answers, its arithmetic recomputed, the answer (the
    *  kernel's theorem, or the call made now and its example replayed), each value it claims against the answer's and its routed theorem's, its

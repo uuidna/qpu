@@ -45,10 +45,11 @@ test('a statement about an out-of-scope lead is unknown, the lead its missing wi
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a statement nothing serves becomes a new lead to develop. */
 test('a statement nothing serves becomes a new lead to develop', () => {
-  // nothing in the tree shares a word with this statement: it is unknown, and the lead it becomes is blocked on its reason
+  // nothing in the tree shares a word with this statement: it is unknown, and the lead it becomes is open, routed to discover with its reason: nothing is left blocked
   const none = match('zyxwv plugh xyzzy')
   assert.equal(none.verdict, 'unknown')
-  assert.equal(none.lead.status, 'blocked')
+  assert.equal(none.lead.status, 'open')
+  assert.equal(none.lead.tool, 'discover')
   assert.ok(none.lead.id.length > 0)
   // an example shares some of this statement's words and covers too little of it to serve it: the match is not
   // admitted, and the lead stays open for research
@@ -77,7 +78,7 @@ test('tokens drop stop words and keep numbers', () => {
 test('the surface\'s own names never count as coverage: a question about uuidna and qpu that nothing answers is unknown, a lead', () => {
   const m = match('are uuidna and qpu developing alife now?')
   assert.equal(m.verdict, 'unknown')
-  assert.equal(m.lead.status, 'blocked')
+  assert.equal(m.lead.status, 'open')
   assert.ok((m.lead.reason ?? '').includes('lead'))
 })
 

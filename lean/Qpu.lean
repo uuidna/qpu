@@ -1,7 +1,8 @@
 import Qpu.General.Meaning
 import Qpu.General.Mint
 import Qpu.General.Lattice
-import Qpu.Processing.QuantumComputer
+import Qpu.General.Millennium
+import Qpu.Physics.Teleportation
 import Qpu.Processing.Annealing
 import Qpu.Processing.Anyon
 import Qpu.General.Cern
@@ -20,6 +21,7 @@ import Qpu.Processing.FermionBridge
 import Qpu.Processing.QsimBridge
 import Qpu.Processing.QualtranBridge
 import Qpu.Processing.QasmBridge
+import Qpu.Processing.KickmixBridge
 import Qpu.Processing.RecirqBridge
 import Qpu.Application.Shor
 import Qpu.Processing.Stabilizer
@@ -60,6 +62,7 @@ import Qpu.Information.PhysicalQubit.Transmon
 import Qpu.Information.QuantumInformation
 import Qpu.Information.Qubit
 import Qpu.Physics.QuantumEntanglement
+import Qpu.Physics.Laureate
 import Qpu.Processing.CircuitBasedQuantumComputing
 import Qpu.Processing.QuantumAlgorithm
 import Qpu.Processing.QuantumCircuit
@@ -78,3 +81,4 @@ import Qpu.Claims.Reflection
 import Qpu.General.Vocabulary
 import Qpu.General.Iso
 import Qpu.General.Config
+import Qpu.General.Nist

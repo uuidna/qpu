@@ -100,14 +100,16 @@ test('Lean certifies 128-bit folding into 122-qubit UUIDs and every ISO standard
     'Iso.rusp_quality_verdicts',
   ]) assert.ok(keys.has(name), `missing Lean theorem ${name}`)
   assert.equal(ISO_CLAUSES.length, 86)
-  assert.equal(ISO_STANDARDS.length, 36)
-  assert.equal(ISO_STANDARDS.filter((s) => s.witness !== null).length, 33)
+  // as Iso.standards_count states them
+  assert.equal(ISO_STANDARDS.length, 39)
+  assert.equal(ISO_STANDARDS.filter((s) => s.witness !== null).length, 37)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the quantum receipt metadata reports true computational qubit capacity and utilisation in both the README and the sealed hardware receipt. */
 test('the quantum receipt metadata reports true computational qubit capacity and utilisation in both the README and the sealed hardware receipt', () => {
   const cap = quantumCapacity()
-  assert.deepEqual([cap.register.bits, cap.register.free, cap.used, cap.left, cap.full, cap.gate.holds], [128, 122, 122, 0, true, true])
+  // used and left are measured from the statement the register's coin addresses, and make the free register
+  assert.deepEqual([cap.register.bits, cap.register.free, cap.used + cap.left, cap.used <= cap.register.free, cap.full, cap.gate.holds], [128, 122, 122, true, cap.left === 0, true])
   const device = receiptBody((RECEIPT_DEVICE as { additionalProperty: unknown }).additionalProperty) as Record<string, number | string>
   assert.equal(typeof device.issued, 'string')
   assert.equal(device.registerBytes, 16)

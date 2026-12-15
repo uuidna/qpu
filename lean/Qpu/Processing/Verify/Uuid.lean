@@ -1,8 +1,9 @@
 import Mathlib.Data.Fintype.BigOperators
 
 /-
-  Qpu.Verify.Uuid — 128-bit handle banding: 6 fixed protocol bits,
-  122 free bits split into a 16-bit program band and a 106-bit message band.
+  Qpu.Verify.Uuid — the one place the UUID's layout is stated: 128 bits, of which 6 are fixed by ISO/IEC 9834-8 and
+  122 are free qubits (free_is_122), banded into a 16-qubit program band and a 106-qubit message band. Every other text
+  cites these theorems and restates none of the numbers.
 -/
 namespace Qpu.Verify.Uuid
 
@@ -15,10 +16,11 @@ def programBits : Nat := 16
 /-- Message band width. -/
 def messageBits : Nat := 106
 
-/-- The handle carries 122 bits of free entropy. -/
+/-- A UUID is 128 bits: 6 are fixed by ISO/IEC 9834-8 (4 version, 2 variant), and the other 122 are its free qubits.
+    The handle is the first 32 of the 128 bits, not the 122. -/
 theorem free_is_122 : totalBits - fixedBits = 122 := by decide
 
-/-- The program and message bands exactly cover the free bits — no overlap,
+/-- The program and message bands exactly cover the 122 free qubits of the 128-bit UUID — no overlap,
     no slack. -/
 theorem bands_cover_the_free_bits : programBits + messageBits = totalBits - fixedBits := by decide
 
