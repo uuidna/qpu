@@ -69,7 +69,8 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, billQubits, catalogClay1000Bit, catalogClayDuality, catalogDoc, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogSeeds, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -132,6 +133,9 @@ export {
   WORKER_ROUTES,
   DEPENDENCY_SECURITY_AUDIT,
   ANTIGRAVITY_QPU_GAPS,
+  CLOUDFLARE_OPTIMISATIONS,
+  DOUBLE_TORUS_SHARDS,
+  EARTH_ASTRONOMY_REGISTRIES,
   GITHUB_REPO_SURFACES,
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
@@ -143,7 +147,10 @@ export {
   PRODUCT_TOOL_GRANTS,
   PSG_STRIPE_ACCOUNT,
   auditAntigravityQpuBridge,
+  auditEarthAstronomyDoubleTorus,
   auditSubscriptionPricing,
+  catalogCloudflareDoubleTorus,
+  catalogCoreLogo,
   claimStripeEntitlement,
   createPsgStripeCheckout,
   createPsgStripeInvoice,
@@ -176,6 +183,7 @@ export {
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
+  followLeadsToConvergence,
 }
 export type {
   CatalogCollection,
@@ -953,6 +961,12 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
   const qfs = qfsPayloadStore({ origin: root })
   const cnsa = cnsaVulnerabilityAudit({ origin: root })
   const streams = channelSubscriptions({ origin: root })
+  const doubleTorus = catalogCloudflareDoubleTorus({ origin: root })
+  const earthAstro = auditEarthAstronomyDoubleTorus({ origin: root })
+  const agyAudit = auditAntigravityQpuBridge({ origin: root })
+  const discovery = followLeadsToConvergence({ origin: root })
+  const coreLogo = catalogCoreLogo({ variant: 'hero', origin: root })
+  const followedLeads = [...earthAstro.leads, ...agyAudit.leads]
   const stages = [
     { id: 'register', passed: cap.gate.holds, evidence: cap.gate.evidence },
     { id: 'pqc-kem', passed: kem.agrees === true, evidence: String(kem.algorithm) },
@@ -963,8 +977,8 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     { id: 'gqai-challenges', passed: gqai.allWitnessesAccepted === true && gqai.sealed === true && script.sealed === true && gqai.challenges.every((c) => c.witnessesAccepted && c.baseline.evidenceStatus === 'supported'), evidence: gqai.handle },
   ]
   const passed = stages.filter((s) => s.passed).length
-  const holds = passed === stages.length && qfs.holds && cnsa.holds && streams.holds
-  const canonical = canonicalText({ origin: root, version: VERSION, stages })
+  const holds = Boolean(passed === stages.length && qfs.holds && cnsa.holds && streams.holds && doubleTorus.holds && earthAstro.holds && agyAudit.holds && discovery.holds && coreLogo.holds)
+  const canonical = canonicalText({ origin: root, version: VERSION, stages, followedLeads: followedLeads.map((l) => l.uuid), discoveryReceipt: discovery.receipt, coreLogoReceipt: coreLogo.receipt })
   const address = uuid(canonical)
   return {
     phase: 'pipeline-run' as const,
@@ -975,6 +989,20 @@ export const runAutonomousPipeline = (origin = 'https://qpu.uuidna.com') => {
     passed,
     total: stages.length,
     streams: { mailbox: streams.mailbox, subscribed: streams.totalChannels, qfsHolds: qfs.holds, cnsaHolds: cnsa.holds },
+    doubleTorus: { holds: doubleTorus.holds, totalBits: doubleTorus.geometry.totalBits, receipt: doubleTorus.receipt },
+    earthAstronomy: { holds: earthAstro.holds, totalLeads: earthAstro.leads.length, receipt: earthAstro.receipt },
+    antigravityAudit: { holds: agyAudit.holds, totalGaps: agyAudit.totalGaps, openLeads: agyAudit.openLeads },
+    coreLogo: { holds: coreLogo.holds, dimensions: coreLogo.metrics.dimensions, cracks: coreLogo.cracks.length, variants: coreLogo.variants.length, receipt: coreLogo.receipt },
+    discovery: {
+      holds: discovery.holds,
+      converged: discovery.converged,
+      waves: discovery.waves.length,
+      domains: discovery.domainsDiscovered.length,
+      discoveries: discovery.discoveries.length,
+      hiddenUnlocked: discovery.hiddenPerspectives.unlocked.length,
+      receipt: discovery.receipt,
+    },
+    followedLeads,
     address,
     handle: handleOf(address),
     sha256: hex(sha256(utf8(canonical))),
@@ -1040,6 +1068,51 @@ export const sdkFindGlobal = (
         ...billingOpts(params, origin),
       })
     }
+    if (view === 'cloudflare-ops' || view === 'double-torus') {
+      return catalogCloudflareDoubleTorus({
+        layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'earth-astronomy') {
+      return auditEarthAstronomyDoubleTorus({
+        domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'discovery-loop') {
+      return followLeadsToConvergence(billingOpts(params, origin))
+    }
+    if (view === 'qec') {
+      return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'widgets') {
+      return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'notifications') {
+      return catalogGitHubNotifications(undefined, billingOpts(params, origin))
+    }
+    if (view === 'cnsa-gh-node') {
+      return catalogCnsaGhNode(billingOpts(params, origin))
+    }
+    if (view === 'github-rest-guides') {
+      return catalogGitHubRestGuides(billingOpts(params, origin))
+    }
+    if (view === 'ecosystem') {
+      const org = params?.get('org')
+      return catalogUpstreamEcosystem({
+        org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'grants') {
+      return catalogInstitutionalGrants({
+        region: params?.get('region') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1084,6 +1157,16 @@ export const sdkFindGlobal = (
         peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
         origin,
         title: params?.get('title') ?? undefined,
+      })
+    }
+    if (view === 'logo') {
+      const progsRaw = params?.get('programs')
+      return catalogCoreLogo({
+        variant: params?.get('variant') === 'icon' ? 'icon' : 'hero',
+        uuid: params?.get('uuid') ?? undefined,
+        program: params?.get('program') ?? undefined,
+        programs: progsRaw ? progsRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+        origin,
       })
     }
     if (view === 'animate') {
@@ -1136,6 +1219,51 @@ export const sdkFindGlobal = (
       return auditAntigravityQpuBridge({
         direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
         status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'cloudflare-ops' || view === 'double-torus') {
+      return catalogCloudflareDoubleTorus({
+        layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'earth-astronomy') {
+      return auditEarthAstronomyDoubleTorus({
+        domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
+        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'discovery-loop') {
+      return followLeadsToConvergence(billingOpts(params, origin))
+    }
+    if (view === 'qec') {
+      return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'widgets') {
+      return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+    }
+    if (view === 'notifications') {
+      return catalogGitHubNotifications(undefined, billingOpts(params, origin))
+    }
+    if (view === 'cnsa-gh-node') {
+      return catalogCnsaGhNode(billingOpts(params, origin))
+    }
+    if (view === 'github-rest-guides') {
+      return catalogGitHubRestGuides(billingOpts(params, origin))
+    }
+    if (view === 'ecosystem') {
+      const org = params?.get('org')
+      return catalogUpstreamEcosystem({
+        org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'grants') {
+      return catalogInstitutionalGrants({
+        region: params?.get('region') ?? undefined,
         ...billingOpts(params, origin),
       })
     }
@@ -1258,6 +1386,25 @@ export const sdkUpdateGlobal = (
       ...(typeof body.antigravityAudit === 'object' && body.antigravityAudit !== null ? body.antigravityAudit as Record<string, unknown> : {}),
       origin,
     } as Parameters<typeof auditAntigravityQpuBridge>[0])
+  }
+  if (slug === 'catalog' && (body.cloudflareOps !== undefined || body.doubleTorus !== undefined)) {
+    const raw = body.cloudflareOps ?? body.doubleTorus
+    return catalogCloudflareDoubleTorus({
+      ...(typeof raw === 'object' && raw !== null ? raw as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogCloudflareDoubleTorus>[0])
+  }
+  if (slug === 'catalog' && body.earthAstronomy !== undefined) {
+    return auditEarthAstronomyDoubleTorus({
+      ...(typeof body.earthAstronomy === 'object' && body.earthAstronomy !== null ? body.earthAstronomy as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof auditEarthAstronomyDoubleTorus>[0])
+  }
+  if (slug === 'catalog' && body.discoveryLoop !== undefined) {
+    return followLeadsToConvergence({
+      ...(typeof body.discoveryLoop === 'object' && body.discoveryLoop !== null ? body.discoveryLoop as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof followLeadsToConvergence>[0])
   }
   if (slug === 'catalog' && body.payloadDocs !== undefined) {
     return payloadDocsCatalog({
@@ -1410,7 +1557,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         return jsonResponse({ sdl: payloadGraphqlSdl(), capabilities: payloadRuntimeCapabilities() })
       }
-      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals') && url.searchParams.get('format') === 'svg') {
+      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals' || url.searchParams.get('view') === 'logo') && url.searchParams.get('format') === 'svg') {
         const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
         return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
       }
@@ -1507,7 +1654,8 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
     return jsonResponse({ error: `method ${request.method}` }, 405)
   } catch (error) {
     // the client is told what kind of request failed, never the exception's own text (CodeQL js/stack-trace-exposure)
-    return jsonResponse({ error: error instanceof SyntaxError ? 'invalid-json' : 'request-failed' }, 400)
+    const qec = qecFallbackReceipt(error, { layer: 'sdk', status: 400 })
+    return jsonResponse({ error: error instanceof SyntaxError ? 'invalid-json' : 'request-failed', qec }, 400)
   }
 }
 
@@ -1520,6 +1668,15 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
     if (!res.ok) throw new Error(typeof data.error === 'string' ? data.error : data.error?.message ?? `HTTP ${res.status}`)
     return data
   }
+  const qecGet = async <T>(url: string): Promise<T> => {
+    const out = await qecExecute({
+      layer: 'client',
+      idempotent: true,
+      primary: async () => readJson<T>(await fetcher(url)),
+    })
+    if (!out.ok) throw out.error
+    return out.value
+  }
   const qs = (query?: Record<string, string | number>) => {
     if (!query) return ''
     const p = new URLSearchParams()
@@ -1529,9 +1686,9 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
   }
   return {
     create: async ({ collection, data }) => readJson<{ id: PayloadRelationId }>(await fetcher(api(`/${collection}`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })),
-    find: async ({ collection, page = 1, limit = 100 }) => readJson(await fetcher(api(`/${collection}?page=${page}&limit=${limit}`))),
-    findByID: async ({ collection, id }) => readJson(await fetcher(api(`/${collection}/${encodeURIComponent(id)}`))),
-    findGlobal: async ({ slug, query }) => readJson(await fetcher(api(`/globals/${encodeURIComponent(slug)}${qs(query)}`))),
+    find: async ({ collection, page = 1, limit = 100 }) => qecGet(api(`/${collection}?page=${page}&limit=${limit}`)),
+    findByID: async ({ collection, id }) => qecGet(api(`/${collection}/${encodeURIComponent(id)}`)),
+    findGlobal: async ({ slug, query }) => qecGet(api(`/globals/${encodeURIComponent(slug)}${qs(query)}`)),
     updateGlobal: async ({ slug, data }) => readJson(await fetcher(api(`/globals/${encodeURIComponent(slug)}`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })),
     mcp: async (method, params = {}) => readJson(await fetcher(api('/mcp'), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })),
   }

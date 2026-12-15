@@ -242,6 +242,7 @@ Reading needs no key. A call that Payload's MCP plugin scopes to a user carries 
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 | studio | <https://qpu.uuidna.com/studio> |
 | agencies | <https://qpu.uuidna.com/agencies> |
+| releases | <https://qpu.uuidna.com/releases> |
 | catalog-nist | <https://qpu.uuidna.com/api/globals/catalog?view=nist> |
 | catalog-global | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
 | catalog-qfs | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
@@ -252,10 +253,18 @@ Reading needs no key. A call that Payload's MCP plugin scopes to a user carries 
 | catalog-billing | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
 | catalog-og-svg | <https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg> |
 | catalog-actions | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+| catalog-antigravity-audit | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
+| catalog-cloudflare-ops | <https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-ops> |
+| catalog-double-torus | <https://qpu.uuidna.com/api/globals/catalog?view=double-torus> |
+| catalog-earth-astronomy | <https://qpu.uuidna.com/api/globals/catalog?view=earth-astronomy> |
+| catalog-discovery-loop | <https://qpu.uuidna.com/api/globals/catalog?view=discovery-loop> |
 | free-ai-offload | <https://qpu.uuidna.com/api/globals/mcp-tools?view=free-ai> |
 | payload-ui | <https://qpu.uuidna.com/api/globals/payload-ui> |
 | pipeline | <https://qpu.uuidna.com/api/globals/pipeline> |
 | google | <https://qpu.uuidna.com/api/globals/google> |
+| github-release | <https://github.com/uuidna/qpu/releases/tag/v1.1.1> |
+| zenodo-doi | <https://doi.org/10.5281/zenodo.22700098> |
+| npm-package | <https://www.npmjs.com/package/@uuidna/qpu> |
 
 To improve it: every lead that leads \{ \} lists as open, partial or blocked is a task; prove its statement in Lean (the lean tool checks a source) or answer it through its door, and send the result to the author at <https://qpu.uuidna.com>. The work is licensed CC-BY-NC-ND-4.0, so an improvement lands through the author, never as a derivative, and the next build's receipt carries it.
 
@@ -288,8 +297,11 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | stream-channels | RFC 5233 | 33 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
 | combined-goal | ISO/IEC 4879:2024 | 13 families · 2198 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
 | qubit-billing | ISO 4217 | 122 qubits/reg · EUR | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
-| antigravity-actions | Agent Plugins 1.0 | 67 actions · 18/195 · 10 CAD/135 | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+| antigravity-actions | Agent Plugins 1.0 | 67 actions · 18/195 · 10 CAD/135 · 10 gaps | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
 | payload-docs | ISO/IEC/IEEE 12207:2026 | 5 · 32 · 190 | <https://qpu.uuidna.com/api/globals/catalog?view=payload-docs> |
+| double-torus-64bit | textbook\_double\_torus | 2×4 shards · 64 bits · 10 cf-ops | <https://qpu.uuidna.com/api/globals/catalog?view=double-torus> |
+| earth-astronomy | IERS/Gaia/GWOSC/BIPM | 4 earth · 5 astro · 1 metrology · 10 leads | <https://qpu.uuidna.com/api/globals/catalog?view=earth-astronomy> |
+| discovery-loop | textbook\_capacity\_conserved | 8 domains · 39 discoveries · 35 recycled · 8 improvements · 6 perspectives | <https://qpu.uuidna.com/api/globals/catalog?view=discovery-loop> |
 
 | agency | region | law | sla | channel | stream |
 | --- | --- | --- | --- | --- | --- |
@@ -346,6 +358,38 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | `opensource-cad-ecad-cae` | build123d-kicad-calculix | STEP-AP242, Gerber, SPICE, STL-3MF | `freecad_execute_python`, `cadquery_or_build123d_execute`, `openscad_build_and_render`, `calculix_gmsh_run_fea`, `kicad_pcb_and_drc`, `ngspice_run_simulation`, `blender_studio_render`, `cots_search_and_fetch_part`, `solidcraft_execute` | 9 |
 | `plm-cae-bim` | windchill-ansys-bim | STEP-AP242, VTK, IFC | `plm_status_and_entitlements`, `windchill_search_parts_and_docs`, `windchill_get_bom_and_where_used`, `windchill_download_cad_and_drawings`, `teamcenter_search_and_bom`, `cae_solvers_entitlement_audit`, `ansys_mechanical_or_fluent_run`, `abaqus_or_floefd_run`, `comsol_or_matlab_batch_run`, `revit_or_bim360_inspect`, `rhino_or_keyshot_execute` | 11 |
 
+### 6.7 External evidence links
+
+| entity | role | url |
+| --- | --- | --- |
+| github-repo | source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
+| github-release | release | <https://github.com/uuidna/qpu/releases/tag/v1.1.1> |
+| zenodo-concept | doi | <https://doi.org/10.5281/zenodo.22700098> |
+| npm-package | registry | <https://www.npmjs.com/package/@uuidna/qpu> |
+| site-releases | web | <https://qpu.uuidna.com/releases> |
+| site-sitemap | seo | <https://qpu.uuidna.com/sitemap.xml> |
+| site-llms | ai-index | <https://qpu.uuidna.com/llms.txt> |
+| mcp-server-card | mcp | <https://qpu.uuidna.com/api/mcp/server-card> |
+| psg-tenant | commerce | <https://qpu.psg.bg> |
+| uuidna/qpu | lean-mcp-kernel-and-catalog | <https://qpu.uuidna.com> |
+| uuidna/os | payload-cms-ecommerce-multi-site-mirror | <https://github.com/uuidna/os> |
+| uuidna/school | nist-education-nestr-stem-governance | <https://github.com/uuidna/school> |
+| uuidna/lean | formal-theorems-pqc-codata-publisher | <https://lean.uuidna.com> |
+| uuidna/uuidna | content-addressed-identity-merkle-licensing | <https://uuidna.com> |
+| uuidna/verify | cross-domain-conformance-nvlap-cmvp-nvd | <https://github.com/uuidna/verify> |
+| uuidna/unreal | interactive-3d-metrology-stem-simulation | <https://github.com/uuidna/unreal> |
+| uuidna/kickmix | apache2-passthrough-mcp-partner-adapter | <https://github.com/uuidna/kickmix> |
+| earth-iers-eop | IERS/ITRF/WGS84 | <https://datacenter.iers.org/> |
+| earth-noaa-igrf-wmm | NOAA/IGRF-14/WMM | <https://www.ncei.noaa.gov/products/world-magnetic-model> |
+| earth-usgs-icgem | USGS/ICGEM/EGM2008 | <https://earthquake.usgs.gov/fdsnws/event/1/> |
+| earth-noaa-swpc | NOAA-SWPC | <https://services.swpc.noaa.gov/json/> |
+| astro-jpl-horizons | NASA-JPL/IAU-SOFA | <https://ssd.jpl.nasa.gov/api/horizons.api> |
+| astro-esa-gaia-icrs | ESA-Gaia/CDS-SIMBAD | <https://gea.esac.esa.int/tap-server/tap> |
+| astro-nasa-exoplanets | NASA-Exoplanet-Archive | <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> |
+| astro-gwosc-codata-g | GWOSC-LVK/CODATA-2022 | <https://gwosc.org/api/v2/event-versions/> |
+| astro-planck-jwst-h0 | ESA-Planck/JWST-MAST/PDG | <https://mast.stsci.edu/api/v0.1/> |
+| metrology-bipm-codata-si | BIPM-KCDB/CODATA-2022/ISO-80000 | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
+
 ## 7. Cryptographic and quantum receipts
 
 ### 7.1 Merkle merge receipt
@@ -396,18 +440,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 13bb5313-1117-52f4-95b1-470cb84b3f8d |
-| sha256 | 9f131ff9ea01208e46bc05631b0721e9d0b1a9009da892399fc076e3ff89cf63 |
+| uuid | 6584fd9b-0897-3553-b6a9-be4d1277aeb7 |
+| sha256 | 7f1690d0ea2a52402bf93996a12c5d0dc30040349cb8d7dac30932329ea7e4f1 |
 | merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
-| verify | `verify {"uuid":"13bb5313-1117-52f4-95b1-470cb84b3f8d","content":"text"}` |
+| verify | `verify {"uuid":"6584fd9b-0897-3553-b6a9-be4d1277aeb7","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-14T20:45:15.192Z |
-| hardware | 771e0039-9856-43c5-963d-26e620f84ed8 |
+| issued | 2026-12-14T23:39:13.974Z |
+| hardware | 2427d9b4-b20b-832e-93b7-7bf056219022 |
 
 <details>
 <summary>hardware</summary>
@@ -416,24 +460,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 771e0039-9856-43c5-963d-26e620f84ed8 |
-| handle | `771e0039` |
-| sha256 | 548866cd2d0e1679076cf9a836773fdcb3bd4cd16bae323946ad8a6ac153098b |
+| uuid | 2427d9b4-b20b-832e-93b7-7bf056219022 |
+| handle | `2427d9b4` |
+| sha256 | f11c879884e3257354f74fec3bf50541762340e62f1e61dc2f705c94f87a1112 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-14T20:45:15.192Z |
+| issued | 2026-12-14T23:39:13.974Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 145529856 |
-| freeMemoryQubits | 17754642432 |
-| usedMemoryRegisters | 2001953792 |
-| usedMemoryQubits | 244238362624 |
-| memoryUtilisationPct | 93.22 |
-| processRssRegisters | 32406528 |
-| processRssQubits | 3953596416 |
+| freeMemoryRegisters | 205365248 |
+| freeMemoryQubits | 25054560256 |
+| usedMemoryRegisters | 1942118400 |
+| usedMemoryQubits | 236938444800 |
+| memoryUtilisationPct | 90.44 |
+| processRssRegisters | 32301056 |
+| processRssQubits | 3940728832 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -445,48 +489,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 398094440 |
+| cpuUserMs | 431316480 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 148268660 |
-| cpuIdleMs | 744029440 |
+| cpuSysMs | 156895080 |
+| cpuIdleMs | 806124420 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 2328477696 |
-| load1 | 3.36572265625 |
-| load5 | 4.2822265625 |
-| load15 | 4.869140625 |
-| uptimeS | 129423 |
+| freeMemoryBytes | 3285843968 |
+| load1 | 4.83740234375 |
+| load5 | 5.66455078125 |
+| load15 | 6.2685546875 |
+| uptimeS | 139861 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 680858136576 |
-| diskAvailableBytes | 680858136576 |
+| diskFreeBytes | 680220667904 |
+| diskAvailableBytes | 680220667904 |
 | diskBlockBytes | 4096 |
-| inodes | 6667849084 |
-| inodesFree | 6649005240 |
+| inodes | 6661652835 |
+| inodesFree | 6642779960 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 518504448 |
-| heapTotalBytes | 259358720 |
-| heapUsedBytes | 141018024 |
-| externalBytes | 15190700 |
-| arrayBuffersBytes | 8613210 |
-| processUserMicros | 17388358 |
-| processSystemMicros | 301027 |
-| maxRssKb | 506368 |
-| pageFaults | 34221 |
+| rssBytes | 516816896 |
+| heapTotalBytes | 264241152 |
+| heapUsedBytes | 136623744 |
+| externalBytes | 13855587 |
+| arrayBuffersBytes | 7278097 |
+| processUserMicros | 17348164 |
+| processSystemMicros | 290612 |
+| maxRssKb | 504720 |
+| pageFaults | 34054 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 9090 |
+| contextSwitches | 8917 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 445d92d7, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15196 |
-| at | 2026-12-14T20:45:15.192Z |
+| buildMs | 15182 |
+| at | 2026-12-14T23:39:13.974Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 22.771 |
-| processCpuSeconds | 17.689385 |
-| processJoulesEstimate | 40.28 |
-| head | db3a463af |
+| systemWatts | 27.269 |
+| processCpuSeconds | 17.638776 |
+| processJoulesEstimate | 48.099 |
+| head | c6621e6f3 |
 
 | hardware.versions | value |
 | --- | --- |

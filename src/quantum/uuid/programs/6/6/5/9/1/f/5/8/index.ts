@@ -25,6 +25,116 @@ export const nextTag = (known: readonly unknown[]): string => {
   return `v${highest[0]}.${highest[1]}.${highest[2] + 1}`
 }
 
+export type SemVerBump = 'major' | 'minor' | 'patch' | 'none' | 'invalid'
+
+/** Compare package version against all known GitHub/git/Zenodo/npm versions cleanly. */
+export const resolveReleaseVersion = (pkgVersion: string, known: readonly unknown[]) => {
+  const highestVec = known.map(parse).filter((v): v is Version => v !== null).reduce<Version>((top, v) => (later(v, top) ? v : top), [0, 0, 0])
+  const highest = `v${highestVec[0]}.${highestVec[1]}.${highestVec[2]}`
+  const minimumNext = `v${highestVec[0]}.${highestVec[1]}.${highestVec[2] + 1}`
+  const parsed = parse(pkgVersion)
+  const clean = parsed ? `${parsed[0]}.${parsed[1]}.${parsed[2]}` : pkgVersion.trim().replace(/^v/, '')
+  const tag = `v${clean}`
+  const ahead = parsed ? later(parsed, highestVec) : false
+  let bump: SemVerBump = 'invalid'
+  if (parsed) {
+    if (!ahead) bump = 'none'
+    else if (parsed[0] > highestVec[0]) bump = 'major'
+    else if (parsed[1] > highestVec[1]) bump = 'minor'
+    else bump = 'patch'
+  }
+  return { tag, version: clean, highest, minimumNext, ahead, bump }
+}
+
+const isNormativeRef = (r: string) => /^(Rouschev|NIST|ISO|IETF|BIPM|CIPM|European Union|NOAA|NOAA-NCEI|NOAA-SWPC|IERS|USGS|NASA-JPL|ESA-Gaia|NASA-Exoplanet|GWOSC|ESA-Planck|STScI)/i.test(r)
+
+/** Build evidence-linked GitHub release notes (<=125k chars) cross-linking site, repo, npm, Zenodo DOI, receipts, and authorities. */
+export const buildReleaseNotes = (input: {
+  tag: string
+  version: string
+  commit: string
+  previousTag?: string | null
+  siteOrigin?: string
+  zenodo: Record<string, any>
+  commits?: readonly string[]
+}): string => {
+  const host = (input.siteOrigin ?? 'https://qpu.uuidna.com').replace(/\/$/, '')
+  const repo = `https://github.com/${RELEASE_REPOSITORY}`
+  const doiUrl = `https://doi.org/${UNIT_CONCEPT_DOI}`
+  const npmUrl = 'https://www.npmjs.com/package/@uuidna/qpu'
+  const notesLines = typeof input.zenodo.notes === 'string' ? input.zenodo.notes.split('\n').map((l: string) => l.trim()).filter(Boolean) : []
+  const receiptRows = notesLines
+    .filter((l: string) => /^(receipt|sha256|merge|root|part|hardware)\s/.test(l))
+    .map((l: string) => {
+      const sp = l.indexOf(' ')
+      const k = sp > 0 ? l.slice(0, sp) : l
+      const v = sp > 0 ? l.slice(sp + 1) : ''
+      const uuidMatch = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.exec(v)
+      const ev = uuidMatch ? `[${host}/${uuidMatch[0]}](${host}/${uuidMatch[0]})` : ''
+      return `| \`${k}\` | \`${v}\` | ${ev} |`
+    })
+
+  const urlSet = new Set<string>()
+  const extLinks: string[] = []
+  const addLink = (url: unknown, label?: string) => {
+    if (typeof url !== 'string' || !/^https?:\/\//.test(url) || urlSet.has(url)) return
+    urlSet.add(url)
+    extLinks.push(`- [${label ?? url}](${url})`)
+  }
+  for (const a of (Array.isArray(input.zenodo.alternate_identifiers) ? input.zenodo.alternate_identifiers : []) as Array<{ identifier?: string }>) {
+    addLink(a.identifier)
+  }
+  for (const r of (Array.isArray(input.zenodo.related_identifiers) ? input.zenodo.related_identifiers : []) as Array<{ identifier?: string; scheme?: string; relation?: string }>) {
+    if (r.scheme === 'url' && typeof r.identifier === 'string') addLink(r.identifier, `${r.relation ?? 'ref'}: ${r.identifier}`)
+  }
+
+  const refs = (Array.isArray(input.zenodo.references) ? input.zenodo.references : []).filter((r: unknown): r is string => typeof r === 'string' && isNormativeRef(r))
+  const commits = (input.commits ?? []).map((c) => c.trim()).filter(Boolean).map((line) => {
+    let i = 0
+    while (i < line.length && i < 40 && /[0-9a-fA-F]/.test(line[i]!)) i += 1
+    if (i >= 7 && i <= 40 && i < line.length && /\s/.test(line[i]!)) {
+      const sha = line.slice(0, i)
+      const rest = line.slice(i).trimStart()
+      if (rest.length > 0) return `- [\`${sha}\`](${repo}/commit/${sha}) ${rest}`
+    }
+    return `- ${line}`
+  })
+
+  const row = (k: string, u: string) => ['|', k, '|', `[${u}](${u})`, '|'].join(' ')
+  const surfaceRows: readonly (readonly [string, string])[] = [
+    ['live-site', host],
+    ['mcp', `${host}/api/mcp`],
+    ['server-card', `${host}/api/mcp/server-card`],
+    ['studio', `${host}/studio`],
+    ['agencies', `${host}/agencies`],
+    ['releases', `${host}/releases`],
+    ['sitemap', `${host}/sitemap.xml`],
+    ['llms', `${host}/llms.txt`],
+    ['github-release', `${repo}/releases/tag/${input.tag}`],
+    ['lean-tree', `${repo}/tree/${input.tag}/lean`],
+    ['npm', npmUrl],
+    ['zenodo-json', `${repo}/blob/${input.tag}/.zenodo.json`],
+    ['citation-cff', `${repo}/blob/${input.tag}/CITATION.cff`],
+  ]
+
+  return [
+    `# @uuidna/qpu ${input.tag}`,
+    '',
+    `- tag: \`${input.tag}\` · commit: [\`${input.commit}\`](${repo}/commit/${input.commit})${input.previousTag ? ` · prev: \`${input.previousTag}\`` : ''}`,
+    `- doi: [${doiUrl}](${doiUrl}) · licence: \`${String(input.zenodo.license ?? 'cc-by-nc-nd-4.0')}\``,
+    '',
+    '## Primary Surfaces',
+    '| surface | url |',
+    '| --- | --- |',
+    ...surfaceRows.map(([k, u]) => row(k, u)),
+    ...(receiptRows.length ? ['', '## Cryptographic Receipts', '| key | value | evidence |', '| --- | --- | --- |', ...receiptRows] : []),
+    ...(extLinks.length ? ['', '## External Evidence Links', ...extLinks] : []),
+    ...(refs.length ? ['', '## Normative References', ...refs.map((r: string) => `- ${r}`)] : []),
+    ...(commits.length ? ['', '## Changelog', ...commits] : []),
+    '',
+  ].join('\n')
+}
+
 export type PublishedPost = { title: string; slug: string; description?: string | null; status?: string | null; previousStatus?: string | null }
 
 /** A post posts a release only on the change that publishes it. */

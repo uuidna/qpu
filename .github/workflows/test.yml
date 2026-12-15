@@ -27,12 +27,19 @@ jobs:
   slh:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/setup-node-pnpm
-      - run: pnpm run test:slh
+      - env:
+          SLH_SHARD: ${{ matrix.shard }}
+        run: pnpm run test:slh
       # the classical adapter: every scheme qpu computes against @noble, an independent implementation under its own licence
-      - run: node --test adapters/classical/index.test.ts
+      - if: matrix.shard == '1/8'
+        run: node --test adapters/classical/index.test.ts
   # every other case of NIST's files acvp.json pins, each fetched online from its source and admitted only as the pinned bytes: the files are
   # held by nobody, so the tree stays slim and each run reads what NIST publishes
   vectors:

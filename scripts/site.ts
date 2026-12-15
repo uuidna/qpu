@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
 import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/server'
 import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
+import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
+import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { ISO, ISO_CLAUSES, ISO_GROUPS } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { LEAN_REGISTER, openGraphMediaUrl, stamp, style, uuid } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import { coilColour, rgbOfHsl, toFrames } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
@@ -15,7 +17,7 @@ import { TENANTS } from '../src/quantum/uuid/programs/3/a/4/f/9/2/3/c/index.ts'
 import { SECURITY_HEADERS } from '../src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts'
 import { VERSION } from '../src/quantum/uuid/programs/c/0/7/0/9/8/4/3/index.ts'
 import { fusionReceipt } from '../src/quantum/uuid/programs/c/f/5/8/f/d/5/b/index.ts'
-import { FREE_AI_SERVICES, antigravityActions, billQubits, catalogNist, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNist, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, payloadGraphqlSdl, payloadRuntimeCapabilities, payloadSecurityAudit, payloadUiManifest, sdkCollection, sdkFindById, sdkFindGlobal, sdkProductRoutes, sdkSummary } from '../src/quantum/uuid/programs/sdk/index.ts'
 import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
 import { FOLD } from '../docs/theme/fold-index.ts'
@@ -180,47 +182,37 @@ const ORCID = LICENSE.orcid
 const AT = String.fromCharCode(64)
 const AUTHOR = { [`${AT}type`]: 'Person', [`${AT}id`]: ORCID, name: LICENSE.author, url: ORCID }
 const doi = (value: string) => ({ identifier: { [`${AT}type`]: 'PropertyValue', propertyID: 'DOI', value }, sameAs: `https://doi.org/${value}` })
+const NPM_PACKAGE_URL = `https://www.npmjs.com/package/${pkg.name}`
+const RELEASE_TAG = `v${VERSION}`
+const RELEASE_URL = `${REPOSITORY}/releases/tag/${RELEASE_TAG}`
+const DOI_URL = `https://doi.org/${UNIT_CONCEPT_DOI}`
 const SOFTWARE = {
+  ...doi(UNIT_CONCEPT_DOI),
   [`${AT}type`]: 'SoftwareSourceCode',
   [`${AT}id`]: `${HOST}/#software`,
   name: NAME,
   description: homeDescription,
   url: `${HOST}/`,
   codeRepository: REPOSITORY,
+  downloadUrl: RELEASE_URL,
+  releaseNotes: RELEASE_URL,
+  softwareHelp: `${HOST}/mcp`,
+  sameAs: [
+    REPOSITORY,
+    NPM_PACKAGE_URL,
+    DOI_URL,
+    'https://qpu.psg.bg',
+    ...NIST_UUIDNA_MIRRORS.map((m) => m.url),
+  ],
   programmingLanguage: ['Lean 4', 'TypeScript'],
   version: VERSION,
   license: LICENSE.deed,
   author: AUTHOR,
-  ...doi(UNIT_CONCEPT_DOI),
   citation: PRECEDENCE.filter((r) => !r.title.startsWith(NAME)).map((r) => ({ [`${AT}type`]: 'ScholarlyArticle', name: r.title, author: AUTHOR, datePublished: String(r.year), ...doi(r.doi) })),
 }
 
-const markSvg = () => {
-  const beats = 2 * FOLDS.length
-  const beat = (n: number) => `${(100 * n / beats).toFixed(3)}%`
-  const css = [
-    `svg{--qpu-period:${style(LICENSE.address).vars['--qpu-period']}}`,
-    ['path[style]{fill:hsl(calc(var(--d)*1turn/', `${DIGITS.length})`, `${SATURATION}%`, `${LIGHTNESS}%)}`].join(' '),
-    'path{mix-blend-mode:screen}',
-    ...FOLDS.map(({ fold }) => [`.f${fold}{animation:f${fold} `, `calc(${beats}*var(--qpu-period)) `, 'ease-in-out infinite}', `@keyframes f${fold}{0%,${beat(fold - 1)}{transform:`, `scaleY(1)}${beat(fold)},${beat(beats - fold)}{transform:`, `scaleY(-1)}${beat(beats - fold + 1)},100%{transform:scaleY(1)}}`].join('')),
-    ['@media(prefers-reduced-motion:reduce)', '{g{animation:none!important}}'].join(''),
-  ].join('')
-  const segment = (ink: readonly number[], i: number) => {
-    const from = (i - 0.5) * TURN
-    const to = (i + 0.5) * TURN
-    const colour = hexOf(ink)
-    let body = `<linearGradient id="l${i}" gradientUnits="userSpaceOnUse" x1="${(HOLE * Math.sin(i * TURN)).toFixed(4)}" y1="${(-HOLE * Math.cos(i * TURN)).toFixed(4)}" x2="0" y2="0"><stop stop-color="${colour}" stop-opacity="${SHOWN.toFixed(4)}"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient>`
-      + `<path style="--d:${i}" fill="${colour}" d="M${at(from, 1)}A1 1 0 0 1 ${at(to, 1)}L${at(to, HOLE)}A${HOLE.toFixed(4)} ${HOLE.toFixed(4)} 0 0 0 ${at(from, HOLE)}Z"/>`
-      + `<path stroke="url(#l${i})" stroke-width="${LINE.toFixed(4)}" d="M${at(i * TURN, HOLE)}L0 0"/>`
-    for (const { fold, half } of FOLDS) if (FOLD.moves[i]![fold - 1]) {
-      const turned = ((half - 0.5) * TURN * 180 / Math.PI - 90).toFixed(2)
-      body = `<g transform="rotate(${turned})"><g class="f${fold}"><g transform="rotate(${-turned})">${body}</g></g></g>`
-    }
-    return body
-  }
-  const cited = JSON.stringify({ [`${AT}context`]: 'https://schema.org', ...SOFTWARE }).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="qpu-mark-title" viewBox="-1 -1 2 2"><title id="qpu-mark-title">${esc(NAME)}</title><metadata>${cited}</metadata><style>${css}</style><g style="isolation:isolate">${INKS.map(segment).join('')}</g></svg>\n`
-}
+const coreLogoHero = catalogCoreLogo({ variant: 'hero', version: VERSION, theoremCount: THEOREMS.length, metadata: { [`${AT}context`]: 'https://schema.org', ...SOFTWARE }, origin: HOST })
+const coreLogoIcon = catalogCoreLogo({ variant: 'icon', version: VERSION, theoremCount: THEOREMS.length, metadata: { [`${AT}context`]: 'https://schema.org', ...SOFTWARE }, origin: HOST })
 
 const markPng = (width: number, height: number) => {
   const radius = height * HOLE / 2
@@ -281,6 +273,7 @@ const NAV_LINKS = [
   ['Catalog', '/catalog/'],
   ['Patents', '/patents/'],
   ['Prose', '/prose/'],
+  ['Releases', '/releases'],
   ['MCP', '/mcp'],
 ] as const
 
@@ -296,14 +289,15 @@ const renderPage = (rel: string, title: string, description: string, bodyHtml: s
     `<title>${esc(title)}</title><meta name="description" content="${esc(description)}">`,
     `<meta name="theme-color" content="${hexOf(GROUND)}"><meta name="robots" content="index, follow, max-image-preview:large">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${esc(cleanUrl)}">`,
+    `<link rel="alternate" type="application/mcp-server-card+json" href="/api/mcp/server-card"><link rel="alternate" type="text/plain" href="/llms.txt"><link rel="author" href="${esc(ORCID)}">`,
     `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(cleanUrl)}"><meta property="og:image" content="${esc(ogImg)}">`,
-    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:image" content="${esc(ogImg)}">`,
+    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(ogImg)}">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
     STYLESHEET,
     `</head><body>`,
-    `<header class="qpu-hdr"><a href="/"><strong>${esc(NAME)}</strong></a><nav class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
+    `<header class="qpu-hdr"><a href="/"><img src="/favicon.svg" alt="${esc(NAME)}" width="28" height="28" style="vertical-align:middle;margin-right:8px" /><strong>${esc(NAME)}</strong></a><nav class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
     `<main id="main" class="qpu-main">${bodyHtml}</main>`,
-    `<footer class="qpu-ftr"><p>${esc(NAME)} · ${esc(LICENSE.spdx)} · ${esc(ISO.iso4879)} · <a href="${esc(LICENSE.donation)}">Donate (Open Problems)</a></p></footer>`,
+    `<footer class="qpu-ftr"><p>${esc(NAME)} · ${esc(RELEASE_TAG)} · ${esc(LICENSE.spdx)} · ${esc(ISO.iso4879)} · <a href="${esc(REPOSITORY)}">GitHub</a> · <a href="${esc(RELEASE_URL)}">Release ${esc(RELEASE_TAG)}</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="/releases">Releases</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://qpu.psg.bg">psg.bg</a> · <a href="${esc(LICENSE.donation)}">Donate (Open Problems)</a></p></footer>`,
     `</body></html>\n`,
   ].join('\n')
   outFile(rel, html)
@@ -347,7 +341,8 @@ const mdToHtml = (md: string): string => {
 }
 
 // 1. Static manifests & public files
-outFile('favicon.svg', markSvg())
+outFile('favicon.svg', `${coreLogoIcon.svg}\n`)
+outFile('qpu-logo.svg', `${coreLogoHero.svg}\n`)
 outFile('og.png', markPng(1200, 630))
 for (const pub of ['advantage.css', 'configs.json', 'manifest.webmanifest', 'receipt.json', 'prose.json']) {
   const p = join(out, 'public', pub)
@@ -358,9 +353,13 @@ for (const pub of ['advantage.css', 'configs.json', 'manifest.webmanifest', 'rec
   }
 }
 
+const logoHeroBlock = `<p><a href="/api/globals/catalog?view=logo&amp;format=svg&amp;variant=hero" aria-label="${esc(NAME)} 10D Core Logo"><img src="/qpu-logo.svg" alt="${esc(NAME)} 10D Core Logo" style="width:100%;max-width:960px;border-radius:10px;border:1px solid var(--border)" /></a></p>`
+const evidenceBar = (id: string, leanProofUrl: string, includeReceipt: boolean) =>
+  `<p>Evidence: <a href="${esc(leanProofUrl)}">Lean Proof (${esc(RELEASE_TAG)})</a>${includeReceipt ? ` · <a href="/${esc(id)}">Receipt Page</a>` : ''} · <a href="/api/products/${esc(id)}">REST Product JSON</a> · <a href="/api/globals/catalog?view=logo&amp;format=svg&amp;program=${esc(id)}">10D Animation</a> · <a href="/api/mcp">MCP Endpoint</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm @uuidna/qpu</a></p>`
+
 // 2. Home page
 renderPage('index.html', homeTitle, homeDescription, [
-  `<section class="qpu-card"><h1>${esc(NAME)}</h1><p>${esc(homeDescription)}</p></section>`,
+  `<section class="qpu-card"><h1>${esc(NAME)}</h1><p>${esc(homeDescription)}</p>${logoHeroBlock}</section>`,
   `<section class="qpu-grid">`,
   `<article class="qpu-card"><h2>${receiptsCount}</h2><p>Lean 4 receipts</p><p><a href="/receipts">Browse receipts</a></p></article>`,
   `<article class="qpu-card"><h2>${payloadDocs.pagesCount}</h2><p>Payload 3.x leads</p><p><a href="/payload">Open leads</a></p></article>`,
@@ -476,7 +475,13 @@ const payloadHtml = [
 ].join('\n')
 renderPage('payload.html', `Payload ${payloadSec.payloadBetaVersion}`, `Payload ${payloadSec.payloadBetaVersion} · ${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal}`, payloadHtml, LICENSE.address, ['payload/index.html'])
 
-// 5. Receipts, Catalog, Patents, Prose
+// 5. Receipts, Catalog, Patents, Prose, Releases
+const siteLeanFiles = Object.fromEntries([...new Set(THEOREMS.map((t) => t.module))].map((m) => [leanPath(m), readFileSync(leanPath(m), 'utf8')]))
+const siteProofLines = proofLines(THEOREMS, siteLeanFiles)
+const proofUrlFor = (theoremKey: string, moduleName: string) => {
+  const line = siteProofLines.get(theoremKey)
+  return `${REPOSITORY}/blob/${RELEASE_TAG}/${leanPath(moduleName)}${line ? `#L${line}` : ''}`
+}
 const receiptIds: string[] = []
 const seenReceiptIds = new Set<string>()
 for (const t of THEOREMS) {
@@ -486,16 +491,53 @@ for (const t of THEOREMS) {
     if (seenReceiptIds.has(id)) continue
     seenReceiptIds.add(id)
     receiptIds.push(id)
-    renderPage(`${id}.html`, t.key, t.module, `<article class="qpu-card"><h1>${esc(t.key)}</h1><p><code>${esc(id)}</code> · <code>${esc(t.module)}</code></p><pre>${esc(t.statement)}</pre></article>`, id)
+    const leanProofUrl = proofUrlFor(t.key, t.module)
+    renderPage(`${id}.html`, t.key, t.module, [
+      `<article class="qpu-card"><h1>${esc(t.key)}</h1><p><code>${esc(id)}</code> · <code>${esc(t.module)}</code></p><pre>${esc(t.statement)}</pre>`,
+      evidenceBar(id, leanProofUrl, false),
+      `</article>`,
+    ].join('\n'), id)
   }
 }
 renderPage('receipts.html', 'Receipts', `${receiptIds.length} Lean 4 kernel receipts`, `<section class="qpu-card"><h1>Receipts (${receiptIds.length})</h1><ul>${receiptIds.map((id) => `<li><a href="/${id}"><code>${id}</code></a></li>`).join('')}</ul></section>`, LICENSE.address, ['receipts/index.html'])
 
+const theoremByKey = new Map(THEOREMS.map((t) => [t.key, t]))
 const productRoutes = sdkProductRoutes()
 for (const r of productRoutes) {
-  renderPage(`catalog/${r.params.product}.html`, r.params.theorem, r.params.statement, `<article class="qpu-card">${mdToHtml(r.content)}</article>`, r.params.product)
+  const t = theoremByKey.get(r.params.theorem)
+  const leanProofUrl = t ? proofUrlFor(t.key, t.module) : `${REPOSITORY}/tree/${RELEASE_TAG}/lean`
+  renderPage(`catalog/${r.params.product}.html`, r.params.theorem, r.params.statement, [
+    `<article class="qpu-card">${mdToHtml(r.content)}`,
+    `<hr />${evidenceBar(r.params.product, leanProofUrl, true)}</article>`,
+  ].join('\n'), r.params.product)
 }
 renderPage('catalog/index.html', 'Products Catalog', `${productRoutes.length} theorem products`, `<section class="qpu-card"><h1>Catalog (${productRoutes.length})</h1><ul>${productRoutes.map((r) => `<li><a href="/catalog/${r.params.product}">${esc(r.params.theorem)}</a></li>`).join('')}</ul></section>`)
+
+const cfTorus = catalogCloudflareDoubleTorus({ origin: HOST })
+const eaTorus = auditEarthAstronomyDoubleTorus({ origin: HOST })
+const discLoop = followLeadsToConvergence({ origin: HOST })
+const releasesHtml = [
+  `<section class="qpu-card"><h1>@uuidna/qpu ${esc(RELEASE_TAG)}</h1>`,
+  `<p>Workflow chain: <code>land.yml</code> -&gt; <code>deploy.yml</code> (Cloudflare Workers + Live Server Gate) -&gt; <code>release.yml</code> (GitHub Release + OIDC npm provenance + Zenodo DOI).</p>`,
+  logoHeroBlock,
+  `<table><thead><tr><th scope="col">Artefact</th><th scope="col">Link</th></tr></thead><tbody>`,
+  `<tr><td>GitHub Release (${esc(RELEASE_TAG)})</td><td><a href="${esc(RELEASE_URL)}">${esc(RELEASE_URL)}</a></td></tr>`,
+  `<tr><td>Lean 4 Kernel Tree</td><td><a href="${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean">${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean</a></td></tr>`,
+  `<tr><td>Zenodo Concept DOI</td><td><a href="${esc(DOI_URL)}">${esc(DOI_URL)}</a></td></tr>`,
+  `<tr><td>npm Registry</td><td><a href="${esc(NPM_PACKAGE_URL)}">${esc(NPM_PACKAGE_URL)}</a></td></tr>`,
+  `<tr><td>Zenodo Metadata (.zenodo.json)</td><td><a href="${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/.zenodo.json">${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/.zenodo.json</a></td></tr>`,
+  `<tr><td>Citation (CITATION.cff)</td><td><a href="${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/CITATION.cff">${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/CITATION.cff</a></td></tr>`,
+  `<tr><td>Live MCP &amp; Server Card</td><td><a href="/api/mcp">/api/mcp</a> · <a href="/api/mcp/server-card">/api/mcp/server-card</a></td></tr>`,
+  `</tbody></table></section>`,
+  `<section class="qpu-card"><h2>Dual-Pyramid, Discovery Loop &amp; Entropy Recycling</h2>`,
+  `<p>64-bit Double Torus: <code>${cfTorus.geometry.shards}</code> shards (${cfTorus.geometry.totalBits} bits) · Cloudflare opts: <code>10</code> · Domains discovered: <code>${discLoop.domainsDiscovered.length}</code> · Discoveries: <code>${discLoop.discoveries.length}</code> · Recycled edges: <code>${discLoop.entropyRecycling.recycledCount}</code> (${discLoop.entropyRecycling.qubitsReclaimed} qubits reclaimed) · Improvements: <code>${discLoop.qpuImprovements.length}</code> · Hidden perspectives: <code>${discLoop.hiddenPerspectives.unlocked.length}/6</code></p></section>`,
+  `<section class="qpu-card"><h2>uuidna/* Mirrors &amp; External Evidence (${NIST_UUIDNA_MIRRORS.length + EARTH_ASTRONOMY_REGISTRIES.length})</h2>`,
+  `<table><thead><tr><th scope="col">Registry / Repo</th><th scope="col">Authority / Role</th><th scope="col">External URL</th></tr></thead><tbody>`,
+  ...NIST_UUIDNA_MIRRORS.map((m) => `<tr><td><code>${esc(m.repo)}</code></td><td>${esc(m.role)}</td><td><a href="${esc(m.url)}">${esc(m.url)}</a></td></tr>`),
+  ...EARTH_ASTRONOMY_REGISTRIES.map((r) => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(r.authority)}</td><td><a href="${esc(r.url)}">${esc(r.url)}</a></td></tr>`),
+  `</tbody></table></section>`,
+].join('\n')
+renderPage('releases.html', `Releases · ${RELEASE_TAG}`, [NAME, RELEASE_TAG, 'Zenodo', 'npm'].join(' · '), releasesHtml, LICENSE.address, ['releases/index.html'])
 
 const patentsDir = join(out, 'patents')
 if (existsSync(patentsDir)) {
@@ -596,6 +638,7 @@ outFile('llms.txt', [
   `- [Studio](${HOST}/studio): Payload QFS Studio`,
   `- [Agencies](${HOST}/agencies): CNSA 2.0, QFS, CVD, streams`,
   `- [Payload](${HOST}/payload): All 190 Payload 3.x docs leads`,
+  `- [Releases](${HOST}/releases): ${RELEASE_TAG}, Zenodo DOI, npm provenance, external evidence`,
   `- [GraphQL](${HOST}/api/graphql): Payload GraphQL API`,
   '',
 ].join('\n'))

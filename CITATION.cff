@@ -105,6 +105,16 @@ keywords:
   - standards
   - extension
   - crypto
+  - double-torus
+  - entropy-recycling
+  - earth-geodesy
+  - astronomy-catalog
+  - iers
+  - gaia-dr3
+  - gwosc
+  - mcp-apps
+  - sep-1865
+  - payload-qfs
 identifiers:
   - type: doi
     value: 10.5281/zenodo.22700098

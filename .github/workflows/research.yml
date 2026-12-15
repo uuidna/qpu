@@ -38,6 +38,11 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"references":true}}' --write
       - name: Verify every lead across every source
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step wave '{}' --write
+      - name: Follow Earth, Astronomy, Double-Torus, and Antigravity leads via the product catalog
+        run: |
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"earthAstronomy":true}}}' --json
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"cloudflareOps":true}}}' --json
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"discoveryLoop":true}}}' --json
       - name: Carry every incomplete factoring on from where it stopped
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"factorChain":true}}' --write
       - name: Open what changed as a pull request and dispatch its gates
@@ -49,6 +54,13 @@ jobs:
           git switch -c "$branch"
           git add -- src/quantum/uuid/programs
           git commit -m "Seal the research the pipeline ran" -m "OpenAlex answered the searches and lookups this run owed; each final answer is sealed under the hexbit address of its request in the claims, verified and lead indexes, so none is asked again."
-          git push origin "$branch"
+          for pidf in .qpu/chain/*.pid; do
+            [ -f "$pidf" ] || continue
+            pid=$(cat "$pidf" 2>/dev/null || true)
+            [ -n "$pid" ] && while kill -0 "$pid" 2>/dev/null; do sleep 2; done
+          done
+          local_head=$(git rev-parse HEAD)
+          remote_head=$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')
+          if [ "$remote_head" != "$local_head" ]; then git push origin "$branch"; fi
           gh pr create --base main --head "$branch" --title "Seal the research the pipeline ran" --body "Opened by the research workflow (run ${GITHUB_RUN_ID}). Its gates were dispatched on this branch; land merges it when they pass."
           for gate in test.yml lean-verify.yml site.yml alpine.yml; do gh workflow run "$gate" --ref "$branch"; done

@@ -64,7 +64,10 @@ def wranglerText : String :=
        , ("dev", obj [("enable_containers", false)])
        , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", proverInstances)]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
-       , ("observability", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩)]) ]).pretty ++ "\n"
+       , ("observability", obj
+           [ ("enabled", true)
+           , ("logs", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩), ("invocation_logs", true)])
+           , ("traces", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨5, 2⟩)]) ]) ]).pretty ++ "\n"
 
 /-- Where the rendered index is written. -/
 def configOut : System.FilePath := ".lake" / "build" / "config-index.ts"
