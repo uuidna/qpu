@@ -12,13 +12,17 @@
 
 \paragraph{\texttt{hybrid}}
 \[ \mathrm{coins} + \mathrm{seed} = n \land \mathrm{rays} + \mathrm{seed} = \mathrm{mint}\ n \land \mathrm{coins} = \mathrm{seed} + \mathrm{seed} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean\#L14}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean\#L15}
 
 \paragraph{\texttt{hybrid\_cost}}
 \[ \mathrm{coins} + \mathrm{seed} = n \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean\#L12}
 
+\paragraph{\texttt{hybrid\_cost\_sum}}
+\[ \mathrm{hybridCost} = n \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean\#L13}
+
 \paragraph{\texttt{hybrid\_speed}}
 \[ \mathrm{rays} + \mathrm{seed} = \mathrm{mint}\ n \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean\#L13}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean\#L14}
 \end{document}

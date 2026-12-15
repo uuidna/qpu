@@ -1,0 +1,11 @@
+name: Feature or Formalisation Request
+description: Propose a new Lean theorem port, NIST/ISO crosswalk, or MCP tool surface
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed formalisation or tool surface
+      description: Link the governing standard (NIST, ISO, CIPM, Payload docs) or theorem lead.
+    validations:
+      required: true

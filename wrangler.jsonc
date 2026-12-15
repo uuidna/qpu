@@ -2,7 +2,10 @@
 {"routes":
  [{"pattern": "qpu.uuidna.com", "custom_domain": true},
   {"pattern": "qpu.psg.bg", "custom_domain": true}],
- "observability": {"head_sampling_rate": 0.1, "enabled": true},
+ "observability":
+ {"traces": {"head_sampling_rate": 0.05, "enabled": true},
+  "logs": {"invocation_logs": true, "head_sampling_rate": 0.1, "enabled": true},
+  "enabled": true},
  "name": "qpu",
  "migrations":
  [{"tag": "v1", "new_sqlite_classes": ["DocketObject"]},
@@ -17,7 +20,7 @@
    {"name": "PROVER", "class_name": "Prover"}]},
  "dev": {"enable_containers": false},
  "containers":
- [{"max_instances": 3750,
+ [{"max_instances": 3744,
    "instance_type": "standard-4",
    "image_build_context": ".",
    "image": "./alpine/Dockerfile",
@@ -29,6 +32,6 @@
  "compatibility_date": "2025-08-15",
  "assets":
  {"run_worker_first": ["/", "/mcp", "/api/*"],
-  "directory": "docs/.vitepress/dist",
+  "directory": "docs/dist",
   "binding": "ASSETS"},
  "$schema": "node_modules/wrangler/config-schema.json"}

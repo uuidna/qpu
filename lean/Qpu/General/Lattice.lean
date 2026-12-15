@@ -17,6 +17,7 @@ def amplitudes : Nat := mint bits
 def fused : Nat := faces * mint (bits + seed)
 theorem seed_eq : seed = 1 := by rw [seed, Nat.sub_self, mintOf_zero]
 theorem coins_two : coins = 2 := by rw [coins, seed_eq]
+theorem scanner_radar : scanner + radar = coins := by decide
 theorem n_eq : n = 3 := rfl
 theorem mint_seed : mint (n + seed) = mint n + mint n := by rw [seed_eq, mintOf_succ]
 theorem cube : bits = vertices * hexbit := by rw [bits, vertices, hexbit, mintOf_add]
