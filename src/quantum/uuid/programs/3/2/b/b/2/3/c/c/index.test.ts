@@ -1,7 +1,9 @@
 // ISO/IEC/IEEE 29119-3 test cases for the widgets' shared escapes: a table cell, a tag, an entity, a pattern and a host, each read once.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { TABLE_ESCAPES, escapeTable, stripTags, decodeEntities, escapeRegExp, hostIs, urlsIn, trimChar, rowTables, flowWidget, circuitWidget } from './index.ts'
+import { TABLE_ESCAPES, escapeTable, stripTags, decodeEntities, escapeRegExp, hostIs, urlsIn, trimChar, rowTables, flowWidget, circuitWidget, SHADCN_PRIMITIVES, auditStrictShadcnWidgets } from './index.ts'
+import { SHADCN_COMPONENTS } from '../../../../../../../../shadcn/index.ts'
+import { checkAccessibility } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a tool's one widget shows every list its answer carries, names one column and flat records one row each, escaped, and leaves nested lists to their own widgets. */
 test("a tool's one widget shows every list its answer carries, names one column and flat records one row each, escaped, and leaves nested lists to their own widgets", () => {
   const sponge = { phase: 'sponge', holds: true, rows: [{ name: 'SHA3-256', rate: 1088, capacity: 512 }, { name: 'SHAKE128', rate: 1344, capacity: 256 }] }
@@ -48,4 +50,19 @@ test('the circuit widget shows a kickmix circuit as its counts, each instruction
   const html = circuitWidget({ format: 'kickmix', lines: 5, instructions: 4, counts: { CCX: 2, HMR: 1, REGISTER: 1 }, conditioned: 1, qubits: 3, bits: 1, largestQubit: 7, largestBit: 0, largestRegister: 0, registers: [{ id: 0, name: '<b>out</b>', qubits: 3, bits: 0 }] })
   for (const shown of ['Instructions', '>4<', 'Qubits', '>3<', 'Largest qubit', '>7<', 'CCX', '>2<', 'HMR', 'r0', '&lt;b&gt;out&lt;/b&gt;']) assert.ok(html.includes(shown), shown)
   assert.ok(!html.includes('<b>out</b>'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Strict shadcn primitives cover all 65 registry components across all widgets with zero unused primitives and clean accessibility. */
+test('Strict shadcn primitives cover all 65 registry components across all widgets with zero unused primitives and clean accessibility', () => {
+  assert.equal(Object.keys(SHADCN_PRIMITIVES).length, SHADCN_COMPONENTS.length)
+  const audit = auditStrictShadcnWidgets()
+  assert.equal(audit.total, 65)
+  assert.equal(audit.used, 65)
+  assert.deepEqual(audit.unused, [])
+  assert.equal(audit.strict, true)
+  for (const [name, html] of Object.entries(audit.samples)) {
+    assert.equal(/style="[^"]*#[0-9a-f]{3,6}\b/i.test(html), false, `${name} raw hex in style`)
+    const misses = checkAccessibility(`<div role="heading" aria-level="2">${name}</div>${html}`)
+    assert.deepEqual(misses, [], `${name} a11y`)
+  }
 })

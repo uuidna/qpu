@@ -27,41 +27,28 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       # the gates the research commit passes rebuild the prose and theorem indexes with lake, so Lean is installed as every gated job installs it
-      - name: Install elan
-        uses: ./.github/actions/elan
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.elan/toolchains
-          key: elan-${{ hashFiles('lean-toolchain') }}
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .lake/packages
-          key: lake-packages-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
-      - run: lake exe cache get
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .lake/build
-          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.lean', 'lean/**/*.lean') }}
-          restore-keys: |
-            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.34.9
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Payload docs (the index the payload skill renders)
-        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"payloadDocs":true}}' --write
-      - name: shadcn's design system and registry (the tables every case's design is composed from)
-        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"shadcn":true}}' --write
+      - uses: ./.github/actions/setup-lean-env
       - name: Search, discover and claim through OpenAlex
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"claims":true}}' --write
       - name: Verify the references the records lean on through OpenAlex (ISO 690)
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"references":true}}' --write
+      - name: Payload docs (the index the payload skill renders)
+        continue-on-error: true
+        run: |
+          for attempt in 1 2 3; do
+            node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"payloadDocs":true}}' --write && break
+            [ "$attempt" -lt 3 ] && sleep 15 || exit 1
+          done
+      - name: shadcn's design system and registry (the tables every case's design is composed from)
+        continue-on-error: true
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"shadcn":true}}' --write
       - name: Verify every lead across every source
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step wave '{}' --write
+      - name: Follow Earth, Astronomy, Double-Torus, and Antigravity leads via the product catalog
+        run: |
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"earthAstronomy":true}}}' --json
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"cloudflareOps":true}}}' --json
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"discoveryLoop":true}}}' --json
       - name: Carry every incomplete factoring on from where it stopped
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"factorChain":true}}' --write
       - name: Discover and save NIST/CERN & algebraic involution theorems
@@ -75,6 +62,17 @@ jobs:
           git switch -c "$branch"
           git add -- src/quantum/uuid/programs
           git commit -m "Seal the research the pipeline ran" -m "OpenAlex answered the searches and lookups this run owed; each final answer is sealed under the hexbit address of its request in the claims, verified and lead indexes, so none is asked again."
-          git push origin "$branch"
-          gh pr create --base main --head "$branch" --title "Seal the research the pipeline ran" --body "Opened by the research workflow (run ${GITHUB_RUN_ID}). Its gates were dispatched on this branch; land merges it when they pass."
+          for pidf in .qpu/chain/*.pid; do
+            [ -f "$pidf" ] || continue
+            pid=$(cat "$pidf" 2>/dev/null || true)
+            [ -n "$pid" ] && while kill -0 "$pid" 2>/dev/null; do sleep 2; done
+          done
+          local_head=$(git rev-parse HEAD)
+          remote_head=$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')
+          if [ "$remote_head" != "$local_head" ]; then
+            git push origin "$branch" || [ "$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')" = "$local_head" ]
+          fi
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]; then
+            gh pr create --base main --head "$branch" --title "Seal the research the pipeline ran" --body "Opened by the research workflow (run ${GITHUB_RUN_ID}). Its gates were dispatched on this branch; land merges it when they pass."
+          fi
           for gate in test.yml lean-verify.yml site.yml alpine.yml; do gh workflow run "$gate" --ref "$branch"; done

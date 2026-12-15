@@ -152,6 +152,19 @@
       "bytes": 2242078,
       "sha256": "161813f3e67428d2ec656ef63a179efa95cf649d321fa7f7ae9333c8f57cc59e",
       "file": "DetECDSA-SigGen-FIPS186-5.json"
+    },
+    "CODATA-2022-allascii": {
+      "source": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+      "bytes": 40801,
+      "sha256": "77fb90e66c40db3e6eb16630bc9c88e4c7c8beddbe5e71be406f2f26e3f67e67",
+      "file": "codata-2022-allascii.txt"
+    },
+    "nobel-2.1-physics": {
+      "source": "https://api.nobelprize.org/2.1/nobelPrizes?nobelPrizeCategory=phy&limit=200",
+      "bytes": 163882,
+      "sha256": "160c6be3f27dd1fb7bcf81a6442f12998859d58ba513c153635fd6dd6ac45528",
+      "note": "the physics prizes 1901 to 2026 as api.nobelprize.org gives them, CC0, cited as the data source: 126 records naming 230 laureates, each record with its year, its category and the work each motivation states. The narrowest query that names a laureate's work; retrieved 2026-12-12 in one fetch, never polled, as its terms ask. Read by lean/Qpu/Physics/Laureate.lean",
+      "file": "nobel-2.1-physics.json"
     }
   }
 }

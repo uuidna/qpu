@@ -2,11 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { availableParallelism, tmpdir } from 'node:os'
+import { EOL, availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, unlinkedOnDisk, writtenState } from './index.ts'
+import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, stageWritten, takeGenerated, unlinkedOnDisk, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 
@@ -16,7 +17,20 @@ test("the runner's lanes, read from node:os now, lie between one and the cores, 
   assert.ok(Number.isInteger(lanes))
   assert.ok(lanes >= 1, `lanes ${lanes} below one`)
   assert.ok(lanes <= cores, `lanes ${lanes} above the ${cores} cores`)
+  // the load leaves no more lanes than the cores it leaves idle: a load that fills every core runs one lane
+  for (const load of [0, cores - 1, cores, 4 * cores]) assert.ok(lanesNow(load) >= 1 && lanesNow(load) <= Math.max(1, cores - Math.floor(load)), `load ${load}`)
   for (const key of ['Supremacy.lanes_pos', 'Supremacy.lanes_le_cores']) assert.ok(THEOREMS.some((t) => t.key === key), `${key} is in the kernel index`)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a command a step runs answers with its stdout, and with its stderr only where it failed and answered nothing. */
+test('a command a step runs answers with its stdout, and with its stderr only where it failed and answered nothing', () => {
+  const step = (script: string) => spawnSync(process.execPath, [fileURLToPath(new URL('./index.ts', import.meta.url)), 'step', 'audit', JSON.stringify({ dead: { output: { $run: { cmd: process.execPath, args: ['-e', script] } } } })], { encoding: 'utf8' }).stdout
+  const said = (out: string) => JSON.parse(/^answered (.+)$/m.exec(out)?.[1] ?? 'null') as { findings: number; errors: number; holds: boolean } | null
+  // the compiler's one finding, with the warning npm writes for a config key it does not know: the report holds
+  const warned = said(step("process.stdout.write(\"a.ts(1,10): error TS6133: 'b' is declared but its value is never read.\\n\"); process.stderr.write('npm warn Unknown project config\\n')"))
+  assert.deepEqual([warned?.findings, warned?.errors, warned?.holds], [1, 0, true])
+  // a compiler that crashed answers nothing on stdout: its stderr is the report, and it does not hold
+  assert.equal(said(step("process.stderr.write('RangeError: Maximum call stack size exceeded\\n'); process.exit(1)"))?.holds, false)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a step run on the staged tree decides by the index alone, an unstaged change in the same file deciding nothing, and what it stages reaches the working tree only where no unstaged edit stood. */
@@ -152,6 +166,7 @@ test('each test file a package script names is a step of its own kept under the 
     // c lists a directory, so it reads what no literal names: the whole tree
     'c.ts': "import { readdirSync } from 'node:fs'\nexport const c = () => readdirSync('.').length > 0\n",
     't/c_test.ts': "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\nimport { c } from '../c.ts'\ntest('c', () => assert.ok(c()))\n",
+    'README.md': 'text\n<!-- hardware -->\nissued 1\n',
     '.gitignore': '.qpu/\n',
   }
   const write = (f: string, t: string) => { mkdirSync(join(repo, f, '..'), { recursive: true }); writeFileSync(join(repo, f), t) }
@@ -159,6 +174,8 @@ test('each test file a package script names is a step of its own kept under the 
     // a test process this test starts runs as a test of its own, not as a child reporting to this runner
     const context = process.env.NODE_TEST_CONTEXT; delete process.env.NODE_TEST_CONTEXT
     const lines: string[] = [], r = await runNext({ cwd: repo, only: ['test'], onLine: (l) => lines.push(l) }).finally(() => { if (context !== undefined) process.env.NODE_TEST_CONTEXT = context })
+    // the run's own receipt outlives the console: kept in the store the tree and its copies share, under the address of its text (uuidna/qpu#251)
+    assert.equal(uuid(readFileSync(join(repo, '.qpu', 'runs', `${r.run}.json`), 'utf8')), r.run, 'the run receipt is kept under the address of its text')
     const state = (name: string) => { const s = r.steps.filter((x) => x.name === name).pop(); return !s ? 'absent' : s.status !== 'green' ? s.status : lines.some((l) => l.startsWith(`✓ ${name} (receipt `)) ? 'kept' : 'computed' }
     return { a: state('test:t/a_test.ts'), b: state('test:t/b_test.ts'), c: state('test:t/c_test.ts'), whole: state('test') }
   }
@@ -168,6 +185,9 @@ test('each test file a package script names is a step of its own kept under the 
     git('add', '.'); git('commit', '-q', '-m', 'first')
     assert.deepEqual(await run(), { a: 'computed', b: 'computed', c: 'computed', whole: 'absent' }, 'the script is one step for each test file, each computed once')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'nothing read changed: every step reads its receipt')
+    // a record the commit's own stage step writes is read by no test that does not name it, even one that lists the tree
+    write('README.md', 'other text\n<!-- hardware -->\nissued 2\n')
+    assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'kept', whole: 'absent' }, 'the stage step wrote its record again: no test that does not name it computes')
     write('loose.txt', 'still read by no test\n')
     assert.deepEqual(await run(), { a: 'kept', b: 'kept', c: 'computed', whole: 'absent' }, 'a file no literal names changes no address but that of a test which lists the tree')
     write('data/b.txt', 'three\n')
@@ -203,6 +223,69 @@ test('the files a run writes are read off the tree whatever their format, new on
     writeFileSync(join(dir, 'Config.tex'), 'b\n'); mkdirSync(join(dir, 'skills')); writeFileSync(join(dir, 'skills', 'SKILL.md'), 'new\n')
     const after = await writtenState(dir)
     assert.deepEqual([...after].filter(([p, h]) => before.get(p) !== h).map(([p]) => p).sort(), ['Config.tex', 'skills/SKILL.md'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: what the generators wrote is staged after a green run, and after a red one it is staged not and named drifted, so a stale index reads as a stale index. */
+test('what the generators wrote is staged after a green run, and after a red one it is staged not and named drifted, so a stale index reads as a stale index', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-drift-'))
+  try {
+    const env = { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined, GIT_WORK_TREE: undefined }
+    const g = async (...a: string[]) => execFileSync('git', a, { cwd: dir, env, encoding: 'utf8' }).trim()
+    await g('init', '-q'); writeFileSync(join(dir, 'table.ts'), '// GENERATED by lake run index\nexport const t = 1\n'); writeFileSync(join(dir, 'Config.tex'), 'a\n'); writeFileSync(join(dir, 'kept.md'), 'a\n')
+    await g('add', '.'); await g('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base')
+    // a hand edit stands before the run; the run rewrites the table (its head names its generator) and a file with no header
+    writeFileSync(join(dir, 'kept.md'), 'hand edit\n')
+    const before = await writtenState(dir)
+    writeFileSync(join(dir, 'table.ts'), '// GENERATED by lake run index\nexport const t = 2\n'); writeFileSync(join(dir, 'Config.tex'), 'b\n')
+    // red: nothing is staged, and each regenerated file is named as one the index holds stale (uuidna/qpu#252)
+    assert.deepEqual(await stageWritten(g, dir, before, [], true), { drifted: ['table.ts', 'Config.tex'], staged: [] })
+    assert.equal(await g('diff', '--cached', '--name-only'), '')
+    // green: the same files are staged with the commit, and the hand edit is left as it stands
+    assert.deepEqual(await stageWritten(g, dir, before, [], false), { drifted: [], staged: ['table.ts', 'Config.tex'] })
+    assert.deepEqual((await g('diff', '--cached', '--name-only')).split('\n').sort(), ['Config.tex', 'table.ts'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge counts as its own only the code neither parent holds, so a catch-up adds nothing and an edit made in it is read. */
+test('a merge counts as its own only the code neither parent holds, so a catch-up adds nothing and an edit made in it is read', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-merged-'))
+  try {
+    const env = { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined, GIT_WORK_TREE: undefined }
+    const git = async (...a: string[]) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, env, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    const put = (p: string, s: string) => { mkdirSync(join(dir, 'src'), { recursive: true }); writeFileSync(join(dir, p), s) }
+    await git('init', '-q', '-b', 'main'); put('src/a.ts', 'export const a = 1\n'); await git('add', '.'); await git('commit', '-qm', 'base')
+    await git('checkout', '-qb', 'topic'); put('src/a.ts', 'export const a = 3\n'); put('src/b.ts', 'export const b = 2\n'); await git('add', '.'); await git('commit', '-qm', 'topic')
+    // the catch-up as uuidna/qpu#247 measured it: the base moved after the branch left it, and the base is merged into the branch
+    await git('checkout', '-q', 'main'); put('src/d.ts', 'export const d = 5\n'); await git('add', '.'); await git('commit', '-qm', 'main moves')
+    await git('checkout', '-q', 'topic'); await git('merge', '-q', '--no-ff', '--no-commit', 'main')
+    // the variants: the catch-up as git stages it, the same merge with an edit of its own, and a copy below the hardware mark, generated by any name
+    for (const v of [{ path: '', own: [], generated: [] }, { path: 'src/c.ts', own: ['+export const c = 4'], generated: [] }, { path: 'src/c.md', own: ['+<!-- hardware -->', '+export const c = 4'], generated: ['src/c.md'] }]) {
+      if (v.path) { put(v.path, v.path.endsWith('.md') ? '<!-- hardware -->\n' : 'export const c = 4\n'); await git('add', '.') }
+      const { diff, generated } = await stagedOf(git, ['src'])
+      assert.deepEqual(generated, v.generated)
+      assert.deepEqual(diff.split('\n').filter((l) => /^\+[^+]/.test(l)), v.own)
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a merge of the base takes each conflicted generated file from the base before the generators run, and leaves a hand-written conflict to its author. */
+test('a merge of the base takes each conflicted generated file from the base before the generators run, and leaves a hand-written conflict to its author', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-conflicted-'))
+  try {
+    const env = { ...process.env, GIT_DIR: undefined, GIT_INDEX_FILE: undefined, GIT_WORK_TREE: undefined }
+    const git = async (...a: string[]) => { const r = spawnSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, env, encoding: 'utf8' }); return r.stdout.trim() }
+    const table = (n: number) => `// GENERATED by lake run index\nexport const RECEIPT_KERNEL = ${n}\n`
+    const put = (n: number) => { writeFileSync(join(dir, 'table.ts'), table(n)); writeFileSync(join(dir, 'hand.ts'), `export const h = ${n}\n`) }
+    await git('init', '-q', '-b', 'main'); put(1); await git('add', '.'); await git('commit', '-qm', 'base')
+    await git('checkout', '-qb', 'topic'); put(2); await git('commit', '-qam', 'topic')
+    await git('checkout', '-q', 'main'); put(3); await git('commit', '-qam', 'main moves')
+    // the lean-figures catch-up as uuidna/qpu#254 measured it: both sides changed the generated table, and a hand-written file
+    await git('checkout', '-q', 'topic'); await git('merge', '-q', '--no-ff', '--no-commit', 'main')
+    assert.deepEqual(await takeGenerated(git), { generated: ['table.ts'], hand: ['hand.ts'] })
+    // the table is the base's, staged, so the generators read the export the base holds; the hand-written conflict stands for the author
+    assert.equal(readFileSync(join(dir, 'table.ts'), 'utf8'), table(3))
+    assert.equal(await git('diff', '--name-only', '--diff-filter=U'), 'hand.ts')
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
@@ -315,4 +398,62 @@ test('catchup plans every branch behind its base and changes nothing until it is
     assert.match(readFileSync(join(at, 'a.txt'), 'utf8'), /^<<<<<<< /m)
     assert.equal(git(repo, 'rev-parse', 'topic'), topicAt)
   } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a branch a worktree already holds is caught up in that worktree, with no worktree added, and only once its holder has left it with no work uncommitted. */
+test('a branch a worktree already holds is caught up in that worktree, with no worktree added, and only once its holder has left it with no work uncommitted', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'qpu-catchup-held-'))
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'catchup', GIT_AUTHOR_EMAIL: 'catchup@example.invalid', GIT_COMMITTER_NAME: 'catchup', GIT_COMMITTER_EMAIL: 'catchup@example.invalid' }
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' }).trim()
+  try {
+    const repo = join(dir, 'repo'), held = join(dir, 'held')
+    git(dir, 'init', '-q', '-b', 'main', repo)
+    writeFileSync(join(repo, 'a.txt'), 'a\n'); git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'one')
+    git(repo, 'switch', '-q', '-c', 'topic'); writeFileSync(join(repo, 'a.txt'), 'topic\n'); git(repo, 'commit', '-qam', 'topic')
+    git(repo, 'switch', '-q', 'main'); writeFileSync(join(repo, 'a.txt'), 'main\n'); git(repo, 'commit', '-qam', 'main')
+    // the branch is held by a worktree of its own, as every session's branch is
+    git(repo, 'worktree', 'add', '-q', held, 'topic')
+    const run = (...a: string[]) => spawnSync(process.execPath, [runner, 'catchup', '--base', 'main', ...a], { cwd: repo, env, encoding: 'utf8' })
+    const plan = run()
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+    assert.match(plan.stdout, /^topic \(behind 1, 1 conflict\(s\), 0 named generated, read after the generators: a\.txt\): \[workspace\] git merge --no-ff --no-commit main/m)
+    assert.doesNotMatch(plan.stdout, /worktree add/)
+    // work its holder has not committed is never swept into the merge: the run is refused before it merges
+    writeFileSync(join(held, 'b.txt'), 'unsaved\n')
+    const busy = run('--confirm', 'topic')
+    assert.equal(busy.status, 1, busy.stdout + busy.stderr)
+    assert.equal(spawnSync('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { cwd: held, env }).status, 1, 'nothing is merged')
+    rmSync(join(held, 'b.txt'))
+    // handed over clean, the merge is made where the branch is held, and no other workspace is made for it
+    const done = run('--confirm', 'topic')
+    assert.equal(done.status, 1, done.stdout + done.stderr)
+    assert.match(done.stdout, /✗ caught: /)
+    assert.match(readFileSync(join(held, 'a.txt'), 'utf8'), /^<<<<<<< /m)
+    assert.equal(existsSync(join(repo, '.claude', 'worktrees', 'topic')), false)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a copy keeps an answer where the tree reads it again, even of a kind the tree has never kept: the store is one directory for the tree and its copies, reached by one link, so a receipt a run earns in a copy that is about to be deleted is not deleted with it and the next run reads it instead of running the step again. */
+test('a copy keeps an answer where the tree reads it again, even of a kind the tree has never kept', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url))
+  const repo = mkdtempSync(join(tmpdir(), 'qpu-store-test-')), tools = mkdtempSync(join(tmpdir(), 'qpu-store-step-'))
+  const { GIT_DIR: _d, GIT_INDEX_FILE: _i, GIT_WORK_TREE: _w, ...env } = process.env
+  const git = (...a: string[]) => execFileSync('git', a, { cwd: repo, env, encoding: 'utf8' })
+  try {
+    git('init', '-q'); git('config', 'user.email', 'store@example.invalid'); git('config', 'user.name', 'store'); git('config', 'commit.gpgsign', 'false')
+    writeFileSync(join(repo, 'gate.txt'), 'green'); git('add', '.'); git('commit', '-q', '-m', 'first')
+    // the step keeps an answer under a kind of address this tree has never kept, and says what it reached the store through
+    const step = join(tools, 'step.mjs')
+    writeFileSync(step, [
+      "import { mkdirSync, writeFileSync, lstatSync } from 'node:fs'",
+      "mkdirSync('.qpu/receipts', { recursive: true })",
+      "writeFileSync('.qpu/receipts/kept.json', '{}')",
+      "console.log(lstatSync('.qpu').isSymbolicLink() ? 'linked' : 'mirrored')",
+    ].join(EOL))
+    const r = spawnSync(process.execPath, [runner, 'staged', process.execPath, step], { cwd: repo, env, encoding: 'utf8' })
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stdout, /linked/, 'the copy reaches the store through one link, not a mirror of the entries it happened to find')
+    assert.ok(existsSync(join(repo, '.qpu', 'receipts', 'kept.json')), 'and the answer it kept is in the tree the copy was made from')
+    assert.ok(!existsSync(join(repo, '.qpu', 'receipts', 'receipts')), 'the store is not nested inside itself')
+  } finally { rmSync(repo, { recursive: true, force: true }); rmSync(tools, { recursive: true, force: true }) }
 })

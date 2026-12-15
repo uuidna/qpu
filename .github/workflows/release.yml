@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: every gate has passed on this tree
         run: |
           sha=$GITHUB_SHA
@@ -52,7 +52,7 @@ jobs:
           deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=100" \
             --jq '[.workflow_runs[] | select(.name == "deploy" and .conclusion == "success")] | length')
           if [ "$deployed" = "0" ]; then echo "::error::deploy, with its gate on the live server, has not passed on $GITHUB_SHA, so the tree is not released"; exit 1; fi
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org
@@ -72,68 +72,82 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"releasable":true}' --json
       - name: stable, the capacity utilised in full without entropy
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"stable":{"listing":{"$run":{"cmd":"git","args":["ls-files","src/quantum","scripts"]}}}}' --json
+      - name: generated release artefacts match this tree
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs'
+            const rootV = JSON.parse(readFileSync('package.json', 'utf8')).version
+            const pkgV = JSON.parse(readFileSync('src/quantum/package.json', 'utf8')).version
+            const zenV = JSON.parse(readFileSync('.zenodo.json', 'utf8')).version
+            const cff = readFileSync('CITATION.cff', 'utf8')
+            const cffM = /^version:\s*(.+)$/m.exec(cff)?.[1]?.trim().replace(/^\"|\"$/g, '')
+            if (rootV !== pkgV || zenV !== pkgV || cffM !== pkgV) {
+              console.error({ rootV, pkgV, zenV, cffM })
+              process.exit(1)
+            }
+          "
+          node scripts/doiRecord.ts --check
       - name: the next tag, which the package states
         id: next
         run: |
-          tag=$(node --input-type=module -e "
-            import { nextTag, RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from './src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
-            const read = async (url, headers = {}) => { const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'qpu', ...headers } }); return r.ok ? r.json() : {} }
-            const [github, zenodo] = await Promise.all([
-              read('https://api.github.com/repos/' + RELEASE_REPOSITORY + '/releases/latest', { authorization: 'Bearer ' + process.env.GH_TOKEN }),
-              read('https://zenodo.org/api/records/' + UNIT_CONCEPT_DOI.slice(UNIT_CONCEPT_DOI.lastIndexOf('.') + 1))])
-            console.log(nextTag([github.tag_name, zenodo.metadata?.version]))")
-          version=$(node -p "require('./src/quantum/package.json').version")
-          if [ "v$version" != "$tag" ]; then
-            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then echo "::notice::nothing to release: the next tag is $tag and src/quantum/package.json states $version"; exit 0; fi
-            echo "::error::the next tag is $tag, but src/quantum/package.json states $version"; exit 1
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - name: coordinated adapter release manifest
-        if: steps.next.outputs.tag != ''
-        run: |
-          version="${{ steps.next.outputs.tag }}"
-          version="${version#v}"
           node --input-type=module -e "
-            import fs from 'node:fs';
-            import { planCoordinatedRelease } from './src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts';
-            const plan = planCoordinatedRelease('${version}');
-            if (plan.adapters.length !== 15) throw new Error('expected 15 adapters');
-            fs.writeFileSync(process.env.RUNNER_TEMP + '/adapters-release-manifest.json', JSON.stringify(plan, null, 2));
-            console.log('planned', plan.adapters.length, 'adapter releases at', plan.tag);
+            import { execFileSync } from 'node:child_process'
+            import { appendFileSync, readFileSync } from 'node:fs'
+            import { resolveReleaseVersion, RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from './src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
+            const read = async (url, headers = {}) => {
+              try {
+                const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'qpu', ...headers } })
+                return r.ok ? r.json() : {}
+              } catch { return {} }
+            }
+            const pkg = JSON.parse(readFileSync('./src/quantum/package.json', 'utf8'))
+            const [github, tags, zenodo, npmPkg] = await Promise.all([
+              read('https://api.github.com/repos/' + RELEASE_REPOSITORY + '/releases/latest', { authorization: 'Bearer ' + process.env.GH_TOKEN }),
+              read('https://api.github.com/repos/' + RELEASE_REPOSITORY + '/tags?per_page=20', { authorization: 'Bearer ' + process.env.GH_TOKEN }),
+              read('https://zenodo.org/api/records/' + UNIT_CONCEPT_DOI.slice(UNIT_CONCEPT_DOI.lastIndexOf('.') + 1)),
+              read('https://registry.npmjs.org/' + encodeURIComponent(pkg.name) + '/latest'),
+            ])
+            const gitTags = execFileSync('git', ['tag', '--list', 'v*'], { encoding: 'utf8' }).split('\n').filter(Boolean)
+            const remoteTags = Array.isArray(tags) ? tags.map((t) => t?.name) : []
+            const known = [github?.tag_name, zenodo?.metadata?.version, npmPkg?.version, ...remoteTags, ...gitTags]
+            const resolved = resolveReleaseVersion(pkg.version, known)
+            console.log(JSON.stringify(resolved))
+            if (!resolved.ahead) {
+              if (process.env.GITHUB_EVENT_NAME === 'workflow_run') {
+                console.log('::notice::nothing to release: highest is ' + resolved.highest + ' (minimum next ' + resolved.minimumNext + ') and src/quantum/package.json states ' + pkg.version)
+                process.exit(0)
+              }
+              console.error('::error::expected SemVer ahead of ' + resolved.highest + ' (minimum ' + resolved.minimumNext + '), found ' + pkg.version)
+              process.exit(1)
+            }
+            appendFileSync(process.env.GITHUB_OUTPUT, 'tag=' + resolved.tag + '\nprevious=' + resolved.highest + '\nbump=' + resolved.bump + '\n')
           "
       - name: the release at main's head
         if: steps.next.outputs.tag != ''
         run: |
-          jq -r .description .zenodo.json > "$RUNNER_TEMP/notes.html"
-          gh release create "${{ steps.next.outputs.tag }}" "$RUNNER_TEMP/adapters-release-manifest.json" --target "$GITHUB_SHA" --title "${{ steps.next.outputs.tag }}" --notes-file "$RUNNER_TEMP/notes.html"
-      - name: synchronize all 15 adapter repository releases
-        if: steps.next.outputs.tag != ''
-        env:
-          GH_TOKEN: ${{ secrets.ADAPTER_RELEASE_TOKEN || github.token }}
-        run: |
           node --input-type=module -e "
-            import { execFileSync } from 'node:child_process';
-            import fs from 'node:fs';
-            const plan = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/adapters-release-manifest.json', 'utf8'));
-            for (const a of plan.adapters) {
-              try {
-                execFileSync('gh', ['api', 'repos/' + a.repository], { stdio: 'ignore' });
-              } catch {
-                console.log('::notice::adapter repo not yet on GitHub:', a.repository);
-                continue;
-              }
-              try {
-                execFileSync('gh', ['release', 'view', a.tag, '--repo', a.repository], { stdio: 'ignore' });
-                console.log('already released:', a.repository, a.tag);
-              } catch {
-                try {
-                  execFileSync('gh', ['release', 'create', a.tag, '--repo', a.repository, '--target', 'main', '--title', a.releaseRequest.body.name, '--notes', a.releaseRequest.body.body], { stdio: 'inherit' });
-                } catch {
-                  console.log('::warning::adapter release not created (does ADAPTER_RELEASE_TOKEN reach it?):', a.repository, a.tag);
-                }
-              }
-            }
+            import { execFileSync } from 'node:child_process'
+            import { readFileSync, writeFileSync } from 'node:fs'
+            import { buildReleaseNotes } from './src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
+            const tag = process.env.RELEASE_TAG
+            const prev = process.env.PREVIOUS_TAG
+            const pkg = JSON.parse(readFileSync('./src/quantum/package.json', 'utf8'))
+            const zenodo = JSON.parse(readFileSync('./.zenodo.json', 'utf8'))
+            let range = prev ? prev + '..HEAD' : 'HEAD~30..HEAD'
+            try { if (prev) execFileSync('git', ['rev-parse', '-q', '--verify', prev]) } catch { range = 'HEAD~30..HEAD' }
+            const commits = execFileSync('git', ['log', '--oneline', '--no-merges', range], { encoding: 'utf8' }).split('\n').filter(Boolean)
+            const notes = buildReleaseNotes({ tag, version: pkg.version, commit: process.env.GITHUB_SHA, previousTag: prev || null, siteOrigin: 'https://qpu.uuidna.com', zenodo, commits })
+            if (notes.length > 125000) throw new Error('release notes exceed GitHub 125k char limit: ' + notes.length)
+            writeFileSync(process.env.RUNNER_TEMP + '/notes.md', notes)
           "
+          gh release create "${{ steps.next.outputs.tag }}" \
+            --target "$GITHUB_SHA" \
+            --title "@uuidna/qpu ${{ steps.next.outputs.tag }}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            .zenodo.json CITATION.cff
+        env:
+          RELEASE_TAG: ${{ steps.next.outputs.tag }}
+          PREVIOUS_TAG: ${{ steps.next.outputs.previous }}
       # the same tag on npm, with provenance: published by npm's trusted publishing (the package's trusted publisher names this repository and
       # this workflow). A package marked private, or a registry that does not trust this workflow, fails the step and says which.
       - name: the package on npm

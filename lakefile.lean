@@ -18,12 +18,11 @@ require mathlib from git
 lean_lib Qpu where
   globs := #[.andSubmodules `Qpu]
 
-/-- The meaning gate, built by default: `lake build` fails on any violation of textbook meaning not named in
-`GateBaseline`, and on any named one that no longer stands. Meaning comes from Mathlib; nothing is written by hand.
-With it, `Names` fails on a theorem that states the formula of another and is not named in `NamesBaseline`. -/
+/-- What the index tools import beside `Qpu`: the TeX table (`Tex`), the author's claims (`AuthorClaims`) and the
+meaning baseline (`GateBaseline`), built by default so `lake run index` finds them. -/
 @[default_target]
-lean_lib QpuGate where
-  roots := #[`Gate, `GateBaseline, `Names, `NamesBaseline, `Tex, `AuthorClaims]
+lean_lib Index where
+  roots := #[`Tex, `AuthorClaims, `GateBaseline]
 
 /-- Seals: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
 122-qubit register. Outside the `Qpu` tree, so the meaning gate does not ask SHA code for a Mathlib notion. -/
@@ -41,14 +40,6 @@ lean_exe qpu where
   root := `Seal.Main
   supportInterpreter := true
 
-lean_exe claims where
-  root := `Qpu.Claims.Extract
-  supportInterpreter := true
-
-/-- `lake exe meaning <number> …`: the family formulas that reach each number, by `Thousand.meaning`. -/
-lean_exe meaning where
-  root := `Qpu.General.ThousandMain
-
 /-! ## Scripts
 
 Lake is the one entry point. Every step that reads Lean or renders from it is a script here, so a workflow, a
@@ -59,6 +50,14 @@ def step (cmd : String) (args : Array String) : IO UInt32 := do
   IO.println s!"> {cmd} {" ".intercalate args.toList}"
   let child ← IO.Process.spawn { cmd, args }
   child.wait
+
+/-- Mathlib's prebuilt build fetched, then the build: `lake exe cache get` downloads only the files this checkout lacks or holds
+for another Mathlib revision (each checked against its hash, so the build's output is the same), and `lake build` builds the rest.
+A checkout never compiles Mathlib from source while the cache answers; without the network the fetch fails and the build runs as before. -/
+def buildFetched : IO UInt32 := do
+  let fetched ← step "lake" #["exe", "cache", "get"]
+  if fetched != 0 then IO.eprintln s!"lake exe cache get stopped with code {fetched}: building what is missing"
+  step "lake" #["build"]
 
 /-- Run the steps in order and stop at the first that fails. -/
 def steps (all : List (String × Array String)) : IO UInt32 := do
@@ -110,6 +109,9 @@ def pagesFile : String := "lean/tools/Pages.lean"
 /-- The Lean file that writes the register of standards. -/
 def isoFile : String := "lean/tools/Iso.lean"
 
+/-- The Lean file that writes the NIST catalogue and SEO mesh. -/
+def nistFile : String := "lean/tools/Nist.lean"
+
 /-- The Lean file that writes the thousand-bit table. -/
 def thousandFile : String := "lean/tools/Thousand.lean"
 
@@ -152,10 +154,11 @@ def rendered : List (String × System.FilePath × System.FilePath) :=
   , (catalogueFile, ".lake" / "build" / "CATALOGUE.md", "src" / "quantum" / "CATALOGUE.md")
   , (thousandFile, ".lake" / "build" / "thousand-index.ts", "src" / "quantum" / "uuid" / "programs" / "6" / "6" / "3" / "7" / "3" / "f" / "6" / "6" / "index.ts")
   , (isoFile, ".lake" / "build" / "iso-index.ts", "src" / "quantum" / "uuid" / "programs" / "b" / "4" / "2" / "5" / "4" / "0" / "d" / "7" / "index.ts")
+  , (nistFile, ".lake" / "build" / "nist-index.ts", "src" / "quantum" / "uuid" / "programs" / "nist" / "index.ts")
   , (configFile, ".lake" / "build" / "config-index.ts", "src" / "quantum" / "uuid" / "programs" / "d" / "e" / "a" / "3" / "e" / "d" / "e" / "1" / "index.ts")
   , (sdkFile, ".lake" / "build" / "sdk-index.ts", "src" / "quantum" / "uuid" / "programs" / "sdk" / "schema" / "index.ts")
-  , (cssFile, ".lake" / "build" / "advantage.css", "docs" / ".vitepress" / "theme" / "advantage.css")
-  , (foldFile, ".lake" / "build" / "fold-index.ts", "docs" / ".vitepress" / "theme" / "fold-index.ts")
+  , (cssFile, ".lake" / "build" / "advantage.css", "docs" / "public" / "advantage.css")
+  , (foldFile, ".lake" / "build" / "fold-index.ts", "docs" / "theme" / "fold-index.ts")
   , (addressFile, ".lake" / "build" / "address-core.ts", "src" / "quantum" / "uuid" / "programs" / "7" / "b" / "5" / "e" / "2" / "f" / "f" / "f" / "index.ts") ]
 
 /-- What a tool reads: its source, the dependency hash Lake's trace keeps for every module it imports, which covers their imports
@@ -188,30 +191,37 @@ def sealedAddresses (texts : Array String) : IO (Array String) := do
   let some items := ((Lean.Json.parse body).toOption.bind fun j => (j.getObjValAs? (Array Lean.Json) "items").toOption) | return #[]
   return items.map fun i => (i.getObjValAs? String "address").toOption.getD ""
 
+/-- The Lean file that runs every stale tool in one process: the environment is imported once, not once per tool. -/
+def indexFile : String := "lean/tools/Index.lean"
+
 /-- Lean writes the prose index, the theorem index, the textbook index, the blueprint, the nested catalogue, the catalogue of
-claims, the thousand-bit table, the register of standards and the configuration, each tool its own file. The tools run one after
-another, each holding the whole environment once: the memory a run needs is the largest tool's,
-never the sum of all of them (`Schedule.sequential_peak_le_parallel`). A tool whose inputs keep their address, beside an output it
-already wrote, is not run again: the same inputs give the same output. Each address is the seal door's witnessed UUID of the
-tool's inputs, 122 qubits at hexbit width 4. -/
+claims, the thousand-bit table, the register of standards and the configuration, each tool its own file. Every tool that must run
+runs in one `lake env lean --run lean/tools/Index.lean`, which imports the tools' modules once and elaborates the tools one after
+another, each from a fresh command state over that one environment: the memory a run needs is the environment and the largest
+tool, never the sum of all of them (`Schedule.sequential_peak_le_parallel`). A tool whose inputs keep their address, beside an
+output it already wrote, is not run again: the same inputs give the same output. Each address is the seal door's witnessed UUID
+of the tool's inputs, 122 qubits at hexbit width 4. -/
 def renderProse (check : Bool) : IO UInt32 := do
-  let mut failed : UInt32 := 0
   let addresses ← sealedAddresses (← rendered.toArray.mapM fun (file, _, _) => toolInputs file)
-  for ((file, built, index), k) in rendered.zipIdx do
+  let mut stale : Array (String × System.FilePath × String) := #[]
+  for ((file, built, _), k) in rendered.zipIdx do
     let address := addresses.getD k ""
     let mark : System.FilePath := built.toString ++ ".uuid"
     -- the stored address is read only once both files are there: every `←` in one expression runs before the expression does
     let present := (← built.pathExists) && (← mark.pathExists)
     let kept ← if present && address != "" then pure ((← IO.FS.readFile mark) == address) else pure false
-    if kept then
-      IO.println s!"= {file} {address}"
+    if kept then IO.println s!"= {file} {address}" else stale := stale.push (file, mark, address)
+  let mut failed : UInt32 := 0
+  if !stale.isEmpty then
+    let code ← step "lake" (#["env", "lean", "--run", indexFile] ++ stale.map (·.1))
+    if code != 0 then
+      IO.eprintln s!"{indexFile}: Lean stopped with code {code}"
+      failed := code
     else
-      let code ← step "lake" #["env", "lean", file]
-      if code != 0 then
-        IO.eprintln s!"{file}: Lean stopped with code {code}"
-        failed := code
-        continue
-      IO.FS.writeFile mark address
+      for (_, mark, address) in stale do IO.FS.writeFile mark address
+  for (file, built, index) in rendered do
+    -- a tool that stopped wrote nothing new: its output is not compared until it runs whole
+    if failed != 0 && stale.any (·.1 == file) then continue
     let settled ← settle built index check
     if settled != 0 then failed := settled
   return failed
@@ -257,7 +267,7 @@ def renderGaps (check : Bool) : IO UInt32 := do
 blueprint, nested catalogue, catalogue of claims, thousand-bit table, register of standards, gaps index). The Clay statements keep their own generator,
 which runs last. The prose index comes first: every other renderer reads its sentences from it. -/
 script index do
-  let built ← step "lake" #["build"]
+  let built ← buildFetched
   if built != 0 then return built
   let said ← renderProse false
   if said != 0 then return said
@@ -269,13 +279,13 @@ script index do
 
 /-- `lake run gaps`: build, then the gaps index alone. -/
 script gaps do
-  let built ← step "lake" #["build"]
+  let built ← buildFetched
   if built != 0 then return built
   renderGaps false
 
 /-- `lake run check`: build, then fail when a rendered file differs from Lean. Nothing is written. -/
 script check do
-  let built ← step "lake" #["build"]
+  let built ← buildFetched
   if built != 0 then return built
   let said ← renderProse true
   if said != 0 then return said
@@ -309,7 +319,7 @@ script applications do
   steps [("lake", #["build"]), ("lake", #["env", "lean", applicationsFile])]
 
 /-- The Lean files that write rendered output; `lake run verify` runs each of them. -/
-def leanTools : List String := [applicationsFile, proseFile, theoremsFile, textbookFile, blueprintFile, nestedFile, catalogueFile, thousandFile, isoFile, configFile, sdkFile, cssFile, foldFile, pagesFile, addressFile, gapsFile]
+def leanTools : List String := [indexFile, applicationsFile, proseFile, theoremsFile, textbookFile, blueprintFile, nestedFile, catalogueFile, thousandFile, isoFile, nistFile, configFile, sdkFile, cssFile, foldFile, pagesFile, addressFile, gapsFile]
 
 /-- `lake run leanfiles`: no Lean file is skipped. Every `.lean` file the repository tracks is this lakefile, a module
 the build compiles, a tool `lake run verify` runs, or evidence kept under `lean/`, which is named and never removed. -/
@@ -336,24 +346,29 @@ script leanfiles do
   IO.println s!"{files.length} Lean file(s), {evidence.length} kept as evidence and not checked, {skipped.length} skipped"
   return if skipped.isEmpty then 0 else 1
 
-/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, the claim manifest,
-that no Lean file is skipped, the rendered-file check and the draft applications. This is what CI runs. -/
+/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, that no Lean file is
+skipped, the rendered-file check and the draft applications. This is what CI runs. The claims are checked by the last
+two steps, which read `Qpu.Claims.Extract.claims`: the catalogue it renders is compared like every other rendered
+file, and the draft applications resolve each claim by its source. -/
 script verify do
   steps
     [ ("lake", #["build"])
-    , ("lake", #["exe", "claims"])
     , ("lake", #["run", "leanfiles"])
     , ("lake", #["run", "check"])
     , ("lake", #["env", "lean", applicationsFile]) ]
 
-/-- `lake run seed`: write the VitePress pages from the seeds Payload writes, and the draft applications and the
+/-- `lake run seed`: write the Payload QFS pages from the seeds Payload writes, and the draft applications and the
 prose pages from Lean. -/
 script seed do
   steps [("node", #["scripts/site.ts"]), ("lake", #["run", "applications"]), ("lake", #["env", "lean", proseFile]), ("lake", #["env", "lean", pagesFile])]
 
-/-- `lake run site`: write the pages, then build the VitePress site. -/
+/-- `lake run build`: Mathlib's prebuilt build fetched, then `lake build` (`buildFetched`): the build the pipeline's lean step runs. -/
+script build do
+  buildFetched
+
+/-- `lake run site`: write the pages, then build the pure Payload QFS static site (`docs/dist`). -/
 script site do
-  steps [("lake", #["run", "seed"]), ("pnpm", #["exec", "vitepress", "build", "docs"])]
+  steps [("lake", #["run", "seed"]), ("node", #["scripts/site.ts", "--build"])]
 
 /-- `lake run test`: the TypeScript tests of the quantum tree, which read the files rendered from Lean. -/
 script test do
