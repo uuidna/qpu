@@ -36,11 +36,11 @@ details.qpu-auth, details.qpu-raw { font-size: 12px; color: var(--muted-foregrou
 details.qpu-auth > summary, details.qpu-raw > summary { cursor: pointer; user-select: none; list-style: none; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); display: inline-flex; align-items: center; font-weight: 500; }
 details.qpu-auth[open] { width: 100%; margin-top: 6px; }
 .qpu-view { min-width: 0; }
-.qpu-block { background: var(--card) !important; color: var(--card-foreground) !important; border: 1px solid var(--border) !important; border-radius: var(--radius) !important; padding: 14px !important; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden; }
-.qpu-block h1, .qpu-block h2, .qpu-block h3 { color: var(--card-foreground) !important; margin: 0; font-size: 14px; font-weight: 600; }
-.qpu-block p { color: var(--muted-foreground) !important; margin: 0; font-size: 12px; line-height: 1.45; }
-nav.qpu-type { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; align-items: center; margin: 0; }
-a.qpu-type { display: inline-flex !important; align-items: center; padding: 1px 6px !important; border-radius: 9999px !important; border: 1px solid var(--border) !important; background: var(--secondary) !important; color: var(--secondary-foreground) !important; font-size: 10px !important; line-height: 1.4 !important; text-decoration: none !important; white-space: nowrap; }
+.qpu-view .qpu-block { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden; }
+.qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 14px; font-weight: 600; }
+.qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 12px; line-height: 1.45; }
+.qpu-view nav.qpu-type { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
+.qpu-view a.qpu-type { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 [data-shadcn] { box-sizing: border-box; }
 [data-slot="table-row"]:hover { background: var(--muted); }

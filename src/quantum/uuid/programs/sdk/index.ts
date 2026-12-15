@@ -1102,6 +1102,129 @@ const billingOpts = (params: URLSearchParams | undefined, origin: string) => ({
 })
 
 /** Read one Lean-configured Payload Global via standard GET /api/globals/{slug}. */
+const sharedCatalogView = (
+  view: string | null | undefined,
+  origin: string,
+  params?: URLSearchParams,
+): Record<string, unknown> | null => {
+  if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
+  if (view === 'plugin-cases') return catalogPluginUseCases({ suite: params?.get('suite') ?? undefined, case: params?.get('case') ?? undefined, ...billingOpts(params, origin) })
+  if (view === 'antigravity-audit') {
+    return auditAntigravityQpuBridge({
+      direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
+      status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'cmi-google-1000bit') return clay1000CmiGoogleProof(origin)
+  if (view === 'cloudflare-ops' || view === 'double-torus') {
+    return catalogCloudflareDoubleTorus({
+      layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
+      pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'cloudflare-monitor') return auditCloudflareTelemetry(billingOpts(params, origin))
+  if (view === 'workers-ai') return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
+  if (view === 'shadcn-surfaces') return shadcnSurfaces(params?.get('address') ?? undefined)
+  if (view === 'qubit-space') return optimizeUuidQubitSpace({ origin })
+  if (view === 'gate-fold') return collapseGates()
+  if (view === 'movie') {
+    const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, origin })
+    const script = doubleTorusMovieScript()
+    return { ...doubleTorusClayParity(og.uuid, og.svg, script), scriptUrl: `${origin}/movie.js`, scriptBytes: script.length, openGraph: og.openGraph }
+  }
+  if (view === 'earth-astronomy') {
+    return auditEarthAstronomyDoubleTorus({
+      domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
+      pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'discovery-loop') return followLeadsToConvergence(billingOpts(params, origin))
+  if (view === 'qec') return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+  if (view === 'widgets') return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
+  if (view === 'notifications') return catalogGitHubNotifications(undefined, billingOpts(params, origin))
+  if (view === 'cnsa-gh-node') return catalogCnsaGhNode(billingOpts(params, origin))
+  if (view === 'github-rest-guides') return catalogGitHubRestGuides(billingOpts(params, origin))
+  if (view === 'ecosystem') {
+    const org = params?.get('org')
+    return catalogUpstreamEcosystem({
+      org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'grants') {
+    return catalogInstitutionalGrants({
+      region: params?.get('region') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'cnsa-discovery') {
+    const tier = params?.get('tier')
+    const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
+    return catalogCnsaGlobalDiscovery({
+      tier: validTier,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'prose-gate') {
+    const col = params?.get('collection')
+    const validCol = col && (SDK_COLLECTIONS as readonly string[]).includes(col) ? (col as SdkCollection) : undefined
+    return auditAndFixCollectionProse({
+      collection: validCol,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'nist-hdymi') {
+    const cat = params?.get('category')
+    const validCat = cat && (NIST_HDYMI_CATEGORIES as readonly string[]).includes(cat) ? (cat as (typeof NIST_HDYMI_CATEGORIES)[number]) : undefined
+    return catalogNistHdymi({
+      category: validCat,
+      pluginSuite: params?.get('pluginSuite') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'commerce-policies') {
+    const pol = params?.get('policy')
+    const validPol = pol === 'vdp' || pol === 'source-code' || pol === 'commerce-wide' || pol === 'website' ? pol : undefined
+    return catalogCommercePolicies({
+      policy: validPol,
+      issue: params?.get('issue') ?? undefined,
+      pathway: params?.get('pathway') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'develop-leads') {
+    const st = params?.get('status')
+    const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
+    return catalogDevelopAllLeads({
+      status: validSt,
+      tool: params?.get('tool') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'crypto-cnsa2') {
+    return catalogCryptoMarketCnsa2({
+      network: params?.get('network') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
+  if (view === 'payload-runtime') return payloadRuntimeCapabilities()
+  if (view === 'payload-security') return payloadSecurityAudit()
+  if (view === 'stripe') return psgStripeCatalogue()
+  if (view === 'monetisation') {
+    return entangleMarketCatalog({
+      origin,
+      segment: params?.get('segment') ?? undefined,
+      rail: params?.get('rail') ?? undefined,
+      region: params?.get('region') ?? undefined,
+    })
+  }
+  return null
+}
+
 export const sdkFindGlobal = (
   slug: SdkGlobal,
   origin = 'https://qpu.uuidna.com',
@@ -1135,145 +1258,8 @@ export const sdkFindGlobal = (
     }
     if (view === 'disclosure') return planVulnerabilityDisclosure({ region: params?.get('region') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'streams') return channelSubscriptions({ region: params?.get('region') ?? undefined, kind: params?.get('kind') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'plugin-cases') return catalogPluginUseCases({ suite: params?.get('suite') ?? undefined, case: params?.get('case') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'antigravity-audit') {
-      return auditAntigravityQpuBridge({
-        direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
-        status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'cmi-google-1000bit') {
-      return clay1000CmiGoogleProof(origin)
-    }
-    if (view === 'cloudflare-ops' || view === 'double-torus') {
-      return catalogCloudflareDoubleTorus({
-        layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
-        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'cloudflare-monitor') {
-      return auditCloudflareTelemetry(billingOpts(params, origin))
-    }
-    if (view === 'workers-ai') {
-      return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
-    }
-    if (view === 'shadcn-surfaces') {
-      return shadcnSurfaces(params?.get('address') ?? undefined)
-    }
-    if (view === 'qubit-space') {
-      return optimizeUuidQubitSpace({ origin })
-    }
-    if (view === 'gate-fold') {
-      return collapseGates()
-    }
-    if (view === 'movie') {
-      const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, origin })
-      const script = doubleTorusMovieScript()
-      return { ...doubleTorusClayParity(og.uuid, og.svg, script), scriptUrl: `${origin}/movie.js`, scriptBytes: script.length, openGraph: og.openGraph }
-    }
-    if (view === 'earth-astronomy') {
-      return auditEarthAstronomyDoubleTorus({
-        domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
-        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'discovery-loop') {
-      return followLeadsToConvergence(billingOpts(params, origin))
-    }
-    if (view === 'qec') {
-      return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
-    }
-    if (view === 'widgets') {
-      return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
-    }
-    if (view === 'notifications') {
-      return catalogGitHubNotifications(undefined, billingOpts(params, origin))
-    }
-    if (view === 'cnsa-gh-node') {
-      return catalogCnsaGhNode(billingOpts(params, origin))
-    }
-    if (view === 'github-rest-guides') {
-      return catalogGitHubRestGuides(billingOpts(params, origin))
-    }
-    if (view === 'ecosystem') {
-      const org = params?.get('org')
-      return catalogUpstreamEcosystem({
-        org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'grants') {
-      return catalogInstitutionalGrants({
-        region: params?.get('region') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'cnsa-discovery') {
-      const tier = params?.get('tier')
-      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
-      return catalogCnsaGlobalDiscovery({
-        tier: validTier,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'prose-gate') {
-      const col = params?.get('collection')
-      const validCol = col && (SDK_COLLECTIONS as readonly string[]).includes(col) ? (col as SdkCollection) : undefined
-      return auditAndFixCollectionProse({
-        collection: validCol,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'nist-hdymi') {
-      const cat = params?.get('category')
-      const validCat = cat && (NIST_HDYMI_CATEGORIES as readonly string[]).includes(cat) ? (cat as (typeof NIST_HDYMI_CATEGORIES)[number]) : undefined
-      return catalogNistHdymi({
-        category: validCat,
-        pluginSuite: params?.get('pluginSuite') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'commerce-policies') {
-      const pol = params?.get('policy')
-      const validPol = pol === 'vdp' || pol === 'source-code' || pol === 'commerce-wide' || pol === 'website' ? pol : undefined
-      return catalogCommercePolicies({
-        policy: validPol,
-        issue: params?.get('issue') ?? undefined,
-        pathway: params?.get('pathway') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'develop-leads') {
-      const st = params?.get('status')
-      const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
-      return catalogDevelopAllLeads({
-        status: validSt,
-        tool: params?.get('tool') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'crypto-cnsa2') {
-      return catalogCryptoMarketCnsa2({
-        network: params?.get('network') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'payload-runtime') return payloadRuntimeCapabilities()
-    if (view === 'payload-security') return payloadSecurityAudit()
-    if (view === 'stripe') return psgStripeCatalogue()
-    if (view === 'monetisation') {
-      return entangleMarketCatalog({
-        origin,
-        segment: params?.get('segment') ?? undefined,
-        rail: params?.get('rail') ?? undefined,
-        region: params?.get('region') ?? undefined,
-      })
-    }
+    const shared = sharedCatalogView(view, origin, params)
+    if (shared) return shared
     if (view === 'plugin-mesh') {
       return distributeAcrossPlugins({
         tenant: params?.get('tenant') ?? undefined,
@@ -1375,145 +1361,8 @@ export const sdkFindGlobal = (
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
-    if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'plugin-cases') return catalogPluginUseCases({ suite: params?.get('suite') ?? undefined, case: params?.get('case') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'antigravity-audit') {
-      return auditAntigravityQpuBridge({
-        direction: (params?.get('direction') ?? undefined) as 'agy-to-qpu' | 'qpu-to-agy' | undefined,
-        status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'cmi-google-1000bit') {
-      return clay1000CmiGoogleProof(origin)
-    }
-    if (view === 'cloudflare-ops' || view === 'double-torus') {
-      return catalogCloudflareDoubleTorus({
-        layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
-        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'cloudflare-monitor') {
-      return auditCloudflareTelemetry(billingOpts(params, origin))
-    }
-    if (view === 'workers-ai') {
-      return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
-    }
-    if (view === 'shadcn-surfaces') {
-      return shadcnSurfaces(params?.get('address') ?? undefined)
-    }
-    if (view === 'qubit-space') {
-      return optimizeUuidQubitSpace({ origin })
-    }
-    if (view === 'gate-fold') {
-      return collapseGates()
-    }
-    if (view === 'movie') {
-      const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, origin })
-      const script = doubleTorusMovieScript()
-      return { ...doubleTorusClayParity(og.uuid, og.svg, script), scriptUrl: `${origin}/movie.js`, scriptBytes: script.length, openGraph: og.openGraph }
-    }
-    if (view === 'earth-astronomy') {
-      return auditEarthAstronomyDoubleTorus({
-        domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
-        pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'discovery-loop') {
-      return followLeadsToConvergence(billingOpts(params, origin))
-    }
-    if (view === 'qec') {
-      return catalogQecFallbacks(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
-    }
-    if (view === 'widgets') {
-      return catalogStrictShadcnWidgets(origin, params?.get('currency') ?? 'EUR', params?.get('commercial') === 'true')
-    }
-    if (view === 'notifications') {
-      return catalogGitHubNotifications(undefined, billingOpts(params, origin))
-    }
-    if (view === 'cnsa-gh-node') {
-      return catalogCnsaGhNode(billingOpts(params, origin))
-    }
-    if (view === 'github-rest-guides') {
-      return catalogGitHubRestGuides(billingOpts(params, origin))
-    }
-    if (view === 'ecosystem') {
-      const org = params?.get('org')
-      return catalogUpstreamEcosystem({
-        org: org === 'github' || org === 'quantumlib' || org === 'leanprover' ? org : undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'grants') {
-      return catalogInstitutionalGrants({
-        region: params?.get('region') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'cnsa-discovery') {
-      const tier = params?.get('tier')
-      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
-      return catalogCnsaGlobalDiscovery({
-        tier: validTier,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'prose-gate') {
-      const col = params?.get('collection')
-      const validCol = col && (SDK_COLLECTIONS as readonly string[]).includes(col) ? (col as SdkCollection) : undefined
-      return auditAndFixCollectionProse({
-        collection: validCol,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'nist-hdymi') {
-      const cat = params?.get('category')
-      const validCat = cat && (NIST_HDYMI_CATEGORIES as readonly string[]).includes(cat) ? (cat as (typeof NIST_HDYMI_CATEGORIES)[number]) : undefined
-      return catalogNistHdymi({
-        category: validCat,
-        pluginSuite: params?.get('pluginSuite') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'commerce-policies') {
-      const pol = params?.get('policy')
-      const validPol = pol === 'vdp' || pol === 'source-code' || pol === 'commerce-wide' || pol === 'website' ? pol : undefined
-      return catalogCommercePolicies({
-        policy: validPol,
-        issue: params?.get('issue') ?? undefined,
-        pathway: params?.get('pathway') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'develop-leads') {
-      const st = params?.get('status')
-      const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
-      return catalogDevelopAllLeads({
-        status: validSt,
-        tool: params?.get('tool') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'crypto-cnsa2') {
-      return catalogCryptoMarketCnsa2({
-        network: params?.get('network') ?? undefined,
-        ...billingOpts(params, origin),
-      })
-    }
-    if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
-    if (view === 'payload-runtime') return payloadRuntimeCapabilities()
-    if (view === 'payload-security') return payloadSecurityAudit()
-    if (view === 'stripe') return psgStripeCatalogue()
-    if (view === 'monetisation') {
-      return entangleMarketCatalog({
-        origin,
-        segment: params?.get('segment') ?? undefined,
-        rail: params?.get('rail') ?? undefined,
-        region: params?.get('region') ?? undefined,
-      })
-    }
+    const shared = sharedCatalogView(view, origin, params)
+    if (shared) return shared
     if (view === 'free-ai') {
       const plan = routeTokenExpensive({
         task: params?.get('task') ?? undefined,
@@ -1733,6 +1582,9 @@ export const isSdkRequest = (request: Request): boolean => {
   return request.method !== 'POST' || !second
 }
 
+const MAX_GLOBAL_GET_MEMO = 64
+const GLOBAL_GET_MEMO = new Map<string, { status: number; body: string; headers: [string, string][] }>()
+
 /** Cloudflare Worker fetch handler implementing standard Payload REST operations (collections and globals only; MCP stays on /api/mcp). */
 export const serveSdk = async (request: Request, env: Record<string, unknown> = {}): Promise<Response> => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: SDK_CORS_HEADERS })
@@ -1823,12 +1675,33 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         return jsonResponse({ sdl: payloadGraphqlSdl(), capabilities: payloadRuntimeCapabilities() })
       }
-      if (head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals' || url.searchParams.get('view') === 'logo') && url.searchParams.get('format') === 'svg') {
-        const res = sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }
-        return new Response(String(res.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
-      }
+      const isSvgCatalog = head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals' || url.searchParams.get('view') === 'logo') && url.searchParams.get('format') === 'svg'
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
-        return jsonResponse(sdkFindGlobal(second as SdkGlobal, origin, url.searchParams))
+        const cacheable = second !== 'stripe' && url.searchParams.get('fresh') !== 'true' && !request.headers.has('authorization') && !url.searchParams.has('token')
+        const sortedQuery = [...url.searchParams.entries()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])).map(([k, v]) => `${k}=${v}`).join('&')
+        const cacheKey = `${url.origin}${url.pathname}${sortedQuery ? `?${sortedQuery}` : ''}`
+        if (cacheable) {
+          const hit = GLOBAL_GET_MEMO.get(cacheKey)
+          if (hit) {
+            const headers = new Headers(hit.headers)
+            headers.set('x-qpu-isolate-cache', 'HIT')
+            return new Response(hit.body, { status: hit.status, headers })
+          }
+        }
+        const payloadRes = isSvgCatalog
+          ? new Response(String((sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }).svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
+          : jsonResponse(sdkFindGlobal(second as SdkGlobal, origin, url.searchParams))
+        const body = await payloadRes.text()
+        const headers = new Headers(payloadRes.headers)
+        if (cacheable && payloadRes.status === 200) {
+          if (GLOBAL_GET_MEMO.size >= MAX_GLOBAL_GET_MEMO) {
+            const oldest = GLOBAL_GET_MEMO.keys().next().value
+            if (oldest !== undefined) GLOBAL_GET_MEMO.delete(oldest)
+          }
+          GLOBAL_GET_MEMO.set(cacheKey, { status: payloadRes.status, body, headers: [...headers.entries()] })
+        }
+        headers.set('x-qpu-isolate-cache', cacheable ? 'MISS' : 'BYPASS')
+        return new Response(body, { status: payloadRes.status, headers })
       }
       if (head && SDK_COLLECTION_SET.has(head)) {
         const col = head as SdkCollection
@@ -1907,6 +1780,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }))
       }
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
+        GLOBAL_GET_MEMO.clear()
         return jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin))
       }
       if (head === 'computations' && !second) {
