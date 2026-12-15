@@ -115,6 +115,10 @@ keywords:
   - mcp-apps
   - sep-1865
   - payload-qfs
+  - cnsa-2.0-self-audit
+  - clay-1000bit
+  - division-by-zero
+  - strict-shadcn
 identifiers:
   - type: doi
     value: 10.5281/zenodo.22700098

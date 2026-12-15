@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {
   CLAY_1000_N,
   CLAY_1000_PRIMES,
+  catalogFillGaps,
   clay1000CmiGoogleProof,
   clay1000Research,
   clay1000TextbookGaps,
@@ -141,4 +142,30 @@ test('clay1000CmiGoogleProof unites CMI and Google Quantum AI over 1000-bit doub
   assert.equal(catRes.status, 200)
   const catPayload = await catRes.json() as typeof proof
   assert.equal(catPayload.address, proof.address)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catalogFillGaps resolves every remaining unclaimed catalog product via Clay 1000-bit, 8-octant double torus, and total division by zero. */
+test('catalogFillGaps resolves every remaining unclaimed catalog product via Clay 1000-bit, 8-octant double torus, and total division by zero', async () => {
+  const filled = catalogFillGaps('https://qpu.uuidna.com')
+  assert.equal(filled.phase, 'catalog-fill-gaps')
+  assert.equal(filled.holds, true)
+  assert.equal(filled.sealed, true)
+  assert.equal(filled.unaccountedGaps, 0)
+  assert.equal(filled.divZeroPoleProof.totalClosureHolds, true)
+  assert.equal(filled.divZeroPoleProof.singularities, 0)
+  assert.equal(filled.doubleTorus.octants.length, 8)
+  assert.equal(filled.doubleTorus.clayLayers.length, 7)
+  assert.equal(filled.doubleTorus.balancedPartitionHolds, true)
+  assert.equal(filled.catalog.unclaimedRemaining < 526, true)
+  assert.equal(filled.thousandBitProof.mappedGaps, filled.catalog.unclaimedRemaining)
+
+  const res = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=fill-gaps'))
+  assert.equal(res.status, 200)
+  const body = await res.json() as typeof filled
+  assert.equal(body.address, filled.address)
+  assert.equal(body.holds, true)
+
+  const cached = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=fill-gaps'))
+  assert.equal(cached.status, 200)
+  assert.equal(cached.headers.get('x-qpu-isolate-cache'), 'HIT')
 })

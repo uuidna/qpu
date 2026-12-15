@@ -14,4 +14,4 @@ export const INSTRUCTIONS = proseFill(PROSE.quantumProcessingUnitLicense_s1, LIC
 
 /** The attribution line rendered at the foot of every widget. */
 export const attributionHtml = (): string =>
-  `<p data-slot="card-footer" data-license="${LICENSE.spdx}" style="font-size: 11px; color: var(--muted-foreground); border-top: 1px solid var(--border); padding-top: 8px; margin: 0; line-height: 1.4;">© <a href="${LICENSE.orcid}" style="color: inherit; text-decoration: none;">${LICENSE.author}</a> · <a href="${LICENSE.url}" style="color: inherit; text-decoration: none;">${LICENSE.spdx}</a> · commercial use by licence (${LICENSE.contact})</p>`
+  `<p data-slot="card-footer" data-license="${LICENSE.spdx}" style="font-size: 11px; color: var(--muted-foreground); border-top: 1px solid var(--border); padding-top: 8px; margin: 0; line-height: 1.4;">© <a href="${LICENSE.orcid}" style="color: inherit; text-decoration: none;">${LICENSE.author}</a> · <a href="${LICENSE.donation}" style="color: inherit; text-decoration: none;">${LICENSE.spdx}</a></p>`

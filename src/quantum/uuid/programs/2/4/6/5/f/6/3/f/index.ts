@@ -26,12 +26,13 @@ const tokens = (s: string): Tok[] => {
   }
   return out
 }
-type Env = Record<string, bigint | boolean>
-type Value = bigint | boolean | Value[]
-const FUNCS: Record<string, (a: bigint[]) => bigint> = { 'Nat.gcd': ([a, b]) => { let x = a!, y = b!; while (y) [x, y] = [y, mod(x, y)]; return x }, max: ([a, b]) => (a! > b! ? a! : b!), min: ([a, b]) => (a! < b! ? a! : b!), 'Nat.succ': ([a]) => a! + 1n, 'Nat.pred': ([a]) => (a! > 0n ? a! - 1n : 0n) }
+type Value = bigint | boolean | readonly Value[]
+type Env = Record<string, Value>
+const gcdBig = ([a, b]: bigint[]): bigint => { let x = a!, y = b!; while (y) [x, y] = [y, mod(x, y)]; return x }
+const FUNCS: Record<string, (a: bigint[]) => bigint> = { 'Nat.gcd': gcdBig, max: ([a, b]) => (a! > b! ? a! : b!), min: ([a, b]) => (a! < b! ? a! : b!), 'Nat.succ': ([a]) => a! + 1n, 'Nat.pred': ([a]) => (a! > 0n ? a! - 1n : 0n) }
 /** A recursive-descent evaluator: ∨ < ∧ < ¬ < comparison < + − < × / % < ^ (right) < application < atom; booleans and naturals kept apart.
  *  proposition: true also reads an implication, a biconditional, && || !, if-then-else, a tuple, Nat.zero, a cast and an uninterpreted function. */
-export const evaluate = (src: string, env: Env, mode?: { proposition?: boolean; functions?: readonly string[]; defs?: Readonly<Record<string, { arity: number; f: (args: bigint[]) => bigint }>> }): { value: Value; parts: { text: string; left: string; op: string; right: string; holds: boolean }[] } => {
+export const evaluate = (src: string, env: Env, mode?: { proposition?: boolean; functions?: readonly string[]; defs?: Readonly<Record<string, { arity: number; f: (args: Value[]) => Value }>> }): { value: Value; parts: { text: string; left: string; op: string; right: string; holds: boolean }[] } => {
   const proposition = mode?.proposition === true, fns = new Set(mode?.functions ?? [])
   const text = proposition ? src.replaceAll('Nat.zero', '0').replace(/\s*:\s*(?:Int|Nat|Bool)\b/g, '') : src
   const ts = tokens(text); let p = 0; const parts: { text: string; left: string; op: string; right: string; holds: boolean }[] = []
@@ -61,7 +62,7 @@ export const evaluate = (src: string, env: Env, mode?: { proposition?: boolean; 
       if (FUNCS[k.v]) { const args: bigint[] = []; while (peek() && (peek()!.t === 'num' || peek()!.t === 'lp' || (peek()!.t === 'id' && !FUNCS[peek()!.v] && (!proposition || (peek()!.v !== 'then' && peek()!.v !== 'else' && !fns.has(peek()!.v)))))) args.push(num(atom())); return FUNCS[k.v]!(args) }
       // a definition handed in is applied to as many atoms as its arity, binding tighter than any operator
       const def = mode?.defs?.[k.v]
-      if (def) return def.f(Array.from({ length: def.arity }, () => num(atom())))
+      if (def) return def.f(Array.from({ length: def.arity }, () => atom()))
       if (proposition && fns.has(k.v)) { const args: Value[] = []; while (peek() && peek()!.t !== 'op' && peek()!.t !== 'rp' && !(peek()!.t === 'id' && (peek()!.v === 'then' || peek()!.v === 'else'))) args.push(atom()); return hashFn(k.v, args) }
       if (k.v in env) return env[k.v]!
       throw new Error(`the variable ${k.v} has no value`)
@@ -192,10 +193,62 @@ export const bindingFor = (key: string): Record<string, string> | null => {
 }
 
 /** The definitions the clay register ports, as the evaluator applies them, and the constants of the lattice as its environment. */
-type Defs = Readonly<Record<string, { arity: number; f: (args: bigint[]) => bigint }>>
+type Defs = Readonly<Record<string, { arity: number; f: (args: Value[]) => Value }>>
+const natVal = (v: Value): bigint => { if (typeof v !== 'bigint') throw new Error(PROSE.quantumProcessingExpressions_s7); return v }
+const theoremNum = (key: string): bigint => { const m = /=\s*(\d+)/.exec(THEOREMS.find((t) => t.key === key)?.statement ?? ''); return m ? BigInt(m[1]!) : 0n }
+type P1 = readonly [boolean, boolean]
+type Signed = readonly [boolean, P1]
+type Signed2 = readonly [boolean, P1, P1]
+const p1 = (v: Value): P1 => v as P1
+const signed1 = (v: Value): Signed => v as Signed
+const signed2 = (v: Value): Signed2 => v as Signed2
+const p1Pair = (v: Value): readonly [P1, P1] => v as readonly [P1, P1]
+const conjH = (p: P1): Signed => [p[0] && p[1], [p[1], p[0]]]
+const conjS = (p: P1): Signed => [p[0] && p[1], [p[0], p[0] !== p[1]]]
+const liftSigned = (fn: (p: P1) => Signed) => (v: Signed): Signed => { const r = fn(v[1]); return [v[0] !== r[0], r[1]] }
+const applySignedS = liftSigned(conjS)
+const conjCnotSigned = (ct: readonly [P1, P1]): Signed2 => [ct[0][0] && ct[1][1] && ct[1][0] === ct[0][1], [ct[0][0], ct[0][1] !== ct[1][1]], [ct[0][0] !== ct[1][0], ct[1][1]]]
+const conjCz = (ct: readonly [P1, P1]): Signed2 => [ct[0][0] && ct[1][0], [ct[0][0], ct[0][1] !== ct[1][0]], [ct[1][0], ct[1][1] !== ct[0][0]]]
+const harmonicL1 = (t: bigint): bigint => mod(t, 60n) + 1n
+const harmonicL2 = (t: bigint): bigint => mod(t, 30n) + 1n
+const harmonicL3 = (t: bigint): bigint => t * 24n
+const harmonicL4 = (p: bigint): bigint => (p >= 600n ? 600n : p)
+const harmonicL5 = (p: bigint): bigint => (p === 600n ? 87n : 0n)
+const harmonicL6 = (r: bigint): bigint => (r === 87n ? 100n : 0n)
+const PLANCK = theoremNum('PhysicalConstant.planck_constant_value')
+const BOLTZMANN = theoremNum('PhysicalConstant.boltzmann_constant_value')
+const KELVIN_SCALE = theoremNum('Cryostat.kelvin_scale_value')
+const STAB = 'Qpu.Verify.Stabilizer'
 const LATTICE = (): { env: Env; defs: Defs } => ({
-  env: Object.fromEntries(AXIOMS.map((a) => [a.name, BigInt(a.value)])),
-  defs: Object.fromEntries(Object.entries(CLAY_FUNCTIONS).map(([name, { arity, f }]) => [name, { arity, f: (args: bigint[]) => { if (args.some((a) => a > BigInt(Number.MAX_SAFE_INTEGER))) throw new Error(`${name} past the safe integers`); return BigInt(f(...args.map(Number))) } }])),
+  env: {
+    ...Object.fromEntries(AXIOMS.map((a) => [a.name, BigInt(a.value)])),
+    'Cryostat.kelvinScale': KELVIN_SCALE,
+    ...Object.fromEntries(([['i', [false, false]], ['x', [true, false]], ['y', [true, true]], ['z', [false, true]]] as const).map(([k, v]) => [`${STAB}.p${k}`, v])),
+  },
+  defs: {
+    ...Object.fromEntries(Object.entries(CLAY_FUNCTIONS).map(([name, { arity, f }]) => [name, { arity, f: (args: Value[]) => { const ns = args.map(natVal); if (ns.some((a) => a > BigInt(Number.MAX_SAFE_INTEGER))) throw new Error(`${name} past the safe integers`); return BigInt(f(...ns.map(Number))) } }])),
+    '_root_.gcd': { arity: 2, f: (args) => gcdBig(args.map(natVal)) },
+    'Qpu.Federated.halve': { arity: 2, f: ([r, l]) => { let x = natVal(l!); const steps = natVal(r!); for (let i = 0n; i < steps && x > 0n; i++) x = div(x, 2n); return x } },
+    'Qpu.Harmonic.L1': { arity: 1, f: ([t]) => harmonicL1(natVal(t!)) },
+    'Qpu.Harmonic.L2': { arity: 1, f: ([t]) => harmonicL2(natVal(t!)) },
+    'Qpu.Harmonic.L3': { arity: 1, f: ([t]) => harmonicL3(natVal(t!)) },
+    'Qpu.Harmonic.L4': { arity: 1, f: ([p]) => harmonicL4(natVal(p!)) },
+    'Qpu.Harmonic.L5': { arity: 1, f: ([p]) => harmonicL5(natVal(p!)) },
+    'Qpu.Harmonic.L6': { arity: 1, f: ([r]) => harmonicL6(natVal(r!)) },
+    'Qpu.Harmonic.Involute': { arity: 1, f: ([t]) => harmonicL6(harmonicL5(harmonicL4(harmonicL3(harmonicL2(harmonicL1(natVal(t!))))))) },
+    'Qpu.Verify.Stabilizer.conjH': { arity: 1, f: ([p]) => conjH(p1(p!)) },
+    'Qpu.Verify.Stabilizer.conjS': { arity: 1, f: ([p]) => conjS(p1(p!)) },
+    'Qpu.Verify.Stabilizer.applySignedH': { arity: 1, f: ([v]) => liftSigned(conjH)(signed1(v!)) },
+    'Qpu.Verify.Stabilizer.applySignedS': { arity: 1, f: ([v]) => applySignedS(signed1(v!)) },
+    'Qpu.Verify.Stabilizer.applySignedSdg': { arity: 1, f: ([v]) => applySignedS(applySignedS(applySignedS(signed1(v!)))) },
+    'Qpu.Verify.Stabilizer.conjCnot': { arity: 1, f: ([c]) => { const [a, b] = p1Pair(c!); return [[a[0], a[1] !== b[1]], [a[0] !== b[0], b[1]]] } },
+    'Qpu.Verify.Stabilizer.conjSwap': { arity: 1, f: ([c]) => { const [a, b] = p1Pair(c!); return [b, a] } },
+    'Qpu.Verify.Stabilizer.conjCnotSigned': { arity: 1, f: ([c]) => conjCnotSigned(p1Pair(c!)) },
+    'Qpu.Verify.Stabilizer.applySignedCnot': { arity: 1, f: ([v]) => { const x = signed2(v!); const r = conjCnotSigned([x[1], x[2]]); return [x[0] !== r[0], r[1], r[2]] } },
+    'Qpu.Verify.Stabilizer.conjCz': { arity: 1, f: ([c]) => conjCz(p1Pair(c!)) },
+    'Qpu.Verify.Stabilizer.applySignedCz': { arity: 1, f: ([v]) => { const x = signed2(v!); const r = conjCz([x[1], x[2]]); return [x[0] !== r[0], r[1], r[2]] } },
+    'Cryostat.coldEnough': { arity: 3, f: ([f, t, r]) => natVal(r!) * BOLTZMANN * natVal(t!) * KELVIN_SCALE <= PLANCK * natVal(f!) },
+  },
 })
 /** The parts of a text at an operator outside every bracket. */
 const topLevel = (s: string, op: string): string[] => { const out: string[] = []; let d = 0, from = 0; for (let i = 0; i < s.length; i++) { const c = s[i]!; if ('(⟨[{'.includes(c)) d++; else if (')⟩]}'.includes(c)) d--; else if (d === 0 && s.startsWith(op, i)) { out.push(s.slice(from, i).trim()); from = i + op.length } } return [...out, s.slice(from).trim()] }
@@ -239,11 +292,13 @@ export const evaluateKernel = (key: string, values: Readonly<Record<string, numb
     return { ...head, evaluable: true, variables: s.variables, needs: [] as string[], values: Object.fromEntries(s.variables.map((v) => [v, String(values[v])])), hypotheses: premises.map((p) => ({ text: p.text, holds: p.value === true, parts: p.parts })), premises: met, conclusion: { text: s.conclusion, holds: c.value === true, parts: c.parts }, holds: !met || c.value === true }
   } catch (e) { return { ...head, evaluable: false, reason: (e as Error).message, needs: [] as string[] } }
 }
-/** Values that meet a kernel theorem's premises and make its conclusion hold, the first found among small numerals: the closed as they stand. */
+/** Values that meet a kernel theorem's premises and make its conclusion hold, the first found among small and stated numerals: the closed as they stand. */
 export const kernelBindingFor = (key: string): Record<string, string> | null => {
   const t = THEOREMS.find((x) => x.key === key), s = t ? kernelStatement(t.statement) : null
   if (!s || s.variables.length > 6) return null
-  const numerals = s.variables.length > 4 ? ['1', '2', '0', '3'] : ['1', '2', '0', '3', '5', '10']
+  const base = s.variables.length > 4 ? ['1', '2', '0', '3'] : ['1', '2', '0', '3', '5', '10']
+  const stated = s.variables.length <= 2 ? numbers(t!.statement).filter((n) => /^\d+$/.test(n) && n.length <= 10) : []
+  const numerals = [...new Set([...base, ...stated])].slice(0, s.variables.length > 4 ? 4 : 9)
   const fit = (values: Record<string, string>) => { const r = evaluateKernel(key, values); return 'holds' in r && r.evaluable && r.premises === true && r.holds === true ? values : null }
   const rec = (i: number, acc: Record<string, string>): Record<string, string> | null => { if (i === s.variables.length) return fit(acc); for (const n of numerals) { const hit = rec(i + 1, { ...acc, [s.variables[i]!]: n }); if (hit) return hit } return null }
   return rec(0, {})

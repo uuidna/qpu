@@ -110,11 +110,11 @@ const copiesOf = (device: Json): readonly [string, string][] => {
     keywords: [...new Set([
       ...NIST_SEO_KEYWORDS,
       ...TOOLBOXES.map((b) => b.name),
-      'double-torus', 'entropy-recycling', 'earth-geodesy', 'astronomy-catalog', 'iers', 'gaia-dr3', 'gwosc', 'mcp-apps', 'sep-1865', 'payload-qfs',
+      'double-torus', 'entropy-recycling', 'earth-geodesy', 'astronomy-catalog', 'iers', 'gaia-dr3', 'gwosc', 'mcp-apps', 'sep-1865', 'payload-qfs', 'cnsa-2.0-self-audit', 'clay-1000bit', 'division-by-zero', 'strict-shadcn',
     ])],
     dates: [
       { start: '2026-10-05', type: 'Created', description: PROSE.scriptsDoiRecord_zenodoDateCreated },
-      { start: '2026-12-14', type: 'Updated', description: PROSE.scriptsDoiRecord_zenodoDateUpdated },
+      { start: '2026-12-15', type: 'Updated', description: PROSE.scriptsDoiRecord_zenodoDateUpdated },
     ],
     locations: [
       { lat: 42.6977, lon: 23.3219, place: 'Sofia, Bulgaria', description: PROSE.scriptsDoiRecord_zenodoSofia },
@@ -135,7 +135,7 @@ const copiesOf = (device: Json): readonly [string, string][] => {
       { identifier: repoUrl, relation: 'isSupplementTo', scheme: 'url' },
       { identifier: releaseUrl, relation: 'isIdenticalTo', scheme: 'url', resource_type: 'software' },
       { identifier: leanTreeUrl, relation: 'isDocumentedBy', scheme: 'url', resource_type: 'software' },
-      ...(['/releases', '/qpu-logo.svg', '/favicon.svg', '/studio', '/agencies', '/payload', '/catalog/', '/receipts', '/mcp', '/sitemap.xml', '/llms.txt', '/api/mcp/server-card', '/.well-known/ai-catalog.json'].map((p) => ({ identifier: `${siteOrigin}${p}`, relation: 'isDocumentedBy', scheme: 'url' }))),
+      ...(['/releases', '/qpu-logo.svg', '/favicon.svg', '/studio', '/agencies', '/payload', '/catalog/', '/receipts', '/mcp', '/sitemap.xml', '/llms.txt', '/api/mcp/server-card', '/.well-known/ai-catalog.json', '/api/globals/catalog?view=cnsa-self-audit', '/api/globals/clay-1000bit?view=fill-gaps', '/api/globals/clay-1000bit?view=cmi-google'].map((p) => ({ identifier: `${siteOrigin}${p}`, relation: 'isDocumentedBy', scheme: 'url' }))),
       ...receipt.parts.map((p) => ({ identifier: `${siteOrigin}/${p.uuid}`, relation: 'hasPart', scheme: 'url' })),
       ...NIST_UUIDNA_MIRRORS.map((m) => ({ identifier: m.url, relation: 'isSupplementedBy', scheme: 'url' })),
       ...EARTH_ASTRONOMY_REGISTRIES.map((r) => ({ identifier: r.url, relation: 'references', scheme: 'url' })),

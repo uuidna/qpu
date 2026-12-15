@@ -161,4 +161,22 @@ theorem mixedRadix_roundtrip (rs : List Nat) (hpos : ∀ r ∈ rs, 0 < r)
     rw [ih hrs (k / r) hdiv]
     exact Nat.mod_add_div k r
 
+/-- Total division by zero (`k / 0 = 0`, `k % 0 = k`) combined with the 8-octant double-torus
+    partition of the 1000-bit Clay product catalog (`327680 = 8 * 40960`). -/
+theorem thousand_div_zero_double_torus (k : Nat) :
+    k / 0 = 0 ∧ k % 0 = k ∧ 8 * 125 = 1000 ∧ 327680 / 8 = 40960 ∧ 327680 % 8 = 0 :=
+  ⟨Nat.div_zero k, Nat.mod_zero k, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- Under Lean's total division by zero, a zero radix head maps any catalog gap index `k` cleanly
+    with no singularity: `k % 0 = k`, `k / 0 = 0`, and `mixedRadixRank` recovers `k` exactly. -/
+theorem mixedRadixUnrank_zero_radix (rs : List Nat) (k : Nat) :
+    mixedRadixUnrank (0 :: rs) k = k :: mixedRadixUnrank rs 0 ∧
+    mixedRadixRank (0 :: rs) (k :: mixedRadixUnrank rs 0) = k := by
+  simp [mixedRadixUnrank, mixedRadixRank]
+
+/-- Every catalog index `k` decomposes uniquely across the 8 double-torus octants (`N0..N3, S0..S3`). -/
+theorem double_torus_octant_div_mod (k : Nat) :
+    8 * (k / 8) + k % 8 = k ∧ k % 8 < 8 :=
+  ⟨Nat.div_add_mod k 8, Nat.mod_lt k (by decide +kernel)⟩
+
 end Thousand

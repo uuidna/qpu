@@ -18,14 +18,14 @@ Eleven toolboxes; `textbook_mcp_tools_by_toolbox` counts their tools. The list i
 | `extension` | 1 | A foreign MCP read into doors of this catalogue, and this catalogue as a registration. |
 | `crypto` | 3 | A fold into content-addressed pieces, a seal, and an attestation. |
 
+Eleven toolboxes serve 47 kernel-registered tools; together with the three Worker-bound doors (`lean`, `send`, `receive`) the live MCP server serves 50 live tools.
+
 The tools, in the order the toolbox holds them:
 
 | Toolbox | Names |
 |---|---|
 | `google` | `processor`, `circuit`, `echo`, `echo_benchmark`, `roadmap`, `algorithm`, `software`, `statements`, `repositories`, `quantumlib`, `quantum-error-correction`, `chemistry-simulation`, `fault-tolerant-design`, `google` |
 | `tree` | `leads`, `audit`, `match`, `clay`, `verify`, `metrics`, `textbook`, `css`, `dashboard`, `clone`, `apis` |
-
-Eleven toolboxes serve 47 kernel-registered tools; together with the three Worker-bound doors (`lean`, `send`, `receive`) the live MCP server serves 50 live tools.
 | `flow` | `discover`, `wave`, `readiness`, `imagine`, `e2e`, `shard` |
 | `language` | `translate`, `prose` |
 | `raid` | `mongo` |

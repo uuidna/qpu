@@ -742,7 +742,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const createCss = Object.entries(preset.cssVars).map(([name, value]) => `${name}: ${value}`).join('; ')
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
-  const fromUuid = proseFill(PROSE.quantumUuidIndex_s15, hexColor)
+  const fromUuid = `--qpu-hex: ${hexColor}`
   const contentWrap = `<div data-slot="card-content" style="display: flex; flex-direction: column; gap: 10px; min-width: 0;">${html}</div>`
   const wrapped = `<div data-block="${id}" data-slot="card" data-shadcn="card" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden;">${hero + heading + contentWrap + attributionHtml()}</div>`
   return {

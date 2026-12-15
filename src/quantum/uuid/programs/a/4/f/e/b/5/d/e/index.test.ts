@@ -126,6 +126,8 @@ test('the stylesheet derives from the key 432 and each block takes its accent fr
   assert.ok(meta.widget.includes(meta.theme.accent))
   assert.ok(meta.widget.includes('--qpu-c:'))
   assert.ok(meta.widget.includes(`--qpu-hex: #${meta.block.meta.id.slice(0, 8)}`))
+  assert.ok(!meta.widget.includes('--border: var(--qpu-hex)'))
+  assert.ok(!meta.widget.includes('--text-muted: var(--qpu-ink)'))
   // the block measures no temperature: it is unmeasured, never claimed 0 K
   assert.ok(meta.widget.includes('data-qpu-temperature="null"') && !meta.widget.includes('data-qpu-temperature="0"'))
   assert.ok(meta.widget.includes('data-qpu-left="0"'))
@@ -153,6 +155,8 @@ test('the licence travels with everything: initialize instructions, every result
     const r = call(e.tool, e.arguments) as { result: { _meta: { license: { spdx: string }; widget: string; block: { license: string; author: string }; openGraph: { license: string } } } }
     assert.equal(r.result._meta.license.spdx, 'CC-BY-NC-ND-4.0', e.id)
     assert.ok(r.result._meta.widget.includes('data-license="CC-BY-NC-ND-4.0"'), e.id)
+    assert.ok(r.result._meta.widget.includes('href="https://revolut.me/ceccec"'), e.id)
+    assert.ok(!r.result._meta.widget.includes('commercial use by licence ('), e.id)
     assert.equal(r.result._meta.block.license, 'CC-BY-NC-ND-4.0')
     assert.ok(r.result._meta.block.author.includes('Rouschev'))
     assert.ok(r.result._meta.openGraph.license.startsWith('CC-BY-NC-ND-4.0'))
