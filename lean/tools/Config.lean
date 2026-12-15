@@ -64,6 +64,7 @@ def wranglerText : String :=
        , ("dev", obj [("enable_containers", false)])
        , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", proverInstances)]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
+       , ("ai", obj [("binding", "AI"), ("remote", false)])
        , ("observability", obj
            [ ("enabled", true)
            , ("logs", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩), ("invocation_logs", true)])

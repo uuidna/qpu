@@ -2513,12 +2513,15 @@ export const heldOf = (answer: { structured: unknown; widget: string }): Held =>
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */
 export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
+const WORKER_BALANCER_CAP = 4 * 1024 * 1024
+const runtimeBalancerBound = (): number => (typeof caches !== 'undefined' ? Math.min(ANSWER_MEMORY_BYTES, WORKER_BALANCER_CAP) : ANSWER_MEMORY_BYTES)
+
 const remember = (address: string, answer: { structured: unknown; widget: string }, costMs = 0): void => {
-  const held = heldOf(answer), size = heldBytes(held)
+  const held = heldOf(answer), size = heldBytes(held), cap = runtimeBalancerBound()
   // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
   const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address); BALANCER_COST.delete(address) }
-  if (size > ANSWER_MEMORY_BYTES) return
-  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) {
+  if (size > cap) return
+  while (BALANCER_BYTES + size > cap) {
     let victim: string | undefined
     for (const k of BALANCER.keys()) {
       if (!TELEPORTED.has(k) && (BALANCER_COST.get(k) ?? 0) < 500) { victim = k; break }
