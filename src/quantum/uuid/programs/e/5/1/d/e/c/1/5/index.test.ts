@@ -2541,9 +2541,16 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   assert.equal(readmeTodo.phase, 'readme-todo')
   assert.equal(readmeTodo.holds, true)
   assert.equal(readmeTodo.totals.theorems, THEOREMS.length)
+  assert.equal(readmeTodo.totals.withExamples, 1295)
+  assert.equal(readmeTodo.totals.withoutExamples, 490)
   assert.equal(readmeTodo.counts.namespaces, 6)
   assert.equal(readmeTodo.counts.modules, 79)
   assert.equal(readmeTodo.payloadValidation.violations, 0)
+  assert.equal(readmeTodo.remainingGaps.mode, 'kernel-derived')
+  assert.equal(readmeTodo.remainingGaps.verifiedWithoutExamples, 0)
+  assert.equal(readmeTodo.remainingGaps.algebraicWithoutExamples, readmeTodo.totals.withoutExamples)
+  assert.ok(readmeTodo.unsearchedModules.length > 0 && readmeTodo.nextQueue.length >= 7)
+  assert.equal(readmeTodo.nextQueue.find((q) => q.id === 'verified-examples-missing')?.remaining, 0)
   for (const ns of ['Qpu.Application', 'Qpu.Communication', 'Qpu.Information', 'Qpu.Physics']) {
     const row = readmeTodo.namespaces.find((n) => n.namespace === ns)
     assert.ok(row && row.withoutExamples === 0 && row.exampleCoveragePercent === 100, ns)
@@ -2562,6 +2569,11 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   const todoJson = await todoRes.json() as any
   assert.equal(todoJson.phase, 'readme-todo')
   assert.equal(todoJson.holds, true)
+  assert.equal(todoJson.remainingGaps.mode, 'kernel-derived')
+
+  const researchWf = readFileSync(join(root, '.github/workflows/research.yml'), 'utf8')
+  assert.ok(researchWf.indexOf('"claims":true') < researchWf.indexOf('"payloadDocs":true'))
+  assert.ok(researchWf.includes('continue-on-error: true'))
 
   const agentsMd = readFileSync(join(root, 'AGENTS.md'), 'utf8')
   assert.ok(agentsMd.includes('README.md') && agentsMd.includes('with examples'))
