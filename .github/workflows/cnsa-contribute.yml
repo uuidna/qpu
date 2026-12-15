@@ -183,7 +183,7 @@ jobs:
           import tls from 'node:tls'
           import fs from 'node:fs'
           import { execFileSync } from 'node:child_process'
-          import { catalogCnsaGhNode } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+          import { catalogCnsaGhNode, catalogTheoremSecurityScan } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 
           const hasAlg = (alg) => { try { crypto.generateKeyPairSync(alg); return true } catch { return false } }
           const runtime = {
@@ -210,19 +210,24 @@ jobs:
             cve: Array.isArray(a.cves) ? a.cves[0] : undefined,
             title: String(a.title || ''),
           }))
+          const theoremScan = catalogTheoremSecurityScan({
+            findings: advisories.map((a) => `${a.module} ${a.cve || ''} ${a.title}`),
+          })
+          const theoremOk = theoremScan.holds && theoremScan.counts.coveragePercent === 100 && theoremScan.invariants.zeroSorry
           const report = catalogCnsaGhNode({
             runtime,
             advisories,
             selfAudit: {
               typecheckOk: process.env.TYPECHECK_OK === 'true',
-              testsOk: process.env.TESTS_OK === 'true',
+              testsOk: process.env.TESTS_OK === 'true' && theoremOk,
               openAlerts: 0,
-              selfGaps: 0,
+              selfGaps: theoremOk ? 0 : 1,
             },
           })
           fs.writeFileSync('/tmp/cnsa-summary.md', [
             '## Stage 3: Improve Self First (`uuidna/qpu`)',
             `- Self ready for upstream contributions: \`${report.selfFirst.selfReady}\` (nextAction: \`${report.selfFirst.nextAction}\`)`,
+            `- Theorem security scan: ${theoremScan.counts.utilizedTheorems}/${theoremScan.counts.totalTheorems} declared (${theoremScan.counts.coveragePercent}%, ${theoremScan.counts.kernelTheorems} total kernel, ${theoremScan.counts.modulesCovered} modules, ${theoremScan.counts.domainsCovered} domains, zeroSorry=${theoremScan.invariants.zeroSorry}, receipt=\`${theoremScan.receipt}\`)`,
             `- Controls compliant: ${report.summary.compliant}/${report.summary.totalControls} (gaps: ${report.summary.gaps})`,
             `- Advisories scanned: ${report.summary.advisoriesScanned} (immediate overrides: ${report.summary.immediateOverrides})`,
             `- Node/OpenSSL: \`${runtime.nodeVersion}\` / \`${runtime.opensslVersion}\``,

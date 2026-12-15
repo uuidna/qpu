@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogUpstreamEcosystem, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -649,16 +649,16 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(res.phase, 'combined-goal')
   assert.equal(res.goal.id, 'qpu-combined-goal')
   assert.equal(res.holds, true)
-  assert.equal(res.totalFamilies, 22)
+  assert.equal(res.totalFamilies, 23)
   assert.ok(res.totalCases >= 2000)
   assert.deepEqual(res.families.map((f) => f.family), [
     'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams', 'payload-docs-leads',
-    'double-torus-cloudflare', 'earth-astronomy-leads', 'qec-shadcn-ui', 'cnsa-global-discovery', 'collection-prose-gate', 'nist-hdymi', 'commerce-policies-issues', 'develop-leads', 'crypto-market-cnsa2',
+    'double-torus-cloudflare', 'earth-astronomy-leads', 'qec-shadcn-ui', 'cnsa-global-discovery', 'collection-prose-gate', 'nist-hdymi', 'commerce-policies-issues', 'develop-leads', 'crypto-market-cnsa2', 'theorem-security-scan',
   ])
   assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
-  assert.equal(res.og.cluster.peers.length, 22)
+  assert.equal(res.og.cluster.peers.length, 23)
   assert.equal(res.shards.length, 8)
-  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 22)
+  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 23)
   const warmT0 = performance.now()
   const warmRes = combineGoals({ origin, family: 'a11y', currency: 'USD', commercial: true })
   const warmElapsed = performance.now() - warmT0
@@ -677,13 +677,13 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(getRes.status, 200)
   const getJson = await getRes.json() as any
   assert.equal(getJson.phase, 'combined-goal')
-  assert.equal(getJson.totalFamilies, 22)
+  assert.equal(getJson.totalFamilies, 23)
 
   const directGoalRes = await serveSdk(new Request(`${origin}/goal`))
   assert.equal(directGoalRes.status, 200)
   const directGoalJson = await directGoalRes.json() as any
   assert.equal(directGoalJson.phase, 'combined-goal')
-  assert.equal(directGoalJson.totalFamilies, 22)
+  assert.equal(directGoalJson.totalFamilies, 23)
   assert.equal(directGoalJson.holds, true)
   const directGoalSvg = await serveSdk(new Request(`${origin}/goal?format=svg`))
   assert.equal(directGoalSvg.status, 200)
@@ -822,7 +822,7 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   assert.equal(hooksOnly.filteredTotal, 6)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 22)
+  assert.equal(combined.totalFamilies, 23)
   const agyFam = combined.families.find((f) => f.family === 'antigravity-actions')
   assert.ok(agyFam && agyFam.count === ANTIGRAVITY_ACTIONS.length && agyFam.holds)
 
@@ -940,7 +940,7 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.ok(audit.probes.every((p) => p.passed && !p.vulnerable && p.qubitsUsed === 122 && p.ogImage.includes('view=og&format=svg')))
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 22)
+  assert.equal(combined.totalFamilies, 23)
   const cnsaFam = combined.families.find((f) => f.family === 'cnsa-2-0-audit')
   assert.ok(cnsaFam && cnsaFam.count === 10 && cnsaFam.holds)
 
@@ -1113,7 +1113,7 @@ test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from
   assert.equal(postJson.holds, true)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 22)
+  assert.equal(combined.totalFamilies, 23)
   const fam = combined.families.find((f) => f.family === 'payload-docs-leads')
   assert.ok(fam && fam.count === 190 && fam.holds)
 
@@ -2450,4 +2450,90 @@ test('QPU prose violation fixer, Payload validation hooks across all 7 collectio
   assert.ok(factorWf.includes('git push origin') && factorWf.includes('ls-remote origin'))
   const researchWf = readFileSync(join(root, '.github/workflows/research.yml'), 'utf8')
   assert.ok(researchWf.includes('git push origin') && researchWf.includes('ls-remote origin'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Full-theorem security scanning utilizes all 1,785 kernel-proven theorems across 8 double-torus domains and 79 Lean modules with zero sorry and wires into CNSA 2.0 audit, /goal, and CI. */
+test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems across 8 double-torus domains and 79 Lean modules with zero sorry', async () => {
+  const origin = 'https://qpu.psg.bg'
+  assert.equal(SECURITY_THEOREM_DOMAINS.length, 8)
+  assert.equal(SECURITY_THEOREM_DOMAINS.filter((d) => d.pyramid === 'north').length, 4)
+  assert.equal(SECURITY_THEOREM_DOMAINS.filter((d) => d.pyramid === 'south').length, 4)
+
+  const scan = catalogTheoremSecurityScan({
+    origin,
+    findings: [
+      'CVE-2026-secp256k1-ecdlp',
+      'ML-KEM-1024 key encapsulation',
+      'GitHub Actions unpinned SHA',
+      'federated model privacy',
+    ],
+  })
+  assert.equal(scan.phase, 'theorem-security-scan')
+  assert.equal(scan.holds, true)
+  assert.equal(scan.counts.totalTheorems, THEOREMS.length)
+  assert.equal(scan.counts.utilizedTheorems, THEOREMS.length)
+  assert.equal(scan.counts.unutilizedTheorems, 0)
+  assert.equal(scan.counts.coveragePercent, 100)
+  assert.equal(scan.counts.modulesCovered, 79)
+  assert.equal(scan.counts.domainsCovered, 8)
+  assert.equal(scan.counts.sorryTheorems, 0)
+  assert.equal(scan.counts.untrustedAxiomTheorems, 0)
+  assert.equal(scan.counts.unresolvedDependencies, 0)
+  assert.equal(scan.invariants.zeroSorry, true)
+  assert.equal(scan.invariants.allAxiomsTrusted, true)
+  assert.equal(scan.invariants.allWellFormed, true)
+  assert.equal(scan.invariants.allDepsResolved, true)
+  assert.equal(scan.invariants.fullCoverage, true)
+  assert.equal(scan.invariants.allDomainsActive, true)
+  assert.equal(scan.invariants.zeroProseViolations, true)
+  assert.equal(scan.payloadValidation.violations, 0)
+  assert.equal(scan.domains.reduce((n, d) => n + d.theoremCount, 0), THEOREMS.length)
+  assert.ok(scan.domains.every((d) => d.theoremCount > 0 && d.holds))
+
+  assert.deepEqual(
+    scan.findingMappings.map((m) => m.domain),
+    ['quantum-threat-bounds', 'pqc-cryptography', 'supply-chain-ci-gates', 'ai-ml-safety-verification'],
+  )
+  assert.equal(classifySecurityTheorem({ key: 'Verify.MlKem.decaps_encaps', module: 'Qpu.Processing.Verify.MlKem' }), 'pqc-cryptography')
+  assert.equal(mapSecurityFindingToTheorems('surface code syndrome fallback', origin).domain, 'qec-fault-tolerance')
+
+  const warmT0 = performance.now()
+  const warmScan = catalogTheoremSecurityScan({ origin })
+  const warmMs = performance.now() - warmT0
+  assert.equal(warmScan.receipt, scan.receipt)
+  assert.equal(warmScan.counts.utilizedTheorems, THEOREMS.length)
+  assert.ok(warmMs < 50, `warm security scan took ${warmMs}ms`)
+
+  const cnsa = cnsaVulnerabilityAudit({ origin, fresh: true })
+  assert.equal(cnsa.holds, true)
+  assert.equal(cnsa.theoremCoverage.utilizedTheorems, THEOREMS.length)
+  assert.equal(cnsa.theoremCoverage.coveragePercent, 100)
+  assert.equal(cnsa.theoremCoverage.zeroSorry, true)
+  assert.equal(cnsa.theoremCoverage.holds, true)
+
+  const viaNist = catalogNist({ securityScan: true, origin }) as any
+  assert.equal(viaNist.phase, 'theorem-security-scan')
+  assert.equal(viaNist.counts.coveragePercent, 100)
+
+  const scanRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=security-scan`))
+  assert.equal(scanRes.status, 200)
+  const scanJson = await scanRes.json() as any
+  assert.equal(scanJson.phase, 'theorem-security-scan')
+  assert.equal(scanJson.counts.utilizedTheorems, THEOREMS.length)
+
+  const pqcRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=security-scan&domain=pqc-cryptography`))
+  assert.equal(pqcRes.status, 200)
+  const pqcJson = await pqcRes.json() as any
+  assert.equal(pqcJson.domains.length, 1)
+  assert.equal(pqcJson.domains[0].id, 'pqc-cryptography')
+
+  const goalRes = await serveSdk(new Request(`${origin}/goal?family=theorem-security-scan`))
+  assert.equal(goalRes.status, 200)
+  const goalJson = await goalRes.json() as any
+  assert.equal(goalJson.totalFamilies, 23)
+  assert.equal(goalJson.cases.length, 8)
+  assert.equal(goalJson.holds, true)
+
+  const wf = readFileSync(join(root, '.github/workflows/cnsa-contribute.yml'), 'utf8')
+  assert.ok(wf.includes('catalogTheoremSecurityScan') && wf.includes('Theorem security scan'))
 })
