@@ -17,7 +17,7 @@ export type SdkCollection = (typeof SDK_COLLECTIONS)[number]
 export const SDK_GLOBALS = ["catalog","payload-ui","pipeline","clay-duality","clay-1000bit","google","mcp-tools"] as const
 export type SdkGlobal = (typeof SDK_GLOBALS)[number]
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
-export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
+export const WORKER_ROUTES = ["/","/mcp","/api/*","/.well-known/*"] as const
 /** Every Payload CMS v3 UI possibility surfaced by the Post-Quantum Payload Studio, from Config.payloadUiPossibilities. */
 export const PAYLOAD_UI_POSSIBILITIES = ["graphics.Logo","graphics.Icon","header","Nav","beforeNavLinks","afterNavLinks","actions","views.dashboard","beforeDashboard","afterDashboard","views.account","views.livePreview","listView","beforeListTable","afterListTable","listSearchableFields","defaultColumns","bulkActions","queryBuilder","pagination","editView","DocumentHeader","DocumentTabs","DocumentSidebar","versionsDiff","draftsAutosave","apiInspector","tabs","blocks","collapsible","row","group","array","relationship","join","richText","code","json","ui","DocumentDrawer","ListDrawer","CommandPalette","Toast","livePreviewBreakpoints","multiTenant","localization","themeSwitcher"] as const
 export type PayloadUiPossibility = (typeof PAYLOAD_UI_POSSIBILITIES)[number]
@@ -208,6 +208,8 @@ export type CloudflareWorkerEnv<M = unknown, P = unknown> = Record<string, unkno
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   MAILBOX: M
   PROVER: P
+  AI?: { run: (model: string, inputs: Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> }
+  EMAIL?: { send: (message: Record<string, unknown>) => Promise<{ messageId: string }> }
 }
 /** One Payload UI possibility mapped onto the Post-Quantum Studio. */
 export type PayloadUiPossibilityRow = {

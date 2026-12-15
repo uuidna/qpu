@@ -2,7 +2,7 @@
 // The handle is the hex colour. The program and the three params build the UI. The tail verifies it.
 // An I Ching rosetta (eight trigrams by eight) opens a component. Nothing is fetched and nothing is written.
 import { PROSE, proseFill } from '../5/9/e/4/9/1/a/4/index.ts'
-import { channel, composition, compositionIndex, hexbit, rosetta, seal, style, uuid, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, channel, composition, compositionIndex, fullRegisterCapacity, hexbit, rosetta, seal, style, uuid, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { program } from '../index.ts'
 import { hyphenated } from '../b/6/4/6/e/a/0/1/index.ts'
 
@@ -11,7 +11,57 @@ export const SHADCN_MCP = {
   command: 'npx' as const,
   args: ['shadcn@latest', 'mcp'] as const,
   registry: 'https://ui.shadcn.com/r/index.json' as const,
+  registries: 'https://ui.shadcn.com/r/registries.json' as const,
+  blocks: 'https://ui.shadcn.com/blocks' as const,
+  charts: 'https://ui.shadcn.com/charts' as const,
+  directory: 'https://ui.shadcn.com/docs/directory' as const,
+  typeset: 'https://ui.shadcn.com/typeset' as const,
   create: 'https://ui.shadcn.com/create' as const,
+}
+
+/** Block, chart, and typeset contracts across all five ui.shadcn.com surfaces. */
+export const SHADCN_BLOCK_FAMILIES = ['dashboard', 'sidebar', 'login', 'signup', 'calendar', 'otp', 'products'] as const
+export const SHADCN_CHART_FAMILIES = ['area', 'bar', 'line', 'pie', 'radar', 'radial', 'tooltip'] as const
+export const SHADCN_TYPESET_TOKENS = {
+  surface: 'https://ui.shadcn.com/typeset' as const,
+  selector: '.typeset' as const,
+  proseClass: 'typeset' as const,
+  variables: ['--typeset-font-sans', '--typeset-font-mono', '--typeset-measure', '--typeset-leading'] as const,
+} as const
+export const SHADCN_SURFACES = [
+  { id: 'blocks' as const, url: 'https://ui.shadcn.com/blocks' as const, registryUrl: 'https://ui.shadcn.com/r/styles/new-york-v4/registry.json' as const, itemType: 'registry:block' as const, families: SHADCN_BLOCK_FAMILIES },
+  { id: 'charts' as const, url: 'https://ui.shadcn.com/charts' as const, registryUrl: 'https://ui.shadcn.com/r/styles/new-york-v4/registry.json' as const, itemType: 'chart-block' as const, families: SHADCN_CHART_FAMILIES },
+  { id: 'directory' as const, url: 'https://ui.shadcn.com/docs/directory' as const, registryUrl: 'https://ui.shadcn.com/r/registries.json' as const, itemType: 'registry:directory' as const, families: ['@shadcn', '@magicui', '@aceternity', '@originui', '@reui', '@kibo'] as const },
+  { id: 'typeset' as const, url: 'https://ui.shadcn.com/typeset' as const, registryUrl: 'https://ui.shadcn.com/r/index.json' as const, itemType: 'typography' as const, families: SHADCN_TYPESET_TOKENS.variables },
+  { id: 'create' as const, url: 'https://ui.shadcn.com/create' as const, registryUrl: 'https://ui.shadcn.com/init' as const, itemType: 'registry:theme' as const, families: ['vega', 'nova', 'maia', 'lyra', 'mira'] as const },
+] as const
+
+export const shadcnSurfaces = (address?: string) => {
+  const rows = SHADCN_SURFACES.map((surface) => {
+    const qubits = fullRegisterCapacity(canonicalText(surface))
+    return {
+      ...surface,
+      address: qubits.address,
+      sealed: qubits.sealed,
+      qubits,
+    }
+  })
+  const focus = address && seal(address).valid ? address : rows[0]!.address
+  const capacity = fullRegisterCapacity(canonicalText(rows))
+  return {
+    phase: 'shadcn-surfaces' as const,
+    origin: 'https://ui.shadcn.com' as const,
+    count: rows.length,
+    focus,
+    capacity,
+    surfaces: rows,
+    blockFamilies: SHADCN_BLOCK_FAMILIES,
+    chartFamilies: SHADCN_CHART_FAMILIES,
+    typeset: SHADCN_TYPESET_TOKENS,
+    mcp: SHADCN_MCP,
+    holds: Boolean(rows.length === 5 && rows.every((r) => r.sealed && r.qubits.full) && capacity.full),
+    theorem: 'textbook_uuid_is_36' as const,
+  }
 }
 
 /** The registry:ui items of https://ui.shadcn.com/r/index.json, in the order the registry lists them. */
