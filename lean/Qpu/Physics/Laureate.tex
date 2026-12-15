@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+\title{Qpu.Physics.Laureate}
+\author{Tsvetan Rouschev}
+\date{@uuidna/qpu v1.1.1, CC-BY-NC-ND-4.0}
+\begin{document}
+\maketitle
+\noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean}
+
+\paragraph{\texttt{Laureate.bell\_named\_but\_not\_a\_laureate}}
+\[ \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{violation}\ \mathrm{of}\ \mathrm{Bell}\ \mathrm{inequalities}") (\mathrm{Laureate.work}\ \mathrm{Laureate.aspect}) = \mathrm{true} \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{Bell}") (\mathrm{Laureate.knownName}\ \mathrm{Laureate.aspect}) = \mathrm{false} \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{Bell}") (\mathrm{Laureate.knownName}\ \mathrm{Laureate.clauser}) = \mathrm{false} \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{Bell}") (\mathrm{Laureate.knownName}\ \mathrm{Laureate.zeilinger}) = \mathrm{false} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L139}
+
+\paragraph{\texttt{Laureate.circuit\_quantisation\_shared}}
+\[ \mathrm{Laureate.year}\ \mathrm{Laureate.year\_2025} = 2025 \land [\mathrm{Laureate.surname}\ \mathrm{Laureate.clarke}, \mathrm{Laureate.surname}\ \mathrm{Laureate.devoret}, \mathrm{Laureate.surname}\ \mathrm{Laureate.martinis}] = [\mathrm{Laureate.bytes} "\mathrm{Clarke}", \mathrm{Laureate.bytes} "\mathrm{Devoret}", \mathrm{Laureate.bytes} "\mathrm{Martinis}"] \land \mathrm{Laureate.work}\ \mathrm{Laureate.clarke} = \mathrm{Laureate.work}\ \mathrm{Laureate.martinis} \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{energy}\ \mathrm{quantisation}\ \mathrm{in}\ \mathrm{an}\ \mathrm{electric}\ \mathrm{circuit}") (\mathrm{Laureate.work}\ \mathrm{Laureate.clarke}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L142}
+
+\paragraph{\texttt{Laureate.elsewhere\_unnamed}}
+\[ (\mathrm{Laureate.elsewhere.all}\ \lambda \ \mathrm{name} \mapsto \neg \mathrm{Laureate.named.contains}\ \mathrm{name}) = \mathrm{true} \land \mathrm{Laureate.elsewhere.length} = 13 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L150}
+
+\paragraph{\texttt{Laureate.entangled\_photons\_shared}}
+\[ \mathrm{Laureate.year}\ \mathrm{Laureate.year\_2022} = 2022 \land [\mathrm{Laureate.surname}\ \mathrm{Laureate.aspect}, \mathrm{Laureate.surname}\ \mathrm{Laureate.clauser}, \mathrm{Laureate.surname}\ \mathrm{Laureate.zeilinger}] = [\mathrm{Laureate.bytes} "\mathrm{Aspect}", \mathrm{Laureate.bytes} "\mathrm{Clauser}", \mathrm{Laureate.bytes} "\mathrm{Zeilinger}"] \land \mathrm{Laureate.work}\ \mathrm{Laureate.aspect} = \mathrm{Laureate.work}\ \mathrm{Laureate.clauser} \land \mathrm{Laureate.work}\ \mathrm{Laureate.clauser} = \mathrm{Laureate.work}\ \mathrm{Laureate.zeilinger} \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{pioneering}\ \mathrm{quantum}\ \mathrm{information}\ \mathrm{science}") (\mathrm{Laureate.work}\ \mathrm{Laureate.aspect}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L135}
+
+\paragraph{\texttt{Laureate.josephson\_names\_the\_effects}}
+\[ \mathrm{Laureate.year}\ \mathrm{Laureate.year\_1973} = 1973 \land \mathrm{Laureate.surname}\ \mathrm{Laureate.josephson} = \mathrm{Laureate.bytes} "\mathrm{Josephson}" \land \mathrm{Laureate.sortOrder}\ \mathrm{Laureate.josephson} = 3 \land \mathrm{Laureate.portion}\ \mathrm{Laureate.josephson} = \mathrm{Laureate.bytes} "1/2" \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{generally}\ \mathrm{known}\ \mathrm{as}\ \mathrm{the}\ \mathrm{Josephson}\ \mathrm{effects}") (\mathrm{Laureate.work}\ \mathrm{Laureate.josephson}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L129}
+
+\paragraph{\texttt{Laureate.klitzing\_names\_the\_quantized\_hall}}
+\[ \mathrm{Laureate.year}\ \mathrm{Laureate.year\_1985} = 1985 \land \mathrm{Laureate.knownName}\ \mathrm{Laureate.von\_klitzing} = \mathrm{Laureate.bytes} "\mathrm{Klaus}\ \mathrm{von}\ \mathrm{Klitzing}" \land \mathrm{Laureate.surname}\ \mathrm{Laureate.von\_klitzing} = \mathrm{Laureate.bytes} "\mathrm{Klitzing}" \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{the}\ \mathrm{quantized}\ \mathrm{Hall}\ \mathrm{effect}") (\mathrm{Laureate.work}\ \mathrm{Laureate.von\_klitzing}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L132}
+
+\paragraph{\texttt{Laureate.named\_ten}}
+\[ \mathrm{Laureate.named.length} = 10 \land \mathrm{Laureate.named} = [\mathrm{Laureate.bytes} "\mathrm{Planck}", \mathrm{Laureate.bytes} "\mathrm{Pauli}", \mathrm{Laureate.bytes} "\mathrm{Josephson}", \mathrm{Laureate.bytes} "\mathrm{Klitzing}", \mathrm{Laureate.bytes} "\mathrm{Aspect}", \mathrm{Laureate.bytes} "\mathrm{Clauser}", \mathrm{Laureate.bytes} "\mathrm{Zeilinger}", \mathrm{Laureate.bytes} "\mathrm{Clarke}", \mathrm{Laureate.bytes} "\mathrm{Devoret}", \mathrm{Laureate.bytes} "\mathrm{Martinis}"] \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L147}
+
+\paragraph{\texttt{Laureate.pauli\_names\_the\_principle}}
+\[ \mathrm{Laureate.year}\ \mathrm{Laureate.year\_1945} = 1945 \land \mathrm{Laureate.surname}\ \mathrm{Laureate.pauli} = \mathrm{Laureate.bytes} "\mathrm{Pauli}" \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{also}\ \mathrm{called}\ \mathrm{the}\ \mathrm{Pauli}\ \mathrm{Principle}") (\mathrm{Laureate.work}\ \mathrm{Laureate.pauli}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L127}
+
+\paragraph{\texttt{Laureate.planck\_names\_the\_quantum}}
+\[ \mathrm{Laureate.year}\ \mathrm{Laureate.year\_1918} = 1918 \land \mathrm{Laureate.surname}\ \mathrm{Laureate.planck} = \mathrm{Laureate.bytes} "\mathrm{Planck}" \land \mathrm{Laureate.holds} (\mathrm{Laureate.bytes} "\mathrm{his}\ \mathrm{discovery}\ \mathrm{of}\ \mathrm{energy}\ \mathrm{quanta}") (\mathrm{Laureate.work}\ \mathrm{Laureate.planck}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L125}
+
+\paragraph{\texttt{Laureate.records\_ascend}}
+\[ \mathrm{Laureate.ascending}\ \mathrm{Laureate.years} = \mathrm{true} \land \mathrm{Laureate.years.length} = 6 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean\#L146}
+\end{document}

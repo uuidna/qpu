@@ -61,6 +61,7 @@ import Qpu.Information.PhysicalQubit.Transmon
 import Qpu.Information.QuantumInformation
 import Qpu.Information.Qubit
 import Qpu.Physics.QuantumEntanglement
+import Qpu.Physics.Laureate
 import Qpu.Processing.CircuitBasedQuantumComputing
 import Qpu.Processing.QuantumAlgorithm
 import Qpu.Processing.QuantumCircuit
@@ -79,3 +80,4 @@ import Qpu.Claims.Reflection
 import Qpu.General.Vocabulary
 import Qpu.General.Iso
 import Qpu.General.Config
+import Qpu.General.Nist

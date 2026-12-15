@@ -1,0 +1,24 @@
+{
+  "qpu-session": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node \"../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts\" hook session-start --antigravity"
+      }
+    ]
+  },
+  "qpu-gate": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command|invoke_subagent|run_workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts\" hook pre-tool --antigravity"
+          }
+        ]
+      }
+    ]
+  }
+}

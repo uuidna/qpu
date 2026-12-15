@@ -1864,10 +1864,14 @@ async function fetchPinned(Ps) {
   if (!want.size) return
   const attest = doors.attest
   const got = []
-  for (const r of attest({ op: 'vectors' }).requests.filter((r) => want.has(r.id))) got.push({ id: r.id, bytes: Buffer.from(await (await fetch(r.url)).arrayBuffer()) })
+  // the response carries what the origin asserts about the file beside the file itself: its etag and last-modified go to the door with the bytes
+  for (const r of attest({ op: 'vectors' }).requests.filter((r) => want.has(r.id))) {
+    const res = await fetch(r.url)
+    got.push({ id: r.id, bytes: Buffer.from(await res.arrayBuffer()), etag: res.headers.get('etag') ?? undefined, lastModified: res.headers.get('last-modified') ?? undefined })
+  }
   const unplanned = [...want].filter((id) => !got.some((g) => g.id === id))
   if (unplanned.length) throw new Error(`attest plans no ${unplanned.join(', ')}`)
-  const admitted = attest({ op: 'vectors', answers: got.map((g) => ({ id: g.id, base64: g.bytes.toString('base64') })) })
+  const admitted = attest({ op: 'vectors', answers: got.map((g) => ({ id: g.id, base64: g.bytes.toString('base64'), etag: g.etag, lastModified: g.lastModified })) })
   const refused = admitted.checked.filter((c) => !c.holds)
   if (!admitted.holds || admitted.unpinned.length || refused.length) throw new Error(`attest refused ${JSON.stringify({ unpinned: admitted.unpinned, refused }).slice(0, 600)}`)
   mkdirSync(NIST, { recursive: true })

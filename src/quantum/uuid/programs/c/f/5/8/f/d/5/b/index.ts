@@ -4,7 +4,7 @@ import { channel, neighbours, reflection, uuid, uuidQubits, LEAN_REGISTER } from
 import { market } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
-import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 export const REGISTER = (() => { const n = uuidQubits(4).effective; if (n !== LEAN_REGISTER) throw new Error(`register ${n}≠${LEAN_REGISTER}`); return n })()
@@ -26,7 +26,7 @@ export const pack = (cases: readonly { key: string; module: string; uuid: string
 /** A build's outputs as Clay cases: every file sealed by the UUID of its path and SHA-256, the rays cast over their UUIDs so no two collide (castRays),
  *  and the files packed as coins of the register (pack), a module for each folder, each case taking the qubits its content fills (utilisationOf). */
 export const fusionReceipt = (files: readonly { path: string; text: string | Uint8Array }[]) => {
-  const sealed = files.map((f) => { const bytes = typeof f.text === 'string' ? new TextEncoder().encode(f.text) : f.text, digest = hex(sha256(bytes)), id = uuid(`${f.path}\n${digest}`); return { path: f.path, uuid: id, handle: channel(id).handle, sha256: digest, bytes: bytes.length, qubits: utilisationOf(bytes).used } })
+  const sealed = files.map((f) => { const bytes = typeof f.text === 'string' ? utf8(f.text) : f.text, digest = hex(sha256(bytes)), id = uuid(`${f.path}\n${digest}`); return { path: f.path, uuid: id, handle: channel(id).handle, sha256: digest, bytes: bytes.length, qubits: utilisationOf(bytes).used } })
   const rays = castRays(sealed.map((f) => f.uuid))
   // a file sealed twice is a collision of the build: the same path written again, or two files under one address; a seam of zero between
   // neighbouring hues is the rays' own lead to harmonise, expected by chance among hundreds of files, and is reported, not refused

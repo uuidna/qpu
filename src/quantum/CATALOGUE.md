@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1742 |
+| products | 1785 |
 | standards | 39 (37 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1742 products, 2 under a declared claim context and 1740 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1785 products, 2 under a declared claim context and 1783 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -5293,6 +5293,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Config.agentWriteTools = Config.agentWriteTools.headD default :: Config.agentWriteTools.tail
 ```
 
+### `audiences_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.audiences = Nist.audiences.headD default :: Nist.audiences.tail
+```
+
 ### `catalogCollections_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5357,12 +5365,44 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (t : ℕ), choose (t + 1) 2 = choose t 2 + t
 ```
 
+### `cipmRmos_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos = Nist.cipmRmos.headD default :: Nist.cipmRmos.tail
+```
+
 ### `cliffordOrder_eq_mul`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 ∀ (nn : ℕ), cliffordOrder nn = 2 ^ (2 * nn) * (2 ^ (nn * nn) * ∏ i ∈ Finset.range nn, (2 ^ (2 * (i + 1)) - 1))
+```
+
+### `complianceGoals_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.complianceGoals = Nist.complianceGoals.headD default :: Nist.complianceGoals.tail
+```
+
+### `crossVerifyDomains_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.crossVerifyDomains = Nist.crossVerifyDomains.headD default :: Nist.crossVerifyDomains.tail
+```
+
+### `educationPrograms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.educationPrograms = Nist.educationPrograms.headD default :: Nist.educationPrograms.tail
 ```
 
 ### `factorial_eq_nat_factorial`
@@ -5403,6 +5443,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (fuel a b : ℕ), b ≤ fuel → gcdAux fuel a b = a.gcd b
+```
+
+### `globalCyberFrameworks_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalCyberFrameworks = Nist.globalCyberFrameworks.headD default :: Nist.globalCyberFrameworks.tail
+```
+
+### `globalNmis_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalNmis = Nist.globalNmis.headD default :: Nist.globalNmis.tail
+```
+
+### `globalRegions_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalRegions = Nist.globalRegions.headD default :: Nist.globalRegions.tail
 ```
 
 ### `groverIters_eq_div`
@@ -5485,6 +5549,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m : ℕ), isingFusion m = 2 ^ (m - 1)
 ```
 
+### `laboratories_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.laboratories = Nist.laboratories.headD default :: Nist.laboratories.tail
+```
+
 ### `levelGap_eq_two_pow`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5499,6 +5571,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (b : ℕ), 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b)
+```
+
+### `majorPrograms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.majorPrograms = Nist.majorPrograms.headD default :: Nist.majorPrograms.tail
 ```
 
 ### `mint_eq_two_pow`
@@ -5549,6 +5629,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m k : ℕ), pegasus m ≠ 2 ^ k
 ```
 
+### `pillars_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars = Nist.pillars.headD default :: Nist.pillars.tail
+```
+
 ### `powModAux_eq`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5579,6 +5667,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Config.proverDualities = Config.proverDualities.headD default :: Config.proverDualities.tail
+```
+
+### `publicDataFamilies_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.publicDataFamilies = Nist.publicDataFamilies.headD default :: Nist.publicDataFamilies.tail
 ```
 
 ### `qaoaParams_eq_mul`
@@ -5637,6 +5733,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 3 * choose 122 3 = (122 - 2) * choose 122 2 ∧ 2 * choose 122 2 = 122 * (122 - 1)
 ```
 
+### `registries_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.registries = Nist.registries.headD default :: Nist.registries.tail
+```
+
 ### `sdkCollections_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5659,6 +5763,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Config.securityHeaders = Config.securityHeaders.headD default :: Config.securityHeaders.tail
+```
+
+### `siteHosts_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts = Nist.siteHosts.headD default :: Nist.siteHosts.tail
 ```
 
 ### `six_mul_choose_three_eq_trinities`
@@ -5757,6 +5869,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m k : ℕ), thermal m ≠ 2 ^ k
 ```
 
+### `topics_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.topics = Nist.topics.headD default :: Nist.topics.tail
+```
+
 ### `totient_eq_nat_totient`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5811,6 +5931,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Iso.useCases = Iso.useCases.headD default :: Iso.useCases.tail
+```
+
+### `uuidnaMirrors_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.uuidnaMirrors = Nist.uuidnaMirrors.headD default :: Nist.uuidnaMirrors.tail
 ```
 
 ### `workerRoutes_eq_cons`
@@ -5983,6 +6111,197 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 mint 0 = 1
+```
+
+## Qpu.General.Nist
+
+### `Nist.all_lists_nodup`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.Nodup ∧
+  Nist.topics.Nodup ∧
+    Nist.educationPrograms.Nodup ∧
+      Nist.laboratories.Nodup ∧
+        Nist.majorPrograms.Nodup ∧
+          Nist.publicDataFamilies.Nodup ∧
+            Nist.crossVerifyDomains.Nodup ∧
+              Nist.registries.Nodup ∧
+                Nist.audiences.Nodup ∧
+                  Nist.siteHosts.Nodup ∧
+                    Nist.uuidnaMirrors.Nodup ∧
+                      Nist.globalRegions.Nodup ∧
+                        Nist.globalCyberFrameworks.Nodup ∧
+                          Nist.cipmRmos.Nodup ∧ Nist.globalNmis.Nodup ∧ Nist.complianceGoals.Nodup
+```
+
+### `Nist.audiences_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.audiences.length = 4
+```
+
+### `Nist.cipm_rmo_nmi_coverage`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos.length ≤ Nist.globalNmis.length
+```
+
+### `Nist.cipm_rmos_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos.length = 6
+```
+
+### `Nist.compliance_goals_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.complianceGoals.length = 4
+```
+
+### `Nist.cross_verify_domains_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.crossVerifyDomains.length = 14
+```
+
+### `Nist.education_programs_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.educationPrograms.length = 7
+```
+
+### `Nist.global_cyber_frameworks_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalCyberFrameworks.length = 15
+```
+
+### `Nist.global_nmis_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalNmis.length = 16
+```
+
+### `Nist.global_regions_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalRegions.length = 9
+```
+
+### `Nist.honesty_cross_meet_le`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b m : ℕ), m ≤ a → m ≤ b → m ≤ min a b
+```
+
+### `Nist.laboratories_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.laboratories.length = 6
+```
+
+### `Nist.major_programs_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.majorPrograms.length = 5
+```
+
+### `Nist.nist_catalog_offerings_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.length + Nist.topics.length + Nist.educationPrograms.length + 10 = 51
+```
+
+### `Nist.pillars_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.length = 7
+```
+
+### `Nist.public_data_families_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.publicDataFamilies.length = 16
+```
+
+### `Nist.registries_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.registries.length = 16
+```
+
+### `Nist.site_hosts_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts.length = 11
+```
+
+### `Nist.site_hosts_le_registries`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts.length ≤ Nist.registries.length
+```
+
+### `Nist.topics_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.topics.length = 27
+```
+
+### `Nist.uuidna_mirrors_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.uuidnaMirrors.length = 8
+```
+
+### `Nist.variant_space_product_ge`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℕ), 1 ≤ a → 1 ≤ b → a ≤ a * b ∧ b ≤ a * b
 ```
 
 ## Qpu.General.Pi
@@ -13665,6 +13984,117 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 HilbertSpace.GI.re 0 = 0
+```
+
+## Qpu.Physics.Laureate
+
+### `Laureate.bell_named_but_not_a_laureate`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.holds (Laureate.bytes "violation of Bell inequalities") (Laureate.work Laureate.aspect) = true ∧
+  Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.aspect) = false ∧
+    Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.clauser) = false ∧
+      Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.zeilinger) = false
+```
+
+### `Laureate.circuit_quantisation_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2025 = 2025 ∧
+  [Laureate.surname Laureate.clarke, Laureate.surname Laureate.devoret, Laureate.surname Laureate.martinis] =
+      [Laureate.bytes "Clarke", Laureate.bytes "Devoret", Laureate.bytes "Martinis"] ∧
+    Laureate.work Laureate.clarke = Laureate.work Laureate.martinis ∧
+      Laureate.holds (Laureate.bytes "energy quantisation in an electric circuit") (Laureate.work Laureate.clarke) =
+        true
+```
+
+### `Laureate.elsewhere_unnamed`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(Laureate.elsewhere.all fun name => !Laureate.named.contains name) = true ∧ Laureate.elsewhere.length = 13
+```
+
+### `Laureate.entangled_photons_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2022 = 2022 ∧
+  [Laureate.surname Laureate.aspect, Laureate.surname Laureate.clauser, Laureate.surname Laureate.zeilinger] =
+      [Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger"] ∧
+    Laureate.work Laureate.aspect = Laureate.work Laureate.clauser ∧
+      Laureate.work Laureate.clauser = Laureate.work Laureate.zeilinger ∧
+        Laureate.holds (Laureate.bytes "pioneering quantum information science") (Laureate.work Laureate.aspect) = true
+```
+
+### `Laureate.josephson_names_the_effects`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1973 = 1973 ∧
+  Laureate.surname Laureate.josephson = Laureate.bytes "Josephson" ∧
+    Laureate.sortOrder Laureate.josephson = 3 ∧
+      Laureate.portion Laureate.josephson = Laureate.bytes "1/2" ∧
+        Laureate.holds (Laureate.bytes "generally known as the Josephson effects") (Laureate.work Laureate.josephson) =
+          true
+```
+
+### `Laureate.klitzing_names_the_quantized_hall`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1985 = 1985 ∧
+  Laureate.knownName Laureate.von_klitzing = Laureate.bytes "Klaus von Klitzing" ∧
+    Laureate.surname Laureate.von_klitzing = Laureate.bytes "Klitzing" ∧
+      Laureate.holds (Laureate.bytes "the quantized Hall effect") (Laureate.work Laureate.von_klitzing) = true
+```
+
+### `Laureate.named_ten`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.named.length = 10 ∧
+  Laureate.named =
+    [Laureate.bytes "Planck", Laureate.bytes "Pauli", Laureate.bytes "Josephson", Laureate.bytes "Klitzing",
+      Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger", Laureate.bytes "Clarke",
+      Laureate.bytes "Devoret", Laureate.bytes "Martinis"]
+```
+
+### `Laureate.pauli_names_the_principle`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1945 = 1945 ∧
+  Laureate.surname Laureate.pauli = Laureate.bytes "Pauli" ∧
+    Laureate.holds (Laureate.bytes "also called the Pauli Principle") (Laureate.work Laureate.pauli) = true
+```
+
+### `Laureate.planck_names_the_quantum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1918 = 1918 ∧
+  Laureate.surname Laureate.planck = Laureate.bytes "Planck" ∧
+    Laureate.holds (Laureate.bytes "his discovery of energy quanta") (Laureate.work Laureate.planck) = true
+```
+
+### `Laureate.records_ascend`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.ascending Laureate.years = true ∧ Laureate.years.length = 6
 ```
 
 ## Qpu.Physics.PhysicalConstant
