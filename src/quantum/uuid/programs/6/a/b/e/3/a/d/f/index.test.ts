@@ -6,7 +6,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { PROVER_LIMITS, PROVER_TOOLS, KERNEL_AXIOMS, attestationOf, callProver, proverOf, requisitesOf, type ProverNamespace } from './index.ts'
+import { PROVER_LIMITS, PROVER_TOOLS, KERNEL_AXIOMS, attestationOf, callProver, packHolds, packOf, proverOf, requisitesOf, type ProverNamespace } from './index.ts'
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
 
@@ -30,6 +30,10 @@ test('only a source that is not Lean text is refused before the container; any o
   // distinct sources spread over the instances: a thousand of them meet hundreds of instances, every name one of the declared
   const names = new Set(Array.from({ length: 1000 }, (_, i) => proverOf(`theorem t${i} : ${i} = ${i} := rfl`)))
   assert.ok(names.size > 800 && [...names].every((n) => /^lean-\d+$/.test(n) && Number(n.slice(5)) < PROVER_LIMITS.instances), String(names.size))
+  // a wave names the instance packOf chose; a name outside the declared instances falls back to the source's own
+  await callProver(prover, { source, instance: 7 }); const packed = asked.at(-1)!.name
+  await callProver(prover, { source, instance: PROVER_LIMITS.instances }); const outside = asked.at(-1)!.name
+  assert.deepEqual([packed, outside], ['lean-7', proverOf(source)])
   await callProver(prover, { gaps: true })
   assert.deepEqual([asked.at(-1)!.url, asked.at(-1)!.name, PROVER_TOOLS.map((t) => t.name)], ['http://prover/gaps', 'lean', ['lean']])
 })
@@ -41,6 +45,23 @@ test('the shape the lean tool states is the one the container\'s server, its Dur
   // every core checks, the rest wait: no fixed count, no queue that refuses, no seconds or body or output cut short
   assert.deepEqual([/AT_ONCE = availableParallelism\(\)/.test(server), /WAITING|prover_busy|Math\.min\(seconds|1 << 20/.test(server)], [true, false])
   assert.ok(!('maxLength' in PROVER_TOOLS[0].inputSchema.properties.source))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a wave reaches the prover only packed, filling every instance it starts but its last, and a plan that does not is refused. */
+test('a wave reaches the prover only packed, filling every instance it starts but its last, and a plan that does not is refused', () => {
+  // equal costs: ceil(N / cores) instances, each holding cores sources but the last; a wave larger than every core uses every instance
+  const per = (at: number[]) => { const m = new Map<number, number>(); for (const x of at) m.set(x, (m.get(x) ?? 0) + 1); return m }
+  const wave = packOf(Array(11397).fill(1)), big = packOf(Array(10).fill(1), 2, 2)
+  assert.deepEqual([per(wave).size, Math.max(...per(wave).values()), packHolds(wave), [...per(big).values()], packHolds(big, 2, 2)], [Math.ceil(11397 / PROVER_LIMITS.cores), PROVER_LIMITS.cores, true, [6, 4], true])
+  // unequal costs: the longest takes a core of its own, the thirty short ones fill the other seven cores in order, and the plan holds
+  const costs = [700, ...Array(30).fill(10)], at = packOf(costs, 2, 4)
+  assert.deepEqual([at[0], at.slice(1).filter((x) => x === at[0]).length, at.slice(1).filter((x) => x !== at[0]).length, packHolds(at, 2, 4), packOf(costs, 2, 4)], [0, 14, 16, true, at])
+  // a hashed spread, an instance left under-filled or an instance outside the declared ones is refused
+  const hashed = Array.from({ length: 1000 }, (_, i) => Number(proverOf(`theorem t${i} : ${i} = ${i} := rfl`).slice(5)))
+  assert.deepEqual([packHolds(hashed), packHolds([0, 0, 0, 1, 1, 1, 1], 2, 4), packHolds([0, 0, 0, 0, PROVER_LIMITS.instances]), packHolds([0, 1, 0, 1], 2, 4)], [false, false, false, false])
+  // the cores and the instances are Lean's (Config.proverCores, Config.proverInstances), and every lean call of the generator is packed
+  const config = readFileSync('lean/tools/Config.lean', 'utf8'), generator = readFileSync('lean/vectors/acvp.mjs', 'utf8'), calls = generator.match(/call\('lean', \{[^}]*\}\)/g) ?? []
+  assert.deepEqual([/def proverCores : Nat := (\d+)/.exec(config)?.[1], /theorem pack_exact/.test(config), /"instance_type": "standard-4"/.test(readFileSync('wrangler.jsonc', 'utf8')), calls.length > 0 && calls.every((c) => /\binstance\b/.test(c)), /packHolds\(/.test(generator)], [String(PROVER_LIMITS.cores), true, true, true, true])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt is issued for Lean's verdict alone: a prover that failed, timed out or was out of reach answers its code, with no ok and no receipt. */

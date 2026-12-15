@@ -5,7 +5,8 @@ import debian from '../../../../../../../e/c/c/f/9/b/a/index.ts'
 import ubuntu from '../../../../../../../../c/a/a/c/7/1/f/b/index.ts'
 import { uuid, reflection, seal, style, neighbours, block, verify, coins, organiseQubits, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
-import { catalogClay1000Bit, catalogClayDuality, catalogInteract, catalogMcpTools, catalogOrder, catalogProduct, catalogSeeds, catalogSummary } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { catalogClay1000Bit, catalogClayDuality, catalogInteract, catalogMcpTools, catalogNist, catalogOrder, catalogProduct, catalogSeeds, catalogSummary } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_VARIANT_TYPES,
@@ -67,7 +68,7 @@ export const quantumPivot = (): {
       { scale: '0 · register', entity: `UUID register (128 bit → ${LEAN_REGISTER} qubit)`, count: `${cap.register.free}/${cap.register.bits} (${cap.used} used)`, surface: 'src/quantum/uuid', endpoint: `${SDK_API_PREFIX}/mcp` },
       { scale: '1 · kernel', entity: 'Lean 4 theorems (0 sorry)', count: `${THEOREMS.length} declared / ${KERNEL_THEOREMS} kernel`, surface: 'lean/Qpu', endpoint: `${SDK_API_PREFIX}/products` },
       { scale: '2 · catalog', entity: 'Payload products & variants', count: `${summary.products} products / ${summary.variants} variants`, surface: 'src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts', endpoint: `${SDK_API_PREFIX}/globals/catalog` },
-      { scale: '3 · entanglements', entity: 'Theorem links as MCP tools', count: `${summary.entanglements} edges / ${summary.mcpTools} tools`, surface: 'lean/tools/Theorems.lean', endpoint: `${SDK_API_PREFIX}/globals/mcp-tools` },
+      { scale: '3 · entanglements', entity: 'Theorem links as MCP tools', count: proseFill(PROSE.scriptsDoiRecord_entanglementsCount, summary.entanglements, summary.mcpTools), surface: 'lean/tools/Theorems.lean', endpoint: `${SDK_API_PREFIX}/globals/mcp-tools` },
       { scale: '4 · sdk', entity: 'Payload Studio + VitePress SDK', count: `${SDK_COLLECTIONS.length} collections / ${PAYLOAD_UI_POSSIBILITIES.length} UI`, surface: 'lean/tools/Sdk.lean', endpoint: '/studio' },
       { scale: '5 · cloudflare', entity: 'Edge, Google APIs & MCP', count: `${WORKER_ROUTES.length} routes (${WORKER_ROUTES.join(', ')})`, surface: 'src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts', endpoint: `${SDK_API_PREFIX}/globals/pipeline` },
       { scale: '6 · iso', entity: 'Normative ISO & vocabulary', count: `${ISO_STANDARDS.length} standards (${ISO_WITNESSED_COUNT} witnessed) / ${ISO_CLAUSES.length} clauses`, surface: 'lean/Qpu/General/Iso.lean', endpoint: `${SDK_API_PREFIX}/standards` },
@@ -83,7 +84,7 @@ export const quantumOs = {
   packages: portPackages,
   systems: { alpine, debian, ubuntu, packages: portPackages },
   kernel: { uuid, reflection, seal, style, neighbours, block, verify, coins, organiseQubits, capacity: quantumCapacity, stable: stabilityOf, stableSource, theorems: THEOREMS.length, kernelTheorems: KERNEL_THEOREMS, sorry: SORRIED },
-  catalog: { collections: CATALOG_COLLECTIONS, variantTypes: CATALOG_VARIANT_TYPES, summary: catalogSummary, product: catalogProduct, interact: catalogInteract, clayDuality: catalogClayDuality, clay1000Bit: catalogClay1000Bit, mcpTools: catalogMcpTools, seeds: catalogSeeds, order: catalogOrder },
+  catalog: { collections: CATALOG_COLLECTIONS, variantTypes: CATALOG_VARIANT_TYPES, summary: catalogSummary, product: catalogProduct, interact: catalogInteract, clayDuality: catalogClayDuality, clay1000Bit: catalogClay1000Bit, mcpTools: catalogMcpTools, nist: catalogNist, seeds: catalogSeeds, order: catalogOrder },
   sdk: { collections: SDK_COLLECTIONS, globals: SDK_GLOBALS, workerRoutes: WORKER_ROUTES, payloadUiPossibilities: PAYLOAD_UI_POSSIBILITIES, pqcAlgorithms: PQC_ALGORITHMS, payloadUi: payloadUiManifest, pipeline: pipelineManifest, runPipeline: runAutonomousPipeline, summary: sdkSummary, collection: sdkCollection, findById: sdkFindById, findGlobal: sdkFindGlobal, updateGlobal: sdkUpdateGlobal, compute: sdkCompute, interact: sdkInteract, mcpTools: sdkMcpTools, productRoutes: sdkProductRoutes, isSdkRequest, serveSdk, createQpuSdk },
   google: { discovery: googleDiscoveryDocument, geminiTools: googleGeminiTools, openapi: googleOpenapiDocument, integrations: googleIntegrations, enhance: googleEnhance },
   mcp: { handle, handleBatch, call, caller, chat, toolboxes: TOOLBOXES },

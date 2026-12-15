@@ -18,12 +18,11 @@ require mathlib from git
 lean_lib Qpu where
   globs := #[.andSubmodules `Qpu]
 
-/-- The meaning gate, built by default: `lake build` fails on any violation of textbook meaning not named in
-`GateBaseline`, and on any named one that no longer stands. Meaning comes from Mathlib; nothing is written by hand.
-With it, `Names` fails on a theorem that states the formula of another and is not named in `NamesBaseline`. -/
+/-- What the index tools import beside `Qpu`: the TeX table (`Tex`), the author's claims (`AuthorClaims`) and the
+meaning baseline (`GateBaseline`), built by default so `lake run index` finds them. -/
 @[default_target]
-lean_lib QpuGate where
-  roots := #[`Gate, `GateBaseline, `Names, `NamesBaseline, `Tex, `AuthorClaims]
+lean_lib Index where
+  roots := #[`Tex, `AuthorClaims, `GateBaseline]
 
 /-- Seals: SHA-384 over the name-free Merkle encoding of kernel terms, folded to CMYK channels and the
 122-qubit register. Outside the `Qpu` tree, so the meaning gate does not ask SHA code for a Mathlib notion. -/
@@ -40,14 +39,6 @@ lean_lib SealTest where
 lean_exe qpu where
   root := `Seal.Main
   supportInterpreter := true
-
-lean_exe claims where
-  root := `Qpu.Claims.Extract
-  supportInterpreter := true
-
-/-- `lake exe meaning <number> …`: the family formulas that reach each number, by `Thousand.meaning`. -/
-lean_exe meaning where
-  root := `Qpu.General.ThousandMain
 
 /-! ## Scripts
 
@@ -118,6 +109,9 @@ def pagesFile : String := "lean/tools/Pages.lean"
 /-- The Lean file that writes the register of standards. -/
 def isoFile : String := "lean/tools/Iso.lean"
 
+/-- The Lean file that writes the NIST catalogue and SEO mesh. -/
+def nistFile : String := "lean/tools/Nist.lean"
+
 /-- The Lean file that writes the thousand-bit table. -/
 def thousandFile : String := "lean/tools/Thousand.lean"
 
@@ -160,10 +154,11 @@ def rendered : List (String × System.FilePath × System.FilePath) :=
   , (catalogueFile, ".lake" / "build" / "CATALOGUE.md", "src" / "quantum" / "CATALOGUE.md")
   , (thousandFile, ".lake" / "build" / "thousand-index.ts", "src" / "quantum" / "uuid" / "programs" / "6" / "6" / "3" / "7" / "3" / "f" / "6" / "6" / "index.ts")
   , (isoFile, ".lake" / "build" / "iso-index.ts", "src" / "quantum" / "uuid" / "programs" / "b" / "4" / "2" / "5" / "4" / "0" / "d" / "7" / "index.ts")
+  , (nistFile, ".lake" / "build" / "nist-index.ts", "src" / "quantum" / "uuid" / "programs" / "nist" / "index.ts")
   , (configFile, ".lake" / "build" / "config-index.ts", "src" / "quantum" / "uuid" / "programs" / "d" / "e" / "a" / "3" / "e" / "d" / "e" / "1" / "index.ts")
   , (sdkFile, ".lake" / "build" / "sdk-index.ts", "src" / "quantum" / "uuid" / "programs" / "sdk" / "schema" / "index.ts")
-  , (cssFile, ".lake" / "build" / "advantage.css", "docs" / ".vitepress" / "theme" / "advantage.css")
-  , (foldFile, ".lake" / "build" / "fold-index.ts", "docs" / ".vitepress" / "theme" / "fold-index.ts")
+  , (cssFile, ".lake" / "build" / "advantage.css", "docs" / "public" / "advantage.css")
+  , (foldFile, ".lake" / "build" / "fold-index.ts", "docs" / "theme" / "fold-index.ts")
   , (addressFile, ".lake" / "build" / "address-core.ts", "src" / "quantum" / "uuid" / "programs" / "7" / "b" / "5" / "e" / "2" / "f" / "f" / "f" / "index.ts") ]
 
 /-- What a tool reads: its source, the dependency hash Lake's trace keeps for every module it imports, which covers their imports
@@ -324,7 +319,7 @@ script applications do
   steps [("lake", #["build"]), ("lake", #["env", "lean", applicationsFile])]
 
 /-- The Lean files that write rendered output; `lake run verify` runs each of them. -/
-def leanTools : List String := [indexFile, applicationsFile, proseFile, theoremsFile, textbookFile, blueprintFile, nestedFile, catalogueFile, thousandFile, isoFile, configFile, sdkFile, cssFile, foldFile, pagesFile, addressFile, gapsFile]
+def leanTools : List String := [indexFile, applicationsFile, proseFile, theoremsFile, textbookFile, blueprintFile, nestedFile, catalogueFile, thousandFile, isoFile, nistFile, configFile, sdkFile, cssFile, foldFile, pagesFile, addressFile, gapsFile]
 
 /-- `lake run leanfiles`: no Lean file is skipped. Every `.lean` file the repository tracks is this lakefile, a module
 the build compiles, a tool `lake run verify` runs, or evidence kept under `lean/`, which is named and never removed. -/
@@ -351,17 +346,18 @@ script leanfiles do
   IO.println s!"{files.length} Lean file(s), {evidence.length} kept as evidence and not checked, {skipped.length} skipped"
   return if skipped.isEmpty then 0 else 1
 
-/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, the claim manifest,
-that no Lean file is skipped, the rendered-file check and the draft applications. This is what CI runs. -/
+/-- `lake run verify`: everything the kernel and the rendered files must satisfy — the build, that no Lean file is
+skipped, the rendered-file check and the draft applications. This is what CI runs. The claims are checked by the last
+two steps, which read `Qpu.Claims.Extract.claims`: the catalogue it renders is compared like every other rendered
+file, and the draft applications resolve each claim by its source. -/
 script verify do
   steps
     [ ("lake", #["build"])
-    , ("lake", #["exe", "claims"])
     , ("lake", #["run", "leanfiles"])
     , ("lake", #["run", "check"])
     , ("lake", #["env", "lean", applicationsFile]) ]
 
-/-- `lake run seed`: write the VitePress pages from the seeds Payload writes, and the draft applications and the
+/-- `lake run seed`: write the Payload QFS pages from the seeds Payload writes, and the draft applications and the
 prose pages from Lean. -/
 script seed do
   steps [("node", #["scripts/site.ts"]), ("lake", #["run", "applications"]), ("lake", #["env", "lean", proseFile]), ("lake", #["env", "lean", pagesFile])]
@@ -370,9 +366,9 @@ script seed do
 script build do
   buildFetched
 
-/-- `lake run site`: write the pages, then build the VitePress site. -/
+/-- `lake run site`: write the pages, then build the pure Payload QFS static site (`docs/dist`). -/
 script site do
-  steps [("lake", #["run", "seed"]), ("pnpm", #["exec", "vitepress", "build", "docs"])]
+  steps [("lake", #["run", "seed"]), ("node", #["scripts/site.ts", "--build"])]
 
 /-- `lake run test`: the TypeScript tests of the quantum tree, which read the files rendered from Lean. -/
 script test do

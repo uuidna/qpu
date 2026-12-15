@@ -6,31 +6,41 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { call, handle } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { execFileSync } from 'node:child_process'
-import { capacityOf, costToFake, quantumCapacity, stabilityOf, stableSource } from './index.ts'
+import { capacityOf, costToFake, measureOf, quantumCapacity, stabilityOf, stableSource } from './index.ts'
+import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { WORKFLOWS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 
 const door = () => call('fold', { qubits: 4 }).result!.structuredContent as Record<string, any>
+/** The gate's evidence for a content measured into the register: used and left from its information, the ledger and the parts. */
+const evidence = (m: { used: number; left: number; qubits: number }) => `${m.used} + ${m.left} = ${m.qubits}; ${m.used} ≤ ${m.qubits}; ${m.qubits} = ${m.qubits}; ${m.qubits} = ${m.qubits}`
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: metrics carries the capacity the fold door answers, number for number, and the gate holds on it. */
 test('metrics carries the capacity the fold door answers, number for number, and the gate holds on it', () => {
-  const q = door(), c = call('metrics', {}).result!.structuredContent.quantumCapacity
+  const q = door(), c = call('metrics', {}).result!.structuredContent.quantumCapacity, m = measureOf(q.receipt.carried, q.effective)
   assert.deepEqual(c, JSON.parse(JSON.stringify(quantumCapacity())))
-  assert.deepEqual([c.register.free, c.register.qubits, c.register.digits, c.used, c.left, c.full, c.gate.holds], [q.effective, q.hex, q.digits, q.organised.zero.used, q.organised.zero.left, true, true])
+  // used and left are measured from the statement the register's coin is the UUID of, never stated by the register itself
+  assert.equal('used' in q.organised.zero || 'left' in q.organised.zero, false)
+  assert.deepEqual([c.register.free, c.register.qubits, c.register.digits, c.used, c.left, c.full, c.gate.holds, c.carried.content], [q.effective, q.hex, q.digits, m.used, m.left, m.left === 0, true, 'receipt'])
+  // the coin is the UUID of the register's whole statement, and that statement carries every qubit of the register
+  assert.deepEqual([uuid(q.receipt.carried), c.used, c.left, c.full], [q.receipt.coin, q.effective, 0, true])
   assert.deepEqual([c.zero, c.scales, c.spaces.onEveryHandle, c.receipt.coin], [q.organised.zero, q.handles.scales, q.handles.capacity, q.receipt.coin])
   // the five parts are the UUID's own groups and make the register: 8 + 1 + 10 + 1 + 12 digits, 122 free of 128
   assert.deepEqual(c.parts.map((p: { part: string; digits: number; free: number }) => [p.part, p.digits, p.free]), [['handle', 8, 32], ['version', 1, 0], ['program', 10, 40], ['variant', 1, 2], ['tail', 12, 48]])
-  assert.equal(c.gate.evidence, '122 + 0 = 122; 122 = 122; 122 = 122')
+  assert.equal(c.gate.evidence, evidence(m))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: the gate refuses a register that leaves a qubit unused, an unbalanced or unsealed receipt, and parts that do not make the whole. */
-test('the gate refuses a register that leaves a qubit unused, an unbalanced or unsealed receipt, and parts that do not make the whole', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the gate measures used and left from the content the address carries, and refuses an unbalanced or unsealed receipt and parts that do not make the whole. */
+test('the gate measures used and left from the content the address carries, and refuses an unbalanced or unsealed receipt and parts that do not make the whole', () => {
   const q = door(), alter = (change: (x: Record<string, any>) => void) => { const x = JSON.parse(JSON.stringify(q)); change(x); return capacityOf(x).gate }
   assert.equal(capacityOf(q).gate.holds, true)
-  const idle = alter((x) => { x.organised.zero.used = 120; x.organised.zero.left = 2 })
-  assert.deepEqual([idle.holds, idle.evidence], [false, '120 + 2 = 122; 122 = 122; 122 = 122'])
-  assert.equal(alter((x) => { x.organised.zero.used = 121 }).holds, false)
+  // an empty content uses nothing and leaves the register; a content richer than the register fills it; both are honest and both pass
+  const empty = capacityOf(q, ''), rich = capacityOf(q, new Uint8Array(Array.from({ length: 256 }, (_, i) => i)))
+  assert.deepEqual([empty.used, empty.left, empty.full, empty.gate.holds, empty.gate.evidence], [0, q.effective, false, true, evidence(measureOf('', q.effective))])
+  assert.deepEqual([rich.used, rich.left, rich.full, rich.gate.holds, rich.carried.information], [q.effective, 0, true, true, 2048])
+  // a register that states its own used and left is not read: the measure stands
+  assert.equal(alter((x) => { x.organised.zero.used = 121; x.organised.zero.left = 0 }).evidence, evidence(measureOf(q.receipt.carried, q.effective)))
   assert.equal(alter((x) => { x.receipt.credits = 121 }).holds, false)
   assert.equal(alter((x) => { x.receipt.sealed = false }).holds, false)
   assert.equal(alter((x) => { x.effective = 124 }).holds, false)
@@ -41,7 +51,7 @@ test('every workflow step is gated on the full capacity, by the theorem\'s own s
   for (const workflow of WORKFLOWS) {
     const w = call('repository', { workflow, facts: {} }).result!.structuredContent as { decision: { rules: { rule: string; theorem: string; holds: boolean | null; evidence: string; says?: string }[] } }
     const rule = w.decision.rules.find((r) => r.rule === 'capacity')
-    assert.deepEqual([rule?.holds, rule?.theorem, rule?.evidence], [true, 'textbook_capacity_conserved', '122 + 0 = 122; 122 = 122; 122 = 122'], workflow)
+    assert.deepEqual([rule?.holds, rule?.theorem, rule?.evidence], [true, 'textbook_capacity_conserved', quantumCapacity().gate.evidence], workflow)
   }
   assert.ok(TEXTBOOK_THEOREMS.some((t) => t.key === 'textbook_capacity_conserved' && /used \+ \(capacity - used\) = capacity/.test(t.lean)))
 })
@@ -71,12 +81,12 @@ test('the cost to fake is the capacity inverted, and the address alone is stated
   assert.deepEqual([costToFake(124).address.preimage.grover - costToFake(122).address.preimage.grover, costToFake(256).address.meetsFloor, costToFake(254).address.meetsFloor], [1, true, false])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: stable is the capacity utilised in full without entropy: a clock in a source is entropy, so time alone makes a tree unstable and its release refused. */
-test('stable is the capacity utilised in full without entropy: a clock in a source is entropy, so time alone makes a tree unstable and its release refused', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: stable is the measured capacity conserved without entropy: a clock in a source is entropy, so time alone makes a tree unstable and its release refused. */
+test('stable is the measured capacity conserved without entropy: a clock in a source is entropy, so time alone makes a tree unstable and its release refused', () => {
   const none = stabilityOf({})
-  assert.deepEqual([none.stable, none.release, none.capacity.full, none.entropy.leads], [true, 'allowed', true, 0])
+  assert.deepEqual([none.stable, none.release, none.capacity.holds, none.capacity.used + none.capacity.left, none.entropy.leads], [true, 'allowed', true, quantumCapacity().register.free, 0])
   const timed = stabilityOf({ 'src/quantum/processing/pure.ts': 'export const at = () => Date.now()\n' })
-  assert.deepEqual([timed.stable, timed.holds, timed.release, timed.capacity.full, timed.entropy.byKind.clock], [false, false, 'refused', true, 1])
+  assert.deepEqual([timed.stable, timed.holds, timed.release, timed.capacity.holds, timed.entropy.byKind.clock], [false, false, 'refused', true, 1])
   // through the door, as the runner asks: the listing names the sources to read, the files are measured, tests and rendered indexes left out
   const listed = call('repository', { stable: { listing: 'src/quantum/processing/pure.ts\nsrc/quantum/processing/pure_test.ts\nsrc/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts\nREADME.md\n' } }).result!.structuredContent
   assert.deepEqual(listed.readList, ['src/quantum/processing/pure.ts', 'src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'])
@@ -85,7 +95,7 @@ test('stable is the capacity utilised in full without entropy: a clock in a sour
   // this tree as it stands, whatever its measure is
   const files = Object.fromEntries(execFileSync('git', ['ls-files', 'src/quantum', 'scripts'], { encoding: 'utf8' }).split('\n').filter(stableSource).map((f) => [f, readFileSync(f, 'utf8')]))
   const now = stabilityOf(files)
-  assert.equal(now.stable, now.capacity.full && now.entropy.leads === 0)
+  assert.equal(now.stable, now.capacity.holds && now.entropy.leads === 0)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: no hand-written program types a figure of the register: its qubits, its formula and a UUID's handle are read from the kernel and the groups Lean states, never written as numbers. */

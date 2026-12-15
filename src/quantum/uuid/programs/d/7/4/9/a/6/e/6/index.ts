@@ -508,13 +508,17 @@ const attest = defineTool('crypto', {
     }
     // NIST's files are held by nobody: the plan names each pinned source, the client fetches it, and the door admits only the pinned bytes
     if (op === 'vectors') {
-      const pins = ACVP.files as Record<string, AcvpPin>, answers = (Array.isArray(args.answers) ? args.answers : []) as { id?: string; text?: string; base64?: string }[]
+      const pins = ACVP.files as Record<string, AcvpPin>, answers = (Array.isArray(args.answers) ? args.answers : []) as { id?: string; text?: string; base64?: string; etag?: string; lastModified?: string }[]
       if (!answers.length) return { op, retrieved: ACVP.retrieved, requests: Object.entries(pins).map(([id, p]) => ({ id, url: p.source, bytes: p.bytes, sha256: p.sha256 })), theorems: ['textbook_sha256_is_64'] } as never
       // an answer for a file acvp.json does not pin is named, not checked: nothing decides it, so the whole answer does not hold
       const unpinned = answers.filter((a) => !pins[String(a.id)]).map((a) => String(a.id))
+      // what the origin asserted about the file as the client read it, recorded beside the bytes and deciding nothing: the pin holds by
+      // length and digest alone, and a header is the source's own word about its copy rather than the content this door addresses
+      const observed = (a: { etag?: string; lastModified?: string }) => ({ ...(a.etag ? { etag: String(a.etag) } : {}), ...(a.lastModified ? { lastModified: String(a.lastModified) } : {}) })
       const checked = answers.filter((a) => pins[String(a.id)]).map((a) => ({
         id: String(a.id),
         ...acvpPinHolds(pins[String(a.id)]!, a.base64 !== undefined ? Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0)) : utf8(String(a.text ?? ''))),
+        ...observed(a),
       }))
       return { op, checked, unpinned, holds: unpinned.length === 0 && checked.every((c) => c.holds) } as never
     }

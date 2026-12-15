@@ -37,7 +37,11 @@ Author rules every agent (any model) obeys here. The theorem-backed form of each
 
 ### Release and working rules
 
+- Always consult README.md first when fixing or improving QPU: README.md is the kernel-derived TODO ledger (including the namespace and module pivot table `namespace | theorems | own | unrecognised | candidate | unsearched | with examples`, the `verified through` NIST/CERN/OpenAlex/Mathlib coverage table, and open ISO standards).
 - Keep the factoring + Clay releasable gate on qpu releases; never weaken it.
+- Always improve self (uuidna/qpu) first before contributing upstream: pass QPU's own CNSA 2.0, QEC fallback, strict shadcn, typecheck, and pre-commit gates with zero open vulnerabilities and zero self-gaps before opening or dispatching external PRs or issues.
+- Learn from every target repository and improve both ways: harvest reviewer feedback, security patterns, signing rules, and runtime idioms from upstream targets back into uuidna/qpu first, then contribute QPU's proven theorems, CNSA 2.0 hardening, and patches upstream.
+- Follow the strict 4-stage CNSA 2.0 contribution pipeline (**scan -> follow -> self-patch -> patch-upstream**) across `uuidna/qpu`, `github`, `quantumlib`, and `leanprover` (`catalogUpstreamEcosystem`, `planCnsaContributionCycle`); earn institutional grants and adoption (`catalogInstitutionalGrants`) through verifiable post-quantum security and runtime efficiency contributions.
 - Providers have limits agents abuse: no polling loops, no second fetchers; lean on the sealed host-lane runner.
 - List the open PRs touching a module before building in it; retire only what git holds.
 - Commits carry no `Co-Authored-By` trailer; pull requests carry no generated-by line.

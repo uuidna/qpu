@@ -138,7 +138,8 @@ createServer(async (req, res) => {
     }
     send(res, 404, { refused: 'path' })
   } catch (error) {
+    // the trace stays in the container's log; the client is told what failed, not where
     console.error(error)
-    send(res, 500, { error: 'prover_failed', exit: null, signal: null, stderr: error instanceof SyntaxError ? 'bad_json' : 'prover_failed', toolchain })
+    send(res, 500, { error: 'prover_failed', exit: null, signal: null, stderr: error instanceof Error ? error.message : 'prover failed', toolchain })
   }
 }).listen(PORT, () => console.log(`listening on ${PORT}`))

@@ -91,7 +91,7 @@ export const merkleProof = (leaves: readonly Uint8Array[], m: number): { hash: U
 export const merkleVerify = (leaf: Uint8Array, proof: readonly { hash: Uint8Array; right: boolean }[], root: Uint8Array): boolean => {
   let r = merkleLeafHash(leaf)
   for (const s of proof) r = sha256(concatBytes(NODE, s.right ? r : s.hash, s.right ? s.hash : r))
-  return sameHex(hex(r), hex(root))
+  return equalBytes(r, root)
 }
 
 /** PBKDF2-HMAC-SHA256 (RFC 8018 / NIST SP 800-132): a password stretched to a derived key by `iterations` rounds of HMAC — password hashing the ISO way, pure over hmacSha256; missing it is a security gap (passwords stored unstretched). */
@@ -391,7 +391,7 @@ export const aesGcmEncrypt = (key: Uint8Array, iv: Uint8Array, plaintext: Uint8A
 export const aesGcmDecrypt = (key: Uint8Array, iv: Uint8Array, ciphertext: Uint8Array, tag: Uint8Array, aad: Uint8Array = new Uint8Array(0)): Uint8Array | null => {
   if (!GCM_TAG_BYTES.has(tag.length)) return null
   const box = gcm(key, iv)
-  return sameHex(hex(box.tag(aad, ciphertext).subarray(0, tag.length)), hex(tag)) ? box.ctr(ciphertext) : null
+  return equalBytes(box.tag(aad, ciphertext).subarray(0, tag.length), tag) ? box.ctr(ciphertext) : null
 }
 /** AES-256-GCM as CNSA 2.0 fixes it: a 32-byte key, a 12-byte IV and a 16-byte tag; anything else is refused. */
 export const aes256gcmEncrypt = (key: Uint8Array, iv: Uint8Array, plaintext: Uint8Array, aad: Uint8Array = new Uint8Array(0)): { ciphertext: Uint8Array; tag: Uint8Array } => {
@@ -467,7 +467,7 @@ export const chacha20poly1305Encrypt = (key: Uint8Array, nonce: Uint8Array, plai
 export const chacha20poly1305Decrypt = (key: Uint8Array, nonce: Uint8Array, ciphertext: Uint8Array, tag: Uint8Array, aad: Uint8Array = new Uint8Array(0)): Uint8Array | null => {
   chachaLengths(key, nonce)
   if (tag.length !== 16) return null
-  return sameHex(hex(chachaTag(key, nonce, aad, ciphertext)), hex(tag)) ? chacha20(key, nonce, ciphertext, 1) : null
+  return equalBytes(chachaTag(key, nonce, aad, ciphertext), tag) ? chacha20(key, nonce, ciphertext, 1) : null
 }
 
 /** SHA-1 (FIPS 180-4), pure: deprecated for signatures but still required to read legacy systems (Git object ids, old TLS, HMAC-SHA1); provided for interop, KAT-verified — a gap, not a skip. */
@@ -484,9 +484,11 @@ export const sha1 = (message: Uint8Array): Uint8Array => {
   const out = new Uint8Array(20), ov = new DataView(out.buffer); for (let i = 0; i < 5; i++) ov.setInt32(i * 4, h[i]!); return out
 }
 /** MD5 (RFC 1321), pure: broken for collisions but still needed to read legacy checksums and protocols; interop only, KAT-verified. */
+const MD5_S = Uint8Array.of(7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21)
+let md5KCache: Int32Array | null = null
+const getMd5K = (): Int32Array => (md5KCache ??= Int32Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0))
 export const md5 = (message: Uint8Array): Uint8Array => {
-  const S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21]
-  const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0)
+  const S = MD5_S, K = getMd5K()
   let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476
   const dv = mdPad(message, true)
   for (let off = 0; off < dv.byteLength; off += 64) {

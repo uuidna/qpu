@@ -4,7 +4,7 @@ import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { existsSync, lstatSync, readFileSync, readlinkSync } from 'node:fs'
 import { join } from 'node:path'
-import { PLUGIN_STANDARDS, qpuSkills } from './index.ts'
+import { PLUGIN_STANDARDS, qpuSkills, scripts } from './index.ts'
 import { TOOLBOXES } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
@@ -37,13 +37,16 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.notEqual(claudeRoot, ''); assert.equal(existsSync(join(root, claudeRoot, '.mcp.json')), false); assert.equal(existsSync(join(root, '.claude-plugin/plugin.json')), false)
   // a skill's text reads the terms and examples the runner passes, so the copy is read against the skill the runner wrote
   for (const s of skills.catalogue) assert.equal(readFileSync(join(root, claudeRoot, s.path), 'utf8'), readFileSync(join(root, s.path), 'utf8'), s.path)
-  const portable = read('plugin.json'), claude = read(`${claudeRoot}/.claude-plugin/plugin.json`), gemini = read('gemini-extension.json'), agy = read('.antigravity-plugin/plugin.json'), registry = read('server.json')
+  // every harness that installs a plugin from a folder is pointed at that root, and no copy of its manifest is left at the repository's
+  const portable = read(`${claudeRoot}/plugin.json`), claude = read(`${claudeRoot}/.claude-plugin/plugin.json`), gemini = read('gemini-extension.json'), agy = read(`${claudeRoot}/.antigravity-plugin/plugin.json`), registry = read('server.json')
+  assert.deepEqual([read('.cursor-plugin/marketplace.json').plugins[0].source, read('.agents/plugins/marketplace.json').plugins[0].source.path], [`./${claudeRoot}`, `./${claudeRoot}`])
+  for (const p of ['plugin.json', 'mcp.json', '.antigravity-plugin/plugin.json', 'mcp_config.json']) assert.equal(existsSync(join(root, p)), false, p)
   assert.deepEqual([portable.$schema, portable.name, portable.version, portable.license, portable.author.name], [PLUGIN_STANDARDS.agentPlugins, 'qpu', VERSION, LICENSE.spdx, LICENSE.author])
   for (const m of [claude, gemini, agy, registry]) assert.deepEqual([m.version, m.description], [portable.version, portable.description])
-  assert.deepEqual(read('mcp.json').mcpServers.qpu, { type: 'streamable-http', url: WEBSITE_CLIENT })
+  assert.deepEqual(read(`${claudeRoot}/mcp.json`).mcpServers.qpu, { type: 'streamable-http', url: WEBSITE_CLIENT })
   assert.deepEqual(claude.mcpServers.qpu, { type: 'http', url: WEBSITE_CLIENT })
   assert.deepEqual(gemini.mcpServers.qpu, { httpUrl: WEBSITE_CLIENT })
-  assert.deepEqual(read('mcp_config.json').mcpServers.qpu, { serverUrl: WEBSITE_CLIENT })
+  assert.deepEqual(read(`${claudeRoot}/mcp_config.json`).mcpServers.qpu, { serverUrl: WEBSITE_CLIENT })
   assert.deepEqual(registry.remotes, [{ type: 'streamable-http', url: WEBSITE_CLIENT }])
   for (const m of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json', '.agents/plugins/marketplace.json']) assert.deepEqual(read(m).plugins.map((p: { name: string }) => p.name), ['qpu'], m)
   // the plugin installs itself: the project settings register this repository's marketplace and enable the plugin it lists
@@ -53,6 +56,12 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   // and keeps the harness gate: one hook per agent hook, the pre-tool hook reviewing every write, spawn and shell tool
   assert.deepEqual(Object.keys(settings.hooks).sort(), ['PreToolUse', 'SessionStart'])
   assert.equal(settings.hooks.PreToolUse[0].matcher, 'Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow|Bash')
+  const agyHooks = read(`${claudeRoot}/hooks.json`), wsHooks = read('.agents/hooks.json')
+  assert.equal(agyHooks['qpu-gate'].enabled, false)
+  assert.equal(agyHooks['qpu-gate'].PreToolUse[0].matcher, 'write_file|edit_file|run_command|invoke_subagent|run_workflow')
+  assert.ok(agyHooks['qpu-session'].SessionStart[0].command.includes('--antigravity'))
+  assert.equal(wsHooks['qpu-gate'].enabled, false)
+  assert.ok(wsHooks['qpu-session'].SessionStart[0].command.includes('../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'))
   for (const s of skills.catalogue) { assert.match(s.path, /^skills\/qpu[^/]*\/SKILL\.md$/); assert.equal(lstatSync(join(root, s.path.replace(/\/SKILL\.md$/, ''))).isDirectory(), true, s.path); for (const l of s.links) assert.equal(readlinkSync(join(root, l.path)), l.target, l.path) }
   for (const f of files.filter((f) => !f.path.endsWith('/SKILL.md'))) assert.equal(readFileSync(join(root, f.path), 'utf8'), f.text, f.path)
 })
@@ -135,4 +144,15 @@ test('Payload\'s documentation is read from a release\'s docs folder, titled and
   const at = (p: string) => 'https://raw.githubusercontent.com/payloadcms/payload/v3/docs/' + p, page = (title: string, order: number) => '---\ntitle: ' + title + '\norder: ' + order + '\n---\nbody'
   const docs = payloadDocsFrom('v3', [{ url: at('start/b.mdx'), text: page('B', 20) }, { url: at('start/a.mdx'), text: page('\'A?\'', 10) }, { url: at('plugins/mcp.mdx'), text: 'none' }, { url: at('README.mdx'), text: page('Docs', 0) }], 'x')
   assert.deepEqual([docs.title, docs.parts.map((p) => [p.part, p.topics.map((t) => [t.topic, t.pages])])], ['v3', [['v3', [['start', [{ title: 'A?', url: at('start/a.mdx') }, { title: 'B', url: at('start/b.mdx') }]]]]]])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the outputs door keeps a tool's inputs on its own record, so an example named __proto__ cannot write onto every object. */
+test('the outputs door keeps a tool\'s inputs on its own record, so an example named __proto__ cannot write onto every object', () => {
+  const examples = [{ id: 'proto', tool: '__proto__', arguments: JSON.parse('{"polluted": 1, "__proto__": {"polluted": 2}}') as Record<string, unknown> }]
+  try {
+    scripts({ outputs: true }, { examples, call: () => ({}) })
+    assert.equal(({} as Record<string, unknown>).polluted, undefined)
+  } finally {
+    delete (Object.prototype as Record<string, unknown>).polluted
+  }
 })

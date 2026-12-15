@@ -4,6 +4,7 @@
 import { COIN_QUBIT_SPACE, UUID_GROUPS, UUID_SHAPE } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 export type BlockTests = {
   passed: boolean
   count: number
@@ -30,8 +31,15 @@ export type BlockTests = {
   }
 }
 
-type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'article:author': string; license: string }
+export const openGraphMediaUrl = (address: string, origin = WEBSITE_ORIGIN): string =>
+  `${trimTrailingSlashes(origin)}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(address)}`
+
+export const posInt = (n: unknown, fallback: number): number =>
+  typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : fallback
+
+type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'og:image': string; 'og:image:secure_url': string; 'og:image:type': 'image/svg+xml'; 'og:image:width': '1200'; 'og:image:height': '630'; 'article:author': string; license: string }
 type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string } } }
+import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
@@ -381,6 +389,20 @@ export const uuidQubits = (width: number) => {
   qubitRegisters.set(width, counted)
   return counted
 }
+const UTF8_ENCODER = new TextEncoder()
+/** The Shannon information of a content in bits (IEC 80000-13): the sum of −c log₂(c/n) over its byte counts. */
+const informationOf = (text: string | Uint8Array) => {
+  const bytes = typeof text === 'string' ? UTF8_ENCODER.encode(text) : text, counts = new Map<number, number>()
+  for (const b of bytes) counts.set(b, (counts.get(b) ?? 0) + 1)
+  return { bytes: bytes.length, information: [...counts.values()].reduce((s, c) => s - c * Math.log2(c / bytes.length), 0) }
+}
+/** A content measured into a register of `qubits`: used is its information rounded up and at most the register, left is the rest
+ *  (textbook_capacity_conserved: used ≤ qubits gives used + (qubits − used) = qubits). */
+export const measureOf = (text: string | Uint8Array, qubits: number) => {
+  const { bytes, information } = informationOf(text), used = Math.min(qubits, Math.ceil(information)), left = qubits - used
+  return { qubits, bytes, information, used, left }
+}
+
 const countQubits = (width: number) => {
   const digits = 32
   const hex = digits * width
@@ -390,18 +412,20 @@ const countQubits = (width: number) => {
   const effective = hex - version - gateway
   const handles = handleFractal(width)
   const formula = `${digits} * ${width} - ${width} - 2 = ${effective}`
-  const coin = uuid(formula)
-  const stamped = seal(coin)
   const line = { debit: 'usage:qubits' as const, credit: 'coins:register' as const, amount: effective, count: effective }
+  // the coin addresses the register's whole statement, every figure the receipt states, so the content its address carries is the receipt itself
+  const carried = canonicalText({ kind: 'iso-quantum', isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit', standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001], digits, hexbit: width, hex, version, gateway, variant, effective, formula, line })
+  const coin = uuid(carried)
+  const stamped = seal(coin)
   const balanced = line.amount === effective && line.amount === line.count
   const symbols = Array.from({ length: 16 }, (_, digit) => { const { seed, trinity } = hexTrinity(digit); return { digit, glyph: digit.toString(16), seed, trinity: [...trinity], qubits: width } })
   const byTrinity = TRINITIES.map((trinity) => { const members = symbols.filter((row) => row.trinity.join() === trinity.join()); return { trinity: [...trinity], glyphs: members.map((row) => row.glyph).join(''), symbols: members.length, qubits: members.length * width } })
-  const holds = hex === digits * width && version === width && gateway === 2 && variant === 2 && effective === hex - version - gateway && balanced && stamped.valid && uuid(formula) === coin && coin.length === 36 && byTrinity.reduce((sum, row) => sum + row.symbols, 0) === 16 && byTrinity.reduce((sum, row) => sum + row.qubits, 0) === 16 * width
+  const holds = hex === digits * width && version === width && gateway === 2 && variant === 2 && effective === hex - version - gateway && balanced && stamped.valid && uuid(carried) === coin && coin.length === 36 && byTrinity.reduce((sum, row) => sum + row.symbols, 0) === 16 && byTrinity.reduce((sum, row) => sum + row.qubits, 0) === 16 * width
   const receipt = {
     id: coin, coin, kind: 'iso-quantum' as const,
     isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit' as const,
     postulate: PROSE.quantumUuidIndex_postulate8,
-    module: 'uuid' as const, process: ISO.iso9001, documented: formula.length > 0, formula,
+    module: 'uuid' as const, process: ISO.iso9001, documented: formula.length > 0, formula, carried,
     standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001] as const,
     line, debits: line.amount, credits: line.amount, balanced, sealed: stamped.valid, holds,
     theorem: 'textbook_hexbit_gateway_ftl' as const,
@@ -417,8 +441,6 @@ const countQubits = (width: number) => {
     landauer: null,
     teleported,
     classical,
-    used: teleported + classical,
-    left: 0,
     programs: (16n ** 10n).toString(),
     reads: 10,
     walked,
@@ -691,7 +713,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   // the page of a call is its address, which its arguments already decide: carrying them in the URL repeated them in every link
   const page = `qpu://tools/${tool}/${id}`
   const laid = presentation(id)
-  const type = `<nav class="qpu-type">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
+  const type = `<nav class="qpu-type" aria-label="${tool}">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
   // A heading to land on: what a screen reader announces first, and what the audit's accessibility check measures.
   const heading = `<div role="heading" aria-level="2" style="font-size: var(--font-size-footnote); color: var(--text-muted); margin-bottom: var(--gap-sm, 6px);">${tool} · ${escape(description)}</div>`
   // the wrapper: https://ui.shadcn.com/create, and the cascade computed from this address (ISO 12647-2 CMYK, the tail colour)
@@ -702,12 +724,12 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
   const fromUuid = proseFill(PROSE.quantumUuidIndex_s15, hexColor)
-  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${cold.left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
+  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
   return {
     id,
     html: wrapped,
     theme: { key: KEY, hue: hue(KEY), cmyk: cmykOfUuid(id), accent: accentOfUuid(id), create },
-    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': ogDescription(description), 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
+    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'og:image': openGraphMediaUrl(id), 'og:image:secure_url': openGraphMediaUrl(id), 'og:image:type': 'image/svg+xml', 'og:image:width': '1200', 'og:image:height': '630', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
     shadcn: {
       $schema: 'https://ui.shadcn.com/schema/registry-item.json',
       create,
@@ -715,7 +737,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
       type: 'registry:block',
       title: `${tool} · @uuidna/qpu`,
       description,
-      registryDependencies: [...new Set(laid.parts.map((part) => part.item))],
+      registryDependencies: [...new Set([...laid.parts.map((part) => part.item), ...[...html.matchAll(/\bdata-shadcn="([^"]+)"/g)].map((m) => m[1]!)])],
       author: `${LICENSE.author} <${LICENSE.contact}> (${LICENSE.orcid})`,
       license: LICENSE.spdx,
       files: [{ path: `blocks/qpu-${tool}-${id.slice(0, 8)}.html`, type: 'registry:block', content: wrapped }],
