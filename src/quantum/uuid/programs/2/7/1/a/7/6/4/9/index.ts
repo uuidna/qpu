@@ -572,6 +572,25 @@ const [HANDLE_DIGITS, SECOND, THIRD] = UUID_GROUPS, TAIL_DIGITS = UUID_GROUPS[UU
 /** The register as the kernel decided it: the value textbook_coin_lean_sot states for 32 × 4 − 4 − 2, read from the theorem's own statement, so no
  *  program types it. */
 export const LEAN_REGISTER = Number(/= (\d+)/.exec(THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')?.statement ?? '')?.[1] ?? Number.NaN)
+/** Measure real Shannon information of `carried` bound to `uuid(carried)` into the 122-qubit register without falling back to unmeasured slot counts. */
+export const fullRegisterCapacity = (carried: string) => {
+  const address = uuid(carried)
+  const reg = hexbit(address, 4)
+  const measured = measureOf(carried, reg.effective)
+  const sealed = seal(address).valid
+  return {
+    address,
+    bytes: measured.bytes,
+    information: measured.information,
+    effective: reg.effective,
+    used: measured.used,
+    left: measured.left,
+    walked: reg.speed.walked,
+    teleport: reg.speed.teleport,
+    sealed,
+    full: Boolean(sealed && measured.left === 0 && measured.used === reg.effective && measured.used + measured.left === reg.effective && reg.utilisation.holds && reg.speed.walked === false && reg.speed.teleport === 1),
+  }
+}
 /** A UUID's handle: its first group, as wide as Lean states it. */
 export const handleOf = (uuid: string) => uuid.replace(/-/g, '').slice(0, HANDLE_DIGITS)
 export const channel = (uuid: string) => {
@@ -709,14 +728,14 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const tests = blockTests(tool, args, id)
   const ch = channel(id)
   const span = ch.combination.radix - 1
-  const hero = `<header class="qpu-hero" style="--qpu-amps:${ch.program.length}">${ch.program.map((digit, at) => `<span class="qpu-amp" style="--qpu-amp:${digit / span};--qpu-amp-to:${(span - digit) / span};--qpu-amp-at:${at}"></span>`).join('')}</header>`
+  const hero = `<header class="qpu-hero" aria-hidden="true" style="--qpu-amps:${ch.program.length}; display: flex; gap: 2px; height: 2px; border-radius: var(--radius); overflow: hidden; opacity: 0.35;">${ch.program.map((digit, at) => `<span class="qpu-amp" style="flex: 1 1 0; background: var(--muted-foreground); --qpu-amp:${digit / span};--qpu-amp-to:${(span - digit) / span};--qpu-amp-at:${at}"></span>`).join('')}</header>`
   // the page of a call is its address, which its arguments already decide: carrying them in the URL repeated them in every link
   const page = `qpu://tools/${tool}/${id}`
   const laid = presentation(id)
-  const type = `<nav class="qpu-type" aria-label="${tool}">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
-  // A heading to land on: what a screen reader announces first, and what the audit's accessibility check measures.
-  const heading = `<div role="heading" aria-level="2" style="font-size: var(--font-size-footnote); color: var(--text-muted); margin-bottom: var(--gap-sm, 6px);">${tool} · ${escape(description)}</div>`
-  // the wrapper: https://ui.shadcn.com/create, and the cascade computed from this address (ISO 12647-2 CMYK, the tail colour)
+  const type = `<details data-slot="collapsible" data-shadcn="collapsible" style="margin: 0;"><summary data-slot="collapsible-trigger" style="cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: var(--muted-foreground); user-select: none;"><span>${laid.parts.length} parts</span><span data-slot="badge" data-shadcn="badge" data-variant="outline" style="font-size: 10px; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted-foreground); font-family: monospace;">${id.slice(0, 8)}</span></summary><nav class="qpu-type" data-slot="navigation-menu" aria-label="${tool}" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}" data-slot="badge" style="display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap;">${escape(part.item)}</a>`).join('')}</nav></details>`
+  // Strict shadcn CardHeader + CardTitle + clamped CardDescription with accessible heading semantics.
+  const heading = `<div data-slot="card-header" style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;"><div role="heading" aria-level="2" data-slot="card-title" style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--card-foreground); margin: 0;">${escape(tool)}</div>${type}</div><p data-slot="card-description" style="font-size: 12px; line-height: 1.45; color: var(--muted-foreground); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escape(description)}</p></div>`
+  // Strict shadcn Card wrapper (zero non-shadcn left-border or colour overrides).
   const styled = style(id)
   const preset = shadcnCreatePreset({ uuid: id, key: KEY })
   const create = preset.url
@@ -724,7 +743,8 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
   const fromUuid = proseFill(PROSE.quantumUuidIndex_s15, hexColor)
-  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
+  const contentWrap = `<div data-slot="card-content" style="display: flex; flex-direction: column; gap: 10px; min-width: 0;">${html}</div>`
+  const wrapped = `<div data-block="${id}" data-slot="card" data-shadcn="card" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden;">${hero + heading + contentWrap + attributionHtml()}</div>`
   return {
     id,
     html: wrapped,

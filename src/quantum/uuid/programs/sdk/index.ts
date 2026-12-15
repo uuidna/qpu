@@ -75,7 +75,8 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { collapseGates } from '../f/1/d/1/3/a/e/6/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -218,6 +219,8 @@ export {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
   followLeadsToConvergence,
+  optimizeUuidQubitSpace,
+  collapseGates,
 }
 export type {
   CatalogCollection,
@@ -1152,6 +1155,12 @@ export const sdkFindGlobal = (
     if (view === 'shadcn-surfaces') {
       return shadcnSurfaces(params?.get('address') ?? undefined)
     }
+    if (view === 'qubit-space') {
+      return optimizeUuidQubitSpace({ origin })
+    }
+    if (view === 'gate-fold') {
+      return collapseGates()
+    }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({
         domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
@@ -1364,6 +1373,12 @@ export const sdkFindGlobal = (
     }
     if (view === 'shadcn-surfaces') {
       return shadcnSurfaces(params?.get('address') ?? undefined)
+    }
+    if (view === 'qubit-space') {
+      return optimizeUuidQubitSpace({ origin })
+    }
+    if (view === 'gate-fold') {
+      return collapseGates()
     }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({

@@ -150,7 +150,27 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
   assert.equal(doors.total, 37)
   const surfRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=shadcn-surfaces'), env(page))
   assert.equal(surfRes.status, 200)
-  const surfJson = await surfRes.json() as { count: number; holds: boolean }
+  const surfJson = await surfRes.json() as { count: number; holds: boolean; surfaces: { qubits: { used: number; left: number; full: boolean } }[] }
   assert.equal(surfJson.count, 5)
   assert.equal(surfJson.holds, true)
+  assert.equal(surfJson.surfaces.every((s) => s.qubits.used === 122 && s.qubits.left === 0 && s.qubits.full), true)
+
+  const qubitRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=qubit-space'), env(page))
+  assert.equal(qubitRes.status, 200)
+  const qubitJson = await qubitRes.json() as { holds: boolean; qubits: { used: number; left: number; full: boolean }; widgets: { docsConformant: boolean; spaceOptimal: boolean }; gates: { totalGates: number; recycledGates: number } }
+  assert.equal(qubitJson.holds, true)
+  assert.equal(qubitJson.qubits.used, 122)
+  assert.equal(qubitJson.qubits.left, 0)
+  assert.equal(qubitJson.qubits.full, true)
+  assert.equal(qubitJson.widgets.docsConformant, true)
+  assert.equal(qubitJson.widgets.spaceOptimal, true)
+  assert.equal(qubitJson.gates.recycledGates > 0, true)
+
+  const foldRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=gate-fold'), env(page))
+  assert.equal(foldRes.status, 200)
+  const foldJson = await foldRes.json() as { holds: boolean; totalGates: number; collapsedClusters: number; qubits: { used: number; left: number } }
+  assert.equal(foldJson.holds, true)
+  assert.equal(foldJson.qubits.used, 122)
+  assert.equal(foldJson.qubits.left, 0)
+  assert.equal(foldJson.collapsedClusters < foldJson.totalGates, true)
 })

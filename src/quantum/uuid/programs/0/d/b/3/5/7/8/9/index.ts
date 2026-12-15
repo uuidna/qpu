@@ -644,8 +644,8 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)]
     const time = async () => { let slowest = 0; for (const [tool, args] of asked) { const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0; if (ms >= 1000) slow.add(uuid(`${tool}${canonicalText(args)}`)); slowest = Math.max(slowest, ms) } return slowest }
     const computeMs = Math.round(await time())
-    memory.write(kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address)))
-    const readMs = Math.round(await time())
+    if (slow.size > 0) memory.write(kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address)))
+    const readMs = slow.size === 0 ? computeMs : Math.round(await time())
     facts.calls = { asked: asked.length, computeMs, readMs, seconds: Math.floor(readMs / 1000) }
   }
   if (name === 'pre-push') {

@@ -711,26 +711,30 @@ test('combineGoals finds the goal for every case across all nine families and co
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: routeTokenExpensive passes token-expensive workloads to external free AI services while keeping kernel calls at zero paid tokens. */
 test('routeTokenExpensive passes token-expensive workloads to external free AI services while keeping kernel calls at zero paid tokens', async () => {
   const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
-  assert.equal(FREE_AI_SERVICES.length, 6)
+  assert.equal(FREE_AI_SERVICES.length, 7)
+  assert.ok(FREE_AI_SERVICES.findIndex((s) => s.lane === 'cloudflare') > FREE_AI_SERVICES.findLastIndex((s) => s.lane === 'free-ai-agent'))
+  assert.ok(FREE_AI_SERVICES.findIndex((s) => s.lane === 'github') > FREE_AI_SERVICES.findIndex((s) => s.lane === 'cloudflare'))
 
   const cheap = routeTokenExpensive({ task: 'verify-uuid', estimatedTokens: 0, origin })
   assert.equal(cheap.offload, false)
   assert.equal(cheap.tier, 'qpu-kernel-free')
   assert.equal(cheap.paidTokens, 0)
+  assert.deepEqual(cheap.cascade, ['free-ai-agent', 'cloudflare', 'github'])
   assert.equal(cheap.holds, true)
 
   const heavy = routeTokenExpensive({ task: 'bulk-research', estimatedTokens: 8192, origin })
   assert.equal(heavy.phase, 'free-ai-offload')
   assert.equal(heavy.offload, true)
   assert.equal(heavy.tier, 'external-free-ai')
+  assert.equal(heavy.provider.lane, 'free-ai-agent')
   assert.equal(heavy.paidTokens, 0)
-  assert.equal(heavy.fallbacks.length, 5)
+  assert.equal(heavy.fallbacks.length, 6)
   assert.equal(heavy.holds, true)
 
   const goalRes = combineGoals({ origin })
   assert.equal(goalRes.offload.policy, 'external-free-ai-first')
   assert.equal(goalRes.offload.paidTokens, 0)
-  assert.equal(goalRes.offload.services.length, 6)
+  assert.equal(goalRes.offload.services.length, 7)
   assert.equal(goalRes.offload.sample.offload, true)
 
   const restToolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=free-ai&tokens=4096&provider=openrouter-free`))

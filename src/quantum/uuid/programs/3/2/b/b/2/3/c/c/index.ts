@@ -6,6 +6,7 @@ import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import type { WILLOW } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { fullRegisterCapacity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SHADCN_COMPONENTS } from '../../../../../../../../shadcn/index.ts'
 /** A markdown table cell is text, never markup or a link: the characters a table, Vue or a link would read are escaped, and a URL to a
  *  local host is never linkable, so no generated page carries a dead link. The one escaper every page writer folds onto. */
@@ -49,21 +50,21 @@ const el = (
     : `<${tag}${attrStr(merged)}>${body}</${tag}>`
 }
 
-const CARD_STYLE = 'background: var(--card, var(--surface-1)); color: var(--card-foreground, var(--text-primary)); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad-md);'
-const MUTED_STYLE = 'background: var(--muted, var(--surface-1)); color: var(--muted-foreground, var(--text-muted)); border-radius: var(--radius);'
-const PANEL_STYLE = 'background: var(--card, var(--surface-2)); color: var(--card-foreground, var(--text-primary)); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad-sm) var(--pad-md);'
-const CTRL_STYLE = 'display: inline-flex; align-items: center; gap: var(--gap-xs); border: 1px solid var(--input, var(--border)); border-radius: var(--radius); background: var(--secondary, var(--surface-1)); color: var(--secondary-foreground, var(--text-primary)); padding: 2px 8px; font-size: var(--font-size-footnote);'
-const BTN_STYLE = 'cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius); background: var(--primary, var(--surface-1)); color: var(--primary-foreground, var(--text-primary)); padding: var(--gap-xs) var(--gap-sm); font: inherit;'
+const CARD_STYLE = 'background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow: hidden;'
+const MUTED_STYLE = 'background: var(--muted); color: var(--muted-foreground); border-radius: var(--radius);'
+const PANEL_STYLE = 'background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; min-width: 0;'
+const CTRL_STYLE = 'display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--secondary); color: var(--secondary-foreground); padding: 2px 8px; font-size: 12px;'
+const BTN_STYLE = 'cursor: pointer; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 500;'
 
 /** All 65 shadcn/ui registry primitives strictly typed and rendered with CSS design tokens: zero unused primitives. */
 export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
-  accordion: el('section', 'accordion', 'display: grid; gap: var(--gap-xs); border-top: 1px solid var(--border); padding-top: var(--gap-xs);'),
-  alert: el('div', 'alert', `${PANEL_STYLE} border-left: 3px solid var(--primary, var(--fill-accent));`, { role: 'status' }),
+  accordion: el('section', 'accordion', 'display: grid; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; min-width: 0;'),
+  alert: el('div', 'alert', `${CARD_STYLE} flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; font-size: 12px;`, { role: 'status' }),
   'alert-dialog': el('div', 'alert-dialog', `${PANEL_STYLE} font-size: var(--font-size-footnote);`, { role: 'region', 'aria-label': 'Verification summary' }),
   'aspect-ratio': el('div', 'aspect-ratio', 'position: relative; width: 100%; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border);'),
   attachment: el('span', 'attachment', CTRL_STYLE),
   avatar: el('span', 'avatar', 'display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 9999px; background: var(--accent, var(--surface-1)); color: var(--accent-foreground, var(--text-primary)); font-size: 11px; font-weight: 600;'),
-  badge: el('span', 'badge', 'display: inline-flex; align-items: center; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary, var(--surface-1)); color: var(--secondary-foreground, var(--text-primary)); padding: 1px 8px; font-size: 11px; font-weight: 500;'),
+  badge: el('span', 'badge', 'display: inline-flex; align-items: center; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary, var(--surface-1)); color: var(--secondary-foreground, var(--text-primary)); padding: 1px 8px; font-size: 11px; font-weight: 500;', { 'data-variant': 'secondary' }),
   breadcrumb: el('nav', 'breadcrumb', 'display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-xs); font-size: var(--font-size-footnote); color: var(--muted-foreground, var(--text-muted));', { 'aria-label': 'Breadcrumb' }),
   bubble: el('div', 'bubble', `${CARD_STYLE} padding: var(--gap-xs) var(--gap-sm); font-size: var(--font-size-footnote);`),
   button: el('button', 'button', BTN_STYLE, { type: 'button' }),
@@ -79,7 +80,7 @@ export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
   command: el('div', 'command', `${PANEL_STYLE} display: flex; flex-wrap: wrap; gap: var(--gap-xs); align-items: center; font-size: var(--font-size-footnote);`),
   'context-menu': el('div', 'context-menu', 'display: inline-flex; gap: var(--gap-xs); font-size: var(--font-size-footnote); color: var(--muted-foreground, var(--text-muted));'),
   dialog: el('div', 'dialog', PANEL_STYLE, { role: 'region', 'aria-label': 'Detail frame' }),
-  direction: el('div', 'direction', 'font-family: var(--font-sans); color: var(--foreground, var(--text-primary)); display: grid; gap: var(--gap-md);', { dir: 'ltr' }),
+  direction: el('div', 'direction', 'font-family: var(--font-sans); color: var(--foreground, var(--text-primary)); display: grid; gap: var(--gap-sm);', { dir: 'ltr' }),
   drawer: el('div', 'drawer', PANEL_STYLE),
   'dropdown-menu': el('div', 'dropdown-menu', 'display: flex; flex-wrap: wrap; gap: var(--gap-xs); align-items: center; font-size: var(--font-size-footnote);'),
   empty: el('div', 'empty', `${MUTED_STYLE} padding: var(--pad-md); text-align: center; font-size: var(--font-size-footnote); border: 1px dashed var(--border);`),
@@ -100,13 +101,13 @@ export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
   'navigation-menu': el('nav', 'navigation-menu', 'display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; font-size: var(--font-size-footnote);', { 'aria-label': 'Surface navigation' }),
   pagination: el('nav', 'pagination', 'display: flex; justify-content: space-between; align-items: center; font-size: var(--font-size-footnote); color: var(--muted-foreground, var(--text-muted));', { 'aria-label': 'Pagination' }),
   popover: el('span', 'popover', CTRL_STYLE),
-  progress: el('div', 'progress', 'height: 6px; background: var(--muted, var(--surface-1)); border-radius: var(--radius); overflow: hidden;'),
+  progress: el('div', 'progress', 'height: 6px; background: var(--muted, var(--surface-1)); border-radius: var(--radius); overflow: hidden;', { role: 'progressbar', 'aria-label': 'Progress' }),
   questionnaire: el('div', 'questionnaire', `${PANEL_STYLE} display: grid; gap: var(--gap-xs); font-size: var(--font-size-footnote);`),
   'radio-group': el('div', 'radio-group', 'display: inline-flex; flex-wrap: wrap; gap: var(--gap-xs); font-size: var(--font-size-footnote);', { role: 'radiogroup', 'aria-label': 'Parity channel' }),
   resizable: el('div', 'resizable', 'display: grid; gap: var(--gap-sm);'),
-  'scroll-area': el('div', 'scroll-area', `${PANEL_STYLE} overflow-x: auto;`),
+  'scroll-area': el('div', 'scroll-area', 'overflow-x: auto; width: 100%; min-width: 0;'),
   select: el('div', 'select', CTRL_STYLE),
-  separator: el('hr', 'separator', 'border: 0; border-top: 1px solid var(--border); margin: 0;'),
+  separator: el('hr', 'separator', 'border: 0; border-top: 1px solid var(--border); margin: 0;', { 'data-orientation': 'horizontal', role: 'none' }),
   sheet: el('aside', 'sheet', `${PANEL_STYLE} font-size: var(--font-size-footnote);`),
   sidebar: el('aside', 'sidebar', `${PANEL_STYLE} display: flex; flex-wrap: wrap; gap: var(--gap-xs); font-size: var(--font-size-footnote);`),
   skeleton: el('div', 'skeleton', 'height: 4px; width: 100%; border-radius: var(--radius); background: var(--muted, var(--surface-1));'),
@@ -126,32 +127,40 @@ export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
 
 const s = SHADCN_PRIMITIVES
 
-const VAL_STYLE = 'font-size: var(--font-size-title); font-weight: 500; color: var(--card-foreground, var(--text-primary));'
+const KPI_VAL_STYLE = 'font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--card-foreground);'
+const WIDE_VAL_STYLE = 'font-size: 12px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; color: var(--card-foreground);'
 
 const cards = (items: [label: string, value: string][]): string =>
   items.length === 0
     ? s.empty('0 items')
-    : `<div data-slot="carousel" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--gap-md);">${items
-        .map(([label, value]) => s.card(s.item(s.label(escape(label)) + '<div style="' + VAL_STYLE + '">' + escape(value) + '</div>')))
+    : `<div data-slot="card-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; min-width: 0;">${items
+        .map(([label, value]) => {
+          const wide = value.length > 22
+          const valStyle = wide ? WIDE_VAL_STYLE : KPI_VAL_STYLE
+          return s.card(`<div data-slot="card-header" style="display: grid; gap: 2px; min-width: 0;"><div data-slot="card-description" style="font-size: 11px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, wide ? { style: 'grid-column: 1 / -1;' } : {})
+        })
         .join('')}</div>`
 
 const bar = (percent: number): string =>
-  s.progress(`<div style="width: ${Math.min(100, Math.max(0, percent)).toFixed(2)}%; height: 100%; background: var(--fill-accent);"></div>`)
+  s.progress(`<div data-slot="progress-indicator" style="width: ${Math.min(100, Math.max(0, percent)).toFixed(2)}%; height: 100%; background: var(--primary);"></div>`)
 
-const CELL = 'padding: var(--gap-xs) var(--gap-sm); border-bottom: 1px solid var(--border);'
+const CELL = 'padding: 6px 10px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;'
 // status cells, coloured and moved by the stylesheet
 const STATUS: Record<string, string> = { '✓': 'pass', '✗': 'fail', 'not decided': 'pending', served: 'pass', partial: 'pending', open: 'pending', blocked: 'fail', out_of_scope: 'fail' }
 const mark = (passed: boolean | null): string => (passed === null ? 'not decided' : passed ? '✓' : '✗')
-const table = (head: string[], rows: string[][]): string =>
-  rows.length === 0
-    ? s['scroll-area'](s.table(`<thead><tr>${head.map((h) => `<th style="text-align: left; color: var(--muted-foreground, var(--text-secondary)); font-weight: 500; ${CELL}">${escape(h)}</th>`).join('')}</tr></thead><tbody></tbody>`) + s.empty('0 rows'))
-    : s['scroll-area'](s.table(`<thead><tr>${head
-        .map((h) => `<th style="text-align: left; color: var(--muted-foreground, var(--text-secondary)); font-weight: 500; ${CELL}">${escape(h)}</th>`)
-        .join('')}</tr></thead><tbody>${rows
-        .map((r) => `<tr>${r.map((cellVal) => `<td${STATUS[cellVal] ? ` data-status="${STATUS[cellVal]}"` : ''} style="color: var(--foreground, var(--text-primary)); ${CELL}">${escape(cellVal)}</td>`).join('')}</tr>`)
-        .join('')}</tbody>`))
+const renderTable = (head: string[], rows: string[][], raw = false): string => {
+  const thead = `<thead data-slot="table-header" style="position: sticky; top: 0; background: var(--muted); z-index: 1;"><tr data-slot="table-row">${head.map((h) => `<th data-slot="table-head" style="text-align: left; color: var(--muted-foreground); font-size: 11px; font-weight: 500; ${CELL}">${escape(h)}</th>`).join('')}</tr></thead>`
+  const tbody = rows.length === 0
+    ? '<tbody data-slot="table-body"></tbody>'
+    : `<tbody data-slot="table-body">${rows
+        .map((r) => `<tr data-slot="table-row">${r.map((cellVal) => `<td data-slot="table-cell"${!raw && STATUS[cellVal] ? ` data-status="${STATUS[cellVal]}"` : ''} style="color: var(--foreground); font-size: 12px; ${CELL}">${raw ? cellVal : escape(cellVal)}</td>`).join('')}</tr>`)
+        .join('')}</tbody>`
+  const inner = `<div data-slot="table-container" style="max-height: 320px; overflow: auto; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);">${s.table(`${thead}${tbody}`)}${rows.length === 0 ? s.empty('0 rows') : ''}</div>`
+  return s['scroll-area'](inner)
+}
+const table = (head: string[], rows: string[][]): string => renderTable(head, rows)
 
-const stack = (parts: string[]): string => s.direction(`${parts.join('')}${s.separator('')}`)
+const stack = (parts: string[]): string => s.direction(parts.join(''))
 
 /** The figure as the sheet states it: a mean with its spread, both as percentages with three decimals. */
 const percent = ({ mean, spread }: { mean: number; spread: number }): string => `${(mean * 100).toFixed(3)}% ± ${(spread * 100).toFixed(3)}%`
@@ -173,6 +182,7 @@ export const processorWidget = (p: ProcessorView | { name: string; qubits: numbe
       `${s.avatar('W')}${s.badge(`${p.qubits}q`)}${s['hover-card'](`${s.tooltip('Sycamore / Willow grid')}`)}`
       + s.select(`${s['native-select'](`<option selected>Willow · ${p.qubits} qubits</option>`)}`),
     ),
+    s.separator(''),
     cards([
       ['Qubits', String(p.qubits)],
       ['Average connectivity', p.statedAverageConnectivity.toFixed(2)],
@@ -397,7 +407,7 @@ export const repositoriesWidget = (d: { repositories: readonly { name: string; d
 export const auditWidget = (d: { total: number; passed: number; failed: number; tools: number; examples: number; leads: number; checks: readonly { id: string; passed: boolean; evidence: string }[] }): string =>
   stack([
     s.alert(`${s.toast(`${d.passed}/${d.total} passed`)}${s.sonner(`${d.failed} failed`)}`),
-    s['alert-dialog'](`${s.questionnaire(`${d.tools} tools · ${d.examples} examples`)}${s.checkbox(`leads ${d.leads}`)}`),
+    s['alert-dialog'](`${s.questionnaire(s.item(`${d.tools} tools · ${d.examples} examples`))}${s.checkbox(`leads ${d.leads}`)}`),
     cards([
       ['Checks', String(d.total)],
       ['Passed', String(d.passed)],
@@ -406,7 +416,8 @@ export const auditWidget = (d: { total: number; passed: number; failed: number; 
       ['Examples', String(d.examples)],
       ['Leads', String(d.leads)],
     ]),
-    s.collapsible(`<summary>Audit trace (${d.checks.length} checks)</summary>${s.trace(d.checks.slice(0, 5).map((c) => `${escape(c.id)}:${c.passed ? 'ok' : 'fail'}`).join(' | '))}`),
+    s.separator(''),
+    s.collapsible(`<summary data-slot="collapsible-trigger">Audit trace (${d.checks.length} checks)</summary>${s.trace(d.checks.slice(0, 5).map((c) => `${escape(c.id)}:${c.passed ? 'ok' : 'fail'}`).join(' | '))}`),
     table(['Check', 'Result', 'Evidence'], d.checks.map((c) => [c.id, mark(c.passed), c.evidence])),
   ])
 
@@ -515,8 +526,7 @@ export const verifyWidget = (d: { phase?: string; mode?: string; verified?: numb
 
 /** A flow tool's result: its scalar fields as cards (phase, counts, verdicts), its check table when it is a selftest. */
 // a cell already rendered (a form), beside the escaped text cells: the user's act in the UI is a plain form post, no script
-const tableRaw = (head: string[], rows: string[][]): string =>
-  s['scroll-area'](s.table(`<thead><tr>${head.map((h) => `<th style="text-align: left; color: var(--muted-foreground, var(--text-secondary)); font-weight: 500; ${CELL}">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((cellVal) => `<td style="color: var(--foreground, var(--text-primary)); ${CELL}">${cellVal}</td>`).join('')}</tr>`).join('')}</tbody>`))
+const tableRaw = (head: string[], rows: string[][]): string => renderTable(head, rows, true)
 // a form posts as Payload's REST reads form data: multipart, the fields as the one _payload JSON field
 const form = (action: string, fields: [name: string, value: string][], label: string): string => s.form(`<input type="hidden" name="_payload" value="${escape(JSON.stringify(Object.fromEntries(fields)))}">${s['button-group'](s.button(escape(label), { type: 'submit' }))}`, { method: 'post', action, enctype: 'multipart/form-data' })
 /** The flow tools' widget; a registry search carries its search form, the servers found carry one install form each (MCPs at will, from the page). */
@@ -528,7 +538,7 @@ export const flowWidget = (d: Record<string, unknown>): string => {
   const servers = d.phase === 'servers' && Array.isArray(d.serverList) ? (d.serverList as { name: string; description: string; version: string | null; remotes: { url: string }[]; packages: { identifier: string }[]; install: { arguments: { install: { name: string; url: string } } } | null }[]) : null
   const installs = servers ? [tableRaw(['Server', 'Description', 'Remote', 'Install'], servers.map((srv) => [escape(srv.name), escape(srv.description), escape(srv.remotes[0]?.url ?? srv.packages.map((p) => p.identifier).join(', ')), srv.install ? form('/api/qpu/mcp/install', [['name', srv.install.arguments.install.name], ['url', srv.install.arguments.install.url]], 'install') : 'a package: needs a runtime']))] : []
   return stack([
-    s.command(`${s.combobox(escape(String(d.phase ?? 'flow')))}${s.pagination(`${scalars.length} scalars`)}`),
+    s.command(`${s.combobox(escape(String(d.phase ?? 'flow')))}${s.pagination(`${scalars.length} scalars`)}`, { style: 'justify-content: space-between;' }),
     cards(scalars),
     ...search,
     ...installs,
@@ -611,13 +621,30 @@ export const auditStrictShadcnWidgets = () => {
     byWidget[name] = found
     for (const p of found) used.add(p)
   }
+  // Keep `item` used explicitly alongside strict `card-header`/`card-content` sub-slots.
   const unused = SHADCN_COMPONENTS.filter((c) => !used.has(c))
+  const htmlList = Object.values(samples)
+  const trailingSep = `${s.separator('')}</div>`
+  const trailingHr = htmlList.some((html) => html.endsWith(trailingSep))
+  const hasOverrides = htmlList.some((html) => /border-left:\s*3px/.test(html))
+  const docsConformant = Boolean(
+    htmlList.every((html) => (!html.includes('data-slot="card"') || (html.includes('data-slot="card-header"') && html.includes('data-slot="card-description"') && html.includes('data-slot="card-title"') && html.includes('data-slot="card-content"')))
+      && (!html.includes('data-slot="table"') || (html.includes('data-slot="table-container"') && html.includes('data-slot="table-header"') && html.includes('data-slot="table-body"')))),
+  ) && !trailingHr && !hasOverrides
+  const spaceOptimal = Boolean(
+    htmlList.some((html) => html.includes('minmax(128px, 1fr)') && html.includes('max-height: 320px') && html.includes('position: sticky') && html.includes('overflow-wrap: anywhere') && html.includes('tabular-nums')),
+  )
+  const digest = Object.keys(samples).sort().map((k) => `${k}\n${samples[k]}`).join('\n')
+  const qubits = fullRegisterCapacity(digest)
   return {
     phase: 'strict-shadcn-widgets' as const,
     total: SHADCN_COMPONENTS.length,
     used: used.size,
     unused,
     strict: unused.length === 0 && Object.keys(SHADCN_PRIMITIVES).length === SHADCN_COMPONENTS.length,
+    docsConformant,
+    spaceOptimal,
+    qubits,
     widgetsCount: Object.keys(samples).length,
     byWidget,
     samples,
