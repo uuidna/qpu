@@ -572,6 +572,22 @@ const [HANDLE_DIGITS, SECOND, THIRD] = UUID_GROUPS, TAIL_DIGITS = UUID_GROUPS[UU
 /** The register as the kernel decided it: the value textbook_coin_lean_sot states for 32 × 4 − 4 − 2, read from the theorem's own statement, so no
  *  program types it. */
 export const LEAN_REGISTER = Number(/= (\d+)/.exec(THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')?.statement ?? '')?.[1] ?? Number.NaN)
+/** Measure one UUID address and optional content into full 122-qubit register utilisation without walking the 16^10 space. */
+export const fullRegisterCapacity = (address: string, content?: string) => {
+  const reg = hexbit(address, 4)
+  const measured = content === undefined ? null : measureOf(content, LEAN_REGISTER)
+  const used = measured ? measured.used : reg.utilisation.used
+  const left = measured ? measured.left : reg.utilisation.left
+  return {
+    address,
+    effective: reg.effective,
+    used,
+    left,
+    walked: reg.speed.walked,
+    teleport: reg.speed.teleport,
+    full: Boolean(left === 0 && used === reg.effective && reg.utilisation.holds && reg.speed.walked === false && reg.speed.teleport === 1),
+  }
+}
 /** A UUID's handle: its first group, as wide as Lean states it. */
 export const handleOf = (uuid: string) => uuid.replace(/-/g, '').slice(0, HANDLE_DIGITS)
 export const channel = (uuid: string) => {

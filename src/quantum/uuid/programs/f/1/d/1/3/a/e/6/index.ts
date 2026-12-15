@@ -15,7 +15,7 @@ import { MACHINE_ACTIONS, MACHINE_RUNNER, LONG_ACTIONS, NEXT_STEPS, nextWaves, p
 import { billCloudflare, pricePenalty, countPenalties, getCapacity, plasma, type CapacityInput, type CloudflareUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { listLiterals, listManualDocs, ERROR_REMEDIES, FALLBACKS, ENTROPY_KINDS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { canonicalText, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, fullRegisterCapacity, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { GOOGLE_HOST, QPU_MCP } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { checkAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -506,6 +506,52 @@ export const gateTheGates = (): string[] => {
   const kernel = new Set(THEOREMS.map((t) => t.key)), register = new Set(ISO_STANDARDS.map((s) => s.reference))
   return WORKFLOW_RULES.flatMap((r) => [...(kernel.has(r.theorem) ? [] : [`${r.rule}: theorem ${r.theorem}`]), ...(register.has(r.standard) ? [] : [`${r.rule}: standard ${r.standard}`]), ...(r.says ? [] : [`${r.rule}: says`]), ...(r.repair || r.fix?.length || r.says ? [] : [`${r.rule}: remedy`])])
 }
+
+/** Collapse gates sharing theorem and standard against each other into one Merkle fold at full 122-qubit UUID capacity. */
+export const collapseGates = (workflow?: WorkflowName) => {
+  const rules = workflow ? WORKFLOW_RULES.filter((r) => r.appliesTo.includes(workflow)) : [...WORKFLOW_RULES]
+  const grouped = new Map<string, (typeof WORKFLOW_RULES)[number][]>()
+  for (const rule of rules) {
+    const key = `${rule.theorem}\n${rule.standard}`
+    const bucket = grouped.get(key)
+    if (bucket) bucket.push(rule)
+    else grouped.set(key, [rule])
+  }
+  const clusters = [...grouped.entries()].map(([, members]) => {
+    const names = members.map((m) => m.rule).sort()
+    const workflows = [...new Set(members.flatMap((m) => [...m.appliesTo]))].sort()
+    const first = members[0]!
+    const address = uuid(canonicalText({ theorem: first.theorem, standard: first.standard, rules: names }))
+    return {
+      theorem: first.theorem,
+      standard: first.standard,
+      rules: names,
+      recycled: members.length - 1,
+      workflows,
+      address,
+    }
+  })
+  const rootHex = hex(merkleRoot(clusters.map((c) => sha256(utf8(c.address)))))
+  const foldAddress = uuid(canonicalText({ workflow: workflow ?? 'all', rootHex, count: rules.length, clusters: clusters.length }))
+  const qubits = fullRegisterCapacity(foldAddress, canonicalText({ rootHex, clusters }))
+  const badGates = gateTheGates()
+  const recycledGates = rules.length - clusters.length
+  return {
+    phase: 'gate-fold' as const,
+    workflow: workflow ?? ('all' as const),
+    totalGates: rules.length,
+    collapsedClusters: clusters.length,
+    recycledGates,
+    entropyReductionPct: Number(((recycledGates / Math.max(1, rules.length)) * 100).toFixed(2)),
+    merkleRoot: rootHex,
+    foldAddress,
+    qubits,
+    clusters,
+    gateTheGates: badGates,
+    holds: Boolean(badGates.length === 0 && rules.length >= clusters.length && clusters.length > 0 && qubits.full),
+    theorem: 'textbook_code_folds' as const,
+  }
+}
 export const WORKFLOW_RULES: readonly { rule: string; theorem: string; standard: string; first?: true; repair?: 'next'; fix?: readonly { tool: string; arguments: Record<string, unknown> }[]; appliesTo: readonly WorkflowName[]; says: string; decide: (f: WorkflowFacts) => { holds: boolean | null; evidence: string } }[] = [
   // first, and decided before any step runs: the one text states only theorems Lean holds that both the NIST door and the CERN door name
   { rule: 'verified', theorem: 'textbook_physical_evidence', standard: ISO.iso17025, first: true, appliesTo: WORKFLOWS, says: PROSE.quantumProcessingToolboxesRepository_verified, decide: () => { const g = gateVerified(); return { holds: g.holds, evidence: g.evidence } } },
@@ -745,10 +791,14 @@ const judgeSmoke = (hosts: readonly string[], answers: readonly SmokeAnswer[]) =
 const repository = defineTool('repository', {
   name: 'repository',
   description: PROSE.quantumProcessingToolboxesRepository_description107,
-  inputSchema: { type: 'object', properties: { releasable: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_releasableArg }, release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, smoke: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_smoke },stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 } } },
+  inputSchema: { type: 'object', properties: { releasable: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_releasableArg }, release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, smoke: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_smoke },stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, collapse: { type: 'object' }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 } } },
   run: (args, ctx) => {
     if (emptyCall(args)) return unlimited() as never
     if (args.releasable === true) return releaseConditions(ctx) as never
+    if (args.collapse === true || isObj(args.collapse)) {
+      const wf = isObj(args.collapse) ? (args.collapse as { workflow?: WorkflowName }).workflow : undefined
+      return collapseGates(wf && WORKFLOWS.includes(wf) ? wf : undefined)
+    }
     if (isObj(args.machine)) {
       const m = args.machine as { actions?: boolean; next?: boolean; plan?: MachineRequest; record?: MachineRun }
       if (m.next === true) return nextWaves()

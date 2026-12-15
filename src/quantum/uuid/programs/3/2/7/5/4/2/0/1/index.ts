@@ -15,7 +15,10 @@ import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { LEAN_REGISTER, block, canonicalText, openGraphMediaUrl, posInt, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, block, canonicalText, fullRegisterCapacity, openGraphMediaUrl, posInt, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import { shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
+import { collapseGates } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { getBinding0 } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
@@ -7631,7 +7634,7 @@ export const catalogWorkersAiResearch = (opts: {
 
   return {
     phase: 'workers-ai-research' as const,
-    binding: { name: 'AI' as const, wranglerKey: 'ai' as const, remote: false as const, envProperty: 'env.AI' as const },
+    binding: { name: 'AI' as const, wranglerKey: 'ai' as const, remote: true as const, envProperty: 'env.AI' as const },
     truthBoundary: 'ai-proposal-requires-lean-kernel' as const,
     counts: {
       models: WORKERS_AI_MODELS.length,
@@ -7658,5 +7661,89 @@ export const catalogWorkersAiResearch = (opts: {
     receipt,
     holds: Boolean(WORKERS_AI_MODELS.length === 6 && variantErrors.length === 0 && pipelines.length > 0),
     theorems: ['textbook_court_audits_repo', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
+  }
+}
+
+/** Optimize and measure full 122-qubit UUID register utilisation across widgets, surfaces, gates, Workers AI, and Cloudflare. */
+export const optimizeUuidQubitSpace = (opts: { origin?: string } = {}) => {
+  const capacity = quantumCapacity()
+  const widgets = auditStrictShadcnWidgets()
+  const surfaces = shadcnSurfaces()
+  const gates = collapseGates()
+  const ai = catalogWorkersAiResearch(opts)
+  const cloudflare = auditCloudflareTelemetry(opts)
+  const leaves = [
+    capacity.receipt.coin,
+    widgets.qubits.address,
+    surfaces.focus,
+    gates.foldAddress,
+    ai.merkleRoot,
+    cloudflare.merkleRoot,
+  ]
+  const merkleRoot = merkleTree({ leaves }).root
+  const address = uuid(canonicalText({ phase: 'qubit-space', merkleRoot }))
+  const qubits = fullRegisterCapacity(
+    address,
+    canonicalText({
+      merkleRoot,
+      widgets: widgets.qubits.address,
+      surfaces: surfaces.focus,
+      gates: gates.foldAddress,
+      ai: ai.receipt,
+      cloudflare: cloudflare.receipt,
+    }),
+  )
+  return {
+    phase: 'qubit-space' as const,
+    address,
+    merkleRoot,
+    qubits,
+    widgets: {
+      total: widgets.total,
+      used: widgets.used,
+      strict: widgets.strict,
+      docsConformant: widgets.docsConformant,
+      spaceOptimal: widgets.spaceOptimal,
+      qubits: widgets.qubits,
+    },
+    surfaces: {
+      count: surfaces.count,
+      holds: surfaces.holds,
+      focus: surfaces.focus,
+      capacity: surfaces.capacity,
+    },
+    gates: {
+      totalGates: gates.totalGates,
+      collapsedClusters: gates.collapsedClusters,
+      recycledGates: gates.recycledGates,
+      entropyReductionPct: gates.entropyReductionPct,
+      foldAddress: gates.foldAddress,
+      qubits: gates.qubits,
+      holds: gates.holds,
+    },
+    workersAi: {
+      models: ai.counts.models,
+      pipelines: ai.counts.pipelines,
+      bindingRemote: ai.binding.remote,
+      holds: ai.holds,
+    },
+    cloudflare: {
+      holds: cloudflare.holds,
+      receipt: cloudflare.receipt,
+    },
+    capacity: capacity.gate,
+    holds: Boolean(
+      capacity.gate.holds
+      && widgets.strict
+      && widgets.docsConformant
+      && widgets.spaceOptimal
+      && widgets.qubits.full
+      && surfaces.holds
+      && gates.holds
+      && ai.holds
+      && cloudflare.holds
+      && qubits.full,
+    ),
+    theorems: ['textbook_capacity_conserved', 'textbook_code_folds', 'Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed'] as const,
   }
 }

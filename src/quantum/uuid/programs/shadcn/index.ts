@@ -2,7 +2,7 @@
 // The handle is the hex colour. The program and the three params build the UI. The tail verifies it.
 // An I Ching rosetta (eight trigrams by eight) opens a component. Nothing is fetched and nothing is written.
 import { PROSE, proseFill } from '../5/9/e/4/9/1/a/4/index.ts'
-import { channel, composition, compositionIndex, hexbit, rosetta, seal, style, uuid, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { channel, composition, compositionIndex, fullRegisterCapacity, hexbit, rosetta, seal, style, uuid, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { program } from '../index.ts'
 import { hyphenated } from '../b/6/4/6/e/a/0/1/index.ts'
 
@@ -40,20 +40,27 @@ export const shadcnSurfaces = (address?: string) => {
   const rows = SHADCN_SURFACES.map((surface) => {
     const rowAddress = uuid(`shadcn-surface\n${surface.id}\n${surface.url}`)
     const check = seal(rowAddress)
-    return { ...surface, address: rowAddress, sealed: check.valid }
+    return {
+      ...surface,
+      address: rowAddress,
+      sealed: check.valid,
+      qubits: fullRegisterCapacity(rowAddress),
+    }
   })
   const focus = address && seal(address).valid ? address : rows[0]!.address
+  const capacity = capacityOf(focus)
   return {
     phase: 'shadcn-surfaces' as const,
     origin: 'https://ui.shadcn.com' as const,
     count: rows.length,
     focus,
+    capacity,
     surfaces: rows,
     blockFamilies: SHADCN_BLOCK_FAMILIES,
     chartFamilies: SHADCN_CHART_FAMILIES,
     typeset: SHADCN_TYPESET_TOKENS,
     mcp: SHADCN_MCP,
-    holds: rows.length === 5 && rows.every((r) => r.sealed),
+    holds: Boolean(rows.length === 5 && rows.every((r) => r.sealed && r.qubits.full) && capacity.holds),
     theorem: 'textbook_uuid_is_36' as const,
   }
 }

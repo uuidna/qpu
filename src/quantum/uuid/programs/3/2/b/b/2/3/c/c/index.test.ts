@@ -48,6 +48,13 @@ test('Strict shadcn primitives cover all 65 registry components across all widge
   assert.equal(audit.used, 65)
   assert.deepEqual(audit.unused, [])
   assert.equal(audit.strict, true)
+  assert.equal(audit.docsConformant, true)
+  assert.equal(audit.spaceOptimal, true)
+  assert.equal(audit.qubits.used, 122)
+  assert.equal(audit.qubits.left, 0)
+  assert.equal(audit.qubits.full, true)
+  assert.equal(audit.qubits.walked, false)
+  assert.equal(audit.qubits.teleport, 1)
   for (const [name, html] of Object.entries(audit.samples)) {
     assert.equal(/style="[^"]*#[0-9a-f]{3,6}\b/i.test(html), false, `${name} raw hex in style`)
     const misses = checkAccessibility(`<div role="heading" aria-level="2">${name}</div>${html}`)
