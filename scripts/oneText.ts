@@ -15,7 +15,8 @@ const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
-import { antigravityActions, catalogNist, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, catalogCloudflareDoubleTorus, catalogCryptoMarketCnsa2, catalogNist, catalogReadmeTodo, catalogSummary, catalogTheoremSecurityScan, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { BINDINGS } from '../src/quantum/uuid/programs/1/f/e/f/1/5/d/d/index.ts'
@@ -25,7 +26,7 @@ import { uuid, uuidQubits, handleOf, LEAN_REGISTER, canonicalText } from '../src
 import { teleportProof } from '../src/quantum/uuid/programs/b/1/c/2/3/6/2/1/index.ts'
 import { TEXTBOOK_THEOREMS } from '../src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
 import { LICENSE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
-import { RELEASE_REPOSITORY } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
+import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { callEnvelope } from '../src/quantum/uuid/programs/d/e/7/d/b/7/1/6/index.ts'
 import { HARDWARE_MARK, readJson } from '../src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts'
 import { ISO } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
@@ -309,17 +310,49 @@ const globalSnap = catalogNist({ global: true }) as Extract<ReturnType<typeof ca
 const goalsSnap = combineGoals({ origin: SITE })
 const actionsSnap = antigravityActions({ origin: SITE })
 const payloadDocsSnap = payloadDocsCatalog({ origin: SITE })
+const doubleTorusSnap = catalogCloudflareDoubleTorus({ origin: SITE })
+const earthAstroSnap = auditEarthAstronomyDoubleTorus({ origin: SITE })
+const agyGapSnap = auditAntigravityQpuBridge({ origin: SITE })
+const loopSnap = followLeadsToConvergence({ origin: SITE })
+const secScanSnap = catalogTheoremSecurityScan({ origin: SITE })
+const readmeTodoSnap = catalogReadmeTodo({ origin: SITE })
+const cryptoCnsa2Snap = catalogCryptoMarketCnsa2({ origin: SITE })
 const streamByInst = new Map(streamsSnap.channels.map((c) => [c.id, c.recipient]))
 const agencyRows: string[][] = [
   ['backend-qfs', ISO.iso9834_8, `${qfsSnap.layer} · ${qfsSnap.storage} · sharedSecrets ${qfsSnap.separation.sharedSecrets} · dbAtBuild ${qfsSnap.buildWithoutDb.dbConnectionRequiredAtBuild}`, `${SITE}/api/globals/catalog?view=qfs`],
   ['cnsa-2.0', 'FIPS 203/204/205', `${cnsaSnap.passedProbes}/${cnsaSnap.totalProbes} · ${cnsaSnap.vulnerabilitiesFound} vuln · ${cnsaSnap.suite.join(', ')}`, `${SITE}/api/globals/catalog?view=cnsa-audit`],
+  ['theorem-security-scan', 'textbook_pqc_standards_three', `${secScanSnap.counts.utilizedTheorems}/${secScanSnap.counts.totalTheorems} theorems (${secScanSnap.counts.coveragePercent}%) · ${secScanSnap.counts.domainsCovered} domains · ${secScanSnap.counts.modulesCovered} modules · sorry ${secScanSnap.counts.sorryTheorems}`, `${SITE}/api/globals/catalog?view=security-scan`],
+  ['readme-todo', 'textbook_court_audits_repo', `${readmeTodoSnap.totals.withExamples}/${readmeTodoSnap.totals.theorems} examples · ${readmeTodoSnap.totals.unsearched} unsearched · ${readmeTodoSnap.remainingGaps.algebraicWithoutExamples} algebraic · ${readmeTodoSnap.counts.completeModules}/${readmeTodoSnap.counts.modules} modules`, `${SITE}/api/globals/catalog?view=readme-todo`],
+  ['crypto-market-cnsa2', 'FIPS 203/204/205', `${cryptoCnsa2Snap.counts.networks} nets · ${cryptoCnsa2Snap.counts.tier6Repos} repos · ${cryptoCnsa2Snap.counts.rewardTracks} rewards · $${cryptoCnsa2Snap.counts.totalRewardPoolUsd}`, `${SITE}/api/globals/catalog?view=crypto-cnsa2`],
   ['global-crosswalk', 'NIST/NIS2/CIPM', `${globalSnap.frameworks.length} fw · ${globalSnap.rmos.length} RMO · ${globalSnap.nmis.length} NMI · ${globalSnap.registries.length} NIST`, `${SITE}/api/globals/catalog?view=global`],
   ['disclosure-cvd', 'NIST SP 800-61r3', `${cnsaSnap.disclosure.institutionsCount} agencies · ${cnsaSnap.disclosure.status}`, `${SITE}/api/globals/catalog?view=disclosure`],
   ['stream-channels', 'RFC 5233', `${streamsSnap.totalChannels} streams · ${streamsSnap.mailbox}`, `${SITE}/api/globals/catalog?view=streams`],
   ['combined-goal', ISO.iso4879, `${goalsSnap.totalFamilies} families · ${goalsSnap.totalCases} cases`, `${SITE}/api/globals/catalog?view=goals`],
   ['qubit-billing', ISO.iso4217, `${goalsSnap.billing.registerQubits} qubits/reg · ${goalsSnap.billing.currency}`, `${SITE}/api/globals/catalog?view=billing`],
-  ['antigravity-actions', 'Agent Plugins 1.0', `${actionsSnap.total} actions · ${actionsSnap.suitesCount}/${actionsSnap.totalSkillsCovered} · ${actionsSnap.cadSuitesCount} CAD/${actionsSnap.totalCadTools}`, `${SITE}/api/globals/catalog?view=actions`],
+  ['antigravity-actions', 'Agent Plugins 1.0', `${actionsSnap.total} actions · ${actionsSnap.suitesCount}/${actionsSnap.totalSkillsCovered} · ${actionsSnap.cadSuitesCount} CAD/${actionsSnap.totalCadTools} · ${agyGapSnap.totalGaps} gaps`, `${SITE}/api/globals/catalog?view=antigravity-audit`],
   ['payload-docs', ISO.iso12207, `${payloadDocsSnap.partsCount} · ${payloadDocsSnap.topicsCount} · ${payloadDocsSnap.pagesCount}`, `${SITE}/api/globals/catalog?view=payload-docs`],
+  ['double-torus-64bit', 'textbook_double_torus', `${doubleTorusSnap.geometry.pyramids}×${doubleTorusSnap.geometry.facesPerPyramid} shards · ${doubleTorusSnap.geometry.totalBits} bits · 10 cf-ops`, `${SITE}/api/globals/catalog?view=double-torus`],
+  ['earth-astronomy', 'IERS/Gaia/GWOSC/BIPM', `${earthAstroSnap.counts.earth} earth · ${earthAstroSnap.counts.astronomy} astro · ${earthAstroSnap.counts.metrology} metrology · ${earthAstroSnap.leads.length} leads`, `${SITE}/api/globals/catalog?view=earth-astronomy`],
+  ['discovery-loop', 'textbook_capacity_conserved', [
+    `${loopSnap.domainsDiscovered.length} domains`,
+    `${loopSnap.discoveries.length} discoveries`,
+    `${loopSnap.entropyRecycling.recycledCount} recycled`,
+    `${loopSnap.qpuImprovements.length} improvements`,
+    `${loopSnap.hiddenPerspectives.unlocked.length} perspectives`,
+  ].join(' · '), `${SITE}/api/globals/catalog?view=discovery-loop`],
+]
+const externalEvidenceRows: string[][] = [
+  ['github-repo', 'source', `${REPO}/tree/${TAG}/lean`],
+  ['github-release', 'release', `${REPO}/releases/tag/${TAG}`],
+  ['zenodo-concept', 'doi', `https://doi.org/${UNIT_CONCEPT_DOI}`],
+  ['npm-package', 'registry', `https://www.npmjs.com/package/${pkg.name}`],
+  ['site-releases', 'web', `${SITE}/releases`],
+  ['site-sitemap', 'seo', `${SITE}/sitemap.xml`],
+  ['site-llms', 'ai-index', `${SITE}/llms.txt`],
+  ['mcp-server-card', 'mcp', `${MCP}/server-card`],
+  ['psg-tenant', 'commerce', 'https://qpu.psg.bg'],
+  ...NIST_UUIDNA_MIRRORS.map((m) => [m.repo, m.role, m.url]),
+  ...EARTH_ASTRONOMY_REGISTRIES.map((r) => [r.id, r.authority, r.url]),
 ]
 const agencyChannelRows: string[][] = cnsaSnap.disclosure.institutions.map((i) => [
   i.name, i.region, i.law, `${i.slaHours}h`, i.endpoint, code(streamByInst.get(i.id) ?? streamsSnap.mailbox),
@@ -371,20 +404,32 @@ const lead: IsoBlock[] = [
     ['mcp', MCP],
     ['studio', `${SITE}/studio`],
     ['agencies', `${SITE}/agencies`],
+    ['releases', `${SITE}/releases`],
     ['catalog-nist', `${SITE}/api/globals/catalog?view=nist`],
     ['catalog-global', `${SITE}/api/globals/catalog?view=global`],
     ['catalog-qfs', `${SITE}/api/globals/catalog?view=qfs`],
     ['catalog-cnsa-audit', `${SITE}/api/globals/catalog?view=cnsa-audit`],
+    ['catalog-security-scan', `${SITE}/api/globals/catalog?view=security-scan`],
+    ['catalog-readme-todo', `${SITE}/api/globals/catalog?view=readme-todo`],
+    ['catalog-crypto-cnsa2', `${SITE}/api/globals/catalog?view=crypto-cnsa2`],
     ['catalog-disclosure', `${SITE}/api/globals/catalog?view=disclosure`],
     ['catalog-streams', `${SITE}/api/globals/catalog?view=streams`],
     ['catalog-goals', `${SITE}/api/globals/catalog?view=goals`],
     ['catalog-billing', `${SITE}/api/globals/catalog?view=billing`],
     ['catalog-og-svg', `${SITE}/api/globals/catalog?view=og&format=svg`],
     ['catalog-actions', `${SITE}/api/globals/catalog?view=actions`],
+    ['catalog-antigravity-audit', `${SITE}/api/globals/catalog?view=antigravity-audit`],
+    ['catalog-cloudflare-ops', `${SITE}/api/globals/catalog?view=cloudflare-ops`],
+    ['catalog-double-torus', `${SITE}/api/globals/catalog?view=double-torus`],
+    ['catalog-earth-astronomy', `${SITE}/api/globals/catalog?view=earth-astronomy`],
+    ['catalog-discovery-loop', `${SITE}/api/globals/catalog?view=discovery-loop`],
     ['free-ai-offload', `${SITE}/api/globals/mcp-tools?view=free-ai`],
     ['payload-ui', `${SITE}/api/globals/payload-ui`],
     ['pipeline', `${SITE}/api/globals/pipeline`],
     ['google', `${SITE}/api/globals/google`],
+    ['github-release', `${REPO}/releases/tag/${TAG}`],
+    ['zenodo-doi', `https://doi.org/${UNIT_CONCEPT_DOI}`],
+    ['npm-package', `https://www.npmjs.com/package/${pkg.name}`],
   ] },
   { kind: 'p', text: proseFill(PROSE.quantumProcessingMcp_improve, SITE, LICENSE.spdx) },
   { kind: 'h3', text: '6.5 Toolboxes' },
@@ -395,6 +440,8 @@ const lead: IsoBlock[] = [
   { kind: 'table', head: ['agency', 'region', 'law', 'sla', 'channel', 'stream'], rows: agencyChannelRows },
   { kind: 'table', head: ['suite', 'domain', 'standard', 'skills', 'count'], rows: pluginSuitesRows },
   { kind: 'table', head: ['suite', 'discipline', 'handoff', 'tools', 'count'], rows: cadSuitesRows },
+  { kind: 'h3', text: '6.7 External evidence links' },
+  { kind: 'table', head: ['entity', 'role', 'url'], rows: externalEvidenceRows },
   { kind: 'h2', text: '7. Cryptographic and quantum receipts' },
 ]
 // the author's claims, below the mark beside the challenges: they name theorems the NIST and CERN doors do not both verify, so they stand

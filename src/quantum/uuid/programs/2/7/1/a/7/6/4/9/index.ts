@@ -733,7 +733,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
       type: 'registry:block',
       title: `${tool} · @uuidna/qpu`,
       description,
-      registryDependencies: [...new Set(laid.parts.map((part) => part.item))],
+      registryDependencies: [...new Set([...laid.parts.map((part) => part.item), ...[...html.matchAll(/\bdata-shadcn="([^"]+)"/g)].map((m) => m[1]!)])],
       author: `${LICENSE.author} <${LICENSE.contact}> (${LICENSE.orcid})`,
       license: LICENSE.spdx,
       files: [{ path: `blocks/qpu-${tool}-${id.slice(0, 8)}.html`, type: 'registry:block', content: wrapped }],
