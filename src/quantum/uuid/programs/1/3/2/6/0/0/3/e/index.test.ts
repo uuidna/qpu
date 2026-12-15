@@ -18,6 +18,9 @@ test('the contexts of a commit are a chain of sealed UUIDs, each holding the add
   assert.deepEqual(stageContext('commit', HEAD, BRANCH), c.commit)
   assert.notEqual(pipelineContexts(HEAD, 'main').commit.address, c.commit.address)
   assert.notEqual(pipelineContexts(HEAD.replace('d2', 'e3'), BRANCH).commit.address, c.commit.address)
+  // every exit of the runner is a stage of the same chain: its context holds the one before it, and the next command's holds its
+  const exit = stageContext('typecheck', HEAD, BRANCH, c.ship.address), after = stageContext('tests', HEAD, BRANCH, exit.address)
+  assert.deepEqual([exit.stage, exit.prev, after.prev, after.address === exit.address], ['typecheck', c.ship.address, exit.address, false])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the hook before a push passes a push started by hand, passes the commit's own context and refuses any other. */
@@ -38,6 +41,7 @@ test('the workflows name the step each hook after an act starts: the commit its 
   const steps = (workflow: string) => (call('repository', { workflow }).result!.structuredContent.workflow.steps as { id: string; cmd?: string; args?: string[]; detach?: boolean; says: string }[])
   const push = steps('post-commit').find((s) => s.id === 'push')!, ship = steps('post-push').find((s) => s.id === 'ship')!
   assert.deepEqual([push.cmd, push.args, push.detach, ship.cmd, ship.args, ship.detach], ['git', ['push', '-u', 'origin', 'HEAD'], true, 'gh', ['pr', 'create', '--base', 'main'], true])
-  for (const s of [push, ship]) assert.match(s.says, /QPU_HOLD/)
+  // no switch outside the context holds the chain: the remote's own rules decide where the commit goes
+  for (const s of [push, ship]) assert.match(s.says, /^(?![\s\S]*QPU_HOLD)[\s\S]*pull request/)
   assert.ok((call('repository', { workflow: 'pre-push' }).result!.structuredContent.workflow.rules as { rule: string }[]).some((r) => r.rule === 'chained'))
 })

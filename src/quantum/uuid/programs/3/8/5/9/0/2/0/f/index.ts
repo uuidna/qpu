@@ -16,7 +16,7 @@ import { GOOGLE_DOOR, bindGoogleCall } from '../../../../../../../../b/f/8/0/7/c
 import * as cirq from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { listDeclarations, removeDead, auditPrograms, scanLexical, runAudit, getEntropy, uncap, diffMembers, auditSecurity, listRemedies, repair, getAdvantage, getAddressedByTheorem, getBill, FALLBACKS, FALLBACK_ADAPTERS, handleOrCorrect, linkAxioms, listLeaks, sealJson, sealTokenLeaks } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { listDeclarations, removeDead, auditPrograms, scanLexical, runAudit, getEntropy, uncap, diffMembers, auditSecurity, listRemedies, repair, getAdvantage, getAddressedByTheorem, getBill, FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, handleOrCorrect, qecFallbackReceipt, linkAxioms, listLeaks, sealJson, sealTokenLeaks } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { TEXTBOOK_THEOREMS, getReflections, searchTextbookPrograms } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { NESTED as NESTED_CATALOGUE, NESTED_COUNTS } from '../../../../../../../../1/8/a/3/8/3/8/c/index.ts'
 import { THOUSAND, THOUSAND_SHARED, THOUSAND_WALK } from '../../../../../../../../6/6/3/7/3/f/6/6/index.ts'
@@ -56,7 +56,7 @@ import { apisDoors, apisCost, apisIndex, apisCoverage, payloadOperations, cloudf
 import { createdThousandExit, decodeIso, DECODE_THEOREMS, entriesCover, ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { SOURCES, planSources, next, listSources, type SourceContext, type SourceRequest, type SourceAnswer } from '../../../../../../../../9/f/2/a/6/2/5/d/index.ts'
 import { scientificDomains } from '../../../../../../../../a/7/5/6/2/a/7/7/index.ts'
-import { getScan } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { getScan, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { matchStatement, matchNews, editorial, translateVerdict, listForeignVerdicts, evaluateRouted } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { LOCALES, listNumerals } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { CNOT, CZ, type Channel, Circuit, DensityMatrixSimulator, GridQubit, H, type InsertStrategy, LineQubit, NamedQubit, S, Simulator, seededRandom, SWAP, T, TOFFOLI, X, Y, Z, applied, getExpectation, phasedXZGate, qubitKey, measure, raiseGate, type Gate, type Operation, type Qubit } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
@@ -246,6 +246,82 @@ const fromQasm = (text: string): { operations: OperationJson[]; measure?: Measur
     }
   }
   return { operations, phase, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
+}
+// Kickmix circuit text (.kmx) as kickmix's own documents state it (quantumlib/Qualtran, docs/kickmix/kickmix_format.md and kickmix_instructions.md,
+// read on 2026-12-08): a line is blank or one instruction, a comment runs from # to the line's end, and an instruction is an upper-case name, its
+// targets, an optional condition `if b<n>` and, for REGISTER and INFO_TAG, quoted text. Each name takes the targets its heading states: its
+// qubits, then a bit, then an exponent in decimal, checked as text and never read as a float. Two refusals are the ones kickmix's own reader
+// adds (kickmix/src/kickmix/circuit, read the same day): an instruction naming one qubit twice and a register name given twice; a refusal says
+// why in that reader's word where it has one. The counts by name add up to the instructions read (KickmixBridge.counts_sum). No state is
+// built and no cost is stated: the format document says no instruction creates a superposition, and its circuits name thousands of qubits.
+const KICKMIX: Readonly<Record<string, { qubits?: number; bit?: true; exponent?: true; condition?: 'must' | 'never' }>> = {
+  X: { qubits: 1 }, CX: { qubits: 2 }, CCX: { qubits: 3 }, Z: { qubits: 1 }, CZ: { qubits: 2 }, CCZ: { qubits: 3 }, Z_POW: { qubits: 1, exponent: true }, NEG: {},
+  SWAP: { qubits: 2 }, CSWAP: { qubits: 3 }, R: { qubits: 1 }, HMR: { qubits: 1, bit: true }, BIT_INVERT: { bit: true }, BIT_STORE0: { bit: true }, BIT_STORE1: { bit: true },
+  PUSH_CONDITION: { condition: 'must' }, POP_CONDITION: { condition: 'never' }, REGISTER: { condition: 'never' }, APPEND_TO_REGISTER: { condition: 'never' }, DEBUG_PRINT: {}, INFO_TAG: { condition: 'never' },
+}
+const KICKMIX_ESCAPES: Readonly<Record<string, string>> = { B: '\\', Q: '"', P: '#', n: '\n', r: '\r' }
+const fromKickmix = (text: string) => {
+  const counts = new Map<string, number>(), qubits = new Set<number>(), bits = new Set<number>(), registers = new Map<number, { name: string | null; qubits: number; bits: number }>()
+  const lines = text === '' ? [] : text.replace(/(\r\n|\r|\n)$/, '').split(/\r\n|\r|\n/)
+  let conditioned = 0
+  lines.forEach((raw, at) => {
+    const refuse = (why: string): never => { throw new ParamError(`kickmix line ${at + 1} is refused (${why}): ${raw}`) }
+    const hash = raw.indexOf('#'), body = hash < 0 ? raw : raw.slice(0, hash)
+    if (/[^\x00-\x7f]/.test(body)) refuse('not_ascii')
+    const quote = body.indexOf('"'), close = quote < 0 ? -1 : body.indexOf('"', quote + 1)
+    if (quote >= 0 && close < 0) refuse('expected_quoted_string')
+    const quoted = quote < 0 ? undefined : body.slice(quote + 1, close)
+    if (quoted !== undefined && /\\(?![BQPnr])/.test(quoted)) refuse('unknown_escape')
+    // the words are read with the quoted text taken out, so a condition written after it is still seen as one
+    const [name, ...words] = (quote < 0 ? body : `${body.slice(0, quote)} ${body.slice(close + 1)}`).split(/[ \t]+/).filter(Boolean)
+    if (name === undefined) return quoted === undefined ? undefined : refuse('unknown_operation')
+    const spec = Object.hasOwn(KICKMIX, name) ? KICKMIX[name]! : refuse('unknown_operation')
+    const id = (word: string | undefined, kinds: string, why: string): number => {
+      const digits = word !== undefined && kinds.includes(word[0] ?? ' ') && /^\d+$/.test(word.slice(1)) ? Number(word.slice(1)) : refuse(why)
+      return Number.isSafeInteger(digits) ? digits : refuse('number_too_large')
+    }
+    const named = (word: string | undefined, kinds: string, why: string) => { const n = id(word, kinds, why); (word![0] === 'q' ? qubits : bits).add(n); return n }
+    const register = (word: string | undefined) => { const n = id(word, 'r', 'expected_a_register_id'); if (!registers.has(n)) registers.set(n, { name: null, qubits: 0, bits: 0 }); return registers.get(n)! }
+    const conditional = words.at(-2) === 'if'
+    if (conditional) named(words.at(-1), 'b', 'expected_a_bit_id')
+    const targets = conditional ? words.slice(0, -2) : words
+    if (!conditional && spec.condition === 'must') refuse('missing_condition')
+    if (conditional && spec.condition === 'never') refuse('unexpected_condition')
+    if (quoted !== undefined && name !== 'REGISTER' && name !== 'INFO_TAG') refuse('unexpected_term')
+    let taken = 0
+    if (name === 'REGISTER') {
+      const declared = register(targets[taken++])
+      if (quoted) {
+        const given = quoted.replace(/\\([BQPnr])/g, (_, c: string) => KICKMIX_ESCAPES[c]!)
+        if ([...registers.values()].some((other) => other !== declared && other.name === given)) refuse('duplicate_register_name')
+        declared.name = given
+      }
+    } else if (name === 'APPEND_TO_REGISTER') {
+      const member = targets[taken++]
+      named(member, 'qb', 'expected_a_bit_or_qubit_id')
+      const to = register(targets[taken++])
+      if (member![0] === 'q') to.qubits++; else to.bits++
+    } else if (name === 'DEBUG_PRINT') {
+      for (; taken < targets.length; taken++) if (targets[taken]![0] === 'r') id(targets[taken], 'r', 'expected_a_bit_or_qubit_or_reg_id'); else named(targets[taken], 'qb', 'expected_a_bit_or_qubit_or_reg_id')
+    } else if (name === 'INFO_TAG') {
+      if (quoted === undefined) refuse('expected_quoted_string')
+    } else {
+      const acted = Array.from({ length: spec.qubits ?? 0 }, () => named(targets[taken++], 'q', 'expected_a_qubit_id'))
+      if (new Set(acted).size < acted.length) refuse('qubit_collision')
+      if (spec.bit) named(targets[taken++], 'b', 'expected_a_bit_id')
+      if (spec.exponent && !/^[-+]?\d+\.\d+$/.test(targets[taken++] ?? '')) refuse('expected_an_exponent')
+    }
+    if (taken < targets.length) refuse('unexpected_term')
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+    if (conditional) conditioned++
+  })
+  const largest = (ids: Iterable<number>) => { let most: number | null = null; for (const n of ids) if (most === null || n > most) most = n; return most }
+  return {
+    format: 'kickmix' as const, lines: lines.length, instructions: [...counts.values()].reduce((a, b) => a + b, 0),
+    counts: Object.fromEntries(Object.keys(KICKMIX).filter((name) => counts.has(name)).map((name) => [name, counts.get(name)!])), conditioned,
+    qubits: qubits.size, bits: bits.size, largestQubit: largest(qubits), largestBit: largest(bits), largestRegister: largest(registers.keys()),
+    registers: [...registers].sort(([a], [b]) => a - b).map(([n, r]) => ({ id: n, ...r })),
+  }
 }
 const fromCirq = (given: unknown): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
   const c = (typeof given === 'string' ? JSON.parse(given) : given) as CirqJson
@@ -1498,6 +1574,7 @@ const OWN: Tool[] = [
         stim: { type: 'string', description: PROSE.quantumProcessingMcp_stimText },
         qsim: { type: 'string', description: PROSE.quantumProcessingMcp_qsimText },
         qasm: { type: 'string', description: PROSE.quantumProcessingMcp_qasmText },
+        kickmix: { type: 'string', description: PROSE.quantumProcessingMcp_kickmixText },
         insert: INSERT_SCHEMA,
         device: { enum: Object.keys(DEVICES), description: PROSE.quantumProcessingMcp_description100 },
         measure: MEASURE_SCHEMA,
@@ -1511,6 +1588,7 @@ const OWN: Tool[] = [
     },
     run: (args) => {
       if (isObj(args.engine)) return engineCall(args.engine as Record<string, unknown>)
+      if (typeof args.kickmix === 'string') return fromKickmix(args.kickmix)
       const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
       if (!cirq && !stim && !Array.isArray(args.operations)) return unlimited() as never
       const operations = cirq?.operations ?? stim?.operations ?? (args.operations as OperationJson[])
@@ -2350,7 +2428,7 @@ const OWN: Tool[] = [
     name: 'audit',
     description: PROSE.quantumProcessingMcp_description253,
     inputSchema: { type: 'object', properties: { dead: { type: 'object', description: '{ output }: the tsc --noUnusedLocals report' }, programs: { description: PROSE.quantumProcessingMcp_description254 }, files: { type: 'object', description: PROSE.quantumProcessingMcp_description255 }, shard: { type: 'object', description: PROSE.quantumProcessingMcp_description256 }, lexical: { type: 'object', description: PROSE.quantumProcessingMcp_description257 }, leaks: { type: 'object', description: '{ texts: { name: text }, served?: [names] }: leaks found before they are published — e-mail addresses, keys and tokens, private keys, local paths, private addresses — the tree\'s notations set aside; values redacted, each finding a lead with its remedy' }, uncap: { type: 'object', description: PROSE.quantumProcessingMcp_description258 }, entropy: { type: 'object', description: PROSE.quantumProcessingMcp_description259 }, difference: { type: 'object', description: PROSE.quantumProcessingMcp_description260 }, security: { type: 'object', description: PROSE.quantumProcessingMcp_description261 }, errors: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description262 }, repair: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description263 }, fallbacks: { type: 'boolean', description: PROSE.quantumProcessingMcp_description264 }, installed: { type: 'object', description: PROSE.quantumProcessingMcp_repairInstalled }, after: { type: 'object', description: PROSE.quantumProcessingMcp_repairAfter }, downtime: { type: 'number', description: PROSE.quantumProcessingMcp_repairDowntime } } },
-    run: (args) => { if (args.programs !== undefined) return auditPrograms(args.programs, isObj(args.files) ? args.files as Record<string, string> : undefined) as never; if (isObj(args.dead)) { const d = args.dead as { output?: unknown }; if (typeof d.output !== 'string') throw new Error('dead takes { output }'); return removeDead(d.output, isObj(args.files) ? args.files as Record<string, string> : undefined) as never } if (isObj(args.declarations)) { const d = args.declarations as { files?: Record<string, string> }; if (!isObj(d.files)) throw new Error(PROSE.quantumProcessingMcp_s266); return { phase: 'declarations' as const, ...listDeclarations(d.files) } as never } if (isObj(args.lexical)) { const l = args.lexical as { doc?: unknown }; if (!(l.doc as { root?: unknown } | undefined)?.root) throw new Error(PROSE.quantumProcessingMcp_s267); return { phase: 'lexical-scan' as const, ...scanLexical(l.doc, TOOLS.map((x) => x.name)), ran: 0 } as never } if (isObj(args.leaks)) { const l = args.leaks as { texts?: Record<string, string>; served?: string[] }; return listLeaks(l.texts ?? {}, l.served ?? []) } if (isObj(args.uncap)) return uncap(args.uncap as Record<string, string>); if (isObj(args.entropy)) return getEntropy(args.entropy as Record<string, string>); if (isObj(args.security)) { const s = args.security as { client?: Parameters<typeof auditSecurity>[0]; developer?: Parameters<typeof auditSecurity>[1] }; return s.client?.hosts && s.developer ? auditSecurity(s.client, s.developer) : { phase: 'plan', needs: [PROSE.quantumProcessingMcp_s268, PROSE.quantumProcessingMcp_s269], says: PROSE.quantumProcessingMcp_says270, perspectives: [], checks: [], total: 0, passed: 0, failed: 0 } } if (Array.isArray(args.repair)) return repair(args.repair as Parameters<typeof repair>[0], { installed: isObj(args.installed) ? args.installed as Record<string, string> : undefined, after: isObj(args.after) ? args.after as Record<string, string> : undefined, downtime: typeof args.downtime === 'number' ? args.downtime : undefined }); if (Array.isArray(args.errors) || Array.isArray(args.warnings)) { const errors = Array.isArray(args.errors) ? args.errors.map(String) : [], warnings = Array.isArray(args.warnings) ? args.warnings.map(String) : []; return { ...(errors.length ? listRemedies(errors) : { errors: 0, remedied: 0, unremedied: 0, leads: [] }), ...(errors.length ? { fallback: handleOrCorrect(errors, false, 'correction') } : {}), warnings: warnings.length } } if (args.fallbacks) return { fallbacks: FALLBACKS, adapters: FALLBACK_ADAPTERS, involution: PROSE.quantumProcessingMcp_involution271, example: handleOrCorrect(['no majority'], false), says: PROSE.quantumProcessingMcp_says272 }; if (isObj(args.difference)) { const d = args.difference as { a: { name: string; members: string[] }; b: { name: string; members: string[] }; config?: string | null }; return diffMembers(d.a, d.b, { config: d.config ?? null }) } return runAudit(handle, EXAMPLES, LEADS, TOOLBOXES, isObj(args.known) ? args.known as Record<string, string> : {}, typeof args.code === 'string' ? args.code : null, isObj(args.shard) ? args.shard as { i: number; n: number } : null) },
+    run: (args) => { if (args.programs !== undefined) return auditPrograms(args.programs, isObj(args.files) ? args.files as Record<string, string> : undefined) as never; if (isObj(args.dead)) { const d = args.dead as { output?: unknown }; if (typeof d.output !== 'string') throw new Error('dead takes { output }'); return removeDead(d.output, isObj(args.files) ? args.files as Record<string, string> : undefined) as never } if (isObj(args.declarations)) { const d = args.declarations as { files?: Record<string, string> }; if (!isObj(d.files)) throw new Error(PROSE.quantumProcessingMcp_s266); return { phase: 'declarations' as const, ...listDeclarations(d.files) } as never } if (isObj(args.lexical)) { const l = args.lexical as { doc?: unknown }; if (!(l.doc as { root?: unknown } | undefined)?.root) throw new Error(PROSE.quantumProcessingMcp_s267); return { phase: 'lexical-scan' as const, ...scanLexical(l.doc, TOOLS.map((x) => x.name)), ran: 0 } as never } if (isObj(args.leaks)) { const l = args.leaks as { texts?: Record<string, string>; served?: string[] }; return listLeaks(l.texts ?? {}, l.served ?? []) } if (isObj(args.uncap)) return uncap(args.uncap as Record<string, string>); if (isObj(args.entropy)) return getEntropy(args.entropy as Record<string, string>); if (isObj(args.security)) { const s = args.security as { client?: Parameters<typeof auditSecurity>[0]; developer?: Parameters<typeof auditSecurity>[1] }; return s.client?.hosts && s.developer ? auditSecurity(s.client, s.developer) : { phase: 'plan', needs: [PROSE.quantumProcessingMcp_s268, PROSE.quantumProcessingMcp_s269], says: PROSE.quantumProcessingMcp_says270, perspectives: [], checks: [], total: 0, passed: 0, failed: 0 } } if (Array.isArray(args.repair)) return repair(args.repair as Parameters<typeof repair>[0], { installed: isObj(args.installed) ? args.installed as Record<string, string> : undefined, after: isObj(args.after) ? args.after as Record<string, string> : undefined, downtime: typeof args.downtime === 'number' ? args.downtime : undefined }); if (Array.isArray(args.errors) || Array.isArray(args.warnings)) { const errors = Array.isArray(args.errors) ? args.errors.map(String) : [], warnings = Array.isArray(args.warnings) ? args.warnings.map(String) : []; return { ...(errors.length ? listRemedies(errors) : { errors: 0, remedied: 0, unremedied: 0, leads: [] }), ...(errors.length ? { fallback: handleOrCorrect(errors, false, 'correction') } : {}), warnings: warnings.length } } if (args.fallbacks) return { fallbacks: FALLBACKS, adapters: FALLBACK_ADAPTERS, syndromes: QEC_SYNDROMES, involution: PROSE.quantumProcessingMcp_involution271, example: handleOrCorrect(['no majority'], false), says: PROSE.quantumProcessingMcp_says272 }; if (isObj(args.difference)) { const d = args.difference as { a: { name: string; members: string[] }; b: { name: string; members: string[] }; config?: string | null }; return diffMembers(d.a, d.b, { config: d.config ?? null }) } return runAudit(handle, EXAMPLES, LEADS, TOOLBOXES, isObj(args.known) ? args.known as Record<string, string> : {}, typeof args.code === 'string' ? args.code : null, isObj(args.shard) ? args.shard as { i: number; n: number } : null) },
     widget: (d: any) => (d.phase === 'programs' ? leadsWidget({ leads: d.leads ?? [], counts: { served: d.programs ?? 0, open: (d.leads ?? []).length }, total: d.files ?? 0 }) : d.phase === 'dead' ? leadsWidget({ leads: d.leads, counts: { served: d.fixed, open: d.left }, total: d.findings }) : d.phase === 'lexical-scan' || d.phase === 'declarations' || d.phase === 'uncap' ? flowWidget(d) : 'setAside' in d && 'findings' in d ? leadsWidget({ leads: d.leads, counts: { open: d.leads.length }, total: d.leads.length }) : d.phase === 'repair' ? leadsWidget({ leads: d.leads, counts: { served: d.fixable, open: d.unfixable }, total: d.advisories }) : 'gravity' in d && !('fallback' in d) ? entropyWidget(d) : 'sizes' in d || 'fallback' in d ? leadsWidget({ leads: d.leads, counts: { open: d.leads.length }, total: d.leads.length }) : 'perspectives' in d ? leadsWidget({ leads: d.checks.map((c: { id: string; passed: boolean; evidence: string; perspective: string }) => ({ id: c.id, status: c.passed ? 'served' : 'open', tool: c.perspective, statement: c.evidence })), counts: { served: d.passed, open: d.failed }, total: d.total }) : 'fallbacks' in d ? leadsWidget({ leads: d.fallbacks.map((f: { failure: string; involution: string; handling: string }) => ({ id: f.failure, status: 'served', tool: f.involution, statement: f.handling })), counts: { served: d.fallbacks.length }, total: d.fallbacks.length }) : auditWidget(d)),
   }),
   tool({
@@ -2408,12 +2486,13 @@ const OWN: Tool[] = [
   tool({
     name: 'verify',
     description: PROSE.quantumProcessingMcp_description311,
-    inputSchema: { type: 'object', properties: { evidence: { type: ['boolean', 'string'], description: PROSE.quantumProcessingMcp_evidence }, ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, referrer: REFERRER_SCHEMA, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
+    inputSchema: { type: 'object', properties: { animate: { description: PROSE.scriptsDoiRecord_verifyAnimate }, evidence: { type: ['boolean', 'string'], description: PROSE.quantumProcessingMcp_evidence }, ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, referrer: REFERRER_SCHEMA, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
     run: (args) => {
+      if (args.animate === true || isObj(args.animate)) return verifyAnimationStream({ ...(isObj(args.animate) ? args.animate : { unverified: true }), namedExamples: EXAMPLES.map((x) => x.theorem) }) as never
       if (args.evidence === true) { const { entries: _entries, ...summary } = theoremEvidence(EXAMPLES.map((x) => x.theorem)); return { phase: 'evidence' as const, ...summary, theorem: 'textbook_physical_evidence' } as never }
       if (typeof args.evidence === 'string') { const e = theoremEvidence(EXAMPLES.map((x) => x.theorem)).entries.find((x) => x.key === args.evidence); if (!e) throw new Error(proseFill(PROSE.quantumProcessingMcp_evidenceUnknown, args.evidence)); return { phase: 'evidence' as const, ...e, theorem: 'textbook_physical_evidence' } as never }
       if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move), typeof args.referrer === 'string' ? args.referrer : undefined) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : args.witnesses === true || Array.isArray(args.witnesses) ? (witnessedByBoth(Array.isArray(args.witnesses) ? args.witnesses.filter((k): k is string => typeof k === 'string') : []) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
-    widget: ((d: any) => d.phase === 'ledger' ? ledgerWidget(d) : (d.phase === 'evidence' || 'witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d))) as never,
+    widget: ((d: any) => (d.phase === 'animation-verify' ? verifyWidget(d) : d.phase === 'ledger' ? ledgerWidget(d) : (d.phase === 'evidence' || 'witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d)))) as never,
   }),
 ]
 
@@ -2426,20 +2505,29 @@ type Held = Uint8Array | string
 const ZLIB = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process?.getBuiltinModule?.('node:zlib') as typeof import('node:zlib') | undefined
 const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
+const BALANCER_COST = new Map<string, number>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
 /** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
-export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 1 })) : text }
+export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 6 })) : text }
 /** The bytes a held answer takes: the length of its deflated bytes, or two for each UTF-16 code unit of its text. */
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */
 export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
-const remember = (address: string, answer: { structured: unknown; widget: string }): void => {
+const remember = (address: string, answer: { structured: unknown; widget: string }, costMs = 0): void => {
   const held = heldOf(answer), size = heldBytes(held)
   // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
-  const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address) }
+  const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address); BALANCER_COST.delete(address) }
   if (size > ANSWER_MEMORY_BYTES) return
-  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) { const oldest = BALANCER.keys().next().value as string; BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0; BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_FORGOTTEN += 1 }
-  BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_BYTES += size
+  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) {
+    let victim: string | undefined
+    for (const k of BALANCER.keys()) {
+      if (!TELEPORTED.has(k) && (BALANCER_COST.get(k) ?? 0) < 500) { victim = k; break }
+    }
+    const oldest = victim ?? (BALANCER.keys().next().value as string)
+    BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0
+    BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_COST.delete(oldest); BALANCER_FORGOTTEN += 1
+  }
+  BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_COST.set(address, costMs); BALANCER_BYTES += size
 }
 const recall = (address: string) => { const held = BALANCER.get(address); if (held === undefined) return undefined; BALANCER.delete(address); BALANCER.set(address, held); return unheld(held) }
 
@@ -2448,7 +2536,7 @@ let TELEPORT_HITS = 0
 
 export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, held]) => ({ address, ...unheld(held) }))
 
-export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }); TELEPORTED.add(b.address); n += 1 } return n }
+export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }, 1000); TELEPORTED.add(b.address); n += 1 } return n }
 
 const OBSERVED = new Map<string, { calls: number; misses: number; ms: number; bytes: number; servedMs: number }>()
 const NESTED: number[] = []
@@ -3216,7 +3304,8 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
     const sealed = sealTokenLeaks(text)
     const taught = listRemedies([sealed.text])
     const manual = taught.unremedied
-    return { jsonrpc: '2.0', id, error: { code, message: sealed.text, data: { error: sealed.text, code: stable, kind: ERROR_KINDS[stable], court: summonCourt({ gate: `${message.method}${(message as { params?: { name?: string } }).params?.name ? ` ${(message as { params: { name: string } }).params.name}` : ''}`, code, evidence: sealed.text }), leaks: { ...leakProof(sealed.found, sealed.redacted), kind: 'manual' as const, manual } } } }
+    const gateLabel = `${message.method}${(message as { params?: { name?: string } }).params?.name ? ` ${(message as { params: { name: string } }).params.name}` : ''}`
+    return { jsonrpc: '2.0', id, error: { code, message: sealed.text, data: { error: sealed.text, code: stable, kind: ERROR_KINDS[stable], qec: qecFallbackReceipt(sealed.text, { layer: 'mcp', code: stable }), court: summonCourt({ gate: gateLabel, code, evidence: sealed.text }), leaks: { ...leakProof(sealed.found, sealed.redacted), kind: 'manual' as const, manual } } } }
   }
   const params = (message.params ?? {}) as Record<string, unknown>
   const ok = (result: unknown) => {
@@ -3323,8 +3412,8 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const structured = sealedBody ? sealedBody.value : ran.structured
       const widget = sealedWidget ? sealedWidget.text : ran.widget
       const carried = { found: (sealedBody?.found ?? 0) + (sealedWidget?.found ?? 0), redacted: (sealedBody?.redacted ?? 0) + (sealedWidget?.redacted ?? 0) }
-      if (!cached) { if (remembered) remember(address, { structured, widget }) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       const children = NESTED.pop() ?? 0; const elapsed = tick() - started
+      if (!cached) { if (remembered) remember(address, { structured, widget }, elapsed) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       if (NESTED.length) NESTED[NESTED.length - 1]! += elapsed
       const o = OBSERVED.get(found.name) ?? { calls: 0, misses: 0, ms: 0, bytes: 0, servedMs: 0 }
       o.calls += 1; if (!cached) { o.misses += 1; o.ms += elapsed - children; o.bytes += accountBytes([widget, JSON.stringify(structured)]).bytes } else o.servedMs += elapsed

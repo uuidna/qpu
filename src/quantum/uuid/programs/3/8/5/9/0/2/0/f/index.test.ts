@@ -821,3 +821,49 @@ test('a page that opens a comment or a tag many times and closes none is read in
     assert.ok(took < 2000, `${mark} repeated 100000 times was read in ${Math.round(took)} ms`)
   }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a circuit in kickmix text is read on the circuit door as kickmix's own documents state it, its instructions counted by name and its qubits, bits and registers named, and a line the format does not allow is refused by its number. */
+test('a circuit in kickmix text is read on the circuit door as kickmix\'s own documents state it, its instructions counted by name and its qubits, bits and registers named, and a line the format does not allow is refused by its number', () => {
+  type Read = { format: string; lines: number; instructions: number; counts: Record<string, number>; conditioned: number; qubits: number; bits: number; largestQubit: number | null; largestBit: number | null; largestRegister: number | null; registers: { id: number; name: string | null; qubits: number; bits: number }[] }
+  const read = (kickmix: string) => structured<Read>(call('circuit', { kickmix }))
+  // every one of the 21 instructions once or twice, with a comment, an indent, a blank line, conditions, a name with escapes and an exponent no float holds
+  const all = [
+    '# written for this test', 'REGISTER r1 "out \\Q1\\Q \\P \\B"   # the name is: out "1" # \\', 'APPEND_TO_REGISTER q0 r0', 'APPEND_TO_REGISTER b0 r1', '', '\t  X q0', 'CX q0 q1 if b2', 'CCX q0 q1 q2', 'Z q0', 'CZ q0 q1', 'CCZ q0 q1 q2',
+    'Z_POW q3 -0.5', 'Z_POW q3 +1.50000000000000000000000000000000000000000000000000000000000000000001 if b0', 'NEG if b1', 'SWAP q0 q1', 'CSWAP q0 q1 q2', 'R q4', 'HMR q4 b0', 'BIT_INVERT b1', 'BIT_STORE0 b1 if b2', 'BIT_STORE1 b3',
+    'PUSH_CONDITION if b0', 'POP_CONDITION', 'DEBUG_PRINT', 'DEBUG_PRINT q0 b0 r1 if b3', 'INFO_TAG "@enter:sub"  # é is allowed in a comment',
+  ].join('\n')
+  const s = read(all)
+  assert.equal(s.format, 'kickmix')
+  assert.equal(s.lines, 26)
+  assert.equal(s.instructions, 24)
+  // the names in the order kickmix's instructions document lists them, each with how often it was read
+  assert.deepEqual(Object.entries(s.counts), [['X', 1], ['CX', 1], ['CCX', 1], ['Z', 1], ['CZ', 1], ['CCZ', 1], ['Z_POW', 2], ['NEG', 1], ['SWAP', 1], ['CSWAP', 1], ['R', 1], ['HMR', 1], ['BIT_INVERT', 1], ['BIT_STORE0', 1], ['BIT_STORE1', 1], ['PUSH_CONDITION', 1], ['POP_CONDITION', 1], ['REGISTER', 1], ['APPEND_TO_REGISTER', 2], ['DEBUG_PRINT', 2], ['INFO_TAG', 1]])
+  // the counts by name add up to the instructions read (KickmixBridge.counts_sum)
+  assert.equal(Object.values(s.counts).reduce((a, b) => a + b, 0), s.instructions)
+  assert.equal(s.conditioned, 6)
+  assert.deepEqual([s.qubits, s.largestQubit, s.bits, s.largestBit, s.largestRegister], [5, 4, 4, 3, 1])
+  // a register is declared by REGISTER or by a member appended to it; r0 has no name
+  assert.deepEqual(s.registers, [{ id: 0, name: null, qubits: 1, bits: 0 }, { id: 1, name: 'out "1" # \\', qubits: 0, bits: 1 }])
+  // the registers listed are the ones named or given a member: REGISTER r2 lists r2 alone, and its number says kickmix holds r0 and r1 too, so a large number costs nothing
+  assert.deepEqual([read('REGISTER r2').registers, read('REGISTER r2').largestRegister, read('REGISTER r4000000000').registers.length], [[{ id: 2, name: null, qubits: 0, bits: 0 }], 2, 1])
+  // an empty text is a circuit of no instruction
+  assert.deepEqual(read(''), { format: 'kickmix', lines: 0, instructions: 0, counts: {}, conditioned: 0, qubits: 0, bits: 0, largestQubit: null, largestBit: null, largestRegister: null, registers: [] })
+  // a line may end with a carriage return, and the qubits are counted as named, never laid out as a state: two thousand of them answer at once
+  assert.deepEqual([read('X q0\r\nCX q0 q1\r\n').instructions, read('CCX q0 q1 q1999').qubits, read('CCX q0 q1 q1999').largestQubit], [2, 3, 1999])
+  // each refusal names the line and says why in a word, the word kickmix's own reader uses where it has one
+  const refusals: [string, number, string][] = [
+    ['X q0\nH q0', 2, 'unknown_operation'], ['x q0', 1, 'unknown_operation'], ['CX q0', 1, 'expected_a_qubit_id'], ['CX q0 b1', 1, 'expected_a_qubit_id'], ['CX q0 q0', 1, 'qubit_collision'], ['CSWAP q2 q1 q2', 1, 'qubit_collision'],
+    ['X q0 q1', 1, 'unexpected_term'], ['X q0 if', 1, 'unexpected_term'], ['X q0 if q1', 1, 'expected_a_bit_id'], ['HMR q0 q1', 1, 'expected_a_bit_id'], ['PUSH_CONDITION', 1, 'missing_condition'], ['POP_CONDITION if b0', 1, 'unexpected_condition'],
+    ['INFO_TAG "a" if b0', 1, 'unexpected_condition'], ['INFO_TAG "a" q0', 1, 'unexpected_term'], ['Z_POW q0 1e-3', 1, 'expected_an_exponent'], ['Z_POW q0 1', 1, 'expected_an_exponent'], ['INFO_TAG', 1, 'expected_quoted_string'], ['INFO_TAG "open', 1, 'expected_quoted_string'], ['INFO_TAG "a\\x"', 1, 'unknown_escape'],
+    ['X q0 "name"', 1, 'unexpected_term'], ['REGISTER r0 "a"\n\nREGISTER r1 "a"', 3, 'duplicate_register_name'], ['REGISTER q0', 1, 'expected_a_register_id'], ['APPEND_TO_REGISTER r0 r0', 1, 'expected_a_bit_or_qubit_id'], ['APPEND_TO_REGISTER q0', 1, 'expected_a_register_id'],
+    ['DEBUG_PRINT x0', 1, 'expected_a_bit_or_qubit_or_reg_id'], ['X q0 é', 1, 'not_ascii'], ['X q99999999999999999999', 1, 'number_too_large'], ['constructor q0', 1, 'unknown_operation'],
+  ]
+  for (const [kickmix, line, why] of refusals) {
+    const refused = call('circuit', { kickmix })
+    assert.ok((refused as { result?: { isError?: boolean } }).result?.isError || 'error' in (refused as object), `${JSON.stringify(kickmix)} is refused`)
+    assert.ok(JSON.stringify(refused).includes(`kickmix line ${line} is refused (${why})`), `${JSON.stringify(kickmix)}: ${JSON.stringify(refused).slice(0, 240)}`)
+  }
+  const t = new Map(THEOREMS.map((theorem) => [theorem.key, theorem])).get('KickmixBridge.counts_sum')
+  assert.ok(t, 'KickmixBridge.counts_sum')
+  assert.deepEqual(t.axioms.filter((a: string) => !['propext', 'Classical.choice', 'Quot.sound'].includes(a)), [])
+})

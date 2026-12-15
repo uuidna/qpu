@@ -1,22 +1,10 @@
 // Tsvetan Rouschev, @uuidna/qpu, CC-BY-NC-ND-4.0 (https://orcid.org/0009-0000-7312-9778)
-// The native hashes are checked against FIPS 180-4's own examples here, and against every NIST ACVP file in vectors/nist (pinned in its acvp.json):
-// no group is filtered out, and each test counts the cases it ran against the fixture's total, so a skipped case fails the run.
+// The native hashes are checked against FIPS 180-4's own examples here; against every case of the NIST files acvp.json pins as the products
+// test them, online: each case a variant of its product, handed through its port (index.vectors.ts) by the products and ldt lanes.
 import test from 'node:test'
-import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
-import { crc32, inflateRawSync } from 'node:zlib'
-import { acvpGroups, acvpTally, aes256gcmDecrypt, aes256gcmEncrypt, aesGcmDecrypt, aesGcmEncrypt, hex, sha224, sha256, sha384, sha3_224, sha3_256, sha3_384, sha3_512, sha512, sha512_224, sha512_256, shake128, shake256, unhex, utf8 } from './index.ts'
-
-const SOURCES: { files: Record<string, { bytes: number; sha256: string }> } = ACVP
-/** An ACVP file in vectors/nist, refused unless its bytes and SHA-256 are those acvp.json pinned at download. */
-const fixture = <G extends { tests: readonly unknown[] }>(name: string): { testGroups: G[] } => {
-  const bytes = readFileSync(new URL(`../../../../../../../../../../../../vectors/nist/${name}.json`, import.meta.url)), pin = SOURCES.files[name]
-  assert.ok(pin, `${name} is listed in acvp.json`)
-  assert.equal(bytes.length, pin.bytes); assert.equal(hex(sha256(bytes)), pin.sha256)
-  return JSON.parse(bytes.toString('utf8')) as { testGroups: G[] }
-}
+import { acvpGroups, acvpPinHolds, acvpTally, aes256gcmDecrypt, aes256gcmEncrypt, aesGcmDecrypt, aesGcmEncrypt, hex, sha224, sha256, sha384, sha3_224, sha3_256, sha3_384, sha3_512, sha512, sha512_224, sha512_256, shake128, shake256, unhex, utf8 } from './index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: SHA-384 gives FIPS 180-4 example digests for "" and "abc". */
 test('SHA-384 gives FIPS 180-4 example digests for "" and "abc"', () => {
@@ -37,63 +25,8 @@ test('acvpGroups keeps every group and acvpTally counts every case', () => {
   const fixture = { testGroups: [{ tgId: 1, tests: [{ tcId: 1 }, { tcId: 2 }] }, { tgId: 2, tests: [{ tcId: 3 }] }] }
   assert.equal(acvpGroups(fixture).length, 2)
   assert.deepEqual(acvpTally(fixture), { groups: 2, tests: 3 })
-})
-
-type ShaCase = { tcId: number; msg?: string; len: number; md?: string; resultsArray?: { md: string }[]; largeMsg?: unknown }
-type ShaGroup = { tgId: number; testType: 'AFT' | 'MCT' | 'LDT'; mctVersion?: 'standard' | 'alternate'; tests: ShaCase[] }
-/** ACVP SHA-2 Monte Carlo (draft-celi-acvp-sha §6.2): 100 outer rounds of 1000 chained hashes of A‖B‖C; the alternate version fits each
- *  message to the seed's bit length (truncating or zero-padding), the standard one hashes A‖B‖C as it is. */
-const shaMonteCarlo = (hash: (m: Uint8Array, bits?: number) => Uint8Array, seed: Uint8Array, seedBits: number, alternate: boolean): string[] => {
-  const out: string[] = []
-  let md = seed
-  for (let j = 0; j < 100; j += 1) {
-    let a = md, b = md, c = md
-    for (let i = 0; i < 1000; i += 1) {
-      const joined = new Uint8Array(a.length + b.length + c.length); joined.set(a); joined.set(b, a.length); joined.set(c, a.length + b.length)
-      let message = joined, bits = joined.length * 8
-      if (alternate) { message = new Uint8Array(Math.ceil(seedBits / 8)); message.set(joined.subarray(0, message.length)); bits = seedBits }
-      const next = hash(message, bits); a = b; b = c; c = next
-    }
-    md = c; out.push(hex(md))
-  }
-  return out
-}
-for (const [name, hash] of [['SHA2-384-1.0', sha384], ['SHA2-512-1.0', sha512]] as const) {
-  /** ISO/IEC/IEEE 29119-3 test case. Identifier: every ACVP AFT and MCT case of the file is reproduced, and with the LDT lane's cases they are all of it. */
-  test(`${name}: every ACVP AFT and MCT case reproduces, and AFT + MCT + LDT is the whole file`, () => {
-    const file = fixture<ShaGroup>(name)
-    let ran = 0, ldt = 0
-    for (const group of acvpGroups(file)) for (const t of group.tests) {
-      if (group.testType === 'AFT') { assert.equal(hex(hash(unhex(t.msg!), t.len)), t.md!.toLowerCase(), `${name} tcId ${t.tcId}`); ran += 1 }
-      else if (group.testType === 'MCT') {
-        assert.deepEqual(shaMonteCarlo(hash, unhex(t.msg!), t.len, group.mctVersion === 'alternate'), t.resultsArray!.map((r) => r.md.toLowerCase()), `${name} MCT tcId ${t.tcId}`); ran += 1
-      } else if (group.testType === 'LDT') ldt += 1
-      else assert.fail(`${name}: unknown test type ${String(group.testType)}`)
-    }
-    assert.equal(ran + ldt, acvpTally(file).tests)
-    assert.equal(ldt, 4, 'the LDT lane (index.ldt.ts) runs these four')
-  })
-}
-
-type GcmCase = { tcId: number; testPassed?: boolean; key: string; iv: string; pt?: string; aad: string; ct?: string; tag?: string }
-type GcmGroup = { tgId: number; testType: string; direction: 'encrypt' | 'decrypt'; keyLen: number; ivLen: number; payloadLen: number; aadLen: number; tagLen: number; tests: GcmCase[] }
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ACVP-AES-GCM-1.0: every encrypt and decrypt case reproduces, forged tags included. */
-test('ACVP-AES-GCM-1.0: every encrypt and decrypt case reproduces, forged tags included', () => {
-  const file = fixture<GcmGroup>('ACVP-AES-GCM-1.0')
-  let ran = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    assert.equal(t.key.length * 4, g.keyLen); assert.equal(t.iv.length * 4, g.ivLen)
-    if (g.direction === 'encrypt') {
-      const out = aesGcmEncrypt(unhex(t.key), unhex(t.iv), unhex(t.pt!), unhex(t.aad), g.tagLen / 8)
-      assert.equal(hex(out.ciphertext), t.ct!.toLowerCase(), `tcId ${t.tcId}`); assert.equal(hex(out.tag), t.tag!.toLowerCase(), `tcId ${t.tcId}`)
-    } else {
-      const pt = aesGcmDecrypt(unhex(t.key), unhex(t.iv), unhex(t.ct!), unhex(t.tag!), unhex(t.aad))
-      if (t.testPassed === false) assert.equal(pt, null, `tcId ${t.tcId} must fail`)
-      else assert.equal(pt && hex(pt), t.pt!.toLowerCase(), `tcId ${t.tcId}`)
-    }
-    ran += 1
-  }
-  assert.equal(ran, acvpTally(file).tests)
+  const bytes = utf8('abc'), pin = { source: 'https://example.org/abc', bytes: 3, sha256: hex(sha256(bytes)), file: 'abc' }
+  assert.deepEqual([acvpPinHolds(pin, bytes).holds, acvpPinHolds(pin, utf8('abd')).holds, acvpPinHolds({ ...pin, bytes: 4 }, bytes).holds], [true, false, false])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: AES-256-GCM gives GCM test cases 13 and 14. */
@@ -117,56 +50,6 @@ test('AES-GCM agrees with node:crypto for every key size, IV length and tag leng
     const forged = Uint8Array.from(tag); forged[0]! ^= 1
     assert.equal(aesGcmDecrypt(key, iv, ct, forged, aad), null)
   }
-})
-
-/** The files of a stored or deflated zip, each checked against its recorded length and CRC-32; the zip is NIST's archive as downloaded. */
-const unzip = (zip: Buffer): Map<string, Buffer> => {
-  const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
-  assert.ok(eocd >= 0, 'zip has an end-of-central-directory record')
-  const count = zip.readUInt16LE(eocd + 10), files = new Map<string, Buffer>()
-  let p = zip.readUInt32LE(eocd + 16)
-  for (let i = 0; i < count; i += 1) {
-    assert.equal(zip.readUInt32LE(p), 0x02014b50, 'central directory entry')
-    const method = zip.readUInt16LE(p + 10), crc = zip.readUInt32LE(p + 16), packed = zip.readUInt32LE(p + 20), size = zip.readUInt32LE(p + 24)
-    const nameLength = zip.readUInt16LE(p + 28), extra = zip.readUInt16LE(p + 30), comment = zip.readUInt16LE(p + 32), local = zip.readUInt32LE(p + 42)
-    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28), raw = zip.subarray(start, start + packed)
-    assert.ok(method === 0 || method === 8, 'stored or deflated')
-    const data = method === 0 ? raw : inflateRawSync(raw)
-    assert.equal(data.length, size); assert.equal(crc32(data), crc)
-    files.set(zip.toString('latin1', p + 46, p + 46 + nameLength), data); p += 46 + nameLength + extra + comment
-  }
-  return files
-}
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: every NIST CAVP AES-GCM case (128-, 192- and 256-bit keys, 8-, 96- and 1024-bit IVs, every tag length) reproduces, 11908 forged tags refused. */
-test('every NIST CAVP AES-GCM case (128-, 192- and 256-bit keys, 8-, 96- and 1024-bit IVs, every tag length) reproduces, 11908 forged tags refused', () => {
-  const zipBytes = readFileSync(new URL('../../../../../../../../../../../../vectors/nist/gcmtestvectors.zip', import.meta.url)), pin = SOURCES.files['gcmtestvectors']!
-  assert.equal(zipBytes.length, pin.bytes); assert.equal(hex(sha256(zipBytes)), pin.sha256)
-  const files = unzip(zipBytes)
-  assert.deepEqual([...files.keys()].sort(), ['gcmDecrypt128.rsp', 'gcmDecrypt192.rsp', 'gcmDecrypt256.rsp', 'gcmEncryptExtIV128.rsp', 'gcmEncryptExtIV192.rsp', 'gcmEncryptExtIV256.rsp'])
-  let forged = 0
-  for (const [name, data] of files) {
-    const text = data.toString('latin1'), keyBits = Number(/(\d+)\.rsp$/.exec(name)![1])
-    let ran = 0, tagBits = 0
-    for (const block of text.split(/\r?\n\r?\n/)) {
-      const taglen = /\[Taglen = (\d+)\]/.exec(block); if (taglen) tagBits = Number(taglen[1])
-      if (!/^Count = /m.test(block)) continue
-      const v: Record<string, string> = {}
-      for (const m of block.matchAll(/^(\w+) = ?(.*)$/gm)) v[m[1]!] = m[2]!.trim()
-      assert.equal(v['Key']!.length * 4, keyBits, `${name} Count ${v['Count']}`)
-      if (name.startsWith('gcmEncrypt')) {
-        const out = aesGcmEncrypt(unhex(v['Key']!), unhex(v['IV']!), unhex(v['PT']!), unhex(v['AAD']!), tagBits / 8)
-        assert.equal(hex(out.ciphertext), v['CT'], `${name} Count ${v['Count']}`); assert.equal(hex(out.tag), v['Tag'], `${name} Count ${v['Count']}`)
-      } else {
-        const pt = aesGcmDecrypt(unhex(v['Key']!), unhex(v['IV']!), unhex(v['CT']!), unhex(v['Tag']!), unhex(v['AAD']!))
-        if (/^FAIL$/m.test(block)) { assert.equal(pt, null, `${name} Count ${v['Count']} must fail`); forged += 1 }
-        else assert.equal(pt && hex(pt), v['PT'], `${name} Count ${v['Count']}`)
-      }
-      ran += 1
-    }
-    assert.equal(ran, (text.match(/^Count = /gm) ?? []).length, `${name}: every Count ran`)
-    assert.equal(ran, 7875, `${name}: 7875 cases`)
-  }
-  assert.equal(forged, 11908)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: SHA-224, SHA-512/224, SHA-512/256, SHA3-224 and SHA3-384 give their FIPS examples for "abc", and every SHA-2, SHA-3 and SHAKE agrees with node:crypto. */

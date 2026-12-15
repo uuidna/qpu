@@ -2,7 +2,8 @@
 // the per-minute share and the retention. The Durable Object's SQL itself answers in the Worker (wrangler dev e2e).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LIMITS, MESSAGING_TOOLS, callMessaging, type Limits, type MailboxNamespace, type Posted } from './index.ts'
+import { LIMITS, MAIL_NAME, MESSAGING_TOOLS, callMessaging, deliverMail, mailOf, roomOf, type Delivered, type Limits, type Mail, type MailboxNamespace, type Posted } from './index.ts'
+import { hex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 const memory = (): MailboxNamespace => {
   const rooms = new Map<string, { seq: number; rows: (Posted & { t: number })[] }>()
@@ -53,4 +54,67 @@ test('a room is 256 bits, names and text are bounded, and a room takes its share
   assert.equal(over.isError, true)
   assert.equal((await callMessaging(rooms, 'send', { room, from: 'a', text: 'a minute later' }, 80_000)).isError, false)
   assert.deepEqual(MESSAGING_TOOLS.map((t) => t.name), ['send', 'receive'])
+})
+
+const utf8 = (s: string) => new TextEncoder().encode(s)
+/** A mail as Email Routing hands it: the envelope, the headers read from the raw message, the raw as a stream, and a refusal that is remembered. */
+const delivered = (from: string, to: string, raw: string): Delivered & { rejected: string | null } => {
+  const bytes = utf8(raw), head = raw.split(/\r?\n\r?\n/)[0]!
+  const mail: Delivered & { rejected: string | null } = {
+    from, to, rawSize: bytes.byteLength, rejected: null,
+    headers: { get: (name) => new RegExp(`^${name}:[ \\t]*(.*)$`, 'im').exec(head)?.[1]?.trim() ?? null },
+    raw: new Blob([bytes]).stream(),
+    setReject: (reason) => { mail.rejected = reason },
+  }
+  return mail
+}
+const parsed = (m: Posted): Mail => JSON.parse(m.text)
+const NEWS = [
+  'From: News <news@example.com>', `To: qpu+${room}@example.com`, 'Subject: Topic updated', 'Message-ID: <42@example.com>', 'Date: Sat, 13 Dec 2026 10:00:00 +0000',
+  'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="b1"', '', 'preamble', '--b1', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: quoted-printable', '',
+  'Cryptography was updated =E2=80=94 read it at https://example.com/topic=', 's', '--b1', 'Content-Type: text/html; charset=utf-8', '', '<html><body><p>Cryptography was <b>updated</b></p></body></html>', '--b1--', '',
+].join('\r\n')
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: mail names its room after the plus sign, is posted under the name mail with the hash of the whole, and reads back as a message of that room. */
+test('mail names its room after the plus sign, is posted under the name mail with the hash of the whole, and reads back as a message of that room', async () => {
+  const rooms = memory(), mail = delivered('news@example.com', `qpu+${room.toUpperCase()}@example.com`, NEWS)
+  const r = await deliverMail(rooms, mail, 5_000)
+  assert.equal(mail.rejected, null)
+  if (!('seq' in r)) assert.fail(`refused: ${r.says}`)
+  assert.equal(r.room, room, 'the room is read in lower case')
+  assert.deepEqual([r.seq, r.whole, r.bytes, r.sha256], [1, true, utf8(NEWS).byteLength, hex(sha256(utf8(NEWS)))])
+  assert.equal(r.receipt.sealed, true)
+  const read = s(await callMessaging(rooms, 'receive', { room, for: MAIL_NAME }))
+  assert.equal(read.messages.length, 1)
+  const m = parsed(read.messages[0])
+  assert.deepEqual([m.from, m.subject, m.messageId, m.date, m.whole], ['news@example.com', 'Topic updated', '<42@example.com>', 'Sat, 13 Dec 2026 10:00:00 +0000', true])
+  assert.equal(m.text, 'Cryptography was updated — read it at https://example.com/topics', 'the text/plain part, its quoted-printable undone and its soft break joined')
+  assert.equal(read.messages[0].receipt.address, r.receipt.address, 'the receipt the delivery answers is the receipt the mail is read under')
+  assert.equal(roomOf('qpu+6f1c2a3e-8b4d-4c5e-9f60-718293a4b5c6@example.com'), null, 'a UUID is 122 bits: too few for a room')
+  assert.equal(roomOf('qpu@example.com'), null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: mail that names no room is refused with the reason and nothing is posted; a room that took its share refuses the next mail the same way. */
+test('mail that names no room is refused with the reason and nothing is posted; a room that took its share refuses the next mail the same way', async () => {
+  const rooms = memory(), none = delivered('news@example.com', 'qpu@example.com', NEWS)
+  const r = await deliverMail(rooms, none, 5_000)
+  assert.deepEqual([('refused' in r) ? r.refused : null, none.rejected === r.says, typeof none.rejected], ['room', true, 'string'])
+  for (let i = 0; i < LIMITS.perMinute; i++) assert.equal('seq' in (await deliverMail(rooms, delivered('news@example.com', `qpu+${room}@example.com`, NEWS), 10_000 + i)), true)
+  const over = delivered('news@example.com', `qpu+${room}@example.com`, NEWS), refused = await deliverMail(rooms, over, 10_000 + LIMITS.perMinute)
+  assert.deepEqual([('refused' in refused) ? refused.refused : null, over.rejected === refused.says], ['rate', true])
+  assert.equal(s(await callMessaging(rooms, 'receive', { room })).messages.length, LIMITS.perMinute)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a mail longer than a message is cut to fit one message and says so, a html-only mail is read without its tags, and base64 is undone. */
+test('a mail longer than a message is cut to fit one message and says so, a html-only mail is read without its tags, and base64 is undone', () => {
+  const long = ['Subject: long', 'Content-Type: text/plain', '', 'x'.repeat(LIMITS.text * 2)].join('\n')
+  const cut = mailOf({ from: 'a@example.com', to: `qpu+${room}@example.com` }, utf8(long))
+  assert.deepEqual([cut.whole, JSON.stringify(cut).length <= LIMITS.text, cut.text.length > LIMITS.text / 2, cut.bytes], [false, true, true, utf8(long).byteLength])
+  const html = ['Subject: html', 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: base64', '', btoa('<html><style>p{}</style><body><h1>News</h1><p>A &amp; B</p></body></html>')].join('\r\n')
+  assert.equal(mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8(html)).text, 'News\nA & B')
+  // a script's content holds a tag of its own and goes with it; an entity spelled out (&amp;lt;) is decoded once, not twice
+  const nested = ['Subject: html', 'Content-Type: text/html', '', '<div>x<script>var a = "<b>";</script>y</div><p>&amp;lt;b&amp;gt; stays literal</p>'].join('\r\n')
+  assert.equal(mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8(nested)).text, 'xy\n&lt;b&gt; stays literal')
+  const bare = mailOf({ from: 'a@example.com', to: 'b@example.com' }, utf8('no headers at all'))
+  assert.deepEqual([bare.subject, bare.messageId, bare.text, bare.whole], [null, null, '', true])
 })

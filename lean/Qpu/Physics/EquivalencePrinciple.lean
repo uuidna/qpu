@@ -1,5 +1,6 @@
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Algebra.Order.Field.Rat
+import Qpu.Physics.PhysicalConstant
 
 /-! # Qpu.Physics.EquivalencePrinciple
 ---
@@ -61,8 +62,12 @@ theorem de_sitter_vacuum_violates_sec (rho : ℚ) (hrho : 0 < rho) :
 interval `[667415, 667445]` is strictly positive and symmetric around `667430`.
 Proved via `Nat.zero_lt_succ` and `Nat.lt_of_sub_ne_zero`. -/
 theorem nist_codata_G_positive_interval :
-    0 < 667430 - 15 ∧ 667430 - 15 < 667430 ∧ 667430 < 667430 + 15 :=
-  ⟨Nat.zero_lt_succ 667414, Nat.lt_of_sub_ne_zero (by decide), Nat.lt_of_sub_ne_zero (by decide)⟩
+    0 < PhysicalConstant.newtonian_constant_of_gravitation - PhysicalConstant.newtonian_constant_of_gravitation_uncertainty ∧
+    PhysicalConstant.newtonian_constant_of_gravitation - PhysicalConstant.newtonian_constant_of_gravitation_uncertainty <
+      PhysicalConstant.newtonian_constant_of_gravitation ∧
+    PhysicalConstant.newtonian_constant_of_gravitation <
+      PhysicalConstant.newtonian_constant_of_gravitation + PhysicalConstant.newtonian_constant_of_gravitation_uncertainty := by
+  decide +kernel
 
 /-- CERN ALPHA-g (*Nature* 621, 716–722, 2023) empirical antihydrogen free-fall measurement `ḡ/g = 0.75 ± 0.13 ± 0.16`
 (scaled by 100): the conservative linear-sum uncertainty `13 + 16 = 29` leaves lower bound `75 - 29 = 46 > 0`
