@@ -22,16 +22,16 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | `qpu-billing` | Stripe per tenant: a licence bought at one tenant is an entry valid on the domains it names, every event idempotent and linked, every signature verified with the tenant's own secret, every refusal a lead. | 2 | 11 | 1 | `ca7b3d80-013d-31cd-b166-d34427edae96` |
 | `qpu-legal` | the legal and security audit of this MCP through MCP: the author's claims judged by the unit's forensic, legal and security doors, free agents by default, the operator alone overriding, beside the tree's own checks of its sources. | 3 | 14 | 4 | `c9049682-e888-57eb-b56e-42fe60822af0` |
 | `qpu-repository` | the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead. | 1 | 4 | 2 | `39319ed8-aaf4-36a3-9893-a010ee011f32` |
-| `qpu-standards` | the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts. | 3 | 6 | 0 | `d5e9aae5-3084-4d67-a7c8-de316acc5fce` |
+| `qpu-standards` | the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts. | 3 | 88 | 86 | `c4115e93-3bb2-2b12-a3d0-64ed663c6a6f` |
 | `qpu-extension` | QPU the natural extension of every MCP and every MCP of QPU: a host's tools read into doors of this catalogue by the same reading discovery uses, a foreign door served by one request the client fetches, and this catalogue expressed as the registration any MCP client mounts; tenant configurable through the hosts and tokens a tenant names. | 1 | 19 | 4 | `c53be4bf-ce16-85ea-9606-9f21e2e13366` |
 | `qpu-crypto` | the split folds: what a place cannot hold is folded into pieces it can, each addressed by content and the whole by its pieces; a key names its piece; the bound is a reflective boundary that decides by comparison before computing. | 3 | 47 | 6 | `cca07823-09e0-5a48-8a42-e9f332e79b23` |
 
 ## Vocabulary coverage (ISO/IEC 4879:2024)
 
-86 of 86 terms are named by at least one skill: 86 computed by the QPU through qpu-google (each term one sealed UUID register, its circuit gate the witness; e2e { standards: true } replays them), 44 namings by the skills' own text.
+86 of 86 terms are named by at least one skill: 86 computed by the QPU through qpu-google (each term one sealed UUID register, its circuit gate the witness; e2e { standards: true } replays them), 130 namings by the skills' own text.
 
 Every term is named by a skill (textbook_skills_complete).
 
 ## Register
 
-Every skill is one UUID (ISO/IEC 9834-8) of its canonical text, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122); this index is `18da85a4-b830-4a85-8f61-d087bf06dc97`, the UUID of the 11 skill addresses in order. Recompute to verify; a different address is a different skill.
+Every skill is one UUID (ISO/IEC 9834-8) of its canonical text, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122); this index is `9e0348d0-f0dd-2d86-80c5-3a9a07bd0a6d`, the UUID of the 11 skill addresses in order. Recompute to verify; a different address is a different skill.
