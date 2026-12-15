@@ -33,6 +33,7 @@ import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { MACHINE_ACTIONS, NEXT_STEPS, LONG_ACTIONS } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { FLOW } from '../../../../../../../../f/e/c/2/1/d/9/b/index.ts'
+import { theoremEvidence } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { LANGUAGE } from '../../../../../../../../d/1/4/f/5/d/a/c/index.ts'
 import { RAID, getBinding0 } from '../../../../../../../a/1/5/3/0/4/2/index.ts'
 import { BILLING } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
@@ -697,6 +698,25 @@ const HAS_EXAMPLE = new Set(EXAMPLES.flatMap((e) => (e.theorem ? [e.theorem] : [
 EXAMPLES.push(...THEOREMS.flatMap((t): Example[] => {
   if (HAS_EXAMPLE.has(t.key)) return []
   if (!README_PRIORITY_MODULES.has(t.module) && !README_PRIORITY_PREFIXES.some((p) => t.module.startsWith(p))) return []
+  HAS_EXAMPLE.add(t.key)
+  return [{
+    id: `verify-theorem-${t.key.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    tool: 'verify',
+    theorem: t.key,
+    made: true,
+    arguments: { theorem: t.key },
+    shows: proseFill(PROSE.quantumProcessingExamples_showsKernelEvaluated, t.key),
+    expect: (s) => (s.accepted === true && s.theorem === t.key ? null : JSON.stringify({ accepted: s.accepted, theorem: s.theorem })),
+  }]
+}))
+
+const EVIDENCE_VERIFIED = new Set(
+  theoremEvidence(EXAMPLES.map((e) => e.theorem)).entries
+    .filter((e) => e.status === 'verified')
+    .map((e) => e.key),
+)
+EXAMPLES.push(...THEOREMS.flatMap((t): Example[] => {
+  if (HAS_EXAMPLE.has(t.key) || !EVIDENCE_VERIFIED.has(t.key)) return []
   HAS_EXAMPLE.add(t.key)
   return [{
     id: `verify-theorem-${t.key.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,

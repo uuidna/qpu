@@ -28,6 +28,7 @@ import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { EXAMPLES, type Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
+import { theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { ISO, ISO_CLAUSES, ISO_STANDARDS, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
@@ -6935,7 +6936,126 @@ const computeReadmeTodoData = () => {
     .sort((a, b) => (b.unsearched * 10 + b.withoutExamples) - (a.unsearched * 10 + a.withoutExamples) || a.module.localeCompare(b.module))
 
   const totals = summarizePivotRows(THEOREMS.map((t) => t.key), claimStatus, exampleSet)
-  return { totals, namespaces, modules }
+  const evidence = theoremEvidence(EXAMPLES.map((e) => e.theorem))
+  const verifiedWithoutExamples = evidence.entries.filter((e) => e.status === 'verified' && !exampleSet.has(e.key)).length
+  const algebraicEntries = evidence.entries.filter((e) => e.status === 'algebraic' && !exampleSet.has(e.key))
+  const algebraicByNamespace = Object.fromEntries(
+    namespaces
+      .map((ns) => [ns.namespace, algebraicEntries.filter((e) => namespaceOfModule(e.module) === ns.namespace).length] as const)
+      .filter(([, count]) => count > 0),
+  )
+  const unsearchedModules = modules
+    .filter((m) => m.unsearched > 0)
+    .sort((a, b) => b.unsearched - a.unsearched || a.module.localeCompare(b.module))
+    .map((m) => ({ module: m.module, namespace: m.namespace, unsearched: m.unsearched, theorems: m.theorems }))
+  const doors = verifyingDoors()
+  const bothVerified = verifiedByBoth(doors.nist, doors.cern)
+  const nistOrCern = new Set([...doors.nist.theorems, ...doors.cern.theorems])
+  const mathlibBound = THEOREMS.filter((t) => t.bound).length
+  const mathlibUnbound = THEOREMS.length - mathlibBound
+  const isoOpen = ISO_STANDARDS.filter((s) => !s.witness).map((s) => s.reference)
+  const leadsByStatus = {
+    open: LEAD_ROWS.filter((l) => l.status === 'open').length,
+    partial: LEAD_ROWS.filter((l) => l.status === 'partial').length,
+    blocked: LEAD_ROWS.filter((l) => l.status === 'blocked').length,
+    served: LEAD_ROWS.filter((l) => l.status === 'served').length,
+    outOfScope: LEAD_ROWS.filter((l) => l.status === 'out_of_scope').length,
+  }
+  const remainingGaps = {
+    mode: 'kernel-derived' as const,
+    unsearchedOpenAlex: {
+      total: totals.unsearched,
+      modules: unsearchedModules,
+    },
+    verifiedWithoutExamples,
+    algebraicWithoutExamples: algebraicEntries.length,
+    algebraicByNamespace,
+    nistAndCern: {
+      nist: doors.nist.theorems.length,
+      cern: doors.cern.theorems.length,
+      both: bothVerified.length,
+      unprobed: THEOREMS.length - nistOrCern.size,
+    },
+    mathlibMeaningGate: {
+      bound: mathlibBound,
+      unbound: mathlibUnbound,
+    },
+    isoAccreditation: {
+      witnessed: ISO_STANDARDS.length - isoOpen.length,
+      total: ISO_STANDARDS.length,
+      open: isoOpen,
+    },
+    leadsLedger: {
+      total: LEAD_ROWS.length,
+      ...leadsByStatus,
+    },
+  }
+  const nextQueue = [
+    {
+      id: 'openalex-unsearched',
+      tier: 'autonomous-ci' as const,
+      remaining: totals.unsearched,
+      total: totals.theorems,
+      door: 'textbook',
+      workflow: 'research.yml',
+      theorem: 'Iso.ip_disclosure_complete',
+    },
+    {
+      id: 'verified-examples-missing',
+      tier: 'autonomous-ci' as const,
+      remaining: verifiedWithoutExamples,
+      total: evidence.verified,
+      door: 'verify',
+      workflow: 'ci',
+      theorem: 'textbook_expressions_evaluate',
+    },
+    {
+      id: 'algebraic-examples-unbound',
+      tier: 'kernel-lean' as const,
+      remaining: algebraicEntries.length,
+      total: totals.theorems,
+      door: 'textbook',
+      workflow: 'cron.yml',
+      theorem: 'textbook_physical_evidence',
+    },
+    {
+      id: 'mathlib-meaning-unbound',
+      tier: 'kernel-lean' as const,
+      remaining: mathlibUnbound,
+      total: totals.theorems,
+      door: 'textbook',
+      workflow: 'lean-verify.yml',
+      theorem: 'textbook_court_audits_repo',
+    },
+    {
+      id: 'nist-cern-cross-probe',
+      tier: 'external-gate' as const,
+      remaining: THEOREMS.length - bothVerified.length,
+      total: totals.theorems,
+      door: 'attest',
+      workflow: 'cron.yml',
+      theorem: 'textbook_physical_evidence',
+    },
+    {
+      id: 'leads-open-partial',
+      tier: 'autonomous-ci' as const,
+      remaining: leadsByStatus.open + leadsByStatus.partial,
+      total: LEAD_ROWS.length,
+      door: 'leads',
+      workflow: 'research.yml',
+      theorem: 'textbook_leads_addressed',
+    },
+    {
+      id: 'iso-accreditation-open',
+      tier: 'external-gate' as const,
+      remaining: isoOpen.length,
+      total: ISO_STANDARDS.length,
+      door: 'validate',
+      workflow: 'site.yml',
+      theorem: 'Iso.quality_clauses',
+    },
+  ]
+  return { totals, namespaces, modules, unsearchedModules, remainingGaps, nextQueue }
 }
 
 /** Expose the README.md namespace and module pivot table as a live Payload Product Catalog work ledger. */
@@ -7007,6 +7127,9 @@ export const catalogReadmeTodo = (opts: {
     },
     namespaces,
     modules,
+    unsearchedModules: data.unsearchedModules,
+    remainingGaps: data.remainingGaps,
+    nextQueue: data.nextQueue,
     nextActions: {
       unsearchedOpenAlex: { workflow: 'research.yml', remaining: data.totals.unsearched },
       missingExamples: { registry: '9/d/4/f/e/4/4/2/index.ts', remaining: data.totals.withoutExamples },

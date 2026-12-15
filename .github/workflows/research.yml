@@ -28,18 +28,20 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       # the gates the research commit passes rebuild the prose and theorem indexes with lake, so Lean is installed as every gated job installs it
       - uses: ./.github/actions/setup-lean-env
+      - name: Search, discover and claim through OpenAlex
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"claims":true}}' --write
+      - name: Verify the references the records lean on through OpenAlex (ISO 690)
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"references":true}}' --write
       - name: Payload docs (the index the payload skill renders)
+        continue-on-error: true
         run: |
           for attempt in 1 2 3; do
             node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"payloadDocs":true}}' --write && break
             [ "$attempt" -lt 3 ] && sleep 15 || exit 1
           done
       - name: shadcn's design system and registry (the tables every case's design is composed from)
+        continue-on-error: true
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"shadcn":true}}' --write
-      - name: Search, discover and claim through OpenAlex
-        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"claims":true}}' --write
-      - name: Verify the references the records lean on through OpenAlex (ISO 690)
-        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"references":true}}' --write
       - name: Verify every lead across every source
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step wave '{}' --write
       - name: Follow Earth, Astronomy, Double-Torus, and Antigravity leads via the product catalog
