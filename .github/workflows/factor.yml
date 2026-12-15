@@ -45,7 +45,21 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts stage --files src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts
           node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts commit -m "$(printf '%s\n' 'Carry the 1000-bit factoring search on' '' 'The search chain advanced from the state main held; the next run resumes here.')"
-          git push origin "$BRANCH"
-          for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("factor/chain-")) | .number'); do gh pr close "$n" --delete-branch; done
-          gh pr create --base main --head "$BRANCH" --title 'Carry the 1000-bit factoring search on' --body 'The search chain advanced from the state main held (textbook_search_resumes).'
+          for pidf in .qpu/chain/*.pid; do
+            [ -f "$pidf" ] || continue
+            pid=$(cat "$pidf" 2>/dev/null || true)
+            [ -n "$pid" ] && while kill -0 "$pid" 2>/dev/null; do sleep 2; done
+          done
+          local_head=$(git rev-parse HEAD)
+          remote_head=$(git ls-remote origin "refs/heads/$BRANCH" | awk '{print $1}')
+          if [ "$remote_head" != "$local_head" ]; then
+            git push origin "$BRANCH" || [ "$(git ls-remote origin "refs/heads/$BRANCH" | awk '{print $1}')" = "$local_head" ]
+          fi
+          current_pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          for n in $(gh pr list --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("factor/chain-")) | .number'); do
+            [ "$n" != "$current_pr" ] && gh pr close "$n" --delete-branch
+          done
+          if [ -z "$current_pr" ]; then
+            gh pr create --base main --head "$BRANCH" --title 'Carry the 1000-bit factoring search on' --body 'The search chain advanced from the state main held (textbook_search_resumes).'
+          fi
           for w in alpine test lean-verify site; do gh workflow run "$w.yml" --ref "$BRANCH"; done

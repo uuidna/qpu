@@ -13,7 +13,8 @@ import { homedir } from 'node:os'
 import { PROSE } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { TOOLBOXES, call } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
-import { NIST_SEO_ALTERNATE_URLS, NIST_SEO_KEYWORDS, NIST_SEO_REFERENCES, NIST_SEO_RELATED_URLS } from '../src/quantum/uuid/programs/nist/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_SEO_ALTERNATE_URLS, NIST_SEO_KEYWORDS, NIST_SEO_REFERENCES, NIST_SEO_RELATED_URLS, NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { RELEASE_REPOSITORY, UNIT_CONCEPT_DOI } from '../src/quantum/uuid/programs/6/6/5/9/1/f/5/8/index.ts'
 import { HARDWARE_MARK, above, beforeHardware, claimed, deviceVerifies, hardware, htmlWithDevice, kernelReceipt, pageWithDevice, pkg, receipt, receipts, title, verified } from './oneText.ts'
 import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_KERNEL } from '../src/quantum/uuid/programs/2/b/c/0/d/1/3/d/index.ts'
@@ -68,6 +69,13 @@ const citationOf = (record: { title: string; version: string; keywords: string[]
 const copiesOf = (device: Json): readonly [string, string][] => {
   const { uuid: deviceUuid, sha256: deviceSha256 } = deviceVerifies(device), evident = evidentOf(device)
   const authorOrcid = LICENSE.orcid.slice(LICENSE.orcid.lastIndexOf('/') + 1)
+  const siteOrigin = new URL(receipt.mcp).origin
+  const tagName = `v${pkg.version}`
+  const repoUrl = `https://github.com/${RELEASE_REPOSITORY}`
+  const npmUrl = `https://www.npmjs.com/package/${pkg.name}`
+  const releaseUrl = `${repoUrl}/releases/tag/${tagName}`
+  const leanTreeUrl = `${repoUrl}/tree/${tagName}/lean`
+  const dedup = <T>(items: readonly T[], keyOf: (x: T) => string) => [...new Map(items.map((x) => [keyOf(x), x] as const)).values()]
   const record = {
     title,
     version: pkg.version,
@@ -87,13 +95,18 @@ const copiesOf = (device: Json): readonly [string, string][] => {
     notes: [
       `receipt ${receipt.uuid}`, `sha256 ${receipt.sha256}`, `merge ${receipt.merge.uuid}`, `root ${receipt.merge.root}`, `rfc ${receipt.merge.rfc}`,
       ...receipt.parts.map((p) => `part ${p.kind} ${p.uuid}`), `verify ${JSON.stringify({ uuid: receipt.uuid, content: 'text' })}`, `mcp ${receipt.mcp}`,
+      `release ${releaseUrl}`, `releases ${siteOrigin}/releases`, `npm ${npmUrl}`,
       PROSE.scriptsDoiRecord_zenodoNistCoverage, 'cross-verify-domains 14',
       // every theorem the author claims, its precedence holding: the theorem, the dated record it rests on, and its date
       ...claimed.map((c) => { const p = c.precedence as { record?: string; date?: string }; return `claim ${c.theorem} ${p.record ?? ''} ${p.date ?? ''}` }),
       HARDWARE_MARK, `hardware ${deviceUuid}`, `hardware.sha256 ${deviceSha256}`,
     ].join('\n'),
     // what a search for the work asks for, then the toolboxes and NIST pillars it is served by
-    keywords: [...NIST_SEO_KEYWORDS, ...TOOLBOXES.map((b) => b.name)],
+    keywords: [...new Set([
+      ...NIST_SEO_KEYWORDS,
+      ...TOOLBOXES.map((b) => b.name),
+      'double-torus', 'entropy-recycling', 'earth-geodesy', 'astronomy-catalog', 'iers', 'gaia-dr3', 'gwosc', 'mcp-apps', 'sep-1865', 'payload-qfs',
+    ])],
     dates: [
       { start: '2026-10-05', type: 'Created', description: PROSE.scriptsDoiRecord_zenodoDateCreated },
       { start: '2026-12-14', type: 'Updated', description: PROSE.scriptsDoiRecord_zenodoDateUpdated },
@@ -103,26 +116,43 @@ const copiesOf = (device: Json): readonly [string, string][] => {
       { lat: 39.1348, lon: -77.2185, place: 'Gaithersburg, Maryland, USA', description: PROSE.scriptsDoiRecord_zenodoNist },
       { lat: 46.233, lon: 6.0557, place: 'Meyrin, Geneva, Switzerland', description: PROSE.scriptsDoiRecord_zenodoCern },
     ],
-    alternate_identifiers: [
+    alternate_identifiers: dedup([
       { identifier: `urn:uuid:${receipt.uuid}`, scheme: 'urn' },
+      { identifier: releaseUrl, scheme: 'url' },
+      { identifier: `${siteOrigin}/releases`, scheme: 'url' },
+      { identifier: `${siteOrigin}/${receipt.uuid}`, scheme: 'url' },
       ...NIST_SEO_ALTERNATE_URLS,
-    ],
-    related_identifiers: [
+    ], (x) => `${x.scheme}:${x.identifier}`),
+    related_identifiers: dedup([
       { identifier: `urn:uuid:${receipt.uuid}`, relation: 'isIdenticalTo', scheme: 'urn' },
       { identifier: UNIT_CONCEPT_DOI, relation: 'isVersionOf', scheme: 'doi' },
       ...PRECEDENCE.filter((p) => p.doi !== UNIT_CONCEPT_DOI).map((p) => ({ identifier: p.doi, relation: 'references', scheme: 'doi' })),
-      { identifier: `https://github.com/${RELEASE_REPOSITORY}`, relation: 'isSupplementTo', scheme: 'url' },
+      { identifier: repoUrl, relation: 'isSupplementTo', scheme: 'url' },
+      { identifier: releaseUrl, relation: 'isIdenticalTo', scheme: 'url', resource_type: 'software' },
+      { identifier: leanTreeUrl, relation: 'isDocumentedBy', scheme: 'url', resource_type: 'software' },
+      ...(['/releases', '/qpu-logo.svg', '/favicon.svg', '/studio', '/agencies', '/payload', '/catalog/', '/receipts', '/mcp', '/sitemap.xml', '/llms.txt', '/api/mcp/server-card', '/.well-known/ai-catalog.json'].map((p) => ({ identifier: `${siteOrigin}${p}`, relation: 'isDocumentedBy', scheme: 'url' }))),
+      ...receipt.parts.map((p) => ({ identifier: `${siteOrigin}/${p.uuid}`, relation: 'hasPart', scheme: 'url' })),
+      ...NIST_UUIDNA_MIRRORS.map((m) => ({ identifier: m.url, relation: 'isSupplementedBy', scheme: 'url' })),
+      ...EARTH_ASTRONOMY_REGISTRIES.map((r) => ({ identifier: r.url, relation: 'references', scheme: 'url' })),
+      ...GLOBAL_CYBER_FRAMEWORKS.map((f) => ({ identifier: f.url, relation: 'references', scheme: 'url' })),
+      ...CIPM_RMOS.map((r) => ({ identifier: r.url, relation: 'references', scheme: 'url' })),
+      ...GLOBAL_NMIS.map((n) => ({ identifier: n.url, relation: 'references', scheme: 'url' })),
+      { identifier: 'https://psg.bg', relation: 'references', scheme: 'url' },
+      { identifier: 'https://qpu.psg.bg', relation: 'isIdenticalTo', scheme: 'url' },
+      { identifier: 'https://payloadcms.com/docs', relation: 'references', scheme: 'url' },
+      { identifier: 'https://developers.cloudflare.com/workers/', relation: 'references', scheme: 'url' },
       ...NIST_SEO_RELATED_URLS,
       // the literature OpenAlex matched to the theorems by meaning: works the record is compared with, referenced (DataCite References),
       // not cited, since no theorem's literature is recognised as its source
       ...literature.map((w) => ({ identifier: w.doi, relation: 'references', scheme: 'doi', resource_type: 'publication' })),
-    ],
-    // the same works as ISO 690 references: the author's dated records first, then normative NIST/ISO/IETF specs, then the matched literature
-    references: [
+    ], (x) => `${x.relation}:${x.scheme}:${x.identifier}`),
+    // the same works as ISO 690 references: the author's dated records first, then normative NIST/ISO/IETF specs, Earth/Astronomy authorities, then the matched literature
+    references: [...new Set([
       ...PRECEDENCE.map((p) => `${LICENSE.author} (${p.year}). ${p.title}. Zenodo. https://doi.org/${p.doi}`),
       ...NIST_SEO_REFERENCES,
+      ...EARTH_ASTRONOMY_REGISTRIES.map((r) => `${r.authority} (2026). ${r.id} (${r.surface}). ${r.url}`),
       ...literature.map((w) => `${w.title} (${w.date.slice(0, 4)}). https://doi.org/${w.doi}`),
-    ],
+    ])],
     language: 'eng',
   }
   // the receipt as the server reads it at run time, so initialize welcomes every client with the same receipt and serves the text it addresses

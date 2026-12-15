@@ -4,6 +4,33 @@
   "version": "1.1.1",
   "license": "CC-BY-NC-ND-4.0",
   "author": "Tsvetan Rouschev (https://orcid.org/0009-0000-7312-9778)",
+  "homepage": "https://qpu.uuidna.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/uuidna/qpu.git",
+    "directory": "src/quantum"
+  },
+  "bugs": {
+    "url": "https://github.com/uuidna/qpu/issues"
+  },
+  "keywords": [
+    "qpu",
+    "quantum-computing",
+    "mcp",
+    "model-context-protocol",
+    "lean4",
+    "formal-verification",
+    "nist",
+    "post-quantum-cryptography",
+    "fips-203",
+    "fips-204",
+    "fips-205",
+    "cnsa-2.0",
+    "payloadcms",
+    "cloudflare-workers",
+    "iso-4879",
+    "uuidna"
+  ],
   "type": "module",
   "exports": {
     ".": "./uuid/programs/4/e/e/2/4/5/e/a/index.ts",

@@ -17,6 +17,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     environment: production
     # A deploy runs to its end: a newer one waits for it rather than cancelling it. Cancelling one while wrangler pushes the
     # container's image left the Worker answering Cloudflare 1105 on every route (2026-12-05); a run waiting behind it
@@ -43,6 +44,7 @@ jobs:
       - name: smoke all online capabilities on every tenant host
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"smoke":{}}' --json
       - name: Wrangler builds the image of the Lean container and deploys it
+        timeout-minutes: 90
         run: pnpm exec wrangler deploy
       # the gate after the deploy (src/quantum/uuid/programs/f/7/8/4/5/6/e/5/index.ts), asked of the live server the way a client asks: one
       # theorem Lean must accept and one it must reject with its own error, the crypto selftests, and the audit in eight

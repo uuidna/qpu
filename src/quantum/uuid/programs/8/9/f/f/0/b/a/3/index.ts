@@ -6,7 +6,7 @@
 // textbook_phase_bits), folded with the device's own crypto nonce into a seed the seal tool takes (entropy). Used in the Open Graph
 // image of every block (an animated SVG: a scraper shows one frame, a stream reads the link) and in the shadcn items (the CSS of the stream).
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SCAN, KEY, ANGLES, coilColour, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -74,6 +74,7 @@ const addressOfHex = (h: string): string => stamp(`${h.slice(0, 16)}${(8 | (pars
 const SVG_NS = 'http:' + '//www.w3.org/2000/svg'
 const SCHEMA_ORG = 'https:' + '//schema.org'
 const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const xmlAttrEscape = (s: string) => xmlEscape(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 const spokeWheel = (cx: number, cy: number, radius: number, wheelUuid: string, dur: string, reverse = false, strokeW = 3): string => {
   const spokes = programHues(wheelUuid).steps.map((s, i) => {
@@ -425,5 +426,343 @@ export const openGraphMedia = (
     merkleRoot: anim.merkleRoot,
     receipt: anim.receipt,
     theorems: anim.theorems,
+  }
+}
+
+export type QpuLogoDimensionSpec = {
+  dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  id: string
+  layer: string
+  harmonicDivisor: number
+  durSeconds: number
+  spin: '+1' | '-1' | '0'
+  theorem: string
+}
+
+export const QPU_LOGO_DIMENSIONS: readonly QpuLogoDimensionSpec[] = [
+  { dim: 1, id: 'polar-equatorial-axes', layer: 'earth-equatorial-axis', harmonicDivisor: 6, durSeconds: 9, spin: '0', theorem: 'textbook_double_torus' },
+  { dim: 2, id: 'hexbit-16-fold-ring', layer: 'hexbit-fold-ring', harmonicDivisor: 3, durSeconds: 18, spin: '+1', theorem: 'textbook_hue_steps' },
+  { dim: 3, id: 'dual-pyramid-cuboctahedron', layer: 'dual-pyramid-cuboctahedron', harmonicDivisor: 2, durSeconds: 27, spin: '0', theorem: 'textbook_cuboctahedron_faces' },
+  { dim: 4, id: 'cardinal-fol-fruit-rosettas', layer: 'rosetta-cardinals', harmonicDivisor: 2, durSeconds: 27, spin: '+1', theorem: 'textbook_double_torus' },
+  { dim: 5, id: 'merkle-spokes-toroidal', layer: 'merkle-spokes', harmonicDivisor: 6, durSeconds: 9, spin: '0', theorem: 'textbook_tree_size_positive' },
+  { dim: 6, id: 'double-torus-homology-h1', layer: 'homology', harmonicDivisor: 3, durSeconds: 18, spin: '+1', theorem: 'textbook_toric_torus_code' },
+  { dim: 7, id: 'quantum-os-seven-scales', layer: 'quantum-os-pivot', harmonicDivisor: 1, durSeconds: 54, spin: '+1', theorem: 'textbook_capacity_conserved' },
+  { dim: 8, id: 'double-torus-eight-octants', layer: 'double-torus-octants', harmonicDivisor: 2, durSeconds: 27, spin: '-1', theorem: 'textbook_double_torus' },
+  { dim: 9, id: 'trinity-lattice-nine-nodes', layer: 'trinity-lattice', harmonicDivisor: 3, durSeconds: 18, spin: '0', theorem: 'textbook_sigma_involution' },
+  { dim: 10, id: 'unified-projection-corpus', layer: 'dimension-expand', harmonicDivisor: 1, durSeconds: 54, spin: '0', theorem: 'textbook_physical_evidence' },
+] as const
+
+const HARMONIC_SUPER_PERIOD = 54
+const n3 = (v: number) => Number(v.toFixed(3))
+
+const hexLatticeCenters = (step: number, includeSecondRing: boolean): readonly { x: number; y: number }[] => {
+  const pts: { x: number; y: number }[] = [{ x: 0, y: 0 }]
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3
+    pts.push({ x: n3(Math.cos(a) * step), y: n3(Math.sin(a) * step) })
+  }
+  if (includeSecondRing) {
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6
+      const rad = k % 2 === 0 ? 2 * step : Math.sqrt(3) * step
+      pts.push({ x: n3(Math.cos(a) * rad), y: n3(Math.sin(a) * rad) })
+    }
+  } else {
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3
+      pts.push({ x: n3(Math.cos(a) * 2 * step), y: n3(Math.sin(a) * 2 * step) })
+    }
+  }
+  return pts
+}
+
+/** Generate zero-crack all-dimensions QPU core SVG inspired by double-torus hero geometry across 1D-10D. */
+export const qpuCoreLogoSvg = (opts: {
+  variant?: 'icon' | 'hero'
+  uuid?: string
+  program?: string
+  theoremCount?: number
+  version?: string
+  metadata?: Record<string, unknown>
+} = {}) => {
+  const variant = opts.variant === 'icon' ? 'icon' as const : 'hero' as const
+  const isHero = variant === 'hero'
+  const programLabel = typeof opts.program === 'string' && opts.program.trim() ? opts.program.trim() : 'qpu-core'
+  const rawId = typeof opts.uuid === 'string' && opts.uuid.trim()
+    ? opts.uuid.trim()
+    : (typeof opts.program === 'string' && opts.program.trim() ? opts.program.trim() : LICENSE.address)
+  const subject = seal(rawId).valid ? rawId.toLowerCase() : uuid(`program:${rawId}`)
+  const shortHandle = subject.split('-')[0] ?? 'qpu'
+  const theoremCount = typeof opts.theoremCount === 'number' && Number.isFinite(opts.theoremCount) ? Math.trunc(opts.theoremCount) : THEOREMS.length
+  const version = typeof opts.version === 'string' && opts.version.trim() ? opts.version.trim() : '1.1.1'
+
+  const w = isHero ? 960 : 200
+  const h = isHero ? 540 : 200
+  const vb = isHero ? '0 0 960 540' : '-100 -100 200 200'
+  const cx = isHero ? 480 : 0
+  const cy = isHero ? 256 : 0
+  const R = isHero ? 196 : 88
+  const spline = 'calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"'
+  const durByDim = (dim: number) => {
+    const spec = QPU_LOGO_DIMENSIONS[dim - 1]
+    return `${spec ? spec.durSeconds : HARMONIC_SUPER_PERIOD}s`
+  }
+  const folStep = n3(R * 0.16)
+  const folCircles = hexLatticeCenters(folStep, true)
+  const fruitStep = n3(R * 0.115)
+  const fruitCircles = hexLatticeCenters(fruitStep, false)
+  const palette = programHues(subject).steps
+  const hues16 = Array.from({ length: 16 }, (_, i) => Math.round((palette[i % palette.length]?.hue ?? i * 22.5) % 360))
+
+  // Reusable Flower-of-Life (19), Fruit-of-Life (13), and hexbit node defs eliminate duplicate SVG primitives
+  const folDef = `<g id="qpu-fol-19" data-fol-count="${folCircles.length}" fill="none" stroke-width="${isHero ? '0.85' : '0.55'}" opacity="0.24">${folCircles.map((p, idx) => `<circle cx="${p.x}" cy="${p.y}" r="${folStep}" data-fol-i="${idx}"/>`).join('')}</g>`
+  const fruitDef = `<g id="qpu-fruit-13" data-fruit-count="${fruitCircles.length}" fill="none" stroke-width="${isHero ? '1.1' : '0.7'}" opacity="0.80">${fruitCircles.map((p, idx) => `<circle cx="${p.x}" cy="${p.y}" r="${fruitStep}" data-fruit-i="${idx}"/>`).join('')}</g>`
+  const hexNodeDef = `<circle id="qpu-hexbit-node" r="${isHero ? '2.4' : '1.4'}"/>`
+  const defsXml = `<defs>${isHero ? '<radialGradient id="qpuCoreBg" cx="50%" cy="48%" r="76%"><stop offset="0%" stop-color="#0b2538"/><stop offset="55%" stop-color="#071124"/><stop offset="100%" stop-color="#02040a"/></radialGradient>' : ''}${folDef}${fruitDef}${hexNodeDef}</defs>`
+
+  // D1: Polar (zenith-nadir) and equatorial axes
+  const d1 = `<g data-dim="1" data-layer="earth-equatorial-axis"><line x1="${n3(-R * 1.12)}" y1="0" x2="${n3(R * 1.12)}" y2="0" stroke="#38bdf8" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.42"/><line x1="0" y1="${n3(-R * 1.12)}" x2="0" y2="${n3(R * 1.12)}" stroke="#f472b6" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.42"/><animate attributeName="opacity" values="0.350;0.750;0.350" keyTimes="0;0.5;1" ${spline} dur="${durByDim(1)}" begin="0s" repeatCount="indefinite"/></g>`
+
+  // D2: Continuous 16-hexbit fold ring with slight angular overlap so zero subpixel cracks appear
+  const rOut = R * 0.94
+  const rIn = R * 0.78
+  const sectorStep = (Math.PI * 2) / 16
+  const overlap = 0.008
+  const sectors = hues16.map((hue, i) => {
+    const a0 = i * sectorStep - overlap
+    const a1 = (i + 1) * sectorStep + overlap
+    const x0o = n3(Math.sin(a0) * rOut), y0o = n3(-Math.cos(a0) * rOut)
+    const x1o = n3(Math.sin(a1) * rOut), y1o = n3(-Math.cos(a1) * rOut)
+    const x1i = n3(Math.sin(a1) * rIn), y1i = n3(-Math.cos(a1) * rIn)
+    const x0i = n3(Math.sin(a0) * rIn), y0i = n3(-Math.cos(a0) * rIn)
+    const d = `M${x0o} ${y0o}A${n3(rOut)} ${n3(rOut)} 0 0 1 ${x1o} ${y1o}L${x1i} ${y1i}A${n3(rIn)} ${n3(rIn)} 0 0 0 ${x0i} ${y0i}Z`
+    return `<path d="${d}" fill="hsl(${hue} 78% 58%)" fill-opacity="0.36" stroke="hsl(${hue} 84% 64%)" stroke-width="${isHero ? '0.8' : '0.5'}" stroke-linejoin="round"/>`
+  }).join('')
+  const d2 = `<g data-dim="2" data-layer="hexbit-fold-ring" style="isolation:isolate"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${sectors}</g><animate attributeName="opacity" values="0.550;0.950;0.550" keyTimes="0;0.5;1" ${spline} dur="${durByDim(2)}" begin="0s" repeatCount="indefinite"/></g>`
+
+  // D3: Dual 4-face Earth-pole pyramids + 14-face cuboctahedron Vector Equilibrium
+  const pyrR = n3(R * 0.68)
+  const pyrBase = n3(R * 0.24)
+  const northPyr = `M0 ${-pyrR} L${pyrBase} ${n3(-R * 0.14)} L0 0 L${-pyrBase} ${n3(-R * 0.14)} Z`
+  const southPyr = `M0 ${pyrR} L${pyrBase} ${n3(R * 0.14)} L0 0 L${-pyrBase} ${n3(R * 0.14)} Z`
+  const cubR = n3(R * 0.56)
+  const hexPts = Array.from({ length: 6 }, (_, k) => {
+    const a = (k * Math.PI) / 3 - Math.PI / 6
+    return `${n3(Math.cos(a) * cubR)},${n3(Math.sin(a) * cubR)}`
+  }).join(' ')
+  const cubSpokes = Array.from({ length: 6 }, (_, k) => {
+    const a = (k * Math.PI) / 3 - Math.PI / 6
+    const aNext = ((k + 2) * Math.PI) / 3 - Math.PI / 6
+    return `<line x1="${n3(Math.cos(a) * cubR)}" y1="${n3(Math.sin(a) * cubR)}" x2="${n3(Math.cos(aNext) * cubR)}" y2="${n3(Math.sin(aNext) * cubR)}" stroke="#7dd3fc" stroke-width="${isHero ? '0.9' : '0.6'}" opacity="0.55"/>`
+  }).join('')
+  const d3 = `<g data-dim="3" data-layer="dual-pyramid-cuboctahedron" data-cuboctahedron-faces="14" data-pyramid-faces="8"><path d="${northPyr}" fill="none" stroke="#f586aa" stroke-width="${isHero ? '1.3' : '0.9'}" opacity="0.72" data-layer="earth-pole-pyramid" data-apex="zenith"/><path d="${southPyr}" fill="none" stroke="#38bdf8" stroke-width="${isHero ? '1.3' : '0.9'}" opacity="0.72" data-layer="earth-pole-pyramid" data-apex="nadir"/><polygon points="${hexPts}" fill="none" stroke="#a5f3fc" stroke-width="${isHero ? '1.1' : '0.8'}" opacity="0.58"/>${cubSpokes}<animate attributeName="opacity" values="0.600;0.960;0.600" keyTimes="0;0.5;1" ${spline} dur="${durByDim(3)}" begin="0s" repeatCount="indefinite"/></g>`
+
+  // D4: 4 counter-rotating cardinal Flower of Life (19) + Fruit of Life (13) rosettas referencing #qpu-fol-19 and #qpu-fruit-13
+  const cardinals: readonly { name: string; bearing: number; spin: '+1' | '-1'; stroke: string; fruitStroke: string }[] = [
+    { name: 'north', bearing: 0, spin: '+1', stroke: '#e1728f', fruitStroke: '#fda4af' },
+    { name: 'east', bearing: 90, spin: '-1', stroke: '#38bdf8', fruitStroke: '#7dd3fc' },
+    { name: 'south', bearing: 180, spin: '+1', stroke: '#a78bfa', fruitStroke: '#c4b5fd' },
+    { name: 'west', bearing: 270, spin: '-1', stroke: '#34d399', fruitStroke: '#6ee7b7' },
+  ]
+  const offsetDist = n3(R * 0.22)
+  const rosettasXml = cardinals.map((c) => {
+    const rotFrom = c.spin === '+1' ? '0' : '360'
+    const rotTo = c.spin === '+1' ? '360' : '0'
+    return `<g transform="rotate(${c.bearing})" data-layer="rosetta-${c.name}" data-spin="${c.spin}"><g transform="translate(0 ${-offsetDist})"><g><animateTransform attributeName="transform" type="rotate" from="${rotFrom}" to="${rotTo}" dur="${durByDim(4)}" begin="0s" repeatCount="indefinite"/><use href="#qpu-fol-19" stroke="${c.stroke}" data-layer="flower-of-life"/><g data-layer="fruit-of-life" data-fruit-unlock="spin"><use href="#qpu-fruit-13" stroke="${c.fruitStroke}"/><animate attributeName="opacity" values="0.120;0.880;0.120" keyTimes="0;0.5;1" ${spline} dur="${durByDim(4)}" begin="0s" repeatCount="indefinite"/></g></g></g></g>`
+  }).join('')
+  const d4 = `<g data-dim="4" data-layer="rosetta-cardinals" data-rosettas="4">${rosettasXml}</g>`
+
+  // D5: 16 continuous Merkle spokes radiating from corpus root
+  const spokeR = n3(R * 0.78)
+  const spokes = hues16.map((hue, i) => {
+    const a = (i * Math.PI * 2) / 16
+    return `<line x1="0" y1="0" x2="${n3(Math.sin(a) * spokeR)}" y2="${n3(-Math.cos(a) * spokeR)}" stroke="hsl(${hue} 78% 62%)" stroke-width="${isHero ? '0.85' : '0.55'}" stroke-linecap="round"/>`
+  }).join('')
+  const d5 = `<g data-dim="5" data-layer="merkle-spokes" opacity="0.500">${spokes}<animate attributeName="opacity" values="0.350;0.880;0.350" keyTimes="0;0.5;1" ${spline} dur="${durByDim(5)}" begin="0s" repeatCount="indefinite"/></g>`
+
+  // D6: Genus-2 double-torus flux loops + 4 homology generators H1 = Z4 (periodic from/to dashoffset)
+  const rxL = n3(R * 0.56), ryL = n3(R * 0.28)
+  const fig8H = `M0 0 C${n3(rxL * 0.55)} ${-ryL}, ${rxL} ${-ryL}, ${rxL} 0 C${rxL} ${ryL}, ${n3(rxL * 0.55)} ${ryL}, 0 0 C${n3(-rxL * 0.55)} ${-ryL}, ${-rxL} ${-ryL}, ${-rxL} 0 C${-rxL} ${ryL}, ${n3(-rxL * 0.55)} ${ryL}, 0 0 Z`
+  const fig8V = `M0 0 C${ryL} ${n3(-rxL * 0.55)}, ${ryL} ${-rxL}, 0 ${-rxL} C${-ryL} ${-rxL}, ${-ryL} ${n3(-rxL * 0.55)}, 0 0 C${ryL} ${n3(rxL * 0.55)}, ${ryL} ${rxL}, 0 ${rxL} C${-ryL} ${rxL}, ${-ryL} ${n3(rxL * 0.55)}, 0 0 Z`
+  const homPts: readonly [number, number, string][] = [[0, -rxL, '#e1728f'], [rxL, 0, '#38bdf8'], [0, rxL, '#a78bfa'], [-rxL, 0, '#34d399']]
+  const homDots = homPts.map(([hx, hy, col], i) => `<circle cx="${n3(hx)}" cy="${n3(hy)}" r="${isHero ? '3.4' : '2.0'}" fill="${col}" data-h1="${i}"/>`).join('')
+  const dashLen = isHero ? 24 : 12
+  const dashGap = isHero ? 12 : 6
+  const dashStep = dashLen + dashGap
+  const d6 = `<g data-dim="6" data-layer="homology" data-h1-generators="4"><path d="${fig8H}" fill="none" stroke="#38bdf8" stroke-width="${isHero ? '1.3' : '0.85'}" stroke-dasharray="${dashLen} ${dashGap}" opacity="0.72"><animate attributeName="stroke-dashoffset" from="0" to="${dashStep}" dur="${durByDim(6)}" begin="0s" repeatCount="indefinite"/></path><path d="${fig8V}" fill="none" stroke="#f472b6" stroke-width="${isHero ? '1.3' : '0.85'}" stroke-dasharray="${dashLen} ${dashGap}" opacity="0.72"><animate attributeName="stroke-dashoffset" from="${dashStep}" to="0" dur="${durByDim(6)}" begin="0s" repeatCount="indefinite"/></path>${homDots}</g>`
+
+  // D7: 7-scale Quantum OS pivot ring
+  const r7 = n3(R * 0.72)
+  const pivotDots = Array.from({ length: 7 }, (_, i) => {
+    const a = (i * Math.PI * 2) / 7 - Math.PI / 2
+    const hue = hues16[(i * 2) % 16]
+    return `<circle cx="${n3(Math.cos(a) * r7)}" cy="${n3(Math.sin(a) * r7)}" r="${isHero ? '3.0' : '1.8'}" fill="hsl(${hue} 86% 65%)"/>`
+  }).join('')
+  const d7 = `<g data-dim="7" data-layer="quantum-os-pivot" data-scales="7"><circle cx="0" cy="0" r="${r7}" fill="none" stroke="#64748b" stroke-width="${isHero ? '0.7' : '0.5'}" opacity="0.45"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(7)}" begin="0s" repeatCount="indefinite"/>${pivotDots}</g></g>`
+
+  // D8: Full digital-analog 32-hexbit + 32-hexbit sigma-mirror dimensional shift across 8 double-torus octants
+  const toNibbles = (id: string) => id.replace(/-/g, '').split('').map((ch) => Number.parseInt(ch, 16))
+  const hexNibbles = toNibbles(subject)
+  const mirrorUuid = reflection(subject).mirror
+  const mirrorNibbles = toNibbles(mirrorUuid)
+  const octantNames = ['N0', 'N1', 'N2', 'N3', 'S0', 'S1', 'S2', 'S3'] as const
+  const nibblesPerOctant = Math.max(1, Math.floor(hexNibbles.length / octantNames.length))
+  const octants = octantNames.map((octant, idx) => {
+    const hexbits = Array.from({ length: nibblesPerOctant }, (_, j) => hexNibbles[idx * nibblesPerOctant + j] ?? 0)
+    const pyramid: 'north' | 'south' = idx < 4 ? 'north' : 'south'
+    const digitalBits = hexbits.length * 4
+    const analogPhaseDeg = Number(((idx * 360) / octantNames.length + hexbits.reduce((s, n) => s + n, 0) * (360 / (octantNames.length * 16))).toFixed(2))
+    const dominantHue = hues16[(idx * 2) % hues16.length]!
+    return { octant, pyramid, hexbits, digitalBits, analogPhaseDeg, dominantHue }
+  })
+  const r8 = n3(R * 0.86)
+  const octDots = Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI * 2) / 8
+    const fill = i < 4 ? '#f472b6' : '#38bdf8'
+    return `<circle cx="${n3(Math.cos(a) * r8)}" cy="${n3(Math.sin(a) * r8)}" r="${isHero ? '2.8' : '1.7'}" fill="${fill}" data-octant="${i}"/>`
+  }).join('')
+  const renderHexRing = (nibbles: readonly number[], innerScale: number, outerScale: number, torus: 'primary' | 'mirror') =>
+    nibbles.map((nib, i) => {
+      const a = (i * Math.PI * 2) / nibbles.length
+      const rad = n3(R * ((i % 2 === 0 ? innerScale : outerScale) + (nib / 15) * 0.04))
+      const octLabel = octantNames[Math.floor(i / nibblesPerOctant) % octantNames.length]!
+      return `<use href="#qpu-hexbit-node" x="${n3(Math.cos(a) * rad)}" y="${n3(Math.sin(a) * rad)}" fill="hsl(${hues16[nib % 16]} 86% 64%)" opacity="0.88" data-torus="${torus}" data-hexbit-i="${i}" data-octant="${octLabel}"/>`
+    }).join('')
+  const hexNodesXml = renderHexRing(hexNibbles, 0.82, 0.90, 'primary')
+  const mirrorNodesXml = renderHexRing(mirrorNibbles, 0.62, 0.68, 'mirror')
+  const shiftedHexbits = hexNibbles.length + mirrorNibbles.length
+  const d8 = `<g data-dim="8" data-layer="double-torus-octants" data-octants="${octantNames.length}" data-hexbits="${hexNibbles.length}" data-shifted-hexbits="${shiftedHexbits}"><g><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="${durByDim(8)}" begin="0s" repeatCount="indefinite"/>${octDots}${hexNodesXml}</g><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(8)}" begin="0s" repeatCount="indefinite"/>${mirrorNodesXml}</g></g>`
+
+  // D9: 3x3 Trinity Lattice (3 interlocking triangles = 9 vertices)
+  const r9 = n3(R * 0.42)
+  const tris = [0, 40, 80].map((deg, idx) => {
+    const off = (deg * Math.PI) / 180
+    const pts = Array.from({ length: 3 }, (_, k) => {
+      const a = off + (k * Math.PI * 2) / 3 - Math.PI / 2
+      return `${n3(Math.cos(a) * r9)},${n3(Math.sin(a) * r9)}`
+    }).join(' ')
+    const col = idx === 0 ? '#fbbf24' : idx === 1 ? '#38bdf8' : '#e879f9'
+    return `<polygon points="${pts}" fill="none" stroke="${col}" stroke-width="${isHero ? '0.95' : '0.6'}" opacity="0.58"/>`
+  }).join('')
+  const d9 = `<g data-dim="9" data-layer="trinity-lattice" data-trinity="3x3"><g><animateTransform attributeName="transform" type="scale" values="0.950;1.050;0.950" keyTimes="0;0.5;1" ${spline} dur="${durByDim(9)}" begin="0s" repeatCount="indefinite"/>${tris}</g></g>`
+
+  // D10: 10 concentric phase-locked dimensional shells + central Corpus Root
+  const shells = QPU_LOGO_DIMENSIONS.map((d) => {
+    const sr = n3(R * (0.14 + d.dim * 0.088))
+    return `<circle cx="0" cy="0" r="${sr}" fill="none" stroke="#94a3b8" stroke-width="${isHero ? '0.55' : '0.4'}" opacity="0.24" data-shell-dim="${d.dim}"/>`
+  }).join('')
+  const coreRadius = isHero ? 26 : 12
+  const coreLabel = isHero
+    ? `<text x="0" y="-3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#f8fafc">QPU Core</text><text x="0" y="10" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7.5" fill="#bae6fd">${theoremCount} · ${shortHandle}</text>`
+    : `<text x="0" y="3" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7" font-weight="700" fill="#f8fafc">QPU</text>`
+  const d10 = `<g data-dim="10" data-layer="dimension-expand" data-dims="10"><g><animateTransform attributeName="transform" type="scale" values="0.980;1.030;0.980" keyTimes="0;0.5;1" ${spline} dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${shells}</g><circle cx="0" cy="0" r="${coreRadius}" fill="#020617" stroke="#f9a8d4" stroke-width="${isHero ? '1.6' : '1.1'}" data-layer="corpus-root"/>${coreLabel}</g>`
+
+  const hud = isHero
+    ? [
+        `<text x="480" y="510" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#cbd5e1">${['Double-Torus', '10D', '4x(19-FoL+13-Fruit)', '8-Pyramids', '14-Cuboctahedron', '16-Hexbits', 'H1=Z4', 'T=54s', '0-Cracks'].join(' · ')}</text>`,
+        `<text x="480" y="527" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#7dd3fc">${[xmlEscape(programLabel), `v${version}`, shortHandle, `${theoremCount}-theorems`, `uuid:${subject}`].join(' · ')}</text>`,
+      ].join('')
+    : ''
+
+  const metaXml = opts.metadata ? `<metadata>${xmlEscape(JSON.stringify(opts.metadata))}</metadata>` : ''
+  const titleText = `QPU Core 10D Double Torus v${version}`
+  const bg = isHero
+    ? '<rect width="960" height="540" fill="url(#qpuCoreBg)"/>'
+    : '<circle cx="0" cy="0" r="98" fill="#030712"/>'
+  const css = '<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>'
+
+  const svg = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${xmlAttrEscape(subject)}" data-program="${xmlAttrEscape(programLabel)}" data-theorem-count="${theoremCount}">`,
+    `<title id="qpu-core-title">${xmlEscape(titleText)}</title>`,
+    metaXml,
+    css,
+    defsXml,
+    bg,
+    `<g transform="translate(${cx} ${cy})">${d10}${d1}${d2}${d5}${d7}${d8}${d3}${d4}${d6}${d9}</g>`,
+    hud,
+    '</svg>',
+  ].join('')
+
+  const cracks: string[] = []
+  if (/NaN|Infinity/.test(svg)) cracks.push('numeric-non-finite')
+  for (const d of QPU_LOGO_DIMENSIONS) {
+    if (!svg.includes(`data-dim="${d.dim}"`)) cracks.push(`missing-dim-${d.dim}`)
+  }
+  const animTags = [...svg.matchAll(/<animate(?:Transform)?\b[^>]*>/g)].map((m) => m[0])
+  if (animTags.length === 0) cracks.push('no-animations')
+  for (const tag of animTags) {
+    const durM = /\bdur="(\d+(?:\.\d+)?)s"/.exec(tag)
+    const durVal = durM ? Number(durM[1]) : 0
+    if (!durM || durVal <= 0 || HARMONIC_SUPER_PERIOD % durVal !== 0) cracks.push(`harmonic-dur:${durM?.[1] ?? 'none'}`)
+    if (!/\bbegin="0s"/.test(tag)) cracks.push('non-zero-begin')
+    if (/\btype="rotate"/.test(tag)) {
+      const fM = /\bfrom="(-?\d+(?:\.\d+)?)"/.exec(tag)
+      const tM = /\bto="(-?\d+(?:\.\d+)?)"/.exec(tag)
+      if (!fM || !tM || Math.abs(Number(tM[1]) - Number(fM[1])) !== 360) cracks.push('rotate-not-360')
+    }
+    const vM = /\bvalues="([^"]+)"/.exec(tag)
+    if (vM) {
+      const parts = vM[1]!.split(';')
+      if (parts.length < 2 || parts[0] !== parts[parts.length - 1]) cracks.push(`unclosed-loop:${vM[1]}`)
+      if (/\.\d{6,}/.test(vM[1]!)) cracks.push(`float-drift:${vM[1]}`)
+    }
+  }
+
+  const northBits = octants.filter((o) => o.pyramid === 'north').reduce((s, o) => s + o.digitalBits, 0)
+  const southBits = octants.filter((o) => o.pyramid === 'south').reduce((s, o) => s + o.digitalBits, 0)
+  const dimensionalShift = {
+    baseHexbits: hexNibbles.length,
+    mirrorHexbits: mirrorNibbles.length,
+    shiftedHexbits,
+    scaleFactor: 2 as const,
+    shiftedFreeQubits: LEAN_REGISTER * 2,
+    shiftedNorthBits: northBits * 2,
+    shiftedSouthBits: southBits * 2,
+    theorem: 'textbook_unlimited_qubits' as const,
+  }
+  const hexbitDistribution = {
+    octants,
+    totalHexbits: hexNibbles.length,
+    mirrorUuid,
+    mirrorHexbits: mirrorNibbles.length,
+    combinedHexbits: shiftedHexbits,
+    northBits,
+    southBits,
+    freeQubits: LEAN_REGISTER,
+    dimensionalShift,
+    digitalAnalogCoupled: Boolean(
+      octants.length === 8 &&
+      northBits > 0 &&
+      northBits === southBits &&
+      mirrorNibbles.length === hexNibbles.length &&
+      mirrorUuid !== subject &&
+      octants.every((o) => o.hexbits.length === nibblesPerOctant) &&
+      cracks.length === 0,
+    ),
+    theorem: 'Advantage.advantage_unbounded' as const,
+  }
+
+  return {
+    phase: 'qpu-core-logo-svg' as const,
+    variant,
+    program: programLabel,
+    uuid: subject,
+    width: w,
+    height: h,
+    periodSeconds: HARMONIC_SUPER_PERIOD,
+    dimensions: 10 as const,
+    rosettas: 4 as const,
+    folCircles: folCircles.length,
+    fruitCircles: fruitCircles.length,
+    pyramidFaces: 8 as const,
+    cuboctahedronFaces: 14 as const,
+    hexbitFolds: 16 as const,
+    homologyGenerators: 4 as const,
+    deduplicatedNodes: (cardinals.length - 1) * (folCircles.length + fruitCircles.length) + (shiftedHexbits - 1),
+    animations: animTags.length,
+    hexbitDistribution,
+    cracks,
+    holds: Boolean(cracks.length === 0 && hexbitDistribution.digitalAnalogCoupled),
+    svg,
   }
 }
