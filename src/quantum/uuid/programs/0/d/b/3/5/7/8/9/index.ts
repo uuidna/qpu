@@ -153,7 +153,7 @@ const readDevice = async (cwd: string) => {
 const serveLocally = async (url: string, cwd: string, answers: () => Promise<boolean>): Promise<boolean> => {
   const u = new URL(url)
   if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return false
-  const assets = join(cwd, 'docs', '.vitepress', 'dist'), made = !existsSync(assets)
+  const assets = join(cwd, 'docs', 'dist'), made = !existsSync(assets)
   if (made) mkdirSync(assets, { recursive: true })
   const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
@@ -753,7 +753,7 @@ export const resumeAction = (s: { branch: string; ahead: number; running: boolea
   !s.branch || s.branch === 'main' ? 'none' : s.running ? 'running' : s.ahead > 0 ? 'push' : 'none'
 /** The verdict of the last chain: each line that decides or names a fix, read from its log. */
 export const chainVerdict = (log: string): string[] => log.split('\n').filter((l) => /^(✗ |hook |chain |FIX |To https)/.test(l))
-const resumeChain = async (cwd: string): Promise<number> => {
+const resumeChain = async (cwd: string, antigravity = false): Promise<number> => {
   const git = async (...a: string[]) => (await spawnRun('git', a, { cwd })).stdout.trim()
   const branch = await git('branch', '--show-current')
   if (branch) await spawnRun('git', ['fetch', '-q', 'origin', branch], { cwd })
@@ -763,30 +763,73 @@ const resumeChain = async (cwd: string): Promise<number> => {
   const pid = existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0
   const running = pid > 0 && (() => { try { process.kill(pid, 0); return true } catch { return false } })()
   const logs = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.log')).map((f) => join(dir, f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs) : []
-  if (logs[0]) for (const line of chainVerdict(readFileSync(logs[0], 'utf8'))) console.log(`last chain ${relative(cwd, logs[0])}: ${line}`)
+  if (!antigravity && logs[0]) for (const line of chainVerdict(readFileSync(logs[0], 'utf8'))) console.log(`last chain ${relative(cwd, logs[0])}: ${line}`)
   const action = resumeAction({ branch, ahead, running })
   const head = await git('rev-parse', 'HEAD')
   const { pipelineContexts } = await import('../../../../../../../../1/3/2/6/0/0/3/e/index.ts')
   const started = action === 'push' ? startChain(cwd, head, 'git', ['push', '-u', 'origin', 'HEAD'], { QPU_CONTEXT: pipelineContexts(head, branch).commit.address }) : null
-  console.log(`session-start: ${action}, ${ahead} commit(s) ahead of ${upstream}${started ? `, log ${started}` : ''}`)
+  const msg = `session-start: ${action}, ${ahead} commit(s) ahead of ${upstream}${started ? `, log ${started}` : ''}`
+  console.log(antigravity ? JSON.stringify({ injectSteps: [{ systemMessage: { systemMessage: msg } }] }) : msg)
   return 0
 }
 
-const runAgentHook = async (name: string, cwd: string) => {
-  if (name === 'session-start') return resumeChain(cwd)
+const AGY_TOOLS: Record<string, string> = {
+  write_file: 'Write',
+  edit_file: 'Edit',
+  multi_edit: 'MultiEdit',
+  notebook_edit: 'NotebookEdit',
+  run_command: 'Bash',
+  invoke_subagent: 'Agent',
+  run_workflow: 'Workflow',
+}
+
+export const normalizeAgentHook = (asked: Record<string, unknown>, antigravityFlag = false) => {
+  const tc = (asked.toolCall && typeof asked.toolCall === 'object' ? asked.toolCall : null) as { name?: unknown; args?: Record<string, unknown> } | null
+  const isAntigravity = Boolean(antigravityFlag || tc || typeof asked.hookEventName === 'string' || Array.isArray(asked.workspacePaths))
+  const ti = (asked.tool_input && typeof asked.tool_input === 'object' ? asked.tool_input : {}) as { file_path?: unknown; notebook_path?: unknown; command?: unknown }
+  const ta = tc?.args ?? {}
+  const rawName = String(tc?.name ?? asked.tool_name ?? '')
+  const rawPath = ta.Path ?? ta.TargetFile ?? ti.file_path ?? ti.notebook_path
+  const rawCmd = ta.CommandLine ?? ti.command
+  return {
+    isAntigravity,
+    toolName: AGY_TOOLS[rawName] ?? rawName,
+    filePath: typeof rawPath === 'string' ? rawPath : undefined,
+    command: typeof rawCmd === 'string' ? rawCmd : undefined,
+    transcript: typeof asked.transcriptPath === 'string' ? asked.transcriptPath : typeof asked.transcript_path === 'string' ? asked.transcript_path : null,
+    eventName: typeof asked.hookEventName === 'string' ? asked.hookEventName : typeof asked.hook_event_name === 'string' ? asked.hook_event_name : undefined,
+  }
+}
+
+export const formatAgentHook = (
+  isAntigravity: boolean,
+  eventName: string | undefined,
+  decision: 'allow' | 'ask' | 'deny',
+  reason: string,
+): Record<string, unknown> | null => isAntigravity
+  ? { decision, ...(reason ? { reason } : {}) }
+  : decision === 'allow'
+    ? null
+    : { hookSpecificOutput: { hookEventName: eventName, permissionDecision: decision, permissionDecisionReason: reason } }
+
+const runAgentHook = async (name: string, cwd: string, antigravityFlag = false) => {
+  if (name === 'session-start') return resumeChain(cwd, antigravityFlag)
   const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
-  const asked = JSON.parse(readFileSync(0, 'utf8') || '{}') as { hook_event_name?: string; tool_name?: string; tool_input?: { file_path?: string; notebook_path?: string; command?: string }; transcript_path?: string }
+  const asked = JSON.parse(readFileSync(0, 'utf8') || '{}') as Record<string, unknown>
+  const hook = normalizeAgentHook(asked, antigravityFlag)
   const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
-  const path = asked.tool_input?.file_path ?? asked.tool_input?.notebook_path, file = path === undefined ? null : resolve(cwd, path)
+  const file = hook.filePath === undefined ? null : resolve(cwd, hook.filePath)
   // where a write lands: in this tree, in another repository (its own court decides there), or outside every repository
   const held = (dir: string): string => (existsSync(dir) || dir === dirname(dir) ? dir : held(dirname(dir)))
   const writes = file === null ? null : file.startsWith(cwd + sep) ? 'tree' : (await git(held(dirname(file)), 'rev-parse', '--show-toplevel')) ? 'repository' : 'outside'
   const size = (p: string): number => { try { const s = statSync(p); return s.isDirectory() ? readdirSync(p).reduce((n, f) => n + size(join(p, f)), 0) : s.size } catch { return 0 } }
-  const transcript = asked.transcript_path ?? null
-  const facts = { tool: { name: asked.tool_name ?? '', writes, ...(typeof asked.tool_input?.command === 'string' ? { command: asked.tool_input.command } : {}) }, landed: { ms: clock() - 1000 * Number(await git(cwd, 'log', '-1', '--format=%ct')), bytes: transcript ? size(transcript) + size(transcript.replace(/\.jsonl$/, '')) : 0 } }
+  const facts = { tool: { name: hook.toolName, writes, ...(typeof hook.command === 'string' ? { command: hook.command } : {}) }, landed: { ms: clock() - 1000 * Number(await git(cwd, 'log', '-1', '--format=%ct')), bytes: hook.transcript ? size(hook.transcript) + size(hook.transcript.replace(/\.jsonl$/, '')) : 0 } }
   const r = call('repository', { workflow: name, facts }); if (r.error) throw new Error(r.error.message)
   const d = r.result!.structuredContent.decision as { allowed: boolean; violated: string[]; unknown: string[]; rules: { rule: string; holds: boolean | null; evidence: string }[] }
-  if (!d.allowed) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: asked.hook_event_name, permissionDecision: d.unknown.length === 0 && d.violated.every((rule) => (AGENT_CONFIRM_RULES as readonly string[]).includes(rule)) ? 'ask' : 'deny', permissionDecisionReason: d.rules.filter((x) => x.holds !== true).map((x) => `${x.rule}: ${x.evidence}`).join('; ') } }))
+  const decision: 'allow' | 'ask' | 'deny' = d.allowed ? 'allow' : d.unknown.length === 0 && d.violated.every((rule) => (AGENT_CONFIRM_RULES as readonly string[]).includes(rule)) ? 'ask' : 'deny'
+  const reason = d.allowed ? '' : d.rules.filter((x) => x.holds !== true).map((x) => `${x.rule}: ${x.evidence}`).join('; ')
+  const out = formatAgentHook(hook.isAntigravity, hook.eventName, decision, reason)
+  if (out) console.log(JSON.stringify(out))
   return 0
 }
 
@@ -945,19 +988,28 @@ const runCatchup = async (rest: readonly string[], cwd: string): Promise<number>
   const all = (await git(cwd, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).split('\n').filter(Boolean)
   const counted = async (range: string) => Number(await git(cwd, 'rev-list', '--count', range))
   const names = named.length ? named : (await Promise.all(all.map(async (n) => ((await counted(`${n}..${base}`)) > 0 && (await counted(`${base}..${n}`)) > 0 ? n : null)))).filter((n): n is string => n !== null)
+  // the worktree that holds each branch, as git lists them: a branch one holds is merged there, since git adds no second worktree for it
+  const holders = new Map((await git(cwd, 'worktree', 'list', '--porcelain')).split('\n\n').flatMap((w) => {
+    const at = /^worktree (.+)$/m.exec(w)?.[1], branch = /^branch refs\/heads\/(.+)$/m.exec(w)?.[1]
+    return at && branch ? [[branch, at] as const] : []
+  }))
   let red = false
   for (const name of names) {
     if (!all.includes(name)) { console.log(`✗ ${name}: no local branch`); red = true; continue }
-    const behind = await counted(`${name}..${base}`), path = join(top, '.claude', 'worktrees', name)
+    const holder = holders.get(name), held = holder !== undefined
+    const behind = await counted(`${name}..${base}`), path = holder ?? join(top, '.claude', 'worktrees', name)
     // the conflicts git's own merge would leave, read without touching a tree
     const trial = (await git(cwd, 'merge-tree', '--write-tree', '--name-only', base, name)).split('\n\n')[0]!.split('\n').slice(1).filter(Boolean)
     const marked: string[] = [], other: string[] = []
     for (const p of trial) ((await headed(base, p)) ? marked : other).push(p)
-    let b: Branch = { name, base, path, behind, generated: marked, hand: [], e2e: null, deploy: null }
+    let b: Branch = { name, base, path, behind, generated: marked, hand: [], e2e: null, deploy: null, ...(held ? { held } : {}) }
     const { plan } = ask(b)
     if (!confirm || !named.length) { console.log(`${name} (behind ${behind}, ${trial.length} conflict(s), ${marked.length} named generated${other.length ? `, read after the generators: ${other.join(', ')}` : ''}): ${[...plan.prepare, ...plan.regenerate, ...plan.verify, ...plan.commit].map(shown).join(' → ')}`); continue }
     if (!behind) { console.log(`✓ ${name}: ${base} held`); continue }
-    if (existsSync(path)) { console.log(`✗ ${name}: ${path} exists`); red = true; continue }
+    if (!held && existsSync(path)) { console.log(`✗ ${name}: ${path} exists`); red = true; continue }
+    // a held worktree is merged in only as its holder handed it over: work left uncommitted there would be swept into the merge's commit
+    const unsaved = held ? (await git(path, 'status', '--porcelain')).split('\n').filter(Boolean) : []
+    if (unsaved.length) { console.log(`✗ ${name}: ${path} holds ${unsaved.length} uncommitted change(s)`); red = true; continue }
     if (!(await run(b, plan.prepare))) { red = true; continue }
     // every conflicted file taken from the base, the branch's own tables written again over the base's, then the generators run over it
     const left = (await git(path, 'diff', '--name-only', '--diff-filter=U')).split('\n').filter(Boolean)
@@ -972,7 +1024,7 @@ const runCatchup = async (rest: readonly string[], cwd: string): Promise<number>
     b = { ...b, generated, hand }
     if (ran && !hand.length) {
       // deploy green before the commit: the e2e gate, then a dry-run deploy, with the asset folder it needs made only if absent
-      const assets = join(path, 'docs', '.vitepress', 'dist'), made = !existsSync(assets)
+      const assets = join(path, 'docs', 'dist'), made = !existsSync(assets)
       if (made) mkdirSync(assets, { recursive: true })
       const e2e = await run(b, plan.verify.slice(0, 1)), deploy = e2e && (await run(b, plan.verify.slice(1)))
       if (made) rmSync(assets, { recursive: true, force: true })
@@ -1096,7 +1148,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'fix') { if (rest.includes('--watch')) await watchFix(rest.filter((r) => r !== '--watch'), process.cwd()); else process.exitCode = await runFix(rest, process.cwd()) }
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
   // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
-  else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd()) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: e instanceof Error ? e.message : String(e) } })); process.exitCode = 0 } }
+  else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''), agy = rest.includes('--antigravity'); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd(), agy) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify(formatAgentHook(agy, 'PreToolUse', 'deny', e instanceof Error ? e.message : String(e)))); process.exitCode = 0 } }
   else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped }; process.exitCode = r.red ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())

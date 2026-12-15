@@ -400,6 +400,39 @@ test('catchup plans every branch behind its base and changes nothing until it is
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a branch a worktree already holds is caught up in that worktree, with no worktree added, and only once its holder has left it with no work uncommitted. */
+test('a branch a worktree already holds is caught up in that worktree, with no worktree added, and only once its holder has left it with no work uncommitted', () => {
+  const runner = fileURLToPath(new URL('./index.ts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'qpu-catchup-held-'))
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'catchup', GIT_AUTHOR_EMAIL: 'catchup@example.invalid', GIT_COMMITTER_NAME: 'catchup', GIT_COMMITTER_EMAIL: 'catchup@example.invalid' }
+  const git = (cwd: string, ...a: string[]) => execFileSync('git', a, { cwd, env, encoding: 'utf8' }).trim()
+  try {
+    const repo = join(dir, 'repo'), held = join(dir, 'held')
+    git(dir, 'init', '-q', '-b', 'main', repo)
+    writeFileSync(join(repo, 'a.txt'), 'a\n'); git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'one')
+    git(repo, 'switch', '-q', '-c', 'topic'); writeFileSync(join(repo, 'a.txt'), 'topic\n'); git(repo, 'commit', '-qam', 'topic')
+    git(repo, 'switch', '-q', 'main'); writeFileSync(join(repo, 'a.txt'), 'main\n'); git(repo, 'commit', '-qam', 'main')
+    // the branch is held by a worktree of its own, as every session's branch is
+    git(repo, 'worktree', 'add', '-q', held, 'topic')
+    const run = (...a: string[]) => spawnSync(process.execPath, [runner, 'catchup', '--base', 'main', ...a], { cwd: repo, env, encoding: 'utf8' })
+    const plan = run()
+    assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+    assert.match(plan.stdout, /^topic \(behind 1, 1 conflict\(s\), 0 named generated, read after the generators: a\.txt\): \[workspace\] git merge --no-ff --no-commit main/m)
+    assert.doesNotMatch(plan.stdout, /worktree add/)
+    // work its holder has not committed is never swept into the merge: the run is refused before it merges
+    writeFileSync(join(held, 'b.txt'), 'unsaved\n')
+    const busy = run('--confirm', 'topic')
+    assert.equal(busy.status, 1, busy.stdout + busy.stderr)
+    assert.equal(spawnSync('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { cwd: held, env }).status, 1, 'nothing is merged')
+    rmSync(join(held, 'b.txt'))
+    // handed over clean, the merge is made where the branch is held, and no other workspace is made for it
+    const done = run('--confirm', 'topic')
+    assert.equal(done.status, 1, done.stdout + done.stderr)
+    assert.match(done.stdout, /✗ caught: /)
+    assert.match(readFileSync(join(held, 'a.txt'), 'utf8'), /^<<<<<<< /m)
+    assert.equal(existsSync(join(repo, '.claude', 'worktrees', 'topic')), false)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a copy keeps an answer where the tree reads it again, even of a kind the tree has never kept: the store is one directory for the tree and its copies, reached by one link, so a receipt a run earns in a copy that is about to be deleted is not deleted with it and the next run reads it instead of running the step again. */
 test('a copy keeps an answer where the tree reads it again, even of a kind the tree has never kept', () => {
   const runner = fileURLToPath(new URL('./index.ts', import.meta.url))

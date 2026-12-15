@@ -7,7 +7,7 @@ import { matchStatement, reflectStatement } from '../../../../../../../b/d/6/b/2
 import { extractFacts, createVerifyRequests, readAnswer, VERIFIERS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { block, fold, uuid, seal, verify, channel, tailReadings, reflection, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TREE_FACTS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
-import { KEY, getCss, cmykOfUuid, accentOfUuid, hue, HARMONICS } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { KEY, createTheme, getCss, cmykOfUuid, accentOfUuid, hue, HARMONICS } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { translate, LOCALES } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 
 const match = (statement: string) => matchStatement(statement, handle, EXAMPLES, LEADS)
@@ -256,4 +256,20 @@ test('every vortex seed carries its trinity and the reflected trinity at the sam
     seen.add(v.trinity.join())
   }
   assert.deepEqual([...seen].sort(), ['2,5,8', '3,6,9', '7,4,1'], 'all three trinities occur across the seeds')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: createTheme light primary, ring, and sidebar tokens meet WCAG 2.2 contrast ratios across all hues. */
+test('createTheme light primary, ring, and sidebar tokens meet WCAG 2.2 contrast ratios across all hues', () => {
+  const theme = createTheme(432)
+  assert.equal(theme.item.cssVars.light.primary, 'hsl(72 62% 28%)')
+  assert.equal(theme.item.cssVars.light.ring, 'hsl(72 62% 28%)')
+  assert.equal(theme.item.cssVars.light['sidebar-primary'], 'hsl(72 62% 28%)')
+  assert.ok(theme.wcag.primaryVsForeground >= 4.5, String(theme.wcag.primaryVsForeground))
+  assert.ok(theme.wcag.ringVsBackground >= 3, String(theme.wcag.ringVsBackground))
+  assert.equal(theme.wcag.passesAaText, true)
+  assert.equal(theme.wcag.passesNonText, true)
+  for (const angle of [0, 60, 72, 120, 180, 240, 300]) {
+    const t = createTheme(360 + angle)
+    assert.ok(t.wcag.passesAaText && t.wcag.passesNonText, `hue ${angle}: ${JSON.stringify(t.wcag)}`)
+  }
 })

@@ -139,9 +139,10 @@ const planRetire = (w: RetireWorkspace, branches: readonly string[] = []) => {
 /** A branch the catchup workflow brings up to its base, as git measures it: its name, the base merged into it, the workspace it is merged in,
  *  how many commits of the base it lacks, the files that conflicted which a generator writes (its name in their head, or written again by the
  *  generators) and those written by hand, and whether
- *  the e2e gate decoded and a dry-run deploy built over the merged tree (null until they ran). */
+ *  the e2e gate decoded and a dry-run deploy built over the merged tree (null until they ran). held: a worktree already holds the branch, and
+ *  path is that worktree's: git adds no second worktree for a branch one holds, so the base is merged where the branch is held. */
 export type CatchupStep = { at: 'workspace' | 'tree'; argv: string[]; input?: string; mayFail?: boolean }
-export type CatchupBranch = { name: string; base: string; path: string; behind: number; generated: readonly string[]; hand: readonly string[]; e2e: boolean | null; deploy: boolean | null }
+export type CatchupBranch = { name: string; base: string; path: string; behind: number; generated: readonly string[]; hand: readonly string[]; e2e: boolean | null; deploy: boolean | null; held?: boolean }
 /** One branch's catch-up planned, nothing run: each argument vector in order, with where it runs, in four phases. The base is merged in the
  *  branch's own workspace; every file that conflicts is taken from the base by the runner and the generators run over it, a file they write
  *  being theirs and every other file the author's, its conflict restored; the generators and the e2e gate are the runner's own next steps;
@@ -150,7 +151,7 @@ export type CatchupBranch = { name: string; base: string; path: string; behind: 
 const CATCHUP_GENERATORS = ['prose:links', 'tex:gen', 'outputs:gen', 'skills:gen']
 const planCatchup = (b: CatchupBranch) => {
   const next = (name: string): CatchupStep => { const s = NEXT_STEPS.find((x) => x.name === name)!; return { at: 'workspace', argv: ['node', MACHINE_RUNNER, 'step', String(s.tool), JSON.stringify(s.arguments), ...(s.via === 'generator' ? ['--write'] : [])] } }
-  const prepare: CatchupStep[] = [{ at: 'tree', argv: ['git', 'worktree', 'add', b.path, b.name] }, { at: 'workspace', argv: ['git', 'merge', '--no-ff', '--no-commit', b.base], mayFail: true }]
+  const prepare: CatchupStep[] = [...(b.held ? [] : [{ at: 'tree' as const, argv: ['git', 'worktree', 'add', b.path, b.name] }]), { at: 'workspace', argv: ['git', 'merge', '--no-ff', '--no-commit', b.base], mayFail: true }]
   const regenerate: CatchupStep[] = [{ at: 'workspace', argv: ['lake', 'run', 'index'] }, ...CATCHUP_GENERATORS.map(next)]
   const verify: CatchupStep[] = [next('e2e'), { at: 'workspace', argv: ['pnpm', 'exec', 'wrangler', 'deploy', '--dry-run', '--containers-rollout=none'] }]
   const commit: CatchupStep[] = [{ at: 'workspace', argv: ['git', 'add', '-A'] }, { at: 'workspace', argv: ['git', 'commit', '-F', '-'], input: `${proseFill(PROSE.quantumProcessingToolboxesRepository_caughtCommit, b.name, b.base, b.generated.length)}\n` }]
@@ -346,14 +347,14 @@ export const signReceipt = (r: Receipt, seed: string, signer = RECEIPT_SIGNER.ke
   const scheme = ML_DSA[RECEIPT_SIGNER.algorithm], k = scheme.keygen(fromHex(seed))
   if (toHex(k.publicKey) !== signer) throw new Error(PROSE.quantumProcessingToolboxesRepository_signerOther)
   const message = receiptMessage(r)
-  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(new TextEncoder().encode(message), k.secretKey, { deterministic: true })) }
+  return { algorithm: RECEIPT_SIGNER.algorithm, fips: RECEIPT_SIGNER.fips, key: signer, message, value: toHex(scheme.sign(utf8(message), k.secretKey, { deterministic: true })) }
 }
 /** Whether a receipt's signature is the signer's over this receipt's identifier and digest, verified by the ML-DSA set the receipt names, so
  *  receipts signed before and after a rotation of the signer each verify under their own key. */
 export const receiptSigned = (r: Receipt, signer = RECEIPT_SIGNER.key): boolean => {
   const s = r.signature as { algorithm?: unknown; key?: unknown; message?: unknown; value?: unknown } | undefined
   if (!isObj(s) || typeof s.algorithm !== 'string' || !Object.hasOwn(ML_DSA, s.algorithm) || s.key !== signer || s.message !== receiptMessage(r) || typeof s.value !== 'string') return false
-  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), new TextEncoder().encode(s.message), fromHex(signer))
+  return ML_DSA[s.algorithm as keyof typeof ML_DSA].verify(fromHex(s.value), utf8(s.message), fromHex(signer))
 }
 /** ISO/IEC Guide 98-3, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, so its standard uncertainty is δ/(2√3)
  *  (Iso.gum_rectangular), to four significant digits. */
