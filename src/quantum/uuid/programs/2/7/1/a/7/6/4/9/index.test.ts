@@ -127,6 +127,15 @@ test('presentation and stream read a hex as itself: a nibble is one of sixteen c
   assert.ok(styled.hue >= 0 && styled.hue < 360 && styled.vars['--qpu-accent'] === p.style['--qpu-accent'] && b.html.includes(`style="${style(b.id).css};`) && style(b.id).vars['--qpu-accent'] === b.theme.accent)
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the Open Graph description is the tool's description, never a second copy of the answer. */
+test('the Open Graph description is the tool\'s description, never a second copy of the answer', () => {
+  const answer = { leads: Array.from({ length: 2000 }, (_, i) => ({ id: `lead-${i}`, statement: 'x'.repeat(100) })) }
+  assert.equal(block('leads', {}, answer, '', 'the leads, ranked').openGraph['og:description'], 'the leads, ranked')
+  const r = call('leads', { ideas: { next: 'quantum' } }) as { result: { structuredContent: unknown; _meta: { openGraph: Record<string, string> } } }
+  const full = JSON.stringify(r.result.structuredContent)
+  assert.ok(r.result._meta.openGraph['og:description'].length < 1000 && full.length > 100_000 && !r.result._meta.openGraph['og:description'].includes(full.slice(0, 200)))
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: overlays are formulated calls of the UUID core; the sealed address alone matches password/address. */
 test('overlays are formulated calls of the UUID core; the sealed address alone matches password/address', () => {
   const o = overlays('a432')
@@ -212,7 +221,9 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.receipt.balanced, true)
   assert.equal(counted.receipt.debits, counted.receipt.credits)
   assert.equal(counted.receipt.debits, 122)
-  assert.equal(counted.receipt.coin, uuid(counted.receipt.formula))
+  // the coin is the UUID of the register's whole statement, the formula among its figures
+  assert.equal(counted.receipt.coin, uuid(counted.receipt.carried))
+  assert.equal(counted.receipt.carried.includes(counted.receipt.formula), true)
   assert.equal(seal(counted.receipt.coin).valid, true)
   assert.equal(counted.receipt.holds, true)
   assert.equal(counted.organised.fingerprint.digits, 8)
@@ -227,8 +238,8 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.organised.zero.landauer, null)
   assert.equal(counted.organised.zero.teleported, 120)
   assert.equal(counted.organised.zero.classical, 2)
-  assert.equal(counted.organised.zero.used, 122)
-  assert.equal(counted.organised.zero.left, 0)
+  // the register states no used or left of its own: the capacity measures them from the content its address carries
+  assert.equal('used' in counted.organised.zero || 'left' in counted.organised.zero, false)
   assert.equal(counted.organised.zero.walked, false)
   assert.equal(counted.organised.zero.programs, '1099511627776')
   const laid = organiseQubits(counted.receipt.coin, 4)

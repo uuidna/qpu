@@ -1,6 +1,6 @@
 // @payloadcms/plugin-seo attached to @payloadcms/plugin-ecommerce (and any target) as MCP: whatever SEO is attached to IS the toolbox.
 import { CATALOG_COLLECTIONS, catalogSeeds } from '../3/2/7/5/4/2/0/1/index.ts'
-import { canonicalText, optimise, seal, uuid, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, openGraphMediaUrl, optimise, seal, uuid, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { hex, sha256, utf8 } from '../9/e/8/6/7/0/6/8/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
@@ -30,10 +30,11 @@ export type SeoMeta = {
   title: string
   description: string
   image: string
+  imageUrl: string
   canonical: string
   keywords: readonly string[]
   robots: string
-  og: { title: string; description: string; url: string; type: string; image: string }
+  og: { title: string; description: string; url: string; type: string; image: string; imageUrl: string; imageType: 'image/svg+xml'; imageWidth: 1200; imageHeight: 630 }
   jsonLd: Record<string, unknown>
   optimised: { kept: string; place: number; seam: number; greatest: boolean; formula: string; theorem: 'textbook_hue_shift' }
   score: number
@@ -87,7 +88,12 @@ const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replac
 const normaliseTitle = (raw: string, id: string, duplicate: boolean): string => {
   const suffix = duplicate ? ` · ${id.slice(0, 6)}` : ' · QPU'
   let t = clean(raw)
-  if (t.length < 10 || duplicate) t = `${t}${suffix}`
+  if (duplicate) {
+    t = `${clip(t, 60 - suffix.length)}${suffix}`
+    if (t.length < 10) t = `QPU ${t}`
+    return t
+  }
+  if (t.length < 10) t = `${t}${suffix}`
   if (t.length < 10) t = `QPU ${t}`
   return clip(t, 60)
 }
@@ -96,7 +102,7 @@ const normaliseDescription = (raw: string, schemaType: string, id: string, dupli
   let d = clean(raw)
   const tag = duplicate ? ` [${id.slice(0, 8)}]` : ''
   if (d.length < 50) d = `${d} — ${schemaType} · ${SDK_VOCABULARY} · Lean 4${tag}`
-  else if (duplicate) d = `${d}${tag}`
+  else if (duplicate) d = `${clip(d, 160 - tag.length)}${tag}`
   if (d.length < 50) d = `${d} · ${LICENSE.spdx} · uuidna.com`
   return clip(d, 160)
 }
@@ -118,6 +124,7 @@ export const seoMetaFor = (
   const baseUuid = seal(item.id).valid ? item.id : uuid(canonicalText({ seo: item.id, path }))
   const opt = optimise(baseUuid, peers.filter((p) => p !== baseUuid))
   const image = opt.kept
+  const imageUrl = openGraphMediaUrl(image, root)
   const keywords = item.keywords?.length ? [...item.keywords] : [schemaType, SDK_VOCABULARY, 'Lean 4']
   const jsonLd: Record<string, unknown> = {
     '@type': schemaType,
@@ -125,6 +132,7 @@ export const seoMetaFor = (
     name: title,
     description,
     url: canonical,
+    image: imageUrl,
     isAccessibleForFree: true,
     license: LICENSE.deed,
     author: { '@type': 'Person', '@id': LICENSE.orcid, name: LICENSE.author },
@@ -153,10 +161,11 @@ export const seoMetaFor = (
     title,
     description,
     image,
+    imageUrl,
     canonical,
     keywords,
     robots: 'index, follow',
-    og: { title, description, url: canonical, type: schemaType === 'Product' ? 'product' : 'website', image },
+    og: { title, description, url: canonical, type: schemaType === 'Product' ? 'product' : 'website', image, imageUrl, imageType: 'image/svg+xml', imageWidth: 1200, imageHeight: 630 },
     jsonLd,
     optimised: { kept: opt.kept, place: opt.place, seam: opt.seam, greatest: opt.greatest, formula: opt.formula, theorem: opt.theorem },
     score,

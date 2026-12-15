@@ -77,6 +77,18 @@ test('a browser at / and /mcp still gets the site, and a browser-based client fr
   assert.equal(r.status, 200, await r.clone().text())
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a client that accepts JSON alone is answered without no-transform, so the edge may compress the answer, and an event stream keeps it. */
+test('a client that accepts JSON alone is answered without no-transform, so the edge may compress the answer, and an event stream keeps it', async () => {
+  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' }
+  const plain = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', list, { accept: 'application/json' }), {})
+  assert.equal(plain.headers.get('content-type'), 'application/json')
+  assert.equal(plain.headers.get('cache-control'), 'no-cache')
+  assert.ok((await read(plain)).result.tools.length > 0)
+  const stream = await post(list)
+  assert.ok(stream.headers.get('content-type')?.includes('text/event-stream'))
+  assert.ok(stream.headers.get('cache-control')?.includes('no-transform'), String(stream.headers.get('cache-control')))
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every example's arguments satisfy the schema its tool advertises, so a client the SDK validates reaches what the kernel answers. */
 test('every example\'s arguments satisfy the schema its tool advertises, so a client the SDK validates reaches what the kernel answers', async () => {
   const [{ EXAMPLES }, { handle }, { z }] = await Promise.all([import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'), import('zod')])
@@ -152,16 +164,40 @@ test('the Lean feed serves every theorem as a receipt at its Lean address, filte
   assert.ok(one.name === first.name && Array.isArray(one.citedBy) && one.citation.every((c: string) => c.startsWith(`${origin}/`)))
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveRegistry serves the shadcn registry as data, every item it lists and every registry dependency they name resolving, each licensed. */
-test('serveRegistry serves the shadcn registry as data, every item it lists and every registry dependency they name resolving, each licensed', async () => {
-  const get = (path: string) => serveRegistry(new Request(`https://qpu.test${path}`))
-  assert.ok(isRegistry(new Request('https://qpu.test/r/qpu-create.json')) && isRegistry(new Request('https://qpu.test/r/registry.json')), 'the index and an item are registry paths')
-  assert.ok(!isRegistry(new Request('https://qpu.test/r/qpu-create.json', { method: 'POST' })) && !isRegistry(new Request('https://qpu.test/api/receipts')), 'a POST and another path are not')
-  const index = await get('/r/registry.json').json() as { $schema: string; items: { name: string; registryDependencies?: string[]; _meta: { license: { spdx: string } } }[]; _meta: { license: { spdx: string } } }
-  assert.equal(index.$schema, 'https://ui.shadcn.com/schema/registry.json')
-  assert.ok(index.items.some((i) => i.name === 'qpu-create'), 'the theme the css door names is listed')
-  for (const item of index.items) assert.deepEqual(await get(`/r/${item.name}.json`).json(), item, `${item.name} is served as listed`)
-  for (const dep of index.items.flatMap((i) => i.registryDependencies ?? [])) { assert.ok(dep.startsWith('https://qpu.test/r/'), `${dep} is on the origin asked`); assert.equal(get(new URL(dep).pathname).status, 200, `${dep} resolves`) }
-  assert.ok([index, ...index.items].every((i) => i._meta.license.spdx === 'CC-BY-NC-ND-4.0'), 'every answer carries the licence')
-  assert.equal(get('/r/qpu-unheld.json').status, 404, 'a name the registry does not hold is a 404')
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every theorem the Lean feed serves lacks no element, each carried by the theorem, by the kernel receipt that includes it or owed by a lead, and one theorem is served with the audit path that reaches that receipt's root. */
+test('every theorem the Lean feed serves lacks no element, each carried by the theorem, by the kernel receipt that includes it or owed by a lead, and one theorem is served with the audit path that reaches that receipt\'s root', async () => {
+  const origin = 'https://qpu.uuidna.com', ask = async (q: string) => (await serveReceipts(new Request(`${origin}/api/feed${q}`))).json() as Promise<any>
+  const { merkleTree } = await import('../../../../../../../../e/1/9/1/6/4/9/c/index.ts'), { RECEIPT_KERNEL } = await import('../../../../../../../../2/b/c/0/d/1/3/d/index.ts')
+  const receipt = (RECEIPT_KERNEL as { uuid: string }).uuid
+  const first = await ask(''), pages = Math.ceil(first.total / first.size), items: any[] = [...first.items]
+  for (let page = 1; page < pages; page++) items.push(...(await ask(`?page=${page}`)).items)
+  assert.equal(items.length, first.total)
+  for (const x of items) assert.ok(x.elements.every((e: any) => e.holds || e.owed), `${x.name}: ${x.elements.filter((e: any) => !e.holds && !e.owed).map((e: any) => e.element).join(', ')}`)
+  const signature = items[0].elements.find((e: any) => e.element === 'signature')
+  assert.deepEqual([signature.holds, signature.by], [true, receipt])
+  const one = await ask(`?id=${items[0].identifier}`)
+  assert.deepEqual([one.inclusion.receipt, one.inclusion.leaf, one.inclusion.leaves, one.inclusion.verified], [receipt, one.identifier, first.total, true])
+  assert.equal((merkleTree({ leaf: one.identifier, proof: one.inclusion.path, root: one.inclusion.root }) as { verified: boolean }).verified, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: initialize answers the MCP SDK's newest protocol version, or an older one it supports when asked, over HTTP, from the kernel and in the discovery document. */
+test('initialize answers the MCP SDK\'s newest protocol version, or an older one it supports when asked, over HTTP, from the kernel and in the discovery document', async () => {
+  const [{ LATEST_PROTOCOL_VERSION: latest, SUPPORTED_PROTOCOL_VERSIONS: all }, { handle }, { createOpenapi }] = await Promise.all([import('@modelcontextprotocol/server'), import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'), import('../../../../../../../../0/1/7/0/5/2/4/8/index.ts')])
+  assert.equal(latest, [...all].sort().at(-1))
+  for (const v of ['1999-01-01', ...all]) {
+    const ask = { ...initialize, params: { ...initialize.params, protocolVersion: v } }, want = all.includes(v) ? v : latest
+    assert.deepEqual([(await read(await post(ask))).result.protocolVersion, ((await handle(ask as never)) as any).result.protocolVersion], [want, want], v)
+  }
+  assert.equal(createOpenapi('https://qpu.test', [])['x-mcp'].protocol, latest)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveMcp answers the os plugin-mcp catalogue's calls as it reads them: no session, a licence and structured content in the shapes it builds from. */
+test('serveMcp answers the os plugin-mcp catalogue\'s calls as it reads them: no session, a licence and structured content in the shapes it builds from', async () => {
+  // the calls of src/plugins/qpu/catalogue/sync.ts in uuidna/os, sent as its mcp.ts sends them
+  const call = async (args: object) => { const r = (await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'textbook', arguments: args } }))).result; assert.ok(!r.isError && r.structuredContent && ['spdx', 'url', 'copyright'].every((k) => typeof r._meta.license[k] === 'string'), JSON.stringify(args)); return r.structuredContent }
+  const tools = (await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }))).result.tools, s = (x: unknown) => typeof x === 'string'
+  const { clauses, pages } = await call({ nested: true }), theorem = await call({ theorem: 'textbook_uuid_is_36' }), { tool } = (await call({ category: 'tool' })).textbook, { toolbox } = (await call({ category: 'toolbox' })).textbook
+  assert.ok(tools.every((t: any) => s(t.name) && s(t.description)) && clauses.every((c: any) => s(c.slug) && s(c.title) && Number.isInteger(c.pages)))
+  assert.ok(pages.every((m: any) => s(m.title) && s(m.slug) && clauses.some((c: any) => c.slug === m.parent) && Number.isInteger(m.productCount + m.variantCount)))
+  assert.ok(s(theorem.doc ?? theorem.statement) && s(theorem.module) && [tool, toolbox].every((c) => Object.values(c).flat().every(s)) && tools.some((t: any) => tool[t.name]?.length))
 })

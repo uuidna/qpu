@@ -11,12 +11,15 @@ import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
  *  faster than the fastest supercomputers, on molecules of 15 and 28 atoms. Figures as stated, none estimated here. */
 export const QUANTUM_ECHOES = TABLES.QUANTUM_ECHOES
 
+/** The echo's three segments, in order: the forward operations, the perturbation (none, or one), and the adjoint of each forward operation in reverse,
+ *  so a walk over them reads the forward, perturbed and backward superpositions (textbook_superposition_direction). */
+export const echoSegments = (forward: Operation[], perturbation?: Operation): [Operation[], Operation[], Operation[]] =>
+  [forward, perturbation ? [perturbation] : [], [...forward].reverse().map((op) => (op.kind === 'gate' ? applied(adjointGate(op.gate), ...op.qubits) : op))]
+
 /** The echo circuit: forward operations, an optional perturbation, then the adjoint of each forward operation in reverse. */
 export const echoCircuit = (forward: Operation[], perturbation?: Operation): Circuit => {
   const circuit = new Circuit()
-  for (const op of forward) circuit.append(op)
-  if (perturbation) circuit.append(perturbation)
-  for (const op of [...forward].reverse()) circuit.append(op.kind === 'gate' ? applied(adjointGate(op.gate), ...op.qubits) : op)
+  for (const op of echoSegments(forward, perturbation).flat()) circuit.append(op)
   return circuit
 }
 

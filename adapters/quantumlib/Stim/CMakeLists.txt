@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+cmake_minimum_required(VERSION 3.16)
+project(stim_qpu VERSION 1.1.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(CURL REQUIRED)
+add_library(qpu_adapter src/qpu_transport.cpp)
+target_include_directories(qpu_adapter PUBLIC include)
+target_link_libraries(qpu_adapter PUBLIC CURL::libcurl)
+add_executable(passthrough tests/passthrough_main.cpp)
+target_link_libraries(passthrough PRIVATE qpu_adapter)

@@ -19,3 +19,13 @@ test('the committed device receipt verifies by its own seal and every copy carri
   for (const line of [`receipt ${RECEIPT.uuid}`, `sha256 ${RECEIPT.sha256}`, `hardware ${sealed.uuid}`, `hardware.sha256 ${sealed.sha256}`]) assert.ok(record.notes.split('\n').includes(line), line)
   assert.equal(record.related_identifiers[0]!.identifier, `urn:uuid:${RECEIPT.uuid}`)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a machine without the signer's seed writes the committed device receipt, never an unsigned one of its own. */
+test("a machine without the signer's seed writes the committed device receipt, never an unsigned one of its own", () => {
+  // the receipt of a machine's own hardware is signed only where the seed is; the runners of cron, factor and research hold none, so the one
+  // they wrote was unsigned and the text above it, which reads the device's temperature, no longer agreed with the copies (uuidna/qpu#183)
+  const script = readFileSync('scripts/doiRecord.ts', 'utf8')
+  assert.match(script, /const carried = check \|\| !seed\n/)
+  assert.match(script, /copiesOf\(carried \? committedDevice : hardware\.jsonLd\)/)
+  assert.doesNotMatch(script, /copiesOf\(check \? committedDevice/)
+})

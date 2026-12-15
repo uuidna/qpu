@@ -12,7 +12,7 @@
 
 \paragraph{\texttt{Coil.periodic}}
 the qubit reads the flux modulo one flux quantum: a whole flux quantum added leaves it unchanged, for every M and every current
-\[ \forall (M\ I\ k : \mathbb{N}), (\mathrm{Coil.flux}\ M\ I + k \cdot (\mathrm{PhysicalConstant.hNum} \cdot 10 ^{10})) \bmod (\mathrm{PhysicalConstant.hNum} \cdot 10 ^{10}) = \mathrm{Coil.flux}\ M\ I \bmod (\mathrm{PhysicalConstant.hNum} \cdot 10 ^{10}) \]
+\[ \forall (M\ I\ k : \mathbb{N}), (\mathrm{Coil.flux}\ M\ I + k \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{10})) \bmod (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{10}) = \mathrm{Coil.flux}\ M\ I \bmod (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{10}) \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Communication/Coil.lean\#L34}
 
 \paragraph{\texttt{clay}}

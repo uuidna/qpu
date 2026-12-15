@@ -2,6 +2,8 @@
 
 /archive/*
 !/archive/.gitkeep
+# the workspaces a session works in beside the tree: each is a checkout of its own branch, never content of this one
+/.claude/worktrees/
 
 /src/docs
 /preview-runtimes/v4/src/generated
@@ -10,6 +12,7 @@
 
 # dependencies
 /node_modules
+/adapters/*/node_modules
 /.pnp
 .pnp.js
 
@@ -80,7 +83,7 @@ lean/**/*.out
 lean/**/*.fls
 lean/**/*.fdb_latexmk
 lean/**/*.xdv
-# the VitePress site is rendered from the seeds and from Lean (lake run seed); only its config and the routes of its catalog are kept
+# the Payload QFS site is rendered from the seeds and from Lean (lake run seed); only its theme and public manifests are kept
 docs/*
 !docs/mcp.md
 # the defensive publication and the conformity dossier Lean writes are kept, so the release Zenodo archives under a DOI carries them
@@ -95,12 +98,9 @@ docs/public/*
 !docs/public/configs.json
 !docs/public/manifest.webmanifest
 !docs/public/receipt.json
-!docs/.vitepress/
-docs/.vitepress/*
-!docs/.vitepress/config.ts
-!docs/.vitepress/catalog-routes.ts
-!docs/.vitepress/theme/
-!docs/.vitepress/theme/**
+!docs/public/advantage.css
+!docs/theme/
+!docs/theme/**
 
 # Payload migration schema snapshots are derived dev artifacts (used only by `payload migrate:create`,
 # never at runtime); only the .ts up/down pairs are tracked and run.
@@ -111,3 +111,7 @@ worker-configuration.d.ts
 
 # Local delivery bundle (tarball + unpacked copy), not source
 QPU-Google-QAI/
+
+/lean/vectors/*.lean
+/vectors/nist/*
+!/vectors/nist/acvp.json

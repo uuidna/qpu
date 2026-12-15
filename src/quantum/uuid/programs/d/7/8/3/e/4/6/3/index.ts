@@ -4,7 +4,7 @@
 // other through it. Two UUIDs' sets merged share the witnesses with the same address: work that exists once, not twice, booked as a coin
 // credited to the author at zero price — a count of free work, never money. Pure.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { channel, handleOf, uuidFromParts, seal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { channel, handleOf, uuidFromParts, seal, uuid, isUuid, harmonicDefaults } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 type Witness = { face: 'square' | 'triangle'; index: number; uuid: string; how: string }
@@ -44,7 +44,31 @@ const CALENDARS = [7, 12, 16] as const
 /** The integer reflection of a step: its digital-root seed (1..9, the fold of its digits) and the σ₁₀ reflection 10 − seed, fixed at 5. Looked for at
  *  every step of the sequence, so a value never stands without its reflection (textbook_reflection_sums_to_ten). */
 const stepReflection = (value: number) => { const seed = value === 0 ? 0 : 1 + ((value - 1) % 9); return { value, seed, reflection: seed === 0 ? 0 : 10 - seed, fixed: seed === 5 } }
-export const witnessMove = (k: number) => {
+/** A UUID's 32 nibbles, the group the direction lives in: ℤ/16 at each place. */
+const nibbles = (address: string) => [...address.replace(/-/g, '')].map((c) => parseInt(c, 16))
+/** The direction from one address to another, nibble by nibble in ℤ/16: to − from, the one step that carries from to to (textbook_superposition_direction). */
+const hexDirection = (from: string, to: string) => { const f = nibbles(from); return nibbles(to).map((n, i) => ((n - f[i]! + 16) % 16).toString(16)).join('') }
+/** A state's address: the UUID of its text, each fraction read to nine places, −0 read as 0 and an integer of any size as its digits, so the same
+ *  superposition is one address wherever it is computed. */
+const stateAddress = (state: unknown) => uuid(JSON.stringify(state ?? null, (_k, v: unknown) => (typeof v === 'bigint' ? v.toString() : typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1e9) / 1e9 || 0 : v)))
+/** A working algorithm knows its next superposition, so (referrer, next superposition) plots the direction (textbook_superposition_direction). The
+ *  states are the walk from its ground (the first) through each step; each is addressed by its content, and each step carries the direction from the
+ *  one before (from the referrer, for the first). The referrer is the UUID passed in, a text addressed as one, or with none the ground's own address.
+ *  The directions of the steps add up to the direction of the whole, referrer + direction is the next superposition, and a walk that comes back to
+ *  its referrer has the zero direction. Only addresses are answered, never the states again, so the answer stays as small as the walk is long. Pure. */
+/** The address a referrer names: a UUID as itself, in lower case, any other text as the UUID of that text, and nothing when none is given. */
+const referrerAddress = (referrer: unknown) => (typeof referrer === 'string' && referrer ? (isUuid(referrer.toLowerCase()) ? referrer.toLowerCase() : uuid(referrer)) : undefined)
+export const superpositionWalk = (states: readonly unknown[], referrer?: unknown, labels?: readonly string[]) => {
+  const addresses = states.map(stateAddress)
+  const from = referrerAddress(referrer) ?? addresses[0]!
+  const next = addresses[addresses.length - 1]!
+  const superpositions = addresses.slice(1).map((to, i) => ({ ...(labels ? { at: labels[i]! } : { moment: i }), next_superposition: to, direction: hexDirection(i === 0 ? from : addresses[i]!, to) }))
+  return { referrer: from, referred: from === addresses[0] ? 'ground' as const : 'given' as const, next_superposition: next, direction: hexDirection(from, next), ...(superpositions.length > 1 ? { superpositions } : {}) }
+}
+/** The way a move goes: the referrer measures it as it measures any enum (textbook_harmonic_default), so the same referrer always heads the same way,
+ *  and the walk from this superposition to the next one carries the direction from the referrer (textbook_superposition_direction). */
+const HEADING = { properties: { heading: { enum: ['up', 'down'] } } }
+export const witnessMove = (k: number, referrer?: string) => {
   if (!Number.isInteger(k) || k < 1) throw new Error(PROSE.quantumProcessingWitnesses_s4)
   const span = 2 * k, down = span - 2, up = span + 2 // 2(k−1) and 2(k+1)
   const reaches = [down, span, up]
@@ -57,7 +81,8 @@ export const witnessMove = (k: number) => {
   const centreFixed = steps[1]!.fixed
   // a move pays a coin per step down and collects one per step up, computed from the move, net their difference (textbook_double_entry)
   const pay = (span - down) / 2, collect = (up - span) / 2
-  return { k, span, down, up, reaches, steps, reflectionPair, centreFixed, pay, collect, net: collect - pay, clocks, calendars, witnesses: span, theorems: ['textbook_witness_clock_move', 'textbook_reflection_sums_to_ten'], theorem: 'textbook_witness_clock_move', says: proseFill(PROSE.quantumProcessingWitnesses_says5, k, span, k - 1, down, k + 1, up, pay, collect, collect - pay, clocks.join(', ') || 'none', calendars.join(', ') || 'none', down, span, up, steps.map((s) => s.seed).join(', '), centreFixed && reflectionPair ? proseFill(PROSE.quantumProcessingWitnesses_s6, steps[0]!.seed, steps[2]!.seed, steps[1]!.seed) : '') }
+  const heading = harmonicDefaults(HEADING, referrerAddress(referrer)).defaults.heading as 'up' | 'down', to = heading === 'up' ? k + 1 : k - 1, walk = superpositionWalk([{ k, span }, { k: to, span: 2 * to }], referrer)
+  return { k, span, down, up, reaches, steps, reflectionPair, centreFixed, pay, collect, net: collect - pay, clocks, calendars, witnesses: span, heading, next: { k: to, span: 2 * to }, referrer: walk.referrer, next_superposition: walk.next_superposition, direction: walk.direction, theorems: ['textbook_witness_clock_move', 'textbook_reflection_sums_to_ten', 'textbook_superposition_direction'], theorem: 'textbook_witness_clock_move', says: proseFill(PROSE.quantumProcessingWitnesses_says5, k, span, k - 1, down, k + 1, up, pay, collect, collect - pay, clocks.join(', ') || 'none', calendars.join(', ') || 'none', down, span, up, steps.map((s) => s.seed).join(', '), centreFixed && reflectionPair ? proseFill(PROSE.quantumProcessingWitnesses_s6, steps[0]!.seed, steps[2]!.seed, steps[1]!.seed) : '') }
 }
 /** The hexagon of a UUID: its six square witnesses, the program rotated by one to six places, run over its tail. The handle is the first eight hex
  *  digits of their SHA-256, so it is the program and tail's own: a UUID whose handle is not its hexagon's has been changed, and two parts share a handle
@@ -70,15 +95,16 @@ export const hexagonHandle = (uuid: string) => {
   const clock = { spans: divisions.map((d) => d.span), clocks: [...new Set(divisions.flatMap((d) => d.clocks))], hour12: hours % 12, hour24: hours % 24 }
   return { uuid: uuidFromParts(handle, p.program, p.tail), handle, program: p.program, tail: p.tail, rotations, clock, holds: handle === p.handle }
 }
-/** Two sets merged: the witnesses both share (same address) are work that exists once; each is a coin credited to the author at zero price. Both UUIDs
+/** Two sets merged: the witnesses both share (same address) are work that exists once; each is a coin credited to the author at zero price, and the
+ *  direction from the referrer to the destination orients the pair (textbook_superposition_direction). Both UUIDs
  *  are validated first — a coin is a UUID, so the witnesses (and the coins they mint) are only computed from sealed addresses; a side that is not a
  *  valid sealed UUID is named in `invalid` and contributes no witnesses, so no coin is ever minted from a malformed address (never a thrown error). */
 export const mergeWitnesses = (referrer: string, destination: string) => {
   const invalid = [referrer, destination].filter((u) => !seal(u).valid)
-  if (invalid.length) return { referrer: { uuid: referrer, witnesses: [] as Witness[] }, destination: { uuid: destination, witnesses: [] as Witness[] }, shared: [] as string[], distinct: 0, of: 0, invalid, says: proseFill(PROSE.quantumProcessingWitnesses_says7, invalid.length) }
+  if (invalid.length) return { referrer: { uuid: referrer, witnesses: [] as Witness[] }, destination: { uuid: destination, witnesses: [] as Witness[] }, shared: [] as string[], distinct: 0, of: 0, direction: null, invalid, says: proseFill(PROSE.quantumProcessingWitnesses_says7, invalid.length) }
   const a = listWitnesses(referrer), b = listWitnesses(destination)
   const inB = new Set(b.map((w) => w.uuid))
   const shared = [...new Set(a.filter((w) => inB.has(w.uuid)).map((w) => w.uuid))]
   const distinct = new Set([...a, ...b].map((w) => w.uuid)).size
-  return { referrer: { uuid: referrer, witnesses: a }, destination: { uuid: destination, witnesses: b }, shared, distinct, of: a.length + b.length, invalid: [] as string[], says: proseFill(PROSE.quantumProcessingWitnesses_says8, a.length, b.length, distinct, shared.length) }
+  return { referrer: { uuid: referrer, witnesses: a }, destination: { uuid: destination, witnesses: b }, shared, distinct, of: a.length + b.length, direction: hexDirection(referrer, destination), invalid: [] as string[], says: proseFill(PROSE.quantumProcessingWitnesses_says8, a.length, b.length, distinct, shared.length) }
 }

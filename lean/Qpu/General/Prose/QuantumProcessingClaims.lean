@@ -11,4 +11,7 @@ def quantumProcessingClaims_leadWork : String := "⟦0⟧ (⟦1⟧, ⟦2⟧) is 
 def quantumProcessingClaims_leadCandidate : String := "⟦0⟧ resembles ⟦1⟧, ⟦2⟧ (⟦3⟧): a reader confirms in the docket that it states the same claim, or dismisses it (textbook_novelty_claimed)"
 def quantumProcessingClaims_leadRecord : String := "OpenAlex returned no work for the concept DOI ⟦0⟧ under the author's ORCID, so precedence waits for the record (textbook_novelty_claimed)"
 def quantumProcessingClaims_leadReason : String := "found by the claims run from what OpenAlex returned; it is served when the tree names what the source verified (textbook_leads_addressed)"
+def quantumProcessingClaims_refCiters : String := "⟦0⟧ OpenAlex names ⟦1⟧ work(s) citing ⟦2⟧, ⟦3⟧ of them sharing the records' author (⟦4⟧), ⟦5⟧ read of ⟦6⟧; sealed by the runner: ⟦7⟧ (textbook_leads_addressed)"
+def quantumProcessingClaims_refCited : String := "⟦0⟧ OpenAlex resolves the citation to ⟦1⟧ work(s) (⟦2⟧): creator ⟦3⟧, venue ⟦4⟧, year ⟦5⟧ against the cited ⟦6⟧; sealed by the runner: ⟦7⟧ (textbook_leads_addressed)"
+def quantumProcessingClaims_refSource : String := "⟦0⟧ OpenAlex holds ⟦1⟧ work(s) whose title names the computation dated before the record's ⟦2⟧, of ⟦3⟧ that name it (⟦4⟧); sealed by the runner: ⟦5⟧ (textbook_leads_addressed)"
 end Prose
