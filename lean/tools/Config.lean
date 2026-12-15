@@ -47,7 +47,8 @@ theorem pack_exact (i k : Nat) : k / proverCores = i ↔ i * proverCores ≤ k �
 /-- Wrangler's configuration, written by Lean, so the Worker's routes are the tenants of `Config.tenants` and of no
     other list. `/api/mcp` is served by `serveMcp` and every other path is the VitePress site `lake run site` builds.
     The migrations repeat the tags the live Worker holds (v2 deleted its only class). The prover is the prover stage of
-    the Alpine image, started by its Durable Object with no internet; local development runs the Worker without it.
+    the Alpine image, started by its Durable Object with no internet; local development starts it with the Worker, so a
+    `lean` call answers under `wrangler dev` as it does at the edge.
     `webcrypto_modern_algorithms` turns on ML-KEM-768, ML-KEM-1024 and ML-DSA-44/65/87 in the Worker's Web Crypto.
     One request may spend 300 000 ms of CPU, the most a Worker is given: the audit replays every example and the
     default of 30 000 ms ended it with error 1102 before it answered. -/
