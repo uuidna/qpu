@@ -1,0 +1,32 @@
+# The Payload QFS site: the same seeds Payload writes, and the draft applications Lean writes. It builds without
+# a database connection or any secret (`docs/dist`), so the pages and the MCP catalogue stay available cleanly.
+name: site
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+# a newer push to the same pull request makes the run of the older head useless: it is cancelled; runs on main are kept
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        # the whole history: each page records its last commit for lastUpdated, the sitemap's lastmod and dateModified
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-lean-env
+      - name: No sentence is typed in TypeScript
+        run: lake run prose
+      - name: Seeds and Lean write the pages, Payload QFS site builder compiles them
+        run: lake run site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: docs/dist

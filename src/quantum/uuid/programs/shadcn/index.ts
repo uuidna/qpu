@@ -142,7 +142,7 @@ const capacityOf = (address: string) => {
   const moved = hexbit(address, 4)
   const cold = counted.organised.zero
   // the capacity holds by what it computes; temperature and heat are a device's measurements, carried by its receipt, never assumed here
-  const holds = moved.utilisation.holds && moved.utilisation.left === 0 && moved.utilisation.used === moved.effective && moved.speed.walked === false && moved.speed.reads === 10 && moved.speed.teleport === 1 && cold.left === 0 && cold.walked === false && counted.receipt.holds
+  const holds = moved.utilisation.holds && moved.utilisation.left === 0 && moved.utilisation.used === moved.effective && moved.speed.walked === false && moved.speed.reads === 10 && moved.speed.teleport === 1 && cold.walked === false && counted.receipt.holds
   return {
     address,
     iso: counted.receipt.standards,

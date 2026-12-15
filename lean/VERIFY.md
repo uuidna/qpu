@@ -1,10 +1,7 @@
 # Qpu.Verify - zero-dependency kernel-decided bridge for Cirq/Qualtran
 
-Companion proof suite to the erpax Cirq/Qualtran RFC. Every module lives under
-`Qpu/Processing/Verify/` and proves its claims with the Lean kernel alone (`by decide` or
-exhaustive `cases`) and imports no package; the project pins `leanprover/lean4:v4.33.0`.
-Mathlib (`v4.33.0`) is the project's one dependency, imported only by `Qpu/General/Meaning.lean`,
-which proves the tree's own definitions equal to the Mathlib notions they are.
+Companion proof suite covering `Qpu/Processing/Verify/*`, `Qpu/General/*`, `Qpu/Application/*`, `Qpu/Physics/*`, `Qpu/Communication/*`, `Qpu/Information/*`, and `Qpu/Claims/*`, proved in the Lean kernel (`by decide`, `omega`, `rfl`, or exhaustive `cases`); the project pins `leanprover/lean4:v4.33.0`.
+Mathlib (`v4.33.0`) is imported by `Qpu/General/Meaning.lean` and core proof modules (`Algebra.BigOperators`, `Data.Nat.*`, `NumberTheory.*`, `Data.Real.Basic`, `Complex.*`).
 
 ## Modules
 
@@ -18,6 +15,8 @@ which proves the tree's own definitions equal to the Mathlib notions they are.
 | `Qpu/Processing/Verify/Receipt.lean` | Break-even economics of content-addressed caching (~30x reference bundle, self-reported) |
 | `Qpu/Processing/Verify/Hexbit.lean` | Nibble/hex round-trips, 32-bit routing prefixes |
 | `Qpu/Processing/Verify/Uuid.lean` | 128-bit handle banding: 6 fixed + 122 free = 16 program + 106 message |
+| `Qpu/Processing/Verify/MlKem.lean` | FIPS 203 ML-KEM-768 parameter and security-reduction identities |
+| `Qpu/General/Nist.lean` | Complete https://www.nist.gov 7 pillars, 27 topics, 6 labs, 5 programs, 16 data families, 14 cross-verification domains |
 
 ## Method
 
@@ -36,11 +35,9 @@ The library root `Qpu.lean` imports every `Qpu/Processing/Verify/*` module, so a
 `lake build` kernel-checks the whole corpus. CI does the same via the
 `lake-build` job of `.github/workflows/ci.yml` on every push and pull request.
 
-## Exporter PoC
+## Generators & Tooling
 
-`tools/cirq_to_lean.ts` converts a stabilizer circuit JSON into a generated
-Lean module of `decide` theorems (one per conjugation step) plus the final
-tableau. See its header for the input format and sign-tracking limitation.
+`lake run index` generates all TypeScript theorem/prose/catalog indexes and `.zenodo.json` / `CITATION.cff` / `README.md` via `scripts/leanDerived.ts` and `scripts/doiRecord.ts`.
 
 ## Scope honesty
 

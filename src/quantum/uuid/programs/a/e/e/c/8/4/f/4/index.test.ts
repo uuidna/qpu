@@ -52,6 +52,6 @@ test('the device receipt counts the machine at that capacity, and the metrics do
   assert.deepEqual([facts.registerQubits, facts.registerBytes], [qubits, bytes])
   assert.equal(facts.registersInMemory, Math.floor(facts.memoryBytes! / bytes))
   assert.equal(facts.registerQubitsInMemory, facts.registersInMemory! * qubits)
-  const capacity = (call('metrics', {}).result!.structuredContent as { quantumCapacity: { register: { free: number }; left: number; gate: { holds: boolean } } }).quantumCapacity
-  assert.deepEqual([capacity.register.free, capacity.left, capacity.gate.holds], [qubits, 0, true])
+  const capacity = (call('metrics', {}).result!.structuredContent as { quantumCapacity: { register: { free: number }; used: number; left: number; gate: { holds: boolean } } }).quantumCapacity
+  assert.deepEqual([capacity.register.free, capacity.used + capacity.left, capacity.used <= qubits, capacity.gate.holds], [qubits, qubits, true, true])
 })

@@ -35,7 +35,8 @@ COPY --from=lean /opt/lean /opt/lean
 # loader and libraries sit in a prefix of their own, and a wrapper runs the workerd the tree's dependencies install
 # through that loader. Miniflare starts the wrapper (MINIFLARE_WORKERD_PATH).
 COPY --from=glibc /usr/lib/x86_64-linux-gnu /opt/glibc
-RUN printf '#!/bin/sh\nexec /opt/glibc/ld-linux-x86-64.so.2 --library-path /opt/glibc "${QPU_ROOT:-/qpu}"/node_modules/.pnpm/@cloudflare+workerd-linux-64@*/node_modules/@cloudflare/workerd-linux-64/bin/workerd "$@"\n' > /usr/local/bin/workerd \
+RUN mkdir -p /lib64 && ln -sf /opt/glibc/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2 \
+ && printf '#!/bin/sh\nfor b in "${QPU_ROOT:-/qpu}"/node_modules/.pnpm/@cloudflare+workerd-linux-64@*/node_modules/@cloudflare/workerd-linux-64/bin/workerd; do [ -x "$b" ] && LD_LIBRARY_PATH=/opt/glibc exec "$b" "$@"; done\nexit 127\n' > /usr/local/bin/workerd \
  && chmod +x /usr/local/bin/workerd
 # the tree is mounted at /qpu from a host whose user owns it: git trusts it there, so the machine door and the meaning
 # gate read the repository inside the image as they do outside

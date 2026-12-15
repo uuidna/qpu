@@ -96,4 +96,7 @@ theorem hex_len (limbs : List Nat) (h : limbs.length = 4) : (hex limbs).length =
   match limbs, h with
   | [a, b, c, d], _ => simp [hex, hex4, hex1, String.join]
 
+/-- The witness the generated TypeScript is checked against, decided by the kernel itself (no compiler trusted). -/
+theorem uuid_x : uuid "x" = "af63f54c-8602-8170-8331-b95a7d569506" := by decide +kernel
+
 end Qpu.Address

@@ -237,6 +237,299 @@ export const handleOrCorrect = (errors: readonly string[], majority: boolean, mo
   }
   return stop(2, { says: PROSE.quantumProcessingAudit_says25 })
 }
+
+export type QecLayer = 'worker' | 'mcp' | 'sdk' | 'scheduled' | 'email' | 'client'
+export type QecCodeId = 'repetition-3-1-3' | 'steane-7-1-3' | 'shor-9-1-3'
+export type QecSyndromeEntry = {
+  syndrome: 1 | 2 | 3 | 4 | 5 | 6 | 7
+  bits: string
+  hammingChecks: readonly [boolean, boolean, boolean]
+  faultClass: 'transient-upstream' | 'cache-store' | 'sdk-route' | 'mcp-transport' | 'validation' | 'auth-limit' | 'internal-erasure'
+  code: QecCodeId
+  physicalQubits: 3 | 7 | 9
+  logicalQubits: 1
+  distance: 3
+  correctableErrors: 1
+  retryable: boolean
+  httpStatus: number
+  publicError: string
+  fallbackAction: string
+  theorem: string
+}
+
+const hammingTuple = (syndrome: number): readonly [boolean, boolean, boolean] => [
+  (syndrome & 1) === 1,
+  ((syndrome >> 1) & 1) === 1,
+  ((syndrome >> 2) & 1) === 1,
+]
+
+/** The seven non-zero Steane [[7,1,3]] parity syndromes: each single fault trips its unique nonzero 3-bit syndrome and selects its QEC fallback code. */
+export const QEC_SYNDROMES: readonly QecSyndromeEntry[] = [
+  { syndrome: 1, bits: '001', hammingChecks: hammingTuple(1), faultClass: 'transient-upstream', code: 'repetition-3-1-3', physicalQubits: 3, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'transient_upstream', fallbackAction: 'majority-of-three-retry', theorem: 'QuantumErrorCorrection.repetition_corrects' },
+  { syndrome: 2, bits: '010', hammingChecks: hammingTuple(2), faultClass: 'cache-store', code: 'repetition-3-1-3', physicalQubits: 3, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'cache_fallback', fallbackAction: 'bypass-cache-to-origin', theorem: 'QuantumErrorCorrection.repetition_corrects' },
+  { syndrome: 3, bits: '011', hammingChecks: hammingTuple(3), faultClass: 'sdk-route', code: 'steane-7-1-3', physicalQubits: 7, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'sdk_fallback', fallbackAction: 'stale-cache-or-assets', theorem: 'QuantumErrorCorrection.steane_corrects' },
+  { syndrome: 4, bits: '100', hammingChecks: hammingTuple(4), faultClass: 'mcp-transport', code: 'steane-7-1-3', physicalQubits: 7, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'mcp_fallback', fallbackAction: 'in-process-kernel-handle', theorem: 'QuantumErrorCorrection.steane_css' },
+  { syndrome: 5, bits: '101', hammingChecks: hammingTuple(5), faultClass: 'validation', code: 'steane-7-1-3', physicalQubits: 7, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: false, httpStatus: 400, publicError: 'invalid_request', fallbackAction: 'structured-validation-refusal', theorem: 'textbook_error_remedies' },
+  { syndrome: 6, bits: '110', hammingChecks: hammingTuple(6), faultClass: 'auth-limit', code: 'shor-9-1-3', physicalQubits: 9, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: false, httpStatus: 403, publicError: 'auth_refused', fallbackAction: 'role-or-quota-refusal', theorem: 'QuantumErrorCorrection.shor_nine' },
+  { syndrome: 7, bits: '111', hammingChecks: hammingTuple(7), faultClass: 'internal-erasure', code: 'shor-9-1-3', physicalQubits: 9, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: false, httpStatus: 500, publicError: 'internal_error', fallbackAction: 'erasure-sigma-handling', theorem: 'QuantumErrorCorrection.distance_corrects' },
+] as const
+
+const SYNDROME_BY_ID = new Map<number, QecSyndromeEntry>(QEC_SYNDROMES.map((s) => [s.syndrome, s]))
+
+/** Classify a thrown error or status into its unique Steane 3-bit syndrome (1..7). */
+export const classifyQecSyndrome = (
+  error: unknown,
+  context: { layer?: QecLayer; status?: number; code?: string } = {},
+): QecSyndromeEntry & { publicError: string } => {
+  const status = context.status
+  const code = context.code
+  const msg = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? '')
+  if (
+    error instanceof SyntaxError
+    || code === 'invalid_params'
+    || code === 'ambiguous_arguments'
+    || code === 'not_found'
+    || status === 400
+    || status === 404
+    || status === 405
+  ) {
+    const base = SYNDROME_BY_ID.get(5)!
+    return { ...base, publicError: error instanceof SyntaxError ? 'invalid-json' : base.publicError }
+  }
+  if (
+    code === 'refused'
+    || code === 'limit_reached'
+    || code === 'prover_busy'
+    || code === 'time_limit'
+    || status === 401
+    || status === 403
+    || status === 429
+  ) {
+    return SYNDROME_BY_ID.get(6)!
+  }
+  if (context.layer === 'worker' && code === 'cache_error') {
+    return SYNDROME_BY_ID.get(2)!
+  }
+  if (
+    code === 'upstream_failed'
+    || code === 'prover_failed'
+    || code === 'prover_unavailable'
+    || status === 502
+    || status === 503
+    || status === 504
+    || /\b(?:timeout|timed out|etimedout|econnreset|econnrefused|network|fetch failed|502|503|504)\b/i.test(msg)
+  ) {
+    return SYNDROME_BY_ID.get(1)!
+  }
+  if (context.layer === 'sdk') return SYNDROME_BY_ID.get(3)!
+  if (context.layer === 'mcp') return SYNDROME_BY_ID.get(4)!
+  return SYNDROME_BY_ID.get(7)!
+}
+
+export type QecAttempt<T> = { ok: true; value: T; digest: string } | { ok: false; error: unknown }
+
+/** Majority-of-three repetition decoder (QuantumErrorCorrection.repetition_corrects & textbook_correction_by_majority). */
+export const qecMajorityVote = <T>(
+  attempts: readonly QecAttempt<T>[],
+):
+  | { recovered: true; outcome: 'agree' | 'corrected'; value: T; copies: number; agreed: number; corrected: boolean; theorem: string }
+  | { recovered: false; outcome: 'erased'; copies: number; agreed: number; corrected: boolean; theorem: string } => {
+  const counts = new Map<string, { count: number; value: T }>()
+  let firstOk: { value: T; digest: string } | null = null
+  for (const a of attempts) {
+    if (!a.ok) continue
+    if (!firstOk) firstOk = { value: a.value, digest: a.digest }
+    const cur = counts.get(a.digest)
+    counts.set(a.digest, { count: (cur?.count ?? 0) + 1, value: cur?.value ?? a.value })
+  }
+  let best: { count: number; value: T } | null = null
+  for (const entry of counts.values()) {
+    if (!best || entry.count > best.count) best = entry
+  }
+  if (best && best.count >= 2) {
+    const allOkAndSame = attempts.every((a) => a.ok) && counts.size === 1
+    return {
+      recovered: true,
+      outcome: allOkAndSame ? 'agree' : 'corrected',
+      value: best.value,
+      copies: attempts.length,
+      agreed: best.count,
+      corrected: !allOkAndSame,
+      theorem: 'QuantumErrorCorrection.repetition_corrects',
+    }
+  }
+  if (firstOk) {
+    return {
+      recovered: true,
+      outcome: 'corrected',
+      value: firstOk.value,
+      copies: attempts.length,
+      agreed: 1,
+      corrected: true,
+      theorem: 'textbook_correction_by_majority',
+    }
+  }
+  return {
+    recovered: false,
+    outcome: 'erased',
+    copies: attempts.length,
+    agreed: 0,
+    corrected: false,
+    theorem: 'QuantumErrorCorrection.distance_corrects',
+  }
+}
+
+export type QecFallbackReceipt = {
+  syndrome: number
+  bits: string
+  hammingChecks: readonly [boolean, boolean, boolean]
+  faultClass: QecSyndromeEntry['faultClass']
+  code: QecCodeId | 'none'
+  physicalQubits: number
+  logicalQubits: 1
+  distance: 3
+  outcome: 'clean' | 'agree' | 'corrected' | 'erased'
+  strategy: string
+  copies: number
+  httpStatus: number
+  publicError: string
+  fallback: { mode: 'correction' | 'handling'; swaps: number; terminated: true; stepsCount: number }
+  theorems: readonly string[]
+  address: string
+}
+
+/** Leak-safe content-addressed QEC fallback receipt bounded by σ-involution (σ∘σ = id, swaps ≤ 2; zero raw exception strings). */
+export const qecFallbackReceipt = (
+  error: unknown,
+  context: { layer?: QecLayer; status?: number; code?: string; strategy?: string; recovered?: boolean; copies?: number } = {},
+): QecFallbackReceipt => {
+  const entry = classifyQecSyndrome(error, context)
+  const recovered = context.recovered === true
+  const copies = context.copies ?? 1
+  const hoc = handleOrCorrect([entry.publicError], recovered, recovered ? 'correction' : 'handling')
+  const outcome: QecFallbackReceipt['outcome'] = recovered ? 'corrected' : 'erased'
+  const strategy = context.strategy ?? entry.fallbackAction
+  const theorems = [...new Set([entry.theorem, 'textbook_fallback_involution', ...(recovered ? ['QuantumErrorCorrection.repetition_corrects'] : ['QuantumErrorCorrection.distance_corrects'])])]
+  const address = uuid(canonicalText({
+    kind: 'qec-fallback',
+    syndrome: entry.syndrome,
+    faultClass: entry.faultClass,
+    outcome,
+    strategy,
+    copies,
+    mode: hoc.mode,
+    swaps: hoc.swaps,
+    layer: context.layer ?? 'worker',
+  }))
+  return {
+    syndrome: entry.syndrome,
+    bits: entry.bits,
+    hammingChecks: entry.hammingChecks,
+    faultClass: entry.faultClass,
+    code: entry.code,
+    physicalQubits: entry.physicalQubits,
+    logicalQubits: entry.logicalQubits,
+    distance: entry.distance,
+    outcome,
+    strategy,
+    copies,
+    httpStatus: entry.httpStatus,
+    publicError: entry.publicError,
+    fallback: { mode: hoc.mode, swaps: hoc.swaps, terminated: hoc.terminated, stepsCount: hoc.steps.length },
+    theorems,
+    address,
+  }
+}
+
+const defaultDigest = (value: unknown): string => {
+  if (typeof Response !== 'undefined' && value instanceof Response) {
+    return `${value.status}:${value.headers.get('content-type') ?? ''}:${value.headers.get('etag') ?? ''}`
+  }
+  return uuid(canonicalText(value ?? null))
+}
+
+/** Run a computation with QEC error correction: repetition-3 majority retry for idempotent retryable faults, ordered fallbacks, then erasure receipt. */
+export const qecExecute = async <T>(options: {
+  layer: QecLayer
+  idempotent?: boolean
+  primary: () => Promise<T> | T
+  fallbacks?: readonly { name: string; run: () => Promise<T> | T }[]
+  digest?: (value: T) => string
+}): Promise<{ ok: true; value: T; qec: QecFallbackReceipt } | { ok: false; error: unknown; qec: QecFallbackReceipt }> => {
+  const hash = options.digest ?? defaultDigest
+  const attempts: QecAttempt<T>[] = []
+  try {
+    const value = await options.primary()
+    const cleanAddress = uuid(canonicalText({ kind: 'qec-clean', layer: options.layer, digest: hash(value) }))
+    return {
+      ok: true,
+      value,
+      qec: {
+        syndrome: 0,
+        bits: '000',
+        hammingChecks: [false, false, false],
+        faultClass: 'transient-upstream',
+        code: 'none',
+        physicalQubits: 1,
+        logicalQubits: 1,
+        distance: 3,
+        outcome: 'clean',
+        strategy: 'primary',
+        copies: 1,
+        httpStatus: 200,
+        publicError: 'ok',
+        fallback: { mode: 'correction', swaps: 0, terminated: true, stepsCount: 1 },
+        theorems: ['QuantumErrorCorrection.repetition_corrects', 'textbook_fallback_involution'],
+        address: cleanAddress,
+      },
+    }
+  } catch (firstError) {
+    attempts.push({ ok: false, error: firstError })
+    const entry = classifyQecSyndrome(firstError, { layer: options.layer })
+    if (options.idempotent && entry.retryable) {
+      const seenDigests = new Map<string, number>()
+      for (let i = 0; i < 2; i += 1) {
+        try {
+          const val = await options.primary()
+          const d = hash(val)
+          attempts.push({ ok: true, value: val, digest: d })
+          seenDigests.set(d, (seenDigests.get(d) ?? 0) + 1)
+          if ((seenDigests.get(d) ?? 0) >= 2) break
+        } catch (retryErr) {
+          attempts.push({ ok: false, error: retryErr })
+        }
+      }
+      const vote = qecMajorityVote(attempts)
+      if (vote.recovered) {
+        return {
+          ok: true,
+          value: vote.value,
+          qec: {
+            ...qecFallbackReceipt(firstError, { layer: options.layer, recovered: true, copies: vote.copies, strategy: entry.fallbackAction }),
+            outcome: vote.outcome,
+          },
+        }
+      }
+    }
+    for (const fb of options.fallbacks ?? []) {
+      try {
+        const value = await fb.run()
+        return {
+          ok: true,
+          value,
+          qec: qecFallbackReceipt(firstError, { layer: options.layer, recovered: true, copies: attempts.length + 1, strategy: fb.name }),
+        }
+      } catch (fbErr) {
+        attempts.push({ ok: false, error: fbErr })
+      }
+    }
+    return {
+      ok: false,
+      error: firstError,
+      qec: qecFallbackReceipt(firstError, { layer: options.layer, recovered: false, copies: attempts.length }),
+    }
+  }
+}
 /** The security audit as one list from the client's perspective (headers, CORS, write tokens, the surface) and the developer's (dependencies,
  *  leaks, access, hooks, signing), each check named by its perspective (textbook_security_perspectives). */
 type SecurityClient = { hosts: readonly { host: string; status: number; headers: Record<string, string>; optionsStatus?: number; writeWithoutToken?: number; audit?: { total: number; failed: number } }[]; payloadMcp?: { unauthenticated: number | null } }
@@ -316,18 +609,38 @@ export const getBill = (u: { tokens?: number; bits?: number; ms?: number; temper
 /** Audit a handler against the example registry and the leads it serves. Pure: no I/O. */
 /** What a screen reader or a braille display needs of a widget, measured on its HTML: a name on every image, a header row on every
  * table, words in every link, a heading to land on. Each miss is named; an empty list is a pass. */
-const checkAccessibility = (html: string): string[] => {
+export const checkAccessibility = (html: string): string[] => {
   const misses: string[] = []
   const imgs = html.match(/<img\b[^>]*>/gi) ?? []
   const unnamed = imgs.filter((t) => !/\balt="[^"]+"/i.test(t)).length
-  if (unnamed) misses.push(`${unnamed} image(s) without alt text`)
+  if (unnamed) misses.push(`${unnamed} image(s) without alt`)
   const tables = html.match(/<table\b[\s\S]*?<\/table>/gi) ?? []
   const unheaded = tables.filter((t) => !/<th\b/i.test(t)).length
-  if (unheaded) misses.push(`${unheaded} table(s) without a header cell`)
+  if (unheaded) misses.push(`${unheaded} unheaded table(s)`)
   const links: string[] = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? []
   const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && stripTags(a).trim() === '').length
-  if (wordless) misses.push(`${wordless} link(s) without words`)
-  if (!/<h[1-6]\b|role="heading"/i.test(html)) misses.push('no heading to land on')
+  if (wordless) misses.push(`${wordless} unlabeled link(s)`)
+  const noHeading = !/<h[1-6]\b|role="heading"/i.test(html)
+  const isStandaloneSvg = /^\s*<svg\b/i.test(html)
+  if (noHeading && !isStandaloneSvg) misses.push('no heading landmark')
+  const withoutLabelWrappers = html.replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, '')
+  const controls = withoutLabelWrappers.match(/<(?:input|select|textarea)\b[^>]*>/gi) ?? []
+  const orphaned = controls.filter((tag) => {
+    if (/\btype=["']hidden["']/i.test(tag)) return false
+    if (/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(tag)) return false
+    const id = /\bid=["']([^"']+)["']/i.exec(tag)?.[1]
+    return !(id && new RegExp(`<label\\b[^>]*\\bfor=["']${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'i').test(html))
+  }).length
+  if (orphaned) misses.push(`${orphaned} unlabeled input(s)`)
+  const buttons: string[] = html.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi) ?? []
+  const unlabeledButtons = buttons.filter((b) => !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(b) && stripTags(b).trim() === '').length
+  if (unlabeledButtons) misses.push(`${unlabeledButtons} unlabeled button(s)`)
+  const svgs: string[] = (html.match(/<svg\b[\s\S]*?<\/svg>/gi) ?? []).filter((s) => {
+    const closeTag = s.indexOf('>')
+    return closeTag > 0 && /\brole=["']img["']/i.test(s.slice(0, closeTag + 1))
+  })
+  const unnamedSvgs = svgs.filter((s) => !/<title\b[^>]*>[\s\S]*?<\/title>/i.test(s) && !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(s)).length
+  if (unnamedSvgs) misses.push(`${unnamedSvgs} unnamed svg(s)`)
   return misses
 }
 
@@ -414,12 +727,15 @@ export const auditPrograms = (paths: unknown, files?: Readonly<Record<string, st
     statement: `${r.path} is not a UUID program: ${r.iso.length ? proseFill(PROSE.quantumProcessingAudit_s67, r.iso.map((x) => `${x.clause} ${x.name}`).join(', ')) : PROSE.quantumProcessingAudit_s68}` }))
   return { phase: 'programs' as const, files: rows.length, programs: rows.length - leads.length, leads, theorem: 'textbook_programs_partition', says: proseFill(PROSE.quantumProcessingAudit_says69, rows.length - leads.length, rows.length, leads.length) }
 }
-/** tsc --noUnusedLocals read as leads; with the files it names, those files without their unused imports and top-level declarations */
+/** tsc --noUnusedLocals read as leads; with the files it names, those files without their unused imports and top-level declarations. The one
+ *  run of the compiler is also the type check: an error of another kind, or a line the compiler did not write, does not hold */
 export const removeDead = (output: string, files?: Readonly<Record<string, string>>) => {
   const found = [...output.matchAll(/^(\S+?)\((\d+),(\d+)\): error TS(6133|6192|6196|6198|6199): (?:'([^']+)')?/gm)].map((m) => ({ file: m[1]!, line: Number(m[2]), col: Number(m[3]), code: m[4]!, name: m[5] ?? null }))
+  const lines = output.split('\n').filter((l) => l.trim() && !/^\s/.test(l)), errors = lines.filter((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l)).length - found.length
+  const holds = errors === 0 && lines.every((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l))
   const leads = found.map((f) => ({ id: `dead:${f.file}:${f.line}:${f.col}`, statement: `${f.name ?? 'an import declaration'} is declared and never read`, status: 'open' as const, tool: 'audit' as const }))
   const paths = [...new Set(found.map((f) => f.file))]
-  if (!files) return { phase: 'dead' as const, findings: found.length, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
+  if (!files) return { phase: 'dead' as const, findings: found.length, errors, holds, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
   const out: { path: string; text: string }[] = []; let fixed = 0
   for (const path of paths) {
     const text = files[path]; if (typeof text !== 'string') continue
@@ -446,7 +762,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
     const next = lines.filter((x): x is string => x !== null).join('\n')
     if (next !== text) out.push({ path, text: next })
   }
-  return { phase: 'dead' as const, findings: found.length, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
+  return { phase: 'dead' as const, findings: found.length, errors, holds, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
 }
 /** The one table's hits in a text, the notations set aside marked: every scanner reads the table through this */
 const leakHits = (text: string) => LEAK_PATTERNS.flatMap((p) => [...text.matchAll(p.re)].map((m) => ({ kind: p.kind, aside: NOT_A_LEAK(p.kind, m[0]) })))

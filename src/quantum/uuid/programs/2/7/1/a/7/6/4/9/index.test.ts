@@ -221,7 +221,9 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.receipt.balanced, true)
   assert.equal(counted.receipt.debits, counted.receipt.credits)
   assert.equal(counted.receipt.debits, 122)
-  assert.equal(counted.receipt.coin, uuid(counted.receipt.formula))
+  // the coin is the UUID of the register's whole statement, the formula among its figures
+  assert.equal(counted.receipt.coin, uuid(counted.receipt.carried))
+  assert.equal(counted.receipt.carried.includes(counted.receipt.formula), true)
   assert.equal(seal(counted.receipt.coin).valid, true)
   assert.equal(counted.receipt.holds, true)
   assert.equal(counted.organised.fingerprint.digits, 8)
@@ -236,8 +238,8 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.organised.zero.landauer, null)
   assert.equal(counted.organised.zero.teleported, 120)
   assert.equal(counted.organised.zero.classical, 2)
-  assert.equal(counted.organised.zero.used, 122)
-  assert.equal(counted.organised.zero.left, 0)
+  // the register states no used or left of its own: the capacity measures them from the content its address carries
+  assert.equal('used' in counted.organised.zero || 'left' in counted.organised.zero, false)
   assert.equal(counted.organised.zero.walked, false)
   assert.equal(counted.organised.zero.programs, '1099511627776')
   const laid = organiseQubits(counted.receipt.coin, 4)
