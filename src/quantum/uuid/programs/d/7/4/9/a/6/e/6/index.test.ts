@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { request as httpsRequest } from 'node:https'
 import tls from 'node:tls'
 import test from 'node:test'
@@ -22,13 +23,16 @@ const fetchText = (url: string, accept: string): Promise<{ status: number; text:
   req.on('timeout', () => { req.destroy(); resolve({ status: 0, text: 'timeout' }) })
   req.end()
 })
-const readTls = (host: string): Promise<{ notBefore: string; notAfter: string; issuer: string }> => new Promise((resolve, reject) => {
+// the certificate's dates and issuer, and what the handshake names for CNSA 2.0: the protocol, the suite, the key exchange group and the certificate's key
+const readTls = (host: string): Promise<{ notBefore: string; notAfter: string; issuer: string; protocol: string; cipher: string; group: string; key: string }> => new Promise((resolve, reject) => {
   const socket = tls.connect(443, host, { servername: host }, () => {
     const c = socket.getPeerCertificate()
+    const protocol = socket.getProtocol() ?? '', cipher = socket.getCipher()?.standardName ?? '', group = (socket.getEphemeralKeyInfo() as { name?: string } | null)?.name ?? ''
     socket.end()
     const one = (field: string | string[] | undefined) => (Array.isArray(field) ? field.join(' ') : field)
     const issuer = one(c.issuer?.O) ?? one(c.issuer?.CN) ?? Object.values(c.issuer ?? {}).join(' ')
-    resolve({ notBefore: new Date(c.valid_from).toISOString(), notAfter: new Date(c.valid_to).toISOString(), issuer })
+    const key = c.nistCurve || c.asn1Curve ? `ECDSA ${c.nistCurve ?? c.asn1Curve}` : c.modulus ? `RSA ${c.bits}` : ''
+    resolve({ notBefore: new Date(c.valid_from).toISOString(), notAfter: new Date(c.valid_to).toISOString(), issuer, protocol, cipher, group, key })
   })
   socket.on('error', reject)
 })
@@ -326,6 +330,9 @@ test('every NIST scenario holds locally and e2e against qpu.uuidna.com', async (
   assert.ok(read.sources['nist-beacon']?.status === 'read' || read.sources['nist-beacon']?.status === 'unreadable')
   assert.ok(read.sources['csrc-pqc']?.status === 'read' || read.sources['csrc-pqc']?.status === 'unreadable')
   assert.ok(read.sources['tls-live']?.status === 'read')
+  // the live endpoint is judged against CNSA 2.0 by what its handshake named; the verdict is reported as found, not assumed
+  assert.equal(read.sources.cnsa?.verdicts.length, 1, JSON.stringify(read.sources.cnsa))
+  assert.equal(read.sources.cnsa.verdicts[0].theorem, 'textbook_machine_allow_list')
   assert.equal(read.sources['tls-live'].verdicts.every((v: { passed: boolean }) => v.passed), true, JSON.stringify(read.sources['tls-live'].verdicts))
 
   if (read.followUps?.length) {
@@ -461,6 +468,23 @@ test('sha384 is FIPS 180-4 SHA-384: the CNSA 2.0 hash the seals of Lean declarat
   }
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: seal's CNSA 2.0 profile digests by SHA-384 and SHA-512 and names the suite, and FIPS 180-4's profile carries SHA-384 beside SHA-512. */
+test("seal's CNSA 2.0 profile digests by SHA-384 and SHA-512 and names the suite, and FIPS 180-4's profile carries SHA-384 beside SHA-512", () => {
+  for (const text of ['nist', '', 'x'.repeat(300)]) {
+    const s = invoke('seal', { text, cnsa: true })
+    assert.equal(s.phase, 'cnsa')
+    assert.equal(s.sha384, createHash('sha384').update(text).digest('hex'), `SHA-384 of ${text.length} bytes`)
+    assert.equal(s.sha512, createHash('sha512').update(text).digest('hex'), `SHA-512 of ${text.length} bytes`)
+    assert.deepEqual(s.sizes, { sha384: 48, sha512: 64 })
+    assert.equal(s.address, uuid(text))
+    assert.deepEqual(s.suite, ['ML-KEM-1024', 'ML-DSA-87', 'HSS/LMS', 'SHA-384', 'SHA-512', 'AES-256-GCM'])
+    assert.equal(s.sha256, undefined, 'the CNSA 2.0 profile states no SHA-256 digest')
+  }
+  const f = invoke('seal', { text: 'nist', fips180: true })
+  assert.equal(f.sha384, createHash('sha384').update('nist').digest('hex'))
+  assert.equal(f.sizes.sha384, 48)
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: seal { kernel } recomputes the seals of Lean declarations outside Lean and refuses a register that is not its digest's fold. */
 test('seal { kernel } recomputes the seals of Lean declarations outside Lean and refuses a register that is not its digest\'s fold', () => {
   // three nodes encoded by node:crypto here, independently of the door: level zero, the sort over it, a theorem of no level parameter over the sort
@@ -481,4 +505,21 @@ test('seal { kernel } recomputes the seals of Lean declarations outside Lean and
   assert.match(forged.refused, /not the fold of its digest/)
   const unrowed = invoke('seal', { kernel: { seals: seals([]), nodes } })
   assert.equal(unrowed.holds, false, 'a declaration node with no row is refused')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes. */
+test('attest { op: vectors } plans every NIST file acvp.json pins by its source, size and SHA-256, and admits only the pinned bytes', () => {
+  const plan = invoke('attest', { op: 'vectors' })
+  // one request for each file acvp.json pins, read from the file rather than typed
+  const pinned = Object.keys((JSON.parse(readFileSync('vectors/nist/acvp.json', 'utf8')) as { files: Record<string, unknown> }).files)
+  assert.deepEqual(plan.requests.map((r: { id: string }) => r.id).sort(), pinned.sort())
+  for (const r of plan.requests) assert.ok(r.url.startsWith('https://') && r.bytes > 0 && /^[0-9a-f]{64}$/.test(r.sha256), r.id)
+  const wrong = invoke('attest', { op: 'vectors', answers: [{ id: 'EDDSA-KeyGen-1.0', text: '{}' }, { id: 'not-pinned', base64: 'e30=' }] })
+  assert.deepEqual([wrong.holds, wrong.checked.map((c: { holds: boolean }) => c.holds), wrong.checked[0].bytes, wrong.unpinned], [false, [false], 2, ['not-pinned']])
+  // what the origin asserted is recorded beside the bytes and decides nothing: the same answer is refused the same way, with it and without
+  const heard = invoke('attest', { op: 'vectors', answers: [{ id: 'EDDSA-KeyGen-1.0', text: '{}', etag: 'W/"test"', lastModified: 'Thu, 01 Jan 1970 00:00:00 GMT' }] })
+  const bare = invoke('attest', { op: 'vectors', answers: [{ id: 'EDDSA-KeyGen-1.0', text: '{}' }] })
+  assert.deepEqual([heard.checked[0].etag, heard.checked[0].lastModified], ['W/"test"', 'Thu, 01 Jan 1970 00:00:00 GMT'])
+  assert.deepEqual([heard.holds, heard.checked[0].holds, heard.checked[0].sha256], [bare.holds, bare.checked[0].holds, bare.checked[0].sha256])
+  assert.deepEqual([bare.checked[0].etag, bare.checked[0].lastModified], [undefined, undefined], 'an answer that heard nothing records nothing')
 })

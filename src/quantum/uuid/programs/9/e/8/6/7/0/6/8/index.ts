@@ -1,6 +1,7 @@
 // SHA-256 and HMAC-SHA256 as pure functions over bytes, so the handler verifies a Stripe signature without the host's crypto
 // and the same code runs in a test, a Worker and a browser. FIPS 180-4; RFC 2104.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 /** FIPS 180-4 §4.2.2-3 and §5.3.3-5: the constants are the first 64 bits of the fractional parts of the cube roots of the first 80 primes, the
  *  initial hash those of the square roots of the first 8; SHA-256 keeps the first 64 constants and the first 32 bits of each; derived, never copied */
 const PRIMES: number[] = []; for (let n = 2; PRIMES.length < 80; n++) if (PRIMES.every((p) => n % p)) PRIMES.push(n)
@@ -90,7 +91,7 @@ export const merkleProof = (leaves: readonly Uint8Array[], m: number): { hash: U
 export const merkleVerify = (leaf: Uint8Array, proof: readonly { hash: Uint8Array; right: boolean }[], root: Uint8Array): boolean => {
   let r = merkleLeafHash(leaf)
   for (const s of proof) r = sha256(concatBytes(NODE, s.right ? r : s.hash, s.right ? s.hash : r))
-  return sameHex(hex(r), hex(root))
+  return equalBytes(r, root)
 }
 
 /** PBKDF2-HMAC-SHA256 (RFC 8018 / NIST SP 800-132): a password stretched to a derived key by `iterations` rounds of HMAC — password hashing the ISO way, pure over hmacSha256; missing it is a security gap (passwords stored unstretched). */
@@ -226,12 +227,29 @@ export const hmacOf = (hash: (m: Uint8Array) => Uint8Array, blockBytes: number) 
   inner.set(message, blockBytes); return hash(concatBytes(outer, hash(inner)))
 }
 
-/** A NIST ACVP fixture as committed beside a test: { source, commit, testGroups }. Every group is returned; none is filtered out. */
+/** A NIST ACVP file's test groups, as fetched from its source and admitted as its pin. Every group is returned; none is filtered out. */
 export type AcvpFixture<G extends { tests: readonly unknown[] }> = { readonly testGroups: readonly G[] }
 export const acvpGroups = <G extends { tests: readonly unknown[] }>(fixture: AcvpFixture<G>): readonly G[] => fixture.testGroups
 /** The fixture's group and case counts, which a test compares with the cases it ran, so a skipped group or case fails the run. */
 export const acvpTally = <G extends { tests: readonly unknown[] }>(fixture: AcvpFixture<G>): { groups: number; tests: number } =>
   ({ groups: fixture.testGroups.length, tests: fixture.testGroups.reduce((n, g) => n + g.tests.length, 0) })
+/** A file NIST publishes, pinned in vectors/nist/acvp.json by its source, size and SHA-256 and held by nobody: whoever tests fetches it online. */
+export type AcvpPin = { readonly source: string; readonly bytes: number; readonly sha256: string; readonly file: string }
+/** Whether fetched bytes are the pinned file: its size and its SHA-256 both match the pin. */
+export const acvpPinHolds = (pin: AcvpPin, bytes: Uint8Array): { bytes: number; sha256: string; holds: boolean } => {
+  const digest = hex(sha256(bytes))
+  return { bytes: bytes.length, sha256: digest, holds: bytes.length === pin.bytes && digest === pin.sha256 }
+}
+/** A pinned file fetched from its source with the caller's fetch, refused unless its bytes are the pinned ones. */
+export const acvpFetched = async (name: string, pin: AcvpPin, fetcher: typeof fetch = fetch): Promise<Uint8Array> => {
+  const bytes = new Uint8Array(await (await fetcher(pin.source)).arrayBuffer()), held = acvpPinHolds(pin, bytes)
+  if (!held.holds) throw new Error(`${name}: ${held.bytes} bytes, SHA-256 ${held.sha256}; pinned ${pin.bytes} bytes, ${pin.sha256}`)
+  return bytes
+}
+/** A slim adapter from one ACVP case to the product that answers it: asserts the product's answer is NIST's. */
+export type AcvpPort = (group: never, test: never) => void
+/** A slim adapter from a pinned file that is not ACVP (an archive, a draft's vectors) to the product it checks: asserts on the bytes. */
+export type PinPort = (bytes: Uint8Array) => void
 
 /** SHA-3 and SHAKE (FIPS 202), pure Keccak-f[1600] over 64-bit lanes held as 32-bit halves: the sponge hash family beside SHA-2, for domains that require Keccak; KAT-verified, never a stub. */
 const KECCAK_RC: readonly bigint[] = [0x1n, 0x8082n, 0x800000000000808an, 0x8000000080008000n, 0x808bn, 0x80000001n, 0x8000000080008081n, 0x8000000000008009n, 0x8an, 0x88n, 0x80008009n, 0x8000000an, 0x8000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n, 0x8000000000008002n, 0x8000000000000080n, 0x800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x80000001n, 0x8000000080008008n]
@@ -279,12 +297,17 @@ const keccak = (rateBits: number, pad: number, outLen: number, msg: Uint8Array, 
   while (got < outLen) { for (let i = 0; i < rate && got < outLen; i += 1) out[got++] = (s[i >> 2]! >>> (8 * (i & 3))) & 0xff; if (got < outLen) keccakF(s) }
   return out
 }
-export const sha3_224 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(1152, 0x06, 28, m, bitLength)
-export const sha3_256 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(1088, 0x06, 32, m, bitLength)
-export const sha3_384 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(832, 0x06, 48, m, bitLength)
-export const sha3_512 = (m: Uint8Array, bitLength?: number): Uint8Array => keccak(576, 0x06, 64, m, bitLength)
-export const shake128 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => keccak(1344, 0x1f, outBytes, m, bitLength)
-export const shake256 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => keccak(1088, 0x1f, outBytes, m, bitLength)
+/** The six FIPS 202 sponges as their table names them: the rate the 1600-bit state less the capacity, the pad byte the domain suffix's bits
+ *  then the first 1 of pad10*1, least significant first (textbook_sponge_width). */
+export const SPONGES = TABLES.SPONGES.map((s) => ({ ...s, rate: 1600 - s.capacity, pad: [...s.suffix, '1'].reduce((n, b, i) => n | (Number(b) << i), 0) }))
+const sponge = (name: string) => { const s = SPONGES.find((x) => x.name === name)!; return (m: Uint8Array, bitLength?: number, outBytes = s.bytes ?? 0) => keccak(s.rate, s.pad, outBytes, m, bitLength) }
+const [s224, s256, s384, s512, x128, x256] = ['SHA3-224', 'SHA3-256', 'SHA3-384', 'SHA3-512', 'SHAKE128', 'SHAKE256'].map(sponge) as ReturnType<typeof sponge>[]
+export const sha3_224 = (m: Uint8Array, bitLength?: number): Uint8Array => s224!(m, bitLength)
+export const sha3_256 = (m: Uint8Array, bitLength?: number): Uint8Array => s256!(m, bitLength)
+export const sha3_384 = (m: Uint8Array, bitLength?: number): Uint8Array => s384!(m, bitLength)
+export const sha3_512 = (m: Uint8Array, bitLength?: number): Uint8Array => s512!(m, bitLength)
+export const shake128 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => x128!(m, bitLength, outBytes)
+export const shake256 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => x256!(m, bitLength, outBytes)
 /** The twelve approved hashes by their ACVP names, each over the first bitLength bits of its input. */
 export type HashName = 'SHA2-224' | 'SHA2-256' | 'SHA2-384' | 'SHA2-512' | 'SHA2-512/224' | 'SHA2-512/256' | 'SHA3-224' | 'SHA3-256' | 'SHA3-384' | 'SHA3-512' | 'SHAKE-128' | 'SHAKE-256'
 /** With the last arc of each OID 2.16.840.1.101.3.4.2.x; SHAKE128 at 256 bits and SHAKE256 at 512, as FIPS 186-5, 204 and 205 fix them. */
@@ -368,7 +391,7 @@ export const aesGcmEncrypt = (key: Uint8Array, iv: Uint8Array, plaintext: Uint8A
 export const aesGcmDecrypt = (key: Uint8Array, iv: Uint8Array, ciphertext: Uint8Array, tag: Uint8Array, aad: Uint8Array = new Uint8Array(0)): Uint8Array | null => {
   if (!GCM_TAG_BYTES.has(tag.length)) return null
   const box = gcm(key, iv)
-  return sameHex(hex(box.tag(aad, ciphertext).subarray(0, tag.length)), hex(tag)) ? box.ctr(ciphertext) : null
+  return equalBytes(box.tag(aad, ciphertext).subarray(0, tag.length), tag) ? box.ctr(ciphertext) : null
 }
 /** AES-256-GCM as CNSA 2.0 fixes it: a 32-byte key, a 12-byte IV and a 16-byte tag; anything else is refused. */
 export const aes256gcmEncrypt = (key: Uint8Array, iv: Uint8Array, plaintext: Uint8Array, aad: Uint8Array = new Uint8Array(0)): { ciphertext: Uint8Array; tag: Uint8Array } => {
@@ -444,7 +467,7 @@ export const chacha20poly1305Encrypt = (key: Uint8Array, nonce: Uint8Array, plai
 export const chacha20poly1305Decrypt = (key: Uint8Array, nonce: Uint8Array, ciphertext: Uint8Array, tag: Uint8Array, aad: Uint8Array = new Uint8Array(0)): Uint8Array | null => {
   chachaLengths(key, nonce)
   if (tag.length !== 16) return null
-  return sameHex(hex(chachaTag(key, nonce, aad, ciphertext)), hex(tag)) ? chacha20(key, nonce, ciphertext, 1) : null
+  return equalBytes(chachaTag(key, nonce, aad, ciphertext), tag) ? chacha20(key, nonce, ciphertext, 1) : null
 }
 
 /** SHA-1 (FIPS 180-4), pure: deprecated for signatures but still required to read legacy systems (Git object ids, old TLS, HMAC-SHA1); provided for interop, KAT-verified — a gap, not a skip. */
@@ -461,9 +484,11 @@ export const sha1 = (message: Uint8Array): Uint8Array => {
   const out = new Uint8Array(20), ov = new DataView(out.buffer); for (let i = 0; i < 5; i++) ov.setInt32(i * 4, h[i]!); return out
 }
 /** MD5 (RFC 1321), pure: broken for collisions but still needed to read legacy checksums and protocols; interop only, KAT-verified. */
+const MD5_S = Uint8Array.of(7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21)
+let md5KCache: Int32Array | null = null
+const getMd5K = (): Int32Array => (md5KCache ??= Int32Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0))
 export const md5 = (message: Uint8Array): Uint8Array => {
-  const S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21]
-  const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0)
+  const S = MD5_S, K = getMd5K()
   let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476
   const dv = mdPad(message, true)
   for (let off = 0; off < dv.byteLength; off += 64) {

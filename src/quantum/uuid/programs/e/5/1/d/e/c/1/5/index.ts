@@ -5,6 +5,7 @@
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { RECEIPTS, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 
 type Door = { holds: boolean; theorems: readonly string[] }
 type Verification = { nist?: { checked?: number; passed?: number; verdicts?: { theorem: string; passed: boolean }[] }; cern?: { records?: { sealed?: boolean; doiHolds?: boolean }[] } }
@@ -25,6 +26,47 @@ export const verifyingDoors = () => {
     kernel: { holds: kernel.length > 0, theorems: kernel },
   }
 }
+/** The publications each external source answers for, matched in a theorem's Lean doc: NIST's standards and test vectors, CERN's records,
+ *  and the open datasets (ISO Open Data, OpenAlex, Crossref, DataCite, Zenodo and the DOI system). */
+export const EVIDENCE_SOURCES = { nist: /\b(FIPS|SP 800|NIST|ACVP|CAVP)\b/, cern: /\bCERN\b/, opendata: /\b(ISO|Open Data|OpenAlex|Crossref|DataCite|Zenodo|DOI)\b/ } as const
+type EvidenceRow = { key: string; deps: readonly string[]; doc?: string; module?: string; axioms?: readonly string[]; bound?: boolean }
+/** Lean's three axioms: a proof the kernel accepts on these alone, or on none (the kernel's own computation), has its meaning in them. */
+export const STANDARD_AXIOMS: ReadonlySet<string> = new Set(['propext', 'Quot.sound', 'Classical.choice'])
+/** What the calls returned: the theorems NIST's and CERN's fetched verdicts confirm, whether each source has been fetched at all, and each
+ *  theorem's OpenAlex search status as textbook { scripts: { claims } } recorded it (own, candidate, unrecognised; absent is unasked). */
+export type Calls = { nist: readonly string[]; cern: readonly string[]; nistFetched: boolean; cernFetched: boolean; claims: Readonly<Record<string, string>> }
+/** The calls a client makes to ask what is still owed: NIST and CERN through attest's plan, OpenAlex through the claims search. */
+export const OWED_CALLS = { nist: { tool: 'attest', arguments: { op: 'plan' } }, cern: { tool: 'attest', arguments: { op: 'plan' } }, opendata: { tool: 'textbook', arguments: { scripts: { claims: true } } } } as const
+const CONFIRMING_CLAIMS = new Set(['own', 'candidate'])
+/** Each theorem decided, with nothing left to judge by hand. verified: a fetched NIST or CERN verdict, an OpenAlex record of it, or a worked
+ *  example confirms it. algebraic: the kernel accepts its proof on Lean's standard axioms alone, the axioms it carries being its meaning (none:
+ *  the kernel's own computation); bound beside it says whether the meaning gate also finds a library theorem the proof reaches. support: a verified or algebraic theorem rests on
+ *  it. pending: none of these, and a call is still owed (named in owed). unverifiable: none of these after every call was made: the only
+ *  theorems to drop, and the only ones that hold a release back. */
+export const evidenceOf = (rows: readonly EvidenceRow[], calls: Calls, named: readonly string[] = []) => {
+  const nist = new Set(calls.nist), cern = new Set(calls.cern), replays = new Set(named)
+  const own = rows.map((r) => {
+    const doc = r.doc ?? '', claim = calls.claims[r.key]
+    const replayed = replays.has(r.key) || /\(examples: [^)]+\)/.test(doc)
+    const confirmedBy = [...(nist.has(r.key) ? ['nist'] : []), ...(cern.has(r.key) ? ['cern'] : []), ...(claim && CONFIRMING_CLAIMS.has(claim) ? ['opendata'] : []), ...(replayed ? ['example'] : [])]
+    const owed = [...(calls.nistFetched ? [] : ['nist']), ...(calls.cernFetched ? [] : ['cern']), ...(claim === undefined || claim === 'unasked' ? ['opendata'] : [])]
+    return { key: r.key, module: r.module ?? '', cites: Object.entries(EVIDENCE_SOURCES).filter(([, re]) => re.test(doc)).map(([s]) => s), confirmedBy, axioms: r.axioms ?? [], algebraic: r.axioms !== undefined && r.axioms.every((a) => STANDARD_AXIOMS.has(a)), bound: r.bound === true, owed }
+  })
+  const deps = new Map(rows.map((r) => [r.key, r.deps])), held = new Set<string>(), stack = own.filter((e) => e.confirmedBy.length > 0 || e.algebraic).map((e) => e.key)
+  for (let key = stack.pop(); key !== undefined; key = stack.pop()) for (const d of deps.get(key) ?? []) if (!held.has(d)) { held.add(d); stack.push(d) }
+  const entries = own.map((e) => ({ ...e, status: e.confirmedBy.length > 0 ? 'verified' as const : e.algebraic ? 'algebraic' as const : held.has(e.key) ? 'support' as const : e.owed.length > 0 ? 'pending' as const : 'unverifiable' as const }))
+  const of = (s: string) => entries.filter((e) => e.status === s)
+  const unverifiable = of('unverifiable').map((e) => e.key), pending = of('pending')
+  const owed = [...new Set(pending.flatMap((e) => e.owed))].map((source) => ({ source, ...OWED_CALLS[source as keyof typeof OWED_CALLS] }))
+  return { theorems: entries.length, verified: of('verified').length, algebraic: of('algebraic').length, support: of('support').length, pending: pending.length, unverifiable, owed, holds: unverifiable.length === 0, entries }
+}
+/** The calls as the build made them: NIST's and CERN's verdicts from the receipt, OpenAlex's search from the claims table. */
+export const callsMade = (claims: readonly { theorem: string; status: string }[]): Calls => {
+  const v = ((RECEIPTS[0] ?? {}) as { verification?: Verification }).verification ?? {}, doors = verifyingDoors()
+  return { nist: doors.nist.theorems, cern: doors.cern.theorems, nistFetched: (v.nist?.checked ?? 0) > 0, cernFetched: (v.cern?.records ?? []).length > 0, claims: Object.fromEntries(claims.map((c) => [c.theorem, c.status])) }
+}
+/** Every theorem the kernel's index holds, decided from the calls the build made and the theorems the worked examples replay. */
+export const theoremEvidence = (named: readonly (string | undefined)[] = []) => evidenceOf(THEOREMS, callsMade(CLAIMS), named.filter((n): n is string => typeof n === 'string'))
 /** A statement as one proposition: its whitespace collapsed, and an equation's two sides put in one order, so `a = b` and `b = a`
  *  under the same binders are the same proposition. Only a body with a single top-level `=` and no other top-level relation or
  *  connective is turned; what sits inside parentheses is a term, not a relation of the body. */

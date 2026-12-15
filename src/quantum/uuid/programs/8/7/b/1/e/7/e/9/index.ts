@@ -1,6 +1,5 @@
-// The qpu Worker: the receipts streaming at /api/receipts through serveReceipts, MCP at /, /mcp or /api/mcp through serveMcp, harmonized Payload/VitePress/Google/Pipeline SDK at /api/* through serveSdk, autonomous scheduled edge self-audit, and VitePress static assets.
-import { isMcp, isReceipts, serveMcp, serveReceipts } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { isSdkRequest, runAutonomousPipeline, serveSdk } from '../../../../../../../../sdk/index.ts'
+// The qpu Worker: the receipts streaming at /api/receipts through serveReceipts, MCP at /, /mcp or /api/mcp through serveMcp, harmonized Payload/VitePress/Google/Pipeline SDK at /api/* through serveSdk, autonomous scheduled edge self-audit, VitePress static assets, and the mail of its address through deliverMail: Email Routing hands it here and it is posted to the room the recipient names. Every answer leaves with the headers of Config.securityHeaders.
+import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import type { CloudflareWorkerEnv } from '../../../../../../../../sdk/schema/index.ts'
 import type { MailboxNamespace } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import type { ProverNamespace } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
@@ -9,11 +8,182 @@ export { Prover } from '../../../../../../../../3/6/6/e/b/a/3/b/index.ts'
 
 type Env = CloudflareWorkerEnv<MailboxNamespace, ProverNamespace>
 
+const MCP_PATHS = ['/', '/mcp', '/api/mcp']
+
+let mcpMod: Promise<typeof import('../../../../../../../../7/6/a/e/5/0/3/9/index.ts')> | undefined
+const loadMcp = () => (mcpMod ??= import('../../../../../../../../7/6/a/e/5/0/3/9/index.ts'))
+let sdkMod: Promise<typeof import('../../../../../../../../sdk/index.ts')> | undefined
+const loadSdk = () => (sdkMod ??= import('../../../../../../../../sdk/index.ts'))
+let mailMod: Promise<typeof import('../../../../../../../../1/6/e/c/4/7/3/b/index.ts')> | undefined
+const loadMail = () => (mailMod ??= import('../../../../../../../../1/6/e/c/4/7/3/b/index.ts'))
+let qecMod: Promise<typeof import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts')> | undefined
+const loadQec = () => (qecMod ??= import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts'))
+let kernelMod: Promise<typeof import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')> | undefined
+const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'))
+
+// An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
+// _headers file the site build writes to the static assets it serves without the Worker, never to an answer the Worker gives, and an answer
+// of the assets cannot be changed in place. A protocol switch (101) is handed back as it is.
+const secured = (response: Response): Response => {
+  if (response.status === 101) return response
+  const answer = new Response(response.body, response)
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) answer.headers.set(name, value)
+  return answer
+}
+
+const withQecHeaders = (response: Response, qec: { outcome: string; bits: string; mode?: string; fallback?: { mode: string } }): Response => {
+  if (response.status === 101) return response
+  const answer = new Response(response.body, response)
+  answer.headers.set('x-qpu-qec-outcome', qec.outcome)
+  answer.headers.set('x-qpu-qec-syndrome', qec.bits)
+  answer.headers.set('x-qpu-qec-mode', qec.fallback?.mode ?? qec.mode ?? 'correction')
+  return answer
+}
+
+const hasAuthMaterial = (request: Request): boolean =>
+  Boolean(request.headers.get('authorization') || request.headers.get('cookie') || request.headers.get('x-qpu-certificate') || request.headers.get('x-qpu-entitlement'))
+
+const isEdgeCacheableGet = (request: Request, path: string): boolean => {
+  if (request.method !== 'GET' || hasAuthMaterial(request)) return false
+  if (path === '/api/feed') return true
+  if (!path.startsWith('/api/')) return false
+  return !['/api/receipts', '/api/mcp', '/api/stripe/entitlement', '/api/stripe/certificate'].includes(path)
+}
+
+const CACHE_HEADER = ['public', 'max-age=300', 'stale-while-revalidate=3600'].join(', ')
+
+const edgeCacheStore = (): Cache | undefined =>
+  typeof caches !== 'undefined' ? (caches as CacheStorage & { default?: Cache }).default : undefined
+
+const withEdgeCache = async (request: Request, path: string, ctx: ExecutionContext | undefined, produce: () => Promise<Response> | Response): Promise<Response> => {
+  if (!isEdgeCacheableGet(request, path)) return secured(await produce())
+  const cache = edgeCacheStore()
+  const cacheKey = new Request(request.url, { method: 'GET' })
+  let cacheDegraded = false
+  if (cache) {
+    try {
+      const hit = await cache.match(cacheKey)
+      if (hit) {
+        const cached = secured(hit)
+        cached.headers.set('x-qpu-edge-cache', 'HIT')
+        return cached
+      }
+    } catch {
+      cacheDegraded = true
+    }
+  }
+  const res = secured(await produce())
+  if (cacheDegraded) {
+    return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
+  }
+  if (res.status === 200 && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
+    if (!res.headers.has('cache-control')) res.headers.set('cache-control', CACHE_HEADER)
+    res.headers.set('x-qpu-edge-cache', 'MISS')
+    if (cache) {
+      try {
+        ctx?.waitUntil(cache.put(cacheKey, res.clone()))
+      } catch {
+        return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
+      }
+    }
+  }
+  return res
+}
+
 export default {
-  fetch: (request: Request, env: Env): Promise<Response> =>
-    (isReceipts(request) ? Promise.resolve(serveReceipts(request)) : isMcp(request) ? serveMcp(request, env) : isSdkRequest(request) ? serveSdk(request) : env.ASSETS.fetch(request)),
+  fetch: async (request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> => {
+    const path = new URL(request.url).pathname
+    try {
+      const accept = request.headers.get('accept') ?? ''
+      if (request.method === 'GET' && (path === '/api/receipts' || path === '/api/feed')) {
+        return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request))
+      }
+      if (path === '/api/mcp' || (MCP_PATHS.includes(path) && (!['GET', 'HEAD'].includes(request.method) || (accept.includes('text/event-stream') && !accept.includes('text/html'))))) {
+        const fallbackClone = request.method === 'POST' ? request.clone() : null
+        try {
+          return secured(await (await loadMcp()).serveMcp(request, env))
+        } catch (mcpError) {
+          if (fallbackClone) {
+            try {
+              const rpc = await fallbackClone.json() as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
+              const reply = (await loadKernel()).handle(rpc)
+              return secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))
+            } catch {
+              throw mcpError
+            }
+          }
+          throw mcpError
+        }
+      }
+      if (path.startsWith('/api/')) {
+        return await withEdgeCache(request, path, ctx, async () => {
+          const sdk = await loadSdk()
+          if (!sdk.isSdkRequest(request)) return env.ASSETS.fetch(request)
+          try {
+            return await sdk.serveSdk(request, env)
+          } catch (sdkError) {
+            if (request.method !== 'GET') throw sdkError
+            const qec = await loadQec()
+            const res = await qec.qecExecute({
+              layer: 'sdk',
+              idempotent: true,
+              primary: () => sdk.serveSdk(request, env),
+              fallbacks: [
+                {
+                  name: 'stale-edge-cache',
+                  run: async () => {
+                    const cache = edgeCacheStore()
+                    const hit = cache ? await cache.match(new Request(request.url, { method: 'GET' })) : undefined
+                    if (!hit) throw sdkError
+                    return hit
+                  },
+                },
+                { name: 'static-assets', run: () => env.ASSETS.fetch(request) },
+              ],
+            })
+            if (!res.ok) throw res.error
+            return withQecHeaders(res.value, res.qec)
+          }
+        })
+      }
+      return secured(await env.ASSETS.fetch(request))
+    } catch (error) {
+      const qecModLoaded = await loadQec()
+      const layer = (path.startsWith('/api/mcp') || path === '/mcp') ? 'mcp' : path.startsWith('/api/') ? 'sdk' : 'worker'
+      const qec = qecModLoaded.qecFallbackReceipt(error, { layer, recovered: false })
+      console.error(JSON.stringify({ message: 'worker_qec_fallback', method: request.method, path, syndrome: qec.bits, outcome: qec.outcome, error: error instanceof Error ? error.message : String(error) }))
+      return secured(withQecHeaders(Response.json({ error: qec.publicError, qec }, { status: qec.httpStatus }), qec))
+    }
+  },
   scheduled: async (): Promise<void> => {
-    const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
-    if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
+    const qec = await loadQec()
+    const { runAutonomousPipeline } = await loadSdk()
+    const res = await qec.qecExecute({
+      layer: 'scheduled',
+      idempotent: true,
+      primary: () => {
+        const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
+        if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
+        return receipt
+      },
+    })
+    if (!res.ok) {
+      console.error(JSON.stringify({ message: 'scheduled_qec_erasure', syndrome: res.qec.bits, address: res.qec.address }))
+      throw new Error(`pipeline_erasure:${res.qec.bits}`)
+    }
+  },
+  // the mail of the Worker's address: a message of the room its recipient names, or a refusal the sender reads (1/6/e/c/4/7/3/b)
+  email: async (message: ForwardableEmailMessage, env: Env): Promise<void> => {
+    const qec = await loadQec()
+    const { deliverMail } = await loadMail()
+    const res = await qec.qecExecute({
+      layer: 'email',
+      idempotent: true,
+      primary: () => deliverMail(env.MAILBOX, message),
+    })
+    if (!res.ok) {
+      console.error(JSON.stringify({ message: 'email_qec_erasure', syndrome: res.qec.bits, address: res.qec.address }))
+      throw new Error(`email_erasure:${res.qec.bits}`)
+    }
   },
 }

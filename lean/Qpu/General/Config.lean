@@ -66,6 +66,10 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def tenants : List (String × String) := [("qpu.uuidna.com", "uuidna"), ("qpu.psg.bg", "psg")]
 
+-- The smoke after a deploy probes every tenant at every path once: its requests are the tenants times the paths.
+theorem deployed_probes_cover (paths : List String) : (tenants ×ˢ paths).length = tenants.length * paths.length :=
+  List.length_product tenants paths
+
 /-- The ways an operation is inserted into a circuit, and the one used when none is named. -/
 def insertStrategies : List String := ["EARLIEST", "NEW", "INLINE", "NEW_THEN_INLINE"]
 
@@ -100,9 +104,10 @@ theorem password_hash_fits :
     passwordHashIterations ≤ workerHashLimit ∧ workerHashLimit < passwordHashChoices.foldl max 0 := by decide
 
 /-- The workflows the repository tool serves: the points at which the tree checks itself. -/
-def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool", "session-start"]
+def workflows : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg", "ci", "pre-deploy", "pre-tool", "session-start", "retire", "catchup"]
 
-/-- The workflows git itself starts. The others are started by CI and by the deploy. -/
+/-- The workflows git itself starts. The others are started by CI, by the deploy, by an agent's harness and by the
+    runner's retire and catchup. -/
 def gitHooks : List String := ["pre-commit", "commit-msg", "pre-push", "post-commit", "post-push", "prepare-commit-msg"]
 
 /-- The workflows that run after the act: they report it and cannot refuse it. -/
@@ -176,10 +181,26 @@ def agentConfirmRules : List String := ["timed"]
 def hookFile (workflow : String) : String := if workflow == "post-push" then "reference-transaction" else workflow
 
 /-- Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one
-    CI or the deploy starts. -/
+    CI, the deploy or the runner's retire or catchup starts. -/
 theorem git_hooks_are_workflows :
-    (gitHooks.all fun hook => workflows.contains hook) = true ∧ (agentEvents.all fun hook => workflows.contains hook.1 && !gitHooks.contains hook.1) = true ∧ (workflows.filter fun w => !gitHooks.contains w && !(agentEvents.map (·.1)).contains w) = ["ci", "pre-deploy"] := by
+    (gitHooks.all fun hook => workflows.contains hook) = true ∧ (agentEvents.all fun hook => workflows.contains hook.1 && !gitHooks.contains hook.1) = true ∧ (workflows.filter fun w => !gitHooks.contains w && !(agentEvents.map (·.1)).contains w) = ["ci", "pre-deploy", "retire", "catchup"] := by
   decide
+
+/-- Retiring a workspace never loses work: the test the retire workflow runs, `uncommitted == 0 && onBranch && !pushing`,
+    holds exactly when nothing in it is uncommitted, its head is on a branch and no push still runs in it. Proved by
+    Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true' and and_assoc. -/
+theorem retire_keeps_work (uncommitted : Nat) (onBranch pushing : Bool) :
+    (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false := by
+  rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true']
+  exact and_assoc
+
+/-- A branch caught up with its base is committed only when it is deploy green: the test the catchup workflow runs,
+    `handConflicts == 0 && e2e && deploy`, holds exactly when no hand-written conflict is left, the e2e gate decoded and a
+    dry-run deploy built. Proved by Bool.and_eq_true, beq_iff_eq and and_assoc. -/
+theorem catchup_commits_green (handConflicts : Nat) (e2e deploy : Bool) :
+    (handConflicts == 0 && e2e && deploy) = true ↔ handConflicts = 0 ∧ e2e = true ∧ deploy = true := by
+  rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq]
+  exact and_assoc
 
 /-- Every workflow git starts has its own hook file, and the workflows after the act are among those git starts. -/
 theorem hook_files_distinct :
@@ -209,6 +230,23 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality", "useCase"]
+
+-- The ACVP cases a second product tests ("products testing products via product variants"): an algorithm, the field and value
+-- that pick its cases (the file's mode or a test-group field), and the mode whose port function checks each such case's own output,
+-- as the native ports state them (sigGen by sigVer, encapsulation by decapsulation, encrypt by decrypt). A case not picked here is
+-- checked against the ACVP reference output alone.
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def acvpTestedBy : List (String × String × String × String) :=
+  [ ("ML-DSA", "mode", "sigGen", "sigVer"), ("SLH-DSA", "mode", "sigGen", "sigVer"), ("EDDSA", "mode", "sigGen", "sigVer")
+  , ("ML-KEM", "function", "encapsulation", "decapsulation"), ("ACVP-AES-GCM", "direction", "encrypt", "decrypt") ]
 
 -- The two Lean prover duality poles carried as product variants on every theorem product: primal (constructive proof acceptance) and dual (contrapositive refutation rejection).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
@@ -257,6 +295,26 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def workerRoutes : List String := ["/", "/mcp", "/api/*"]
+
+-- The headers every answer of the Worker and every static asset leaves with, each as its own specification names it:
+-- Content-Security-Policy (W3C CSP Level 3), X-Content-Type-Options (WHATWG Fetch), X-Frame-Options (RFC 7034),
+-- Referrer-Policy (W3C Referrer Policy), Permissions-Policy (W3C Permissions Policy). Strict-Transport-Security
+-- (RFC 6797) is not in the list: it is enabled on the zone, the tenant's act (quantumProcessingAudit_s27).
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+def securityHeaders : List (String × String) :=
+  [ ("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'")
+  , ("X-Content-Type-Options", "nosniff")
+  , ("X-Frame-Options", "SAMEORIGIN")
+  , ("Referrer-Policy", "strict-origin-when-cross-origin")
+  , ("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()") ]
 
 -- Every Payload CMS v3 UI possibility surfaced by the Post-Quantum Payload Studio.
 /-- The list whose first element is `head`, where `tail` is the rest of the list.

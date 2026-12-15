@@ -4,12 +4,14 @@ import assert from 'node:assert/strict'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_VARIANT_TYPES,
+  MODEL_TOOL_FORMS,
   SDK_API_PREFIX,
   SDK_COLLECTIONS,
   SDK_GLOBALS,
   WORKER_ROUTES,
   createQpuSdk,
   isSdkRequest,
+  modelTools,
   sdkCollection,
   sdkCompute,
   sdkFindById,
@@ -24,6 +26,7 @@ import { quantumOs, quantumPivot } from '../e/7/a/6/d/5/2/2/index.ts'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
+import { TOOLBOXES } from '../3/8/5/9/0/2/0/f/index.ts'
 import { ISO_CLAUSES, ISO_STANDARDS } from '../b/4/2/5/4/0/d/7/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Lean generates the SDK collections, variant types and Cloudflare Worker routes as one consistent contract. */
@@ -208,6 +211,52 @@ test('QPU serves Google API Discovery v1, Gemini function declarations, OpenAPI 
   assert.equal(enhanced.sha256.length, 64)
   assert.equal(enhanced.interaction.entangled, true)
   assert.equal(enhanced.interaction.direct, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: one tool list is declared in the form each model's API documents, under one source address, paged, and deferred only where the vendor documents deferral. */
+test('one tool list is declared in the form each model\'s API documents, under one source address, paged, and deferred only where the vendor documents deferral', async () => {
+  const get = async (path: string) => {
+    const req = new Request(`https://qpu.uuidna.com${path}`)
+    assert.equal(isSdkRequest(req), true, path)
+    const res = await serveSdk(req)
+    assert.equal(res.status, 200, path)
+    return res.json() as Promise<Record<string, any>>
+  }
+  const kernel = TOOLBOXES.flatMap((b) => b.tools), names = kernel.map((t) => t.name), schema = (name: string) => JSON.parse(JSON.stringify(kernel.find((t) => t.name === name)!.inputSchema))
+  const answers: Record<string, Record<string, any>> = {}
+  for (const form of MODEL_TOOL_FORMS) answers[form] = await get(`/api/globals/mcp-tools?form=${form}`)
+  // one source: every form counts the same tools and names the same address for the list it was written from, and its own for what it wrote
+  for (const form of MODEL_TOOL_FORMS) assert.deepEqual([answers[form]!.standard, answers[form]!.form, answers[form]!.totalDocs, answers[form]!.source], ['model-tool-declarations', form, names.length, answers.anthropic!.source], form)
+  assert.equal(new Set(MODEL_TOOL_FORMS.map((form) => answers[form]!.address)).size, MODEL_TOOL_FORMS.length)
+  // each in its vendor's own keys, the schema the tool's own
+  const a = answers.anthropic!.tools[0]
+  assert.deepEqual([Object.keys(a).sort(), a.name, a.input_schema], [['description', 'input_schema', 'name'], names[0], schema(names[0]!)])
+  const r = answers['openai-responses']!.tools[0]
+  assert.deepEqual([Object.keys(r).sort(), r.type, r.name, r.strict, r.parameters], [['description', 'name', 'parameters', 'strict', 'type'], 'function', names[0], false, schema(names[0]!)])
+  const c = answers['openai-chat']!.tools[0]
+  assert.deepEqual([Object.keys(c).sort(), c.type, Object.keys(c.function).sort(), c.function.name], [['function', 'type'], 'function', ['description', 'name', 'parameters'], names[0]])
+  const b = answers['bedrock-converse']!.toolConfig.tools[0].toolSpec
+  assert.deepEqual([Object.keys(b).sort(), b.name, b.inputSchema], [['description', 'inputSchema', 'name'], names[0], { json: schema(names[0]!) }])
+  assert.deepEqual([answers.gemini!.tools[0].functionDeclarations.length, answers.gemini!.tools[0].functionDeclarations[0].parameters.type], [names.length, 'OBJECT'])
+  assert.deepEqual(answers.antigravity!.server, { type: 'http', name: 'qpu', url: 'https://qpu.uuidna.com/api/mcp', enabled_tools: names })
+  // every name is one its vendor accepts: Anthropic's ^[a-zA-Z0-9_-]{1,128}$, and Bedrock's [a-zA-Z0-9_-]+ of 1 to 64, the narrowest
+  for (const name of names) assert.match(name, /^[a-zA-Z0-9_-]{1,64}$/)
+  // a page of them: how many a model holds at once is the caller's, and a page is smaller than the whole
+  const second = await get('/api/globals/mcp-tools?form=anthropic&limit=20&page=2')
+  assert.deepEqual([second.tools.length, second.tools[0].name, second.page, second.limit, second.totalPages, second.hasNextPage, second.nextPage, second.source],
+    [20, names[20], 2, 20, Math.ceil(names.length / 20), names.length > 40, names.length > 40 ? 3 : null, answers.anthropic!.source])
+  assert.ok(second.bytes < answers.anthropic!.bytes && answers.anthropic!.bytes === JSON.stringify({ tools: answers.anthropic!.tools }).length)
+  // deferred where the vendor documents it: its own search tool stays loaded and every other tool is marked; a form with no deferral says so
+  const claude = await get('/api/globals/mcp-tools?form=anthropic&defer=true'), openai = await get('/api/globals/mcp-tools?form=openai-responses&defer=true'), bedrock = await get('/api/globals/mcp-tools?form=bedrock-converse&defer=true')
+  assert.deepEqual([claude.deferred, claude.tools[0], claude.tools.length, claude.tools.slice(1).every((t: { defer_loading?: boolean }) => t.defer_loading === true)], [true, { type: 'tool_search_tool_regex_20251119', name: 'tool_search_tool_regex' }, names.length + 1, true])
+  assert.deepEqual([openai.deferred, openai.tools[0], openai.tools.slice(1).every((t: { defer_loading?: boolean }) => t.defer_loading === true)], [true, { type: 'tool_search' }, true])
+  assert.deepEqual([bedrock.deferred, bedrock.toolConfig.tools.length, JSON.stringify(bedrock).includes('defer_loading')], [false, names.length, false])
+  // a product's tools in the same forms, and a form nobody documents refused by the list of those that are
+  const product = await get('/api/globals/mcp-tools?form=openai-chat&product=Advantage.advantage_unbounded')
+  assert.ok(product.totalDocs > 0 && product.product === 'Advantage.advantage_unbounded' && product.tools.some((t: { function: { name: string } }) => t.function.name.startsWith('entangle_')) && product.source !== answers.anthropic!.source)
+  const refused = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/mcp-tools?form=telepathy'))
+  assert.deepEqual([refused.status, ((await refused.json()) as { error: string }).error], [400, 'request-failed'])
+  assert.throws(() => modelTools('telepathy'), { message: `form: ${MODEL_TOOL_FORMS.join(', ')}` })
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Post-Quantum Payload UI manifest covers all Lean-configured Payload UI possibilities, collections, globals, blocks and NIST PQC algorithms through standard Payload global /api/globals/payload-ui. */

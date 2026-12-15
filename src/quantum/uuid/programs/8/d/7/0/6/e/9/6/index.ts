@@ -133,9 +133,7 @@ export const seedWaves = (examples: readonly string[] = []) => {
 
 /** The Lean toolchain and Mathlib cache the site build needs, the same steps and pins as the site workflow. */
 const LEAN_STEPS = `      - name: Install elan
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        uses: ./.github/actions/elan
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.elan/toolchains

@@ -1,27 +1,14 @@
-// The crypto toolbox computed end to end: CNSA 2.0's defaults and every set through pqc, each computed by qpu; then each native scheme
-// against every case of NIST's files in vectors/nist (ML-KEM, ML-DSA, SLH-DSA, EdDSA, ECDSA, deterministic ECDSA) and the X-Wing draft's
-// vectors, each file pinned by acvp.json and each test counting the cases it ran against the file's total, then the input rules. SLH-DSA's
+// The crypto toolbox computed end to end: CNSA 2.0's defaults and every set through pqc, each computed by qpu, then the input rules; each
+// native scheme against every case of NIST's files acvp.json pins as the products test them, online, each through its port (index.vectors.ts). SLH-DSA's
 // key and signature generation run in their own lane (index.slh.ts, npm run test:slh); agreement with other libraries is the classical
 // adapter's (adapters/classical). Every parameter set's round trip is a row of nistScenariosReverse (index.test.ts).
 import test from 'node:test'
-import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, relative } from 'node:path'
-import { acvpGroups, acvpTally, hex, sha256, unhex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
-import { CNSA_CORE, ECDSA, EDDSA, ML_DSA, ML_DSA_87, ML_KEM, ML_KEM_1024, ML_KEM_512, ML_KEM_768, SLH_DSA, X_WING, dsaRound, kemRound, pqc, type EcdsaCurveName, type EcdsaHash, type PreHash, type SlhName } from './index.ts'
-
-const SOURCES: { files: Record<string, { bytes: number; sha256: string; file: string }> } = ACVP
-/** A file in vectors/nist, refused unless its bytes and SHA-256 are those acvp.json pinned at download. */
-const pinned = <T>(name: string): T => {
-  const pin = SOURCES.files[name]
-  assert.ok(pin, `${name} is listed in acvp.json`)
-  const bytes = readFileSync(new URL(`../../../../../../../../../../../../vectors/nist/${pin.file}`, import.meta.url))
-  assert.equal(bytes.length, pin.bytes); assert.equal(hex(sha256(bytes)), pin.sha256)
-  return JSON.parse(bytes.toString('utf8')) as T
-}
-const fixture = <G extends { tests: readonly unknown[] }>(name: string): { testGroups: G[] } => pinned<{ testGroups: G[] }>(name)
+import { hex, unhex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { CNSA_CORE, ECDSA, ML_DSA, ML_DSA_87, ML_KEM, ML_KEM_1024, ML_KEM_512, ML_KEM_768, SLH_DSA, dsaRound, kemRound, pqc } from './index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: X-Wing and ML-DSA round-trip, and a changed message or another seed is refused. */
 test('X-Wing and ML-DSA round-trip, and a changed message or another seed is refused', () => {
@@ -88,43 +75,6 @@ test("the runtime's post-quantum crypto and qpu's implement one standard: same s
   }
 })
 
-type KemSet = keyof typeof ML_KEM
-const kemJoin = (a: Uint8Array, b: Uint8Array) => { const out = new Uint8Array(a.length + b.length); out.set(a); out.set(b, a.length); return out }
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-KEM keygen from d‖z gives every ACVP encapsulation and decapsulation key, for 512, 768 and 1024. */
-test('ML-KEM keygen from d‖z gives every ACVP encapsulation and decapsulation key, for 512, 768 and 1024', () => {
-  const file = fixture<{ parameterSet: KemSet; tests: { tcId: number; d: string; z: string; ek: string; dk: string }[] }>('ML-KEM-keyGen-FIPS203')
-  let ran = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const pair = ML_KEM[g.parameterSet].keygen(kemJoin(unhex(t.d), unhex(t.z)))
-    assert.equal(hex(pair.publicKey), t.ek.toLowerCase(), `${g.parameterSet} tcId ${t.tcId}`); assert.equal(hex(pair.secretKey), t.dk.toLowerCase(), `${g.parameterSet} tcId ${t.tcId}`)
-    ran += 1
-  }
-  assert.equal(ran, acvpTally(file).tests)
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-KEM encapsulation, decapsulation and both key checks give every ACVP answer, implicit rejection included. */
-test('ML-KEM encapsulation, decapsulation and both key checks give every ACVP answer, implicit rejection included', () => {
-  type Case = { tcId: number; testPassed?: boolean; ek?: string; dk?: string; c?: string; k?: string; m?: string }
-  const file = fixture<{ parameterSet: KemSet; function: string; tests: Case[] }>('ML-KEM-encapDecap-FIPS203')
-  let ran = 0, rejected = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const s = ML_KEM[g.parameterSet], at = `${g.parameterSet} ${g.function} tcId ${t.tcId}`
-    if (g.function === 'encapsulation') {
-      const out = s.encapsulate(unhex(t.ek!), unhex(t.m!))
-      assert.equal(hex(out.cipherText), t.c!.toLowerCase(), at); assert.equal(hex(out.sharedSecret), t.k!.toLowerCase(), at)
-    } else if (g.function === 'decapsulation') {
-      assert.equal(hex(s.decapsulate(unhex(t.c!), unhex(t.dk!))), t.k!.toLowerCase(), at)
-      if (t.testPassed === false) rejected += 1
-    } else if (g.function === 'encapsulationKeyCheck') assert.equal(s.checkPublicKey(unhex(t.ek!)), t.testPassed, at)
-    else if (g.function === 'decapsulationKeyCheck') assert.equal(s.checkSecretKey(unhex(t.dk!)), t.testPassed, at)
-    else assert.fail(`unknown ACVP function ${g.function}`)
-    ran += 1
-  }
-  assert.equal(ran, acvpTally(file).tests)
-  assert.ok(rejected > 0, 'the decapsulation groups include tampered ciphertexts')
-})
-
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-KEM refuses wrong lengths by name, and a public key failing the modulus check or a secret key failing the hash check. */
 test('ML-KEM refuses wrong lengths by name, and a public key failing the modulus check or a secret key failing the hash check', () => {
   const { publicKey, secretKey } = ML_KEM_1024.keygen(new Uint8Array(64).fill(7))
@@ -163,55 +113,6 @@ test('ML-KEM keygen with no seed draws 64 fresh bytes, and its round trip agrees
   }
 })
 
-type DsaSet = keyof typeof ML_DSA
-type SigCase = { tcId: number; testPassed?: boolean; message?: string; mu?: string; pk?: string; sk?: string; context?: string; hashAlg?: string; rnd?: string; signature: string }
-type SigGroup = { parameterSet: DsaSet; signatureInterface: 'external' | 'internal'; preHash: 'pure' | 'preHash' | 'none'; externalMu: boolean; deterministic?: boolean; tests: SigCase[] }
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-DSA keygen from ξ gives every ACVP key pair, for 44, 65 and 87. */
-test('ML-DSA keygen from ξ gives every ACVP key pair, for 44, 65 and 87', () => {
-  const file = fixture<{ parameterSet: DsaSet; tests: { tcId: number; seed: string; pk: string; sk: string }[] }>('ML-DSA-keyGen-FIPS204')
-  let ran = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const pair = ML_DSA[g.parameterSet].keygen(unhex(t.seed))
-    assert.equal(hex(pair.publicKey), t.pk.toLowerCase(), `${g.parameterSet} tcId ${t.tcId}`); assert.equal(hex(pair.secretKey), t.sk.toLowerCase(), `${g.parameterSet} tcId ${t.tcId}`)
-    ran += 1
-  }
-  assert.equal(ran, acvpTally(file).tests)
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-DSA signs every ACVP sigGen case: pure, pre-hash, internal and external μ, deterministic and with the given rnd. */
-test('ML-DSA signs every ACVP sigGen case: pure, pre-hash, internal and external μ, deterministic and with the given rnd', () => {
-  const file = fixture<SigGroup>('ML-DSA-sigGen-FIPS204')
-  let ran = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const s = ML_DSA[g.parameterSet], sk = unhex(t.sk!), at = `${g.parameterSet} ${g.signatureInterface}/${g.preHash}/mu=${g.externalMu} tcId ${t.tcId}`
-    const rnd = g.deterministic ? new Uint8Array(32) : unhex(t.rnd!)
-    let sig: Uint8Array
-    if (g.signatureInterface === 'internal') sig = g.externalMu ? s.signInternal(unhex(t.mu!), sk, rnd, true) : s.signInternal(unhex(t.message!), sk, rnd)
-    else sig = s.sign(unhex(t.message!), sk, { context: unhex(t.context ?? ''), random: rnd, ...(g.preHash === 'preHash' ? { preHash: t.hashAlg as PreHash } : {}) })
-    assert.equal(hex(sig), t.signature.toLowerCase(), at)
-    ran += 1
-  }
-  assert.equal(ran, acvpTally(file).tests)
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-DSA verify agrees with every ACVP sigVer verdict, each modified z, hint, commitment and message refused. */
-test('ML-DSA verify agrees with every ACVP sigVer verdict, each modified z, hint, commitment and message refused', () => {
-  const file = fixture<SigGroup>('ML-DSA-sigVer-FIPS204')
-  let ran = 0, refused = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const s = ML_DSA[g.parameterSet], pk = unhex(t.pk!), sig = unhex(t.signature), at = `${g.parameterSet} ${g.signatureInterface}/${g.preHash}/mu=${g.externalMu} tcId ${t.tcId}`
-    const ok = g.signatureInterface === 'internal'
-      ? (g.externalMu ? s.verifyInternal(sig, unhex(t.mu!), pk, true) : s.verifyInternal(sig, unhex(t.message!), pk))
-      : s.verify(sig, unhex(t.message!), pk, { context: unhex(t.context ?? ''), ...(g.preHash === 'preHash' ? { preHash: t.hashAlg as PreHash } : {}) })
-    assert.equal(ok, t.testPassed, at)
-    if (!t.testPassed) refused += 1
-    ran += 1
-  }
-  assert.equal(ran, acvpTally(file).tests)
-  assert.equal(refused, 144)
-})
-
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: ML-DSA-87 refuses a context over 255 bytes. */
 test('ML-DSA-87 refuses a context over 255 bytes', () => {
   const { publicKey, secretKey } = ML_DSA_87.keygen(new Uint8Array(32).fill(1)), m = new Uint8Array([1, 2, 3])
@@ -247,91 +148,7 @@ test('ML-DSA-87 deterministic signing repeats and hedged signing differs, both v
   for (const sig of [a, c, d]) assert.equal(ML_DSA_87.verify(sig, m, publicKey), true)
 })
 
-type EdCurve = keyof typeof EDDSA
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: EdDSA derives every ACVP public key and validates every ACVP key as NIST judged it, for Ed25519 and Ed448. */
-test('EdDSA derives every ACVP public key and validates every ACVP key as NIST judged it, for Ed25519 and Ed448', () => {
-  const gen = fixture<{ curve: EdCurve; tests: { tcId: number; d: string; q: string }[] }>('EDDSA-KeyGen-1.0'), ver = fixture<{ curve: EdCurve; tests: { tcId: number; q: string; testPassed: boolean }[] }>('EDDSA-KeyVer-1.0')
-  let ran = 0
-  for (const g of acvpGroups(gen)) for (const t of g.tests) { assert.equal(hex(EDDSA[g.curve].getPublicKey(unhex(t.d))), t.q.toLowerCase(), `${g.curve} tcId ${t.tcId}`); ran += 1 }
-  for (const g of acvpGroups(ver)) for (const t of g.tests) { assert.equal(EDDSA[g.curve].checkPublicKey(unhex(t.q)), t.testPassed, `${g.curve} tcId ${t.tcId}`); ran += 1 }
-  assert.equal(ran, acvpTally(gen).tests + acvpTally(ver).tests)
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: EdDSA signs every ACVP sigGen case and agrees with every ACVP sigVer verdict: pure, with a context, and pre-hashed. */
-test('EdDSA signs every ACVP sigGen case and agrees with every ACVP sigVer verdict: pure, with a context, and pre-hashed', () => {
-  type Case = { tcId: number; message: string; context?: string; signature: string; q?: string; testPassed?: boolean }
-  const gen = fixture<{ curve: EdCurve; d: string; preHash: boolean; tests: Case[] }>('EDDSA-SigGen-1.0'), ver = fixture<{ curve: EdCurve; preHash: boolean; tests: Case[] }>('EDDSA-SigVer-1.0')
-  let ran = 0, refused = 0
-  for (const g of acvpGroups(gen)) for (const t of g.tests) {
-    const options = { context: unhex(t.context ?? ''), preHash: g.preHash }
-    assert.equal(hex(EDDSA[g.curve].sign(unhex(t.message), unhex(g.d), options)), t.signature.toLowerCase(), `${g.curve} tcId ${t.tcId}`); ran += 1
-  }
-  for (const g of acvpGroups(ver)) for (const t of g.tests) {
-    const options = { context: unhex(t.context ?? ''), preHash: g.preHash }
-    assert.equal(EDDSA[g.curve].verify(unhex(t.signature), unhex(t.message), unhex(t.q!), options), t.testPassed, `${g.curve} tcId ${t.tcId}`); ran += 1
-    if (t.testPassed === false) refused += 1
-  }
-  assert.equal(ran, acvpTally(gen).tests + acvpTally(ver).tests)
-  assert.ok(refused > 0, 'the sigVer groups include modified signatures, keys and messages')
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: X-Wing gives every key pair, ciphertext and shared secret of the draft's vectors, and decapsulates each. */
-test("X-Wing gives every key pair, ciphertext and shared secret of the draft's vectors, and decapsulates each", () => {
-  const vectors = pinned<{ seed: string; eseed: string; sk: string; pk: string; ct: string; ss: string }[]>('xwing-test-vectors')
-  for (const v of vectors) {
-    const k = X_WING.keygen(unhex(v.seed)), e = X_WING.encapsulate(k.publicKey, unhex(v.eseed))
-    assert.deepEqual([hex(k.secretKey), hex(k.publicKey), hex(e.cipherText), hex(e.sharedSecret), hex(X_WING.decapsulate(unhex(v.ct), unhex(v.sk)))], [v.sk, v.pk, v.ct, v.ss, v.ss])
-  }
-  assert.ok(vectors.length >= 3)
-  assert.throws(() => X_WING.encapsulate(new Uint8Array(1215)), /publicKey.*1216/)
-  assert.throws(() => X_WING.decapsulate(new Uint8Array(1119), new Uint8Array(32)), /cipherText.*1120/)
-})
-
 const big = (h: string) => BigInt(`0x${h}`)
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ECDSA derives every ACVP public key and validates every ACVP key as NIST judged it, over all twelve curves. */
-test('ECDSA derives every ACVP public key and validates every ACVP key as NIST judged it, over all twelve curves', () => {
-  const gen = fixture<{ curve: EcdsaCurveName; tests: { tcId: number; d: string; qx: string; qy: string }[] }>('ECDSA-KeyGen-FIPS186-5'), ver = fixture<{ curve: EcdsaCurveName; tests: { tcId: number; qx: string; qy: string; testPassed: boolean }[] }>('ECDSA-KeyVer-FIPS186-5')
-  let ran = 0
-  for (const g of acvpGroups(gen)) for (const t of g.tests) { const Q = ECDSA[g.curve].getPublicKey(big(t.d)); assert.deepEqual([Q.x, Q.y], [big(t.qx), big(t.qy)], `${g.curve} tcId ${t.tcId}`); ran += 1 }
-  for (const g of acvpGroups(ver)) for (const t of g.tests) { assert.equal(ECDSA[g.curve].checkPublicKey({ x: big(t.qx), y: big(t.qy) }), t.testPassed, `${g.curve} tcId ${t.tcId}`); ran += 1 }
-  assert.equal(ran, acvpTally(gen).tests + acvpTally(ver).tests)
-  for (const name of Object.keys(ECDSA) as EcdsaCurveName[]) { const { d, Q } = ECDSA[name].keygen(); assert.deepEqual(ECDSA[name].getPublicKey(d), Q, name) }
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: ECDSA signs every ACVP sigGen case with its k, SP 800-106 randomized hashing included, and agrees with every sigVer verdict. */
-test('ECDSA signs every ACVP sigGen case with its k, SP 800-106 randomized hashing included, and agrees with every sigVer verdict', () => {
-  type Case = { tcId: number; message: string; k?: string; r: string; s: string; randomValue?: string; randomValueLen?: number; qx?: string; qy?: string; testPassed?: boolean }
-  const gen = fixture<{ curve: EcdsaCurveName; hashAlg: EcdsaHash; d: string; tests: Case[] }>('ECDSA-SigGen-FIPS186-5'), ver = fixture<{ curve: EcdsaCurveName; hashAlg: EcdsaHash; tests: Case[] }>('ECDSA-SigVer-FIPS186-5')
-  const randomized = (t: Case) => (t.randomValue ? { randomValue: unhex(t.randomValue), randomValueBits: t.randomValueLen } : {})
-  let ran = 0, rv = 0, refused = 0
-  for (const g of acvpGroups(gen)) for (const t of g.tests) {
-    const sig = ECDSA[g.curve].sign(unhex(t.message), big(g.d), g.hashAlg, { k: big(t.k!), ...randomized(t) })
-    assert.deepEqual([sig.r, sig.s], [big(t.r), big(t.s)], `${g.curve} ${g.hashAlg} tcId ${t.tcId}`); ran += 1
-    if (t.randomValue) rv += 1
-  }
-  for (const g of acvpGroups(ver)) for (const t of g.tests) {
-    assert.equal(ECDSA[g.curve].verify({ r: big(t.r), s: big(t.s) }, unhex(t.message), { x: big(t.qx!), y: big(t.qy!) }, g.hashAlg, randomized(t)), t.testPassed, `${g.curve} ${g.hashAlg} tcId ${t.tcId}`); ran += 1
-    if (t.testPassed === false) refused += 1
-  }
-  assert.equal(ran, acvpTally(gen).tests + acvpTally(ver).tests)
-  assert.ok(rv > 0 && refused > 0, 'SP 800-106 groups ran and the sigVer groups include modified cases')
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: deterministic ECDSA derives every ACVP k and signs every case with it, SP 800-106 randomized hashing included, over all twelve curves. */
-test('deterministic ECDSA derives every ACVP k and signs every case with it, SP 800-106 randomized hashing included, over all twelve curves', () => {
-  type Case = { tcId: number; message: string; k: string; r: string; s: string; randomValue?: string; randomValueLen?: number }
-  const file = fixture<{ curve: EcdsaCurveName; hashAlg: EcdsaHash; d: string; conformance?: string; tests: Case[] }>('DetECDSA-SigGen-FIPS186-5')
-  let ran = 0, rv = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const sig = ECDSA[g.curve].sign(unhex(t.message), big(g.d), g.hashAlg, { deterministic: true, ...(t.randomValue ? { randomValue: unhex(t.randomValue), randomValueBits: t.randomValueLen } : {}) })
-    assert.deepEqual([sig.r, sig.s], [big(t.r), big(t.s)], `${g.curve} ${g.hashAlg} tcId ${t.tcId}`); ran += 1
-    if (t.randomValue) rv += 1
-  }
-  assert.equal(ran, acvpTally(file).tests); assert.ok(rv > 0, 'the SP 800-106 groups ran')
-  assert.throws(() => ECDSA['P-256'].sign(unhex('00'), 1n, 'SHA2-256', { deterministic: true, k: 1n }), /RFC 6979/)
-  assert.throws(() => ECDSA['P-256'].sign(unhex('00'), 1n, 'SHAKE-128', { deterministic: true }), /SHAKE-128/)
-})
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the toolbox's ECDSA-P256 signs deterministically with s in the lower half, and verifies a signature in either half. */
 test("the toolbox's ECDSA-P256 signs deterministically with s in the lower half, and verifies a signature in either half", () => {
@@ -340,20 +157,6 @@ test("the toolbox's ECDSA-P256 signs deterministically with s in the lower half,
   assert.deepEqual([a.signature === b.signature, a.verified, s <= n >> 1n, a.publicKey.slice(0, 2), a.publicKey.length / 2], [true, true, true, '04', 65])
   const high = a.signature.slice(0, 64) + (n - s).toString(16).padStart(64, '0')
   assert.equal((pqc({ op: 'dsa-verify', algorithm: 'ECDSA-P256', publicKey: a.publicKey, message: 'nist', signature: high }) as { verified: boolean }).verified, true)
-})
-
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: SLH-DSA verify agrees with every ACVP sigVer verdict, pure, pre-hash and internal, for all twelve sets. */
-test('SLH-DSA verify agrees with every ACVP sigVer verdict, pure, pre-hash and internal, for all twelve sets', () => {
-  type Case = { tcId: number; testPassed: boolean; pk: string; message: string; context?: string; hashAlg?: PreHash | 'none'; signature: string }
-  const file = fixture<{ parameterSet: SlhName; signatureInterface: 'internal' | 'external'; preHash: 'pure' | 'preHash' | 'none'; tests: Case[] }>('SLH-DSA-sigVer-FIPS205')
-  let ran = 0, refused = 0
-  for (const g of acvpGroups(file)) for (const t of g.tests) {
-    const s = SLH_DSA[g.parameterSet], sig = unhex(t.signature), m = unhex(t.message), pk = unhex(t.pk)
-    const verdict = g.signatureInterface === 'internal' ? s.verifyInternal(sig, m, pk) : s.verify(sig, m, pk, { context: unhex(t.context ?? ''), ...(g.preHash === 'preHash' ? { preHash: t.hashAlg as PreHash } : {}) })
-    assert.equal(verdict, t.testPassed, `${g.parameterSet} ${g.signatureInterface} ${g.preHash} tcId ${t.tcId}`); ran += 1
-    if (!t.testPassed) refused += 1
-  }
-  assert.equal(ran, acvpTally(file).tests); assert.ok(refused > 0, 'the modified signatures were refused')
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: SLH-DSA refuses a context over 255 bytes and a seed of the wrong length by name, and its verify returns false, never throws, for wrong lengths. */

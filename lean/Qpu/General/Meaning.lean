@@ -11,6 +11,7 @@ import Qpu.General.Lattice
 import Qpu.General.Advantage
 import Qpu.General.Config
 import Qpu.General.Iso
+import Qpu.General.Nist
 import Qpu.General.MachineLearning.FederatedLearning
 import Qpu.Application.Shor
 import Qpu.Application.Grover
@@ -385,7 +386,8 @@ The meaning of this notation is type-dependent.
 Conventions for notations in identifiers:
 
  * The recommended spelling of `*` in identifiers is `mul`.-/
-theorem thermal_eq_mul (millikelvin : Nat) : thermal millikelvin = 1380649 * millikelvin * 10 := rfl
+theorem thermal_eq_mul (millikelvin : Nat) : thermal millikelvin = 1380649 * millikelvin * 10 := by
+  rw [thermal, boltzmann, PhysicalConstant.boltzmann_constant_value.1]
 
 /-- `a / b` computes the result of dividing `a` by `b`.
 The meaning of this notation is type-dependent.
@@ -658,6 +660,17 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem acvpTestedBy_eq_cons : Config.acvpTestedBy = List.cons (Config.acvpTestedBy.headD default) Config.acvpTestedBy.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem sdkCollections_eq_cons : Config.sdkCollections = List.cons (Config.sdkCollections.headD default) Config.sdkCollections.tail := rfl
 
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
@@ -681,6 +694,17 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 theorem workerRoutes_eq_cons : Config.workerRoutes = List.cons (Config.workerRoutes.headD default) Config.workerRoutes.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`.
+
+
+Conventions for notations in identifiers:
+
+ * The recommended spelling of `::` in identifiers is `cons`.
+
+ * The recommended spelling of `[a]` in identifiers is `singleton`.-/
+theorem securityHeaders_eq_cons : Config.securityHeaders = List.cons (Config.securityHeaders.headD default) Config.securityHeaders.tail := rfl
 
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
@@ -756,3 +780,67 @@ theorem thermal_ne_two_pow (m k : Nat) : thermal m ≠ 2 ^ k := by
 theorem limbs16_cover (b : Nat) : 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b) := by
   have h := Nat.div_add_mod (b + 15) 16
   omega
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem pillars_eq_cons : Nist.pillars = List.cons (Nist.pillars.headD default) Nist.pillars.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem topics_eq_cons : Nist.topics = List.cons (Nist.topics.headD default) Nist.topics.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem educationPrograms_eq_cons : Nist.educationPrograms = List.cons (Nist.educationPrograms.headD default) Nist.educationPrograms.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem laboratories_eq_cons : Nist.laboratories = List.cons (Nist.laboratories.headD default) Nist.laboratories.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem majorPrograms_eq_cons : Nist.majorPrograms = List.cons (Nist.majorPrograms.headD default) Nist.majorPrograms.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem publicDataFamilies_eq_cons : Nist.publicDataFamilies = List.cons (Nist.publicDataFamilies.headD default) Nist.publicDataFamilies.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem crossVerifyDomains_eq_cons : Nist.crossVerifyDomains = List.cons (Nist.crossVerifyDomains.headD default) Nist.crossVerifyDomains.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem registries_eq_cons : Nist.registries = List.cons (Nist.registries.headD default) Nist.registries.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem audiences_eq_cons : Nist.audiences = List.cons (Nist.audiences.headD default) Nist.audiences.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem siteHosts_eq_cons : Nist.siteHosts = List.cons (Nist.siteHosts.headD default) Nist.siteHosts.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem uuidnaMirrors_eq_cons : Nist.uuidnaMirrors = List.cons (Nist.uuidnaMirrors.headD default) Nist.uuidnaMirrors.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem globalRegions_eq_cons : Nist.globalRegions = List.cons (Nist.globalRegions.headD default) Nist.globalRegions.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem globalCyberFrameworks_eq_cons : Nist.globalCyberFrameworks = List.cons (Nist.globalCyberFrameworks.headD default) Nist.globalCyberFrameworks.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem cipmRmos_eq_cons : Nist.cipmRmos = List.cons (Nist.cipmRmos.headD default) Nist.cipmRmos.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem globalNmis_eq_cons : Nist.globalNmis = List.cons (Nist.globalNmis.headD default) Nist.globalNmis.tail := rfl
+
+/-- The list whose first element is `head`, where `tail` is the rest of the list.
+Usually written `head :: tail`. -/
+theorem complianceGoals_eq_cons : Nist.complianceGoals = List.cons (Nist.complianceGoals.headD default) Nist.complianceGoals.tail := rfl

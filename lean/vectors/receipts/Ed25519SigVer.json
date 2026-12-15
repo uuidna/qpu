@@ -1,0 +1,95 @@
+{
+ "product": "EDDSA-SigVer-1.0",
+ "vectors": "vectors/nist/EDDSA-SigVer-1.0.json",
+ "port": "lean/vectors/port/Ed25519.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/Ed25519SigVer.lean",
+   "product": "EDDSA-SigVer-1.0",
+   "vectors": "vectors/nist/EDDSA-SigVer-1.0.json",
+   "cases": [
+    "v_tc1",
+    "v_tc2",
+    "v_tc3",
+    "v_tc4",
+    "v_tc5",
+    "v_tc6",
+    "v_tc7",
+    "v_tc8",
+    "v_tc9",
+    "v_tc10"
+   ],
+   "variants": [
+    {
+     "case": "v_tc1",
+     "key": "EDDSA/sigVer/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "EDDSA/sigVer/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "EDDSA/sigVer/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc4",
+     "key": "EDDSA/sigVer/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "EDDSA/sigVer/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc6",
+     "key": "EDDSA/sigVer/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc7",
+     "key": "EDDSA/sigVer/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc8",
+     "key": "EDDSA/sigVer/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc9",
+     "key": "EDDSA/sigVer/9",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc10",
+     "key": "EDDSA/sigVer/10",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "e935f36d-5773-20ba-9197-b02a50d47d61",
+   "ms": 15684,
+   "wall": 20810,
+   "chars": 26646
+  }
+ ]
+}
