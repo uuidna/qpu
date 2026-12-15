@@ -74,7 +74,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -168,7 +168,18 @@ export {
   catalogCommercePolicies,
   planCommerceIssueCopilotDispatch,
   catalogCoreLogo,
+  catalogCryptoMarketCnsa2,
+  catalogDevelopAllLeads,
   catalogNistHdymi,
+  catalogReadmeTodo,
+  catalogTheoremSecurityScan,
+  classifySecurityTheorem,
+  mapSecurityFindingToTheorems,
+  ALLOWED_KERNEL_AXIOMS,
+  SECURITY_THEOREM_DOMAINS,
+  CRYPTO_MARKET_ECDLP_NETWORKS,
+  CRYPTO_PQC_REWARD_TRACKS,
+  dispatchFullQuantumCapacity,
   claimStripeEntitlement,
   createPayloadProseHooks,
   createPsgStripeCheckout,
@@ -1095,6 +1106,25 @@ export const sdkFindGlobal = (
   if (slug === 'catalog') {
     if (view === 'qfs') return qfsPayloadStore(billingOpts(params, origin))
     if (view === 'cnsa-audit') return cnsaVulnerabilityAudit({ ...billingOpts(params, origin), fresh: params?.get('fresh') === 'true' })
+    if (view === 'security-scan') {
+      const dom = params?.get('domain')
+      const validDom = dom && SECURITY_THEOREM_DOMAINS.some((d) => d.id === dom) ? (dom as (typeof SECURITY_THEOREM_DOMAINS)[number]['id']) : undefined
+      const finding = params?.get('finding')
+      return catalogTheoremSecurityScan({
+        domain: validDom,
+        module: params?.get('module') ?? undefined,
+        findings: finding ? [finding] : undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'readme-todo') {
+      return catalogReadmeTodo({
+        namespace: params?.get('namespace') ?? undefined,
+        module: params?.get('module') ?? undefined,
+        onlyOpen: params?.get('onlyOpen') === 'true',
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'disclosure') return planVulnerabilityDisclosure({ region: params?.get('region') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'streams') return channelSubscriptions({ region: params?.get('region') ?? undefined, kind: params?.get('kind') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'actions') return antigravityActions({ category: params?.get('category') ?? undefined, ...billingOpts(params, origin) })
@@ -1152,7 +1182,7 @@ export const sdkFindGlobal = (
     }
     if (view === 'cnsa-discovery') {
       const tier = params?.get('tier')
-      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' ? tier : undefined
+      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
       return catalogCnsaGlobalDiscovery({
         tier: validTier,
         ...billingOpts(params, origin),
@@ -1182,6 +1212,21 @@ export const sdkFindGlobal = (
         policy: validPol,
         issue: params?.get('issue') ?? undefined,
         pathway: params?.get('pathway') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'develop-leads') {
+      const st = params?.get('status')
+      const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
+      return catalogDevelopAllLeads({
+        status: validSt,
+        tool: params?.get('tool') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'crypto-cnsa2') {
+      return catalogCryptoMarketCnsa2({
+        network: params?.get('network') ?? undefined,
         ...billingOpts(params, origin),
       })
     }
@@ -1341,7 +1386,7 @@ export const sdkFindGlobal = (
     }
     if (view === 'cnsa-discovery') {
       const tier = params?.get('tier')
-      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' ? tier : undefined
+      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
       return catalogCnsaGlobalDiscovery({
         tier: validTier,
         ...billingOpts(params, origin),
@@ -1371,6 +1416,21 @@ export const sdkFindGlobal = (
         policy: validPol,
         issue: params?.get('issue') ?? undefined,
         pathway: params?.get('pathway') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'develop-leads') {
+      const st = params?.get('status')
+      const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
+      return catalogDevelopAllLeads({
+        status: validSt,
+        tool: params?.get('tool') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'crypto-cnsa2') {
+      return catalogCryptoMarketCnsa2({
+        network: params?.get('network') ?? undefined,
         ...billingOpts(params, origin),
       })
     }
@@ -1583,6 +1643,7 @@ export const sdkUpdateGlobal = (
 /** Whether a Cloudflare Worker request targets a standard Payload package REST route (collections or globals, excluding /api/mcp). */
 export const isSdkRequest = (request: Request): boolean => {
   const path = new URL(request.url).pathname
+  if (path === '/goal') return request.method === 'GET' || request.method === 'OPTIONS'
   if (!path.startsWith(`${SDK_API_PREFIX}/`)) return false
   if (path === '/api/stripe/catalogue' || path === '/api/stripe/pricing-audit' || path === '/api/stripe/monetisation') {
     return request.method === 'GET' || request.method === 'OPTIONS'
@@ -1615,6 +1676,20 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
   const limit = Number(url.searchParams.get('limit') ?? '100')
   try {
     if (request.method === 'GET') {
+      if (url.pathname === '/goal') {
+        const g = combineGoals({
+          family: url.searchParams.get('family') ?? undefined,
+          origin,
+          page: Number.isFinite(page) && page > 0 ? Math.floor(page) : 1,
+          limit: url.searchParams.get('limit') === null ? undefined : (Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 100),
+          currency: url.searchParams.get('currency') ?? undefined,
+          commercial: url.searchParams.get('commercial') === 'true',
+        })
+        if (url.searchParams.get('format') === 'svg') {
+          return new Response(String(g.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
+        }
+        return jsonResponse(g)
+      }
       if (url.pathname === '/api/stripe/pricing-audit') {
         return jsonResponse(auditSubscriptionPricing())
       }

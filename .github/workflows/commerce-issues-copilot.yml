@@ -30,6 +30,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       MAX_DISPATCH: ${{ inputs.max_dispatch || '5' }}
       ASSIGN_COPILOT: ${{ inputs.assign_copilot != false && 'true' || 'false' }}
+      ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN || '' }}
       DISPATCH_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -158,7 +159,11 @@ jobs:
                 const url = execFileSync("gh", ["issue", "create", "--repo", process.env.GH_REPO, "--title", d.issueTitle, "--body", body], { encoding: "utf8" }).trim();
                 const num = url.split("/").pop();
                 if (process.env.ASSIGN_COPILOT === "true" && num) {
-                  try { execFileSync("gh", ["issue", "edit", num, "--repo", process.env.GH_REPO, "--add-assignee", "@copilot"]); } catch {}
+                  if (process.env.ASSIGN_TOKEN) {
+                    try { execFileSync("gh", ["issue", "edit", num, "--repo", process.env.GH_REPO, "--add-assignee", "@copilot"], { env: { ...process.env, GH_TOKEN: process.env.ASSIGN_TOKEN } }); } catch (e) { summary.push("  - @copilot assign warning on #" + num + ": " + String(e)); }
+                  } else {
+                    summary.push("  - Set COPILOT_ASSIGN_TOKEN user secret for automated @copilot assignment on #" + num);
+                  }
                 }
               }
             }

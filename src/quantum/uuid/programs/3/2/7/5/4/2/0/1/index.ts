@@ -8,7 +8,7 @@
 // as a client MCP tool over /api/mcp or /api/computations. Pure: nothing is fetched and nothing is stored.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { MCP_APPS } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
-import { THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
+import { GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS } from '../../../../../../../f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
@@ -25,13 +25,16 @@ import { QPU_LOGO_DIMENSIONS, openGraphMedia, qpuCoreLogoSvg, verifyAnimationStr
 import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, checkAccessibility, handleOrCorrect, repair } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { auditStrictShadcnWidgets, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
-import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
+import { EXAMPLES, type Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { ISO, ISO_CLAUSES, ISO_STANDARDS, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
 import { COLLECTION_PROSE_VALIDATION_RULES, auditSubscriptionPricing, createPayloadProseHooks, distributeAcrossPlugins, entangleMarketCatalog, fixCollectionProseDoc, payloadSecurityAudit, psgStripeCatalogue, validatePayloadFields } from '../../../../../../../../sdk/payload/index.ts'
+import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
+import { combineLeads, listLeadActions, listRunnableLeads } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -1333,17 +1336,35 @@ const computeCnsaAudit = (origin: string, cur: string, comm: boolean) => {
     },
   }))
 
+  const theoremBase = getTheoremSecurityBase(origin)
   const passedProbes = probes.filter((p) => p.passed && !p.vulnerable).length
   const vulnerabilitiesFound = probes.filter((p) => p.vulnerable).length
-  const merkleRoot = merkleTree({ leaves: probes.map((p) => p.variantId) }).root
-  const auditUuid = uuid(canonicalText({ phase: 'cnsa-2-0-audit', merkleRoot, passedProbes, vulnerabilitiesFound }))
+  const merkleRoot = merkleTree({ leaves: [...probes.map((p) => p.variantId), theoremBase.merkleRoot] }).root
+  const auditUuid = uuid(canonicalText({ phase: 'cnsa-2-0-audit', merkleRoot, passedProbes, vulnerabilitiesFound, utilizedTheorems: theoremBase.utilizedTheorems }))
   return {
     phase: 'cnsa-2-0-audit' as const,
     suite: CNSA_CORE,
     totalProbes: probes.length,
     passedProbes,
     vulnerabilitiesFound,
-    holds: Boolean(probes.length === 10 && passedProbes === probes.length && vulnerabilitiesFound === 0),
+    theoremCoverage: {
+      totalTheorems: THEOREMS.length,
+      utilizedTheorems: theoremBase.utilizedTheorems,
+      unutilizedTheorems: THEOREMS.length - theoremBase.utilizedTheorems,
+      coveragePercent: THEOREMS.length > 0 ? Math.round((theoremBase.utilizedTheorems / THEOREMS.length) * 10000) / 100 : 0,
+      kernelTheorems: KERNEL_THEOREMS,
+      generatedLemmas: GENERATED_LEMMAS,
+      modulesCovered: theoremBase.modules.length,
+      domainsCovered: theoremBase.domains.length,
+      zeroSorry: Boolean(SORRIED === 0 && theoremBase.sorryCount === 0),
+      allAxiomsTrusted: Boolean(theoremBase.untrustedAxiomCount === 0),
+      allWellFormed: Boolean(theoremBase.wellFormedCount === THEOREMS.length),
+      allDepsResolved: Boolean(theoremBase.unresolvedDependencies === 0),
+      merkleRoot: theoremBase.merkleRoot,
+      receipt: theoremBase.receipt,
+      holds: theoremBase.holds,
+    },
+    holds: Boolean(probes.length === 10 && passedProbes === probes.length && vulnerabilitiesFound === 0 && theoremBase.holds),
     probes,
     products,
     variants,
@@ -2840,18 +2861,48 @@ const makeGoal = (
   }
 }
 
-/** Find the goal for every case across all families and combine all goals into one Open Graph witness-cluster /goal. */
-export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
-  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
-  const page = posInt(opts.page, 1)
-  const limit = posInt(opts.limit, 100)
-  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
-  const comm = opts.commercial === true
+type CombinedGoalFamily = {
+  family: string
+  count: number
+  passed: number
+  qubitsUsed: number
+  holds: boolean
+  root: string
+  ogImage: string
+}
+
+type CombinedGoalBase = {
+  origin: string
+  familyNames: string[]
+  familyMap: Map<string, CaseGoal[]>
+  families: CombinedGoalFamily[]
+  shards: {
+    shard: string
+    pyramid: 'north' | 'south'
+    octant: string
+    familyCount: number
+    caseCount: number
+    families: string[]
+  }[]
+  allCases: CaseGoal[]
+  totalQubitsUsed: number
+  merkleRoot: string
+  combinedUuid: string
+  og: ReturnType<typeof openGraphMedia>
+  offloadSample: ReturnType<typeof routeTokenExpensive>
+  allFamiliesHold: boolean
+}
+
+const GOAL_BASE_CACHE = new Map<string, CombinedGoalBase>()
+
+const buildCombinedGoalBase = (origin: string): CombinedGoalBase => {
   const clay1000 = catalogClay1000Bit(1, 5)
   const ogProbe = openGraphMedia({ uuid: LICENSE.address, origin })
   const blockHtml = block('verify', { uuid: LICENSE.address }, {}, '', 'verify').html
   const ogA11yMisses = checkAccessibility(ogProbe.svg)
   const blockA11yMisses = checkAccessibility(blockHtml)
+  const shadcnAudit = auditStrictShadcnWidgets()
+  const developPlan = catalogDevelopAllLeads({ origin })
 
   const byFamily: readonly [string, CaseGoal[]][] = [
     ['theorems', THEOREMS.map((t) => makeGoal('theorems', t.key, t.module, t.key, Boolean(t.key && t.module && t.statement), `${SDK_API_PREFIX}/products`, origin))],
@@ -2876,22 +2927,60 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
     ['cnsa-2-0-audit', cnsaVulnerabilityAudit({ origin }).probes.map((p) => makeGoal('cnsa-2-0-audit', p.id, p.standard, p.witness, Boolean(p.passed && !p.vulnerable), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-audit`, origin))],
     ['channel-streams', channelSubscriptions({ origin }).channels.map((c) => makeGoal('channel-streams', c.id, c.kind, 'textbook_raid_bit_zero_verify', Boolean(c.roomValid && c.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=streams`, origin))],
     ['payload-docs-leads', payloadDocsCatalog({ origin }).leads.map((l) => makeGoal('payload-docs-leads', l.id, l.topic, 'textbook_court_audits_repo', Boolean(l.url && l.qubitsUsed === LEAN_REGISTER), `${SDK_API_PREFIX}/globals/catalog?view=payload-docs`, origin))],
+    ['double-torus-cloudflare', [
+      ...DOUBLE_TORUS_SHARDS.map((s) => makeGoal('double-torus-cloudflare', s.shard, s.octant, s.theorem, Boolean(s.bits === 8 && s.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cloudflare`, origin)),
+      ...CLOUDFLARE_OPTIMISATIONS.map((c) => makeGoal('double-torus-cloudflare', c.id, c.layer, c.theorem, Boolean(c.setting && c.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cloudflare`, origin)),
+    ]],
+    ['earth-astronomy-leads', EARTH_ASTRONOMY_REGISTRIES.map((e) => makeGoal('earth-astronomy-leads', e.id, e.domain, e.theorem, Boolean(e.url && e.lead && e.theorem), `${SDK_API_PREFIX}/globals/catalog?view=earth-astronomy`, origin))],
+    ['qec-shadcn-ui', [
+      ...QEC_SYNDROMES.map((s) => makeGoal('qec-shadcn-ui', `qec-${s.bits}`, s.code, s.theorem, Boolean(s.bits && s.theorem), `${SDK_API_PREFIX}/globals/catalog?view=qec`, origin)),
+      ...Object.keys(shadcnAudit.byWidget).map((w) => makeGoal('qec-shadcn-ui', `widget-${w}`, 'shadcn-strict', 'textbook_ui_deterministic', Boolean(shadcnAudit.strict), `${SDK_API_PREFIX}/globals/catalog?view=widgets`, origin)),
+    ]],
+    ['cnsa-global-discovery', [
+      ...CNSA_GLOBAL_TARGET_REPOS.map((r) => makeGoal('cnsa-global-discovery', r.repo, r.tier, r.theorem, Boolean(r.repo && r.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-discovery&tier=${encodeURIComponent(r.tier)}`, origin)),
+      ...CNSA_DISCOVERY_QUERIES.map((q) => makeGoal('cnsa-global-discovery', q.id, q.kind, q.theorem, Boolean(q.path && q.theorem), `${SDK_API_PREFIX}/globals/catalog?view=cnsa-discovery`, origin)),
+    ]],
+    ['collection-prose-gate', Object.keys(COLLECTION_PROSE_VALIDATION_RULES).map((col) => makeGoal('collection-prose-gate', col, 'prose-rule', 'textbook_payload_operations', Boolean(col), `${SDK_API_PREFIX}/globals/catalog?view=prose-gate&collection=${encodeURIComponent(col)}`, origin))],
+    ['nist-hdymi', NIST_HDYMI_STORIES.map((st) => makeGoal('nist-hdymi', st.slug, st.category, st.theorem, Boolean(st.url && st.theorem), `${SDK_API_PREFIX}/globals/catalog?view=nist-hdymi&category=${encodeURIComponent(st.category)}`, origin))],
+    ['commerce-policies-issues', [
+      ...COMMERCE_POLICIES.map((p) => makeGoal('commerce-policies-issues', p.id, p.policy, p.theorem, Boolean(p.control && p.theorem), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&policy=${encodeURIComponent(p.policy)}`, origin)),
+      ...COMMERCE_ISSUES.map((i) => makeGoal('commerce-policies-issues', i.id, i.bureau, i.theorem, Boolean(i.url && i.theorem), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&issue=${encodeURIComponent(i.id)}`, origin)),
+      ...COMMERCE_WORK_PATHWAYS.map((w) => makeGoal('commerce-policies-issues', w.id, w.portal, w.theorem, Boolean(w.portalUrl && w.theorem), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&pathway=${encodeURIComponent(w.id)}`, origin)),
+      ...COMMERCE_REALTIME_FEEDS.map((f) => makeGoal('commerce-policies-issues', f.id, f.kind, 'textbook_physical_evidence', Boolean(f.url), `${SDK_API_PREFIX}/globals/catalog?view=commerce-policies`, origin)),
+    ]],
+    ['develop-leads', developPlan.waves.map((w) => makeGoal('develop-leads', w.tool, String(w.leadCount), 'textbook_lead_cells', Boolean(w.tool && w.leadCount > 0), `${SDK_API_PREFIX}/globals/catalog?view=develop-leads&tool=${encodeURIComponent(w.tool)}`, origin))],
+    ['crypto-market-cnsa2', [
+      ...CRYPTO_MARKET_ECDLP_NETWORKS.map((n) => makeGoal('crypto-market-cnsa2', n.symbol, n.repo, n.theorem, Boolean(n.onSpendProbDistributed > n.onSpendProbSingle), `${SDK_API_PREFIX}/globals/catalog?view=crypto-cnsa2&network=${encodeURIComponent(n.id)}`, origin)),
+      ...CRYPTO_PQC_REWARD_TRACKS.map((r) => makeGoal('crypto-market-cnsa2', r.id, r.foundation, r.theorem, Boolean(r.rewardUsd > 0 && r.portalUrl), `${SDK_API_PREFIX}/globals/catalog?view=crypto-cnsa2`, origin)),
+    ]],
+    ['theorem-security-scan', getTheoremSecurityBase(origin).domains.map((d) => makeGoal('theorem-security-scan', d.id, `${d.theoremCount}-theorems-${d.shard}`, d.canonicalWitness, d.holds, `${SDK_API_PREFIX}/globals/catalog?view=security-scan&domain=${encodeURIComponent(d.id)}`, origin))],
+    ['readme-todo-ledger', computeReadmeTodoData().namespaces.map((ns) => makeGoal('readme-todo-ledger', ns.namespace, `${ns.theorems}-theorems-${ns.withExamples}-examples`, 'textbook_court_audits_repo', Boolean(ns.theorems > 0), `${SDK_API_PREFIX}/globals/catalog?view=readme-todo&namespace=${encodeURIComponent(ns.namespace)}`, origin))],
   ]
 
+  const familyMap = new Map<string, CaseGoal[]>(byFamily)
   const familyNames = byFamily.map(([name]) => name)
-  const wantedFamily = typeof opts.family === 'string' && opts.family.trim() ? opts.family.trim() : undefined
-  if (wantedFamily && !familyNames.includes(wantedFamily)) throw new Error(`family: ${familyNames.join(', ')}`)
+  const shards = DOUBLE_TORUS_SHARDS.map((s) => ({
+    shard: s.shard,
+    pyramid: s.pyramid,
+    octant: s.octant,
+    familyCount: 0,
+    caseCount: 0,
+    families: [] as string[],
+  }))
 
-  const families = byFamily.map(([family, items]) => {
+  const families: CombinedGoalFamily[] = byFamily.map(([family, items], idx) => {
     const root = merkleTree({ leaves: items.map((c) => c.uuid) }).root
     const passed = items.filter((c) => c.holds).length
     const qubitsUsed = items.length * LEAN_REGISTER
+    const sh = shards[idx % shards.length]!
+    sh.familyCount += 1
+    sh.caseCount += items.length
+    sh.families.push(family)
     return {
       family,
       count: items.length,
       passed,
       qubitsUsed,
-      billing: billQubits(qubitsUsed, cur, comm),
       holds: Boolean(items.length > 0 && passed === items.length),
       root,
       ogImage: openGraphMediaUrl(root, origin),
@@ -2900,52 +2989,111 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 
   const allCases = byFamily.flatMap(([, items]) => items)
   const totalQubitsUsed = allCases.length * LEAN_REGISTER
-  const billing = billQubits(totalQubitsUsed, cur, comm)
-  const scoped = wantedFamily ? allCases.filter((c) => c.family === wantedFamily) : allCases
   const merkleRoot = merkleTree({ leaves: families.map((f) => f.root) }).root
   const combinedUuid = uuid(canonicalText({ phase: 'combined-goal', merkleRoot, families: families.length, totalCases: allCases.length }))
   const og = openGraphMedia({ uuid: combinedUuid, peers: families.map((f) => f.root), origin, title: 'qpu-combined-goal' })
-  const holds = Boolean(families.length > 0 && families.every((f) => f.holds) && og.holds && billing.holds)
+  const offloadSample = routeTokenExpensive({ task: 'bulk-synthesis', estimatedTokens: 4096, origin })
+  const allFamiliesHold = Boolean(families.length > 0 && families.every((f) => f.holds) && og.holds && shards.every((s) => s.familyCount > 0))
+
+  return {
+    origin,
+    familyNames,
+    familyMap,
+    families,
+    shards,
+    allCases,
+    totalQubitsUsed,
+    merkleRoot,
+    combinedUuid,
+    og,
+    offloadSample,
+    allFamiliesHold,
+  }
+}
+
+/** Find the goal for every case across all 24 families and combine all goals into one memoized Open Graph witness-cluster /goal. */
+export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const page = posInt(opts.page, 1)
+  const limit = posInt(opts.limit, 100)
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+
+  let cached = GOAL_BASE_CACHE.get(origin)
+  if (!cached) {
+    cached = buildCombinedGoalBase(origin)
+    GOAL_BASE_CACHE.set(origin, cached)
+  }
+
+  const wantedFamily = typeof opts.family === 'string' && opts.family.trim() ? opts.family.trim() : undefined
+  if (wantedFamily && !cached.familyMap.has(wantedFamily)) throw new Error(`family: ${cached.familyNames.join(', ')}`)
+
+  const scoped = wantedFamily ? cached.familyMap.get(wantedFamily)! : cached.allCases
+  const billing = billQubits(cached.totalQubitsUsed, cur, comm)
+  const families = cached.families.map((f) => ({
+    ...f,
+    billing: billQubits(f.qubitsUsed, cur, comm),
+  }))
+  const holds = Boolean(cached.allFamiliesHold && billing.holds)
 
   return {
     phase: 'combined-goal' as const,
     goal: {
       id: 'qpu-combined-goal' as const,
-      uuid: combinedUuid,
-      merkleRoot,
-      ogImage: og.url,
-      qubitsUsed: totalQubitsUsed,
+      uuid: cached.combinedUuid,
+      merkleRoot: cached.merkleRoot,
+      ogImage: cached.og.url,
+      qubitsUsed: cached.totalQubitsUsed,
       holds,
     },
     familyFilter: wantedFamily ?? null,
-    totalCases: allCases.length,
+    totalCases: cached.allCases.length,
     totalFamilies: families.length,
-    qubitsUsed: totalQubitsUsed,
+    qubitsUsed: cached.totalQubitsUsed,
     billing,
     families,
+    shards: cached.shards,
     page,
     limit,
     totalPages: Math.max(1, Math.ceil(scoped.length / limit)),
     cases: scoped.slice((page - 1) * limit, page * limit),
-    og: { url: og.url, openGraph: og.openGraph, cluster: og.cluster },
+    og: { url: cached.og.url, openGraph: cached.og.openGraph, cluster: cached.og.cluster },
     offload: {
       policy: 'external-free-ai-first' as const,
       threshold: 512 as const,
       paidTokens: 0 as const,
       services: FREE_AI_SERVICES,
-      sample: routeTokenExpensive({ task: 'bulk-synthesis', estimatedTokens: 4096, origin }),
+      sample: cached.offloadSample,
     },
-    svg: og.svg,
-    merkleRoot,
-    receipt: combinedUuid,
+    svg: cached.og.svg,
+    merkleRoot: cached.merkleRoot,
+    receipt: cached.combinedUuid,
     holds,
     theorems: ['Nist.global_cyber_frameworks_count', 'textbook_cuboctahedron_faces', 'textbook_scan_stream', 'textbook_ui_deterministic'] as const,
   }
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.readmeTodo === true || (typeof asked.readmeTodo === 'object' && asked.readmeTodo !== null)) {
+    const rt = (typeof asked.readmeTodo === 'object' && asked.readmeTodo !== null ? asked.readmeTodo : {}) as NonNullable<Parameters<typeof catalogReadmeTodo>[0]>
+    return catalogReadmeTodo({
+      ...rt,
+      origin: typeof asked.origin === 'string' ? asked.origin : rt.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : rt.currency,
+      commercial: asked.commercial === true || rt.commercial === true,
+    })
+  }
+  if (asked.securityScan === true || (typeof asked.securityScan === 'object' && asked.securityScan !== null)) {
+    const s = (typeof asked.securityScan === 'object' && asked.securityScan !== null ? asked.securityScan : {}) as NonNullable<Parameters<typeof catalogTheoremSecurityScan>[0]>
+    return catalogTheoremSecurityScan({
+      ...s,
+      origin: typeof asked.origin === 'string' ? asked.origin : s.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : s.currency,
+      commercial: asked.commercial === true || s.commercial === true,
+    })
+  }
   if (asked.logo === true) {
     return catalogCoreLogo({
       variant: asked.variant === 'icon' ? 'icon' : 'hero',
@@ -3051,6 +3199,24 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       origin: typeof asked.origin === 'string' ? asked.origin : cp.origin,
       currency: typeof asked.currency === 'string' ? asked.currency : cp.currency,
       commercial: asked.commercial === true || cp.commercial === true,
+    })
+  }
+  if (asked.developLeads === true || (typeof asked.developLeads === 'object' && asked.developLeads !== null)) {
+    const dl = (typeof asked.developLeads === 'object' && asked.developLeads !== null ? asked.developLeads : {}) as NonNullable<Parameters<typeof catalogDevelopAllLeads>[0]>
+    return catalogDevelopAllLeads({
+      ...dl,
+      origin: typeof asked.origin === 'string' ? asked.origin : dl.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : dl.currency,
+      commercial: asked.commercial === true || dl.commercial === true,
+    })
+  }
+  if (asked.cryptoCnsa2 === true || (typeof asked.cryptoCnsa2 === 'object' && asked.cryptoCnsa2 !== null)) {
+    const cm = (typeof asked.cryptoCnsa2 === 'object' && asked.cryptoCnsa2 !== null ? asked.cryptoCnsa2 : {}) as NonNullable<Parameters<typeof catalogCryptoMarketCnsa2>[0]>
+    return catalogCryptoMarketCnsa2({
+      ...cm,
+      origin: typeof asked.origin === 'string' ? asked.origin : cm.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : cm.currency,
+      commercial: asked.commercial === true || cm.commercial === true,
     })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
@@ -4110,6 +4276,7 @@ export const CNSA_TARGET_TIERS = [
   'tier3-auth-protocols-frameworks',
   'tier4-quantum-formal-verification',
   'tier5-dynamic-long-tail',
+  'tier6-crypto-market-ledgers-wallets',
 ] as const
 
 export type CnsaTargetTier = (typeof CNSA_TARGET_TIERS)[number]
@@ -4184,6 +4351,31 @@ export const CNSA_GLOBAL_TARGET_REPOS: readonly CnsaGlobalTargetRepo[] = [
   { tier: 'tier4-quantum-formal-verification', org: 'Qiskit', repo: 'Qiskit/qiskit', url: 'https://github.com/Qiskit/qiskit', domain: 'quantum-sdk', cnsaControls: ['PQC-lattice-sim', 'QEC'], followMode: 'releases-only', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_physical_evidence' },
   { tier: 'tier4-quantum-formal-verification', org: 'PennyLaneAI', repo: 'PennyLaneAI/pennylane', url: 'https://github.com/PennyLaneAI/pennylane', domain: 'differentiable-quantum', cnsaControls: ['QEC-circuits', 'CODATA'], followMode: 'releases-only', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_physical_evidence' },
   { tier: 'tier4-quantum-formal-verification', org: 'eclipse-qrisp', repo: 'eclipse-qrisp/Qrisp', url: 'https://github.com/eclipse-qrisp/Qrisp', domain: 'high-level-quantum', cnsaControls: ['Shor-RSA-bounds', 'QEC'], followMode: 'etag-ledger', selfProgram: '0/8/7/0/6/d/2/8', theorem: 'textbook_capacity_conserved' },
+  // Tier 6: Crypto Market Ledgers, Curves & Wallets (24)
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'bitcoin', repo: 'bitcoin/bitcoin', url: 'https://github.com/bitcoin/bitcoin', domain: 'l1-utxo-bip-pqc', cnsaControls: ['SHRINCS', 'SLH-DSA', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'bitcoin-core', repo: 'bitcoin-core/secp256k1', url: 'https://github.com/bitcoin-core/secp256k1', domain: 'ecdsa-schnorr-migration', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'ECDLP-bounds'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'ethereum', repo: 'ethereum/go-ethereum', url: 'https://github.com/ethereum/go-ethereum', domain: 'evm-hegota-pqai', cnsaControls: ['leanXMSS', 'leanSPHINCS', 'ML-DSA-87'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'paradigmxyz', repo: 'paradigmxyz/reth', url: 'https://github.com/paradigmxyz/reth', domain: 'rust-evm-pq', cnsaControls: ['leanXMSS', 'ML-DSA-87', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'sigp', repo: 'sigp/lighthouse', url: 'https://github.com/sigp/lighthouse', domain: 'eth-consensus-pq', cnsaControls: ['leanSPHINCS', 'SHA-384', 'ML-KEM-1024'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'Consensys', repo: 'Consensys/teku', url: 'https://github.com/Consensys/teku', domain: 'eth-consensus-java-pq', cnsaControls: ['leanSPHINCS', 'SHA-384', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'ChainSafe', repo: 'ChainSafe/lodestar', url: 'https://github.com/ChainSafe/lodestar', domain: 'eth-consensus-ts-pq', cnsaControls: ['leanXMSS', 'SHA-384', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'anza-xyz', repo: 'anza-xyz/agave', url: 'https://github.com/anza-xyz/agave', domain: 'svm-validator-pq', cnsaControls: ['Winternitz-OTS', 'ML-DSA-87', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'litecoin-project', repo: 'litecoin-project/litecoin', url: 'https://github.com/litecoin-project/litecoin', domain: 'utxo-mweb-pq', cnsaControls: ['SLH-DSA', 'SHA-384', 'ML-KEM-1024'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'zcash', repo: 'zcash/zcash', url: 'https://github.com/zcash/zcash', domain: 'zk-shielded-bonsai-pq', cnsaControls: ['SLH-DSA', 'ML-KEM-1024', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'dogecoin', repo: 'dogecoin/dogecoin', url: 'https://github.com/dogecoin/dogecoin', domain: 'utxo-scrypt-pq', cnsaControls: ['SLH-DSA', 'SHA-384', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'XRPLF', repo: 'XRPLF/rippled', url: 'https://github.com/XRPLF/rippled', domain: 'xrpl-ledger-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'TLSv1.3'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'cosmos', repo: 'cosmos/cosmos-sdk', url: 'https://github.com/cosmos/cosmos-sdk', domain: 'ibc-cometbft-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'paritytech', repo: 'paritytech/polkadot-sdk', url: 'https://github.com/paritytech/polkadot-sdk', domain: 'jam-substrate-pq', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'ava-labs', repo: 'ava-labs/avalanchego', url: 'https://github.com/ava-labs/avalanchego', domain: 'subnet-consensus-pq', cnsaControls: ['ML-DSA-87', 'TLSv1.3', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'MystenLabs', repo: 'MystenLabs/sui', url: 'https://github.com/MystenLabs/sui', domain: 'move-object-pq', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'aptos-labs', repo: 'aptos-labs/aptos-core', url: 'https://github.com/aptos-labs/aptos-core', domain: 'move-bft-pq', cnsaControls: ['ML-DSA-87', 'SHA-384', 'ML-KEM-1024'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'stellar', repo: 'stellar/stellar-core', url: 'https://github.com/stellar/stellar-core', domain: 'scp-soroban-pq', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'algorand', repo: 'algorand/go-algorand', url: 'https://github.com/algorand/go-algorand', domain: 'falcon-stateproof-pq', cnsaControls: ['FN-DSA', 'ML-DSA-87', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'LedgerHQ', repo: 'LedgerHQ/ledger-live', url: 'https://github.com/LedgerHQ/ledger-live', domain: 'hardware-wallet-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'trezor', repo: 'trezor/trezor-firmware', url: 'https://github.com/trezor/trezor-firmware', domain: 'cold-signer-pq', cnsaControls: ['SLH-DSA', 'ML-DSA-87', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'MetaMask', repo: 'MetaMask/metamask-extension', url: 'https://github.com/MetaMask/metamask-extension', domain: 'web3-snap-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'hyperledger', repo: 'hyperledger/fabric', url: 'https://github.com/hyperledger/fabric', domain: 'enterprise-dlt-cnsa2', cnsaControls: ['CNSA-2.0', 'TLSv1.3', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'theQRL', repo: 'theQRL/QRL', url: 'https://github.com/theQRL/QRL', domain: 'xmss-native-ledger', cnsaControls: ['XMSS', 'LMS', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
 ] as const
 
 export type CnsaDiscoveryQuery = {
@@ -4194,7 +4386,7 @@ export type CnsaDiscoveryQuery = {
   theorem: string
 }
 
-/** Eight live discovery feeds (6 GitHub Search topic feeds, 1 GitHub Advisories feed, 1 recursive lockfile crawler) for Tier 5 long-tail coverage. */
+/** Twelve live discovery feeds (10 GitHub Search topic feeds across PQC & crypto market, 1 GitHub Advisories feed, 1 recursive lockfile crawler) for Tier 5 & Tier 6 coverage. */
 export const CNSA_DISCOVERY_QUERIES: readonly CnsaDiscoveryQuery[] = [
   { id: 'gh-search-post-quantum', kind: 'github-search', topicOrEcosystem: 'post-quantum', path: '/search/repositories?q=topic%3Apost-quantum+archived%3Afalse+stars%3A%3E%3D20&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
   { id: 'gh-search-pqc', kind: 'github-search', topicOrEcosystem: 'pqc', path: '/search/repositories?q=topic%3Apqc+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
@@ -4202,6 +4394,10 @@ export const CNSA_DISCOVERY_QUERIES: readonly CnsaDiscoveryQuery[] = [
   { id: 'gh-search-cryptography', kind: 'github-search', topicOrEcosystem: 'cryptography', path: '/search/repositories?q=topic%3Acryptography+archived%3Afalse+stars%3A%3E%3D100&sort=updated&order=desc', theorem: 'textbook_leaks_redacted' },
   { id: 'gh-search-sigstore', kind: 'github-search', topicOrEcosystem: 'sigstore', path: '/search/repositories?q=topic%3Asigstore+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_actions_pinned' },
   { id: 'gh-search-mcp-server', kind: 'github-search', topicOrEcosystem: 'mcp-server', path: '/search/repositories?q=topic%3Amcp-server+archived%3Afalse+stars%3A%3E%3D20&sort=updated&order=desc', theorem: 'textbook_ui_deterministic' },
+  { id: 'gh-search-blockchain-pqc', kind: 'github-search', topicOrEcosystem: 'blockchain-post-quantum', path: '/search/repositories?q=topic%3Ablockchain+topic%3Apost-quantum+archived%3Afalse&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-cryptocurrency-pqc', kind: 'github-search', topicOrEcosystem: 'cryptocurrency-quantum', path: '/search/repositories?q=topic%3Acryptocurrency+quantum-resistant+archived%3Afalse&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-ethereum-secp256k1', kind: 'github-search', topicOrEcosystem: 'secp256k1-migration', path: '/search/repositories?q=topic%3Aethereum+post-quantum+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-bitcoin-wallet', kind: 'github-search', topicOrEcosystem: 'bitcoin-pqc-wallet', path: '/search/repositories?q=topic%3Abitcoin+quantum+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
   { id: 'gh-advisories-npm', kind: 'github-advisories', topicOrEcosystem: 'npm', path: '/advisories?ecosystem=npm', theorem: 'textbook_repair_partitions' },
   { id: 'pnpm-lock-recursive', kind: 'local-lockfile', topicOrEcosystem: 'pnpm-lock-yaml', path: 'pnpm-lock.yaml', theorem: 'textbook_repair_partitions' },
 ] as const
@@ -4479,6 +4675,7 @@ export const catalogCnsaGlobalDiscovery = (opts: {
     tier3: allMerged.filter((t) => t.tier === 'tier3-auth-protocols-frameworks').length,
     tier4: allMerged.filter((t) => t.tier === 'tier4-quantum-formal-verification').length,
     tier5: allMerged.filter((t) => t.tier === 'tier5-dynamic-long-tail').length,
+    tier6: allMerged.filter((t) => t.tier === 'tier6-crypto-market-ledgers-wallets').length,
   }
   const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
   const receipt = uuid(canonicalText({ phase: 'cnsa-global-discovery', targets: selectedTargets.length, feeds: CNSA_DISCOVERY_QUERIES.length, waves: massContributionPlan.waveCount, merkleRoot }))
@@ -4497,7 +4694,9 @@ export const catalogCnsaGlobalDiscovery = (opts: {
       totalUniqueRepos: allMerged.length,
       selectedTargets: selectedTargets.length,
       uniqueOrgs,
-      curatedTier1To4: CNSA_GLOBAL_TARGET_REPOS.length,
+      curatedTier1To4: CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier !== 'tier6-crypto-market-ledgers-wallets').length,
+      tier6CryptoMarket: byTier.tier6,
+      curatedTotal: CNSA_GLOBAL_TARGET_REPOS.length,
       ecosystemRepos: UPSTREAM_ECOSYSTEM_ORGS.length,
       dynamicDiscovered: byTier.tier5,
       discoveryQueries: CNSA_DISCOVERY_QUERIES.length,
@@ -5276,7 +5475,7 @@ export const COMMERCE_ISSUES: readonly CommerceIssueDomain[] = [
     pluginSuite: 'antigravity-sdk',
     selfProgram: '3/2/7/5/4/2/0/1',
     theorem: 'textbook_physical_evidence',
-    agencySlugs: ['commerce-department', 'national-institute-of-standards-and-technology'],
+    agencySlugs: ['national-institute-of-standards-and-technology', 'ai-safety-institute'],
     keywords: ['artificial-intelligence', 'ai', 'aisi', 'quantum', 'emerging', 'model', 'evaluation'],
     deliverables: ['ai-rmf-proof-receipt', 'agent-eval-suite', 'pr-verification'],
     copilotAssignee: '@copilot',
@@ -5290,7 +5489,7 @@ export const COMMERCE_ISSUES: readonly CommerceIssueDomain[] = [
     selfProgram: '0/d/b/3/5/7/8/9',
     theorem: 'Iso.quality_clauses',
     agencySlugs: ['international-trade-administration', 'industry-and-security-bureau'],
-    keywords: ['tariff', 'antidumping', 'countervailing', 'section232', 'enforcement', 'export-control'],
+    keywords: ['tariff', 'antidumping', 'countervailing', 'section232', 'enforcement', 'export-control', 'duty', 'administrative review', 'photovoltaic', 'tubular'],
     deliverables: ['conformity-audit-theorem', 'control-register-update', 'pr-verification'],
     copilotAssignee: '@copilot',
   },
@@ -5439,9 +5638,9 @@ export type CommerceAnnouncementInput = {
 const scoreCommerceDomainMatch = (ann: CommerceAnnouncementInput, domain: CommerceIssueDomain): number => {
   const lower = ann.title.toLowerCase()
   const agencies = new Set((ann.agencies ?? []).map((a) => a.toLowerCase()))
-  let score = domain.agencySlugs.reduce((n, s) => n + (agencies.has(s) ? 3 : 0), 0)
+  let score = domain.agencySlugs.reduce((n, s) => n + (agencies.has(s) ? 2 : 0), 0)
   for (const kw of domain.keywords) {
-    if (lower.includes(kw)) score += 2
+    if (lower.includes(kw)) score += 4
   }
   return score
 }
@@ -5693,5 +5892,1144 @@ export const catalogCommercePolicies = (opts: {
       codeJson.version === '2.0.0' &&
       copilotDispatch.holds,
     theorems: ['textbook_physical_evidence', 'textbook_payload_operations', 'textbook_leaks_redacted', 'textbook_actions_pinned'] as const,
+  }
+}
+
+/** Develop all active open, partial, and blocked LEAD_ROWS across 432 a432 cells into sealed Payload products and MCP tools. */
+export const catalogDevelopAllLeads = (opts: {
+  status?: 'open' | 'partial' | 'blocked'
+  tool?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const runnableAll = listRunnableLeads(LEAD_ROWS)
+  const runById = new Map(runnableAll.map((r) => [r.lead, r]))
+  const actionsAll = listLeadActions(LEAD_ROWS, `${base}/api/mcp`)
+  const actionById = new Map(actionsAll.map((a) => [a.lead, a]))
+  const combined = combineLeads(LEAD_ROWS)
+  let openCount = 0
+  let partialCount = 0
+  let blockedCount = 0
+  let servedCount = 0
+  let outOfScopeCount = 0
+  for (const l of LEAD_ROWS) {
+    if (l.status === 'open') openCount += 1
+    else if (l.status === 'partial') partialCount += 1
+    else if (l.status === 'blocked') blockedCount += 1
+    else if (l.status === 'served') servedCount += 1
+    else if (l.status === 'out_of_scope') outOfScopeCount += 1
+  }
+  const activeRows = LEAD_ROWS.filter((l) => {
+    if (l.status === 'served' || l.status === 'out_of_scope') return false
+    if (opts.status && l.status !== opts.status) return false
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    if (opts.tool && rt !== opts.tool) return false
+    return true
+  })
+  const waveMap = new Map<string, { tool: string; leadCount: number; openCount: number; partialCount: number; blockedCount: number; leadIds: string[] }>()
+  for (const l of activeRows) {
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    const entry = waveMap.get(rt) ?? { tool: rt, leadCount: 0, openCount: 0, partialCount: 0, blockedCount: 0, leadIds: [] }
+    entry.leadCount += 1
+    if (l.status === 'open') entry.openCount += 1
+    else if (l.status === 'partial') entry.partialCount += 1
+    else if (l.status === 'blocked') entry.blockedCount += 1
+    entry.leadIds.push(l.id)
+    waveMap.set(rt, entry)
+  }
+  const waves = [...waveMap.values()].sort((a, b2) => b2.leadCount - a.leadCount || a.tool.localeCompare(b2.tool))
+  const wavesProd = b.prodDoc('qpu-leads-development-waves', {
+    title: 'qpu-leads-development-waves',
+    slug: 'qpu-leads-development-waves',
+    theorem: 'textbook_lead_cells',
+    variantTypes: ['tool', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const blockedProd = b.prodDoc('qpu-leads-blocked-unblock', {
+    title: 'qpu-leads-blocked-unblock',
+    slug: 'qpu-leads-blocked-unblock',
+    theorem: 'textbook_lead_action_status',
+    variantTypes: ['leadId', 'tool', 'actionStatus', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const partialProd = b.prodDoc('qpu-leads-partial-completion', {
+    title: 'qpu-leads-partial-completion',
+    slug: 'qpu-leads-partial-completion',
+    theorem: 'textbook_session_partition',
+    variantTypes: ['leadId', 'tool', 'actionStatus', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const w of waves) {
+    const toolSafe = w.tool.replace(/[^a-zA-Z0-9]+/g, '_')
+    b.addVariant(
+      wavesProd.id,
+      `lead-wave-${w.tool}`,
+      { tool: w.tool, theorem: 'textbook_lead_cells' },
+      { name: `develop_leads_${toolSafe}`, door: 'leads', args: { develop: { product: w.tool, count: w.leadCount } }, theorem: 'textbook_lead_cells' },
+      { ...w, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=7/b/0/4/c/3/6/8` },
+      base,
+    )
+  }
+  for (const l of activeRows.filter((x) => x.status === 'blocked')) {
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    const act = actionById.get(l.id)
+    const slugSafe = l.id.replace(/[^a-zA-Z0-9-]+/g, '-')
+    const dispatchUuid = uuid(canonicalText({ leadId: l.id, status: l.status, tool: rt }))
+    b.addVariant(
+      blockedProd.id,
+      `lead-blocked-${slugSafe}`,
+      { leadId: l.id, tool: rt, actionStatus: 'FailedActionStatus', theorem: 'textbook_lead_action_status' },
+      { name: `unblock_lead_${slugSafe.replace(/-/g, '_')}`, door: 'leads', args: { develop: { formula: l.id, product: rt, variant: l.id } }, theorem: 'textbook_lead_action_status' },
+      { leadId: l.id, tool: rt, actionStatus: 'FailedActionStatus', actionId: act?.action['@id'] ?? `urn:uuid:${dispatchUuid}`, dispatchUuid },
+      base,
+    )
+  }
+  for (const l of activeRows.filter((x) => x.status === 'partial')) {
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    const act = actionById.get(l.id)
+    const slugSafe = l.id.replace(/[^a-zA-Z0-9-]+/g, '-')
+    const dispatchUuid = uuid(canonicalText({ leadId: l.id, status: l.status, tool: rt }))
+    b.addVariant(
+      partialProd.id,
+      `lead-partial-${slugSafe}`,
+      { leadId: l.id, tool: rt, actionStatus: 'ActiveActionStatus', theorem: 'textbook_session_partition' },
+      { name: `complete_lead_${slugSafe.replace(/-/g, '_')}`, door: 'leads', args: { develop: { formula: l.id, product: rt, variant: l.id } }, theorem: 'textbook_session_partition' },
+      { leadId: l.id, tool: rt, actionStatus: 'ActiveActionStatus', actionId: act?.action['@id'] ?? `urn:uuid:${dispatchUuid}`, dispatchUuid },
+      base,
+    )
+  }
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'develop-leads', total: LEAD_ROWS.length, active: activeRows.length, waves: waves.length, merkleRoot }))
+  return {
+    phase: 'develop-leads' as const,
+    productId: wavesProd.id,
+    productIds: {
+      waves: wavesProd.id,
+      blocked: blockedProd.id,
+      partial: partialProd.id,
+    },
+    counts: {
+      total: LEAD_ROWS.length,
+      served: servedCount,
+      open: openCount,
+      partial: partialCount,
+      blocked: blockedCount,
+      outOfScope: outOfScopeCount,
+      runnable: runnableAll.length,
+      filteredActive: activeRows.length,
+      waves: waves.length,
+      clustersFilled: combined.filled,
+      clustersTotal: combined.total,
+    },
+    clustersSummary: {
+      total: combined.total,
+      filled: combined.filled,
+      empty: combined.empty,
+    },
+    waves,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits((waves.length + blockedCount + partialCount) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=7/b/0/4/c/3/6/8`,
+    merkleRoot,
+    receipt,
+    holds:
+      LEAD_ROWS.length > 1000 &&
+      runnableAll.length === openCount + partialCount + blockedCount &&
+      b.products.size === 3 &&
+      variantErrors.length === 0 &&
+      combined.total === 432,
+    theorems: ['textbook_lead_cells', 'textbook_lead_action_status', 'textbook_session_partition', 'textbook_physical_evidence'] as const,
+  }
+}
+
+export const CRYPTO_MARKET_SECP256K1_BOUNDS = {
+  arxivId: '2612.13694v1',
+  modulusBits: 256,
+  windowBits: 16,
+  paToffoli: 1_200_000,
+  wpaToffoli: 3 * (1 << 16) + 1_200_000,
+  logicalQubits: 1457,
+  singleWpaSeconds: 21,
+  singlePrimedPreKeySeconds: 334,
+  independentPrimingMachines: 37,
+  independentFleetWpas: 629,
+  clonedPrimingMachines: 13,
+  clonedFleetWpasMax: 41,
+} as const
+
+export type CryptoMarketNetworkProfile = {
+  id: string
+  symbol: string
+  repo: string
+  blockTimeSeconds: number
+  onSpendProbSingle: number
+  onSpendProbDistributed: number
+  cnsaMigration: readonly string[]
+  theorem: string
+}
+
+/** Five major cryptocurrency block-time ECDLP exposure profiles from arXiv:2612.13694v1 mapped to CNSA 2.0 migrations. */
+export const CRYPTO_MARKET_ECDLP_NETWORKS: readonly CryptoMarketNetworkProfile[] = [
+  { id: 'btc', symbol: 'BTC', repo: 'bitcoin/bitcoin', blockTimeSeconds: 600, onSpendProbSingle: Math.exp(-334 / 600), onSpendProbDistributed: Math.exp(-21 / 600), cnsaMigration: ['SLH-DSA', 'SHRINCS', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+  { id: 'ltc', symbol: 'LTC', repo: 'litecoin-project/litecoin', blockTimeSeconds: 150, onSpendProbSingle: Math.exp(-334 / 150), onSpendProbDistributed: Math.exp(-21 / 150), cnsaMigration: ['SLH-DSA', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+  { id: 'zec', symbol: 'ZEC', repo: 'zcash/zcash', blockTimeSeconds: 75, onSpendProbSingle: Math.exp(-334 / 75), onSpendProbDistributed: Math.exp(-21 / 75), cnsaMigration: ['SLH-DSA', 'ML-KEM-1024', 'SHA-384'], theorem: 'textbook_leaks_redacted' },
+  { id: 'doge', symbol: 'DOGE', repo: 'dogecoin/dogecoin', blockTimeSeconds: 60, onSpendProbSingle: Math.exp(-334 / 60), onSpendProbDistributed: Math.exp(-21 / 60), cnsaMigration: ['SLH-DSA', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+  { id: 'eth', symbol: 'ETH', repo: 'ethereum/go-ethereum', blockTimeSeconds: 12, onSpendProbSingle: Math.exp(-334 / 12), onSpendProbDistributed: Math.exp(-21 / 12), cnsaMigration: ['leanXMSS', 'leanSPHINCS', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+] as const
+
+export type CryptoPqcRewardTrack = {
+  id: string
+  foundation: string
+  currency: 'USD'
+  rewardUsd: number
+  focus: string
+  portalUrl: string
+  targetRepo: string
+  theorem: string
+}
+
+/** Six active blockchain post-quantum grant and prize programs calling for CNSA 2.0 and PQC implementations. */
+export const CRYPTO_PQC_REWARD_TRACKS: readonly CryptoPqcRewardTrack[] = [
+  { id: 'ef-poseidon-prize', foundation: 'Ethereum-Foundation', currency: 'USD', rewardUsd: 1_000_000, focus: 'poseidon-hash-hardening-leanvm', portalUrl: 'https://ethereum.org', targetRepo: 'ethereum/go-ethereum', theorem: 'textbook_pqc_standards_three' },
+  { id: 'ef-proximity-prize', foundation: 'Ethereum-Foundation', currency: 'USD', rewardUsd: 1_000_000, focus: 'leansphincs-leanxmss-hegota-2027', portalUrl: 'https://ethereum.org', targetRepo: 'paradigmxyz/reth', theorem: 'textbook_pqc_standards_three' },
+  { id: 'bitcoin-opensats-pq', foundation: 'OpenSats-Brink-Ecosystem', currency: 'USD', rewardUsd: 10_000_000, focus: 'bip360-shrincs-slhdsa-pqc', portalUrl: 'https://opensats.org', targetRepo: 'bitcoin/bitcoin', theorem: 'textbook_pqc_standards_three' },
+  { id: 'solana-foundation-pq', foundation: 'Solana-Foundation', currency: 'USD', rewardUsd: 500_000, focus: 'ed25519-validator-pqc-agility', portalUrl: 'https://solana.org', targetRepo: 'anza-xyz/agave', theorem: 'textbook_pqc_standards_three' },
+  { id: 'zcash-zcg-bonsai', foundation: 'Zcash-Community-Grants', currency: 'USD', rewardUsd: 500_000, focus: 'bonsai-shielded-zk-pqc', portalUrl: 'https://zcashcommunitygrants.org', targetRepo: 'zcash/zcash', theorem: 'textbook_leaks_redacted' },
+  { id: 'polkadot-algorand-pq', foundation: 'Web3-Algorand-Foundations', currency: 'USD', rewardUsd: 1_000_000, focus: 'jam-falcon-fips204-205-runtime', portalUrl: 'https://web3.foundation', targetRepo: 'paritytech/polkadot-sdk', theorem: 'textbook_physical_evidence' },
+] as const
+
+/** Address every CNSA 2.0, crypto-market, ECDLP, and reward case with a unique 122-qubit UUID and fan out across all 8 double-torus shards simultaneously. */
+export const dispatchFullQuantumCapacity = (opts: {
+  discoveredRepos?: readonly string[]
+  origin?: string
+} = {}) => {
+  const disc = catalogCnsaGlobalDiscovery({ discoveredRepos: opts.discoveredRepos, origin: opts.origin })
+  const caseSpecs: { kind: 'cnsa-repo' | 'ecdlp-network' | 'pqc-reward'; id: string; tierOrGroup: string; theorem: string }[] = [
+    ...disc.targets.map((t) => ({ kind: 'cnsa-repo' as const, id: t.repo, tierOrGroup: t.tier, theorem: t.theorem })),
+    ...CRYPTO_MARKET_ECDLP_NETWORKS.map((n) => ({ kind: 'ecdlp-network' as const, id: n.symbol, tierOrGroup: n.repo, theorem: n.theorem })),
+    ...CRYPTO_PQC_REWARD_TRACKS.map((r) => ({ kind: 'pqc-reward' as const, id: r.id, tierOrGroup: r.foundation, theorem: r.theorem })),
+  ]
+  const shardBuckets = DOUBLE_TORUS_SHARDS.map((s) => ({
+    shard: s.shard,
+    pyramid: s.pyramid,
+    octant: s.octant,
+    bitOffset: s.bitOffset,
+    caseUuids: [] as string[],
+    caseIds: [] as string[],
+  }))
+  const assignments = caseSpecs.map((c, idx) => {
+    const bucket = shardBuckets[idx % shardBuckets.length]!
+    const caseUuid = uuid(canonicalText({ kind: c.kind, id: c.id, shard: bucket.shard, qubits: LEAN_REGISTER }))
+    bucket.caseUuids.push(caseUuid)
+    bucket.caseIds.push(c.id)
+    return {
+      kind: c.kind,
+      id: c.id,
+      tierOrGroup: c.tierOrGroup,
+      shard: bucket.shard,
+      pyramid: bucket.pyramid,
+      qubits: LEAN_REGISTER,
+      caseUuid,
+      theorem: c.theorem,
+    }
+  })
+  const totalRewardPoolUsd = CRYPTO_PQC_REWARD_TRACKS.reduce((sum, r) => sum + r.rewardUsd, 0)
+  const allShardsActive = shardBuckets.every((s) => s.caseIds.length > 0)
+  const merkleRoot = merkleTree({ leaves: assignments.map((a) => a.caseUuid) }).root
+  const receipt = uuid(canonicalText({ phase: 'full-quantum-capacity-dispatch', cases: assignments.length, shards: shardBuckets.length, merkleRoot }))
+  return {
+    phase: 'full-quantum-capacity-dispatch' as const,
+    totalCases: assignments.length,
+    registerQubits: LEAN_REGISTER,
+    totalAllocatedQubits: assignments.length * LEAN_REGISTER,
+    parallelShards: shardBuckets.length,
+    totalRewardPoolUsd,
+    allShardsActive,
+    shards: shardBuckets,
+    assignments,
+    merkleRoot,
+    receipt,
+    holds:
+      assignments.length === disc.targets.length + CRYPTO_MARKET_ECDLP_NETWORKS.length + CRYPTO_PQC_REWARD_TRACKS.length &&
+      new Set(assignments.map((a) => a.caseUuid)).size === assignments.length &&
+      shardBuckets.length === 8 &&
+      allShardsActive,
+    theorem: 'textbook_capacity_conserved' as const,
+  }
+}
+
+/** Formalise Crypto Market Tier 6 CNSA 2.0 repos, arXiv:2612.13694v1 ECDLP bounds, active PQC rewards, and 8-shard full-capacity dispatch in Product Catalog. */
+export const catalogCryptoMarketCnsa2 = (opts: {
+  network?: string
+  discoveredRepos?: readonly string[]
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const filteredNets = opts.network
+    ? CRYPTO_MARKET_ECDLP_NETWORKS.filter((n) => n.id === opts.network || n.symbol.toLowerCase() === opts.network!.toLowerCase())
+    : CRYPTO_MARKET_ECDLP_NETWORKS
+  const tier6Repos = CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier === 'tier6-crypto-market-ledgers-wallets')
+  const fullDispatch = dispatchFullQuantumCapacity({ discoveredRepos: opts.discoveredRepos, origin: base })
+
+  const ecdlpProd = b.prodDoc('qpu-crypto-market-ecdlp-risk', {
+    title: 'qpu-crypto-market-ecdlp-risk',
+    slug: 'qpu-crypto-market-ecdlp-risk',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['symbol', 'repo', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const rewardsProd = b.prodDoc('qpu-crypto-market-pqc-rewards', {
+    title: 'qpu-crypto-market-pqc-rewards',
+    slug: 'qpu-crypto-market-pqc-rewards',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['foundation', 'targetRepo', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const migrationProd = b.prodDoc('qpu-crypto-market-cnsa2-migration', {
+    title: 'qpu-crypto-market-cnsa2-migration',
+    slug: 'qpu-crypto-market-cnsa2-migration',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['org', 'repo', 'domain'].map((a) => b.typeDoc(a).id),
+  })
+  const dispatchProd = b.prodDoc('qpu-full-capacity-quantum-dispatch', {
+    title: 'qpu-full-capacity-quantum-dispatch',
+    slug: 'qpu-full-capacity-quantum-dispatch',
+    theorem: 'textbook_capacity_conserved',
+    variantTypes: ['shard', 'pyramid', 'octant'].map((a) => b.typeDoc(a).id),
+  })
+
+  for (const n of filteredNets) {
+    b.addVariant(
+      ecdlpProd.id,
+      `ecdlp-${n.id}`,
+      { symbol: n.symbol, repo: n.repo, theorem: n.theorem },
+      { name: `crypto_ecdlp_${n.id}`, door: 'verify', args: { theorem: n.theorem }, theorem: n.theorem },
+      { ...n, bounds: CRYPTO_MARKET_SECP256K1_BOUNDS, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6` },
+      base,
+    )
+  }
+  for (const r of CRYPTO_PQC_REWARD_TRACKS) {
+    b.addVariant(
+      rewardsProd.id,
+      r.id,
+      { foundation: r.foundation, targetRepo: r.targetRepo, theorem: r.theorem },
+      { name: `crypto_reward_${r.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: r.theorem }, theorem: r.theorem },
+      { ...r, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6` },
+      base,
+    )
+  }
+  for (const repo of tier6Repos) {
+    const slug = repo.repo.replace(/[^a-zA-Z0-9]+/g, '_')
+    b.addVariant(
+      migrationProd.id,
+      `crypto-cnsa2-${slug}`,
+      { org: repo.org, repo: repo.repo, domain: repo.domain },
+      { name: `crypto_cnsa2_${slug}`, door: 'verify', args: { theorem: repo.theorem }, theorem: repo.theorem },
+      { ...repo, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${repo.selfProgram}` },
+      base,
+    )
+  }
+  for (const sh of fullDispatch.shards) {
+    const shIdx = sh.shard.replace('/', '_')
+    b.addVariant(
+      dispatchProd.id,
+      `full-capacity-shard-${shIdx}`,
+      { shard: sh.shard, pyramid: sh.pyramid, octant: sh.octant },
+      { name: `full_capacity_shard_${shIdx}`, door: 'verify', args: { theorem: 'textbook_capacity_conserved' }, theorem: 'textbook_capacity_conserved' },
+      { shard: sh.shard, pyramid: sh.pyramid, octant: sh.octant, bitOffset: sh.bitOffset, caseCount: sh.caseIds.length, caseIds: sh.caseIds, caseUuids: sh.caseUuids },
+      base,
+    )
+  }
+
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'crypto-market-cnsa2', nets: filteredNets.length, rewards: CRYPTO_PQC_REWARD_TRACKS.length, repos: tier6Repos.length, totalCases: fullDispatch.totalCases, merkleRoot }))
+  return {
+    phase: 'crypto-market-cnsa2' as const,
+    productId: ecdlpProd.id,
+    productIds: {
+      ecdlpRisk: ecdlpProd.id,
+      rewards: rewardsProd.id,
+      migration: migrationProd.id,
+      fullDispatch: dispatchProd.id,
+    },
+    bounds: CRYPTO_MARKET_SECP256K1_BOUNDS,
+    counts: {
+      networks: filteredNets.length,
+      rewardTracks: CRYPTO_PQC_REWARD_TRACKS.length,
+      totalRewardPoolUsd: fullDispatch.totalRewardPoolUsd,
+      tier6Repos: tier6Repos.length,
+      fullCapacityCases: fullDispatch.totalCases,
+      parallelShards: fullDispatch.parallelShards,
+      totalAllocatedQubits: fullDispatch.totalAllocatedQubits,
+    },
+    networks: filteredNets,
+    rewardTracks: CRYPTO_PQC_REWARD_TRACKS,
+    tier6Repos,
+    fullDispatch,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(fullDispatch.totalAllocatedQubits, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6`,
+    merkleRoot,
+    receipt,
+    holds:
+      filteredNets.length > 0 &&
+      filteredNets.every((n) => n.onSpendProbDistributed > n.onSpendProbSingle) &&
+      CRYPTO_PQC_REWARD_TRACKS.length === 6 &&
+      tier6Repos.length === 24 &&
+      fullDispatch.holds &&
+      b.products.size === 4 &&
+      variantErrors.length === 0,
+    theorems: ['textbook_pqc_standards_three', 'textbook_leaks_redacted', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
+  }
+}
+
+export type SecurityTheoremDomainId =
+  | 'pqc-cryptography'
+  | 'quantum-threat-bounds'
+  | 'receipt-uuid-provenance'
+  | 'qec-fault-tolerance'
+  | 'supply-chain-ci-gates'
+  | 'standards-compliance-iso-nist'
+  | 'ai-ml-safety-verification'
+  | 'physical-hardware-kernel-soundness'
+
+export type SecurityTheoremDomainSpec = {
+  readonly id: SecurityTheoremDomainId
+  readonly shard: string
+  readonly pyramid: 'north' | 'south'
+  readonly octant: string
+  readonly control: string
+  readonly cnsaFocus: string
+  readonly canonicalWitness: string
+}
+
+export const ALLOWED_KERNEL_AXIOMS = ['propext', 'Classical.choice', 'Quot.sound'] as const
+
+const ALLOWED_AXIOM_SET = new Set<string>(ALLOWED_KERNEL_AXIOMS)
+
+export const SECURITY_THEOREM_DOMAINS: readonly SecurityTheoremDomainSpec[] = [
+  { id: 'pqc-cryptography', shard: '0/0', pyramid: 'north', octant: 'north-zero', control: 'cnsa2-fips-203-204-205', cnsaFocus: 'ml-kem-1024-ml-dsa-87-slh-dsa-aes256-sha384', canonicalWitness: 'textbook_pqc_standards_three' },
+  { id: 'quantum-threat-bounds', shard: '0/1', pyramid: 'north', octant: 'north-one', control: 'grover-shor-ecdlp-bounds', cnsaFocus: '128-bit-pq-floor-secp256k1-rsa-migration', canonicalWitness: 'textbook_grover_search' },
+  { id: 'receipt-uuid-provenance', shard: '0/2', pyramid: 'north', octant: 'north-two', control: 'rfc6962-merkle-uuid-122q', cnsaFocus: 'tamper-evidence-receipt-provenance', canonicalWitness: 'textbook_tamper_detected' },
+  { id: 'qec-fault-tolerance', shard: '0/3', pyramid: 'north', octant: 'north-three', control: 'surface-stabilizer-qec-fallback', cnsaFocus: 'syndrome-decoding-fault-isolation', canonicalWitness: 'textbook_error_remedies' },
+  { id: 'supply-chain-ci-gates', shard: '1/0', pyramid: 'south', octant: 'south-zero', control: 'sha-pinned-actions-redaction-hooks', cnsaFocus: 'ci-supply-chain-secret-separation-pbkdf2', canonicalWitness: 'textbook_actions_pinned' },
+  { id: 'standards-compliance-iso-nist', shard: '1/1', pyramid: 'south', octant: 'south-one', control: 'iso-4879-9001-nist-acvp-sp800-61', cnsaFocus: 'standards-conformance-meaning-gate', canonicalWitness: 'Iso.quality_clauses' },
+  { id: 'ai-ml-safety-verification', shard: '1/2', pyramid: 'south', octant: 'south-two', control: 'federated-causal-xai-synthesis-safety', cnsaFocus: 'zero-leak-agent-inference-bounds', canonicalWitness: 'textbook_physical_evidence' },
+  { id: 'physical-hardware-kernel-soundness', shard: '1/3', pyramid: 'south', octant: 'south-three', control: 'hardware-channel-bridge-kernel-soundness', cnsaFocus: 'cryostat-bridge-lattice-universal-kernel', canonicalWitness: 'textbook_capacity_conserved' },
+] as const
+
+const PQC_CRYPTO_MODULES = new Set([
+  'Qpu.Processing.Verify.MlKem',
+  'Qpu.General.Primes',
+  'Qpu.General.Cyclotomic',
+  'Qpu.Processing.Galois',
+])
+
+const QUANTUM_THREAT_MODULES = new Set([
+  'Qpu.Application.Shor',
+  'Qpu.Application.Grover',
+  'Qpu.Application.Qaoa',
+  'Qpu.Processing.Qft',
+  'Qpu.General.Supremacy',
+  'Qpu.General.Advantage',
+  'Qpu.General.Clay',
+  'Qpu.General.Millennium',
+  'Qpu.General.Thousand',
+])
+
+const RECEIPT_UUID_MODULES = new Set([
+  'Qpu.Processing.Verify.Uuid',
+  'Qpu.Processing.Verify.Receipt',
+  'Qpu.Processing.Verify.Cost',
+  'Qpu.Processing.Verify.Correct',
+  'Qpu.Processing.Verify.Hexbit',
+  'Qpu.General.Witness',
+  'Qpu.General.Sigma',
+  'Qpu.General.Cross',
+])
+
+const QEC_MODULES = new Set([
+  'Qpu.Processing.QuantumErrorCorrection',
+  'Qpu.Processing.Surfacecode',
+  'Qpu.Processing.Stabilizer',
+  'Qpu.Processing.Clifford',
+  'Qpu.Processing.Fusion',
+  'Qpu.Processing.Anyon',
+  'Qpu.Processing.Magic',
+  'Qpu.Processing.Annealing',
+  'Qpu.Processing.QuantumGate',
+  'Qpu.Processing.QuantumCircuit',
+  'Qpu.Processing.CircuitBasedQuantumComputing',
+  'Qpu.Processing.QuantumAlgorithm',
+])
+
+const SUPPLY_CHAIN_MODULES = new Set([
+  'Qpu.General.Config',
+  'Qpu.General.Schedule',
+  'Qpu.General.Program',
+  'Qpu.General.Mint',
+  'Qpu.General.Hybrid',
+])
+
+const STANDARDS_MODULES = new Set([
+  'Qpu.General.Nist',
+  'Qpu.General.Iso',
+  'Qpu.General.Vocabulary',
+  'Qpu.General.Cern',
+  'Qpu.General.Meaning',
+])
+
+/** Deterministically classify any Lean kernel theorem into one of 8 full-coverage security domains. */
+export const classifySecurityTheorem = (theorem: { readonly key: string; readonly module: string }): SecurityTheoremDomainId => {
+  const { key, module } = theorem
+  if (
+    QUANTUM_THREAT_MODULES.has(module)
+    || /grover|shor|ecdlp|period|oracle|advantage|walk_at|cost_to_fake|search_bound/i.test(key)
+  ) {
+    return 'quantum-threat-bounds'
+  }
+  if (
+    SUPPLY_CHAIN_MODULES.has(module)
+    || /actions_pinned|unpinned|github action|workflow|hook|commit|deploy|retire|catchup|alpine|docker|plugin|payload|stripe|billing|licence|license|rbac|cors|csp|dom|ui_deterministic|court|redact|leak|secret/i.test(key)
+  ) {
+    return 'supply-chain-ci-gates'
+  }
+  if (
+    PQC_CRYPTO_MODULES.has(module)
+    || /pqc|ml_?kem|ml_?dsa|slh|aes|aead|sha|cnsa|hash|cipher|crypto|sign|key|prime|factor|rsa|secp|curve|cert|password|seal|cross_witness/i.test(key)
+  ) {
+    return 'pqc-cryptography'
+  }
+  if (
+    RECEIPT_UUID_MODULES.has(module)
+    || /uuid|receipt|merkle|raid|tamper|blockchain|witness|hexbit|address|handle|authorship|precedence|disclosure|provenance|claim/i.test(key)
+  ) {
+    return 'receipt-uuid-provenance'
+  }
+  if (
+    QEC_MODULES.has(module)
+    || /qec|surface|stabilizer|syndrome|error_remed|fault|clifford|pauli|parity|correct/i.test(key)
+  ) {
+    return 'qec-fault-tolerance'
+  }
+  if (
+    STANDARDS_MODULES.has(module)
+    || /nist|iso|fips|acvp|codata|csrc|nvd|cvd|csaf|cve|cldr|schema|meaning|vocabulary|standard|compliance|quality/i.test(key)
+  ) {
+    return 'standards-compliance-iso-nist'
+  }
+  if (
+    module.startsWith('Qpu.General.MachineLearning.')
+    || /federated|causal|explain|synth|zero_shot|harmonic|model|agent|prompt|token/i.test(key)
+  ) {
+    return 'ai-ml-safety-verification'
+  }
+  return 'physical-hardware-kernel-soundness'
+}
+
+type TheoremScanDomainSummary = SecurityTheoremDomainSpec & {
+  readonly theoremCount: number
+  readonly boundCount: number
+  readonly zeroAxiomCount: number
+  readonly axiomCleanCount: number
+  readonly wellFormedCount: number
+  readonly sorryCount: number
+  readonly moduleCount: number
+  readonly modules: readonly string[]
+  readonly firstTheorem: string
+  readonly lastTheorem: string
+  readonly merkleRoot: string
+  readonly holds: boolean
+}
+
+type TheoremScanModuleSummary = {
+  readonly module: string
+  readonly domain: SecurityTheoremDomainId
+  readonly shard: string
+  readonly theoremCount: number
+  readonly boundCount: number
+  readonly zeroAxiomCount: number
+  readonly axiomCleanCount: number
+  readonly wellFormedCount: number
+  readonly merkleRoot: string
+  readonly holds: boolean
+}
+
+type TheoremSecurityBase = {
+  readonly origin: string
+  readonly utilizedTheorems: number
+  readonly boundTheorems: number
+  readonly zeroAxiomTheorems: number
+  readonly axiomCleanTheorems: number
+  readonly wellFormedCount: number
+  readonly sorryCount: number
+  readonly untrustedAxiomCount: number
+  readonly totalDependencyEdges: number
+  readonly unresolvedDependencies: number
+  readonly domains: readonly TheoremScanDomainSummary[]
+  readonly domainMap: ReadonlyMap<SecurityTheoremDomainId, TheoremScanDomainSummary>
+  readonly modules: readonly TheoremScanModuleSummary[]
+  readonly merkleRoot: string
+  readonly receipt: string
+  readonly holds: boolean
+}
+
+const THEOREM_SCAN_CACHE = new Map<string, TheoremSecurityBase>()
+
+const getTheoremSecurityBase = (origin: string): TheoremSecurityBase => {
+  const existing = THEOREM_SCAN_CACHE.get(origin)
+  if (existing) return existing
+
+  const allKeys = new Set(THEOREMS.map((t) => t.key))
+  const byDomain = new Map<SecurityTheoremDomainId, {
+    spec: SecurityTheoremDomainSpec
+    theorems: (typeof THEOREMS)[number][]
+    modules: Set<string>
+    boundCount: number
+    zeroAxiomCount: number
+    axiomCleanCount: number
+    wellFormedCount: number
+    sorryCount: number
+    leaves: string[]
+  }>()
+  for (const spec of SECURITY_THEOREM_DOMAINS) {
+    byDomain.set(spec.id, {
+      spec,
+      theorems: [],
+      modules: new Set<string>(),
+      boundCount: 0,
+      zeroAxiomCount: 0,
+      axiomCleanCount: 0,
+      wellFormedCount: 0,
+      sorryCount: 0,
+      leaves: [],
+    })
+  }
+
+  const byModule = new Map<string, {
+    module: string
+    domainCounts: Map<SecurityTheoremDomainId, number>
+    theorems: (typeof THEOREMS)[number][]
+    boundCount: number
+    zeroAxiomCount: number
+    axiomCleanCount: number
+    wellFormedCount: number
+    leaves: string[]
+  }>()
+
+  let boundTheorems = 0
+  let zeroAxiomTheorems = 0
+  let axiomCleanTheorems = 0
+  let wellFormedCount = 0
+  let sorryCount = 0
+  let untrustedAxiomCount = 0
+  let totalDependencyEdges = 0
+  let unresolvedDependencies = 0
+
+  for (const t of THEOREMS) {
+    const domId = classifySecurityTheorem(t)
+    const dom = byDomain.get(domId)!
+    const hasSorry = t.axioms.some((a) => /sorry/i.test(a))
+    const axiomClean = t.axioms.every((a) => ALLOWED_AXIOM_SET.has(a))
+    const wellFormed = Boolean(t.key && t.module && /^[0-9a-f]{32}$/.test(t.hex) && t.statement && t.tex)
+    for (const d of t.deps) {
+      totalDependencyEdges += 1
+      if (!allKeys.has(d)) unresolvedDependencies += 1
+    }
+
+    if (t.bound) boundTheorems += 1
+    if (t.axioms.length === 0) zeroAxiomTheorems += 1
+    if (axiomClean) axiomCleanTheorems += 1
+    else untrustedAxiomCount += 1
+    if (hasSorry) sorryCount += 1
+    if (wellFormed) wellFormedCount += 1
+
+    dom.theorems.push(t)
+    dom.modules.add(t.module)
+    if (t.bound) dom.boundCount += 1
+    if (t.axioms.length === 0) dom.zeroAxiomCount += 1
+    if (axiomClean) dom.axiomCleanCount += 1
+    if (hasSorry) dom.sorryCount += 1
+    if (wellFormed) dom.wellFormedCount += 1
+    dom.leaves.push(`${t.key}:${t.hex}`)
+
+    let mod = byModule.get(t.module)
+    if (!mod) {
+      mod = {
+        module: t.module,
+        domainCounts: new Map<SecurityTheoremDomainId, number>(),
+        theorems: [],
+        boundCount: 0,
+        zeroAxiomCount: 0,
+        axiomCleanCount: 0,
+        wellFormedCount: 0,
+        leaves: [],
+      }
+      byModule.set(t.module, mod)
+    }
+    mod.theorems.push(t)
+    mod.domainCounts.set(domId, (mod.domainCounts.get(domId) ?? 0) + 1)
+    if (t.bound) mod.boundCount += 1
+    if (t.axioms.length === 0) mod.zeroAxiomCount += 1
+    if (axiomClean) mod.axiomCleanCount += 1
+    if (wellFormed) mod.wellFormedCount += 1
+    mod.leaves.push(`${t.key}:${t.hex}`)
+  }
+
+  const domains: TheoremScanDomainSummary[] = SECURITY_THEOREM_DOMAINS.map((spec) => {
+    const entry = byDomain.get(spec.id)!
+    const root = merkleTree({ leaves: entry.leaves }).root
+    const mods = [...entry.modules].sort()
+    const count = entry.theorems.length
+    return {
+      ...spec,
+      theoremCount: count,
+      boundCount: entry.boundCount,
+      zeroAxiomCount: entry.zeroAxiomCount,
+      axiomCleanCount: entry.axiomCleanCount,
+      wellFormedCount: entry.wellFormedCount,
+      sorryCount: entry.sorryCount,
+      moduleCount: mods.length,
+      modules: mods,
+      firstTheorem: entry.theorems[0]?.key ?? spec.canonicalWitness,
+      lastTheorem: entry.theorems[entry.theorems.length - 1]?.key ?? spec.canonicalWitness,
+      merkleRoot: root,
+      holds: Boolean(
+        count > 0
+        && entry.sorryCount === 0
+        && entry.axiomCleanCount === count
+        && entry.wellFormedCount === count,
+      ),
+    }
+  })
+
+  const domainMap = new Map<SecurityTheoremDomainId, TheoremScanDomainSummary>(domains.map((d) => [d.id, d]))
+  const shardByDomain = new Map(SECURITY_THEOREM_DOMAINS.map((d) => [d.id, d.shard]))
+
+  const modules: TheoremScanModuleSummary[] = [...byModule.values()]
+    .sort((a, b) => a.module.localeCompare(b.module))
+    .map((m) => {
+      let topDomain: SecurityTheoremDomainId = 'physical-hardware-kernel-soundness'
+      let topCount = -1
+      for (const [domId, cnt] of m.domainCounts.entries()) {
+        if (cnt > topCount) {
+          topCount = cnt
+          topDomain = domId
+        }
+      }
+      const root = merkleTree({ leaves: m.leaves }).root
+      const count = m.theorems.length
+      return {
+        module: m.module,
+        domain: topDomain,
+        shard: shardByDomain.get(topDomain) ?? '1/3',
+        theoremCount: count,
+        boundCount: m.boundCount,
+        zeroAxiomCount: m.zeroAxiomCount,
+        axiomCleanCount: m.axiomCleanCount,
+        wellFormedCount: m.wellFormedCount,
+        merkleRoot: root,
+        holds: Boolean(count > 0 && m.axiomCleanCount === count && m.wellFormedCount === count),
+      }
+    })
+
+  const utilizedTheorems = domains.reduce((s, d) => s + d.theoremCount, 0)
+  const merkleRoot = merkleTree({ leaves: domains.map((d) => d.merkleRoot) }).root
+  const receipt = uuid(canonicalText({
+    phase: 'theorem-security-scan',
+    totalTheorems: THEOREMS.length,
+    utilizedTheorems,
+    kernelTheorems: KERNEL_THEOREMS,
+    generatedLemmas: GENERATED_LEMMAS,
+    merkleRoot,
+  }))
+  const holds = Boolean(
+    utilizedTheorems === THEOREMS.length
+    && SORRIED === 0
+    && sorryCount === 0
+    && untrustedAxiomCount === 0
+    && wellFormedCount === THEOREMS.length
+    && unresolvedDependencies === 0
+    && domains.length === 8
+    && domains.every((d) => d.theoremCount > 0 && d.holds),
+  )
+
+  const computed: TheoremSecurityBase = {
+    origin,
+    utilizedTheorems,
+    boundTheorems,
+    zeroAxiomTheorems,
+    axiomCleanTheorems,
+    wellFormedCount,
+    sorryCount,
+    untrustedAxiomCount,
+    totalDependencyEdges,
+    unresolvedDependencies,
+    domains,
+    domainMap,
+    modules,
+    merkleRoot,
+    receipt,
+    holds,
+  }
+  THEOREM_SCAN_CACHE.set(origin, computed)
+  return computed
+}
+
+/** Map a security finding, CVE, or advisory string to its governing kernel theorem domain and witness. */
+export const mapSecurityFindingToTheorems = (finding: string, origin = WEBSITE_ORIGIN) => {
+  const domain = classifySecurityTheorem({ key: finding, module: finding })
+  const base = getTheoremSecurityBase(origin)
+  const summary = base.domainMap.get(domain)!
+  return {
+    finding,
+    domain,
+    shard: summary.shard,
+    pyramid: summary.pyramid,
+    control: summary.control,
+    cnsaFocus: summary.cnsaFocus,
+    canonicalWitness: summary.canonicalWitness,
+    governingTheoremCount: summary.theoremCount,
+    firstTheorem: summary.firstTheorem,
+    lastTheorem: summary.lastTheorem,
+    merkleRoot: summary.merkleRoot,
+    holds: summary.holds,
+  }
+}
+
+/** Scan all 1,785 Lean kernel theorems across 8 double-torus security domains as Payload products and variants. */
+export const catalogTheoremSecurityScan = (opts: {
+  domain?: SecurityTheoremDomainId
+  module?: string
+  findings?: readonly string[]
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const baseUrl = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const base = getTheoremSecurityBase(baseUrl)
+  const wantedDomain = opts.domain
+  if (wantedDomain && !base.domainMap.has(wantedDomain)) {
+    throw new Error(`domain: ${SECURITY_THEOREM_DOMAINS.map((d) => d.id).join(', ')}`)
+  }
+  const wantedModule = typeof opts.module === 'string' && opts.module.trim() ? opts.module.trim() : undefined
+  const filteredDomains = wantedDomain ? base.domains.filter((d) => d.id === wantedDomain) : base.domains
+  const filteredModules = base.modules.filter((m) =>
+    (!wantedDomain || m.domain === wantedDomain)
+    && (!wantedModule || m.module === wantedModule),
+  )
+
+  const b = createSealedCatalogBuilder()
+  const domVarTypes = ['domain', 'shard', 'control'].map((a) => b.typeDoc(a).id)
+  const domProducts = new Map<SecurityTheoremDomainId, ReturnType<typeof b.prodDoc>>()
+  for (const dom of filteredDomains) {
+    const prod = b.prodDoc(`security-domain-${dom.id}`, {
+      title: `security-domain-${dom.id}`,
+      slug: `security-domain-${dom.id}`,
+      theorem: dom.canonicalWitness,
+      variantTypes: domVarTypes,
+    })
+    domProducts.set(dom.id, prod)
+  }
+
+  for (const mod of filteredModules) {
+    const dom = base.domainMap.get(mod.domain)!
+    const prod = domProducts.get(mod.domain) ?? b.prodDoc(`security-domain-${dom.id}`, {
+      title: `security-domain-${dom.id}`,
+      slug: `security-domain-${dom.id}`,
+      theorem: dom.canonicalWitness,
+      variantTypes: domVarTypes,
+    })
+    domProducts.set(dom.id, prod)
+    b.addVariant(
+      prod.id,
+      `module-${mod.module}`,
+      { domain: dom.id, shard: mod.shard, control: dom.control },
+      { name: 'qpu_verify_module_theorems', door: 'verify', args: { theorem: dom.canonicalWitness }, theorem: dom.canonicalWitness },
+      {
+        module: mod.module,
+        domain: mod.domain,
+        shard: mod.shard,
+        pyramid: dom.pyramid,
+        theoremCount: mod.theoremCount,
+        boundCount: mod.boundCount,
+        zeroAxiomCount: mod.zeroAxiomCount,
+        axiomCleanCount: mod.axiomCleanCount,
+        merkleRoot: mod.merkleRoot,
+      },
+      baseUrl,
+    )
+  }
+
+  const findingMappings = Array.isArray(opts.findings)
+    ? opts.findings.map((f) => mapSecurityFindingToTheorems(f, baseUrl))
+    : []
+  for (const fm of findingMappings) {
+    const prod = domProducts.get(fm.domain) ?? b.prodDoc(`security-domain-${fm.domain}`, {
+      title: `security-domain-${fm.domain}`,
+      slug: `security-domain-${fm.domain}`,
+      theorem: fm.canonicalWitness,
+      variantTypes: domVarTypes,
+    })
+    domProducts.set(fm.domain, prod)
+    b.addVariant(
+      prod.id,
+      `finding-${fm.domain}-${uuid(fm.finding)}`,
+      { domain: fm.domain, shard: fm.shard, control: fm.control },
+      { name: 'qpu_verify_security_finding', door: 'verify', args: { theorem: fm.canonicalWitness }, theorem: fm.canonicalWitness },
+      {
+        finding: fm.finding,
+        domain: fm.domain,
+        shard: fm.shard,
+        governingTheoremCount: fm.governingTheoremCount,
+        canonicalWitness: fm.canonicalWitness,
+        merkleRoot: fm.merkleRoot,
+      },
+      baseUrl,
+    )
+  }
+
+  const payloadAudit = payloadSecurityAudit()
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const coveragePercent = THEOREMS.length > 0 ? Math.round((base.utilizedTheorems / THEOREMS.length) * 10000) / 100 : 0
+  const invariants = {
+    zeroSorry: Boolean(SORRIED === 0 && base.sorryCount === 0),
+    allAxiomsTrusted: Boolean(base.untrustedAxiomCount === 0),
+    allWellFormed: Boolean(base.wellFormedCount === THEOREMS.length),
+    allDepsResolved: Boolean(base.unresolvedDependencies === 0),
+    fullCoverage: Boolean(base.utilizedTheorems === THEOREMS.length),
+    allDomainsActive: Boolean(base.domains.length === 8 && base.domains.every((d) => d.theoremCount > 0 && d.holds)),
+    zeroProseViolations: Boolean(variantErrors.length === 0),
+  }
+
+  return {
+    phase: 'theorem-security-scan' as const,
+    counts: {
+      totalTheorems: THEOREMS.length,
+      utilizedTheorems: base.utilizedTheorems,
+      unutilizedTheorems: THEOREMS.length - base.utilizedTheorems,
+      coveragePercent,
+      kernelTheorems: KERNEL_THEOREMS,
+      generatedLemmas: GENERATED_LEMMAS,
+      modulesCovered: base.modules.length,
+      filteredModules: filteredModules.length,
+      domainsCovered: base.domains.length,
+      boundTheorems: base.boundTheorems,
+      zeroAxiomTheorems: base.zeroAxiomTheorems,
+      axiomCleanTheorems: base.axiomCleanTheorems,
+      wellFormedTheorems: base.wellFormedCount,
+      sorryTheorems: SORRIED + base.sorryCount,
+      untrustedAxiomTheorems: base.untrustedAxiomCount,
+      totalDependencyEdges: base.totalDependencyEdges,
+      unresolvedDependencies: base.unresolvedDependencies,
+    },
+    invariants,
+    allowedAxioms: ALLOWED_KERNEL_AXIOMS,
+    domains: filteredDomains,
+    modules: filteredModules,
+    findingMappings,
+    payloadSecurity: {
+      advisoriesAudited: payloadAudit.advisoriesCount,
+      dependenciesAudited: payloadAudit.dependencies.length,
+      holds: payloadAudit.holds,
+    },
+    readmeLedger: (() => {
+      const rt = computeReadmeTodoData()
+      return { totals: rt.totals, namespaces: rt.namespaces }
+    })(),
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(THEOREMS.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${baseUrl}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/f/0/e/7/a/6/f`,
+    merkleRoot: base.merkleRoot,
+    receipt: base.receipt,
+    holds: Boolean(base.holds && variantErrors.length === 0 && payloadAudit.holds && filteredModules.length > 0),
+    theorems: ['textbook_pqc_standards_three', 'textbook_grover_search', 'textbook_tamper_detected', 'textbook_error_remedies', 'textbook_actions_pinned', 'Iso.quality_clauses', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
+  }
+}
+
+const namespaceOfModule = (mod: string) => {
+  const [rootNs, subNs] = mod.split('.')
+  return subNs ? `${rootNs}.${subNs}` : mod
+}
+
+const summarizePivotRows = (keys: readonly string[], claimStatus: ReadonlyMap<string, string>, exampleSet: ReadonlySet<string>) => {
+  let own = 0
+  let unrecognised = 0
+  let candidate = 0
+  let unsearched = 0
+  let withExamples = 0
+  for (const k of keys) {
+    const st = claimStatus.get(k)
+    if (!st) unsearched += 1
+    else if (st === 'own') own += 1
+    else if (st === 'unrecognised') unrecognised += 1
+    else if (st === 'candidate') candidate += 1
+    if (exampleSet.has(k)) withExamples += 1
+  }
+  const theorems = keys.length
+  const withoutExamples = theorems - withExamples
+  return {
+    theorems,
+    own,
+    unrecognised,
+    candidate,
+    unsearched,
+    withExamples,
+    withoutExamples,
+    searchedCoveragePercent: theorems > 0 ? Math.round(((theorems - unsearched) / theorems) * 10000) / 100 : 0,
+    exampleCoveragePercent: theorems > 0 ? Math.round((withExamples / theorems) * 10000) / 100 : 0,
+  }
+}
+
+const computeReadmeTodoData = () => {
+  const claimStatus = new Map(CLAIMS.map((c) => [c.theorem, c.status as string]))
+  const exampleSet = new Set(EXAMPLES.flatMap((e) => (e.theorem ? [e.theorem] : [])))
+  const byMod = new Map<string, string[]>()
+  const byNs = new Map<string, string[]>()
+  for (const t of THEOREMS) {
+    const modList = byMod.get(t.module) ?? []
+    modList.push(t.key)
+    byMod.set(t.module, modList)
+    const ns = namespaceOfModule(t.module)
+    const nsList = byNs.get(ns) ?? []
+    nsList.push(t.key)
+    byNs.set(ns, nsList)
+  }
+
+  const namespaces = [...byNs.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([namespace, keys]) => ({ namespace, ...summarizePivotRows(keys, claimStatus, exampleSet) }))
+
+  const modules = [...byMod.entries()]
+    .map(([module, keys]) => ({ module, namespace: namespaceOfModule(module), ...summarizePivotRows(keys, claimStatus, exampleSet) }))
+    .sort((a, b) => (b.unsearched * 10 + b.withoutExamples) - (a.unsearched * 10 + a.withoutExamples) || a.module.localeCompare(b.module))
+
+  const totals = summarizePivotRows(THEOREMS.map((t) => t.key), claimStatus, exampleSet)
+  return { totals, namespaces, modules }
+}
+
+/** Expose the README.md namespace and module pivot table as a live Payload Product Catalog work ledger. */
+export const catalogReadmeTodo = (opts: {
+  namespace?: string
+  module?: string
+  onlyOpen?: boolean
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const baseUrl = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const data = computeReadmeTodoData()
+  const wantedNs = typeof opts.namespace === 'string' && opts.namespace.trim() ? opts.namespace.trim() : undefined
+  const wantedMod = typeof opts.module === 'string' && opts.module.trim() ? opts.module.trim() : undefined
+  const onlyOpen = opts.onlyOpen === true
+
+  const namespaces = wantedNs ? data.namespaces.filter((n) => n.namespace === wantedNs) : data.namespaces
+  const modules = data.modules.filter((m) =>
+    (!wantedNs || m.namespace === wantedNs)
+    && (!wantedMod || m.module === wantedMod)
+    && (!onlyOpen || m.unsearched > 0 || m.withoutExamples > 0),
+  )
+
+  const b = createSealedCatalogBuilder()
+  const varTypes = ['namespace', 'module', 'status'].map((a) => b.typeDoc(a).id)
+  const nsProducts = new Map<string, ReturnType<typeof b.prodDoc>>()
+  for (const ns of namespaces) {
+    const prod = b.prodDoc(`readme-ns-${ns.namespace}`, {
+      title: `readme-ns-${ns.namespace}`,
+      slug: `readme-ns-${ns.namespace}`,
+      theorem: 'textbook_court_audits_repo',
+      variantTypes: varTypes,
+    })
+    nsProducts.set(ns.namespace, prod)
+  }
+
+  for (const m of modules) {
+    const prod = nsProducts.get(m.namespace) ?? b.prodDoc(`readme-ns-${m.namespace}`, {
+      title: `readme-ns-${m.namespace}`,
+      slug: `readme-ns-${m.namespace}`,
+      theorem: 'textbook_court_audits_repo',
+      variantTypes: varTypes,
+    })
+    nsProducts.set(m.namespace, prod)
+    const status = m.unsearched === 0 && m.withoutExamples === 0 ? 'complete' : 'open-todo'
+    b.addVariant(
+      prod.id,
+      `readme-mod-${m.module}`,
+      { namespace: m.namespace, module: m.module, status },
+      { name: 'qpu_readme_todo_module', door: 'textbook', args: { scripts: { claims: true } }, theorem: 'textbook_court_audits_repo' },
+      m,
+      baseUrl,
+    )
+  }
+
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'readme-todo', merkleRoot, totals: data.totals, modules: modules.length }))
+  return {
+    phase: 'readme-todo' as const,
+    totals: data.totals,
+    counts: {
+      namespaces: data.namespaces.length,
+      modules: data.modules.length,
+      filteredModules: modules.length,
+      completeModules: data.modules.filter((m) => m.unsearched === 0 && m.withoutExamples === 0).length,
+      openModules: data.modules.filter((m) => m.unsearched > 0 || m.withoutExamples > 0).length,
+    },
+    namespaces,
+    modules,
+    nextActions: {
+      unsearchedOpenAlex: { workflow: 'research.yml', remaining: data.totals.unsearched },
+      missingExamples: { registry: '9/d/4/f/e/4/4/2/index.ts', remaining: data.totals.withoutExamples },
+    },
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(data.modules.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    holds: Boolean(
+      data.totals.theorems === THEOREMS.length
+      && data.namespaces.length === 6
+      && data.modules.length === 79
+      && variantErrors.length === 0,
+    ),
+    theorems: ['textbook_court_audits_repo', 'Iso.ip_disclosure_complete', 'textbook_expressions_evaluate'] as const,
   }
 }

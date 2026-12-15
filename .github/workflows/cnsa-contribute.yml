@@ -43,6 +43,7 @@ jobs:
           import fs from 'node:fs'
           import {
             catalogCnsaGlobalDiscovery,
+            catalogCryptoMarketCnsa2,
             catalogGitHubNotifications,
             catalogInstitutionalGrants,
             catalogUpstreamEcosystem,
@@ -59,7 +60,7 @@ jobs:
 
           const token = process.env.GH_TOKEN || ''
           const apiBase = 'https://api.github.com'
-          for (const q of seedCatalog.discoveryPlan.queryRequests) {
+          await Promise.allSettled(seedCatalog.discoveryPlan.queryRequests.map(async (q) => {
             try {
               const headers = {
                 ...q.request.headers,
@@ -79,9 +80,9 @@ jobs:
                 pollInterval: res.headers.get('x-poll-interval') ?? undefined,
               }, Math.floor(Date.now() / 1000))
               if (backoff.action !== 'proceed' && backoff.action !== 'honor-poll-interval') {
-                continue
+                return
               }
-              if (!res.ok) continue
+              if (!res.ok) return
               const payload = await res.json()
               if (Array.isArray(payload?.items)) {
                 for (const item of payload.items) {
@@ -101,9 +102,10 @@ jobs:
             } catch {
               // Network or rate-limit hiccup keeps curated Product Catalog targets intact.
             }
-          }
+          }))
 
           const liveCatalog = catalogCnsaGlobalDiscovery({ discoveredRepos: [...discoveredSet] })
+          const cryptoCnsa2 = catalogCryptoMarketCnsa2({ discoveredRepos: [...discoveredSet] })
           const ecosystem = catalogUpstreamEcosystem()
           const notifs = catalogGitHubNotifications()
           const grants = catalogInstitutionalGrants()
@@ -118,7 +120,7 @@ jobs:
             selfAudit: { selfPatched: false },
           })
           const out = {
-            scanned: liveCatalog.holds && liveCatalog.counts.totalUniqueRepos > 0,
+            scanned: liveCatalog.holds && cryptoCnsa2.holds && liveCatalog.counts.totalUniqueRepos > 0,
             followed: notifs.counts.total > 0 && pipeline.followComplete,
             ecosystemTotal: ecosystem.counts.total,
             discoveredTotal: liveCatalog.counts.totalUniqueRepos,
@@ -128,6 +130,10 @@ jobs:
             productsCount: liveCatalog.products.length,
             variantsCount: liveCatalog.variants.length,
             grantTracks: grants.counts.tracks,
+            cryptoRewardTracks: cryptoCnsa2.counts.rewardTracks,
+            rewardPoolUsd: cryptoCnsa2.counts.totalRewardPoolUsd,
+            fullCapacityCases: cryptoCnsa2.counts.fullCapacityCases,
+            parallelShards: cryptoCnsa2.counts.parallelShards,
             nextStage: pipeline.nextStage,
             receipt: liveCatalog.receipt,
           }
@@ -143,7 +149,7 @@ jobs:
           echo "unique_orgs=$unique_orgs" >> "$GITHUB_OUTPUT"
           {
             echo "## Stage 1 & 2: Product-Catalog-Driven Scan & ETag Follow"
-            node -e 'const d=require("/tmp/scan-follow.json");console.log("- Product Catalog products/variants: "+d.productsCount+" / "+d.variantsCount+"\n- Unique CNSA 2.0 repos followed: "+d.discoveredTotal+" across "+d.uniqueOrgs+" orgs (Tier5 dynamic: "+d.dynamicDiscovered+")\n- Tiers (1/2/3/4/5): "+d.byTier.tier1+"/"+d.byTier.tier2+"/"+d.byTier.tier3+"/"+d.byTier.tier4+"/"+d.byTier.tier5+"\n- Ecosystem repos scanned: "+d.ecosystemTotal+"\n- Institutional grant tracks: "+d.grantTracks+"\n- Next stage: `"+d.nextStage+"`\n- Catalog receipt: `"+d.receipt+"`")'
+            node -e 'const d=require("/tmp/scan-follow.json");console.log("- Product Catalog products/variants: "+d.productsCount+" / "+d.variantsCount+"\n- Unique CNSA 2.0 repos followed: "+d.discoveredTotal+" across "+d.uniqueOrgs+" orgs (Tier5 dynamic: "+d.dynamicDiscovered+", Tier6 crypto-market: "+d.byTier.tier6+")\n- Tiers (1/2/3/4/5/6): "+d.byTier.tier1+"/"+d.byTier.tier2+"/"+d.byTier.tier3+"/"+d.byTier.tier4+"/"+d.byTier.tier5+"/"+d.byTier.tier6+"\n- Full Quantum Capacity: "+d.fullCapacityCases+" cases across "+d.parallelShards+" double-torus shards\n- Active Crypto PQC Rewards: "+d.cryptoRewardTracks+" tracks ($"+d.rewardPoolUsd+")\n- Ecosystem repos scanned: "+d.ecosystemTotal+"\n- Institutional grant tracks: "+d.grantTracks+"\n- Next stage: `"+d.nextStage+"`\n- Catalog receipt: `"+d.receipt+"`")'
           } >> "$GITHUB_STEP_SUMMARY"
 
   improve-self-first:
@@ -177,7 +183,7 @@ jobs:
           import tls from 'node:tls'
           import fs from 'node:fs'
           import { execFileSync } from 'node:child_process'
-          import { catalogCnsaGhNode } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+          import { catalogCnsaGhNode, catalogTheoremSecurityScan } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 
           const hasAlg = (alg) => { try { crypto.generateKeyPairSync(alg); return true } catch { return false } }
           const runtime = {
@@ -204,19 +210,24 @@ jobs:
             cve: Array.isArray(a.cves) ? a.cves[0] : undefined,
             title: String(a.title || ''),
           }))
+          const theoremScan = catalogTheoremSecurityScan({
+            findings: advisories.map((a) => `${a.module} ${a.cve || ''} ${a.title}`),
+          })
+          const theoremOk = theoremScan.holds && theoremScan.counts.coveragePercent === 100 && theoremScan.invariants.zeroSorry
           const report = catalogCnsaGhNode({
             runtime,
             advisories,
             selfAudit: {
               typecheckOk: process.env.TYPECHECK_OK === 'true',
-              testsOk: process.env.TESTS_OK === 'true',
+              testsOk: process.env.TESTS_OK === 'true' && theoremOk,
               openAlerts: 0,
-              selfGaps: 0,
+              selfGaps: theoremOk ? 0 : 1,
             },
           })
           fs.writeFileSync('/tmp/cnsa-summary.md', [
             '## Stage 3: Improve Self First (`uuidna/qpu`)',
             `- Self ready for upstream contributions: \`${report.selfFirst.selfReady}\` (nextAction: \`${report.selfFirst.nextAction}\`)`,
+            `- Theorem security scan: ${theoremScan.counts.utilizedTheorems}/${theoremScan.counts.totalTheorems} declared (${theoremScan.counts.coveragePercent}%, ${theoremScan.counts.kernelTheorems} total kernel, ${theoremScan.counts.modulesCovered} modules, ${theoremScan.counts.domainsCovered} domains, zeroSorry=${theoremScan.invariants.zeroSorry}, receipt=\`${theoremScan.receipt}\`)`,
             `- Controls compliant: ${report.summary.compliant}/${report.summary.totalControls} (gaps: ${report.summary.gaps})`,
             `- Advisories scanned: ${report.summary.advisoriesScanned} (immediate overrides: ${report.summary.immediateOverrides})`,
             `- Node/OpenSSL: \`${runtime.nodeVersion}\` / \`${runtime.opensslVersion}\``,

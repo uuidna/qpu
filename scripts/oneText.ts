@@ -15,7 +15,7 @@ const started = performance.now()
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, SORRIED, THEOREMS, THEOREM_KEYS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
-import { EARTH_ASTRONOMY_REGISTRIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, catalogCloudflareDoubleTorus, catalogNist, catalogSummary, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, catalogCloudflareDoubleTorus, catalogCryptoMarketCnsa2, catalogNist, catalogReadmeTodo, catalogSummary, catalogTheoremSecurityScan, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { EXAMPLES } from '../src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts'
 import { RECEIPT_RESOURCE, TOOLBOXES, call, handle } from '../src/quantum/uuid/programs/3/8/5/9/0/2/0/f/index.ts'
@@ -314,10 +314,16 @@ const doubleTorusSnap = catalogCloudflareDoubleTorus({ origin: SITE })
 const earthAstroSnap = auditEarthAstronomyDoubleTorus({ origin: SITE })
 const agyGapSnap = auditAntigravityQpuBridge({ origin: SITE })
 const loopSnap = followLeadsToConvergence({ origin: SITE })
+const secScanSnap = catalogTheoremSecurityScan({ origin: SITE })
+const readmeTodoSnap = catalogReadmeTodo({ origin: SITE })
+const cryptoCnsa2Snap = catalogCryptoMarketCnsa2({ origin: SITE })
 const streamByInst = new Map(streamsSnap.channels.map((c) => [c.id, c.recipient]))
 const agencyRows: string[][] = [
   ['backend-qfs', ISO.iso9834_8, `${qfsSnap.layer} · ${qfsSnap.storage} · sharedSecrets ${qfsSnap.separation.sharedSecrets} · dbAtBuild ${qfsSnap.buildWithoutDb.dbConnectionRequiredAtBuild}`, `${SITE}/api/globals/catalog?view=qfs`],
   ['cnsa-2.0', 'FIPS 203/204/205', `${cnsaSnap.passedProbes}/${cnsaSnap.totalProbes} · ${cnsaSnap.vulnerabilitiesFound} vuln · ${cnsaSnap.suite.join(', ')}`, `${SITE}/api/globals/catalog?view=cnsa-audit`],
+  ['theorem-security-scan', 'textbook_pqc_standards_three', `${secScanSnap.counts.utilizedTheorems}/${secScanSnap.counts.totalTheorems} theorems (${secScanSnap.counts.coveragePercent}%) · ${secScanSnap.counts.domainsCovered} domains · ${secScanSnap.counts.modulesCovered} modules · sorry ${secScanSnap.counts.sorryTheorems}`, `${SITE}/api/globals/catalog?view=security-scan`],
+  ['readme-todo', 'textbook_court_audits_repo', `${readmeTodoSnap.totals.withExamples}/${readmeTodoSnap.totals.theorems} examples · ${readmeTodoSnap.totals.unsearched} unsearched · ${readmeTodoSnap.counts.completeModules}/${readmeTodoSnap.counts.modules} modules`, `${SITE}/api/globals/catalog?view=readme-todo`],
+  ['crypto-market-cnsa2', 'FIPS 203/204/205', `${cryptoCnsa2Snap.counts.networks} nets · ${cryptoCnsa2Snap.counts.tier6Repos} repos · ${cryptoCnsa2Snap.counts.rewardTracks} rewards · $${cryptoCnsa2Snap.counts.totalRewardPoolUsd}`, `${SITE}/api/globals/catalog?view=crypto-cnsa2`],
   ['global-crosswalk', 'NIST/NIS2/CIPM', `${globalSnap.frameworks.length} fw · ${globalSnap.rmos.length} RMO · ${globalSnap.nmis.length} NMI · ${globalSnap.registries.length} NIST`, `${SITE}/api/globals/catalog?view=global`],
   ['disclosure-cvd', 'NIST SP 800-61r3', `${cnsaSnap.disclosure.institutionsCount} agencies · ${cnsaSnap.disclosure.status}`, `${SITE}/api/globals/catalog?view=disclosure`],
   ['stream-channels', 'RFC 5233', `${streamsSnap.totalChannels} streams · ${streamsSnap.mailbox}`, `${SITE}/api/globals/catalog?view=streams`],
@@ -403,6 +409,9 @@ const lead: IsoBlock[] = [
     ['catalog-global', `${SITE}/api/globals/catalog?view=global`],
     ['catalog-qfs', `${SITE}/api/globals/catalog?view=qfs`],
     ['catalog-cnsa-audit', `${SITE}/api/globals/catalog?view=cnsa-audit`],
+    ['catalog-security-scan', `${SITE}/api/globals/catalog?view=security-scan`],
+    ['catalog-readme-todo', `${SITE}/api/globals/catalog?view=readme-todo`],
+    ['catalog-crypto-cnsa2', `${SITE}/api/globals/catalog?view=crypto-cnsa2`],
     ['catalog-disclosure', `${SITE}/api/globals/catalog?view=disclosure`],
     ['catalog-streams', `${SITE}/api/globals/catalog?view=streams`],
     ['catalog-goals', `${SITE}/api/globals/catalog?view=goals`],
