@@ -39,7 +39,45 @@ test('every answer of the Worker leaves with each header of Config.securityHeade
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the static assets Cloudflare serves without the Worker carry the same headers, by the first rule of the _headers file the site build writes. */
 test('the static assets Cloudflare serves without the Worker carry the same headers, by the first rule of the _headers file the site build writes', async () => {
   const { readFileSync } = await import('node:fs')
-  const site = readFileSync('docs/.vitepress/config.ts', 'utf8')
-  assert.match(site, /^import \{ SECURITY_HEADERS \} from '\.\.\/\.\.\/src\/quantum\/uuid\/programs\/d\/e\/a\/3\/e\/d\/e\/1\/index\.ts'$/m)
-  assert.ok(site.includes("out('_headers', [\n      '/*', ...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`), '',\n"), 'the first rule of _headers')
+  const site = readFileSync('scripts/site.ts', 'utf8')
+  assert.match(site, /^import \{ SECURITY_HEADERS \} from '\.\.\/src\/quantum\/uuid\/programs\/d\/e\/a\/3\/e\/d\/e\/1\/index\.ts'$/m)
+  assert.ok(site.includes("outFile('_headers', [\n  '/*', ...Object.entries(SECURITY_HEADERS).map(([name, value]) => `  ${name}: ${value}`), '',\n"), 'the first rule of _headers')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker QEC fallback recovers on cache failure and seals internal erasures without leaking exception text. */
+test('Worker QEC fallback recovers on cache failure and seals internal erasures without leaking exception text', async () => {
+  const thrown = await worker.fetch(new Request('https://qpu.uuidna.com/missing-page'), env(() => { throw new Error('secret-stack-detail-must-not-leak') }))
+  carries(thrown, 'qec-erasure')
+  assert.equal(thrown.status, 500)
+  assert.equal(thrown.headers.get('x-qpu-qec-outcome'), 'erased')
+  assert.equal(thrown.headers.get('x-qpu-qec-syndrome'), '111')
+  const raw = await thrown.text()
+  assert.equal(raw.includes('secret-stack-detail-must-not-leak'), false)
+  const parsed = JSON.parse(raw) as { error: string; qec: { syndrome: number; bits: string; code: string; fallback: { mode: string; terminated: boolean; swaps: number } } }
+  assert.equal(thrown.headers.get('x-qpu-qec-mode'), parsed.qec.fallback.mode)
+  assert.ok(['correction', 'handling'].includes(parsed.qec.fallback.mode))
+  assert.equal(parsed.error, 'internal_error')
+  assert.equal(parsed.qec.syndrome, 7)
+  assert.equal(parsed.qec.bits, '111')
+  assert.equal(parsed.qec.code, 'shor-9-1-3')
+  assert.equal(parsed.qec.fallback.terminated, true)
+  assert.ok(parsed.qec.fallback.swaps <= 2)
+
+  const prevCaches = (globalThis as { caches?: unknown }).caches
+  try {
+    ;(globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: async () => { throw new Error('edge-cache-down') },
+        put: async () => undefined,
+      },
+    }
+    const cacheRecovered = await worker.fetch(new Request('https://qpu.uuidna.com/api/feed'), env(page))
+    carries(cacheRecovered, 'qec-cache-bypass')
+    assert.equal(cacheRecovered.status, 200)
+    assert.equal(cacheRecovered.headers.get('x-qpu-qec-outcome'), 'corrected')
+    assert.equal(cacheRecovered.headers.get('x-qpu-qec-syndrome'), '010')
+  } finally {
+    if (prevCaches === undefined) delete (globalThis as { caches?: unknown }).caches
+    else (globalThis as { caches?: unknown }).caches = prevCaches
+  }
 })

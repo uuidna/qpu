@@ -7,7 +7,7 @@ Eleven toolboxes; `textbook_mcp_tools_by_toolbox` counts their tools. The list i
 | Toolbox | Tools | What it answers |
 |---|---:|---|
 | `google` | 14 | The Willow processor, Cirq circuits, the echo, the roadmap, the algorithms, the software, the statements, the repositories, and the one Google door (the challenges, a Google call, Workspace). |
-| `tree` | 10 | The leads, the audit, a matched statement, the Clay register, a verified UUID, the metrics, the textbooks, the stylesheet, the dashboard, and the clone. |
+| `tree` | 11 | The leads, the audit, a matched statement, the Clay register, a verified UUID, the metrics, the textbooks, the stylesheet, the dashboard, the clone, and the external APIs. |
 | `flow` | 6 | Discovery, the wave, readiness, imagination, the end-to-end gate, and a shard. The client fetches and writes. |
 | `language` | 2 | Translation by vocabulary, both ways, and prose from a tool's result. Offline. |
 | `raid` | 1 | MongoDB's query and update language over content-addressed docket entries. |
@@ -23,7 +23,9 @@ The tools, in the order the toolbox holds them:
 | Toolbox | Names |
 |---|---|
 | `google` | `processor`, `circuit`, `echo`, `echo_benchmark`, `roadmap`, `algorithm`, `software`, `statements`, `repositories`, `quantumlib`, `quantum-error-correction`, `chemistry-simulation`, `fault-tolerant-design`, `google` |
-| `tree` | `leads`, `audit`, `match`, `clay`, `verify`, `metrics`, `textbook`, `css`, `dashboard`, `clone` |
+| `tree` | `leads`, `audit`, `match`, `clay`, `verify`, `metrics`, `textbook`, `css`, `dashboard`, `clone`, `apis` |
+
+Eleven toolboxes serve 47 kernel-registered tools; together with the three Worker-bound doors (`lean`, `send`, `receive`) the live MCP server serves 50 live tools.
 | `flow` | `discover`, `wave`, `readiness`, `imagine`, `e2e`, `shard` |
 | `language` | `translate`, `prose` |
 | `raid` | `mongo` |

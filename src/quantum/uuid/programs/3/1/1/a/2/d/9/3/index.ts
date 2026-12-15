@@ -40,7 +40,7 @@ export const ALTERNATIVES: Readonly<Record<string, readonly Alternative[]>> = {
     { keys: ['term'] }, { keys: ['sponge'] }, { keys: ['doi'], with: ['handle'] }, { keys: ['physical'] }, { keys: ['classify'], with: ['files'] }, { keys: ['online'] }, { keys: ['bound'] },
   ],
   verify: [
-    { keys: ['evidence'] }, { keys: ['ledger'] }, { keys: ['numerology'] }, { keys: ['move'], with: ['referrer'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
+    { keys: ['animate'] }, { keys: ['evidence'] }, { keys: ['ledger'] }, { keys: ['numerology'] }, { keys: ['move'], with: ['referrer'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
   ],
 }
 /** Inputs every tool reads beside any alternative. */

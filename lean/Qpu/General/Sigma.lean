@@ -52,7 +52,7 @@ theorem sigma_planck :
     2 * planck - planck = planck ∧
     2 * photon - photon = photon ∧
     2 * (planck * planck) - planck * planck = planck * planck :=
-  ⟨sigma_reflect planck boltzmann (Nat.le_of_ble_eq_true rfl),
+  ⟨sigma_reflect planck boltzmann (by decide +kernel),
    sigma_midpoint (2 * planck) planck rfl,
    sigma_midpoint (2 * photon) photon rfl,
    sigma_midpoint (2 * (planck * planck)) (planck * planck) rfl⟩
