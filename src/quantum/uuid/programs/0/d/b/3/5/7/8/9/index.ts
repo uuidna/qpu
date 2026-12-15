@@ -118,9 +118,20 @@ const memoryOf = (cwd: string) => {
   const root = join(cwd, 'src/quantum'), code = createHash('sha256')
   for (const f of (readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.(ts|js|json)$/.test(f)).sort()) code.update(f).update(readFileSync(join(root, f)))
   const base = join(cwd, '.qpu', 'memory'), dir = join(base, code.digest('hex'))
-  const read = (): Block[] => existsSync(dir) ? readdirSync(dir).flatMap((f) => readFileSync(join(dir, f), 'utf8').split('\n').flatMap((l) => { try { return l ? [JSON.parse(l) as Block] : [] } catch { return [] } })) : []
+  const read = (): Block[] => {
+    if (!existsSync(dir)) return []
+    // keep one latest entry per address and ignore oversized single blocks so .qpu/memory never overflows the 16 MiB balancer
+    const byAddress = new Map<string, Block>()
+    for (const f of readdirSync(dir).sort()) {
+      for (const l of readFileSync(join(dir, f), 'utf8').split('\n')) {
+        if (!l || l.length > 8 * 1024 * 1024) continue
+        try { const b = JSON.parse(l) as Block; if (typeof b.address === 'string') byAddress.set(b.address, b) } catch { /* ignore */ }
+      }
+    }
+    return [...byAddress.values()]
+  }
   const write = (blocks: readonly Block[]) => {
-    const lines = blocks.flatMap((b) => { try { return [JSON.stringify(b)] } catch { return [] } })
+    const lines = blocks.flatMap((b) => { try { const s = JSON.stringify(b); return s.length <= 8 * 1024 * 1024 ? [s] : [] } catch { return [] } })
     if (!lines.length) return
     if (existsSync(base)) for (const old of readdirSync(base)) if (join(base, old) !== dir) rmSync(join(base, old), { recursive: true, force: true })
     mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${process.pid}.ndjson`), lines.join('\n'))
@@ -469,7 +480,7 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
   const env = Object.fromEntries((['GIT_INDEX_FILE', 'GIT_DIR'] as const).flatMap((k) => { const v = process.env[k]; return v && !isAbsolute(v) ? [[k, resolve(cwd, v)]] : [] }))
   const git = async (a: string[], input?: string) => { const r = await spawnRun('git', a, { cwd, env, input }); if (r.status !== 0) throw new Error(`git ${a[0]} ended with status ${r.status}: ${r.stderr.trim()}`); return r.stdout }
   const indexed = async () => new Map((await git(['ls-files', '-s', '-z'])).split('\0').filter(Boolean).map((l) => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]!] as const))
-  const gitDir = (await git(['rev-parse', '--absolute-git-dir'])).trim(), before = await indexed()
+  const gitDir = (await git(['rev-parse', '--absolute-git-dir'])).trim(), commonRoot = dirname(resolve(cwd, (await git(['rev-parse', '--git-common-dir'])).trim())), before = await indexed()
   const dir = mkdtempSync(join(tmpdir(), 'qpu-staged-')), root = realpathSync(cwd)
   const inside = (p: string, root: string) => p === root || p.startsWith(root + sep)
   // each entry a link to the tool's own; a scope (@x) a directory of links; an entry whose real path is in the tree outside the tool, the copy's
@@ -489,7 +500,7 @@ const inStagedTree = async (cwd: string, cmd: string, args: readonly string[], o
     // tree can read it again rather than in a copy that is about to be deleted. Mirrored entry by entry it was not: a directory absent here
     // became a real one in the copy, and every step receipt a run earned there died with it, so the next run ran every step again
     mkdirSync(join(cwd, '.qpu'), { recursive: true }); symlinkSync(realpathSync(join(cwd, '.qpu')), join(dir, '.qpu'))
-    for (const name of ['node_modules', '.lake']) { const top = join(cwd, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
+    for (const name of ['node_modules', '.lake']) { const top = existsSync(join(cwd, name)) ? join(cwd, name) : join(commonRoot, name); if (existsSync(top)) link(realpathSync(top), top, join(dir, name)) }
     // the command finds the repository through the copy's .git and is told the index by name; git's own variables are withheld from it, because a
     // tool it runs that keeps repositories of its own (Lake, in .lake/packages) would read this repository in their place and delete what it took for changed
     const index = process.env.GIT_INDEX_FILE ? resolve(cwd, process.env.GIT_INDEX_FILE) : undefined
@@ -641,11 +652,25 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), memory = memoryOf(cwd), slow = new Set<string>()
     kernel.balancerLoad(memory.read())
     const tools = ((await kernel.handle(listEnvelope(undefined, 0))) as { result: { tools: { name: string }[] } }).result.tools
-    const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)]
-    const time = async () => { let slowest = 0; for (const [tool, args] of asked) { const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0; if (ms >= 1000) slow.add(uuid(`${tool}${canonicalText(args)}`)); slowest = Math.max(slowest, ms) } return slowest }
-    const computeMs = Math.round(await time())
-    if (slow.size > 0) memory.write(kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address)))
-    const readMs = slow.size === 0 ? computeMs : Math.round(await time())
+    const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)], pinned = new Map<string, Block>()
+    const time = async (capture: boolean) => {
+      let slowest = 0
+      for (const [tool, args] of asked) {
+        const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0
+        if (capture && ms >= 1000) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({}).find((x) => x.address === a); if (b) pinned.set(a, b) }
+        slowest = Math.max(slowest, ms)
+      }
+      return slowest
+    }
+    const computeMs = Math.round(await time(true))
+    if (slow.size > 0) {
+      const imprinted = kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address))
+      for (const b of imprinted) pinned.set(b.address, b)
+      memory.write(imprinted)
+      // reload captured slow blocks right before the second pass so earlier balancer writes never evict them before readMs runs
+      kernel.balancerLoad([...pinned.values()])
+    }
+    const readMs = slow.size === 0 ? computeMs : Math.round(await time(false))
     facts.calls = { asked: asked.length, computeMs, readMs, seconds: Math.floor(readMs / 1000) }
   }
   if (name === 'pre-push') {
