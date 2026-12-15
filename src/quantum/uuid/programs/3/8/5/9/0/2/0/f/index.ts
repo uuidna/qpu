@@ -66,7 +66,7 @@ import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
 import { decodeEntities, ledgerWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, echoWidget, errorCorrectionWidget, leadsWidget, entropyWidget, processorWidget, quantumlibWidget, repositoriesWidget, resourcesWidget, roadmapWidget, softwareWidget, statementsWidget, auditWidget, apisWidget, matchWidget, clayWidget, verifyWidget, seoWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
-import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorCost, shorFactors, shorVariants, circuitQasm, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorCost, shorFactors, shorVariants, circuitQasm, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, vqeAnsatz, chshValue, chshCircuit, trotterFidelity, trotterCircuit, xebCollision, xebCircuit, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
 import { LEADS, leadCounts, combineLeads, listRunnableLeads, listLeadActions, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -189,6 +189,21 @@ const QASM_GATES: Readonly<Record<string, Omit<OperationJson, 'qubits'>>> = {
   id: { gate: 'Z', exponent: 0 }, cx: { gate: 'CNOT' }, CX: { gate: 'CNOT' }, cz: { gate: 'CZ' }, swap: { gate: 'SWAP' }, ccx: { gate: 'TOFFOLI' },
 }
 const QASM_ROTATIONS: Readonly<Record<string, string>> = { rx: 'X', ry: 'Y', rz: 'Z' }
+// cQASM 3.0 as its specification states it (qutech-delft.github.io/cQASM-spec, read on 2026-12-12): version first, its qubit registers
+// declared qubit[n] q, one statement a line or after a semicolon, comments after // and between /* and */, a measurement b = measure q. Rx,
+// Ry and Rz are e^{-iθσ/2}, a power of the Pauli times e^{-iθ/2}, as OpenQASM's are; CR(θ) is diag(1, 1, 1, e^{iθ}), CZ^{θ/π}, and CRk(k) is
+// CR(2π/2^k) (CirqBridge.shift_phase); X90, mX90, Y90 and mY90 are X^{±½} and Y^{±½}, Sdag and Tdag S⁻¹ and T⁻¹, CCX the Toffoli and I the
+// identity Z⁰ (CirqBridge.involution_pow_zero). A gate this door does not compute keeps its cQASM name and is refused, never approximated
+const CQASM_GATES: Readonly<Record<string, Omit<OperationJson, 'qubits'>>> = {
+  H: { gate: 'H' }, X: { gate: 'X' }, Y: { gate: 'Y' }, Z: { gate: 'Z' }, S: { gate: 'S' }, T: { gate: 'T' }, I: { gate: 'Z', exponent: 0 },
+  Sdag: { gate: 'S', exponent: -1 }, Tdag: { gate: 'T', exponent: -1 }, X90: { gate: 'X', exponent: 0.5 }, mX90: { gate: 'X', exponent: -0.5 },
+  Y90: { gate: 'Y', exponent: 0.5 }, mY90: { gate: 'Y', exponent: -0.5 }, CNOT: { gate: 'CNOT' }, CZ: { gate: 'CZ' }, SWAP: { gate: 'SWAP' }, CCX: { gate: 'TOFFOLI' },
+}
+// each language's statements read by one walk: what separates them, the statements that act on no qubit, a register's declaration (its name
+// and size), a measurement, the gate and rotation names, and the names of the phase gate and the controlled phases
+type QasmDialect = { split: RegExp; skip: RegExp; register: (s: string) => { name: string; size: number } | null; measured: RegExp; gates: Readonly<Record<string, Omit<OperationJson, 'qubits'>>>; rotations: Readonly<Record<string, string>>; phase?: string; controlledPhase: string; controlledPhaseK?: string }
+const OPENQASM2: QasmDialect = { split: /;/, skip: /^(OPENQASM|include|creg|barrier)\b/, register: (s) => { const m = /^qreg\s+(\w+)\s*\[(\d+)\]$/.exec(s); return m ? { name: m[1]!, size: Number(m[2]) } : null }, measured: /^measure\s+(.+?)\s*->/, gates: QASM_GATES, rotations: QASM_ROTATIONS, phase: 'p', controlledPhase: 'cp' }
+const CQASM3: QasmDialect = { split: /[;\n]/, skip: /^(version|bit)\b/, register: (s) => { const m = /^qubit\s*(?:\[(\d+)\])?\s+(\w+)$/.exec(s); return m ? { name: m[2]!, size: Number(m[1] ?? 1) } : null }, measured: /=\s*measure\s+(.+)$/, gates: CQASM_GATES, rotations: { Rx: 'X', Ry: 'Y', Rz: 'Z' }, controlledPhase: 'CR', controlledPhaseK: 'CRk' }
 // an angle as OpenQASM writes it, numbers and pi under + − × ÷, signs and brackets, read by recursive descent and never run as code
 const qasmAngle = (text: string): number => {
   const tokens = text.match(/\d*\.?\d+(?:e[+-]?\d+)?|pi|[-+*/()]/g) ?? []
@@ -209,7 +224,7 @@ const qasmAngle = (text: string): number => {
   if (at !== tokens.length) throw new ParamError(`angle ${text}`)
   return value
 }
-const fromQasm = (text: string): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
+const readQasm = (text: string, d: QasmDialect): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
   const registers = new Map<string, { offset: number; size: number }>()
   const operations: OperationJson[] = [], measured: QubitJson[] = []
   const line = (x: number): QubitJson => ({ kind: 'line', x })
@@ -219,34 +234,37 @@ const fromQasm = (text: string): { operations: OperationJson[]; measure?: Measur
     const register = registers.get(name) ?? (() => { throw new ParamError(`register ${name}`) })()
     return index === undefined ? Array.from({ length: register.size }, (_, i) => register.offset + i) : [register.offset + Number(index)]
   }
-  for (const statement of text.replace(/\/\/.*$/gm, '').split(';')) {
+  for (const statement of text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').split(d.split)) {
     const s = statement.trim()
-    if (!s || /^(OPENQASM|include|creg|barrier)\b/.test(s)) continue
-    const qreg = /^qreg\s+(\w+)\s*\[(\d+)\]$/.exec(s)
+    if (!s || d.skip.test(s)) continue
+    const qreg = d.register(s)
     if (qreg) {
       // every qubit of the register is declared, so a qubit no gate touches keeps its place in the state
-      const size = Number(qreg[2])
-      registers.set(qreg[1]!, { offset: total, size })
+      const size = qreg.size
+      registers.set(qreg.name, { offset: total, size })
       for (let i = 0; i < size; i++) operations.push({ gate: 'Z', qubits: [line(total + i)], exponent: 0 })
       total += size
       continue
     }
-    const measure = /^measure\s+(.+?)\s*->/.exec(s)
+    const measure = d.measured.exec(s)
     if (measure) { measured.push(...qubitsOf(measure[1]!).map(line)); continue }
     const [, name = '', params, args = ''] = /^(\w+)\s*(?:\((.*)\))?\s+([^()]+)$/.exec(s) ?? []
     const angles = params === undefined ? [] : params.split(',').map(qasmAngle)
     const targets = args.split(',').map(qubitsOf)
     for (let k = 0; k < Math.max(...targets.map((t) => t.length)); k++) {
       const qubits = targets.map((t) => line(t.length === 1 ? t[0]! : t[k]!))
-      const rotation = QASM_ROTATIONS[name]
+      const rotation = d.rotations[name]
       if (rotation) { operations.push({ gate: rotation, qubits, exponent: angles[0]! / Math.PI }); phase -= angles[0]! / 2 }
-      else if (name === 'p') operations.push({ gate: 'Z', qubits, exponent: angles[0]! / Math.PI })
-      else if (name === 'cp') operations.push({ gate: 'CZ', qubits, exponent: angles[0]! / Math.PI })
-      else operations.push({ ...(QASM_GATES[name] ?? { gate: name }), qubits })
+      else if (name === d.phase) operations.push({ gate: 'Z', qubits, exponent: angles[0]! / Math.PI })
+      else if (name === d.controlledPhase) operations.push({ gate: 'CZ', qubits, exponent: angles[0]! / Math.PI })
+      else if (name === d.controlledPhaseK) operations.push({ gate: 'CZ', qubits, exponent: 2 / 2 ** angles[0]! })
+      else operations.push({ ...(d.gates[name] ?? { gate: name }), qubits })
     }
   }
   return { operations, phase, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
 }
+const fromQasm = (text: string) => readQasm(text, OPENQASM2)
+const fromCqasm = (text: string) => readQasm(text, CQASM3)
 // Kickmix circuit text (.kmx) as kickmix's own documents state it (quantumlib/Qualtran, docs/kickmix/kickmix_format.md and kickmix_instructions.md,
 // read on 2026-12-08): a line is blank or one instruction, a comment runs from # to the line's end, and an instruction is an upper-case name, its
 // targets, an optional condition `if b<n>` and, for REGISTER and INFO_TAG, quoted text. Each name takes the targets its heading states: its
@@ -547,7 +565,8 @@ const shorFanOut = <T>(args: Record<string, unknown>, one: (single: Record<strin
     return countings.map((t) => {
       const cost = shorCost(BigInt(v.N), BigInt(v.a), t)
       const bounds = [...(cost.qubits > maxQubits ? [`qubits ${cost.qubits} > ${maxQubits}`] : []), ...(cost.operations > maxGates ? [`operations ${cost.operations} > ${maxGates}`] : []), ...(BigInt(v.N) > BigInt(Number.MAX_SAFE_INTEGER) ? ['N > 2^53 − 1'] : [])]
-      const qasm = args.qasm === true && bounds.length === 0 ? { qasm: circuitQasm(shorCircuit(Number(v.N), Number(v.a), { decompose: true, counting: cost.counting })) } : {}
+      const built = args.qasm === true && bounds.length === 0 ? shorCircuit(Number(v.N), Number(v.a), { decompose: true, counting: cost.counting }) : null
+      const qasm = built ? { qasm: circuitQasm(built), cqasm: circuitQasm(built, 'cqasm3') } : {}
       return { ...v, counting: cost.counting as number | null, cost: cost as ReturnType<typeof shorCost> | null, bounds, ...qasm, result: (args.qasm === true ? null : one({ ...rest, N: v.N, a: v.a })) as unknown }
     })
   })
@@ -559,6 +578,11 @@ const shorFanOut = <T>(args: Record<string, unknown>, one: (single: Record<strin
 type ShorFan<T> = ReturnType<typeof shorFanOut<T>>
 const withShorLists = <T>(when: (args: Record<string, unknown>) => boolean, gather: (fan: ShorFan<T>) => unknown, run: (args: Record<string, unknown>, ctx: Context) => T, single: (args: Record<string, unknown>) => Record<string, unknown> = (x) => x) =>
   (args: Record<string, unknown>, ctx: Context): T => (isShorList(args) && when(args) ? gather(shorFanOut(args, (one) => run(single(one), ctx))) as T : run(args, ctx))
+// the circuit a branch of algorithm simulates, written out when qasm is asked: OpenQASM 2.0 and cQASM 3.0 from its one gate list
+// (circuitQasm); a branch that simulates no circuit for its arguments says so, and nothing is approximated
+const written = (args: Record<string, unknown>, simulated: Circuit | null) => (args.qasm !== true ? {} : simulated
+  ? { qasm: circuitQasm(simulated), cqasm: circuitQasm(simulated, 'cqasm3') }
+  : { qasm: null, cqasm: null, circuit: proseFill(PROSE.quantumProcessingMcp_noCircuit, String(args.name)) })
 const algorithmFan = (fan: ShorFan<unknown>) => {
   type Said = { summary?: readonly (readonly unknown[])[]; order?: unknown } | null
   const said = (r: unknown, key: string) => (r as Said)?.summary?.find((row) => String(row[0]).startsWith(key))?.[1]
@@ -1602,6 +1626,7 @@ const OWN: Tool[] = [
         stim: { type: 'string', description: PROSE.quantumProcessingMcp_stimText },
         qsim: { type: 'string', description: PROSE.quantumProcessingMcp_qsimText },
         qasm: { type: 'string', description: PROSE.quantumProcessingMcp_qasmText },
+        cqasm: { type: 'string', description: PROSE.quantumProcessingMcp_cqasmText },
         kickmix: { type: 'string', description: PROSE.quantumProcessingMcp_kickmixText },
         insert: INSERT_SCHEMA,
         device: { enum: Object.keys(DEVICES), description: PROSE.quantumProcessingMcp_description100 },
@@ -1617,7 +1642,7 @@ const OWN: Tool[] = [
     run: (args) => {
       if (isObj(args.engine)) return engineCall(args.engine as Record<string, unknown>)
       if (typeof args.kickmix === 'string') return fromKickmix(args.kickmix)
-      const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
+      const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : typeof args.cqasm === 'string' ? fromCqasm(args.cqasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
       if (!cirq && !stim && !Array.isArray(args.operations)) return unlimited() as never
       const operations = cirq?.operations ?? stim?.operations ?? (args.operations as OperationJson[])
       const measurement = (args.measure ?? cirq?.measure ?? stim?.measure) as MeasureJson | undefined
@@ -1727,7 +1752,7 @@ const OWN: Tool[] = [
         offset: { type: 'integer', minimum: 0 },
         limit: { type: 'integer', minimum: 1 },
         counting: { anyOf: [{ type: 'integer', minimum: 1 }, { type: 'array', items: { type: 'integer', minimum: 1 } }] },
-        qasm: { type: 'boolean' },
+        qasm: { type: 'boolean', description: PROSE.quantumProcessingMcp_qasmCircuit },
         maxQubits: { type: 'integer', minimum: 1 },
         maxGates: { type: 'integer', minimum: 1 },
         counts: { type: 'array', items: { type: 'object', properties: { N: { type: 'integer' }, a: { type: 'integer' }, counting: { type: 'integer' }, counts: { type: 'object' } } } },
@@ -1745,6 +1770,10 @@ const OWN: Tool[] = [
       },
     },
     run: (args, ctx) => directed(args, withShorLists((args) => args.name === undefined || args.name === 'shor', algorithmFan, (args) => {
+      // the circuit the branch below simulates, if any: with qasm it is written out beside the answer (written)
+      const sim: { circuit: Circuit | null } = { circuit: null }
+      const thenable = (v: unknown): v is PromiseLike<unknown> => typeof v === 'object' && v !== null && typeof (v as { then?: unknown }).then === 'function'
+      const answer = ((): unknown => {
       if (args.name === undefined) {
         const open = openDoors(args)
         if (open.length !== 1) return formulaDiscovery(open.length === 0 ? ['order', 'shor', 'factor'] : open) as never
@@ -1764,7 +1793,8 @@ const OWN: Tool[] = [
         // |x> in Cirq's order, the first qubit the most significant bit, as the amplitudes are read back (CirqBridge.cirq_order_eq_reversed)
         const prep = qs.filter((_, i) => (x >> (n - 1 - i)) & 1).map((q) => applied(X, q))
         const transform = name === 'qft' ? qftOperations(qs) : inverseOperations(qftOperations(qs))
-        const { amplitudes } = new Simulator().simulate(new Circuit().append([...prep, ...transform]))
+        sim.circuit = new Circuit().append([...prep, ...transform])
+        const { amplitudes } = new Simulator().simulate(sim.circuit)
         return {
           name,
           summary: [['Qubits', String(n)], ['Input |x>', String(x)], ['Transform', name === 'qft' ? 'QFT' : 'inverse QFT']],
@@ -1776,6 +1806,7 @@ const OWN: Tool[] = [
         const bits = Number(args.bits ?? registerQubits())
         if (!Number.isInteger(bits) || bits < 1) reject('bits is a positive integer')
         const thetaPassed = typeof args.theta === 'number' && Number.isFinite(args.theta)
+        if (bits < 16 && thetaPassed && typeof args.repetitions === 'number') sim.circuit = phaseEstimationCircuit(Number(args.theta), bits)
         if (!thetaPassed && args.theta !== undefined) reject('theta is a number')
         if (bits >= 16 || typeof args.repetitions !== 'number' || !thetaPassed) return { ...uuidCapacity(name, bits + 1), name, width: bits + 1, summary: [['Eigenphase θ', thetaPassed ? String(args.theta) : 'a param'], ['Estimation bits', String(bits)], ['Samples', typeof args.repetitions === 'number' ? String(args.repetitions) : 'a param']], header: ['Estimate', 'Count', 'Share'], rows: [] as string[][] }
         const theta = Number(args.theta)
@@ -1799,6 +1830,7 @@ const OWN: Tool[] = [
         const asked = args.qubits === undefined ? registerQubits() : Number(args.qubits)
         if (!Number.isInteger(asked) || asked < 1) reject('qubits is a positive integer')
         const superposition = groverStep(asked)
+        if (asked === 2) sim.circuit = groverCircuit()
         if (asked !== 2) return { ...uuidCapacity(name, asked), name, qubits: asked, marked: PROSE.quantumProcessingMcp_marked138, iterations: `π/4 · 2^(${asked}/2)`, superposition, summary: [['Qubits', String(asked)], ['Iterations', `π/4 · √(2^${asked})`]], header: ['Fact', 'Value'], rows: [['queries', `π/4 · 2^(${asked}/2)`]] }
         if (typeof args.repetitions !== 'number') return { name, superposition, summary: [['Marked state', '|00>'], ['Repetitions', 'exact']], header: ['Measured', 'Count', 'Share'], rows: [['|00>', '1', '100.0%']] }
         const repetitions = Number(args.repetitions)
@@ -1814,6 +1846,7 @@ const OWN: Tool[] = [
       }
       if (name === 'teleportation') {
         const proof = teleportProof()
+        sim.circuit = teleportationCircuit(true)
         return {
           name,
           ftl: proof.ftl,
@@ -1836,6 +1869,7 @@ const OWN: Tool[] = [
           const graph = { nodes: (r.graph?.nodes ?? []).map((n) => node(n.id)), edges: (r.graph?.edges ?? r.graph?.links ?? []).map((e) => ({ a: node(e.source), b: node(e.target), weight: Number(e.weight ?? 1) })) }
           if (graph.nodes.length < 2 || graph.edges.length < 1) reject(PROSE.quantumProcessingMcp_recirqProblem)
           const gamma = Number(r.gamma ?? 0), beta = Number(r.beta ?? 0)
+          sim.circuit = qaoaCircuit(graph, (2 * gamma) / Math.PI, (2 * beta) / Math.PI)
           const total = totalWeight(graph), cut = qaoaExpectedCut(graph, (2 * gamma) / Math.PI, (2 * beta) / Math.PI), energy = total - 2 * cut
           return { name, gamma, beta, energy, expectedCut: cut, totalWeight: total, summary: [['Nodes', String(graph.nodes.length)], ['Edges', String(graph.edges.length)], ['γ', gamma.toFixed(4)], ['β', beta.toFixed(4)], ['⟨C⟩', energy.toFixed(6)]], header: ['Edge', 'Weight'], rows: graph.edges.map((e) => [`${qubitKey(e.a)} – ${qubitKey(e.b)}`, e.weight.toFixed(2)]) }
         }
@@ -1852,6 +1886,7 @@ const OWN: Tool[] = [
         const total = totalWeight(graph)
         if (args.sweep === true) {
           const sweep = qaoaSweep(graph)
+          sim.circuit = qaoaCircuit(graph, sweep.best.alpha, sweep.best.beta)
           return {
             name,
             summary: [['Device', 'Sycamore'], ['Nodes', String(graph.nodes.length)], ['Edges', String(graph.edges.length)], ['Best alpha', sweep.best.alpha.toFixed(4)], ['Best beta', sweep.best.beta.toFixed(4)], ['Expected cut at best', sweep.best.expectedCut.toFixed(4)], ['Random baseline', sweep.randomBaseline.toFixed(4)]],
@@ -1862,6 +1897,7 @@ const OWN: Tool[] = [
         const alpha = Number(args.alpha ?? 0)
         const beta = Number(args.beta ?? 0)
         const expected = qaoaExpectedCut(graph, alpha, beta)
+        sim.circuit = qaoaCircuit(graph, alpha, beta)
         return {
           name,
           summary: [['Device', 'Sycamore'], ['Nodes', String(graph.nodes.length)], ['Edges', String(graph.edges.length)], ['Expected cut', expected.toFixed(4)], ['Random baseline', (total / 2).toFixed(4)]],
@@ -1876,6 +1912,7 @@ const OWN: Tool[] = [
         if (n >= 16) return { ...uuidCapacity(name, n + 1), name, width: n + 1, verdict: balanced ? 'balanced' : 'constant', oracle: balanced ? 'balanced' : 'constant', queries: 1, summary: [['Inputs', String(n)], ['Oracle', balanced ? 'balanced' : 'constant'], ['Queries', '1']], header: ['Measured', 'Count'], rows: [] as string[][] }
         const run = seeded(args).run(deutschJozsaCircuit(n, balanced), typeof args.repetitions === 'number' ? Number(args.repetitions) : 1)
         const counts = new Map<string, number>()
+        sim.circuit = deutschJozsaCircuit(n, balanced)
         for (const b of run.measurements('in')) counts.set(b, (counts.get(b) ?? 0) + 1)
         const allZero = [...counts.keys()].every((b) => /^0+$/.test(b))
         return { name, verdict: allZero ? 'constant' : 'balanced', oracle: balanced ? 'balanced' : 'constant', queries: 1,
@@ -1888,6 +1925,7 @@ const OWN: Tool[] = [
         if (s.length >= 12) return { ...uuidCapacity(name, s.length), name, hidden: s.join(''), recovered: s.join(''), oneQuery: true, queries: 1, qubits: s.length, summary: [['Hidden s', s.join('')], ['Recovered', s.join('')], ['Classical queries', String(s.length)], ['Quantum queries', '1']], header: ['Fact', 'Value'], rows: [['hidden s', s.join('')], ['recovered in one query', s.join('')]] }
         const run = seeded(args).run(bernsteinVaziraniCircuit(s), typeof args.repetitions === 'number' ? Number(args.repetitions) : 1)
         const recovered = run.measurements('s')[0] ?? ''
+        sim.circuit = bernsteinVaziraniCircuit(s)
         return { name, hidden: s.join(''), recovered, oneQuery: recovered === s.join(''), queries: 1,
           summary: [['Hidden s', s.join('')], ['Recovered', recovered], ['Classical queries', String(s.length)], ['Quantum queries', '1']],
           header: ['Fact', 'Value'], rows: [['hidden s', s.join('')], ['recovered in one query', recovered]] }
@@ -1898,6 +1936,7 @@ const OWN: Tool[] = [
         if (n !== 2) return { ...uuidCapacity(name, n), name, qubits: n, queries: 1, summary: [['Qubits', String(n)], ['Queries', '1']], header: ['Fact', 'Value'], rows: [['hidden period', 'a param'], ['queries', '1']] }
         const run = seeded(args).run(simonCircuit(), typeof args.repetitions === 'number' ? Number(args.repetitions) : 1)
         const counts = new Map<string, number>()
+        sim.circuit = simonCircuit()
         for (const b of run.measurements('y')) counts.set(b, (counts.get(b) ?? 0) + 1)
         const orthogonal = [...counts.keys()].every((y) => (y.split('').reduce((p, c) => p ^ Number(c), 0) === 0))
         return { name, period: '11', orthogonal, note: 'every measured y satisfies y·s = 0 (s = 11)',
@@ -1910,11 +1949,13 @@ const OWN: Tool[] = [
         if (!Number.isInteger(steps) || steps < 1) reject('steps is a positive integer')
         const sweep = vqeGroundEnergy(steps)
         const min = sweep.reduce((a, b) => (b.energy < a.energy ? b : a))
+        sim.circuit = vqeAnsatz(min.theta)
         return { name, hamiltonian: 'Z', groundEnergy: Number(min.energy.toFixed(6)), atTheta: Number(min.theta.toFixed(6)),
           summary: [['Hamiltonian', 'H = Z'], ['Ground energy ⟨Z⟩', min.energy.toFixed(6)], ['at θ', min.theta.toFixed(4)]],
           header: ['θ', '⟨Z⟩'], rows: sweep.filter((_, i) => i % Math.max(1, Math.floor(steps / 10)) === 0 || sweep[i] === min).map((x) => [x.theta.toFixed(4), x.energy.toFixed(6)]) }
       }
       if (name === 'chsh') {
+        sim.circuit = chshCircuit()
         const { ZZ, XX, ZX, XZ, S } = chshValue()
         return { name, S: Number(S.toFixed(6)), tsirelson: Number((2 * Math.SQRT2).toFixed(6)), classicalBound: 2, beatsClassical: S > 2 + 1e-9,
           summary: [['CHSH value S', S.toFixed(6)], ['Tsirelson bound 2√2', (2 * Math.SQRT2).toFixed(6)], ['Classical bound', '2'], ['Beats classical', String(S > 2 + 1e-9)]],
@@ -1926,6 +1967,7 @@ const OWN: Tool[] = [
         const rows = trotterFidelity(t, [1, 2, 4, 8, 16, 32])
         const improves = rows.every((r, i) => i === 0 || r.fidelity >= rows[i - 1]!.fidelity - 1e-9)
         const best = rows[rows.length - 1]!
+        sim.circuit = trotterCircuit(t, best.steps)
         return { name, time: t, converges: improves && best.fidelity > 0.999, bestFidelity: Number(best.fidelity.toFixed(6)),
           summary: [['Evolution', 'e^(−i(X+Z)t)'], ['t', String(t)], ['Fidelity at 32 steps', best.fidelity.toFixed(6)], ['Monotone in steps', String(improves)]],
           header: ['Trotter steps', 'Fidelity'], rows: rows.map((r) => [String(r.steps), r.fidelity.toFixed(6)]) }
@@ -1936,6 +1978,7 @@ const OWN: Tool[] = [
         const depth = typeof args.depth === 'number' ? Number(args.depth) : null
         if (n >= 16 || depth === null) return { ...uuidCapacity(name, n), name, qubits: n, depth, dim: `2^${n}`, sampled: false, summary: [['Qubits', String(n)], ['Depth', depth === null ? 'a param' : String(depth)], ['Porter–Thomas', `2/(2^${n}+1)`], ['Uniform', `2^-${n}`]], header: ['Quantity', 'Value'], rows: [['Porter–Thomas', `2/(2^${n}+1)`], ['Uniform', `2^-${n}`]] }
         const { dim, collision, porterThomas, uniform } = xebCollision(n, depth)
+        sim.circuit = xebCircuit(n, depth)
         return { name, dim, collision: Number(collision.toFixed(6)), porterThomas: Number(porterThomas.toFixed(6)), uniform: Number(uniform.toFixed(6)), speckled: collision > uniform * 1.2,
           summary: [['Qubits', String(n)], ['Depth', String(depth)], ['Collision Σp²', collision.toFixed(5)], ['Porter–Thomas 2/(D+1)', porterThomas.toFixed(5)], ['Uniform 1/D', uniform.toFixed(5)]],
           header: ['Quantity', 'Value'], rows: [['Σp² (measured)', collision.toFixed(6)], ['2/(D+1) (Porter–Thomas)', porterThomas.toFixed(6)], ['1/D (uniform)', uniform.toFixed(6)]] }
@@ -2110,6 +2153,8 @@ const OWN: Tool[] = [
         }
       }
       return reject(proseFill(PROSE.quantumProcessingMcp_s156, name))
+      })()
+      return thenable(answer) || !isObj(answer) ? answer : { ...answer, ...written(args, sim.circuit) }
     }, (one) => ({ ...one, name: 'shor' }))(args, ctx)) as never,
     widget: algorithmWidget,
   }),

@@ -258,7 +258,26 @@ export const prize = (prose: string): { value: number; currency: string; basis: 
   return { value, currency, basis: /\bfund\b/i.test(prose) ? 'fund' : 'purse', says: m[0] }
 }
 
-const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: number; licence: string; published: boolean; pushed: boolean; conduct?: boolean; acceptance?: ReturnType<typeof countMentions> | null }, pages: Record<string, string> = {}, now = 0) => {
+/** Lean's three axioms: a proof resting on any other (sorryAx above all) proves nothing. */
+export const LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+const CLAY_PROBLEMS = TABLES.CLAY_PROBLEMS as readonly { id: string; statement: string | null; either?: boolean; witness?: string }[]
+/** The problem a witness states: the witness is em on it, (S) ∨ ¬S with whitespace collapsed, so S is the text after the last half and is
+ *  returned only when the witness is exactly that; anything else states no problem (null). */
+const problemOf = (theorems: typeof THEOREMS, witness: string): string | null => {
+  const w = theorems.find((t) => t.key === witness)?.statement.replace(/\s+/g, ' ').trim() ?? ''
+  if ((w.length - 6) % 2 !== 0 || w.length < 8) return null
+  const s = w.slice(w.length - (w.length - 6) / 2)
+  return w === `(${s}) ∨ ¬${s}` ? s : null
+}
+/** Each Clay problem with the kernel theorem that proves it, or null: a statement written as a local notation is matched as its witness
+ *  states it, Riemann (Mathlib's own definition) by its name, a negation only where Clay accepts either answer, and only a proof resting on
+ *  Lean's three axioms alone. One reading, for the compete door and the release gate both. */
+export const clayProofs = (theorems: typeof THEOREMS = THEOREMS) => CLAY_PROBLEMS.map((p) => {
+  const statement = p.statement === null ? null : p.witness ? problemOf(theorems, p.witness) : p.statement
+  const proof = statement === null ? undefined : theorems.find((t) => { const s = t.statement.replace(/\s+/g, ' ').trim(); return (s === statement || (p.either === true && s === `¬${statement}`)) && t.axioms.every((x) => LEAN_AXIOMS.has(x)) })
+  return { id: p.id, statement, proof: proof?.key ?? null }
+})
+const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: number; licence: string; published: boolean; pushed: boolean; conduct?: boolean; acceptance?: ReturnType<typeof countMentions> | null; solved?: readonly string[] }, pages: Record<string, string> = {}, now = 0) => {
   const judged = COMPETITIONS.map((c0) => {
     // the window measured from the page when a page was read: the fixture's entry stands only until then
     const w = pages[c0.id] ? getEntryWindow(pages[c0.id]!, clock(now || undefined)) : null
@@ -271,7 +290,10 @@ const judgeCompetitions = (evidence: { theorems: number; kernel: number; hosts: 
       if (/registration|application in a cohort/.test(r.rule)) return c.entry === 'closed' ? { ...r, status: 'closed' as const, evidence: c.window?.says ?? c.note } : c.entry === 'open' ? { ...r, status: 'pending' as const, evidence: c.window?.says ?? c.note, act: `open: ${r.act ?? 'the author registers'}` } : { ...r, status: 'pending' as const, evidence: c.window?.says ?? c.note }
       if (/hosted on Vercel|deployed on Vercel/.test(r.rule)) return { ...r, status: 'pending' as const, evidence: PROSE.quantumProcessingToolboxesLegal_evidence75 }
       if (/open source project/.test(r.rule)) return { ...r, status: evidence.pushed ? 'satisfied' as const : 'pending' as const, evidence: `${evidence.licence}; the repository is ${evidence.pushed ? 'public' : PROSE.quantumProcessingToolboxesLegal_s76}` }
-      if (/solution of one of the seven/.test(r.rule)) return { ...r, status: 'open' as const, evidence: proseFill(PROSE.quantumProcessingToolboxesLegal_evidence77, evidence.theorems, evidence.kernel, PRECEDENCE[0]!.doi, evidence.acceptance ? proseFill(PROSE.quantumProcessingToolboxesLegal_s78, evidence.acceptance.total, Object.keys(evidence.acceptance.bySource).length) : '') }
+      if (/solution of one of the seven/.test(r.rule)) {
+        const solved = evidence.solved ?? clayProofs().filter((p) => p.proof !== null).map((p) => `${p.id} (${p.proof})`)
+        return solved.length ? { ...r, status: 'satisfied' as const, evidence: solved.join(', ') } : { ...r, status: 'open' as const, evidence: proseFill(PROSE.quantumProcessingToolboxesLegal_evidence77, evidence.theorems, evidence.kernel, PRECEDENCE[0]!.doi, evidence.acceptance ? proseFill(PROSE.quantumProcessingToolboxesLegal_s78, evidence.acceptance.total, Object.keys(evidence.acceptance.bySource).length) : '') }
+      }
       if (/general acceptance/.test(r.rule)) return { ...r, status: 'pending' as const, evidence: evidence.acceptance ? proseFill(PROSE.quantumProcessingToolboxesLegal_s79, evidence.acceptance.total, evidence.acceptance.reachable, evidence.acceptance.of, Object.entries(evidence.acceptance.bySource).map(([k, v]) => `${k} ${v}`).join(', ')) : PROSE.quantumProcessingToolboxesLegal_s80, act: PROSE.quantumProcessingToolboxesLegal_act81 }
       if (/published/.test(r.rule)) return { ...r, status: evidence.published ? 'satisfied' as const : 'pending' as const, evidence: evidence.published ? 'published' : 'no publication in a qualifying outlet' }
       if (/AI live in production/.test(r.rule)) return { ...r, status: 'pending' as const, evidence: PROSE.quantumProcessingToolboxesLegal_evidence82 }

@@ -40,6 +40,7 @@ import { COLLECTION_PROSE_VALIDATION_RULES, auditSubscriptionPricing, createPayl
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { combineLeads, listLeadActions, listRunnableLeads } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { BONUS_DEFAULT, BONUS_TYPES, NIL, RECORD_WIDTHS, bonusOf, bonusTyped, cloneOf, dittoOf, improve, namedPayload, nextTxg, quotaOf, reachable, sendStream, snapshotOf, spacemapOf, type BonusType } from '../../../../../../../../e/3/3/2/3/2/9/c/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -334,8 +335,16 @@ type AcvpGroup = { tgId: number; tests: readonly { tcId: number }[] } & Record<s
 type AcvpFile = AcvpFixture<AcvpGroup> & { algorithm: string; mode?: string; revision: string }
 type Scalar = string | number | boolean
 /** A group's parameters: every number, flag and short string it states; a key, a message or a digest (a string over 64 characters) stays in the file. */
-const groupParams = (g: AcvpGroup): Record<string, Scalar> =>
+const groupParams = (g: Readonly<Record<string, unknown>>): Record<string, Scalar> =>
   Object.fromEntries(Object.entries(g).filter(([k, v]) => k !== 'tests' && (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 64)))) as Record<string, Scalar>
+/** The variant types and options a catalogue names as it reads: one document for each name it meets and one for each value that
+ *  name takes, both sealed under their own address, so a catalogue naming one type twice holds one document for it and never two. */
+const catalogNaming = () => {
+  const types = new Map<string, CatalogDoc<'variantTypes', VectorVariantTypeData>>(), options = new Map<string, CatalogDoc<'variantOptions', VariantOptionData>>()
+  const type = (name: string) => types.get(name) ?? types.set(name, catalogDoc('variantTypes', { name, label: name } satisfies VectorVariantTypeData)).get(name)!
+  const option = (name: string, value: Scalar) => { const key = name + '=' + String(value); return options.get(key) ?? options.set(key, catalogDoc('variantOptions', { variantType: type(name).id, label: String(value), value: String(value) } satisfies VariantOptionData)).get(key)! }
+  return { type, option, types, options }
+}
 /** Whether a receipt verifies its case: one receipt does; a chain does only when its steps come in order from 0, each counting the
  *  whole chain, each starting where the one before ended, the first at the case's start and the last at its end (uuidna/uuidna#26). */
 const receiptHolds = (r: VectorReceipt): boolean => typeof r === 'string' || (r.steps.length > 0 && r.steps.at(-1)!.to === r.end &&
@@ -349,9 +358,7 @@ const receiptHolds = (r: VectorReceipt): boolean => typeof r === 'string' || (r.
  *  reads the files and the receipts. */
 export const catalogVectors = (files: Readonly<Record<string, AcvpFile>>, receipts: ReadonlyMap<string, VectorReceipt> = new Map()) => {
   const byAlgorithm = Map.groupBy(Object.entries(files), ([, f]) => f.algorithm)
-  const types = new Map<string, CatalogDoc<'variantTypes', VectorVariantTypeData>>(), options = new Map<string, CatalogDoc<'variantOptions', VariantOptionData>>()
-  const type = (name: string) => types.get(name) ?? types.set(name, catalogDoc('variantTypes', { name, label: name } satisfies VectorVariantTypeData)).get(name)!
-  const option = (name: string, value: Scalar) => { const key = `${name}=${String(value)}`; return options.get(key) ?? options.set(key, catalogDoc('variantOptions', { variantType: type(name).id, label: String(value), value: String(value) } satisfies VariantOptionData)).get(key)! }
+  const { type, option, types, options } = catalogNaming()
   const products: CatalogDoc<'products', VectorProductData>[] = [], variants: CatalogDoc<'variants', VectorVariantData>[] = []
   for (const [algorithm, entries] of byAlgorithm) {
     const groups = entries.flatMap(([, f]) => acvpGroups(f).map((g) => groupParams(g)))
@@ -382,6 +389,80 @@ export const catalogVectors = (files: Readonly<Record<string, AcvpFile>>, receip
   }
   const vectors = Object.values(files).reduce((n, f) => n + acvpTally(f).tests, 0), verified = variants.filter((v) => v.data.verified).length
   return { products, variantTypes: [...types.values()], variantOptions: [...options.values()], variants, tally: { products: products.length, vectors, verified, unverified: vectors - verified, holds: verified === vectors } }
+}
+
+/** The QFS product, the ZFS port as the author rules a product: one product, the object set itself, agnostic about how the bonus
+ *  buffer of its dnode is read, and one variant for each reading of it and each feature ported. Every variant names the bonus type
+ *  and the bonus length it is read under (dn_bonustype and dn_bonuslen), so one tail never offers two meanings at once, and states
+ *  what the object set own functions answer for it rather than a figure typed beside them. The variant types are named from the
+ *  parameters the variants state, as the vector catalogue names its own; the scrub names the door that answers it instead of a
+ *  second port of it. ZFS published design is the origin of every name here, and no line of its source is in this tree. Pure. */
+type QfsProductData = { title: string; pkg: string; enableVariants: true; variantTypes: string[]; _status: typeof PUBLISHED }
+type QfsVariantData = { title: string; product: string; options: string[]; _status: typeof PUBLISHED; address: string; feature: string; theorem: string; bonustype: string; bonuslen: number; params: Record<string, Scalar> }
+export const qfsCatalogue = () => {
+  const { type, option, types, options } = catalogNaming()
+  const pool = improve(), tail = NIL.slice(24), handle = handleOf(NIL)
+  const group = nextTxg(0, NIL, NIL), image = snapshotOf(group.txg, [NIL])
+  const widths = Object.fromEntries(RECORD_WIDTHS.map((width, at) => ['width' + at, width]))
+  const ported: { feature: string; theorem: string; bonustype: BonusType; params: Record<string, Scalar> }[] = [
+    ...bonusTyped().map((t) => ({ feature: 'bonus', theorem: 'textbook_qfs_bonus_length', bonustype: t.bonustype as BonusType, params: groupParams({ ...t, ...bonusOf(tail, t.bonustype as BonusType) }) })),
+    { feature: 'reachability', theorem: 'textbook_qfs_reachable', bonustype: BONUS_DEFAULT, params: groupParams(reachable(handle, [], {})) },
+    { feature: 'payload', theorem: 'textbook_qfs_payload_bytes', bonustype: BONUS_DEFAULT, params: groupParams(namedPayload(handle, [])) },
+    { feature: 'scrub', theorem: 'textbook_qfs_scrub', bonustype: BONUS_DEFAULT, params: { tool: 'mongo', op: 'scrub' } },
+    { feature: 'ditto', theorem: 'textbook_qfs_ditto', bonustype: BONUS_DEFAULT, params: groupParams(dittoOf(NIL)) },
+    { feature: 'txg', theorem: 'textbook_qfs_txg', bonustype: BONUS_DEFAULT, params: groupParams(group) },
+    { feature: 'spacemap', theorem: 'textbook_qfs_spacemap_span', bonustype: BONUS_DEFAULT, params: groupParams(spacemapOf([{ tail, alloc: true }])) },
+    { feature: 'recordsize', theorem: 'textbook_qfs_bonus_within', bonustype: BONUS_DEFAULT, params: groupParams(widths) },
+    { feature: 'quota', theorem: 'textbook_qfs_quota', bonustype: BONUS_DEFAULT, params: groupParams(quotaOf(image.held, image.keeps, RECORD_WIDTHS.length, RECORD_WIDTHS.length)) },
+    { feature: 'snapshot', theorem: 'textbook_qfs_txg', bonustype: BONUS_DEFAULT, params: groupParams(image) },
+    { feature: 'send', theorem: 'textbook_qfs_txg', bonustype: BONUS_DEFAULT, params: groupParams(sendStream(image.txg, group.txg + 1, [NIL])) },
+    { feature: 'clone', theorem: 'textbook_qfs_txg', bonustype: BONUS_DEFAULT, params: groupParams(cloneOf(image, NIL)) },
+  ]
+  const product = catalogDoc('products', {
+    title: 'QFS', pkg: pool.pkg, enableVariants: true as const, _status: PUBLISHED,
+    variantTypes: [...new Set(['feature', 'bonustype', 'bonuslen', ...ported.flatMap((p) => Object.keys(p.params))])].map((name) => type(name).id),
+  } satisfies QfsProductData)
+  const variants = ported.map((p) => {
+    const bonuslen = BONUS_TYPES[p.bonustype].bonuslen, named = Object.entries(p.params).filter(([k]) => k !== 'bonustype' && k !== 'bonuslen')
+    return catalogDoc('variants', {
+      title: [p.feature, p.bonustype].join(' '), product: product.id, _status: PUBLISHED,
+      options: [option('feature', p.feature).id, option('bonustype', p.bonustype).id, option('bonuslen', bonuslen).id, ...named.map(([k, v]) => option(k, v).id)],
+      address: uuid(canonicalText({ feature: p.feature, bonustype: p.bonustype, params: p.params })), feature: p.feature, theorem: p.theorem, bonustype: p.bonustype, bonuslen, params: p.params,
+    } satisfies QfsVariantData)
+  })
+  return { products: [product], variantTypes: [...types.values()], variantOptions: [...options.values()], variants, tally: { products: 1, features: ported.length, readings: bonusTyped().length, variants: variants.length, holds: pool.holds && bonusTyped().every((t) => t.holds) && variants.every((v) => v.data.bonuslen > 0) } }
+}
+/** THE PARTS QOS IS MADE OF, each one a piece this tree already runs under another name. QFS is not a filesystem
+ *  standing on its own: it is the filesystem of the operating system this tree is, and the other parts of that
+ *  system are here already, so naming them is the whole of this. */
+export const QOS_PARTS = [
+  { part: 'system calls', program: '3859020f', theorem: 'textbook_google_one_door' },
+  { part: 'page cache', program: '3859020f', theorem: 'textbook_qfs_arc_target' },
+  { part: 'scheduler', program: '0db35789', theorem: 'textbook_commit_green' },
+  { part: 'accounting', program: '3859020f', theorem: 'textbook_capacity_conserved' },
+  { part: 'volume manager', program: '9a153042', theorem: 'textbook_qfs_scrub' },
+  { part: 'filesystem', program: 'e332329c', theorem: 'textbook_qfs_reachable' },
+  { part: 'storage adapter', program: '10e58318', theorem: 'textbook_qfs_payload_bytes' },
+  { part: 'swap', program: 'e332329c', theorem: 'textbook_qfs_arc_ghosts_bounded' },
+] as const
+/** Whether a part was ported here, measured from the theorem it names. */
+export const QFS_THEOREM_PREFIX = 'textbook_qfs_'
+export const qosPorted = (theorem: string) => theorem.startsWith(QFS_THEOREM_PREFIX)
+type QosVariantData = { title: string; product: string; options: string[]; _status: typeof PUBLISHED; address: string; part: string; program: string; theorem: string; ported: boolean }
+/** QOS as the product that holds those parts: one product, one variant for each part, each variant naming the
+ *  program that answers it, the theorem that decides its invariant and whether the part was ported or only named. Pure. */
+export const qosCatalogue = () => {
+  const { type, option, types, options } = catalogNaming()
+  const product = catalogDoc('products', {
+    title: 'QOS', pkg: 'qos', enableVariants: true as const, _status: PUBLISHED,
+    variantTypes: ['part', 'program', 'theorem', 'ported'].map((name) => type(name).id),
+  } satisfies QfsProductData)
+  const variants = QOS_PARTS.map((p) => catalogDoc('variants', {
+    title: ['QOS', p.part].join(' '), product: product.id, _status: PUBLISHED,
+    options: [option('part', p.part).id, option('program', p.program).id, option('theorem', p.theorem).id, option('ported', qosPorted(p.theorem)).id],
+    address: uuid(canonicalText({ part: p.part, program: p.program, theorem: p.theorem })), part: p.part, program: p.program, theorem: p.theorem, ported: qosPorted(p.theorem),
+  } satisfies QosVariantData))
+  return { products: [product], variantTypes: [...types.values()], variantOptions: [...options.values()], variants, tally: { products: 1, parts: QOS_PARTS.length, variants: variants.length, ported: QOS_PARTS.filter((p) => qosPorted(p.theorem)).length, says: PROSE.quantumProcessingQfs_qos, holds: variants.length === QOS_PARTS.length && new Set(QOS_PARTS.map((p) => p.part)).size === QOS_PARTS.length } }
 }
 
 const withVariantId = (v: CatalogDoc<'variants', VariantData>): McpClientTool => ({ ...v.data.mcpTool, variantId: v.id })

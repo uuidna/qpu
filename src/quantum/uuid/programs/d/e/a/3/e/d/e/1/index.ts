@@ -48,6 +48,10 @@ export const TENANTS: Readonly<Record<string, string>> = { "qpu.uuidna.com": "uu
 export const CATALOG_COLLECTIONS = ["variantTypes","variantOptions","products","variants"] as const
 /** The variant types every theorem product carries, from Config.catalogVariantTypes. */
 export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
+/** The width of the dnode type field in bits, from Config.dnodeTypeBits: the on-disk format gives it a byte. */
+export const DNODE_TYPE_BITS = 8
+/** The dn_type value each object type carries, from Config.dnodeTypes: its place in that table counted from one. */
+export const DNODE_TYPES: Readonly<Record<string, number>> = { "example": 1, "witness": 2, "entanglement": 3, "duality": 4, "useCase": 5 }
 /** Every collection the harmonized Payload and VitePress SDK serves through Cloudflare, from Config.sdkCollections. */
 export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
 /** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */

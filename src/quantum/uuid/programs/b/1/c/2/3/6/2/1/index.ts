@@ -164,6 +164,13 @@ export const simonCircuit = (): Circuit => {
  *  a CZ chain, simulated exactly. The output distribution is Porter–Thomas, so the collision probability Σpₖ² ≈ 2/(D+1) for
  *  D = 2ⁿ — above the uniform 1/D, the speckle that certifies a genuine quantum sampler (Sycamore's beyond-classical claim). */
 export const xebCollision = (qubits: number, depth: number, seed = 7): { dim: number; collision: number; porterThomas: number; uniform: number } => {
+  const { amplitudes } = new Simulator().simulate(xebCircuit(qubits, depth, seed))
+  const probs = amplitudes.map(([re, im]) => re * re + im * im)
+  const collision = probs.reduce((s, p) => s + p * p, 0), dim = 1 << qubits
+  return { dim, collision, porterThomas: 2 / (dim + 1), uniform: 1 / dim }
+}
+/** The random circuit xebCollision simulates: depth layers of X or Y to a seeded power on each qubit, each layer then a CZ chain. */
+export const xebCircuit = (qubits: number, depth: number, seed = 7): Circuit => {
   let st = (seed * 2654435761) >>> 0
   const rnd = () => (st = (st * 1664525 + 1013904223) >>> 0) / 2 ** 32
   const n = qubits, qs = LineQubit.range(n), ops: Operation[] = []
@@ -171,10 +178,7 @@ export const xebCollision = (qubits: number, depth: number, seed = 7): { dim: nu
     for (const q of qs) ops.push(applied(raiseGate(d % 2 === 0 ? X : Y, 0.25 + 0.5 * rnd()), q))
     for (let i = 0; i + 1 < n; i++) ops.push(applied(CZ, qs[i]!, qs[i + 1]!))
   }
-  const { amplitudes } = new Simulator().simulate(new Circuit().append(ops))
-  const probs = amplitudes.map(([re, im]) => re * re + im * im)
-  const collision = probs.reduce((s, p) => s + p * p, 0), dim = 1 << n
-  return { dim, collision, porterThomas: 2 / (dim + 1), uniform: 1 / dim }
+  return new Circuit().append(ops)
 }
 
 /** Trotterization of e^(−i(X+Z)t) on one qubit: the exact evolution (X+Z has eigenvalues ±√2, so the state is cos(√2 t)|0>
@@ -184,9 +188,7 @@ export const trotterFidelity = (t: number, stepsList: readonly number[]): { step
   const r = Math.SQRT2
   const ex0 = { re: Math.cos(r * t), im: -Math.sin(r * t) / r }, ex1 = { re: 0, im: -Math.sin(r * t) / r }
   return stepsList.map((n) => {
-    const q = LineQubit.of(0), ops: Operation[] = []
-    for (let k = 0; k < n; k++) { ops.push(applied(raiseGate(X, 2 * (t / n) / Math.PI), q)); ops.push(applied(raiseGate(Z, 2 * (t / n) / Math.PI), q)) }
-    const { amplitudes } = new Simulator().simulate(new Circuit().append(ops))
+    const { amplitudes } = new Simulator().simulate(trotterCircuit(t, n))
     const [t0r, t0i] = amplitudes[0]!, [t1r, t1i] = amplitudes[1]!
     // |<exact|trotter>|² (phase-invariant): <exact| = conj(ex)
     const re = ex0.re * t0r + ex0.im * t0i + ex1.re * t1r + ex1.im * t1i
@@ -194,19 +196,29 @@ export const trotterFidelity = (t: number, stepsList: readonly number[]): { step
     return { steps: n, fidelity: re * re + im * im }
   })
 }
+/** The first-order Trotter product trotterFidelity simulates at n steps: X**(2t/nπ) then Z**(2t/nπ), n times on one qubit. */
+export const trotterCircuit = (t: number, n: number): Circuit => {
+  const q = LineQubit.of(0), ops: Operation[] = []
+  for (let k = 0; k < n; k++) { ops.push(applied(raiseGate(X, 2 * (t / n) / Math.PI), q)); ops.push(applied(raiseGate(Z, 2 * (t / n) / Math.PI), q)) }
+  return new Circuit().append(ops)
+}
 
 /** The CHSH game on the Bell state |Φ⁺> = (|00> + |11>)/√2: the four correlators ⟨ZZ⟩, ⟨XX⟩, ⟨ZX⟩, ⟨XZ⟩ are measured from the
  *  state, and the CHSH value S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′), with observables at angle θ being cos2θ·Z + sin2θ·X and
  *  a=0, a′=π/4, b=π/8, b′=3π/8, reaches Tsirelson's bound 2√2 ≈ 2.828 — above the classical limit 2. */
 export const chshValue = (): { ZZ: number; XX: number; ZX: number; XZ: number; S: number } => {
-  const [q0, q1] = LineQubit.range(2)
-  const rho = new DensityMatrixSimulator().simulate(new Circuit().append([applied(H, q0!), applied(CNOT, q0!, q1!)]))
+  const rho = new DensityMatrixSimulator().simulate(chshCircuit())
   const ZZ = getExpectation(rho, { 'line:0': 'Z', 'line:1': 'Z' }), XX = getExpectation(rho, { 'line:0': 'X', 'line:1': 'X' })
   const ZX = getExpectation(rho, { 'line:0': 'Z', 'line:1': 'X' }), XZ = getExpectation(rho, { 'line:0': 'X', 'line:1': 'Z' })
   const E = (a: number, b: number) => Math.cos(2 * a) * Math.cos(2 * b) * ZZ + Math.cos(2 * a) * Math.sin(2 * b) * ZX + Math.sin(2 * a) * Math.cos(2 * b) * XZ + Math.sin(2 * a) * Math.sin(2 * b) * XX
   const a = 0, a2 = Math.PI / 4, b = Math.PI / 8, b2 = 3 * Math.PI / 8
   const S = E(a, b) - E(a, b2) + E(a2, b) + E(a2, b2)
   return { ZZ, XX, ZX, XZ, S }
+}
+/** The Bell pair chshValue reads its four correlators from: H on the first qubit, then a CNOT onto the second. */
+export const chshCircuit = (): Circuit => {
+  const [q0, q1] = LineQubit.range(2)
+  return new Circuit().append([applied(H, q0!), applied(CNOT, q0!, q1!)])
 }
 
 /** The variational quantum eigensolver on one qubit for the Hamiltonian H = Z: the ansatz Y**t|0> sweeps the Bloch meridian,
@@ -216,11 +228,15 @@ export const vqeGroundEnergy = (steps = 20): { theta: number; energy: number }[]
   const out: { theta: number; energy: number }[] = []
   for (let k = 0; k <= steps; k++) {
     const t = k / steps
-    const { amplitudes } = new Simulator().simulate(new Circuit().append(applied(raiseGate(Y, t), LineQubit.of(0))))
+    const { amplitudes } = new Simulator().simulate(vqeAnsatz(t))
     const p0 = amplitudes[0]![0] ** 2 + amplitudes[0]![1] ** 2, p1 = amplitudes[1]![0] ** 2 + amplitudes[1]![1] ** 2
     out.push({ theta: t, energy: p0 - p1 })
   }
   return out
+}
+/** The ansatz vqeGroundEnergy simulates at each point t of its sweep: Y**t on |0>. */
+export const vqeAnsatz = (t: number): Circuit => {
+  return new Circuit().append(applied(raiseGate(Y, t), LineQubit.of(0)))
 }
 
 /** The Steane [[7,1,3]] CSS code built on the classical [7,4,3] Hamming code: the three parity checks H detect any single-qubit
@@ -658,26 +674,44 @@ export const shorVariants = (spec: { N: unknown; a?: unknown; offset?: number; l
   return { variants, offset, limit, total: total.toString(), more }
 }
 
-/** A circuit as OpenQASM 2.0 over one register q, LineQubit(i) as q[i]: H, X, CNOT, TOFFOLI and SWAP (and their adjoints, the same
- *  gates) and CZ**t as cp(π·t). A measurement writes c[i] for each measured q[i]. Any other gate is refused by name, never approximated. */
-export const circuitQasm = (circuit: Circuit): string => {
-  const index = (q: Qubit): number => { const x = (q as { x?: number }).x; if (typeof x !== 'number') throw new Error(proseFill(PROSE.quantumProcessingAlgorithms_s17, qubitKey(q))); return x }
-  const width = Math.max(0, ...circuit.qubits.map(index)) + 1
-  const names: Record<string, string> = { H: 'h', X: 'x', CNOT: 'cx', TOFFOLI: 'ccx', SWAP: 'swap' }
-  const lines = ['OPENQASM 2.0;', 'include "qelib1.inc";', `qreg q[${width}];`]
+/** A circuit as text over one register q, in OpenQASM 2.0 or in cQASM 3.0 (the standard gate set its specification states,
+ *  qutech-delft.github.io/cQASM-spec), one walk of the same gate list: a line qubit i is q[i], a grid qubit its place in the simulator's
+ *  order (QasmBridge.registers_flatten). H, X, Y, Z, S, T, CNOT, CZ, TOFFOLI (ccx, CCX) and SWAP keep their names, an adjoint is the same
+ *  gate or sdg and tdg (Sdag, Tdag); CZ**t is cp(π·t) (CR(π·t), diag(1, 1, 1, e^{iπt}) as CirqBridge.cirq_eigen_gate gives CZ**t), Z**t
+ *  is p(π·t) (Rz(π·t)), X**t and Y**t are rx(π·t) and ry(π·t) (Rx, Ry), and ZZ**t is the Z power on the second qubit between two CNOTs,
+ *  the CNOT carrying I⊗Z to Z⊗Z (Stabilizer.stabilizer_cnot_iz). A rotation differs from Cirq's power by a global phase alone, which
+ *  changes no probability (CirqBridge.global_phase_invisible). A measurement writes c[i] (b[i]) for each measured qubit. Any other gate
+ *  is refused by name, never approximated. */
+export const circuitQasm = (circuit: Circuit, dialect: 'openqasm2' | 'cqasm3' = 'openqasm2'): string => {
+  const cq = dialect === 'cqasm3', order = circuit.qubits, onLine = order.every((q) => q.kind === 'line')
+  const index = (q: Qubit): number => {
+    if (q.kind === 'named') throw new Error(proseFill(PROSE.quantumProcessingAlgorithms_s17, qubitKey(q)))
+    return q.kind === 'line' && onLine ? q.x : order.findIndex((r) => qubitKey(r) === qubitKey(q))
+  }
+  const width = onLine ? Math.max(0, ...order.map(index)) + 1 : order.length
+  // each gate's name in OpenQASM 2.0 and in cQASM 3.0, the adjoints that are other gates, and the powers written as a rotation by π·t
+  const names: Record<string, readonly [string, string]> = { H: ['h', 'H'], X: ['x', 'X'], Y: ['y', 'Y'], Z: ['z', 'Z'], S: ['s', 'S'], T: ['t', 'T'], CNOT: ['cx', 'CNOT'], CZ: ['cz', 'CZ'], TOFFOLI: ['ccx', 'CCX'], SWAP: ['swap', 'SWAP'] }
+  const adjoints: Record<string, readonly [string, string]> = { S: ['sdg', 'Sdag'], T: ['tdg', 'Tdag'] }
+  const powers: Record<string, readonly [string, string]> = { CZ: ['cp', 'CR'], Z: ['p', 'Rz'], X: ['rx', 'Rx'], Y: ['ry', 'Ry'] }
+  const lines = cq ? ['version 3.0', `qubit[${width}] q`] : ['OPENQASM 2.0;', 'include "qelib1.inc";', `qreg q[${width}];`]
   const measured = circuit.operations.flatMap((op) => (op.kind === 'measure' ? op.qubits.map(index) : []))
-  if (measured.length) lines.push(`creg c[${measured.length}];`)
+  if (measured.length) lines.push(cq ? `bit[${measured.length}] b` : `creg c[${measured.length}];`)
+  const put = ([open, c]: readonly [string, string], at: readonly number[], angle?: number) => lines.push(`${cq ? c : open}${angle === undefined ? '' : `(${angle})`} ${at.map((i) => `q[${i}]`).join(cq ? ', ' : ',')}${cq ? '' : ';'}`)
   for (const op of circuit.operations) {
     if (op.kind === 'measure') continue
     if (op.kind !== 'gate') throw new Error(PROSE.quantumProcessingAlgorithms_s18)
-    const args = op.qubits.map((q) => `q[${index(q)}]`).join(',')
-    const base = op.gate.name.endsWith('†') ? op.gate.name.slice(0, -1) : op.gate.name
-    const power = /^CZ\*\*(-?[0-9.e+-]+)$/.exec(base)
-    if (names[base]) lines.push(`${names[base]} ${args};`)
-    else if (power) lines.push(`cp(${(op.gate.name.endsWith('†') ? -1 : 1) * Math.PI * Number(power[1])}) ${args};`)
-    else throw new Error(proseFill(PROSE.quantumProcessingAlgorithms_s19, op.gate.name))
+    const at = op.qubits.map(index), dagger = op.gate.name.endsWith('†')
+    const base = dagger ? op.gate.name.slice(0, -1) : op.gate.name
+    const power = /^(CZ|ZZ|X|Y|Z)\*\*(-?[0-9.e+-]+)$/.exec(base)
+    const named = (dagger ? adjoints[base] : undefined) ?? names[base]
+    if (named) put(named, at)
+    else if (power) {
+      const angle = (dagger ? -1 : 1) * Math.PI * Number(power[2])
+      if (power[1] === 'ZZ') { put(names.CNOT!, at); put(powers.Z!, [at[1]!], angle); put(names.CNOT!, at) }
+      else put(powers[power[1]!]!, at, angle)
+    } else throw new Error(proseFill(PROSE.quantumProcessingAlgorithms_s19, op.gate.name))
   }
-  measured.forEach((q, i) => lines.push(`measure q[${q}] -> c[${i}];`))
+  measured.forEach((q, i) => lines.push(cq ? `b[${i}] = measure q[${q}]` : `measure q[${q}] -> c[${i}];`))
   return lines.join('\n') + '\n'
 }
 

@@ -155,7 +155,7 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return false
   const assets = join(cwd, 'docs', 'dist'), made = !existsSync(assets)
   if (made) mkdirSync(assets, { recursive: true })
-  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--local', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
+  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--local', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore', env: { ...process.env, CHOKIDAR_USEPOLLING: 'true' } })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
   // the server is unref'd: a live child would hold the step's event loop open, 'exit' would never fire, and stop would never run
   server.unref()
@@ -171,6 +171,7 @@ const STAGED_ROUNDS = 256
 const SPAWN_KEPT = 2 ** 26
 const SPAWN_HEAD = 2 ** 20
 const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
+  const stepStart = clock(), stepBudget = Number(process.env.QPU_STEP_BUDGET_MS) || 0
   const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
   const memory = memoryOf(cwd)
   balancerLoad(memory.read())
@@ -187,7 +188,32 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
     // each request is answered in its own space, sealed under its address; its lane is its host and the trinity of its address's first hex
     // digit (Sigma.hex_trinities_cover: the sixteen symbols fill three), a slow host holding only its own three lanes
     const hostOf = (url: string) => { try { return new URL(url).host } catch { return '' } }
-    const fetchAll = async (requests: Asked[], afresh = false) => { const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), lanes = new Map<string, { host: string; list: Asked[] }>(); for (const q of requests) { const host = hostOf(q.url), key = `${host} ${hexTrinity(parseInt(uuid(q.url)[0]!, 16)).trinity.join()}`; (lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q) } await Promise.all([...lanes.values()].map(async ({ host, list }) => { for (const q of list) { const dead = down.get(host); if (dead && dead.runs >= 3) { answers.push({ ...q, status: 0, ms: 0, text: dead.text }); continue } const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, ...(held.location ? { location: held.location } : {}), sealed: held.address }); continue } const t0 = performance.now(); try { const res = await fetch(q.url, { method: q.method, headers: { 'content-type': 'application/json', accept: q.accept, ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) }); const answer = { status: res.status, text: await res.text(), etag: res.headers.get('etag'), ...answeredFrom(res) }; down.delete(host); sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')); answers.push({ ...q, ...answer, ms: performance.now() - t0 }) } catch (e) { const text = String(e); down.set(host, { runs: (down.get(host)?.runs ?? 0) + 1, text }); answers.push({ ...q, status: 0, ms: performance.now() - t0, text }) } } })); return answers }
+    const isLocal = (host: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host)
+    const fetchAll = async (requests: Asked[], afresh = false) => {
+      const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), throttled = new Map<string, { runs: number; status: number; text: string }>(), lanes = new Map<string, { host: string; list: Asked[] }>()
+      for (const q of requests) { const host = hostOf(q.url), key = `${host} ${hexTrinity(parseInt(uuid(q.url)[0]!, 16)).trinity.join()}`; (lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q) }
+      await Promise.all([...lanes.values()].map(async ({ host, list }) => {
+        let fetchedHere = 0
+        for (const q of list) {
+          const dead = down.get(host); if (dead && dead.runs >= 3) { answers.push({ ...q, status: 0, ms: 0, text: dead.text }); continue }
+          const hit = throttled.get(host); if (hit && hit.runs >= 3) { answers.push({ ...q, status: hit.status, ms: 0, text: hit.text }); continue }
+          if (stepBudget > 0 && clock() - stepStart + 45_000 >= stepBudget) { answers.push({ ...q, status: 0, ms: 0, text: 'step budget margin' }); continue }
+          const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, ...(held.location ? { location: held.location } : {}), sealed: held.address }); continue }
+          if (fetchedHere++ > 0 && !isLocal(host)) await new Promise((r) => setTimeout(r, 50))
+          const t0 = performance.now()
+          try {
+            const headers: Record<string, string> = { 'user-agent': 'qpu/1.1.1 (uuidna/qpu)', ...(q.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(q.accept ? { accept: q.accept } : {}), ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }
+            const res = await fetch(q.url, { method: q.method, headers, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) })
+            const answer = { status: res.status, text: await res.text(), etag: res.headers.get('etag'), ...answeredFrom(res) }
+            down.delete(host)
+            if (res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0')) throttled.set(host, { runs: (throttled.get(host)?.runs ?? 0) + 1, status: res.status, text: answer.text })
+            else { throttled.delete(host); sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')) }
+            answers.push({ ...q, ...answer, ms: performance.now() - t0 })
+          } catch (e) { const text = String(e); down.set(host, { runs: (down.get(host)?.runs ?? 0) + 1, text }); answers.push({ ...q, status: 0, ms: performance.now() - t0, text }) }
+        }
+      }))
+      return answers
+    }
     let answers = await fetchAll(s.requestList as Asked[])
     // in this process: the door's wrapper re-serialises e2e's bodies past a string's length
     if (tool === 'e2e') { const d = (await import('../../../../../../../../f/4/1/9/b/9/0/e/index.ts')).decodeE2e(answers as never); if (Number((d.outcomes as { uncorrectable?: number }).uncorrectable ?? 0) > 0) process.exitCode = 1; s = { phase: 'decoded', ...d.outcomes, combos: d.combos, copies: d.copies, uncorrectableLeads: d.leads.filter((l) => l.id.startsWith('e2e-uncorrectable')).map((l) => l.id).join(' ') } }
@@ -198,8 +224,12 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
         s = again.result?.structuredContent ?? null
         // a door learning in stages names the stage it asks for: its rounds are planned, not retries, and run to the larger cap
         if (!Array.isArray(s?.requestList) || !Array.isArray(s?.retry) || attempt >= (typeof s?.stage === 'string' ? STAGED_ROUNDS : 8)) break
+        const waitMs = typeof s.waitMs === 'number' ? s.waitMs : 0
+        if (typeof s?.stage !== 'string' && stepBudget > 0 && clock() - stepStart + waitMs + 30_000 >= stepBudget) {
+          const final = call(tool, { ...(args as object), answers, attempt: 8 }); if (!final.error) s = final.result?.structuredContent ?? s; break
+        }
         for (const r of s.retry as { says?: string }[]) console.log(`retry ${r.says ?? JSON.stringify(r)}`)
-        await new Promise((done) => setTimeout(done, typeof s.waitMs === 'number' ? s.waitMs : 0))
+        await new Promise((done) => setTimeout(done, waitMs))
         answers = [...(Array.isArray(s.kept) ? s.kept : []), ...await fetchAll(s.requestList as Asked[], true)]
       }
       // requests still owed when the attempts ran out are a gate that did not hold
@@ -218,6 +248,13 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
   if (write) for (const o of outputs) if (typeof o.path === 'string' && typeof o.text === 'string') { const f = join(cwd, o.path); mkdirSync(dirname(f), { recursive: true }); if (!existsSync(f) || readFileSync(f, 'utf8') !== o.text) { writeFileSync(f, o.text); wrote.push(o.path) } }
   if (write) for (const l of (Array.isArray(s?.links) ? s.links : []) as { path: string; target: string }[]) { const p = join(cwd, l.path); mkdirSync(dirname(p), { recursive: true }); let current: string | null = null; try { current = readlinkSync(p) } catch { current = null }; if (current !== l.target) { if (current !== null) unlinkSync(p); if (!existsSync(p)) { symlinkSync(l.target, p); wrote.push(l.path) } } }
   memory.write(balancerSnapshot({ onlyNew: true }))
+  // a pipeline cleans after itself: under a root it owns, a file whose first line carries its mark and that it no longer answers is removed
+  const answeredPaths = new Set(outputs.map((o) => o.path)), cleaned: string[] = []
+  if (write && s && typeof s.mark === 'string' && s.mark) for (const root of (Array.isArray(s.owns) ? s.owns : []) as string[]) {
+    if (typeof root !== 'string' || root.startsWith('/') || root.split('/').includes('..') || !existsSync(join(cwd, root))) continue
+    for (const name of readdirSync(join(cwd, root))) { const p = `${root}/${name}`, at = join(cwd, p); if (!answeredPaths.has(p) && lstatSync(at).isFile() && readFileSync(at, 'utf8').split('\n', 1)[0]!.includes(s.mark)) { unlinkSync(at); cleaned.push(p) } }
+  }
+  if (cleaned.length) console.log(`removed ${cleaned.join(', ')}`)
   const brief = s && typeof s === 'object' ? Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== 'text' && (typeof v !== 'object' || v === null))) : s
   if (write && outputs.length > 1) (brief as Record<string, unknown>).files = outputs.length
   console.log(`${write ? (wrote.length ? `wrote ${wrote.join(', ')}` : 'unchanged') : 'answered'} ${JSON.stringify(json ? s : brief)}`)
@@ -349,8 +386,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
-    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), withheld = cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}
-    const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env: withheld }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs })
+    const timed = process.platform !== 'win32' && existsSync('/usr/bin/time'), env = { ...(cmd === 'lake' ? Object.fromEntries(Object.keys(process.env).filter((k) => /^GIT_(DIR|INDEX_FILE|WORK_TREE|COMMON_DIR|PREFIX|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES)$/.test(k)).map((k) => [k, undefined])) : {}), ...(s.via !== 'process' ? { QPU_STEP_BUDGET_MS: String(s.budgetMs) } : {}) }
+    const r = timed ? await spawnRun('/usr/bin/time', ['-p', cmd, ...args], { cwd: o.cwd, budgetMs: s.budgetMs, env }) : await spawnRun(cmd, args, { cwd: o.cwd, budgetMs: s.budgetMs, env })
     const clocked = timed ? /\buser\s+([\d.]+)\s+sys\s+([\d.]+)/.exec(r.stderr) : null, cpuS = clocked ? Math.round((Number(clocked[1]) + Number(clocked[2])) * 1000) / 1000 : null
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
     const failing = [...new Set(out.split('\n').filter((l) => /^(✖|✗|not ok) |error TS\d+|^\s*AssertionError|^error:/.test(l)))]
@@ -370,22 +407,25 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   let tick = 0, seen = new Map<string, string>()
   const stampChanges = () => { tick++; for (const p of new Set([...seen.keys(), ...blobs.keys()])) if (seen.get(p) !== blobs.get(p)) changedAt.set(p, tick); seen = new Map(blobs) }
   const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = keyed(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
-  for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
+  const runWave = async (inWave: readonly NextStep[], attempt: number) => {
     await read(); index(); stampChanges()
-    const inWave = steps.filter((s) => s.wave === wave), measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, 1), lanes)
+    const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), lanes)
     if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
+    return results
+  }
+  for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
+    const inWave = steps.filter((s) => s.wave === wave), results = await runWave(inWave, 1)
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
   for (const s of failed) { say(`↻ retry ${s.name}`); await run(s, 2) }
   // settle: a step that read what a later wave wrote ran on a tree that no longer stands, so every such step runs again, wave by wave, until
-  // a pass leaves what each step read as it found it (a fixed point, at most three passes); a step whose reads did not move is not asked again,
-  // and a step that measures the device is not asked again either: its readings are new on every run, so asking would never settle
+  // a pass leaves what each non-entropy read as it found it (a fixed point, at most three passes); a step's own measured outputs stay in entropy
   for (let pass = 1; pass <= 3; pass++) {
     await read(); index(); stampChanges()
-    const stale = steps.filter((s) => !s.measures && ranAt.has(s.name) && behind(s))
+    const stale = steps.filter((s) => ranAt.has(s.name) && behind(s))
     if (!stale.length) break
     say(proseFill(PROSE.quantumProcessingMachineRun_settle, pass, stale.length))
-    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) { await read(); index(); stampChanges(); await pool(stale.filter((s) => s.wave === wave), (s) => run(s, 2 + pass), lanes) }
+    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) await runWave(stale.filter((s) => s.wave === wave), 2 + pass)
   }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
@@ -1141,6 +1181,8 @@ const watchFix = async (files: readonly string[], cwd: string) => {
 // the runner from the command line: `step <tool> <json> [--write]` (the child of a door step), `next [--offline] [--fast]`, `fix [--watch] [test…]`, or any allowed action
 if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://')) ) {
   const [, , action, ...rest] = process.argv
+  // a patch named /dev/stdin is read as a stream to its end: a pipe that is not ready yet answers a whole read with EAGAIN, a stream waits for it
+  const readPatch = async (path: string) => { if (path !== '/dev/stdin') return readFileSync(path, 'utf8'); const chunks: Buffer[] = []; for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk)); return Buffer.concat(chunks).toString('utf8') }
   let exitExtra: Record<string, unknown> = {}
   // the arguments as JSON, or @<file> holding the JSON (a list of texts outgrows an argument)
   if (action === 'step') await runStepChild(rest[0]!, rest[1]?.startsWith('@') ? readFileSync(rest[1].slice(1), 'utf8') : rest[1] ?? '{}', rest.includes('--write'), process.cwd(), rest.includes('--json'))
@@ -1160,7 +1202,7 @@ if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://'
   else if (action === 'catchup') process.exitCode = await runCatchup(rest, process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
-  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: readFileSync(rest[rest.indexOf('--patch') + 1]!, 'utf8') } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); const held = r.answer as { record?: { entry?: { id?: string } }; stash?: string }; exitExtra = { record: held.record?.entry?.id ?? null, stash: held.stash ?? null }; process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
+  else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: await readPatch(rest[rest.indexOf('--patch') + 1]!) } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); const held = r.answer as { record?: { entry?: { id?: string } }; stash?: string }; exitExtra = { record: held.record?.entry?.id ?? null, stash: held.stash ?? null }; process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }
   else console.log(proseFill(PROSE.quantumProcessingMachineRun_s4, MACHINE_RUNNER, MACHINE_ACTIONS.map((a) => a.id).join(' | ')))
   if (action && !(action === 'hook' && (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''))) await createExit(process.cwd(), action === 'step' || action === 'hook' ? `${action} ${rest[0]}` : action, Number(process.exitCode ?? 0), exitExtra)
 }

@@ -18,7 +18,7 @@ A branch caught up with its base is committed only when it is deploy green: the 
 \paragraph{\texttt{Config.cnsa2\_algorithms\_distinct}}
 No algorithm of the CNSA 2.0 suite is listed twice: by `List.nodup\_iff\_pairwise\_ne`, a list has no duplicates when every two of its entries, taken in order, differ.
 \[ \mathrm{Config.cnsa2Algorithms.Nodup} \]
-\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L371}
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L387}
 
 \paragraph{\texttt{Config.coin\_qubit\_space}}
 The coins are 2, the hexbit they mint is 4 qubits, and those span 16 states.
@@ -33,6 +33,10 @@ The configuration is consistent: nine plugins, each named once; three tools serv
 \paragraph{\texttt{Config.deployed\_probes\_cover}}
 \[ \forall (\mathrm{paths} : \mathrm{List}\ \mathrm{String}), (\mathrm{Config.tenants} \times ^{s} \mathrm{paths})\mathrm{.length} = \mathrm{Config.tenants.length} \cdot \mathrm{paths.length} \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L70}
+
+\paragraph{\texttt{Config.dnode\_type\_is\_variant\_type}}
+\[ \mathrm{Config.catalogVariantTypes} = \mathrm{List.map}\ \mathrm{Prod.fst}\ \mathrm{Config.dnodeTypes} \land \mathrm{List.map}\ \mathrm{Prod.snd}\ \mathrm{Config.dnodeTypes} = \mathrm{List.map} (\lambda \ x \mapsto x + 1) (\mathrm{List.range}\ \mathrm{Config.dnodeObjects.length}) \land \mathrm{Config.dnodeObjects.length} < 2 ^{\mathrm{Config.dnodeTypeBits}} \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean\#L245}
 
 \paragraph{\texttt{Config.git\_hooks\_are\_workflows}}
 Every git hook is a workflow, every agent hook is a workflow git does not start, and every other workflow is one CI, the deploy or the runner's retire or catchup starts.

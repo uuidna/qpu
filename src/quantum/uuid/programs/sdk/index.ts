@@ -19,7 +19,7 @@ import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
 import { shadcnSurfaces } from '../shadcn/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
-import { clay1000Research } from '../clay/thousand/index.ts'
+import { clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
@@ -1139,6 +1139,9 @@ export const sdkFindGlobal = (
         ...billingOpts(params, origin),
       })
     }
+    if (view === 'cmi-google-1000bit') {
+      return clay1000CmiGoogleProof(origin)
+    }
     if (view === 'cloudflare-ops' || view === 'double-torus') {
       return catalogCloudflareDoubleTorus({
         layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
@@ -1347,6 +1350,7 @@ export const sdkFindGlobal = (
   if (slug === 'clay-duality') return sdkClayDuality()
   if (slug === 'clay-1000bit') {
     if (view === 'research') return clay1000Research(origin)
+    if (view === 'cmi-google') return clay1000CmiGoogleProof(origin)
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
@@ -1357,6 +1361,9 @@ export const sdkFindGlobal = (
         status: (params?.get('status') ?? undefined) as 'fixed-in-branch' | 'open-lead' | undefined,
         ...billingOpts(params, origin),
       })
+    }
+    if (view === 'cmi-google-1000bit') {
+      return clay1000CmiGoogleProof(origin)
     }
     if (view === 'cloudflare-ops' || view === 'double-torus') {
       return catalogCloudflareDoubleTorus({

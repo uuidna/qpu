@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { handle, ledgerCheck, replayExample, type Reply } from './index.ts'
-import { circuitQasm, shorCircuit, shorCost } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { bernsteinVaziraniCircuit, chshCircuit, circuitQasm, deutschJozsaCircuit, groverCircuit, phaseEstimationCircuit, shorCircuit, shorCost, simonCircuit, teleportationCircuit, trotterCircuit, xebCircuit } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
@@ -653,6 +653,49 @@ test('Shor\'s circuit for 15 and 7, its multiplications decomposed and written a
   assert.deepEqual(shor.count.undecomposed, [])
   assert.equal(shor.count.tCountBy.toffoli, 70)
   assert.equal(shor.count.qubits, 14)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every algorithm that simulates a circuit writes it with qasm as OpenQASM 2.0 and cQASM 3.0 from its one gate list, each read back by the circuit door to the probabilities the simulator gives the circuit itself and the door's own answer states, and one that simulates none says so. */
+test('every algorithm that simulates a circuit writes it with qasm as OpenQASM 2.0 and cQASM 3.0 from its one gate list, each read back by the circuit door to the probabilities the simulator gives the circuit itself and the door\'s own answer states, and one that simulates none says so', () => {
+  type Said = { qasm?: string | null; cqasm?: string | null; circuit?: string; rows?: string[][]; groundEnergy?: number; collision?: number }
+  const said = (args: Record<string, unknown>) => (call('algorithm', args) as { result: { structuredContent: Said } }).result.structuredContent
+  // a measurement is read out, not simulated: the state before it is what both texts and the simulator are compared on
+  const unmeasured = (text: string) => text.split('\n').filter((l) => !/measure|^creg |^bit\[/.test(l)).join('\n')
+  const probabilities = (key: 'qasm' | 'cqasm', text: string) => ((call('circuit', { [key]: unmeasured(text) }) as { result: { structuredContent: { amplitudes: { re: number; im: number }[] } } }).result.structuredContent.amplitudes).map((z) => z.re * z.re + z.im * z.im)
+  const near = (a: readonly number[], b: readonly number[], what: string) => { assert.equal(a.length, b.length, what); a.forEach((p, k) => assert.ok(Math.abs(p - b[k]!) < 1e-9, `${what} ${k}: ${p} vs ${b[k]}`)) }
+  const simulated = (c: Circuit) => new Simulator().simulate(new Circuit().append(c.operations.filter((op) => op.kind !== 'measure'))).amplitudes.map(([re, im]) => re * re + im * im)
+  const cases: [Record<string, unknown>, Circuit | null][] = [
+    [{ name: 'qft', qubits: 3, input: 5 }, null], [{ name: 'grover', qubits: 2 }, groverCircuit()], [{ name: 'teleportation' }, teleportationCircuit(true)],
+    [{ name: 'phase_estimation', theta: 0.25, bits: 3, repetitions: 8 }, phaseEstimationCircuit(0.25, 3)], [{ name: 'qaoa', nodes: 6, alpha: 0.3, beta: 0.2 }, null],
+    [{ name: 'deutsch_jozsa', qubits: 3, balanced: true }, deutschJozsaCircuit(3, true)], [{ name: 'bernstein_vazirani', hidden: [1, 1, 0] }, bernsteinVaziraniCircuit([1, 1, 0])],
+    [{ name: 'simon', qubits: 2 }, simonCircuit()], [{ name: 'vqe', steps: 20 }, null], [{ name: 'chsh' }, chshCircuit()], [{ name: 'trotter', theta: 1 }, trotterCircuit(1, 32)], [{ name: 'xeb', qubits: 4, depth: 12 }, xebCircuit(4, 12)],
+  ]
+  for (const [args, built] of cases) {
+    const s = said({ ...args, qasm: true }), what = String(args.name)
+    assert.ok(typeof s.qasm === 'string' && s.qasm.startsWith('OPENQASM 2.0;'), what)
+    assert.ok(typeof s.cqasm === 'string' && s.cqasm.startsWith('version 3.0\n'), what)
+    const open = probabilities('qasm', s.qasm), cq = probabilities('cqasm', s.cqasm)
+    near(open, cq, `${what} OpenQASM against cQASM`)
+    if (built) near(open, simulated(built), `${what} against the simulator`)
+    // the door's own figures, read back from the text it wrote
+    if (what === 'qft') s.rows!.forEach((row, k) => assert.equal(`${(open[k]! * 100).toFixed(2)}%`, row[2], `qft row ${k}`))
+    if (what === 'vqe') assert.ok(Math.abs(open[0]! - open[1]! - s.groundEnergy!) < 1e-6, 'vqe ⟨Z⟩')
+    if (what === 'chsh') assert.ok(Math.abs(open[0]! + open[3]! - open[1]! - open[2]! - 1) < 1e-9, 'chsh ⟨ZZ⟩')
+    if (what === 'xeb') assert.ok(Math.abs(open.reduce((a, p) => a + p * p, 0) - s.collision!) < 1e-6, 'xeb Σp²')
+  }
+  // cQASM's own gate names read as the door computes them: X90 twice is X, CR(π) is CZ, CRk(1) is CR(π)
+  const one = (text: string) => probabilities('cqasm', text)
+  near(one('version 3.0\nqubit[1] q\nX90 q[0]\nX90 q[0]\n'), [0, 1], 'X90 twice')
+  near(one('version 3.0\nqubit[2] q\nH q[0]; H q[1]\nCR(pi) q[0], q[1]\nH q[1]\n'), one('version 3.0\nqubit[2] q\nH q[0]; H q[1]\nCZ q[0], q[1]\nH q[1]\n'), 'CR(π) is CZ')
+  near(one('version 3.0\nqubit[2] q\nH q[0]; H q[1]\nCRk(1) q[0], q[1]\nH q[1]\n'), one('version 3.0\nqubit[2] q\nH q[0]; H q[1]\nCZ q[0], q[1]\nH q[1]\n'), 'CRk(1) is CZ')
+  // an algorithm with no circuit for its arguments says so, and writes none
+  for (const name of ['no_cloning', 'holevo', 'steane']) {
+    const s = said({ name, qasm: true })
+    assert.equal(s.qasm, null, name); assert.equal(s.cqasm, null, name)
+    assert.match(String(s.circuit), /simulates no circuit/, name)
+  }
+  // without qasm the answer carries no text
+  assert.equal(said({ name: 'chsh' }).qasm, undefined, 'no text without qasm')
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: fault-tolerant-design and algorithm take N and a as lists (a also 'all', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason. */

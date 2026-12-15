@@ -204,6 +204,16 @@ theorem security_controls : 37 + 8 + 14 + 34 = 93 := by decide
 /-- ISO 9001:2015: of its 10 clauses the first 3 set no requirement, so 7 clauses carry the requirements. -/
 theorem quality_clauses : 10 - 3 = 7 := by decide
 
+-- ISO/IEC 17025 §6.5: a measurement is traceable through an unbroken chain of comparisons, each contributing its variance, and the chain's
+-- combined variance is their sum (ISO/IEC Guide 98-3, 5.1.2), so no link is left out: each one is bounded by the whole.
+theorem traceable_chain {ι : Type*} (s : Finset ι) (variance : ι → ℚ) (h : ∀ i ∈ s, 0 ≤ variance i) {i : ι} (hi : i ∈ s) :
+    variance i ≤ ∑ j ∈ s, variance j := Finset.single_le_sum h hi
+
+-- ISO/IEC 17050-1: a supplier declares conformity only to requirements fulfilled; the declaration is the meet of the verdicts, true exactly
+-- when every verdict is, so one requirement unfulfilled leaves nothing declared.
+theorem declared_only_whole {ι : Type*} (s : Finset ι) (verdict : ι → Bool) : s.inf verdict = ⊤ ↔ ∀ i ∈ s, verdict i = ⊤ :=
+  Finset.inf_eq_top_iff verdict s
+
 /-- ISO/IEC Guide 98-3:2008, 4.3.7: a reading shown to a resolution δ lies anywhere in ±δ/2 alike, a rectangular distribution whose
 variance (δ/2)²/3 is δ²/2²/3 by `div_pow`, that is δ²/12, so its standard uncertainty is δ/(2√3). -/
 theorem gum_rectangular (δ : ℚ) : (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3 := by rw [div_pow]
@@ -406,14 +416,15 @@ def standards : List Standard :=
   , ⟨"ISO/IEC 9594-8:2020", some ``validity_meet⟩
   , ⟨"ISO/IEC 18014-1:2008", some ``not_before⟩
   , ⟨"ISO/IEC 18014-3:2009", some ``textbook_chain_links_by_output⟩
-  , ⟨"ISO/IEC 17025:2017", none⟩
+  , ⟨"ISO/IEC 17025:2017", some ``traceable_chain⟩
   , ⟨"ISO/IEC Guide 98-3:2008", some ``gum_rectangular⟩
+  , ⟨"ISO/IEC 17050-1:2004", some ``declared_only_whole⟩
   , ⟨"ISO/IEC 17065:2012", none⟩ ]
 
-/-- The register names thirty-nine standards, thirty-seven of them with a witness: the calibration and attestation a third party answers
-for have none, and each is owed as an open lead. -/
+/-- The register names forty standards, thirty-nine of them with a witness: the third-party certification of ISO/IEC 17065 has none, the
+certification body's verdict and outside the tree's judgment. -/
 theorem standards_count :
-    standards.length = 39 ∧ (standards.filter (·.witness.isSome)).length = 37 := by decide
+    standards.length = 40 ∧ (standards.filter (·.witness.isSome)).length = 39 := by decide
 
 /-! ## The use cases the standards define
 
@@ -435,15 +446,15 @@ Conventions for notations in identifiers:
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def useCases : List (String × String × Lean.Name × String × String) :=
-  [ (vocabulary, "quantum simulation", ``textbook_trotter, "algorithm", "{\"name\":\"trotter\",\"theta\":1}")
-  , (vocabulary, "quantum machine learning", ``textbook_vqe, "algorithm", "{\"name\":\"vqe\",\"steps\":20}")
-  , (vocabulary, "sampling algorithm", ``textbook_xeb, "algorithm", "{\"name\":\"xeb\",\"qubits\":4,\"depth\":12}")
-  , (vocabulary, "optimization", ``qaoa_all, "algorithm", "{\"name\":\"qaoa\",\"nodes\":12}")
+  [ (vocabulary, "quantum simulation", ``textbook_trotter, "algorithm", "{\"name\":\"trotter\",\"theta\":1,\"qasm\":true}")
+  , (vocabulary, "quantum machine learning", ``textbook_vqe, "algorithm", "{\"name\":\"vqe\",\"steps\":20,\"qasm\":true}")
+  , (vocabulary, "sampling algorithm", ``textbook_xeb, "algorithm", "{\"name\":\"xeb\",\"qubits\":4,\"depth\":12,\"qasm\":true}")
+  , (vocabulary, "optimization", ``qaoa_all, "algorithm", "{\"name\":\"qaoa\",\"nodes\":12,\"qasm\":true}")
   , (vocabulary, "linear systems solving", ``Vocabulary.linear_system_solved, "verify", "{\"theorem\":\"Vocabulary.linear_system_solved\"}")
-  , (vocabulary, "search algorithm", ``grover_all, "algorithm", "{\"name\":\"grover\",\"qubits\":2}")
-  , (vocabulary, "hidden subgroup", ``textbook_simon, "algorithm", "{\"name\":\"simon\",\"qubits\":2}")
+  , (vocabulary, "search algorithm", ``grover_all, "algorithm", "{\"name\":\"grover\",\"qubits\":2,\"qasm\":true}")
+  , (vocabulary, "hidden subgroup", ``textbook_simon, "algorithm", "{\"name\":\"simon\",\"qubits\":2,\"qasm\":true}")
   , (vocabulary, "boson sampling", ``Vocabulary.bosons_bunch, "verify", "{\"theorem\":\"Vocabulary.bosons_bunch\"}")
-  , (vocabulary, "quantum communication", ``textbook_teleport_three_qubits, "algorithm", "{\"name\":\"teleportation\"}")
+  , (vocabulary, "quantum communication", ``textbook_teleport_three_qubits, "algorithm", "{\"name\":\"teleportation\",\"qasm\":true}")
   , (vocabulary, "quantum cryptography", ``Vocabulary.key_sifting, "verify", "{\"theorem\":\"Vocabulary.key_sifting\"}")
   , (vocabulary, "quantum sensor", ``Vocabulary.sensing_gain, "textbook", "{\"evaluate\":{\"theorem\":\"Vocabulary.sensing_gain\",\"values\":{\"n\":\"1\"}}}")
   , (vocabulary, "quantum sensing", ``Vocabulary.sensing_gain, "textbook", "{\"evaluate\":{\"theorem\":\"Vocabulary.sensing_gain\",\"values\":{\"n\":\"1\"}}}")

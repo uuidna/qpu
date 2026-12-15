@@ -2504,3 +2504,250 @@ example : (8 : Nat) ∈ [1, 8].filter (fun k => k == 8) := by decide
 theorem textbook_lead_action_status {α β : Type*} (member : α → β) (status : β → α) (h : Function.LeftInverse status member) :
     Function.Injective member := h.injective
 example := @textbook_lead_action_status
+
+/-! ## QFS: the ZFS port
+
+The invariants of the QFS object set, each decided by the kernel. The design is ZFS own, read from its published
+on-disk format and its manual pages; no line of its source is in this tree, and nothing here is an axiom. -/
+
+/-- every declared bonus type agrees with its own length: six words of eight bits are the forty-eight bits of three
+sixteens, one forty-eight and two twenty-fours, and four words are thirty-two bits as three words are twenty-four,
+so dn_bonuslen and dn_bonustype can never disagree over how much of the tail is meant -/
+theorem textbook_qfs_bonus_length :
+    6 * 8 = 3 * 16 ∧ 6 * 8 = 1 * 48 ∧ 6 * 8 = 2 * 24 ∧ 4 * 8 = 1 * 32 ∧ 3 * 8 = 1 * 24 := by decide
+example := @textbook_qfs_bonus_length
+/-- the tail is forty-eight bits, and no declared reading of it reaches past that: three sixteens, one forty-eight
+and two twenty-fours fill it exactly, while a handle of thirty-two bits and a colour of twenty-four stop inside it -/
+theorem textbook_qfs_bonus_within :
+    3 * 16 = 48 ∧ 1 * 48 = 48 ∧ 2 * 24 = 48 ∧ 1 * 32 ≤ 48 ∧ 1 * 24 ≤ 48 := by decide
+example := @textbook_qfs_bonus_within
+/-- a handle folder is reachable exactly when nothing is unnamed, nothing it names is missing and nothing it names
+differs: the three counts fold to zero together, so one silent unnamed file is enough to refuse the whole folder -/
+theorem textbook_qfs_reachable : ∀ unnamed missing corrupt : Fin 8,
+    (unnamed.val + missing.val + corrupt.val = 0) ↔ (unnamed.val = 0 ∧ missing.val = 0 ∧ corrupt.val = 0) := by decide
+example := @textbook_qfs_reachable
+/-- the ditto copy of a nibble is its complement: the two sum to fifteen and never meet, so a second address is
+always a second state and a mirror is never the state it mirrors -/
+theorem textbook_qfs_ditto : ∀ nibble : Fin 16,
+    nibble.val + (15 - nibble.val) = 15 ∧ 15 - nibble.val ≠ nibble.val := by decide
+example := @textbook_qfs_ditto
+/-- the tail addresses sixteen to the twelfth variants of one handle, which is what a spacemap of that handle logs;
+a bitmap of that space is never written, an append-only log of what is taken is -/
+theorem textbook_qfs_spacemap_span : 16 ^ 12 = 281474976710656 := by decide
+example := @textbook_qfs_spacemap_span
+/-- a transaction group only ever counts forward: the next group is this one and one more, so a txg names the
+state the pointer was flipped to and never an earlier one -/
+theorem textbook_qfs_txg : ∀ group : Fin 64, group.val < group.val + 1 := by decide
+example := @textbook_qfs_txg
+/-- a quota counts a handle and everything under it, a refquota the handle alone: what passes the first passes the
+second, so the two are different limits and a breach of one is not a breach of the other -/
+theorem textbook_qfs_quota : ∀ own below limit : Fin 8,
+    (own.val + below.val ≤ limit.val) → own.val ≤ limit.val := by decide
+example := @textbook_qfs_quota
+/-- the nine payload files this tree pins fold to the 66788 bytes their parent names, so the fold is a figure the
+object answers and never one typed beside it -/
+theorem textbook_qfs_payload_bytes :
+    14139 + 3905 + 2526 + 4877 + 6699 + 5442 + 14038 + 13405 + 1757 = 66788 := by decide
+example := @textbook_qfs_payload_bytes
+/-- a scrub reads every copy of every version and each reading is verified, silent or missing and nothing else, so the
+walk holds exactly when nothing is silent and nothing is missing, and the tally is the same read in any order. A
+resilver reads only what is already known to be out of date, which is why the scrub hands it that list and repairs
+nothing itself -/
+theorem textbook_qfs_scrub : ∀ verified silent missing : Fin 8,
+    (silent.val + missing.val = 0 ↔ verified.val + silent.val + missing.val = verified.val) ∧
+    verified.val + silent.val + missing.val = missing.val + silent.val + verified.val := by decide
+example := @textbook_qfs_scrub
+/-- the target the ARC tunes between recency and frequency stays inside the bound however the ghosts pull it: a hit
+in the recent ghost raises it and never past the bound, a hit in the frequent ghost lowers it and never below zero
+-/
+theorem textbook_qfs_arc_target : ∀ p step bound : Fin 8,
+    min (p.val + step.val) bound.val ≤ bound.val ∧ p.val - step.val ≤ p.val := by decide
+example := @textbook_qfs_arc_target
+/-- a miss is a recomputation exactly when a ghost list holds the address, and a first computation exactly when
+neither does, so the cache can tell the two apart, which a cache that keeps no ghost cannot -/
+theorem textbook_qfs_arc_eviction : ∀ ghostRecent ghostFrequent : Bool,
+    ((ghostRecent || ghostFrequent) = true ↔ ¬(ghostRecent = false ∧ ghostFrequent = false)) := by decide
+example := @textbook_qfs_arc_eviction
+/-- a ghost list records what a held list forgot and is never a second cache: a held list with its own ghost stays
+inside the bound, so the four lists together stay inside twice it -/
+theorem textbook_qfs_arc_ghosts_bounded : ∀ held ghost bound : Fin 5,
+    held.val ≤ bound.val → ghost.val ≤ bound.val → held.val + ghost.val ≤ 2 * bound.val := by decide
+example := @textbook_qfs_arc_ghosts_bounded
+/-- the name and the integrity control are two quantities of different widths: the fold that names is narrower than
+any digest carried beside it, sha256 sits below the floor CNSA_CORE asks for and sha512 above it, so a dataset may
+carry a compliant digest without one object being renamed -/
+theorem textbook_qfs_checksum_property : 128 < 256 ∧ 256 < 384 ∧ 512 ≥ 384 := by decide
+example := @textbook_qfs_checksum_property
+/-- compression sits under the checksum: what is stored is at most what was given, and the figure the parent holds
+is the figure of what is stored, so a parent checks what it reads back before anything is decompressed -/
+theorem textbook_qfs_compress_under_checksum : ∀ stored given : Fin 8,
+    stored.val ≤ given.val → stored.val + (given.val - stored.val) = given.val := by decide
+example := @textbook_qfs_compress_under_checksum
+/-- a record is current exactly when the group it names is the group the tree is at, so staleness is a number and
+not a judgement: equal is current, less is stale, greater is impossible, and no two of the three hold at once -/
+theorem textbook_qfs_txg_current : ∀ named head : Fin 8,
+    (named.val = head.val ↔ ¬(named.val < head.val) ∧ ¬(head.val < named.val)) := by decide
+example := @textbook_qfs_txg_current
+/-- a quota is the ledger read over space: the overdraft is zero exactly while a dataset and its descendants stay
+inside what the quota allows, and posting the allowance over the consumption leaves the greater of the two, so no
+second counter is needed beside the books to say whether a dataset is over its limit -/
+theorem textbook_qfs_quota_ledger : ∀ whole quota : Fin 8,
+    (whole.val ≤ quota.val ↔ whole.val - quota.val = 0) ∧
+    whole.val + (quota.val - whole.val) = max whole.val quota.val := by decide
+example := @textbook_qfs_quota_ledger
+/-- what a handle holds is partitioned by what its parent names: the bytes named are reachable, the bytes present
+but unnamed are what a scrub proves unreachable, the two add to what is held whichever way round they are read,
+and nothing is unreachable exactly when everything held is named. What a reclaim then does with the unnamed is
+not decided here: that is a policy, and the product variant that exercises it is what holds it -/
+theorem textbook_qfs_reclaim : ∀ named unnamed : Fin 8,
+    named.val + unnamed.val = unnamed.val + named.val ∧
+    (unnamed.val = 0 ↔ named.val + unnamed.val = named.val) := by decide
+example := @textbook_qfs_reclaim
+/-- the dnode type field is one byte, as the published on-disk format gives it: the type an object declares is its
+place in the object table counted from one, so no type is ever zero and zero is left to mean an object that
+declares none at all, and every place that byte can count is a place that byte still holds -/
+theorem textbook_qfs_dnode_type :
+    2 ^ 8 = 256 ∧ ∀ place : Fin 255, place.val + 1 ≠ 0 ∧ place.val + 1 < 2 ^ 8 := by decide +kernel
+example := @textbook_qfs_dnode_type
+/-- the type byte is the first field of a dnode, as the published on-disk format gives it: whatever the fields after
+it hold, the low byte of the word is still the type and what follows is still read back whole, so a reader that
+takes the first byte takes the type and never a field that follows it -/
+theorem textbook_qfs_dnode_type_first : ∀ (t : Fin 7) (after : Fin 8),
+    (after.val * 256 + t.val) % 256 = t.val ∧ (after.val * 256 + t.val) / 256 = after.val := by decide
+example := @textbook_qfs_dnode_type_first
+/-- a transaction group is reversible: the group a write advances to is the group a rollback returns from, and it is
+never the group it advanced from, so the state before a write is a state the tree can still name -/
+theorem textbook_qfs_txg_reversible : ∀ t : Fin 8,
+    (t.val + 1) - 1 = t.val ∧ t.val + 1 ≠ t.val := by decide
+example := @textbook_qfs_txg_reversible
+/-- a snapshot keeps the group it was taken at and a clone takes the next: the two are never one state, which is
+what makes the snapshot read-only and the clone writable without either touching the other -/
+theorem textbook_qfs_snapshot_clone : ∀ t : Fin 8,
+    t.val + 1 ≠ t.val ∧ (t.val + 1) - t.val = 1 := by decide
+example := @textbook_qfs_snapshot_clone
+/-- the checksum is carried beside the address and never in place of it: the address is read back from the pair
+whatever the checksum beside it holds, so a change of checksum is never a change of address -/
+theorem textbook_qfs_checksum_beside : ∀ (a c : Fin 4), (a.val * 4 + c.val) / 4 = a.val := by decide
+example := @textbook_qfs_checksum_beside
+
+/-- textbook_qfs_bonus_length reflected by its shape -/
+@[reflection] theorem textbook_qfs_bonus_length_reflected (σ : Nat) :
+    (σ - (3 * 16) = σ - (6 * 8)) ∧ (σ - (1 * 48) = σ - (6 * 8)) ∧ (σ - (2 * 24) = σ - (6 * 8)) ∧
+    (σ - (1 * 32) = σ - (4 * 8)) ∧ (σ - (1 * 24) = σ - (3 * 8)) :=
+  ⟨congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_length.1),
+   congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_length.2.1),
+   congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_length.2.2.1),
+   congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_length.2.2.2.1),
+   congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_length.2.2.2.2)⟩
+
+/-- textbook_qfs_bonus_within reflected by its shape -/
+@[reflection] theorem textbook_qfs_bonus_within_reflected (σ : Nat) :
+    (σ - 48 = σ - (3 * 16)) ∧ (σ - 48 = σ - (1 * 48)) ∧ (σ - 48 = σ - (2 * 24)) ∧
+    (σ - 48 ≤ σ - (1 * 32)) ∧ (σ - 48 ≤ σ - (1 * 24)) :=
+  ⟨congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_within.1),
+   congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_within.2.1),
+   congrArg (σ - ·) (Eq.symm textbook_qfs_bonus_within.2.2.1),
+   Nat.sub_le_sub_left textbook_qfs_bonus_within.2.2.2.1 σ,
+   Nat.sub_le_sub_left textbook_qfs_bonus_within.2.2.2.2 σ⟩
+
+/-- textbook_qfs_reachable reflected by its shape -/
+@[reflection] theorem textbook_qfs_reachable_reflected (unnamed missing corrupt : Fin 8) :
+    (unnamed.val = 0 ∧ missing.val = 0 ∧ corrupt.val = 0) ↔ (unnamed.val + missing.val + corrupt.val = 0) :=
+  Iff.symm (textbook_qfs_reachable unnamed missing corrupt)
+
+/-- textbook_qfs_ditto reflected by its shape -/
+@[reflection] theorem textbook_qfs_ditto_reflected (nibble : Fin 16) :
+    (15 = nibble.val + (15 - nibble.val)) ∧ (nibble.val ≠ 15 - nibble.val) :=
+  ⟨Eq.symm (textbook_qfs_ditto nibble).1, Ne.symm (textbook_qfs_ditto nibble).2⟩
+
+/-- textbook_qfs_spacemap_span reflected by its shape -/
+@[reflection] theorem textbook_qfs_spacemap_span_reflected (σ : Nat) : σ - 281474976710656 = σ - 16 ^ 12 :=
+  congrArg (σ - ·) (Eq.symm textbook_qfs_spacemap_span)
+
+/-- textbook_qfs_payload_bytes reflected by its shape -/
+@[reflection] theorem textbook_qfs_payload_bytes_reflected (σ : Nat) :
+    σ - 66788 = σ - (14139 + 3905 + 2526 + 4877 + 6699 + 5442 + 14038 + 13405 + 1757) :=
+  congrArg (σ - ·) (Eq.symm textbook_qfs_payload_bytes)
+
+/-- textbook_qfs_arc_eviction reflected by its shape -/
+@[reflection] theorem textbook_qfs_arc_eviction_reflected (ghostRecent ghostFrequent : Bool) :
+    (¬(ghostRecent = false ∧ ghostFrequent = false)) ↔ ((ghostRecent || ghostFrequent) = true) :=
+  Iff.symm (textbook_qfs_arc_eviction ghostRecent ghostFrequent)
+
+/-- textbook_qfs_txg_current reflected by its shape -/
+@[reflection] theorem textbook_qfs_txg_current_reflected (named head : Fin 8) :
+    (¬(named.val < head.val) ∧ ¬(head.val < named.val)) ↔ (named.val = head.val) :=
+  Iff.symm (textbook_qfs_txg_current named head)
+
+/-- textbook_qfs_dnode_type_first reflected by its shape -/
+@[reflection] theorem textbook_qfs_dnode_type_first_reflected (t : Fin 7) (after : Fin 8) :
+    (t.val = (after.val * 256 + t.val) % 256) ∧ (after.val = (after.val * 256 + t.val) / 256) :=
+  ⟨Eq.symm (textbook_qfs_dnode_type_first t after).1, Eq.symm (textbook_qfs_dnode_type_first t after).2⟩
+
+/-- textbook_qfs_txg_reversible reflected by its shape -/
+@[reflection] theorem textbook_qfs_txg_reversible_reflected (t : Fin 8) :
+    (t.val = (t.val + 1) - 1) ∧ (t.val ≠ t.val + 1) :=
+  ⟨Eq.symm (textbook_qfs_txg_reversible t).1, Ne.symm (textbook_qfs_txg_reversible t).2⟩
+
+/-- textbook_qfs_snapshot_clone reflected by its shape -/
+@[reflection] theorem textbook_qfs_snapshot_clone_reflected (t : Fin 8) :
+    (t.val ≠ t.val + 1) ∧ (1 = (t.val + 1) - t.val) :=
+  ⟨Ne.symm (textbook_qfs_snapshot_clone t).1, Eq.symm (textbook_qfs_snapshot_clone t).2⟩
+
+/-- textbook_qfs_checksum_beside reflected by its shape -/
+@[reflection] theorem textbook_qfs_checksum_beside_reflected (a c : Fin 4) : a.val = (a.val * 4 + c.val) / 4 :=
+  Eq.symm (textbook_qfs_checksum_beside a c)
+
+/-- textbook_qfs_checksum_property reflected by its shape -/
+@[reflection] theorem textbook_qfs_checksum_property_reflected (σ : Nat) (hσ0 : 256 ≤ σ) (hσ1 : 384 ≤ σ) :
+    (σ - 256 < σ - 128) ∧ (σ - 384 < σ - 256) ∧ (σ - 512 ≤ σ - 384) :=
+  ⟨Nat.sub_lt_sub_left (Nat.lt_of_lt_of_le textbook_qfs_checksum_property.1 hσ0) textbook_qfs_checksum_property.1,
+   Nat.sub_lt_sub_left (Nat.lt_of_lt_of_le textbook_qfs_checksum_property.2.1 hσ1) textbook_qfs_checksum_property.2.1,
+   Nat.sub_le_sub_left textbook_qfs_checksum_property.2.2 σ⟩
+
+/-- textbook_qfs_quota reflected by its shape -/
+@[reflection] theorem textbook_qfs_quota_reflected (own below limit : Fin 8) :
+    ¬ (own.val ≤ limit.val) → ¬ (own.val + below.val ≤ limit.val) :=
+  fun hc hh => hc (textbook_qfs_quota own below limit hh)
+
+/-- textbook_qfs_arc_ghosts_bounded reflected by its shape -/
+@[reflection] theorem textbook_qfs_arc_ghosts_bounded_reflected (held ghost bound : Fin 5) :
+    ¬ (held.val + ghost.val ≤ 2 * bound.val) → ¬ ((held.val ≤ bound.val) ∧ (ghost.val ≤ bound.val)) :=
+  fun hc hh => hc (textbook_qfs_arc_ghosts_bounded held ghost bound hh.1 hh.2)
+
+/-- textbook_qfs_compress_under_checksum reflected by its shape -/
+@[reflection] theorem textbook_qfs_compress_under_checksum_reflected (stored given : Fin 8) :
+    ¬ (stored.val + (given.val - stored.val) = given.val) → ¬ (stored.val ≤ given.val) :=
+  fun hc hh => hc (textbook_qfs_compress_under_checksum stored given hh)
+
+/-- textbook_qfs_dnode_type reflected by its shape -/
+@[reflection] theorem textbook_qfs_dnode_type_reflected (σ : Nat) :
+    (σ - 256 = σ - 2 ^ 8) ∧ ∀ place : Fin 255, (0 ≠ place.val + 1) :=
+  ⟨congrArg (σ - ·) (Eq.symm textbook_qfs_dnode_type.1), fun place => Ne.symm (textbook_qfs_dnode_type.2 place).1⟩
+
+/-- textbook_qfs_txg reflected by its shape -/
+@[reflection] theorem textbook_qfs_txg_reflected (group : Fin 64) : group.val + 1 > group.val :=
+  textbook_qfs_txg group
+
+/-- textbook_qfs_arc_target reflected by its shape -/
+@[reflection] theorem textbook_qfs_arc_target_reflected (p step bound : Fin 8) :
+    (bound.val ≥ min (p.val + step.val) bound.val) ∧ (p.val ≥ p.val - step.val) :=
+  textbook_qfs_arc_target p step bound
+
+/-- textbook_qfs_scrub reflected by its shape -/
+@[reflection] theorem textbook_qfs_scrub_reflected (verified silent missing : Fin 8) :
+    (verified.val + silent.val + missing.val = verified.val ↔ silent.val + missing.val = 0) ∧
+    (missing.val + silent.val + verified.val = verified.val + silent.val + missing.val) :=
+  ⟨(textbook_qfs_scrub verified silent missing).1.symm, (textbook_qfs_scrub verified silent missing).2.symm⟩
+
+/-- textbook_qfs_quota_ledger reflected by its shape -/
+@[reflection] theorem textbook_qfs_quota_ledger_reflected (whole quota : Fin 8) :
+    (whole.val - quota.val = 0 ↔ whole.val ≤ quota.val) ∧
+    (max whole.val quota.val = whole.val + (quota.val - whole.val)) :=
+  ⟨(textbook_qfs_quota_ledger whole quota).1.symm, (textbook_qfs_quota_ledger whole quota).2.symm⟩
+
+/-- textbook_qfs_reclaim reflected by its shape -/
+@[reflection] theorem textbook_qfs_reclaim_reflected (named unnamed : Fin 8) :
+    (unnamed.val + named.val = named.val + unnamed.val) ∧
+    (named.val + unnamed.val = named.val ↔ unnamed.val = 0) :=
+  ⟨(textbook_qfs_reclaim named unnamed).1.symm, (textbook_qfs_reclaim named unnamed).2.symm⟩

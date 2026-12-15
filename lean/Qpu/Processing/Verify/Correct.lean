@@ -81,9 +81,29 @@ theorem steane_no_error_is_silent : syndrome (errAt 7) = [false, false, false] :
 theorem steane_miscorrects_double_error :
     recover ((errAt 0).zipWith (· ^^ ·) (errAt 1)) = 2 := by decide
 
-/-- Distance arithmetic: d = 2t + 1 pins t = 1 for Steane's d = 3. -/
-theorem steane_corrects_one : 3 = 2 * 1 + 1 := by decide
-/-- Control: distance 3 cannot promise two corrections. -/
-theorem steane_cannot_correct_two : 3 < 2 * 2 := by decide
+/-- The weight of a 7-bit vector: how many positions it flips. -/
+def weight (v : List Bool) : Nat := (v.filter id).length
+
+/-- Every 7-bit vector, as the binary numerals below 128. -/
+def vectors : List (List Bool) :=
+  (List.range 128).map fun n => (List.range 7).map fun i => n / 2 ^ i % 2 == 1
+
+/-- The checks accept a vector when its syndrome is silent. -/
+def accepted (v : List Bool) : Bool := syndrome v == [false, false, false]
+
+/-- The minimum distance of the code itself: the least weight of a nonzero
+    vector the parity checks accept, read off steaneH and never typed. -/
+def minDistance : Nat :=
+  ((vectors.filter fun v => accepted v && weight v != 0).map weight).foldl min 7
+
+/-- steaneH has distance 3: every nonzero vector of weight below 3 fails its
+    checks, and one of weight 3 passes. The 3 that the corrections rest on is
+    decided from the matrix, not typed beside it. -/
+theorem steane_min_distance_three : minDistance = 3 := by decide
+
+/-- Distance arithmetic: d = 2t + 1 pins t = 1 for the decided distance. -/
+theorem steane_corrects_one : minDistance = 2 * 1 + 1 := by decide
+/-- Control: the decided distance cannot promise two corrections. -/
+theorem steane_cannot_correct_two : minDistance < 2 * 2 := by decide
 
 end Qpu.Verify.Correct

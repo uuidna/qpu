@@ -2670,6 +2670,226 @@ textbook\_qaoa\_random\_cut reflected by its shape (examples: algorithm-qaoa)
 \[ \forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{edges} : \mathrm{Finset} \iota ) (w : \iota \to \mathbb{Q}), (\sum e \in \mathrm{edges}, w\ e) \cdot (1 / 2) = \sum e \in \mathrm{edges}, w\ e \cdot (1 / 2) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1316}
 
+\paragraph{\texttt{textbook\_qfs\_arc\_eviction}}
+a miss is a recomputation exactly when a ghost list holds the address, and a first computation exactly when neither does, so the cache can tell the two apart, which a cache that keeps no ghost cannot
+\[ \forall (\mathrm{ghostRecent}\ \mathrm{ghostFrequent} : \mathrm{Bool}), (\mathrm{ghostRecent} \lor \mathrm{ghostFrequent}) = \mathrm{true} \leftrightarrow \neg (\mathrm{ghostRecent} = \mathrm{false} \land \mathrm{ghostFrequent} = \mathrm{false}) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2568}
+
+\paragraph{\texttt{textbook\_qfs\_arc\_eviction\_reflected}}
+textbook\_qfs\_arc\_eviction reflected by its shape
+\[ \forall (\mathrm{ghostRecent}\ \mathrm{ghostFrequent} : \mathrm{Bool}), \neg (\mathrm{ghostRecent} = \mathrm{false} \land \mathrm{ghostFrequent} = \mathrm{false}) \leftrightarrow (\mathrm{ghostRecent} \lor \mathrm{ghostFrequent}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2673}
+
+\paragraph{\texttt{textbook\_qfs\_arc\_ghosts\_bounded}}
+a ghost list records what a held list forgot and is never a second cache: a held list with its own ghost stays inside the bound, so the four lists together stay inside twice it
+\[ \forall (\mathrm{held}\ \mathrm{ghost}\ \mathrm{bound} : \mathrm{Fin}\ 5), \uparrow \mathrm{held} \le \uparrow \mathrm{bound} \to \uparrow \mathrm{ghost} \le \uparrow \mathrm{bound} \to \uparrow \mathrm{held} + \uparrow \mathrm{ghost} \le 2 \cdot \uparrow \mathrm{bound} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2573}
+
+\paragraph{\texttt{textbook\_qfs\_arc\_ghosts\_bounded\_reflected}}
+textbook\_qfs\_arc\_ghosts\_bounded reflected by its shape
+\[ \forall (\mathrm{held}\ \mathrm{ghost}\ \mathrm{bound} : \mathrm{Fin}\ 5), \neg \uparrow \mathrm{held} + \uparrow \mathrm{ghost} \le 2 \cdot \uparrow \mathrm{bound} \to \neg (\uparrow \mathrm{held} \le \uparrow \mathrm{bound} \land \uparrow \mathrm{ghost} \le \uparrow \mathrm{bound}) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2714}
+
+\paragraph{\texttt{textbook\_qfs\_arc\_target}}
+the target the ARC tunes between recency and frequency stays inside the bound however the ghosts pull it: a hit in the recent ghost raises it and never past the bound, a hit in the frequent ghost lowers it and never below zero
+\[ \forall (p\ \mathrm{step}\ \mathrm{bound} : \mathrm{Fin}\ 8), \mathrm{min} (\uparrow p + \uparrow \mathrm{step}) \uparrow \mathrm{bound} \le \uparrow \mathrm{bound} \land \uparrow p - \uparrow \mathrm{step} \le \uparrow p \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2563}
+
+\paragraph{\texttt{textbook\_qfs\_arc\_target\_reflected}}
+textbook\_qfs\_arc\_target reflected by its shape
+\[ \forall (p\ \mathrm{step}\ \mathrm{bound} : \mathrm{Fin}\ 8), \uparrow \mathrm{bound} \ge \mathrm{min} (\uparrow p + \uparrow \mathrm{step}) \uparrow \mathrm{bound} \land \uparrow p \ge \uparrow p - \uparrow \mathrm{step} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2733}
+
+\paragraph{\texttt{textbook\_qfs\_bonus\_length}}
+every declared bonus type agrees with its own length: six words of eight bits are the forty-eight bits of three sixteens, one forty-eight and two twenty-fours, and four words are thirty-two bits as three words are twenty-four, so dn\_bonuslen and dn\_bonustype can never disagree over how much of the tail is meant
+\[ 6 \cdot 8 = 3 \cdot 16 \land 6 \cdot 8 = 1 \cdot 48 \land 6 \cdot 8 = 2 \cdot 24 \land 4 \cdot 8 = 1 \cdot 32 \land 3 \cdot 8 = 1 \cdot 24 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2516}
+
+\paragraph{\texttt{textbook\_qfs\_bonus\_length\_reflected}}
+textbook\_qfs\_bonus\_length reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), \sigma - 3 \cdot 16 = \sigma - 6 \cdot 8 \land \sigma - 1 \cdot 48 = \sigma - 6 \cdot 8 \land \sigma - 2 \cdot 24 = \sigma - 6 \cdot 8 \land \sigma - 1 \cdot 32 = \sigma - 4 \cdot 8 \land \sigma - 1 \cdot 24 = \sigma - 3 \cdot 8 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2634}
+
+\paragraph{\texttt{textbook\_qfs\_bonus\_within}}
+the tail is forty-eight bits, and no declared reading of it reaches past that: three sixteens, one forty-eight and two twenty-fours fill it exactly, while a handle of thirty-two bits and a colour of twenty-four stop inside it
+\[ 3 \cdot 16 = 48 \land 1 \cdot 48 = 48 \land 2 \cdot 24 = 48 \land 1 \cdot 32 \le 48 \land 1 \cdot 24 \le 48 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2521}
+
+\paragraph{\texttt{textbook\_qfs\_bonus\_within\_reflected}}
+textbook\_qfs\_bonus\_within reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), \sigma - 48 = \sigma - 3 \cdot 16 \land \sigma - 48 = \sigma - 1 \cdot 48 \land \sigma - 48 = \sigma - 2 \cdot 24 \land \sigma - 48 \le \sigma - 1 \cdot 32 \land \sigma - 48 \le \sigma - 1 \cdot 24 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2644}
+
+\paragraph{\texttt{textbook\_qfs\_checksum\_beside}}
+the checksum is carried beside the address and never in place of it: the address is read back from the pair whatever the checksum beside it holds, so a change of checksum is never a change of address
+\[ \forall (a\ c : \mathrm{Fin}\ 4), (\uparrow a \cdot 4 + \uparrow c) / 4 = \uparrow a \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2630}
+
+\paragraph{\texttt{textbook\_qfs\_checksum\_beside\_reflected}}
+textbook\_qfs\_checksum\_beside reflected by its shape
+\[ \forall (a\ c : \mathrm{Fin}\ 4), \uparrow a = (\uparrow a \cdot 4 + \uparrow c) / 4 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2698}
+
+\paragraph{\texttt{textbook\_qfs\_checksum\_property}}
+the name and the integrity control are two quantities of different widths: the fold that names is narrower than any digest carried beside it, sha256 sits below the floor CNSA\_CORE asks for and sha512 above it, so a dataset may carry a compliant digest without one object being renamed
+\[ 128 < 256 \land 256 < 384 \land 512 \ge 384 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2579}
+
+\paragraph{\texttt{textbook\_qfs\_checksum\_property\_reflected}}
+textbook\_qfs\_checksum\_property reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), 256 \le \sigma \to 384 \le \sigma \to \sigma - 256 < \sigma - 128 \land \sigma - 384 < \sigma - 256 \land \sigma - 512 \le \sigma - 384 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2702}
+
+\paragraph{\texttt{textbook\_qfs\_compress\_under\_checksum}}
+compression sits under the checksum: what is stored is at most what was given, and the figure the parent holds is the figure of what is stored, so a parent checks what it reads back before anything is decompressed
+\[ \forall (\mathrm{stored}\ \mathrm{given} : \mathrm{Fin}\ 8), \uparrow \mathrm{stored} \le \uparrow \mathrm{given} \to \uparrow \mathrm{stored} + (\uparrow \mathrm{given} - \uparrow \mathrm{stored}) = \uparrow \mathrm{given} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2583}
+
+\paragraph{\texttt{textbook\_qfs\_compress\_under\_checksum\_reflected}}
+textbook\_qfs\_compress\_under\_checksum reflected by its shape
+\[ \forall (\mathrm{stored}\ \mathrm{given} : \mathrm{Fin}\ 8), \neg \uparrow \mathrm{stored} + (\uparrow \mathrm{given} - \uparrow \mathrm{stored}) = \uparrow \mathrm{given} \to \neg \uparrow \mathrm{stored} \le \uparrow \mathrm{given} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2719}
+
+\paragraph{\texttt{textbook\_qfs\_ditto}}
+the ditto copy of a nibble is its complement: the two sum to fifteen and never meet, so a second address is always a second state and a mirror is never the state it mirrors
+\[ \forall (\mathrm{nibble} : \mathrm{Fin}\ 16), \uparrow \mathrm{nibble} + (15 - \uparrow \mathrm{nibble}) = 15 \land 15 - \uparrow \mathrm{nibble} \ne \uparrow \mathrm{nibble} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2531}
+
+\paragraph{\texttt{textbook\_qfs\_ditto\_reflected}}
+textbook\_qfs\_ditto reflected by its shape
+\[ \forall (\mathrm{nibble} : \mathrm{Fin}\ 16), 15 = \uparrow \mathrm{nibble} + (15 - \uparrow \mathrm{nibble}) \land \uparrow \mathrm{nibble} \ne 15 - \uparrow \mathrm{nibble} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2659}
+
+\paragraph{\texttt{textbook\_qfs\_dnode\_type}}
+the dnode type field is one byte, as the published on-disk format gives it: the type an object declares is its place in the object table counted from one, so no type is ever zero and zero is left to mean an object that declares none at all, and every place that byte can count is a place that byte still holds
+\[ 2 ^{8} = 256 \land \forall (\mathrm{place} : \mathrm{Fin}\ 255), \uparrow \mathrm{place} + 1 \ne 0 \land \uparrow \mathrm{place} + 1 < 2 ^{8} \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2609}
+
+\paragraph{\texttt{textbook\_qfs\_dnode\_type\_first}}
+the type byte is the first field of a dnode, as the published on-disk format gives it: whatever the fields after it hold, the low byte of the word is still the type and what follows is still read back whole, so a reader that takes the first byte takes the type and never a field that follows it
+\[ \forall (t : \mathrm{Fin}\ 7) (\mathrm{after} : \mathrm{Fin}\ 8), (\uparrow \mathrm{after} \cdot 256 + \uparrow t) \bmod 256 = \uparrow t \land (\uparrow \mathrm{after} \cdot 256 + \uparrow t) / 256 = \uparrow \mathrm{after} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2615}
+
+\paragraph{\texttt{textbook\_qfs\_dnode\_type\_first\_reflected}}
+textbook\_qfs\_dnode\_type\_first reflected by its shape
+\[ \forall (t : \mathrm{Fin}\ 7) (\mathrm{after} : \mathrm{Fin}\ 8), \uparrow t = (\uparrow \mathrm{after} \cdot 256 + \uparrow t) \bmod 256 \land \uparrow \mathrm{after} = (\uparrow \mathrm{after} \cdot 256 + \uparrow t) / 256 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2683}
+
+\paragraph{\texttt{textbook\_qfs\_dnode\_type\_reflected}}
+textbook\_qfs\_dnode\_type reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), \sigma - 256 = \sigma - 2 ^{8} \land \forall (\mathrm{place} : \mathrm{Fin}\ 255), 0 \ne \uparrow \mathrm{place} + 1 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2724}
+
+\paragraph{\texttt{textbook\_qfs\_payload\_bytes}}
+the nine payload files this tree pins fold to the 66788 bytes their parent names, so the fold is a figure the object answers and never one typed beside it
+\[ 14139 + 3905 + 2526 + 4877 + 6699 + 5442 + 14038 + 13405 + 1757 = 66788 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2549}
+
+\paragraph{\texttt{textbook\_qfs\_payload\_bytes\_reflected}}
+textbook\_qfs\_payload\_bytes reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), \sigma - 66788 = \sigma - (14139 + 3905 + 2526 + 4877 + 6699 + 5442 + 14038 + 13405 + 1757) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2668}
+
+\paragraph{\texttt{textbook\_qfs\_quota}}
+a quota counts a handle and everything under it, a refquota the handle alone: what passes the first passes the second, so the two are different limits and a breach of one is not a breach of the other
+\[ \forall (\mathrm{own}\ \mathrm{below}\ \mathrm{limit} : \mathrm{Fin}\ 8), \uparrow \mathrm{own} + \uparrow \mathrm{below} \le \uparrow \mathrm{limit} \to \uparrow \mathrm{own} \le \uparrow \mathrm{limit} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2544}
+
+\paragraph{\texttt{textbook\_qfs\_quota\_ledger}}
+a quota is the ledger read over space: the overdraft is zero exactly while a dataset and its descendants stay inside what the quota allows, and posting the allowance over the consumption leaves the greater of the two, so no second counter is needed beside the books to say whether a dataset is over its limit
+\[ \forall (\mathrm{whole}\ \mathrm{quota} : \mathrm{Fin}\ 8), (\uparrow \mathrm{whole} \le \uparrow \mathrm{quota} \leftrightarrow \uparrow \mathrm{whole} - \uparrow \mathrm{quota} = 0) \land \uparrow \mathrm{whole} + (\uparrow \mathrm{quota} - \uparrow \mathrm{whole}) = \mathrm{max} \uparrow \mathrm{whole} \uparrow \mathrm{quota} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2594}
+
+\paragraph{\texttt{textbook\_qfs\_quota\_ledger\_reflected}}
+textbook\_qfs\_quota\_ledger reflected by its shape
+\[ \forall (\mathrm{whole}\ \mathrm{quota} : \mathrm{Fin}\ 8), (\uparrow \mathrm{whole} - \uparrow \mathrm{quota} = 0 \leftrightarrow \uparrow \mathrm{whole} \le \uparrow \mathrm{quota}) \land \mathrm{max} \uparrow \mathrm{whole} \uparrow \mathrm{quota} = \uparrow \mathrm{whole} + (\uparrow \mathrm{quota} - \uparrow \mathrm{whole}) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2744}
+
+\paragraph{\texttt{textbook\_qfs\_quota\_reflected}}
+textbook\_qfs\_quota reflected by its shape
+\[ \forall (\mathrm{own}\ \mathrm{below}\ \mathrm{limit} : \mathrm{Fin}\ 8), \neg \uparrow \mathrm{own} \le \uparrow \mathrm{limit} \to \neg \uparrow \mathrm{own} + \uparrow \mathrm{below} \le \uparrow \mathrm{limit} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2709}
+
+\paragraph{\texttt{textbook\_qfs\_reachable}}
+a handle folder is reachable exactly when nothing is unnamed, nothing it names is missing and nothing it names differs: the three counts fold to zero together, so one silent unnamed file is enough to refuse the whole folder
+\[ \forall (\mathrm{unnamed}\ \mathrm{missing}\ \mathrm{corrupt} : \mathrm{Fin}\ 8), \uparrow \mathrm{unnamed} + \uparrow \mathrm{missing} + \uparrow \mathrm{corrupt} = 0 \leftrightarrow \uparrow \mathrm{unnamed} = 0 \land \uparrow \mathrm{missing} = 0 \land \uparrow \mathrm{corrupt} = 0 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2526}
+
+\paragraph{\texttt{textbook\_qfs\_reachable\_reflected}}
+textbook\_qfs\_reachable reflected by its shape
+\[ \forall (\mathrm{unnamed}\ \mathrm{missing}\ \mathrm{corrupt} : \mathrm{Fin}\ 8), \uparrow \mathrm{unnamed} = 0 \land \uparrow \mathrm{missing} = 0 \land \uparrow \mathrm{corrupt} = 0 \leftrightarrow \uparrow \mathrm{unnamed} + \uparrow \mathrm{missing} + \uparrow \mathrm{corrupt} = 0 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2654}
+
+\paragraph{\texttt{textbook\_qfs\_reclaim}}
+what a handle holds is partitioned by what its parent names: the bytes named are reachable, the bytes present but unnamed are what a scrub proves unreachable, the two add to what is held whichever way round they are read, and nothing is unreachable exactly when everything held is named. What a reclaim then does with the unnamed is not decided here: that is a policy, and the product variant that exercises it is what holds it
+\[ \forall (\mathrm{named}\ \mathrm{unnamed} : \mathrm{Fin}\ 8), \uparrow \mathrm{named} + \uparrow \mathrm{unnamed} = \uparrow \mathrm{unnamed} + \uparrow \mathrm{named} \land (\uparrow \mathrm{unnamed} = 0 \leftrightarrow \uparrow \mathrm{named} + \uparrow \mathrm{unnamed} = \uparrow \mathrm{named}) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2602}
+
+\paragraph{\texttt{textbook\_qfs\_reclaim\_reflected}}
+textbook\_qfs\_reclaim reflected by its shape
+\[ \forall (\mathrm{named}\ \mathrm{unnamed} : \mathrm{Fin}\ 8), \uparrow \mathrm{unnamed} + \uparrow \mathrm{named} = \uparrow \mathrm{named} + \uparrow \mathrm{unnamed} \land (\uparrow \mathrm{named} + \uparrow \mathrm{unnamed} = \uparrow \mathrm{named} \leftrightarrow \uparrow \mathrm{unnamed} = 0) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2750}
+
+\paragraph{\texttt{textbook\_qfs\_scrub}}
+a scrub reads every copy of every version and each reading is verified, silent or missing and nothing else, so the walk holds exactly when nothing is silent and nothing is missing, and the tally is the same read in any order. A resilver reads only what is already known to be out of date, which is why the scrub hands it that list and repairs nothing itself
+\[ \forall (\mathrm{verified}\ \mathrm{silent}\ \mathrm{missing} : \mathrm{Fin}\ 8), (\uparrow \mathrm{silent} + \uparrow \mathrm{missing} = 0 \leftrightarrow \uparrow \mathrm{verified} + \uparrow \mathrm{silent} + \uparrow \mathrm{missing} = \uparrow \mathrm{verified}) \land \uparrow \mathrm{verified} + \uparrow \mathrm{silent} + \uparrow \mathrm{missing} = \uparrow \mathrm{missing} + \uparrow \mathrm{silent} + \uparrow \mathrm{verified} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2556}
+
+\paragraph{\texttt{textbook\_qfs\_scrub\_reflected}}
+textbook\_qfs\_scrub reflected by its shape
+\[ \forall (\mathrm{verified}\ \mathrm{silent}\ \mathrm{missing} : \mathrm{Fin}\ 8), (\uparrow \mathrm{verified} + \uparrow \mathrm{silent} + \uparrow \mathrm{missing} = \uparrow \mathrm{verified} \leftrightarrow \uparrow \mathrm{silent} + \uparrow \mathrm{missing} = 0) \land \uparrow \mathrm{missing} + \uparrow \mathrm{silent} + \uparrow \mathrm{verified} = \uparrow \mathrm{verified} + \uparrow \mathrm{silent} + \uparrow \mathrm{missing} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2738}
+
+\paragraph{\texttt{textbook\_qfs\_snapshot\_clone}}
+a snapshot keeps the group it was taken at and a clone takes the next: the two are never one state, which is what makes the snapshot read-only and the clone writable without either touching the other
+\[ \forall (t : \mathrm{Fin}\ 8), \uparrow t + 1 \ne \uparrow t \land \uparrow t + 1 - \uparrow t = 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2625}
+
+\paragraph{\texttt{textbook\_qfs\_snapshot\_clone\_reflected}}
+textbook\_qfs\_snapshot\_clone reflected by its shape
+\[ \forall (t : \mathrm{Fin}\ 8), \uparrow t \ne \uparrow t + 1 \land 1 = \uparrow t + 1 - \uparrow t \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2693}
+
+\paragraph{\texttt{textbook\_qfs\_spacemap\_span}}
+the tail addresses sixteen to the twelfth variants of one handle, which is what a spacemap of that handle logs; a bitmap of that space is never written, an append-only log of what is taken is
+\[ 16 ^{12} = 281474976710656 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2536}
+
+\paragraph{\texttt{textbook\_qfs\_spacemap\_span\_reflected}}
+textbook\_qfs\_spacemap\_span reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), \sigma - 281474976710656 = \sigma - 16 ^{12} \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2664}
+
+\paragraph{\texttt{textbook\_qfs\_txg}}
+a transaction group only ever counts forward: the next group is this one and one more, so a txg names the state the pointer was flipped to and never an earlier one
+\[ \forall (\mathrm{group} : \mathrm{Fin}\ 64), \uparrow \mathrm{group} < \uparrow \mathrm{group} + 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2540}
+
+\paragraph{\texttt{textbook\_qfs\_txg\_current}}
+a record is current exactly when the group it names is the group the tree is at, so staleness is a number and not a judgement: equal is current, less is stale, greater is impossible, and no two of the three hold at once
+\[ \forall (\mathrm{named}\ \mathrm{head} : \mathrm{Fin}\ 8), \uparrow \mathrm{named} = \uparrow \mathrm{head} \leftrightarrow \neg \uparrow \mathrm{named} < \uparrow \mathrm{head} \land \neg \uparrow \mathrm{head} < \uparrow \mathrm{named} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2588}
+
+\paragraph{\texttt{textbook\_qfs\_txg\_current\_reflected}}
+textbook\_qfs\_txg\_current reflected by its shape
+\[ \forall (\mathrm{named}\ \mathrm{head} : \mathrm{Fin}\ 8), \neg \uparrow \mathrm{named} < \uparrow \mathrm{head} \land \neg \uparrow \mathrm{head} < \uparrow \mathrm{named} \leftrightarrow \uparrow \mathrm{named} = \uparrow \mathrm{head} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2678}
+
+\paragraph{\texttt{textbook\_qfs\_txg\_reflected}}
+textbook\_qfs\_txg reflected by its shape
+\[ \forall (\mathrm{group} : \mathrm{Fin}\ 64), \uparrow \mathrm{group} + 1 > \uparrow \mathrm{group} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2729}
+
+\paragraph{\texttt{textbook\_qfs\_txg\_reversible}}
+a transaction group is reversible: the group a write advances to is the group a rollback returns from, and it is never the group it advanced from, so the state before a write is a state the tree can still name
+\[ \forall (t : \mathrm{Fin}\ 8), \uparrow t + 1 - 1 = \uparrow t \land \uparrow t + 1 \ne \uparrow t \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2620}
+
+\paragraph{\texttt{textbook\_qfs\_txg\_reversible\_reflected}}
+textbook\_qfs\_txg\_reversible reflected by its shape
+\[ \forall (t : \mathrm{Fin}\ 8), \uparrow t = \uparrow t + 1 - 1 \land \uparrow t \ne \uparrow t + 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2688}
+
 \paragraph{\texttt{textbook\_qft\_three\_amplitudes}}
 n outcomes of equal probability 1/n make the whole (the QFT on three qubits: 8 amplitudes of 12.50\% each). From Mathlib's `Finset.sum\_const`, `Finset.card\_range`, `nsmul\_eq\_mul`, `mul\_one\_div\_cancel` and `Nat.cast\_ne\_zero`, through the instance `FloorSemiring.instCharZero` (examples: algorithm-qft-3)
 \[ \forall (n : \mathbb{N}), n \ne 0 \to \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, 1 / \uparrow n = 1 \]

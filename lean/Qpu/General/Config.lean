@@ -219,6 +219,16 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def catalogCollections : List String := ["variantTypes", "variantOptions", "products", "variants"]
 
+-- dn_type, the first field of a ZFS dnode: the object type, which selects how every other field of that object is
+-- read. The published on-disk format gives that field one byte, so 256 object types are addressable; a nibble would
+-- hold sixteen, and the enumeration ZFS itself ships passes sixteen entries, so the byte is what is ported. The
+-- reserved variant bits of a UUID are two and are not this field, so nothing here touches the 122 free qubits.
+def dnodeTypeBits : Nat := 8
+-- The object types this tree holds: the readings a theorem product carries. Each type dn_type value is its place in
+-- this table counted from one, since zero is the type of an object that declares none at all.
+def dnodeObjects : List String := ["example", "witness", "entanglement", "duality", "useCase"]
+def dnodeTypes : List (String × Nat) := (List.range dnodeObjects.length).map (fun i => (dnodeObjects.getD i "", i + 1))
+
 -- The variant types every theorem product carries: worked examples, cuboctahedron witnesses, kernel theorem entanglements, prover dualities and the use cases the standards define (Iso.useCases).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`.
@@ -229,7 +239,13 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def catalogVariantTypes : List String := ["example", "witness", "entanglement", "duality", "useCase"]
+def catalogVariantTypes : List String := dnodeTypes.map Prod.fst
+-- The dnode type field decided: the catalogue list is the object table read by name, each value is its place in that
+-- table counted from one, and the table fits inside the byte the published format gives dn_type.
+theorem dnode_type_is_variant_type :
+    catalogVariantTypes = dnodeTypes.map Prod.fst ∧
+    dnodeTypes.map Prod.snd = (List.range dnodeObjects.length).map (· + 1) ∧
+    dnodeObjects.length < 2 ^ dnodeTypeBits := by decide
 
 -- The ACVP cases a second product tests ("products testing products via product variants"): an algorithm, the field and value
 -- that pick its cases (the file's mode or a test-group field), and the mode whose port function checks each such case's own output,
