@@ -32,7 +32,9 @@ jobs:
           cat << 'EOF' > /tmp/cf-monitor.mjs
           import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
           import { execFileSync } from 'node:child_process'
-          import { auditCloudflareTelemetry } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+          import { resolve } from 'node:path'
+          import { pathToFileURL } from 'node:url'
+          const { auditCloudflareTelemetry } = await import(pathToFileURL(resolve('src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts')).href)
 
           const aid = process.env.CLOUDFLARE_ACCOUNT_ID
           const token = process.env.CLOUDFLARE_API_TOKEN
