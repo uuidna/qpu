@@ -43,6 +43,10 @@ export const SHADCN_DOORS: readonly ApiDoor[] = [
   { provider: 'shadcn', kind: 'registry', name: 'registry', url: SHADCN_MCP.registry, about: PROSE.quantumUuidProgramsApisIndex_about24, maps: PROSE.quantumUuidProgramsApisIndex_maps25 },
   { provider: 'shadcn', kind: 'mcp', name: 'mcp', url: 'https://ui.shadcn.com/docs/mcp', about: proseFill(PROSE.quantumUuidProgramsApisIndex_about26, SHADCN_MCP.command, SHADCN_MCP.args.join(' ')), maps: PROSE.quantumUuidProgramsApisIndex_maps27 },
   { provider: 'shadcn', kind: 'rest', name: 'create', url: SHADCN_MCP.create, about: PROSE.quantumUuidProgramsApisIndex_about28, maps: PROSE.quantumUuidProgramsApisIndex_maps29 },
+  { provider: 'shadcn', kind: 'registry', name: 'blocks', url: SHADCN_MCP.blocks, about: 'shadcn blocks', maps: 'registry:block' },
+  { provider: 'shadcn', kind: 'registry', name: 'charts', url: SHADCN_MCP.charts, about: 'shadcn charts', maps: 'chart blocks' },
+  { provider: 'shadcn', kind: 'registry', name: 'directory', url: SHADCN_MCP.directory, about: 'shadcn directory', maps: 'r/registries.json' },
+  { provider: 'shadcn', kind: 'rest', name: 'typeset', url: SHADCN_MCP.typeset, about: 'shadcn typeset', maps: 'markdown typography' },
 ]
 /** The shadcn MCP's tools (https://ui.shadcn.com/docs/mcp) as operations of this program, each served by apis { shadcn } from the registry contract. */
 export const SHADCN_TOOLS = ['get_project_registries', 'list_items_in_registries', 'search_items_in_registries', 'view_items_in_registries', 'get_item_examples_from_registries', 'get_add_command_for_items', 'get_audit_checklist'] as const

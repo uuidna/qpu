@@ -13,6 +13,10 @@ on:
         description: Open an immediate PR with pnpm.overrides for fixable advisories
         type: boolean
         default: true
+      max_upstream:
+        description: Maximum deduplicated upstream clean-room post-quantum dispatches per run
+        type: string
+        default: '3'
 permissions:
   contents: write
   issues: write
@@ -259,14 +263,21 @@ jobs:
 
       - name: Delegate uuidna/qpu self gaps to GitHub Copilot before external contributions
         if: inputs.assign_copilot != false && (steps.audit.outputs.self_ready != 'true' || steps.audit.outputs.gaps != '0')
+        env:
+          COPILOT_ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN || '' }}
         run: |
           existing=$(gh issue list --repo "$GH_REPO" --state open --search "[CNSA 2.0][Self-First] in:title" --json number --jq '.[0].number // empty')
           if [ -z "$existing" ]; then
             url=$(gh issue create --repo "$GH_REPO" --title "[CNSA 2.0][Self-First] Harden uuidna/qpu before upstream contributions" --body-file /tmp/cnsa-summary.md)
             num="${url##*/}"
-            gh issue edit "$num" --repo "$GH_REPO" --add-assignee "@copilot" || true
           else
-            gh issue comment "$existing" --repo "$GH_REPO" --body-file /tmp/cnsa-summary.md
+            num="$existing"
+            gh issue comment "$num" --repo "$GH_REPO" --body-file /tmp/cnsa-summary.md
+          fi
+          if [ -n "$COPILOT_ASSIGN_TOKEN" ]; then
+            GH_TOKEN="$COPILOT_ASSIGN_TOKEN" gh issue edit "$num" --repo "$GH_REPO" --add-assignee "@copilot"
+          else
+            echo "Warning: secrets.COPILOT_ASSIGN_TOKEN not set; issue #$num opened without automatic @copilot assignment." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   learn-and-contribute-both-ways:
@@ -277,32 +288,109 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || '' }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || '' }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN || '' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || '' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || '' }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '' }}
+      COPILOT_ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN || '' }}
+      UPSTREAM_CONTRIBUTE_TOKEN: ${{ secrets.UPSTREAM_CONTRIBUTE_TOKEN || '' }}
+      DISPATCH_LIMIT: ${{ inputs.max_upstream || '3' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: ./.github/actions/setup-lean-env
-      - name: Stage 4 — Contribute CNSA 2.0 both ways across github, quantumlib, leanprover & institutional grant tracks
+      - name: Stage 4 — Authorised, Licence-Firewalled & CVD-Compliant CNSA 2.0 Dispatch + Grant Evidence
         run: |
           node --input-type=module <<'EOF' >> "$GITHUB_STEP_SUMMARY"
           import {
-            catalogGitHubNotifications,
+            FREE_AI_SERVICES,
             catalogCnsaGhNode,
-            catalogUpstreamEcosystem,
+            catalogCnsaGlobalDiscovery,
+            catalogGitHubNotifications,
             catalogInstitutionalGrants,
+            catalogUpstreamEcosystem,
+            routeTokenExpensive,
           } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 
           const cnsa = catalogCnsaGhNode({ selfAudit: { typecheckOk: true, testsOk: true, openAlerts: 0, selfGaps: 0 } })
           const eco = catalogUpstreamEcosystem()
           const grants = catalogInstitutionalGrants()
+          const discovery = catalogCnsaGlobalDiscovery()
+          const activeAi = FREE_AI_SERVICES.find((s) => s.authEnv !== 'NONE' && Boolean((process.env[s.authEnv] || '').trim())) ?? FREE_AI_SERVICES[0]
+          const aiRoute = routeTokenExpensive({ task: 'cnsa-upstream-triage', estimatedTokens: 4096, provider: activeAi.id })
           const notifs = catalogGitHubNotifications([
             { id: '28138030572', repo: 'payloadcms/payload', type: 'PullRequest', title: 'perf(auth):hkdf-gcm-aad', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
             { id: '28138154119', repo: 'x402-foundation/x402', type: 'PullRequest', title: 'perf(core):wildcard-codecs', reason: 'mention', state: 'OPEN', actionNeeded: 'learn-both-ways' },
             { id: '28138159464', repo: 'modelcontextprotocol/typescript-sdk', type: 'PullRequest', title: 'perf(skills):textdecoder', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
             { id: '28138162974', repo: 'cloudflare/capnweb', type: 'PullRequest', title: 'perf(websocket):textencoder', reason: 'author', state: 'OPEN', actionNeeded: 'learn-both-ways' },
           ])
-          console.log('## Stage 4: Learn & Contribute Both Ways + Institutional Grant Evidence')
-          console.log(`- Gate open (selfReady=${cnsa.selfFirst.selfReady}, externalAllowed=${notifs.selfFirst.externalAllowed}, pipeline=${cnsa.contributionPipeline.nextStage})`)
+
+          const upstreamToken = (process.env.UPSTREAM_CONTRIBUTE_TOKEN || '').trim()
+          const maxDispatch = Math.max(1, Math.min(10, Number(process.env.DISPATCH_LIMIT || '3') || 3))
+          const firewall = {
+            authorGrant: 'Author-authorised post-quantum regulatory contributions (ORCID 0009-0000-7312-9778, ISO 56005:2020)',
+            licenceFirewall: 'Clean-room standards-based patches only (NSA CNSA 2.0, FIPS 203/204/205, TLS 1.3, dependency overrides, Apache-2.0 adapters); zero CC-BY-NC-ND-4.0 core code copied.',
+            cvdFirewall: 'Unpatched vulnerabilities route exclusively via private SECURITY.md / GitHub PVR / agency CVD (NIST SP 800-61r3, ISO/IEC 29147); public issues only for non-sensitive PQC readiness.',
+          }
+
+          const candidates = discovery.targets
+            .filter((t) => !t.repo.startsWith('uuidna/') && Array.isArray(t.cnsaControls) && t.cnsaControls.length > 0)
+            .slice(0, maxDispatch)
+
+          const dispatched = []
+          const mode = upstreamToken ? 'live-cross-repo-dispatch' : 'plan-only (set UPSTREAM_CONTRIBUTE_TOKEN repo secret to enable cross-repo dispatch)'
+          if (upstreamToken) {
+            for (const target of candidates) {
+              try {
+                const headers = {
+                  Authorization: `Bearer ${upstreamToken}`,
+                  Accept: 'application/vnd.github+json',
+                  'User-Agent': 'uuidna-qpu-cnsa-dispatch',
+                }
+                const searchUrl = `https://api.github.com/search/issues?q=${encodeURIComponent(`repo:${target.repo} "CNSA 2.0" is:issue`)}`
+                const sr = await fetch(searchUrl, { headers, signal: AbortSignal.timeout(10000) })
+                const sj = sr.ok ? await sr.json() : { total_count: -1 }
+                if (sj.total_count === 0) {
+                  const title = `chore(security): CNSA 2.0 / FIPS 203-204-205 readiness & WebCrypto hardening checklist`
+                  const body = [
+                    `Standards-based post-quantum readiness checklist (clean-room reference; no proprietary or NC-ND code included):`,
+                    `- **Authorisation**: Author-authorised post-quantum regulatory outreach under NIST SP 800-61r3 / ISO 56005:2020 (ORCID \`0009-0000-7312-9778\`).`,
+                    `- **Controls**: ${target.cnsaControls.join(', ')} (NSA CNSA 2.0: ML-KEM-1024 / FIPS 203, ML-DSA-87 / FIPS 204, SLH-DSA / FIPS 205, SHA-384, AES-256-GCM).`,
+                    `- **CVD Notice**: This tracking checklist intentionally contains no vulnerability report; any security finding is submitted exclusively via \`SECURITY.md\` / Private Vulnerability Reporting.`,
+                    `- **Evidence Receipt**: \`${cnsa.receipt}\``,
+                  ].join('\n')
+                  const cr = await fetch(`https://api.github.com/repos/${target.repo}/issues`, {
+                    method: 'POST',
+                    headers: { ...headers, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, body }),
+                    signal: AbortSignal.timeout(10000),
+                  })
+                  const cj = await cr.json().catch(() => ({}))
+                  dispatched.push({ repo: target.repo, status: cr.ok ? 'created-checklist' : `skipped-http-${cr.status}`, url: cj.html_url ?? null })
+                } else {
+                  dispatched.push({ repo: target.repo, status: 'deduplicated-existing', url: null })
+                }
+              } catch (err) {
+                dispatched.push({ repo: target.repo, status: `error:${err instanceof Error ? err.message : String(err)}`, url: null })
+              }
+            }
+          }
+
+          console.log('## Stage 4: Authorised CNSA 2.0 Dispatch, Licence Firewall & Institutional Grant Evidence')
+          console.log(`- Gate open: selfReady=${cnsa.selfFirst.selfReady}, externalAllowed=${notifs.selfFirst.externalAllowed}, pipeline=${cnsa.contributionPipeline.nextStage}`)
+          console.log(`- AI cascade (${aiRoute.cascade.join(' -> ')}): active=\`${aiRoute.provider.id}\` (lane=\`${aiRoute.provider.lane}\`, paidTokens=${aiRoute.paidTokens})`)
+          console.log(`- Dispatch mode: \`${mode}\``)
+          console.log(`- Licence firewall: ${firewall.licenceFirewall}`)
+          console.log(`- CVD firewall: ${firewall.cvdFirewall}`)
           console.log(`- Ecosystem repos covered: github=${eco.counts.github}, quantumlib=${eco.counts.quantumlib}, leanprover=${eco.counts.leanprover} (total=${eco.counts.total})`)
           console.log(`- Institutional grant tracks backed by PQC security & efficiency: ${grants.counts.tracks}`)
+          for (const target of candidates) {
+            console.log(`- Candidate target: \`${target.repo}\` (${target.tier}) -> controls: ${target.cnsaControls.join(', ')}`)
+          }
+          for (const d of dispatched) {
+            console.log(`- Dispatch result: \`${d.repo}\` -> \`${d.status}\`${d.url ? ` (${d.url})` : ''}`)
+          }
           for (const l of cnsa.bidirectionalLearning.lessons) {
             console.log(`- \`${l.repo}\` -> self (\`${l.selfProgram}\`): \`${l.appliedToSelf}\` <-> upstream: \`${l.contributedToUpstream}\``)
           }

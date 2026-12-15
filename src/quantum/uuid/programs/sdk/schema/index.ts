@@ -208,6 +208,7 @@ export type CloudflareWorkerEnv<M = unknown, P = unknown> = Record<string, unkno
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   MAILBOX: M
   PROVER: P
+  AI?: { run: (model: string, inputs: Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> }
 }
 /** One Payload UI possibility mapped onto the Post-Quantum Studio. */
 export type PayloadUiPossibilityRow = {

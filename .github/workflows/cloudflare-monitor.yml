@@ -1,0 +1,207 @@
+# Automated Cloudflare Workers Observability monitor: checks QPU Worker OOMs, exceptions, CPU p99, and zone hardening, opening/closing deduped GitHub alerts.
+name: cloudflare-monitor
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN || '' }}
+      GH_REPO: ${{ github.repository }}
+      EVENT_NAME: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Query Cloudflare Workers observability & evaluate QPU SLOs
+        run: |
+          cat << 'EOF' > /tmp/cf-monitor.mjs
+          import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
+          import { execFileSync } from 'node:child_process'
+          import { auditCloudflareTelemetry } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+
+          const aid = process.env.CLOUDFLARE_ACCOUNT_ID
+          const token = process.env.CLOUDFLARE_API_TOKEN
+          const repo = process.env.GH_REPO
+          const windowHours = process.env.EVENT_NAME === 'workflow_dispatch' ? 24 : 6
+          const now = Date.now()
+          const from = now - windowHours * 3600 * 1000
+
+          const cfPost = async (path, body) => {
+            const r = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            })
+            if (!r.ok) throw new Error(`CF POST ${path} -> ${r.status}: ${await r.text()}`)
+            return r.json()
+          }
+          const cfGet = async (path) => {
+            const r = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            })
+            if (!r.ok) throw new Error(`CF GET ${path} -> ${r.status}: ${await r.text()}`)
+            return r.json()
+          }
+
+          const [qpuStats, top404Resp, allErrorsResp, zoneUuidna] = await Promise.all([
+            cfPost(`/accounts/${aid}/workers/observability/telemetry/query`, {
+              queryId: 'qpu-slo-monitor',
+              timeframe: { from, to: now },
+              view: 'calculations',
+              parameters: {
+                datasets: ['cloudflare-workers'],
+                filters: [{ key: '$metadata.service', operation: 'eq', type: 'string', value: 'qpu' }],
+                calculations: [
+                  { operator: 'count' },
+                  { operator: 'p99', key: '$workers.cpuTimeMs', keyType: 'number' },
+                  { operator: 'max', key: '$workers.cpuTimeMs', keyType: 'number' },
+                ],
+                groupBys: [
+                  { type: 'string', value: '$workers.outcome' },
+                  { type: 'number', value: '$workers.event.response.status' },
+                ],
+              },
+            }),
+            cfPost(`/accounts/${aid}/workers/observability/telemetry/query`, {
+              queryId: 'qpu-404-monitor',
+              timeframe: { from, to: now },
+              view: 'calculations',
+              parameters: {
+                datasets: ['cloudflare-workers'],
+                filters: [
+                  { key: '$metadata.service', operation: 'eq', type: 'string', value: 'qpu' },
+                  { key: '$workers.event.response.status', operation: 'eq', type: 'number', value: 404 },
+                ],
+                calculations: [{ operator: 'count' }],
+                groupBys: [{ type: 'string', value: '$metadata.trigger' }],
+              },
+            }),
+            cfPost(`/accounts/${aid}/workers/observability/telemetry/query`, {
+              queryId: 'all-workers-errors',
+              timeframe: { from, to: now },
+              view: 'calculations',
+              parameters: {
+                datasets: ['cloudflare-workers'],
+                filters: [{ key: '$metadata.error', operation: 'exists', type: 'string' }],
+                calculations: [{ operator: 'count' }],
+                groupBys: [
+                  { type: 'string', value: '$metadata.service' },
+                  { type: 'string', value: '$workers.outcome' },
+                ],
+              },
+            }),
+            cfGet('/zones/68547e80a7523f0f07e5c8f18c4c2d49/settings'),
+          ])
+
+          const calcs = qpuStats?.result?.calculations ?? []
+          const countAgg = calcs.find((c) => c.calculation === 'count')?.aggregates ?? []
+          const p99Agg = calcs.find((c) => c.calculation === 'p99($workers.cpuTimeMs)')?.aggregates ?? []
+          const maxAgg = calcs.find((c) => c.calculation === 'max($workers.cpuTimeMs)')?.aggregates ?? []
+
+          let ok = 0, exceededMemory = 0, exceededCpu = 0, exception = 0, status5xx = 0
+          for (const row of countAgg) {
+            const g = Object.fromEntries((row.groups ?? []).map((x) => [x.key, x.value]))
+            const outcome = String(g['$workers.outcome'] ?? '')
+            const status = Number(g['$workers.event.response.status'] ?? 0)
+            const val = Number(row.value ?? 0)
+            if (outcome === 'exceededMemory') exceededMemory += val
+            else if (outcome === 'exceededCpu') exceededCpu += val
+            else if (outcome === 'exception') exception += val
+            else if (status >= 500) status5xx += val
+            else if (outcome === 'ok') ok += val
+          }
+          const p99CpuMs = Math.max(0, ...p99Agg.map((r) => Number(r.value ?? 0)))
+          const maxCpuMs = Math.max(0, ...maxAgg.map((r) => Number(r.value ?? 0)))
+          const top404s = (top404Resp?.result?.calculations?.[0]?.aggregates ?? [])
+            .map((r) => ({ trigger: String(r.groups?.[0]?.value ?? 'unknown'), count: Number(r.value ?? 0) }))
+            .sort((a, b) => b.count - a.count)
+
+          const zsArr = zoneUuidna?.result ?? []
+          const zoneSettings = Object.fromEntries(
+            zsArr
+              .filter((s) => ['ssl', 'always_use_https', 'brotli', 'http3', 'early_hints', 'min_tls_version'].includes(s.id))
+              .map((s) => [s.id, s.value]),
+          )
+
+          const report = auditCloudflareTelemetry({
+            origin: 'https://qpu.uuidna.com',
+            worker: 'qpu',
+            windowHours,
+            metrics: { ok, exceededMemory, exceededCpu, exception, status5xx, p99CpuMs, maxCpuMs, top404s },
+            zoneSettings,
+          })
+
+          const accountErrors = (allErrorsResp?.result?.calculations?.[0]?.aggregates ?? [])
+            .map((r) => ({ group: r.groupKey, count: r.value }))
+
+          const summary = {
+            holds: report.holds,
+            receipt: report.receipt,
+            windowHours,
+            telemetry: report.telemetry,
+            slo: report.slo,
+            breaches: report.breaches,
+            accountErrors,
+          }
+          console.log(JSON.stringify(summary, null, 2))
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Cloudflare Monitor (\`qpu\`, ${windowHours}h)\n\`\`\`json\n${JSON.stringify(summary, null, 2)}\n\`\`\`\n`)
+          }
+
+          const existing = execFileSync('gh', [
+            'issue', 'list', '--repo', repo, '--state', 'open',
+            '--search', '[Cloudflare Alert] qpu in:title', '--json', 'number', '--jq', '.[0].number // empty',
+          ], { encoding: 'utf8' }).trim()
+
+          if (!report.holds) {
+            const body = [
+              `### Cloudflare Edge SLO Breach (\`qpu\`, last ${windowHours}h)`,
+              `- **Receipt**: \`${report.receipt}\``,
+              `- **OOM (` + '`exceededMemory`' + `)**: \`${exceededMemory}\``,
+              `- **Exceptions / Exceeded CPU**: \`${exception}\` / \`${exceededCpu}\``,
+              `- **5xx**: \`${status5xx}\` (rate \`${report.telemetry.serverErrorRate}\`)`,
+              `- **CPU p99 / max**: \`${Math.round(p99CpuMs)} ms\` / \`${Math.round(maxCpuMs)} ms\``,
+              '',
+              '#### Breaches',
+              '```json',
+              JSON.stringify(report.breaches, null, 2),
+              '```',
+              '',
+              '#### Account-wide 6h/24h Worker Errors',
+              '```json',
+              JSON.stringify(accountErrors, null, 2),
+              '```',
+            ].join('\n')
+            if (existing) {
+              execFileSync('gh', ['issue', 'comment', existing, '--repo', repo, '--body', body], { stdio: 'inherit' })
+            } else {
+              const title = `[Cloudflare Alert] qpu SLO breach (receipt ${report.receipt.slice(0, 8)})`
+              const url = execFileSync('gh', ['issue', 'create', '--repo', repo, '--title', title, '--body', body], { encoding: 'utf8' }).trim()
+              const num = url.split('/').pop()
+              if (process.env.ASSIGN_TOKEN && num) {
+                try { execFileSync('gh', ['issue', 'edit', num, '--repo', repo, '--add-assignee', '@copilot'], { env: { ...process.env, GH_TOKEN: process.env.ASSIGN_TOKEN } }) } catch {}
+              }
+            }
+          } else if (existing) {
+            execFileSync('gh', [
+              'issue', 'close', existing, '--repo', repo,
+              '--comment', `Resolved: all Cloudflare Worker SLOs hold over the last ${windowHours}h (receipt \`${report.receipt}\`).`,
+            ], { stdio: 'inherit' })
+          }
+          EOF
+          node --experimental-strip-types /tmp/cf-monitor.mjs
