@@ -2,7 +2,7 @@
 name: ci-watchdog
 on:
   workflow_run:
-    workflows: [deploy, research, factor, release, cron, commerce-issues-copilot]
+    workflows: [deploy, research, factor, release, cron, commerce-issues-copilot, cloudflare-monitor]
     types: [completed]
   workflow_dispatch:
 permissions:

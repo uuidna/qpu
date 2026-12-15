@@ -17,6 +17,7 @@ import { dsaRound, kemRound } from '../4/3/a/3/9/a/e/6/index.ts'
 import { createOpenapi } from '../0/1/7/0/5/2/4/8/index.ts'
 import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
+import { shadcnSurfaces } from '../shadcn/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
@@ -74,7 +75,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -1142,6 +1143,15 @@ export const sdkFindGlobal = (
         ...billingOpts(params, origin),
       })
     }
+    if (view === 'cloudflare-monitor') {
+      return auditCloudflareTelemetry(billingOpts(params, origin))
+    }
+    if (view === 'workers-ai') {
+      return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
+    }
+    if (view === 'shadcn-surfaces') {
+      return shadcnSurfaces(params?.get('address') ?? undefined)
+    }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({
         domain: (params?.get('domain') ?? undefined) as 'earth' | 'astronomy' | 'metrology' | undefined,
@@ -1345,6 +1355,15 @@ export const sdkFindGlobal = (
         pyramid: (params?.get('pyramid') ?? undefined) as 'north' | 'south' | undefined,
         ...billingOpts(params, origin),
       })
+    }
+    if (view === 'cloudflare-monitor') {
+      return auditCloudflareTelemetry(billingOpts(params, origin))
+    }
+    if (view === 'workers-ai') {
+      return catalogWorkersAiResearch({ pipeline: params?.get('pipeline') ?? undefined, ...billingOpts(params, origin) })
+    }
+    if (view === 'shadcn-surfaces') {
+      return shadcnSurfaces(params?.get('address') ?? undefined)
     }
     if (view === 'earth-astronomy') {
       return auditEarthAstronomyDoubleTorus({
@@ -1651,13 +1670,14 @@ export const isSdkRequest = (request: Request): boolean => {
   if (path === '/api/stripe/entitlement' || path === '/api/stripe/certificate') {
     return request.method === 'GET' || request.method === 'POST' || request.method === 'OPTIONS'
   }
-  if (['/api/stripe/checkout', '/api/stripe/payment-intent', '/api/stripe/payment-link', '/api/stripe/invoice', '/api/stripe/portal', '/api/stripe/usage', '/api/stripe/webhook', '/api/payments/stripe/webhooks'].includes(path)) {
+  if (['/api/stripe/checkout', '/api/stripe/payment-intent', '/api/stripe/payment-link', '/api/stripe/invoice', '/api/stripe/portal', '/api/stripe/usage', '/api/stripe/webhook', '/api/payments/stripe/webhooks', '/api/ai/research'].includes(path)) {
     return request.method === 'POST' || request.method === 'OPTIONS'
   }
   const parts = trimTrailingSlashes(path.slice(SDK_API_PREFIX.length + 1)).split('/').filter(Boolean)
   if (!parts.length || parts.length > 2) return false
   const [head, second] = parts
   if (head === 'mcp') return false
+  if (head === 'pages') return !second && request.method === 'GET'
   if (head === 'graphql') return !second && (request.method === 'GET' || request.method === 'POST')
   if (head === 'globals') return Boolean(second && SDK_GLOBAL_SET.has(second))
   if (!SDK_COLLECTION_SET.has(head!)) return false
@@ -1725,6 +1745,21 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           ?? (authHdr?.startsWith('Bearer qpu_') ? authHdr.slice(7).trim() : undefined)
         const sid = url.searchParams.get('session_id') ?? undefined
         return jsonResponse(await claimStripeEntitlement({ sessionId: sid, token: tok, domain: url.hostname }, env))
+      }
+      if (head === 'pages' && !second) {
+        const productsPage = sdkCollection('products', page, limit)
+        return jsonResponse({
+          ...productsPage,
+          docs: productsPage.docs.map((d) => ({
+            id: d.id,
+            title: d.title,
+            slug: d.id,
+            theorem: d.theorem,
+            module: d.module,
+            url: `${origin}${d.vitepressPath}`,
+            vitepressPath: d.vitepressPath,
+          })),
+        })
       }
       if (head === 'graphql' && !second) {
         if (url.searchParams.get('sdl') === 'true') {
@@ -1812,6 +1847,9 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           return jsonResponse(await claimStripeEntitlement({ sessionId: body.sessionId, domain: dom }, env))
         }
         return jsonResponse({ error: 'certificate-or-session-required' }, 400)
+      }
+      if (url.pathname === '/api/ai/research') {
+        return jsonResponse(await executeWorkersAiResearch(body as Parameters<typeof executeWorkersAiResearch>[0], env as Parameters<typeof executeWorkersAiResearch>[1]))
       }
       if (head === 'graphql' && !second) {
         return jsonResponse(executePayloadGraphQL(String(body.query ?? ''), {

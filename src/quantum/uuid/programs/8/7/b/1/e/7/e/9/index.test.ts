@@ -6,6 +6,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
+import { apisDoors } from '../../../../../../../../apis/index.ts'
 
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'cloudflare:workers' ? { url: 'data:text/javascript,export class DurableObject {}', shortCircuit: true } : next(specifier, context)) })
 const worker = (await import(new URL('./index.ts', import.meta.url).href) as { default: { fetch: (request: Request, env: Record<string, unknown>) => Promise<Response> } }).default
@@ -80,4 +82,75 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
     if (prevCaches === undefined) delete (globalThis as { caches?: unknown }).caches
     else (globalThis as { caches?: unknown }).caches = prevCaches
   }
+
+  const fav = await worker.fetch(new Request('https://qpu.uuidna.com/favicon.ico'), env(page))
+  carries(fav, 'favicon-redirect')
+  assert.equal(fav.status, 301)
+  assert.equal(fav.headers.get('location'), '/favicon.svg')
+  assert.ok((fav.headers.get('cache-control') ?? '').includes('max-age=86400'))
+
+  const pagesRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/pages?page=1&limit=5'), env(page))
+  carries(pagesRes, 'api-pages')
+  assert.equal(pagesRes.status, 200)
+  const pagesBody = await pagesRes.json() as { docs: unknown[] }
+  assert.equal(pagesBody.docs.length, 5)
+
+  const miss404 = await worker.fetch(new Request('https://qpu.uuidna.com/api/products/nonexistent-test-id'), env(page))
+  carries(miss404, 'negative-cache-404')
+  assert.equal(miss404.status, 404)
+  assert.equal(miss404.headers.get('cache-control'), 'public, max-age=60')
+
+  const aiNoBinding = await worker.fetch(new Request('https://qpu.uuidna.com/api/ai/research', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ pipeline: 'lead-routing-and-priority', state: { id: 'lead-1' } }),
+  }), env(page))
+  carries(aiNoBinding, 'ai-plan-only')
+  assert.equal(aiNoBinding.status, 200)
+  const aiPlanJson = await aiNoBinding.json() as { executionMode: string; truthBoundary: string; holds: boolean; modelId: string }
+  assert.equal(aiPlanJson.executionMode, 'plan-only')
+  assert.equal(aiPlanJson.truthBoundary, 'ai-proposal-requires-lean-kernel')
+  assert.equal(aiPlanJson.holds, true)
+  assert.equal(aiPlanJson.modelId, '@cf/cloudflare/clef-flash')
+
+  const aiLiveEnv = {
+    ASSETS: { fetch: async () => page() },
+    AI: {
+      run: async (model: string, input: Record<string, unknown>) => ({
+        model,
+        answers: {
+          machine_solvable: { type: 'noul', noul: 0.94 },
+          target_door: { type: 'choice', choice: 'textbook', confidence: 0.91, probabilities: { textbook: 0.91, audit: 0.09 } },
+        },
+        usage: { input_tokens: 42, output_tokens: 18 },
+        echoedKeys: Object.keys(input),
+      }),
+    },
+  }
+  const aiLiveRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/ai/research', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ pipeline: 'openalex-precedence-triage', state: { theorem: 'textbook_hash_bits' } }),
+  }), aiLiveEnv)
+  carries(aiLiveRes, 'ai-live')
+  assert.equal(aiLiveRes.status, 200)
+  const aiLiveJson = await aiLiveRes.json() as { executionMode: string; modelId: string; truthBoundary: string; holds: boolean; answers: { machine_solvable?: { noul: number } } }
+  assert.equal(aiLiveJson.executionMode, 'live-ai-binding')
+  assert.equal(aiLiveJson.modelId, '@cf/cloudflare/clef-2')
+  assert.equal(aiLiveJson.truthBoundary, 'ai-proposal-requires-lean-kernel')
+  assert.equal(aiLiveJson.holds, true)
+  assert.equal(aiLiveJson.answers?.machine_solvable?.noul, 0.94)
+
+  const surfaces = shadcnSurfaces()
+  assert.equal(surfaces.count, 5)
+  assert.equal(surfaces.holds, true)
+  assert.deepEqual(surfaces.surfaces.map((s) => s.id), ['blocks', 'charts', 'directory', 'typeset', 'create'])
+  const doors = apisDoors('https://qpu.uuidna.com')
+  assert.equal(doors.byProvider.shadcn, 7)
+  assert.equal(doors.total, 37)
+  const surfRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=shadcn-surfaces'), env(page))
+  assert.equal(surfRes.status, 200)
+  const surfJson = await surfRes.json() as { count: number; holds: boolean }
+  assert.equal(surfJson.count, 5)
+  assert.equal(surfJson.holds, true)
 })

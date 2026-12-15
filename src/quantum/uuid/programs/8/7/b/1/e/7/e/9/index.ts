@@ -51,6 +51,8 @@ const isEdgeCacheableGet = (request: Request, path: string): boolean => {
 }
 
 const CACHE_HEADER = ['public', 'max-age=300', 'stale-while-revalidate=3600'].join(', ')
+const NEGATIVE_CACHE_HEADER = ['public', 'max-age=60'].join(', ')
+const FAVICON_CACHE_HEADER = ['public', 'max-age=86400', 'immutable'].join(', ')
 
 const edgeCacheStore = (): Cache | undefined =>
   typeof caches !== 'undefined' ? (caches as CacheStorage & { default?: Cache }).default : undefined
@@ -76,8 +78,9 @@ const withEdgeCache = async (request: Request, path: string, ctx: ExecutionConte
   if (cacheDegraded) {
     return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
   }
-  if (res.status === 200 && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
-    if (!res.headers.has('cache-control')) res.headers.set('cache-control', CACHE_HEADER)
+  const cacheableStatus = res.status === 200 || res.status === 404
+  if (cacheableStatus && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
+    if (res.status === 404 || !res.headers.has('cache-control')) res.headers.set('cache-control', res.status === 404 ? NEGATIVE_CACHE_HEADER : CACHE_HEADER)
     res.headers.set('x-qpu-edge-cache', 'MISS')
     if (cache) {
       try {
@@ -94,6 +97,9 @@ export default {
   fetch: async (request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> => {
     const path = new URL(request.url).pathname
     try {
+      if ((request.method === 'GET' || request.method === 'HEAD') && path === '/favicon.ico') {
+        return secured(new Response(null, { status: 301, headers: { location: '/favicon.svg', 'cache-control': FAVICON_CACHE_HEADER } }))
+      }
       const accept = request.headers.get('accept') ?? ''
       if (request.method === 'GET' && (path === '/api/receipts' || path === '/api/feed')) {
         return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request))

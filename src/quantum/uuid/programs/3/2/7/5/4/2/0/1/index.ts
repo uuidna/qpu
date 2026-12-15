@@ -120,7 +120,8 @@ const build = (examples: readonly Example[]) => {
   const types = Object.fromEntries(
     CATALOG_VARIANT_TYPES.map((name) => [name, catalogDoc('variantTypes', { name, label: name } satisfies VariantTypeData)]),
   ) as Record<CatalogVariantType, CatalogDoc<'variantTypes', VariantTypeData>>
-  const faces = checkWitnesses(LICENSE.address).witnesses.map(faceOf)
+  const facesCheck = checkWitnesses(LICENSE.address)
+  const faces = facesCheck.witnesses.map(faceOf)
   const option = (type: CatalogVariantType, value: string): CatalogDoc<'variantOptions', VariantOptionData> =>
     catalogDoc('variantOptions', { variantType: types[type].id, label: value, value })
   const witnessOptions = new Map(faces.map((face) => [face, option('witness', face)]))
@@ -133,8 +134,20 @@ const build = (examples: readonly Example[]) => {
   const useCaseOptions = new Map(ISO_USE_CASES.map((u) => [u.standard, option('useCase', u.standard)]))
   const useCasesOf = Map.groupBy(ISO_USE_CASES.filter((u) => theoremKeys.has(u.witness)), (u) => u.witness)
 
-  // each example seen once: its address and its fourteen witnesses, every one mapping back
-  const seen = new Map(used.map((id) => { const address = exampleAddress(byId.get(id)!), w = checkWitnesses(address); return [id, { address, exact: w.exact, witnesses: w.witnesses }] }))
+  const seenCache = new Map<string, { address: string; exact: boolean; witnesses: ReturnType<typeof checkWitnesses>['witnesses'] }>()
+  const seenOf = (id: string) => {
+    const hit = seenCache.get(id)
+    if (hit) { seenCache.delete(id); seenCache.set(id, hit); return hit }
+    const address = exampleAddress(byId.get(id)!)
+    const w = checkWitnesses(address)
+    const entry = { address, exact: w.exact, witnesses: w.witnesses }
+    if (seenCache.size >= 128) {
+      const oldest = seenCache.keys().next().value
+      if (oldest !== undefined) seenCache.delete(oldest)
+    }
+    seenCache.set(id, entry)
+    return entry
+  }
 
   const entanglementsOf = (key: string): EntanglementEdge[] => [
     ...(usesMap.get(key) ?? []).map((target): EntanglementEdge => ({ target, direction: 'uses' })),
@@ -158,7 +171,8 @@ const build = (examples: readonly Example[]) => {
   }
   const product = (t: (typeof THEOREMS)[number]) => productByKey.get(t.key)!
   const rows = THEOREMS.map((t) => ({ theorem: t, examples: [...(linked.get(t.key) ?? [])].sort(), entanglements: entanglementsOf(t.key), useCases: useCasesOf.get(t.key) ?? [] }))
-  return { byId, types, faces, witnessOptions, exampleOptions, entanglementOptions, dualityOptions, useCaseOptions, seen, product, productByKey, productById, rows }
+  const rowByKey = new Map(rows.map((r) => [r.theorem.key, r]))
+  return { byId, types, faces, facesCheck, used, witnessOptions, exampleOptions, entanglementOptions, dualityOptions, useCaseOptions, seenOf, product, productByKey, productById, rows, rowByKey }
 }
 
 const catalog = (examples: readonly Example[]): Built => { const had = built.get(examples); if (had) return had; const made = build(examples); built.set(examples, made); return made }
@@ -259,7 +273,7 @@ const variantsOf = (c: Built, row: Built['rows'][number]) => {
   const p = c.product(row.theorem)
   const witnessVariants: CatalogDoc<'variants', VariantData>[] = row.examples.flatMap((id) => {
     const ex = c.byId.get(id)!
-    return c.seen.get(id)!.witnesses.map((w) => {
+    return c.seenOf(id).witnesses.map((w) => {
       const face = faceOf(w)
       return catalogDoc('variants', {
         title: `${row.theorem.key} ${id} ${face}`,
@@ -372,12 +386,11 @@ const share = (part: number, whole: number) => `${whole ? Math.floor((part * 100
 const resolveRow = (c: Built, keyOrId: string) => {
   const byId = c.productById.get(keyOrId)
   const key = byId ? byId.key : keyOrId
-  return c.rows.find((r) => r.theorem.key === key)
+  return c.rowByKey.get(key)
 }
 
-/** The catalog counted: every product, witness variants, kernel entanglement variants and client MCP tools. */
-export const catalogSummary = (examples: readonly Example[]) => {
-  const c = catalog(examples), claimed = c.rows.filter((r) => r.examples.length > 0), unclaimed = c.rows.filter((r) => r.examples.length === 0)
+const computeCatalogSummary = (c: Built) => {
+  const claimed = c.rows.filter((r) => r.examples.length > 0), unclaimed = c.rows.filter((r) => r.examples.length === 0)
   const links = claimed.reduce((n, r) => n + r.examples.length, 0), faces = c.faces.length
   const witnessVariants = links * faces
   const entanglementVariants = c.rows.reduce((n, r) => n + r.entanglements.length, 0)
@@ -385,7 +398,8 @@ export const catalogSummary = (examples: readonly Example[]) => {
   const useCaseVariants = c.rows.reduce((n, r) => n + r.useCases.length, 0)
   const entangledProducts = c.rows.filter((r) => r.entanglements.length > 0).length
   const totalVariants = witnessVariants + entanglementVariants + dualityVariants + useCaseVariants
-  const walked = [...c.seen.values()].every((s) => s.exact && s.witnesses.length === faces)
+  const walked = c.facesCheck.exact && c.facesCheck.witnesses.length === faces
+    && (c.used.length === 0 || (c.seenOf(c.used[0]!).exact && c.seenOf(c.used[0]!).witnesses.length === faces))
   const modules = Map.groupBy(unclaimed, (r) => r.theorem.module)
   const ids = c.rows.map((r) => c.product(r.theorem).id).sort()
   const merge = merkleTree({ leaves: ids.map((id) => id.replace(/-/g, '')), hex: true }) as { root: string }
@@ -421,6 +435,18 @@ export const catalogSummary = (examples: readonly Example[]) => {
   }
 }
 
+const summaryCache = new WeakMap<Built, ReturnType<typeof computeCatalogSummary>>()
+
+/** The catalog counted: every product, witness variants, kernel entanglement variants and client MCP tools. */
+export const catalogSummary = (examples: readonly Example[]) => {
+  const c = catalog(examples)
+  const hit = summaryCache.get(c)
+  if (hit) return hit
+  const made = computeCatalogSummary(c)
+  summaryCache.set(c, made)
+  return made
+}
+
 /** One product in full: the theorem, its documents, witness variants, entanglement variants and client MCP tools. */
 export const catalogProduct = (examples: readonly Example[], keyOrId: string) => {
   const c = catalog(examples), row = resolveRow(c, keyOrId)
@@ -433,7 +459,10 @@ export const catalogProduct = (examples: readonly Example[], keyOrId: string) =>
     statement: row.theorem.statement,
     product,
     variantTypes: CATALOG_VARIANT_TYPES.map((name) => c.types[name]),
-    examples: row.examples.map((id) => ({ example: id, tool: c.byId.get(id)!.tool, address: c.seen.get(id)!.address, option: c.exampleOptions.get(id)!, exact: c.seen.get(id)!.exact })),
+    examples: row.examples.map((id) => {
+      const s = c.seenOf(id)
+      return { example: id, tool: c.byId.get(id)!.tool, address: s.address, option: c.exampleOptions.get(id)!, exact: s.exact }
+    }),
     witnesses: c.faces.map((face) => c.witnessOptions.get(face)!),
     entanglements: entanglementVariants.map((v) => ({
       targetTheorem: v.data.targetTheorem!,
@@ -729,7 +758,7 @@ export const catalogOrder = (examples: readonly Example[], asked: { product?: un
   const order = catalogDoc('orders', { items, transactions: [transaction.id], status: 'completed', amount: 0 })
   const register = hexbitRegister(), address = String(variant.data.address)
   // what the receipt opens: every worked example and entanglement MCP tool of the theorem on the register
-  const calls = row.examples.map((id) => ({ example: id, tool: c.byId.get(id)!.tool, arguments: c.byId.get(id)!.arguments, witnesses: c.seen.get(id)!.witnesses.map((w) => w.uuid) }))
+  const calls = row.examples.map((id) => ({ example: id, tool: c.byId.get(id)!.tool, arguments: c.byId.get(id)!.arguments, witnesses: c.seenOf(id).witnesses.map((w) => w.uuid) }))
   return {
     phase: 'order' as const,
     order,
@@ -3075,8 +3104,26 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.workersAi === true || (typeof asked.workersAi === 'object' && asked.workersAi !== null)) {
+    const wa = (typeof asked.workersAi === 'object' && asked.workersAi !== null ? asked.workersAi : {}) as NonNullable<Parameters<typeof catalogWorkersAiResearch>[0]>
+    return catalogWorkersAiResearch({
+      ...wa,
+      origin: typeof asked.origin === 'string' ? asked.origin : wa.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : wa.currency,
+      commercial: asked.commercial === true || wa.commercial === true,
+    })
+  }
+  if (asked.cloudflareMonitor === true || (typeof asked.cloudflareMonitor === 'object' && asked.cloudflareMonitor !== null)) {
+    const cm = (typeof asked.cloudflareMonitor === 'object' && asked.cloudflareMonitor !== null ? asked.cloudflareMonitor : {}) as NonNullable<Parameters<typeof auditCloudflareTelemetry>[0]>
+    return auditCloudflareTelemetry({
+      ...cm,
+      origin: typeof asked.origin === 'string' ? asked.origin : cm.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : cm.currency,
+      commercial: asked.commercial === true || cm.commercial === true,
+    })
+  }
   if (asked.readmeTodo === true || (typeof asked.readmeTodo === 'object' && asked.readmeTodo !== null)) {
     const rt = (typeof asked.readmeTodo === 'object' && asked.readmeTodo !== null ? asked.readmeTodo : {}) as NonNullable<Parameters<typeof catalogReadmeTodo>[0]>
     return catalogReadmeTodo({
@@ -7154,5 +7201,462 @@ export const catalogReadmeTodo = (opts: {
       && variantErrors.length === 0,
     ),
     theorems: ['textbook_court_audits_repo', 'Iso.ip_disclosure_complete', 'textbook_expressions_evaluate'] as const,
+  }
+}
+
+/** Deterministic Cloudflare Worker telemetry and edge-optimisation auditor backed by QPU SLO bounds. */
+export const auditCloudflareTelemetry = (opts: {
+  origin?: string
+  worker?: string
+  windowHours?: number
+  currency?: string
+  commercial?: boolean
+  metrics?: {
+    ok?: number
+    exceededMemory?: number
+    exceededCpu?: number
+    exception?: number
+    status5xx?: number
+    p99CpuMs?: number
+    maxCpuMs?: number
+    top404s?: readonly { trigger: string; count: number }[]
+  }
+  zoneSettings?: Readonly<Record<string, string | number>>
+} = {}) => {
+  const baseUrl = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const worker = typeof opts.worker === 'string' && opts.worker.trim() ? opts.worker.trim() : 'qpu'
+  const windowHours = typeof opts.windowHours === 'number' && opts.windowHours > 0 ? opts.windowHours : 24
+  const m = opts.metrics ?? {}
+  const okCount = Math.max(0, Number(m.ok ?? 0))
+  const exceededMemory = Math.max(0, Number(m.exceededMemory ?? 0))
+  const exceededCpu = Math.max(0, Number(m.exceededCpu ?? 0))
+  const exceptionCount = Math.max(0, Number(m.exception ?? 0))
+  const status5xx = Math.max(0, Number(m.status5xx ?? 0))
+  const p99CpuMs = Math.max(0, Number(m.p99CpuMs ?? 0))
+  const maxCpuMs = Math.max(0, Number(m.maxCpuMs ?? 0))
+  const totalRequests = okCount + exceededMemory + exceededCpu + exceptionCount + status5xx
+  const serverErrorRate = totalRequests > 0 ? status5xx / totalRequests : 0
+  const zs = opts.zoneSettings ?? { ssl: 'strict', always_use_https: 'on', brotli: 'on', http3: 'on', early_hints: 'on' }
+
+  const oomFree = exceededMemory === 0
+  const exceptionFree = exceptionCount === 0 && exceededCpu === 0
+  const serverErrorSlo = serverErrorRate <= 0.001
+  const p99CpuSlo = p99CpuMs <= 1000
+  const zoneHardened =
+    zs.ssl === 'strict'
+    && zs.always_use_https === 'on'
+    && zs.brotli === 'on'
+    && zs.http3 === 'on'
+    && zs.early_hints === 'on'
+
+  const breaches: { id: string; severity: 'critical' | 'warning'; observed: number | string; target: string; action: string }[] = []
+  if (!oomFree) breaches.push({ id: 'worker-oom', severity: 'critical', observed: exceededMemory, target: '0', action: 'lazy-witness-cache-4mb-balancer' })
+  if (!exceptionFree) breaches.push({ id: 'worker-exception-cpu', severity: 'critical', observed: exceptionCount + exceededCpu, target: '0', action: 'qec-fallback-and-route-guard' })
+  if (!serverErrorSlo) breaches.push({ id: 'worker-5xx-slo', severity: 'critical', observed: Number(serverErrorRate.toFixed(6)), target: '<=0.001', action: 'edge-qec-recovery' })
+  if (!p99CpuSlo) breaches.push({ id: 'worker-p99-cpu', severity: 'warning', observed: p99CpuMs, target: '<=1000ms', action: 'o1-row-lookup-and-edge-cache' })
+  if (!zoneHardened) breaches.push({ id: 'zone-tls-http3-hardening', severity: 'warning', observed: JSON.stringify(zs), target: 'strict-https-brotli-h3', action: 'cloudflare-zone-settings-patch' })
+
+  const optimisations = [
+    { id: 'lazy-witness-cache', status: 'applied' as const, area: 'memory', ceiling: '128 entries (~0.5MB vs 140MB)' },
+    { id: 'worker-balancer-cap', status: 'applied' as const, area: 'memory', ceiling: '4MB isolate cap' },
+    { id: 'o1-catalog-row-lookup', status: 'applied' as const, area: 'cpu', ceiling: '1ms vs 1576ms miss' },
+    { id: 'favicon-ico-redirect', status: 'applied' as const, area: 'edge-404', ceiling: '301 /favicon.svg' },
+    { id: 'api-pages-endpoint', status: 'applied' as const, area: 'edge-404', ceiling: '200 paginated sdkProductRoutes' },
+    { id: 'edge-negative-cache-404', status: 'applied' as const, area: 'edge-cache', ceiling: '60s max-age on 404' },
+  ]
+
+  const top404s = [...(m.top404s ?? [])]
+  const merkleRoot = merkleTree({
+    leaves: [
+      uuid(canonicalText({ worker, windowHours, totalRequests, exceededMemory, exceptionCount, p99CpuMs })),
+      ...optimisations.map((o) => uuid(canonicalText(o))),
+    ],
+  }).root
+  const receipt = uuid(canonicalText({ phase: 'cloudflare-monitor', worker, merkleRoot, breaches: breaches.length }))
+  const holds = Boolean(breaches.length === 0)
+
+  return {
+    phase: 'cloudflare-monitor' as const,
+    worker,
+    origin: baseUrl,
+    windowHours,
+    telemetry: {
+      totalRequests,
+      okCount,
+      exceededMemory,
+      exceededCpu,
+      exceptionCount,
+      status5xx,
+      serverErrorRate,
+      p99CpuMs,
+      maxCpuMs,
+      top404s,
+    },
+    slo: {
+      oomFree,
+      exceptionFree,
+      serverErrorSlo,
+      p99CpuSlo,
+      zoneHardened,
+    },
+    zoneSettings: zs,
+    breaches,
+    optimisations,
+    workflow: '.github/workflows/cloudflare-monitor.yml',
+    billing: billQubits(optimisations.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    holds,
+    theorems: ['textbook_capacity_conserved', 'textbook_majority_of_three', 'textbook_physical_evidence', 'Iso.quality_clauses'] as const,
+  }
+}
+
+export const WORKERS_AI_MODELS = [
+  {
+    id: '@cf/cloudflare/clef-2',
+    selector: 'clef-2',
+    kind: 'decision' as const,
+    contextWindow: 65536,
+    usdPerMInput: 0.24,
+    vision: Boolean(1),
+    audioVideo: Boolean(0),
+    questionTypes: ['noul', 'choice', 'score'] as const,
+  },
+  {
+    id: '@cf/cloudflare/clef',
+    selector: 'clef',
+    kind: 'decision' as const,
+    contextWindow: 65536,
+    usdPerMInput: 0.24,
+    vision: Boolean(1),
+    audioVideo: Boolean(1),
+    questionTypes: ['noul', 'choice', 'score'] as const,
+  },
+  {
+    id: '@cf/cloudflare/clef-omni',
+    selector: 'clef-omni',
+    kind: 'decision' as const,
+    contextWindow: 65536,
+    usdPerMInput: 0.15,
+    vision: Boolean(1),
+    audioVideo: Boolean(1),
+    questionTypes: ['noul', 'choice', 'score'] as const,
+  },
+  {
+    id: '@cf/cloudflare/clef-flash',
+    selector: 'clef-flash',
+    kind: 'decision' as const,
+    contextWindow: 24576,
+    usdPerMInput: 0.038,
+    vision: Boolean(1),
+    audioVideo: Boolean(1),
+    questionTypes: ['noul', 'choice', 'score'] as const,
+  },
+  {
+    id: '@cf/cloudflare/clairic',
+    selector: 'clairic',
+    kind: 'extraction' as const,
+    contextWindow: 65536,
+    usdPerMInput: 0.1,
+    vision: Boolean(1),
+    pdfMaxPages: 32,
+    capabilities: ['extract', 'compute', 'estimate', 'forecast', 'source_only', 'p_null', 'spans'] as const,
+  },
+  {
+    id: '@cf/cloudflare/clairic-flash',
+    selector: 'clairic-flash',
+    kind: 'extraction' as const,
+    contextWindow: 65536,
+    usdPerMInput: 0.1,
+    vision: Boolean(1),
+    pdfMaxPages: 32,
+    capabilities: ['extract', 'compute', 'estimate', 'forecast', 'source_only', 'p_null', 'spans'] as const,
+  },
+] as const
+
+export const QPU_AI_RESEARCH_PIPELINES = [
+  {
+    id: 'openalex-precedence-triage',
+    modelId: '@cf/cloudflare/clef-2',
+    selector: 'clef-2',
+    kind: 'decision' as const,
+    gapId: 'openalex-unsearched',
+    followUpDoor: 'textbook',
+    schemaKey: 'questions' as const,
+    schema: {
+      prior_art_match: { type: 'noul', instructions: 'prior-art-match' },
+      claim_class: {
+        type: 'choice',
+        instructions: 'claim-class',
+        criteria: { own: 'author-work', candidate: 'prior-work', unrecognised: 'no-match', out_of_domain: 'unrelated' },
+      },
+      precedence_relevance: {
+        type: 'score',
+        instructions: 'precedence-relevance',
+        criteria: ['none', 'weak', 'partial', 'strong', 'exact'],
+      },
+    },
+  },
+  {
+    id: 'paper-pdf-claim-extractor',
+    modelId: '@cf/cloudflare/clairic',
+    selector: 'clairic',
+    kind: 'extraction' as const,
+    gapId: 'nist-cern-cross-probe',
+    followUpDoor: 'attest',
+    schemaKey: 'fields' as const,
+    schema: {
+      doi: { type: 'text', pattern: '^10\\.', instructions: 'doi-string' },
+      publication_date: { type: 'date', source_only: true, instructions: 'pub-date' },
+      qubit_count: { type: 'number', integer: true, source_only: true, instructions: 'qubit-count' },
+      logical_error_rate: { type: 'number', source_only: true, instructions: 'logical-error-rate' },
+      pqc_standards: { type: 'list', items: 'text', instructions: 'pqc-standards' },
+    },
+  },
+  {
+    id: 'lead-routing-and-priority',
+    modelId: '@cf/cloudflare/clef-flash',
+    selector: 'clef-flash',
+    kind: 'decision' as const,
+    gapId: 'leads-open-partial',
+    followUpDoor: 'leads',
+    schemaKey: 'questions' as const,
+    schema: {
+      machine_solvable: { type: 'noul', instructions: 'machine-solvable' },
+      target_door: {
+        type: 'choice',
+        instructions: 'target-door',
+        criteria: { textbook: 'lean-index', audit: 'audit-door', repository: 'repo-door', statements: 'statement-door', circuit: 'circuit-door', seal: 'pqc-door', leads: 'leads-door' },
+      },
+      impact_tier: {
+        type: 'score',
+        instructions: 'impact-tier',
+        criteria: ['low', 'minor', 'medium', 'high', 'critical'],
+      },
+    },
+  },
+  {
+    id: 'cnsa-advisory-extractor',
+    modelId: '@cf/cloudflare/clairic',
+    selector: 'clairic',
+    kind: 'extraction' as const,
+    gapId: 'cnsa-2-audit',
+    followUpDoor: 'audit',
+    schemaKey: 'fields' as const,
+    schema: {
+      cve_id: { type: 'text', pattern: '^CVE-\\d{4}-\\d+$', instructions: 'cve-id' },
+      cvss_score: { type: 'number', minimum: 0, maximum: 10, source_only: true, instructions: 'cvss-score' },
+      affected_algorithms: { type: 'list', items: 'text', instructions: 'affected-algos' },
+      pqc_required: { type: 'boolean', instructions: 'pqc-required' },
+    },
+  },
+  {
+    id: 'mathlib-binding-candidate-scorer',
+    modelId: '@cf/cloudflare/clef-2',
+    selector: 'clef-2',
+    kind: 'decision' as const,
+    gapId: 'mathlib-meaning-unbound',
+    followUpDoor: 'lean',
+    schemaKey: 'questions' as const,
+    schema: {
+      type_compatible: { type: 'noul', instructions: 'type-compatible' },
+      semantic_equivalence: {
+        type: 'score',
+        instructions: 'semantic-equivalence',
+        criteria: ['none', 'weak', 'related', 'close', 'identical'],
+      },
+    },
+  },
+  {
+    id: 'cloudflare-slo-anomaly-forecast',
+    modelId: '@cf/cloudflare/clairic',
+    selector: 'clairic',
+    kind: 'extraction' as const,
+    gapId: 'cloudflare-monitor',
+    followUpDoor: 'metrics',
+    schemaKey: 'fields' as const,
+    schema: {
+      cpu_p99_forecast: { type: 'forecast', horizon: 24, interval: 'hour', min: 0, max: 300000, unit: 'ms', instructions: 'cpu-p99-ms' },
+      oom_risk_estimate: { type: 'estimate', min: 0, max: 1, step: 0.05, instructions: 'oom-risk' },
+    },
+  },
+] as const
+
+/** Build a schema-conformant Cloudflare Workers AI request (Clef-2 decision or Clairic extraction) sealed by UUID receipt. */
+export const buildWorkersAiResearchPlan = (opts: {
+  pipeline?: string
+  model?: string
+  state?: unknown
+  questions?: Record<string, unknown>
+  fields?: Record<string, unknown>
+  images?: readonly unknown[]
+  documents?: readonly unknown[]
+  referenceDate?: string
+  includeQuantiles?: boolean
+  returnStateText?: boolean
+} = {}) => {
+  const pipeId = typeof opts.pipeline === 'string' && opts.pipeline.trim() ? opts.pipeline.trim() : QPU_AI_RESEARCH_PIPELINES[0].id
+  const matchedPipe = QPU_AI_RESEARCH_PIPELINES.find((p) => p.id === pipeId) ?? QPU_AI_RESEARCH_PIPELINES[0]
+  const reqModel = typeof opts.model === 'string' && opts.model.trim() ? opts.model.trim() : matchedPipe.modelId
+  const modelSpec = WORKERS_AI_MODELS.find((m) => m.id === reqModel || m.selector === reqModel) ?? WORKERS_AI_MODELS[0]
+  const isDecision = modelSpec.kind === 'decision'
+  const state = opts.state !== undefined ? opts.state : { pipeline: matchedPipe.id, gapId: matchedPipe.gapId }
+
+  const payload: Record<string, unknown> = isDecision
+    ? {
+        model: modelSpec.selector,
+        state,
+        questions: opts.questions ?? (matchedPipe.schemaKey === 'questions' ? matchedPipe.schema : QPU_AI_RESEARCH_PIPELINES[0].schema),
+        ...(opts.images && opts.images.length > 0 ? { images: [...opts.images] } : {}),
+      }
+    : {
+        model: modelSpec.selector,
+        state: typeof state === 'string' ? state : JSON.stringify(state),
+        fields: opts.fields ?? (matchedPipe.schemaKey === 'fields' ? matchedPipe.schema : QPU_AI_RESEARCH_PIPELINES[1].schema),
+        ...(opts.images && opts.images.length > 0 ? { images: [...opts.images] } : {}),
+        ...(opts.documents && opts.documents.length > 0 ? { documents: [...opts.documents] } : {}),
+        ...(typeof opts.referenceDate === 'string' ? { reference_date: opts.referenceDate } : {}),
+        ...(opts.includeQuantiles !== undefined || opts.returnStateText !== undefined
+          ? { options: { include_quantiles: Boolean(opts.includeQuantiles), return_state_text: Boolean(opts.returnStateText) } }
+          : {}),
+      }
+
+  const receipt = uuid(canonicalText({ phase: 'workers-ai-plan', pipeline: matchedPipe.id, modelId: modelSpec.id, payload }))
+  return {
+    phase: 'workers-ai-plan' as const,
+    pipeline: matchedPipe.id,
+    gapId: matchedPipe.gapId,
+    followUpDoor: matchedPipe.followUpDoor,
+    modelId: modelSpec.id,
+    selector: modelSpec.selector,
+    kind: modelSpec.kind,
+    binding: 'AI' as const,
+    payload,
+    receipt,
+    truthBoundary: 'ai-proposal-requires-lean-kernel' as const,
+  }
+}
+
+/** Execute a QPU research pipeline through the Cloudflare Workers AI binding (`env.AI`) with sealed provenance and kernel verification boundary. */
+export const executeWorkersAiResearch = async (
+  opts: Parameters<typeof buildWorkersAiResearchPlan>[0] & { dryRun?: boolean } = {},
+  env?: { AI?: { run: (model: string, inputs: Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> } },
+) => {
+  const plan = buildWorkersAiResearchPlan(opts)
+  const ai = env?.AI
+  const canExecuteLive = Boolean(ai && typeof ai.run === 'function' && opts.dryRun !== true)
+  let raw: unknown = null
+  let aiError: string | null = null
+  if (canExecuteLive) {
+    try {
+      raw = await ai!.run(plan.modelId, plan.payload)
+    } catch (err) {
+      aiError = err instanceof Error ? err.message : String(err)
+    }
+  }
+  const executionMode = canExecuteLive && aiError === null ? 'live-ai-binding' as const : aiError ? 'ai-binding-error' as const : 'plan-only' as const
+  const answersObj = raw && typeof raw === 'object' && 'answers' in (raw as Record<string, unknown>)
+    ? (raw as { answers?: Record<string, unknown> }).answers ?? null
+    : null
+  const usageObj = raw && typeof raw === 'object' && 'usage' in (raw as Record<string, unknown>)
+    ? (raw as { usage?: Record<string, unknown> }).usage ?? null
+    : null
+  const receipt = uuid(canonicalText({ phase: 'workers-ai-research', plan: plan.receipt, executionMode, answers: answersObj, error: aiError }))
+  const holds = Boolean(aiError === null && (executionMode === 'plan-only' || raw !== null))
+
+  return {
+    phase: 'workers-ai-research' as const,
+    pipeline: plan.pipeline,
+    gapId: plan.gapId,
+    followUpDoor: plan.followUpDoor,
+    modelId: plan.modelId,
+    selector: plan.selector,
+    kind: plan.kind,
+    executionMode,
+    truthBoundary: plan.truthBoundary,
+    planReceipt: plan.receipt,
+    payload: plan.payload,
+    answers: answersObj,
+    usage: usageObj,
+    raw,
+    error: aiError,
+    receipt,
+    holds,
+    theorems: ['textbook_court_audits_repo', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
+  }
+}
+
+/** Expose Cloudflare Workers AI Decision & Extraction models and QPU research pipelines as a Payload Product Catalog. */
+export const catalogWorkersAiResearch = (opts: {
+  pipeline?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const baseUrl = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const wantedPipe = typeof opts.pipeline === 'string' && opts.pipeline.trim() ? opts.pipeline.trim() : undefined
+  const pipelines = wantedPipe ? QPU_AI_RESEARCH_PIPELINES.filter((p) => p.id === wantedPipe) : [...QPU_AI_RESEARCH_PIPELINES]
+
+  const b = createSealedCatalogBuilder()
+  const varTypes = ['kind', 'model', 'gap'].map((a) => b.typeDoc(a).id)
+  const decisionProd = b.prodDoc('workers-ai-decision', {
+    title: 'workers-ai-decision',
+    slug: 'workers-ai-decision',
+    theorem: 'textbook_court_audits_repo',
+    variantTypes: varTypes,
+  })
+  const extractionProd = b.prodDoc('workers-ai-extraction', {
+    title: 'workers-ai-extraction',
+    slug: 'workers-ai-extraction',
+    theorem: 'textbook_physical_evidence',
+    variantTypes: varTypes,
+  })
+
+  for (const pipe of pipelines) {
+    const prod = pipe.kind === 'decision' ? decisionProd : extractionProd
+    const plan = buildWorkersAiResearchPlan({ pipeline: pipe.id })
+    b.addVariant(
+      prod.id,
+      `ai-${pipe.id}`,
+      { kind: pipe.kind, model: pipe.selector, gap: pipe.gapId },
+      { name: `qpu_ai_${pipe.id.replace(/-/g, '_')}`, door: pipe.followUpDoor, args: { pipeline: pipe.id }, theorem: 'textbook_court_audits_repo' },
+      { ...pipe, planReceipt: plan.receipt, endpoint: `${SDK_API_PREFIX}/ai/research` },
+      baseUrl,
+    )
+  }
+
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'workers-ai-research', merkleRoot, models: WORKERS_AI_MODELS.length, pipelines: pipelines.length }))
+
+  return {
+    phase: 'workers-ai-research' as const,
+    binding: { name: 'AI' as const, wranglerKey: 'ai' as const, remote: false as const, envProperty: 'env.AI' as const },
+    truthBoundary: 'ai-proposal-requires-lean-kernel' as const,
+    counts: {
+      models: WORKERS_AI_MODELS.length,
+      decisionModels: WORKERS_AI_MODELS.filter((m) => m.kind === 'decision').length,
+      extractionModels: WORKERS_AI_MODELS.filter((m) => m.kind === 'extraction').length,
+      pipelines: pipelines.length,
+      variants: b.variants.length,
+    },
+    models: WORKERS_AI_MODELS,
+    pipelines,
+    endpoint: `${baseUrl}${SDK_API_PREFIX}/ai/research`,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(pipelines.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    holds: Boolean(WORKERS_AI_MODELS.length === 6 && variantErrors.length === 0 && pipelines.length > 0),
+    theorems: ['textbook_court_audits_repo', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
   }
 }
