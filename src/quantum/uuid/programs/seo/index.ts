@@ -88,7 +88,12 @@ const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replac
 const normaliseTitle = (raw: string, id: string, duplicate: boolean): string => {
   const suffix = duplicate ? ` · ${id.slice(0, 6)}` : ' · QPU'
   let t = clean(raw)
-  if (t.length < 10 || duplicate) t = `${t}${suffix}`
+  if (duplicate) {
+    t = `${clip(t, 60 - suffix.length)}${suffix}`
+    if (t.length < 10) t = `QPU ${t}`
+    return t
+  }
+  if (t.length < 10) t = `${t}${suffix}`
   if (t.length < 10) t = `QPU ${t}`
   return clip(t, 60)
 }
@@ -97,7 +102,7 @@ const normaliseDescription = (raw: string, schemaType: string, id: string, dupli
   let d = clean(raw)
   const tag = duplicate ? ` [${id.slice(0, 8)}]` : ''
   if (d.length < 50) d = `${d} — ${schemaType} · ${SDK_VOCABULARY} · Lean 4${tag}`
-  else if (duplicate) d = `${d}${tag}`
+  else if (duplicate) d = `${clip(d, 160 - tag.length)}${tag}`
   if (d.length < 50) d = `${d} · ${LICENSE.spdx} · uuidna.com`
   return clip(d, 160)
 }

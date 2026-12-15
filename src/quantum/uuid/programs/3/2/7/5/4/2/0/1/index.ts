@@ -25,7 +25,8 @@ import { QPU_LOGO_DIMENSIONS, openGraphMedia, qpuCoreLogoSvg, verifyAnimationStr
 import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, checkAccessibility, handleOrCorrect, repair } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { auditStrictShadcnWidgets, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
-import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
+import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
+import { EXAMPLES, type Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { ISO, ISO_CLAUSES, ISO_STANDARDS, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
@@ -2953,6 +2954,7 @@ const buildCombinedGoalBase = (origin: string): CombinedGoalBase => {
       ...CRYPTO_PQC_REWARD_TRACKS.map((r) => makeGoal('crypto-market-cnsa2', r.id, r.foundation, r.theorem, Boolean(r.rewardUsd > 0 && r.portalUrl), `${SDK_API_PREFIX}/globals/catalog?view=crypto-cnsa2`, origin)),
     ]],
     ['theorem-security-scan', getTheoremSecurityBase(origin).domains.map((d) => makeGoal('theorem-security-scan', d.id, `${d.theoremCount}-theorems-${d.shard}`, d.canonicalWitness, d.holds, `${SDK_API_PREFIX}/globals/catalog?view=security-scan&domain=${encodeURIComponent(d.id)}`, origin))],
+    ['readme-todo-ledger', computeReadmeTodoData().namespaces.map((ns) => makeGoal('readme-todo-ledger', ns.namespace, `${ns.theorems}-theorems-${ns.withExamples}-examples`, 'textbook_court_audits_repo', Boolean(ns.theorems > 0), `${SDK_API_PREFIX}/globals/catalog?view=readme-todo&namespace=${encodeURIComponent(ns.namespace)}`, origin))],
   ]
 
   const familyMap = new Map<string, CaseGoal[]>(byFamily)
@@ -3009,7 +3011,7 @@ const buildCombinedGoalBase = (origin: string): CombinedGoalBase => {
   }
 }
 
-/** Find the goal for every case across all 23 families and combine all goals into one memoized Open Graph witness-cluster /goal. */
+/** Find the goal for every case across all 24 families and combine all goals into one memoized Open Graph witness-cluster /goal. */
 export const combineGoals = (opts: { family?: string; origin?: string; page?: number; limit?: number; currency?: string; commercial?: boolean } = {}) => {
   const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
   const page = posInt(opts.page, 1)
@@ -3072,8 +3074,17 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; securityScan?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.readmeTodo === true || (typeof asked.readmeTodo === 'object' && asked.readmeTodo !== null)) {
+    const rt = (typeof asked.readmeTodo === 'object' && asked.readmeTodo !== null ? asked.readmeTodo : {}) as NonNullable<Parameters<typeof catalogReadmeTodo>[0]>
+    return catalogReadmeTodo({
+      ...rt,
+      origin: typeof asked.origin === 'string' ? asked.origin : rt.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : rt.currency,
+      commercial: asked.commercial === true || rt.commercial === true,
+    })
+  }
   if (asked.securityScan === true || (typeof asked.securityScan === 'object' && asked.securityScan !== null)) {
     const s = (typeof asked.securityScan === 'object' && asked.securityScan !== null ? asked.securityScan : {}) as NonNullable<Parameters<typeof catalogTheoremSecurityScan>[0]>
     return catalogTheoremSecurityScan({
@@ -6843,6 +6854,10 @@ export const catalogTheoremSecurityScan = (opts: {
       dependenciesAudited: payloadAudit.dependencies.length,
       holds: payloadAudit.holds,
     },
+    readmeLedger: (() => {
+      const rt = computeReadmeTodoData()
+      return { totals: rt.totals, namespaces: rt.namespaces }
+    })(),
     payloadValidation: {
       validCount: b.variants.length - variantErrors.length,
       violations: variantErrors.length,
@@ -6859,5 +6874,162 @@ export const catalogTheoremSecurityScan = (opts: {
     receipt: base.receipt,
     holds: Boolean(base.holds && variantErrors.length === 0 && payloadAudit.holds && filteredModules.length > 0),
     theorems: ['textbook_pqc_standards_three', 'textbook_grover_search', 'textbook_tamper_detected', 'textbook_error_remedies', 'textbook_actions_pinned', 'Iso.quality_clauses', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
+  }
+}
+
+const namespaceOfModule = (mod: string) => {
+  const [rootNs, subNs] = mod.split('.')
+  return subNs ? `${rootNs}.${subNs}` : mod
+}
+
+const summarizePivotRows = (keys: readonly string[], claimStatus: ReadonlyMap<string, string>, exampleSet: ReadonlySet<string>) => {
+  let own = 0
+  let unrecognised = 0
+  let candidate = 0
+  let unsearched = 0
+  let withExamples = 0
+  for (const k of keys) {
+    const st = claimStatus.get(k)
+    if (!st) unsearched += 1
+    else if (st === 'own') own += 1
+    else if (st === 'unrecognised') unrecognised += 1
+    else if (st === 'candidate') candidate += 1
+    if (exampleSet.has(k)) withExamples += 1
+  }
+  const theorems = keys.length
+  const withoutExamples = theorems - withExamples
+  return {
+    theorems,
+    own,
+    unrecognised,
+    candidate,
+    unsearched,
+    withExamples,
+    withoutExamples,
+    searchedCoveragePercent: theorems > 0 ? Math.round(((theorems - unsearched) / theorems) * 10000) / 100 : 0,
+    exampleCoveragePercent: theorems > 0 ? Math.round((withExamples / theorems) * 10000) / 100 : 0,
+  }
+}
+
+const computeReadmeTodoData = () => {
+  const claimStatus = new Map(CLAIMS.map((c) => [c.theorem, c.status as string]))
+  const exampleSet = new Set(EXAMPLES.flatMap((e) => (e.theorem ? [e.theorem] : [])))
+  const byMod = new Map<string, string[]>()
+  const byNs = new Map<string, string[]>()
+  for (const t of THEOREMS) {
+    const modList = byMod.get(t.module) ?? []
+    modList.push(t.key)
+    byMod.set(t.module, modList)
+    const ns = namespaceOfModule(t.module)
+    const nsList = byNs.get(ns) ?? []
+    nsList.push(t.key)
+    byNs.set(ns, nsList)
+  }
+
+  const namespaces = [...byNs.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([namespace, keys]) => ({ namespace, ...summarizePivotRows(keys, claimStatus, exampleSet) }))
+
+  const modules = [...byMod.entries()]
+    .map(([module, keys]) => ({ module, namespace: namespaceOfModule(module), ...summarizePivotRows(keys, claimStatus, exampleSet) }))
+    .sort((a, b) => (b.unsearched * 10 + b.withoutExamples) - (a.unsearched * 10 + a.withoutExamples) || a.module.localeCompare(b.module))
+
+  const totals = summarizePivotRows(THEOREMS.map((t) => t.key), claimStatus, exampleSet)
+  return { totals, namespaces, modules }
+}
+
+/** Expose the README.md namespace and module pivot table as a live Payload Product Catalog work ledger. */
+export const catalogReadmeTodo = (opts: {
+  namespace?: string
+  module?: string
+  onlyOpen?: boolean
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const baseUrl = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const data = computeReadmeTodoData()
+  const wantedNs = typeof opts.namespace === 'string' && opts.namespace.trim() ? opts.namespace.trim() : undefined
+  const wantedMod = typeof opts.module === 'string' && opts.module.trim() ? opts.module.trim() : undefined
+  const onlyOpen = opts.onlyOpen === true
+
+  const namespaces = wantedNs ? data.namespaces.filter((n) => n.namespace === wantedNs) : data.namespaces
+  const modules = data.modules.filter((m) =>
+    (!wantedNs || m.namespace === wantedNs)
+    && (!wantedMod || m.module === wantedMod)
+    && (!onlyOpen || m.unsearched > 0 || m.withoutExamples > 0),
+  )
+
+  const b = createSealedCatalogBuilder()
+  const varTypes = ['namespace', 'module', 'status'].map((a) => b.typeDoc(a).id)
+  const nsProducts = new Map<string, ReturnType<typeof b.prodDoc>>()
+  for (const ns of namespaces) {
+    const prod = b.prodDoc(`readme-ns-${ns.namespace}`, {
+      title: `readme-ns-${ns.namespace}`,
+      slug: `readme-ns-${ns.namespace}`,
+      theorem: 'textbook_court_audits_repo',
+      variantTypes: varTypes,
+    })
+    nsProducts.set(ns.namespace, prod)
+  }
+
+  for (const m of modules) {
+    const prod = nsProducts.get(m.namespace) ?? b.prodDoc(`readme-ns-${m.namespace}`, {
+      title: `readme-ns-${m.namespace}`,
+      slug: `readme-ns-${m.namespace}`,
+      theorem: 'textbook_court_audits_repo',
+      variantTypes: varTypes,
+    })
+    nsProducts.set(m.namespace, prod)
+    const status = m.unsearched === 0 && m.withoutExamples === 0 ? 'complete' : 'open-todo'
+    b.addVariant(
+      prod.id,
+      `readme-mod-${m.module}`,
+      { namespace: m.namespace, module: m.module, status },
+      { name: 'qpu_readme_todo_module', door: 'textbook', args: { scripts: { claims: true } }, theorem: 'textbook_court_audits_repo' },
+      m,
+      baseUrl,
+    )
+  }
+
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'readme-todo', merkleRoot, totals: data.totals, modules: modules.length }))
+  return {
+    phase: 'readme-todo' as const,
+    totals: data.totals,
+    counts: {
+      namespaces: data.namespaces.length,
+      modules: data.modules.length,
+      filteredModules: modules.length,
+      completeModules: data.modules.filter((m) => m.unsearched === 0 && m.withoutExamples === 0).length,
+      openModules: data.modules.filter((m) => m.unsearched > 0 || m.withoutExamples > 0).length,
+    },
+    namespaces,
+    modules,
+    nextActions: {
+      unsearchedOpenAlex: { workflow: 'research.yml', remaining: data.totals.unsearched },
+      missingExamples: { registry: '9/d/4/f/e/4/4/2/index.ts', remaining: data.totals.withoutExamples },
+    },
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(data.modules.length * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    merkleRoot,
+    receipt,
+    holds: Boolean(
+      data.totals.theorems === THEOREMS.length
+      && data.namespaces.length === 6
+      && data.modules.length === 79
+      && variantErrors.length === 0,
+    ),
+    theorems: ['textbook_court_audits_repo', 'Iso.ip_disclosure_complete', 'textbook_expressions_evaluate'] as const,
   }
 }

@@ -29,6 +29,7 @@ Author rules every agent (any model) obeys here. The theorem-backed form of each
 
 ### Release and working rules
 
+- Always consult README.md first when fixing or improving QPU: README.md is the kernel-derived TODO ledger (including the namespace and module pivot table `namespace | theorems | own | unrecognised | candidate | unsearched | with examples`, the `verified through` NIST/CERN/OpenAlex/Mathlib coverage table, and open ISO standards).
 - Keep the factoring + Clay releasable gate on qpu releases; never weaken it.
 - Always improve self (uuidna/qpu) first before contributing upstream: pass QPU's own CNSA 2.0, QEC fallback, strict shadcn, typecheck, and pre-commit gates with zero open vulnerabilities and zero self-gaps before opening or dispatching external PRs or issues.
 - Learn from every target repository and improve both ways: harvest reviewer feedback, security patterns, signing rules, and runtime idioms from upstream targets back into uuidna/qpu first, then contribute QPU's proven theorems, CNSA 2.0 hardening, and patches upstream.

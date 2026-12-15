@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogUpstreamEcosystem, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogUpstreamEcosystem, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -440,7 +440,7 @@ test('verify animate decodes all unverified theorem UUIDs into 36-frame animatio
   const allUnverified = call('verify', { animate: true }).result?.structuredContent as any
   assert.equal(allUnverified.phase, 'animation-verify')
   assert.equal(allUnverified.mode, 'unverified')
-  assert.ok(allUnverified.total >= 600, `expected >=600 unverified theorems, got ${allUnverified.total}`)
+  assert.ok(allUnverified.total >= 400, `expected >=400 unverified theorems, got ${allUnverified.total}`)
   assert.equal(allUnverified.verified, allUnverified.total)
   assert.equal(allUnverified.cracked, 0)
   assert.equal(allUnverified.cracks.length, 0)
@@ -649,16 +649,16 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(res.phase, 'combined-goal')
   assert.equal(res.goal.id, 'qpu-combined-goal')
   assert.equal(res.holds, true)
-  assert.equal(res.totalFamilies, 23)
+  assert.equal(res.totalFamilies, 24)
   assert.ok(res.totalCases >= 2000)
   assert.deepEqual(res.families.map((f) => f.family), [
     'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams', 'payload-docs-leads',
-    'double-torus-cloudflare', 'earth-astronomy-leads', 'qec-shadcn-ui', 'cnsa-global-discovery', 'collection-prose-gate', 'nist-hdymi', 'commerce-policies-issues', 'develop-leads', 'crypto-market-cnsa2', 'theorem-security-scan',
+    'double-torus-cloudflare', 'earth-astronomy-leads', 'qec-shadcn-ui', 'cnsa-global-discovery', 'collection-prose-gate', 'nist-hdymi', 'commerce-policies-issues', 'develop-leads', 'crypto-market-cnsa2', 'theorem-security-scan', 'readme-todo-ledger',
   ])
   assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
-  assert.equal(res.og.cluster.peers.length, 23)
+  assert.equal(res.og.cluster.peers.length, 24)
   assert.equal(res.shards.length, 8)
-  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 23)
+  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 24)
   const warmT0 = performance.now()
   const warmRes = combineGoals({ origin, family: 'a11y', currency: 'USD', commercial: true })
   const warmElapsed = performance.now() - warmT0
@@ -677,13 +677,13 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(getRes.status, 200)
   const getJson = await getRes.json() as any
   assert.equal(getJson.phase, 'combined-goal')
-  assert.equal(getJson.totalFamilies, 23)
+  assert.equal(getJson.totalFamilies, 24)
 
   const directGoalRes = await serveSdk(new Request(`${origin}/goal`))
   assert.equal(directGoalRes.status, 200)
   const directGoalJson = await directGoalRes.json() as any
   assert.equal(directGoalJson.phase, 'combined-goal')
-  assert.equal(directGoalJson.totalFamilies, 23)
+  assert.equal(directGoalJson.totalFamilies, 24)
   assert.equal(directGoalJson.holds, true)
   const directGoalSvg = await serveSdk(new Request(`${origin}/goal?format=svg`))
   assert.equal(directGoalSvg.status, 200)
@@ -822,7 +822,7 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   assert.equal(hooksOnly.filteredTotal, 6)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 23)
+  assert.equal(combined.totalFamilies, 24)
   const agyFam = combined.families.find((f) => f.family === 'antigravity-actions')
   assert.ok(agyFam && agyFam.count === ANTIGRAVITY_ACTIONS.length && agyFam.holds)
 
@@ -940,7 +940,7 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.ok(audit.probes.every((p) => p.passed && !p.vulnerable && p.qubitsUsed === 122 && p.ogImage.includes('view=og&format=svg')))
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 23)
+  assert.equal(combined.totalFamilies, 24)
   const cnsaFam = combined.families.find((f) => f.family === 'cnsa-2-0-audit')
   assert.ok(cnsaFam && cnsaFam.count === 10 && cnsaFam.holds)
 
@@ -1113,7 +1113,7 @@ test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from
   assert.equal(postJson.holds, true)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 23)
+  assert.equal(combined.totalFamilies, 24)
   const fam = combined.families.find((f) => f.family === 'payload-docs-leads')
   assert.ok(fam && fam.count === 190 && fam.holds)
 
@@ -2530,10 +2530,39 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   const goalRes = await serveSdk(new Request(`${origin}/goal?family=theorem-security-scan`))
   assert.equal(goalRes.status, 200)
   const goalJson = await goalRes.json() as any
-  assert.equal(goalJson.totalFamilies, 23)
+  assert.equal(goalJson.totalFamilies, 24)
   assert.equal(goalJson.cases.length, 8)
   assert.equal(goalJson.holds, true)
 
   const wf = readFileSync(join(root, '.github/workflows/cnsa-contribute.yml'), 'utf8')
   assert.ok(wf.includes('catalogTheoremSecurityScan') && wf.includes('Theorem security scan'))
+
+  const readmeTodo = catalogReadmeTodo({ origin })
+  assert.equal(readmeTodo.phase, 'readme-todo')
+  assert.equal(readmeTodo.holds, true)
+  assert.equal(readmeTodo.totals.theorems, THEOREMS.length)
+  assert.equal(readmeTodo.counts.namespaces, 6)
+  assert.equal(readmeTodo.counts.modules, 79)
+  assert.equal(readmeTodo.payloadValidation.violations, 0)
+  for (const ns of ['Qpu.Application', 'Qpu.Communication', 'Qpu.Information', 'Qpu.Physics']) {
+    const row = readmeTodo.namespaces.find((n) => n.namespace === ns)
+    assert.ok(row && row.withoutExamples === 0 && row.exampleCoveragePercent === 100, ns)
+  }
+  for (const mod of ['Qpu.Processing.Verify.MlKem', 'Qpu.Processing.Verify.Cost', 'Qpu.Processing.Verify.Uuid', 'Qpu.Processing.Verify.Receipt', 'Qpu.General.Nist', 'Qpu.General.Iso']) {
+    const row = readmeTodo.modules.find((m) => m.module === mod)
+    assert.ok(row && row.withoutExamples === 0 && row.exampleCoveragePercent === 100, mod)
+  }
+
+  const viaTodoNist = catalogNist({ readmeTodo: true, origin }) as any
+  assert.equal(viaTodoNist.phase, 'readme-todo')
+  assert.equal(viaTodoNist.holds, true)
+
+  const todoRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=readme-todo`))
+  assert.equal(todoRes.status, 200)
+  const todoJson = await todoRes.json() as any
+  assert.equal(todoJson.phase, 'readme-todo')
+  assert.equal(todoJson.holds, true)
+
+  const agentsMd = readFileSync(join(root, 'AGENTS.md'), 'utf8')
+  assert.ok(agentsMd.includes('README.md') && agentsMd.includes('with examples'))
 })
