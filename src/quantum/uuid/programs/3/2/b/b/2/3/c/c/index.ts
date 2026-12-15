@@ -127,7 +127,7 @@ export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
 
 const s = SHADCN_PRIMITIVES
 
-const KPI_VAL_STYLE = 'font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--card-foreground);'
+const KPI_VAL_STYLE = 'font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; word-break: break-word; color: var(--card-foreground);'
 const WIDE_VAL_STYLE = 'font-size: 12px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; color: var(--card-foreground);'
 
 const cards = (items: [label: string, value: string][]): string =>
@@ -135,9 +135,9 @@ const cards = (items: [label: string, value: string][]): string =>
     ? s.empty('0 items')
     : `<div data-slot="card-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; min-width: 0;">${items
         .map(([label, value]) => {
-          const wide = value.length > 22
+          const wide = value.length > 14 || /[_/:-]/.test(value)
           const valStyle = wide ? WIDE_VAL_STYLE : KPI_VAL_STYLE
-          return s.card(`<div data-slot="card-header" style="display: grid; gap: 2px; min-width: 0;"><div data-slot="card-description" style="font-size: 11px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, wide ? { style: 'grid-column: 1 / -1;' } : {})
+          return s.card(`<div data-slot="card-header" style="display: grid; gap: 2px; min-width: 0;"><div data-slot="card-description" style="font-size: 11px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, value.length > 16 ? { style: 'grid-column: 1 / -1;' } : {})
         })
         .join('')}</div>`
 

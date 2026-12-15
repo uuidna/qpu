@@ -8,6 +8,7 @@ import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b
 import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { ISO, ISO_CLAUSES, ISO_GROUPS } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { LEAN_REGISTER, openGraphMediaUrl, stamp, style, uuid } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
+import { doubleTorusMovieScript } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
 import { coilColour, rgbOfHsl, toFrames } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
 import { WEBSITE_ORIGIN } from '../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
@@ -241,16 +242,18 @@ const markPng = (width: number, height: number) => {
 }
 
 const STYLESHEET = `<style>
-:root{--bg:#0b0f19;--fg:#f1f5f9;--muted:#94a3b8;--card:#111827;--border:#1e293b;--accent:#38bdf8;--accent-fg:#082f49}
+:root{--bg:#0b0f19;--fg:#f1f5f9;--muted:#94a3b8;--card:rgba(17,24,39,0.78);--border:rgba(51,65,85,0.72);--accent:#38bdf8;--accent-fg:#082f49}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;position:relative;min-height:100vh}
+.qpu-bg-movie{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.qpu-hdr,.qpu-main,.qpu-ftr{position:relative;z-index:2}
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.qpu-hdr{border-bottom:1px solid var(--border);background:var(--card);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.qpu-hdr{border-bottom:1px solid var(--border);background:var(--card);backdrop-filter:blur(8px);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .qpu-nav{display:flex;flex-wrap:wrap;gap:10px}
 .qpu-nav a{text-decoration:none;padding:6px 10px;border-radius:6px;border:1px solid var(--border);min-height:36px;display:inline-flex;align-items:center}
 .qpu-main{max-width:1280px;margin:0 auto;padding:24px 20px}
-.qpu-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
+.qpu-card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
 .qpu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
 .qpu-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .qpu-btn{background:#1e293b;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:8px 12px;min-height:36px;cursor:pointer;font-size:14px}
@@ -294,7 +297,9 @@ const renderPage = (rel: string, title: string, description: string, bodyHtml: s
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(ogImg)}">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
     STYLESHEET,
+    `<script defer src="/movie.js"></script>`,
     `</head><body>`,
+    `<canvas id="qpu-bg-movie" class="qpu-bg-movie" data-uuid="${esc(ogUuid)}" data-clay-parity="6+1=7" aria-hidden="true"></canvas>`,
     `<header class="qpu-hdr"><a href="/"><img src="/favicon.svg" alt="${esc(NAME)}" width="28" height="28" style="vertical-align:middle;margin-right:8px" /><strong>${esc(NAME)}</strong></a><nav class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
     `<main id="main" class="qpu-main">${bodyHtml}</main>`,
     `<footer class="qpu-ftr"><p>${esc(NAME)} · ${esc(RELEASE_TAG)} · ${esc(LICENSE.spdx)} · ${esc(ISO.iso4879)} · <a href="${esc(REPOSITORY)}">GitHub</a> · <a href="${esc(RELEASE_URL)}">Release ${esc(RELEASE_TAG)}</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="/releases">Releases</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://qpu.psg.bg">psg.bg</a> · <a href="${esc(LICENSE.donation)}">Donate (Open Problems)</a></p></footer>`,
@@ -343,6 +348,7 @@ const mdToHtml = (md: string): string => {
 // 1. Static manifests & public files
 outFile('favicon.svg', `${coreLogoIcon.svg}\n`)
 outFile('qpu-logo.svg', `${coreLogoHero.svg}\n`)
+outFile('movie.js', `${doubleTorusMovieScript()}\n`)
 outFile('og.png', markPng(1200, 630))
 for (const pub of ['advantage.css', 'configs.json', 'manifest.webmanifest', 'receipt.json', 'prose.json']) {
   const p = join(out, 'public', pub)

@@ -196,14 +196,18 @@ jobs:
       - run: node --test "src/quantum/**/*_test.ts" "src/quantum/**/*.test.ts"
       # the end-to-end decode every pull request runs, not only the machine that pushed: the runner serves the Worker on the port itself
       - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step e2e '{"hosts":["http://localhost:3000/api/mcp"]}'
-  # from test: SLH-DSA's 120 keyGen and 624 sigGen cases of NIST's ACVP files in their own lane, then the classical
-  # adapter's agreement with @noble
-  slh:
+  # from test: SLH-DSA's 120 keyGen and 624 sigGen cases of NIST's ACVP files sharded across the 8 double-torus octants
+  # in parallel, then an aggregator job `slh` running the classical adapter's agreement with @noble.
+  slh-shard:
     concurrency:
-      group: ci-slh-${{ github.ref }}
+      group: ci-slh-${{ github.ref }}-${{ matrix.shard }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -214,16 +218,38 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run test:slh
+      - name: Run SLH-DSA double-torus octant shard with measured speedup
+        env:
+          SLH_SHARD: ${{ matrix.shard }}
+        run: |
+          pnpm run test:slh | tee /tmp/slh.log
+          grep -E "slh shard=" /tmp/slh.log >> "$GITHUB_STEP_SUMMARY" || true
+  slh:
+    needs: [slh-shard]
+    concurrency:
+      group: ci-slh-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       # the classical adapter: every scheme qpu computes against @noble, an independent implementation under its own licence
       - run: node --test adapters/classical/index.test.ts
-  # from test: SHA-384 and SHA-512's eight ACVP large-data cases, 1 to 8 GiB each, streamed through the native hash
+  # from test: SHA-384 and SHA-512's eight ACVP large-data cases, 1 to 8 GiB each, streamed in parallel across worker threads
   ldt:
     concurrency:
       group: ci-ldt-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -234,7 +260,10 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run test:ldt
+      - name: Run parallel SHA-2 LDT worker pool with measured speedup
+        run: |
+          pnpm run test:ldt | tee /tmp/ldt.log
+          grep -E "ldt workers=" /tmp/ldt.log >> "$GITHUB_STEP_SUMMARY" || true
   # from test: every other case of NIST's files acvp.json pins, each fetched online from its source and admitted only
   # as the pinned bytes: the files are held by nobody, so the tree stays slim and each run reads what NIST publishes
   vectors:

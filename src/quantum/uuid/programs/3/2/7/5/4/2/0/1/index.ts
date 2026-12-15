@@ -15,8 +15,8 @@ import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { LEAN_REGISTER, block, canonicalText, fullRegisterCapacity, openGraphMediaUrl, posInt, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import { LEAN_REGISTER, block, canonicalText, fullRegisterCapacity, openGraphMediaUrl, posInt, seal, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { quantumCapacity, utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
 import { collapseGates } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { getBinding0 } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
@@ -1013,21 +1013,23 @@ const suiteSpec = (id: string, domain: string, standard: string, skills: readonl
 })
 
 export const PLUGIN_SUITES: readonly PluginSuiteCoverage[] = [
-  suiteSpec('genomics', 'bioinformatics', 'GA4GH-ClinVar', ['clinvar-database', 'dbsnp-database', 'embl-ebi-ols', 'encode-ccres-database', 'ensembl-database', 'gnomad-database', 'gtex-database', 'jaspar-database', 'opentargets-database', 'quickgo-database', 'ucsc-conservation-and-tfbs', 'unibind-database', 'alphagenome-atlas-website-links', 'alphagenome-single-variant-analysis', 'alphagenome-variant-impact-score']),
+  suiteSpec('genomics', 'bioinformatics', 'GA4GH-ClinVar', ['alphagenome-atlas-website-links', 'alphagenome-model', 'alphagenome-single-variant-analysis', 'alphagenome-variant-impact-score', 'clinvar-database', 'dbsnp-database', 'embl-ebi-ols', 'encode-ccres-database', 'ensembl-database', 'gnomad-database', 'gtex-database', 'jaspar-database', 'opentargets-database', 'quickgo-database', 'ucsc-conservation-and-tfbs', 'unibind-database']),
   suiteSpec('mass-spectrometry', 'analytical-chemistry', 'NIST-AMDIS-MS2', ['adduct-mass', 'magma', 'sirius', 'spectral-coverage', 'gnps-spectral-search', 'metfrag', 'mona-spectral-search', 'neutral-loss-lookup', 'spectrum-preprocessing', 'credentials']),
   suiteSpec('chemistry', 'cheminformatics', 'IUPAC-RDKit-ChEMBL', ['chembl-database', 'cheminformatics-cofolding', 'cheminformatics-core', 'cheminformatics-doc2mol', 'cheminformatics-ml', 'cheminformatics-physics', 'cheminformatics-reactions', 'pubchem-database', 'rdkit-general', 'rdkit-smiles-validation', 'uv']),
   suiteSpec('robotics', 'manipulation-sim2real', 'MuJoCo-IEEE-P1872', ['fr3-duo-control', 'i2rt-yam-bringup', 'i2rt-yam-ik', 'motion-planning', 'mujoco-accelerated', 'mujoco-audit', 'mujoco-gui', 'mujoco-parity', 'mujoco-playground', 'mujoco-playground-rl', 'mujoco-python', 'mujoco-rendering', 'mujoco-showcase-shot', 'mujoco-spec-editing', 'mujoco-studio', 'mujoco-studio-sidecar', 'pick-and-place', 'rgb-object-localization', 'share-example', 'sim2real-gauntlet', 'sim2real-iteration', 'so101-bringup', 'visual-servoing', 'workspace-calibration']),
-  suiteSpec('structural-biology', 'macromolecular-3d', 'PDBx-mmCIF-UniProt', ['alphafold-database-fetch-and-analyze', 'alphafold-kinome', 'biomolecular-structure-viewer', 'foldseek-structural-search', 'human-protein-atlas-database', 'interpro-database', 'ncbi-sequence-fetch', 'pdb-database', 'protein-sequence-msa', 'protein-sequence-similarity-search', 'pymol', 'reactome-database', 'string-database', 'uniprot-database']),
+  suiteSpec('structural-biology', 'macromolecular-3d', 'PDBx-mmCIF-UniProt', ['alphafold-database-fetch-and-analyze', 'alphafold-kinome', 'alphafold3', 'biomolecular-structure-viewer', 'foldseek-structural-search', 'human-protein-atlas-database', 'interpro-database', 'ncbi-sequence-fetch', 'pdb-database', 'protein-sequence-msa', 'protein-sequence-similarity-search', 'pymol', 'reactome-database', 'string-database', 'uniprot-database']),
   suiteSpec('scientific-literature', 'bibliometrics-fda', ISO.iso690, ['citation-check-viewer', 'citation-checker', 'clinical-trials-database', 'curated-dataset-viewer', 'dataset-curator', 'literature-search-arxiv', 'literature-search-biorxiv', 'literature-search-europepmc', 'literature-search-openalex', 'map-ncbi-taxonomy', 'map-uberon', 'openfda-database', 'paper-finder', 'paper-processing', 'pubmed-database']),
-  suiteSpec('cad', 'mcad-ecad-cae', 'STEP-AP242-SPICE', ['cad-ecad', 'cad-mcad', 'cad-simulation', 'gemcad-cots', 'gemcad-integrations', 'gemcad-opensource', 'gemcad-plm', 'gemcad-spice-power']),
+  suiteSpec('cad', 'mcad-ecad-cae', 'STEP-AP242-SPICE', ['blender-creation', 'cad-ecad', 'cad-mcad', 'cad-simulation', 'gemcad-cots', 'gemcad-integrations', 'gemcad-opensource', 'gemcad-plm', 'gemcad-spice-power']),
   suiteSpec('cloudflare', 'edge-workers-zero-trust', 'Workers-RFC-9110', ['agents-sdk', 'artifacts', 'basin', 'cf-cli', 'cloudflare', 'cloudflare-app-bootstrap', 'cloudflare-email-service', 'cloudflare-one', 'cloudflare-one-migrations', 'durable-objects', 'flagship', 'frameworks-on-cloudflare', 'gateway-workers', 'k2', 'nextjs-on-cloudflare', 'sandbox-migrate-to-next', 'sandbox-next', 'sandbox-stable', 'turnstile-spin', 'web-perf', 'workers-best-practices', 'workers-development', 'workers-profiling', 'wrangler']),
   suiteSpec('firebase', 'cloud-auth-rules', 'OAuth2-Firestore', ['extension-to-functions-codebase', 'firebase-ai-logic-basics', 'firebase-app-hosting-basics', 'firebase-auth-basics', 'firebase-basics', 'firebase-crashlytics', 'firebase-data-connect', 'firebase-firestore', 'firebase-hosting-basics', 'firebase-remote-config-basics', 'firebase-security-rules-auditor', 'firestore-rules-creation', 'xcode-project-setup']),
   suiteSpec('chrome-devtools', 'browser-a11y-cdp', 'W3C-CDP-WCAG', ['a11y-debugging', 'chrome-devtools', 'chrome-extensions', 'cookie-debugging', 'debug-optimize-lcp', 'inspect-in-devtools', 'memory-leak-debugging', 'modern-web-guidance', 'troubleshooting']),
-  suiteSpec('gemini-api', 'multimodal-ai', 'Gemini-OpenAPI-3.1', ['gemini-api-cli', 'gemini-api-dev', 'gemini-live-api-dev', 'gemini-omni-flash-api']),
+  suiteSpec('gemini-api', 'multimodal-ai', 'Gemini-OpenAPI-3.1', ['gemini-api-cli', 'gemini-api-dev', 'gemini-live-api-dev', 'gemini-omni-flash-api', 'genie-4-live-world']),
   suiteSpec('google-workspace', 'productivity-docs', 'Google-Workspace-API', ['gcalendar', 'gdocs', 'gdrive', 'gmail', 'gsheets', 'gslides']),
   suiteSpec('android', 'mobile-compose', 'Android-Compose-ADB', ['android-cli', 'android-device-hub', 'compose-preview']),
   suiteSpec('stripe', 'payments-billing', 'Stripe-PCI-DSS', ['stripe_implementation_planner', 'search_stripe_documentation', 'stripe_search', 'stripe_api_search', 'stripe_api_details', 'stripe_api_read', 'stripe_api_write', 'atlas_company_formation', 'stripe_analytics', 'manage_stripe_accounts']),
-  suiteSpec('antigravity-sdk', 'agent-runtime', 'Agent-Plugins-1.0', ['google-antigravity-sdk', 'antigravity-guide', 'agy-customizations', 'automation', 'conversations', 'generative_ui', 'mcp-app-development', 'migrate-agent-settings', 'migrate-workflows', 'plugin', 'run-workflow', 'workflow-skill-creator']),
+  suiteSpec('figma', 'design-systems-mcp', 'Figma-REST-MCP-1.0', ['figma-3d-transforms', 'figma-code-connect', 'figma-code-workflows', 'figma-create-new-file', 'figma-design-to-code', 'figma-generate-design', 'figma-generate-diagram', 'figma-generate-library', 'figma-generative-plugins', 'figma-implement-motion', 'figma-shaders', 'figma-spec', 'figma-swiftui', 'figma-use', 'figma-use-figjam', 'figma-use-motion', 'figma-use-slides', 'figma-weave-workflows']),
+  suiteSpec('linear', 'issue-tracking-mcp', 'Linear-GraphQL-MCP', ['linear-issues', 'linear-projects', 'linear-cycles', 'linear-teams']),
+  suiteSpec('antigravity-sdk', 'agent-runtime', 'Agent-Plugins-1.0', ['google-antigravity-sdk', 'antigravity-guide', 'agy-customizations', 'automation', 'conversations', 'generative_ui', 'iteration', 'mcp-app-development', 'migrate-agent-settings', 'migrate-workflows', 'plugin', 'predictingthepast', 'run-workflow', 'ui-plugin-navigation', 'workflow-skill-creator']),
   suiteSpec('science-overview', 'science-portal', ISO.iso17025, ['science-overview']),
   suiteSpec('psg', 'payload-edge', 'Payload-v4-D1-R2', ['payload', 'payload-cloudflare-stack', 'psg-mcp-connector', 'psg-platform']),
   suiteSpec('qpu', 'quantum-os', ISO.iso4879, ['qpu', 'qpu-billing', 'qpu-crypto', 'qpu-extension', 'qpu-flow', 'qpu-google', 'qpu-language', 'qpu-legal', 'qpu-raid', 'qpu-repository', 'qpu-standards', 'qpu-tree']),
@@ -1892,8 +1894,64 @@ export const antigravityActions = (opts: { category?: string; origin?: string; c
     billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
     offload: routeTokenExpensive({ task: 'antigravity-actions', estimatedTokens: docs.length * LEAN_REGISTER, origin }),
     docs,
-    holds: Boolean(docs.length > 0 && ANTIGRAVITY_ACTIONS.length >= 50 && suites.length === 18 && cadSuites.length === 10),
+    holds: Boolean(docs.length > 0 && ANTIGRAVITY_ACTIONS.length >= 50 && suites.length === PLUGIN_SUITES.length && cadSuites.length === CAD_ENGINEERING_SUITES.length),
     theorems: ['textbook_google_one_door', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
+  }
+}
+
+/** Compile every individual installed-plugin use case across all suites as a sealed UUID-program Payload catalog variant with full register utilisation. */
+export const catalogPluginUseCases = (opts: { suite?: string; case?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const suiteFilter = typeof opts.suite === 'string' && opts.suite.trim() ? opts.suite.trim() : undefined
+  const caseFilter = typeof opts.case === 'string' && opts.case.trim() ? opts.case.trim() : undefined
+  const matchedSuites = suiteFilter ? PLUGIN_SUITES.filter((s) => s.id === suiteFilter) : PLUGIN_SUITES
+  const variants = matchedSuites.flatMap((s) =>
+    (caseFilter ? s.skills.filter((skill) => skill === caseFilter) : s.skills).map((skill) => {
+      const address = uuid(canonicalText({ kind: 'plugin-use-case', suite: s.id, skill }))
+      const carried = canonicalText({ kind: 'plugin-use-case', suite: s.id, domain: s.domain, standard: s.standard, skill, address, salt: uuid(`plugin-case:${s.id}:${skill}`), theorems: ['textbook_capacity_conserved', 'textbook_google_one_door', 'textbook_physical_evidence'] })
+      const cap = utilisationOf(carried)
+      return {
+        sku: handleOf(address),
+        address,
+        sealed: seal(address).valid,
+        suite: s.id,
+        domain: s.domain,
+        standard: s.standard,
+        case: skill,
+        qubits: cap.used,
+        left: cap.left,
+        effective: cap.qubits,
+        information: cap.information,
+        utilisation: cap.utilisation,
+        full: cap.full,
+        endpoint: `${SDK_API_PREFIX}/globals/catalog?view=plugin-cases&suite=${encodeURIComponent(s.id)}&case=${encodeURIComponent(skill)}`,
+        ogImage: openGraphMediaUrl(address, origin),
+        theorem: 'textbook_capacity_conserved' as const,
+      }
+    }),
+  )
+  const products = matchedSuites.map((s) => {
+    const prodVariants = variants.filter((v) => v.suite === s.id)
+    const id = uuid(canonicalText({ kind: 'plugin-product', suite: s.id, domain: s.domain, count: prodVariants.length }))
+    return { id, slug: `qpu-plugin-${s.id}`, title: s.id, domain: s.domain, standard: s.standard, variantCount: prodVariants.length, fullCount: prodVariants.filter((v) => v.full).length, ogImage: openGraphMediaUrl(id, origin) }
+  })
+  const qubitsUsed = variants.reduce((sum, v) => sum + v.qubits, 0)
+  return {
+    phase: 'plugin-use-cases' as const,
+    suite: suiteFilter ?? null,
+    case: caseFilter ?? null,
+    suitesCount: matchedSuites.length,
+    totalSuites: PLUGIN_SUITES.length,
+    productsCount: products.length,
+    casesCount: variants.length,
+    totalCasesAllSuites: PLUGIN_SUITES.reduce((n, s) => n + s.skills.length, 0),
+    allFullUtilisation: variants.length > 0 && variants.every((v) => v.sealed && v.full && v.left === 0 && v.qubits === v.effective),
+    qubitsUsed,
+    billing: billQubits(qubitsUsed, opts.currency ?? 'EUR', opts.commercial === true),
+    products,
+    variants,
+    holds: Boolean(variants.length > 0 && variants.every((v) => v.sealed && v.full && v.left === 0 && v.qubits === v.effective)),
+    theorems: ['textbook_capacity_conserved', 'textbook_google_one_door', 'textbook_physical_evidence'] as const,
   }
 }
 

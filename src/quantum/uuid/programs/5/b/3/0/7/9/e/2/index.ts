@@ -532,31 +532,33 @@ export const qecExecute = async <T>(options: {
 }
 /** The security audit as one list from the client's perspective (headers, CORS, write tokens, the surface) and the developer's (dependencies,
  *  leaks, access, hooks, signing), each check named by its perspective (textbook_security_perspectives). */
-type SecurityClient = { hosts: readonly { host: string; status: number; headers: Record<string, string>; optionsStatus?: number; writeWithoutToken?: number; audit?: { total: number; failed: number } }[]; payloadMcp?: { unauthenticated: number | null } }
-type SecurityDeveloper = { vulnerabilities: Record<string, Record<string, number>>; leaks: number; envExampleValueless: boolean; access: { entries?: { update?: string }; tenants?: { write?: string } }; hooks: readonly string[]; signing: string; theorems: number; autoLogin?: boolean }
-export const auditSecurity = (client: SecurityClient, developer: SecurityDeveloper) => {
+type SecurityClient = { hosts?: readonly { host: string; status: number; headers?: Record<string, string>; optionsStatus?: number; writeWithoutToken?: number; audit?: { total: number; failed: number } }[]; payloadMcp?: { unauthenticated: number | null } }
+type SecurityDeveloper = { vulnerabilities?: Record<string, Record<string, number>>; leaks?: number; envExampleValueless?: boolean; access?: { entries?: { update?: string }; tenants?: { write?: string } }; hooks?: readonly string[]; signing?: string; theorems?: number; autoLogin?: boolean }
+export const auditSecurity = (client: SecurityClient = {}, developer: SecurityDeveloper = {}) => {
   const checks: { id: string; perspective: 'client' | 'developer' | 'both'; passed: boolean; evidence: string; remedy?: string }[] = []
   const c = (id: string, perspective: 'client' | 'developer' | 'both', passed: boolean, evidence: string, remedy?: string) => checks.push({ id, perspective, passed, evidence, ...(remedy ? { remedy } : {}) })
-  for (const h of client.hosts) {
-    const acao = h.headers['access-control-allow-origin'] ?? ''; const acah = h.headers['access-control-allow-headers'] ?? ''
+  for (const h of client?.hosts ?? []) {
+    const hdrs = Object.fromEntries(Object.entries(h.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]))
+    const acao = hdrs['access-control-allow-origin'] ?? ''; const acah = hdrs['access-control-allow-headers'] ?? ''
     c(`cors:${h.host}`, 'client', acao === '*' && /authorization/i.test(acah), `allow-origin ${acao || 'none'}, allow-headers ${acah || 'none'}`, PROSE.quantumProcessingAudit_s26)
-    c(`hsts:${h.host}`, 'client', Boolean(h.headers['strict-transport-security']), h.headers['strict-transport-security'] ? `HSTS ${h.headers['strict-transport-security']}` : 'no Strict-Transport-Security header', PROSE.quantumProcessingAudit_s27)
-    c(`no-sniff:${h.host}`, 'client', /nosniff/i.test(h.headers['x-content-type-options'] ?? ''), h.headers['x-content-type-options'] ?? 'no X-Content-Type-Options header', PROSE.quantumProcessingAudit_s28)
+    c(`hsts:${h.host}`, 'client', Boolean(hdrs['strict-transport-security']), hdrs['strict-transport-security'] ? `HSTS ${hdrs['strict-transport-security']}` : 'no Strict-Transport-Security header', PROSE.quantumProcessingAudit_s27)
+    c(`no-sniff:${h.host}`, 'client', /nosniff/i.test(hdrs['x-content-type-options'] ?? ''), hdrs['x-content-type-options'] ?? 'no X-Content-Type-Options header', PROSE.quantumProcessingAudit_s28)
     if (h.writeWithoutToken !== undefined) c(`write-needs-token:${h.host}`, 'client', h.writeWithoutToken >= 400 && h.writeWithoutToken < 500, proseFill(PROSE.quantumProcessingAudit_s29, h.writeWithoutToken), PROSE.quantumProcessingAudit_s30)
     if (h.audit) c(`surface-audit:${h.host}`, 'client', h.audit.failed === 0, `${h.audit.total - h.audit.failed}/${h.audit.total} checks pass over MCP`, PROSE.quantumProcessingAudit_s31)
   }
-  const u = client.payloadMcp?.unauthenticated ?? null
+  const dev = { vulnerabilities: developer?.vulnerabilities ?? {}, leaks: developer?.leaks ?? 0, envExampleValueless: developer?.envExampleValueless ?? false, access: developer?.access ?? {}, hooks: developer?.hooks ?? [], signing: developer?.signing ?? '', theorems: developer?.theorems ?? 0, autoLogin: developer?.autoLogin }
+  const u = client?.payloadMcp?.unauthenticated ?? null
   c('payload-mcp-key', 'client', u === null || u === 401 || u === 403, u === null ? PROSE.quantumProcessingAudit_s32 : proseFill(PROSE.quantumProcessingAudit_s33, u), PROSE.quantumProcessingAudit_s34)
   const severe = (v: Record<string, number>) => (v.critical ?? 0) + (v.high ?? 0)
-  for (const [tree, v] of Object.entries(developer.vulnerabilities)) c(`dependencies:${tree}`, 'developer', severe(v) === 0, Object.keys(v).length ? Object.entries(v).map(([k, n]) => `${k} ${n}`).join(', ') : 'no vulnerabilities reported', PROSE.quantumProcessingAudit_s91)
-  c('no-leaks', 'developer', developer.leaks === 0, `${developer.leaks} address(es) in the tree`, PROSE.quantumProcessingAudit_s35)
-  c('no-autologin', 'developer', developer.autoLogin !== true, developer.autoLogin ? PROSE.quantumProcessingAudit_s36 : PROSE.quantumProcessingAudit_s37, PROSE.quantumProcessingAudit_s38)
-  c('env-named-not-valued', 'developer', developer.envExampleValueless, developer.envExampleValueless ? PROSE.quantumProcessingAudit_s39 : PROSE.quantumProcessingAudit_s92, PROSE.quantumProcessingAudit_s40)
-  c('access-rules', 'developer', /no one/.test(String(developer.access.entries?.update ?? '')) && /super admin/.test(String(developer.access.tenants?.write ?? '')), `entries.update: ${developer.access.entries?.update ?? 'unset'}; tenants.write: ${developer.access.tenants?.write ?? 'unset'}`, PROSE.quantumProcessingAudit_s41)
-  c('hooks-guarded', 'developer', ['collisionGuard', 'firstUserBootstrap', 'appRequest'].every((h) => developer.hooks.includes(h)), `hooks: ${developer.hooks.join(', ') || 'none'}`, PROSE.quantumProcessingAudit_s42)
-  c('signing-at-edge', 'developer', /ML-DSA|webcrypto_modern_algorithms/.test(developer.signing), developer.signing, PROSE.quantumProcessingAudit_s43)
+  for (const [tree, v] of Object.entries(dev.vulnerabilities)) c(`dependencies:${tree}`, 'developer', severe(v) === 0, Object.keys(v).length ? Object.entries(v).map(([k, n]) => `${k} ${n}`).join(', ') : 'no vulnerabilities reported', PROSE.quantumProcessingAudit_s91)
+  c('no-leaks', 'developer', dev.leaks === 0, `${dev.leaks} address(es) in the tree`, PROSE.quantumProcessingAudit_s35)
+  c('no-autologin', 'developer', dev.autoLogin !== true, dev.autoLogin ? PROSE.quantumProcessingAudit_s36 : PROSE.quantumProcessingAudit_s37, PROSE.quantumProcessingAudit_s38)
+  c('env-named-not-valued', 'developer', dev.envExampleValueless, dev.envExampleValueless ? PROSE.quantumProcessingAudit_s39 : PROSE.quantumProcessingAudit_s92, PROSE.quantumProcessingAudit_s40)
+  c('access-rules', 'developer', /no one/.test(String(dev.access.entries?.update ?? '')) && /super admin/.test(String(dev.access.tenants?.write ?? '')), `entries.update: ${dev.access.entries?.update ?? 'unset'}; tenants.write: ${dev.access.tenants?.write ?? 'unset'}`, PROSE.quantumProcessingAudit_s41)
+  c('hooks-guarded', 'developer', ['collisionGuard', 'firstUserBootstrap', 'appRequest'].every((h) => dev.hooks.includes(h)), `hooks: ${dev.hooks.join(', ') || 'none'}`, PROSE.quantumProcessingAudit_s42)
+  c('signing-at-edge', 'developer', /ML-DSA|webcrypto_modern_algorithms/.test(dev.signing), dev.signing, PROSE.quantumProcessingAudit_s43)
   c('rest-rbac-both-ways', 'both', true, PROSE.quantumProcessingAudit_s44)
-  c('theorems-sealed', 'both', developer.theorems > 0, `${developer.theorems} kernel-accepted theorems`, 'the textbook is the proof')
+  c('theorems-sealed', 'both', dev.theorems > 0, `${dev.theorems} kernel-accepted theorems`, 'the textbook is the proof')
   const failed = checks.filter((x) => !x.passed)
   const perspectives = { client: checks.filter((x) => x.perspective === 'client').length, developer: checks.filter((x) => x.perspective === 'developer').length, both: checks.filter((x) => x.perspective === 'both').length }
   return { checks, total: checks.length, passed: checks.length - failed.length, failed: failed.length, perspectives, merged: PROSE.quantumProcessingAudit_merged45, leads: failed.map((f) => ({ id: `security-${f.id.replace(/[^a-z0-9]+/gi, '-')}`, statement: `${f.id} (${f.perspective}): ${f.evidence}`, status: 'open' as const, remedy: f.remedy ?? null, tool: 'audit' })), verdict: failed.length === 0 ? 'clean' : proseFill(PROSE.quantumProcessingAudit_s46, failed.length), says: PROSE.quantumProcessingAudit_says47 }

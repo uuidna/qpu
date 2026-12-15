@@ -77,6 +77,7 @@ This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and 
 | 10.5281/zenodo.21781602 | 2026 | All Seven Clay Millennium Problems Sealed via Universal σ-Involution | the author's record on the seven problems: the σ-involution and its bridge theorems |
 | 10.5281/zenodo.22700098 | 2026 | @uuidna/qpu, all versions | the concept record of this software: every version a child DOI |
 | 10.5281/zenodo.23156998 | 2026 | @uuidna/qpu v1.0.1 | version 1.0.1 of the software, published 2026-10-05: the exact, formally verified quantum processing unit served over MCP |
+| 10.5281/zenodo.21781603 | 2026 | Millennium Solutions: All Seven Clay Millennium Prize Problems Sealed via Universal Sigma-Involution (Archival) | archival Zenodo deposit paired with 10.5281/zenodo.21781602 from session 0381e944: sigma-involution proofs across all seven Clay problems |
 
 ## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs
 
@@ -302,9 +303,9 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | global-crosswalk | NIST/NIS2/CIPM | 15 fw · 6 RMO · 16 NMI · 16 NIST | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
 | disclosure-cvd | NIST SP 800-61r3 | 18 agencies · clear | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
 | stream-channels | RFC 5233 | 33 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
-| combined-goal | ISO/IEC 4879:2024 | 24 families · 2505 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| combined-goal | ISO/IEC 4879:2024 | 24 families · 2507 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
 | qubit-billing | ISO 4217 | 122 qubits/reg · EUR | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
-| antigravity-actions | Agent Plugins 1.0 | 67 actions · 18/195 · 10 CAD/135 · 10 gaps | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
+| antigravity-actions | Agent Plugins 1.0 | 69 actions · 20/224 · 10 CAD/135 · 10 gaps | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
 | payload-docs | ISO/IEC/IEEE 12207:2026 | 5 · 32 · 190 | <https://qpu.uuidna.com/api/globals/catalog?view=payload-docs> |
 | double-torus-64bit | textbook\_double\_torus | 2×4 shards · 64 bits · 10 cf-ops | <https://qpu.uuidna.com/api/globals/catalog?view=double-torus> |
 | earth-astronomy | IERS/Gaia/GWOSC/BIPM | 4 earth · 5 astro · 1 metrology · 10 leads | <https://qpu.uuidna.com/api/globals/catalog?view=earth-astronomy> |
@@ -333,21 +334,23 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 
 | suite | domain | standard | skills | count |
 | --- | --- | --- | --- | --- |
-| `genomics` | bioinformatics | GA4GH-ClinVar | `clinvar-database`, `dbsnp-database`, `embl-ebi-ols`, `encode-ccres-database`, `ensembl-database`, `gnomad-database`, `gtex-database`, `jaspar-database`, `opentargets-database`, `quickgo-database`, `ucsc-conservation-and-tfbs`, `unibind-database`, `alphagenome-atlas-website-links`, `alphagenome-single-variant-analysis`, `alphagenome-variant-impact-score` | 15 |
+| `genomics` | bioinformatics | GA4GH-ClinVar | `alphagenome-atlas-website-links`, `alphagenome-model`, `alphagenome-single-variant-analysis`, `alphagenome-variant-impact-score`, `clinvar-database`, `dbsnp-database`, `embl-ebi-ols`, `encode-ccres-database`, `ensembl-database`, `gnomad-database`, `gtex-database`, `jaspar-database`, `opentargets-database`, `quickgo-database`, `ucsc-conservation-and-tfbs`, `unibind-database` | 16 |
 | `mass-spectrometry` | analytical-chemistry | NIST-AMDIS-MS2 | `adduct-mass`, `magma`, `sirius`, `spectral-coverage`, `gnps-spectral-search`, `metfrag`, `mona-spectral-search`, `neutral-loss-lookup`, `spectrum-preprocessing`, `credentials` | 10 |
 | `chemistry` | cheminformatics | IUPAC-RDKit-ChEMBL | `chembl-database`, `cheminformatics-cofolding`, `cheminformatics-core`, `cheminformatics-doc2mol`, `cheminformatics-ml`, `cheminformatics-physics`, `cheminformatics-reactions`, `pubchem-database`, `rdkit-general`, `rdkit-smiles-validation`, `uv` | 11 |
 | `robotics` | manipulation-sim2real | MuJoCo-IEEE-P1872 | `fr3-duo-control`, `i2rt-yam-bringup`, `i2rt-yam-ik`, `motion-planning`, `mujoco-accelerated`, `mujoco-audit`, `mujoco-gui`, `mujoco-parity`, `mujoco-playground`, `mujoco-playground-rl`, `mujoco-python`, `mujoco-rendering`, `mujoco-showcase-shot`, `mujoco-spec-editing`, `mujoco-studio`, `mujoco-studio-sidecar`, `pick-and-place`, `rgb-object-localization`, `share-example`, `sim2real-gauntlet`, `sim2real-iteration`, `so101-bringup`, `visual-servoing`, `workspace-calibration` | 24 |
-| `structural-biology` | macromolecular-3d | PDBx-mmCIF-UniProt | `alphafold-database-fetch-and-analyze`, `alphafold-kinome`, `biomolecular-structure-viewer`, `foldseek-structural-search`, `human-protein-atlas-database`, `interpro-database`, `ncbi-sequence-fetch`, `pdb-database`, `protein-sequence-msa`, `protein-sequence-similarity-search`, `pymol`, `reactome-database`, `string-database`, `uniprot-database` | 14 |
+| `structural-biology` | macromolecular-3d | PDBx-mmCIF-UniProt | `alphafold-database-fetch-and-analyze`, `alphafold-kinome`, `alphafold3`, `biomolecular-structure-viewer`, `foldseek-structural-search`, `human-protein-atlas-database`, `interpro-database`, `ncbi-sequence-fetch`, `pdb-database`, `protein-sequence-msa`, `protein-sequence-similarity-search`, `pymol`, `reactome-database`, `string-database`, `uniprot-database` | 15 |
 | `scientific-literature` | bibliometrics-fda | ISO 690:2021 | `citation-check-viewer`, `citation-checker`, `clinical-trials-database`, `curated-dataset-viewer`, `dataset-curator`, `literature-search-arxiv`, `literature-search-biorxiv`, `literature-search-europepmc`, `literature-search-openalex`, `map-ncbi-taxonomy`, `map-uberon`, `openfda-database`, `paper-finder`, `paper-processing`, `pubmed-database` | 15 |
-| `cad` | mcad-ecad-cae | STEP-AP242-SPICE | `cad-ecad`, `cad-mcad`, `cad-simulation`, `gemcad-cots`, `gemcad-integrations`, `gemcad-opensource`, `gemcad-plm`, `gemcad-spice-power` | 8 |
+| `cad` | mcad-ecad-cae | STEP-AP242-SPICE | `blender-creation`, `cad-ecad`, `cad-mcad`, `cad-simulation`, `gemcad-cots`, `gemcad-integrations`, `gemcad-opensource`, `gemcad-plm`, `gemcad-spice-power` | 9 |
 | `cloudflare` | edge-workers-zero-trust | Workers-RFC-9110 | `agents-sdk`, `artifacts`, `basin`, `cf-cli`, `cloudflare`, `cloudflare-app-bootstrap`, `cloudflare-email-service`, `cloudflare-one`, `cloudflare-one-migrations`, `durable-objects`, `flagship`, `frameworks-on-cloudflare`, `gateway-workers`, `k2`, `nextjs-on-cloudflare`, `sandbox-migrate-to-next`, `sandbox-next`, `sandbox-stable`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `workers-development`, `workers-profiling`, `wrangler` | 24 |
 | `firebase` | cloud-auth-rules | OAuth2-Firestore | `extension-to-functions-codebase`, `firebase-ai-logic-basics`, `firebase-app-hosting-basics`, `firebase-auth-basics`, `firebase-basics`, `firebase-crashlytics`, `firebase-data-connect`, `firebase-firestore`, `firebase-hosting-basics`, `firebase-remote-config-basics`, `firebase-security-rules-auditor`, `firestore-rules-creation`, `xcode-project-setup` | 13 |
 | `chrome-devtools` | browser-a11y-cdp | W3C-CDP-WCAG | `a11y-debugging`, `chrome-devtools`, `chrome-extensions`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `modern-web-guidance`, `troubleshooting` | 9 |
-| `gemini-api` | multimodal-ai | Gemini-OpenAPI-3.1 | `gemini-api-cli`, `gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api` | 4 |
+| `gemini-api` | multimodal-ai | Gemini-OpenAPI-3.1 | `gemini-api-cli`, `gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world` | 5 |
 | `google-workspace` | productivity-docs | Google-Workspace-API | `gcalendar`, `gdocs`, `gdrive`, `gmail`, `gsheets`, `gslides` | 6 |
 | `android` | mobile-compose | Android-Compose-ADB | `android-cli`, `android-device-hub`, `compose-preview` | 3 |
 | `stripe` | payments-billing | Stripe-PCI-DSS | `stripe_implementation_planner`, `search_stripe_documentation`, `stripe_search`, `stripe_api_search`, `stripe_api_details`, `stripe_api_read`, `stripe_api_write`, `atlas_company_formation`, `stripe_analytics`, `manage_stripe_accounts` | 10 |
-| `antigravity-sdk` | agent-runtime | Agent-Plugins-1.0 | `google-antigravity-sdk`, `antigravity-guide`, `agy-customizations`, `automation`, `conversations`, `generative_ui`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `plugin`, `run-workflow`, `workflow-skill-creator` | 12 |
+| `figma` | design-systems-mcp | Figma-REST-MCP-1.0 | `figma-3d-transforms`, `figma-code-connect`, `figma-code-workflows`, `figma-create-new-file`, `figma-design-to-code`, `figma-generate-design`, `figma-generate-diagram`, `figma-generate-library`, `figma-generative-plugins`, `figma-implement-motion`, `figma-shaders`, `figma-spec`, `figma-swiftui`, `figma-use`, `figma-use-figjam`, `figma-use-motion`, `figma-use-slides`, `figma-weave-workflows` | 18 |
+| `linear` | issue-tracking-mcp | Linear-GraphQL-MCP | `linear-issues`, `linear-projects`, `linear-cycles`, `linear-teams` | 4 |
+| `antigravity-sdk` | agent-runtime | Agent-Plugins-1.0 | `google-antigravity-sdk`, `antigravity-guide`, `agy-customizations`, `automation`, `conversations`, `generative_ui`, `iteration`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `plugin`, `predictingthepast`, `run-workflow`, `ui-plugin-navigation`, `workflow-skill-creator` | 15 |
 | `science-overview` | science-portal | ISO/IEC 17025:2017 | `science-overview` | 1 |
 | `psg` | payload-edge | Payload-v4-D1-R2 | `payload`, `payload-cloudflare-stack`, `psg-mcp-connector`, `psg-platform` | 4 |
 | `qpu` | quantum-os | ISO/IEC 4879:2024 | `qpu`, `qpu-billing`, `qpu-crypto`, `qpu-extension`, `qpu-flow`, `qpu-google`, `qpu-language`, `qpu-legal`, `qpu-raid`, `qpu-repository`, `qpu-standards`, `qpu-tree` | 12 |
@@ -447,18 +450,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 83bfa4e4-dc43-156f-9e51-638181cd7fb1 |
-| sha256 | 1ec56a8d9766ef4de0605f57548e6d60d6340bdf622db11dd50cb662b01cd4b3 |
+| uuid | 88bc1c3a-bdbf-2ef6-9ea9-e6975eb20f74 |
+| sha256 | fbed7e670355b51e46e90406eceb50d9adcaa5eef63488fcc3636fa3ae161ef4 |
 | merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
-| verify | `verify {"uuid":"83bfa4e4-dc43-156f-9e51-638181cd7fb1","content":"text"}` |
+| verify | `verify {"uuid":"88bc1c3a-bdbf-2ef6-9ea9-e6975eb20f74","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-15T19:16:06.004Z |
-| hardware | ed98e90b-f96f-40f4-83a3-7e766c30b31b |
+| issued | 2026-12-15T19:47:48.754Z |
+| hardware | 0313b0bd-18d5-6d17-8bb9-b209682a1093 |
 
 <details>
 <summary>hardware</summary>
@@ -467,24 +470,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | ed98e90b-f96f-40f4-83a3-7e766c30b31b |
-| handle | `ed98e90b` |
-| sha256 | 4749675febcdc5b1eafc6bc16d01ed1c689d9d296507c659ff4ebd36866865b1 |
+| uuid | 0313b0bd-18d5-6d17-8bb9-b209682a1093 |
+| handle | `0313b0bd` |
+| sha256 | 4d3e026024ded5e0cc38f2f4c6de7be2c1c8d0735a357887f6c980b694efc38e |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-15T19:16:06.004Z |
+| issued | 2026-12-15T19:47:48.754Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 99113984 |
-| freeMemoryQubits | 12091906048 |
-| usedMemoryRegisters | 2048369664 |
-| usedMemoryQubits | 249901099008 |
-| memoryUtilisationPct | 95.38 |
-| processRssRegisters | 30615552 |
-| processRssQubits | 3735097344 |
+| freeMemoryRegisters | 413535232 |
+| freeMemoryQubits | 50451298304 |
+| usedMemoryRegisters | 1733948416 |
+| usedMemoryQubits | 211541706752 |
+| memoryUtilisationPct | 80.74 |
+| processRssRegisters | 30205952 |
+| processRssQubits | 3685126144 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -496,48 +499,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 647838360 |
+| cpuUserMs | 656433460 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 211607270 |
-| cpuIdleMs | 1238769930 |
+| cpuSysMs | 214506120 |
+| cpuIdleMs | 1246255940 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 1585823744 |
-| load1 | 7.12890625 |
-| load5 | 6.7060546875 |
-| load15 | 6.177734375 |
-| uptimeS | 210474 |
+| freeMemoryBytes | 6616563712 |
+| load1 | 6.51513671875 |
+| load5 | 12.41357421875 |
+| load15 | 13.2783203125 |
+| uptimeS | 212376 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 667360137216 |
-| diskAvailableBytes | 667360137216 |
+| diskFreeBytes | 666973081600 |
+| diskAvailableBytes | 666973081600 |
 | diskBlockBytes | 4096 |
-| inodes | 6536727394 |
-| inodesFree | 6517188840 |
+| inodes | 6532949001 |
+| inodesFree | 6513409000 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 489848832 |
-| heapTotalBytes | 225918976 |
-| heapUsedBytes | 181737040 |
-| externalBytes | 13247198 |
-| arrayBuffersBytes | 6669708 |
-| processUserMicros | 17110427 |
-| processSystemMicros | 252277 |
-| maxRssKb | 478384 |
-| pageFaults | 31916 |
+| rssBytes | 483295232 |
+| heapTotalBytes | 224837632 |
+| heapUsedBytes | 178529560 |
+| externalBytes | 13185228 |
+| arrayBuffersBytes | 6607738 |
+| processUserMicros | 16541488 |
+| processSystemMicros | 390327 |
+| maxRssKb | 476304 |
+| pageFaults | 32083 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 13009 |
+| contextSwitches | 11648 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 1315975d, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15086 |
-| at | 2026-12-15T19:16:06.004Z |
+| buildMs | 14684 |
+| at | 2026-12-15T19:47:48.754Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 25.049 |
-| processCpuSeconds | 17.362704 |
-| processJoulesEstimate | 43.492 |
-| head | 7cce1994b |
+| systemWatts | 24.912 |
+| processCpuSeconds | 16.931815 |
+| processJoulesEstimate | 42.181 |
+| head | 455313980 |
 
 | hardware.versions | value |
 | --- | --- |

@@ -5,6 +5,8 @@
 // product that answers it, and the second mode Lean's acvpTestedBy names checking the case's own output; the products, slh and ldt lanes
 // test through this. The door and the catalogue load only when files are fetched, so a worker thread loads the ports alone.
 import assert from 'node:assert/strict'
+import { availableParallelism } from 'node:os'
+import { Worker, parentPort } from 'node:worker_threads'
 import type { catalogVectors } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { seal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
@@ -90,3 +92,35 @@ export const runWitnessed = (ports: Readonly<Record<string, AcvpPort>>, c: Witne
   const held = runPort(ports[c.key], c.title, c.group, c.test)
   if (c.tester) runPort(ports[c.tester.key], c.tester.title, c.tester.group, { ...c.group, ...c.test, testPassed: held })
 }
+
+export type PoolAnswer = { ran: string; wrong: string[]; ms: number }
+
+/** Run one WitnessCall in a worker thread whenever messages arrive, timing each case and exiting cleanly on null. */
+export const serveWitnessWorker = (ports: Readonly<Record<string, AcvpPort>>) => {
+  parentPort!.on('message', (call: WitnessCall | null) => {
+    if (call === null) process.exit(0)
+    const wrong: string[] = [], t0 = performance.now()
+    try { runWitnessed(ports, call) } catch (e) { wrong.push(`${call.title}: ${String((e as Error).cause ?? e)}`) }
+    parentPort!.postMessage({ ran: call.title, wrong, ms: performance.now() - t0 } satisfies PoolAnswer)
+  })
+}
+
+/** Format and print measured worker-pool throughput without multi-word prose literals. */
+export const formatSpeedup = (lane: string, stats: { workers: number; cases: number; wallMs: number; sumMs: number; speedup: number }, extra: Record<string, string | number> = {}) =>
+  [lane, ...Object.entries({ ...extra, workers: stats.workers, cases: stats.cases, wallMs: Math.round(stats.wallMs), sumMs: Math.round(stats.sumMs), speedup: `${stats.speedup.toFixed(2)}x` }).map(([k, v]) => `${k}=${v}`)].join(' ')
+
+/** Fan out individual WitnessCalls across available CPU cores one call at a time, reporting measured sumMs / wallMs speedup. */
+export const runWitnessPool = (workerUrl: URL, calls: readonly WitnessCall[], concurrency = availableParallelism()) => new Promise<{ ran: string[]; wrong: string[]; workers: number; cases: number; wallMs: number; sumMs: number; speedup: number }>((resolve, reject) => {
+  const queue = [...calls], cases = queue.length, size = Math.max(1, Math.min(cases, concurrency)), wall0 = performance.now()
+  if (cases === 0) { resolve({ ran: [], wrong: [], workers: 0, cases: 0, wallMs: 0, sumMs: 0, speedup: 1 }); return }
+  const ran: string[] = [], wrong: string[] = []
+  let sumMs = 0, live = size
+  for (let i = 0; i < size; i += 1) {
+    const w = new Worker(workerUrl)
+    const next = () => w.postMessage(queue.shift() ?? null)
+    w.on('message', (a: PoolAnswer) => { ran.push(a.ran); wrong.push(...a.wrong); sumMs += a.ms; next() })
+    w.on('error', reject)
+    w.on('exit', () => { live -= 1; if (live === 0) { const wallMs = performance.now() - wall0; resolve({ ran, wrong, workers: size, cases, wallMs, sumMs, speedup: wallMs > 0 ? sumMs / wallMs : 1 }) } })
+    next()
+  }
+})
