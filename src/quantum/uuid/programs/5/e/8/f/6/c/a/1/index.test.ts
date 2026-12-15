@@ -29,3 +29,16 @@ test('an impossible frontier stays impossible, reflected towards its possibility
   assert.equal(m.verdict, 'impossible')
   assert.ok((m.reflection as { leads: unknown[] }).leads.length >= 1, 'the σ-reflection opens the possible neighbourhood')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: numeric overclaims and underclaims both receive symmetric verification treatment and never serve unverified */
+test('numeric overclaims and underclaims both receive symmetric verification treatment and never serve unverified', () => {
+  const over = match('Willow has 200 qubits')
+  const under = match('Willow has 10 qubits')
+  const procUnder = match('processor Willow has 10 qubits')
+  assert.notEqual(over.verdict, 'served')
+  assert.notEqual(under.verdict, 'served')
+  assert.notEqual(procUnder.verdict, 'served')
+  assert.deepEqual(over.claimAudit, { kind: 'overclaim', needsVerification: true, treatment: 'symmetric-kernel-verify' })
+  assert.deepEqual(under.claimAudit, { kind: 'underclaim', needsVerification: true, treatment: 'symmetric-kernel-verify' })
+  assert.deepEqual(procUnder.claimAudit, { kind: 'underclaim', needsVerification: true, treatment: 'symmetric-kernel-verify' })
+})

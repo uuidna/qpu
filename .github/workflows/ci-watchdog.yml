@@ -1,13 +1,13 @@
-# Automatic triage watchdog for background, deploy, release, cron, and Commerce workflows: opens or updates a deduped issue with failure details.
+# Automatic triage watchdog for background, deploy, release, cron, land, CI, and Commerce workflows: opens/updates deduped issues safely without E2BIG and auto-closes resolved issues.
 name: ci-watchdog
 on:
   workflow_run:
-    workflows: [deploy, research, factor, release, cron, commerce-issues-copilot]
+    workflows: [deploy, research, factor, release, cron, commerce-issues-copilot, cloudflare-monitor, land, cnsa-contribute, ci]
     types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
+  actions: write
   issues: write
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.workflow_run.name || 'manual' }}
@@ -16,75 +16,121 @@ jobs:
   triage-failure:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      ((github.event.workflow_run.head_branch == 'main' || github.event.workflow_run.event != 'pull_request') &&
+      (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out' || github.event.workflow_run.conclusion == 'success'))
     env:
       GH_TOKEN: ${{ github.token }}
       ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN || '' }}
       GH_REPO: ${{ github.repository }}
       EVENT_NAME: ${{ github.event_name }}
       RUN_ID: ${{ github.event.workflow_run.id || '' }}
+      RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt || '1' }}
       RUN_URL: ${{ github.event.workflow_run.html_url || '' }}
       WORKFLOW_NAME: ${{ github.event.workflow_run.name || '' }}
       HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
       CONCLUSION: ${{ github.event.workflow_run.conclusion || '' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: File or update issue for failed workflow run
+      - name: File, triage, or auto-close issue for workflow run
         run: |
           node -e '
             const { execFileSync } = require("node:child_process");
-            const repo = process.env.GH_REPO;
-            let runId = process.env.RUN_ID;
-            let runUrl = process.env.RUN_URL;
-            let wfName = process.env.WORKFLOW_NAME;
-            let headSha = process.env.HEAD_SHA;
-            let conclusion = process.env.CONCLUSION;
+            (async () => {
+              const repo = process.env.GH_REPO;
+              let runId = process.env.RUN_ID;
+              let runAttempt = process.env.RUN_ATTEMPT || "1";
+              let runUrl = process.env.RUN_URL;
+              let wfName = process.env.WORKFLOW_NAME;
+              let headSha = process.env.HEAD_SHA;
+              let conclusion = process.env.CONCLUSION;
 
-            if (!runId && process.env.EVENT_NAME === "workflow_dispatch") {
-              const raw = execFileSync("gh", ["run", "list", "--repo", repo, "--branch", "main", "--status", "failure", "--limit", "1", "--json", "databaseId,workflowName,headSha,conclusion,url"], { encoding: "utf8" }).trim();
-              const latest = JSON.parse(raw || "[]")[0];
-              if (!latest) { console.log("No failed run on main."); process.exit(0); }
-              runId = String(latest.databaseId);
-              runUrl = String(latest.url);
-              wfName = String(latest.workflowName);
-              headSha = String(latest.headSha);
-              conclusion = String(latest.conclusion || "failure");
-            }
-            if (!runId || !wfName) process.exit(0);
-
-            let logTail = "";
-            try {
-              const rawLog = execFileSync("gh", ["run", "view", runId, "--repo", repo, "--log-failed"], { encoding: "utf8", maxBuffer: 1024 * 1024 * 4 });
-              logTail = rawLog.trim().split("\n").slice(-40).join("\n");
-            } catch {
-              logTail = "(failed log unavailable via gh run view)";
-            }
-
-            const existing = execFileSync("gh", ["issue", "list", "--repo", repo, "--state", "open", "--search", "[CI Failure] " + wfName + " in:title", "--json", "number", "--jq", ".[0].number // empty"], { encoding: "utf8" }).trim();
-            const body = [
-              "### Automated CI Failure Alert (`" + wfName + "`)",
-              "- **Run ID**: `" + runId + "`",
-              "- **Conclusion**: `" + conclusion + "`",
-              "- **Commit**: `" + headSha + "`",
-              "- **URL**: " + runUrl,
-              "",
-              "<details><summary>Failed log tail (last 40 lines)</summary>",
-              "",
-              "```text",
-              logTail.replace(/```/g, "~~~"),
-              "```",
-              "",
-              "</details>",
-            ].join("\n");
-
-            if (existing) {
-              execFileSync("gh", ["issue", "comment", existing, "--repo", repo, "--body", body], { stdio: "inherit" });
-            } else {
-              const title = "[CI Failure] " + wfName + ": run " + runId;
-              const url = execFileSync("gh", ["issue", "create", "--repo", repo, "--title", title, "--body", body], { encoding: "utf8" }).trim();
-              const num = url.split("/").pop();
-              if (process.env.ASSIGN_TOKEN && num) {
-                try { execFileSync("gh", ["issue", "edit", num, "--repo", repo, "--add-assignee", "@copilot"], { env: { ...process.env, GH_TOKEN: process.env.ASSIGN_TOKEN } }); } catch {}
+              if (!runId && process.env.EVENT_NAME === "workflow_dispatch") {
+                const raw = execFileSync("gh", ["run", "list", "--repo", repo, "--branch", "main", "--status", "failure", "--limit", "1", "--json", "databaseId,workflowName,headSha,conclusion,url"], { encoding: "utf8" }).trim();
+                const latest = JSON.parse(raw || "[]")[0];
+                if (!latest) { console.log("No failed run on main."); return; }
+                runId = String(latest.databaseId);
+                runUrl = String(latest.url);
+                wfName = String(latest.workflowName);
+                headSha = String(latest.headSha);
+                conclusion = String(latest.conclusion || "failure");
               }
-            }
+              if (!runId || !wfName) return;
+
+              const existing = execFileSync("gh", ["issue", "list", "--repo", repo, "--state", "open", "--search", "[CI Failure] " + wfName + " in:title", "--json", "number", "--jq", ".[0].number // empty"], { encoding: "utf8" }).trim();
+
+              if (conclusion === "success") {
+                if (existing) {
+                  execFileSync("gh", ["issue", "close", existing, "--repo", repo, "--comment", "Resolved: `" + wfName + "` passed in run `" + runId + "` (" + runUrl + ")."], { stdio: "inherit" });
+                } else {
+                  console.log("Run succeeded; no open CI Failure issue for " + wfName + ".");
+                }
+                return;
+              }
+
+              let logTail = "";
+              try {
+                const rawLog = execFileSync("gh", ["run", "view", runId, "--repo", repo, "--log-failed"], { encoding: "utf8", maxBuffer: 1024 * 1024 * 8 });
+                logTail = rawLog
+                  .trim()
+                  .split("\n")
+                  .slice(-40)
+                  .map((l) => (l.length > 300 ? l.slice(0, 300) + "..." : l))
+                  .join("\n")
+                  .slice(-10000);
+              } catch {
+                logTail = "(failed log unavailable via gh run view)";
+              }
+
+              let aiNote = "";
+              try {
+                const aiRes = await fetch("https://qpu.uuidna.com/api/ai/research", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ pipeline: "lead-routing-and-priority", state: { workflow: wfName, runId, conclusion, headSha } }),
+                  signal: AbortSignal.timeout(15000),
+                });
+                if (aiRes.ok) {
+                  const data = await aiRes.json();
+                  aiNote = "\n- **Workers AI Triage**: `" + (data.modelId || "workers-ai") + "`";
+                }
+              } catch {}
+
+              const isTransient = /startup_failure|ETIMEDOUT|ECONNRESET|Connection reset|502|503/i.test(logTail) || conclusion === "timed_out";
+              let rerunNote = "";
+              if (runAttempt === "1" && isTransient) {
+                try {
+                  execFileSync("gh", ["run", "rerun", runId, "--repo", repo, "--failed"], { stdio: "inherit" });
+                  rerunNote = "\n- **Auto-Rerun**: Dispatched attempt 2 for transient failure.";
+                } catch {}
+              }
+
+              const body = [
+                "### Automated CI Failure Alert (`" + wfName + "`)",
+                "- **Run ID**: `" + runId + "` (attempt `" + runAttempt + "`)",
+                "- **Conclusion**: `" + conclusion + "`",
+                "- **Commit**: `" + headSha + "`",
+                "- **URL**: " + runUrl + aiNote + rerunNote,
+                "",
+                "<details><summary>Failed log tail (bounded last 40 lines)</summary>",
+                "",
+                "```text",
+                logTail.replace(/```/g, "~~~"),
+                "```",
+                "",
+                "</details>",
+              ].join("\n");
+
+              if (existing) {
+                execFileSync("gh", ["issue", "comment", existing, "--repo", repo, "--body-file", "-"], { input: body, encoding: "utf8" });
+              } else {
+                const title = "[CI Failure] " + wfName + ": run " + runId;
+                const url = execFileSync("gh", ["issue", "create", "--repo", repo, "--title", title, "--body-file", "-"], { input: body, encoding: "utf8" }).trim();
+                const num = url.split("/").pop();
+                if (process.env.ASSIGN_TOKEN && num) {
+                  try { execFileSync("gh", ["issue", "edit", num, "--repo", repo, "--add-assignee", "@copilot"], { env: { ...process.env, GH_TOKEN: process.env.ASSIGN_TOKEN } }); } catch {}
+                }
+              }
+            })();
           '

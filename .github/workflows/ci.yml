@@ -174,7 +174,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: site
-          path: docs/.vitepress/dist
+          path: docs/dist
   # from test: the quantum tree's tests, which read the files rendered from Lean, and the end-to-end decode served on
   # the runner's own port
   test:

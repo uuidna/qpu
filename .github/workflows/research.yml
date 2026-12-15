@@ -73,4 +73,4 @@ jobs:
           if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]; then
             gh pr create --base main --head "$branch" --title "Seal the research the pipeline ran" --body "Opened by the research workflow (run ${GITHUB_RUN_ID}). Its gates were dispatched on this branch; land merges it when they pass."
           fi
-          for gate in test.yml lean-verify.yml site.yml alpine.yml; do gh workflow run "$gate" --ref "$branch"; done
+          gh workflow run ci.yml --ref "$branch"

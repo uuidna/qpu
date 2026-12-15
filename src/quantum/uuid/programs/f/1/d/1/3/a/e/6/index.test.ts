@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, heldReceipts, kernelInclusion, measureDevice, receiptEvidence, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, theoremInclusion, theoremLeaves, theoremReceipts, type RetireWorkspace, type CatchupBranch } from './index.ts'
+import { collapseGates, observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, heldReceipts, kernelInclusion, measureDevice, receiptEvidence, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, theoremInclusion, theoremLeaves, theoremReceipts, type RetireWorkspace, type CatchupBranch } from './index.ts'
 import { RECEIPT_KERNEL } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { theoremEvidence, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
@@ -80,10 +80,11 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   // a signature under another key, or over another receipt, is no signature; a seed that is not the signer's signs nothing
   assert.deepEqual([receiptSigned(signed, signer), receiptSigned(signed), receiptSigned({ ...signed, sha256: '1'.repeat(64) }, signer)], [true, false, false])
   assert.throws(() => signReceipt(whole, seed), /signs no receipt/)
-  for (const e of RECEIPT_ELEMENTS) assert.ok(e.standard.length > 0, e.element)
+  const stdOf = (e: (typeof RECEIPT_ELEMENTS)[number], r: Parameters<typeof receiptEvidence>[1]) => (typeof e.standard === 'function' ? e.standard(r) : e.standard)
+  for (const e of RECEIPT_ELEMENTS) assert.ok(stdOf(e, base).length > 0, e.element)
   const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'quantumlib verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
   assert.deepEqual([bare.holds, bare.violations.length], [false, carried.length])
-  for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(e.standard)), e.element)
+  for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(stdOf(e, base))), e.element)
   // the tree's own receipts, as the gate reads them before a commit
   const held = gateReceipts()
   assert.ok(held.holds, held.evidence)
@@ -352,4 +353,22 @@ test('a new export is proven by one line of the example registry, the one tracea
   const once = rules(`+++ b/scripts/x.ts\n-const a = 1\n-const b = 2\n+export const fooBar = 1\n+++ b/${registry}\n+// proven: fooBar — exercised by x\n`)
   const grown = rules(`+++ b/${textbook}\n+export const grown = [1, 2, 3, 4, 5, 6]\n`)
   assert.deepEqual([once.proven, grown.folded, grown.proven, readFileSync(textbook, 'utf8').split('\n').filter((l) => l.startsWith('// proven')).length], [true, null, false, 0])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: workflow gates collapse against shared theorem and standard clusters at full 122-qubit UUID capacity. */
+test('workflow gates collapse against shared theorem and standard clusters at full 122-qubit UUID capacity', () => {
+  const folded = collapseGates()
+  assert.equal(folded.phase, 'gate-fold')
+  assert.equal(folded.totalGates, WORKFLOW_RULES.length)
+  assert.ok(folded.collapsedClusters < folded.totalGates)
+  assert.ok(folded.recycledGates > 0)
+  assert.equal(folded.qubits.used, 122)
+  assert.equal(folded.qubits.left, 0)
+  assert.equal(folded.qubits.full, true)
+  assert.equal(folded.qubits.walked, false)
+  assert.equal(folded.qubits.teleport, 1)
+  assert.equal(folded.holds, true)
+  const viaDoor = call('repository', { collapse: {} }).result?.structuredContent as ReturnType<typeof collapseGates>
+  assert.equal(viaDoor.foldAddress, folded.foldAddress)
+  assert.equal(viaDoor.holds, true)
 })

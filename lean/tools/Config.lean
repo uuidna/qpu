@@ -47,7 +47,8 @@ theorem pack_exact (i k : Nat) : k / proverCores = i ↔ i * proverCores ≤ k �
 /-- Wrangler's configuration, written by Lean, so the Worker's routes are the tenants of `Config.tenants` and of no
     other list. `/api/mcp` is served by `serveMcp` and every other path is the VitePress site `lake run site` builds.
     The migrations repeat the tags the live Worker holds (v2 deleted its only class). The prover is the prover stage of
-    the Alpine image, started by its Durable Object with no internet; local development runs the Worker without it.
+    the Alpine image, started by its Durable Object with no internet; local development starts it with the Worker, so a
+    `lean` call answers under `wrangler dev` as it does at the edge.
     One request may spend 300 000 ms of CPU, the most a Worker is given: the audit replays every example and the
     default of 30 000 ms ended it with error 1102 before it answered. -/
 def wranglerText : String :=
@@ -61,9 +62,12 @@ def wranglerText : String :=
        , ("migrations", Json.arr #[ obj [("tag", "v1"), ("new_sqlite_classes", strs ["DocketObject"])], obj [("tag", "v2"), ("deleted_classes", strs ["DocketObject"])]
                                  , obj [("tag", "v3"), ("new_sqlite_classes", strs ["Mailbox"])], obj [("tag", "v4"), ("new_sqlite_classes", strs ["Prover"])] ])
        , ("limits", obj [("cpu_ms", (300000 : Nat))])
+       , ("triggers", obj [("crons", strs ["*/30 * * * *"])])
        , ("dev", obj [("enable_containers", false)])
        , ("containers", Json.arr #[obj [("class_name", "Prover"), ("image", "./alpine/Dockerfile"), ("image_build_context", "."), ("instance_type", "standard-4"), ("max_instances", proverInstances)]])
        , ("durable_objects", obj [("bindings", Json.arr #[obj [("name", "MAILBOX"), ("class_name", "Mailbox")], obj [("name", "PROVER"), ("class_name", "Prover")]])])
+       , ("send_email", Json.arr #[obj [("name", "EMAIL")]])
+       , ("ai", obj [("binding", "AI"), ("remote", true)])
        , ("observability", obj
            [ ("enabled", true)
            , ("logs", obj [("enabled", true), ("head_sampling_rate", Json.num ⟨1, 1⟩), ("invocation_logs", true)])
