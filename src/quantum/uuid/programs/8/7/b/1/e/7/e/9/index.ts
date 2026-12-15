@@ -18,8 +18,8 @@ let mailMod: Promise<typeof import('../../../../../../../../1/6/e/c/4/7/3/b/inde
 const loadMail = () => (mailMod ??= import('../../../../../../../../1/6/e/c/4/7/3/b/index.ts'))
 let qecMod: Promise<typeof import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts')> | undefined
 const loadQec = () => (qecMod ??= import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts'))
-let kernelMod: Promise<typeof import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')> | undefined
-const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'))
+let aiMod: Promise<typeof import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')> | undefined
+const loadAi = () => (aiMod ??= import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts'))
 
 // An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
 // _headers file the site build writes to the static assets it serves without the Worker, never to an answer the Worker gives, and an answer
@@ -51,6 +51,8 @@ const isEdgeCacheableGet = (request: Request, path: string): boolean => {
 }
 
 const CACHE_HEADER = ['public', 'max-age=300', 'stale-while-revalidate=3600'].join(', ')
+const NEGATIVE_CACHE_HEADER = ['public', 'max-age=60'].join(', ')
+const FAVICON_CACHE_HEADER = ['public', 'max-age=86400', 'immutable'].join(', ')
 
 const edgeCacheStore = (): Cache | undefined =>
   typeof caches !== 'undefined' ? (caches as CacheStorage & { default?: Cache }).default : undefined
@@ -76,8 +78,9 @@ const withEdgeCache = async (request: Request, path: string, ctx: ExecutionConte
   if (cacheDegraded) {
     return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
   }
-  if (res.status === 200 && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
-    if (!res.headers.has('cache-control')) res.headers.set('cache-control', CACHE_HEADER)
+  const cacheableStatus = res.status === 200 || res.status === 404
+  if (cacheableStatus && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
+    if (res.status === 404 || !res.headers.has('cache-control')) res.headers.set('cache-control', res.status === 404 ? NEGATIVE_CACHE_HEADER : CACHE_HEADER)
     res.headers.set('x-qpu-edge-cache', 'MISS')
     if (cache) {
       try {
@@ -90,10 +93,20 @@ const withEdgeCache = async (request: Request, path: string, ctx: ExecutionConte
   return res
 }
 
+let kernelMod: Promise<typeof import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')> | undefined
+const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'))
+
 export default {
   fetch: async (request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> => {
     const path = new URL(request.url).pathname
     try {
+      if ((request.method === 'GET' || request.method === 'HEAD') && path === '/favicon.ico') {
+        return secured(new Response(null, { status: 301, headers: { location: '/favicon.svg', 'cache-control': FAVICON_CACHE_HEADER } }))
+      }
+      if ((request.method === 'GET' || request.method === 'HEAD') && path === '/.well-known/mta-sts.txt') {
+        const { MTA_STS_POLICY } = await loadMail()
+        return secured(new Response(MTA_STS_POLICY, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } }))
+      }
       const accept = request.headers.get('accept') ?? ''
       if (request.method === 'GET' && (path === '/api/receipts' || path === '/api/feed')) {
         return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request))
@@ -155,20 +168,27 @@ export default {
       return secured(withQecHeaders(Response.json({ error: qec.publicError, qec }, { status: qec.httpStatus }), qec))
     }
   },
-  scheduled: async (): Promise<void> => {
+  scheduled: async (_controller?: unknown, env?: Env): Promise<void> => {
     const qec = await loadQec()
     const { runAutonomousPipeline } = await loadSdk()
+    let aiNote: unknown = null
     const res = await qec.qecExecute({
       layer: 'scheduled',
       idempotent: true,
-      primary: () => {
+      primary: async () => {
         const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
-        if (!receipt.holds) throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
+        if (!receipt.holds) {
+          if (env?.AI) {
+            const aiModLoaded = await loadAi()
+            try { aiNote = await aiModLoaded.executeWorkersAiResearch({ pipeline: 'lead-routing-and-priority', state: { passed: receipt.passed, total: receipt.total, version: receipt.version } }, env as Parameters<typeof aiModLoaded.executeWorkersAiResearch>[1]) } catch { /* free fallback only */ }
+          }
+          throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
+        }
         return receipt
       },
     })
     if (!res.ok) {
-      console.error(JSON.stringify({ message: 'scheduled_qec_erasure', syndrome: res.qec.bits, address: res.qec.address }))
+      console.error(JSON.stringify({ message: 'scheduled_qec_erasure', syndrome: res.qec.bits, address: res.qec.address, aiNote }))
       throw new Error(`pipeline_erasure:${res.qec.bits}`)
     }
   },

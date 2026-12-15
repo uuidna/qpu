@@ -155,7 +155,7 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return false
   const assets = join(cwd, 'docs', 'dist'), made = !existsSync(assets)
   if (made) mkdirSync(assets, { recursive: true })
-  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
+  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--local', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
   // the server is unref'd: a live child would hold the step's event loop open, 'exit' would never fire, and stop would never run
   server.unref()
@@ -663,12 +663,14 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
       return slowest
     }
     const computeMs = Math.round(await time(true))
-    const imprinted = kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address))
-    for (const b of imprinted) pinned.set(b.address, b)
-    memory.write(imprinted)
-    // reload captured slow blocks right before the second pass so earlier balancer writes never evict them before readMs runs
-    kernel.balancerLoad([...pinned.values()])
-    const readMs = Math.round(await time(false))
+    if (slow.size > 0) {
+      const imprinted = kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address))
+      for (const b of imprinted) pinned.set(b.address, b)
+      memory.write(imprinted)
+      // reload captured slow blocks right before the second pass so earlier balancer writes never evict them before readMs runs
+      kernel.balancerLoad([...pinned.values()])
+    }
+    const readMs = slow.size === 0 ? computeMs : Math.round(await time(false))
     facts.calls = { asked: asked.length, computeMs, readMs, seconds: Math.floor(readMs / 1000) }
   }
   if (name === 'pre-push') {
