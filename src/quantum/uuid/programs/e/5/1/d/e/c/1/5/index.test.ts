@@ -1718,8 +1718,9 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes('var(--color-background-primary'))
   assert.ok(!view.html.includes('!important'))
   assert.ok(view.html.includes('.qpu-view .qpu-block { background: var(--card); color: var(--card-foreground);'))
-  assert.ok(view.html.includes('.qpu-view a.qpu-type { display: inline-flex;'))
+  assert.ok(view.html.includes('.qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type { display: inline-flex;'))
   assert.ok(view.html.includes('.qpu-block > nav.qpu-type'))
+  assert.ok(view.html.includes('blk.style.removeProperty(p)'))
   assert.ok(view.html.includes('<details class="qpu-auth"'))
   for (const id of ['id="k"', 'id="ok"', 'id="tok"', 'id="view"', 'id="args"', 'id="status"']) {
     assert.ok(view.html.includes(id), id)
@@ -2704,4 +2705,51 @@ test('All 20 installed plugin suites and individual skill use cases compile as f
   const movieJson = await movieRes.json() as any
   assert.equal(movieJson.holds, true)
   assert.equal(movieJson.layersCount, 7)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for vulnerabilities and spec hazards via the product catalog. */
+test('auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for vulnerabilities and spec hazards via the product catalog', async () => {
+  const { auditCnsa2Catalog } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+
+  const selfAudit = auditCnsa2Catalog({ origin, fresh: true })
+  assert.equal(selfAudit.phase, 'cnsa-2-0-self-audit')
+  assert.equal(selfAudit.totalCases, 16)
+  assert.equal(selfAudit.passedCases, 16)
+  assert.equal(selfAudit.vulnerabilitiesFound, 0)
+  assert.equal(selfAudit.targetFindings.length, 0)
+  assert.ok(selfAudit.specHazards.length >= 6)
+  assert.equal(selfAudit.holds, true)
+  assert.equal(selfAudit.sealed, true)
+  assert.equal(selfAudit.products.length, 16)
+  assert.equal(selfAudit.variants.length, 16)
+  assert.equal(selfAudit.disclosure.status, 'clear')
+  assert.ok(selfAudit.cases.some((c) => c.id === 'aes-256-gcm-nonce-reuse-forbidden-attack' && c.passed))
+
+  const badSuite = auditCnsa2Catalog({ target: 'legacy-app', algorithms: ['RSA-2048', 'ECDSA-P256', 'ML-KEM-768', 'AES-128-GCM', 'SHA-256'], origin, fresh: true })
+  assert.equal(badSuite.holds, false)
+  assert.equal(badSuite.vulnerabilitiesFound, 1)
+  assert.equal(badSuite.targetFindings.length, 5)
+  assert.equal(badSuite.disclosure.status, 'action-required')
+
+  const getRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa-self-audit`))
+  assert.equal(getRes.status, 200)
+  const getJson = await getRes.json() as typeof selfAudit
+  assert.equal(getJson.holds, true)
+  assert.equal(getJson.totalCases, 16)
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ cnsaSelfAudit: { algorithms: ['RSA-2048'], target: 'post-probe' } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as typeof selfAudit
+  assert.equal(postJson.holds, false)
+  assert.equal(postJson.targetFindings.length, 1)
+
+  const mcpRes = call('imagine', { catalog: { nist: { cnsaSelfAudit: { severity: 'critical' } } } }).result?.structuredContent as typeof selfAudit
+  assert.equal(mcpRes.phase, 'cnsa-2-0-self-audit')
+  assert.equal(mcpRes.holds, true)
+  assert.ok(mcpRes.filteredCases < 16 && mcpRes.cases.every((c) => c.severity === 'critical'))
 })

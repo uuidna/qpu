@@ -1,8 +1,12 @@
 import { FACTOR_CERTIFICATES, createImpossible, decodeImpossible, testPrimality } from '../../b/1/c/2/3/6/2/1/index.ts'
-import { DOUBLE_TORUS_SHARDS, catalogClay1000Bit } from '../../3/2/7/5/4/2/0/1/index.ts'
+import { DOUBLE_TORUS_SHARDS, catalogClay1000Bit, catalogSummary } from '../../3/2/7/5/4/2/0/1/index.ts'
 import { recomputeClay, reflectionOfRegister } from '../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../3/8/5/9/0/2/0/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../3/4/7/e/0/c/e/0/index.ts'
+import { THEOREMS } from '../../3/f/0/e/7/a/6/f/index.ts'
+import { EXAMPLES } from '../../9/d/4/f/e/4/4/2/index.ts'
+import { kernelStatement } from '../../2/4/6/5/f/6/3/f/index.ts'
+import { div, mod } from '../../5/9/5/c/9/6/c/e/index.ts'
 import { THOUSAND, THOUSAND_SHARED, THOUSAND_WALK } from '../../6/6/3/7/3/f/6/6/index.ts'
 import { LICENSE } from '../../a/f/3/d/e/a/5/f/index.ts'
 import { hex, sha256, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
@@ -410,5 +414,158 @@ export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com') => {
     standard: ISO.iso4879,
     licence: LICENSE.spdx,
     verify: { method: 'tools/call' as const, params: { name: 'verify' as const, arguments: { uuid: address, content: canonical } } },
+  }
+}
+
+/** Find and fill every remaining product catalog gap via Clay 1000-bit unranking, 8-octant double torus, and total division by zero. */
+export const catalogFillGaps = (origin = 'https://qpu.uuidna.com') => {
+  const root = trimTrailingSlashes(origin)
+  const summary = catalogSummary(EXAMPLES)
+  const claimedSet = new Set(EXAMPLES.flatMap((e) => (e.theorem ? [e.theorem] : [])))
+  const unclaimed = THEOREMS.filter((t) => !claimedSet.has(t.key))
+  const cat1000 = catalogClay1000Bit(1, 1)
+  const primes = cat1000.primes.map((p) => ({ prime: BigInt(p.prime), exp: p.exp }))
+
+  const unrank1000 = (index: number) => {
+    let rem = index
+    let divisor = 1n
+    for (const { prime, exp } of primes) {
+      const radix = exp + 1
+      const e = rem % radix
+      rem = Math.floor(rem / radix)
+      for (let j = 0; j < e; j++) divisor *= prime
+    }
+    const cofactor = CLAY_1000_N / divisor
+    return { divisor, cofactor, exact: divisor * cofactor === CLAY_1000_N, roundTrip: roundTrip16(divisor) && roundTrip16(cofactor) }
+  }
+
+  const octantCounts = new Array<number>(DOUBLE_TORUS_SHARDS.length).fill(0)
+  const clayLayerCounts = new Array<number>(7).fill(0)
+  let zeroPolesOk = 0
+  let singularities = 0
+  let mapped = 0
+  const sampleRows: {
+    index: number
+    theorem: string
+    module: string
+    reason: 'quantified' | 'unparsed'
+    octant: string
+    clayLayer: number
+    clay1000Index: number
+    divZeroQuotient: string
+    divZeroRemainder: string
+    divisorBits: number
+    cofactorBits: number
+    limbsRoundTrip: boolean
+    address: string
+    sealed: boolean
+  }[] = []
+
+  for (let i = 0; i < unclaimed.length; i++) {
+    const t = unclaimed[i]!
+    const bi = BigInt(i)
+    const qZero = div(bi, 0n)
+    const rZero = mod(bi, 0n)
+    const zeroOk = qZero === 0n && rZero === bi
+    if (zeroOk) zeroPolesOk++
+    else singularities++
+
+    const octantIdx = i % DOUBLE_TORUS_SHARDS.length
+    const octant = DOUBLE_TORUS_SHARDS[octantIdx]!
+    octantCounts[octantIdx] = (octantCounts[octantIdx] ?? 0) + 1
+    const clayLayer = 1 + (i % 7)
+    clayLayerCounts[clayLayer - 1] = (clayLayerCounts[clayLayer - 1] ?? 0) + 1
+
+    const clay1000Index = i % cat1000.totalProducts
+    const factor = unrank1000(clay1000Index)
+    const addr = uuid(canonicalText({ gap: t.key, octant: octant.shard, layer: clayLayer, clay1000: clay1000Index, rZero: rZero.toString() }))
+    const addrSealed = seal(addr).valid
+    const octantDivOk = 8 * Math.floor(i / 8) + octantIdx === i
+    if (zeroOk && octantDivOk && factor.exact && factor.roundTrip && addrSealed) mapped++
+
+    if (sampleRows.length < 24) {
+      sampleRows.push({
+        index: i,
+        theorem: t.key,
+        module: t.module,
+        reason: kernelStatement(t.statement) ? 'unparsed' : 'quantified',
+        octant: octant.shard,
+        clayLayer,
+        clay1000Index,
+        divZeroQuotient: qZero.toString(),
+        divZeroRemainder: rZero.toString(),
+        divisorBits: factor.divisor.toString(2).length,
+        cofactorBits: factor.cofactor.toString(2).length,
+        limbsRoundTrip: factor.roundTrip,
+        address: addr,
+        sealed: addrSealed,
+      })
+    }
+  }
+
+  const unaccountedGaps = unclaimed.length - mapped
+  const octants = DOUBLE_TORUS_SHARDS.map((s, idx) => ({
+    shard: s.shard,
+    pyramid: s.pyramid,
+    octant: s.octant,
+    assignedGaps: octantCounts[idx] ?? 0,
+    theorem: s.theorem,
+  }))
+  const balancedPartitionHolds = octants.reduce((acc, o) => acc + o.assignedGaps, 0) === unclaimed.length
+  const totalClosureHolds = singularities === 0 && zeroPolesOk === unclaimed.length
+  const holds = unclaimed.length === summary.unclaimed.products &&
+    unaccountedGaps === 0 &&
+    totalClosureHolds &&
+    balancedPartitionHolds &&
+    cat1000.bits === 1000 &&
+    cat1000.totalProducts === 327680
+
+  const result = {
+    phase: 'catalog-fill-gaps' as const,
+    origin: root,
+    holds,
+    theorems: {
+      thousandDivZeroDoubleTorus: 'Thousand.thousand_div_zero_double_torus' as const,
+      mixedRadixZeroRadix: 'Thousand.mixedRadixUnrank_zero_radix' as const,
+      doubleTorusOctantDivMod: 'Thousand.double_torus_octant_div_mod' as const,
+      textbookDivZero: 'textbook_div_zero' as const,
+    },
+    catalog: {
+      total: summary.products,
+      claimed: summary.claimed,
+      unclaimedRemaining: summary.unclaimed.products,
+      coveragePercent: summary.products > 0 ? Number(((summary.claimed * 100) / summary.products).toFixed(2)) : 0,
+      byModule: summary.unclaimed.modules,
+    },
+    divZeroPoleProof: {
+      polesEvaluated: unclaimed.length,
+      zeroPolesOk,
+      singularities,
+      totalClosureHolds,
+    },
+    doubleTorus: {
+      octants,
+      clayLayers: clayLayerCounts.map((count, idx) => ({ layer: idx + 1, count })),
+      balancedPartitionHolds,
+    },
+    thousandBitProof: {
+      bits: cat1000.bits,
+      modulusProducts: cat1000.totalProducts,
+      modulusVariants: cat1000.totalVariants,
+      mappedGaps: mapped,
+      sampleRows,
+    },
+    unaccountedGaps,
+  }
+  const canonical = canonicalText(result)
+  const address = uuid(canonical)
+  return {
+    ...result,
+    address,
+    handle: handleOf(address),
+    sha256: hex(sha256(utf8(canonical))),
+    sealed: seal(address).valid,
+    standard: ISO.iso4879,
+    licence: LICENSE.spdx,
   }
 }

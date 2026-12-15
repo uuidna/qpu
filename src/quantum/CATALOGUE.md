@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1844 |
+| products | 1847 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1844 products, 2 under a declared claim context and 1842 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1847 products, 2 under a declared claim context and 1845 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -13685,6 +13685,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ## Qpu.General.Thousand
 
+### `Thousand.double_torus_octant_div_mod`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), 8 * (k / 8) + k % 8 = k ∧ k % 8 < 8
+```
+
 ### `Thousand.factorial_examples_below`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -13702,6 +13710,16 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 ∀ {n : ℕ} {family name : String} {k : ℕ},
   (family, name, k) ∈ Thousand.meaning n → ∃ F ∈ Thousand.formulas, F.family = family ∧ F.name = name ∧ F.f k = n
+```
+
+### `Thousand.mixedRadixUnrank_zero_radix`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (rs : List ℕ) (k : ℕ),
+  Thousand.mixedRadixUnrank (0 :: rs) k = k :: Thousand.mixedRadixUnrank rs 0 ∧
+    Thousand.mixedRadixRank (0 :: rs) (k :: Thousand.mixedRadixUnrank rs 0) = k
 ```
 
 ### `Thousand.mixedRadix_roundtrip`
@@ -13734,6 +13752,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ {x : ℕ}, x < Thousand.bound → 0 < Thousand.reflect x
+```
+
+### `Thousand.thousand_div_zero_double_torus`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), k / 0 = 0 ∧ k % 0 = k ∧ 8 * 125 = 1000 ∧ 327680 / 8 = 40960 ∧ 327680 % 8 = 0
 ```
 
 ### `Thousand.thousand_double_torus_partition`

@@ -40,7 +40,8 @@ details.qpu-auth[open] { width: 100%; margin-top: 6px; }
 .qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 14px; font-weight: 600; }
 .qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 12px; line-height: 1.45; }
 .qpu-view nav.qpu-type { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
-.qpu-view a.qpu-type { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.qpu-view .qpu-block [role="heading"] { color: var(--card-foreground); }
 [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 [data-shadcn] { box-sizing: border-box; }
 [data-slot="table-row"]:hover { background: var(--muted); }
@@ -109,12 +110,21 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
     var payload = parsePayload(r)
     if (meta.widget) {
       target.innerHTML = meta.widget
+      var blks = target.querySelectorAll('.qpu-block')
+      for (var bi = 0; bi < blks.length; bi++) {
+        var blk = blks[bi]
+        ;['--surface-1', '--surface-2', '--text-primary', '--text-secondary', '--text-muted', '--fill-accent', '--border', '--radius', '--font-sans', 'border-left', 'padding-left'].forEach(function (p) { blk.style.removeProperty(p) })
+        var lh = blk.querySelector(':scope > [role="heading"]')
+        if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '12px'; lh.style.lineHeight = '1.45' }
+      }
       var navs = target.querySelectorAll('.qpu-block > nav.qpu-type')
       for (var ni = 0; ni < navs.length; ni++) {
         var nav = navs[ni], det = document.createElement('details'), sum = document.createElement('summary')
         det.setAttribute('data-slot', 'collapsible'); det.setAttribute('data-shadcn', 'collapsible'); det.style.margin = '0'
         sum.setAttribute('data-slot', 'collapsible-trigger'); sum.style.cssText = 'cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--muted-foreground);'
-        sum.textContent = nav.querySelectorAll('a').length + ' parts'
+        var navLinks = nav.querySelectorAll('a')
+        for (var li = 0; li < navLinks.length; li++) navLinks[li].classList.add('qpu-type')
+        sum.textContent = navLinks.length + ' parts'
         nav.parentNode.insertBefore(det, nav); det.appendChild(sum); det.appendChild(nav)
       }
     } else {

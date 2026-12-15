@@ -27,5 +27,6 @@ The phase is `qpu-crypto-1000-bit`. The address is the UUID of that record, and 
 
 - Transport: Cloudflare negotiates hybrid X25519MLKEM768 whenever the client offers it.
 - Keys and signatures: `seal { pqc | kem | sign | slh }` computes X-Wing, ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). X25519, Ed25519 and ECDSA alone fall to Shor's algorithm.
+- CNSA 2.0 self-audit catalog: `auditCnsa2Catalog` (`GET/POST /api/globals/catalog?view=cnsa-self-audit` and `imagine { catalog: { nist: { cnsaSelfAudit } } }`) runs 16 live vulnerability and spec-hazard probes (FIPS 203/204/205, AES-256-GCM nonce-reuse/tag/AAD, SHA-384/512, HSS/LMS/XMSS stateful OTS hazard), checks arbitrary caller suites for downgrade algorithms, and routes findings to 18 NIST CVD institutions.
 - Symmetric keys and hashes: Grover halves their strength; AES-256, ChaCha20 and SHA-256 keep 128 bits.
 - Payments: x402 authorises each payment with an EVM ECDSA signature, which Shor's algorithm breaks, until the chains it settles on adopt post-quantum signatures.

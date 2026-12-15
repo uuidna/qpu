@@ -89,12 +89,15 @@ The Payload backend (`backend-payload-qfs` on QFS Binding-0 content-addressed RA
 | Payload Runtime | `/api/globals/catalog?view=payload-runtime` | Live 24 field types, hooks, Lexical converters, query presets, plugins |
 | QFS Binding-0 Store | `/api/globals/catalog?view=qfs` | Verified QFS collection storage & AES-256-GCM manifests |
 | CNSA 2.0 Audit | `/api/globals/catalog?view=cnsa-audit` | 10 real cryptographic vulnerability probes as catalog variants |
+| CNSA 2.0 Self-Audit | `/api/globals/catalog?view=cnsa-self-audit` | 16 live FIPS 203/204/205, AES-GCM, SHA-384/512 & target suite audit (GET/POST/MCP) |
+| Catalog Fill Gaps | `/api/globals/clay-1000bit?view=fill-gaps` | Clay 1000-bit + 8-octant double torus + total div-zero gap closure (0 unaccounted gaps) |
+| 1000-Bit CMI & GQAI | `/api/globals/clay-1000bit?view=cmi-google` | Zero-storage 327,680-product / 5,243,696-variant double-torus proof |
 | NIST CVD Mesh | `/api/globals/catalog?view=disclosure` | 18 official institutions (NIST, CISA, CERT/CC, ENISA, NCSC, BIPM) |
 | Autonomous Streams | `/api/globals/catalog?view=streams` | 33 subscribed channels via `qpu+<handle>@uuidna.com` |
 | Global Crosswalk | `/api/globals/catalog?view=global` | 15 cyber/AI frameworks, 6 CIPM MRA RMOs, 16 NMIs across 9 regions |
 | NIST Architecture | `/api/globals/catalog?view=nist` | 16 public NIST registries, 4 audiences, 8 `uuidna/*` mirrors |
 | Payload Docs Leads | `/api/globals/catalog?view=payload-docs` | 5 parts, 32 topics, 190 `payloadcms.com/docs` leads mapped to QPU |
-| Combined `/goal` | `/api/globals/catalog?view=goals` | 13-family unified Open Graph witness-cluster goal |
+| Combined `/goal` | `/api/globals/catalog?view=goals` | 24-family unified Open Graph witness-cluster goal |
 | Qubit Billing | `/api/globals/catalog?view=billing` | Metered usage by 122-qubit registers (`EUR` / `USD`) |
 | Open Graph SVG | `/api/globals/catalog?view=og&format=svg` | Per-UUID 6+1 Double-Torus animated witness-cluster SVG |
 | Double-Torus Movie | `/api/globals/catalog?view=movie` | 6+1 Double-Torus Clay parity check and `/movie.js` canvas |

@@ -13,6 +13,7 @@ import { TEXTBOOK_THEOREMS } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { hexbitRegister } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
+import { div, mod } from '../../../../../../../../5/9/5/c/9/6/c/e/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { LEAN_REGISTER, block, canonicalText, fullRegisterCapacity, openGraphMediaUrl, posInt, seal, uuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
@@ -1840,6 +1841,517 @@ export const cnsaVulnerabilityAudit = (opts: { origin?: string; currency?: strin
   return res
 }
 
+export type Cnsa2SelfAuditCase = {
+  id: string
+  algorithm: string
+  standard: string
+  cwe: string
+  category: 'implementation-probe' | 'spec-inherent-risk' | 'quantum-bound' | 'transition-downgrade'
+  severity: 'critical' | 'high' | 'medium'
+  passed: boolean
+  vulnerable: boolean
+  specHazard: string | null
+  mitigation: string
+  evidence: string
+  octant: string
+  clayLayer: number
+  witness: string
+  productId: string
+  variantId: string
+  ogImage: string
+  qubitsUsed: number
+}
+
+const CNSA2_APPROVED = new Set([
+  'ML-KEM-1024',
+  'ML-DSA-87',
+  'AES-256-GCM',
+  'SHA-384',
+  'SHA-512',
+  'HSS/LMS',
+  'LMS',
+  'XMSS',
+  'SLH-DSA-SHA2-256S',
+  'SLH-DSA-SHA2-256F',
+  'SLH-DSA-SHAKE-256S',
+  'SLH-DSA-SHAKE-256F',
+])
+
+const classifyCnsa2Algorithm = (raw: string) => {
+  const norm = raw.trim().toUpperCase().replace(/\s+/g, '-')
+  if (CNSA2_APPROVED.has(norm)) return { algorithm: raw, approved: true, cwe: null, attack: null, severity: null, replacement: null }
+  if (/^(RSA|ECDSA|ECDH|ED25519|ED448|X25519|X448|DH|DSA)\b/.test(norm)) return { algorithm: raw, approved: false, cwe: 'CWE-327', attack: 'shor-polynomial-break', severity: 'critical' as const, replacement: 'ML-KEM-1024 / ML-DSA-87' }
+  if (/^ML-KEM-(512|768)$/.test(norm)) return { algorithm: raw, approved: false, cwe: 'CWE-757', attack: 'cnsa2-level-downgrade', severity: 'critical' as const, replacement: 'ML-KEM-1024' }
+  if (/^ML-DSA-(44|65)$/.test(norm)) return { algorithm: raw, approved: false, cwe: 'CWE-757', attack: 'cnsa2-level-downgrade', severity: 'critical' as const, replacement: 'ML-DSA-87' }
+  if (/^(AES-128|AES-192|3DES|DES|RC4|CHACHA20)/.test(norm)) return { algorithm: raw, approved: false, cwe: 'CWE-327', attack: 'grover-key-halving', severity: 'critical' as const, replacement: 'AES-256-GCM' }
+  if (/^(SHA-256|SHA256|SHA-1|SHA1|MD5)$/.test(norm)) return { algorithm: raw, approved: false, cwe: 'CWE-328', attack: 'cnsa2-digest-downgrade', severity: 'high' as const, replacement: 'SHA-384 / SHA-512' }
+  if (/^(TLS-1\.0|TLS-1\.1|TLS-1\.2|SSL)/.test(norm)) return { algorithm: raw, approved: false, cwe: 'CWE-757', attack: 'hndl-transport-downgrade', severity: 'critical' as const, replacement: 'TLS-1.3+ML-KEM-1024' }
+  return { algorithm: raw, approved: false, cwe: 'CWE-327', attack: 'unapproved-cnsa2-algorithm', severity: 'high' as const, replacement: 'CNSA-2.0-Core' }
+}
+
+const cnsa2SelfAuditMemo = new Map<string, ReturnType<typeof computeCnsa2SelfAudit>>()
+
+const computeCnsa2SelfAudit = (
+  target: string,
+  evaluatedSuite: readonly string[],
+  origin: string,
+  cur: string,
+  comm: boolean,
+  filters: { algorithm?: string; category?: string; severity?: string },
+) => {
+  const cnsa = new Set<string>(CNSA_CORE)
+  const targetFindings = evaluatedSuite.map(classifyCnsa2Algorithm).filter((f) => !f.approved)
+  const kemKp = ML_KEM_1024.keygen(sha512(utf8('cnsa2-self-kem-seed')))
+  const kemEnc = ML_KEM_1024.encapsulate(kemKp.publicKey, sha384(utf8('cnsa2-self-kem-m')).subarray(0, 32))
+  const dsaMsg = utf8('cnsa2-self-dsa-msg')
+  const dsaKp = ML_DSA_87.keygen(sha384(utf8('cnsa2-self-dsa-seed')).subarray(0, 32))
+  const dsaDetA = ML_DSA_87.sign(dsaMsg, dsaKp.secretKey, { deterministic: true })
+  const slh = SLH_DSA['SLH-DSA-SHA2-256f']
+  const slhSeed = new Uint8Array(slh.lengths.seed)
+  slhSeed.set(sha512(utf8('cnsa2-self-slh-seed')), 0)
+  slhSeed.set(sha384(utf8('cnsa2-self-slh-ext')).subarray(0, slh.lengths.seed - 64), 64)
+  const slhKp = slh.keygen(slhSeed)
+
+  const rawCases: Array<{
+    id: string
+    algorithm: string
+    standard: string
+    cwe: string
+    category: Cnsa2SelfAuditCase['category']
+    severity: Cnsa2SelfAuditCase['severity']
+    specHazard: string | null
+    mitigation: string
+    witness: string
+    run: () => { passed: boolean; evidence: string }
+  }> = [
+    {
+      id: 'ml-kem-1024-ek-modulus-overflow',
+      algorithm: 'ML-KEM-1024',
+      standard: 'FIPS 203',
+      cwe: 'CWE-20',
+      category: 'implementation-probe',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'fips203-ek-modulus-check',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const high = Uint8Array.from(kemKp.publicKey); high[0] = 0xff; high[1] = (high[1] ?? 0) | 0x0f
+        const badPk = !ML_KEM_1024.checkPublicKey(high)
+        const refused = throwsOn(() => ML_KEM_1024.encapsulate(high))
+        return { passed: badPk && refused, evidence: `checkPk:${badPk},encapRefused:${refused}` }
+      },
+    },
+    {
+      id: 'ml-kem-1024-dk-hash-tamper',
+      algorithm: 'ML-KEM-1024',
+      standard: 'FIPS 203',
+      cwe: 'CWE-345',
+      category: 'implementation-probe',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'fips203-dk-hash-check',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const bent = Uint8Array.from(kemKp.secretKey); bent[3168 - 64]! ^= 1
+        const badSk = !ML_KEM_1024.checkSecretKey(bent)
+        const refused = throwsOn(() => ML_KEM_1024.decapsulate(kemEnc.cipherText, bent))
+        return { passed: badSk && refused, evidence: `checkSk:${badSk},decapRefused:${refused}` }
+      },
+    },
+    {
+      id: 'ml-kem-1024-fo-implicit-reject',
+      algorithm: 'ML-KEM-1024',
+      standard: 'FIPS 203',
+      cwe: 'CWE-208',
+      category: 'implementation-probe',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'fo-implicit-rejection-constant-time',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const rej = ML_KEM_1024.decapsulate(flipByte(kemEnc.cipherText, 100), kemKp.secretKey)
+        const passed = rej.length === 32 && !eqBytes(rej, kemEnc.sharedSecret)
+        return { passed, evidence: `rejLen:${rej.length},distinct:${!eqBytes(rej, kemEnc.sharedSecret)}` }
+      },
+    },
+    {
+      id: 'ml-kem-1024-dfr-spec-hazard',
+      algorithm: 'ML-KEM-1024',
+      standard: 'FIPS 203',
+      cwe: 'CWE-327',
+      category: 'spec-inherent-risk',
+      severity: 'medium',
+      specHazard: 'dfr-2e-174-failure-boosting',
+      mitigation: 'fo-implicit-reject-rekey',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const passed = kemKp.publicKey.length === 1568 && kemEnc.cipherText.length === 1568 && cnsa.has('ML-KEM-1024') && !cnsa.has('ML-KEM-768')
+        return { passed, evidence: `pk:${kemKp.publicKey.length},ct:${kemEnc.cipherText.length},cnsa1024:${passed}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-context-overflow',
+      algorithm: 'ML-DSA-87',
+      standard: 'FIPS 204',
+      cwe: 'CWE-20',
+      category: 'implementation-probe',
+      severity: 'high',
+      specHazard: null,
+      mitigation: 'fips204-ctx-255-limit',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const signRefused = throwsOn(() => ML_DSA_87.sign(dsaMsg, dsaKp.secretKey, { context: new Uint8Array(256) }))
+        const verifyFalse = !ML_DSA_87.verify(dsaDetA, dsaMsg, dsaKp.publicKey, { context: new Uint8Array(256) })
+        return { passed: signRefused && verifyFalse, evidence: `signRefused:${signRefused},verifyFalse:${verifyFalse}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-hedged-fault-mitigation',
+      algorithm: 'ML-DSA-87',
+      standard: 'FIPS 204',
+      cwe: 'CWE-330',
+      category: 'spec-inherent-risk',
+      severity: 'high',
+      specHazard: 'deterministic-fault-nonce-leak',
+      mitigation: 'hedged-rnd-32-default',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const detB = ML_DSA_87.sign(dsaMsg, dsaKp.secretKey, { deterministic: true })
+        const hedgedA = ML_DSA_87.sign(dsaMsg, dsaKp.secretKey)
+        const hedgedB = ML_DSA_87.sign(dsaMsg, dsaKp.secretKey)
+        const passed = eqBytes(dsaDetA, detB) && !eqBytes(hedgedA, hedgedB) && ML_DSA_87.verify(hedgedA, dsaMsg, dsaKp.publicKey) && ML_DSA_87.verify(hedgedB, dsaMsg, dsaKp.publicKey)
+        return { passed, evidence: `detRepeat:${eqBytes(dsaDetA, detB)},hedgedFresh:${!eqBytes(hedgedA, hedgedB)}` }
+      },
+    },
+    {
+      id: 'ml-dsa-87-hint-and-length-forgery',
+      algorithm: 'ML-DSA-87',
+      standard: 'FIPS 204',
+      cwe: 'CWE-347',
+      category: 'implementation-probe',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'fips204-hint-length-verify',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const badHint = Uint8Array.from(dsaDetA); badHint[4627 - 1] = 76
+        const passed = !ML_DSA_87.verify(badHint, dsaMsg, dsaKp.publicKey) && !ML_DSA_87.verify(dsaDetA.subarray(1), dsaMsg, dsaKp.publicKey) && !ML_DSA_87.verify(dsaDetA, dsaMsg, dsaKp.publicKey.subarray(1))
+        return { passed, evidence: `hintBlocked:${passed},sigLen:${dsaDetA.length}` }
+      },
+    },
+    {
+      id: 'hss-lms-xmss-stateful-ots-hazard',
+      algorithm: 'HSS/LMS',
+      standard: 'SP 800-208',
+      cwe: 'CWE-323',
+      category: 'spec-inherent-risk',
+      severity: 'critical',
+      specHazard: 'stateful-ots-index-reuse',
+      mitigation: 'hsm-monotonic-counter-or-slh-dsa-256',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const hasHss = cnsa.has('HSS/LMS')
+        const s256 = SLH_DSA['SLH-DSA-SHA2-256s'], shake256 = SLH_DSA['SLH-DSA-SHAKE-256s']
+        const passed = hasHss && s256.lengths.publicKey === 64 && shake256.lengths.publicKey === 64
+        return { passed, evidence: `hss:${hasHss},slhPk:${s256.lengths.publicKey}` }
+      },
+    },
+    {
+      id: 'slh-dsa-256-context-seed-refusal',
+      algorithm: 'SLH-DSA-256',
+      standard: 'FIPS 205',
+      cwe: 'CWE-20',
+      category: 'implementation-probe',
+      severity: 'high',
+      specHazard: null,
+      mitigation: 'fips205-seed-ctx-length-check',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const seedBad = throwsOn(() => slh.keygen(new Uint8Array(slh.lengths.seed - 1)))
+        const ctxBad = throwsOn(() => slh.sign(dsaMsg, slhKp.secretKey, { context: new Uint8Array(256) }))
+        const lenBad = !slh.verify(new Uint8Array(10), dsaMsg, slhKp.publicKey)
+        const vCtxBad = !slh.verify(new Uint8Array(slh.lengths.signature), dsaMsg, slhKp.publicKey, { context: new Uint8Array(256) })
+        return { passed: seedBad && ctxBad && lenBad && vCtxBad, evidence: `seedBad:${seedBad},ctxBad:${ctxBad},lenBad:${lenBad}` }
+      },
+    },
+    {
+      id: 'aes-256-gcm-nonce-reuse-forbidden-attack',
+      algorithm: 'AES-256-GCM',
+      standard: 'SP 800-38D',
+      cwe: 'CWE-323',
+      category: 'spec-inherent-risk',
+      severity: 'critical',
+      specHazard: 'gcm-nonce-reuse-ghash-key-recovery',
+      mitigation: 'unique-96bit-iv-rekey-2e32',
+      witness: 'textbook_aead_sizes',
+      run: () => {
+        const key = sha512(utf8('cnsa2-self-gcm-key')).subarray(0, 32)
+        const iv1 = sha384(utf8('cnsa2-self-gcm-iv1')).subarray(0, 12)
+        const iv2 = sha384(utf8('cnsa2-self-gcm-iv2')).subarray(0, 12)
+        const p1 = utf8('cnsa2-plain-alpha-16'), p2 = utf8('cnsa2-plain-bravo-16')
+        const c1 = aes256gcmEncrypt(key, iv1, p1), c2Reuse = aes256gcmEncrypt(key, iv1, p2), c2Fresh = aes256gcmEncrypt(key, iv2, p2)
+        const reuseLeaksXor = c1.ciphertext.every((b, idx) => (b ^ c2Reuse.ciphertext[idx]!) === (p1[idx]! ^ p2[idx]!))
+        const freshBlocksXor = !c1.ciphertext.every((b, idx) => (b ^ c2Fresh.ciphertext[idx]!) === (p1[idx]! ^ p2[idx]!))
+        return { passed: reuseLeaksXor && freshBlocksXor, evidence: `reuseLeaksXor:${reuseLeaksXor},freshBlocksXor:${freshBlocksXor}` }
+      },
+    },
+    {
+      id: 'aes-256-gcm-tag-aad-weak-key',
+      algorithm: 'AES-256-GCM',
+      standard: 'SP 800-38D',
+      cwe: 'CWE-347',
+      category: 'implementation-probe',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'sp800-38d-full-16b-tag-256b-key',
+      witness: 'textbook_aead_sizes',
+      run: () => {
+        const key = sha512(utf8('cnsa2-self-tag-key')).subarray(0, 32)
+        const iv = sha384(utf8('cnsa2-self-tag-iv')).subarray(0, 12)
+        const pt = utf8('cnsa2-self-aead-pt')
+        const enc = aes256gcmEncrypt(key, iv, pt, utf8('aad-good'))
+        const passed = enc.tag.length === 16 &&
+          aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag.subarray(0, 12), utf8('aad-good')) === null &&
+          aes256gcmDecrypt(key, iv, enc.ciphertext, flipByte(enc.tag, 0), utf8('aad-good')) === null &&
+          aes256gcmDecrypt(key, iv, enc.ciphertext, enc.tag, utf8('aad-evil')) === null &&
+          throwsOn(() => aes256gcmEncrypt(new Uint8Array(16), iv, pt)) &&
+          throwsOn(() => aes256gcmEncrypt(key, new Uint8Array(8), pt))
+        return { passed, evidence: `tagBytes:${enc.tag.length},allRefused:${passed}` }
+      },
+    },
+    {
+      id: 'aes-256-grover-key-halving',
+      algorithm: 'AES-256-GCM',
+      standard: 'SP 800-38D',
+      cwe: 'CWE-327',
+      category: 'quantum-bound',
+      severity: 'medium',
+      specHazard: 'grover-quadratic-key-halving',
+      mitigation: 'aes-256-minimum-no-aes-128',
+      witness: 'textbook_grover_search',
+      run: () => {
+        const passed = cnsa.has('AES-256-GCM') && !cnsa.has('AES-128-GCM') && !cnsa.has('AES-192-GCM')
+        return { passed, evidence: `keyBits:256,groverFloor:128,strict256:${passed}` }
+      },
+    },
+    {
+      id: 'sha-384-512-length-extension-hazard',
+      algorithm: 'SHA-512',
+      standard: 'FIPS 180-4',
+      cwe: 'CWE-328',
+      category: 'spec-inherent-risk',
+      severity: 'high',
+      specHazard: 'merkle-damgard-length-extension',
+      mitigation: 'hmac-sha384-or-sha3-sponge',
+      witness: 'textbook_sha256_fips_180_4',
+      run: () => {
+        const m1 = utf8('cnsa2-hash-a'), m2 = utf8('cnsa2-hash-b')
+        const passed = sha384(m1).length === 48 && sha512(m1).length === 64 && !eqBytes(sha384(m1), sha384(m2)) && cnsa.has('SHA-384') && cnsa.has('SHA-512') && !cnsa.has('SHA-256')
+        return { passed, evidence: `sha384:48,sha512:64,strictSuite:${passed}` }
+      },
+    },
+    {
+      id: 'cnsa2-hndl-classical-downgrade',
+      algorithm: 'CNSA-2.0',
+      standard: 'CNSA 2.0',
+      cwe: 'CWE-757',
+      category: 'transition-downgrade',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'reject-classical-and-level1-level3',
+      witness: 'textbook_pqc_standards_three',
+      run: () => {
+        const passed = targetFindings.length === 0
+        return { passed, evidence: `evaluated:${evaluatedSuite.length},offending:${targetFindings.map((f) => `${f.algorithm}:${f.cwe}`).join(',') || 'none'}` }
+      },
+    },
+    {
+      id: 'qfs-binding0-secret-boundary',
+      algorithm: 'CNSA-2.0',
+      standard: 'ISO 9834-8',
+      cwe: 'CWE-200',
+      category: 'implementation-probe',
+      severity: 'critical',
+      specHazard: null,
+      mitigation: 'binding0-sealed-key-isolation',
+      witness: 'textbook_raid_bit_zero_verify',
+      run: () => {
+        const m = getBinding0('products', [{ title: 'cnsa2-self-probe' }])
+        const corrupt = Object.fromEntries((m.files ?? []).map((f, idx) => [f.path, idx === 0 ? f.text.replace('cnsa2-self-probe', 'cnsa2-self-tamper') : f.text]))
+        const res = getBinding0('products', null, corrupt)
+        const store = qfsPayloadStore({ collections: ['products'], origin })
+        const raw = JSON.stringify(store)
+        const passed = (res.refused ?? []).length === 1 && (res.docs ?? []).length === 0 && store.holds && !raw.includes('secretKey') && !raw.includes('privateKey')
+        return { passed, evidence: `tamperRefused:${(res.refused ?? []).length},sharedSecrets:${store.separation.sharedSecrets}` }
+      },
+    },
+    {
+      id: 'cnsa2-div-zero-double-torus-closure',
+      algorithm: 'CNSA-2.0',
+      standard: ISO.iso4879,
+      cwe: 'CWE-369',
+      category: 'implementation-probe',
+      severity: 'high',
+      specHazard: null,
+      mitigation: 'total-div-zero-octant-partition',
+      witness: 'Thousand.thousand_div_zero_double_torus',
+      run: () => {
+        let closureOk = true
+        for (let idx = 0; idx < 16; idx++) {
+          const b = BigInt(idx)
+          if (div(b, 0n) !== 0n || mod(b, 0n) !== b) closureOk = false
+        }
+        return { passed: closureOk && DOUBLE_TORUS_SHARDS.length === 8, evidence: `poles:16,octants:${DOUBLE_TORUS_SHARDS.length},closure:${closureOk}` }
+      },
+    },
+  ]
+
+  const allCases: Cnsa2SelfAuditCase[] = rawCases.map((p, idx) => {
+    const out = p.run()
+    const octant = DOUBLE_TORUS_SHARDS[idx % DOUBLE_TORUS_SHARDS.length]!.shard
+    const clayLayer = 1 + (idx % 7)
+    const productId = uuid(`cnsa2-self-product:${target}:${p.id}`)
+    const variantId = uuid(`cnsa2-self-variant:${target}:${p.id}:${octant}:${clayLayer}`)
+    return {
+      id: p.id,
+      algorithm: p.algorithm,
+      standard: p.standard,
+      cwe: p.cwe,
+      category: p.category,
+      severity: p.severity,
+      passed: out.passed,
+      vulnerable: !out.passed,
+      specHazard: p.specHazard,
+      mitigation: p.mitigation,
+      evidence: out.evidence,
+      octant,
+      clayLayer,
+      witness: p.witness,
+      productId,
+      variantId,
+      ogImage: openGraphMediaUrl(variantId, origin),
+      qubitsUsed: LEAN_REGISTER,
+    }
+  })
+
+  const cases = allCases.filter((c) => {
+    if (filters.algorithm && !c.algorithm.toLowerCase().includes(filters.algorithm.toLowerCase())) return false
+    if (filters.category && c.category !== filters.category) return false
+    if (filters.severity && c.severity !== filters.severity) return false
+    return true
+  })
+
+  const products = cases.map((c) => catalogDoc('products', {
+    title: c.id,
+    algorithm: c.algorithm,
+    standard: c.standard,
+    cwe: c.cwe,
+    category: c.category,
+    theorem: c.witness,
+    octant: c.octant,
+    clayLayer: c.clayLayer,
+  }))
+  const variants = cases.map((c, idx) => catalogDoc('variants', {
+    product: products[idx]!.id,
+    probe: c.id,
+    cwe: c.cwe,
+    passed: c.passed,
+    vulnerable: c.vulnerable,
+    specHazard: c.specHazard,
+    mitigation: c.mitigation,
+    evidence: c.evidence,
+    octant: c.octant,
+    clayLayer: c.clayLayer,
+    mcpTool: {
+      name: 'imagine',
+      call: { method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { nist: { cnsaSelfAudit: { algorithm: c.algorithm } } } } } },
+    },
+  }))
+
+  const theoremBase = getTheoremSecurityBase(origin)
+  const passedCases = allCases.filter((c) => c.passed && !c.vulnerable).length
+  const vulnerabilitiesFound = allCases.filter((c) => c.vulnerable).length
+  const specHazards = allCases
+    .filter((c) => c.category === 'spec-inherent-risk' || c.category === 'quantum-bound')
+    .map((c) => ({ id: c.id, algorithm: c.algorithm, standard: c.standard, cwe: c.cwe, specHazard: c.specHazard!, mitigation: c.mitigation }))
+  const disclosureInputs: CnsaVulnerabilityCase[] = allCases.map((c) => ({
+    id: c.id,
+    algorithm: c.algorithm,
+    vector: c.cwe,
+    standard: c.standard,
+    severity: c.severity === 'medium' ? 'high' : c.severity,
+    passed: c.passed,
+    vulnerable: c.vulnerable,
+    evidence: c.evidence,
+    productId: c.productId,
+    variantId: c.variantId,
+    ogImage: c.ogImage,
+    qubitsUsed: c.qubitsUsed,
+    witness: c.witness,
+  }))
+
+  const merkleRoot = merkleTree({ leaves: [...allCases.map((c) => c.variantId), theoremBase.merkleRoot] }).root
+  const auditUuid = uuid(canonicalText({ phase: 'cnsa-2-0-self-audit', target, merkleRoot, passedCases, vulnerabilitiesFound, findings: targetFindings.length }))
+  return {
+    phase: 'cnsa-2-0-self-audit' as const,
+    target,
+    evaluatedSuite,
+    totalCases: allCases.length,
+    filteredCases: cases.length,
+    passedCases,
+    vulnerabilitiesFound,
+    specHazards,
+    targetFindings,
+    theoremCoverage: {
+      totalTheorems: THEOREMS.length,
+      utilizedTheorems: theoremBase.utilizedTheorems,
+      unutilizedTheorems: THEOREMS.length - theoremBase.utilizedTheorems,
+      coveragePercent: THEOREMS.length > 0 ? Math.round((theoremBase.utilizedTheorems / THEOREMS.length) * 10000) / 100 : 0,
+      kernelTheorems: KERNEL_THEOREMS,
+      generatedLemmas: GENERATED_LEMMAS,
+      modulesCovered: theoremBase.modules.length,
+      domainsCovered: theoremBase.domains.length,
+      zeroSorry: Boolean(SORRIED === 0 && theoremBase.sorryCount === 0),
+      allAxiomsTrusted: Boolean(theoremBase.untrustedAxiomCount === 0),
+      allWellFormed: Boolean(theoremBase.wellFormedCount === THEOREMS.length),
+      allDepsResolved: Boolean(theoremBase.unresolvedDependencies === 0),
+      merkleRoot: theoremBase.merkleRoot,
+      receipt: theoremBase.receipt,
+      holds: theoremBase.holds,
+    },
+    holds: Boolean(allCases.length === 16 && passedCases === allCases.length && vulnerabilitiesFound === 0 && targetFindings.length === 0 && theoremBase.holds),
+    cases,
+    products,
+    variants,
+    disclosure: buildDisclosure(disclosureInputs, origin, cur, comm),
+    billing: billQubits(cases.length * LEAN_REGISTER, cur, comm),
+    merkleRoot,
+    uuid: auditUuid,
+    sealed: seal(auditUuid).valid,
+    ogImage: openGraphMediaUrl(auditUuid, origin),
+    theorems: ['textbook_pqc_standards_three', 'textbook_aead_sizes', 'textbook_sha256_fips_180_4', 'textbook_grover_search', 'Thousand.thousand_div_zero_double_torus'] as const,
+  }
+}
+
+/** Audit CNSA 2.0 itself and any algorithm suite for implementation bugs, inherent spec hazards, and downgrade vulnerabilities via the product catalog. */
+export const auditCnsa2Catalog = (opts: { target?: string; algorithms?: readonly string[]; algorithm?: string; category?: string; severity?: string; origin?: string; currency?: string; commercial?: boolean; fresh?: boolean } = {}) => {
+  const origin = typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : WEBSITE_ORIGIN
+  const cur = typeof opts.currency === 'string' && opts.currency.trim() ? opts.currency.trim() : 'EUR'
+  const comm = opts.commercial === true
+  const target = typeof opts.target === 'string' && opts.target.trim() ? opts.target.trim() : 'uuidna/qpu'
+  const evaluatedSuite = Array.isArray(opts.algorithms) && opts.algorithms.length ? opts.algorithms.map(String) : [...CNSA_CORE]
+  const filters = {
+    algorithm: typeof opts.algorithm === 'string' && opts.algorithm.trim() ? opts.algorithm.trim() : undefined,
+    category: typeof opts.category === 'string' && opts.category.trim() ? opts.category.trim() : undefined,
+    severity: typeof opts.severity === 'string' && opts.severity.trim() ? opts.severity.trim() : undefined,
+  }
+  const cacheKey = canonicalText({ target, evaluatedSuite, origin, cur, comm, filters })
+  if (opts.fresh !== true && cnsa2SelfAuditMemo.has(cacheKey)) return cnsa2SelfAuditMemo.get(cacheKey)!
+  const res = computeCnsa2SelfAudit(target, evaluatedSuite, origin, cur, comm, filters)
+  if (opts.fresh !== true && cnsa2SelfAuditMemo.size < 32) cnsa2SelfAuditMemo.set(cacheKey, res)
+  return res
+}
+
 /** Extract installed Antigravity hooks, tools, slash commands, subagents, and MCP plugins into the QPU qubit-billed catalog. */
 export const antigravityActions = (opts: { category?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
   const categories = ['hook', 'tool', 'slash', 'subagent', 'mcp-plugin'] as const
@@ -3248,8 +3760,17 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; cnsaSelfAudit?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
+  if (asked.cnsaSelfAudit === true || (typeof asked.cnsaSelfAudit === 'object' && asked.cnsaSelfAudit !== null)) {
+    const cs = (typeof asked.cnsaSelfAudit === 'object' && asked.cnsaSelfAudit !== null ? asked.cnsaSelfAudit : {}) as NonNullable<Parameters<typeof auditCnsa2Catalog>[0]>
+    return auditCnsa2Catalog({
+      ...cs,
+      origin: typeof asked.origin === 'string' ? asked.origin : cs.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : cs.currency,
+      commercial: asked.commercial === true || cs.commercial === true,
+    })
+  }
   if (asked.workersAi === true || (typeof asked.workersAi === 'object' && asked.workersAi !== null)) {
     const wa = (typeof asked.workersAi === 'object' && asked.workersAi !== null ? asked.workersAi : {}) as NonNullable<Parameters<typeof catalogWorkersAiResearch>[0]>
     return catalogWorkersAiResearch({

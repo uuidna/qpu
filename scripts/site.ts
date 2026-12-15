@@ -18,7 +18,7 @@ import { TENANTS } from '../src/quantum/uuid/programs/3/a/4/f/9/2/3/c/index.ts'
 import { SECURITY_HEADERS } from '../src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts'
 import { VERSION } from '../src/quantum/uuid/programs/c/0/7/0/9/8/4/3/index.ts'
 import { fusionReceipt } from '../src/quantum/uuid/programs/c/f/5/8/f/d/5/b/index.ts'
-import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNist, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditCnsa2Catalog, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNist, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, payloadGraphqlSdl, payloadRuntimeCapabilities, payloadSecurityAudit, payloadUiManifest, sdkCollection, sdkFindById, sdkFindGlobal, sdkProductRoutes, sdkSummary } from '../src/quantum/uuid/programs/sdk/index.ts'
 import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
 import { FOLD } from '../docs/theme/fold-index.ts'
@@ -47,6 +47,7 @@ const homeDescription = abstractRegister.split(/(?<=\.)\s+/).slice(0, 2).join(' 
 
 const qfs = qfsPayloadStore({ origin })
 const cnsa = cnsaVulnerabilityAudit({ origin })
+const cnsaSelf = auditCnsa2Catalog({ origin })
 const streams = channelSubscriptions({ origin })
 const crosswalk = catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
 const nistArch = catalogNist({ architecture: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'nist-architecture' }>
@@ -78,6 +79,7 @@ write(join(out, 'agencies.md'), [
     ['headers', qfs.separation.transportHeaders.map((h) => `\`${h}\``).join(', ')],
     ['suite', cnsa.suite.map((s) => `\`${s}\``).join(', ')],
     ['probes', `${cnsa.passedProbes}/${cnsa.totalProbes} (${cnsa.vulnerabilitiesFound} vuln)`],
+    ['cnsaSelfAudit', `${cnsaSelf.passedCases}/${cnsaSelf.totalCases} (${cnsaSelf.vulnerabilitiesFound} vuln, ${cnsaSelf.specHazards.length} spec)`],
     ['disclosure', `${cnsa.disclosure.status} (${cnsa.disclosure.institutionsCount})`],
     ['mailbox', `\`${streams.mailbox}\` (${streams.totalChannels})`],
     ['crosswalk', `${crosswalk.frameworks.length} fw · ${crosswalk.rmos.length} RMO · ${crosswalk.nmis.length} NMI · ${crosswalk.registries.length} NIST`],
@@ -96,6 +98,11 @@ write(join(out, 'agencies.md'), [
     ['`/payload`', 'GET', 'Payload 190 Leads'],
     ['`/api/globals/catalog?view=qfs`', 'GET/POST', 'QFS Binding-0'],
     ['`/api/globals/catalog?view=cnsa-audit`', 'GET/POST', 'CNSA 2.0 probes'],
+    ['`/api/globals/catalog?view=cnsa-self-audit`', 'GET/POST', 'CNSA 2.0 self-audit'],
+    ['`/api/globals/clay-1000bit?view=fill-gaps`', 'GET', 'Clay 1000-bit fill-gaps'],
+    ['`/api/globals/clay-1000bit?view=cmi-google`', 'GET', 'Clay 1000-bit CMI/GQAI'],
+    ['`/api/globals/catalog?view=movie`', 'GET', '6+1 Double-Torus movie'],
+    ['`/api/globals/catalog?view=plugin-cases`', 'GET', '20 plugin suites'],
     ['`/api/globals/catalog?view=disclosure`', 'GET/POST', 'NIST CVD'],
     ['`/api/globals/catalog?view=streams`', 'GET/POST', 'Mailbox streams'],
     ['`/api/globals/catalog?view=global`', 'GET', 'Frameworks & CIPM MRA'],

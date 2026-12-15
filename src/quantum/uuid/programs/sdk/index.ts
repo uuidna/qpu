@@ -19,7 +19,7 @@ import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
 import { shadcnSurfaces } from '../shadcn/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
-import { clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
+import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { DOUBLE_TORUS_CLAY_LAYERS, doubleTorusClayParity, doubleTorusMovieScript, openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
@@ -75,7 +75,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { collapseGates } from '../f/1/d/1/3/a/e/6/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
@@ -1117,6 +1117,19 @@ const sharedCatalogView = (
     })
   }
   if (view === 'cmi-google-1000bit') return clay1000CmiGoogleProof(origin)
+  if (view === 'fill-gaps') return catalogFillGaps(origin)
+  if (view === 'cnsa-self-audit') {
+    const algs = params?.get('algorithms')?.split(',').map((s) => s.trim()).filter(Boolean)
+    return auditCnsa2Catalog({
+      target: params?.get('target') ?? undefined,
+      algorithms: algs?.length ? algs : undefined,
+      algorithm: params?.get('algorithm') ?? undefined,
+      category: params?.get('category') ?? undefined,
+      severity: params?.get('severity') ?? undefined,
+      fresh: params?.get('fresh') === 'true',
+      ...billingOpts(params, origin),
+    })
+  }
   if (view === 'cloudflare-ops' || view === 'double-torus') {
     return catalogCloudflareDoubleTorus({
       layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
@@ -1358,6 +1371,7 @@ export const sdkFindGlobal = (
   if (slug === 'clay-1000bit') {
     if (view === 'research') return clay1000Research(origin)
     if (view === 'cmi-google') return clay1000CmiGoogleProof(origin)
+    if (view === 'fill-gaps') return catalogFillGaps(origin)
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
@@ -1446,6 +1460,12 @@ export const sdkUpdateGlobal = (
       ...(typeof body.cnsaAudit === 'object' && body.cnsaAudit !== null ? body.cnsaAudit as Record<string, unknown> : {}),
       origin,
     } as Parameters<typeof cnsaVulnerabilityAudit>[0])
+  }
+  if (slug === 'catalog' && body.cnsaSelfAudit !== undefined) {
+    return auditCnsa2Catalog({
+      ...(typeof body.cnsaSelfAudit === 'object' && body.cnsaSelfAudit !== null ? body.cnsaSelfAudit as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof auditCnsa2Catalog>[0])
   }
   if (slug === 'catalog' && body.disclosure !== undefined) {
     return planVulnerabilityDisclosure({
