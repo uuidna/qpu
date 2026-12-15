@@ -7,6 +7,8 @@ import type { Discovery } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts
 import type { WaveResult } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
 import { TAKES } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { cell } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { decodeEntities } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type Judged = { lead: string; source: string; status: string; class: 'served' | 'refuted' | 'trial'; by: string }
 type Source = { source: string; reached: true; settled: number; why: string; open: { source: string; what: string; owes: string }[] }
@@ -16,7 +18,7 @@ type Border = { door: string; host: string; args: string[]; verdict: string | nu
 type Page = { status: number; title: string | null; rawTitle: string | null; url: string }
 
 const SITE_SUFFIX = /\s*\|\s*(Cirq|Google Quantum AI|OpenFermion|TensorFlow Quantum|Qualtran|Stim)\s*/gi
-const entities = (t: string): string => t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
+const entities = (t: string): string => decodeEntities(t).replace(/\s+/g, ' ').trim()
 const decodeTitle = (t: string): string => entities(t.replace(SITE_SUFFIX, ' '))
 // the judge matches the full title with its site word (Cirq, Qualtran, …) left in, so a generic page name is not falsely served by a tool it only shares common words with: the site word lowers the coverage of a wrong match
 const decodeRawTitle = (t: string): string => entities(t)
@@ -114,14 +116,14 @@ export const getReadinessPage = (p: { unit: string; date: string; measured: stri
     `## Release readiness: **${a.readiness.ready ? 'ready' : 'not ready'}**`, '', `${a.readiness.why}`, '', proseFill(PROSE.quantumProcessingReadiness_s8, a.readiness.settled, a.readiness.asked, a.readiness.answered, a.readiness.receipt), '',
     '## Every lead judged by measurement', '',
     proseFill(PROSE.quantumProcessingReadiness_s9, p.classes.served, p.classes.refuted, p.classes.trial, p.judged.length, p.measured?.slice(0, 10) ?? 'no run yet'), '',
-    '| Lead in trial | Status | Owes |', '|---|---|---|', ...p.judged.filter((x) => x.class === 'trial').map((x) => `| ${cell(x.lead)} | ${cell(x.status)} | ${cell(x.by.replace(/\|/g, '\\|'))} |`), '',
-    '<details><summary>The refuted, by measurement</summary>', '', '| Lead | Status | By |', '|---|---|---|', ...p.judged.filter((x) => x.class === 'refuted').map((x) => `| ${cell(x.lead)} | ${cell(x.status)} | ${cell(x.by.replace(/\|/g, '\\|'))} |`), '', '</details>', '',
+    '| Lead in trial | Status | Owes |', '|---|---|---|', ...p.judged.filter((x) => x.class === 'trial').map((x) => `| ${cell(x.lead)} | ${cell(x.status)} | ${cell(x.by.replace(TABLE_ESCAPES, escapeTable))} |`), '',
+    '<details><summary>The refuted, by measurement</summary>', '', '| Lead | Status | By |', '|---|---|---|', ...p.judged.filter((x) => x.class === 'refuted').map((x) => `| ${cell(x.lead)} | ${cell(x.status)} | ${cell(x.by.replace(TABLE_ESCAPES, escapeTable))} |`), '', '</details>', '',
     '| Source | Settled | Open |', '|---|---:|---:|', ...p.sources.map((s) => `| ${cell(s.source)} | ${cell(s.settled)} | ${cell(s.open.reduce((n, o) => n + Number(/^(\d+) lead/.exec(o.what)?.[1] ?? 1), 0))} |`), '',
     '## Auras', '', PROSE.quantumProcessingReadiness_s10, '',
     PROSE.quantumProcessingReadiness_s11, '|---|---|---:|---|---|', ...Object.entries(a.auras).map(([id, x]) => `| ${cell(id)} | ${cell(x.example)} | ${cell(x.hue ?? '—')} | ${cell(x.hsl ?? x.error ?? '')} | ${cell(x.cmyk ? x.cmyk.join(', ') : '')} |`), '',
     '## Address agreement', '', `Probe \`${a.address.probe}\`: here ${a.address.here}, unit ${a.address.unit ?? 'no answer'} — ${a.address.agree ? 'agree' : 'disagree'}. ${a.address.note}`, '',
     '## The border', '', proseFill(PROSE.quantumProcessingReadiness_s12, p.probe.key, p.probe.statement ?? PROSE.quantumProcessingReadiness_s13, p.border.length, p.discovered?.slice(0, 10) ?? 'never', p.sealedBy.length ? `Sealed or verified by: ${p.sealedBy.join(', ')}.` : PROSE.quantumProcessingReadiness_s14), '',
-    PROSE.quantumProcessingReadiness_s15, '|---|---|---|---|---|', ...p.border.map((b) => `| ${cell(b.door)} | ${cell(b.args.join(', ') || '—')} | ${cell(b.verdict ?? '—')} | ${cell(b.receipt ?? '—')} | ${cell((b.note ?? b.refusal ?? '').replace(/\|/g, '\\|'))} |`), '',
+    PROSE.quantumProcessingReadiness_s15, '|---|---|---|---|---|', ...p.border.map((b) => `| ${cell(b.door)} | ${cell(b.args.join(', ') || '—')} | ${cell(b.verdict ?? '—')} | ${cell(b.receipt ?? '—')} | ${cell((b.note ?? b.refusal ?? '').replace(TABLE_ESCAPES, escapeTable))} |`), '',
     '## The vortex, cross-checked with the unit', '', (() => { const v = getVortex((a.vortex ?? {}) as Parameters<typeof getVortex>[0]); return `${v.why}. ${v.triadOneSided ? PROSE.quantumProcessingReadiness_s16 : ''} ${v.doubleTorusRoot ? proseFill(PROSE.quantumProcessingReadiness_s17, v.dims, v.doubleTorusRoot) : PROSE.quantumProcessingReadiness_s18}` })(), '',
     '## Rights', '', a.rights.drift.length ? proseFill(PROSE.quantumProcessingReadiness_s19, a.rights.drift.join('; ')) : proseFill(PROSE.quantumProcessingReadiness_s20, a.rights.licenseAddress, a.rights.imprint, a.rights.receipt), ''].join('\n')
 }

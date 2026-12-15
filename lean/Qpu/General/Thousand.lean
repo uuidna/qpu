@@ -75,6 +75,9 @@ def meaning (n : Nat) : List (String × String × Nat) :=
 
 /-- How many examples a formula has below the bound: the sizes before it first reaches `2 ^ 1000`. -/
 def examplesBelow (F : Formula) : Nat := least F.f bound
+theorem factorial_examples_below :
+    factorial (examplesBelow ⟨"Combinatorics", "factorial", factorial⟩) ≥ bound ∧
+    factorial (examplesBelow ⟨"Combinatorics", "factorial", factorial⟩ - 1) < bound := by decide +kernel
 
 /-- The reflection of an example at the bound: σ(x) = 2 ^ 1000 - x. -/
 def reflect (x : Nat) : Nat := bound - x
@@ -104,5 +107,9 @@ theorem reflect_reflect {x : Nat} (h : x ≤ bound) : reflect (reflect x) = x :=
 theorem reflect_add {x : Nat} (h : x ≤ bound) : reflect x + x = bound := by
   unfold reflect
   exact Nat.sub_add_cancel h
+
+/-- Every reflection strictly below the bound is strictly positive (`Nat.sub_pos_of_lt`). -/
+theorem reflect_strict_pos {x : Nat} (h : x < bound) : 0 < reflect x :=
+  Nat.sub_pos_of_lt h
 
 end Thousand

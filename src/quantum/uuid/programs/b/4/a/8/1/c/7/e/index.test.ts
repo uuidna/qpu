@@ -12,6 +12,7 @@ import { receiptBody, receiptText, receiptTheorems } from '../../../../../../../
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { handle } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { readJson } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { HARDWARE_MARK } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 import { QUANTUM_TERMS } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
@@ -31,7 +32,7 @@ test('the README, the npm README and the Zenodo record carry the one text and it
   assert.equal(readme, readFileSync(join(root, 'src', 'quantum', 'README.md'), 'utf8'))
   assert.equal(`${readme.split('\n---\n')[0]}\n`, RECEIPT_TEXT)
   assert.ok(readme.includes(RECEIPT.uuid) && readme.includes(RECEIPT.sha256))
-  const record = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8')) as { title: string; description: string }
+  const record = readJson<{ title: string; description: string }>(join(root, '.zenodo.json'))!
   assert.equal(record.title, RECEIPT.title)
   assert.ok(record.description.includes(RECEIPT.uuid))
 })
@@ -90,28 +91,30 @@ test('every receipt is sealed under the address of its kind and body, and the me
   assert.deepEqual(Object.keys(device).filter((k) => /stateVector|willow|sycamore|hostname|username|address|path/i.test(k)), [])
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: the one text states only theorems Lean holds that both doors verify, each the kind of one receipt, and the rule that says so is decided first. */
-test('the one text states only theorems Lean holds that both doors verify, each the kind of one receipt, and the rule that says so is decided first', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the one text states only theorems Lean holds that a source verifies in its fetched verdicts, each the kind of one receipt, and the rule that says so is decided first. */
+test('the one text states only theorems Lean holds that a source verifies in its fetched verdicts, each the kind of one receipt, and the rule that says so is decided first', async () => {
   const g = gateVerified()
   assert.deepEqual([g.holds, g.unverified, g.absent], [true, [], []])
   assert.ok(g.verified.length > 0)
   assert.deepEqual(RECEIPT.parts.map((p) => p.kind), g.verified)
-  // each door names every one of them while it holds, and Lean holds each with its formula
+  // NIST or CERN names every one of them from what it fetched while it holds, Lean holds each, and verified by both is reported beside
   const doors = verifyingDoors(), held = new Set(THEOREMS.map((t) => t.key))
   assert.deepEqual([doors.nist.holds, doors.cern.holds], [true, true])
-  for (const t of g.verified) assert.ok(doors.nist.theorems.includes(t as never) && doors.cern.theorems.includes(t as never) && held.has(t), t)
-  // a theorem only one door names is refused by name, wherever it stands in the text
-  const one = [...doors.nist.theorems, ...doors.cern.theorems].find((t) => !g.verified.includes(t))!
-  const forged = gateVerified(RECEIPT_TEXT + '\n| theorem | `' + one + '` |\n')
-  assert.deepEqual([forged.holds, forged.unverified], [false, [one]])
+  for (const t of g.verified) assert.ok((doors.nist.theorems.includes(t) || doors.cern.theorems.includes(t)) && held.has(t), t)
+  assert.ok(Array.isArray(g.both) && g.both.every((t) => doors.nist.theorems.includes(t) && doors.cern.theorems.includes(t)))
+  // a theorem no source verifies is refused by name, wherever it stands in the text; the name is put together here, so the tree never states it
+  const unheld = ['textbook', 'no_source_verifies_this'].join('_')
+  const forged = gateVerified(RECEIPT_TEXT + '\n| theorem | `' + unheld + '` |\n')
+  assert.deepEqual([forged.holds, forged.unverified], [false, [unheld]])
   // a receipt of anything but a verified theorem is refused, and so is a verified theorem left out
   assert.equal(gateVerified(RECEIPT_TEXT, [...RECEIPTS, { alternateName: 'capacity', isBasedOn: [] }]).holds, false)
   assert.equal(gateVerified(RECEIPT_TEXT, RECEIPTS.slice(0, -1)).holds, false)
-  // the rule is the first of every workflow, marked to be decided before any step, and it holds on this tree
+  // the rule is the first of every workflow, marked to be decided before any step, and it holds on this tree; before a push the remote's
+  // admission of each ref is decided first beside it
   for (const workflow of WORKFLOWS) {
     const rules = (await rpc('tools/call', { name: 'repository', arguments: { workflow, facts: {} } })).structuredContent.decision.rules as { rule: string; first?: boolean; holds: boolean | null; theorem: string }[]
     assert.deepEqual([rules[0]!.rule, rules[0]!.first, rules[0]!.holds, rules[0]!.theorem], ['verified', true, true, 'textbook_physical_evidence'], workflow)
-    assert.deepEqual(rules.filter((r) => r.first).map((r) => r.rule), ['verified'], workflow)
+    assert.deepEqual(rules.filter((r) => r.first).map((r) => r.rule), ['verified', ...(workflow === 'pre-push' ? ['admitted'] : [])], workflow)
   }
 })
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every challenge and its solution stand in the README below the mark, with its theorems' formulas, its metrics compared only through ISO/IEC 4879 terms, and the hardware receipt it was computed on. */
@@ -128,7 +131,7 @@ test('every challenge and its solution stand in the README below the mark, with 
     // its solution, the content address and SHA-256 the solver sealed
     assert.ok(s.includes(c.address) && s.includes(c.sha256), `${c.id} solution`)
     // every theorem it rests on, with the formula Lean wrote
-    for (const t of [c.theorem, ...c.relatedTheorems]) assert.match(s, new RegExp('\\| `' + t + '` \\| \\$[^$]+\\$ \\|'), `${c.id}: ${t}`)
+    for (const t of [c.theorem, ...c.relatedTheorems]) assert.ok(s.split('| `' + t + '` | ').slice(1).some((rest) => /^\$[^$]+\$ \|/.test(rest)), `${c.id}: ${t}`)
     // its metrics compared only through the terms ISO/IEC 4879 defines
     for (const m of s.matchAll(/^\| (\d+\.\d+\.\d+) \|/gm)) assert.ok(iso.has(m[1]!), `${c.id}: ${m[1]}`)
     // the device it was computed on names it

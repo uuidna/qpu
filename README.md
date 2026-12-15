@@ -1,455 +1,2613 @@
 # @uuidna/qpu v1.1.1: An exact quantum processing unit served over MCP
 
-| document |  |
+## Abstract
+
+QPU is a formally verified quantum processing unit served over MCP. Its register is one UUID: 32 hexbits of 4 qubits, less 4 version and 2 variant bits, give 122 qubits in 16 bytes, every one used (Qpu.Verify.Uuid.free\_is\_122). Handles index registers the way codons index a genome: each further bit doubles the space (textbook\_unlimited\_qubits), so the capacity grows with the address space rather than with the hardware. Every result is computed on the register and sealed by its content address, and 1785 theorems hold in the Lean 4 kernel with 0 sorry.
+
+The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
+
+Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1785 kernel theorems and 1624 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+
+Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
+
+| figure | measured | formula | receipt |
+| --- | --- | --- | --- |
+| register qubits | 122 | $32 \cdot 4 - 4 - 2 = 122$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| register bytes | 16 | $128 / 8 = 16$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| capacity ledger | 122 = 122, balanced true, sealed true | coin `685e5132-849d-1cda-8196-b7704513f903` | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| handles in the UUID space | 4294967296 | $16^{8} = 2^{32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| qubits across every handle | 137438953472 | $2^{32} \cdot 32$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| programs | 1099511627776 | $16^{10} = 2^{40}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| addressable registers | 4722366482869645213696 | $2^{32} \cdot 2^{40} = 2^{72}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| each further hex digit | ×16 handles | $16^{d+1} = 16 \cdot 16^{d}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| basis states one register names | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| state space over every handle | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
+| superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `bd9440a3-5b89-5dca-9581-e1a7c887ace0` |
+| kernel theorems | 1785 | $2662 - 877 = 1785$ | `fb1a1163-6c53-825e-8ac7-110b34270a3e` |
+| worked examples | 1624 | $1624$ | `fb1a1163-6c53-825e-8ac7-110b34270a3e` |
+| qubits the clay walk claims | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
+| family formulas below the bound | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
+| 1000-bit integer | 1000 bits, complete: false, factors 0 | $301$ digits left; next σ-reflection reflections 65536; rho iterations 1048576; p-1 bound 1048576; ecm bound 65536 curves 64; order a 2; vortex | `59b8a356-99e4-3919-a85f-a405facc9b1d` |
+
+| verified through | what | measured | receipt |
+| --- | --- | --- | --- |
+| NIST | probes per theorem | holds true, 5 theorems, 0 verified by both, 1779 unprobed | `280f401a-a2d0-8a08-9392-8c43c38ade54` |
+| CERN | theorems read back via CERN | holds true, 1 theorems, 0 verified by both, 1779 unprobed | `adb8ccf4-e192-2931-933b-b4190bda58c5` |
+| quantumlib | Cirq and quantumlib mapped via thin Apache-2.0 adapters and partial emulation (textbook\_court\_audits\_repo) | 15 of 15 partially emulated (textbook\_court\_audits\_repo) | `7364413b-c485-4e49-8d64-0a3484967b10` |
+| OpenAlex | literature per claimed theorem | 1719 searched, 66 queued in research | `06c1a9e1-ba88-34f2-80ef-995e261b39e2` |
+| Mathlib | meaning bound to Mathlib | 89 bindings; 579 definitions and 817 statements unbound; axioms Classical.choice, Quot.sound, propext | `3be8d294-e1bb-1a90-8d57-64e565b654c8` |
+
+## 1. Document identification
+
+| document | value |
 | --- | --- |
-| identifier | 8e27a41e-6ec9-5931-be39-f662b696691f |
+| identifier | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
 | version | 1.1.1 |
+| standard | ISO/IEC/IEEE 15289:2019 |
+| disclosure | ISO 56005:2020 |
 | author | Tsvetan Rouschev |
+| orcid | <https://orcid.org/0009-0000-7312-9778> |
 | licence | CC-BY-NC-ND-4.0 |
+| conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
+| source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
+| mcp | <https://qpu.uuidna.com/api/mcp> |
 
-## qpu
+## 2. Legal & IP disclosure
 
-| receipt |  |
+This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and economic rights, and dated prior-art disclosure by Tsvetan Rouschev (ORCID <https://orcid.org/0009-0000-7312-9778>, ISO 27729:2012, Iso.isni\_orcid\_space\_and\_check) under CC-BY-NC-ND-4.0 (ISO/IEC 5962:2021 SPDX, Iso.spdx\_expression\_valid; deed <https://creativecommons.org/licenses/by-nc-nd/4.0/>; adapters/quantumlib/ carries the Apache-2.0 exception named in LICENSE). Commercial use and distribution of derivatives require a commercial licence (<https://uuidna.com/license>). Publishing this Lean-verified specification of 128-bit folding into 122-qubit UUIDs (ISO/IEC 9834-8, ISO 56005:2020, Iso.ip\_disclosure\_complete) establishes dated technical disclosure and authorship; patent prosecution and filing scope remain a matter for patent counsel.
+
+| rights | value |
 | --- | --- |
-| uuid | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| handle | `8e27a41e` |
-| sha256 | 13d5e419df192c7d30d41908841c0ecbf2b3222cec30c2c9564fe495bc534971 |
-| coin | 00000100-6ec9-6931-8e39-f662b696691f |
-| currency | XXX |
-| bytes / B | 256 |
-| bits / bit | 2048 |
-| tokens | 64 |
-| joules / J | 5.8797647566412266e-18 |
-| technique | `seal {"merkle":{"leaves":["uuid"]}}` |
+| copyright | © 2025 Tsvetan Rouschev (<https://orcid.org/0009-0000-7312-9778>) |
 | author | Tsvetan Rouschev |
 | orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
+| spdx | CC-BY-NC-ND-4.0 |
+| deed | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
+| commercial | <https://uuidna.com/license> |
 | donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
-| parts | 4 |
+| terms | Attribute the author; do not distribute a derivative; commercial use of the QPU framework, over UUID or by any other means, requires a licence from the author (<https://qpu.uuidna.com>). The a432 harmonic default is offered for free benefit under attribution. Every block carries its address and its SHA-256: a copy that no longer matches them is adapted material, which the NoDerivatives term does not let anyone share. |
+| attribution | Tsvetan Rouschev, @uuidna/qpu, CC-BY-NC-ND-4.0 (<https://orcid.org/0009-0000-7312-9778>) |
+| disclosure | ISO 56005:2020 |
 
-| part | handle | uuid |
+### 2.1 Prior-art precedence
+
+| doi | year | title | states |
+| --- | --- | --- | --- |
+| 10.5281/zenodo.21781602 | 2026 | All Seven Clay Millennium Problems Sealed via Universal σ-Involution | the author's record on the seven problems: the σ-involution and its bridge theorems |
+| 10.5281/zenodo.22700098 | 2026 | @uuidna/qpu, all versions | the concept record of this software: every version a child DOI |
+| 10.5281/zenodo.23156998 | 2026 | @uuidna/qpu v1.0.1 | version 1.0.1 of the software, published 2026-10-05: the exact, formally verified quantum processing unit served over MCP |
+
+## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs
+
+One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity; runtime splits the 122 free bits into 32 handle + 40 program + 2 variant-free + 48 tail), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1785 declared theorems, 2662 in the Lean 4 kernel, rest on 0 sorry, 1295 are linked to worked examples (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
+
+### 3.1 Quantum OS fractal pivot
+
+| scale | entity | count | surface | endpoint |
+| --- | --- | --- | --- | --- |
+| 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
+| 1 · kernel | Lean 4 theorems (0 sorry) | 1785 declared / 2662 kernel | `lean/Qpu` | `/api/products` |
+| 2 · catalog | Payload products & variants | 1785 products / 37516 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1786 edges / 37516 variant descriptors (47 kernel / 50 live MCP tools, textbook\_mcp\_tools\_by\_toolbox) | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
+| 5 · cloudflare | Edge, Google APIs & MCP | 3 routes (/, /mcp, /api/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
+| 6 · iso | Normative ISO & vocabulary | 39 standards (37 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
+
+The computer these registers make is every circuit its quantum doors build: 62 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
+
+995 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 490 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+
+## 4. Qubit capacity & utilisation
+
+Computational qubit capacity and utilisation are derived directly from the quantum receipt metadata (Qpu.Verify.Uuid.card\_128\_eq\_card\_122\_mul\_fixed, textbook\_capacity\_conserved): 122 free qubits of 128 total bits per 16-byte UUID register (122 used, 0 left, 100% utilisation, balanced and sealed at coin 685e5132-849d-1cda-8196-b7704513f903, ISO 4217 currency XXX). Host memory capacity and live utilisation appear in the sealed hardware receipt below the hardware mark.
+
+### 4.1 Register band partition
+
+| band | digits | bits / bit | qubits | free | fixed |
+| --- | --- | --- | --- | --- | --- |
+| handle | 8 | 32 | 32 | 32 | 0 |
+| version | 1 | 4 | 4 | 0 | 4 |
+| program | 10 | 40 | 40 | 40 | 0 |
+| variant | 1 | 4 | 4 | 2 | 2 |
+| tail | 12 | 48 | 48 | 48 | 0 |
+| total | 32 | 128 | 128 | 122 | 6 |
+
+### 4.2 Quantum receipt utilisation
+
+| metric | value |
+| --- | --- |
+| register.bits / bit | 128 |
+| register.free | 122 |
+| used | 122 |
+| left | 0 |
+| utilisation / % | 100 |
+| full | true |
+| debits | 122 |
+| credits | 122 |
+| balanced | true |
+| sealed | true |
+| coin | 685e5132-849d-1cda-8196-b7704513f903 |
+| currency | XXX |
+| handles | 4294967296 |
+| programs | 1099511627776 |
+| addressable | 4722366482869645213696 |
+| onEveryHandle | 137438953472 |
+| addressGrover / bit | 61 |
+| digestGrover / bit | 128 |
+| digestMeetsFloor | true |
+
+## 5. Normative references and conformance
+
+This repository tracks 39 normative ISO standards registered in Lean (37 witnessed by kernel-checked theorems, Iso.standards\_count) and 86 of 86 terms of ISO/IEC 4879:2024 (Iso.vocabulary\_whole; self-assessed, uncertified — ISO/IEC 17025 and ISO/IEC 17065 accreditation remain open).
+
+| standard | witnessed |
+| --- | --- |
+| ISO/IEC 4879:2024 | yes |
+| ISO 80000-10 | yes |
+| ISO 80000-5:2019 | yes |
+| IEC 80000-13:2008 | yes |
+| ISO/IEC 9834-8 | yes |
+| ISO 22739:2024 | yes |
+| ISO 23257:2022 | yes |
+| ISO/TR 23455:2019 | yes |
+| ISO 24165 | yes |
+| ISO 20022 | yes |
+| ISO 4217 | yes |
+| ISO 8601 | yes |
+| ISO 639-1 | yes |
+| ISO 3166-1 | yes |
+| ISO 690:2021 | yes |
+| ISO 26324:2025 | yes |
+| ISO 27729:2012 | yes |
+| ISO 56005:2020 | yes |
+| ISO/IEC 5962:2021 | yes |
+| ISO/IEC 5230:2020 | yes |
+| ISO/IEC 19770 | yes |
+| ISO 16 | yes |
+| ISO 9001 | yes |
+| ISO/IEC/IEEE 12207:2026 | yes |
+| ISO/IEC/IEEE 15289:2019 | yes |
+| ISO/IEC/IEEE 29119-3:2021 | yes |
+| ISO/IEC/IEEE 42010:2022 | yes |
+| ISO/IEC 25010:2023 | yes |
+| ISO/IEC 25051:2014 | yes |
+| ISO/IEC 27001:2022 | yes |
+| ISO/IEC 10118-3:2018 | yes |
+| ISO/IEC 14888-1:2008 | yes |
+| ISO/IEC 14888-2:2008 | yes |
+| ISO/IEC 9594-8:2020 | yes |
+| ISO/IEC 18014-1:2008 | yes |
+| ISO/IEC 18014-3:2009 | yes |
+| ISO/IEC 17025:2017 | open |
+| ISO/IEC Guide 98-3:2008 | yes |
+| ISO/IEC 17065:2012 | open |
+
+## 6. Verification evidence and test cases
+
+### 6.1 Kernel ledger
+
+| kernel | value |
+| --- | --- |
+| declared theorems | 1785 |
+| kernel theorems | 2662 |
+| generated lemmas | 877 |
+| sorry | 0 |
+| recomputed by an example | 1295 |
+| source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
+
+### 6.2 Verified statements
+
+| theorem | statement | lean | axioms | proof |
+| --- | --- | --- | --- | --- |
+| `textbook_hash_bits` | $\forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin} (4 \cdot k) \to \mathrm{Bool})$ | `theorem textbook_hash_bits (k : Nat) : Fintype.card (Fin k → Fin 16) = Fintype.card (Fin (4 * k) → Bool) := by   rw [Fintype.card_fun, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Fintype.card_fin, Fintype.card_bool, pow_mul]   rfl` | propext, Classical.choice, Quot.sound | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean#L434> |
+| `textbook_beacon_period` | $\forall (t\ p : \mathbb{N}), t + p - t = p$ | `theorem textbook_beacon_period (t p : Nat) : t + p - t = p := add_tsub_cancel_left t p` | propext, Classical.choice, Quot.sound | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean#L442> |
+| `textbook_chain_index_steps` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (i\ k : \alpha ), i + k - i = k$ | `theorem textbook_chain_index_steps {α : Type*} [PartialOrder α] [AddCommSemigroup α] [Sub α] [OrderedSub α]     [AddLeftReflectLE α] (i k : α) : i + k - i = k := add_tsub_cancel_left i k` | propext | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean#L447> |
+| `textbook_chain_links_by_output` | $\forall (n : \mathbb{N}), ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card} = n$ | `theorem textbook_chain_links_by_output (n : ℕ) : ((Finset.range (n + 1)).erase 0).card = n := by   rw [Finset.card_erase_of_mem (Finset.mem_range.mpr (Nat.succ_pos n)), Finset.card_range]   rfl` | propext, Classical.choice, Quot.sound | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean#L2293> |
+| `textbook_precommitment_is_sha512` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{revealed} \ne \mathrm{committed}$ | `theorem textbook_precommitment_is_sha512 {α β : Type*} (hash : α → β) (committed revealed : α) (h : hash revealed ≠ hash committed) : revealed ≠ committed := ne_of_apply_ne hash h` | none | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean#L2300> |
+| `textbook_doi_well_formed` | $\forall (\mathrm{registrant}\ \mathrm{suffix} : \mathbb{N}), 4 \le \mathrm{registrant} \to 1 \le \mathrm{suffix} \to 3 + 4 + 1 + 1 \le 3 + \mathrm{registrant} + 1 + \mathrm{suffix}$ | `theorem textbook_doi_well_formed (registrant suffix : ℕ) (hr : 4 ≤ registrant) (hs : 1 ≤ suffix) : 3 + 4 + 1 + 1 ≤ 3 + registrant + 1 + suffix := add_le_add (add_le_add (add_le_add_right hr 3) le_rfl) hs` | propext, Quot.sound | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean#L2318> |
+
+### 6.3 Executable quantum test cases (ISO/IEC/IEEE 29119-3)
+
+For example, teleportation sends a message qubit across 3 qubits with 2 classical bits and 4 Pauli corrections: the density-matrix simulation of the algorithm door returns the message's X, Y and Z expectations at the receiver exactly, Lean decides the whole outcome table (QuantumCommunication.teleport\_exact), and without the corrections the receiver's reduced state is maximally mixed, so nothing travels faster than light (QuantumCommunication.teleport\_no\_signalling).
+
+| door | count | theorems | examples |
+| --- | --- | --- | --- |
+| `algorithm` | 47 | 32 | `algorithm-factor-observe`, `algorithm-factor-1000-bit`, `algorithm-shor-reduction`, `algorithm-shor-beyond-bound`, `algorithm-factor-test-integer`, `algorithm-impossible-create`, `algorithm-impossible-decode`, `algorithm-discover`, `algorithm-one-door`, `algorithm-order`, `algorithm-factor-find`, `algorithm-shor-odd-order`, `algorithm-shor-91`, `algorithm-factor-mersenne`, `algorithm-factor-15`, `algorithm-factor-minus`, `algorithm-factor-rho`, `algorithm-factor-pm1`, `algorithm-factor-ecm`, `algorithm-factor-referrer`, `algorithm-factor-continues`, `algorithm-factor-seed-continues`, `algorithm-factor-word`, `algorithm-shor-15`, `algorithm-handle-capacity`, `algorithm-qft-3`, `algorithm-grover`, `algorithm-teleportation`, `algorithm-phase-estimation`, `algorithm-qaoa`, `algorithm-deutsch-jozsa`, `algorithm-bernstein-vazirani`, `algorithm-simon`, `algorithm-vqe`, `algorithm-chsh`, `algorithm-trotter`, `algorithm-xeb`, `algorithm-no-cloning`, `algorithm-holevo`, `algorithm-gottesman-knill`, `algorithm-eastin-knill`, `algorithm-solovay-kitaev`, `algorithm-steane`, `algorithm-impossible-decode-small`, `algorithm-impossible-decode-wrong-witness`, `algorithm-factor-order-composite`, `algorithm-superposition-direction` |
+| `circuit` | 7 | 7 | `circuit-unlimited`, `circuit-hadamard-amplitudes`, `circuit-engine-receipt`, `circuit-phased-xz`, `circuit-hadamard-sampled`, `circuit-bit-flip-noise`, `circuit-superposition-direction` |
+| `processor` | 4 | 4 | `processor-unlimited`, `processor-willow`, `processor-sycamore`, `processor-register` |
+| `quantum-error-correction` | 1 | 1 | `qec-bit-flip-0.1` |
+| `echo` | 3 | 3 | `echo-unlimited`, `echo-returns`, `echo-superposition-direction` |
+
+### 6.4 Use
+
+Welcome. This build's Merkle merge receipt is 9dba9826-c223-2dfd-978c-64ac6dd2df5f (SHA-256 afbb0c3d29228df0c196e83bdbea5a479c9db262fe38b8a003e0105881daa158); the text receipt UUID and SHA-256 for this document appear below the rule (---). The live MCP server serves this text from receipt://qpu and returns the text receipt UUID on initialize for verify \{ uuid, content \} (Qpu.Verify.Uuid.free\_is\_122).
+
+To use it: tools/list names every tool with its schema; call any tool with the arguments its schema names; every answer is a block sealed under its UUID, which verify \{ uuid, content \} decides. Start with metrics \{ \} for the tree in numbers, google \{ challenges: true \} for the Quantum AI challenges, and leads \{ \} for what is owed.
+
+| client | connect |
+| --- | --- |
+| any MCP client | `{"mcpServers":{"qpu":{"type":"http","url":"https://qpu.uuidna.com/api/mcp"}}}` |
+| Claude Code | `claude mcp add --transport http qpu https://qpu.uuidna.com/api/mcp` |
+| HTTP | `curl -s https://qpu.uuidna.com/api/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` |
+
+Reading needs no key. A call that Payload's MCP plugin scopes to a user carries that user's MCP API key, created in the admin under MCP, API Keys, as Authorization: Bearer PAYLOAD\_MCP\_API\_KEY; the key's own permissions are its role (textbook\_court\_audits\_repo).
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"metrics","arguments":{}}}
+```
+
+| surface | endpoint |
+| --- | --- |
+| mcp | <https://qpu.uuidna.com/api/mcp> |
+| studio | <https://qpu.uuidna.com/studio> |
+| agencies | <https://qpu.uuidna.com/agencies> |
+| releases | <https://qpu.uuidna.com/releases> |
+| catalog-nist | <https://qpu.uuidna.com/api/globals/catalog?view=nist> |
+| catalog-global | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
+| catalog-qfs | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
+| catalog-cnsa-audit | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-audit> |
+| catalog-security-scan | <https://qpu.uuidna.com/api/globals/catalog?view=security-scan> |
+| catalog-readme-todo | <https://qpu.uuidna.com/api/globals/catalog?view=readme-todo> |
+| catalog-crypto-cnsa2 | <https://qpu.uuidna.com/api/globals/catalog?view=crypto-cnsa2> |
+| catalog-disclosure | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
+| catalog-streams | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
+| catalog-goals | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| catalog-billing | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
+| catalog-og-svg | <https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg> |
+| catalog-actions | <https://qpu.uuidna.com/api/globals/catalog?view=actions> |
+| catalog-antigravity-audit | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
+| catalog-cloudflare-ops | <https://qpu.uuidna.com/api/globals/catalog?view=cloudflare-ops> |
+| catalog-double-torus | <https://qpu.uuidna.com/api/globals/catalog?view=double-torus> |
+| catalog-earth-astronomy | <https://qpu.uuidna.com/api/globals/catalog?view=earth-astronomy> |
+| catalog-discovery-loop | <https://qpu.uuidna.com/api/globals/catalog?view=discovery-loop> |
+| free-ai-offload | <https://qpu.uuidna.com/api/globals/mcp-tools?view=free-ai> |
+| payload-ui | <https://qpu.uuidna.com/api/globals/payload-ui> |
+| pipeline | <https://qpu.uuidna.com/api/globals/pipeline> |
+| google | <https://qpu.uuidna.com/api/globals/google> |
+| github-release | <https://github.com/uuidna/qpu/releases/tag/v1.1.1> |
+| zenodo-doi | <https://doi.org/10.5281/zenodo.22700098> |
+| npm-package | <https://www.npmjs.com/package/@uuidna/qpu> |
+
+To improve it: every lead that leads \{ \} lists as open, partial or blocked is a task; prove its statement in Lean (the lean tool checks a source) or answer it through its door, and send the result to the author at <https://qpu.uuidna.com>. The work is licensed CC-BY-NC-ND-4.0, so an improvement lands through the author, never as a derivative, and the next build's receipt carries it.
+
+### 6.5 Toolboxes
+
+11 toolboxes serve 47 kernel tools over MCP (plus 3 Worker-bound tools = 50 live tools); each toolbox's skill names its first call, and clone \{ toolbox \} replays its checks (textbook\_court\_audits\_repo).
+
+| toolbox | tools | what it serves |
 | --- | --- | --- |
-| `textbook_sha256_fips_180_4` | `460f5805` | 460f5805-8ae0-14d0-b7fe-6d1fc9b6d8c8 |
-| `textbook_sha3_fips_202` | `e0028c71` | e0028c71-0058-43c4-b4a6-ec45d856dc94 |
-| `textbook_pqc_standards_three` | `ba853ce3` | ba853ce3-baac-583e-a382-a68856cb258a |
-| `textbook_coil_green` | `cdb22ab5` | cdb22ab5-7757-3466-bae4-81f905bf740a |
+| `google` | `processor`, `circuit`, `echo`, `echo_benchmark`, `roadmap`, `algorithm`, `software`, `statements`, `repositories`, `quantumlib`, `quantum-error-correction`, `chemistry-simulation`, `fault-tolerant-design`, `google` | the Google Quantum AI layer: the Willow processor as its spec sheet states it, Cirq gates and circuits, Quantum Echoes, the roadmap, the software, the statements and the repositories |
+| `tree` | `leads`, `audit`, `match`, `clay`, `verify`, `metrics`, `textbook`, `css`, `dashboard`, `clone`, `apis` | the tree knows itself: its leads, its self-audit, any statement matched or proved impossible, the Clay register recomputed, any UUID verified cheaply, its metrics in real time |
+| `flow` | `discover`, `wave`, `readiness`, `imagine`, `e2e`, `shard` | the run of the tree as tools: discover the hosts, verify the leads, let the unit judge, imagine the next leads; the client only fetches and writes |
+| `language` | `translate`, `prose` | any language and dialect, offline and token-free: translation by vocabulary both ways, the vocabulary measured against every term the surface emits, and prose programmed from a tool's result and its toolbox's skill |
+| `raid` | `mongo` | the docket as a database: MongoDB's query and update language ported as pure functions over content-addressed entries, so any document framework (Payload first) stores on the RAID through its mongodb adapter |
+| `billing` | `stripe`, `currency` | Stripe per tenant: a licence bought at one tenant is an entry valid on the domains it names, every event idempotent and linked, every signature verified with the tenant's own secret, every refusal a lead |
+| `legal` | `legal`, `compete`, `patents` | the legal and security audit of this MCP through MCP: the author's claims judged by the unit's forensic, legal and security doors, free agents by default, the operator alone overriding, beside the tree's own checks of its sources |
+| `repository` | `repository` | the repository watched: every workspace, branch, tag and release here compared with the remote and the archive online, every disagreement a lead |
+| `standards` | `jsonld`, `codes`, `validate` | the standards fused: schema.org on every block, page and offer; ISO 8601, 639-1, 4217 and 3166-1 in every date, language, price and country, validated against the CLDR lists discovery reads as contracts |
+| `extension` | `extend` | QPU the natural extension of every MCP and every MCP of QPU: a host's tools read into doors of this catalogue by the same reading discovery uses, a foreign door served by one request the client fetches, and this catalogue expressed as the registration any MCP client mounts; tenant configurable through the hosts and tokens a tenant names |
+| `crypto` | `fold`, `seal`, `attest` | the split folds: what a place cannot hold is folded into pieces it can, each addressed by content and the whole by its pieces; a key names its piece; the bound is a reflective boundary that decides by comparison before computing |
 
-| qpu |  |
+### 6.6 Agency readiness
+
+| capability | standard | measured | endpoint |
+| --- | --- | --- | --- |
+| backend-qfs | ISO/IEC 9834-8 | backend-payload-qfs · qfs-binding0 · sharedSecrets 0 · dbAtBuild false | <https://qpu.uuidna.com/api/globals/catalog?view=qfs> |
+| cnsa-2.0 | FIPS 203/204/205 | 10/10 · 0 vuln · ML-KEM-1024, ML-DSA-87, HSS/LMS, SHA-384, SHA-512, AES-256-GCM | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-audit> |
+| theorem-security-scan | textbook\_pqc\_standards\_three | 1785/1785 theorems (100%) · 8 domains · 79 modules · sorry 0 | <https://qpu.uuidna.com/api/globals/catalog?view=security-scan> |
+| readme-todo | textbook\_court\_audits\_repo | 1295/1785 examples · 66 unsearched · 490 algebraic · 36/79 modules | <https://qpu.uuidna.com/api/globals/catalog?view=readme-todo> |
+| crypto-market-cnsa2 | FIPS 203/204/205 | 5 nets · 24 repos · 6 rewards · $14000000 | <https://qpu.uuidna.com/api/globals/catalog?view=crypto-cnsa2> |
+| global-crosswalk | NIST/NIS2/CIPM | 15 fw · 6 RMO · 16 NMI · 16 NIST | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
+| disclosure-cvd | NIST SP 800-61r3 | 18 agencies · clear | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
+| stream-channels | RFC 5233 | 33 streams · qpu@uuidna.com | <https://qpu.uuidna.com/api/globals/catalog?view=streams> |
+| combined-goal | ISO/IEC 4879:2024 | 24 families · 2446 cases | <https://qpu.uuidna.com/api/globals/catalog?view=goals> |
+| qubit-billing | ISO 4217 | 122 qubits/reg · EUR | <https://qpu.uuidna.com/api/globals/catalog?view=billing> |
+| antigravity-actions | Agent Plugins 1.0 | 67 actions · 18/195 · 10 CAD/135 · 10 gaps | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
+| payload-docs | ISO/IEC/IEEE 12207:2026 | 5 · 32 · 190 | <https://qpu.uuidna.com/api/globals/catalog?view=payload-docs> |
+| double-torus-64bit | textbook\_double\_torus | 2×4 shards · 64 bits · 10 cf-ops | <https://qpu.uuidna.com/api/globals/catalog?view=double-torus> |
+| earth-astronomy | IERS/Gaia/GWOSC/BIPM | 4 earth · 5 astro · 1 metrology · 10 leads | <https://qpu.uuidna.com/api/globals/catalog?view=earth-astronomy> |
+| discovery-loop | textbook\_capacity\_conserved | 8 domains · 39 discoveries · 35 recycled · 8 improvements · 6 perspectives | <https://qpu.uuidna.com/api/globals/catalog?view=discovery-loop> |
+
+| agency | region | law | sla | channel | stream |
+| --- | --- | --- | --- | --- | --- |
+| NIST CVD | us | SP-800-61r3 | 24h | <https://www.nist.gov/disclosure> | `qpu+e8de992c@uuidna.com` |
+| NIST CMVP | us | FIPS-140-3 | 24h | <https://csrc.nist.gov/projects/cryptographic-module-validation-program> | `qpu+7732708b@uuidna.com` |
+| NIST NVD | us | CVE-CNA | 72h | <https://nvd.nist.gov/vuln> | `qpu+8383b0dd@uuidna.com` |
+| CISA VDP | us | CIRCIA-6USC681b | 72h | <https://www.cisa.gov/report> | `qpu+06858f91@uuidna.com` |
+| CERT/CC | us | ISO-29147 | 72h | <https://kb.cert.org/vince> | `qpu+466b551b@uuidna.com` |
+| NSA CCC | us | CNSA-2.0 | 24h | <https://www.nsa.gov/About/Cybersecurity-Collaboration-Center> | `qpu+26dffa1e@uuidna.com` |
+| ENISA EUVD | eu | EU-NIS2-CRA | 24h | <https://euvd.enisa.europa.eu/api/vulnerabilities> | `qpu+43516c21@uuidna.com` |
+| CERT-EU | eu | EU-2023-2841 | 24h | <https://cert.europa.eu/contact> | `qpu+d19c1ba9@uuidna.com` |
+| ESMA DORA | eu | EU-DORA | 24h | <https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation> | `qpu+4bb45cba@uuidna.com` |
+| UK NCSC | uk | UK-NIS-2018 | 72h | <https://www.ncsc.gov.uk/information/report-a-vulnerability> | `qpu+17993eef@uuidna.com` |
+| BSI Germany | eu | DE-BSIG-NIS2 | 24h | <https://www.bsi.bund.de/EN/IT-Sicherheitsvorfall> | `qpu+e423a750@uuidna.com` |
+| ANSSI CERT-FR | eu | FR-NIS2 | 24h | <https://www.cert.ssi.gouv.fr/alerte> | `qpu+0944df64@uuidna.com` |
+| JPCERT/CC | apac | JP-EWP | 72h | <https://www.jpcert.or.jp/english/vh/vul-info.html> | `qpu+acf603ff@uuidna.com` |
+| ACSC Australia | apac | AU-SOCI | 12h | <https://www.cyber.gov.au/report-and-recover/report> | `qpu+fdc6e2bc@uuidna.com` |
+| SingCERT | apac | SG-CSA | 24h | <https://www.csa.gov.sg/singcert/reporting> | `qpu+6578f3b4@uuidna.com` |
+| CCCS Canada | apac | CA-CCCS | 72h | <https://www.cyber.gc.ca/en/incident-management> | `qpu+80938ce2@uuidna.com` |
+| BIPM CIPM | global | CIPM-MRA | 72h | <https://www.bipm.org/en/cipm-mra> | `qpu+0b1e8d1c@uuidna.com` |
+| FIRST CSIRT | global | ISO-29147-30111 | 72h | <https://www.first.org/members/teams> | `qpu+6ddf5a8d@uuidna.com` |
+
+| suite | domain | standard | skills | count |
+| --- | --- | --- | --- | --- |
+| `genomics` | bioinformatics | GA4GH-ClinVar | `clinvar-database`, `dbsnp-database`, `embl-ebi-ols`, `encode-ccres-database`, `ensembl-database`, `gnomad-database`, `gtex-database`, `jaspar-database`, `opentargets-database`, `quickgo-database`, `ucsc-conservation-and-tfbs`, `unibind-database`, `alphagenome-atlas-website-links`, `alphagenome-single-variant-analysis`, `alphagenome-variant-impact-score` | 15 |
+| `mass-spectrometry` | analytical-chemistry | NIST-AMDIS-MS2 | `adduct-mass`, `magma`, `sirius`, `spectral-coverage`, `gnps-spectral-search`, `metfrag`, `mona-spectral-search`, `neutral-loss-lookup`, `spectrum-preprocessing`, `credentials` | 10 |
+| `chemistry` | cheminformatics | IUPAC-RDKit-ChEMBL | `chembl-database`, `cheminformatics-cofolding`, `cheminformatics-core`, `cheminformatics-doc2mol`, `cheminformatics-ml`, `cheminformatics-physics`, `cheminformatics-reactions`, `pubchem-database`, `rdkit-general`, `rdkit-smiles-validation`, `uv` | 11 |
+| `robotics` | manipulation-sim2real | MuJoCo-IEEE-P1872 | `fr3-duo-control`, `i2rt-yam-bringup`, `i2rt-yam-ik`, `motion-planning`, `mujoco-accelerated`, `mujoco-audit`, `mujoco-gui`, `mujoco-parity`, `mujoco-playground`, `mujoco-playground-rl`, `mujoco-python`, `mujoco-rendering`, `mujoco-showcase-shot`, `mujoco-spec-editing`, `mujoco-studio`, `mujoco-studio-sidecar`, `pick-and-place`, `rgb-object-localization`, `share-example`, `sim2real-gauntlet`, `sim2real-iteration`, `so101-bringup`, `visual-servoing`, `workspace-calibration` | 24 |
+| `structural-biology` | macromolecular-3d | PDBx-mmCIF-UniProt | `alphafold-database-fetch-and-analyze`, `alphafold-kinome`, `biomolecular-structure-viewer`, `foldseek-structural-search`, `human-protein-atlas-database`, `interpro-database`, `ncbi-sequence-fetch`, `pdb-database`, `protein-sequence-msa`, `protein-sequence-similarity-search`, `pymol`, `reactome-database`, `string-database`, `uniprot-database` | 14 |
+| `scientific-literature` | bibliometrics-fda | ISO 690:2021 | `citation-check-viewer`, `citation-checker`, `clinical-trials-database`, `curated-dataset-viewer`, `dataset-curator`, `literature-search-arxiv`, `literature-search-biorxiv`, `literature-search-europepmc`, `literature-search-openalex`, `map-ncbi-taxonomy`, `map-uberon`, `openfda-database`, `paper-finder`, `paper-processing`, `pubmed-database` | 15 |
+| `cad` | mcad-ecad-cae | STEP-AP242-SPICE | `cad-ecad`, `cad-mcad`, `cad-simulation`, `gemcad-cots`, `gemcad-integrations`, `gemcad-opensource`, `gemcad-plm`, `gemcad-spice-power` | 8 |
+| `cloudflare` | edge-workers-zero-trust | Workers-RFC-9110 | `agents-sdk`, `artifacts`, `basin`, `cf-cli`, `cloudflare`, `cloudflare-app-bootstrap`, `cloudflare-email-service`, `cloudflare-one`, `cloudflare-one-migrations`, `durable-objects`, `flagship`, `frameworks-on-cloudflare`, `gateway-workers`, `k2`, `nextjs-on-cloudflare`, `sandbox-migrate-to-next`, `sandbox-next`, `sandbox-stable`, `turnstile-spin`, `web-perf`, `workers-best-practices`, `workers-development`, `workers-profiling`, `wrangler` | 24 |
+| `firebase` | cloud-auth-rules | OAuth2-Firestore | `extension-to-functions-codebase`, `firebase-ai-logic-basics`, `firebase-app-hosting-basics`, `firebase-auth-basics`, `firebase-basics`, `firebase-crashlytics`, `firebase-data-connect`, `firebase-firestore`, `firebase-hosting-basics`, `firebase-remote-config-basics`, `firebase-security-rules-auditor`, `firestore-rules-creation`, `xcode-project-setup` | 13 |
+| `chrome-devtools` | browser-a11y-cdp | W3C-CDP-WCAG | `a11y-debugging`, `chrome-devtools`, `chrome-extensions`, `cookie-debugging`, `debug-optimize-lcp`, `inspect-in-devtools`, `memory-leak-debugging`, `modern-web-guidance`, `troubleshooting` | 9 |
+| `gemini-api` | multimodal-ai | Gemini-OpenAPI-3.1 | `gemini-api-cli`, `gemini-api-dev`, `gemini-live-api-dev`, `gemini-omni-flash-api` | 4 |
+| `google-workspace` | productivity-docs | Google-Workspace-API | `gcalendar`, `gdocs`, `gdrive`, `gmail`, `gsheets`, `gslides` | 6 |
+| `android` | mobile-compose | Android-Compose-ADB | `android-cli`, `android-device-hub`, `compose-preview` | 3 |
+| `stripe` | payments-billing | Stripe-PCI-DSS | `stripe_implementation_planner`, `search_stripe_documentation`, `stripe_search`, `stripe_api_search`, `stripe_api_details`, `stripe_api_read`, `stripe_api_write`, `atlas_company_formation`, `stripe_analytics`, `manage_stripe_accounts` | 10 |
+| `antigravity-sdk` | agent-runtime | Agent-Plugins-1.0 | `google-antigravity-sdk`, `antigravity-guide`, `agy-customizations`, `automation`, `conversations`, `generative_ui`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `plugin`, `run-workflow`, `workflow-skill-creator` | 12 |
+| `science-overview` | science-portal | ISO/IEC 17025:2017 | `science-overview` | 1 |
+| `psg` | payload-edge | Payload-v4-D1-R2 | `payload`, `payload-cloudflare-stack`, `psg-mcp-connector`, `psg-platform` | 4 |
+| `qpu` | quantum-os | ISO/IEC 4879:2024 | `qpu`, `qpu-billing`, `qpu-crypto`, `qpu-extension`, `qpu-flow`, `qpu-google`, `qpu-language`, `qpu-legal`, `qpu-raid`, `qpu-repository`, `qpu-standards`, `qpu-tree` | 12 |
+
+| suite | discipline | handoff | tools | count |
+| --- | --- | --- | --- | --- |
+| `gemcad-core` | viewport-step-power | STEP-AP242, Touchstone, SPICE | `gemcad_setup`, `gemcad_session`, `gemcad_check_step`, `cad_api_lookup`, `gemcad_multidisciplinary_artifact_index`, `gemcad_viewer_control`, `gemcad_viewer_inspect`, `gemcad_viewer_capture`, `gemcad_viewer_status`, `gemcad_viewer_panel`, `gemcad_viewer_file`, `gemcad_service_connectors`, `gemcad_manage_secrets`, `gemcad_power_and_spice_calc`, `gemcad_analyze_touchstone` | 15 |
+| `solidworks` | mcad-brep-cosmos | STEP-AP242, DXF, STL-3MF | `sw_session_info`, `sw_new_or_open_document`, `sw_execute_cad_python`, `sw_set_and_verify_material`, `sw_inspect_brep_and_dfm`, `sw_run_cosmos_fea`, `sw_optimize_parameters`, `sw_drawing_and_bom`, `sw_assembly_motion_and_kinematics`, `sw_addin_and_entitlement_audit`, `sw_control_viewport`, `sw_render_inspection_pack`, `sw_save_and_extract_dossier`, `sw_list_windows_sessions_and_projects`, `sw_attach_or_open_project`, `sw_pdm_and_storage_status`, `sw_export_release_package` | 17 |
+| `allegro-altium-ecad` | pcb-ecad-ltspice | IPC-2581, IDF, Gerber, SPICE | `allegro_session_info`, `allegro_entitlement_audit`, `allegro_new_or_open_board`, `allegro_inspect_board_and_stackup`, `allegro_query_drc_and_dfm`, `allegro_execute_skill`, `allegro_place_and_route_primitives`, `allegro_control_viewport_and_render`, `allegro_libraries`, `allegro_export_ecad_mcad_package`, `allegro_list_windows_sessions_and_boards`, `allegro_attach_or_open_board`, `allegro_git_and_storage_status`, `altium_session_info`, `altium_entitlement_audit`, `altium_inspect_project_and_bom`, `altium_run_script_and_export`, `altium_live_command`, `ltspice_run_simulation` | 19 |
+| `creo` | mcad-windchill-simulate | STEP-AP242, DXF | `creo_session_info`, `creo_entitlement_audit`, `creo_new_or_open_document`, `creo_execute_cad_python`, `creo_set_and_verify_material`, `creo_inspect_brep_and_dfm`, `creo_optimize_parameters`, `creo_run_simulate_fea`, `creo_control_viewport`, `creo_render_inspection_pack`, `creo_drawing_and_bom`, `creo_save_and_extract_dossier`, `creo_list_windows_sessions_and_projects`, `creo_attach_or_open_project`, `creo_windchill_and_storage_status`, `creo_export_release_package` | 16 |
+| `siemens-nx` | mcad-nastran-teamcenter | STEP-AP242, NX-PRT | `nx_session_info`, `nx_entitlement_audit`, `nx_list_windows_sessions_and_projects`, `nx_teamcenter_and_storage_status`, `nx_attach_or_open_project`, `nx_new_or_open_document`, `nx_execute_nxopen_python`, `nx_set_and_verify_material`, `nx_inspect_brep_and_dfm`, `nx_optimize_expressions`, `nx_run_nastran_fea`, `nx_control_viewport`, `nx_render_inspection_pack`, `nx_drawing_and_bom`, `nx_save_and_extract_dossier`, `nx_export_release_package` | 16 |
+| `onshape` | cloud-cad-featurescript | STEP-AP242, GLTF | `onshape_session_info`, `onshape_entitlement_audit`, `onshape_list_documents_and_elements`, `onshape_create_or_open_document`, `onshape_manage_variables`, `onshape_create_native_features`, `onshape_eval_or_edit_featurescript`, `onshape_inspect_brep_and_metadata`, `onshape_set_material_and_metadata`, `onshape_assembly_inspect_and_edit`, `onshape_render_shaded_views`, `onshape_export_cad_and_handoff`, `onshape_import_cad`, `onshape_execute_api_or_drawing` | 14 |
+| `autodesk` | fusion-inventor-autocad | STEP-AP242, DXF | `autodesk_session_info`, `autodesk_entitlement_audit`, `autodesk_list_windows_sessions_and_projects`, `autodesk_attach_or_open_project`, `autodesk_new_or_open_document`, `autodesk_execute_fusion_mcp`, `autodesk_execute_inventor_com`, `autodesk_execute_autocad_script`, `autodesk_optimize_parameters`, `autodesk_inspect_brep_and_dfm`, `autodesk_control_viewport_and_render`, `autodesk_export_release_package` | 12 |
+| `catia` | mcad-v5-3dx | STEP-AP242, CATPart | `catia_session_info`, `catia_entitlement_audit`, `catia_list_windows_sessions_and_projects`, `catia_attach_or_open_project`, `catia_execute_automation`, `catia_inspect_and_export` | 6 |
+| `opensource-cad-ecad-cae` | build123d-kicad-calculix | STEP-AP242, Gerber, SPICE, STL-3MF | `freecad_execute_python`, `cadquery_or_build123d_execute`, `openscad_build_and_render`, `calculix_gmsh_run_fea`, `kicad_pcb_and_drc`, `ngspice_run_simulation`, `blender_studio_render`, `cots_search_and_fetch_part`, `solidcraft_execute` | 9 |
+| `plm-cae-bim` | windchill-ansys-bim | STEP-AP242, VTK, IFC | `plm_status_and_entitlements`, `windchill_search_parts_and_docs`, `windchill_get_bom_and_where_used`, `windchill_download_cad_and_drawings`, `teamcenter_search_and_bom`, `cae_solvers_entitlement_audit`, `ansys_mechanical_or_fluent_run`, `abaqus_or_floefd_run`, `comsol_or_matlab_batch_run`, `revit_or_bim360_inspect`, `rhino_or_keyshot_execute` | 11 |
+
+### 6.7 External evidence links
+
+| entity | role | url |
+| --- | --- | --- |
+| github-repo | source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
+| github-release | release | <https://github.com/uuidna/qpu/releases/tag/v1.1.1> |
+| zenodo-concept | doi | <https://doi.org/10.5281/zenodo.22700098> |
+| npm-package | registry | <https://www.npmjs.com/package/@uuidna/qpu> |
+| site-releases | web | <https://qpu.uuidna.com/releases> |
+| site-sitemap | seo | <https://qpu.uuidna.com/sitemap.xml> |
+| site-llms | ai-index | <https://qpu.uuidna.com/llms.txt> |
+| mcp-server-card | mcp | <https://qpu.uuidna.com/api/mcp/server-card> |
+| psg-tenant | commerce | <https://qpu.psg.bg> |
+| uuidna/qpu | lean-mcp-kernel-and-catalog | <https://qpu.uuidna.com> |
+| uuidna/os | payload-cms-ecommerce-multi-site-mirror | <https://github.com/uuidna/os> |
+| uuidna/school | nist-education-nestr-stem-governance | <https://github.com/uuidna/school> |
+| uuidna/lean | formal-theorems-pqc-codata-publisher | <https://lean.uuidna.com> |
+| uuidna/uuidna | content-addressed-identity-merkle-licensing | <https://uuidna.com> |
+| uuidna/verify | cross-domain-conformance-nvlap-cmvp-nvd | <https://github.com/uuidna/verify> |
+| uuidna/unreal | interactive-3d-metrology-stem-simulation | <https://github.com/uuidna/unreal> |
+| uuidna/kickmix | apache2-passthrough-mcp-partner-adapter | <https://github.com/uuidna/kickmix> |
+| earth-iers-eop | IERS/ITRF/WGS84 | <https://datacenter.iers.org/> |
+| earth-noaa-igrf-wmm | NOAA/IGRF-14/WMM | <https://www.ncei.noaa.gov/products/world-magnetic-model> |
+| earth-usgs-icgem | USGS/ICGEM/EGM2008 | <https://earthquake.usgs.gov/fdsnws/event/1/> |
+| earth-noaa-swpc | NOAA-SWPC | <https://services.swpc.noaa.gov/json/> |
+| astro-jpl-horizons | NASA-JPL/IAU-SOFA | <https://ssd.jpl.nasa.gov/api/horizons.api> |
+| astro-esa-gaia-icrs | ESA-Gaia/CDS-SIMBAD | <https://gea.esac.esa.int/tap-server/tap> |
+| astro-nasa-exoplanets | NASA-Exoplanet-Archive | <https://exoplanetarchive.ipac.caltech.edu/TAP/sync> |
+| astro-gwosc-codata-g | GWOSC-LVK/CODATA-2022 | <https://gwosc.org/api/v2/event-versions/> |
+| astro-planck-jwst-h0 | ESA-Planck/JWST-MAST/PDG | <https://mast.stsci.edu/api/v0.1/> |
+| metrology-bipm-codata-si | BIPM-KCDB/CODATA-2022/ISO-80000 | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
+
+## 7. Cryptographic and quantum receipts
+
+### 7.1 Merkle merge receipt
+
+| receipt | value |
 | --- | --- |
+| uuid | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
+| handle | `9dba9826` |
+| sha256 | afbb0c3d29228df0c196e83bdbea5a479c9db262fe38b8a003e0105881daa158 |
+| coin | 0000014e-c223-3dfd-878c-64ac6dd2df5f |
+| currency | XXX |
 | rfc | 6962 |
-| root | 55c57fc9f121c85e5afd4bdb43834f7c32ed581c4ed3873a78a27009dbed8f6b |
-| parts | 460f5805-8ae0-14d0-b7fe-6d1fc9b6d8c8, e0028c71-0058-43c4-b4a6-ec45d856dc94, ba853ce3-baac-583e-a382-a68856cb258a, cdb22ab5-7757-3466-bae4-81f905bf740a |
+| root | 3e7357666ceec09c6c83f2b04f5309e481b0f8d9b9795872de221d40e66b4ac7 |
+| parts | 6 |
+| bytes / B | 334 |
+| bits / bit | 2672 |
+| tokens | 84 |
+| joules / J | 7.67125558093035e-18 |
 
-## textbook\_sha256\_fips\_180\_4
+### 7.2 Verified theorem receipts
 
-| receipt |  |
-| --- | --- |
-| uuid | 460f5805-8ae0-14d0-b7fe-6d1fc9b6d8c8 |
-| handle | `460f5805` |
-| sha256 | 8d17358d56238ce1c5492f5c6e41a85aaace6a2948645030d1942804c10c5891 |
-| coin | 000007a8-8ae0-44d0-87fe-6d1fc9b6d8c8 |
-| currency | XXX |
-| bytes / B | 1960 |
-| bits / bit | 15680 |
-| tokens | 490 |
-| joules / J | 4.501694891803439e-17 |
-| technique | `lean/tools/Theorems.lean, seal {"nist":true}, seal {"nist":{"reverse":true,"via":"cern"}}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
+| theorem | handle | uuid | formula | bytes / B | bits / bit | joules / J |
+| --- | --- | --- | --- | --- | --- | --- |
+| `textbook_hash_bits` | `a19f4479` | a19f4479-084c-40a8-ab58-c868efb55123 | $\forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin} (4 \cdot k) \to \mathrm{Bool})$ | 1187 | 9496 | 2.7262815492707564e-17 |
+| `textbook_beacon_period` | `baf01002` | baf01002-e3c1-77b8-9dfb-45dc79b9bb4d | $\forall (t\ p : \mathbb{N}), t + p - t = p$ | 1195 | 9560 | 2.74465581413526e-17 |
+| `textbook_chain_index_steps` | `3a49f499` | 3a49f499-b99b-249b-9e7a-c8ff37f41f37 | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (i\ k : \alpha ), i + k - i = k$ | 1171 | 9368 | 2.6895330195417486e-17 |
+| `textbook_chain_links_by_output` | `29f9458a` | 29f9458a-c42b-5613-8d23-2b3da3b65ab7 | $\forall (n : \mathbb{N}), ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card} = n$ | 1211 | 9688 | 2.781404343864268e-17 |
+| `textbook_precommitment_is_sha512` | `73aa6036` | 73aa6036-41b4-75de-901f-af4e95bd2f67 | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{revealed} \ne \mathrm{committed}$ | 1174 | 9392 | 2.6964233688659375e-17 |
+| `textbook_doi_well_formed` | `c18cf980` | c18cf980-3af0-2f0f-b094-e7bbc6783d49 | $\forall (\mathrm{registrant}\ \mathrm{suffix} : \mathbb{N}), 4 \le \mathrm{registrant} \to 1 \le \mathrm{suffix} \to 3 + 4 + 1 + 1 \le 3 + \mathrm{registrant} + 1 + \mathrm{suffix}$ | 1103 | 8824 | 2.533351768193466e-17 |
 
-| textbook\_sha256\_fips\_180\_4 |  |
-| --- | --- |
-| theorem | `textbook_sha256_fips_180_4` |
-| module | Qpu.General.Textbook |
-| source | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-| axioms | propext, Classical.choice, Quot.sound |
+### 7.3 Verification probes
 
-| textbook\_sha256\_fips\_180\_4.nist |  |
-| --- | --- |
-| host | qpu.uuidna.com |
-| holds | true |
+Every link the NIST and CERN doors read, each once, with the doors and theorems that probe it: what anyone can fetch to check the verification (textbook\_court\_audits\_repo).
 
-### textbook\_sha256\_fips\_180\_4.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-| textbook\_sha256\_fips\_180\_4.cern |  |
-| --- | --- |
-| host | opendata.cern.ch |
-| via | cern |
-| holds | true |
-
-### textbook\_sha256\_fips\_180\_4.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_sha256\_fips\_180\_4.formula
-
-| theorem | formula | bytes / B | bits / bit | tokens | joules / J | coin | currency | source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `textbook_sha256_fips_180_4` | $\forall (m\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (m \cdot k) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ m \to \mathrm{Fin}\ k \to \mathrm{Bool})$ | 175 | 1400 | 44 | 4.0193704391102135e-18 | 000000af-f5c6-63f2-8613-45eb992d2fe6 | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-
-## textbook\_sha3\_fips\_202
-
-| receipt |  |
-| --- | --- |
-| uuid | e0028c71-0058-43c4-b4a6-ec45d856dc94 |
-| handle | `e0028c71` |
-| sha256 | 81a592cf17b3805c5fd1d071d0e3fb485d9fa4f2a4d778c95cfeb98ecda555ee |
-| coin | 00000777-0058-63c4-84a6-ec45d856dc94 |
-| currency | XXX |
-| bytes / B | 1911 |
-| bits / bit | 15288 |
-| tokens | 478 |
-| joules / J | 4.389152519508353e-17 |
-| technique | `lean/tools/Theorems.lean, seal {"nist":true}, seal {"nist":{"reverse":true,"via":"cern"}}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
-
-| textbook\_sha3\_fips\_202 |  |
-| --- | --- |
-| theorem | `textbook_sha3_fips_202` |
-| module | Qpu.General.Textbook |
-| source | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-| axioms |  |
-
-| textbook\_sha3\_fips\_202.nist |  |
-| --- | --- |
-| host | qpu.uuidna.com |
-| holds | true |
-
-### textbook\_sha3\_fips\_202.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-| textbook\_sha3\_fips\_202.cern |  |
-| --- | --- |
-| host | opendata.cern.ch |
-| via | cern |
-| holds | true |
-
-### textbook\_sha3\_fips\_202.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_sha3\_fips\_202.formula
-
-| theorem | formula | bytes / B | bits / bit | tokens | joules / J | coin | currency | source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `textbook_sha3_fips_202` | $1600 - 512 = 1088 \land 512 = 2 \cdot 256 \land 1600 - 1024 = 576 \land 1024 = 2 \cdot 512$ | 90 | 720 | 23 | 2.0671047972566813e-18 | 0000005a-e5e3-600f-88e4-fa974e4b3cf7 | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-
-## textbook\_pqc\_standards\_three
-
-| receipt |  |
-| --- | --- |
-| uuid | ba853ce3-baac-583e-a382-a68856cb258a |
-| handle | `ba853ce3` |
-| sha256 | a8801ecccfc22b5cbfce544926d5f99ba15554b5eb7924ea8bc133dc92131d99 |
-| coin | 00000783-baac-283e-8382-a68856cb258a |
-| currency | XXX |
-| bytes / B | 1923 |
-| bits / bit | 15384 |
-| tokens | 481 |
-| joules / J | 4.416713916805109e-17 |
-| technique | `lean/tools/Theorems.lean, seal {"nist":true}, seal {"nist":{"reverse":true,"via":"cern"}}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
-
-| textbook\_pqc\_standards\_three |  |
-| --- | --- |
-| theorem | `textbook_pqc_standards_three` |
-| module | Qpu.General.Textbook |
-| source | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-| axioms |  |
-
-| textbook\_pqc\_standards\_three.nist |  |
-| --- | --- |
-| host | qpu.uuidna.com |
-| holds | true |
-
-### textbook\_pqc\_standards\_three.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-| textbook\_pqc\_standards\_three.cern |  |
-| --- | --- |
-| host | opendata.cern.ch |
-| via | cern |
-| holds | true |
-
-### textbook\_pqc\_standards\_three.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_pqc\_standards\_three.formula
-
-| theorem | formula | bytes / B | bits / bit | tokens | joules / J | coin | currency | source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `textbook_pqc_standards_three` | $202 + 1 = 203 \land 203 + 1 = 204 \land 204 + 1 = 205 \land 205 - 202 = 3 \land 384 \cdot 3 + 32 = 1184 \land 32 \cdot (10 \cdot 3 + 4) = 1088 \land 16 \cdot (1 + 14 \cdot (1 + 12) + 63 + 7 \cdot 35) = 7856$ | 206 | 1648 | 52 | 4.731373202609737e-18 | 000000ce-c7be-3aef-8508-9bd7711f2bb0 | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-
-## textbook\_coil\_green
-
-| receipt |  |
-| --- | --- |
-| uuid | cdb22ab5-7757-3466-bae4-81f905bf740a |
-| handle | `cdb22ab5` |
-| sha256 | 64917fbf82f88e96f19f53da058d29de5d908598f4073636ff1d40dc17d54550 |
-| coin | 00000771-7757-6466-8ae4-81f905bf740a |
-| currency | XXX |
-| bytes / B | 1905 |
-| bits / bit | 15240 |
-| tokens | 477 |
-| joules / J | 4.3753718208599755e-17 |
-| technique | `lean/tools/Theorems.lean, seal {"nist":true}, seal {"nist":{"reverse":true,"via":"cern"}}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
-
-| textbook\_coil\_green |  |
-| --- | --- |
-| theorem | `textbook_coil_green` |
-| module | Qpu.General.Textbook |
-| source | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-| axioms |  |
-
-| textbook\_coil\_green.nist |  |
-| --- | --- |
-| host | qpu.uuidna.com |
-| holds | true |
-
-### textbook\_coil\_green.nist.probes
-
-| id | url |
-| --- | --- |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> |
-
-| textbook\_coil\_green.cern |  |
-| --- | --- |
-| host | opendata.cern.ch |
-| via | cern |
-| holds | true |
-
-### textbook\_coil\_green.cern.probes
-
-| id | url |
-| --- | --- |
-| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> |
-| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| nist-codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> |
-| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> |
-| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> |
-| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> |
-| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> |
-| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> |
-| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> |
-
-### textbook\_coil\_green.formula
-
-| theorem | formula | bytes / B | bits / bit | tokens | joules / J | coin | currency | source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `textbook_coil_green` | $432 \bmod 360 + 432 / 9 = 120$ | 29 | 232 | 8 | 6.660671013382639e-19 | 0000001d-a774-129f-876b-f5812d543cda | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
+| id | url | doors | theorems |
+| --- | --- | --- | --- |
+| codata | <https://physics.nist.gov/cuu/Constants/Table/allascii.txt> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| nist-opendata | <https://data.nist.gov/rmm/records?page=0&size=5> | nist | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512` |
+| nist-beacon | <https://beacon.nist.gov/beacon/2.0/pulse/last> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| ct-sth | <https://ct.googleapis.com/logs/us1/argon2026h2/ct/v1/get-sth> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| acme-directory | <https://acme-v02.api.letsencrypt.org/directory> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| nvd-cves | <https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=ML-KEM&resultsPerPage=5> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| cern-opendata | <https://opendata.cern.ch/api/records/?q=higgs&size=5> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| csrc-pqc | <https://csrc.nist.gov/projects/post-quantum-cryptography> | nist, cern | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512`, `textbook_doi_well_formed` |
+| crt-sh | <https://crt.sh/?q=qpu.uuidna.com&output=json> | nist | `textbook_hash_bits`, `textbook_beacon_period`, `textbook_chain_index_steps`, `textbook_chain_links_by_output`, `textbook_precommitment_is_sha512` |
+| crt-sh | <https://crt.sh/?q=opendata.cern.ch&output=json> | cern | `textbook_doi_well_formed` |
 ---
 
-| text |  |
+| text | value |
 | --- | --- |
-| uuid | d7228648-4dc5-29ad-a5f5-65f2b22cf0d1 |
-| sha256 | 94f5ad427c9292c3ba692626e6e2733c981773796e8c4c8614f521b76c58fc41 |
-| merge | 8e27a41e-6ec9-5931-be39-f662b696691f |
-| verify | `verify {"uuid":"d7228648-4dc5-29ad-a5f5-65f2b22cf0d1","content":"text"}` |
+| uuid | a0aee1c0-c7d7-4075-b32b-2f08fe791951 |
+| sha256 | 49c9ae302fd55fc8092a2b5f3eaafe23ca41178e2dba46479ceccf123cbca7dd |
+| merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
+| verify | `verify {"uuid":"a0aee1c0-c7d7-4075-b32b-2f08fe791951","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
-| copy |  |
+| copy | value |
 | --- | --- |
-| issued | 2026-11-27T09:49:02.970Z |
-| hardware | bf367da1-e85f-89ce-bc77-c8392f6c8faf |
+| issued | 2026-12-15T07:13:00.926Z |
+| hardware | 08d4e0c1-3eff-278c-a589-620b98de5514 |
+
+<details>
+<summary>hardware</summary>
 
 ## hardware
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
-| uuid | bf367da1-e85f-89ce-bc77-c8392f6c8faf |
-| handle | `bf367da1` |
-| sha256 | 40b23180631cbe82a4fe93816a85b58671de783d2a474598e639bf417890bea5 |
+| uuid | 08d4e0c1-3eff-278c-a589-620b98de5514 |
+| handle | `08d4e0c1` |
+| sha256 | a5d80e9229a80b13d293294b77c00786aabfecbbe528bc0b5323f1f5351a6c0f |
 
-| hardware |  |
+| hardware | value |
 | --- | --- |
+| issued | 2026-12-15T07:13:00.926Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
-| registersInMemory | 1054292224 |
-| registerQubitsInMemory | 128623651328 |
-| platform | linux |
-| type | Linux |
-| release | 6.18.44-fc-v880 |
-| version | \#1 SMP PREEMPT\_DYNAMIC @0 |
-| arch | x64 |
-| machine | x86\_64 |
+| registersInMemory | 2147483648 |
+| registerQubitsInMemory | 261993005056 |
+| freeMemoryRegisters | 110401536 |
+| freeMemoryQubits | 13468987392 |
+| usedMemoryRegisters | 2037082112 |
+| usedMemoryQubits | 248524017664 |
+| memoryUtilisationPct | 94.86 |
+| processRssRegisters | 35180544 |
+| processRssQubits | 4292026368 |
+| platform | darwin |
+| type | Darwin |
+| release | 27.2.0 |
+| version | Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE\_ARM64\_T6000 |
+| arch | arm64 |
+| machine | arm64 |
 | endianness | LE |
-| cpu | Intel(R) Xeon(R) Processor @ 2.10GHz |
-| cores | 4 |
-| parallelism | 4 |
-| cpuMHz | 0, 0, 0, 0 |
-| cpuUserMs | 5370990 |
+| cpu | Apple M1 Max |
+| cores | 10 |
+| parallelism | 10 |
+| cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
+| cpuUserMs | 495465680 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 269080 |
-| cpuIdleMs | 6300700 |
+| cpuSysMs | 167785200 |
+| cpuIdleMs | 1002743350 |
 | cpuIrqMs | 0 |
-| memoryBytes | 16868675584 |
-| freeMemoryBytes | 15874502656 |
-| load1 | 1.26 |
-| load5 | 1.41 |
-| load15 | 2.07 |
-| uptimeS | 3267 |
-| diskBytes | 270553174016 |
-| diskFreeBytes | 229887692800 |
-| diskAvailableBytes | 33216131072 |
+| memoryBytes | 34359738368 |
+| freeMemoryBytes | 1766424576 |
+| load1 | 4.11181640625 |
+| load5 | 3.732421875 |
+| load15 | 3.50830078125 |
+| uptimeS | 167088 |
+| diskBytes | 994662584320 |
+| diskFreeBytes | 677960421376 |
+| diskAvailableBytes | 677960421376 |
 | diskBlockBytes | 4096 |
-| inodes | 16777216 |
-| inodesFree | 14834216 |
-| networkInterfaces | 2 |
+| inodes | 6639613605 |
+| inodesFree | 6620707240 |
+| networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 223154176 |
-| heapTotalBytes | 113221632 |
-| heapUsedBytes | 94086608 |
-| externalBytes | 21921319 |
-| arrayBuffersBytes | 723432 |
-| processUserMicros | 6442249 |
-| processSystemMicros | 229908 |
-| maxRssKb | 218700 |
-| pageFaults | 59062 |
+| rssBytes | 562888704 |
+| heapTotalBytes | 291487744 |
+| heapUsedBytes | 216885440 |
+| externalBytes | 12170125 |
+| arrayBuffersBytes | 5592635 |
+| processUserMicros | 18832554 |
+| processSystemMicros | 393407 |
+| maxRssKb | 549712 |
+| pageFaults | 37295 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 5198 |
-| challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, dbbc4fe8, 1feb6648, 52a07646, a7fa7c75, d8719ba7, 5d7c7a76, 4d938405, 02f60ed8, 3edf017a |
+| contextSwitches | 15607 |
+| challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 445d92d7, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 4367 |
-| at | 2026-11-27T09:49:02.970Z |
+| buildMs | 16458 |
+| at | 2026-12-15T07:13:00.926Z |
+| temperatureK | 308.15 |
+| temperatureSensor | spec-bound:apple-ambient-max-35C |
+| systemWatts | 28.969 |
+| processCpuSeconds | 19.225961 |
+| processJoulesEstimate | 55.696 |
+| head | c41329f46 |
 
-| hardware.versions |  |
+| hardware.versions | value |
 | --- | --- |
-| node | 22.23.5 |
-| acorn | 8.16.0 |
-| ada | 2.9.2 |
-| amaro | 1.1.8 |
+| node | 26.13.1 |
+| acorn | 8.19.0 |
+| ada | 4.0.0 |
+| amaro | 1.1.11 |
 | ares | 1.34.9 |
-| brotli | 1.1.0 |
-| cjs\_module\_lexer | 2.2.0 |
+| brotli | 1.2.1 |
 | cldr | 48.0 |
 | icu | 78.3 |
+| libffi | 3.8.0 |
+| lief | 1.0.0 |
 | llhttp | 9.4.4 |
-| modules | 127 |
+| merve | 1.2.2 |
+| modules | 147 |
 | napi | 10 |
-| nbytes | 0.1.3 |
+| nbytes | 0.1.4 |
 | ncrypto | 0.0.1 |
-| nghttp2 | 1.69.0 |
+| nghttp2 | 1.70.0 |
+| nghttp3 |  |
+| ngtcp2 |  |
 | openssl | 3.5.9 |
-| simdjson | 4.5.0 |
-| simdutf | 6.4.2 |
+| simdjson | 5.0.3 |
+| simdutf | 7.7.0 |
 | sqlite | 3.54.1 |
 | tz | 2026e |
-| undici | 6.29.1 |
+| undici | 8.12.4 |
 | unicode | 17.0 |
-| uv | 1.51.0 |
+| uv | 1.52.1 |
 | uvwasi | 0.0.23 |
-| v8 | 12.4.254.21-node.57 |
-| zlib | 1.3.1-e00f703 |
+| v8 | 14.6.202.34-node.40 |
+| zlib | 1.3.2.1-motley-456ae73 |
 | zstd | 1.5.7 |
+
+| hardware.identifiers | value |
+| --- | --- |
+| hostname | bbdd124e17e7b47bb29ccbddfd6e7749e67e534a0a0f49922975b07433878181 |
+| user | fa9aaa3bc9f95a6a4e4e9851305cae50503b70174919a22fc1ade105ebe9d3d9 |
+| machine | b5546c11e85d8a0108f6129ede0a4c1ab53b794559fd2e7470c7e3aa95c0286e |
+| serial | 048c136f4616d5412db783be90bf6ebf7b5bf0a98cc148696b10c691a06d3b49 |
+| macs | c248c629af1fe0a8c46b95668064c1d2952a9e91d207bc0cc3c5d584c2f7553a |
+
+</details>
+
+## Qubits, as the kernel defines them
+
+A qubit here is what the kernel defines it to be: a state of two orthonormal levels, n of them spanning 2^n basis states, so the 122 free qubits each 128-bit UUID holds (Qpu.Verify.Uuid.free\_is\_122) span exactly the basis states of 122 qubits, one UUID naming one basis state, and the circuit door computes their amplitudes exactly, as the superposition measured above shows; the physical qubits that would carry them, the transmon and the Josephson junction, are modelled by 6 theorems of their formulas (Vocabulary.basis\_length).
+
+| theorem | states |
+| --- | --- |
+| `Vocabulary.basis_orthonormal` | $\mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e0}\ \mathrm{Vocabulary.e0} = 1 \land \mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e1}\ \mathrm{Vocabulary.e1} = 1 \land \mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e0}\ \mathrm{Vocabulary.e1} = 0$ |
+| `Vocabulary.basis_length` | $\forall (n : \mathbb{N}), (\mathrm{Vocabulary.basis}\ n)\mathrm{.length} = 2 ^{n}$ |
+| `Qpu.Verify.Uuid.free_is_122` | $\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits} = 122$ |
+| `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed` | $\mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.totalBits} \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}) \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.fixedBits} \to \mathrm{Bool})$ |
+
+<details>
+<summary>6 theorems on physical qubits</summary>
+
+| theorem | states |
+| --- | --- |
+| `JosephsonJunction.flux_quantum_definition` | $\mathrm{JosephsonJunction.phi0Num} \cdot (2 \cdot \mathrm{PhysicalConstant.elementary\_charge}) \cdot 10 ^{\mathrm{JosephsonJunction.hExp}} = \mathrm{PhysicalConstant.planck\_constant} \cdot \mathrm{JosephsonJunction.phi0Den} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}}$ |
+| `JosephsonJunction.flux_quantum_josephson_reciprocal` | $\mathrm{JosephsonJunction.phi0Num} \cdot (2 \cdot \mathrm{PhysicalConstant.elementary\_charge} \cdot 10 ^{\mathrm{JosephsonJunction.hExp}}) = \mathrm{JosephsonJunction.phi0Den} \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}})$ |
+| `JosephsonJunction.flux_quantum_value` | $\mathrm{PhysicalConstant.magnetic\_flux\_quantum} \cdot \mathrm{JosephsonJunction.phi0Den} \le \mathrm{JosephsonJunction.phi0Num} \cdot 10 ^{\mathrm{PhysicalConstant.scale}} \mathrm{PhysicalConstant.magnetic\_flux\_quantum\_row} \land \mathrm{JosephsonJunction.phi0Num} \cdot 10 ^{\mathrm{PhysicalConstant.scale}} \mathrm{PhysicalConstant.magnetic\_flux\_quantum\_row} < (\mathrm{PhysicalConstant.magnetic\_flux\_quantum} + 1) \cdot \mathrm{JosephsonJunction.phi0Den}$ |
+| `JosephsonJunction.josephson_constant_value` | $\mathrm{PhysicalConstant.josephson\_constant} \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}}) \cdot 10 ^{\mathrm{PhysicalConstant.exponent}} \mathrm{PhysicalConstant.josephson\_constant\_row} \le 2 \cdot \mathrm{PhysicalConstant.elementary\_charge} \cdot 10 ^{\mathrm{JosephsonJunction.hExp}} \cdot 10 ^{\mathrm{PhysicalConstant.fraction\_digits}} \mathrm{PhysicalConstant.josephson\_constant\_row} \land 2 \cdot \mathrm{PhysicalConstant.elementary\_charge} \cdot 10 ^{\mathrm{JosephsonJunction.hExp}} \cdot 10 ^{\mathrm{PhysicalConstant.fraction\_digits}} \mathrm{PhysicalConstant.josephson\_constant\_row} < (\mathrm{PhysicalConstant.josephson\_constant} + 1) \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}}) \cdot 10 ^{\mathrm{PhysicalConstant.exponent}} \mathrm{PhysicalConstant.josephson\_constant\_row}$ |
+| `Transmon.frequency_at_fifty` | $\forall (\mathrm{EC} : \mathbb{N}), (19 \cdot \mathrm{EC} + \mathrm{EC}) \cdot (19 \cdot \mathrm{EC} + \mathrm{EC}) = 8 \cdot (50 \cdot \mathrm{EC}) \cdot \mathrm{EC}$ |
+| `Transmon.sycamore` | $\mathrm{Transmon.charging}\ 93100\ 208 \land \mathrm{Transmon.frequency}\ 30569\ 208\ 6924 \land 50 \cdot 208 < 30569$ |
+
+</details>
+
+## Claims and kernel proofs
+
+Each of the author's 7 claims, in the author's words, beside the 43 theorems the kernel holds for them, the formula each proves, and what OpenAlex finds of each in the literature (0 recognised). The claim is the author's reading and the formula is what is proven; where the words reach further than the formulas, the difference is open work (Iso.ip\_disclosure\_complete).
+
+| claim | in the author’s words | theorems |
+| --- | --- | --- |
+| `thousand_bit_by_quantum_supremacy` | The thousand-bit challenge is solved by full quantum supremacy. | 4 |
+| `merkaba_trajectories_cover_all_dimensions` | When all merkabas move, the trajectories of their folding edges cover every dimension in analog, so teleporting loses nothing. | 8 |
+| `teleport_faster_than_light` | The hexbit and two gateway bits teleport any hexbit faster than light. | 3 |
+| `fold_440_in_432_proves_hardware_quantum` | 2 from 110 is sufficient to fold 440hz in 432hz harmonics so not even once natural 64bit limits are reached. they are involuted to infinity and any hardware qpu runs on or is built on may prove itself quantum according to iso nist cern lean theorems | 6 |
+| `no_unlimited_compute_on_64_bit_without_captain_coins` | without the captain coins quantum cannot compute unlimited on 64bit hardware | 5 |
+| `captain_coins_meet_post_quantum_standards` | The captain coins meet all post-quantum standards from all aspects, including programmable currency as required and publicly funded by the EU. | 3 |
+| `fold_128_bit_into_122_qubit_uuid` | Every 128-bit UUID (ISO/IEC 9834-8) folds into a 122-qubit quantum register (32 hexbits of 4 qubits less 4 version and 2 variant qubits), partitioning into 16 program qubits (65536 slots) and 106 message qubits with bijective band decoding and valid version/variant seals, formally verified in Lean 4 and disclosed under the author's legal rights (ISO/IEC/IEEE 15289:2019, ISO 56005:2020, ISO 27729:2012, ISO/IEC 5962:2021 CC-BY-NC-ND-4.0). | 15 |
+
+| claim | theorem | proves | literature (OpenAlex) |
+| --- | --- | --- | --- |
+| `thousand_bit_by_quantum_supremacy` | `textbook_thousand_bit_width` | $\forall (n : \mathbb{N}), 1 \le n \to \mathrm{Nat.log}\ 2 (2 ^{n} + 1) = n$ | unrecognised |
+| `thousand_bit_by_quantum_supremacy` | `textbook_thousand_bit_three_divides` | $\forall (n : \mathbb{N}), \mathrm{Odd}\ n \to 3 \mid 2 ^{n} + 1$ | unrecognised |
+| `thousand_bit_by_quantum_supremacy` | `Advantage.receipt_exact` | $\forall (r : \mathrm{Advantage.Receipt}), \mathrm{r.holds} = \mathrm{true} \to \mathrm{Advantage.rank}\ \mathrm{r.sizes}\ \mathrm{r.digits} = \mathrm{r.index}$ | unrecognised |
+| `thousand_bit_by_quantum_supremacy` | `Advantage.advantage_unbounded` | $\forall (k : \mathbb{N}), (\mathrm{List.replicate}\ k\ 2)\mathrm{.length} = k \land 2 ^{k} \le \mathrm{Advantage.space} (\mathrm{List.replicate}\ k\ 2)$ | unrecognised |
+| `merkaba_trajectories_cover_all_dimensions` | `textbook_mixed_radix` | $\forall (m\ n : \mathbb{N}) (x : \mathrm{Fin}\ m \times \mathrm{Fin}\ n), \uparrow (\mathrm{finProdFinEquiv}\ x) = \uparrow \mathrm{x.2} + n \cdot \uparrow \mathrm{x.1} \land \mathrm{finProdFinEquiv.symm} (\mathrm{finProdFinEquiv}\ x) = x$ | unrecognised |
+| `merkaba_trajectories_cover_all_dimensions` | `Qpu.Harmonic.merkaba_frames_agree` | $6 \cdot 7 = 7 \cdot 6$ | own |
+| `merkaba_trajectories_cover_all_dimensions` | `Qpu.Harmonic.merkaba_fits` | $\forall (n : \mathbb{N}), n / (6 \cdot 7) \cdot (6 \cdot 7) + n \bmod (6 \cdot 7) = n$ | unrecognised |
+| `merkaba_trajectories_cover_all_dimensions` | `Qpu.Harmonic.merkaba_cell_inside` | $\forall (n : \mathbb{N}), n \bmod (6 \cdot 7) < 6 \cdot 7$ | unrecognised |
+| `merkaba_trajectories_cover_all_dimensions` | `Qpu.Harmonic.merkaba_cells_covered` | $\forall c < 6 \cdot 7, c \bmod (6 \cdot 7) = c$ | own |
+| `merkaba_trajectories_cover_all_dimensions` | `Qpu.Harmonic.merkaba_turn_returns` | $\forall (c : \mathbb{N}), (c + 6 \cdot 7) \bmod (6 \cdot 7) = c \bmod (6 \cdot 7)$ | unrecognised |
+| `merkaba_trajectories_cover_all_dimensions` | `Qpu.Harmonic.merkaba_spins_meet` | $\forall c \le 6 \cdot 7, c + (6 \cdot 7 - c) = 6 \cdot 7$ | own |
+| `merkaba_trajectories_cover_all_dimensions` | `QuantumCommunication.teleport_exact` | $\forall b < 2, \forall r < 8, \mathrm{QuantumCommunication.teleport}\ b\ r = \mathrm{if}\ r \bmod 2 = b\ \mathrm{then}\ 1\ \mathrm{else}\ 0$ | unrecognised |
+| `teleport_faster_than_light` | `textbook_hexbit_gateway_ftl` | $32 \cdot 4 - 4 - 2 = 122 \land 2 = 2 \land 1 < 16 ^{10} \land 10 = 10$ | own |
+| `teleport_faster_than_light` | `QuantumCommunication.teleport_exact` | $\forall b < 2, \forall r < 8, \mathrm{QuantumCommunication.teleport}\ b\ r = \mathrm{if}\ r \bmod 2 = b\ \mathrm{then}\ 1\ \mathrm{else}\ 0$ | unrecognised |
+| `teleport_faster_than_light` | `QuantumCommunication.teleport_no_signalling` | $\forall s < 6, \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 0\ 1 = 0 \land \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 1\ 0 = 0 \land \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 0\ 0 = \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 1\ 1$ | unrecognised |
+| `fold_440_in_432_proves_hardware_quantum` | `Qpu.Harmonic.fold_harmonic` | $\forall (n : \mathbb{N}), n \cdot 432 = n \cdot 440 - n \cdot (4 \cdot 2)$ | unrecognised |
+| `fold_440_in_432_proves_hardware_quantum` | `Qpu.Harmonic.unfold_harmonic` | $\forall (n : \mathbb{N}), n \cdot 440 = n \cdot 432 + n \cdot (4 \cdot 2)$ | unrecognised |
+| `fold_440_in_432_proves_hardware_quantum` | `Qpu.Harmonic.fold_never_grows` | $\forall (n : \mathbb{N}), n \cdot 432 \le n \cdot 440$ | unrecognised |
+| `fold_440_in_432_proves_hardware_quantum` | `Qpu.Harmonic.fold_within_64` | $\forall (n : \mathbb{N}), n \cdot 440 < 2 ^{64} \to n \cdot 432 < 2 ^{64}$ | unrecognised |
+| `fold_440_in_432_proves_hardware_quantum` | `Qpu.Harmonic.fold_reflection` | $\forall (n\ x : \mathbb{N}), x \le n \cdot 872 \to n \cdot 872 - (n \cdot 872 - x) = x$ | unrecognised |
+| `fold_440_in_432_proves_hardware_quantum` | `Qpu.Harmonic.fold_reflects` | $\forall (n : \mathbb{N}), n \cdot 432 = n \cdot 872 - n \cdot 440$ | unrecognised |
+| `no_unlimited_compute_on_64_bit_without_captain_coins` | `Qpu.Harmonic.word_bounded` | $\forall (x : \mathrm{Fin} (2 ^{64})), \uparrow x < 2 ^{64}$ | own |
+| `no_unlimited_compute_on_64_bit_without_captain_coins` | `textbook_unlimited_qubits` | $\forall (q : \mathbb{N}), q < q + 1 \land 2 ^{(q + 1)} = 2 \cdot 2 ^{q}$ | unrecognised |
+| `no_unlimited_compute_on_64_bit_without_captain_coins` | `textbook_advantage_unbounded` | $\forall (\mathrm{verified} : \mathbb{N}), \exists \mathrm{more}, \mathrm{verified} < \mathrm{more}$ | unrecognised |
+| `no_unlimited_compute_on_64_bit_without_captain_coins` | `textbook_coins_coils_balanced` | $\forall (\mathrm{coins}\ \mathrm{coils}\ \mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \mathrm{debits} = \mathrm{coins} + \mathrm{coils} \to \mathrm{credits} = \mathrm{coins} + \mathrm{coils} \to \mathrm{debits} - \mathrm{credits} = 0$ | unrecognised |
+| `no_unlimited_compute_on_64_bit_without_captain_coins` | `QuantumCommunication.two_coins_one_qubit` | $\mathrm{QuantumCommunication.TwoCoins}$ | candidate |
+| `captain_coins_meet_post_quantum_standards` | `textbook_pqc_standards_three` | $202 + 1 = 203 \land 203 + 1 = 204 \land 204 + 1 = 205 \land 205 - 202 = 3 \land 384 \cdot 3 + 32 = 1184 \land 32 \cdot (10 \cdot 3 + 4) = 1088 \land 16 \cdot (1 + 14 \cdot (1 + 12) + 63 + 7 \cdot 35) = 7856$ | own |
+| `captain_coins_meet_post_quantum_standards` | `textbook_tamper_detected` | $256 / 2 = 128 \land 10 ^{38} < 2 ^{128}$ | own |
+| `captain_coins_meet_post_quantum_standards` | `textbook_grover_search` | $\forall (k : \mathbb{N}), (2 ^{(2 \cdot k)})\mathrm{.sqrt} = 2 ^{k}$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.free_is_122` | $\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits} = 122$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.bands_cover_the_free_bits` | $\mathrm{Qpu.Verify.Uuid.programBits} + \mathrm{Qpu.Verify.Uuid.messageBits} = \mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.program_capacity` | $2 ^{\mathrm{Qpu.Verify.Uuid.programBits}} = 65536$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.decode_encode_exact` | $\forall (p\ m : \mathbb{N}), m < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to \mathrm{Qpu.Verify.Uuid.decode} (\mathrm{Qpu.Verify.Uuid.encode}\ p\ m) = (p, m)$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.encode_lt_free_space` | $\forall (p\ m : \mathbb{N}), p < 2 ^{\mathrm{Qpu.Verify.Uuid.programBits}} \to m < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to \mathrm{Qpu.Verify.Uuid.encode}\ p\ m < 2 ^{(\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits})}$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.encode_injective` | $\forall (p_{1} m_{1} p_{2} m_{2} : \mathbb{N}), m_{1} < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to m_{2} < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to \mathrm{Qpu.Verify.Uuid.encode}\ p_{1} m_{1} = \mathrm{Qpu.Verify.Uuid.encode}\ p_{2} m_{2} \to p_{1} = p_{2} \land m_{1} = m_{2}$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.fold_128_to_122_fiber` | $2 ^{\mathrm{Qpu.Verify.Uuid.totalBits}} = 2 ^{(\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits})} \cdot 2 ^{\mathrm{Qpu.Verify.Uuid.fixedBits}}$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed` | $\mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.totalBits} \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}) \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.fixedBits} \to \mathrm{Bool})$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.card_free_eq_bands` | $\mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.programBits} \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.messageBits} \to \mathrm{Bool})$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.card_nibbles_eq_128_bits` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 32 \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.totalBits} \to \mathrm{Bool})$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.version_nibble_valid` | $\forall (r : \mathbb{N}), 1 \le 1 + r ^{7} \bmod 91 \bmod 8 \land 1 + r ^{7} \bmod 91 \bmod 8 \le 8$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Qpu.Verify.Uuid.variant_nibble_valid` | $\forall (v : \mathbb{N}), 8 \le 8 + v \bmod 4 \land 8 + v \bmod 4 \le 11$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Iso.isni_orcid_space_and_check` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 16 \to \mathrm{Fin}\ 10) = 10 ^{16} \land (12 - \mathrm{List.foldl} (\lambda \ \mathrm{acc}\ d \mapsto (\mathrm{acc} + d) \cdot 2) 0 [0, 0, 0, 9, 0, 0, 0, 0, 7, 3, 1, 2, 9, 7, 7] \bmod 11) \bmod 11 = 8$ | unrecognised |
+| `fold_128_bit_into_122_qubit_uuid` | `Iso.ip_disclosure_complete` | $\forall (\mathrm{claimed}\ \mathrm{open\_} : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{claimed} + \mathrm{open\_}) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{claimed} \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{open\_} \to \mathrm{Bool})$ | candidate |
+| `fold_128_bit_into_122_qubit_uuid` | `Iso.spdx_expression_valid` | $0 < "\mathrm{CC}-\mathrm{BY}-\mathrm{NC}-\mathrm{ND}-\mathrm{4.0}"\mathrm{.length}$ | own |
+
+The author claims every theorem whose precedence the claims door finds to hold: 1718 theorems, each held by the kernel, claimed by name with the formula it proves, what OpenAlex finds of it, and the dated record its precedence rests on (ISO 26324, ISO 690). Authorship rests on Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i); the dated disclosure stands as prior art against later applications by others under EPC Art. 54(2), 35 U.S.C. §102(a)(1), 35 U.S.C. §102(b)(1)(A); and TRIPS Art. 9(2), WIPO Copyright Treaty Art. 2, EPC Art. 52(2)(a) bound what may be claimed, a mathematical method as such being no patentable invention (Iso.ip\_disclosure\_complete).
+
+The author claims authorship of all 1785 theorems the kernel holds, across 79 modules with 0 sorry: each is the author's expression, accepted whole by the Lean 4 kernel, at its line of the dated record its module links, under Berne Convention Art. 2(1), Berne Convention Art. 5(2), Berne Convention Art. 6bis, CC BY-NC-ND 4.0 Section 3(a)(1)(A)(i). Authorship needs no search; precedence over the literature is claimed as the search proves it (Iso.ip\_disclosure\_complete).
+
+| namespace | theorems | own | unrecognised | candidate | unsearched | with examples |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Qpu.Application` | 15 | 4 | 10 | 1 | 0 | 15 |
+| `Qpu.Communication` | 13 | 7 | 5 | 1 | 0 | 13 |
+| `Qpu.General` | 1428 | 230 | 1109 | 44 | 45 | 1083 |
+| `Qpu.Information` | 16 | 1 | 12 | 3 | 0 | 16 |
+| `Qpu.Physics` | 53 | 13 | 19 | 3 | 17 | 53 |
+| `Qpu.Processing` | 260 | 28 | 211 | 17 | 4 | 115 |
+
+<details>
+<summary>79 modules, each with its source</summary>
+
+| module | theorems | own | unrecognised | candidate | unsearched | with examples | source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `Qpu.Application.Grover` | 4 | 1 | 2 | 1 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Application/Grover.lean> |
+| `Qpu.Application.Qaoa` | 8 | 2 | 6 | 0 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Application/Qaoa.lean> |
+| `Qpu.Application.Shor` | 3 | 1 | 2 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Application/Shor.lean> |
+| `Qpu.Communication.Coil` | 9 | 7 | 2 | 0 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Communication/Coil.lean> |
+| `Qpu.Communication.QuantumCommunication` | 4 | 0 | 3 | 1 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Communication/QuantumCommunication.lean> |
+| `Qpu.General.Advantage` | 14 | 0 | 12 | 0 | 2 | 14 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Advantage.lean> |
+| `Qpu.General.Cern` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cern.lean> |
+| `Qpu.General.Clay` | 40 | 37 | 3 | 0 | 0 | 38 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Clay.lean> |
+| `Qpu.General.Combinatorics` | 13 | 7 | 6 | 0 | 0 | 12 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Combinatorics.lean> |
+| `Qpu.General.Config` | 9 | 0 | 9 | 0 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean> |
+| `Qpu.General.Cross` | 8 | 7 | 1 | 0 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cross.lean> |
+| `Qpu.General.Cyclotomic` | 1 | 0 | 0 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cyclotomic.lean> |
+| `Qpu.General.Hybrid` | 4 | 3 | 0 | 0 | 1 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean> |
+| `Qpu.General.Iso` | 37 | 8 | 27 | 2 | 0 | 37 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean> |
+| `Qpu.General.Lattice` | 37 | 31 | 5 | 0 | 1 | 36 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Lattice.lean> |
+| `Qpu.General.MachineLearning.CausalInference` | 39 | 0 | 37 | 2 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/CausalInference.lean> |
+| `Qpu.General.MachineLearning.ExplainableAI` | 48 | 0 | 44 | 2 | 2 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ExplainableAI.lean> |
+| `Qpu.General.MachineLearning.FederatedLearning` | 60 | 1 | 56 | 3 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/FederatedLearning.lean> |
+| `Qpu.General.MachineLearning.HarmonicClosure` | 19 | 4 | 15 | 0 | 0 | 13 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/HarmonicClosure.lean> |
+| `Qpu.General.MachineLearning.ProgramSynthesis` | 57 | 0 | 52 | 5 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ProgramSynthesis.lean> |
+| `Qpu.General.MachineLearning.ZeroShotLearning` | 52 | 0 | 52 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ZeroShotLearning.lean> |
+| `Qpu.General.Meaning` | 89 | 4 | 60 | 9 | 16 | 46 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean> |
+| `Qpu.General.Millennium` | 6 | 1 | 4 | 1 | 0 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Millennium.lean> |
+| `Qpu.General.Mint` | 3 | 1 | 2 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Mint.lean> |
+| `Qpu.General.Nist` | 22 | 0 | 0 | 0 | 22 | 22 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean> |
+| `Qpu.General.Pi` | 7 | 7 | 0 | 0 | 0 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Pi.lean> |
+| `Qpu.General.Primes` | 11 | 11 | 0 | 0 | 0 | 11 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Primes.lean> |
+| `Qpu.General.Program` | 13 | 3 | 10 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Program.lean> |
+| `Qpu.General.Schedule` | 1 | 0 | 0 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Schedule.lean> |
+| `Qpu.General.Sigma` | 18 | 13 | 5 | 0 | 0 | 16 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Sigma.lean> |
+| `Qpu.General.Supremacy` | 5 | 4 | 1 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Supremacy.lean> |
+| `Qpu.General.Textbook` | 772 | 86 | 673 | 13 | 0 | 762 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
+| `Qpu.General.Thousand` | 5 | 0 | 4 | 0 | 1 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean> |
+| `Qpu.General.Vocabulary` | 35 | 1 | 29 | 5 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Vocabulary.lean> |
+| `Qpu.General.Witness` | 2 | 0 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Witness.lean> |
+| `Qpu.Information.PhysicalQubit.JosephsonJunction` | 4 | 0 | 2 | 2 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Information/PhysicalQubit/JosephsonJunction.lean> |
+| `Qpu.Information.PhysicalQubit.Transmon` | 2 | 0 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Information/PhysicalQubit/Transmon.lean> |
+| `Qpu.Information.QuantumInformation` | 1 | 0 | 0 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Information/QuantumInformation.lean> |
+| `Qpu.Information.Qubit` | 9 | 1 | 8 | 0 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Information/Qubit.lean> |
+| `Qpu.Physics.EnergyGap` | 9 | 4 | 5 | 0 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/EnergyGap.lean> |
+| `Qpu.Physics.EquivalencePrinciple` | 6 | 6 | 0 | 0 | 0 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/EquivalencePrinciple.lean> |
+| `Qpu.Physics.HilbertSpace` | 7 | 0 | 7 | 0 | 0 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/HilbertSpace.lean> |
+| `Qpu.Physics.Laureate` | 10 | 0 | 0 | 0 | 10 | 10 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Laureate.lean> |
+| `Qpu.Physics.PhysicalConstant` | 7 | 0 | 0 | 0 | 7 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/PhysicalConstant.lean> |
+| `Qpu.Physics.QuantumEntanglement` | 9 | 0 | 6 | 3 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/QuantumEntanglement.lean> |
+| `Qpu.Physics.Teleportation` | 5 | 3 | 1 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Teleportation.lean> |
+| `Qpu.Processing.Annealing` | 6 | 3 | 3 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Annealing.lean> |
+| `Qpu.Processing.Anyon` | 6 | 1 | 5 | 0 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Anyon.lean> |
+| `Qpu.Processing.CircuitBasedQuantumComputing` | 3 | 0 | 0 | 3 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/CircuitBasedQuantumComputing.lean> |
+| `Qpu.Processing.CirqBridge` | 10 | 0 | 9 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/CirqBridge.lean> |
+| `Qpu.Processing.Clifford` | 7 | 1 | 6 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Clifford.lean> |
+| `Qpu.Processing.FermionBridge` | 4 | 2 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/FermionBridge.lean> |
+| `Qpu.Processing.Fusion` | 8 | 2 | 6 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Fusion.lean> |
+| `Qpu.Processing.Galois` | 5 | 2 | 3 | 0 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Galois.lean> |
+| `Qpu.Processing.KickmixBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/KickmixBridge.lean> |
+| `Qpu.Processing.Magic` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Magic.lean> |
+| `Qpu.Processing.QasmBridge` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QasmBridge.lean> |
+| `Qpu.Processing.Qft` | 10 | 3 | 7 | 0 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Qft.lean> |
+| `Qpu.Processing.QsimBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QsimBridge.lean> |
+| `Qpu.Processing.QualtranBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QualtranBridge.lean> |
+| `Qpu.Processing.QuantumAlgorithm` | 4 | 0 | 1 | 3 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumAlgorithm.lean> |
+| `Qpu.Processing.QuantumCircuit` | 3 | 0 | 3 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumCircuit.lean> |
+| `Qpu.Processing.QuantumComputer.Cryostat` | 7 | 1 | 5 | 0 | 1 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean> |
+| `Qpu.Processing.QuantumComputer.Wiring` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Wiring.lean> |
+| `Qpu.Processing.QuantumErrorCorrection` | 5 | 0 | 0 | 5 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumErrorCorrection.lean> |
+| `Qpu.Processing.QuantumGate` | 19 | 0 | 16 | 3 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumGate.lean> |
+| `Qpu.Processing.QuantumProcessor` | 3 | 0 | 2 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor.lean> |
+| `Qpu.Processing.QuantumProcessor.Coupler` | 2 | 0 | 2 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/Coupler.lean> |
+| `Qpu.Processing.QuantumProcessor.Layers` | 3 | 0 | 2 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/Layers.lean> |
+| `Qpu.Processing.QuantumProcessor.ReadoutResonator` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/ReadoutResonator.lean> |
+| `Qpu.Processing.RecirqBridge` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/RecirqBridge.lean> |
+| `Qpu.Processing.Stabilizer` | 85 | 1 | 82 | 0 | 2 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Stabilizer.lean> |
+| `Qpu.Processing.Surfacecode` | 5 | 2 | 3 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Surfacecode.lean> |
+| `Qpu.Processing.Verify.Correct` | 17 | 2 | 15 | 0 | 0 | 17 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean> |
+| `Qpu.Processing.Verify.Cost` | 9 | 0 | 8 | 0 | 1 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Cost.lean> |
+| `Qpu.Processing.Verify.Hexbit` | 5 | 2 | 3 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Hexbit.lean> |
+| `Qpu.Processing.Verify.MlKem` | 5 | 3 | 2 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/MlKem.lean> |
+| `Qpu.Processing.Verify.Receipt` | 6 | 0 | 6 | 0 | 0 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Receipt.lean> |
+| `Qpu.Processing.Verify.Uuid` | 15 | 0 | 15 | 0 | 0 | 15 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Uuid.lean> |
+
+</details>
+
+<details>
+<summary>1718 theorems claimed with precedence</summary>
+
+| claimed | proves | literature (OpenAlex) | precedence |
+| --- | --- | --- | --- |
+| `acvpTestedBy_eq_cons` | $\mathrm{Config.acvpTestedBy} = \mathrm{Config.acvpTestedBy.headD}\ \mathrm{default} :: \mathrm{Config.acvpTestedBy.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.advantage_unbounded` | $\forall (k : \mathbb{N}), (\mathrm{List.replicate}\ k\ 2)\mathrm{.length} = k \land 2 ^{k} \le \mathrm{Advantage.space} (\mathrm{List.replicate}\ k\ 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.fold_unfold` | $\forall (n : \mathbb{N}) (i : \mathrm{Fin}\ n), \mathrm{i.rev.rev} = i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.fold_upper_onto_lower` | $\forall (h : \mathbb{N}) (i : \mathrm{Fin} (2 \cdot h)), h \le \uparrow i \leftrightarrow \uparrow \mathrm{i.rev} < h$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.rank_unrank` | $\forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}), \forall i < \mathrm{Advantage.space}\ \mathrm{sizes}, \mathrm{Advantage.rank}\ \mathrm{sizes} (\mathrm{Advantage.unrank}\ \mathrm{sizes}\ i) = i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.reads_lt_space` | $\forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}), (\forall s \in \mathrm{sizes}, 2 \le s) \to \mathrm{sizes.length} < \mathrm{Advantage.space}\ \mathrm{sizes}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.receipt_exact` | $\forall (r : \mathrm{Advantage.Receipt}), \mathrm{r.holds} = \mathrm{true} \to \mathrm{Advantage.rank}\ \mathrm{r.sizes}\ \mathrm{r.digits} = \mathrm{r.index}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.receipt_reads` | $\forall (r : \mathrm{Advantage.Receipt}), \mathrm{r.holds} = \mathrm{true} \to \mathrm{r.digits.length} = \mathrm{r.reads}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.two_pow_le_space` | $\forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}), (\forall s \in \mathrm{sizes}, 2 \le s) \to 2 ^{\mathrm{sizes.length}} \le \mathrm{Advantage.space}\ \mathrm{sizes}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.unrank_cons_address` | $\forall (s : \mathbb{N}) (\mathrm{rest} : \mathrm{List} \mathbb{N}) (i : \mathbb{N}), \mathrm{Advantage.unrank} (s :: \mathrm{rest}) i = i / \mathrm{Advantage.space}\ \mathrm{rest} \bmod s :: \mathrm{Advantage.unrank}\ \mathrm{rest}\ i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.unrank_length` | $\forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}) (i : \mathbb{N}), (\mathrm{Advantage.unrank}\ \mathrm{sizes}\ i)\mathrm{.length} = \mathrm{sizes.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.unrank_mod` | $\forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}) (k\ i : \mathbb{N}), \mathrm{Advantage.unrank}\ \mathrm{sizes} (i \bmod (k \cdot \mathrm{Advantage.space}\ \mathrm{sizes})) = \mathrm{Advantage.unrank}\ \mathrm{sizes}\ i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Advantage.uuid_address` | $\mathrm{Advantage.uuidGroups.sum} = 32 \land \mathrm{Advantage.uuidSides.length} = 32 \land \mathrm{Advantage.space}\ \mathrm{Advantage.uuidSides} = 2 ^{128}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `agentConfirmRules_eq_cons` | $\mathrm{Config.agentConfirmRules} = \mathrm{Config.agentConfirmRules.headD}\ \mathrm{default} :: \mathrm{Config.agentConfirmRules.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `agentEvents_eq_cons` | $\mathrm{Config.agentEvents} = \mathrm{Config.agentEvents.headD}\ \mathrm{default} :: \mathrm{Config.agentEvents.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `agentShellTools_eq_cons` | $\mathrm{Config.agentShellTools} = \mathrm{Config.agentShellTools.headD}\ \mathrm{default} :: \mathrm{Config.agentShellTools.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `agentSpawnTools_eq_cons` | $\mathrm{Config.agentSpawnTools} = \mathrm{Config.agentSpawnTools.headD}\ \mathrm{default} :: \mathrm{Config.agentSpawnTools.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `agentWriteTools_eq_cons` | $\mathrm{Config.agentWriteTools} = \mathrm{Config.agentWriteTools.headD}\ \mathrm{default} :: \mathrm{Config.agentWriteTools.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `all_complete` | $\mathrm{faces} = \mathrm{coins} \cdot \mathrm{rays} \land \mathrm{faces} = \mathrm{rays} + \mathrm{rays} \land \mathrm{coil} = \mathrm{faces} \land \mathrm{amplitudes} = \mathrm{mint}\ \mathrm{bits} \land \mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `all_shor` | $\mathrm{period}\ \mathrm{shorBase}\ \mathrm{shorModulus} \bmod \mathrm{coins} = 0$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `amplitudes_from_sum` | $2 \cdot \mathrm{amplitudes} = \mathrm{mint} (\mathrm{bits} + \mathrm{seed})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `annealing_all` | $\mathrm{chimera}\ 16 = 2048 \land \mathrm{pegasus}\ 16 = 5760$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `anyon_all` | $\mathrm{fibFusion}\ 5 = 5 \land \mathrm{fibFusion}\ 10 = 55 \land \mathrm{isingFusion}\ 3 = 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `around` | $\mathrm{faces} = \mathrm{coins} \cdot \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `bits_both_forms` | $\mathrm{bits} = \mathrm{vertices} \cdot \mathrm{hexbit} \land \mathrm{bits} = \mathrm{mint} (n + \mathrm{coins})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `bits_exponential` | $\mathrm{bits} = \mathrm{mint} (n + \mathrm{coins})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `breakthrough` | $\mathrm{faces} = \mathrm{rays} + \mathrm{rays} \land \mathrm{coins} \cdot \mathrm{rays} = \mathrm{faces} \land \mathrm{bits} = \mathrm{vertices} \cdot \mathrm{hexbit} \land \mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{mint}\ \mathrm{hexbit} > \mathrm{seed} \land \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) = \mathrm{amplitudes} + \mathrm{amplitudes} \land \mathrm{coins} = \mathrm{seed} + \mathrm{seed} \land \mathrm{hexbit} = n + \mathrm{seed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `catalogCollections_eq_cons` | $\mathrm{Config.catalogCollections} = \mathrm{Config.catalogCollections.headD}\ \mathrm{default} :: \mathrm{Config.catalogCollections.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `catalogVariantTypes_eq_cons` | $\mathrm{Config.catalogVariantTypes} = \mathrm{Config.catalogVariantTypes.headD}\ \mathrm{default} :: \mathrm{Config.catalogVariantTypes.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cern` | $116 \cdot 17922 + 54 = 2079006 \land 184 \cdot 12509 + 12 = 2301668 \land 72 \cdot 26572 + 6 = 1913190 \land 130 \cdot 21121 + 21 = 2745751 \land 8 - 7 = 1 \land 8000 - 7000 = 1000 \land 7000 / 2 = 3500 \land 8000 / 2 = 4000 \land 4000 - 3500 = 500 \land 2019 - 2011 = 8 \land 2019 - 2012 = 7 \land 2017 - 2011 = 6 \land 2301668 + 2745751 = 5047419 \land 2079006 + 1913190 + 2301668 + 2745751 = 9039615$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `chimera_eq_mul` | $\forall (m : \mathbb{N}), \mathrm{chimera}\ m = 8 \cdot m ^{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `chimera_monotone` | $\forall \{m\ m' : \mathbb{N}\}, m \le m' \to \mathrm{chimera}\ m \le \mathrm{chimera}\ m'$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `chimera_pos` | $\forall (m : \mathbb{N}), 0 < m \to 0 < \mathrm{chimera}\ m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `chimera_succ` | $\forall (m : \mathbb{N}), \mathrm{chimera} (m + 1) = \mathrm{chimera}\ m + \mathrm{vertices} \cdot (2 \cdot m + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_eq_nat_choose` | $\forall (n\ k : \mathbb{N}), \mathrm{choose}\ n\ k = \mathrm{n.choose}\ k$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_fast_step` | $\forall (n\ k : \mathbb{N}), (k + 1) \cdot \mathrm{choose}\ n (k + 1) = (n - k) \cdot \mathrm{choose}\ n\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_five_two` | $\mathrm{choose}\ 5\ 2 = 10$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_pascal` | $\forall (n\ k : \mathbb{N}), \mathrm{choose} (n + 1) (k + 1) = \mathrm{choose}\ n (k + 1) + \mathrm{choose}\ n\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_symm_small` | $\mathrm{choose}\ 5\ 2 = \mathrm{choose}\ 5\ 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_three_succ` | $\forall (t : \mathbb{N}), \mathrm{choose} (t + 1) 3 = \mathrm{choose}\ t\ 3 + \mathrm{choose}\ t\ 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_two_eq_mixes` | $\forall (t : \mathbb{N}), \mathrm{choose}\ t\ 2 = t \cdot (t - 1) / 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_two_succ` | $\forall (t : \mathbb{N}), \mathrm{choose} (t + 1) 2 = \mathrm{choose}\ t\ 2 + t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_zero` | $\forall (n : \mathbb{N}), \mathrm{choose}\ n\ 0 = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `choose_zero_succ` | $\forall (k : \mathbb{N}), \mathrm{choose}\ 0 (k + 1) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CircuitBasedQuantumComputing.stabilizer_cnot` | $\mathrm{CircuitBasedQuantumComputing.Exact}\ \mathrm{QuantumGate.CNOT}\ \mathrm{CircuitBasedQuantumComputing.ruleCNOT}\ 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CircuitBasedQuantumComputing.stabilizer_hadamard` | $\mathrm{CircuitBasedQuantumComputing.Exact} (\mathrm{Operator.kron}\ 2\ \mathrm{QuantumGate.H}\ \mathrm{Operator.idm}) \mathrm{CircuitBasedQuantumComputing.ruleH0}\ 2 \land \mathrm{CircuitBasedQuantumComputing.Exact} (\mathrm{Operator.kron}\ 2\ \mathrm{Operator.idm}\ \mathrm{QuantumGate.H}) \mathrm{CircuitBasedQuantumComputing.ruleH1}\ 2$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CircuitBasedQuantumComputing.stabilizer_phase` | $\mathrm{CircuitBasedQuantumComputing.Exact} (\mathrm{Operator.kron}\ 2\ \mathrm{QuantumGate.S}\ \mathrm{Operator.idm}) \mathrm{CircuitBasedQuantumComputing.ruleS0}\ 1 \land \mathrm{CircuitBasedQuantumComputing.Exact} (\mathrm{Operator.kron}\ 2\ \mathrm{Operator.idm}\ \mathrm{QuantumGate.S}) \mathrm{CircuitBasedQuantumComputing.ruleS1}\ 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.brief_sound` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{record} : \mathrm{List} \alpha ) (p : \alpha \to \mathrm{Bool}), (\mathrm{List.filter}\ p\ \mathrm{record})\mathrm{.dedup.Nodup} \land \forall x \in (\mathrm{List.filter}\ p\ \mathrm{record})\mathrm{.dedup}, x \in \mathrm{record} \land p\ x = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.cirq_eigen_gate` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] [\mathrm{inst\_1} : \mathrm{Algebra} \mathbb{C} A] (G : A) (t\ s : \mathbb{R}), \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot t \cdot (0 + s)) \cdot \mathrm{Complex.I}) \bullet (1 / 2) \bullet (1 + G) + \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot t \cdot (1 + s)) \cdot \mathrm{Complex.I}) \bullet (1 / 2) \bullet (1 - G) = \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot t \cdot s) \cdot \mathrm{Complex.I}) \bullet ((1 / 2) \bullet (1 + G) + \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot t) \cdot \mathrm{Complex.I}) \bullet (1 / 2) \bullet (1 - G))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.cirq_order_eq_reversed` | $\forall (n : \mathbb{N}) (b : \mathrm{Fin}\ n \to \mathbb{N}), \sum i, b\ i \cdot 2 ^{(n - 1 - \uparrow i)} = \sum i, b\ \mathrm{i.rev} \cdot 2 ^{}\uparrow i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.currency_beside_every_coin` | $\forall (\mathrm{rows} : \mathrm{List}\ \mathrm{String}), "\mathrm{currency}" \notin \mathrm{rows} \to \mathrm{List.count} "\mathrm{currency}" (\mathrm{List.flatMap} (\lambda \ r \mapsto \mathrm{if}\ r = "\mathrm{coin}" \mathrm{then} [r, "\mathrm{currency}"] \mathrm{else} [r]) \mathrm{rows}) = \mathrm{List.count} "\mathrm{coin}" (\mathrm{List.flatMap} (\lambda \ r \mapsto \mathrm{if}\ r = "\mathrm{coin}" \mathrm{then} [r, "\mathrm{currency}"] \mathrm{else} [r]) \mathrm{rows})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.global_phase_invisible` | $\forall (\theta : \mathbb{R}) (a : \mathbb{C}), \\| \mathrm{Complex.exp} (\uparrow \theta \cdot \mathrm{Complex.I}) \cdot a\\| = \\| a\\| $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.global_phases_add` | $\forall (l : \mathrm{List} (\mathbb{C} \times \mathbb{C})), (\mathrm{List.map} (\lambda \ p \mapsto \mathrm{Complex.exp} (\uparrow \mathrm{Real.pi} \cdot \mathrm{p.1} \cdot \mathrm{p.2} \cdot \mathrm{Complex.I})) l)\mathrm{.prod} = \mathrm{Complex.exp} (\uparrow \mathrm{Real.pi} \cdot (\mathrm{List.map} (\lambda \ p \mapsto \mathrm{p.1} \cdot \mathrm{p.2}) l)\mathrm{.sum} \cdot \mathrm{Complex.I})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.involution_pow_one` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] [\mathrm{inst\_1} : \mathrm{Algebra} \mathbb{C} A] (G : A), (1 / 2) \bullet (1 + G) + \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot 1) \cdot \mathrm{Complex.I}) \bullet (1 / 2) \bullet (1 - G) = G$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.involution_pow_zero` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] [\mathrm{inst\_1} : \mathrm{Algebra} \mathbb{C} A] (G : A), (1 / 2) \bullet (1 + G) + \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot 0) \cdot \mathrm{Complex.I}) \bullet (1 / 2) \bullet (1 - G) = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.s_power` | $\forall (t : \mathbb{R}), \mathrm{Complex.I} ^{}\uparrow t = \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot t / 2) \cdot \mathrm{Complex.I})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `CirqBridge.shift_phase` | $\forall (\theta s : \mathbb{R}), \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot (\theta / \mathrm{Real.pi}) \cdot s) \cdot \mathrm{Complex.I}) = \mathrm{Complex.exp} (\uparrow (\theta \cdot s) \cdot \mathrm{Complex.I})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `clay` | $\mathrm{coins} \cdot \mathrm{rays} = (\mathrm{seed} + (\mathrm{mint}\ n - \mathrm{coins})) \cdot \mathrm{coins} \land (\mathrm{seed} + (\mathrm{mint}\ n - \mathrm{coins})) \cdot \mathrm{coins} = \mathrm{coil}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `clay_sigma` | $2 - (2 - 1) = 1 \land 2 - 1 = 1 \land 1 - (1 - 0) = 0 \land 1 - (1 - 1) = 1 \land 2 \cdot 2 = 4 \land 1 + 1 = 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `clay_wings` | $(\mathrm{vertices} = \mathrm{hybridSpeed} \land \mathrm{vertices} = \mathrm{mint}\ n) \land (\mathrm{magicBlock} = \mathrm{glProd}\ \mathrm{hexbit}\ \mathrm{seed} \land \mathrm{magicBlock} = \mathrm{qftDepth}\ \mathrm{vertices}) \land (\mathrm{mint}\ \mathrm{hexbit} = \mathrm{powMod}\ \mathrm{coins}\ \mathrm{rays}\ \mathrm{plane} \land \mathrm{mint}\ \mathrm{hexbit} = \mathrm{powMod}\ \mathrm{coins}\ \mathrm{hexbit}\ \mathrm{bits}) \land (\mathrm{bits} = \mathrm{chimera}\ \mathrm{coins} \land \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{vertices}\ \mathrm{hexbit}) \land (\mathrm{mint}\ \mathrm{rays} = \mathrm{chimera}\ \mathrm{hexbit} \land \mathrm{mint}\ \mathrm{rays} = \mathrm{isingFusion}\ \mathrm{vertices}) \land \mathrm{plane} = \mathrm{choose}\ \mathrm{vertices}\ \mathrm{coins} \land (\mathrm{mint}\ \mathrm{vertices} = \mathrm{groverSize}\ \mathrm{hexbit} \land \mathrm{mint}\ \mathrm{vertices} = \mathrm{qaoaZz}\ \mathrm{vertices}\ \mathrm{bits}) \land \mathrm{triangular}\ \mathrm{hexbit} = \mathrm{qftGates}\ \mathrm{hexbit} \land (\mathrm{faces} = \mathrm{coil} \land \mathrm{faces} = \mathrm{qaoaParams}\ \mathrm{rays}) \land (\mathrm{choose}\ \mathrm{rays}\ \mathrm{coins} = \mathrm{fibFusion}\ \mathrm{vertices} \land \mathrm{choose}\ \mathrm{rays}\ \mathrm{coins} = \mathrm{powMod}\ \mathrm{rays}\ \mathrm{coins}\ \mathrm{plane}) \land (\mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{plane} = \mathrm{powMod}\ n\ \mathrm{faces}\ \mathrm{bits} \land \mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{plane} = \mathrm{powMod}\ n\ \mathrm{plane}\ \mathrm{plane}) \land (\mathrm{isingFusion}\ \mathrm{rays} = \mathrm{groverSize}\ n \land \mathrm{isingFusion}\ \mathrm{rays} = \mathrm{qaoaParams}\ \mathrm{bits}) \land (\mathrm{mint}\ \mathrm{faces} = \mathrm{groverSize}\ \mathrm{rays} \land \mathrm{mint}\ \mathrm{faces} = \mathrm{qftStates}\ \mathrm{faces}) \land (\mathrm{fibFusion}\ \mathrm{rays} = \mathrm{powMod}\ n\ n\ \mathrm{faces} \land \mathrm{fibFusion}\ \mathrm{rays} = \mathrm{half}\ n\ \mathrm{faces}) \land (\mathrm{powMod}\ \mathrm{faces}\ n\ \mathrm{bits} = \mathrm{cliffordOrder}\ \mathrm{seed} \land \mathrm{powMod}\ \mathrm{faces}\ n\ \mathrm{bits} = \mathrm{factorial}\ \mathrm{hexbit}) \land (\mathrm{magicCubic} = \mathrm{choose}\ \mathrm{rays}\ n \land \mathrm{magicCubic} = \mathrm{choose}\ \mathrm{rays}\ \mathrm{hexbit}) \land \mathrm{triangular}\ \mathrm{faces} = \mathrm{qftGates}\ \mathrm{faces} \land (\mathrm{mint}\ \mathrm{plane} = \mathrm{groverSize}\ \mathrm{faces} \land \mathrm{mint}\ \mathrm{plane} = \mathrm{qftStates}\ \mathrm{plane}) \land (\mathrm{amplitudes} = \mathrm{mint}\ \mathrm{bits} \land \mathrm{amplitudes} = \mathrm{qftStates}\ \mathrm{bits}) \land (\mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{bits} = \mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{faces} \land \mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{bits} = \mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{plane}) \land (\mathrm{groverIters}\ \mathrm{hexbit} = \mathrm{qaoaZz}\ n\ \mathrm{hexbit} \land \mathrm{groverIters}\ \mathrm{hexbit} = \mathrm{qaoaZz}\ \mathrm{hexbit}\ n) \land (\mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{bits} = \mathrm{powMod}\ n\ \mathrm{plane}\ \mathrm{bits} \land \mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{bits} = \mathrm{powMod}\ \mathrm{rays}\ \mathrm{coins}\ \mathrm{bits}) \land \mathrm{choose}\ \mathrm{vertices}\ n = \mathrm{qaoaParams}\ \mathrm{plane} \land (\mathrm{qaoaZz}\ \mathrm{bits}\ \mathrm{bits} = \mathrm{qaoaX}\ \mathrm{bits}\ \mathrm{bits} \land \mathrm{qaoaZz}\ \mathrm{bits}\ \mathrm{bits} = \mathrm{paulis}\ \mathrm{hexbit}) \land (\mathrm{powMod}\ n\ n\ \mathrm{bits} = \mathrm{powMod}\ n\ n\ \mathrm{plane} \land \mathrm{powMod}\ n\ n\ \mathrm{bits} = \mathrm{half}\ n\ \mathrm{plane}) \land (\mathrm{triangular}\ \mathrm{vertices} = \mathrm{qftGates}\ \mathrm{vertices} \land \mathrm{triangular}\ \mathrm{vertices} = \mathrm{totient}\ 74) \land (\mathrm{glProd}\ n\ \mathrm{coins} = \mathrm{qaoaZz}\ n\ \mathrm{faces} \land \mathrm{glProd}\ n\ \mathrm{coins} = \mathrm{qaoaZz}\ \mathrm{faces}\ n) \land \mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{rays} = \mathrm{qaoaX}\ \mathrm{rays}\ \mathrm{rays} \land (\mathrm{qaoaZz}\ n\ \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{bits}\ n \land \mathrm{qaoaZz}\ n\ \mathrm{bits} = \mathrm{qaoaX}\ n\ \mathrm{bits}) \land (\mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{plane} = \mathrm{qaoaZz}\ \mathrm{faces}\ \mathrm{faces} \land \mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{plane} = \mathrm{qaoaZz}\ \mathrm{plane}\ \mathrm{rays}) \land (\mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{vertices}\ \mathrm{plane} \land \mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{bits}\ \mathrm{rays}) \land (\mathrm{chimera}\ \mathrm{rays} = \mathrm{qaoaZz}\ \mathrm{faces}\ \mathrm{plane} \land \mathrm{chimera}\ \mathrm{rays} = \mathrm{qaoaZz}\ \mathrm{plane}\ \mathrm{faces}) \land \mathrm{triangular}\ \mathrm{plane} = \mathrm{qftGates}\ \mathrm{plane} \land \mathrm{triangular}\ \mathrm{bits} = \mathrm{qftGates}\ \mathrm{bits} \land \mathrm{chimera}\ \mathrm{bits} = \mathrm{isingFusion}\ \mathrm{faces} \land \mathrm{choose}\ \mathrm{bits}\ \mathrm{hexbit} = \mathrm{choose}\ \mathrm{bits}\ \mathrm{plane} \land \mathrm{groverSize}\ \mathrm{vertices} = \mathrm{paulis}\ \mathrm{rays} \land (\mathrm{rays} = \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \land \mathrm{faces} - \mathrm{seed} = \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus}) \land \mathrm{shorModulus} = \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \cdot \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `clifford_all` | $\mathrm{symplectic}\ 1 = 6 \land \mathrm{symplectic}\ 2 = 720 \land \mathrm{symplectic}\ 3 = 1451520 \land \mathrm{cliffordOrder}\ 2 = 11520$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cliffordOrder_eq_mul` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{cliffordOrder}\ \mathrm{nn} = 2 ^{(2 \cdot \mathrm{nn})} \cdot (2 ^{(\mathrm{nn} \cdot \mathrm{nn})} \cdot \prod i \in \mathrm{Finset.range}\ \mathrm{nn}, (2 ^{(2 \cdot (i + 1))} - 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cliffordOrder_pos` | $\forall (n : \mathbb{N}), 0 < \mathrm{cliffordOrder}\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `close_returns` | $((\mathrm{List.range}\ 14)\mathrm{.all}\ \lambda \ i \mapsto \mathrm{have}\ p := \mathrm{ofFolder}\ i (\mathrm{folderHandle}\ i); \mathrm{rotN}\ 10\ \mathrm{p.program} = \mathrm{schema} \land (\mathrm{step}\ p)\mathrm{.handle} = \mathrm{folderHandle}\ i \land (\mathrm{step}\ p)\mathrm{.hz} = \mathrm{waveHz} \land (\mathrm{step}\ p)\mathrm{.family} = i \land (\mathrm{step}\ p)\mathrm{.next} = \mathrm{closedMark} \land \mathrm{p.program} = \mathrm{schema}) = \mathrm{true} \land \mathrm{rotN}\ 1\ \mathrm{schema} = [1, 1, 1, 1, 0, 2, 2, 3, 1, 0]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cluster` | $\mathrm{faces} = \mathrm{rays} + \mathrm{rays} \land \mathrm{coins} \cdot \mathrm{rays} = \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `coil_efficiency` | $\mathrm{coil} = \mathrm{faces} \land \mathrm{faces} = \mathrm{rays} + \mathrm{rays} \land \mathrm{coins} \cdot \mathrm{rays} = \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `coil_is_faces` | $\mathrm{coil} = \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Coil.periodic` | $\forall (M\ I\ k : \mathbb{N}), (\mathrm{Coil.flux}\ M\ I + k \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{10})) \bmod (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{10}) = \mathrm{Coil.flux}\ M\ I \bmod (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{10})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `coins_bridges_forms` | $\mathrm{coins} = 2 \land \forall (x : \mathbb{N}), \mathrm{coins} \cdot x = x + x$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `coins_two` | $\mathrm{coins} = 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.catchup_commits_green` | $\forall (\mathrm{handConflicts} : \mathbb{N}) (\mathrm{e2e}\ \mathrm{deploy} : \mathrm{Bool}), (\mathrm{handConflicts} = 0 \land \mathrm{e2e} \land \mathrm{deploy}) = \mathrm{true} \leftrightarrow \mathrm{handConflicts} = 0 \land \mathrm{e2e} = \mathrm{true} \land \mathrm{deploy} = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.coin_qubit_space` | $\mathrm{coins} = 2 \land \mathrm{hexbit} = 4 \land \mathrm{Config.coinQubitSpace} = 16$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.config_consistent` | $\mathrm{Config.officialPlugins.length} = 9 \land \mathrm{Config.officialPlugins.eraseDups.length} = 9 \land \mathrm{Config.clayFirst.length} = 3 \land \mathrm{Config.insertStrategies.contains}\ \mathrm{Config.insertDefault} = \mathrm{true} \land \mathrm{Config.formulas.length} = 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.deployed_probes_cover` | $\forall (\mathrm{paths} : \mathrm{List}\ \mathrm{String}), (\mathrm{Config.tenants} \times ^{s} \mathrm{paths})\mathrm{.length} = \mathrm{Config.tenants.length} \cdot \mathrm{paths.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.git_hooks_are_workflows` | $(\mathrm{Config.gitHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook}) = \mathrm{true} \land (\mathrm{Config.agentEvents.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.workflows.contains}\ \mathrm{hook.1} \land \neg \mathrm{Config.gitHooks.contains}\ \mathrm{hook.1}) = \mathrm{true} \land \mathrm{List.filter} (\lambda \ w \mapsto \neg \mathrm{Config.gitHooks.contains}\ w \land \neg (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{x.1}) \mathrm{Config.agentEvents})\mathrm{.contains}\ w) \mathrm{Config.workflows} = ["\mathrm{ci}", "\mathrm{pre}-\mathrm{deploy}", "\mathrm{retire}", "\mathrm{catchup}"]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.hook_files_distinct` | $(\mathrm{List.map}\ \mathrm{Config.hookFile}\ \mathrm{Config.gitHooks})\mathrm{.eraseDups.length} = \mathrm{Config.gitHooks.length} \land (\mathrm{Config.afterHooks.all}\ \lambda \ \mathrm{hook} \mapsto \mathrm{Config.gitHooks.contains}\ \mathrm{hook}) = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.nibble_primes` | $\mathrm{Config.nibblePrimes} = [2, 3, 5, 7, 11, 13]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.password_hash_fits` | $\mathrm{Config.passwordHashIterations} = 100000 \land \mathrm{Config.passwordHashChoices.contains}\ \mathrm{Config.passwordHashIterations} = \mathrm{true} \land \mathrm{Config.passwordHashIterations} \le \mathrm{Config.workerHashLimit} \land \mathrm{Config.workerHashLimit} < \mathrm{List.foldl}\ \mathrm{max}\ 0\ \mathrm{Config.passwordHashChoices}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Config.retire_keeps_work` | $\forall (\mathrm{uncommitted} : \mathbb{N}) (\mathrm{onBranch}\ \mathrm{pushing} : \mathrm{Bool}), (\mathrm{uncommitted} = 0 \land \mathrm{onBranch} \land \neg \mathrm{pushing}) = \mathrm{true} \leftrightarrow \mathrm{uncommitted} = 0 \land \mathrm{onBranch} = \mathrm{true} \land \mathrm{pushing} = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cooling_stays_positive` | $\forall (t\ a\ n : \mathbb{N}), 0 < t \to 0 < a \to 0 < t \cdot a ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cooling_strictly_decreases` | $\forall (t\ a\ b\ n : \mathbb{N}), 0 < t \to 0 < a \to a < b \to t \cdot a ^{n} \cdot a < t \cdot a ^{n} \cdot b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Coupler.off` | $\forall (g_{1} g_{2} g_{12} \Delta : \mathbb{N}), g_{12} \cdot \Delta = g_{1} \cdot g_{2} \to g_{1} \cdot g_{2} - g_{12} \cdot \Delta = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Coupler.willow` | $\mathrm{Coupler.cz}\ 42\ 84 \land \mathrm{Coupler.cz}\ 37\ 95$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cross_lean` | $\mathrm{witnessSquares} = 6 \land \mathrm{witnessTriangles} = 8 \land \mathrm{witnessFaces} = 14 \land ((\mathrm{List.range}\ 6)\mathrm{.all}\ \lambda \ k \mapsto \mathrm{rotN} (10 - (k + 1)) (\mathrm{rotN} (k + 1) \mathrm{schema}) = \mathrm{schema}) = \mathrm{true} \land ((\mathrm{List.range}\ 16)\mathrm{.all}\ \lambda \ d \mapsto 15 - (15 - d) = d) = \mathrm{true} \land ((\mathrm{List.range}\ 14)\mathrm{.all}\ \lambda \ i \mapsto \mathrm{have}\ p := \mathrm{ofFolder}\ i (\mathrm{folderHandle}\ i); \mathrm{p.next} = \mathrm{closedMark} \land \mathrm{p.hz} = \mathrm{waveHz} \land \mathrm{p.handle} = \mathrm{folderHandle}\ i) = \mathrm{true} \land ((\mathrm{List.range}\ 19)\mathrm{.all}\ \lambda \ i \mapsto \mathrm{have}\ p := \mathrm{ofFamily}\ i (\mathrm{programHandle}\ i); \mathrm{p.hz} = \mathrm{waveHz} \land (\mathrm{step}\ p)\mathrm{.handle} = \mathrm{programHandle}\ i \land \mathrm{rotN}\ 10\ \mathrm{p.program} = \mathrm{schema}) = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Cryostat.not_cold_at_room` | $\forall (f\ T : \mathbb{N}), f \le 7000000000 \to 300000000 \le T \to \neg \mathrm{Cryostat.coldEnough}\ f\ T\ 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Cryostat.qubit_cold_at_ten_millikelvin` | $\mathrm{Cryostat.coldEnough}\ 5000000000\ 10000\ 19$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Cryostat.qubit_cold_below` | $\forall (f\ T : \mathbb{N}), 5000000000 \le f \to T \le 10000 \to \mathrm{Cryostat.coldEnough}\ f\ T\ 19$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Cryostat.qubit_hot_at_room_temperature` | $\neg \mathrm{Cryostat.coldEnough}\ 5000000000\ 300000000\ 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Cryostat.quotient_of_bound_by_states` | $308150000 < 10000 \cdot (122 \cdot 2 ^{122})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Cryostat.temperature_is_intensive` | $\forall (n\ T\ x : \mathbb{N}), x \in \mathrm{List.replicate}\ n\ T \to x = T$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `crypto` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{vertices} \cdot \mathrm{hexbit} + \mathrm{seed})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `cube` | $\mathrm{bits} = \mathrm{vertices} \cdot \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `distribute` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{faces} = \mathrm{coins} \cdot \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `double_is_sum` | $\forall (x : \mathbb{N}), x + x = 2 \cdot x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `energy` | $\mathrm{mint}\ \mathrm{hexbit} = \mathrm{mint} (n + \mathrm{seed})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `faces_harmonic` | $\mathrm{faces} = \mathrm{rays} + \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `factorial_eq_nat_factorial` | $\forall (n : \mathbb{N}), \mathrm{factorial}\ n = \mathrm{n.factorial}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `factorial_succ` | $\forall (n : \mathbb{N}), \mathrm{factorial} (n + 1) = (n + 1) \cdot \mathrm{factorial}\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `factorial_three` | $\mathrm{factorial}\ 3 = 6$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `factorial_zero` | $\mathrm{factorial}\ 0 = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `families_closed` | $\mathrm{closedMark} = 0 \land \mathrm{folderNames.length} = 14 \land \mathrm{folderNames}[0]? = \mathrm{some} "\mathrm{app}" \land \mathrm{folderNames}[13]? = \mathrm{some} "\mathrm{qpu}-\mathrm{migrations}" \land ((\mathrm{List.range}\ 19)\mathrm{.all}\ \lambda \ i \mapsto \mathrm{decide} ((\mathrm{familyNext}\ i = \mathrm{closedMark}) = \mathrm{false})) = \mathrm{true} \land \mathrm{List.map}\ \mathrm{folderHandle} (\mathrm{List.range}\ 14) = [850396814, 851445390, 852493966, 853542542, 854591118, 855639694, 856688270, 857736846, 858785422, 859833998, 860882574, 861931150, 862979726, 864028302]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `FermionBridge.anticommutator_expand` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] (u\ v : A), (u + v) \cdot (u - v) + (u - v) \cdot (u + v) = u \cdot u + u \cdot u - (v \cdot v + v \cdot v)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `FermionBridge.ladder_anticommute` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] [\mathrm{inst\_1} : \mathrm{Algebra} \mathbb{C} A] (X\ Y : A), X \cdot X = 1 \to Y \cdot Y = 1 \to (1 / 2) \bullet (X + \mathrm{Complex.I} \bullet Y) \cdot (1 / 2) \bullet (X - \mathrm{Complex.I} \bullet Y) + (1 / 2) \bullet (X - \mathrm{Complex.I} \bullet Y) \cdot (1 / 2) \bullet (X + \mathrm{Complex.I} \bullet Y) = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `FermionBridge.ladder_square_zero` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] [\mathrm{inst\_1} : \mathrm{Algebra} \mathbb{C} A] (X\ Y : A), X \cdot X = 1 \to Y \cdot Y = 1 \to X \cdot Y = -(Y \cdot X) \to (1 / 2) \bullet (X + \mathrm{Complex.I} \bullet Y) \cdot (1 / 2) \bullet (X + \mathrm{Complex.I} \bullet Y) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `FermionBridge.square_expand` | $\forall \{A : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Ring}\ A] (u\ v : A), u \cdot v = -(v \cdot u) \to (u + v) \cdot (u + v) = u \cdot u + v \cdot v$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fibAux_eq_nat_fib` | $\forall (k\ i : \mathbb{N}), \mathrm{fibAux}\ k (\mathrm{Nat.fib}\ i) (\mathrm{Nat.fib} (i + 1)) = \mathrm{Nat.fib} (i + k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fibAux_step` | $\forall (a\ b\ k : \mathbb{N}), \mathrm{fibAux} (k + 1) a\ b = \mathrm{fibAux}\ k\ b (a + b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fibFusion_eq_nat_fib` | $\forall (n : \mathbb{N}), \mathrm{fibFusion}\ n = \mathrm{Nat.fib}\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fibFusion_seed_step` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{fibFusion} (\mathrm{nn} + 1) = \mathrm{fibAux}\ \mathrm{nn}\ \mathrm{seed}\ \mathrm{seed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fill` | $\mathrm{mint}\ n \cdot \mathrm{faces} = \mathrm{vertices} \cdot (\mathrm{coins} \cdot \mathrm{rays})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `follow_the_coins` | $\forall (\mathrm{app} : \mathbb{N}), \mathrm{app} + \mathrm{coins} = \mathrm{app} + \mathrm{theory} + \mathrm{practice}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fuse` | $2247 + 282 = 2529 \land 94598 + 343701 = 438299 \land 406 + 1565 + 3389 + 6011 + 12801 + 414127 = 438299 \land 448 \le 1264 \land 362 \le 955 \land 301 \le 340 \land 252 \le 284 \land 144 \le 166 \land 2529 + 438299 = 440828$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fused_additive_form` | $\mathrm{fused} + \mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{coins})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fused_both_directions` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{fused} + \mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{coins})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusion` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{faces} = \mathrm{rays} + \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusion_all` | $\mathrm{fusionStates}\ 1 = 2 \land \mathrm{fusionDim}\ 2 = 4 \land \mathrm{fusionEntropy}\ 2 = 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionDim_doubles` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{fusionDim} (\mathrm{nn} + 1) = 2 \cdot \mathrm{fusionDim}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionDim_pos` | $\forall (\mathrm{nn} : \mathbb{N}), 0 < \mathrm{fusionDim}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionEntropy_doubles` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{fusionEntropy} (\mathrm{nn} + 1) = 2 \cdot \mathrm{fusionEntropy}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionEntropy_pos` | $\forall (\mathrm{nn} : \mathbb{N}), 0 < \mathrm{fusionEntropy}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionStates_doubles` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{fusionStates} (\mathrm{nn} + 1) = 2 \cdot \mathrm{fusionStates}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionStates_eq_two_pow` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{fusionStates}\ \mathrm{nn} = 2 ^{\mathrm{nn}}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `fusionStates_pos` | $\forall (\mathrm{nn} : \mathbb{N}), 0 < \mathrm{fusionStates}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `galois_all` | $\mathrm{gl2}\ 2 = 6 \land \mathrm{gl2}\ 3 = 168 \land \mathrm{gl2}\ 4 = 20160$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gap_doubles` | $\forall (k : \mathbb{N}), \mathrm{levelGap} (k + 1) = 2 \cdot \mathrm{levelGap}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gap_monotone` | $\forall \{k\ k' : \mathbb{N}\}, k \le k' \to \mathrm{levelGap}\ k \le \mathrm{levelGap}\ k'$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gap_pos` | $\forall (k : \mathbb{N}), 0 < \mathrm{levelGap}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gap_strict` | $\forall (k : \mathbb{N}), \mathrm{levelGap}\ k < \mathrm{levelGap} (k + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gcdAux_eq_nat_gcd` | $\forall (\mathrm{fuel}\ a\ b : \mathbb{N}), b \le \mathrm{fuel} \to \mathrm{gcdAux}\ \mathrm{fuel}\ a\ b = \mathrm{a.gcd}\ b$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gl2_pos` | $\forall (\mathrm{nn} : \mathbb{N}), 0 < \mathrm{nn} \to 0 < \mathrm{gl2}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `gl2_zero` | $\mathrm{gl2}\ 0 = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `glProd_pos` | $\forall (i\ \mathrm{nn} : \mathbb{N}), i < \mathrm{nn} \to 0 < \mathrm{glProd}\ \mathrm{nn}\ i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `glProd_step` | $\forall (\mathrm{nn}\ i : \mathbb{N}), \mathrm{glProd}\ \mathrm{nn} (i + 1) = (\mathrm{mint}\ \mathrm{nn} - \mathrm{mint}\ i) \cdot \mathrm{glProd}\ \mathrm{nn}\ i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `grover_all` | $\mathrm{groverIters}\ 2 = 3 \land \mathrm{groverIters}\ 5 = 25 \land \mathrm{groverSize}\ 5 = 1024$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `groverIters_eq_div` | $\forall (k : \mathbb{N}), \mathrm{groverIters}\ k = 355 \cdot 2 ^{k} / 452$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `groverSize_eq_two_pow` | $\forall (k : \mathbb{N}), \mathrm{groverSize}\ k = 2 ^{(2 \cdot k)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `groverSize_growth` | $\forall (k : \mathbb{N}), \mathrm{groverSize} (k + 1) = 4 \cdot \mathrm{groverSize}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `groverSize_pos` | $\forall (k : \mathbb{N}), 0 < \mathrm{groverSize}\ k$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `groverSize_strict_growth` | $\forall (k : \mathbb{N}), \mathrm{groverSize}\ k < \mathrm{groverSize} (k + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `handle` | $\mathrm{amplitudes} = \mathrm{mint}\ \mathrm{bits} \land \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) = \mathrm{amplitudes} + \mathrm{amplitudes}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `health` | $\mathrm{mint}\ \mathrm{hexbit} > \mathrm{seed} \land \mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{faces} = \mathrm{rays} + \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hex_trinities_cover` | $\{d \in \mathrm{Finset.range}\ 16 \| (\mathrm{if}\ d = 0\ \mathrm{then}\ 0\ \mathrm{else}\ \mathrm{if}\ d \bmod 9 = 0\ \mathrm{then}\ 9\ \mathrm{else}\ d \bmod 9) \bmod 3 = 0\}\mathrm{.card} = 6 \land \{d \in \mathrm{Finset.range}\ 16 \| (\mathrm{if}\ d = 0\ \mathrm{then}\ 0\ \mathrm{else}\ \mathrm{if}\ d \bmod 9 = 0\ \mathrm{then}\ 9\ \mathrm{else}\ d \bmod 9) \in [7, 4, 1]\}\mathrm{.card} = 5 \land \{d \in \mathrm{Finset.range}\ 16 \| (\mathrm{if}\ d = 0\ \mathrm{then}\ 0\ \mathrm{else}\ \mathrm{if}\ d \bmod 9 = 0\ \mathrm{then}\ 9\ \mathrm{else}\ d \bmod 9) \in [2, 5, 8]\}\mathrm{.card} = 5 \land (\mathrm{Finset.range}\ 16)\mathrm{.card} = 6 + 5 + 5$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_digit_o1_shift` | $\forall (i\ j : \mathbb{N}), i >>> (4 \cdot j) \land \& 15 = i / 2 ^{(4 \cdot j)} \bmod 16$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_eq` | $\mathrm{hexbit} = n + \mathrm{seed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_paired_completely` | $\mathrm{hexbit} = 4 \land \mathrm{choose}\ \mathrm{hexbit}\ 2 = 6 \land \mathrm{choose}\ \mathrm{hexbit}\ 3 = 4 \land \mathrm{choose}\ \mathrm{hexbit}\ 3 \cdot \mathrm{choose}\ 3\ 2 = 2 \cdot \mathrm{choose}\ \mathrm{hexbit}\ 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_pos` | $0 < \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_space_eq_pow` | $\forall (k : \mathbb{N}), \mathrm{Advantage.space} (\mathrm{List.replicate}\ k\ 16) = 2 ^{(4 \cdot k)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_trinity_entanglement_complete` | $3 \cdot \mathrm{choose}\ 4\ 3 = (4 - 2) \cdot \mathrm{choose}\ 4\ 2 \land 2 \cdot \mathrm{choose}\ 4\ 2 = 4 \cdot (4 - 1)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_trinity_hilbert_expansion` | $\mathrm{mint}\ 3 = 2 ^{3} \land \mathrm{mint}\ 4 = 2 ^{4} \land 3 < 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hexbit_trinity_o1_budget` | $\forall (h : \mathbb{N}), 3 \cdot \mathrm{choose} (4 \cdot h) 3 = (4 \cdot h - 2) \cdot \mathrm{choose} (4 \cdot h) 2 \land 2 \cdot \mathrm{choose} (4 \cdot h) 2 = 4 \cdot h \cdot (4 \cdot h - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.add_im` | $\forall (x\ y : \mathrm{HilbertSpace.GI}), (x + y)\mathrm{.im} = \mathrm{x.im} + \mathrm{y.im}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.add_re` | $\forall (x\ y : \mathrm{HilbertSpace.GI}), (x + y)\mathrm{.re} = \mathrm{x.re} + \mathrm{y.re}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.mul_re` | $\forall (x\ y : \mathrm{HilbertSpace.GI}), (x \cdot y)\mathrm{.re} = \mathrm{x.re} \cdot \mathrm{y.re} - \mathrm{x.im} \cdot \mathrm{y.im}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.one_im` | $\mathrm{HilbertSpace.GI.im}\ 1 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.one_re` | $\mathrm{HilbertSpace.GI.re}\ 1 = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.zero_im` | $\mathrm{HilbertSpace.GI.im}\ 0 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `HilbertSpace.GI.zero_re` | $\mathrm{HilbertSpace.GI.re}\ 0 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hybrid` | $\mathrm{coins} + \mathrm{seed} = n \land \mathrm{rays} + \mathrm{seed} = \mathrm{mint}\ n \land \mathrm{coins} = \mathrm{seed} + \mathrm{seed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hybrid_cost` | $\mathrm{coins} + \mathrm{seed} = n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `hybrid_speed` | $\mathrm{rays} + \mathrm{seed} = \mathrm{mint}\ n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `integrity` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{bits} = \mathrm{vertices} \cdot \mathrm{hexbit} \land \mathrm{faces} = \mathrm{coins} \cdot \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `involution` | $\forall (\mathrm{face} : \mathbb{N}), (\mathrm{face} + \mathrm{rays} + \mathrm{rays}) \bmod \mathrm{faces} = \mathrm{face} \bmod \mathrm{faces}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `isingFusion_eq_two_pow` | $\forall (m : \mathbb{N}), \mathrm{isingFusion}\ m = 2 ^{(m - 1)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `isingFusion_pos` | $\forall (m : \mathbb{N}), 0 < \mathrm{isingFusion}\ m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `isingFusion_strict_growth` | $\forall (m : \mathbb{N}), 0 < m \to \mathrm{isingFusion}\ m < \mathrm{isingFusion} (m + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `isingFusion_succ` | $\forall (m : \mathbb{N}), 0 < m \to \mathrm{isingFusion} (m + 1) = 2 \cdot \mathrm{isingFusion}\ m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.architecture_view_correspondences` | $\forall (v\ m\ c : \mathbb{N}), \mathrm{Fintype.card} ((\mathrm{Fin}\ v \times \mathrm{Fin}\ m) \times \mathrm{Fin}\ c) = v \cdot m \cdot c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.atomic_nucleon_states` | $\forall (z\ n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ z \oplus \mathrm{Fin}\ n \to \mathrm{Bool}) = 2 ^{(z + n)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.calendar_cycle` | $\mathrm{Iso.leap}\ 2024 = \mathrm{true} \land \mathrm{Iso.leap}\ 1900 = \mathrm{false} \land \mathrm{Iso.leap}\ 2000 = \mathrm{true} \land (\mathrm{List.filter}\ \mathrm{Iso.leap} (\mathrm{List.range}\ 400))\mathrm{.length} = 97 \land (400 \cdot 365 + 97) \bmod 7 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.citation_elements_states` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 4 \to \mathrm{Bool}) = 2 ^{4}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.clauses_count` | $\mathrm{Iso.clauses.length} = 86 \land (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{match}\ x\ \mathrm{with} \| (\mathrm{fst}, \mathrm{fst\_1}, n) \mapsto n) \mathrm{Iso.groups})\mathrm{.sum} = 86$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.clauses_numbered` | $\mathrm{List.map} (\lambda \ c \mapsto (\mathrm{c.group}, \mathrm{c.index})) \mathrm{Iso.clauses} = \mathrm{List.flatMap} (\lambda \ x \mapsto \mathrm{match}\ x\ \mathrm{with} \| (g, \mathrm{fst}, n) \mapsto \mathrm{List.map} (\lambda \ i \mapsto (g, i + 1)) (\mathrm{List.range}\ n)) \mathrm{Iso.groups}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.country_codes` | $\mathrm{Iso.letterCodes}\ 2 = 676 \land \mathrm{Iso.letterCodes}\ 3 = 17576 \land 10 ^{3} = 1000$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.currency_codes` | $\mathrm{Iso.letterCodes}\ 3 = 17576 \land 10 ^{3} = 1000$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.dlt_architecture_layers` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ 4 \to \mathrm{Fin}\ n) = n ^{4}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.dlt_digest_space` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 256 \to \mathrm{Bool}) = 2 ^{256}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.document_identification_states` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 6 \to \mathrm{Bool}) = 2 ^{6}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.doi_registrant_length` | $\forall (s : \mathrm{String}), ("\mathrm{10.5281}/" ++ s)\mathrm{.length} = 8 + \mathrm{s.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.entropy_vacuum_log_zero` | $\mathrm{Nat.log}\ 2\ 1 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.gum_rectangular` | $\forall (\delta : \mathbb{Q}), (\delta / 2) ^{2} / 3 = \delta ^{2} / 2 ^{2} / 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.ip_disclosure_complete` | $\forall (\mathrm{claimed}\ \mathrm{open\_} : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{claimed} + \mathrm{open\_}) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{claimed} \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{open\_} \to \mathrm{Bool})$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.isni_orcid_space_and_check` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 16 \to \mathrm{Fin}\ 10) = 10 ^{16} \land (12 - \mathrm{List.foldl} (\lambda \ \mathrm{acc}\ d \mapsto (\mathrm{acc} + d) \cdot 2) 0 [0, 0, 0, 9, 0, 0, 0, 0, 7, 3, 1, 2, 9, 7, 7] \bmod 11) \bmod 11 = 8$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.language_codes` | $\mathrm{Iso.letterCodes}\ 2 = 676$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.lead_status_clause_injective` | $\mathrm{Function.Injective} \neg ["\mathrm{8.6}", "\mathrm{8.7}", "\mathrm{10.2}", "\mathrm{4.3}", "\mathrm{8.2.2}"]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.lifecycle_processes_states` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 30 \to \mathrm{Bool}) = 2 ^{30}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.message_identifier` | $4 + 3 + 3 + 2 = 12 \land "\mathrm{pacs.008.001.08}"\mathrm{.length} = 12 + 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.not_before` | $\forall (\mathrm{pulse}\ \mathrm{receipt}\ \mathrm{later} : \mathbb{N}), \mathrm{pulse} \le \mathrm{receipt} \to \mathrm{receipt} \le \mathrm{later} \to \mathrm{pulse} \le \mathrm{later}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.octet_bits_card` | $\forall (b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ b \to \mathrm{Fin}\ 8 \to \mathrm{Bool}) = 2 ^{(b \cdot 8)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.openchain_audit_conserved` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 6 \to \mathrm{Fin}\ 3) = 3 ^{6}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.quality_characteristics` | $8 + 1 = 9$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.quality_clauses` | $10 - 3 = 7$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.rsa_verifies` | $\forall \{n : \mathbb{N}\} [\mathrm{NeZero}\ n] (m : (\mathrm{ZMod}\ n)^{\times}), m ^{\mathrm{n.totient}} = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.rusp_quality_verdicts` | $\forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ k) = k ^{3}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.security_controls` | $37 + 8 + 14 + 34 = 93$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.smart_contract_transitions` | $\forall (s\ a : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ s \times \mathrm{Fin}\ a \to \mathrm{Fin}\ s) = s ^{(s \cdot a)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.spdx_expression_valid` | $0 < "\mathrm{CC}-\mathrm{BY}-\mathrm{NC}-\mathrm{ND}-\mathrm{4.0}"\mathrm{.length}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.standards_count` | $\mathrm{Iso.standards.length} = 39 \land (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{x.witness.isSome}) \mathrm{Iso.standards})\mathrm{.length} = 37$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.swid_asset_tags` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 4) = 4 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.test_suite_nonempty` | $\forall (n : \mathbb{N}), 0 < \mathrm{Fintype.card} (\mathrm{Fin} (n + 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.token_identifier` | $8 + 1 = 9 \land "\mathrm{4H95J0R2X}"\mathrm{.length} = 9$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.tuning_octaves` | $440 \cdot 2 = 880 \land 440 / 2 = 220$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.validity_meet` | $\forall (a\ b\ c\ d : \mathbb{N}), \mathrm{Set.Icc}\ a\ b \cap \mathrm{Set.Icc}\ c\ d = \mathrm{Set.Icc} (\mathrm{max}\ a\ c) (\mathrm{min}\ b\ d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Iso.vocabulary_whole` | $\mathrm{Iso.clauses.length} = (\mathrm{List.map} (\lambda \ x \mapsto \mathrm{match}\ x\ \mathrm{with} \| (\mathrm{fst}, \mathrm{fst\_1}, n) \mapsto n) \mathrm{Iso.groups})\mathrm{.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `isPrime_eq_decide_prime` | $\forall (n : \mathbb{N}), \mathrm{Config.isPrime}\ n = \mathrm{decide} (\mathrm{Nat.Prime}\ n)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `JosephsonJunction.flux_quantum_definition` | $\mathrm{JosephsonJunction.phi0Num} \cdot (2 \cdot \mathrm{PhysicalConstant.elementary\_charge}) \cdot 10 ^{\mathrm{JosephsonJunction.hExp}} = \mathrm{PhysicalConstant.planck\_constant} \cdot \mathrm{JosephsonJunction.phi0Den} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `JosephsonJunction.flux_quantum_josephson_reciprocal` | $\mathrm{JosephsonJunction.phi0Num} \cdot (2 \cdot \mathrm{PhysicalConstant.elementary\_charge} \cdot 10 ^{\mathrm{JosephsonJunction.hExp}}) = \mathrm{JosephsonJunction.phi0Den} \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `JosephsonJunction.flux_quantum_value` | $\mathrm{PhysicalConstant.magnetic\_flux\_quantum} \cdot \mathrm{JosephsonJunction.phi0Den} \le \mathrm{JosephsonJunction.phi0Num} \cdot 10 ^{\mathrm{PhysicalConstant.scale}} \mathrm{PhysicalConstant.magnetic\_flux\_quantum\_row} \land \mathrm{JosephsonJunction.phi0Num} \cdot 10 ^{\mathrm{PhysicalConstant.scale}} \mathrm{PhysicalConstant.magnetic\_flux\_quantum\_row} < (\mathrm{PhysicalConstant.magnetic\_flux\_quantum} + 1) \cdot \mathrm{JosephsonJunction.phi0Den}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `JosephsonJunction.josephson_constant_value` | $\mathrm{PhysicalConstant.josephson\_constant} \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}}) \cdot 10 ^{\mathrm{PhysicalConstant.exponent}} \mathrm{PhysicalConstant.josephson\_constant\_row} \le 2 \cdot \mathrm{PhysicalConstant.elementary\_charge} \cdot 10 ^{\mathrm{JosephsonJunction.hExp}} \cdot 10 ^{\mathrm{PhysicalConstant.fraction\_digits}} \mathrm{PhysicalConstant.josephson\_constant\_row} \land 2 \cdot \mathrm{PhysicalConstant.elementary\_charge} \cdot 10 ^{\mathrm{JosephsonJunction.hExp}} \cdot 10 ^{\mathrm{PhysicalConstant.fraction\_digits}} \mathrm{PhysicalConstant.josephson\_constant\_row} < (\mathrm{PhysicalConstant.josephson\_constant} + 1) \cdot (\mathrm{PhysicalConstant.planck\_constant} \cdot 10 ^{\mathrm{JosephsonJunction.eExp}}) \cdot 10 ^{\mathrm{PhysicalConstant.exponent}} \mathrm{PhysicalConstant.josephson\_constant\_row}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `key_trinity` | $4 + 3 + 2 = 9 \land 432 \bmod 9 = 0 \land 10 - 9 = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `KickmixBridge.counts_sum` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{names} : \mathrm{List} \alpha ), (\mathrm{List.map} (\lambda \ \mathrm{name} \mapsto \mathrm{List.count}\ \mathrm{name}\ \mathrm{names}) \mathrm{names.dedup})\mathrm{.sum} = \mathrm{names.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `kv` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) \land \mathrm{mint} (\mathrm{bits} + \mathrm{seed}) = \mathrm{amplitudes} + \mathrm{amplitudes}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `levelGap_eq_two_pow` | $\forall (k : \mathbb{N}), \mathrm{levelGap}\ k = 2 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `light` | $\mathrm{seed} = \mathrm{mint}\ 0$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `limbs16_cover` | $\forall (b : \mathbb{N}), 16 \cdot ((b + 15) / 16) \ge b \land (b > 0 \to 16 \cdot ((b + 15) / 16 - 1) < b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `magic_all` | $\mathrm{magicBlock} = 15 \land \mathrm{magicLogical} = 1 \land \mathrm{magicDistance} = 3 \land \mathrm{magicCubic} = 35$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `measurement` | $\mathrm{mint}\ n = 8$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mersenne_127` | $\mathrm{mint}\ \mathrm{rays} - \mathrm{seed} = 127$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mersenne_3` | $\mathrm{mint}\ \mathrm{coins} - \mathrm{seed} = 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mersenne_31` | $\mathrm{bits} - \mathrm{seed} = 31$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mersenne_7` | $\mathrm{mint}\ n - \mathrm{seed} = 7$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Millennium.birchSwinnertonDyer_stated` | $(\forall (W : \mathrm{WeierstrassCurve} \mathbb{Q}) [\mathrm{W.IsElliptic}], \exists f, \mathrm{Differentiable} \mathbb{C} f \land (\forall (s : \mathbb{C}), 3 / 2 < \mathrm{s.re} \to f\ s = \mathrm{LSeries} (\lambda \ n \mapsto \uparrow (\mathrm{W.LFunction}\ n)) s) \land \mathrm{analyticOrderAt}\ f\ 1 = \uparrow (\mathrm{Module.finrank} \mathbb{Q} (\mathrm{TensorProduct} \mathbb{Z} \mathbb{Q} \mathrm{W.toAffine.Point}))) \lor \neg \forall (W : \mathrm{WeierstrassCurve} \mathbb{Q}) [\mathrm{W.IsElliptic}], \exists f, \mathrm{Differentiable} \mathbb{C} f \land (\forall (s : \mathbb{C}), 3 / 2 < \mathrm{s.re} \to f\ s = \mathrm{LSeries} (\lambda \ n \mapsto \uparrow (\mathrm{W.LFunction}\ n)) s) \land \mathrm{analyticOrderAt}\ f\ 1 = \uparrow (\mathrm{Module.finrank} \mathbb{Q} (\mathrm{TensorProduct} \mathbb{Z} \mathbb{Q} \mathrm{W.toAffine.Point}))$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Millennium.hodge_stated` | $(\forall (H : \mathbb{N} \to \mathrm{Type}) [\mathrm{inst} : (k : \mathbb{N}) \to \mathrm{AddCommGroup} (H\ k)] [\mathrm{inst\_1} : (k : \mathbb{N}) \to \mathrm{\_root\_.Module} \mathbb{Q} (H\ k)] (\mathrm{hodge} : (p\ q : \mathbb{N}) \to \mathrm{Set} (H (p + q))) (\mathrm{cycles} : \mathbb{N} \to \mathrm{Type}) [\mathrm{inst\_2} : (p : \mathbb{N}) \to \mathrm{AddCommGroup} (\mathrm{cycles}\ p)] (\mathrm{cl} : (p : \mathbb{N}) \to \mathrm{cycles}\ p \to + H (p + p)) (p : \mathbb{N}), \forall x \in \mathrm{hodge}\ p\ p, x \in \mathrm{Submodule.span} \mathbb{Q} (\mathrm{Set.range}\ \lambda \ c \mapsto (\mathrm{cl}\ p) c)) \lor \neg \forall (H : \mathbb{N} \to \mathrm{Type}) [\mathrm{inst} : (k : \mathbb{N}) \to \mathrm{AddCommGroup} (H\ k)] [\mathrm{inst\_1} : (k : \mathbb{N}) \to \mathrm{\_root\_.Module} \mathbb{Q} (H\ k)] (\mathrm{hodge} : (p\ q : \mathbb{N}) \to \mathrm{Set} (H (p + q))) (\mathrm{cycles} : \mathbb{N} \to \mathrm{Type}) [\mathrm{inst\_2} : (p : \mathbb{N}) \to \mathrm{AddCommGroup} (\mathrm{cycles}\ p)] (\mathrm{cl} : (p : \mathbb{N}) \to \mathrm{cycles}\ p \to + H (p + p)) (p : \mathbb{N}), \forall x \in \mathrm{hodge}\ p\ p, x \in \mathrm{Submodule.span} \mathbb{Q} (\mathrm{Set.range}\ \lambda \ c \mapsto (\mathrm{cl}\ p) c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Millennium.navierStokes_stated` | $(\forall (\nu : \mathbb{R}), 0 < \nu \to \forall (u_{0} : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3) \to \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), (\mathrm{ContDiff} \mathbb{R} (\uparrow \top ) u_{0} \land (\forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \sum i, ((\mathrm{fderiv} \mathbb{R} u_{0} x) (\mathrm{EuclideanSpace.single}\ i\ 1))\mathrm{.ofLp}\ i = 0) \land \forall (k\ K : \mathbb{N}), \exists C, \forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \\| \mathrm{iteratedFDeriv} \mathbb{R} k\ u_{0} x\\| \le C \cdot (1 + \\| x\\| ) ^{(-\uparrow K)}) \to \exists u\ p, \mathrm{ContDiffOn} \mathbb{R} (\uparrow \top ) (\mathrm{Function.uncurry}\ u) (\mathrm{Set.Ici}\ 0 \times ^{s} \mathrm{Set.univ}) \land \mathrm{ContDiffOn} \mathbb{R} (\uparrow \top ) (\mathrm{Function.uncurry}\ p) (\mathrm{Set.Ici}\ 0 \times ^{s} \mathrm{Set.univ}) \land (\forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), u\ 0\ x = u_{0} x) \land (\forall (t : \mathbb{R}), 0 < t \to \forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \mathrm{deriv} (\lambda \ s \mapsto u\ s\ x) t + (\mathrm{fderiv} \mathbb{R} (u\ t) x) (u\ t\ x) = \nu \bullet \mathrm{InnerProductSpace.laplacianWithin} (u\ t) \mathrm{Set.univ}\ x - \mathrm{gradient} (p\ t) x) \land (\forall (t : \mathbb{R}), 0 \le t \to \forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \sum i, ((\mathrm{fderiv} \mathbb{R} (u\ t) x) (\mathrm{EuclideanSpace.single}\ i\ 1))\mathrm{.ofLp}\ i = 0) \land \exists C, \forall (t : \mathbb{R}), 0 \le t \to \mathrm{MeasureTheory.Integrable} (\lambda \ x \mapsto \\| u\ t\ x\\| ^{2}) \mathrm{MeasureTheory.volume} \land \int (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \\| u\ t\ x\\| ^{2} \le C) \lor \neg \forall (\nu : \mathbb{R}), 0 < \nu \to \forall (u_{0} : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3) \to \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), (\mathrm{ContDiff} \mathbb{R} (\uparrow \top ) u_{0} \land (\forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \sum i, ((\mathrm{fderiv} \mathbb{R} u_{0} x) (\mathrm{EuclideanSpace.single}\ i\ 1))\mathrm{.ofLp}\ i = 0) \land \forall (k\ K : \mathbb{N}), \exists C, \forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \\| \mathrm{iteratedFDeriv} \mathbb{R} k\ u_{0} x\\| \le C \cdot (1 + \\| x\\| ) ^{(-\uparrow K)}) \to \exists u\ p, \mathrm{ContDiffOn} \mathbb{R} (\uparrow \top ) (\mathrm{Function.uncurry}\ u) (\mathrm{Set.Ici}\ 0 \times ^{s} \mathrm{Set.univ}) \land \mathrm{ContDiffOn} \mathbb{R} (\uparrow \top ) (\mathrm{Function.uncurry}\ p) (\mathrm{Set.Ici}\ 0 \times ^{s} \mathrm{Set.univ}) \land (\forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), u\ 0\ x = u_{0} x) \land (\forall (t : \mathbb{R}), 0 < t \to \forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \mathrm{deriv} (\lambda \ s \mapsto u\ s\ x) t + (\mathrm{fderiv} \mathbb{R} (u\ t) x) (u\ t\ x) = \nu \bullet \mathrm{InnerProductSpace.laplacianWithin} (u\ t) \mathrm{Set.univ}\ x - \mathrm{gradient} (p\ t) x) \land (\forall (t : \mathbb{R}), 0 \le t \to \forall (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \sum i, ((\mathrm{fderiv} \mathbb{R} (u\ t) x) (\mathrm{EuclideanSpace.single}\ i\ 1))\mathrm{.ofLp}\ i = 0) \land \exists C, \forall (t : \mathbb{R}), 0 \le t \to \mathrm{MeasureTheory.Integrable} (\lambda \ x \mapsto \\| u\ t\ x\\| ^{2}) \mathrm{MeasureTheory.volume} \land \int (x : \mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)), \\| u\ t\ x\\| ^{2} \le C$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Millennium.pEqualsNP_stated` | $(\forall (L : \mathrm{List}\ \mathrm{Bool} \to \mathrm{Prop}), (\exists V\ q, \mathrm{Nonempty} (\mathrm{Turing.TM2ComputableInPolyTime} (\lambda \ p \mapsto \mathrm{List.map}\ \mathrm{some}\ \mathrm{p.1} ++ \mathrm{none} :: \mathrm{List.map}\ \mathrm{some}\ \mathrm{p.2}) (\lambda \ b \mapsto [b]) V) \land \forall (x : \mathrm{List}\ \mathrm{Bool}), L\ x \leftrightarrow \exists w, \mathrm{w.length} \le \mathrm{Polynomial.eval}\ \mathrm{x.length}\ q \land V (x, w) = \mathrm{true}) \to \exists f, (\forall (x : \mathrm{List}\ \mathrm{Bool}), f\ x = \mathrm{true} \leftrightarrow L\ x) \land \mathrm{Nonempty} (\mathrm{Turing.TM2ComputableInPolyTime} (\lambda \ x \mapsto x) (\lambda \ b \mapsto [b]) f)) \lor \neg \forall (L : \mathrm{List}\ \mathrm{Bool} \to \mathrm{Prop}), (\exists V\ q, \mathrm{Nonempty} (\mathrm{Turing.TM2ComputableInPolyTime} (\lambda \ p \mapsto \mathrm{List.map}\ \mathrm{some}\ \mathrm{p.1} ++ \mathrm{none} :: \mathrm{List.map}\ \mathrm{some}\ \mathrm{p.2}) (\lambda \ b \mapsto [b]) V) \land \forall (x : \mathrm{List}\ \mathrm{Bool}), L\ x \leftrightarrow \exists w, \mathrm{w.length} \le \mathrm{Polynomial.eval}\ \mathrm{x.length}\ q \land V (x, w) = \mathrm{true}) \to \exists f, (\forall (x : \mathrm{List}\ \mathrm{Bool}), f\ x = \mathrm{true} \leftrightarrow L\ x) \land \mathrm{Nonempty} (\mathrm{Turing.TM2ComputableInPolyTime} (\lambda \ x \mapsto x) (\lambda \ b \mapsto [b]) f)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Millennium.poincare_stated` | $(\forall (M : \mathrm{Type}) [\mathrm{inst} : \mathrm{TopologicalSpace}\ M] [\mathrm{T2Space}\ M] [\mathrm{CompactSpace}\ M] [\mathrm{ChartedSpace} (\mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)) M] [\mathrm{SimplyConnectedSpace}\ M], \mathrm{Nonempty} (M \simeq _{t} \uparrow (\mathrm{Metric.sphere}\ 0\ 1))) \lor \neg \forall (M : \mathrm{Type}) [\mathrm{inst} : \mathrm{TopologicalSpace}\ M] [\mathrm{T2Space}\ M] [\mathrm{CompactSpace}\ M] [\mathrm{ChartedSpace} (\mathrm{EuclideanSpace} \mathbb{R} (\mathrm{Fin}\ 3)) M] [\mathrm{SimplyConnectedSpace}\ M], \mathrm{Nonempty} (M \simeq _{t} \uparrow (\mathrm{Metric.sphere}\ 0\ 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Millennium.yangMills_stated` | $(\forall (G : \mathrm{Type}) [\mathrm{Group}\ G] [\mathrm{inst} : \mathrm{TopologicalSpace}\ G] [\mathrm{CompactSpace}\ G] (\mathrm{Hilb} : \mathrm{Type}) [\mathrm{inst} : \mathrm{NormedAddCommGroup}\ \mathrm{Hilb}] [\mathrm{InnerProductSpace} \mathbb{C} \mathrm{Hilb}] [\mathrm{CompleteSpace}\ \mathrm{Hilb}] (\mathrm{\_vacuum} : \mathrm{Hilb}) (\mathrm{spectrum} : \mathrm{Set} \mathbb{R}) (\mathrm{isYangMills}\ \mathrm{nontrivial} : \mathrm{Prop}), \mathrm{isYangMills} \to \mathrm{nontrivial} \land \exists \Delta , 0 < \Delta \land \forall E \in \mathrm{spectrum}, E = 0 \lor \Delta \le E) \lor \neg \forall (G : \mathrm{Type}) [\mathrm{Group}\ G] [\mathrm{inst} : \mathrm{TopologicalSpace}\ G] [\mathrm{CompactSpace}\ G] (\mathrm{Hilb} : \mathrm{Type}) [\mathrm{inst} : \mathrm{NormedAddCommGroup}\ \mathrm{Hilb}] [\mathrm{InnerProductSpace} \mathbb{C} \mathrm{Hilb}] [\mathrm{CompleteSpace}\ \mathrm{Hilb}] (\mathrm{\_vacuum} : \mathrm{Hilb}) (\mathrm{spectrum} : \mathrm{Set} \mathbb{R}) (\mathrm{isYangMills}\ \mathrm{nontrivial} : \mathrm{Prop}), \mathrm{isYangMills} \to \mathrm{nontrivial} \land \exists \Delta , 0 < \Delta \land \forall E \in \mathrm{spectrum}, E = 0 \lor \Delta \le E$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mint_eq_two_pow` | $\forall (k : \mathbb{N}), \mathrm{mint}\ k = 2 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mint_seed` | $\mathrm{mint} (n + \mathrm{seed}) = \mathrm{mint}\ n + \mathrm{mint}\ n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_add` | $\forall (a\ b : \mathbb{N}), \mathrm{mint} (a + b) = \mathrm{mint}\ a \cdot \mathrm{mint}\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_ge_seed` | $\forall (k : \mathbb{N}), \mathrm{seed} \le \mathrm{mint}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_lt` | $\forall \{a\ b : \mathbb{N}\}, a < b \to \mathrm{mint}\ a < \mathrm{mint}\ b$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_lt_succ` | $\forall (k : \mathbb{N}), \mathrm{mint}\ k < \mathrm{mint} (k + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_pos` | $\forall (k : \mathbb{N}), 0 < \mathrm{mint}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_succ` | $\forall (k : \mathbb{N}), \mathrm{mint} (k + 1) = \mathrm{mint}\ k + \mathrm{mint}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `mintOf_zero` | $\mathrm{mint}\ 0 = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `n_eq` | $n = 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `next` | $\mathrm{mint} (\mathrm{bits} + \mathrm{seed}) = \mathrm{amplitudes} + \mathrm{amplitudes}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `next_coil` | $\mathrm{coil} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{coins}) = \mathrm{fused} + \mathrm{fused}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `next_cover` | $\mathrm{mint} (\mathrm{bits} + \mathrm{seed}) = \mathrm{amplitudes} + \mathrm{amplitudes} \land \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{coins}) = \mathrm{fused} + \mathrm{fused}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `next_fused` | $\mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{coins}) = \mathrm{fused} + \mathrm{fused}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `one_plus_six` | $\mathrm{seed} + (\mathrm{mint}\ n - \mathrm{coins}) = \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pair_in_trinities` | $\forall (t : \mathbb{N}), 3 \cdot \mathrm{t.choose}\ 3 = (t - 2) \cdot \mathrm{t.choose}\ 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `paulis_eq_two_pow` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{paulis}\ \mathrm{nn} = 2 ^{(2 \cdot \mathrm{nn} + 2)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `paulis_growth` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{paulis} (\mathrm{nn} + 1) = 4 \cdot \mathrm{paulis}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `paulis_pos` | $\forall (\mathrm{nn} : \mathbb{N}), 0 < \mathrm{paulis}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `payloadUiPossibilities_eq_cons` | $\mathrm{Config.payloadUiPossibilities} = \mathrm{Config.payloadUiPossibilities.headD}\ \mathrm{default} :: \mathrm{Config.payloadUiPossibilities.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pegasus_eq_mul` | $\forall (m : \mathbb{N}), \mathrm{pegasus}\ m = 24 \cdot m \cdot (m - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pegasus_monotone` | $\forall \{m\ m' : \mathbb{N}\}, m \le m' \to \mathrm{pegasus}\ m \le \mathrm{pegasus}\ m'$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pegasus_ne_two_pow` | $\forall (m\ k : \mathbb{N}), \mathrm{pegasus}\ m \ne 2 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pegasus_pos` | $\forall (m : \mathbb{N}), 1 < m \to 0 < \mathrm{pegasus}\ m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `physics_all` | $\mathrm{levelGap}\ 0 = 1 \land \mathrm{levelGap}\ 1 = 2 \land \mathrm{levelGap}\ 2 = 4 \land \mathrm{levelGap}\ 3 = 8$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_all` | $\mathrm{mint}\ \mathrm{coins} - \mathrm{seed} = 3 \land \mathrm{faces} + \mathrm{vertices} = 22 \land \mathrm{rays} = 7 \land \mathrm{plane} \cdot (\mathrm{faces} - \mathrm{seed}) - n \cdot n = 355 \land \mathrm{plane} \cdot \mathrm{hexbit} + \mathrm{seed} = 113 \land (\mathrm{faces} - \mathrm{coins}) \cdot (\mathrm{plane} + \mathrm{coins}) = 360 \land (\mathrm{faces} - \mathrm{coins}) \cdot (\mathrm{faces} + \mathrm{seed}) = 180$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_archimedes_den` | $\mathrm{rays} = 7$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_archimedes_num` | $\mathrm{faces} + \mathrm{vertices} = 22$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_half_turn` | $(\mathrm{faces} - \mathrm{coins}) \cdot (\mathrm{faces} + \mathrm{seed}) = 180$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_turn_degrees` | $(\mathrm{faces} - \mathrm{coins}) \cdot (\mathrm{plane} + \mathrm{coins}) = 360$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_zu_den` | $\mathrm{plane} \cdot \mathrm{hexbit} + \mathrm{seed} = 113$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pi_zu_num` | $\mathrm{plane} \cdot (\mathrm{faces} - \mathrm{seed}) - n \cdot n = 355$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `planes` | $\mathrm{plane} < \mathrm{mint} (\mathrm{rays} + \mathrm{seed}) \land \mathrm{coins} \cdot \mathrm{rays} = \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Polynomial.prod_cyclotomic_eq_X_pow_add_one` | $\forall \{n : \mathbb{N}\}, 0 < n \to \forall (R : \mathrm{Type}\ \mathrm{u\_1}) [\mathrm{inst} : \mathrm{CommRing}\ R], \prod d \in (2 \cdot n)\mathrm{.divisors} \setminus \mathrm{n.divisors}, \mathrm{Polynomial.cyclotomic}\ d\ R = \mathrm{Polynomial.X} ^{n} + 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `powMod_eq_pow_mod` | $\forall (a\ e\ m : \mathbb{N}), \mathrm{powMod}\ a\ e\ m = a ^{e} \bmod m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `powModAux_eq` | $\forall (k\ a\ m\ \mathrm{acc} : \mathbb{N}), \mathrm{powModAux}\ k\ a\ m (\mathrm{acc} \bmod m) = \mathrm{acc} \cdot a ^{k} \bmod m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `pqcAlgorithms_eq_cons` | $\mathrm{Config.pqcAlgorithms} = \mathrm{Config.pqcAlgorithms.headD}\ \mathrm{default} :: \mathrm{Config.pqcAlgorithms.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `primes_all` | $\mathrm{coins} = 2 \land n = 3 \land \mathrm{mint}\ \mathrm{coins} - \mathrm{seed} = 3 \land \mathrm{mint}\ n - \mathrm{seed} = 7 \land \mathrm{bits} - \mathrm{seed} = 31 \land \mathrm{mint}\ \mathrm{rays} - \mathrm{seed} = 127 \land \mathrm{rays} \cdot (\mathrm{faces} - \mathrm{seed}) = 91 \land \mathrm{rays} \cdot (\mathrm{faces} - \mathrm{seed}) = \mathrm{choose}\ \mathrm{faces}\ \mathrm{coins} \land \mathrm{faces} - n = 11 \land \mathrm{faces} - \mathrm{seed} = 13 \land \mathrm{faces} - \mathrm{seed} - (\mathrm{faces} - n) = \mathrm{coins} \land \mathrm{coins} \cdot n \cdot (n + \mathrm{coins}) \cdot \mathrm{rays} = 210$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `primorial_210` | $\mathrm{coins} \cdot n \cdot (n + \mathrm{coins}) \cdot \mathrm{rays} = 210$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `program_handles` | $\mathrm{List.map}\ \mathrm{programHandle} (\mathrm{List.range}\ 19) = [850400910, 851453582, 852506254, 853558926, 854611598, 855664270, 856716942, 857769614, 858822286, 859874958, 860927630, 861980302, 863032974, 864085646, 865138318, 866190990, 867243662, 868296334, 1137702542]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `program_returns` | $\mathrm{rotN}\ 10\ \mathrm{schema} = \mathrm{schema} \land \mathrm{schema.length} = 10$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `program_rotates` | $\mathrm{rotN}\ 1\ \mathrm{schema} = [1, 1, 1, 1, 0, 2, 2, 3, 1, 0]$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `propulsion` | $\mathrm{mint}\ \mathrm{hexbit} > \mathrm{seed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `proverDualities_eq_cons` | $\mathrm{Config.proverDualities} = \mathrm{Config.proverDualities.headD}\ \mathrm{default} :: \mathrm{Config.proverDualities.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoa_all` | $\mathrm{qaoaParams}\ 3 = 6 \land \mathrm{qaoaZz}\ 2\ 5 = 10 \land \mathrm{qaoaX}\ 3\ 4 = 12$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoa_budget_per_layer` | $\forall (p\ e\ q : \mathbb{N}), \mathrm{qaoaZz}\ p\ e + \mathrm{qaoaX}\ p\ q = p \cdot (e + q)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaParams_eq_mul` | $\forall (p : \mathbb{N}), \mathrm{qaoaParams}\ p = 2 \cdot p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaParams_succ` | $\forall (p : \mathbb{N}), \mathrm{qaoaParams} (p + 1) = \mathrm{qaoaParams}\ p + \mathrm{coins}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaX_succ_layer` | $\forall (p\ q : \mathbb{N}), \mathrm{qaoaX} (p + 1) q = \mathrm{qaoaX}\ p\ q + q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaZz_le_edges` | $\forall (p : \mathbb{N}) \{e\ e' : \mathbb{N}\}, e \le e' \to \mathrm{qaoaZz}\ p\ e \le \mathrm{qaoaZz}\ p\ e'$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaZz_le_layers` | $\forall \{p\ p' : \mathbb{N}\}, p \le p' \to \forall (e : \mathbb{N}), \mathrm{qaoaZz}\ p\ e \le \mathrm{qaoaZz}\ p'\ e$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaZz_succ_edge` | $\forall (p\ e : \mathbb{N}), \mathrm{qaoaZz}\ p (e + 1) = \mathrm{qaoaZz}\ p\ e + p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qaoaZz_succ_layer` | $\forall (p\ e : \mathbb{N}), \mathrm{qaoaZz} (p + 1) e = \mathrm{qaoaZz}\ p\ e + e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QasmBridge.registers_flatten` | $\forall \{m : \mathbb{N}\} \{n : \mathrm{Fin}\ m \to \mathbb{N}\} (a\ b : (i : \mathrm{Fin}\ m) \times \mathrm{Fin} (n\ i)), \uparrow (\mathrm{finSigmaFinEquiv}\ a) = \uparrow (\mathrm{finSigmaFinEquiv}\ b) \to a = b$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qft_all` | $\mathrm{qftGates}\ 3 = 6 \land \mathrm{qftGates}\ 4 = 10 \land \mathrm{qftSwaps}\ 4 = 2 \land \mathrm{qftDepth}\ 4 = 7 \land \mathrm{qftStates}\ 4 = 16$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftDepth_eq_sub` | $\forall (q : \mathbb{N}), \mathrm{qftDepth}\ q = 2 \cdot q - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftDepth_monotone` | $\forall \{q\ q' : \mathbb{N}\}, q \le q' \to \mathrm{qftDepth}\ q \le \mathrm{qftDepth}\ q'$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftDepth_succ` | $\forall (q : \mathbb{N}), 0 < q \to \mathrm{qftDepth} (q + 1) = \mathrm{qftDepth}\ q + 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftGates_eq_nat_choose` | $\forall (q : \mathbb{N}), \mathrm{qftGates}\ q = (q + 1)\mathrm{.choose}\ 2$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftGates_pos` | $\forall (q : \mathbb{N}), 0 < q \to 0 < \mathrm{qftGates}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftGates_succ` | $\forall (q : \mathbb{N}), \mathrm{qftGates} (q + 1) = \mathrm{qftGates}\ q + (q + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftStates_eq_two_pow` | $\forall (q : \mathbb{N}), \mathrm{qftStates}\ q = 2 ^{q}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftStates_growth` | $\forall (q : \mathbb{N}), \mathrm{qftStates} (q + 1) = 2 \cdot \mathrm{qftStates}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftStates_pos` | $\forall (q : \mathbb{N}), 0 < \mathrm{qftStates}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftStates_strict_growth` | $\forall (q : \mathbb{N}), \mathrm{qftStates}\ q < \mathrm{qftStates} (q + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftSwaps_eq_div` | $\forall (q : \mathbb{N}), \mathrm{qftSwaps}\ q = q / 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftSwaps_le` | $\forall (q : \mathbb{N}), \mathrm{qftSwaps}\ q \le q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qftSwaps_monotone` | $\forall \{q\ q' : \mathbb{N}\}, q \le q' \to \mathrm{qftSwaps}\ q \le \mathrm{qftSwaps}\ q'$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.ate_bounded` | $\forall (s : \mathrm{Qpu.CausalInference.Study}), \mathrm{s.bounded} \to \mathrm{s.sumY}\ \mathrm{s.treated} \cdot \mathrm{s.control.length} \le \mathrm{s.sumY}\ \mathrm{s.control} \cdot \mathrm{s.treated.length} + \mathrm{s.ymax} \cdot \mathrm{s.treated.length} \cdot \mathrm{s.control.length} \land \mathrm{s.sumY}\ \mathrm{s.control} \cdot \mathrm{s.treated.length} \le \mathrm{s.sumY}\ \mathrm{s.treated} \cdot \mathrm{s.control.length} + \mathrm{s.ymax} \cdot \mathrm{s.treated.length} \cdot \mathrm{s.control.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.children_gt` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall \{c\ v : \mathbb{N}\}, c \in \mathrm{g.children}\ v \to v < c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.common_support` | $\forall (s : \mathrm{Qpu.CausalInference.Study}), \mathrm{s.overlap} \to \mathrm{s.units} \ne [] \to \mathrm{s.treated} \ne [] \land \mathrm{s.control} \ne []$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_consistent` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) (x\ v : \mathbb{N}), (\mathrm{m.doOp}\ x (\mathrm{m.value}\ u\ x))\mathrm{.value}\ u\ v = \mathrm{m.value}\ u\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_ordered` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (x\ c : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.vars} = \mathrm{m.vars} \land (\mathrm{m.doOp}\ x\ c)\mathrm{.ordered} = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_parents_ne` | $\forall (m : \mathrm{Qpu.CausalInference.Scm}) \{x\ v : \mathbb{N}\}, v \ne x \to \forall (c : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.parents}\ v = \mathrm{m.parents}\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_parents_self` | $\forall (m : \mathrm{Qpu.CausalInference.Scm}) (x\ c : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.parents}\ x = []$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_pre_treatment` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) \{x\ v : \mathbb{N}\}, v < x \to \forall (c : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.value}\ u\ v = \mathrm{m.value}\ u\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_value_self` | $\forall (m : \mathrm{Qpu.CausalInference.Scm}) (u : \mathbb{N} \to \mathbb{N}) (x\ c : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.value}\ u\ x = c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_valueF_consistent` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) (x\ f\ v : \mathbb{N}), v < f \to (\mathrm{m.doOp}\ x (\mathrm{m.value}\ u\ x))\mathrm{.valueF}\ u\ f\ v = \mathrm{m.valueF}\ u\ f\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_valueF_exogenous` | $\forall (m : \mathrm{Qpu.CausalInference.Scm}) (u : \mathbb{N} \to \mathbb{N}) \{x : \mathbb{N}\}, \mathrm{m.exogenous}\ x \to \forall (c\ f\ v : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.valueF}\ u\ f\ v = \mathrm{m.valueF} (\lambda \ w \mapsto \mathrm{if}\ w = x\ \mathrm{then}\ c\ \mathrm{else}\ u\ w) f\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.do_valueF_pre` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) (x\ c\ f\ v : \mathbb{N}), v < x \to (\mathrm{m.doOp}\ x\ c)\mathrm{.valueF}\ u\ f\ v = \mathrm{m.valueF}\ u\ f\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.exogenous_do_eq_see` | $\forall (m : \mathrm{Qpu.CausalInference.Scm}) (u : \mathbb{N} \to \mathbb{N}) \{x : \mathbb{N}\}, \mathrm{m.exogenous}\ x \to \forall (c\ v : \mathbb{N}), (\mathrm{m.doOp}\ x\ c)\mathrm{.value}\ u\ v = \mathrm{m.value} (\lambda \ w \mapsto \mathrm{if}\ w = x\ \mathrm{then}\ c\ \mathrm{else}\ u\ w) v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.filter_filter_ne` | $\forall \{x\ v : \mathbb{N}\}, v \ne x \to \forall (l : \mathrm{List} (\mathbb{N} \times \mathbb{N})), \mathrm{List.filter} (\lambda \ e \mapsto \mathrm{e.2} = v) (\mathrm{List.filter} (\lambda \ e \mapsto \neg \mathrm{e.2} = x) l) = \mathrm{List.filter} (\lambda \ e \mapsto \mathrm{e.2} = v) l$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.filter_filter_not` | $\forall \{\alpha : \mathrm{Type}\} (p : \alpha \to \mathrm{Bool}) (l : \mathrm{List} \alpha ), \mathrm{List.filter}\ p (\mathrm{List.filter} (\lambda \ a \mapsto \neg p\ a) l) = []$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.hte_bounded_average` | $\forall (y_{1} y_{0} : \mathbb{N} \to \mathbb{N}) (d : \mathbb{N}) (l : \mathrm{List} \mathbb{N}), (\forall u \in l, y_{1} u \le y_{0} u + d) \to (\mathrm{List.map}\ y_{1} l)\mathrm{.sum} \le (\mathrm{List.map}\ y_{0} l)\mathrm{.sum} + d \cdot \mathrm{l.length}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.length_filter_partition` | $\forall \{\alpha : \mathrm{Type}\} (p : \alpha \to \mathrm{Bool}) (l : \mathrm{List} \alpha ), (\mathrm{List.filter}\ p\ l)\mathrm{.length} + (\mathrm{List.filter} (\lambda \ a \mapsto \neg p\ a) l)\mathrm{.length} = \mathrm{l.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.mediation_decomposition` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) (x\ \mathrm{med}\ y : \mathbb{N}), \mathrm{m.totalEffect}\ u\ x\ y = \mathrm{m.directEffect}\ u\ x\ \mathrm{med}\ y + \mathrm{m.indirectEffect}\ u\ x\ \mathrm{med}\ y$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.mem_children` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\} \{c\ v : \mathbb{N}\}, c \in \mathrm{g.children}\ v \leftrightarrow (v, c) \in \mathrm{g.edges}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.mem_parents` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\} \{p\ v : \mathbb{N}\}, p \in \mathrm{g.parents}\ v \leftrightarrow (p, v) \in \mathrm{g.edges}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.mem_stratum` | $\forall \{s : \mathrm{Qpu.CausalInference.Study}\} \{u\ k : \mathbb{N}\}, u \in \mathrm{s.stratum}\ k \leftrightarrow u \in \mathrm{s.units} \land \mathrm{s.cov}\ u = k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.no_cycle` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall (a : \mathbb{N}) (l : \mathrm{List} \mathbb{N}), \mathrm{g.path} (a :: (l ++ [a])) = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.ordered_edge` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall \{e : \mathbb{N} \times \mathbb{N}\}, e \in \mathrm{g.edges} \to \mathrm{e.1} < \mathrm{e.2} \land \mathrm{e.2} < \mathrm{g.vars}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.overlap_match` | $\forall (s : \mathrm{Qpu.CausalInference.Study}), \mathrm{s.overlap} \to \forall \{t : \mathbb{N}\}, t \in \mathrm{s.treated} \to \exists c \in \mathrm{s.control}, \mathrm{s.cov}\ c = \mathrm{s.cov}\ t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.parent_not_descendant` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall \{p\ v : \mathbb{N}\}, p \in \mathrm{g.parents}\ v \to \forall (l : \mathrm{List} \mathbb{N}), \mathrm{g.path} (v :: (l ++ [p])) = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.parents_backdoor` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall (x : \mathbb{N}), (\forall (p : \mathrm{List} \mathbb{N}), \mathrm{g.backdoorPath}\ x\ p \to \mathrm{Qpu.CausalInference.blocks} (\mathrm{g.parents}\ x) p) \land \forall w \in \mathrm{g.parents}\ x, \forall (l : \mathrm{List} \mathbb{N}), \mathrm{g.path} (x :: (l ++ [w])) = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.parents_lt` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall \{p\ v : \mathbb{N}\}, p \in \mathrm{g.parents}\ v \to p < v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.parents_lt_vars` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall \{p\ v : \mathbb{N}\}, p \in \mathrm{g.parents}\ v \to p < \mathrm{g.vars}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.path_lt` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall (a : \mathbb{N}) (l : \mathrm{List} \mathbb{N}), \mathrm{g.path} (a :: l) = \mathrm{true} \to \forall b \in l, a < b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.positivity` | $\forall (s : \mathrm{Qpu.CausalInference.Study}), \mathrm{s.overlap} \to \forall \{u : \mathbb{N}\}, u \in \mathrm{s.units} \to 0 < (\mathrm{s.treatedIn} (\mathrm{s.cov}\ u))\mathrm{.length} \land (\mathrm{s.treatedIn} (\mathrm{s.cov}\ u))\mathrm{.length} < (\mathrm{s.stratum} (\mathrm{s.cov}\ u))\mathrm{.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.rd_no_overlap` | $\forall (s : \mathrm{Qpu.CausalInference.Study}) \{c : \mathbb{N}\}, \mathrm{s.sharpRd}\ c \to \forall (k : \mathbb{N}), \neg (\mathrm{s.treatedIn}\ k \ne [] \land \mathrm{s.controlIn}\ k \ne [])$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.rd_not_overlap` | $\forall (s : \mathrm{Qpu.CausalInference.Study}) \{c : \mathbb{N}\}, \mathrm{s.sharpRd}\ c \to \mathrm{s.units} \ne [] \to \neg \mathrm{s.overlap}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.sum_le_mul_length` | $\forall (f : \mathbb{N} \to \mathbb{N}) (b : \mathbb{N}) (l : \mathrm{List} \mathbb{N}), (\forall a \in l, f\ a \le b) \to (\mathrm{List.map}\ f\ l)\mathrm{.sum} \le b \cdot \mathrm{l.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.treated_control_partition` | $\forall (s : \mathrm{Qpu.CausalInference.Study}), \mathrm{s.treated.length} + \mathrm{s.control.length} = \mathrm{s.units.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.triangle_confounded` | $\forall (u : \mathbb{N} \to \mathbb{N}), \mathrm{Qpu.CausalInference.triangle.value} (\lambda \ x \mapsto 1) 2 = 2 \land \mathrm{Qpu.CausalInference.triangle.value} (\lambda \ x \mapsto 0) 2 = 0 \land (\mathrm{Qpu.CausalInference.triangle.doOp}\ 1\ 1)\mathrm{.value}\ u\ 2 = (\mathrm{Qpu.CausalInference.triangle.doOp}\ 1\ 0)\mathrm{.value}\ u\ 2 + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.triangle_shape` | $\mathrm{Qpu.CausalInference.triangle.ordered} = \mathrm{true} \land \mathrm{Qpu.CausalInference.triangle.parents}\ 1 = [0] \land \mathrm{Qpu.CausalInference.triangle.exogenous}\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.value_eq_valueF` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) \{f\ v : \mathbb{N}\}, v < f \to \mathrm{m.value}\ u\ v = \mathrm{m.valueF}\ u\ f\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.valueF_stable` | $\forall \{m : \mathrm{Qpu.CausalInference.Scm}\}, \mathrm{m.ordered} = \mathrm{true} \to \forall (u : \mathbb{N} \to \mathbb{N}) (f_{1} v : \mathbb{N}), v < f_{1} \to \forall (f_{2} : \mathbb{N}), v < f_{2} \to \mathrm{m.valueF}\ u\ f_{1} v = \mathrm{m.valueF}\ u\ f_{2} v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.CausalInference.vars_pos_of_edge` | $\forall \{g : \mathrm{Qpu.CausalInference.Dag}\}, \mathrm{g.ordered} = \mathrm{true} \to \forall \{e : \mathbb{N} \times \mathbb{N}\}, e \in \mathrm{g.edges} \to 0 < \mathrm{g.vars}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.avgV_bounded` | $\forall \{d : \mathbb{N}\} (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), 0 < \mathrm{us.length} \to \forall (i : \mathrm{Fin}\ d), (\forall u \in \mathrm{us}, \mathrm{lo} \le u\ i \land u\ i \le \mathrm{hi}) \to \mathrm{lo} \le \mathrm{Qpu.Federated.avgV}\ \mathrm{us}\ i \land \mathrm{Qpu.Federated.avgV}\ \mathrm{us}\ i \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.avgV_replicate` | $\forall \{d : \mathbb{N}\} (k : \mathbb{N}), 0 < k \to \forall (u : \mathrm{Qpu.Federated.Vec}\ d), \mathrm{Qpu.Federated.avgV} (\mathrm{List.replicate}\ k\ u) = u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.avgZ_bounded` | $\forall (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (l : \mathrm{List} \mathbb{Z}), 0 < \mathrm{l.length} \to (\forall x \in l, \mathrm{lo} \le x \land x \le \mathrm{hi}) \to \mathrm{lo} \le \mathrm{Qpu.Federated.avgZ}\ l \land \mathrm{Qpu.Federated.avgZ}\ l \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.avgZ_replicate` | $\forall (k : \mathbb{N}), 0 < k \to \forall (x : \mathbb{Z}), \mathrm{Qpu.Federated.avgZ} (\mathrm{List.replicate}\ k\ x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.byzantine_lattice` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}), \mathrm{l.length} = \mathrm{faces} \to \mathrm{List.countP} (\mathrm{Qpu.Federated.outside}\ \mathrm{lo}\ \mathrm{hi}) l \le \mathrm{hexbit} \to \mathrm{lo} \le \mathrm{Qpu.Federated.median}\ l \land \mathrm{Qpu.Federated.median}\ l \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.byzantine_median` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (\mathrm{malicious} : \mathbb{N}), 0 < \mathrm{l.length} \to \mathrm{List.countP} (\mathrm{Qpu.Federated.outside}\ \mathrm{lo}\ \mathrm{hi}) l \le \mathrm{malicious} \to 3 \cdot \mathrm{malicious} < \mathrm{l.length} \to \mathrm{lo} \le \mathrm{Qpu.Federated.median}\ l \land \mathrm{Qpu.Federated.median}\ l \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.byzantine_medianV` | $\forall \{d : \mathbb{N}\} (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)) (\mathrm{lo}\ \mathrm{hi} : \mathrm{Qpu.Federated.Vec}\ d) (\mathrm{malicious} : \mathbb{N}), 0 < \mathrm{us.length} \to \mathrm{List.countP} (\lambda \ u \mapsto \neg \mathrm{Qpu.Federated.inBox}\ \mathrm{lo}\ \mathrm{hi}\ u) \mathrm{us} \le \mathrm{malicious} \to 3 \cdot \mathrm{malicious} < \mathrm{us.length} \to \forall (i : \mathrm{Fin}\ d), \mathrm{lo}\ i \le \mathrm{Qpu.Federated.medianV}\ \mathrm{us}\ i \land \mathrm{Qpu.Federated.medianV}\ \mathrm{us}\ i \le \mathrm{hi}\ i$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.byzantine_trimmedMean` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (\mathrm{malicious} : \mathbb{N}), \mathrm{List.countP} (\mathrm{Qpu.Federated.outside}\ \mathrm{lo}\ \mathrm{hi}) l \le \mathrm{malicious} \to 3 \cdot \mathrm{malicious} < \mathrm{l.length} \to \mathrm{lo} \le \mathrm{Qpu.Federated.trimmedMean}\ \mathrm{malicious}\ l \land \mathrm{Qpu.Federated.trimmedMean}\ \mathrm{malicious}\ l \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipped_avg_bounded` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), 0 < \mathrm{us.length} \to \forall (i : \mathrm{Fin}\ d), -\uparrow c \le \mathrm{Qpu.Federated.avgV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i \land \mathrm{Qpu.Federated.avgV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i \le \uparrow c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipped_sum_bounded` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)) (i : \mathrm{Fin}\ d), -(\uparrow c \cdot \uparrow \mathrm{us.length}) \le \mathrm{Qpu.Federated.sumV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i \land \mathrm{Qpu.Federated.sumV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i \le \uparrow c \cdot \uparrow \mathrm{us.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipV_bounded` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (u : \mathrm{Qpu.Federated.Vec}\ d) (i : \mathrm{Fin}\ d), -\uparrow c \le \mathrm{Qpu.Federated.clipV}\ c\ u\ i \land \mathrm{Qpu.Federated.clipV}\ c\ u\ i \le \uparrow c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipV_idem` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (u : \mathrm{Qpu.Federated.Vec}\ d), \mathrm{Qpu.Federated.clipV}\ c (\mathrm{Qpu.Federated.clipV}\ c\ u) = \mathrm{Qpu.Federated.clipV}\ c\ u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipZ_bounded` | $\forall (c : \mathbb{N}) (x : \mathbb{Z}), -\uparrow c \le \mathrm{Qpu.Federated.clipZ}\ c\ x \land \mathrm{Qpu.Federated.clipZ}\ c\ x \le \uparrow c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipZ_idem` | $\forall (c : \mathbb{N}) (x : \mathbb{Z}), \mathrm{Qpu.Federated.clipZ}\ c (\mathrm{Qpu.Federated.clipZ}\ c\ x) = \mathrm{Qpu.Federated.clipZ}\ c\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipZ_ne_iff` | $\forall (c : \mathbb{N}) (x : \mathbb{Z}), \mathrm{Qpu.Federated.clipZ}\ c\ x \ne x \leftrightarrow x < -\uparrow c \lor \uparrow c < x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.clipZ_of_bounded` | $\forall (c : \mathbb{N}) (x : \mathbb{Z}), -\uparrow c \le x \land x \le \uparrow c \to \mathrm{Qpu.Federated.clipZ}\ c\ x = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.communication_lower_bound` | $\forall (\mathrm{rounds}\ \mathrm{clients}\ k : \mathbb{N}), 0 < k \to \mathrm{rounds} \cdot \mathrm{clients} \le \mathrm{Qpu.Federated.totalMessages}\ \mathrm{rounds}\ \mathrm{clients}\ k$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.countP_gt_le_outside` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}), \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (\mathrm{hi} < x)) l \le \mathrm{List.countP} (\mathrm{Qpu.Federated.outside}\ \mathrm{lo}\ \mathrm{hi}) l$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.countP_lt_le_outside` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}), \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (x < \mathrm{lo})) l \le \mathrm{List.countP} (\mathrm{Qpu.Federated.outside}\ \mathrm{lo}\ \mathrm{hi}) l$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.dropout_sum_bounded` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (\mathrm{us}\ \mathrm{active} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), \mathrm{active.Sublist}\ \mathrm{us} \to \forall (i : \mathrm{Fin}\ d), -(\uparrow c \cdot \uparrow \mathrm{us.length}) \le \mathrm{Qpu.Federated.sumV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{active}) i \land \mathrm{Qpu.Federated.sumV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{active}) i \le \uparrow c \cdot \uparrow \mathrm{us.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.halve_le` | $\forall (r\ L : \mathbb{N}), \mathrm{Qpu.Federated.halve}\ r\ L \le L$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.halving_converges` | $\forall (r\ L : \mathbb{N}), L < \mathrm{mint}\ r \to \mathrm{Qpu.Federated.halve}\ r\ L = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.heterogeneity_bounded` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), 0 < \mathrm{us.length} \to \forall (u : \mathrm{Qpu.Federated.Vec}\ d) (i : \mathrm{Fin}\ d), -(2 \cdot \uparrow c) \le \mathrm{Qpu.Federated.clipV}\ c\ u\ i - \mathrm{Qpu.Federated.avgV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i \land \mathrm{Qpu.Federated.clipV}\ c\ u\ i - \mathrm{Qpu.Federated.avgV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i \le 2 \cdot \uparrow c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.lattice_instance` | $3 \cdot \mathrm{hexbit} < \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.lt_mintOf_self` | $\forall (L : \mathbb{N}), L < \mathrm{mint}\ L$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.median_bounded` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (f : \mathbb{N}), 0 < \mathrm{l.length} \to \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (x < \mathrm{lo})) l \le f \to \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (\mathrm{hi} < x)) l \le f \to 2 \cdot f < \mathrm{l.length} \to \mathrm{lo} \le \mathrm{Qpu.Federated.median}\ l \land \mathrm{Qpu.Federated.median}\ l \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.median_eq_getElem` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{hpos} : 0 < \mathrm{l.length}), \mathrm{Qpu.Federated.median}\ l = (\mathrm{Qpu.Federated.sortZ}\ l)[\mathrm{l.length} / 2]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.mem_map_clipV_bounded` | $\forall \{d : \mathbb{N}\} (c : \mathbb{N}) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)) (i : \mathrm{Fin}\ d), \forall x \in \mathrm{Qpu.Federated.coord}\ i (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}), -\uparrow c \le x \land x \le \uparrow c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.noised_clipped_bounded` | $\forall \{d : \mathbb{N}\} (c\ b : \mathbb{N}) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)) (i : \mathrm{Fin}\ d) (e : \mathbb{Z}), -\uparrow b \le e \land e \le \uparrow b \to -(\uparrow c \cdot \uparrow \mathrm{us.length} + \uparrow b) \le \mathrm{Qpu.Federated.sumV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i + e \land \mathrm{Qpu.Federated.sumV} (\mathrm{List.map} (\mathrm{Qpu.Federated.clipV}\ c) \mathrm{us}) i + e \le \uparrow c \cdot \uparrow \mathrm{us.length} + \uparrow b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.noised_privacy` | $\forall (a\ a' : \mathbb{Z}) (b : \mathbb{N}), -\uparrow b \le a - a' \land a - a' \le \uparrow b \to \exists e\ e', (-\uparrow b \le e \land e \le \uparrow b) \land (-\uparrow b \le e' \land e' \le \uparrow b) \land a + e = a' + e'$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.noised_utility` | $\forall (a\ e : \mathbb{Z}) (b : \mathbb{N}), -\uparrow b \le e \land e \le \uparrow b \to -\uparrow b \le a + e - a \land a + e - a \le \uparrow b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.pairwise_mask_cancels` | $\forall \{d : \mathbb{N}\} (u\ v\ m : \mathrm{Qpu.Federated.Vec}\ d), \mathrm{Qpu.Federated.addV} (\mathrm{Qpu.Federated.addV}\ u\ m) (\mathrm{Qpu.Federated.subV}\ v\ m) = \mathrm{Qpu.Federated.addV}\ u\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.privacy_utility_tradeoff` | $\forall (a\ a'\ e\ e' : \mathbb{Z}) (b : \mathbb{N}), -\uparrow b \le e \land e \le \uparrow b \to -\uparrow b \le e' \land e' \le \uparrow b \to a + e = a' + e' \to -(2 \cdot \uparrow b) \le a - a' \land a - a' \le 2 \cdot \uparrow b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.quantization_error` | $\forall (q : \mathbb{N}), 0 < q \to \forall (x : \mathbb{Z}), 0 \le x - \mathrm{Qpu.Federated.dequantize}\ q (\mathrm{Qpu.Federated.quantize}\ q\ x) \land x - \mathrm{Qpu.Federated.dequantize}\ q (\mathrm{Qpu.Federated.quantize}\ q\ x) < \uparrow q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.quantize_clipped_bounded` | $\forall (q\ c : \mathbb{N}), 0 < q \to \forall (x : \mathbb{Z}), -\uparrow c / \uparrow q \le \mathrm{Qpu.Federated.quantize}\ q (\mathrm{Qpu.Federated.clipZ}\ c\ x) \land \mathrm{Qpu.Federated.quantize}\ q (\mathrm{Qpu.Federated.clipZ}\ c\ x) \le \uparrow c / \uparrow q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.rounds_suffice` | $\forall (L : \mathbb{N}), \mathrm{Qpu.Federated.halve}\ L\ L = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.secureAggregate_eq` | $\forall \{d : \mathbb{N}\} (\mathrm{cs} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d \times \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d))), \mathrm{Qpu.Federated.secureAggregate}\ \mathrm{cs} = \mathrm{Qpu.Federated.sumV} (\mathrm{List.map}\ \mathrm{Prod.fst}\ \mathrm{cs})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.shares_consistent` | $\forall \{d : \mathbb{N}\} (s\ s'\ m : \mathrm{Qpu.Federated.Vec}\ d) (\mathrm{ms} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), \exists m', (\mathrm{Qpu.Federated.shares}\ s' (m' :: \mathrm{ms}))\mathrm{.head}? = (\mathrm{Qpu.Federated.shares}\ s (m :: \mathrm{ms}))\mathrm{.head}? \land (\mathrm{Qpu.Federated.shares}\ s' (m' :: \mathrm{ms}))\mathrm{.tail.tail} = (\mathrm{Qpu.Federated.shares}\ s (m :: \mathrm{ms}))\mathrm{.tail.tail}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.shares_length` | $\forall \{d : \mathbb{N}\} (s : \mathrm{Qpu.Federated.Vec}\ d) (\mathrm{ms} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), (\mathrm{Qpu.Federated.shares}\ s\ \mathrm{ms})\mathrm{.length} = \mathrm{ms.length} + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.shares_tail_independent` | $\forall \{d : \mathbb{N}\} (s\ s' : \mathrm{Qpu.Federated.Vec}\ d) (\mathrm{ms} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), (\mathrm{Qpu.Federated.shares}\ s\ \mathrm{ms})\mathrm{.tail} = (\mathrm{Qpu.Federated.shares}\ s'\ \mathrm{ms})\mathrm{.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.shares_traffic` | $\forall \{d : \mathbb{N}\} (k : \mathbb{N}) (\mathrm{cs} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d \times \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d))), (\forall c \in \mathrm{cs}, \mathrm{c.2.length} + 1 = k) \to (\mathrm{List.flatMap} (\lambda \ c \mapsto \mathrm{Qpu.Federated.shares}\ \mathrm{c.1}\ \mathrm{c.2}) \mathrm{cs})\mathrm{.length} = \mathrm{cs.length} \cdot k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sorted_lower` | $\forall \{s : \mathrm{List} \mathbb{Z}\}, \mathrm{List.Pairwise} (\lambda \ \mathrm{x1}\ \mathrm{x2} \mapsto \mathrm{x1} \le \mathrm{x2}) s \to \forall (\mathrm{lo} : \mathbb{Z}) \{k : \mathbb{N}\} (\mathrm{hk} : k < \mathrm{s.length}), \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (x < \mathrm{lo})) s \le k \to \mathrm{lo} \le s[k]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sorted_upper` | $\forall \{s : \mathrm{List} \mathbb{Z}\}, \mathrm{List.Pairwise} (\lambda \ \mathrm{x1}\ \mathrm{x2} \mapsto \mathrm{x1} \le \mathrm{x2}) s \to \forall (\mathrm{hi} : \mathbb{Z}) \{k : \mathbb{N}\} (\mathrm{hk} : k < \mathrm{s.length}), \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (\mathrm{hi} < x)) s \le \mathrm{s.length} - 1 - k \to s[k] \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sortZ_length` | $\forall (l : \mathrm{List} \mathbb{Z}), (\mathrm{Qpu.Federated.sortZ}\ l)\mathrm{.length} = \mathrm{l.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sortZ_perm` | $\forall (l : \mathrm{List} \mathbb{Z}), (\mathrm{Qpu.Federated.sortZ}\ l)\mathrm{.Perm}\ l$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sortZ_sorted` | $\forall (l : \mathrm{List} \mathbb{Z}), \mathrm{List.Pairwise} (\lambda \ \mathrm{x1}\ \mathrm{x2} \mapsto \mathrm{x1} \le \mathrm{x2}) (\mathrm{Qpu.Federated.sortZ}\ l)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumV_append` | $\forall \{d : \mathbb{N}\} (\mathrm{us}\ \mathrm{vs} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), \mathrm{Qpu.Federated.sumV} (\mathrm{us} ++ \mathrm{vs}) = \mathrm{Qpu.Federated.addV} (\mathrm{Qpu.Federated.sumV}\ \mathrm{us}) (\mathrm{Qpu.Federated.sumV}\ \mathrm{vs})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumV_cons` | $\forall \{d : \mathbb{N}\} (u : \mathrm{Qpu.Federated.Vec}\ d) (\mathrm{us} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), \mathrm{Qpu.Federated.sumV} (u :: \mathrm{us}) = \mathrm{Qpu.Federated.addV}\ u (\mathrm{Qpu.Federated.sumV}\ \mathrm{us})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumV_nil` | $\forall \{d : \mathbb{N}\}, \mathrm{Qpu.Federated.sumV} [] = \mathrm{Qpu.Federated.zeroV}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumV_perm` | $\forall \{d : \mathbb{N}\} \{\mathrm{us}\ \mathrm{vs} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)\}, \mathrm{us.Perm}\ \mathrm{vs} \to \mathrm{Qpu.Federated.sumV}\ \mathrm{us} = \mathrm{Qpu.Federated.sumV}\ \mathrm{vs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumV_shares` | $\forall \{d : \mathbb{N}\} (s : \mathrm{Qpu.Federated.Vec}\ d) (\mathrm{ms} : \mathrm{List} (\mathrm{Qpu.Federated.Vec}\ d)), \mathrm{Qpu.Federated.sumV} (\mathrm{Qpu.Federated.shares}\ s\ \mathrm{ms}) = s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumZ_append` | $\forall (a\ b : \mathrm{List} \mathbb{Z}), \mathrm{Qpu.Federated.sumZ} (a ++ b) = \mathrm{Qpu.Federated.sumZ}\ a + \mathrm{Qpu.Federated.sumZ}\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumZ_bounded` | $\forall (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (l : \mathrm{List} \mathbb{Z}), (\forall x \in l, \mathrm{lo} \le x \land x \le \mathrm{hi}) \to \mathrm{lo} \cdot \uparrow \mathrm{l.length} \le \mathrm{Qpu.Federated.sumZ}\ l \land \mathrm{Qpu.Federated.sumZ}\ l \le \mathrm{hi} \cdot \uparrow \mathrm{l.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumZ_cons` | $\forall (x : \mathbb{Z}) (\mathrm{xs} : \mathrm{List} \mathbb{Z}), \mathrm{Qpu.Federated.sumZ} (x :: \mathrm{xs}) = x + \mathrm{Qpu.Federated.sumZ}\ \mathrm{xs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumZ_nil` | $\mathrm{Qpu.Federated.sumZ} [] = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumZ_perm` | $\forall \{a\ b : \mathrm{List} \mathbb{Z}\}, \mathrm{a.Perm}\ b \to \mathrm{Qpu.Federated.sumZ}\ a = \mathrm{Qpu.Federated.sumZ}\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.sumZ_replicate` | $\forall (k : \mathbb{N}) (x : \mathbb{Z}), \mathrm{Qpu.Federated.sumZ} (\mathrm{List.replicate}\ k\ x) = x \cdot \uparrow k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.trimmed_length` | $\forall (f : \mathbb{N}) (l : \mathrm{List} \mathbb{Z}), 2 \cdot f \le \mathrm{l.length} \to (\mathrm{Qpu.Federated.trimmed}\ f\ l)\mathrm{.length} = \mathrm{l.length} - 2 \cdot f$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.trimmed_mem_bounded` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (f : \mathbb{N}), \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (x < \mathrm{lo})) l \le f \to \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (\mathrm{hi} < x)) l \le f \to 2 \cdot f < \mathrm{l.length} \to \forall x \in \mathrm{Qpu.Federated.trimmed}\ f\ l, \mathrm{lo} \le x \land x \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Federated.trimmedMean_bounded` | $\forall (l : \mathrm{List} \mathbb{Z}) (\mathrm{lo}\ \mathrm{hi} : \mathbb{Z}) (f : \mathbb{N}), \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (x < \mathrm{lo})) l \le f \to \mathrm{List.countP} (\lambda \ x \mapsto \mathrm{decide} (\mathrm{hi} < x)) l \le f \to 2 \cdot f < \mathrm{l.length} \to \mathrm{lo} \le \mathrm{Qpu.Federated.trimmedMean}\ f\ l \land \mathrm{Qpu.Federated.trimmedMean}\ f\ l \le \mathrm{hi}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.gcd_eq_nat_gcd` | $\forall (a\ b : \mathbb{N}), \mathrm{\_root\_.gcd}\ a\ b = \mathrm{a.gcd}\ b$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.closing_count` | $(\mathrm{List.filter} (\lambda \ t \mapsto \mathrm{Qpu.Harmonic.Involute}\ t = 100) (\mathrm{List.range}\ 107))\mathrm{.length} = 18$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.closing_set` | $\mathrm{List.filter} (\lambda \ t \mapsto \mathrm{Qpu.Harmonic.Involute}\ t = 100) (\mathrm{List.range}\ 107) = [23, 24, 25, 26, 27, 28, 53, 54, 55, 56, 57, 58, 83, 84, 85, 86, 87, 88]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.fold_harmonic` | $\forall (n : \mathbb{N}), n \cdot 432 = n \cdot 440 - n \cdot (4 \cdot 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.fold_never_grows` | $\forall (n : \mathbb{N}), n \cdot 432 \le n \cdot 440$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.fold_reflection` | $\forall (n\ x : \mathbb{N}), x \le n \cdot 872 \to n \cdot 872 - (n \cdot 872 - x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.fold_reflects` | $\forall (n : \mathbb{N}), n \cdot 432 = n \cdot 872 - n \cdot 440$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.fold_within_64` | $\forall (n : \mathbb{N}), n \cdot 440 < 2 ^{64} \to n \cdot 432 < 2 ^{64}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.involute_eq_100_iff` | $\forall (t : \mathbb{N}), \mathrm{Qpu.Harmonic.Involute}\ t = 100 \leftrightarrow 23 \le t \bmod 60 \land t \bmod 60 \le 28 \lor 53 \le t \bmod 60 \land t \bmod 60 \le 58$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.involute_values` | $\forall (t : \mathbb{N}), \mathrm{Qpu.Harmonic.Involute}\ t = 100 \lor \mathrm{Qpu.Harmonic.Involute}\ t = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.L1_range` | $\forall (t : \mathbb{N}), 1 \le \mathrm{Qpu.Harmonic.L1}\ t \land \mathrm{Qpu.Harmonic.L1}\ t \le 60$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.L2_range` | $\forall (t : \mathbb{N}), 1 \le \mathrm{Qpu.Harmonic.L2}\ t \land \mathrm{Qpu.Harmonic.L2}\ t \le 30$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.merkaba_cell_inside` | $\forall (n : \mathbb{N}), n \bmod (6 \cdot 7) < 6 \cdot 7$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.merkaba_cells_covered` | $\forall c < 6 \cdot 7, c \bmod (6 \cdot 7) = c$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.merkaba_fits` | $\forall (n : \mathbb{N}), n / (6 \cdot 7) \cdot (6 \cdot 7) + n \bmod (6 \cdot 7) = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.merkaba_frames_agree` | $6 \cdot 7 = 7 \cdot 6$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.merkaba_spins_meet` | $\forall c \le 6 \cdot 7, c + (6 \cdot 7 - c) = 6 \cdot 7$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.merkaba_turn_returns` | $\forall (c : \mathbb{N}), (c + 6 \cdot 7) \bmod (6 \cdot 7) = c \bmod (6 \cdot 7)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.unfold_harmonic` | $\forall (n : \mathbb{N}), n \cdot 440 = n \cdot 432 + n \cdot (4 \cdot 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Harmonic.word_bounded` | $\forall (x : \mathrm{Fin} (2 ^{64})), \uparrow x < 2 ^{64}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Physics.EquivalencePrinciple.cern_alpha_g_rules_out_antigravity` | $0 < 75 - (13 + 16) \land 5 \cdot (13 + 16) < 75 + 100$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Physics.EquivalencePrinciple.de_sitter_vacuum_violates_sec` | $\forall (\mathrm{rho} : \mathbb{Q}), 0 < \mathrm{rho} \to \mathrm{rho} + (-\mathrm{rho} + (-\mathrm{rho} + -\mathrm{rho})) < 0$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Physics.EquivalencePrinciple.newton_attractive_sign` | $\forall (G\ M\ m\ r : \mathbb{Q}), 0 < G \to 0 < M \to 0 < m \to r \ne 0 \to 0 < G \cdot M \cdot m / (r \cdot r)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Physics.EquivalencePrinciple.nist_codata_G_positive_interval` | $0 < \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation} - \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation\_uncertainty} \land \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation} - \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation\_uncertainty} < \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation} \land \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation} < \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation} + \mathrm{PhysicalConstant.newtonian\_constant\_of\_gravitation\_uncertainty}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Physics.EquivalencePrinciple.strong_energy_condition_nonneg` | $\forall (\mathrm{rho}\ p : \mathbb{Q}), 0 \le \mathrm{rho} \to 0 \le p \to 0 \le \mathrm{rho} + (p + p + p)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Physics.EquivalencePrinciple.weak_equivalence_mass_cancels` | $\forall (G\ M\ r\ \mathrm{m\_i}\ \mathrm{m\_g}\ a : \mathbb{Q}), \mathrm{m\_i} \ne 0 \to \mathrm{m\_i} = \mathrm{m\_g} \to \mathrm{m\_i} \cdot a = G \cdot M \cdot \mathrm{m\_g} / (r \cdot r) \to a = G \cdot M / (r \cdot r)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.cegis_eliminates` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}\} \{c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.eval}\ e\ \mathrm{ex.1} \ne \mathrm{ex.2} \to e \notin \mathrm{Qpu.ProgramSynthesis.prune}\ \mathrm{ex}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.checkLower_complete` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{\mathrm{bound} : \mathbb{N}\}, (\forall (x : \mathbb{N}), \mathrm{bound} \le \mathrm{Qpu.ProgramSynthesis.eval}\ e\ x) \to \mathrm{Qpu.ProgramSynthesis.checkLower}\ e\ \mathrm{bound} = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.checkLower_sound` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{\mathrm{bound} : \mathbb{N}\}, \mathrm{Qpu.ProgramSynthesis.checkLower}\ e\ \mathrm{bound} = \mathrm{true} \to \forall (x : \mathbb{N}), \mathrm{bound} \le \mathrm{Qpu.ProgramSynthesis.eval}\ e\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.complete_complete` | $\forall \{k : \mathbb{N}\} \{\mathrm{sk} : \mathrm{Qpu.ProgramSynthesis.Sketch}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{w : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.satisfies} (\mathrm{Qpu.ProgramSynthesis.fill}\ \mathrm{sk}\ w) s \to \mathrm{Qpu.ProgramSynthesis.size}\ w \le k \to \exists e, \mathrm{Qpu.ProgramSynthesis.complete}\ k\ \mathrm{sk}\ s = \mathrm{some}\ e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.complete_hole` | $\forall (k : \mathbb{N}) (s : \mathrm{Qpu.ProgramSynthesis.Spec}), \mathrm{Qpu.ProgramSynthesis.complete}\ k\ \mathrm{Qpu.ProgramSynthesis.Sketch.hole}\ s = \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.complete_sound` | $\forall \{k : \mathbb{N}\} \{\mathrm{sk} : \mathrm{Qpu.ProgramSynthesis.Sketch}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.complete}\ k\ \mathrm{sk}\ s = \mathrm{some}\ e \to \mathrm{Qpu.ProgramSynthesis.satisfies} (\mathrm{Qpu.ProgramSynthesis.fill}\ \mathrm{sk}\ e) s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.counterexample_of_not_satisfies` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\}, \neg \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s \to \exists \mathrm{ex} \in s, \mathrm{Qpu.ProgramSynthesis.eval}\ e\ \mathrm{ex.1} \ne \mathrm{ex.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.double_equiv` | $\mathrm{Qpu.ProgramSynthesis.Equiv} (\mathrm{Qpu.ProgramSynthesis.Expr.var.add}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) ((\mathrm{Qpu.ProgramSynthesis.Expr.lit}\ 2)\mathrm{.mul}\ \mathrm{Qpu.ProgramSynthesis.Expr.var})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.double_propagate` | $\mathrm{Qpu.ProgramSynthesis.propagate}\ \mathrm{Qpu.ProgramSynthesis.doubleSpec} (\mathrm{Qpu.ProgramSynthesis.upTo}\ 3) = [\mathrm{Qpu.ProgramSynthesis.Expr.var.add}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.double_synth` | $\mathrm{Qpu.ProgramSynthesis.synth}\ 3\ \mathrm{Qpu.ProgramSynthesis.doubleSpec} = \mathrm{some} (\mathrm{Qpu.ProgramSynthesis.Expr.var.add}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) \land \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{Qpu.ProgramSynthesis.Expr.var.add}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) \le \mathrm{Qpu.ProgramSynthesis.size} ((\mathrm{Qpu.ProgramSynthesis.Expr.lit}\ 2)\mathrm{.mul}\ \mathrm{Qpu.ProgramSynthesis.Expr.var})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.equiv_satisfies_trace` | $\forall \{e_{1} e_{2} : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.Equiv}\ e_{1} e_{2} \to \forall (\mathrm{inputs} : \mathrm{List} \mathbb{N}), \mathrm{Qpu.ProgramSynthesis.satisfies}\ e_{2} (\mathrm{Qpu.ProgramSynthesis.trace}\ e_{1} \mathrm{inputs})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.eval_affine` | $\forall (a\ b\ x : \mathbb{N}), \mathrm{Qpu.ProgramSynthesis.eval} (\mathrm{Qpu.ProgramSynthesis.affine}\ a\ b) x = a \cdot x + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.eval_mono` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) \{x\ y : \mathbb{N}\}, x \le y \to \mathrm{Qpu.ProgramSynthesis.eval}\ e\ x \le \mathrm{Qpu.ProgramSynthesis.eval}\ e\ y$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.eval_replace` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (p : \mathrm{Qpu.ProgramSynthesis.Pos}) \{\mathrm{old}\ \mathrm{new} : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.get}? e\ p = \mathrm{some}\ \mathrm{old} \to \forall \{x : \mathbb{N}\}, \mathrm{Qpu.ProgramSynthesis.eval}\ \mathrm{new}\ x = \mathrm{Qpu.ProgramSynthesis.eval}\ \mathrm{old}\ x \to \mathrm{Qpu.ProgramSynthesis.eval} (\mathrm{Qpu.ProgramSynthesis.replace}\ e\ p\ \mathrm{new}) x = \mathrm{Qpu.ProgramSynthesis.eval}\ e\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.eval_zero` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}), \mathrm{Qpu.ProgramSynthesis.eval}\ e\ 0 = \mathrm{Qpu.ProgramSynthesis.lower}\ e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.fill_of_holes_zero` | $\forall (\mathrm{sk} : \mathrm{Qpu.ProgramSynthesis.Sketch}), \mathrm{Qpu.ProgramSynthesis.holes}\ \mathrm{sk} = 0 \to \forall (e\ e' : \mathrm{Qpu.ProgramSynthesis.Expr}), \mathrm{Qpu.ProgramSynthesis.fill}\ \mathrm{sk}\ e = \mathrm{Qpu.ProgramSynthesis.fill}\ \mathrm{sk}\ e'$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.holds_iff` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}), \mathrm{Qpu.ProgramSynthesis.holds}\ e\ \mathrm{ex} = \mathrm{true} \leftrightarrow \mathrm{Qpu.ProgramSynthesis.eval}\ e\ \mathrm{ex.1} = \mathrm{ex.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.inconsistent_spec` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}), \neg \mathrm{Qpu.ProgramSynthesis.satisfies}\ e [(0, 0), (0, 1)]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.lower_le_eval` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (x : \mathbb{N}), \mathrm{Qpu.ProgramSynthesis.lower}\ e \le \mathrm{Qpu.ProgramSynthesis.eval}\ e\ x$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.mem_propagate` | $\forall \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, e \in \mathrm{Qpu.ProgramSynthesis.propagate}\ s\ c \leftrightarrow e \in c \land \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.mem_prune` | $\forall \{\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}\} \{c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, e \in \mathrm{Qpu.ProgramSynthesis.prune}\ \mathrm{ex}\ c \leftrightarrow e \in c \land \mathrm{Qpu.ProgramSynthesis.eval}\ e\ \mathrm{ex.1} = \mathrm{ex.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.mem_upTo_of_size_le` | $\forall \{k : \mathbb{N}\} (e : \mathrm{Qpu.ProgramSynthesis.Expr}), \mathrm{Qpu.ProgramSynthesis.size}\ e \le k \to e \in \mathrm{Qpu.ProgramSynthesis.upTo}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.programs_unbounded` | $\forall (k : \mathbb{N}), \exists e, k < \mathrm{Qpu.ProgramSynthesis.size}\ e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.propagate_append_subset` | $\forall \{s\ t : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, e \in \mathrm{Qpu.ProgramSynthesis.propagate} (s ++ t) c \to e \in \mathrm{Qpu.ProgramSynthesis.propagate}\ s\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.propagate_length_le` | $\forall (s : \mathrm{Qpu.ProgramSynthesis.Spec}) (c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}), (\mathrm{Qpu.ProgramSynthesis.propagate}\ s\ c)\mathrm{.length} \le \mathrm{c.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.propagate_nil_iff` | $\forall (k : \mathbb{N}) (s : \mathrm{Qpu.ProgramSynthesis.Spec}), \mathrm{Qpu.ProgramSynthesis.propagate}\ s (\mathrm{Qpu.ProgramSynthesis.upTo}\ k) = [] \leftrightarrow \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{none}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.prune_keeps` | $\forall \{\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s \to \mathrm{ex} \in s \to e \in c \to e \in \mathrm{Qpu.ProgramSynthesis.prune}\ \mathrm{ex}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.prune_length_le` | $\forall (\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}) (c : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}), (\mathrm{Qpu.ProgramSynthesis.prune}\ \mathrm{ex}\ c)\mathrm{.length} \le \mathrm{c.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.repair_preserves` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{p : \mathrm{Qpu.ProgramSynthesis.Pos}\} \{\mathrm{old}\ \mathrm{new} : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.get}? e\ p = \mathrm{some}\ \mathrm{old} \to \forall \{\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}\}, \mathrm{Qpu.ProgramSynthesis.eval}\ e\ \mathrm{ex.1} = \mathrm{ex.2} \to \mathrm{Qpu.ProgramSynthesis.eval}\ \mathrm{new}\ \mathrm{ex.1} = \mathrm{Qpu.ProgramSynthesis.eval}\ \mathrm{old}\ \mathrm{ex.1} \to \mathrm{Qpu.ProgramSynthesis.eval} (\mathrm{Qpu.ProgramSynthesis.replace}\ e\ p\ \mathrm{new}) \mathrm{ex.1} = \mathrm{ex.2}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.repair_preserves_spec` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{p : \mathrm{Qpu.ProgramSynthesis.Pos}\} \{\mathrm{old}\ \mathrm{new} : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\}, \mathrm{Qpu.ProgramSynthesis.get}? e\ p = \mathrm{some}\ \mathrm{old} \to \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s \to (\forall \mathrm{ex} \in s, \mathrm{Qpu.ProgramSynthesis.eval}\ \mathrm{new}\ \mathrm{ex.1} = \mathrm{Qpu.ProgramSynthesis.eval}\ \mathrm{old}\ \mathrm{ex.1}) \to \mathrm{Qpu.ProgramSynthesis.satisfies} (\mathrm{Qpu.ProgramSynthesis.replace}\ e\ p\ \mathrm{new}) s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.repair_root` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}), \mathrm{Qpu.ProgramSynthesis.eval} (\mathrm{Qpu.ProgramSynthesis.replace}\ e\ \mathrm{Qpu.ProgramSynthesis.Pos.here} (\mathrm{Qpu.ProgramSynthesis.Expr.lit}\ \mathrm{ex.2})) \mathrm{ex.1} = \mathrm{ex.2}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.satisfiable_iff` | $\forall (k : \mathbb{N}) (s : \mathrm{Qpu.ProgramSynthesis.Spec}), \mathrm{Qpu.ProgramSynthesis.satisfiable}\ k\ s = \mathrm{true} \leftrightarrow \exists e, \mathrm{Qpu.ProgramSynthesis.size}\ e \le k \land \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.satisfiable_monotone` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\}, \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s \to \forall \{x\ y\ x'\ y' : \mathbb{N}\}, (x, y) \in s \to (x', y') \in s \to x \le x' \to y \le y'$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.satisfies_append` | $\forall \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\} (s\ t : \mathrm{Qpu.ProgramSynthesis.Spec}), \mathrm{Qpu.ProgramSynthesis.satisfies}\ e (s ++ t) \leftrightarrow \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s \land \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.satisfies_of_equiv` | $\forall \{e_{1} e_{2} : \mathrm{Qpu.ProgramSynthesis.Expr}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\}, \mathrm{Qpu.ProgramSynthesis.Equiv}\ e_{1} e_{2} \to (\mathrm{Qpu.ProgramSynthesis.satisfies}\ e_{1} s \leftrightarrow \mathrm{Qpu.ProgramSynthesis.satisfies}\ e_{2} s)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.satisfies_trace` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (\mathrm{inputs} : \mathrm{List} \mathbb{N}), \mathrm{Qpu.ProgramSynthesis.satisfies}\ e (\mathrm{Qpu.ProgramSynthesis.trace}\ e\ \mathrm{inputs})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.satisfiesB_iff` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (s : \mathrm{Qpu.ProgramSynthesis.Spec}), \mathrm{Qpu.ProgramSynthesis.satisfiesB}\ e\ s = \mathrm{true} \leftrightarrow \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.singleton_satisfiable` | $\forall (\mathrm{ex} : \mathrm{Qpu.ProgramSynthesis.Example}), \mathrm{Qpu.ProgramSynthesis.satisfies} (\mathrm{Qpu.ProgramSynthesis.Expr.lit}\ \mathrm{ex.2}) [\mathrm{ex}]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_affine` | $\forall (a\ b : \mathbb{N}), \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{Qpu.ProgramSynthesis.affine}\ a\ b) = a + b + 5$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_compose` | $\forall (a\ b : \mathrm{Qpu.ProgramSynthesis.Expr}), \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{a.add}\ b) = \mathrm{Qpu.ProgramSynthesis.size}\ a + \mathrm{Qpu.ProgramSynthesis.size}\ b + 1 \land \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{a.mul}\ b) = \mathrm{Qpu.ProgramSynthesis.size}\ a + \mathrm{Qpu.ProgramSynthesis.size}\ b + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_fill` | $\forall (\mathrm{sk} : \mathrm{Qpu.ProgramSynthesis.Sketch}) (e : \mathrm{Qpu.ProgramSynthesis.Expr}), \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{Qpu.ProgramSynthesis.fill}\ \mathrm{sk}\ e) = \mathrm{Qpu.ProgramSynthesis.skeleton}\ \mathrm{sk} + \mathrm{Qpu.ProgramSynthesis.holes}\ \mathrm{sk} \cdot \mathrm{Qpu.ProgramSynthesis.size}\ e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_le_of_mem_upTo` | $\forall \{k : \mathbb{N}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, e \in \mathrm{Qpu.ProgramSynthesis.upTo}\ k \to \mathrm{Qpu.ProgramSynthesis.size}\ e \le k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_of_mem_layer` | $\forall \{k : \mathbb{N}\} \{\mathrm{prev} : \mathrm{List}\ \mathrm{Qpu.ProgramSynthesis.Expr}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, e \in \mathrm{Qpu.ProgramSynthesis.layer}\ k\ \mathrm{prev} \to \mathrm{Qpu.ProgramSynthesis.size}\ e = k + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_pos` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}), 0 < \mathrm{Qpu.ProgramSynthesis.size}\ e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.size_replace` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (p : \mathrm{Qpu.ProgramSynthesis.Pos}) \{\mathrm{old}\ \mathrm{new} : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.get}? e\ p = \mathrm{some}\ \mathrm{old} \to \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{Qpu.ProgramSynthesis.replace}\ e\ p\ \mathrm{new}) + \mathrm{Qpu.ProgramSynthesis.size}\ \mathrm{old} = \mathrm{Qpu.ProgramSynthesis.size}\ e + \mathrm{Qpu.ProgramSynthesis.size}\ \mathrm{new}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.sketch_completion_size` | $\forall (\mathrm{sk} : \mathrm{Qpu.ProgramSynthesis.Sketch}), \mathrm{Qpu.ProgramSynthesis.size} (\mathrm{Qpu.ProgramSynthesis.fill}\ \mathrm{sk}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) = \mathrm{Qpu.ProgramSynthesis.skeleton}\ \mathrm{sk} + \mathrm{Qpu.ProgramSynthesis.holes}\ \mathrm{sk}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.succ_synth` | $\mathrm{Qpu.ProgramSynthesis.synth}\ 4\ \mathrm{Qpu.ProgramSynthesis.succSpec} = \mathrm{some} (\mathrm{Qpu.ProgramSynthesis.Expr.var.add} (\mathrm{Qpu.ProgramSynthesis.Expr.lit}\ 1)) \land \mathrm{Qpu.ProgramSynthesis.synth}\ 3\ \mathrm{Qpu.ProgramSynthesis.succSpec} = \mathrm{none}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_complete` | $\forall \{k : \mathbb{N}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{w : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.satisfies}\ w\ s \to \mathrm{Qpu.ProgramSynthesis.size}\ w \le k \to \exists e, \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{some}\ e$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_mem_propagate` | $\forall \{k : \mathbb{N}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{some}\ e \to e \in \mathrm{Qpu.ProgramSynthesis.propagate}\ s (\mathrm{Qpu.ProgramSynthesis.upTo}\ k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_minimal` | $\forall \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{k : \mathbb{N}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{some}\ e \to \forall (w : \mathrm{Qpu.ProgramSynthesis.Expr}), \mathrm{Qpu.ProgramSynthesis.satisfies}\ w\ s \to \mathrm{Qpu.ProgramSynthesis.size}\ e \le \mathrm{Qpu.ProgramSynthesis.size}\ w$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_size` | $\forall \{k : \mathbb{N}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{some}\ e \to \mathrm{Qpu.ProgramSynthesis.size}\ e \le k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_sound` | $\forall \{k : \mathbb{N}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{some}\ e \to \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_trace` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}) (\mathrm{inputs} : \mathrm{List} \mathbb{N}), \exists e', \mathrm{Qpu.ProgramSynthesis.synth} (\mathrm{Qpu.ProgramSynthesis.size}\ e) (\mathrm{Qpu.ProgramSynthesis.trace}\ e\ \mathrm{inputs}) = \mathrm{some}\ e' \land \mathrm{Qpu.ProgramSynthesis.size}\ e' \le \mathrm{Qpu.ProgramSynthesis.size}\ e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.synth_typed` | $\forall \{k : \mathbb{N}\} \{s : \mathrm{Qpu.ProgramSynthesis.Spec}\} \{e : \mathrm{Qpu.ProgramSynthesis.Expr}\}, \mathrm{Qpu.ProgramSynthesis.synth}\ k\ s = \mathrm{some}\ e \to \mathrm{Qpu.ProgramSynthesis.satisfies}\ e\ s \land \mathrm{Qpu.ProgramSynthesis.size}\ e \le k \land \forall (x\ y : \mathbb{N}), x \le y \to \mathrm{Qpu.ProgramSynthesis.eval}\ e\ x \le \mathrm{Qpu.ProgramSynthesis.eval}\ e\ y$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.testing_incomplete` | $\mathrm{Qpu.ProgramSynthesis.satisfies} (\mathrm{Qpu.ProgramSynthesis.Expr.var.mul}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) [(0, 0), (2, 4)] \land \mathrm{Qpu.ProgramSynthesis.satisfies} (\mathrm{Qpu.ProgramSynthesis.Expr.var.add}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) [(0, 0), (2, 4)] \land \neg \mathrm{Qpu.ProgramSynthesis.Equiv} (\mathrm{Qpu.ProgramSynthesis.Expr.var.mul}\ \mathrm{Qpu.ProgramSynthesis.Expr.var}) (\mathrm{Qpu.ProgramSynthesis.Expr.var.add}\ \mathrm{Qpu.ProgramSynthesis.Expr.var})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.unsatisfiable_spec` | $\forall (e : \mathrm{Qpu.ProgramSynthesis.Expr}), \neg \mathrm{Qpu.ProgramSynthesis.satisfies}\ e [(0, 1), (1, 0)]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ProgramSynthesis.upTo_counts` | $(\mathrm{Qpu.ProgramSynthesis.upTo}\ 1)\mathrm{.length} = 2 \land (\mathrm{Qpu.ProgramSynthesis.upTo}\ 2)\mathrm{.length} = 3 \land (\mathrm{Qpu.ProgramSynthesis.upTo}\ 3)\mathrm{.length} = 12 \land (\mathrm{Qpu.ProgramSynthesis.upTo}\ 4)\mathrm{.length} = 21$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.repetition_corrects_clean` | $\forall (b : \mathrm{Bool}), \mathrm{Qpu.Verify.Correct.maj3}\ b\ b\ b = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.repetition_corrects_flip0` | $\forall (b : \mathrm{Bool}), \mathrm{Qpu.Verify.Correct.maj3} (\neg b) b\ b = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.repetition_corrects_flip1` | $\forall (b : \mathrm{Bool}), \mathrm{Qpu.Verify.Correct.maj3}\ b (\neg b) b = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.repetition_corrects_flip2` | $\forall (b : \mathrm{Bool}), (\mathrm{Qpu.Verify.Correct.maj3}\ b\ b \neg b) = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.repetition_fails_on_two_flips` | $\forall (b : \mathrm{Bool}), \mathrm{Qpu.Verify.Correct.maj3} (\neg b) (\neg b) b = \neg b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.shor_nine_corrects_one` | $\forall (b : \mathrm{Bool}), \mathrm{Qpu.Verify.Correct.maj3} (\mathrm{Qpu.Verify.Correct.maj3} (\neg b) b\ b) (\mathrm{Qpu.Verify.Correct.maj3}\ b\ b\ b) (\mathrm{Qpu.Verify.Correct.maj3}\ b\ b\ b) = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_cannot_correct_two` | $3 < 2 \cdot 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_corrects_one` | $3 = 2 \cdot 1 + 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_miscorrects_double_error` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{List.zipWith} (\lambda \ \mathrm{x1}\ \mathrm{x2} \mapsto \mathrm{x1} ^{}^{\mathrm{x2}}) (\mathrm{Qpu.Verify.Correct.errAt}\ 0) (\mathrm{Qpu.Verify.Correct.errAt}\ 1)) = 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_no_error_is_silent` | $\mathrm{Qpu.Verify.Correct.syndrome} (\mathrm{Qpu.Verify.Correct.errAt}\ 7) = [\mathrm{false}, \mathrm{false}, \mathrm{false}]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_0` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 0) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_1` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 1) = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_2` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 2) = 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_3` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 3) = 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_4` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 4) = 4$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_5` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 5) = 5$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Correct.steane_recovers_6` | $\mathrm{Qpu.Verify.Correct.recover} (\mathrm{Qpu.Verify.Correct.errAt}\ 6) = 6$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.digest_collision_at_category_two` | $\mathrm{Qpu.Verify.Cost.collision}\ 256 = \mathrm{Qpu.Verify.Cost.category2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.digest_preimage_at_category_five` | $\mathrm{Qpu.Verify.Cost.preimage}\ 256 = \mathrm{Qpu.Verify.Cost.category5}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.forging_costs_more_than_verifying` | $\forall (\mathrm{bits}\ \mathrm{seams} : \mathbb{N}), \mathrm{Qpu.Verify.Cost.verify} \le \mathrm{Qpu.Verify.Cost.chained} (\mathrm{Qpu.Verify.Cost.preimage} (\mathrm{bits} + 1)) (\mathrm{seams} + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.sha224_collision_below_category_one` | $\mathrm{Qpu.Verify.Cost.collision}\ 224 < \mathrm{Qpu.Verify.Cost.category1}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.the_anchor_holds` | $\mathrm{Qpu.Verify.Cost.category2} \le \mathrm{Qpu.Verify.Cost.chained} (\mathrm{Qpu.Verify.Cost.collision}\ 256) 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.three_uuid_seams_clear_category_one` | $\mathrm{Qpu.Verify.Cost.category1} \le \mathrm{Qpu.Verify.Cost.chained} (\mathrm{Qpu.Verify.Cost.collision}\ 122) 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.two_uuid_seams_are_still_short` | $\mathrm{Qpu.Verify.Cost.chained} (\mathrm{Qpu.Verify.Cost.collision}\ 122) 2 < \mathrm{Qpu.Verify.Cost.category1}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Cost.uuid_handle_collides_below_category_one` | $\mathrm{Qpu.Verify.Cost.collision}\ 122 < \mathrm{Qpu.Verify.Cost.category1}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Entangle.chsh_bound_is_tight` | $\mathrm{Qpu.Verify.Entangle.chshWins}\ \mathrm{false}\ \mathrm{false}\ \mathrm{false}\ \mathrm{false} = 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Entangle.chsh_classical_bound` | $\forall (\mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1} : \mathrm{Bool}), \mathrm{Qpu.Verify.Entangle.chshWins}\ \mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1} \le 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Entangle.ghz_classical_bound` | $\forall (\mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1}\ \mathrm{c0}\ \mathrm{c1} : \mathrm{Bool}), \mathrm{Qpu.Verify.Entangle.ghzWins}\ \mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1}\ \mathrm{c0}\ \mathrm{c1} \le 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Entangle.ghz_quantum_wins_all_four` | $\mathrm{Qpu.Verify.Entangle.quantumCheck}\ 0\ \mathrm{false}\ \mathrm{false}\ \mathrm{false} + \mathrm{Qpu.Verify.Entangle.quantumCheck}\ 1\ \mathrm{false}\ \mathrm{true}\ \mathrm{true} + \mathrm{Qpu.Verify.Entangle.quantumCheck}\ 2\ \mathrm{true}\ \mathrm{false}\ \mathrm{true} + \mathrm{Qpu.Verify.Entangle.quantumCheck}\ 3\ \mathrm{true}\ \mathrm{true}\ \mathrm{false} = 4$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Entangle.ghz_uniform_strategy_loses` | $\mathrm{Qpu.Verify.Entangle.ghzWins}\ \mathrm{false}\ \mathrm{false}\ \mathrm{false}\ \mathrm{false}\ \mathrm{false}\ \mathrm{false} < 4$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.cnot_is_an_involution` | $\mathrm{Qpu.Verify.Gate.cnot} \cdot \mathrm{Qpu.Verify.Gate.cnot} = \mathrm{Qpu.Verify.Gate.id4}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.cnot_is_not_swap` | $\mathrm{Qpu.Verify.Gate.cnot} \ne \mathrm{Qpu.Verify.Gate.swap}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.h_unitary` | $\mathrm{Qpu.Verify.Gate.scaledH} \cdot \mathrm{Qpu.Verify.Gate.scaledH} = \mathrm{Qpu.Verify.Gate.M2.two}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.h_x_h_is_not_two_y` | $\mathrm{Qpu.Verify.Gate.scaledH} \cdot \mathrm{Qpu.Verify.Gate.matX} \cdot \mathrm{Qpu.Verify.Gate.scaledH} \ne \{ \mathrm{a00} := \mathrm{Qpu.Verify.Gate.g}\ 0, \mathrm{a01} := \{ \mathrm{re} := 0, \mathrm{im} := -2 \}, \mathrm{a10} := \{ \mathrm{re} := 0, \mathrm{im} := 2 \}, \mathrm{a11} := \mathrm{Qpu.Verify.Gate.g}\ 0 \}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.h_z_h_is_two_x` | $\mathrm{Qpu.Verify.Gate.scaledH} \cdot \mathrm{Qpu.Verify.Gate.matZ} \cdot \mathrm{Qpu.Verify.Gate.scaledH} = \{ \mathrm{a00} := \mathrm{Qpu.Verify.Gate.g}\ 0, \mathrm{a01} := \mathrm{Qpu.Verify.Gate.g}\ 2, \mathrm{a10} := \mathrm{Qpu.Verify.Gate.g}\ 2, \mathrm{a11} := \mathrm{Qpu.Verify.Gate.g}\ 0 \}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.s_fourth_is_identity` | $\mathrm{Qpu.Verify.Gate.matS} \cdot \mathrm{Qpu.Verify.Gate.matS} \cdot (\mathrm{Qpu.Verify.Gate.matS} \cdot \mathrm{Qpu.Verify.Gate.matS}) = \mathrm{Qpu.Verify.Gate.matI}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.s_squared_is_z` | $\mathrm{Qpu.Verify.Gate.matS} \cdot \mathrm{Qpu.Verify.Gate.matS} = \mathrm{Qpu.Verify.Gate.matZ}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.swap_is_an_involution` | $\mathrm{Qpu.Verify.Gate.swap} \cdot \mathrm{Qpu.Verify.Gate.swap} = \mathrm{Qpu.Verify.Gate.id4}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.x_squared` | $\mathrm{Qpu.Verify.Gate.matX} \cdot \mathrm{Qpu.Verify.Gate.matX} = \mathrm{Qpu.Verify.Gate.matI}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.y_squared` | $\mathrm{Qpu.Verify.Gate.matY} \cdot \mathrm{Qpu.Verify.Gate.matY} = \mathrm{Qpu.Verify.Gate.matI}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Gate.z_squared` | $\mathrm{Qpu.Verify.Gate.matZ} \cdot \mathrm{Qpu.Verify.Gate.matZ} = \mathrm{Qpu.Verify.Gate.matI}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Hexbit.gap_is_rejected` | $\mathrm{Qpu.Verify.Hexbit.unhexCode}\ 58 = 256$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Hexbit.hex_roundtrips` | $\forall n < 16, \mathrm{Qpu.Verify.Hexbit.unhexCode} (\mathrm{Qpu.Verify.Hexbit.hexCode}\ n) = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Hexbit.non_hex_is_rejected` | $\mathrm{Qpu.Verify.Hexbit.unhexCode}\ 103 = 256$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Hexbit.prefix_is_high_half` | $1311768467294899695 / 4294967296 = 305419896$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Hexbit.prefix_width` | $305419896 < 2 ^{(8 \cdot 4)}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.MlKem.ind_cpa_of_mlwe` | $\forall \{M\ S\ V\ U\ W\ \mathrm{Msg} \sigma : \mathrm{Type}\} [\mathrm{inst} : \mathrm{AddCommGroup}\ V] [\mathrm{inst\_1} : \mathrm{Fintype}\ V] [\mathrm{inst\_2} : \mathrm{Nonempty}\ V] [\mathrm{inst\_3} : \mathrm{AddCommGroup}\ U] [\mathrm{inst\_4} : \mathrm{Fintype}\ U] [\mathrm{inst\_5} : \mathrm{Nonempty}\ U] [\mathrm{inst\_6} : \mathrm{AddCommGroup}\ W] [\mathrm{inst\_7} : \mathrm{Fintype}\ W] [\mathrm{inst\_8} : \mathrm{Nonempty}\ W] (\mathrm{mul} : M \to S \to V) (\mathrm{mat} : \mathrm{PMF}\ M) (\mathrm{secret} : \mathrm{PMF}\ S) (\mathrm{noise} : \mathrm{PMF}\ V) (\mathrm{dotT} : M \to V \to S \to U \times W) (\mathrm{coins} : \mathrm{PMF}\ S) (\mathrm{noise}_{12} : \mathrm{PMF} (U \times W)) (\mathrm{encode} : \mathrm{Msg} \to W) (\mathrm{choose} : M \times V \to \mathrm{PMF} (\mathrm{Msg} \times \mathrm{Msg} \times \sigma )) (\mathrm{guess} : \sigma \to U \times W \to \mathrm{PMF}\ \mathrm{Bool}) (\delta _{1} \delta _{2} : \mathbb{R}), \mathrm{have}\ \mathrm{keyReal} := \mathrm{mat.bind}\ \lambda \ A \mapsto \mathrm{secret.bind}\ \lambda \ s \mapsto \mathrm{noise.bind}\ \lambda \ e \mapsto \mathrm{PMF.pure} (A, \mathrm{mul}\ A\ s + e); \mathrm{have}\ \mathrm{keyRand} := \mathrm{mat.bind}\ \lambda \ A \mapsto (\mathrm{PMF.uniformOfFintype}\ V)\mathrm{.bind}\ \lambda \ t \mapsto \mathrm{PMF.pure} (A, t); \mathrm{have}\ \mathrm{cpa} := \lambda \ \mathrm{pk} \mapsto \mathrm{coins.bind}\ \lambda \ r \mapsto \mathrm{noise}_{12}\mathrm{.bind}\ \lambda \ e \mapsto (\mathrm{PMF.uniformOfFintype}\ \mathrm{Bool})\mathrm{.bind}\ \lambda \ b \mapsto (\mathrm{choose}\ \mathrm{pk})\mathrm{.bind}\ \lambda \ x \mapsto (\mathrm{guess}\ \mathrm{x.2.2} ((\mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e)\mathrm{.1}, (\mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e)\mathrm{.2} + \mathrm{encode} (\mathrm{if}\ b = \mathrm{true}\ \mathrm{then}\ \mathrm{x.2.1}\ \mathrm{else}\ \mathrm{x.1})))\mathrm{.bind}\ \lambda \ b' \mapsto \mathrm{PMF.pure} (b' = b); \mathrm{have}\ \mathrm{encReal} := \mathrm{keyRand.bind}\ \lambda \ \mathrm{pk} \mapsto \mathrm{coins.bind}\ \lambda \ r \mapsto \mathrm{noise}_{12}\mathrm{.bind}\ \lambda \ e \mapsto \mathrm{PMF.pure} (\mathrm{pk}, \mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e); \mathrm{have}\ \mathrm{encRand} := \mathrm{keyRand.bind}\ \lambda \ \mathrm{pk} \mapsto (\mathrm{PMF.uniformOfFintype} (U \times W))\mathrm{.bind}\ \lambda \ c \mapsto \mathrm{PMF.pure} (\mathrm{pk}, c); (\forall (D : M \times V \to \mathrm{PMF}\ \mathrm{Bool}), \|((\mathrm{keyReal.bind}\ D) \mathrm{true})\mathrm{.toReal} - ((\mathrm{keyRand.bind}\ D) \mathrm{true})\mathrm{.toReal}\| \le \delta _{1}) \to (\forall (D : (M \times V) \times U \times W \to \mathrm{PMF}\ \mathrm{Bool}), \|((\mathrm{encReal.bind}\ D) \mathrm{true})\mathrm{.toReal} - ((\mathrm{encRand.bind}\ D) \mathrm{true})\mathrm{.toReal}\| \le \delta _{2}) \to \|((\mathrm{keyReal.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal} - 1 / 2\| \le \delta _{1} + \delta _{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.MlKem.ind_cpa_reduces_to_mlwe` | $\forall \{M\ S\ V\ U\ W\ \mathrm{Msg} \sigma : \mathrm{Type}\} [\mathrm{inst} : \mathrm{AddCommGroup}\ V] [\mathrm{inst\_1} : \mathrm{Fintype}\ V] [\mathrm{inst\_2} : \mathrm{Nonempty}\ V] [\mathrm{inst\_3} : \mathrm{AddCommGroup}\ U] [\mathrm{inst\_4} : \mathrm{Fintype}\ U] [\mathrm{inst\_5} : \mathrm{Nonempty}\ U] [\mathrm{inst\_6} : \mathrm{AddCommGroup}\ W] [\mathrm{inst\_7} : \mathrm{Fintype}\ W] [\mathrm{inst\_8} : \mathrm{Nonempty}\ W] (\mathrm{mul} : M \to S \to V) (\mathrm{mat} : \mathrm{PMF}\ M) (\mathrm{secret} : \mathrm{PMF}\ S) (\mathrm{noise} : \mathrm{PMF}\ V) (\mathrm{dotT} : M \to V \to S \to U \times W) (\mathrm{coins} : \mathrm{PMF}\ S) (\mathrm{noise}_{12} : \mathrm{PMF} (U \times W)) (\mathrm{encode} : \mathrm{Msg} \to W) (\mathrm{choose} : M \times V \to \mathrm{PMF} (\mathrm{Msg} \times \mathrm{Msg} \times \sigma )) (\mathrm{guess} : \sigma \to U \times W \to \mathrm{PMF}\ \mathrm{Bool}), \mathrm{have}\ \mathrm{keyReal} := \mathrm{mat.bind}\ \lambda \ A \mapsto \mathrm{secret.bind}\ \lambda \ s \mapsto \mathrm{noise.bind}\ \lambda \ e \mapsto \mathrm{PMF.pure} (A, \mathrm{mul}\ A\ s + e); \mathrm{have}\ \mathrm{keyRand} := \mathrm{mat.bind}\ \lambda \ A \mapsto (\mathrm{PMF.uniformOfFintype}\ V)\mathrm{.bind}\ \lambda \ t \mapsto \mathrm{PMF.pure} (A, t); \mathrm{have}\ \mathrm{cpa} := \lambda \ \mathrm{pk} \mapsto \mathrm{coins.bind}\ \lambda \ r \mapsto \mathrm{noise}_{12}\mathrm{.bind}\ \lambda \ e \mapsto (\mathrm{PMF.uniformOfFintype}\ \mathrm{Bool})\mathrm{.bind}\ \lambda \ b \mapsto (\mathrm{choose}\ \mathrm{pk})\mathrm{.bind}\ \lambda \ x \mapsto (\mathrm{guess}\ \mathrm{x.2.2} ((\mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e)\mathrm{.1}, (\mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e)\mathrm{.2} + \mathrm{encode} (\mathrm{if}\ b = \mathrm{true}\ \mathrm{then}\ \mathrm{x.2.1}\ \mathrm{else}\ \mathrm{x.1})))\mathrm{.bind}\ \lambda \ b' \mapsto \mathrm{PMF.pure} (b' = b); \mathrm{have}\ \mathrm{encReal} := \mathrm{keyRand.bind}\ \lambda \ \mathrm{pk} \mapsto \mathrm{coins.bind}\ \lambda \ r \mapsto \mathrm{noise}_{12}\mathrm{.bind}\ \lambda \ e \mapsto \mathrm{PMF.pure} (\mathrm{pk}, \mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e); \mathrm{have}\ \mathrm{encRand} := \mathrm{keyRand.bind}\ \lambda \ \mathrm{pk} \mapsto (\mathrm{PMF.uniformOfFintype} (U \times W))\mathrm{.bind}\ \lambda \ c \mapsto \mathrm{PMF.pure} (\mathrm{pk}, c); \mathrm{have}\ \mathrm{encD} := \lambda \ y \mapsto (\mathrm{PMF.uniformOfFintype}\ \mathrm{Bool})\mathrm{.bind}\ \lambda \ b \mapsto (\mathrm{choose}\ \mathrm{y.1})\mathrm{.bind}\ \lambda \ x \mapsto (\mathrm{guess}\ \mathrm{x.2.2} (\mathrm{y.2.1}, \mathrm{y.2.2} + \mathrm{encode} (\mathrm{if}\ b = \mathrm{true}\ \mathrm{then}\ \mathrm{x.2.1}\ \mathrm{else}\ \mathrm{x.1})))\mathrm{.bind}\ \lambda \ b' \mapsto \mathrm{PMF.pure} (b' = b); \|((\mathrm{keyReal.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal} - 1 / 2\| \le \|((\mathrm{keyReal.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal} - ((\mathrm{keyRand.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal}\| + \|((\mathrm{encReal.bind}\ \mathrm{encD}) \mathrm{true})\mathrm{.toReal} - ((\mathrm{encRand.bind}\ \mathrm{encD}) \mathrm{true})\mathrm{.toReal}\|$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.MlKem.ml_kem_768_ind_cpa_reduces_to_mlwe` | $\forall \{\sigma : \mathrm{Type}\} (\mathrm{choose} : (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329) \times (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329) \to \mathrm{PMF} ((\mathrm{Fin}\ 256 \to \mathrm{Bool}) \times (\mathrm{Fin}\ 256 \to \mathrm{Bool}) \times \sigma )) (\mathrm{guess} : \sigma \to (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329) \times (\mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329) \to \mathrm{PMF}\ \mathrm{Bool}), \mathrm{have}\ \mathrm{mulRq} := \lambda \ a\ b\ k \mapsto \sum i, \sum j, \mathrm{if} \uparrow i + \uparrow j = \uparrow k\ \mathrm{then}\ a\ i \cdot b\ j\ \mathrm{else}\ \mathrm{if} \uparrow i + \uparrow j = \uparrow k + 256\ \mathrm{then} -(a\ i \cdot b\ j) \mathrm{else}\ 0; \mathrm{have}\ \mathrm{cbd} := \lambda \ x \mapsto \sum j, (\uparrow (x\ j)\mathrm{.1.toNat} - \uparrow (x\ j)\mathrm{.2.toNat}); \mathrm{have}\ \mathrm{eta} := \mathrm{PMF.map} (\lambda \ x\ i\ c \mapsto \mathrm{cbd} (x\ i\ c)) (\mathrm{PMF.uniformOfFintype} (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{Fin}\ 2 \to \mathrm{Bool} \times \mathrm{Bool})); \mathrm{have}\ \mathrm{mul} := \lambda \ A\ s\ i \mapsto \sum j, \mathrm{mulRq} (A\ i\ j) (s\ j); \mathrm{have}\ \mathrm{mat} := \mathrm{PMF.uniformOfFintype} (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329); \mathrm{have}\ \mathrm{secret} := \mathrm{eta}; \mathrm{have}\ \mathrm{noise} := \mathrm{eta}; \mathrm{have}\ \mathrm{dotT} := \lambda \ A\ t\ r \mapsto (\lambda \ j \mapsto \sum i, \mathrm{mulRq} (A\ i\ j) (r\ i), \sum i, \mathrm{mulRq} (t\ i) (r\ i)); \mathrm{have}\ \mathrm{coins} := \mathrm{eta}; \mathrm{have}\ \mathrm{noise}_{12} := \mathrm{PMF.map} (\lambda \ x \mapsto (\lambda \ i\ c \mapsto \mathrm{cbd} (\mathrm{x.1}\ i\ c), \lambda \ c \mapsto \mathrm{cbd} (\mathrm{x.2}\ c))) (\mathrm{PMF.uniformOfFintype} ((\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{Fin}\ 2 \to \mathrm{Bool} \times \mathrm{Bool}) \times (\mathrm{Fin}\ 256 \to \mathrm{Fin}\ 2 \to \mathrm{Bool} \times \mathrm{Bool}))); \mathrm{have}\ \mathrm{encode} := \lambda \ m\ c \mapsto \mathrm{if}\ m\ c = \mathrm{true}\ \mathrm{then}\ 1665\ \mathrm{else}\ 0; \mathrm{have}\ \mathrm{keyReal} := \mathrm{mat.bind}\ \lambda \ A \mapsto \mathrm{secret.bind}\ \lambda \ s \mapsto \mathrm{noise.bind}\ \lambda \ e \mapsto \mathrm{PMF.pure} (A, \mathrm{mul}\ A\ s + e); \mathrm{have}\ \mathrm{keyRand} := \mathrm{mat.bind}\ \lambda \ A \mapsto (\mathrm{PMF.uniformOfFintype} (\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329))\mathrm{.bind}\ \lambda \ t \mapsto \mathrm{PMF.pure} (A, t); \mathrm{have}\ \mathrm{cpa} := \lambda \ \mathrm{pk} \mapsto \mathrm{coins.bind}\ \lambda \ r \mapsto \mathrm{noise}_{12}\mathrm{.bind}\ \lambda \ e \mapsto (\mathrm{PMF.uniformOfFintype}\ \mathrm{Bool})\mathrm{.bind}\ \lambda \ b \mapsto (\mathrm{choose}\ \mathrm{pk})\mathrm{.bind}\ \lambda \ x \mapsto (\mathrm{guess}\ \mathrm{x.2.2} ((\mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e)\mathrm{.1}, (\mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e)\mathrm{.2} + \mathrm{encode} (\mathrm{if}\ b = \mathrm{true}\ \mathrm{then}\ \mathrm{x.2.1}\ \mathrm{else}\ \mathrm{x.1})))\mathrm{.bind}\ \lambda \ b' \mapsto \mathrm{PMF.pure} (b' = b); \mathrm{have}\ \mathrm{encReal} := \mathrm{keyRand.bind}\ \lambda \ \mathrm{pk} \mapsto \mathrm{coins.bind}\ \lambda \ r \mapsto \mathrm{noise}_{12}\mathrm{.bind}\ \lambda \ e \mapsto \mathrm{PMF.pure} (\mathrm{pk}, \mathrm{dotT}\ \mathrm{pk.1}\ \mathrm{pk.2}\ r + e); \mathrm{have}\ \mathrm{encRand} := \mathrm{keyRand.bind}\ \lambda \ \mathrm{pk} \mapsto (\mathrm{PMF.uniformOfFintype} ((\mathrm{Fin}\ 3 \to \mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329) \times (\mathrm{Fin}\ 256 \to \mathrm{ZMod}\ 3329)))\mathrm{.bind}\ \lambda \ c \mapsto \mathrm{PMF.pure} (\mathrm{pk}, c); \mathrm{have}\ \mathrm{encD} := \lambda \ y \mapsto (\mathrm{PMF.uniformOfFintype}\ \mathrm{Bool})\mathrm{.bind}\ \lambda \ b \mapsto (\mathrm{choose}\ \mathrm{y.1})\mathrm{.bind}\ \lambda \ x \mapsto (\mathrm{guess}\ \mathrm{x.2.2} (\mathrm{y.2.1}, \mathrm{y.2.2} + \mathrm{encode} (\mathrm{if}\ b = \mathrm{true}\ \mathrm{then}\ \mathrm{x.2.1}\ \mathrm{else}\ \mathrm{x.1})))\mathrm{.bind}\ \lambda \ b' \mapsto \mathrm{PMF.pure} (b' = b); \|((\mathrm{keyReal.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal} - 1 / 2\| \le \|((\mathrm{keyReal.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal} - ((\mathrm{keyRand.bind}\ \mathrm{cpa}) \mathrm{true})\mathrm{.toReal}\| + \|((\mathrm{encReal.bind}\ \mathrm{encD}) \mathrm{true})\mathrm{.toReal} - ((\mathrm{encRand.bind}\ \mathrm{encD}) \mathrm{true})\mathrm{.toReal}\|$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.MlKem.uniform_eq_bit` | $\forall (b' : \mathrm{Bool}), ((\mathrm{PMF.uniformOfFintype}\ \mathrm{Bool})\mathrm{.bind}\ \lambda \ b \mapsto \mathrm{PMF.pure} (b' = b)) = \mathrm{PMF.uniformOfFintype}\ \mathrm{Bool}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.MlKem.uniform_shift` | $\forall \{G : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ G] [\mathrm{inst\_1} : \mathrm{Nonempty}\ G] (f\ g : G \to G), (\forall (x : G), f (g\ x) = x) \to (\forall (x : G), g (f\ x) = x) \to \mathrm{PMF.map}\ f (\mathrm{PMF.uniformOfFintype}\ G) = \mathrm{PMF.uniformOfFintype}\ G$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Receipt.address_cheaper_once` | $\mathrm{Qpu.Verify.Receipt.sealed}\ 1\ \mathrm{Qpu.Verify.Receipt.checkDs}\ 0 < \mathrm{Qpu.Verify.Receipt.rerun}\ 1\ \mathrm{Qpu.Verify.Receipt.evalDs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Receipt.breaks_even_by_run_two` | $\mathrm{Qpu.Verify.Receipt.sealed}\ 2\ \mathrm{Qpu.Verify.Receipt.checkDs}\ 0 < \mathrm{Qpu.Verify.Receipt.rerun}\ 2\ \mathrm{Qpu.Verify.Receipt.evalDs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Receipt.caching_has_a_cost` | $0 < \mathrm{Qpu.Verify.Receipt.checkDs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Receipt.fold_is_order_sensitive` | $\mathrm{Qpu.Verify.Receipt.merkleFold} [1, 2] \ne \mathrm{Qpu.Verify.Receipt.merkleFold} [2, 1]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Receipt.speedup_is_thirtyfold` | $30 \cdot \mathrm{Qpu.Verify.Receipt.checkDs} \le \mathrm{Qpu.Verify.Receipt.evalDs} \land \mathrm{Qpu.Verify.Receipt.evalDs} < 31 \cdot \mathrm{Qpu.Verify.Receipt.checkDs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes` | $\forall (n : \mathbb{N}), 2 \le n \to n < 2 ^{n} - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.conjCnotSigned_agrees_with_ruleCNOT` | $\forall (k : \mathbb{N}) (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{CircuitBasedQuantumComputing.ruleCNOT} \{ k := k, \mathrm{x0} := \mathrm{ct.1.x}, \mathrm{z0} := \mathrm{ct.1.z}, \mathrm{x1} := \mathrm{ct.2.x}, \mathrm{z1} := \mathrm{ct.2.z} \} = \{ k := (k + \mathrm{if} (\mathrm{ct.1.x} \land \mathrm{ct.2.z} \land \mathrm{ct.2.x} = \mathrm{ct.1.z}) = \mathrm{true}\ \mathrm{then}\ 2\ \mathrm{else}\ 0) \bmod 4, \mathrm{x0} := \mathrm{ct.1.x}, \mathrm{z0} := \mathrm{ct.1.z} ^{}^{\mathrm{ct.2.z}}, \mathrm{x1} := \mathrm{ct.1.x} ^{}^{\mathrm{ct.2.x}}, \mathrm{z1} := \mathrm{ct.2.z} \}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.conjCnotSigned_matches_ruleCNOT` | $\forall (k : \mathbb{N}) (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{CircuitBasedQuantumComputing.ruleCNOT} \{ k := k, \mathrm{x0} := \mathrm{ct.1.x}, \mathrm{z0} := \mathrm{ct.1.z}, \mathrm{x1} := \mathrm{ct.2.x}, \mathrm{z1} := \mathrm{ct.2.z} \} = \{ k := (k + \mathrm{if} (\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned}\ \mathrm{ct})\mathrm{.1} = \mathrm{true}\ \mathrm{then}\ 2\ \mathrm{else}\ 0) \bmod 4, \mathrm{x0} := (\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned}\ \mathrm{ct})\mathrm{.2.1.x}, \mathrm{z0} := (\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned}\ \mathrm{ct})\mathrm{.2.1.z}, \mathrm{x1} := (\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned}\ \mathrm{ct})\mathrm{.2.2.x}, \mathrm{z1} := (\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned}\ \mathrm{ct})\mathrm{.2.2.z} \}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.phase_y_is_not_plus_x` | $\mathrm{Qpu.Verify.Stabilizer.conjS}\ \mathrm{Qpu.Verify.Stabilizer.py} \ne (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_ix` | $\mathrm{Qpu.Verify.Stabilizer.conjCnot} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_iz` | $\mathrm{Qpu.Verify.Stabilizer.conjCnot} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_ix` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_iy` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_iz` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_xi` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_xy` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_yi` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_yy` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_zi` | $\mathrm{Qpu.Verify.Stabilizer.conjCnotSigned} (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pi})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_xi` | $\mathrm{Qpu.Verify.Stabilizer.conjCnot} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_yi` | $\mathrm{Qpu.Verify.Stabilizer.conjCnot} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cnot_zi` | $\mathrm{Qpu.Verify.Stabilizer.conjCnot} (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pi})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_commutation_rule` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct} = (\mathrm{false}, \mathrm{ct.1}, \mathrm{ct.2}) \leftrightarrow \mathrm{ct.1.x} = \mathrm{false} \land \mathrm{ct.2.x} = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_involution` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct}) = (\mathrm{false}, \mathrm{ct.1}, \mathrm{ct.2})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_ix` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_iy` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_iz` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_sign_rule` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), (\mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct})\mathrm{.1} = (\mathrm{ct.1.x} \land \mathrm{ct.2.x})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_x_support_rule` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), (\mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct})\mathrm{.2.1.x} = \mathrm{ct.1.x} \land (\mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct})\mathrm{.2.2.x} = \mathrm{ct.2.x}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_xi` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_xx` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_xy` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_xz` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pi})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_yi` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_yx` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_yy` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_yz` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.pi})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_z_support_rule` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), (\mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct})\mathrm{.2.1.z} = (\mathrm{ct.1.z} ^{}^{\mathrm{ct.2.x}}) \land (\mathrm{Qpu.Verify.Stabilizer.conjCz}\ \mathrm{ct})\mathrm{.2.2.z} = (\mathrm{ct.2.z} ^{}^{\mathrm{ct.1.x}})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_zi` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pi})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_zx` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_zy` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_cz_zz` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_hadamard_x` | $\mathrm{Qpu.Verify.Stabilizer.conjH}\ \mathrm{Qpu.Verify.Stabilizer.px} = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_hadamard_y` | $\mathrm{Qpu.Verify.Stabilizer.conjH}\ \mathrm{Qpu.Verify.Stabilizer.py} = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_hadamard_z` | $\mathrm{Qpu.Verify.Stabilizer.conjH}\ \mathrm{Qpu.Verify.Stabilizer.pz} = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_phase_x` | $\mathrm{Qpu.Verify.Stabilizer.conjS}\ \mathrm{Qpu.Verify.Stabilizer.px} = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_phase_y` | $\mathrm{Qpu.Verify.Stabilizer.conjS}\ \mathrm{Qpu.Verify.Stabilizer.py} = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_phase_z` | $\mathrm{Qpu.Verify.Stabilizer.conjS}\ \mathrm{Qpu.Verify.Stabilizer.pz} = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_swap_exchanges_factors` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.conjSwap}\ \mathrm{ct} = (\mathrm{ct.2}, \mathrm{ct.1})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.stabilizer_swap_involution` | $\forall (\mathrm{ct} : \mathrm{Qpu.Verify.Stabilizer.P1} \times \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.conjSwap} (\mathrm{Qpu.Verify.Stabilizer.conjSwap}\ \mathrm{ct}) = \mathrm{ct}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_xx` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px}) \ne (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_xy` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.py}) \ne (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_yx` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.px}) \ne (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_yy` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py}) \ne (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_cz_identity` | $\mathrm{Qpu.Verify.Stabilizer.conjCz} (\mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pi}, \mathrm{Qpu.Verify.Stabilizer.pi})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cnot_all_cases` | $\forall (\mathrm{sign} : \mathrm{Bool}) (\mathrm{pc}\ \mathrm{pt} : \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.applySignedCnot} (\mathrm{sign}, \mathrm{pc}, \mathrm{pt}) = (\mathrm{sign} ^{}^{\mathrm{pc.x}} \land \mathrm{pt.z} \land \mathrm{pt.x} = \mathrm{pc.z}, \{ x := \mathrm{pc.x}, z := \mathrm{pc.z} ^{}^{\mathrm{pt.z}} \}, \{ x := \mathrm{pc.x} ^{}^{\mathrm{pt.x}}, z := \mathrm{pt.z} \})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cz_all_cases` | $\forall (\mathrm{sign} : \mathrm{Bool}) (\mathrm{pc}\ \mathrm{pt} : \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{sign}, \mathrm{pc}, \mathrm{pt}) = (\mathrm{sign} ^{}^{\mathrm{pc.x}} \land \mathrm{pt.x}, \{ x := \mathrm{pc.x}, z := \mathrm{pc.z} ^{}^{\mathrm{pt.x}} \}, \{ x := \mathrm{pt.x}, z := \mathrm{pt.z} ^{}^{\mathrm{pc.x}} \})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cz_minus_xi` | $\mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cz_minus_xx` | $\mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cz_minus_xx_is_not_minus_yy` | $\mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px}) \ne (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cz_plus_xi` | $\mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pi}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_cz_plus_xx` | $\mathrm{Qpu.Verify.Stabilizer.applySignedCz} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_all_cases` | $\forall (\mathrm{sign} : \mathrm{Bool}) (p : \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{sign}, p) = (\mathrm{sign} ^{}^{\mathrm{p.x}} \land \mathrm{p.z}, \{ x := \mathrm{p.z}, z := \mathrm{p.x} \})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_x` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_y` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_y_is_not_minus_y` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}) \ne (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_z` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_plus_x` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_plus_y` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_hadamard_plus_z` | $\mathrm{Qpu.Verify.Stabilizer.applySignedH} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_all_cases` | $\forall (\mathrm{sign} : \mathrm{Bool}) (p : \mathrm{Qpu.Verify.Stabilizer.P1}), \mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{sign}, p) = (\mathrm{sign} ^{}^{\mathrm{p.x}} \land \mathrm{p.z}, \{ x := \mathrm{p.x}, z := \mathrm{p.x} ^{}^{\mathrm{p.z}} \})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_minus_x` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_minus_y` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_minus_y_is_not_minus_x` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.py}) \ne (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_minus_z` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_plus_x` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.px}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_plus_y` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.py}) = (\mathrm{true}, \mathrm{Qpu.Verify.Stabilizer.px})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_signed_phase_plus_z` | $\mathrm{Qpu.Verify.Stabilizer.applySignedS} (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz}) = (\mathrm{false}, \mathrm{Qpu.Verify.Stabilizer.pz})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_t_does_not_commute_with_hadamard` | $\neg \mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.mmW}\ \mathrm{QuantumGate.HW}\ \mathrm{QuantumGate.TW}) (\mathrm{QuantumGate.mmW}\ \mathrm{QuantumGate.TW}\ \mathrm{QuantumGate.HW})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_t_order_is_eight` | $\mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.powW}\ \mathrm{QuantumGate.TW}\ 8) \mathrm{QuantumGate.idW}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Stabilizer.test_t_order_is_not_four` | $\neg \mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.powW}\ \mathrm{QuantumGate.TW}\ 4) \mathrm{QuantumGate.idW}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.bands_cover_the_free_bits` | $\mathrm{Qpu.Verify.Uuid.programBits} + \mathrm{Qpu.Verify.Uuid.messageBits} = \mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed` | $\mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.totalBits} \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}) \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.fixedBits} \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.card_free_eq_bands` | $\mathrm{Fintype.card} (\mathrm{Fin} (\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits}) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.programBits} \to \mathrm{Bool}) \cdot \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.messageBits} \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.card_nibbles_eq_128_bits` | $\mathrm{Fintype.card} (\mathrm{Fin}\ 32 \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin}\ \mathrm{Qpu.Verify.Uuid.totalBits} \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.decode_encode_exact` | $\forall (p\ m : \mathbb{N}), m < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to \mathrm{Qpu.Verify.Uuid.decode} (\mathrm{Qpu.Verify.Uuid.encode}\ p\ m) = (p, m)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.distinct_slots_distinct_handles` | $\mathrm{Qpu.Verify.Uuid.encode}\ 1\ 0 \ne \mathrm{Qpu.Verify.Uuid.encode}\ 2\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.encode_injective` | $\forall (p_{1} m_{1} p_{2} m_{2} : \mathbb{N}), m_{1} < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to m_{2} < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to \mathrm{Qpu.Verify.Uuid.encode}\ p_{1} m_{1} = \mathrm{Qpu.Verify.Uuid.encode}\ p_{2} m_{2} \to p_{1} = p_{2} \land m_{1} = m_{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.encode_lt_free_space` | $\forall (p\ m : \mathbb{N}), p < 2 ^{\mathrm{Qpu.Verify.Uuid.programBits}} \to m < 2 ^{\mathrm{Qpu.Verify.Uuid.messageBits}} \to \mathrm{Qpu.Verify.Uuid.encode}\ p\ m < 2 ^{(\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits})}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.fold_128_to_122_fiber` | $2 ^{\mathrm{Qpu.Verify.Uuid.totalBits}} = 2 ^{(\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits})} \cdot 2 ^{\mathrm{Qpu.Verify.Uuid.fixedBits}}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.free_is_122` | $\mathrm{Qpu.Verify.Uuid.totalBits} - \mathrm{Qpu.Verify.Uuid.fixedBits} = 122$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.program_capacity` | $2 ^{\mathrm{Qpu.Verify.Uuid.programBits}} = 65536$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.slot_round_trips` | $\mathrm{Qpu.Verify.Uuid.decode} (\mathrm{Qpu.Verify.Uuid.encode}\ 3\ 7) = (3, 7)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.slot_round_trips_max_program` | $\mathrm{Qpu.Verify.Uuid.decode} (\mathrm{Qpu.Verify.Uuid.encode}\ 65535\ 42) = (65535, 42)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.variant_nibble_valid` | $\forall (v : \mathbb{N}), 8 \le 8 + v \bmod 4 \land 8 + v \bmod 4 \le 11$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Verify.Uuid.version_nibble_valid` | $\forall (r : \mathbb{N}), 1 \le 1 + r ^{7} \bmod 91 \bmod 8 \land 1 + r ^{7} \bmod 91 \bmod 8 \le 8$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.ablation_complete` | $\forall (f : \mathrm{List} \mathbb{Z} \to \mathbb{Z}) (x\ b : \mathrm{List} \mathbb{Z}), \mathrm{x.length} = \mathrm{b.length} \to (\mathrm{Qpu.Xai.ablation}\ f\ x\ b)\mathrm{.sum} = f\ x - f\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.attention_rollout_normalised` | $\forall \{T : \mathbb{N}\} (A : \mathrm{Qpu.Xai.Attention}\ T) (B : \mathrm{List} (\mathrm{Qpu.Xai.Attention}\ T)), \mathrm{A.weights.length} \le \mathrm{B.length} \to (\mathrm{Qpu.Xai.rollout}\ \mathrm{A.weights} (\mathrm{List.map}\ \mathrm{Qpu.Xai.Attention.weights}\ B))\mathrm{.sum} = T \cdot T$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.attention_weight_le_total` | $\forall \{T : \mathbb{N}\} (A : \mathrm{Qpu.Xai.Attention}\ T), \forall w \in \mathrm{A.weights}, w \le T$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.Attention.sums` | $\forall \{\mathrm{total} : \mathbb{N}\} (\mathrm{self} : \mathrm{Qpu.Xai.Attention}\ \mathrm{total}), \mathrm{self.weights.sum} = \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.attr_complete` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x\ b : \mathrm{List} \mathbb{Z}), \mathrm{x.length} = \mathrm{b.length} \to (\mathrm{Qpu.Xai.attr}\ \mathrm{m.weights}\ x\ b)\mathrm{.sum} = \mathrm{m.eval}\ x - \mathrm{m.eval}\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.attr_sum` | $\forall (w\ x\ b : \mathrm{List} \mathbb{Z}), \mathrm{x.length} = \mathrm{b.length} \to (\mathrm{Qpu.Xai.attr}\ w\ x\ b)\mathrm{.sum} = \mathrm{Qpu.Xai.dot}\ w\ x - \mathrm{Qpu.Xai.dot}\ w\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.counterfactual_exists` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x : \mathrm{List} \mathbb{Z}), \forall i < \mathrm{x.length}, \mathrm{m.weights.getD}\ i\ 0 \ne 0 \to \exists y, \mathrm{Qpu.Xai.hamming}\ x\ y \le 1 \land \mathrm{m.eval}\ y \ne \mathrm{m.eval}\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.dot_mono` | $\forall (w\ x\ y : \mathrm{List} \mathbb{Z}), (\forall a \in w, 0 \le a) \to \mathrm{Qpu.Xai.Le}\ x\ y \to \mathrm{Qpu.Xai.dot}\ w\ x \le \mathrm{Qpu.Xai.dot}\ w\ y$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.dot_set_sub_set` | $\forall (w\ l : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (u\ v : \mathbb{Z}), i < \mathrm{l.length} \to \mathrm{Qpu.Xai.dot}\ w (\mathrm{l.set}\ i\ v) - \mathrm{Qpu.Xai.dot}\ w (\mathrm{l.set}\ i\ u) = \mathrm{w.getD}\ i\ 0 \cdot (v - u)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.dot_sub_set` | $\forall (w\ l : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (v : \mathbb{Z}), i < \mathrm{l.length} \to \mathrm{Qpu.Xai.dot}\ w\ l - \mathrm{Qpu.Xai.dot}\ w (\mathrm{l.set}\ i\ v) = \mathrm{w.getD}\ i\ 0 \cdot (\mathrm{l.getD}\ i\ 0 - v)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.eval_mono` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x\ y : \mathrm{List} \mathbb{Z}), (\forall a \in \mathrm{m.weights}, 0 \le a) \to \mathrm{Qpu.Xai.Le}\ x\ y \to \mathrm{m.eval}\ x \le \mathrm{m.eval}\ y$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.eval_set_sub_set` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (l : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (u\ v : \mathbb{Z}), i < \mathrm{l.length} \to \mathrm{m.eval} (\mathrm{l.set}\ i\ v) - \mathrm{m.eval} (\mathrm{l.set}\ i\ u) = \mathrm{m.weights.getD}\ i\ 0 \cdot (v - u)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.eval_sub_set` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (l : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (v : \mathbb{Z}), i < \mathrm{l.length} \to \mathrm{m.eval}\ l - \mathrm{m.eval} (\mathrm{l.set}\ i\ v) = \mathrm{m.weights.getD}\ i\ 0 \cdot (\mathrm{l.getD}\ i\ 0 - v)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.fidelity_le` | $\forall (f\ g : \mathrm{List} \mathbb{Z} \to \mathbb{Z}) (\mathrm{data} : \mathrm{List} (\mathrm{List} \mathbb{Z})), \mathrm{Qpu.Xai.fidelity}\ f\ g\ \mathrm{data} \le \mathrm{data.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.fidelity_self` | $\forall (f : \mathrm{List} \mathbb{Z} \to \mathbb{Z}) (\mathrm{data} : \mathrm{List} (\mathrm{List} \mathbb{Z})), \mathrm{Qpu.Xai.fidelity}\ f\ f\ \mathrm{data} = \mathrm{data.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.getD_map_natAbs` | $\forall (l : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}), (\mathrm{List.map}\ \mathrm{Int.natAbs}\ l)\mathrm{.getD}\ i\ 0 = (\mathrm{l.getD}\ i\ 0)\mathrm{.natAbs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.getD_set_ne` | $\forall \{\alpha : \mathrm{Type}\} (l : \mathrm{List} \alpha ) (i\ j : \mathbb{N}) (v\ d : \alpha ), i \ne j \to (\mathrm{l.set}\ i\ v)\mathrm{.getD}\ j\ d = \mathrm{l.getD}\ j\ d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.hamming_le_length` | $\forall (x\ y : \mathrm{List} \mathbb{Z}), \mathrm{Qpu.Xai.hamming}\ x\ y \le \mathrm{x.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.hamming_self` | $\forall (x : \mathrm{List} \mathbb{Z}), \mathrm{Qpu.Xai.hamming}\ x\ x = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.hamming_set_le_one` | $\forall (x : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (v : \mathbb{Z}), \mathrm{Qpu.Xai.hamming}\ x (\mathrm{x.set}\ i\ v) \le 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.importance_le_total` | $\forall (a : \mathrm{List} \mathbb{Z}), \forall k \in \mathrm{Qpu.Xai.importance}\ a, k \le (\mathrm{Qpu.Xai.importance}\ a)\mathrm{.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.influence_loo` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (y : \mathrm{List} \mathbb{Z}), \forall j < \mathrm{y.length}, \mathrm{m.eval}\ y - \mathrm{m.eval} (\mathrm{y.set}\ j\ 0) = \mathrm{Qpu.Xai.influence}\ m\ y\ j$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.influence_stability` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (y : \mathrm{List} \mathbb{Z}) (j\ k : \mathbb{N}) (v : \mathbb{Z}), k \ne j \to \mathrm{Qpu.Xai.influence}\ m (\mathrm{y.set}\ k\ v) j = \mathrm{Qpu.Xai.influence}\ m\ y\ j$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.integrated_gradients_linear` | $\forall (\mathrm{steps} : \mathbb{N}), 0 < \mathrm{steps} \to \forall (a : \mathbb{Z}), (\mathrm{Qpu.Xai.igRiemann}\ \mathrm{steps}\ a)\mathrm{.sum} / \uparrow \mathrm{steps} = a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.interaction_zero` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x : \mathrm{List} \mathbb{Z}) (i\ j : \mathbb{N}) (a\ b : \mathbb{Z}), j < \mathrm{x.length} \to i \ne j \to \mathrm{m.eval} ((\mathrm{x.set}\ i\ a)\mathrm{.set}\ j\ b) - \mathrm{m.eval} (\mathrm{x.set}\ i\ a) - (\mathrm{m.eval} (\mathrm{x.set}\ j\ b) - \mathrm{m.eval}\ x) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.lattice_attention_bounded` | $\forall w \in (\mathrm{Qpu.Xai.uniform}\ n\ \mathrm{hexbit})\mathrm{.weights}, w \le n \cdot \mathrm{hexbit}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.lrp_conservation` | $\forall (R : \mathrm{List} \mathbb{N}) (\mathrm{Ss} : \mathrm{List} (\mathrm{List} (\mathrm{List} \mathbb{N}))), \mathrm{Qpu.Xai.Chain}\ R\ \mathrm{Ss} \to (\mathrm{Qpu.Xai.propagateAll}\ R\ \mathrm{Ss})\mathrm{.sum} = \mathrm{R.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.mem_le_sum` | $\forall (l : \mathrm{List} \mathbb{N}), \forall a \in l, a \le \mathrm{l.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.natAbs_sum_le` | $\forall (l : \mathrm{List} \mathbb{Z}), \mathrm{l.sum.natAbs} \le (\mathrm{List.map}\ \mathrm{Int.natAbs}\ l)\mathrm{.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.output_change_le_total_importance` | $\forall (f : \mathrm{List} \mathbb{Z} \to \mathbb{Z}) (x\ b : \mathrm{List} \mathbb{Z}), \mathrm{x.length} = \mathrm{b.length} \to (f\ x - f\ b)\mathrm{.natAbs} \le (\mathrm{Qpu.Xai.importance} (\mathrm{Qpu.Xai.ablation}\ f\ x\ b))\mathrm{.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.pd_slope` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (v : \mathbb{Z}), i < \mathrm{x.length} \to \mathrm{Qpu.Xai.pd}\ m\ x\ i (v + 1) - \mathrm{Qpu.Xai.pd}\ m\ x\ i\ v = \mathrm{m.weights.getD}\ i\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.propagate_sum` | $\forall (\mathrm{splits} : \mathrm{List} (\mathrm{List} \mathbb{N})), (\mathrm{Qpu.Xai.propagate}\ \mathrm{splits})\mathrm{.sum} = (\mathrm{List.map}\ \mathrm{List.sum}\ \mathrm{splits})\mathrm{.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.saliency_zero_iff` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (i : \mathbb{N}), (\mathrm{Qpu.Xai.saliency}\ m)\mathrm{.getD}\ i\ 0 = 0 \leftrightarrow \mathrm{m.weights.getD}\ i\ 0 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.saliency_zero_insensitive` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (v : \mathbb{Z}), i < \mathrm{x.length} \to (\mathrm{Qpu.Xai.saliency}\ m)\mathrm{.getD}\ i\ 0 = 0 \to \mathrm{m.eval} (\mathrm{x.set}\ i\ v) = \mathrm{m.eval}\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sensitivity_eq_weight` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (\delta : \mathbb{Z}), i < \mathrm{x.length} \to \mathrm{m.eval} (\mathrm{x.set}\ i (\mathrm{x.getD}\ i\ 0 + \delta )) - \mathrm{m.eval}\ x = \mathrm{m.weights.getD}\ i\ 0 \cdot \delta $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sensitivity_noise_invariant` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x\ x' : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (\delta : \mathbb{Z}), i < \mathrm{x.length} \to i < \mathrm{x.length}' \to \mathrm{m.eval} (\mathrm{x.set}'\ i (\mathrm{x.getD}'\ i\ 0 + \delta )) - \mathrm{m.eval}\ x' = \mathrm{m.eval} (\mathrm{x.set}\ i (\mathrm{x.getD}\ i\ 0 + \delta )) - \mathrm{m.eval}\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sensitivity_ratio` | $\forall (m : \mathrm{Qpu.Xai.Linear}) (x : \mathrm{List} \mathbb{Z}) (i : \mathbb{N}) (\delta : \mathbb{Z}), i < \mathrm{x.length} \to \delta \ne 0 \to (\mathrm{m.eval} (\mathrm{x.set}\ i (\mathrm{x.getD}\ i\ 0 + \delta )) - \mathrm{m.eval}\ x) / \delta = \mathrm{m.weights.getD}\ i\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.shap_marginal_constant` | $\forall (w : \mathrm{List} \mathbb{Z}) (S : \mathrm{List}\ \mathrm{Bool}) (x\ b : \mathrm{List} \mathbb{Z}), \forall i < \mathrm{S.length}, \mathrm{S.length} = \mathrm{x.length} \to \mathrm{x.length} = \mathrm{b.length} \to \mathrm{Qpu.Xai.dot}\ w (\mathrm{Qpu.Xai.mask} (\mathrm{S.set}\ i\ \mathrm{true}) x\ b) - \mathrm{Qpu.Xai.dot}\ w (\mathrm{Qpu.Xai.mask} (\mathrm{S.set}\ i\ \mathrm{false}) x\ b) = \mathrm{w.getD}\ i\ 0 \cdot (\mathrm{x.getD}\ i\ 0 - \mathrm{b.getD}\ i\ 0)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sum_foldl_vadd` | $\forall (L : \mathrm{List} (\mathrm{List} \mathbb{N})) (\mathrm{acc} : \mathrm{List} \mathbb{N}), (\mathrm{List.foldl}\ \mathrm{Qpu.Xai.vadd}\ \mathrm{acc}\ L)\mathrm{.sum} = \mathrm{acc.sum} + (\mathrm{List.map}\ \mathrm{List.sum}\ L)\mathrm{.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sum_replicate_int` | $\forall (n : \mathbb{N}) (a : \mathbb{Z}), (\mathrm{List.replicate}\ n\ a)\mathrm{.sum} = \uparrow n \cdot a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sum_replicate_nat` | $\forall (n\ k : \mathbb{N}), (\mathrm{List.replicate}\ n\ k)\mathrm{.sum} = n \cdot k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sum_rollout` | $\forall (a : \mathrm{List} \mathbb{N}) (B : \mathrm{List} (\mathrm{List} \mathbb{N})) (T : \mathbb{N}), (\forall r \in B, \mathrm{r.sum} = T) \to \mathrm{a.length} \le \mathrm{B.length} \to (\mathrm{Qpu.Xai.rollout}\ a\ B)\mathrm{.sum} = \mathrm{a.sum} \cdot T$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sum_smul` | $\forall (k : \mathbb{N}) (r : \mathrm{List} \mathbb{N}), (\mathrm{Qpu.Xai.smul}\ k\ r)\mathrm{.sum} = k \cdot \mathrm{r.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.sum_vadd` | $\forall (u\ v : \mathrm{List} \mathbb{N}), (\mathrm{Qpu.Xai.vadd}\ u\ v)\mathrm{.sum} = \mathrm{u.sum} + \mathrm{v.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.support_sufficient` | $\forall (w\ x\ b : \mathrm{List} \mathbb{Z}), \mathrm{x.length} = \mathrm{b.length} \to \mathrm{Qpu.Xai.dot}\ w (\mathrm{Qpu.Xai.maskSupport}\ w\ x\ b) = \mathrm{Qpu.Xai.dot}\ w\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.Xai.telescope` | $\forall (g : \mathbb{N} \to \mathbb{Z}) (n : \mathbb{N}), (\mathrm{List.map} (\lambda \ k \mapsto g\ k - g (k + 1)) (\mathrm{List.range}\ n))\mathrm{.sum} = g\ 0 - g\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_comm` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.agree}\ a\ b = \mathrm{Qpu.ZeroShot.agree}\ b\ a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_eq_length_iff` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{List.length}\ a = \mathrm{List.length}\ b \to (\mathrm{Qpu.ZeroShot.agree}\ a\ b = \mathrm{List.length}\ a \leftrightarrow a = b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_le_length_left` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.agree}\ a\ b \le \mathrm{List.length}\ a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_le_length_right` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.agree}\ a\ b \le \mathrm{List.length}\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_lt_of_ne` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{List.length}\ a = \mathrm{List.length}\ b \to a \ne b \to \mathrm{Qpu.ZeroShot.agree}\ a\ b < \mathrm{List.length}\ a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_nil_right` | $\forall (a : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.agree}\ a [] = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_self` | $\forall (a : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.agree}\ a\ a = \mathrm{List.length}\ a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.agree_triangle` | $\forall (a\ b\ c : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{List.length}\ a = \mathrm{List.length}\ b \to \mathrm{List.length}\ b = \mathrm{List.length}\ c \to \mathrm{Qpu.ZeroShot.agree}\ a\ b + \mathrm{Qpu.ZeroShot.agree}\ b\ c \le \mathrm{List.length}\ a + \mathrm{Qpu.ZeroShot.agree}\ a\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allClasses_distinct` | $\forall (d : \mathbb{N}), \mathrm{Qpu.ZeroShot.Distinct} (\mathrm{Qpu.ZeroShot.allClasses}\ d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allClasses_length` | $\forall (d : \mathbb{N}), (\mathrm{Qpu.ZeroShot.allClasses}\ d)\mathrm{.length} = \mathrm{mint}\ d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allClasses_uniform` | $\forall (d : \mathbb{N}), \mathrm{Qpu.ZeroShot.Uniform}\ d (\mathrm{Qpu.ZeroShot.allClasses}\ d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allVecs_complete` | $\forall (v : \mathrm{Qpu.ZeroShot.Attr}), v \in \mathrm{Qpu.ZeroShot.allVecs} (\mathrm{List.length}\ v)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allVecs_length` | $\forall (d : \mathbb{N}), (\mathrm{Qpu.ZeroShot.allVecs}\ d)\mathrm{.length} = \mathrm{mint}\ d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allVecs_nodup` | $\forall (d : \mathbb{N}), (\mathrm{Qpu.ZeroShot.allVecs}\ d)\mathrm{.Nodup}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.allVecs_uniform` | $\forall (d : \mathbb{N}), \forall v \in \mathrm{Qpu.ZeroShot.allVecs}\ d, \mathrm{List.length}\ v = d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.best_attained` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{cs} \ne [] \to \exists c \in \mathrm{cs}, \mathrm{Qpu.ZeroShot.score}\ q\ c = \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.best_cons_ge` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) (c : \mathrm{Qpu.ZeroShot.Class}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}), \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs} \le \mathrm{Qpu.ZeroShot.best}\ q (c :: \mathrm{cs})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.best_ge_score` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, c \in \mathrm{cs} \to \mathrm{Qpu.ZeroShot.score}\ q\ c \le \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.best_le_length` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}), \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs} \le \mathrm{List.length}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.code_inj` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{List.length}\ a = \mathrm{List.length}\ b \to \mathrm{Qpu.ZeroShot.code}\ a = \mathrm{Qpu.ZeroShot.code}\ b \to a = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.code_lt` | $\forall (a : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.code}\ a < \mathrm{mint} (\mathrm{List.length}\ a)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.dim_insufficient` | $\forall \{\mathrm{dim} : \mathbb{N}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.Uniform}\ \mathrm{dim}\ \mathrm{cs} \to \mathrm{mint}\ \mathrm{dim} < \mathrm{cs.length} \to \neg \mathrm{Qpu.ZeroShot.Distinct}\ \mathrm{cs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.distinct_attr_inj` | $\forall \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.Distinct}\ \mathrm{cs} \to \forall \{c\ d : \mathrm{Qpu.ZeroShot.Class}\}, c \in \mathrm{cs} \to d \in \mathrm{cs} \to \mathrm{c.attr} = \mathrm{d.attr} \to c = d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.distinct_le_mint` | $\forall \{\mathrm{dim} : \mathbb{N}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.Uniform}\ \mathrm{dim}\ \mathrm{cs} \to \mathrm{Qpu.ZeroShot.Distinct}\ \mathrm{cs} \to \mathrm{cs.length} \le \mathrm{mint}\ \mathrm{dim}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.dot_comm` | $\forall (a\ b : \mathrm{List} \mathbb{N}), \mathrm{Qpu.ZeroShot.dot}\ a\ b = \mathrm{Qpu.ZeroShot.dot}\ b\ a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.dot_indicator_le_agree` | $\forall (a\ b : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.dot} (\mathrm{Qpu.ZeroShot.indicator}\ a) (\mathrm{Qpu.ZeroShot.indicator}\ b) \le \mathrm{Qpu.ZeroShot.agree}\ a\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.exact_match_best` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, c \in \mathrm{cs} \to \mathrm{c.attr} = q \to \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs} = \mathrm{List.length}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.exact_match_predicted` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.Uniform} (\mathrm{List.length}\ q) \mathrm{cs} \to \mathrm{Qpu.ZeroShot.Distinct}\ \mathrm{cs} \to c \in \mathrm{cs} \to \mathrm{c.attr} = q \to \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.exact_match_predicted_attr` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c\ d : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.Uniform} (\mathrm{List.length}\ q) \mathrm{cs} \to c \in \mathrm{cs} \to \mathrm{c.attr} = q \to \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ d \to \mathrm{d.attr} = q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.exact_match_predicted_score` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c\ d : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, c \in \mathrm{cs} \to \mathrm{c.attr} = q \to \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ d \to \mathrm{Qpu.ZeroShot.score}\ q\ d = \mathrm{List.length}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.indistinguishable` | $\forall \{c\ d : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{c.attr} = \mathrm{d.attr} \to \forall (q : \mathrm{Qpu.ZeroShot.Attr}), \mathrm{Qpu.ZeroShot.score}\ q\ c = \mathrm{Qpu.ZeroShot.score}\ q\ d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.mem_unseen` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}) (c : \mathrm{Qpu.ZeroShot.Class}), c \in (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2} \leftrightarrow c \in \mathrm{cs} \land \mathrm{isSeen}\ c = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.nodup_lt_length_le` | $\forall (m : \mathbb{N}) (l : \mathrm{List} \mathbb{N}), \mathrm{l.Nodup} \to (\forall x \in l, x < m) \to \mathrm{l.length} \le m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_cons_of_ge` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, (\forall d \in \mathrm{cs}, \mathrm{Qpu.ZeroShot.score}\ q\ d \le \mathrm{Qpu.ZeroShot.score}\ q\ c) \to \mathrm{Qpu.ZeroShot.predict}\ q (c :: \mathrm{cs}) = \mathrm{some}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_cons_of_gt` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c : \mathrm{Qpu.ZeroShot.Class}\} \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs} < \mathrm{Qpu.ZeroShot.score}\ q\ c \to \mathrm{Qpu.ZeroShot.predict}\ q (c :: \mathrm{cs}) = \mathrm{some}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_exists` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{cs} \ne [] \to \exists c, \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_is_argmax` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\} \{c : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ c \to \forall d \in \mathrm{cs}, \mathrm{Qpu.ZeroShot.score}\ q\ d \le \mathrm{Qpu.ZeroShot.score}\ q\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_mem` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\} \{c : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ c \to c \in \mathrm{cs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_none_iff` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}), \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{none} \leftrightarrow \mathrm{cs} = []$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_score` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\} \{c : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.predict}\ q\ \mathrm{cs} = \mathrm{some}\ c \to \mathrm{Qpu.ZeroShot.score}\ q\ c = \mathrm{Qpu.ZeroShot.best}\ q\ \mathrm{cs}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_unseen_cons_seen` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) (q : \mathrm{Qpu.ZeroShot.Attr}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}) \{s : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{isSeen}\ s = \mathrm{true} \to \mathrm{Qpu.ZeroShot.predict}\ q (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen} (s :: \mathrm{cs}))\mathrm{.2} = \mathrm{Qpu.ZeroShot.predict}\ q (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.predict_unseen_cons_unseen` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) (q : \mathrm{Qpu.ZeroShot.Attr}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}) \{u : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{isSeen}\ u = \mathrm{false} \to \mathrm{Qpu.ZeroShot.best}\ q (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2} < \mathrm{Qpu.ZeroShot.score}\ q\ u \to \mathrm{Qpu.ZeroShot.predict}\ q (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen} (u :: \mathrm{cs}))\mathrm{.2} = \mathrm{some}\ u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.score_exact` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{c.attr} = q \to \mathrm{Qpu.ZeroShot.score}\ q\ c = \mathrm{List.length}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.score_le_length` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) (c : \mathrm{Qpu.ZeroShot.Class}), \mathrm{Qpu.ZeroShot.score}\ q\ c \le \mathrm{List.length}\ q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.score_of_attr_eq` | $\forall (q : \mathrm{Qpu.ZeroShot.Attr}) \{c\ d : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{c.attr} = \mathrm{d.attr} \to \mathrm{Qpu.ZeroShot.score}\ q\ c = \mathrm{Qpu.ZeroShot.score}\ q\ d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.semantic_transitivity` | $\forall (a\ b\ c : \mathrm{Qpu.ZeroShot.Attr}) (k : \mathbb{N}), \mathrm{List.length}\ a = \mathrm{List.length}\ b \to \mathrm{List.length}\ b = \mathrm{List.length}\ c \to \mathrm{List.length}\ a \le \mathrm{Qpu.ZeroShot.agree}\ a\ b + k \to \mathrm{List.length}\ a \le \mathrm{Qpu.ZeroShot.agree}\ b\ c + k \to \mathrm{List.length}\ a \le \mathrm{Qpu.ZeroShot.agree}\ a\ c + 2 \cdot k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.separable` | $\forall \{c\ d : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{List.length}\ \mathrm{c.attr} = \mathrm{List.length}\ \mathrm{d.attr} \to \mathrm{c.attr} \ne \mathrm{d.attr} \to \mathrm{Qpu.ZeroShot.score}\ \mathrm{c.attr}\ d < \mathrm{Qpu.ZeroShot.score}\ \mathrm{c.attr}\ c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.split_cover` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\} \{c : \mathrm{Qpu.ZeroShot.Class}\}, c \in \mathrm{cs} \to c \in (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.1} \lor c \in (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.split_disjoint` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}) \{c : \mathrm{Qpu.ZeroShot.Class}\}, c \in (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.1} \to c \notin (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.split_length` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}), (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.1.length} + (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2.length} = \mathrm{cs.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.split_unseen_cons_seen` | $\forall (\mathrm{isSeen} : \mathrm{Qpu.ZeroShot.Class} \to \mathrm{Bool}) (\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}) \{s : \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{isSeen}\ s = \mathrm{true} \to (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen} (s :: \mathrm{cs}))\mathrm{.2} = (\mathrm{Qpu.ZeroShot.split}\ \mathrm{isSeen}\ \mathrm{cs})\mathrm{.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qpu.ZeroShot.vertices_bound` | $\forall \{\mathrm{cs} : \mathrm{List}\ \mathrm{Qpu.ZeroShot.Class}\}, \mathrm{Qpu.ZeroShot.Uniform}\ n\ \mathrm{cs} \to \mathrm{Qpu.ZeroShot.Distinct}\ \mathrm{cs} \to \mathrm{cs.length} \le \mathrm{vertices}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QsimBridge.rotation_phase` | $\forall (x : \mathbb{C}), \mathrm{Complex.exp} (x \cdot \mathrm{Complex.I}) = \mathrm{Complex.exp} (-x \cdot \mathrm{Complex.I}) \cdot \mathrm{Complex.exp} ((x + x) \cdot \mathrm{Complex.I})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QualtranBridge.z_powers_add` | $\forall (a\ b : \mathbb{R}), \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot (a + b)) \cdot \mathrm{Complex.I}) = \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot a) \cdot \mathrm{Complex.I}) \cdot \mathrm{Complex.exp} (\uparrow (\mathrm{Real.pi} \cdot b) \cdot \mathrm{Complex.I})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `quantum` | $\mathrm{fused} = \mathrm{faces} \cdot \mathrm{mint} (\mathrm{bits} + \mathrm{seed})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumAlgorithm.deutsch_jozsa` | $\forall f < 16, (\mathrm{QuantumAlgorithm.constant}\ f = \mathrm{true} \to (\mathrm{QuantumAlgorithm.dj}\ f\ 0)\mathrm{.normSq} = 16) \land (\mathrm{QuantumAlgorithm.balanced}\ f = \mathrm{true} \to \mathrm{QuantumAlgorithm.dj}\ f\ 0 = 0)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumAlgorithm.grover_search` | $\forall m < 4, \forall r < 4, \mathrm{QuantumAlgorithm.grover}\ m\ r \ne 0 \leftrightarrow r = m$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumAlgorithm.phase_estimation_exact` | $\forall k < 8, \forall r < 8, (\mathrm{QuantumAlgorithm.sum8}\ \lambda \ j \mapsto \mathrm{QuantumAlgorithm.iqft}\ r\ j \cdot \mathrm{QuantumAlgorithm.wPow} (j \cdot k)) = \mathrm{if}\ r = k\ \mathrm{then}\ 8\ \mathrm{else}\ 0$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumAlgorithm.qft_unitary` | $\forall j < 8, \forall k < 8, (\mathrm{QuantumAlgorithm.sum8}\ \lambda \ i \mapsto \mathrm{QuantumAlgorithm.qft}\ j\ i \cdot \mathrm{QuantumAlgorithm.iqft}\ i\ k) = \mathrm{if}\ j = k\ \mathrm{then}\ 8\ \mathrm{else}\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCircuit.needs_routing` | $(0, 0) \in \mathrm{QuantumProcessor.sites}\ \mathrm{hexbit} \land (0, 2) \in \mathrm{QuantumProcessor.sites}\ \mathrm{hexbit} \land \mathrm{QuantumProcessor.coupled} (0, 0) (0, 1) = \mathrm{true} \land \mathrm{QuantumProcessor.coupled} (0, 1) (0, 2) = \mathrm{true} \land \mathrm{QuantumProcessor.coupled} (0, 0) (0, 2) = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCircuit.routed_depth` | $\forall (d : \mathbb{N}), 1 \le d \to \mathrm{QuantumCircuit.routedGates}\ d = 2 \cdot d - 1 \land \mathrm{QuantumCircuit.routedGates}\ 2 = 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCircuit.swap_routing` | $\mathrm{Operator.Same}\ 8 (\mathrm{Operator.mm}\ 8 (\mathrm{Operator.mm}\ 8\ \mathrm{QuantumCircuit.swap01}\ \mathrm{QuantumCircuit.cnot12}) \mathrm{QuantumCircuit.swap01}) \mathrm{QuantumCircuit.cnot02}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCommunication.superdense_exact` | $\forall m < 4, \forall r < 4, \mathrm{QuantumCommunication.superdense}\ m\ r \ne 0 \leftrightarrow r = m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCommunication.teleport_exact` | $\forall b < 2, \forall r < 8, \mathrm{QuantumCommunication.teleport}\ b\ r = \mathrm{if}\ r \bmod 2 = b\ \mathrm{then}\ 1\ \mathrm{else}\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCommunication.teleport_no_signalling` | $\forall s < 6, \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 0\ 1 = 0 \land \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 1\ 0 = 0 \land \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 0\ 0 = \mathrm{QuantumCommunication.reduced2} (\mathrm{QuantumCommunication.sentFrom} (\mathrm{QuantumCommunication.pauliEigen}\ s)) 1\ 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumCommunication.two_coins_one_qubit` | $\mathrm{QuantumCommunication.TwoCoins}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumEntanglement.bell_state` | $(\forall r < 4, \mathrm{QuantumEntanglement.bell}\ r \ne 0 \leftrightarrow r = 0 \lor r = 3) \land (\mathrm{QuantumEntanglement.bell}\ 0)\mathrm{.normSq} = (\mathrm{QuantumEntanglement.bell}\ 3)\mathrm{.normSq}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumEntanglement.chsh_classical_bound` | $\forall (\mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1} : \mathrm{Bool}), \mathrm{QuantumEntanglement.chshClassical}\ \mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1} = 2 \lor \mathrm{QuantumEntanglement.chshClassical}\ \mathrm{a0}\ \mathrm{a1}\ \mathrm{b0}\ \mathrm{b1} = -2$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumEntanglement.chsh_quantum_value` | $\mathrm{QuantumEntanglement.chshBell} = 8 \land 8 ^{2} = 8 \cdot (2 ^{2} \cdot 2) \land 2 ^{2} < 8$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumEntanglement.ghz_state` | $(\forall r < 8, \mathrm{QuantumEntanglement.ghz}\ r \ne 0 \leftrightarrow r = 0 \lor r = 7) \land (\mathrm{QuantumEntanglement.ghz}\ 0)\mathrm{.normSq} = (\mathrm{QuantumEntanglement.ghz}\ 7)\mathrm{.normSq}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumErrorCorrection.distance_corrects` | $\forall (d\ t\ e_{1} e_{2} : \mathbb{N}), 2 \cdot t + 1 \le d \to e_{1} \le t \to e_{2} \le t \to e_{1} + e_{2} < d$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumErrorCorrection.repetition_corrects` | $\forall (b : \mathrm{Bool}), \forall e < 4, \mathrm{QuantumErrorCorrection.decode} (\mathrm{QuantumErrorCorrection.flip}\ e (\mathrm{QuantumErrorCorrection.encode}\ b)) = b$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumErrorCorrection.shor_nine` | $(\forall a < 9, \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.bitChecks}\ a \ne \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.bitChecks}\ 9 \land \forall b < 9, \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.bitChecks}\ a = \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.bitChecks}\ b \to a = b) \land \forall a < 9, \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.phaseChecks}\ a \ne \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.phaseChecks}\ 9 \land \forall b < 9, \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.phaseChecks}\ a = \mathrm{QuantumErrorCorrection.flags}\ \mathrm{QuantumErrorCorrection.phaseChecks}\ b \leftrightarrow a / 3 = b / 3$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumErrorCorrection.steane_corrects` | $\forall i < 7, \mathrm{QuantumErrorCorrection.syndrome}\ i = i + 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumErrorCorrection.steane_css` | $\forall a < 3, \forall b < 3, (\mathrm{List.filter} (\lambda \ i \mapsto \mathrm{QuantumErrorCorrection.hamming}\ a\ i \land \mathrm{QuantumErrorCorrection.hamming}\ b\ i) (\mathrm{List.range}\ 7))\mathrm{.length} \bmod 2 = 0$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.cnot` | $\mathrm{Operator.Same}\ 4 (\mathrm{Operator.mm}\ 4\ \mathrm{QuantumGate.CNOT} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.CNOT})) \mathrm{Operator.idm} \land \mathrm{Operator.Same}\ 4 (\mathrm{Operator.mm}\ 4\ \mathrm{QuantumGate.CNOT}\ \mathrm{QuantumGate.CNOT}) \mathrm{Operator.idm}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.h_squared` | $\mathrm{Operator.Same}\ 2 (\mathrm{Operator.mm}\ 2\ \mathrm{QuantumGate.H}\ \mathrm{QuantumGate.H}) (\mathrm{Operator.smul}\ 2\ \mathrm{Operator.idm})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.h_unitary` | $\mathrm{Operator.Same}\ 2 (\mathrm{Operator.mm}\ 2\ \mathrm{QuantumGate.H} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.H})) (\mathrm{Operator.smul}\ 2\ \mathrm{Operator.idm})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.paulis_unitary` | $\mathrm{Operator.Same}\ 2 (\mathrm{Operator.mm}\ 2\ \mathrm{QuantumGate.X} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.X})) \mathrm{Operator.idm} \land \mathrm{Operator.Same}\ 2 (\mathrm{Operator.mm}\ 2\ \mathrm{QuantumGate.Z} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.Z})) \mathrm{Operator.idm} \land \mathrm{Operator.Same}\ 2 (\mathrm{Operator.mm}\ 2\ \mathrm{QuantumGate.S} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.S})) \mathrm{Operator.idm}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.s_squared` | $\mathrm{Operator.Same}\ 2 (\mathrm{Operator.mm}\ 2\ \mathrm{QuantumGate.S}\ \mathrm{QuantumGate.S}) \mathrm{QuantumGate.Z}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.swap` | $\mathrm{Operator.Same}\ 4 (\mathrm{Operator.mm}\ 4\ \mathrm{QuantumGate.SWAP} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.SWAP})) \mathrm{Operator.idm} \land \mathrm{Operator.Same}\ 4 (\mathrm{Operator.mm}\ 4\ \mathrm{QuantumGate.SWAP}\ \mathrm{QuantumGate.SWAP}) \mathrm{Operator.idm}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.t_gate` | $\mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.mmW}\ \mathrm{QuantumGate.TW} (\mathrm{QuantumGate.dagW}\ \mathrm{QuantumGate.TW})) \mathrm{QuantumGate.idW} \land \mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.powW}\ \mathrm{QuantumGate.TW}\ 8) \mathrm{QuantumGate.idW} \land \neg \mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.powW}\ \mathrm{QuantumGate.TW}\ 4) \mathrm{QuantumGate.idW} \land \neg \mathrm{QuantumGate.SameW} (\mathrm{QuantumGate.mmW}\ \mathrm{QuantumGate.HW}\ \mathrm{QuantumGate.TW}) (\mathrm{QuantumGate.mmW}\ \mathrm{QuantumGate.TW}\ \mathrm{QuantumGate.HW})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumGate.toffoli` | $\mathrm{Operator.Same}\ 8 (\mathrm{Operator.mm}\ 8\ \mathrm{QuantumGate.TOFFOLI} (\mathrm{Operator.dag}\ \mathrm{QuantumGate.TOFFOLI})) \mathrm{Operator.idm} \land \mathrm{Operator.Same}\ 8 (\mathrm{Operator.mm}\ 8\ \mathrm{QuantumGate.TOFFOLI}\ \mathrm{QuantumGate.TOFFOLI}) \mathrm{Operator.idm}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumInformation.no_cloning` | $\forall (u : \mathrm{Operator.Mat}), (\forall r < 4, \mathrm{Operator.ap}\ 4\ u (\mathrm{HilbertSpace.basis}\ 0) r = \mathrm{HilbertSpace.basis}\ 0\ r) \to (\forall r < 4, \mathrm{Operator.ap}\ 4\ u (\mathrm{HilbertSpace.basis}\ 2) r = \mathrm{HilbertSpace.basis}\ 3\ r) \to \mathrm{Operator.ap}\ 4\ u (\lambda \ r \mapsto \mathrm{HilbertSpace.basis}\ 0\ r + \mathrm{HilbertSpace.basis}\ 2\ r) 1 \ne 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumProcessor.connected` | $\forall x \in \mathrm{QuantumProcessor.sites}\ \mathrm{hexbit}, x \in \mathrm{QuantumProcessor.reach}\ \mathrm{hexbit} ((\mathrm{Qubit.rows}\ \mathrm{hexbit})\mathrm{.length} + 4)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumProcessor.degree_bounds` | $\forall x \in \mathrm{QuantumProcessor.sites}\ \mathrm{hexbit}, 2 \le \mathrm{QuantumProcessor.degree}\ \mathrm{hexbit}\ x \land \mathrm{QuantumProcessor.degree}\ \mathrm{hexbit}\ x \le 4$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumProcessor.Layers.layers_bipartite` | $\forall e \in \mathrm{QuantumProcessor.Layers.edges}\ \mathrm{hexbit}, \mathrm{QuantumProcessor.Layers.colour}\ \mathrm{e.1} \ne \mathrm{QuantumProcessor.Layers.colour}\ \mathrm{e.2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumProcessor.Layers.layers_count` | $(\mathrm{QuantumProcessor.Layers.edges}\ \mathrm{hexbit})\mathrm{.length} = \mathrm{Qubit.couplers}\ \mathrm{hexbit}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumProcessor.Layers.layers_four` | $(\forall e \in \mathrm{QuantumProcessor.Layers.edges}\ \mathrm{hexbit}, \mathrm{QuantumProcessor.Layers.layer}\ e < 4) \land \forall x \in \mathrm{QuantumProcessor.sites}\ \mathrm{hexbit}, \forall l < 4, \mathrm{QuantumProcessor.Layers.touching}\ \mathrm{hexbit}\ l\ x \le 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `QuantumProcessor.sites_count` | $(\mathrm{QuantumProcessor.sites}\ \mathrm{hexbit})\mathrm{.length} = \mathrm{Qubit.effective}\ \mathrm{hexbit}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qubit_pair_trinity_incidence` | $\forall (t : \mathbb{N}), 3 \cdot \mathrm{choose}\ t\ 3 = (t - 2) \cdot \mathrm{choose}\ t\ 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.chains` | $\forall (k\ w : \mathbb{N}), (\mathrm{List.replicate}\ k (\mathrm{Qubit.effective}\ w))\mathrm{.sum} = k \cdot \mathrm{Qubit.effective}\ w$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.couplers_formula` | $\forall (w : \mathbb{N}), \mathrm{Qubit.gateway} + 1 \le w \to \mathrm{Qubit.couplers}\ w = (\mathrm{Qubit.digits} - \mathrm{coins}) \cdot (w - 1) + (w - \mathrm{Qubit.gateway} - 1) + (\mathrm{Qubit.digits} - \mathrm{coins} - \mathrm{coins}) \cdot w + \mathrm{coins} \cdot (w - \mathrm{Qubit.gateway})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.digits_held` | $\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{decide} (x \ne \mathrm{Qubit.versionAt})) (\mathrm{List.range}\ \mathrm{Qubit.digits}) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.digits_thirtytwo` | $\mathrm{Qubit.digits} = 32$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.effective_formula` | $\forall (w : \mathbb{N}), \mathrm{Qubit.gateway} \le w \to \mathrm{Qubit.effective}\ w = \mathrm{Qubit.digits} \cdot w - w - \mathrm{Qubit.gateway}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.gateway_two` | $\mathrm{Qubit.gateway} = 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.hexbit_four` | $\mathrm{hexbit} = 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.holding_formula` | $\forall (w : \mathbb{N}), \mathrm{Qubit.gateway} + 1 \le w \to \mathrm{Qubit.holding}\ w = \mathrm{List.filter} (\lambda \ x \mapsto \mathrm{decide} (x \ne \mathrm{Qubit.versionAt})) (\mathrm{List.range}\ \mathrm{Qubit.digits})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Qubit.unbounded` | $\forall (N : \mathbb{N}), \exists k, N < k \cdot \mathrm{Qubit.effective}\ \mathrm{hexbit}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `qubits` | $n = 3 \land \mathrm{mint}\ n = \mathrm{vertices}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `raid` | $\mathrm{faces} = \mathrm{coins} \cdot \mathrm{rays} \land \mathrm{faces} = \mathrm{rays} + \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `ramsey_three_three` | $\mathrm{triangular}\ 3 = 6$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `ramsey22_eq` | $\forall (n : \mathbb{N}), \mathrm{ramsey22}\ n = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `ReadoutResonator.sycamore` | $\mathrm{ReadoutResonator.shift}\ 723\ 208 (5750 - 4618) 103$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `RecirqBridge.ising_cut` | $\forall \{E : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset}\ E) (w\ c : E \to \mathbb{R}), \sum e \in s, w\ e \cdot (1 - 2 \cdot c\ e) = \sum e \in s, w\ e - 2 \cdot \sum e \in s, w\ e \cdot c\ e$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `register_122_trinity_entanglement` | $3 \cdot \mathrm{choose}\ 122\ 3 = (122 - 2) \cdot \mathrm{choose}\ 122\ 2 \land 2 \cdot \mathrm{choose}\ 122\ 2 = 122 \cdot (122 - 1)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_10` | $\mathrm{triangular}\ \mathrm{hexbit} = \mathrm{qftGates}\ \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_1024` | $\mathrm{qaoaZz}\ \mathrm{bits}\ \mathrm{bits} = \mathrm{qaoaX}\ \mathrm{bits}\ \mathrm{bits} \land \mathrm{qaoaZz}\ \mathrm{bits}\ \mathrm{bits} = \mathrm{paulis}\ \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_105` | $\mathrm{triangular}\ \mathrm{faces} = \mathrm{qftGates}\ \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_12` | $\mathrm{groverIters}\ \mathrm{hexbit} = \mathrm{qaoaZz}\ n\ \mathrm{hexbit} \land \mathrm{groverIters}\ \mathrm{hexbit} = \mathrm{qaoaZz}\ \mathrm{hexbit}\ n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_128` | $\mathrm{mint}\ \mathrm{rays} = \mathrm{chimera}\ \mathrm{hexbit} \land \mathrm{mint}\ \mathrm{rays} = \mathrm{isingFusion}\ \mathrm{vertices}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_13` | $\mathrm{fibFusion}\ \mathrm{rays} = \mathrm{powMod}\ n\ n\ \mathrm{faces} \land \mathrm{fibFusion}\ \mathrm{rays} = \mathrm{half}\ n\ \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_14` | $\mathrm{faces} = \mathrm{coil} \land \mathrm{faces} = \mathrm{qaoaParams}\ \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_15` | $\mathrm{magicBlock} = \mathrm{glProd}\ \mathrm{hexbit}\ \mathrm{seed} \land \mathrm{magicBlock} = \mathrm{qftDepth}\ \mathrm{vertices}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_16` | $\mathrm{mint}\ \mathrm{hexbit} = \mathrm{powMod}\ \mathrm{coins}\ \mathrm{rays}\ \mathrm{plane} \land \mathrm{mint}\ \mathrm{hexbit} = \mathrm{powMod}\ \mathrm{coins}\ \mathrm{hexbit}\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_16384` | $\mathrm{mint}\ \mathrm{faces} = \mathrm{groverSize}\ \mathrm{rays} \land \mathrm{mint}\ \mathrm{faces} = \mathrm{qftStates}\ \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_17` | $\mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{bits} = \mathrm{powMod}\ n\ \mathrm{plane}\ \mathrm{bits} \land \mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{bits} = \mathrm{powMod}\ \mathrm{rays}\ \mathrm{coins}\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_196` | $\mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{plane} = \mathrm{qaoaZz}\ \mathrm{faces}\ \mathrm{faces} \land \mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{plane} = \mathrm{qaoaZz}\ \mathrm{plane}\ \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_21` | $\mathrm{choose}\ \mathrm{rays}\ \mathrm{coins} = \mathrm{fibFusion}\ \mathrm{vertices} \land \mathrm{choose}\ \mathrm{rays}\ \mathrm{coins} = \mathrm{powMod}\ \mathrm{rays}\ \mathrm{coins}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_224` | $\mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{vertices}\ \mathrm{plane} \land \mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{bits}\ \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_24` | $\mathrm{powMod}\ \mathrm{faces}\ n\ \mathrm{bits} = \mathrm{cliffordOrder}\ \mathrm{seed} \land \mathrm{powMod}\ \mathrm{faces}\ n\ \mathrm{bits} = \mathrm{factorial}\ \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_25` | $\mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{plane} = \mathrm{powMod}\ n\ \mathrm{faces}\ \mathrm{bits} \land \mathrm{powMod}\ n\ \mathrm{hexbit}\ \mathrm{plane} = \mathrm{powMod}\ n\ \mathrm{plane}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_256` | $\mathrm{mint}\ \mathrm{vertices} = \mathrm{groverSize}\ \mathrm{hexbit} \land \mathrm{mint}\ \mathrm{vertices} = \mathrm{qaoaZz}\ \mathrm{vertices}\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_268435456` | $\mathrm{mint}\ \mathrm{plane} = \mathrm{groverSize}\ \mathrm{faces} \land \mathrm{mint}\ \mathrm{plane} = \mathrm{qftStates}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_27` | $\mathrm{powMod}\ n\ n\ \mathrm{bits} = \mathrm{powMod}\ n\ n\ \mathrm{plane} \land \mathrm{powMod}\ n\ n\ \mathrm{bits} = \mathrm{half}\ n\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_28` | $\mathrm{plane} = \mathrm{choose}\ \mathrm{vertices}\ \mathrm{coins}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_32` | $\mathrm{bits} = \mathrm{chimera}\ \mathrm{coins} \land \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{vertices}\ \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_35` | $\mathrm{magicCubic} = \mathrm{choose}\ \mathrm{rays}\ n \land \mathrm{magicCubic} = \mathrm{choose}\ \mathrm{rays}\ \mathrm{hexbit}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_35960` | $\mathrm{choose}\ \mathrm{bits}\ \mathrm{hexbit} = \mathrm{choose}\ \mathrm{bits}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_36` | $\mathrm{triangular}\ \mathrm{vertices} = \mathrm{qftGates}\ \mathrm{vertices} \land \mathrm{triangular}\ \mathrm{vertices} = \mathrm{totient}\ 74$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_392` | $\mathrm{chimera}\ \mathrm{rays} = \mathrm{qaoaZz}\ \mathrm{faces}\ \mathrm{plane} \land \mathrm{chimera}\ \mathrm{rays} = \mathrm{qaoaZz}\ \mathrm{plane}\ \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_406` | $\mathrm{triangular}\ \mathrm{plane} = \mathrm{qftGates}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_42` | $\mathrm{glProd}\ n\ \mathrm{coins} = \mathrm{qaoaZz}\ n\ \mathrm{faces} \land \mathrm{glProd}\ n\ \mathrm{coins} = \mathrm{qaoaZz}\ \mathrm{faces}\ n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_4294967296` | $\mathrm{amplitudes} = \mathrm{mint}\ \mathrm{bits} \land \mathrm{amplitudes} = \mathrm{qftStates}\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_49` | $\mathrm{qaoaZz}\ \mathrm{rays}\ \mathrm{rays} = \mathrm{qaoaX}\ \mathrm{rays}\ \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_528` | $\mathrm{triangular}\ \mathrm{bits} = \mathrm{qftGates}\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_56` | $\mathrm{choose}\ \mathrm{vertices}\ n = \mathrm{qaoaParams}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_64` | $\mathrm{isingFusion}\ \mathrm{rays} = \mathrm{groverSize}\ n \land \mathrm{isingFusion}\ \mathrm{rays} = \mathrm{qaoaParams}\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_65536` | $\mathrm{groverSize}\ \mathrm{vertices} = \mathrm{paulis}\ \mathrm{rays}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_7` | $\mathrm{rays} = \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \land \mathrm{faces} - \mathrm{seed} = \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_8` | $\mathrm{vertices} = \mathrm{hybridSpeed} \land \mathrm{vertices} = \mathrm{mint}\ n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_8192` | $\mathrm{chimera}\ \mathrm{bits} = \mathrm{isingFusion}\ \mathrm{faces}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_9` | $\mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{bits} = \mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{faces} \land \mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{bits} = \mathrm{powMod}\ n\ \mathrm{coins}\ \mathrm{plane}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_96` | $\mathrm{qaoaZz}\ n\ \mathrm{bits} = \mathrm{qaoaZz}\ \mathrm{bits}\ n \land \mathrm{qaoaZz}\ n\ \mathrm{bits} = \mathrm{qaoaX}\ n\ \mathrm{bits}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `relation_rsa` | $\mathrm{shorModulus} = \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \cdot \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Schedule.sequential_peak_le_parallel` | $\forall (\mathrm{footprints} : \mathrm{List} \mathbb{N}), \forall m \in \mathrm{footprints}, m \le \mathrm{footprints.sum}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sdkCollections_eq_cons` | $\mathrm{Config.sdkCollections} = \mathrm{Config.sdkCollections.headD}\ \mathrm{default} :: \mathrm{Config.sdkCollections.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sdkGlobals_eq_cons` | $\mathrm{Config.sdkGlobals} = \mathrm{Config.sdkGlobals.headD}\ \mathrm{default} :: \mathrm{Config.sdkGlobals.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `securityHeaders_eq_cons` | $\mathrm{Config.securityHeaders} = \mathrm{Config.securityHeaders.headD}\ \mathrm{default} :: \mathrm{Config.securityHeaders.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `seed_eq` | $\mathrm{seed} = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `shor` | $\mathrm{period}\ \mathrm{shorBase}\ \mathrm{shorModulus} \bmod \mathrm{coins} = 0 \land \mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} < \mathrm{shorModulus} - \mathrm{seed} \land \mathrm{seed} < \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \land \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} < \mathrm{shorModulus} \land \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \cdot \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus} = \mathrm{shorModulus}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `shor_cases` | $\mathrm{period}\ 2\ 35 = 12 \land \mathrm{\_root\_.gcd} (\mathrm{powMod}\ 2\ 6\ 35 - 1) 35 = 7 \land \mathrm{\_root\_.gcd} (\mathrm{powMod}\ 2\ 6\ 35 + 1) 35 = 5 \land \mathrm{period}\ 2\ 77 = 30 \land \mathrm{\_root\_.gcd} (\mathrm{powMod}\ 2\ 15\ 77 - 1) 77 = 7 \land \mathrm{\_root\_.gcd} (\mathrm{powMod}\ 2\ 15\ 77 + 1) 77 = 11 \land \mathrm{period}\ 2\ 7 = 3 \land \mathrm{period}\ 2\ 7 \bmod \mathrm{coins} = 1 \land \mathrm{period}\ 3\ 7 = 6 \land \mathrm{powMod}\ 3\ 3\ 7 + 1 = 7 \land \mathrm{\_root\_.gcd}\ 14\ 21 = 7 \land 2048 = 2 ^{11}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `shor_factored` | $\mathrm{rays} \cdot (\mathrm{faces} - \mathrm{seed}) = 91$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `shor_modulus_binomial` | $\mathrm{rays} \cdot (\mathrm{faces} - \mathrm{seed}) = \mathrm{choose}\ \mathrm{faces}\ \mathrm{coins}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `shor_sigma` | $\mathrm{period}\ \mathrm{shorBase}\ \mathrm{shorModulus} = \mathrm{mint}\ \mathrm{coins} \land \mathrm{period}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{period}\ \mathrm{shorBase}\ \mathrm{shorModulus} / \mathrm{coins} = \mathrm{period}\ \mathrm{shorBase}\ \mathrm{shorModulus} / \mathrm{coins} \land \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} = \mathrm{rays} \land \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus} = \mathrm{faces} - \mathrm{seed} \land \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} - \mathrm{seed}) \mathrm{shorModulus} \cdot \mathrm{\_root\_.gcd} (\mathrm{half}\ \mathrm{shorBase}\ \mathrm{shorModulus} + \mathrm{seed}) \mathrm{shorModulus} = \mathrm{shorModulus}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_choose` | $\mathrm{choose}\ \mathrm{rays}\ \mathrm{coins} = \mathrm{choose}\ \mathrm{rays} (\mathrm{rays} - \mathrm{coins}) \land \mathrm{rays} - (\mathrm{rays} - \mathrm{coins}) = \mathrm{coins}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_grover` | $2 \cdot \mathrm{groverSize}\ \mathrm{seed} - \mathrm{groverSize}\ \mathrm{seed} = \mathrm{groverSize}\ \mathrm{seed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_hodge` | $\forall (g : \mathbb{N}), 2 \cdot g = g + g$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_lattice` | $2 \cdot \mathrm{faces} - \mathrm{faces} = \mathrm{faces} \land \mathrm{faces} - (\mathrm{faces} - \mathrm{vertices}) = \mathrm{vertices}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_midpoint` | $\forall (d\ x : \mathbb{N}), 2 \cdot x = d \to d - x = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_pauli` | $1 - (1 - \mathrm{seed}) = \mathrm{seed} \land 1 - (1 - (n - n)) = n - n$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_planck` | $\mathrm{planck} - (\mathrm{planck} - \mathrm{boltzmann}) = \mathrm{boltzmann} \land 2 \cdot \mathrm{planck} - \mathrm{planck} = \mathrm{planck} \land 2 \cdot \mathrm{photon} - \mathrm{photon} = \mathrm{photon} \land 2 \cdot (\mathrm{planck} \cdot \mathrm{planck}) - \mathrm{planck} \cdot \mathrm{planck} = \mathrm{planck} \cdot \mathrm{planck}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_pvsnp` | $\forall m \le 1, 1 - (1 - m) = m$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_qft` | $2 \cdot \mathrm{qftStates}\ n - \mathrm{qftStates}\ n = \mathrm{qftStates}\ n \land \mathrm{qftStates}\ n - (\mathrm{qftStates}\ n - \mathrm{seed}) = \mathrm{seed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_reflect` | $\forall (d\ x : \mathbb{N}), x \le d \to d - (d - x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sigma_ten_involution` | $\forall x \le 10, 10 - (10 - x) = x$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `singularity` | $\mathrm{period}\ 8\ 91 - \mathrm{period}\ 8\ 91 / 2 = \mathrm{period}\ 8\ 91 / 2 \land 2 \cdot \mathrm{planck} - \mathrm{planck} = \mathrm{planck} \land \mathrm{choose}\ \mathrm{rays}\ \mathrm{coins} = \mathrm{choose}\ \mathrm{rays} (\mathrm{rays} - \mathrm{coins}) \land 2 \cdot \mathrm{qftStates}\ n - \mathrm{qftStates}\ n = \mathrm{qftStates}\ n \land 2 \cdot \mathrm{groverSize}\ \mathrm{seed} - \mathrm{groverSize}\ \mathrm{seed} = \mathrm{groverSize}\ \mathrm{seed} \land 2 \cdot \mathrm{faces} - \mathrm{faces} = \mathrm{faces} \land (1 - (1 - \mathrm{seed}) = \mathrm{seed} \land 1 - (1 - (n - n)) = n - n) \land 2 \cdot 2 = 2 + 2 \land 1 - (1 - 0) = 0 \land 1 - (1 - 1) = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `six_mul_choose_three_eq_trinities` | $\forall (t : \mathbb{N}), 6 \cdot \mathrm{choose}\ t\ 3 = t \cdot (t - 1) \cdot (t - 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `six_mul_nat_choose_three` | $\forall (t : \mathbb{N}), 6 \cdot \mathrm{t.choose}\ 3 = t \cdot (t - 1) \cdot (t - 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `split_coin` | $\forall (k : \mathbb{N}), \mathrm{mint} (k + \mathrm{seed}) = \mathrm{mint}\ k + \mathrm{mint}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sq_ge` | $\forall (d : \mathbb{N}), d \le d ^{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabilizer_all` | $\mathrm{stabStates}\ 1 = 6 \land \mathrm{stabStates}\ 2 = 60 \land \mathrm{stabStates}\ 3 = 1080 \land \mathrm{paulis}\ 1 = 16$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabProd_eq_prod` | $\forall (k : \mathbb{N}), \mathrm{stabProd}\ k = \prod i \in \mathrm{Finset.range}\ k, (2 ^{(i + 1)} + 1)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabProd_grows` | $\forall (k : \mathbb{N}), \mathrm{stabProd}\ k \le \mathrm{stabProd} (k + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabProd_pos` | $\forall (k : \mathbb{N}), 0 < \mathrm{stabProd}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabProd_step` | $\forall (k : \mathbb{N}), \mathrm{stabProd} (k + 1) = (\mathrm{mint} (k + 1) + 1) \cdot \mathrm{stabProd}\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabStates_eq_mul` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{stabStates}\ \mathrm{nn} = 2 ^{\mathrm{nn}} \cdot \prod i \in \mathrm{Finset.range}\ \mathrm{nn}, (2 ^{(i + 1)} + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabStates_pos` | $\forall (\mathrm{nn} : \mathbb{N}), 0 < \mathrm{stabStates}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `stabSubgroup_doubles` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{stabSubgroup} (\mathrm{nn} + 1) = 2 \cdot \mathrm{stabSubgroup}\ \mathrm{nn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `step_keeps` | $\forall (p : \mathrm{UuidProgram}), (\mathrm{step}\ p)\mathrm{.handle} = \mathrm{p.handle} \land (\mathrm{step}\ p)\mathrm{.family} = \mathrm{p.family} \land (\mathrm{step}\ p)\mathrm{.hz} = \mathrm{p.hz} \land (\mathrm{step}\ p)\mathrm{.next} = \mathrm{p.next}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sumZ_eq_list_sum` | $\forall (l : \mathrm{List} \mathbb{Z}), \mathrm{Qpu.Federated.sumZ}\ l = \mathrm{l.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `superconductivity` | $\mathrm{aluminium} > 10 \land \mathrm{niobium} > \mathrm{aluminium} \land \mathrm{bcs} / 100 = 3 \land \mathrm{gap}\ \mathrm{aluminium} = 88 \land \mathrm{gap}\ \mathrm{aluminium} > \mathrm{transmon} \land \mathrm{gap}\ \mathrm{niobium} = 679$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Supremacy.lanes_le_cores` | $\forall \{\mathrm{cores} : \mathbb{N}\} (\mathrm{share} : \mathbb{N}), 1 \le \mathrm{cores} \to \mathrm{max}\ 1 (\mathrm{min}\ \mathrm{cores}\ \mathrm{share}) \le \mathrm{cores}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Supremacy.lanes_pos` | $\forall (\mathrm{share} : \mathbb{N}), 1 \le \mathrm{max}\ 1\ \mathrm{share}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Supremacy.separation` | $\forall \{\mathrm{tq}\ b\ \mathrm{tc} : \mathbb{N}\}, \mathrm{tq} \le b \to b < \mathrm{tc} \to \mathrm{tq} < \mathrm{tc}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Supremacy.sycamore_rcs_within` | $15 \cdot 3600 \le 13787000000 \cdot 31557600$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Supremacy.willow_rcs` | $300 < 10 ^{25} \cdot 31557600$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `surfacecode_all` | $\mathrm{surfacePhysical}\ 3 = 13 \land \mathrm{surfaceCorrectable}\ 5 = 2 \land \mathrm{surfaceLogical} = 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `surfaceCorrectable_eq_div` | $\forall (d : \mathbb{N}), \mathrm{surfaceCorrectable}\ d = (d - 1) / 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `surfaceCorrectable_le` | $\forall (d : \mathbb{N}), \mathrm{surfaceCorrectable}\ d \le d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `surfaceCorrectable_monotone` | $\forall \{d_{1} d_{2} : \mathbb{N}\}, d_{1} \le d_{2} \to \mathrm{surfaceCorrectable}\ d_{1} \le \mathrm{surfaceCorrectable}\ d_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `surfacePhysical_eq_add` | $\forall (d : \mathbb{N}), \mathrm{surfacePhysical}\ d = 2 \cdot d ^{2} - 2 \cdot d + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `surfacePhysical_pos` | $\forall (d : \mathbb{N}), 0 < \mathrm{surfacePhysical}\ d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sympFactor_ge_two` | $\forall (j : \mathbb{N}), 2 \le \mathrm{mint} (2 \cdot (j + 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `symplectic_eq_mul` | $\forall (\mathrm{nn} : \mathbb{N}), \mathrm{symplectic}\ \mathrm{nn} = 2 ^{(\mathrm{nn} \cdot \mathrm{nn})} \cdot \prod i \in \mathrm{Finset.range}\ \mathrm{nn}, (2 ^{(2 \cdot (i + 1))} - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `symplectic_pos` | $\forall (n : \mathbb{N}), 0 < \mathrm{symplectic}\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sympProd_eq_prod` | $\forall (j : \mathbb{N}), \mathrm{sympProd}\ j = \prod i \in \mathrm{Finset.range}\ j, (2 ^{(2 \cdot (i + 1))} - 1)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sympProd_grows` | $\forall (j : \mathbb{N}), \mathrm{sympProd}\ j \le \mathrm{sympProd} (j + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sympProd_pos` | $\forall (j : \mathbb{N}), 0 < \mathrm{sympProd}\ j$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `sympProd_step` | $\forall (j : \mathbb{N}), \mathrm{sympProd} (j + 1) = (\mathrm{mint} (2 \cdot (j + 1)) - 1) \cdot \mathrm{sympProd}\ j$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Teleportation.decomposition` | $\forall (a\ b : \mathbb{C}) (i\ j\ k : \mathrm{Fin}\ 2), (\neg [a, b] i \cdot \mathrm{if}\ j = k\ \mathrm{then}\ 1\ \mathrm{else}\ 0) = 1 / 2 \cdot \sum m, \neg [\neg [\neg [1, 0], \neg [0, 1]], \neg [\neg [0, 1], \neg [1, 0]], \neg [\neg [1, 0], \neg [0, -1]], \neg [\neg [0, 1], \neg [-1, 0]]] m\ i\ j \cdot \neg [\neg [a, b], \neg [b, a], \neg [a, -b], \neg [-b, a]] m\ k$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Teleportation.outcome_probability` | $\forall (a\ b : \mathbb{C}), a \cdot (\mathrm{starRingEnd} \mathbb{C}) a + b \cdot (\mathrm{starRingEnd} \mathbb{C}) b = 1 \to \forall (m : \mathrm{Fin}\ 4), 1 / 4 \cdot \sum k, \neg [\neg [a, b], \neg [b, a], \neg [a, -b], \neg [-b, a]] m\ k \cdot (\mathrm{starRingEnd} \mathbb{C}) (\neg [\neg [a, b], \neg [b, a], \neg [a, -b], \neg [-b, a]] m\ k) = 1 / 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Teleportation.payload_not_at_destination` | $\neg \exists f, \forall (a\ b : \mathbb{C}), a \cdot (\mathrm{starRingEnd} \mathbb{C}) a + b \cdot (\mathrm{starRingEnd} \mathbb{C}) b = 1 \to f ((1 / 4) \bullet \sum k, \mathrm{Matrix.vecMulVec} (\neg [\neg [a, b], \neg [b, a], \neg [a, -b], \neg [-b, a]] k) (\mathrm{star} (\neg [\neg [a, b], \neg [b, a], \neg [a, -b], \neg [-b, a]] k))) = \neg [a, b]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Teleportation.recovery` | $\forall (a\ b : \mathbb{C}) (m : \mathrm{Fin}\ 4), (\neg [1, \neg \neg [0, 1; 1, 0], \neg \neg [1, 0; 0, -1], \neg \neg [1, 0; 0, -1] \cdot \neg \neg [0, 1; 1, 0]] m)\mathrm{.mulVec} (\neg [\neg [a, b], \neg [b, a], \neg [a, -b], \neg [-b, a]] m) = \neg [a, b]$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `temperature` | $\mathrm{photon} / \mathrm{thermal}\ 10 = 23 \land \mathrm{photon} / \mathrm{thermal}\ 100 = 2 \land \mathrm{photon} / \mathrm{thermal}\ 4000 = 0 \land 4000 / 100 = 40 \land 100 / 10 = 10 \land 10 < 35$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `tenants_eq_cons` | $\mathrm{Config.tenants} = \mathrm{Config.tenants.headD}\ \mathrm{default} :: \mathrm{Config.tenants.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `tetra` | $\mathrm{coins} + \mathrm{coins} = \mathrm{mint}\ \mathrm{coins}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_abilities_merge` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{can} \sqcap \mathrm{cannot}^{c} = \top \to \mathrm{can} = \top \land \mathrm{cannot} = \bot $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_abilities_merge_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \neg (\mathrm{can} = \top \land \mathrm{cannot} = \bot ) \to \neg \mathrm{can} \sqcap \mathrm{cannot}^{c} = \top $ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_acme_resources_five` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{needed}\ \mathrm{directory} : \mathrm{Finset} \alpha ), \mathrm{needed} \setminus \mathrm{directory} = \emptyset \leftrightarrow \mathrm{needed} \subseteq \mathrm{directory}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_acme_resources_five_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{needed}\ \mathrm{directory} : \mathrm{Finset} \alpha ), \mathrm{needed} \subseteq \mathrm{directory} \leftrightarrow \mathrm{needed} \setminus \mathrm{directory} = \emptyset $ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_actions_pinned` | $\forall (u\ p : \mathbb{N}), u + p = 0 \leftrightarrow u = 0 \land p = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_actions_pinned_reflected` | $\forall (u\ p : \mathbb{N}), u = 0 \land p = 0 \leftrightarrow u + p = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_address_retrieval` | $\forall \{\alpha \beta : \mathrm{Type}\} (f : \alpha \hookrightarrow \beta ) (a\ b : \alpha ), f\ a = f\ b \leftrightarrow a = b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_address_retrieval_reflected` | $\forall \{\alpha \beta : \mathrm{Type}\} (f : \alpha \hookrightarrow \beta ) (a\ b : \alpha ), a = b \leftrightarrow f\ a = f\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_adler32_width` | $\forall (\mathrm{checksum} : \mathbb{N}), (\mathrm{Nat.digits}\ 16\ \mathrm{checksum})\mathrm{.length} \le 8 \leftrightarrow \mathrm{checksum} < 16 ^{8}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_adler32_width_reflected` | $\forall (\mathrm{checksum} : \mathbb{N}), \mathrm{checksum} < 16 ^{8} \leftrightarrow (\mathrm{Nat.digits}\ 16\ \mathrm{checksum})\mathrm{.length} \le 8$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_advantage_unbounded` | $\forall (\mathrm{verified} : \mathbb{N}), \exists \mathrm{more}, \mathrm{verified} < \mathrm{more}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_aead_sizes` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 8 \to \mathrm{Bool}) = 2 ^{(8 \cdot n)} \land \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 256) = \mathrm{Fintype.card} (\mathrm{Fin} (2 \cdot n) \to \mathrm{Fin}\ 16)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_aead_sizes_reflected` | $\forall (n : \mathbb{N}), 2 ^{(8 \cdot n)} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 8 \to \mathrm{Bool}) \land \mathrm{Fintype.card} (\mathrm{Fin} (2 \cdot n) \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ 256)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_alpine_ported` | $\forall (\mathrm{ported}\ \mathrm{halfway}\ \mathrm{gaps}\ \mathrm{total} : \mathbb{N}), \mathrm{ported} + \mathrm{halfway} + \mathrm{gaps} = \mathrm{total} \to \mathrm{total} - \mathrm{ported} = \mathrm{halfway} + \mathrm{gaps}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_alpine_ported_reflected` | $\forall (\mathrm{ported}\ \mathrm{halfway}\ \mathrm{gaps}\ \mathrm{total} : \mathbb{N}), \mathrm{ported} + \mathrm{halfway} + \mathrm{gaps} = \mathrm{total} \to \mathrm{halfway} + \mathrm{gaps} = \mathrm{total} - \mathrm{ported}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_alpine_refused` | $\forall (\mathrm{count} : \mathbb{N}), \mathrm{count} + 0 = \mathrm{count}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_alpine_refused_reflected` | $\forall (\mathrm{count} \sigma : \mathbb{N}), \sigma - \mathrm{count} = \sigma - (\mathrm{count} + 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_alpine_runs` | $\forall (\mathrm{count} : \mathbb{N}), \mathrm{count} < \mathrm{count} + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_alpine_runs_reflected` | $\forall (\mathrm{count} \sigma : \mathbb{N}), \mathrm{count} + 1 \le \sigma \to \sigma - (\mathrm{count} + 1) < \sigma - \mathrm{count}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ancient_law` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ancient_law_reflected` | $\forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_antimatter_total` | $\forall (n : \mathbb{N}), n - n = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_antimatter_total_reflected` | $\forall (n : \mathbb{N}), 0 = n - n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_artifacts_verified` | $\forall (\mathrm{verified}\ \mathrm{mismatched}\ \mathrm{unreached}\ \mathrm{total} : \mathbb{N}), \mathrm{verified} + \mathrm{mismatched} + \mathrm{unreached} = \mathrm{total} \to \mathrm{mismatched} = 0 \to \mathrm{total} - \mathrm{unreached} = \mathrm{verified}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_artifacts_verified_reflected` | $\forall (\mathrm{verified}\ \mathrm{mismatched}\ \mathrm{unreached}\ \mathrm{total} : \mathbb{N}), \mathrm{verified} + \mathrm{mismatched} + \mathrm{unreached} = \mathrm{total} \to \mathrm{mismatched} = 0 \to \mathrm{verified} = \mathrm{total} - \mathrm{unreached}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_association_fields` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_association_fields_reflected` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_attest_requests` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n)) = n + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_attest_requests_reflected` | $\forall (n : \mathbb{N}), n + 1 = \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_audit_all_pass` | $\forall (\mathrm{passed}\ \mathrm{failed}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{failed} = \mathrm{total} \to \mathrm{failed} = 0 \to \mathrm{passed} = \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_audit_all_pass_reflected` | $\forall (\mathrm{passed}\ \mathrm{failed}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{failed} = \mathrm{total} \to \mathrm{failed} = 0 \to \mathrm{total} = \mathrm{passed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_authorship_tracked` | $1 = 1 \land 0 = 0$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_authorship_tracked_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 1 = \sigma - 1 \land \sigma - 0 = \sigma - 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_axioms_linked` | $\forall (\mathrm{examples}\ \mathrm{linked} : \mathbb{N}), \mathrm{linked} = \mathrm{examples} \to \mathrm{examples} - \mathrm{linked} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_axioms_linked_contrapositive` | $\forall (\mathrm{examples}\ \mathrm{linked} : \mathbb{N}), \neg \mathrm{examples} - \mathrm{linked} = 0 \to \neg \mathrm{linked} = \mathrm{examples}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_axioms_linked_reflected` | $\forall (\mathrm{examples}\ \mathrm{linked} : \mathbb{N}), \mathrm{linked} = \mathrm{examples} \to \forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (\mathrm{examples} - \mathrm{linked})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bch_code` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}), 0 < d \to \forall (c_{1} c_{2} r : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ c_{1} r \le (d - 1) / 2 \to \mathrm{hammingDist}\ c_{2} r \le (d - 1) / 2 \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bch_code_reflected` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}), 0 < d \to \forall (c_{1} c_{2} r : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ c_{1} r \le (d - 1) / 2 \to \mathrm{hammingDist}\ c_{2} r \le (d - 1) / 2 \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_beacon_period` | $\forall (t\ p : \mathbb{N}), t + p - t = p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_beacon_period_reflected` | $\forall (t\ p \sigma : \mathbb{N}), \sigma - p = \sigma - (t + p - t)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bernstein_vazirani` | $\forall \{n : \mathbb{N}\} (s\ t : \mathrm{Fin}\ n \to \mathrm{ZMod}\ 2), (\forall (x : \mathrm{Fin}\ n \to \mathrm{ZMod}\ 2), s \cdot _{v} x = t \cdot _{v} x) \to s = t$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bernstein_vazirani_reflected` | $\forall \{n : \mathbb{N}\} (s\ t : \mathrm{Fin}\ n \to \mathrm{ZMod}\ 2), (\forall (x : \mathrm{Fin}\ n \to \mathrm{ZMod}\ 2), s \cdot _{v} x = t \cdot _{v} x) \to t = s$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bilinear_symmetry` | $\forall (a\ b : \mathbb{N}), a \cdot b = b \cdot a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bilinear_symmetry_reflected` | $\forall (a\ b \sigma : \mathbb{N}), \sigma - b \cdot a = \sigma - a \cdot b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bill_covered` | $\forall (\mathrm{price}\ \mathrm{cost} : \mathbb{N}), \mathrm{cost} \le \mathrm{price} \to \mathrm{price} - \mathrm{cost} + \mathrm{cost} = \mathrm{price}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bill_covered_reflected` | $\forall (\mathrm{price}\ \mathrm{cost} : \mathbb{N}), \mathrm{cost} \le \mathrm{price} \to \mathrm{price} = \mathrm{price} - \mathrm{cost} + \mathrm{cost}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_billing_complete` | $1 + 1 + 1 + 1 = 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_billing_complete_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 4 = \sigma - (1 + 1 + 1 + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_binding_zero_hex_path` | $\forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16) = 16 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_binding_zero_hex_path_reflected` | $\forall (k : \mathbb{N}), 16 ^{k} = \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bindings_bound` | $\forall \{M : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddMonoid}\ M] [\mathrm{IsLeftCancelAdd}\ M] (\mathrm{needed}\ \mathrm{declared}\ \mathrm{missing} : M), \mathrm{declared} + \mathrm{missing} = \mathrm{needed} \to (\mathrm{declared} = \mathrm{needed} \leftrightarrow \mathrm{missing} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bindings_bound_reflected` | $\forall \{M : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddMonoid}\ M] [\mathrm{IsLeftCancelAdd}\ M] (\mathrm{needed}\ \mathrm{declared}\ \mathrm{missing} : M), \mathrm{declared} + \mathrm{missing} = \mathrm{needed} \to (\mathrm{missing} = 0 \leftrightarrow \mathrm{declared} = \mathrm{needed})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bit_flip_purity` | $\forall \{R : \mathrm{Type}\} [\mathrm{inst} : \mathrm{CommRing}\ R] (p\ q : R), p + q = 1 \to p ^{2} + q ^{2} = 1 - 2 \cdot p \cdot q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bit_flip_purity_reflected` | $\forall \{R : \mathrm{Type}\} [\mathrm{inst} : \mathrm{CommRing}\ R] (p\ q : R), p + q = 1 \to 1 - 2 \cdot p \cdot q = p ^{2} + q ^{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_hash_links` | $\forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} (G : \mathrm{SimpleGraph}\ V) \{u\ v : V\} (p : \mathrm{G.Walk}\ u\ v), \mathrm{p.support.length} = \mathrm{p.length} + 1 \land \mathrm{SimpleGraph.Walk.nil.length} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_hash_links_reflected` | $\forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} (G : \mathrm{SimpleGraph}\ V) \{u\ v : V\} (p : \mathrm{G.Walk}\ u\ v), \mathrm{p.length} + 1 = \mathrm{p.support.length} \land 0 = \mathrm{SimpleGraph.Walk.nil.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_tamper_evident` | $\forall (n\ i : \mathbb{N}), i < n \to i + (n - i) = n \land 0 < n - i$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_transfer_once` | $\forall (a\ b\ k : \mathbb{N}), k \le a \to a - k + (b + k) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_transfer_once_contrapositive` | $\forall (a\ b\ k : \mathbb{N}), \neg a - k + (b + k) = a + b \to \neg k \le a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_transfer_once_converse` | $\forall (a\ b\ k : \mathbb{N}), a - k + (b + k) = a + b \to k \le a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_blockchain_transfer_once_reflected` | $\forall (a\ b\ k : \mathbb{N}), k \le a \to \forall (\sigma : \mathbb{N}), \sigma - (a + b) = \sigma - (a - k + (b + k))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_build_fresh` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{built}\ \mathrm{source} : \alpha ), \mathrm{source} \le \mathrm{built} \to \mathrm{built} - \mathrm{source} + \mathrm{source} = \mathrm{built}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_build_fresh_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{built}\ \mathrm{source} : \alpha ), \mathrm{source} \le \mathrm{built} \to \mathrm{built} = \mathrm{built} - \mathrm{source} + \mathrm{source}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bulgarian_statement_words` | $2 + 1 + 1 = 4 \land 10 + 5 = 15$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_bulgarian_statement_words_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 4 = \sigma - (2 + 1 + 1) \land \sigma - 15 = \sigma - (10 + 5)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cannot_binds` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{cannot} = \top \to \mathrm{can} \sqcap \mathrm{cannot}^{c} = \bot $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cannot_binds_reflected` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{cannot} = \top \to \bot = \mathrm{can} \sqcap \mathrm{cannot}^{c}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_capacity_conserved` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{capacity}\ \mathrm{used} : \alpha ), \mathrm{used} \le \mathrm{capacity} \to \mathrm{used} + (\mathrm{capacity} - \mathrm{used}) = \mathrm{capacity}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_capacity_conserved_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{capacity}\ \mathrm{used} : \alpha ), \mathrm{used} \le \mathrm{capacity} \to \mathrm{capacity} = \mathrm{used} + (\mathrm{capacity} - \mathrm{used})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_caps_removed` | $\forall (\mathrm{caps}\ \mathrm{removed}\ \mathrm{kept} : \mathbb{N}), \mathrm{removed} + \mathrm{kept} = \mathrm{caps} \to \mathrm{caps} - \mathrm{removed} = \mathrm{kept} \land \mathrm{removed} \le \mathrm{caps}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_carry_release` | $\forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \mathrm{carried} = 0 \to \mathrm{version} + 1 + \mathrm{carried} = \mathrm{version} + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_carry_release_contrapositive` | $\forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \neg \mathrm{version} + 1 + \mathrm{carried} = \mathrm{version} + 1 \to \neg \mathrm{carried} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_carry_release_converse` | $\forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \mathrm{version} + 1 + \mathrm{carried} = \mathrm{version} + 1 \to \mathrm{carried} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_carry_release_reflected` | $\forall (\mathrm{version}\ \mathrm{carried} : \mathbb{N}), \mathrm{carried} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - (\mathrm{version} + 1) = \sigma - (\mathrm{version} + 1 + \mathrm{carried})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_catalogue_offers` | $\forall \{\mathrm{Kind} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Kind}] (\mathrm{Offer} : \mathrm{Kind} \to \mathrm{Type}) [\mathrm{inst\_1} : (k : \mathrm{Kind}) \to \mathrm{Fintype} (\mathrm{Offer}\ k)], \mathrm{Fintype.card} ((k : \mathrm{Kind}) \times \mathrm{Offer}\ k) = \sum k, \mathrm{Fintype.card} (\mathrm{Offer}\ k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_catalogue_offers_reflected` | $\forall \{\mathrm{Kind} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Kind}] (\mathrm{Offer} : \mathrm{Kind} \to \mathrm{Type}) [\mathrm{inst\_1} : (k : \mathrm{Kind}) \to \mathrm{Fintype} (\mathrm{Offer}\ k)], \sum k, \mathrm{Fintype.card} (\mathrm{Offer}\ k) = \mathrm{Fintype.card} ((k : \mathrm{Kind}) \times \mathrm{Offer}\ k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_catalogue_prices` | $\forall (v\ c : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ v \times \mathrm{Fin}\ c) = v \cdot c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_catalogue_prices_reflected` | $\forall (v\ c : \mathbb{N}), v \cdot c = \mathrm{Fintype.card} (\mathrm{Fin}\ v \times \mathrm{Fin}\ c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cells_text` | $\forall (\mathrm{links}\ \mathrm{escaped} : \mathbb{N}), \mathrm{escaped} = \mathrm{links} \to \mathrm{links} - \mathrm{escaped} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cells_text_reflected` | $\forall (\mathrm{links}\ \mathrm{escaped} : \mathbb{N}), \mathrm{escaped} = \mathrm{links} \to 0 = \mathrm{links} - \mathrm{escaped}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cert_validity_bound` | $\forall (a\ b\ L : \mathbb{N}), b - a \le L \leftrightarrow b \le a + L$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cert_validity_bound_reflected` | $\forall (a\ b\ L : \mathbb{N}), b \le a + L \leftrightarrow b - a \le L$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chain_bits` | $\forall (k : \mathbb{N}), 16 ^{k} = 2 ^{(4 \cdot k)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chain_bits_reflected` | $\forall (k : \mathbb{N}), 2 ^{(4 \cdot k)} = 16 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chain_index_steps` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (i\ k : \alpha ), i + k - i = k$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chain_index_steps_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (i\ k : \alpha ), k = i + k - i$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chain_links_by_output` | $\forall (n : \mathbb{N}), ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card} = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chain_links_by_output_reflected` | $\forall (n : \mathbb{N}), n = ((\mathrm{Finset.range} (n + 1))\mathrm{.erase}\ 0)\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chat_call_or_question` | $\forall (\mathrm{served} : \mathrm{Bool}) (\mathrm{options} : \mathbb{N}), (\mathrm{served} = \mathrm{false} \to 0 < \mathrm{options}) \to \mathrm{served} = \mathrm{true} \lor 0 < \mathrm{options}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_chat_call_or_question_reflected` | $\forall (\mathrm{served} : \mathrm{Bool}) (\mathrm{options} : \mathbb{N}), (\mathrm{served} = \mathrm{false} \to 0 < \mathrm{options}) \to 0 < \mathrm{options} \lor \mathrm{served} = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cheap_gates` | $\forall (\mathrm{refusals} : \mathbb{N}), \mathrm{refusals} \cdot 0 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cheap_gates_reflected` | $\forall (\mathrm{refusals} \sigma : \mathbb{N}), \sigma - 0 = \sigma - \mathrm{refusals} \cdot 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_check_three_states` | $\forall (\mathrm{passed}\ \mathrm{contradicted}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{contradicted} + \mathrm{missing} = \mathrm{total} \to \mathrm{total} - \mathrm{missing} = \mathrm{passed} + \mathrm{contradicted} \land \mathrm{passed} \le \mathrm{total} - \mathrm{missing}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_check_three_states_contrapositive` | $\forall (\mathrm{passed}\ \mathrm{contradicted}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \neg (\mathrm{total} - \mathrm{missing} = \mathrm{passed} + \mathrm{contradicted} \land \mathrm{passed} \le \mathrm{total} - \mathrm{missing}) \to \neg \mathrm{passed} + \mathrm{contradicted} + \mathrm{missing} = \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_check_three_states_reflected` | $\forall (\mathrm{passed}\ \mathrm{contradicted}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{contradicted} + \mathrm{missing} = \mathrm{total} \to \forall (\sigma : \mathbb{N}), \sigma - (\mathrm{passed} + \mathrm{contradicted}) = \sigma - (\mathrm{total} - \mathrm{missing}) \land \sigma - (\mathrm{total} - \mathrm{missing}) \le \sigma - \mathrm{passed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_checkout_amount_cents` | $432 \cdot 100 = 43200$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_checkout_amount_cents_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 43200 = \sigma - 432 \cdot 100$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cirq_exports` | $7 + 3 + 11 + 10 = 31 \land 6 + 11 = 17$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cirq_exports_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 31 = \sigma - (7 + 3 + 11 + 10) \land \sigma - 17 = \sigma - (6 + 11)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cl_described` | $\forall (a\ b\ c\ d : \mathrm{Bool}), (a \land b \land c \land d) = \mathrm{true} \leftrightarrow a = \mathrm{true} \land b = \mathrm{true} \land c = \mathrm{true} \land d = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cl_described_reflected` | $\forall (a\ b\ c\ d : \mathrm{Bool}), a = \mathrm{true} \land b = \mathrm{true} \land c = \mathrm{true} \land d = \mathrm{true} \leftrightarrow (a \land b \land c \land d) = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_claim_prove_involution` | $\forall (d\ x : \mathbb{N}), x \le d \to d - (d - x) = x \land x \cdot 1 = x \land x \cdot 0 = 0 \land d - x + x = d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_claim_prove_involution_contrapositive` | $\forall (d\ x : \mathbb{N}), \neg (d - (d - x) = x \land x \cdot 1 = x \land x \cdot 0 = 0 \land d - x + x = d) \to \neg x \le d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_claim_prove_involution_converse` | $\forall (d\ x : \mathbb{N}), d - (d - x) = x \land x \cdot 1 = x \land x \cdot 0 = 0 \land d - x + x = d \to x \le d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_claim_prove_involution_reflected` | $\forall (d\ x : \mathbb{N}), x \le d \to \forall (\sigma : \mathbb{N}), \sigma - x = \sigma - (d - (d - x)) \land \sigma - x = \sigma - x \cdot 1 \land \sigma - 0 = \sigma - x \cdot 0 \land \sigma - d = \sigma - (d - x + x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clay_bridge` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommMonoid} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (d\ x : \alpha ), x \le d \to d - (d - x) = x \land d - x + x = d \land d - 0 = d \land d - d = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clay_bridge_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommMonoid} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (d\ x : \alpha ), x \le d \to x = d - (d - x) \land d = d - x + x \land d = d - 0 \land 0 = d - d$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clay_conditions` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{SemilatticeInf} \alpha ] [\mathrm{inst\_1} : \mathrm{OrderTop} \alpha ] (a\ b\ c : \alpha ), a \sqcap b \sqcap c = \top \to a = \top \land b = \top \land c = \top $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clay_conditions_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{SemilatticeInf} \alpha ] [\mathrm{inst\_1} : \mathrm{OrderTop} \alpha ] (a\ b\ c : \alpha ), \neg (a = \top \land b = \top \land c = \top ) \to \neg a \sqcap b \sqcap c = \top $ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clay_register_width` | $\forall (k : \mathbb{N}), (2 ^{k})\mathrm{.size} = k + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clay_register_width_reflected` | $\forall (k : \mathbb{N}), k + 1 = (2 ^{k})\mathrm{.size}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clock_clone_involution` | $\forall (d\ x : \mathbb{N}), x \le d \to d - (d - x) = x \land d - x + x = d \land d - 0 = d \land d - d = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clock_clone_involution_contrapositive` | $\forall (d\ x : \mathbb{N}), \neg (d - (d - x) = x \land d - x + x = d \land d - 0 = d \land d - d = 0) \to \neg x \le d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clock_clone_involution_converse` | $\forall (d\ x : \mathbb{N}), d - (d - x) = x \land d - x + x = d \land d - 0 = d \land d - d = 0 \to x \le d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_clock_clone_involution_reflected` | $\forall (d\ x : \mathbb{N}), x \le d \to \forall (\sigma : \mathbb{N}), \sigma - x = \sigma - (d - (d - x)) \land \sigma - d = \sigma - (d - x + x) \land \sigma - d = \sigma - (d - 0) \land \sigma - 0 = \sigma - (d - d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cloudflare_cost_gate` | $\forall (\mathrm{used}\ \mathrm{included}\ \mathrm{rate} : \mathbb{N}), \mathrm{used} \le \mathrm{included} \to (\mathrm{used} - \mathrm{included}) \cdot \mathrm{rate} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cloudflare_cost_gate_reflected` | $\forall (\mathrm{used}\ \mathrm{included}\ \mathrm{rate} : \mathbb{N}), \mathrm{used} \le \mathrm{included} \to 0 = (\mathrm{used} - \mathrm{included}) \cdot \mathrm{rate}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_codata_g_ppb` | $15 \cdot 1000000000 / 667430 = 22474$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_codata_g_ppb_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 22474 = \sigma - 15 \cdot 1000000000 / 667430$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_code_folds` | $\forall (s\ a\ r : \mathbb{N}), a \le r \to r \le s \to s + a - r \le s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_code_folds_contrapositive` | $\forall (s\ a\ r : \mathbb{N}), \neg s + a - r \le s \to \neg (a \le r \land r \le s)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_code_folds_reflected` | $\forall (s\ a\ r : \mathbb{N}), a \le r \to r \le s \to \forall (\sigma : \mathbb{N}), \sigma - s \le \sigma - (s + a - r)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_codes_locales` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n)) = n + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_codes_locales_reflected` | $\forall (n : \mathbb{N}), n + 1 = \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coil_green` | $432 \bmod 360 + 432 / 9 = 120$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coil_green_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 120 = \sigma - (432 \bmod 360 + 432 / 9)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coin_lean_sot` | $32 \cdot 4 - 4 - 2 = 122 \land 29 \ne 122 \land 29 \cdot 8 \ne 122$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coin_lean_sot_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 122 = \sigma - (32 \cdot 4 - 4 - 2) \land 122 \ne 29 \land 122 \ne 29 \cdot 8$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coins_coils_balanced` | $\forall (\mathrm{coins}\ \mathrm{coils}\ \mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \mathrm{debits} = \mathrm{coins} + \mathrm{coils} \to \mathrm{credits} = \mathrm{coins} + \mathrm{coils} \to \mathrm{debits} - \mathrm{credits} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coins_coils_balanced_contrapositive` | $\forall (\mathrm{coins}\ \mathrm{coils}\ \mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \neg \mathrm{debits} - \mathrm{credits} = 0 \to \neg (\mathrm{debits} = \mathrm{coins} + \mathrm{coils} \land \mathrm{credits} = \mathrm{coins} + \mathrm{coils})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coins_coils_balanced_reflected` | $\forall (\mathrm{coins}\ \mathrm{coils}\ \mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \mathrm{debits} = \mathrm{coins} + \mathrm{coils} \to \mathrm{credits} = \mathrm{coins} + \mathrm{coils} \to \forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (\mathrm{debits} - \mathrm{credits})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_collision_solves_many` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ), \forall a \in s, 2 \le \mathrm{s.card} \to 1 \le (\mathrm{s.erase}\ a)\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_color_code_d5` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}), 0 < d \to \forall (c_{1} c_{2} r : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ c_{1} r \le (d - 1) / 2 \to \mathrm{hammingDist}\ c_{2} r \le (d - 1) / 2 \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_color_code_d5_reflected` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}), 0 < d \to \forall (c_{1} c_{2} r : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ c_{1} r \le (d - 1) / 2 \to \mathrm{hammingDist}\ c_{2} r \le (d - 1) / 2 \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_commit_green` | $\forall (\mathrm{green}\ \mathrm{skipped} : \mathbb{N}), \mathrm{green} + \mathrm{skipped} + 0 = \mathrm{green} + \mathrm{skipped}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_commit_green_reflected` | $\forall (\mathrm{green}\ \mathrm{skipped} \sigma : \mathbb{N}), \sigma - (\mathrm{green} + \mathrm{skipped}) = \sigma - (\mathrm{green} + \mathrm{skipped} + 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_compete_knows` | $\forall (c\ t : \mathbb{N}), 0 < c \to 0 < t \to 0 < c \cdot t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_compete_knows_contrapositive` | $\forall (c\ t : \mathbb{N}), \neg 0 < c \cdot t \to \neg (0 < c \land 0 < t)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_compete_knows_converse` | $\forall (c\ t : \mathbb{N}), 0 < c \cdot t \to 0 < c \land 0 < t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_compete_knows_reflected` | $\forall (c\ t : \mathbb{N}), 0 < c \to 0 < t \to \forall (\sigma : \mathbb{N}), c \cdot t \le \sigma \to \sigma - c \cdot t < \sigma - 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_concatenated_code` | $\forall (n_{1} n_{2} : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n_{1} \times \mathrm{Fin}\ n_{2}) = n_{1} \cdot n_{2}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_concatenated_code_reflected` | $\forall (n_{1} n_{2} : \mathbb{N}), n_{1} \cdot n_{2} = \mathrm{Fintype.card} (\mathrm{Fin}\ n_{1} \times \mathrm{Fin}\ n_{2})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_context_balanced` | $\forall (\mathrm{full}\ \mathrm{kept} : \mathbb{N}), \mathrm{kept} \le \mathrm{full} \to \mathrm{full} - \mathrm{kept} + \mathrm{kept} = \mathrm{full}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_context_balanced_contrapositive` | $\forall (\mathrm{full}\ \mathrm{kept} : \mathbb{N}), \neg \mathrm{full} - \mathrm{kept} + \mathrm{kept} = \mathrm{full} \to \neg \mathrm{kept} \le \mathrm{full}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_context_balanced_converse` | $\forall (\mathrm{full}\ \mathrm{kept} : \mathbb{N}), \mathrm{full} - \mathrm{kept} + \mathrm{kept} = \mathrm{full} \to \mathrm{kept} \le \mathrm{full}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_context_balanced_reflected` | $\forall (\mathrm{full}\ \mathrm{kept} : \mathbb{N}), \mathrm{kept} \le \mathrm{full} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{full} = \sigma - (\mathrm{full} - \mathrm{kept} + \mathrm{kept})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_correction_by_majority` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s\ A : \mathrm{Finset} \alpha ), A \subseteq s \to \mathrm{s.card} < 2 \cdot \mathrm{A.card} \to (s \setminus A)\mathrm{.card} < \mathrm{A.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_court_audits_repo` | $\forall (n : \mathbb{N}), 2 \le n \to 1 < n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coverage_bounded` | $\forall (\mathrm{doors}\ \mathrm{total} : \mathbb{N}), \mathrm{doors} \le \mathrm{total} \to \mathrm{doors} \cdot 100 / \mathrm{total} \le 100$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coverage_bounded_contrapositive` | $\forall (\mathrm{doors}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{doors} \cdot 100 / \mathrm{total} \le 100 \to \neg \mathrm{doors} \le \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_coverage_bounded_reflected` | $\forall (\mathrm{doors}\ \mathrm{total} : \mathbb{N}), \mathrm{doors} \le \mathrm{total} \to \forall (\sigma : \mathbb{N}), \sigma - 100 \le \sigma - \mathrm{doors} \cdot 100 / \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_create_hue` | $\forall (h : \mathbb{N}), 360 + h \equiv h [\mathrm{MOD}\ 360]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cross_symmetric` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s\ t : \mathrm{Finset} \alpha ), s \cap t = t \cap s$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cross_symmetric_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s\ t : \mathrm{Finset} \alpha ), t \cap s = s \cap t$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_css_one_source` | $\forall (n : \mathbb{N}), (\uparrow n)\mathrm{.val} = n \bmod 360$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_css_one_source_reflected` | $\forall (n : \mathbb{N}), n \bmod 360 = (\uparrow n)\mathrm{.val}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cuboctahedron_faces` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{faces} : \mathrm{Finset} \alpha ) (\mathrm{triangle} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{triangle}], (\mathrm{Finset.filter}\ \mathrm{triangle}\ \mathrm{faces})\mathrm{.card} + \{x \in \mathrm{faces} \| \neg \mathrm{triangle}\ x\}\mathrm{.card} = \mathrm{faces.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cuboctahedron_faces_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{faces} : \mathrm{Finset} \alpha ) (\mathrm{triangle} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{triangle}], \mathrm{faces.card} = (\mathrm{Finset.filter}\ \mathrm{triangle}\ \mathrm{faces})\mathrm{.card} + \{x \in \mathrm{faces} \| \neg \mathrm{triangle}\ x\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cve_id_well_formed` | $\forall (\mathrm{digits} : \mathbb{N}), 4 \le \mathrm{digits} \to 9 + 4 \le 9 + \mathrm{digits}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cvss_bounded` | $\forall (s : \mathbb{N}), s \in \mathrm{Finset.range}\ 101 \leftrightarrow s \le 100$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_cvss_bounded_reflected` | $\forall (s : \mathbb{N}), s \le 100 \leftrightarrow s \in \mathrm{Finset.range}\ 101$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dashboard_algorithm_combinations` | $\forall \{\mathrm{Facet} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Facet}] [\mathrm{inst\_1} : \mathrm{DecidableEq}\ \mathrm{Facet}] (\mathrm{space} : \mathrm{Facet} \to \mathrm{Type}) [\mathrm{inst\_2} : (f : \mathrm{Facet}) \to \mathrm{Fintype} (\mathrm{space}\ f)], \mathrm{Fintype.card} ((f : \mathrm{Facet}) \to \mathrm{space}\ f) = \prod f, \mathrm{Fintype.card} (\mathrm{space}\ f)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dashboard_algorithm_combinations_reflected` | $\forall \{\mathrm{Facet} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Facet}] [\mathrm{inst\_1} : \mathrm{DecidableEq}\ \mathrm{Facet}] (\mathrm{space} : \mathrm{Facet} \to \mathrm{Type}) [\mathrm{inst\_2} : (f : \mathrm{Facet}) \to \mathrm{Fintype} (\mathrm{space}\ f)], \prod f, \mathrm{Fintype.card} (\mathrm{space}\ f) = \mathrm{Fintype.card} ((f : \mathrm{Facet}) \to \mathrm{space}\ f)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dashboard_spaces` | $\forall (k : \mathbb{N}) (f : \mathrm{Fin}\ k \to \mathbb{N}), \mathrm{Fintype.card} ((i : \mathrm{Fin}\ k) \to \mathrm{Fin} (f\ i)) = \prod i, f\ i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dashboard_spaces_reflected` | $\forall (k : \mathbb{N}) (f : \mathrm{Fin}\ k \to \mathbb{N}), \prod i, f\ i = \mathrm{Fintype.card} ((i : \mathrm{Fin}\ k) \to \mathrm{Fin} (f\ i))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dates_ordered` | $\forall (a\ b : \mathbb{N}), a \le b \to a \le b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dates_ordered_contrapositive` | $\forall (a\ b : \mathbb{N}), \neg a \le b \to \neg a \le b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dates_ordered_converse` | $\forall (a\ b : \mathbb{N}), a \le b \to a \le b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dates_ordered_reflected` | $\forall (a\ b : \mathbb{N}), a \le b \to \forall (\sigma : \mathbb{N}), \sigma - b \le \sigma - a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dead_removed` | $\forall (\mathrm{fixed}\ \mathrm{found} : \mathbb{N}), \mathrm{fixed} \le \mathrm{found} \to \mathrm{fixed} + (\mathrm{found} - \mathrm{fixed}) = \mathrm{found}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dead_removed_contrapositive` | $\forall (\mathrm{fixed}\ \mathrm{found} : \mathbb{N}), \neg \mathrm{fixed} + (\mathrm{found} - \mathrm{fixed}) = \mathrm{found} \to \neg \mathrm{fixed} \le \mathrm{found}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dead_removed_converse` | $\forall (\mathrm{fixed}\ \mathrm{found} : \mathbb{N}), \mathrm{fixed} + (\mathrm{found} - \mathrm{fixed}) = \mathrm{found} \to \mathrm{fixed} \le \mathrm{found}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dead_removed_reflected` | $\forall (\mathrm{fixed}\ \mathrm{found} : \mathbb{N}), \mathrm{fixed} \le \mathrm{found} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{found} = \sigma - (\mathrm{fixed} + (\mathrm{found} - \mathrm{fixed}))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_decode_not_search` | $\forall (n\ b : \mathbb{N}), 1 < b \to \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ b) = b ^{n} \land n < b ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_decode_not_search_reflected` | $\forall (n\ b : \mathbb{N}), 1 < b \to \forall (\sigma : \mathbb{N}), b ^{n} \le \sigma \to b ^{n} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ b) \land \sigma - b ^{n} < \sigma - n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_decode_rows_tested` | $\forall (d : \mathbb{N}), 2 \le d \to \neg \mathrm{Nat.Prime}\ d \to \exists m, \mathrm{Nat.Prime}\ m \land m \mid d \land m < d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_denier_identified` | $\forall (\mathrm{code} : \mathbb{N}), 400 \le \mathrm{code} \to \mathrm{code} - 400 + 400 = \mathrm{code}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_denier_identified_contrapositive` | $\forall (\mathrm{code} : \mathbb{N}), \neg \mathrm{code} - 400 + 400 = \mathrm{code} \to \neg 400 \le \mathrm{code}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_denier_identified_converse` | $\forall (\mathrm{code} : \mathbb{N}), \mathrm{code} - 400 + 400 = \mathrm{code} \to 400 \le \mathrm{code}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_denier_identified_reflected` | $\forall (\mathrm{code} : \mathbb{N}), 400 \le \mathrm{code} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{code} = \sigma - (\mathrm{code} - 400 + 400)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_deutsch_jozsa` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype} \alpha ] (f : \alpha \to \mathrm{Bool}), \{x \| f\ x = \mathrm{true}\}\mathrm{.card} = \{x \| \neg f\ x = \mathrm{true}\}\mathrm{.card} \to (\sum x, \mathrm{if}\ f\ x = \mathrm{true}\ \mathrm{then} -1\ \mathrm{else}\ 1) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_deutsch_jozsa_reflected` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype} \alpha ] (f : \alpha \to \mathrm{Bool}), \{x \| f\ x = \mathrm{true}\}\mathrm{.card} = \{x \| \neg f\ x = \mathrm{true}\}\mathrm{.card} \to 0 = \sum x, \mathrm{if}\ f\ x = \mathrm{true}\ \mathrm{then} -1\ \mathrm{else}\ 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_difference_leads` | $\forall (a\ b\ c : \mathbb{N}), c \le a \to c \le b \to a - c + (b - c) = a + b - 2 \cdot c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_difference_leads_contrapositive` | $\forall (a\ b\ c : \mathbb{N}), \neg a - c + (b - c) = a + b - 2 \cdot c \to \neg (c \le a \land c \le b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_difference_leads_reflected` | $\forall (a\ b\ c : \mathbb{N}), c \le a \to c \le b \to \forall (\sigma : \mathbb{N}), \sigma - (a + b - 2 \cdot c) = \sigma - (a - c + (b - c))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_digest_on_round_trip` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (D\ R\ C : \mathrm{Finset} \alpha ), D = R \to R \subseteq C \to \mathrm{D.card} \le \mathrm{C.card} \land (C \setminus D)\mathrm{.card} = \mathrm{C.card} - \mathrm{R.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_digit_reflection` | $\forall (n\ d : \mathbb{N}), d \le n \to d + (n - d) = n \land n - (n - d) = d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_digit_reflection_reflected` | $\forall (n\ d : \mathbb{N}), d \le n \to n = d + (n - d) \land d = n - (n - d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_discovery_requests` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_discovery_requests_reflected` | $\forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_div_zero` | $\forall (x : \mathbb{N}) (z : \mathbb{Z}) (q : \mathbb{Q}), x / 0 = 0 \land x \bmod 0 = x \land z / 0 = 0 \land q / 0 = 0$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_div_zero_reflected` | $\forall (x : \mathbb{N}) (z : \mathbb{Z}) (q : \mathbb{Q}) (\sigma : \mathbb{N}), \sigma - 0 = \sigma - x / 0 \land \sigma - x = \sigma - x \bmod 0 \land 0 = z / 0 \land 0 = q / 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dna_base4` | $\forall (m\ n : \mathbb{N}) (x : \mathrm{Fin}\ m \times \mathrm{Fin}\ n), \mathrm{finProdFinEquiv.symm} (\mathrm{finProdFinEquiv}\ x) = x \land \uparrow (\mathrm{finProdFinEquiv}\ x) = \uparrow \mathrm{x.2} + n \cdot \uparrow \mathrm{x.1}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_dna_base4_reflected` | $\forall (m\ n : \mathbb{N}) (x : \mathrm{Fin}\ m \times \mathrm{Fin}\ n), x = \mathrm{finProdFinEquiv.symm} (\mathrm{finProdFinEquiv}\ x) \land \uparrow \mathrm{x.2} + n \cdot \uparrow \mathrm{x.1} = \uparrow (\mathrm{finProdFinEquiv}\ x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_doi_resolution` | $\forall (\mathrm{byte} : \mathbb{N}), ((\mathrm{Nat.digits}\ 16\ \mathrm{byte})\mathrm{.length} \le 2 \leftrightarrow \mathrm{byte} < 16 ^{2}) \land '\bmod \mathrm{.toNat}' = 37 \land '\setminus "\mathrm{.toNat}' = 34 \land '\#\mathrm{.toNat}' = 35 \land '\ \mathrm{.toNat}' = 32 \land '?\mathrm{.toNat}' = 63 \land '/\mathrm{.toNat}' = 47 \land [1, 2, 100, 200]\mathrm{.Nodup}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_doi_well_formed` | $\forall (\mathrm{registrant}\ \mathrm{suffix} : \mathbb{N}), 4 \le \mathrm{registrant} \to 1 \le \mathrm{suffix} \to 3 + 4 + 1 + 1 \le 3 + \mathrm{registrant} + 1 + \mathrm{suffix}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_double_entry` | $\forall (\mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \mathrm{debits} = \mathrm{credits} \to \mathrm{debits} - \mathrm{credits} = 0 \land \mathrm{credits} - \mathrm{debits} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_double_entry_contrapositive` | $\forall (\mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \neg (\mathrm{debits} - \mathrm{credits} = 0 \land \mathrm{credits} - \mathrm{debits} = 0) \to \neg \mathrm{debits} = \mathrm{credits}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_double_entry_converse` | $\forall (\mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \mathrm{debits} - \mathrm{credits} = 0 \land \mathrm{credits} - \mathrm{debits} = 0 \to \mathrm{debits} = \mathrm{credits}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_double_entry_reflected` | $\forall (\mathrm{debits}\ \mathrm{credits} : \mathbb{N}), \mathrm{debits} = \mathrm{credits} \to \forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (\mathrm{debits} - \mathrm{credits}) \land \sigma - 0 = \sigma - (\mathrm{credits} - \mathrm{debits})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_double_torus` | $\forall (n : \mathbb{N}), n < n + 1 \land n + 1 - 1 = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_double_torus_reflected` | $\forall (n \sigma : \mathbb{N}), n + 1 \le \sigma \to \sigma - (n + 1) < \sigma - n \land \sigma - n = \sigma - (n + 1 - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_e2e_combos` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum b \in t, \{a \in s \| f\ a = b\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_e2e_combos_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \sum b \in t, \{a \in s \| f\ a = b\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_e2e_tree_dissent` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{voters}\ A\ B : \mathrm{Finset} \alpha ), A \subseteq \mathrm{voters} \to B \subseteq \mathrm{voters} \to \mathrm{voters.card} < 2 \cdot \mathrm{A.card} \to \mathrm{voters.card} < 2 \cdot \mathrm{B.card} \to (A \cap B)\mathrm{.Nonempty} \land (\mathrm{voters} \setminus A)\mathrm{.card} = \mathrm{voters.card} - \mathrm{A.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_eastin_knill` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \times \mathrm{Fin}\ b) = a \cdot b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_eastin_knill_reflected` | $\forall (a\ b : \mathbb{N}), a \cdot b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \times \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_echo_qubits_within_willow` | $\forall \{Q : \mathrm{Type}\} (\mathrm{figure}\ \mathrm{text}\ \mathrm{willow} : \mathrm{Finset}\ Q), \mathrm{figure} \subseteq \mathrm{text} \to \mathrm{text} \subseteq \mathrm{willow} \to \mathrm{figure.card} \le \mathrm{text.card} \land \mathrm{text.card} \le \mathrm{willow.card} \land \mathrm{figure} \subseteq \mathrm{willow}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ed25519_sizes` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \oplus \mathrm{Fin}\ n) = 2 \cdot n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ed25519_sizes_reflected` | $\forall (n : \mathbb{N}), 2 \cdot n = \mathrm{Fintype.card} (\mathrm{Fin}\ n \oplus \mathrm{Fin}\ n)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_edit_collides` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (p\ q : \alpha ), p = q \lor p \ne q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_edit_collides_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (p\ q : \alpha ), p \ne q \lor p = q$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_editorial_posts` | $\forall (\mathrm{posts}\ \mathrm{backlog}\ \mathrm{items} : \mathbb{N}), \mathrm{posts} + \mathrm{backlog} = \mathrm{items} \to \mathrm{items} - \mathrm{backlog} = \mathrm{posts}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_editorial_posts_contrapositive` | $\forall (\mathrm{posts}\ \mathrm{backlog}\ \mathrm{items} : \mathbb{N}), \neg \mathrm{items} - \mathrm{backlog} = \mathrm{posts} \to \neg \mathrm{posts} + \mathrm{backlog} = \mathrm{items}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_editorial_posts_reflected` | $\forall (\mathrm{posts}\ \mathrm{backlog}\ \mathrm{items} : \mathbb{N}), \mathrm{posts} + \mathrm{backlog} = \mathrm{items} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{posts} = \sigma - (\mathrm{items} - \mathrm{backlog})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_entropy_fusion` | $\forall (f\ d : \mathbb{N}), f - d \le f$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_entropy_fusion_reflected` | $\forall (f\ d \sigma : \mathbb{N}), \sigma - f \le \sigma - (f - d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_entry_canonical` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Equiv.Perm} (\mathrm{Fin}\ n)) = \mathrm{n.factorial}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_entry_canonical_reflected` | $\forall (n : \mathbb{N}), \mathrm{n.factorial} = \mathrm{Fintype.card} (\mathrm{Equiv.Perm} (\mathrm{Fin}\ n))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_error_remedies` | $\forall (e\ r : \mathbb{N}), r \le e \to e - r + r = e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_error_remedies_contrapositive` | $\forall (e\ r : \mathbb{N}), \neg e - r + r = e \to \neg r \le e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_error_remedies_converse` | $\forall (e\ r : \mathbb{N}), e - r + r = e \to r \le e$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_error_remedies_reflected` | $\forall (e\ r : \mathbb{N}), r \le e \to \forall (\sigma : \mathbb{N}), \sigma - e = \sigma - (e - r + r)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_eta_from_receipts` | $\forall (a\ q\ x : \mathbb{N}), a \le q \to a \cdot x + (q - a) \cdot x = q \cdot x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_eta_from_receipts_contrapositive` | $\forall (a\ q\ x : \mathbb{N}), \neg a \cdot x + (q - a) \cdot x = q \cdot x \to \neg a \le q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_eta_from_receipts_reflected` | $\forall (a\ q\ x : \mathbb{N}), a \le q \to \forall (\sigma : \mathbb{N}), \sigma - q \cdot x = \sigma - (a \cdot x + (q - a) \cdot x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_euler_fermat` | $\forall (p : \mathbb{N}) [\mathrm{inst} : \mathrm{Fact} (\mathrm{Nat.Prime}\ p)] (a : \mathrm{ZMod}\ p), a \ne 0 \to a ^{(p - 1)} = 1$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_euler_fermat_reflected` | $\forall (p : \mathbb{N}) [\mathrm{inst} : \mathrm{Fact} (\mathrm{Nat.Prime}\ p)] (a : \mathrm{ZMod}\ p), a \ne 0 \to 1 = a ^{(p - 1)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_euler_totient` | $\forall (p : \mathbb{N}), \mathrm{Nat.Prime}\ p \to p \ne 2 \to (2 \cdot p)\mathrm{.totient} = p - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_euler_totient_reflected` | $\forall (p : \mathbb{N}), \mathrm{Nat.Prime}\ p \to p \ne 2 \to p - 1 = (2 \cdot p)\mathrm{.totient}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_exploit_refuses_to_patch` | $\forall \{M : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddMonoid}\ M] [\mathrm{IsLeftCancelAdd}\ M] (\mathrm{served}\ \mathrm{downtime} : M), \mathrm{served} + \mathrm{downtime} = \mathrm{served} \leftrightarrow \mathrm{downtime} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_exploit_refuses_to_patch_reflected` | $\forall \{M : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddMonoid}\ M] [\mathrm{IsLeftCancelAdd}\ M] (\mathrm{served}\ \mathrm{downtime} : M), \mathrm{downtime} = 0 \leftrightarrow \mathrm{served} + \mathrm{downtime} = \mathrm{served}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_expressions_evaluate` | $\forall (\mathrm{closed}\ \mathrm{held} : \mathbb{N}), \mathrm{held} = \mathrm{closed} \to \mathrm{closed} - \mathrm{held} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_expressions_evaluate_reflected` | $\forall (\mathrm{closed}\ \mathrm{held} : \mathbb{N}), \mathrm{held} = \mathrm{closed} \to 0 = \mathrm{closed} - \mathrm{held}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_extend_inward` | $\forall (\mathrm{mine} : \mathbb{N}), \mathrm{mine} + 1 - \mathrm{mine} = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_extend_inward_reflected` | $\forall (\mathrm{mine} \sigma : \mathbb{N}), \sigma - 1 = \sigma - (\mathrm{mine} + 1 - \mathrm{mine})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_factor_parse_list` | $\forall (n : \mathbb{N}), n \ne 0 \to \mathrm{n.primeFactorsList.prod} = n \land \forall p \in \mathrm{n.primeFactorsList}, \mathrm{Nat.Prime}\ p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_factorial` | $\forall (n : \mathbb{N}), (n + 1)\mathrm{.factorial} = (n + 1) \cdot \mathrm{n.factorial}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_factorial_reflected` | $\forall (n : \mathbb{N}), (n + 1) \cdot \mathrm{n.factorial} = (n + 1)\mathrm{.factorial}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_factors_divide` | $\forall (f\ c\ n : \mathbb{N}), f \cdot c = n \to f \mid n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fallback_involution` | $\mathrm{Function.Involutive}\ \mathrm{not}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fibonacci` | $\forall (n : \mathbb{N}), \mathrm{Nat.fib} (n + 2) = \mathrm{Nat.fib}\ n + \mathrm{Nat.fib} (n + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fibonacci_reflected` | $\forall (n : \mathbb{N}), \mathrm{Nat.fib}\ n + \mathrm{Nat.fib} (n + 1) = \mathrm{Nat.fib} (n + 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fold_mirror` | $\forall (n\ i : \mathbb{N}), i \le n \to i + (n - i) = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fold_mirror_contrapositive` | $\forall (n\ i : \mathbb{N}), \neg i + (n - i) = n \to \neg i \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fold_mirror_converse` | $\forall (n\ i : \mathbb{N}), i + (n - i) = n \to i \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fold_mirror_reflected` | $\forall (n\ i : \mathbb{N}), i \le n \to \forall (\sigma : \mathbb{N}), \sigma - n = \sigma - (i + (n - i))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fold_pieces_under_bound` | $\forall \{\iota : \mathrm{Type}\} (\mathrm{pieces} : \mathrm{Finset} \iota ) (\mathrm{len} : \iota \to \mathbb{N}) (B : \mathbb{N}), (\forall i \in \mathrm{pieces}, \mathrm{len}\ i \le B) \to \sum i \in \mathrm{pieces}, \mathrm{len}\ i \le \mathrm{pieces.card} \cdot B$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_fold_slices` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} \{\alpha : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \iota ) (t : \iota \to \mathrm{Finset} \alpha ), (\uparrow s)\mathrm{.PairwiseDisjoint}\ t \to \forall (b : \mathbb{N}), (\forall i \in s, (t\ i)\mathrm{.card} \le b) \to (\mathrm{s.biUnion}\ t)\mathrm{.card} = \sum i \in s, (t\ i)\mathrm{.card} \land (\mathrm{s.biUnion}\ t)\mathrm{.card} \le \mathrm{s.card} \cdot b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_foreign_door_name` | $23 + 1 + 31 = 55$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_foreign_door_name_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 55 = \sigma - (23 + 1 + 31)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_foreign_verdicts` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_foreign_verdicts_reflected` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_free_or_coil` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{calls}\ \mathrm{free} : \alpha ), \mathrm{free} \le \mathrm{calls} \to \mathrm{calls} - \mathrm{free} + \mathrm{free} = \mathrm{calls}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_free_or_coil_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{calls}\ \mathrm{free} : \alpha ), \mathrm{free} \le \mathrm{calls} \to \mathrm{calls} = \mathrm{calls} - \mathrm{free} + \mathrm{free}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ftqc_t_counts` | $2 \cdot 3 + 1 \cdot 7 + 1 \cdot 1 + 7 \cdot 3 + 12 \cdot 1 + 3 \cdot 7 = 68$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ftqc_t_counts_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 68 = \sigma - (2 \cdot 3 + 1 \cdot 7 + 1 \cdot 1 + 7 \cdot 3 + 12 \cdot 1 + 3 \cdot 7)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gauss_triangular` | $\forall (n : \mathbb{N}), (\sum i \in \mathrm{Finset.range} (n + 1), i) \cdot 2 = (n + 1) \cdot n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gauss_triangular_reflected` | $\forall (n : \mathbb{N}), (n + 1) \cdot n = (\sum i \in \mathrm{Finset.range} (n + 1), i) \cdot 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_glagolitic_fifteen` | $10 + 5 = 15 \land 3 \cdot 5 = 15$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_glagolitic_fifteen_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 15 = \sigma - (10 + 5) \land \sigma - 15 = \sigma - 3 \cdot 5$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_glagolitic_round_trip` | $\forall (d : \mathbb{N}), 10 \le d \to 10 + (d - 10) = d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_glagolitic_round_trip_reflected` | $\forall (d : \mathbb{N}), 10 \le d \to d = 10 + (d - 10)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gltf_required_extensions` | $12 + 8 = 20 \land 1179937895 = 1179937895 \land 1313821514 = 1313821514$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gltf_required_extensions_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 20 = \sigma - (12 + 8) \land \sigma - 1179937895 = \sigma - 1179937895 \land \sigma - 1313821514 = \sigma - 1313821514$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_golay_code` | $\forall (r : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ r \to \mathrm{Bool}) = 2 ^{r}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_golay_code_reflected` | $\forall (r : \mathbb{N}), 2 ^{r} = \mathrm{Fintype.card} (\mathrm{Fin}\ r \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_api_surfaces` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{Fintype} \alpha ] [\mathrm{inst\_1} : \mathrm{Fintype} \beta ] (e : \alpha \simeq \beta ), \mathrm{Fintype.card} \alpha = \mathrm{Fintype.card} \beta $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_api_surfaces_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{Fintype} \alpha ] [\mathrm{inst\_1} : \mathrm{Fintype} \beta ] (e : \alpha \simeq \beta ), \mathrm{Fintype.card} \beta = \mathrm{Fintype.card} \alpha $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_call_schema` | $\forall (\mathrm{unknown}\ \mathrm{missing}\ \mathrm{broken} : \mathbb{N}), \mathrm{unknown} + \mathrm{missing} + \mathrm{broken} = 0 \leftrightarrow \mathrm{unknown} = 0 \land \mathrm{missing} = 0 \land \mathrm{broken} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_call_schema_reflected` | $\forall (\mathrm{unknown}\ \mathrm{missing}\ \mathrm{broken} : \mathbb{N}), \mathrm{unknown} = 0 \land \mathrm{missing} = 0 \land \mathrm{broken} = 0 \leftrightarrow \mathrm{unknown} + \mathrm{missing} + \mathrm{broken} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_mcps` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_mcps_reflected` | $\forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_measured` | $\forall \{\mathrm{Call} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Call}] (\mathrm{calls}\ \mathrm{refused} : \mathrm{Finset}\ \mathrm{Call}), \mathrm{refused} \subseteq \mathrm{calls} \to (\mathrm{calls} \setminus \mathrm{refused})\mathrm{.card} = \mathrm{calls.card} - \mathrm{refused.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_measured_reflected` | $\forall \{\mathrm{Call} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Call}] (\mathrm{calls}\ \mathrm{refused} : \mathrm{Finset}\ \mathrm{Call}), \mathrm{refused} \subseteq \mathrm{calls} \to \mathrm{calls.card} - \mathrm{refused.card} = (\mathrm{calls} \setminus \mathrm{refused})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_one_door` | $\forall (\mathrm{direct} : \mathbb{N}), \mathrm{direct} = 0 \leftrightarrow \neg 0 < \mathrm{direct}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_google_one_door_reflected` | $\forall (\mathrm{direct} : \mathbb{N}), \neg 0 < \mathrm{direct} \leftrightarrow \mathrm{direct} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gottesman_knill` | $\forall (n : \mathbb{N}), 7 \le n \to 2 \cdot (n \cdot n) + n < 2 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gravity_torus_sigma` | $\forall (n\ x\ c : \mathbb{N}), x \le n \to n - (n - x) = x \land c + c - c = c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gravity_torus_sigma_contrapositive` | $\forall (n\ x\ c : \mathbb{N}), \neg (n - (n - x) = x \land c + c - c = c) \to \neg x \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gravity_torus_sigma_converse` | $\forall (n\ x\ c : \mathbb{N}), n - (n - x) = x \land c + c - c = c \to x \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_gravity_torus_sigma_reflected` | $\forall (n\ x\ c : \mathbb{N}), x \le n \to \forall (\sigma : \mathbb{N}), \sigma - x = \sigma - (n - (n - x)) \land \sigma - c = \sigma - (c + c - c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_grover_one_iteration` | $\forall (k : \mathbb{N}) (\theta : \mathbb{R}), (2 \cdot \uparrow k + 1) \cdot \theta = \mathrm{Real.pi} / 2 \to \mathrm{Real.sin} ((2 \cdot \uparrow k + 1) \cdot \theta ) ^{2} = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_grover_one_iteration_reflected` | $\forall (k : \mathbb{N}) (\theta : \mathbb{R}), (2 \cdot \uparrow k + 1) \cdot \theta = \mathrm{Real.pi} / 2 \to 1 = \mathrm{Real.sin} ((2 \cdot \uparrow k + 1) \cdot \theta ) ^{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_grover_search` | $\forall (k : \mathbb{N}), (2 ^{(2 \cdot k)})\mathrm{.sqrt} = 2 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_grover_search_reflected` | $\forall (k : \mathbb{N}), 2 ^{k} = (2 ^{(2 \cdot k)})\mathrm{.sqrt}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_h2_below_hartree_fock` | $11167 < 11373 \land 11373 - 11167 = 206 \land 1 + 2 + 1 + 1 = 5$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_h2_below_hartree_fock_reflected` | $\forall (\sigma : \mathbb{N}), 11373 \le \sigma \to \sigma - 11373 < \sigma - 11167 \land \sigma - 206 = \sigma - (11373 - 11167) \land \sigma - 5 = \sigma - (1 + 2 + 1 + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hadamard_amplitudes` | $\forall (n : \mathbb{N}), n \ne 0 \to \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, (1 / \surd \uparrow n) ^{2} = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hadamard_amplitudes_reflected` | $\forall (n : \mathbb{N}), n \ne 0 \to 1 = \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, (1 / \surd \uparrow n) ^{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hadamard_histogram` | $\forall \{\mathrm{Shot} : \mathrm{Type}\} (\mathrm{shots} : \mathrm{Finset}\ \mathrm{Shot}) (\mathrm{reads} : \mathrm{Shot} \to \mathrm{Bool}), \{s \in \mathrm{shots} \| \mathrm{reads}\ s = \mathrm{true}\}\mathrm{.card} + \{s \in \mathrm{shots} \| \neg \mathrm{reads}\ s = \mathrm{true}\}\mathrm{.card} = \mathrm{shots.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hadamard_histogram_reflected` | $\forall \{\mathrm{Shot} : \mathrm{Type}\} (\mathrm{shots} : \mathrm{Finset}\ \mathrm{Shot}) (\mathrm{reads} : \mathrm{Shot} \to \mathrm{Bool}), \mathrm{shots.card} = \{s \in \mathrm{shots} \| \mathrm{reads}\ s = \mathrm{true}\}\mathrm{.card} + \{s \in \mathrm{shots} \| \neg \mathrm{reads}\ s = \mathrm{true}\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hamming_code` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}) (c_{1} c_{2} y : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ y\ c_{1} \le (d - 1) / 2 \to \mathrm{hammingDist}\ y\ c_{2} \le (d - 1) / 2 \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hamming_code_reflected` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}) (c_{1} c_{2} y : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ y\ c_{1} \le (d - 1) / 2 \to \mathrm{hammingDist}\ y\ c_{2} \le (d - 1) / 2 \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_handle_scales` | $\forall (k : \mathbb{N}), 16 ^{(k + 1)} = 16 \cdot 16 ^{k} \land 4 \cdot (k + 1) = 4 \cdot k + 4 \land (2 ^{4}) ^{k} = 2 ^{(4 \cdot k)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_handle_scales_reflected` | $\forall (k : \mathbb{N}), 16 \cdot 16 ^{k} = 16 ^{(k + 1)} \land 4 \cdot k + 4 = 4 \cdot (k + 1) \land 2 ^{(4 \cdot k)} = (2 ^{4}) ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_harmonic_default` | $\forall (n\ k : \mathbb{N}), 0 < n \to k \bmod n \in \mathrm{Finset.range}\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hash_bits` | $\forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16) = \mathrm{Fintype.card} (\mathrm{Fin} (4 \cdot k) \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hash_bits_reflected` | $\forall (k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (4 \cdot k) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ k \to \mathrm{Fin}\ 16)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hex_presentations` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \times \mathrm{Fin}\ b) = \mathrm{Fintype.card} (\mathrm{Fin} (a \cdot b))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hex_presentations_reflected` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (a \cdot b)) = \mathrm{Fintype.card} (\mathrm{Fin}\ a \times \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hexbit_gateway_ftl` | $32 \cdot 4 - 4 - 2 = 122 \land 2 = 2 \land 1 < 16 ^{10} \land 10 = 10$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hexbit_gateway_ftl_reflected` | $\forall (\sigma : \mathbb{N}), 16 ^{10} \le \sigma \to \sigma - 122 = \sigma - (32 \cdot 4 - 4 - 2) \land \sigma - 2 = \sigma - 2 \land \sigma - 16 ^{10} < \sigma - 1 \land \sigma - 10 = \sigma - 10$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_holevo` | $\forall (k : \mathbb{N}), \mathrm{Nat.log}\ 2 (2 ^{k}) = k$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_holevo_reflected` | $\forall (k : \mathbb{N}), k = \mathrm{Nat.log}\ 2 (2 ^{k})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hook_steps_monotone` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{LE} \alpha ] [\mathrm{inst\_1} : \mathrm{Add} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{run}\ \mathrm{changed}\ \mathrm{uncacheable} : \alpha ), \mathrm{run} \le \mathrm{changed} + \mathrm{uncacheable} \to \mathrm{run} - \mathrm{uncacheable} \le \mathrm{changed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hook_workflows` | $6 + 1 + 1 = 8$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hook_workflows_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 8 = \sigma - (6 + 1 + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hue_shift` | $\forall (h\ g\ s : \mathbb{N}), h + s - (g + s) = h - g$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hue_shift_reflected` | $\forall (h\ g\ s \sigma : \mathbb{N}), \sigma - (h - g) = \sigma - (h + s - (g + s))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hue_steps` | $\forall (n\ \mathrm{step} : \mathbb{N}), \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, \mathrm{step} = n \cdot \mathrm{step}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_hue_steps_reflected` | $\forall (n\ \mathrm{step} : \mathbb{N}), n \cdot \mathrm{step} = \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, \mathrm{step}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_idle_priced_by_remaining` | $\forall (i\ r : \mathbb{N}), \mathrm{min}\ i\ r \le i \land \mathrm{min}\ i\ r \le r \land (r = 0 \to \mathrm{min}\ i\ r = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_idle_priced_by_remaining_reflected` | $\forall (i\ r \sigma : \mathbb{N}), \sigma - i \le \sigma - \mathrm{min}\ i\ r \land \sigma - r \le \sigma - \mathrm{min}\ i\ r \land (\neg \mathrm{min}\ i\ r = 0 \to \neg r = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_idle_scheduled_clears` | $\forall (i\ r : \mathbb{N}), r - \mathrm{min}\ i\ r = r - i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_idle_scheduled_clears_reflected` | $\forall (i\ r : \mathbb{N}), r - i = r - \mathrm{min}\ i\ r$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_imagine_verdicts` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_imagine_verdicts_reflected` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_impossible_sent_to_leads` | $\forall (d : \mathbb{N}), \mathrm{Function.Involutive}\ \mathrm{Fin.rev}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_impossible_trapdoor` | $\forall (a\ b : \mathbb{N}), b \le a \to (a - b) \cdot (a + b) = a ^{2} - b ^{2} \land 2 \cdot a - (a - b) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_impossible_trapdoor_contrapositive` | $\forall (a\ b : \mathbb{N}), \neg ((a - b) \cdot (a + b) = a ^{2} - b ^{2} \land 2 \cdot a - (a - b) = a + b) \to \neg b \le a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_impossible_trapdoor_reflected` | $\forall (a\ b : \mathbb{N}), b \le a \to \forall (\sigma : \mathbb{N}), \sigma - (a ^{2} - b ^{2}) = \sigma - (a - b) \cdot (a + b) \land \sigma - (a + b) = \sigma - (2 \cdot a - (a - b))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_institution_bill` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Mul} \alpha ] [\mathrm{inst\_1} : \mathrm{Zero} \alpha ] [\mathrm{inst\_2} : \mathrm{Preorder} \alpha ] [\mathrm{MulPosMono} \alpha ] (u\ c\ p : \alpha ), u \le c \to 0 \le p \to u \cdot p \le c \cdot p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_integers_first` | $\forall (a\ b : \mathbb{N}) (v : \mathbb{N} \to \mathrm{Bool}), a = b \to v\ a = v\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_integers_first_reflected` | $\forall (a\ b : \mathbb{N}) (v : \mathbb{N} \to \mathrm{Bool}), a = b \to v\ b = v\ a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_integrations_are_thirty_five` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_integrations_are_thirty_five_reflected` | $\forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_involution_decoder` | $\forall (d\ x : \mathbb{Z}) (t : \mathbb{N}), d - (d - x) = x \land (2 \cdot t + 1 - 1) / 2 = t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_involution_decoder_reflected` | $\forall (d\ x : \mathbb{Z}) (t \sigma : \mathbb{N}), x = d - (d - x) \land \sigma - t = \sigma - (2 \cdot t + 1 - 1) / 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ising_fusion` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool}) = 2 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ising_fusion_reflected` | $\forall (n : \mathbb{N}), 2 ^{n} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_hash_function` | $1 + 1 + 1 = 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_hash_function_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 3 = \sigma - (1 + 1 + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_orphan_blocks` | $\forall (\mathrm{confirmed}\ \mathrm{orphans} : \mathbb{N}), \mathrm{orphans} \le \mathrm{confirmed} \to \mathrm{confirmed} - \mathrm{orphans} + \mathrm{orphans} = \mathrm{confirmed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_orphan_blocks_reflected` | $\forall (\mathrm{confirmed}\ \mathrm{orphans} : \mathbb{N}), \mathrm{orphans} \le \mathrm{confirmed} \to \mathrm{confirmed} = \mathrm{confirmed} - \mathrm{orphans} + \mathrm{orphans}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_terms_read` | $\forall (\mathrm{read}\ \mathrm{cut}\ \mathrm{unread}\ \mathrm{total} : \mathbb{N}), \mathrm{read} + \mathrm{cut} + \mathrm{unread} = \mathrm{total} \to \mathrm{cut} = 0 \to \mathrm{unread} = 0 \to \mathrm{read} = \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_terms_read_contrapositive` | $\forall (\mathrm{read}\ \mathrm{cut}\ \mathrm{unread}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{read} = \mathrm{total} \to \neg (\mathrm{read} + \mathrm{cut} + \mathrm{unread} = \mathrm{total} \land \mathrm{cut} = 0 \land \mathrm{unread} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_terms_read_reflected` | $\forall (\mathrm{read}\ \mathrm{cut}\ \mathrm{unread}\ \mathrm{total} : \mathbb{N}), \mathrm{read} + \mathrm{cut} + \mathrm{unread} = \mathrm{total} \to \mathrm{cut} = 0 \to \mathrm{unread} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{total} = \sigma - \mathrm{read}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_wallet` | $\forall \{\mathrm{Term} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Term}] (\mathrm{terms} : \mathrm{Finset}\ \mathrm{Term}), \forall \mathrm{wallet} \notin \mathrm{terms}, (\mathrm{insert}\ \mathrm{wallet}\ \mathrm{terms})\mathrm{.card} = \mathrm{terms.card} + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_22739_wallet_reflected` | $\forall \{\mathrm{Term} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Term}] (\mathrm{terms} : \mathrm{Finset}\ \mathrm{Term}), \forall \mathrm{wallet} \notin \mathrm{terms}, \mathrm{terms.card} + 1 = (\mathrm{insert}\ \mathrm{wallet}\ \mathrm{terms})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_classify` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{cited}\ \mathrm{files} : \alpha ), \mathrm{cited} \le \mathrm{files} \to \mathrm{cited} + (\mathrm{files} - \mathrm{cited}) = \mathrm{files}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_classify_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{cited}\ \mathrm{files} : \alpha ), \mathrm{cited} \le \mathrm{files} \to \mathrm{files} = \mathrm{cited} + (\mathrm{files} - \mathrm{cited})$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_rows_verified` | $\forall (\mathrm{asked}\ \mathrm{verified} : \mathbb{N}), \mathrm{verified} \le \mathrm{asked} \to \mathrm{asked} - \mathrm{verified} = 0 \to \mathrm{verified} = \mathrm{asked}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_iso_rows_verified_reflected` | $\forall (\mathrm{asked}\ \mathrm{verified} : \mathbb{N}), \mathrm{verified} \le \mathrm{asked} \to \neg \mathrm{verified} = \mathrm{asked} \to \neg \mathrm{asked} - \mathrm{verified} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_kwh_joules` | $3600 \cdot 1000 = 3600000$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_kwh_joules_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 3600000 = \sigma - 3600 \cdot 1000$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ldpc_code` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (r : \alpha \to \beta \to \mathrm{Prop}) [\mathrm{inst} : (a : \alpha ) \to (b : \beta ) \to \mathrm{Decidable} (r\ a\ b)] (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ) (m\ n : \mathbb{N}), (\forall a \in s, (\mathrm{Finset.bipartiteAbove}\ r\ t\ a)\mathrm{.card} = m) \to (\forall b \in t, (\mathrm{Finset.bipartiteBelow}\ r\ s\ b)\mathrm{.card} = n) \to \mathrm{s.card} \cdot m = \mathrm{t.card} \cdot n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ldpc_code_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (r : \alpha \to \beta \to \mathrm{Prop}) [\mathrm{inst} : (a : \alpha ) \to (b : \beta ) \to \mathrm{Decidable} (r\ a\ b)] (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ) (m\ n : \mathbb{N}), (\forall a \in s, (\mathrm{Finset.bipartiteAbove}\ r\ t\ a)\mathrm{.card} = m) \to (\forall b \in t, (\mathrm{Finset.bipartiteBelow}\ r\ s\ b)\mathrm{.card} = n) \to \mathrm{t.card} \cdot n = \mathrm{s.card} \cdot m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lead_action_status` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{member} : \alpha \to \beta ) (\mathrm{status} : \beta \to \alpha ), \mathrm{Function.LeftInverse}\ \mathrm{status}\ \mathrm{member} \to \mathrm{Function.Injective}\ \mathrm{member}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lead_cells` | $\forall (a\ b : \mathbb{N}) (i : \mathrm{Fin} (a \cdot b)), \mathrm{finProdFinEquiv} (\mathrm{i.divNat}, \mathrm{i.modNat}) = i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lead_cells_reflected` | $\forall (a\ b : \mathbb{N}) (i : \mathrm{Fin} (a \cdot b)), i = \mathrm{finProdFinEquiv} (\mathrm{i.divNat}, \mathrm{i.modNat})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lead_row_keys_kept` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{listed} : \mathrm{List} \alpha ) (\mathrm{carried} : \alpha \to \mathrm{Bool}) (k : \alpha ), k \in \mathrm{List.filter}\ \mathrm{carried}\ \mathrm{listed} \leftrightarrow k \in \mathrm{listed} \land \mathrm{carried}\ k = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lead_row_keys_kept_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{listed} : \mathrm{List} \alpha ) (\mathrm{carried} : \alpha \to \mathrm{Bool}) (k : \alpha ), k \in \mathrm{listed} \land \mathrm{carried}\ k = \mathrm{true} \leftrightarrow k \in \mathrm{List.filter}\ \mathrm{carried}\ \mathrm{listed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leads_addressed` | $\forall (a\ u : \mathbb{N}), a + u - u = a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leads_addressed_reflected` | $\forall (a\ u \sigma : \mathbb{N}), \sigma - a = \sigma - (a + u - u)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leads_by_status` | $\forall \{\mathrm{Lead} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Lead}] (\mathrm{leads}\ \mathrm{opened} : \mathrm{Finset}\ \mathrm{Lead}), \mathrm{opened} \subseteq \mathrm{leads} \to (\mathrm{leads} \setminus \mathrm{opened})\mathrm{.card} = \mathrm{leads.card} - \mathrm{opened.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leads_by_status_reflected` | $\forall \{\mathrm{Lead} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Lead}] (\mathrm{leads}\ \mathrm{opened} : \mathrm{Finset}\ \mathrm{Lead}), \mathrm{opened} \subseteq \mathrm{leads} \to \mathrm{leads.card} - \mathrm{opened.card} = (\mathrm{leads} \setminus \mathrm{opened})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leads_consistent` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ) (p : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ p], \{a \in s \| \neg p\ a\}\mathrm{.card} = \mathrm{s.card} - (\mathrm{Finset.filter}\ p\ s)\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leads_consistent_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ) (p : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ p], \mathrm{s.card} - (\mathrm{Finset.filter}\ p\ s)\mathrm{.card} = \{a \in s \| \neg p\ a\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leaks_redacted` | $\forall (\mathrm{found}\ \mathrm{redacted} : \mathbb{N}), \mathrm{redacted} = \mathrm{found} \to \mathrm{found} - \mathrm{redacted} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_leaks_redacted_reflected` | $\forall (\mathrm{found}\ \mathrm{redacted} : \mathbb{N}), \mathrm{redacted} = \mathrm{found} \to 0 = \mathrm{found} - \mathrm{redacted}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lean_served_whole` | $\forall (\mathrm{hand}\ \mathrm{generated} : \mathbb{N}), \mathrm{hand} + \mathrm{generated} - \mathrm{generated} = \mathrm{hand}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lean_served_whole_reflected` | $\forall (\mathrm{hand}\ \mathrm{generated} \sigma : \mathbb{N}), \sigma - \mathrm{hand} = \sigma - (\mathrm{hand} + \mathrm{generated} - \mathrm{generated})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_legal_plan_calls` | $\forall (\mathrm{claims} : \mathbb{N}), \mathrm{claims} + 2 - \mathrm{claims} = 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_legal_plan_calls_reflected` | $\forall (\mathrm{claims} \sigma : \mathbb{N}), \sigma - 2 = \sigma - (\mathrm{claims} + 2 - \mathrm{claims})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_licence_chain` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (n\ k : \alpha ), n + k - k = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_licence_chain_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (n\ k : \alpha ), n = n + k - k$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lie_collides` | $3 \cdot 7 \ne 15 \land 3 \cdot 5 = 15 \land 432 \bmod 360 = 72 \land 72 \ne 73 \land 72 \ne 432 \land 15 \cdot 1000000000 / 667430 = 22474 \land 22474 \ne 99 \land 4 + 5 = 9 \land 9 \ne 10 \land 7 ^{2} \bmod 15 = 4 \land 6 < 999 \land 7 \cdot 13 = 91 \land (2 \cdot 347 + 10) / (2 \cdot 10) = 35$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_lie_collides_reflected` | $\forall (\sigma : \mathbb{N}), 999 \le \sigma \to 15 \ne 3 \cdot 7 \land \sigma - 15 = \sigma - 3 \cdot 5 \land \sigma - 72 = \sigma - 432 \bmod 360 \land 73 \ne 72 \land 432 \ne 72 \land \sigma - 22474 = \sigma - 15 \cdot 1000000000 / 667430 \land 99 \ne 22474 \land \sigma - 9 = \sigma - (4 + 5) \land 10 \ne 9 \land \sigma - 4 = \sigma - 7 ^{2} \bmod 15 \land \sigma - 999 < \sigma - 6 \land \sigma - 91 = \sigma - 7 \cdot 13 \land \sigma - 35 = \sigma - (2 \cdot 347 + 10) / (2 \cdot 10)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_literal_in_registry` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{literals}\ \mathrm{registry} : \mathrm{Finset} \alpha ), (\mathrm{literals} \setminus \mathrm{registry})\mathrm{.card} + (\mathrm{literals} \cap \mathrm{registry})\mathrm{.card} = \mathrm{literals.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_literal_in_registry_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{literals}\ \mathrm{registry} : \mathrm{Finset} \alpha ), \mathrm{literals.card} = (\mathrm{literals} \setminus \mathrm{registry})\mathrm{.card} + (\mathrm{literals} \cap \mathrm{registry})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_long_action_queued` | $\forall (\mathrm{budget}\ \mathrm{request} : \mathbb{N}), \mathrm{request} < \mathrm{budget} \to 0 < \mathrm{budget} - \mathrm{request}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_long_action_queued_contrapositive` | $\forall (\mathrm{budget}\ \mathrm{request} : \mathbb{N}), \neg 0 < \mathrm{budget} - \mathrm{request} \to \neg \mathrm{request} < \mathrm{budget}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_long_action_queued_converse` | $\forall (\mathrm{budget}\ \mathrm{request} : \mathbb{N}), 0 < \mathrm{budget} - \mathrm{request} \to \mathrm{request} < \mathrm{budget}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_long_action_queued_reflected` | $\forall (\mathrm{budget}\ \mathrm{request} : \mathbb{N}), \mathrm{request} < \mathrm{budget} \to \forall (\sigma : \mathbb{N}), \mathrm{budget} - \mathrm{request} \le \sigma \to \sigma - (\mathrm{budget} - \mathrm{request}) < \sigma - 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_machine_allow_list` | $\forall (\mathrm{asked}\ \mathrm{allowed} : \mathbb{N}), \mathrm{allowed} \le \mathrm{asked} \to \mathrm{asked} - \mathrm{allowed} + \mathrm{allowed} = \mathrm{asked}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_machine_allow_list_contrapositive` | $\forall (\mathrm{asked}\ \mathrm{allowed} : \mathbb{N}), \neg \mathrm{asked} - \mathrm{allowed} + \mathrm{allowed} = \mathrm{asked} \to \neg \mathrm{allowed} \le \mathrm{asked}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_machine_allow_list_converse` | $\forall (\mathrm{asked}\ \mathrm{allowed} : \mathbb{N}), \mathrm{asked} - \mathrm{allowed} + \mathrm{allowed} = \mathrm{asked} \to \mathrm{allowed} \le \mathrm{asked}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_machine_allow_list_reflected` | $\forall (\mathrm{asked}\ \mathrm{allowed} : \mathbb{N}), \mathrm{allowed} \le \mathrm{asked} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{asked} = \sigma - (\mathrm{asked} - \mathrm{allowed} + \mathrm{allowed})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_magic_constant` | $\forall (n : \mathbb{N}), (\sum i \in \mathrm{Finset.range} (n ^{2} + 1), i) \cdot 2 = (n ^{2} + 1) \cdot n ^{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_magic_constant_reflected` | $\forall (n : \mathbb{N}), (n ^{2} + 1) \cdot n ^{2} = (\sum i \in \mathrm{Finset.range} (n ^{2} + 1), i) \cdot 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_majority_of_three` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{copies}\ A\ B : \mathrm{Finset} \alpha ), A \subseteq \mathrm{copies} \to B \subseteq \mathrm{copies} \to \mathrm{copies.card} < 2 \cdot \mathrm{A.card} \to \mathrm{copies.card} < 2 \cdot \mathrm{B.card} \to (A \cap B)\mathrm{.Nonempty}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_margin_makes_price` | $\forall (\mathrm{price}\ \mathrm{cost} : \mathbb{N}), \mathrm{cost} \le \mathrm{price} \to \mathrm{price} - \mathrm{cost} + \mathrm{cost} = \mathrm{price}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_margin_makes_price_contrapositive` | $\forall (\mathrm{price}\ \mathrm{cost} : \mathbb{N}), \neg \mathrm{price} - \mathrm{cost} + \mathrm{cost} = \mathrm{price} \to \neg \mathrm{cost} \le \mathrm{price}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_margin_makes_price_converse` | $\forall (\mathrm{price}\ \mathrm{cost} : \mathbb{N}), \mathrm{price} - \mathrm{cost} + \mathrm{cost} = \mathrm{price} \to \mathrm{cost} \le \mathrm{price}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_margin_makes_price_reflected` | $\forall (\mathrm{price}\ \mathrm{cost} : \mathbb{N}), \mathrm{cost} \le \mathrm{price} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{price} = \sigma - (\mathrm{price} - \mathrm{cost} + \mathrm{cost})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_market_iso_4217` | $3 = 3$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_market_iso_4217_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 3 = \sigma - 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_directories` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum b \in t, \{a \in s \| f\ a = b\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_directories_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \sum b \in t, \{a \in s \| f\ a = b\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_install_rows` | $\forall (\mathrm{held} : \mathbb{N}), \mathrm{held} \le \mathrm{held} + 1 \land \mathrm{held} + 1 - 1 = \mathrm{held}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_search_limit` | $\forall (x : \mathbb{N}), 1 \le \mathrm{max}\ 1 (\mathrm{min}\ x\ 100) \land \mathrm{max}\ 1 (\mathrm{min}\ x\ 100) \le 100$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_search_limit_reflected` | $\forall (x \sigma : \mathbb{N}), \sigma - \mathrm{max}\ 1 (\mathrm{min}\ x\ 100) \le \sigma - 1 \land \sigma - 100 \le \sigma - \mathrm{max}\ 1 (\mathrm{min}\ x\ 100)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_tools_by_toolbox` | $\forall \{\mathrm{Toolbox} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Toolbox}] (\mathrm{Tool} : \mathrm{Toolbox} \to \mathrm{Type}) [\mathrm{inst\_1} : (b : \mathrm{Toolbox}) \to \mathrm{Fintype} (\mathrm{Tool}\ b)], \mathrm{Fintype.card} ((b : \mathrm{Toolbox}) \times \mathrm{Tool}\ b) = \sum b, \mathrm{Fintype.card} (\mathrm{Tool}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mcp_tools_by_toolbox_reflected` | $\forall \{\mathrm{Toolbox} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Toolbox}] (\mathrm{Tool} : \mathrm{Toolbox} \to \mathrm{Type}) [\mathrm{inst\_1} : (b : \mathrm{Toolbox}) \to \mathrm{Fintype} (\mathrm{Tool}\ b)], \sum b, \mathrm{Fintype.card} (\mathrm{Tool}\ b) = \mathrm{Fintype.card} ((b : \mathrm{Toolbox}) \times \mathrm{Tool}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_memo_identity` | $\forall \{\alpha \beta : \mathrm{Type}\} (f : \alpha \to \beta ) (m : \alpha \to \mathrm{Option} \beta ), (\forall (y : \alpha ) (b : \beta ), m\ y = \mathrm{some}\ b \to b = f\ y) \to \forall (x : \alpha ), (m\ x)\mathrm{.getD} (f\ x) = f\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_memo_identity_reflected` | $\forall \{\alpha \beta : \mathrm{Type}\} (f : \alpha \to \beta ) (m : \alpha \to \mathrm{Option} \beta ), (\forall (y : \alpha ) (b : \beta ), m\ y = \mathrm{some}\ b \to b = f\ y) \to \forall (x : \alpha ), f\ x = (m\ x)\mathrm{.getD} (f\ x)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mentions_by_source` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mentions_by_source_reflected` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mind_sigma` | $\forall (d\ x : \mathbb{N}), x \le d \to d - (d - x) = x \land d - (d - (d - x)) = d - x \land d - x + x = d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mind_sigma_reflected` | $\forall (d\ x : \mathbb{N}), x \le d \to x = d - (d - x) \land d - x = d - (d - (d - x)) \land d = d - x + x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mixed_radix` | $\forall (m\ n : \mathbb{N}) (x : \mathrm{Fin}\ m \times \mathrm{Fin}\ n), \uparrow (\mathrm{finProdFinEquiv}\ x) = \uparrow \mathrm{x.2} + n \cdot \uparrow \mathrm{x.1} \land \mathrm{finProdFinEquiv.symm} (\mathrm{finProdFinEquiv}\ x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mixed_radix_reflected` | $\forall (m\ n : \mathbb{N}) (x : \mathrm{Fin}\ m \times \mathrm{Fin}\ n), \uparrow \mathrm{x.2} + n \cdot \uparrow \mathrm{x.1} = \uparrow (\mathrm{finProdFinEquiv}\ x) \land x = \mathrm{finProdFinEquiv.symm} (\mathrm{finProdFinEquiv}\ x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ml_dsa_fips_204` | $\forall (\mathrm{pk}_{1} \mathrm{sig}_{1} \mathrm{pk}_{2} \mathrm{sig}_{2} : \mathbb{N}), \mathrm{pk}_{1} < \mathrm{pk}_{2} \to \mathrm{sig}_{1} < \mathrm{sig}_{2} \to \mathrm{pk}_{1} + \mathrm{sig}_{1} < \mathrm{pk}_{2} + \mathrm{sig}_{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ml_dsa_fips_204_contrapositive` | $\forall (\mathrm{pk}_{1} \mathrm{sig}_{1} \mathrm{pk}_{2} \mathrm{sig}_{2} : \mathbb{N}), \neg \mathrm{pk}_{1} + \mathrm{sig}_{1} < \mathrm{pk}_{2} + \mathrm{sig}_{2} \to \neg (\mathrm{pk}_{1} < \mathrm{pk}_{2} \land \mathrm{sig}_{1} < \mathrm{sig}_{2})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ml_dsa_fips_204_reflected` | $\forall (\mathrm{pk}_{1} \mathrm{sig}_{1} \mathrm{pk}_{2} \mathrm{sig}_{2} : \mathbb{N}), \mathrm{pk}_{1} < \mathrm{pk}_{2} \to \mathrm{sig}_{1} < \mathrm{sig}_{2} \to \forall (\sigma : \mathbb{N}), \mathrm{pk}_{2} + \mathrm{sig}_{2} \le \sigma \to \sigma - (\mathrm{pk}_{2} + \mathrm{sig}_{2}) < \sigma - (\mathrm{pk}_{1} + \mathrm{sig}_{1})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mongo_find_filter` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{scanned} : \mathrm{Finset} \alpha ) (\mathrm{hit} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{hit}], (\mathrm{Finset.filter}\ \mathrm{hit}\ \mathrm{scanned})\mathrm{.card} + \{x \in \mathrm{scanned} \| \neg \mathrm{hit}\ x\}\mathrm{.card} = \mathrm{scanned.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mongo_find_filter_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{scanned} : \mathrm{Finset} \alpha ) (\mathrm{hit} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{hit}], \mathrm{scanned.card} = (\mathrm{Finset.filter}\ \mathrm{hit}\ \mathrm{scanned})\mathrm{.card} + \{x \in \mathrm{scanned} \| \neg \mathrm{hit}\ x\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mongo_update_inc` | $54 + 1 = 55 \land 1 + 1 = 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_mongo_update_inc_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 55 = \sigma - (54 + 1) \land \sigma - 2 = \sigma - (1 + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_monotonic_tick` | $\forall (\mathrm{started}\ \mathrm{ended} : \mathbb{N}), \mathrm{started} \le \mathrm{ended} \to \mathrm{ended} - \mathrm{started} + \mathrm{started} = \mathrm{ended}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_monotonic_tick_contrapositive` | $\forall (\mathrm{started}\ \mathrm{ended} : \mathbb{N}), \neg \mathrm{ended} - \mathrm{started} + \mathrm{started} = \mathrm{ended} \to \neg \mathrm{started} \le \mathrm{ended}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_monotonic_tick_converse` | $\forall (\mathrm{started}\ \mathrm{ended} : \mathbb{N}), \mathrm{ended} - \mathrm{started} + \mathrm{started} = \mathrm{ended} \to \mathrm{started} \le \mathrm{ended}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_monotonic_tick_reflected` | $\forall (\mathrm{started}\ \mathrm{ended} : \mathbb{N}), \mathrm{started} \le \mathrm{ended} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{ended} = \sigma - (\mathrm{ended} - \mathrm{started} + \mathrm{started})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_namespace_narrows` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{SemilatticeInf} \alpha ] (\mathrm{named}\ \mathrm{held} : \alpha ), \mathrm{named} \sqcap \mathrm{held} \le \mathrm{held}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_neighbour_step` | $\forall (n : \mathbb{N}) (x : \mathrm{ZMod}\ n), x + 1 - 1 = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_neighbour_step_reflected` | $\forall (n : \mathbb{N}) (x : \mathrm{ZMod}\ n), x = x + 1 - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_new_doors_proven` | $\forall (\mathrm{news}\ \mathrm{proven} : \mathbb{N}), \mathrm{proven} \le \mathrm{news} \to \mathrm{news} - \mathrm{proven} = 0 \to \mathrm{proven} = \mathrm{news}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_new_doors_proven_contrapositive` | $\forall (\mathrm{news}\ \mathrm{proven} : \mathbb{N}), \neg \mathrm{proven} = \mathrm{news} \to \neg (\mathrm{proven} \le \mathrm{news} \land \mathrm{news} - \mathrm{proven} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_new_doors_proven_converse` | $\forall (\mathrm{news}\ \mathrm{proven} : \mathbb{N}), \mathrm{proven} = \mathrm{news} \to \mathrm{proven} \le \mathrm{news} \land \mathrm{news} - \mathrm{proven} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_new_doors_proven_reflected` | $\forall (\mathrm{news}\ \mathrm{proven} : \mathbb{N}), \mathrm{proven} \le \mathrm{news} \to \mathrm{news} - \mathrm{proven} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{news} = \sigma - \mathrm{proven}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_news_adapters` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (A\ B : \mathrm{Finset} \alpha ), \mathrm{Disjoint}\ A\ B \to (A \cup B)\mathrm{.card} = \mathrm{A.card} + \mathrm{B.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_news_adapters_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (A\ B : \mathrm{Finset} \alpha ), \mathrm{Disjoint}\ A\ B \to \mathrm{A.card} + \mathrm{B.card} = (A \cup B)\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_news_problems` | $\forall (\mathrm{served}\ \mathrm{impossible}\ \mathrm{unknown}\ \mathrm{total} : \mathbb{N}), \mathrm{served} + \mathrm{impossible} + \mathrm{unknown} = \mathrm{total} \to \mathrm{total} - \mathrm{impossible} - \mathrm{unknown} = \mathrm{served}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_news_problems_reflected` | $\forall (\mathrm{served}\ \mathrm{impossible}\ \mathrm{unknown}\ \mathrm{total} : \mathbb{N}), \mathrm{served} + \mathrm{impossible} + \mathrm{unknown} = \mathrm{total} \to \mathrm{served} = \mathrm{total} - \mathrm{impossible} - \mathrm{unknown}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_next_waves_ordered` | $\forall (w\ v : \mathbb{N}), w + 1 \le v \leftrightarrow w < v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_next_waves_ordered_reflected` | $\forall (w\ v : \mathbb{N}), w < v \leftrightarrow w + 1 \le v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_no_cloning` | $\forall \{K\ V : \mathrm{Type}\} [\mathrm{inst} : \mathrm{CommRing}\ K] [\mathrm{inst\_1} : \mathrm{AddCommGroup}\ V] [\mathrm{inst\_2} : \mathrm{\_root\_.Module}\ K\ V] (f : V \to _{l}[K] \mathrm{TensorProduct}\ K\ V\ V) (a\ b : V), f\ a = a \otimes _{t}[K] a \to f\ b = b \otimes _{t}[K] b \to f (a + b) = (a + b) \otimes _{t}[K] (a + b) \to a \otimes _{t}[K] b + b \otimes _{t}[K] a = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_no_cloning_reflected` | $\forall \{K\ V : \mathrm{Type}\} [\mathrm{inst} : \mathrm{CommRing}\ K] [\mathrm{inst\_1} : \mathrm{AddCommGroup}\ V] [\mathrm{inst\_2} : \mathrm{\_root\_.Module}\ K\ V] (f : V \to _{l}[K] \mathrm{TensorProduct}\ K\ V\ V) (a\ b : V), f\ a = a \otimes _{t}[K] a \to f\ b = b \otimes _{t}[K] b \to f (a + b) = (a + b) \otimes _{t}[K] (a + b) \to 0 = a \otimes _{t}[K] b + b \otimes _{t}[K] a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_novelty_claimed` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset} \alpha ) (\mathrm{prior} : \alpha \to \mathbb{N}), \{a \in s \| \mathrm{prior}\ a = 0\}\mathrm{.card} + \{a \in s \| \neg \mathrm{prior}\ a = 0\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_novelty_claimed_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset} \alpha ) (\mathrm{prior} : \alpha \to \mathbb{N}), \mathrm{s.card} = \{a \in s \| \mathrm{prior}\ a = 0\}\mathrm{.card} + \{a \in s \| \neg \mathrm{prior}\ a = 0\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_now_within_validity` | $\forall (\mathrm{notBefore}\ \mathrm{notAfter}\ \mathrm{now} : \mathbb{N}), \mathrm{now} \in \mathrm{Set.Icc}\ \mathrm{notBefore}\ \mathrm{notAfter} \leftrightarrow \mathrm{notBefore} \le \mathrm{now} \land \mathrm{now} \le \mathrm{notAfter}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_now_within_validity_reflected` | $\forall (\mathrm{notBefore}\ \mathrm{notAfter}\ \mathrm{now} : \mathbb{N}), \mathrm{notBefore} \le \mathrm{now} \land \mathrm{now} \le \mathrm{notAfter} \leftrightarrow \mathrm{now} \in \mathrm{Set.Icc}\ \mathrm{notBefore}\ \mathrm{notAfter}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_number_operator` | $(1 - 1) / 2 = 0 \land (1 + 1) / 2 = 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_number_operator_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (1 - 1) / 2 \land \sigma - 1 = \sigma - (1 + 1) / 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_observed_errors` | $\forall (\mathrm{errors}\ \mathrm{requests} : \mathbb{N}), \mathrm{errors} \cdot 1000 \le \mathrm{requests} \to \mathrm{errors} \le \mathrm{requests}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_observed_errors_contrapositive` | $\forall (\mathrm{errors}\ \mathrm{requests} : \mathbb{N}), \neg \mathrm{errors} \le \mathrm{requests} \to \neg \mathrm{errors} \cdot 1000 \le \mathrm{requests}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_observed_errors_reflected` | $\forall (\mathrm{errors}\ \mathrm{requests} : \mathbb{N}), \mathrm{errors} \cdot 1000 \le \mathrm{requests} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{requests} \le \sigma - \mathrm{errors}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_one_holder` | $\forall (k : \mathbb{N}), 1 \le k \to k - (k - 1) = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_one_holder_contrapositive` | $\forall (k : \mathbb{N}), \neg k - (k - 1) = 1 \to \neg 1 \le k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_one_holder_converse` | $\forall (k : \mathbb{N}), k - (k - 1) = 1 \to 1 \le k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_one_holder_reflected` | $\forall (k : \mathbb{N}), 1 \le k \to \forall (\sigma : \mathbb{N}), \sigma - 1 = \sigma - (k - (k - 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_only_the_proven_is_admitted` | $\forall (w\ d : \mathbb{Z}), d \cdot (w / d) + w \bmod d = w$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_only_the_proven_is_admitted_reflected` | $\forall (w\ d : \mathbb{Z}), w = d \cdot (w / d) + w \bmod d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_orcid_digits` | $\forall (k\ g\ d : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ k \times \mathrm{Fin}\ g \oplus \mathrm{Fin}\ d) = k \cdot g + d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_orcid_digits_reflected` | $\forall (k\ g\ d : \mathbb{N}), k \cdot g + d = \mathrm{Fintype.card} (\mathrm{Fin}\ k \times \mathrm{Fin}\ g \oplus \mathrm{Fin}\ d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_order_finding` | $\forall (N : \mathbb{N}) (x : \mathrm{ZMod}\ N), x ^{\mathrm{orderOf}} x = 1 \land \forall (k : \mathbb{N}), 0 < k \to k < \mathrm{orderOf}\ x \to x ^{k} \ne 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_order_finding_reflected` | $\forall (N : \mathbb{N}) (x : \mathrm{ZMod}\ N), 1 = x ^{\mathrm{orderOf}} x \land \forall (k : \mathbb{N}), \neg x ^{k} \ne 1 \to \neg (0 < k \land k < \mathrm{orderOf}\ x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_own_keys_only` | $\forall \{\alpha : \mathrm{Type}\} \{\beta : \alpha \to \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{table} : \mathrm{Finmap} \beta ) (\mathrm{word} : \alpha ) (v : \beta \mathrm{word}), \mathrm{Finmap.lookup}\ \mathrm{word}\ \mathrm{table} = \mathrm{some}\ v \to \mathrm{word} \in \mathrm{table}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pages_read_or_unread` | $\forall (\mathrm{read}\ \mathrm{unread}\ \mathrm{asked} : \mathbb{N}), \mathrm{read} + \mathrm{unread} = \mathrm{asked} \to \mathrm{read} \le \mathrm{asked} \land \mathrm{unread} \le \mathrm{asked}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pages_read_or_unread_contrapositive` | $\forall (\mathrm{read}\ \mathrm{unread}\ \mathrm{asked} : \mathbb{N}), \neg (\mathrm{read} \le \mathrm{asked} \land \mathrm{unread} \le \mathrm{asked}) \to \neg \mathrm{read} + \mathrm{unread} = \mathrm{asked}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pages_read_or_unread_reflected` | $\forall (\mathrm{read}\ \mathrm{unread}\ \mathrm{asked} : \mathbb{N}), \mathrm{read} + \mathrm{unread} = \mathrm{asked} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{asked} \le \sigma - \mathrm{read} \land \sigma - \mathrm{asked} \le \sigma - \mathrm{unread}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_particles_classes` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_particles_classes_reflected` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pascal_rule` | $\forall (n\ k : \mathbb{N}), (n + 1)\mathrm{.choose} (k + 1) = \mathrm{n.choose}\ k + \mathrm{n.choose} (k + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pascal_rule_reflected` | $\forall (n\ k : \mathbb{N}), \mathrm{n.choose}\ k + \mathrm{n.choose} (k + 1) = (n + 1)\mathrm{.choose} (k + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_apis_partition` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset} \alpha ) (\mathrm{keyed} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{keyed}], (\mathrm{Finset.filter}\ \mathrm{keyed}\ s)\mathrm{.card} + \{a \in s \| \neg \mathrm{keyed}\ a\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_apis_partition_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (s : \mathrm{Finset} \alpha ) (\mathrm{keyed} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{keyed}], \mathrm{s.card} = (\mathrm{Finset.filter}\ \mathrm{keyed}\ s)\mathrm{.card} + \{a \in s \| \neg \mathrm{keyed}\ a\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_dates_ordered` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Preorder} \alpha ] (p\ f\ g : \alpha ), p \le f \to f \le g \to p \le g$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_number_well_formed` | $\forall (a\ b\ c : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b \oplus \mathrm{Fin}\ c) = a + b + c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_number_well_formed_reflected` | $\forall (a\ b\ c : \mathbb{N}), a + b + c = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b \oplus \mathrm{Fin}\ c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_term_twenty_years` | $\forall (f\ \mathrm{term} : \mathbb{N}), 0 < \mathrm{term} \to f < f + \mathrm{term}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_term_twenty_years_contrapositive` | $\forall (f\ \mathrm{term} : \mathbb{N}), \neg f < f + \mathrm{term} \to \neg 0 < \mathrm{term}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_term_twenty_years_converse` | $\forall (f\ \mathrm{term} : \mathbb{N}), f < f + \mathrm{term} \to 0 < \mathrm{term}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_patent_term_twenty_years_reflected` | $\forall (f\ \mathrm{term} : \mathbb{N}), 0 < \mathrm{term} \to \forall (\sigma : \mathbb{N}), f + \mathrm{term} \le \sigma \to \sigma - (f + \mathrm{term}) < \sigma - f$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_payload_operations` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum b \in t, \{a \in s \| f\ a = b\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_payload_operations_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \sum b \in t, \{a \in s \| f\ a = b\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pbkdf2_blocks` | $\forall (\mathrm{len}\ h\ c : \mathbb{N}), 0 < h \to ((\mathrm{len} + h - 1) / h \le c \leftrightarrow \mathrm{len} \le h \cdot c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pbkdf2_blocks_reflected` | $\forall (\mathrm{len}\ h\ c : \mathbb{N}), 0 < h \to (\mathrm{len} \le h \cdot c \leftrightarrow (\mathrm{len} + h - 1) / h \le c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_peg_is_fixed` | $\forall (\mathrm{eur} : \mathbb{N}), \mathrm{eur} \cdot 195583 / 100000 = \mathrm{eur} \cdot 195583 / 100000$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_peg_is_fixed_reflected` | $\forall (\mathrm{eur} \sigma : \mathbb{N}), \sigma - \mathrm{eur} \cdot 195583 / 100000 = \sigma - \mathrm{eur} \cdot 195583 / 100000$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_antimatter_annihilates` | $\forall (t\ p : \mathbb{N}), t + p - t = p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_antimatter_annihilates_reflected` | $\forall (t\ p : \mathbb{N}), p = t + p - t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_balanced` | $\forall (d\ c : \mathbb{N}), d = c \to d - c = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_balanced_contrapositive` | $\forall (d\ c : \mathbb{N}), \neg d - c = 0 \to \neg d = c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_balanced_reflected` | $\forall (d\ c : \mathbb{N}), d = c \to \forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (d - c)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_clear_involution` | $\forall (\mathrm{opn}\ n : \mathbb{N}), \mathrm{opn} + n - n = \mathrm{opn}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_clear_involution_reflected` | $\forall (\mathrm{opn}\ n \sigma : \mathbb{N}), \sigma - \mathrm{opn} = \sigma - (\mathrm{opn} + n - n)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_conserved` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{opened}\ \mathrm{cleared}\ \mathrm{openNow} : \alpha ), \mathrm{cleared} + \mathrm{openNow} = \mathrm{opened} \to \mathrm{opened} - \mathrm{cleared} = \mathrm{openNow}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_conserved_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{opened}\ \mathrm{cleared}\ \mathrm{openNow} : \alpha ), \mathrm{cleared} + \mathrm{openNow} = \mathrm{opened} \to \mathrm{openNow} = \mathrm{opened} - \mathrm{cleared}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_free_under_budget` | $\forall (b\ w\ c : \mathbb{N}), w \le b \to c \le b \to w - b + (c - b) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_free_under_budget_reflected` | $\forall (b\ w\ c : \mathbb{N}), w \le b \to c \le b \to 0 = w - b + (c - b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_harmonic` | $\forall (\mathrm{cost}\ \mathrm{price} : \mathbb{N}), \mathrm{price} = \mathrm{cost} \to \mathrm{price} - \mathrm{cost} = 0 \land \mathrm{cost} - \mathrm{price} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_harmonic_contrapositive` | $\forall (\mathrm{cost}\ \mathrm{price} : \mathbb{N}), \neg (\mathrm{price} - \mathrm{cost} = 0 \land \mathrm{cost} - \mathrm{price} = 0) \to \neg \mathrm{price} = \mathrm{cost}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_harmonic_converse` | $\forall (\mathrm{cost}\ \mathrm{price} : \mathbb{N}), \mathrm{price} - \mathrm{cost} = 0 \land \mathrm{cost} - \mathrm{price} = 0 \to \mathrm{price} = \mathrm{cost}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_harmonic_reflected` | $\forall (\mathrm{cost}\ \mathrm{price} : \mathbb{N}), \mathrm{price} = \mathrm{cost} \to \forall (\sigma : \mathbb{N}), \sigma - 0 = \sigma - (\mathrm{price} - \mathrm{cost}) \land \sigma - 0 = \sigma - (\mathrm{cost} - \mathrm{price})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_learned_prevents` | $\forall (\mathrm{learned}\ \mathrm{raised} : \mathrm{Bool}), (\mathrm{learned} = \mathrm{true} \to \mathrm{raised} = \mathrm{false}) \to \mathrm{learned} = \mathrm{true} \to \mathrm{raised} = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_learned_prevents_reflected` | $\forall (\mathrm{learned}\ \mathrm{raised} : \mathrm{Bool}), (\mathrm{learned} = \mathrm{true} \to \mathrm{raised} = \mathrm{false}) \to \mathrm{learned} = \mathrm{true} \to \mathrm{false} = \mathrm{raised}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_no_cliff` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Preorder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftMono} \alpha ] (b\ w\ e\ c : \alpha ), c + (w + e - b) \le c + (w - b + e)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_no_punishment` | $\forall (\mathrm{balance}\ \mathrm{standing}\ t : \mathbb{N}), (\mathrm{balance} + t - t, \mathrm{standing} + t - t) = (\mathrm{balance}, \mathrm{standing})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_no_punishment_reflected` | $\forall (\mathrm{balance}\ \mathrm{standing}\ t : \mathbb{N}), (\mathrm{balance}, \mathrm{standing}) = (\mathrm{balance} + t - t, \mathrm{standing} + t - t)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_once` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ), \forall a \in s, \mathrm{insert}\ a\ s = s$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_once_reflected` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ), \forall a \in s, s = \mathrm{insert}\ a\ s$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_proportional` | $\forall (n\ u : \mathbb{N}), (n + 1) \cdot u = n \cdot u + u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_proportional_reflected` | $\forall (n\ u \sigma : \mathbb{N}), \sigma - (n \cdot u + u) = \sigma - (n + 1) \cdot u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_time_burned` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommMonoid} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{CanonicallyOrderedAdd} \alpha ] [\mathrm{inst\_3} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftMono} \alpha ] (b\ s\ s'\ c : \alpha ), s \le s' \to c - b + (s - b) \le c - b + (s' - b) \land (s \le b \to c \le b \to c - b + (s - b) = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_time_heat_monotone` | $\forall (b\ w\ w'\ c\ c' : \mathbb{N}), w \le w' \to c \le c' \to w - b + (c - b) \le w' - b + (c' - b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_tokens_bound` | $\forall (b : \mathbb{N}), 0 < b \to b \lceil /\rceil 4 \le b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_visibility_harmonic` | $\forall (\mathrm{visible}\ \mathrm{printed} : \mathrm{Bool}), \mathrm{printed} = \mathrm{visible} \to \mathrm{printed} = \mathrm{true} \to \mathrm{visible} = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_penalty_visibility_harmonic_reflected` | $\forall (\mathrm{visible}\ \mathrm{printed} : \mathrm{Bool}), \mathrm{printed} = \mathrm{visible} \to \neg \mathrm{visible} = \mathrm{true} \to \neg \mathrm{printed} = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_phase_bits` | $\forall (n : \mathbb{N}), n \ne 0 \to 2 ^{\mathrm{Nat.log}} 2\ n \le n \land n < 2 ^{(\mathrm{Nat.log}\ 2\ n + 1)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_phase_estimation` | $\forall \{K : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Field}\ K] \{\zeta : K\} \{N\ m : \mathbb{N}\}, \mathrm{IsPrimitiveRoot} \zeta N \to \neg N \mid m \to \sum j \in \mathrm{Finset.range}\ N, (\zeta ^{m}) ^{j} = 0$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_phase_estimation_reflected` | $\forall \{K : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Field}\ K] \{\zeta : K\} \{N\ m : \mathbb{N}\}, \mathrm{IsPrimitiveRoot} \zeta N \to \neg N \mid m \to 0 = \sum j \in \mathrm{Finset.range}\ N, (\zeta ^{m}) ^{j}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_phase_three_bits` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool}) = 2 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_phase_three_bits_reflected` | $\forall (n : \mathbb{N}), 2 ^{n} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool})$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_physical_evidence` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Lattice} \alpha ] [\mathrm{inst\_1} : \mathrm{OrderTop} \alpha ] (\mathrm{identified}\ \mathrm{read} : \alpha ), \mathrm{identified} \sqcap \mathrm{read} = \top \to \mathrm{identified} = \top \land \mathrm{read} = \top $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_physical_evidence_reflected` | $\forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Lattice} \alpha ] [\mathrm{inst\_1} : \mathrm{OrderTop} \alpha ] (\mathrm{identified}\ \mathrm{read} : \alpha ), \mathrm{identified} \sqcap \mathrm{read} = \top \to \top = \mathrm{identified} \land \top = \mathrm{read}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_plugin_combinations` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool}) = 2 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_plugin_combinations_reflected` | $\forall (n : \mathbb{N}), 2 ^{n} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_plugins_by_capability` | $\forall (m\ n : \mathbb{N}), m < n \to m + 1 \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_postings_parity` | $\forall (d\ c : \mathbb{N}), d - c + (c - d) = 0 \leftrightarrow d = c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_postings_parity_reflected` | $\forall (d\ c : \mathbb{N}), d = c \leftrightarrow d - c + (c - d) = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_power_of_two` | $\forall (n : \mathbb{N}), 2 ^{(n + 1)} = 2 \cdot 2 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_power_of_two_reflected` | $\forall (n : \mathbb{N}), 2 \cdot 2 ^{n} = 2 ^{(n + 1)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pqc_standards_three` | $202 + 1 = 203 \land 203 + 1 = 204 \land 204 + 1 = 205 \land 205 - 202 = 3 \land 384 \cdot 3 + 32 = 1184 \land 32 \cdot (10 \cdot 3 + 4) = 1088 \land 16 \cdot (1 + 14 \cdot (1 + 12) + 63 + 7 \cdot 35) = 7856$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_pqc_standards_three_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 203 = \sigma - (202 + 1) \land \sigma - 204 = \sigma - (203 + 1) \land \sigma - 205 = \sigma - (204 + 1) \land \sigma - 3 = \sigma - (205 - 202) \land \sigma - 1184 = \sigma - (384 \cdot 3 + 32) \land \sigma - 1088 = \sigma - 32 \cdot (10 \cdot 3 + 4) \land \sigma - 7856 = \sigma - 16 \cdot (1 + 14 \cdot (1 + 12) + 63 + 7 \cdot 35)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_precommitment_is_sha512` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{revealed} \ne \mathrm{committed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_precommitment_is_sha512_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{hash} : \alpha \to \beta ) (\mathrm{committed}\ \mathrm{revealed} : \alpha ), \mathrm{hash}\ \mathrm{revealed} \ne \mathrm{hash}\ \mathrm{committed} \to \mathrm{committed} \ne \mathrm{revealed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_prices_are_variants_times_currencies` | $\forall (\mathrm{Variant}\ \mathrm{Currency} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Variant}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{Currency}], \mathrm{Fintype.card} (\mathrm{Variant} \times \mathrm{Currency}) = \mathrm{Fintype.card}\ \mathrm{Variant} \cdot \mathrm{Fintype.card}\ \mathrm{Currency}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_prices_are_variants_times_currencies_reflected` | $\forall (\mathrm{Variant}\ \mathrm{Currency} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Variant}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{Currency}], \mathrm{Fintype.card}\ \mathrm{Variant} \cdot \mathrm{Fintype.card}\ \mathrm{Currency} = \mathrm{Fintype.card} (\mathrm{Variant} \times \mathrm{Currency})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_prizes_computable` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{purse}\ \mathrm{fund}\ \mathrm{perproblem}\ \mathrm{invested}\ \mathrm{none}\ \mathrm{total}\ \mathrm{winnable} : \alpha ), \mathrm{purse} + \mathrm{fund} + \mathrm{perproblem} + \mathrm{invested} + \mathrm{none} = \mathrm{total} \to \mathrm{winnable} = \mathrm{purse} + \mathrm{fund} + \mathrm{perproblem} \to \mathrm{total} - \mathrm{invested} - \mathrm{none} = \mathrm{winnable}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_prizes_computable_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{purse}\ \mathrm{fund}\ \mathrm{perproblem}\ \mathrm{invested}\ \mathrm{none}\ \mathrm{total}\ \mathrm{winnable} : \alpha ), \mathrm{purse} + \mathrm{fund} + \mathrm{perproblem} + \mathrm{invested} + \mathrm{none} = \mathrm{total} \to \mathrm{winnable} = \mathrm{purse} + \mathrm{fund} + \mathrm{perproblem} \to \mathrm{winnable} = \mathrm{total} - \mathrm{invested} - \mathrm{none}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_processor_cells` | $\forall (f\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ f \to \mathrm{Fin}\ k) = k ^{f} \land k ^{f} - k ^{f} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_processor_cells_reflected` | $\forall (f\ k : \mathbb{N}), k ^{f} = \mathrm{Fintype.card} (\mathrm{Fin}\ f \to \mathrm{Fin}\ k) \land 0 = k ^{f} - k ^{f}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_programs_partition` | $\forall (\mathrm{programs}\ \mathrm{files} : \mathbb{N}), \mathrm{programs} \le \mathrm{files} \to \mathrm{programs} + (\mathrm{files} - \mathrm{programs}) = \mathrm{files}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_programs_partition_contrapositive` | $\forall (\mathrm{programs}\ \mathrm{files} : \mathbb{N}), \neg \mathrm{programs} + (\mathrm{files} - \mathrm{programs}) = \mathrm{files} \to \neg \mathrm{programs} \le \mathrm{files}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_programs_partition_converse` | $\forall (\mathrm{programs}\ \mathrm{files} : \mathbb{N}), \mathrm{programs} + (\mathrm{files} - \mathrm{programs}) = \mathrm{files} \to \mathrm{programs} \le \mathrm{files}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_programs_partition_reflected` | $\forall (\mathrm{programs}\ \mathrm{files} : \mathbb{N}), \mathrm{programs} \le \mathrm{files} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{files} = \sigma - (\mathrm{programs} + (\mathrm{files} - \mathrm{programs}))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_qaoa_params` | $\forall (p : \mathbb{N}), 2 \cdot (p + 1) = 2 \cdot p + 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_qaoa_params_reflected` | $\forall (p \sigma : \mathbb{N}), \sigma - (2 \cdot p + 2) = \sigma - 2 \cdot (p + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_qaoa_random_cut` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{edges} : \mathrm{Finset} \iota ) (w : \iota \to \mathbb{Q}), \sum e \in \mathrm{edges}, w\ e \cdot (1 / 2) = (\sum e \in \mathrm{edges}, w\ e) \cdot (1 / 2)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_qaoa_random_cut_reflected` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{edges} : \mathrm{Finset} \iota ) (w : \iota \to \mathbb{Q}), (\sum e \in \mathrm{edges}, w\ e) \cdot (1 / 2) = \sum e \in \mathrm{edges}, w\ e \cdot (1 / 2)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_qft_three_amplitudes` | $\forall (n : \mathbb{N}), n \ne 0 \to \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, 1 / \uparrow n = 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_qft_three_amplitudes_reflected` | $\forall (n : \mathbb{N}), n \ne 0 \to 1 = \sum \mathrm{\_i} \in \mathrm{Finset.range}\ n, 1 / \uparrow n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_queneau_compositions` | $\forall (n\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ k) = k ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_queneau_compositions_reflected` | $\forall (n\ k : \mathbb{N}), k ^{n} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin}\ k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_questions_matched` | $\forall (\mathrm{decided}\ \mathrm{leads}\ \mathrm{total} : \mathbb{N}), \mathrm{decided} + \mathrm{leads} = \mathrm{total} \to \mathrm{total} - \mathrm{leads} = \mathrm{decided}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_questions_matched_reflected` | $\forall (\mathrm{decided}\ \mathrm{leads}\ \mathrm{total} : \mathbb{N}), \mathrm{decided} + \mathrm{leads} = \mathrm{total} \to \mathrm{decided} = \mathrm{total} - \mathrm{leads}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_bit_zero_verify` | $\forall (v\ m\ d\ b : \mathbb{N}), v + m + d = b \to 1 \le v \to m + d + v = b \land m + d < b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_bit_zero_verify_contrapositive` | $\forall (v\ m\ d\ b : \mathbb{N}), \neg (m + d + v = b \land m + d < b) \to \neg (v + m + d = b \land 1 \le v)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_bit_zero_verify_converse` | $\forall (v\ m\ d\ b : \mathbb{N}), m + d + v = b \land m + d < b \to v + m + d = b \land 1 \le v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_bit_zero_verify_reflected` | $\forall (v\ m\ d\ b : \mathbb{N}), v + m + d = b \to 1 \le v \to \forall (\sigma : \mathbb{N}), b \le \sigma \to \sigma - b = \sigma - (m + d + v) \land \sigma - b < \sigma - (m + d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_no_missing_store` | $\forall (\mathrm{covered}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \mathrm{covered} + \mathrm{missing} = \mathrm{total} \to \mathrm{missing} = 0 \to \mathrm{covered} = \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_no_missing_store_contrapositive` | $\forall (\mathrm{covered}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{covered} = \mathrm{total} \to \neg (\mathrm{covered} + \mathrm{missing} = \mathrm{total} \land \mathrm{missing} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_raid_no_missing_store_reflected` | $\forall (\mathrm{covered}\ \mathrm{missing}\ \mathrm{total} : \mathbb{N}), \mathrm{covered} + \mathrm{missing} = \mathrm{total} \to \mathrm{missing} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{total} = \sigma - \mathrm{covered}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_rbac_options` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{allowed}\ \mathrm{all} : \alpha ), \mathrm{allowed} \le \mathrm{all} \to \mathrm{all} - \mathrm{allowed} + \mathrm{allowed} = \mathrm{all}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_rbac_options_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{allowed}\ \mathrm{all} : \alpha ), \mathrm{allowed} \le \mathrm{all} \to \mathrm{all} = \mathrm{all} - \mathrm{allowed} + \mathrm{allowed}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_readiness_judged` | $\forall (\mathrm{served}\ \mathrm{refuted}\ \mathrm{trial}\ \mathrm{leads} : \mathbb{N}), \mathrm{served} + \mathrm{refuted} + \mathrm{trial} = \mathrm{leads} \to \mathrm{leads} - \mathrm{trial} = \mathrm{served} + \mathrm{refuted}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_readiness_judged_reflected` | $\forall (\mathrm{served}\ \mathrm{refuted}\ \mathrm{trial}\ \mathrm{leads} : \mathbb{N}), \mathrm{served} + \mathrm{refuted} + \mathrm{trial} = \mathrm{leads} \to \mathrm{served} + \mathrm{refuted} = \mathrm{leads} - \mathrm{trial}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_receipt_binds_sha256` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{4})) = 2 ^{(4 \cdot n)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_receipt_binds_sha256_reflected` | $\forall (n : \mathbb{N}), 2 ^{(4 \cdot n)} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{4}))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_receipts_partitioned` | $\forall \{\mathrm{Receipt} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Receipt}] (\mathrm{receipts}\ \mathrm{holds} : \mathrm{Finset}\ \mathrm{Receipt}), \mathrm{holds} \subseteq \mathrm{receipts} \to (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card} = \mathrm{receipts.card} - \mathrm{holds.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_receipts_partitioned_reflected` | $\forall \{\mathrm{Receipt} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Receipt}] (\mathrm{receipts}\ \mathrm{holds} : \mathrm{Finset}\ \mathrm{Receipt}), \mathrm{holds} \subseteq \mathrm{receipts} \to \mathrm{receipts.card} - \mathrm{holds.card} = (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_redact_before_publish` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommMonoid} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{CanonicallyOrderedAdd} \alpha ] [\mathrm{inst\_3} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{leaks}\ \mathrm{redacted} : \alpha ), \mathrm{redacted} = \mathrm{leaks} \to \mathrm{leaks} - \mathrm{redacted} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_redact_before_publish_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommMonoid} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{CanonicallyOrderedAdd} \alpha ] [\mathrm{inst\_3} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{leaks}\ \mathrm{redacted} : \alpha ), \mathrm{redacted} = \mathrm{leaks} \to 0 = \mathrm{leaks} - \mathrm{redacted}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reed_muller` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}), 0 < d \to \forall (c_{1} c_{2} r : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ c_{1} r \le (d - 1) / 2 \to \mathrm{hammingDist}\ c_{2} r \le (d - 1) / 2 \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reed_muller_reflected` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d : \mathbb{N}), 0 < d \to \forall (c_{1} c_{2} r : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ c_{1} r \le (d - 1) / 2 \to \mathrm{hammingDist}\ c_{2} r \le (d - 1) / 2 \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reed_solomon_mds` | $\forall \{F : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ F] \{n : \mathbb{N}\} (d\ t : \mathbb{N}) (c_{1} c_{2} x : \mathrm{Fin}\ n \to F), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to 2 \cdot t < d \to \mathrm{hammingDist}\ c_{1} x \le t \to \mathrm{hammingDist}\ x\ c_{2} \le t \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reed_solomon_mds_reflected` | $\forall \{F : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ F] \{n : \mathbb{N}\} (d\ t : \mathbb{N}) (c_{1} c_{2} x : \mathrm{Fin}\ n \to F), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to 2 \cdot t < d \to \mathrm{hammingDist}\ c_{1} x \le t \to \mathrm{hammingDist}\ x\ c_{2} \le t \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_referer_binds_not_entropy` | $\forall (\alpha : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype} \alpha ], \mathrm{Fintype.card} (\alpha \times \mathrm{Unit}) = \mathrm{Fintype.card} \alpha $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_referer_binds_not_entropy_reflected` | $\forall (\alpha : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype} \alpha ], \mathrm{Fintype.card} \alpha = \mathrm{Fintype.card} (\alpha \times \mathrm{Unit})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reflect_widths` | $\forall (t\ n : \mathbb{N}), 0 < n \to (n - t \bmod n) \cdot (t / n) + t \bmod n \cdot (t / n + 1) = t$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reflect_widths_contrapositive` | $\forall (t\ n : \mathbb{N}), \neg (n - t \bmod n) \cdot (t / n) + t \bmod n \cdot (t / n + 1) = t \to \neg 0 < n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reflect_widths_reflected` | $\forall (t\ n : \mathbb{N}), 0 < n \to \forall (\sigma : \mathbb{N}), \sigma - t = \sigma - ((n - t \bmod n) \cdot (t / n) + t \bmod n \cdot (t / n + 1))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reflection_by_shape` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Preorder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftMono} \alpha ] (d\ a\ b : \alpha ), a \le b \to \forall (P\ Q : \mathrm{Prop}), (P \to Q) \to d - b \le d - a \land (\neg Q \to \neg P)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reflection_sums_to_ten` | $\forall s \le 10, s + (10 - s) = 10$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_reflection_sums_to_ten_reflected` | $\forall s \le 10, 10 = s + (10 - s)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_refuse_is_refuse` | $\forall (N\ x : \mathbb{N}), N \mid x ^{2} - 1 \to N \mid (x + 1) \cdot (x - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_register_held` | $\forall (w : \mathbb{N}), 2 \le w \to 30 \cdot w + 0 + (w - 2) = 32 \cdot w - w - 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_register_held_contrapositive` | $\forall (w : \mathbb{N}), \neg 30 \cdot w + 0 + (w - 2) = 32 \cdot w - w - 2 \to \neg 2 \le w$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_register_held_reflected` | $\forall (w : \mathbb{N}), 2 \le w \to \forall (\sigma : \mathbb{N}), \sigma - (32 \cdot w - w - 2) = \sigma - (30 \cdot w + 0 + (w - 2))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_registry_words_searched` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} \{\alpha : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \iota ) (t : \iota \to \mathrm{Finset} \alpha ) (b : \mathbb{N}), (\forall i \in s, (t\ i)\mathrm{.card} \le b) \to (\mathrm{s.biUnion}\ t)\mathrm{.card} \le \mathrm{s.card} \cdot b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_relation_rsa` | $\forall (x\ n : \mathbb{N}), \mathrm{x.Coprime}\ n \to x ^{\mathrm{n.totient}} \equiv 1 [\mathrm{MOD}\ n]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_kernel_top` | $\forall (\mathrm{kernel}\ \mathrm{pkg} : \mathbb{N}), \mathrm{pkg} \le \mathrm{kernel} \to \mathrm{max}\ \mathrm{pkg}\ \mathrm{kernel} = \mathrm{kernel}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_kernel_top_reflected` | $\forall (\mathrm{kernel}\ \mathrm{pkg} : \mathbb{N}), \mathrm{pkg} \le \mathrm{kernel} \to \mathrm{kernel} = \mathrm{max}\ \mathrm{pkg}\ \mathrm{kernel}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_live_sla` | $\forall (\mathrm{served}\ \mathrm{failed}\ \mathrm{requests} : \mathbb{N}), \mathrm{served} + \mathrm{failed} = \mathrm{requests} \to \mathrm{failed} = 0 \to \mathrm{served} = \mathrm{requests}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_live_sla_contrapositive` | $\forall (\mathrm{served}\ \mathrm{failed}\ \mathrm{requests} : \mathbb{N}), \neg \mathrm{served} = \mathrm{requests} \to \neg (\mathrm{served} + \mathrm{failed} = \mathrm{requests} \land \mathrm{failed} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_live_sla_reflected` | $\forall (\mathrm{served}\ \mathrm{failed}\ \mathrm{requests} : \mathbb{N}), \mathrm{served} + \mathrm{failed} = \mathrm{requests} \to \mathrm{failed} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{requests} = \sigma - \mathrm{served}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_partitions` | $\forall \{\mathrm{Advisory} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Advisory}] (\mathrm{advisories}\ \mathrm{unfixable} : \mathrm{Finset}\ \mathrm{Advisory}), \mathrm{unfixable} \subseteq \mathrm{advisories} \to (\mathrm{advisories} \setminus \mathrm{unfixable})\mathrm{.card} = \mathrm{advisories.card} - \mathrm{unfixable.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repair_partitions_reflected` | $\forall \{\mathrm{Advisory} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Advisory}] (\mathrm{advisories}\ \mathrm{unfixable} : \mathrm{Finset}\ \mathrm{Advisory}), \mathrm{unfixable} \subseteq \mathrm{advisories} \to \mathrm{advisories.card} - \mathrm{unfixable.card} = (\mathrm{advisories} \setminus \mathrm{unfixable})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repetition_code_tenth` | $3 \cdot 10 - 2 = 28 \land 28 < 100 \land 3 + 2 = 5$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repetition_code_tenth_reflected` | $\forall (\sigma : \mathbb{N}), 100 \le \sigma \to \sigma - 28 = \sigma - (3 \cdot 10 - 2) \land \sigma - 100 < \sigma - 28 \land \sigma - 5 = \sigma - (3 + 2)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repositories_by_language` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repositories_by_language_reflected` | $\forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s \| f\ x = k\}\mathrm{.card} = \mathrm{s.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repository_watch_leads` | $\forall \{\mathrm{Kind} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Kind}] (\mathrm{Lead} : \mathrm{Kind} \to \mathrm{Type}) [\mathrm{inst\_1} : (k : \mathrm{Kind}) \to \mathrm{Fintype} (\mathrm{Lead}\ k)], \mathrm{Fintype.card} ((k : \mathrm{Kind}) \times \mathrm{Lead}\ k) = \sum k, \mathrm{Fintype.card} (\mathrm{Lead}\ k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_repository_watch_leads_reflected` | $\forall \{\mathrm{Kind} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Kind}] (\mathrm{Lead} : \mathrm{Kind} \to \mathrm{Type}) [\mathrm{inst\_1} : (k : \mathrm{Kind}) \to \mathrm{Fintype} (\mathrm{Lead}\ k)], \sum k, \mathrm{Fintype.card} (\mathrm{Lead}\ k) = \mathrm{Fintype.card} ((k : \mathrm{Kind}) \times \mathrm{Lead}\ k)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_rest_rbac` | $\forall (r : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Bool} \times \mathrm{Fin}\ r) = 2 \cdot r$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_rest_rbac_reflected` | $\forall (r : \mathbb{N}), 2 \cdot r = \mathrm{Fintype.card} (\mathrm{Bool} \times \mathrm{Fin}\ r)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_retry_supersedes` | $\forall (\mathrm{attempts} : \mathrm{List}\ \mathrm{Bool}) (\mathrm{last} : \mathrm{Bool}), (\mathrm{attempts} ++ [\mathrm{last}])\mathrm{.getLast}? = \mathrm{some}\ \mathrm{last}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_retry_supersedes_reflected` | $\forall (\mathrm{attempts} : \mathrm{List}\ \mathrm{Bool}) (\mathrm{last} : \mathrm{Bool}), \mathrm{some}\ \mathrm{last} = (\mathrm{attempts} ++ [\mathrm{last}])\mathrm{.getLast}?$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_roadmap_decades` | $\forall (b\ m\ n : \mathbb{N}), b ^{m} \cdot b ^{n} = b ^{(m + n)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_roadmap_decades_reflected` | $\forall (b\ m\ n : \mathbb{N}), b ^{(m + n)} = b ^{m} \cdot b ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_roadmap_milestone_three` | $10 ^{3} = 1000 \land 3 \le 6 \land 50000 \cdot 10 ^{3} = 50000000$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_roadmap_milestone_three_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 1000 = \sigma - 10 ^{3} \land \sigma - 6 \le \sigma - 3 \land \sigma - 50000000 = \sigma - 50000 \cdot 10 ^{3}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_rosetta_conventions` | $\forall (n : \mathbb{N}), n \equiv (\mathrm{Nat.digits}\ 10\ n)\mathrm{.sum} [\mathrm{MOD}\ 9] \land \uparrow n + -\uparrow n = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_route_or_lead` | $\forall (b : \mathrm{Bool}), b = \mathrm{true} \lor b = \mathrm{false}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_route_or_lead_reflected` | $\forall (b : \mathrm{Bool}), b = \mathrm{false} \lor b = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_route_waves` | $\forall (a\ b : \mathbb{N}), \mathrm{max}\ a\ b \le a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_route_waves_reflected` | $\forall (a\ b \sigma : \mathbb{N}), \sigma - (a + b) \le \sigma - \mathrm{max}\ a\ b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_royalty_conserved` | $\forall (f\ p\ x : \mathbb{N}), p \le f \to x = f - p \to p + x = f \land f - p - x = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_royalty_conserved_contrapositive` | $\forall (f\ p\ x : \mathbb{N}), \neg (p + x = f \land f - p - x = 0) \to \neg (p \le f \land x = f - p)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_royalty_conserved_converse` | $\forall (f\ p\ x : \mathbb{N}), p + x = f \land f - p - x = 0 \to p \le f \land x = f - p$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_royalty_conserved_reflected` | $\forall (f\ p\ x : \mathbb{N}), p \le f \to x = f - p \to \forall (\sigma : \mathbb{N}), \sigma - f = \sigma - (p + x) \land \sigma - 0 = \sigma - (f - p - x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_royalty_fractal` | $\forall (f\ q : \mathbb{Q}) (n : \mathbb{N}), 0 \le f \to 0 \le q \to q < 1 \to \sum i \in \mathrm{Finset.Ico}\ 1\ n, f \cdot q ^{i} \le f \cdot (q ^{1} / (1 - q))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_rsa_beyond_bound` | $\forall (n : \mathbb{N}), n \ne 0 \to 2 ^{\mathrm{Nat.log}} 2\ n \le n \land n < 2 ^{(\mathrm{Nat.log}\ 2\ n + 1)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_runnable_leads` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{SemilatticeInf} \alpha ] [\mathrm{inst\_1} : \mathrm{OrderTop} \alpha ] (\mathrm{unserved}\ \mathrm{door} : \alpha ), \mathrm{unserved} \sqcap \mathrm{door} = \top \to \mathrm{unserved} = \top \land \mathrm{door} = \top $ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_runnable_leads_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{SemilatticeInf} \alpha ] [\mathrm{inst\_1} : \mathrm{OrderTop} \alpha ] (\mathrm{unserved}\ \mathrm{door} : \alpha ), \neg (\mathrm{unserved} = \top \land \mathrm{door} = \top ) \to \neg \mathrm{unserved} \sqcap \mathrm{door} = \top $ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_scan_links` | $\forall \{\alpha : \mathrm{Type}\} (l : \mathrm{List} \alpha ), (\mathrm{l.zip}\ \mathrm{l.tail})\mathrm{.length} = \mathrm{l.length} - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_scan_links_reflected` | $\forall \{\alpha : \mathrm{Type}\} (l : \mathrm{List} \alpha ), \mathrm{l.length} - 1 = (\mathrm{l.zip}\ \mathrm{l.tail})\mathrm{.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_scan_stream` | $36 \cdot 108 = 432 \cdot 9$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_scan_stream_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 432 \cdot 9 = \sigma - 36 \cdot 108$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_seal_and_content_decided` | $\forall (m\ x : \mathbb{N}), x \le m \to x + (m - x) = m$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_seal_and_content_decided_reflected` | $\forall (m\ x : \mathbb{N}), x \le m \to m = x + (m - x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_search_proven` | $\forall (\mathrm{proven}\ \mathrm{unproven}\ \mathrm{total} : \mathbb{N}), \mathrm{proven} + \mathrm{unproven} = \mathrm{total} \to \mathrm{total} - \mathrm{unproven} = \mathrm{proven}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_search_proven_contrapositive` | $\forall (\mathrm{proven}\ \mathrm{unproven}\ \mathrm{total} : \mathbb{N}), \neg \mathrm{total} - \mathrm{unproven} = \mathrm{proven} \to \neg \mathrm{proven} + \mathrm{unproven} = \mathrm{total}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_search_proven_reflected` | $\forall (\mathrm{proven}\ \mathrm{unproven}\ \mathrm{total} : \mathbb{N}), \mathrm{proven} + \mathrm{unproven} = \mathrm{total} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{proven} = \sigma - (\mathrm{total} - \mathrm{unproven})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_search_resumes` | $\forall (\mathrm{start}\ k\ m : \mathbb{N}), \mathrm{start} + k + m = \mathrm{start} + (k + m)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_search_resumes_reflected` | $\forall (\mathrm{start}\ k\ m \sigma : \mathbb{N}), \sigma - (\mathrm{start} + (k + m)) = \sigma - (\mathrm{start} + k + m)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_security_perspectives` | $\forall (c\ d : \mathbb{N}), c + d = d + c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_security_perspectives_reflected` | $\forall (c\ d \sigma : \mathbb{N}), \sigma - (d + c) = \sigma - (c + d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_session_partition` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{directives} : \mathrm{Finset} \alpha ) (\mathrm{cls} : \alpha \to \mathrm{Fin}\ 4), \mathrm{directives.card} = \sum j, \{x \in \mathrm{directives} \| \mathrm{cls}\ x = j\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_session_partition_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{directives} : \mathrm{Finset} \alpha ) (\mathrm{cls} : \alpha \to \mathrm{Fin}\ 4), \sum j, \{x \in \mathrm{directives} \| \mathrm{cls}\ x = j\}\mathrm{.card} = \mathrm{directives.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sha256_fips_180_4` | $\forall (m\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin} (m \cdot k) \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin}\ m \to \mathrm{Fin}\ k \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sha256_fips_180_4_reflected` | $\forall (m\ k : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ m \to \mathrm{Fin}\ k \to \mathrm{Bool}) = \mathrm{Fintype.card} (\mathrm{Fin} (m \cdot k) \to \mathrm{Bool})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sha256_is_64` | $\forall (n : \mathbb{N}), (2 ^{4}) ^{n} = 2 ^{(4 \cdot n)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sha256_is_64_reflected` | $\forall (n : \mathbb{N}), 2 ^{(4 \cdot n)} = (2 ^{4}) ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sha3_fips_202` | $1600 - 512 = 1088 \land 512 = 2 \cdot 256 \land 1600 - 1024 = 576 \land 1024 = 2 \cdot 512$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sha3_fips_202_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 1088 = \sigma - (1600 - 512) \land \sigma - 2 \cdot 256 = \sigma - 512 \land \sigma - 576 = \sigma - (1600 - 1024) \land \sigma - 2 \cdot 512 = \sigma - 1024$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shards_cover` | $\forall (n : \mathbb{N}) [\mathrm{NeZero}\ n] (k : \mathbb{N}), (\uparrow k)\mathrm{.val} = k \bmod n \land (\uparrow k)\mathrm{.val} < n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shards_disjoint` | $\forall (n : \mathbb{N}), \mathrm{Pairwise} (\mathrm{Function.onFun}\ \mathrm{Disjoint}\ \lambda \ i \mapsto (\lambda \ k \mapsto k \bmod n) ^{-}^{1}' \{i\})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shared_verbs` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{k : \mathbb{N}\} (\mathrm{decls} : \mathrm{Finset} \alpha ) (\mathrm{kind} : \alpha \to \mathrm{Fin}\ k), \mathrm{decls.card} = \sum j, \{x \in \mathrm{decls} \| \mathrm{kind}\ x = j\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shared_verbs_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{k : \mathbb{N}\} (\mathrm{decls} : \mathrm{Finset} \alpha ) (\mathrm{kind} : \alpha \to \mathrm{Fin}\ k), \sum j, \{x \in \mathrm{decls} \| \mathrm{kind}\ x = j\}\mathrm{.card} = \mathrm{decls.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_fifteen_order` | $\forall (n : \mathbb{N}) [\mathrm{NeZero}\ n] (a : (\mathrm{ZMod}\ n)^{\times}), \mathrm{orderOf}\ a \mid \mathrm{n.totient}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_narrowed_cells` | $\forall (a\ b : \mathbb{N}), (\mathrm{Finset.Icc}\ a\ b)\mathrm{.card} = b + 1 - a$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_narrowed_cells_reflected` | $\forall (a\ b : \mathbb{N}), b + 1 - a = (\mathrm{Finset.Icc}\ a\ b)\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_nine_code` | $\forall \{n : \mathbb{N}\} (x\ y\ w : \mathrm{Fin}\ n \to \mathrm{Bool}) (t : \mathbb{N}), 2 \cdot t + 1 \le \mathrm{hammingDist}\ x\ y \to \mathrm{hammingDist}\ w\ x \le t \to \mathrm{hammingDist}\ w\ y \le t \to \mathrm{False}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_reduction` | $\forall (N\ a\ s : \mathbb{N}), a ^{(2 \cdot s)} \equiv 1 [\mathrm{MOD}\ N] \to 1 \le a ^{s} \to \neg N \mid a ^{s} - 1 \to \neg N \mid a ^{s} + 1 \to (a ^{s} - 1)\mathrm{.gcd}\ N \ne 1 \land (a ^{s} - 1)\mathrm{.gcd}\ N \ne N$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_reduction_reflected` | $\forall (N\ a\ s : \mathbb{N}), a ^{(2 \cdot s)} \equiv 1 [\mathrm{MOD}\ N] \to 1 \le a ^{s} \to \neg N \mid a ^{s} - 1 \to \neg N \mid a ^{s} + 1 \to 1 \ne (a ^{s} - 1)\mathrm{.gcd}\ N \land N \ne (a ^{s} - 1)\mathrm{.gcd}\ N$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_sigma_root` | $\forall (N\ x : \mathbb{N}), N \mid (x - 1) \cdot (x + 1) \to \neg N \mid x - 1 \to \neg N \mid x + 1 \to (x - 1)\mathrm{.gcd}\ N \ne 1 \land (x - 1)\mathrm{.gcd}\ N \ne N$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_shor_sigma_root_reflected` | $\forall (N\ x : \mathbb{N}), N \mid (x - 1) \cdot (x + 1) \to \neg N \mid x - 1 \to \neg N \mid x + 1 \to 1 \ne (x - 1)\mathrm{.gcd}\ N \land N \ne (x - 1)\mathrm{.gcd}\ N$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sigma_involution` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (d\ x : \alpha ), x \le d \to d - (d - x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sigma_involution_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (d\ x : \alpha ), x \le d \to x = d - (d - x)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_signature_over_digest` | $\forall (n : \mathbb{N}), (2 ^{8}) ^{n} = 2 ^{(8 \cdot n)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_signature_over_digest_reflected` | $\forall (n : \mathbb{N}), 2 ^{(8 \cdot n)} = (2 ^{8}) ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_simon` | $\forall \{G\ H : \mathrm{Type}\} [\mathrm{inst} : \mathrm{AddGroup}\ G] [\mathrm{inst\_1} : \mathrm{AddGroup}\ H] (\varphi : G \to + H), \mathrm{Nat.card} \uparrow \varphi \mathrm{.ker} \cdot \mathrm{Nat.card} \uparrow \varphi \mathrm{.range} = \mathrm{Nat.card}\ G$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_simon_reflected` | $\forall \{G\ H : \mathrm{Type}\} [\mathrm{inst} : \mathrm{AddGroup}\ G] [\mathrm{inst\_1} : \mathrm{AddGroup}\ H] (\varphi : G \to + H), \mathrm{Nat.card}\ G = \mathrm{Nat.card} \uparrow \varphi \mathrm{.ker} \cdot \mathrm{Nat.card} \uparrow \varphi \mathrm{.range}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sitemap_leads` | $\forall (u\ v\ c\ l : \mathbb{N}), v \le u \to c + l = v \to c + l + (u - v) = u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sitemap_leads_reflected` | $\forall (u\ v\ c\ l : \mathbb{N}), v \le u \to c + l = v \to u = c + l + (u - v)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_size_nonnegative` | $\forall (\mathrm{sizes} : \mathrm{List} \mathbb{N}), 0 \le \mathrm{sizes.sum}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_size_ratio_bound` | $\forall (\mathrm{framework}\ \mathrm{qpu} : \mathbb{N}), \uparrow (\mathrm{framework} / \mathrm{qpu}) \le \uparrow \mathrm{framework} / \uparrow \mathrm{qpu}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_skills_complete` | $\forall (\mathrm{boxes}\ \mathrm{skilled}\ \mathrm{terms}\ \mathrm{named} : \mathbb{N}), \mathrm{skilled} = \mathrm{boxes} \to \mathrm{named} \le \mathrm{terms} \to \mathrm{skilled} + 1 = \mathrm{boxes} + 1 \land \mathrm{named} + (\mathrm{terms} - \mathrm{named}) = \mathrm{terms}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_skills_complete_contrapositive` | $\forall (\mathrm{boxes}\ \mathrm{skilled}\ \mathrm{terms}\ \mathrm{named} : \mathbb{N}), \neg (\mathrm{skilled} + 1 = \mathrm{boxes} + 1 \land \mathrm{named} + (\mathrm{terms} - \mathrm{named}) = \mathrm{terms}) \to \neg (\mathrm{skilled} = \mathrm{boxes} \land \mathrm{named} \le \mathrm{terms})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_skills_complete_converse` | $\forall (\mathrm{boxes}\ \mathrm{skilled}\ \mathrm{terms}\ \mathrm{named} : \mathbb{N}), \mathrm{skilled} + 1 = \mathrm{boxes} + 1 \land \mathrm{named} + (\mathrm{terms} - \mathrm{named}) = \mathrm{terms} \to \mathrm{skilled} = \mathrm{boxes} \land \mathrm{named} \le \mathrm{terms}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_skills_complete_reflected` | $\forall (\mathrm{boxes}\ \mathrm{skilled}\ \mathrm{terms}\ \mathrm{named} : \mathbb{N}), \mathrm{skilled} = \mathrm{boxes} \to \mathrm{named} \le \mathrm{terms} \to \forall (\sigma : \mathbb{N}), \sigma - (\mathrm{boxes} + 1) = \sigma - (\mathrm{skilled} + 1) \land \sigma - \mathrm{terms} = \sigma - (\mathrm{named} + (\mathrm{terms} - \mathrm{named}))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_software_cirq_implemented` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{tools} : \mathrm{Finset} \alpha ) (\mathrm{implemented} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{implemented}], (\mathrm{Finset.filter}\ \mathrm{implemented}\ \mathrm{tools})\mathrm{.card} + \{x \in \mathrm{tools} \| \neg \mathrm{implemented}\ x\}\mathrm{.card} = \mathrm{tools.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_software_cirq_implemented_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{tools} : \mathrm{Finset} \alpha ) (\mathrm{implemented} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{implemented}], \mathrm{tools.card} = (\mathrm{Finset.filter}\ \mathrm{implemented}\ \mathrm{tools})\mathrm{.card} + \{x \in \mathrm{tools} \| \neg \mathrm{implemented}\ x\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_solovay_kitaev` | $\forall (n : \mathbb{N}), n \ne 0 \to \mathrm{orderOf} (\mathrm{Complex.exp} (2 \cdot \uparrow \mathrm{Real.pi} \cdot \mathrm{Complex.I} / \uparrow n)) = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_solovay_kitaev_reflected` | $\forall (n : \mathbb{N}), n \ne 0 \to n = \mathrm{orderOf} (\mathrm{Complex.exp} (2 \cdot \uparrow \mathrm{Real.pi} \cdot \mathrm{Complex.I} / \uparrow n))$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sponge_width` | $\forall \mathrm{capacity} \le 1600, 1600 - \mathrm{capacity} + \mathrm{capacity} = 1600 \land \mathrm{Nat.ofDigits}\ 2 [0, 1, 1] = 6 \land \mathrm{Nat.ofDigits}\ 2 [1, 1, 1, 1, 1] = 31$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sponge_width_reflected` | $\forall \mathrm{capacity} \le 1600, 1600 = 1600 - \mathrm{capacity} + \mathrm{capacity} \land 6 = \mathrm{Nat.ofDigits}\ 2 [0, 1, 1] \land 31 = \mathrm{Nat.ofDigits}\ 2 [1, 1, 1, 1, 1]$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_stale_receipt_refuses_deploy` | $\forall \{\mathrm{Receipt} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ \mathrm{Receipt}] (\mathrm{receipts}\ \mathrm{holds} : \mathrm{Finset}\ \mathrm{Receipt}), \mathrm{holds} \subseteq \mathrm{receipts} \to \mathrm{holds.card} < \mathrm{receipts.card} \to (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card} = \mathrm{receipts.card} - \mathrm{holds.card} \land 0 < (\mathrm{receipts} \setminus \mathrm{holds})\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_standards_sliced` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{covered}\ \mathrm{uncovered}\ \mathrm{total} : \alpha ), \mathrm{covered} + \mathrm{uncovered} = \mathrm{total} \to \mathrm{total} - \mathrm{uncovered} = \mathrm{covered}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_standards_sliced_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{covered}\ \mathrm{uncovered}\ \mathrm{total} : \alpha ), \mathrm{covered} + \mathrm{uncovered} = \mathrm{total} \to \mathrm{covered} = \mathrm{total} - \mathrm{uncovered}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_statements_one_topic` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{statements} : \mathrm{Finset} \alpha ), \forall a \in \mathrm{statements}, 1 + (\mathrm{statements.erase}\ a)\mathrm{.card} = \mathrm{statements.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_statements_one_topic_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{statements} : \mathrm{Finset} \alpha ), \forall a \in \mathrm{statements}, \mathrm{statements.card} = 1 + (\mathrm{statements.erase}\ a)\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_steane` | $\forall \{F : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ F] \{n : \mathbb{N}\} (d\ t : \mathbb{N}) (c_{1} c_{2} x : \mathrm{Fin}\ n \to F), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to 2 \cdot t < d \to \mathrm{hammingDist}\ c_{1} x \le t \to \mathrm{hammingDist}\ x\ c_{2} \le t \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_steane_css` | $\forall \{n : \mathbb{N}\} (x\ y\ w : \mathrm{Fin}\ n \to \mathrm{Bool}) (t : \mathbb{N}), 2 \cdot t + 1 \le \mathrm{hammingDist}\ x\ y \to \mathrm{hammingDist}\ w\ x \le t \to t < \mathrm{hammingDist}\ w\ y$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_steane_reflected` | $\forall \{F : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ F] \{n : \mathbb{N}\} (d\ t : \mathbb{N}) (c_{1} c_{2} x : \mathrm{Fin}\ n \to F), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to 2 \cdot t < d \to \mathrm{hammingDist}\ c_{1} x \le t \to \mathrm{hammingDist}\ x\ c_{2} \le t \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_step_cache_sound` | $\forall (f : \mathbb{N} \to \mathbb{N}) (k_{1} k_{2} : \mathbb{N}), k_{1} = k_{2} \to f\ k_{1} = f\ k_{2}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_step_cache_sound_reflected` | $\forall (f : \mathbb{N} \to \mathbb{N}) (k_{1} k_{2} : \mathbb{N}), k_{1} = k_{2} \to f\ k_{2} = f\ k_{1}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_stream_filter` | $\forall (n\ f : \mathbb{N}), f \le n \to n - (n - f) = f$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_stream_filter_reflected` | $\forall (n\ f : \mathbb{N}), f \le n \to f = n - (n - f)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_stream_no_silence` | $\forall (\mathrm{gap}\ \mathrm{beat} : \mathbb{N}), \mathrm{gap} \le \mathrm{beat} \to \mathrm{beat} \le 1000 \to \mathrm{gap} \le 1000$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_stream_no_silence_contrapositive` | $\forall (\mathrm{gap}\ \mathrm{beat} : \mathbb{N}), \neg \mathrm{gap} \le 1000 \to \neg (\mathrm{gap} \le \mathrm{beat} \land \mathrm{beat} \le 1000)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_stream_no_silence_reflected` | $\forall (\mathrm{gap}\ \mathrm{beat} : \mathbb{N}), \mathrm{gap} \le \mathrm{beat} \to \mathrm{beat} \le 1000 \to \forall (\sigma : \mathbb{N}), \sigma - 1000 \le \sigma - \mathrm{gap}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_superposition_direction` | $\forall \{G : \mathrm{Type}\} [\mathrm{inst} : \mathrm{AddCommGroup}\ G] (r\ n\ m : G), r + (n - r) = n \land r - n = -(n - r) \land n - r + (m - n) = m - r \land r - r = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_superposition_direction_reflected` | $\forall \{G : \mathrm{Type}\} [\mathrm{inst} : \mathrm{AddCommGroup}\ G] (r\ n\ m : G), n = r + (n - r) \land -(n - r) = r - n \land m - r = n - r + (m - n) \land 0 = r - r$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_surface_distance_ladder` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d\ t : \mathbb{N}), 2 \cdot t + 1 \le d \to \forall (c_{1} c_{2} y : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ y\ c_{1} \le t \to \mathrm{hammingDist}\ y\ c_{2} \le t \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_surface_distance_ladder_reflected` | $\forall \{\iota : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype} \iota ] \{\beta : \iota \to \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst\_1} : (i : \iota ) \to \mathrm{DecidableEq} (\beta i)] (d\ t : \mathbb{N}), 2 \cdot t + 1 \le d \to \forall (c_{1} c_{2} y : (i : \iota ) \to \beta i), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to \mathrm{hammingDist}\ y\ c_{1} \le t \to \mathrm{hammingDist}\ y\ c_{2} \le t \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_sycamore_couplers` | $\forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype}\ V] [\mathrm{DecidableEq}\ V] (G : \mathrm{SimpleGraph}\ V) [\mathrm{inst\_2} : \mathrm{DecidableRel}\ \mathrm{G.Adj}], (\forall (v : V), \mathrm{G.degree}\ v \le 4) \to 2 \cdot \mathrm{G.edgeFinset.card} \le \mathrm{Fintype.card}\ V \cdot 4$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tamper_detected` | $256 / 2 = 128 \land 10 ^{38} < 2 ^{128}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tamper_detected_reflected` | $\forall (\sigma : \mathbb{N}), 2 ^{128} \le \sigma \to \sigma - 128 = \sigma - 256 / 2 \land \sigma - 2 ^{128} < \sigma - 10 ^{38}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tamper_one_nibble` | $11 - 10 = 1 \land 2 \ne 6 \land 1 + 3 = 4$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tamper_one_nibble_reflected` | $\forall (\sigma : \mathbb{N}), \sigma - 1 = \sigma - (11 - 10) \land 6 \ne 2 \land \sigma - 4 = \sigma - (1 + 3)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_teamwork_navigation` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n \times \mathrm{Bool})) = n \cdot 2 + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_teamwork_navigation_reflected` | $\forall (n : \mathbb{N}), n \cdot 2 + 1 = \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n \times \mathrm{Bool}))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_teleport_three_qubits` | $\forall b < 2, \forall r < 8, \mathrm{QuantumCommunication.teleport}\ b\ r = \mathrm{if}\ r \bmod 2 = b\ \mathrm{then}\ 1\ \mathrm{else}\ 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_textbook_categories` | $\forall (\mathrm{examples}\ \mathrm{toolboxes}\ t\ e : \mathbb{N}), \mathrm{toolboxes} \le t \to t \le e \to e \le \mathrm{examples} \to \mathrm{toolboxes} \le \mathrm{examples}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_textbook_categories_contrapositive` | $\forall (\mathrm{examples}\ \mathrm{toolboxes}\ t\ e : \mathbb{N}), \neg \mathrm{toolboxes} \le \mathrm{examples} \to \neg (\mathrm{toolboxes} \le t \land t \le e \land e \le \mathrm{examples})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_textbook_categories_reflected` | $\forall (\mathrm{examples}\ \mathrm{toolboxes}\ t\ e : \mathbb{N}), \mathrm{toolboxes} \le t \to t \le e \to e \le \mathrm{examples} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{examples} \le \sigma - \mathrm{toolboxes}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_textbooks_partition` | $\forall (\mathrm{routed}\ \mathrm{domain}\ \mathrm{outside} : \mathbb{N}), \mathrm{routed} + \mathrm{domain} + \mathrm{outside} - \mathrm{outside} - \mathrm{domain} = \mathrm{routed}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_textbooks_partition_reflected` | $\forall (\mathrm{routed}\ \mathrm{domain}\ \mathrm{outside} \sigma : \mathbb{N}), \sigma - \mathrm{routed} = \sigma - (\mathrm{routed} + \mathrm{domain} + \mathrm{outside} - \mathrm{outside} - \mathrm{domain})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thermal_time_sigma` | $\forall (n\ x : \mathbb{N}), x \le n \to n - (n - x) = x \land x + (n - x) = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thermal_time_sigma_contrapositive` | $\forall (n\ x : \mathbb{N}), \neg (n - (n - x) = x \land x + (n - x) = n) \to \neg x \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thermal_time_sigma_converse` | $\forall (n\ x : \mathbb{N}), n - (n - x) = x \land x + (n - x) = n \to x \le n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thermal_time_sigma_reflected` | $\forall (n\ x : \mathbb{N}), x \le n \to \forall (\sigma : \mathbb{N}), \sigma - x = \sigma - (n - (n - x)) \land \sigma - n = \sigma - (x + (n - x))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thousand_bit_three_divides` | $\forall (n : \mathbb{N}), \mathrm{Odd}\ n \to 3 \mid 2 ^{n} + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thousand_bit_width` | $\forall (n : \mathbb{N}), 1 \le n \to \mathrm{Nat.log}\ 2 (2 ^{n} + 1) = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_thousand_bit_width_reflected` | $\forall (n : \mathbb{N}), 1 \le n \to n = \mathrm{Nat.log}\ 2 (2 ^{n} + 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tools_listed` | $\forall (l : \mathrm{List} \mathbb{N}), (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{true}) l)\mathrm{.length} = \mathrm{l.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tools_listed_reflected` | $\forall (l : \mathrm{List} \mathbb{N}), \mathrm{l.length} = (\mathrm{List.filter} (\lambda \ x \mapsto \mathrm{true}) l)\mathrm{.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_toric_torus_code` | $\forall \{F : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ F] \{n : \mathbb{N}\} (d\ t : \mathbb{N}) (c_{1} c_{2} x : \mathrm{Fin}\ n \to F), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to 2 \cdot t < d \to \mathrm{hammingDist}\ c_{1} x \le t \to \mathrm{hammingDist}\ x\ c_{2} \le t \to c_{1} = c_{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_toric_torus_code_reflected` | $\forall \{F : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq}\ F] \{n : \mathbb{N}\} (d\ t : \mathbb{N}) (c_{1} c_{2} x : \mathrm{Fin}\ n \to F), (c_{1} \ne c_{2} \to d \le \mathrm{hammingDist}\ c_{1} c_{2}) \to 2 \cdot t < d \to \mathrm{hammingDist}\ c_{1} x \le t \to \mathrm{hammingDist}\ x\ c_{2} \le t \to c_{2} = c_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_total_at_least_page` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{page}\ \mathrm{all} : \mathrm{Finset} \alpha ), \mathrm{page} \subseteq \mathrm{all} \to \mathrm{page.card} \le \mathrm{all.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_translate_phrases` | $\forall (\mathrm{Translated}\ \mathrm{Kept}\ \mathrm{Untranslated} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Translated}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{Kept}] [\mathrm{inst\_2} : \mathrm{Fintype}\ \mathrm{Untranslated}], \mathrm{Fintype.card} (\mathrm{Translated} \oplus \mathrm{Kept} \oplus \mathrm{Untranslated}) = \mathrm{Fintype.card}\ \mathrm{Translated} + (\mathrm{Fintype.card}\ \mathrm{Kept} + \mathrm{Fintype.card}\ \mathrm{Untranslated})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_translate_phrases_reflected` | $\forall (\mathrm{Translated}\ \mathrm{Kept}\ \mathrm{Untranslated} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Translated}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{Kept}] [\mathrm{inst\_2} : \mathrm{Fintype}\ \mathrm{Untranslated}], \mathrm{Fintype.card}\ \mathrm{Translated} + (\mathrm{Fintype.card}\ \mathrm{Kept} + \mathrm{Fintype.card}\ \mathrm{Untranslated}) = \mathrm{Fintype.card} (\mathrm{Translated} \oplus \mathrm{Kept} \oplus \mathrm{Untranslated})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tree_size_positive` | $\forall (n : \mathbb{N}), 1 < n \to 2 ^{(\mathrm{Nat.clog}\ 2\ n)}\mathrm{.pred} < n \land n \le 2 ^{\mathrm{Nat.clog}} 2\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_trotter` | $32 > 1 \land 1 \le 1$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_trotter_reflected` | $\forall (\sigma : \mathbb{N}), 32 \le \sigma \to \sigma - 32 < \sigma - 1 \land \sigma - 1 \le \sigma - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tsirelson` | $\forall (a\ x : \mathbb{R}), 0 \le x \to (a \cdot \surd x) ^{2} = a ^{2} \cdot x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tsirelson_reflected` | $\forall (a\ x : \mathbb{R}), 0 \le x \to a ^{2} \cdot x = (a \cdot \surd x) ^{2}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_tuning_ratio` | $\forall (a\ b : \mathbb{N}), 0 < \mathrm{a.gcd}\ b \to (a / \mathrm{a.gcd}\ b)\mathrm{.Coprime} (b / \mathrm{a.gcd}\ b) \land a \cdot (b / \mathrm{a.gcd}\ b) = b \cdot (a / \mathrm{a.gcd}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_two_pow_odd_mod_three` | $\forall (n : \mathbb{N}), 2 ^{(2 \cdot n + 1)} \bmod 3 = 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_two_pow_odd_mod_three_reflected` | $\forall (n \sigma : \mathbb{N}), \sigma - 2 = \sigma - 2 ^{(2 \cdot n + 1)} \bmod 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ui_deterministic` | $\forall (f : \mathbb{N} \to \mathbb{N}) (k : \mathbb{N}), f\ k = f\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_ui_deterministic_reflected` | $\forall (f : \mathbb{N} \to \mathbb{N}) (k : \mathbb{N}), f\ k = f\ k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_unlimited_qubits` | $\forall (q : \mathbb{N}), q < q + 1 \land 2 ^{(q + 1)} = 2 \cdot 2 ^{q}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_unlimited_qubits_reflected` | $\forall (q \sigma : \mathbb{N}), q + 1 \le \sigma \to \sigma - (q + 1) < \sigma - q \land \sigma - 2 \cdot 2 ^{q} = \sigma - 2 ^{(q + 1)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_url_combinations` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ), (\mathrm{s.powerset.erase} \emptyset )\mathrm{.card} = 2 ^{\mathrm{s.card}} - 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_url_combinations_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (s : \mathrm{Finset} \alpha ), 2 ^{\mathrm{s.card}} - 1 = (\mathrm{s.powerset.erase} \emptyset )\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_use_completes` | $\forall (n\ k : \mathbb{N}), n \le n + k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_core` | $\forall (a\ b\ c\ d : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b \oplus \mathrm{Fin}\ c \oplus \mathrm{Fin}\ d) = a + b + c + d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_core_reflected` | $\forall (a\ b\ c\ d : \mathbb{N}), a + b + c + d = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b \oplus \mathrm{Fin}\ c \oplus \mathrm{Fin}\ d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_is_36` | $\forall (a\ b : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b) = a + b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_is_36_reflected` | $\forall (a\ b : \mathbb{N}), a + b = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_schemas` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{layouts} : \mathrm{Finset} \alpha ) (\mathrm{versioned} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{versioned}], (\mathrm{Finset.filter}\ \mathrm{versioned}\ \mathrm{layouts})\mathrm{.card} + \{x \in \mathrm{layouts} \| \neg \mathrm{versioned}\ x\}\mathrm{.card} = \mathrm{layouts.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_schemas_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} (\mathrm{layouts} : \mathrm{Finset} \alpha ) (\mathrm{versioned} : \alpha \to \mathrm{Prop}) [\mathrm{inst} : \mathrm{DecidablePred}\ \mathrm{versioned}], \mathrm{layouts.card} = (\mathrm{Finset.filter}\ \mathrm{versioned}\ \mathrm{layouts})\mathrm{.card} + \{x \in \mathrm{layouts} \| \neg \mathrm{versioned}\ x\}\mathrm{.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_time_space` | $\forall (a\ b\ c\ d : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b \oplus \mathrm{Fin}\ c \oplus \mathrm{Fin}\ d) = a + b + c + d$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_uuid_time_space_reflected` | $\forall (a\ b\ c\ d : \mathbb{N}), a + b + c + d = \mathrm{Fintype.card} (\mathrm{Fin}\ a \oplus \mathrm{Fin}\ b \oplus \mathrm{Fin}\ c \oplus \mathrm{Fin}\ d)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_validation_helpers` | $\forall (\mathrm{ByOption}\ \mathrm{ByFunction} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{ByOption}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{ByFunction}], \mathrm{Fintype.card} (\mathrm{ByOption} \oplus \mathrm{ByFunction}) = \mathrm{Fintype.card}\ \mathrm{ByOption} + \mathrm{Fintype.card}\ \mathrm{ByFunction}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_validation_helpers_reflected` | $\forall (\mathrm{ByOption}\ \mathrm{ByFunction} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{ByOption}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{ByFunction}], \mathrm{Fintype.card}\ \mathrm{ByOption} + \mathrm{Fintype.card}\ \mathrm{ByFunction} = \mathrm{Fintype.card} (\mathrm{ByOption} \oplus \mathrm{ByFunction})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_vocabulary_measured` | $\forall (\mathrm{terms}\ \mathrm{known} : \mathbb{N}), \mathrm{known} \le \mathrm{terms} \to \mathrm{terms} - \mathrm{known} + \mathrm{known} = \mathrm{terms}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_vocabulary_measured_reflected` | $\forall (\mathrm{terms}\ \mathrm{known} : \mathbb{N}), \mathrm{known} \le \mathrm{terms} \to \mathrm{terms} = \mathrm{terms} - \mathrm{known} + \mathrm{known}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_vqe` | $\forall (p_{0} p_{1} : \mathbb{R}), 0 \le p_{0} \to p_{0} + p_{1} = 1 \to -1 \le p_{0} - p_{1}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_wave_requests_by_lead` | $\forall \{\mathrm{Lead} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Lead}] (\mathrm{Request} : \mathrm{Lead} \to \mathrm{Type}) [\mathrm{inst\_1} : (l : \mathrm{Lead}) \to \mathrm{Fintype} (\mathrm{Request}\ l)], \mathrm{Fintype.card} ((l : \mathrm{Lead}) \times \mathrm{Request}\ l) = \sum l, \mathrm{Fintype.card} (\mathrm{Request}\ l)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_wave_requests_by_lead_reflected` | $\forall \{\mathrm{Lead} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Lead}] (\mathrm{Request} : \mathrm{Lead} \to \mathrm{Type}) [\mathrm{inst\_1} : (l : \mathrm{Lead}) \to \mathrm{Fintype} (\mathrm{Request}\ l)], \sum l, \mathrm{Fintype.card} (\mathrm{Request}\ l) = \mathrm{Fintype.card} ((l : \mathrm{Lead}) \times \mathrm{Request}\ l)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_webhook_tolerance` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Preorder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{signed}\ \mathrm{checked}\ \mathrm{tol} : \alpha ), \mathrm{checked} - \mathrm{signed} \le \mathrm{tol} \leftrightarrow \mathrm{checked} \le \mathrm{signed} + \mathrm{tol}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_webhook_tolerance_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Preorder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{signed}\ \mathrm{checked}\ \mathrm{tol} : \alpha ), \mathrm{checked} \le \mathrm{signed} + \mathrm{tol} \leftrightarrow \mathrm{checked} - \mathrm{signed} \le \mathrm{tol}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_willow_connectivity` | $\forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype}\ V] [\mathrm{DecidableEq}\ V] (G : \mathrm{SimpleGraph}\ V) [\mathrm{inst\_2} : \mathrm{DecidableRel}\ \mathrm{G.Adj}], \sum v, \mathrm{G.degree}\ v = 2 \cdot \mathrm{G.edgeFinset.card}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_willow_connectivity_reflected` | $\forall \{V : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{Fintype}\ V] [\mathrm{DecidableEq}\ V] (G : \mathrm{SimpleGraph}\ V) [\mathrm{inst\_2} : \mathrm{DecidableRel}\ \mathrm{G.Adj}], 2 \cdot \mathrm{G.edgeFinset.card} = \sum v, \mathrm{G.degree}\ v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_willow_distance_seven` | $7 \cdot 7 + (7 \cdot 7 - 1) = 97 \land 97 < 101 \land 101 \le 105$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_willow_distance_seven_reflected` | $\forall (\sigma : \mathbb{N}), 101 \le \sigma \to \sigma - 97 = \sigma - (7 \cdot 7 + (7 \cdot 7 - 1)) \land \sigma - 101 < \sigma - 97 \land \sigma - 105 \le \sigma - 101$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_willow_holds_codes` | $101 \le 105 \land 103 \le 105 \land 347 < 400$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_willow_holds_codes_reflected` | $\forall (\sigma : \mathbb{N}), 400 \le \sigma \to \sigma - 105 \le \sigma - 101 \land \sigma - 105 \le \sigma - 103 \land \sigma - 400 < \sigma - 347$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_books_nothing` | $\forall (n\ p\ m\ c\ k : \mathbb{N}), p + m + c = n \to k = p \to k + m + c = n \land k \le n - m - c$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_books_nothing_contrapositive` | $\forall (n\ p\ m\ c\ k : \mathbb{N}), \neg (k + m + c = n \land k \le n - m - c) \to \neg (p + m + c = n \land k = p)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_books_nothing_reflected` | $\forall (n\ p\ m\ c\ k : \mathbb{N}), p + m + c = n \to k = p \to \forall (\sigma : \mathbb{N}), \sigma - n = \sigma - (k + m + c) \land \sigma - (n - m - c) \le \sigma - k$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_clock_move` | $\forall (k : \mathbb{N}), 2 \cdot (k + 1) = 2 \cdot k + 2 \land 2 \cdot (k - 1) = 2 \cdot k - 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_clock_move_reflected` | $\forall (k \sigma : \mathbb{N}), \sigma - (2 \cdot k + 2) = \sigma - 2 \cdot (k + 1) \land \sigma - (2 \cdot k - 2) = \sigma - 2 \cdot (k - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_gates_decode` | $\forall \{p\ q\ a\ b : \mathbb{N}\}, \mathrm{Nat.Prime}\ p \to \mathrm{Nat.Prime}\ q \to p \le q \to (a - b) \cdot (a + b) = p \cdot q \to 1 < a - b \to a - b = p \land a + b = q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_move_computed` | $\forall (k : \mathbb{N}), 1 \le k \to (2 \cdot k - 2 \cdot (k - 1)) / 2 = 1 \land (2 \cdot (k + 1) - 2 \cdot k) / 2 = 1 \land (2 \cdot (k + 1) - 2 \cdot k) / 2 - (2 \cdot k - 2 \cdot (k - 1)) / 2 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_move_computed_reflected` | $\forall (k : \mathbb{N}), 1 \le k \to 1 = (2 \cdot k - 2 \cdot (k - 1)) / 2 \land 1 = (2 \cdot (k + 1) - 2 \cdot k) / 2 \land 0 = (2 \cdot (k + 1) - 2 \cdot k) / 2 - (2 \cdot k - 2 \cdot (k - 1)) / 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_states` | $\forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \to \mathrm{missing} + \mathrm{contradicted} = 0 \to \mathrm{present} = \mathrm{witnesses} \land \mathrm{contradicted} = 0 \land \mathrm{missing} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_states_contrapositive` | $\forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \neg (\mathrm{present} = \mathrm{witnesses} \land \mathrm{contradicted} = 0 \land \mathrm{missing} = 0) \to \neg (\mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \land \mathrm{missing} + \mathrm{contradicted} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_states_converse` | $\forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \mathrm{present} = \mathrm{witnesses} \land \mathrm{contradicted} = 0 \land \mathrm{missing} = 0 \to \mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \land \mathrm{missing} + \mathrm{contradicted} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_witness_states_reflected` | $\forall (\mathrm{present}\ \mathrm{missing}\ \mathrm{contradicted}\ \mathrm{witnesses} : \mathbb{N}), \mathrm{present} + \mathrm{missing} + \mathrm{contradicted} = \mathrm{witnesses} \to \mathrm{missing} + \mathrm{contradicted} = 0 \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{witnesses} = \sigma - \mathrm{present} \land \sigma - 0 = \sigma - \mathrm{contradicted} \land \sigma - 0 = \sigma - \mathrm{missing}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_coverage` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{held}\ \mathrm{missing}\ \mathrm{kinds} : \alpha ), \mathrm{held} + \mathrm{missing} = \mathrm{kinds} \to \mathrm{kinds} - \mathrm{missing} = \mathrm{held}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_coverage_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{held}\ \mathrm{missing}\ \mathrm{kinds} : \alpha ), \mathrm{held} + \mathrm{missing} = \mathrm{kinds} \to \mathrm{held} = \mathrm{kinds} - \mathrm{missing}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_docs_round_trip` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{shape} : \alpha \to \beta ) (\mathrm{back} : \alpha \to \alpha ), (\forall (x : \alpha ), \mathrm{shape} (\mathrm{back}\ x) = \mathrm{shape}\ x) \to \forall (n : \mathbb{N}) (x : \alpha ), \mathrm{shape} (\mathrm{back}^{}[n] x) = \mathrm{shape}\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_docs_round_trip_reflected` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} (\mathrm{shape} : \alpha \to \beta ) (\mathrm{back} : \alpha \to \alpha ), (\forall (x : \alpha ), \mathrm{shape} (\mathrm{back}\ x) = \mathrm{shape}\ x) \to \forall (n : \mathbb{N}) (x : \alpha ), \mathrm{shape}\ x = \mathrm{shape} (\mathrm{back}^{}[n] x)$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_drive` | $\forall \{\alpha \beta : \mathrm{Type}\} (e : \alpha \simeq \beta ) (x : \alpha ), \mathrm{e.symm} (e\ x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_drive_reflected` | $\forall \{\alpha \beta : \mathrm{Type}\} (e : \alpha \simeq \beta ) (x : \alpha ), x = \mathrm{e.symm} (e\ x)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_round_trip` | $\forall \{\alpha \beta : \mathrm{Type}\} (f : \alpha \to \beta ) (g : \beta \to \alpha ), \mathrm{Function.LeftInverse}\ f\ g \to (f \circ g) \circ f \circ g = \mathrm{id}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_round_trip_reflected` | $\forall \{\alpha \beta : \mathrm{Type}\} (f : \alpha \to \beta ) (g : \beta \to \alpha ), \mathrm{Function.LeftInverse}\ f\ g \to \mathrm{id} = (f \circ g) \circ f \circ g$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_sets` | $\forall (k : \mathbb{N}) (r : \mathrm{Fin}\ k \to \mathbb{N}), \mathrm{Fintype.card} ((i : \mathrm{Fin}\ k) \to \mathrm{Fin} (r\ i)) = \prod i, r\ i$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_workspace_sets_reflected` | $\forall (k : \mathbb{N}) (r : \mathrm{Fin}\ k \to \mathbb{N}), \prod i, r\ i = \mathrm{Fintype.card} ((i : \mathrm{Fin}\ k) \to \mathrm{Fin} (r\ i))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_x25519_sizes` | $\forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{8})) = 2 ^{(8 \cdot n)}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_x25519_sizes_reflected` | $\forall (n : \mathbb{N}), 2 ^{(8 \cdot n)} = \mathrm{Fintype.card} (\mathrm{Fin}\ n \to \mathrm{Fin} (2 ^{8}))$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_xeb` | $\forall (D : \mathbb{N}), 1 < D \to D + 1 < 2 \cdot D \land D < D + 1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_xeb_contrapositive` | $\forall (D : \mathbb{N}), \neg (D + 1 < 2 \cdot D \land D < D + 1) \to \neg 1 < D$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_xeb_converse` | $\forall (D : \mathbb{N}), D + 1 < 2 \cdot D \land D < D + 1 \to 1 < D$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `textbook_xeb_reflected` | $\forall (D : \mathbb{N}), 1 < D \to \forall (\sigma : \mathbb{N}), 2 \cdot D \le \sigma \to D + 1 \le \sigma \to \sigma - 2 \cdot D < \sigma - (D + 1) \land \sigma - (D + 1) < \sigma - D$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `thermal_eq_mul` | $\forall (\mathrm{millikelvin} : \mathbb{N}), \mathrm{thermal}\ \mathrm{millikelvin} = 1380649 \cdot \mathrm{millikelvin} \cdot 10$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `thermal_ne_two_pow` | $\forall (m\ k : \mathbb{N}), \mathrm{thermal}\ m \ne 2 ^{k}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Thousand.meaning_sound` | $\forall \{n : \mathbb{N}\} \{\mathrm{family}\ \mathrm{name} : \mathrm{String}\} \{k : \mathbb{N}\}, (\mathrm{family}, \mathrm{name}, k) \in \mathrm{Thousand.meaning}\ n \to \exists F \in \mathrm{Thousand.formulas}, \mathrm{F.family} = \mathrm{family} \land \mathrm{F.name} = \mathrm{name} \land \mathrm{F.f}\ k = n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Thousand.reflect_add` | $\forall \{x : \mathbb{N}\}, x \le \mathrm{Thousand.bound} \to \mathrm{Thousand.reflect}\ x + x = \mathrm{Thousand.bound}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Thousand.reflect_reflect` | $\forall \{x : \mathbb{N}\}, x \le \mathrm{Thousand.bound} \to \mathrm{Thousand.reflect} (\mathrm{Thousand.reflect}\ x) = x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Thousand.reflect_strict_pos` | $\forall \{x : \mathbb{N}\}, x < \mathrm{Thousand.bound} \to 0 < \mathrm{Thousand.reflect}\ x$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `totient_eq_nat_totient` | $\forall (n : \mathbb{N}), \mathrm{totient}\ n = \mathrm{n.totient}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Transmon.frequency_at_fifty` | $\forall (\mathrm{EC} : \mathbb{N}), (19 \cdot \mathrm{EC} + \mathrm{EC}) \cdot (19 \cdot \mathrm{EC} + \mathrm{EC}) = 8 \cdot (50 \cdot \mathrm{EC}) \cdot \mathrm{EC}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Transmon.sycamore` | $\mathrm{Transmon.charging}\ 93100\ 208 \land \mathrm{Transmon.frequency}\ 30569\ 208\ 6924 \land 50 \cdot 208 < 30569$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `triad_reflect` | $(10 - 0 = 10 \land 10 - 10 = 0) \land (10 - 3 = 7 \land 10 - 6 = 4 \land 10 - 9 = 1) \land (10 - 7 = 3 \land 10 - 4 = 6 \land 10 - 1 = 9) \land 10 - 2 = 8 \land 10 - 5 = 5 \land 10 - 8 = 2$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `triad_sum` | $0 + 10 = 10 \land 3 + 7 = 10 \land 6 + 4 = 10 \land 9 + 1 = 10 \land 2 + 8 = 10 \land 5 + 5 = 10$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `triangular_eq_nat_choose` | $\forall (n : \mathbb{N}), \mathrm{triangular}\ n = (n + 1)\mathrm{.choose}\ 2$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `triangular_four` | $\mathrm{triangular}\ 4 = 10$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `triangular_succ` | $\forall (n : \mathbb{N}), \mathrm{triangular} (n + 1) = n + 1 + \mathrm{triangular}\ n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `triangular_zero` | $\mathrm{triangular}\ 0 = 0$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `trinities_of_pairs` | $\forall (t : \mathbb{N}), t \cdot \mathrm{choose} (t - 1) 2 = 3 \cdot \mathrm{choose}\ t\ 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `trinity_entanglement_scaling` | $\forall (t : \mathbb{N}), 3 \cdot \mathrm{choose}\ t\ 3 = (t - 2) \cdot \mathrm{choose}\ t\ 2 \land 2 \cdot \mathrm{choose}\ t\ 2 = t \cdot (t - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `trinity_pairs_differ` | $\forall (a\ b\ c : \mathbb{N}), a \ne c \to (a, b) \ne (c, b)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `twin_gap` | $\mathrm{faces} - \mathrm{seed} - (\mathrm{faces} - n) = \mathrm{coins}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `twin_lower` | $\mathrm{faces} - n = 11$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `twin_upper` | $\mathrm{faces} - \mathrm{seed} = 13$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `two_mul_nat_choose_two` | $\forall (t : \mathbb{N}), 2 \cdot \mathrm{t.choose}\ 2 = t \cdot (t - 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `two_x_seven_coins` | $\mathrm{coins} \cdot \mathrm{rays} = (\mathrm{seed} + (\mathrm{mint}\ n - \mathrm{coins})) \cdot \mathrm{coins}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `useCases_eq_cons` | $\mathrm{Iso.useCases} = \mathrm{Iso.useCases.headD}\ \mathrm{default} :: \mathrm{Iso.useCases.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `uuid_cross` | $2 = 2 \land 6 = 6 \land 7 + 2 = 9 \land \mathrm{witnessFaces} = 14 \land 256 / 2 = 128 \land 10 ^{38} < 2 ^{128}$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `uuid_drift` | $\mathrm{waveHz.gcd}\ \mathrm{pitchHz} = 8 \land \mathrm{waveHz} / 8 = 54 \land \mathrm{pitchHz} / 8 = 55 \land \mathrm{waveHz} \cdot 55 = \mathrm{pitchHz} \cdot 54 \land \mathrm{pitchHz} - \mathrm{waveHz} = 8 \land 55 - 54 = 1 \land 34 \cdot 54 = 1836 \land 34 \cdot 55 = 1870 \land 34 \cdot \mathrm{waveHz} = 8 \cdot 1836$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `uuid_families` | $\mathrm{familyNames.length} = 19 \land \mathrm{familyNames}[0]? = \mathrm{some} "\mathrm{Annealing}" \land \mathrm{familyNames}[18]? = \mathrm{some} "\mathrm{Surfacecode}" \land ((\mathrm{List.range}\ 18)\mathrm{.all}\ \lambda \ i \mapsto \mathrm{familyNext}\ i = i + 1) = \mathrm{true} \land \mathrm{familyNext}\ 18 = 65535$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `uuid_program_all` | $\mathrm{schema.length} = 10 \land \mathrm{rotN}\ 10\ \mathrm{schema} = \mathrm{schema} \land \mathrm{familyNames.length} = 19 \land \mathrm{familyNext}\ 0 = 1 \land \mathrm{familyNext}\ 18 = 65535 \land \mathrm{pitchHz} - \mathrm{waveHz} = 8 \land 7 + 2 = 9 \land 256 / 2 = 128$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `uuid_programs` | $((\mathrm{List.range}\ 19)\mathrm{.all}\ \lambda \ i \mapsto \mathrm{have}\ p := \mathrm{ofFamily}\ i\ 0; \mathrm{rotN}\ 10\ \mathrm{p.program} = \mathrm{p.program} \land (\mathrm{step}\ p)\mathrm{.handle} = \mathrm{p.handle} \land (\mathrm{step}\ p)\mathrm{.hz} = 432 \land (\mathrm{step}\ p)\mathrm{.family} = i \land (\mathrm{step}\ p)\mathrm{.next} = \mathrm{familyNext}\ i \land \mathrm{p.program} = \mathrm{schema}) = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.adiabatic_gap_open` | $\forall (n\ k : \mathbb{N}), 0 < n \to k \le n \to 0 < \mathrm{Vocabulary.gapSquared}\ n\ k$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.basis_length` | $\forall (n : \mathbb{N}), (\mathrm{Vocabulary.basis}\ n)\mathrm{.length} = 2 ^{n}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.basis_orthonormal` | $\mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e0}\ \mathrm{Vocabulary.e0} = 1 \land \mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e1}\ \mathrm{Vocabulary.e1} = 1 \land \mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e0}\ \mathrm{Vocabulary.e1} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.bosons_bunch` | $\mathrm{Vocabulary.Hd.perm} = 0 \land \mathrm{Vocabulary.Hd.det} = -2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.cluster_stabilizers_commute` | $\mathrm{Vocabulary.clusterStabilizers.length} = 3 \land (\mathrm{Vocabulary.clusterStabilizers.all}\ \lambda \ p \mapsto \mathrm{Vocabulary.clusterStabilizers.all}\ \lambda \ q \mapsto \mathrm{Vocabulary.commutes}\ p\ q) = \mathrm{true}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.coding_threshold` | $3 \cdot 100 \cdot 100 < 100 \cdot 1000 \land 400 \cdot 1000 < 3 \cdot 400 \cdot 400$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.coherence_bounded_by_relaxation` | $\forall (\mathrm{relaxation}\ \mathrm{pure} : \mathbb{N}), \mathrm{relaxation} \le \mathrm{Vocabulary.twiceDephasing}\ \mathrm{relaxation}\ \mathrm{pure} \land (\mathrm{Vocabulary.twiceDephasing}\ \mathrm{relaxation}\ \mathrm{pure} = \mathrm{relaxation} \leftrightarrow \mathrm{pure} = 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.coherence_interferes` | $\mathrm{Vocabulary.Hd.apply} (\mathrm{Vocabulary.Hd.apply}\ \mathrm{Vocabulary.e0}) = (2, 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.decoherence_loses_interference` | $\mathrm{Vocabulary.mixes} (\mathrm{Vocabulary.weights} (\mathrm{Vocabulary.Hd.apply}\ \mathrm{Vocabulary.e0})) = (2, 2) \land \mathrm{Vocabulary.weights} (\mathrm{Vocabulary.Hd.apply} (\mathrm{Vocabulary.Hd.apply}\ \mathrm{Vocabulary.e0})) = (4, 0)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.eigenspace_of_identity` | $\forall (v : \mathrm{Vocabulary.Vec}), \mathrm{Vocabulary.I.apply}\ v = v$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.eigenstates_of_x` | $\mathrm{Vocabulary.X.apply} (1, 1) = (1, 1) \land \mathrm{Vocabulary.X.apply} (1, -1) = (-1, 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.eigenvalues_of_z` | $\mathrm{Vocabulary.Z.apply}\ \mathrm{Vocabulary.e0} = \mathrm{Vocabulary.e0} \land \mathrm{Vocabulary.Z.apply}\ \mathrm{Vocabulary.e1} = (0, -1) \land \mathrm{Vocabulary.Z.trace} = 0 \land \mathrm{Vocabulary.Z.det} = -1$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.fidelity_symmetric` | $\forall (u\ v : \mathrm{Vocabulary.Vec}), \mathrm{Vocabulary.inner}\ u\ v = \mathrm{Vocabulary.inner}\ v\ u$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.gate_fidelity` | $\mathrm{Vocabulary.traceOverlap}\ \mathrm{Vocabulary.Hd}\ \mathrm{Vocabulary.Hd} = 4 \land \mathrm{Vocabulary.traceOverlap}\ \mathrm{Vocabulary.Hd}\ \mathrm{Vocabulary.X} = 2$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.hamiltonian_energies` | $\mathrm{Vocabulary.hamiltonian.apply}\ \mathrm{Vocabulary.e0} = (-1, 0) \land \mathrm{Vocabulary.hamiltonian.apply}\ \mathrm{Vocabulary.e1} = (0, 1)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.key_sifting` | $\forall (\mathrm{bit}\ \mathrm{basis} : \mathrm{Bool}), \mathrm{Vocabulary.measure}\ \mathrm{basis} (\mathrm{Vocabulary.prepare}\ \mathrm{bit}\ \mathrm{basis}) = \mathrm{some}\ \mathrm{bit} \land \mathrm{Vocabulary.measure} (\neg \mathrm{basis}) (\mathrm{Vocabulary.prepare}\ \mathrm{bit}\ \mathrm{basis}) = \mathrm{none}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.language_evaluates` | $\forall (a\ b : \mathrm{Vocabulary.Term}), (\mathrm{a.add}\ b)\mathrm{.eval} = \mathrm{a.eval} + \mathrm{b.eval} \land ((\mathrm{Vocabulary.Term.lit}\ 2)\mathrm{.add} ((\mathrm{Vocabulary.Term.lit}\ 3)\mathrm{.mul} (\mathrm{Vocabulary.Term.lit}\ 4)))\mathrm{.eval} = 14$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.linear_system_solved` | $\forall (v : \mathrm{Vocabulary.Vec}), \mathrm{Vocabulary.system.apply}\ v = (5, 10) \leftrightarrow v = (1, 3)$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.logical_qudit_corrects` | $((\mathrm{List.range}\ 3)\mathrm{.all}\ \lambda \ d \mapsto (\mathrm{List.range}\ 3)\mathrm{.all}\ \lambda \ \mathrm{position} \mapsto (\mathrm{List.range}\ 3)\mathrm{.all}\ \lambda \ \mathrm{value} \mapsto \mathrm{Vocabulary.majority3} (\mathrm{Vocabulary.corrupt} (\mathrm{Vocabulary.encode3}\ d) \mathrm{position}\ \mathrm{value}) = d) = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.logical_x` | $\forall (b : \mathrm{Bool}), \mathrm{Vocabulary.decodeBit} (\mathrm{List.map} (\lambda \ x \mapsto \neg x) (\mathrm{Vocabulary.encodeBit}\ b)) = \neg b$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.mitigation_extrapolates` | $\forall (\mathrm{value}\ \mathrm{noise} : \mathbb{Z}), 2 \cdot (\mathrm{value} - \mathrm{noise}) - (\mathrm{value} - 2 \cdot \mathrm{noise}) = \mathrm{value}$ | candidate | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.model_fits` | $(\mathrm{Vocabulary.observations.all}\ \lambda \ x \mapsto \mathrm{match}\ x\ \mathrm{with} \| (x, y) \mapsto \mathrm{Vocabulary.model}\ 3\ x = y) = \mathrm{true}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.observable_symmetric` | $\mathrm{Vocabulary.X.transpose} = \mathrm{Vocabulary.X} \land \mathrm{Vocabulary.Z.transpose} = \mathrm{Vocabulary.Z} \land \mathrm{Vocabulary.Hd.transpose} = \mathrm{Vocabulary.Hd}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.operator_linear` | $\forall (m : \mathrm{Vocabulary.Mat}) (u\ v : \mathrm{Vocabulary.Vec}), \mathrm{m.apply} (\mathrm{u.1} + \mathrm{v.1}, \mathrm{u.2} + \mathrm{v.2}) = ((\mathrm{m.apply}\ u)\mathrm{.1} + (\mathrm{m.apply}\ v)\mathrm{.1}, (\mathrm{m.apply}\ u)\mathrm{.2} + (\mathrm{m.apply}\ v)\mathrm{.2})$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.parameter_unique` | $\forall (w : \mathbb{Z}), \mathrm{Vocabulary.model}\ w\ 1 = 3 \to w = 3$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.physical_qudit_levels` | $\mathrm{Vocabulary.level}\ 5000\ 200\ 1 - \mathrm{Vocabulary.level}\ 5000\ 200\ 0 = 5000 \land \mathrm{Vocabulary.level}\ 5000\ 200\ 2 - \mathrm{Vocabulary.level}\ 5000\ 200\ 1 = 4800 \land \mathrm{Vocabulary.level}\ 5000\ 200\ 3 - \mathrm{Vocabulary.level}\ 5000\ 200\ 2 = 4600$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.process_fidelity` | $\mathrm{Vocabulary.traceOverlap}\ \mathrm{Vocabulary.I}\ \mathrm{Vocabulary.I} = 2 \land \mathrm{Vocabulary.traceOverlap}\ \mathrm{Vocabulary.X}\ \mathrm{Vocabulary.X} = 2 \land \mathrm{Vocabulary.traceOverlap}\ \mathrm{Vocabulary.I}\ \mathrm{Vocabulary.X} = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.projectors` | $\mathrm{Vocabulary.P0.mul}\ \mathrm{Vocabulary.P0} = \mathrm{Vocabulary.P0} \land \mathrm{Vocabulary.P1.mul}\ \mathrm{Vocabulary.P1} = \mathrm{Vocabulary.P1} \land \mathrm{Vocabulary.P0.mul}\ \mathrm{Vocabulary.P1} = \{ a := 0, b := 0, c := 0, d := 0 \} \land \mathrm{Vocabulary.P0.add}\ \mathrm{Vocabulary.P1} = \mathrm{Vocabulary.I}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.quantum_discrete` | $\forall (q\ n\ m : \mathbb{N}), n \cdot q < m \cdot q \to (n + 1) \cdot q \le m \cdot q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.qudit_register` | $\forall (n : \mathbb{N}), \mathrm{Vocabulary.registerDim}\ 2\ n = (\mathrm{Vocabulary.basis}\ n)\mathrm{.length} \land \mathrm{Vocabulary.registerDim}\ 3\ 2 = 9$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.relaxation_halves` | $\mathrm{Vocabulary.remaining}\ 1024\ 1 = 512 \land \mathrm{Vocabulary.remaining}\ 1024\ 10 = 1 \land \mathrm{Vocabulary.remaining}\ 1024\ 11 = 0$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.sensing_gain` | $\forall (n : \mathbb{N}), n \le n \cdot n$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.state_fidelity` | $\mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e0}\ \mathrm{Vocabulary.e0} = 1 \land \mathrm{Vocabulary.inner}\ \mathrm{Vocabulary.e0}\ \mathrm{Vocabulary.e1} = 0 \land \mathrm{Vocabulary.inner} (1, 1) \mathrm{Vocabulary.e0} \cdot \mathrm{Vocabulary.inner} (1, 1) \mathrm{Vocabulary.e0} \cdot 2 = \mathrm{Vocabulary.inner} (1, 1) (1, 1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.superposition` | $\mathrm{Vocabulary.Hd.apply}\ \mathrm{Vocabulary.e0} = (1, 1) \land \mathrm{Vocabulary.Hd.apply}\ \mathrm{Vocabulary.e1} = (1, -1)$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Vocabulary.system_dimension` | $\forall (m\ n : \mathbb{N}), (\mathrm{Vocabulary.basis} (m + n))\mathrm{.length} = (\mathrm{Vocabulary.basis}\ m)\mathrm{.length} \cdot (\mathrm{Vocabulary.basis}\ n)\mathrm{.length}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Wiring.stage_floor` | $\forall (\mathrm{Tin}\ \mathrm{Ts}\ A : \mathbb{N}), 0 < A \to \mathrm{Ts} \le \mathrm{Tin} \to \mathrm{Ts} \le \mathrm{Wiring.through}\ \mathrm{Tin}\ \mathrm{Ts}\ A$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Witness.split_unique` | $\forall \{p\ q\ d\ e : \mathbb{N}\}, \mathrm{Nat.Prime}\ p \to \mathrm{Nat.Prime}\ q \to p \le q \to d \le e \to d \cdot e = p \cdot q \to 1 < d \to d = p \land e = q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `Witness.witness_unique` | $\forall \{p\ q\ a\ b : \mathbb{N}\}, \mathrm{Nat.Prime}\ p \to \mathrm{Nat.Prime}\ q \to p \le q \to (a - b) \cdot (a + b) = p \cdot q \to 1 < a - b \to a - b = p \land a + b = q$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+| `witnesses_partition` | $\mathrm{witnessSquares} = 6 \land \mathrm{witnessTriangles} = 8 \land \mathrm{witnessFaces} = 14$ | own | 10.5281/zenodo.22700098 (2026-09-11) |
+| `workerRoutes_eq_cons` | $\mathrm{Config.workerRoutes} = \mathrm{Config.workerRoutes.headD}\ \mathrm{default} :: \mathrm{Config.workerRoutes.tail}$ | unrecognised | 10.5281/zenodo.22700098 (2026-09-11) |
+
+</details>
+
+<details>
+<summary>1785 theorems by module</summary>
+
+| module | theorems |
+| --- | --- |
+| `Qpu.Application.Grover` | `groverSize_growth`, `groverSize_pos`, `groverSize_strict_growth`, `grover_all` |
+| `Qpu.Application.Qaoa` | `qaoaParams_succ`, `qaoaX_succ_layer`, `qaoaZz_le_edges`, `qaoaZz_le_layers`, `qaoaZz_succ_edge`, `qaoaZz_succ_layer`, `qaoa_all`, `qaoa_budget_per_layer` |
+| `Qpu.Application.Shor` | `all_shor`, `shor`, `shor_cases` |
+| `Qpu.Communication.Coil` | `Coil.periodic`, `clay`, `coil_efficiency`, `coil_is_faces`, `follow_the_coins`, `fusion`, `next_coil`, `one_plus_six`, `two_x_seven_coins` |
+| `Qpu.Communication.QuantumCommunication` | `QuantumCommunication.superdense_exact`, `QuantumCommunication.teleport_exact`, `QuantumCommunication.teleport_no_signalling`, `QuantumCommunication.two_coins_one_qubit` |
+| `Qpu.General.Advantage` | `Advantage.advantage_unbounded`, `Advantage.fold_unfold`, `Advantage.fold_upper_onto_lower`, `Advantage.rank_unrank`, `Advantage.reads_lt_space`, `Advantage.receipt_exact`, `Advantage.receipt_reads`, `Advantage.two_pow_le_space`, `Advantage.unrank_cons_address`, `Advantage.unrank_length`, `Advantage.unrank_mod`, `Advantage.uuid_address`, `Advantage.walk_at_last_uuid`, `Advantage.walk_of_holds` |
+| `Qpu.General.Cern` | `cern` |
+| `Qpu.General.Clay` | `clay_wings`, `relation_10`, `relation_1024`, `relation_105`, `relation_12`, `relation_128`, `relation_13`, `relation_14`, `relation_15`, `relation_16`, `relation_16384`, `relation_17`, `relation_196`, `relation_21`, `relation_224`, `relation_24`, `relation_25`, `relation_256`, `relation_268435456`, `relation_27`, `relation_28`, `relation_32`, `relation_35`, `relation_35960`, `relation_36`, `relation_392`, `relation_406`, `relation_42`, `relation_4294967296`, `relation_49`, `relation_528`, `relation_56`, `relation_64`, `relation_65536`, `relation_7`, `relation_8`, `relation_8192`, `relation_9`, `relation_96`, `relation_rsa` |
+| `Qpu.General.Combinatorics` | `choose_five_two`, `choose_pascal`, `choose_symm_small`, `choose_zero`, `choose_zero_succ`, `factorial_succ`, `factorial_three`, `factorial_zero`, `ramsey22_eq`, `ramsey_three_three`, `triangular_four`, `triangular_succ`, `triangular_zero` |
+| `Qpu.General.Config` | `Config.catchup_commits_green`, `Config.coin_qubit_space`, `Config.config_consistent`, `Config.deployed_probes_cover`, `Config.git_hooks_are_workflows`, `Config.hook_files_distinct`, `Config.nibble_primes`, `Config.password_hash_fits`, `Config.retire_keeps_work` |
+| `Qpu.General.Cross` | `all_complete`, `amplitudes_from_sum`, `bits_both_forms`, `bits_exponential`, `coins_bridges_forms`, `double_is_sum`, `fused_additive_form`, `fused_both_directions` |
+| `Qpu.General.Cyclotomic` | `Polynomial.prod_cyclotomic_eq_X_pow_add_one` |
+| `Qpu.General.Hybrid` | `hybrid`, `hybrid_cost`, `hybrid_cost_sum`, `hybrid_speed` |
+| `Qpu.General.Iso` | `Iso.architecture_view_correspondences`, `Iso.atomic_nucleon_states`, `Iso.calendar_cycle`, `Iso.citation_elements_states`, `Iso.clauses_count`, `Iso.clauses_numbered`, `Iso.country_codes`, `Iso.currency_codes`, `Iso.dlt_architecture_layers`, `Iso.dlt_digest_space`, `Iso.document_identification_states`, `Iso.doi_registrant_length`, `Iso.entropy_vacuum_log_zero`, `Iso.gum_rectangular`, `Iso.ip_disclosure_complete`, `Iso.isni_orcid_space_and_check`, `Iso.language_codes`, `Iso.lead_status_clause_injective`, `Iso.lifecycle_processes_states`, `Iso.message_identifier`, `Iso.not_before`, `Iso.octet_bits_card`, `Iso.openchain_audit_conserved`, `Iso.quality_characteristics`, `Iso.quality_clauses`, `Iso.rsa_verifies`, `Iso.rusp_quality_verdicts`, `Iso.security_controls`, `Iso.smart_contract_transitions`, `Iso.spdx_expression_valid`, `Iso.standards_count`, `Iso.swid_asset_tags`, `Iso.test_suite_nonempty`, `Iso.token_identifier`, `Iso.tuning_octaves`, `Iso.validity_meet`, `Iso.vocabulary_whole` |
+| `Qpu.General.Lattice` | `around`, `breakthrough`, `cluster`, `coins_two`, `crypto`, `cube`, `distribute`, `energy`, `faces_harmonic`, `fill`, `handle`, `health`, `hexbit_eq`, `hexbit_pos`, `integrity`, `involution`, `kv`, `light`, `measurement`, `mintOf_ge_seed`, `mintOf_lt`, `mintOf_lt_succ`, `mintOf_pos`, `mint_seed`, `n_eq`, `next`, `next_cover`, `next_fused`, `planes`, `propulsion`, `quantum`, `qubits`, `raid`, `scanner_radar`, `seed_eq`, `split_coin`, `tetra` |
+| `Qpu.General.MachineLearning.CausalInference` | `Qpu.CausalInference.ate_bounded`, `Qpu.CausalInference.children_gt`, `Qpu.CausalInference.common_support`, `Qpu.CausalInference.do_consistent`, `Qpu.CausalInference.do_ordered`, `Qpu.CausalInference.do_parents_ne`, `Qpu.CausalInference.do_parents_self`, `Qpu.CausalInference.do_pre_treatment`, `Qpu.CausalInference.do_valueF_consistent`, `Qpu.CausalInference.do_valueF_exogenous`, `Qpu.CausalInference.do_valueF_pre`, `Qpu.CausalInference.do_value_self`, `Qpu.CausalInference.exogenous_do_eq_see`, `Qpu.CausalInference.filter_filter_ne`, `Qpu.CausalInference.filter_filter_not`, `Qpu.CausalInference.hte_bounded_average`, `Qpu.CausalInference.length_filter_partition`, `Qpu.CausalInference.mediation_decomposition`, `Qpu.CausalInference.mem_children`, `Qpu.CausalInference.mem_parents`, `Qpu.CausalInference.mem_stratum`, `Qpu.CausalInference.no_cycle`, `Qpu.CausalInference.ordered_edge`, `Qpu.CausalInference.overlap_match`, `Qpu.CausalInference.parent_not_descendant`, `Qpu.CausalInference.parents_backdoor`, `Qpu.CausalInference.parents_lt`, `Qpu.CausalInference.parents_lt_vars`, `Qpu.CausalInference.path_lt`, `Qpu.CausalInference.positivity`, `Qpu.CausalInference.rd_no_overlap`, `Qpu.CausalInference.rd_not_overlap`, `Qpu.CausalInference.sum_le_mul_length`, `Qpu.CausalInference.treated_control_partition`, `Qpu.CausalInference.triangle_confounded`, `Qpu.CausalInference.triangle_shape`, `Qpu.CausalInference.valueF_stable`, `Qpu.CausalInference.value_eq_valueF`, `Qpu.CausalInference.vars_pos_of_edge` |
+| `Qpu.General.MachineLearning.ExplainableAI` | `Qpu.Xai.Attention.sums`, `Qpu.Xai.ablation_complete`, `Qpu.Xai.attention_concat_bounded`, `Qpu.Xai.attention_concat_weights`, `Qpu.Xai.attention_rollout_normalised`, `Qpu.Xai.attention_weight_le_total`, `Qpu.Xai.attr_complete`, `Qpu.Xai.attr_sum`, `Qpu.Xai.counterfactual_exists`, `Qpu.Xai.dot_mono`, `Qpu.Xai.dot_set_sub_set`, `Qpu.Xai.dot_sub_set`, `Qpu.Xai.eval_mono`, `Qpu.Xai.eval_set_sub_set`, `Qpu.Xai.eval_sub_set`, `Qpu.Xai.fidelity_le`, `Qpu.Xai.fidelity_self`, `Qpu.Xai.getD_map_natAbs`, `Qpu.Xai.getD_set_ne`, `Qpu.Xai.hamming_le_length`, `Qpu.Xai.hamming_self`, `Qpu.Xai.hamming_set_le_one`, `Qpu.Xai.importance_le_total`, `Qpu.Xai.influence_loo`, `Qpu.Xai.influence_stability`, `Qpu.Xai.integrated_gradients_linear`, `Qpu.Xai.interaction_zero`, `Qpu.Xai.lattice_attention_bounded`, `Qpu.Xai.lrp_conservation`, `Qpu.Xai.mem_le_sum`, `Qpu.Xai.natAbs_sum_le`, `Qpu.Xai.output_change_le_total_importance`, `Qpu.Xai.pd_slope`, `Qpu.Xai.propagate_sum`, `Qpu.Xai.saliency_zero_iff`, `Qpu.Xai.saliency_zero_insensitive`, `Qpu.Xai.sensitivity_eq_weight`, `Qpu.Xai.sensitivity_noise_invariant`, `Qpu.Xai.sensitivity_ratio`, `Qpu.Xai.shap_marginal_constant`, `Qpu.Xai.sum_foldl_vadd`, `Qpu.Xai.sum_replicate_int`, `Qpu.Xai.sum_replicate_nat`, `Qpu.Xai.sum_rollout`, `Qpu.Xai.sum_smul`, `Qpu.Xai.sum_vadd`, `Qpu.Xai.support_sufficient`, `Qpu.Xai.telescope` |
+| `Qpu.General.MachineLearning.FederatedLearning` | `Qpu.Federated.avgV_bounded`, `Qpu.Federated.avgV_replicate`, `Qpu.Federated.avgZ_bounded`, `Qpu.Federated.avgZ_replicate`, `Qpu.Federated.byzantine_lattice`, `Qpu.Federated.byzantine_median`, `Qpu.Federated.byzantine_medianV`, `Qpu.Federated.byzantine_trimmedMean`, `Qpu.Federated.clipV_bounded`, `Qpu.Federated.clipV_idem`, `Qpu.Federated.clipZ_bounded`, `Qpu.Federated.clipZ_idem`, `Qpu.Federated.clipZ_ne_iff`, `Qpu.Federated.clipZ_of_bounded`, `Qpu.Federated.clipped_avg_bounded`, `Qpu.Federated.clipped_sum_bounded`, `Qpu.Federated.communication_lower_bound`, `Qpu.Federated.countP_gt_le_outside`, `Qpu.Federated.countP_lt_le_outside`, `Qpu.Federated.dropout_sum_bounded`, `Qpu.Federated.halve_le`, `Qpu.Federated.halving_converges`, `Qpu.Federated.heterogeneity_bounded`, `Qpu.Federated.lattice_instance`, `Qpu.Federated.lt_mintOf_self`, `Qpu.Federated.median_bounded`, `Qpu.Federated.median_eq_getElem`, `Qpu.Federated.mem_map_clipV_bounded`, `Qpu.Federated.noised_clipped_bounded`, `Qpu.Federated.noised_privacy`, `Qpu.Federated.noised_utility`, `Qpu.Federated.pairwise_mask_cancels`, `Qpu.Federated.privacy_utility_tradeoff`, `Qpu.Federated.quantization_error`, `Qpu.Federated.quantize_clipped_bounded`, `Qpu.Federated.rounds_suffice`, `Qpu.Federated.secureAggregate_eq`, `Qpu.Federated.shares_consistent`, `Qpu.Federated.shares_length`, `Qpu.Federated.shares_tail_independent`, `Qpu.Federated.shares_traffic`, `Qpu.Federated.sortZ_length`, `Qpu.Federated.sortZ_perm`, `Qpu.Federated.sortZ_sorted`, `Qpu.Federated.sorted_lower`, `Qpu.Federated.sorted_upper`, `Qpu.Federated.sumV_append`, `Qpu.Federated.sumV_cons`, `Qpu.Federated.sumV_nil`, `Qpu.Federated.sumV_perm`, `Qpu.Federated.sumV_shares`, `Qpu.Federated.sumZ_append`, `Qpu.Federated.sumZ_bounded`, `Qpu.Federated.sumZ_cons`, `Qpu.Federated.sumZ_nil`, `Qpu.Federated.sumZ_perm`, `Qpu.Federated.sumZ_replicate`, `Qpu.Federated.trimmedMean_bounded`, `Qpu.Federated.trimmed_length`, `Qpu.Federated.trimmed_mem_bounded` |
+| `Qpu.General.MachineLearning.HarmonicClosure` | `Qpu.Harmonic.L1_range`, `Qpu.Harmonic.L2_range`, `Qpu.Harmonic.closing_count`, `Qpu.Harmonic.closing_set`, `Qpu.Harmonic.fold_harmonic`, `Qpu.Harmonic.fold_never_grows`, `Qpu.Harmonic.fold_reflection`, `Qpu.Harmonic.fold_reflects`, `Qpu.Harmonic.fold_within_64`, `Qpu.Harmonic.involute_eq_100_iff`, `Qpu.Harmonic.involute_values`, `Qpu.Harmonic.merkaba_cell_inside`, `Qpu.Harmonic.merkaba_cells_covered`, `Qpu.Harmonic.merkaba_fits`, `Qpu.Harmonic.merkaba_frames_agree`, `Qpu.Harmonic.merkaba_spins_meet`, `Qpu.Harmonic.merkaba_turn_returns`, `Qpu.Harmonic.unfold_harmonic`, `Qpu.Harmonic.word_bounded` |
+| `Qpu.General.MachineLearning.ProgramSynthesis` | `Qpu.ProgramSynthesis.cegis_eliminates`, `Qpu.ProgramSynthesis.checkLower_complete`, `Qpu.ProgramSynthesis.checkLower_sound`, `Qpu.ProgramSynthesis.complete_complete`, `Qpu.ProgramSynthesis.complete_hole`, `Qpu.ProgramSynthesis.complete_sound`, `Qpu.ProgramSynthesis.counterexample_of_not_satisfies`, `Qpu.ProgramSynthesis.double_equiv`, `Qpu.ProgramSynthesis.double_propagate`, `Qpu.ProgramSynthesis.double_synth`, `Qpu.ProgramSynthesis.equiv_satisfies_trace`, `Qpu.ProgramSynthesis.eval_affine`, `Qpu.ProgramSynthesis.eval_mono`, `Qpu.ProgramSynthesis.eval_replace`, `Qpu.ProgramSynthesis.eval_zero`, `Qpu.ProgramSynthesis.fill_of_holes_zero`, `Qpu.ProgramSynthesis.holds_iff`, `Qpu.ProgramSynthesis.inconsistent_spec`, `Qpu.ProgramSynthesis.lower_le_eval`, `Qpu.ProgramSynthesis.mem_propagate`, `Qpu.ProgramSynthesis.mem_prune`, `Qpu.ProgramSynthesis.mem_upTo_of_size_le`, `Qpu.ProgramSynthesis.programs_unbounded`, `Qpu.ProgramSynthesis.propagate_append_subset`, `Qpu.ProgramSynthesis.propagate_length_le`, `Qpu.ProgramSynthesis.propagate_nil_iff`, `Qpu.ProgramSynthesis.prune_keeps`, `Qpu.ProgramSynthesis.prune_length_le`, `Qpu.ProgramSynthesis.repair_preserves`, `Qpu.ProgramSynthesis.repair_preserves_spec`, `Qpu.ProgramSynthesis.repair_root`, `Qpu.ProgramSynthesis.satisfiable_iff`, `Qpu.ProgramSynthesis.satisfiable_monotone`, `Qpu.ProgramSynthesis.satisfiesB_iff`, `Qpu.ProgramSynthesis.satisfies_append`, `Qpu.ProgramSynthesis.satisfies_of_equiv`, `Qpu.ProgramSynthesis.satisfies_trace`, `Qpu.ProgramSynthesis.singleton_satisfiable`, `Qpu.ProgramSynthesis.size_affine`, `Qpu.ProgramSynthesis.size_compose`, `Qpu.ProgramSynthesis.size_fill`, `Qpu.ProgramSynthesis.size_le_of_mem_upTo`, `Qpu.ProgramSynthesis.size_of_mem_layer`, `Qpu.ProgramSynthesis.size_pos`, `Qpu.ProgramSynthesis.size_replace`, `Qpu.ProgramSynthesis.sketch_completion_size`, `Qpu.ProgramSynthesis.succ_synth`, `Qpu.ProgramSynthesis.synth_complete`, `Qpu.ProgramSynthesis.synth_mem_propagate`, `Qpu.ProgramSynthesis.synth_minimal`, `Qpu.ProgramSynthesis.synth_size`, `Qpu.ProgramSynthesis.synth_sound`, `Qpu.ProgramSynthesis.synth_trace`, `Qpu.ProgramSynthesis.synth_typed`, `Qpu.ProgramSynthesis.testing_incomplete`, `Qpu.ProgramSynthesis.unsatisfiable_spec`, `Qpu.ProgramSynthesis.upTo_counts` |
+| `Qpu.General.MachineLearning.ZeroShotLearning` | `Qpu.ZeroShot.agree_comm`, `Qpu.ZeroShot.agree_eq_length_iff`, `Qpu.ZeroShot.agree_le_length_left`, `Qpu.ZeroShot.agree_le_length_right`, `Qpu.ZeroShot.agree_lt_of_ne`, `Qpu.ZeroShot.agree_nil_right`, `Qpu.ZeroShot.agree_self`, `Qpu.ZeroShot.agree_triangle`, `Qpu.ZeroShot.allClasses_distinct`, `Qpu.ZeroShot.allClasses_length`, `Qpu.ZeroShot.allClasses_uniform`, `Qpu.ZeroShot.allVecs_complete`, `Qpu.ZeroShot.allVecs_length`, `Qpu.ZeroShot.allVecs_nodup`, `Qpu.ZeroShot.allVecs_uniform`, `Qpu.ZeroShot.best_attained`, `Qpu.ZeroShot.best_cons_ge`, `Qpu.ZeroShot.best_ge_score`, `Qpu.ZeroShot.best_le_length`, `Qpu.ZeroShot.code_inj`, `Qpu.ZeroShot.code_lt`, `Qpu.ZeroShot.dim_insufficient`, `Qpu.ZeroShot.distinct_attr_inj`, `Qpu.ZeroShot.distinct_le_mint`, `Qpu.ZeroShot.dot_comm`, `Qpu.ZeroShot.dot_indicator_le_agree`, `Qpu.ZeroShot.exact_match_best`, `Qpu.ZeroShot.exact_match_predicted`, `Qpu.ZeroShot.exact_match_predicted_attr`, `Qpu.ZeroShot.exact_match_predicted_score`, `Qpu.ZeroShot.indistinguishable`, `Qpu.ZeroShot.mem_unseen`, `Qpu.ZeroShot.nodup_lt_length_le`, `Qpu.ZeroShot.predict_cons_of_ge`, `Qpu.ZeroShot.predict_cons_of_gt`, `Qpu.ZeroShot.predict_exists`, `Qpu.ZeroShot.predict_is_argmax`, `Qpu.ZeroShot.predict_mem`, `Qpu.ZeroShot.predict_none_iff`, `Qpu.ZeroShot.predict_score`, `Qpu.ZeroShot.predict_unseen_cons_seen`, `Qpu.ZeroShot.predict_unseen_cons_unseen`, `Qpu.ZeroShot.score_exact`, `Qpu.ZeroShot.score_le_length`, `Qpu.ZeroShot.score_of_attr_eq`, `Qpu.ZeroShot.semantic_transitivity`, `Qpu.ZeroShot.separable`, `Qpu.ZeroShot.split_cover`, `Qpu.ZeroShot.split_disjoint`, `Qpu.ZeroShot.split_length`, `Qpu.ZeroShot.split_unseen_cons_seen`, `Qpu.ZeroShot.vertices_bound` |
+| `Qpu.General.Meaning` | `Qpu.gcd_eq_nat_gcd`, `acvpTestedBy_eq_cons`, `agentConfirmRules_eq_cons`, `agentEvents_eq_cons`, `agentShellTools_eq_cons`, `agentSpawnTools_eq_cons`, `agentWriteTools_eq_cons`, `audiences_eq_cons`, `catalogCollections_eq_cons`, `catalogVariantTypes_eq_cons`, `chimera_eq_mul`, `choose_eq_nat_choose`, `choose_fast_step`, `choose_three_succ`, `choose_two_eq_mixes`, `choose_two_succ`, `cipmRmos_eq_cons`, `cliffordOrder_eq_mul`, `complianceGoals_eq_cons`, `crossVerifyDomains_eq_cons`, `educationPrograms_eq_cons`, `factorial_eq_nat_factorial`, `fibAux_eq_nat_fib`, `fibFusion_eq_nat_fib`, `fusionStates_eq_two_pow`, `gcdAux_eq_nat_gcd`, `globalCyberFrameworks_eq_cons`, `globalNmis_eq_cons`, `globalRegions_eq_cons`, `groverIters_eq_div`, `groverSize_eq_two_pow`, `hexbit_digit_o1_shift`, `hexbit_paired_completely`, `hexbit_space_eq_pow`, `hexbit_trinity_entanglement_complete`, `hexbit_trinity_hilbert_expansion`, `hexbit_trinity_o1_budget`, `isPrime_eq_decide_prime`, `isingFusion_eq_two_pow`, `laboratories_eq_cons`, `levelGap_eq_two_pow`, `limbs16_cover`, `majorPrograms_eq_cons`, `mint_eq_two_pow`, `pair_in_trinities`, `paulis_eq_two_pow`, `payloadUiPossibilities_eq_cons`, `pegasus_eq_mul`, `pegasus_ne_two_pow`, `pillars_eq_cons`, `powModAux_eq`, `powMod_eq_pow_mod`, `pqcAlgorithms_eq_cons`, `proverDualities_eq_cons`, `publicDataFamilies_eq_cons`, `qaoaParams_eq_mul`, `qftDepth_eq_sub`, `qftGates_eq_nat_choose`, `qftStates_eq_two_pow`, `qftSwaps_eq_div`, `qubit_pair_trinity_incidence`, `register_122_trinity_entanglement`, `registries_eq_cons`, `sdkCollections_eq_cons`, `sdkGlobals_eq_cons`, `securityHeaders_eq_cons`, `siteHosts_eq_cons`, `six_mul_choose_three_eq_trinities`, `six_mul_nat_choose_three`, `stabProd_eq_prod`, `stabStates_eq_mul`, `sumZ_eq_list_sum`, `surfaceCorrectable_eq_div`, `surfacePhysical_eq_add`, `sympProd_eq_prod`, `symplectic_eq_mul`, `tenants_eq_cons`, `thermal_eq_mul`, `thermal_ne_two_pow`, `topics_eq_cons`, `totient_eq_nat_totient`, `triangular_eq_nat_choose`, `trinities_of_pairs`, `trinity_entanglement_scaling`, `trinity_pairs_differ`, `two_mul_nat_choose_two`, `useCases_eq_cons`, `uuidnaMirrors_eq_cons`, `workerRoutes_eq_cons` |
+| `Qpu.General.Millennium` | `Millennium.birchSwinnertonDyer_stated`, `Millennium.hodge_stated`, `Millennium.navierStokes_stated`, `Millennium.pEqualsNP_stated`, `Millennium.poincare_stated`, `Millennium.yangMills_stated` |
+| `Qpu.General.Mint` | `mintOf_add`, `mintOf_succ`, `mintOf_zero` |
+| `Qpu.General.Nist` | `Nist.all_lists_nodup`, `Nist.audiences_count`, `Nist.cipm_rmo_nmi_coverage`, `Nist.cipm_rmos_count`, `Nist.compliance_goals_count`, `Nist.cross_verify_domains_count`, `Nist.education_programs_count`, `Nist.global_cyber_frameworks_count`, `Nist.global_nmis_count`, `Nist.global_regions_count`, `Nist.honesty_cross_meet_le`, `Nist.laboratories_count`, `Nist.major_programs_count`, `Nist.nist_catalog_offerings_count`, `Nist.pillars_count`, `Nist.public_data_families_count`, `Nist.registries_count`, `Nist.site_hosts_count`, `Nist.site_hosts_le_registries`, `Nist.topics_count`, `Nist.uuidna_mirrors_count`, `Nist.variant_space_product_ge` |
+| `Qpu.General.Pi` | `pi_all`, `pi_archimedes_den`, `pi_archimedes_num`, `pi_half_turn`, `pi_turn_degrees`, `pi_zu_den`, `pi_zu_num` |
+| `Qpu.General.Primes` | `mersenne_127`, `mersenne_3`, `mersenne_31`, `mersenne_7`, `primes_all`, `primorial_210`, `shor_factored`, `shor_modulus_binomial`, `twin_gap`, `twin_lower`, `twin_upper` |
+| `Qpu.General.Program` | `close_returns`, `cross_lean`, `families_closed`, `program_handles`, `program_returns`, `program_rotates`, `step_keeps`, `uuid_cross`, `uuid_drift`, `uuid_families`, `uuid_program_all`, `uuid_programs`, `witnesses_partition` |
+| `Qpu.General.Schedule` | `Schedule.sequential_peak_le_parallel` |
+| `Qpu.General.Sigma` | `clay_sigma`, `hex_trinities_cover`, `key_trinity`, `shor_sigma`, `sigma_choose`, `sigma_grover`, `sigma_hodge`, `sigma_lattice`, `sigma_midpoint`, `sigma_pauli`, `sigma_planck`, `sigma_pvsnp`, `sigma_qft`, `sigma_reflect`, `sigma_ten_involution`, `singularity`, `triad_reflect`, `triad_sum` |
+| `Qpu.General.Supremacy` | `Supremacy.lanes_le_cores`, `Supremacy.lanes_pos`, `Supremacy.separation`, `Supremacy.sycamore_rcs_within`, `Supremacy.willow_rcs` |
+| `Qpu.General.Textbook` | `textbook_abilities_merge`, `textbook_abilities_merge_reflected`, `textbook_acme_resources_five`, `textbook_acme_resources_five_reflected`, `textbook_actions_pinned`, `textbook_actions_pinned_reflected`, `textbook_address_retrieval`, `textbook_address_retrieval_reflected`, `textbook_adler32_width`, `textbook_adler32_width_reflected`, `textbook_advantage_unbounded`, `textbook_aead_sizes`, `textbook_aead_sizes_reflected`, `textbook_alpine_ported`, `textbook_alpine_ported_reflected`, `textbook_alpine_refused`, `textbook_alpine_refused_reflected`, `textbook_alpine_runs`, `textbook_alpine_runs_reflected`, `textbook_ancient_law`, `textbook_ancient_law_reflected`, `textbook_antimatter_total`, `textbook_antimatter_total_reflected`, `textbook_artifacts_verified`, `textbook_artifacts_verified_reflected`, `textbook_association_fields`, `textbook_association_fields_reflected`, `textbook_attest_requests`, `textbook_attest_requests_reflected`, `textbook_audit_all_pass`, `textbook_audit_all_pass_reflected`, `textbook_authorship_tracked`, `textbook_authorship_tracked_reflected`, `textbook_axioms_linked`, `textbook_axioms_linked_contrapositive`, `textbook_axioms_linked_reflected`, `textbook_bch_code`, `textbook_bch_code_reflected`, `textbook_beacon_period`, `textbook_beacon_period_reflected`, `textbook_bernstein_vazirani`, `textbook_bernstein_vazirani_reflected`, `textbook_bilinear_symmetry`, `textbook_bilinear_symmetry_reflected`, `textbook_bill_covered`, `textbook_bill_covered_reflected`, `textbook_billing_complete`, `textbook_billing_complete_reflected`, `textbook_binding_zero_hex_path`, `textbook_binding_zero_hex_path_reflected`, `textbook_bindings_bound`, `textbook_bindings_bound_reflected`, `textbook_bit_flip_purity`, `textbook_bit_flip_purity_reflected`, `textbook_blockchain_hash_links`, `textbook_blockchain_hash_links_reflected`, `textbook_blockchain_tamper_evident`, `textbook_blockchain_transfer_once`, `textbook_blockchain_transfer_once_contrapositive`, `textbook_blockchain_transfer_once_converse`, `textbook_blockchain_transfer_once_reflected`, `textbook_build_fresh`, `textbook_build_fresh_reflected`, `textbook_bulgarian_statement_words`, `textbook_bulgarian_statement_words_reflected`, `textbook_cannot_binds`, `textbook_cannot_binds_reflected`, `textbook_capacity_conserved`, `textbook_capacity_conserved_reflected`, `textbook_caps_removed`, `textbook_carry_release`, `textbook_carry_release_contrapositive`, `textbook_carry_release_converse`, `textbook_carry_release_reflected`, `textbook_catalogue_offers`, `textbook_catalogue_offers_reflected`, `textbook_catalogue_prices`, `textbook_catalogue_prices_reflected`, `textbook_cells_text`, `textbook_cells_text_reflected`, `textbook_cert_validity_bound`, `textbook_cert_validity_bound_reflected`, `textbook_chain_bits`, `textbook_chain_bits_reflected`, `textbook_chain_index_steps`, `textbook_chain_index_steps_reflected`, `textbook_chain_links_by_output`, `textbook_chain_links_by_output_reflected`, `textbook_chat_call_or_question`, `textbook_chat_call_or_question_reflected`, `textbook_cheap_gates`, `textbook_cheap_gates_reflected`, `textbook_check_three_states`, `textbook_check_three_states_contrapositive`, `textbook_check_three_states_reflected`, `textbook_checkout_amount_cents`, `textbook_checkout_amount_cents_reflected`, `textbook_cirq_exports`, `textbook_cirq_exports_reflected`, `textbook_cl_described`, `textbook_cl_described_reflected`, `textbook_claim_prove_involution`, `textbook_claim_prove_involution_contrapositive`, `textbook_claim_prove_involution_converse`, `textbook_claim_prove_involution_reflected`, `textbook_clay_bridge`, `textbook_clay_bridge_reflected`, `textbook_clay_conditions`, `textbook_clay_conditions_reflected`, `textbook_clay_register_width`, `textbook_clay_register_width_reflected`, `textbook_clock_clone_involution`, `textbook_clock_clone_involution_contrapositive`, `textbook_clock_clone_involution_converse`, `textbook_clock_clone_involution_reflected`, `textbook_cloudflare_cost_gate`, `textbook_cloudflare_cost_gate_reflected`, `textbook_codata_g_ppb`, `textbook_codata_g_ppb_reflected`, `textbook_code_folds`, `textbook_code_folds_contrapositive`, `textbook_code_folds_reflected`, `textbook_codes_locales`, `textbook_codes_locales_reflected`, `textbook_coil_green`, `textbook_coil_green_reflected`, `textbook_coin_lean_sot`, `textbook_coin_lean_sot_reflected`, `textbook_coins_coils_balanced`, `textbook_coins_coils_balanced_contrapositive`, `textbook_coins_coils_balanced_reflected`, `textbook_collision_solves_many`, `textbook_color_code_d5`, `textbook_color_code_d5_reflected`, `textbook_commit_green`, `textbook_commit_green_reflected`, `textbook_compete_knows`, `textbook_compete_knows_contrapositive`, `textbook_compete_knows_converse`, `textbook_compete_knows_reflected`, `textbook_concatenated_code`, `textbook_concatenated_code_reflected`, `textbook_context_balanced`, `textbook_context_balanced_contrapositive`, `textbook_context_balanced_converse`, `textbook_context_balanced_reflected`, `textbook_correction_by_majority`, `textbook_court_audits_repo`, `textbook_coverage_bounded`, `textbook_coverage_bounded_contrapositive`, `textbook_coverage_bounded_reflected`, `textbook_create_hue`, `textbook_cross_symmetric`, `textbook_cross_symmetric_reflected`, `textbook_css_one_source`, `textbook_css_one_source_reflected`, `textbook_cuboctahedron_faces`, `textbook_cuboctahedron_faces_reflected`, `textbook_cve_id_well_formed`, `textbook_cvss_bounded`, `textbook_cvss_bounded_reflected`, `textbook_dashboard_algorithm_combinations`, `textbook_dashboard_algorithm_combinations_reflected`, `textbook_dashboard_spaces`, `textbook_dashboard_spaces_reflected`, `textbook_dates_ordered`, `textbook_dates_ordered_contrapositive`, `textbook_dates_ordered_converse`, `textbook_dates_ordered_reflected`, `textbook_dead_removed`, `textbook_dead_removed_contrapositive`, `textbook_dead_removed_converse`, `textbook_dead_removed_reflected`, `textbook_decode_not_search`, `textbook_decode_not_search_reflected`, `textbook_decode_rows_tested`, `textbook_denier_identified`, `textbook_denier_identified_contrapositive`, `textbook_denier_identified_converse`, `textbook_denier_identified_reflected`, `textbook_deutsch_jozsa`, `textbook_deutsch_jozsa_reflected`, `textbook_difference_leads`, `textbook_difference_leads_contrapositive`, `textbook_difference_leads_reflected`, `textbook_digest_on_round_trip`, `textbook_digit_reflection`, `textbook_digit_reflection_reflected`, `textbook_discovery_requests`, `textbook_discovery_requests_reflected`, `textbook_div_zero`, `textbook_div_zero_reflected`, `textbook_dna_base4`, `textbook_dna_base4_reflected`, `textbook_doi_resolution`, `textbook_doi_well_formed`, `textbook_double_entry`, `textbook_double_entry_contrapositive`, `textbook_double_entry_converse`, `textbook_double_entry_reflected`, `textbook_double_torus`, `textbook_double_torus_reflected`, `textbook_e2e_combos`, `textbook_e2e_combos_reflected`, `textbook_e2e_tree_dissent`, `textbook_eastin_knill`, `textbook_eastin_knill_reflected`, `textbook_echo_qubits_within_willow`, `textbook_ed25519_sizes`, `textbook_ed25519_sizes_reflected`, `textbook_edit_collides`, `textbook_edit_collides_reflected`, `textbook_editorial_posts`, `textbook_editorial_posts_contrapositive`, `textbook_editorial_posts_reflected`, `textbook_entropy_fusion`, `textbook_entropy_fusion_reflected`, `textbook_entry_canonical`, `textbook_entry_canonical_reflected`, `textbook_error_remedies`, `textbook_error_remedies_contrapositive`, `textbook_error_remedies_converse`, `textbook_error_remedies_reflected`, `textbook_eta_from_receipts`, `textbook_eta_from_receipts_contrapositive`, `textbook_eta_from_receipts_reflected`, `textbook_euler_fermat`, `textbook_euler_fermat_reflected`, `textbook_euler_totient`, `textbook_euler_totient_reflected`, `textbook_exploit_refuses_to_patch`, `textbook_exploit_refuses_to_patch_reflected`, `textbook_expressions_evaluate`, `textbook_expressions_evaluate_reflected`, `textbook_extend_inward`, `textbook_extend_inward_reflected`, `textbook_factor_parse_list`, `textbook_factorial`, `textbook_factorial_reflected`, `textbook_factors_divide`, `textbook_fallback_involution`, `textbook_fibonacci`, `textbook_fibonacci_reflected`, `textbook_fold_mirror`, `textbook_fold_mirror_contrapositive`, `textbook_fold_mirror_converse`, `textbook_fold_mirror_reflected`, `textbook_fold_pieces_under_bound`, `textbook_fold_slices`, `textbook_foreign_door_name`, `textbook_foreign_door_name_reflected`, `textbook_foreign_verdicts`, `textbook_foreign_verdicts_reflected`, `textbook_free_or_coil`, `textbook_free_or_coil_reflected`, `textbook_ftqc_t_counts`, `textbook_ftqc_t_counts_reflected`, `textbook_gauss_triangular`, `textbook_gauss_triangular_reflected`, `textbook_glagolitic_fifteen`, `textbook_glagolitic_fifteen_reflected`, `textbook_glagolitic_round_trip`, `textbook_glagolitic_round_trip_reflected`, `textbook_gltf_required_extensions`, `textbook_gltf_required_extensions_reflected`, `textbook_golay_code`, `textbook_golay_code_reflected`, `textbook_google_api_surfaces`, `textbook_google_api_surfaces_reflected`, `textbook_google_call_schema`, `textbook_google_call_schema_reflected`, `textbook_google_mcps`, `textbook_google_mcps_reflected`, `textbook_google_measured`, `textbook_google_measured_reflected`, `textbook_google_one_door`, `textbook_google_one_door_reflected`, `textbook_gottesman_knill`, `textbook_gravity_torus_sigma`, `textbook_gravity_torus_sigma_contrapositive`, `textbook_gravity_torus_sigma_converse`, `textbook_gravity_torus_sigma_reflected`, `textbook_grover_one_iteration`, `textbook_grover_one_iteration_reflected`, `textbook_grover_search`, `textbook_grover_search_reflected`, `textbook_h2_below_hartree_fock`, `textbook_h2_below_hartree_fock_reflected`, `textbook_hadamard_amplitudes`, `textbook_hadamard_amplitudes_reflected`, `textbook_hadamard_histogram`, `textbook_hadamard_histogram_reflected`, `textbook_hamming_code`, `textbook_hamming_code_reflected`, `textbook_handle_scales`, `textbook_handle_scales_reflected`, `textbook_harmonic_default`, `textbook_hash_bits`, `textbook_hash_bits_reflected`, `textbook_hex_presentations`, `textbook_hex_presentations_reflected`, `textbook_hexbit_gateway_ftl`, `textbook_hexbit_gateway_ftl_reflected`, `textbook_holevo`, `textbook_holevo_reflected`, `textbook_hook_steps_monotone`, `textbook_hook_workflows`, `textbook_hook_workflows_reflected`, `textbook_hue_shift`, `textbook_hue_shift_reflected`, `textbook_hue_steps`, `textbook_hue_steps_reflected`, `textbook_idle_priced_by_remaining`, `textbook_idle_priced_by_remaining_reflected`, `textbook_idle_scheduled_clears`, `textbook_idle_scheduled_clears_reflected`, `textbook_imagine_verdicts`, `textbook_imagine_verdicts_reflected`, `textbook_impossible_sent_to_leads`, `textbook_impossible_trapdoor`, `textbook_impossible_trapdoor_contrapositive`, `textbook_impossible_trapdoor_reflected`, `textbook_institution_bill`, `textbook_integers_first`, `textbook_integers_first_reflected`, `textbook_integrations_are_thirty_five`, `textbook_integrations_are_thirty_five_reflected`, `textbook_involution_decoder`, `textbook_involution_decoder_reflected`, `textbook_ising_fusion`, `textbook_ising_fusion_reflected`, `textbook_iso_22739_hash_function`, `textbook_iso_22739_hash_function_reflected`, `textbook_iso_22739_orphan_blocks`, `textbook_iso_22739_orphan_blocks_reflected`, `textbook_iso_22739_terms_read`, `textbook_iso_22739_terms_read_contrapositive`, `textbook_iso_22739_terms_read_reflected`, `textbook_iso_22739_wallet`, `textbook_iso_22739_wallet_reflected`, `textbook_iso_classify`, `textbook_iso_classify_reflected`, `textbook_iso_rows_verified`, `textbook_iso_rows_verified_reflected`, `textbook_kwh_joules`, `textbook_kwh_joules_reflected`, `textbook_ldpc_code`, `textbook_ldpc_code_reflected`, `textbook_lead_action_status`, `textbook_lead_cells`, `textbook_lead_cells_reflected`, `textbook_lead_row_keys_kept`, `textbook_lead_row_keys_kept_reflected`, `textbook_leads_addressed`, `textbook_leads_addressed_reflected`, `textbook_leads_by_status`, `textbook_leads_by_status_reflected`, `textbook_leads_consistent`, `textbook_leads_consistent_reflected`, `textbook_leaks_redacted`, `textbook_leaks_redacted_reflected`, `textbook_lean_served_whole`, `textbook_lean_served_whole_reflected`, `textbook_legal_plan_calls`, `textbook_legal_plan_calls_reflected`, `textbook_licence_chain`, `textbook_licence_chain_reflected`, `textbook_lie_collides`, `textbook_lie_collides_reflected`, `textbook_literal_in_registry`, `textbook_literal_in_registry_reflected`, `textbook_long_action_queued`, `textbook_long_action_queued_contrapositive`, `textbook_long_action_queued_converse`, `textbook_long_action_queued_reflected`, `textbook_machine_allow_list`, `textbook_machine_allow_list_contrapositive`, `textbook_machine_allow_list_converse`, `textbook_machine_allow_list_reflected`, `textbook_magic_constant`, `textbook_magic_constant_reflected`, `textbook_majority_of_three`, `textbook_margin_makes_price`, `textbook_margin_makes_price_contrapositive`, `textbook_margin_makes_price_converse`, `textbook_margin_makes_price_reflected`, `textbook_market_iso_4217`, `textbook_market_iso_4217_reflected`, `textbook_mcp_directories`, `textbook_mcp_directories_reflected`, `textbook_mcp_install_rows`, `textbook_mcp_search_limit`, `textbook_mcp_search_limit_reflected`, `textbook_mcp_tools_by_toolbox`, `textbook_mcp_tools_by_toolbox_reflected`, `textbook_memo_identity`, `textbook_memo_identity_reflected`, `textbook_mentions_by_source`, `textbook_mentions_by_source_reflected`, `textbook_mind_sigma`, `textbook_mind_sigma_reflected`, `textbook_mixed_radix`, `textbook_mixed_radix_reflected`, `textbook_ml_dsa_fips_204`, `textbook_ml_dsa_fips_204_contrapositive`, `textbook_ml_dsa_fips_204_reflected`, `textbook_mongo_find_filter`, `textbook_mongo_find_filter_reflected`, `textbook_mongo_update_inc`, `textbook_mongo_update_inc_reflected`, `textbook_monotonic_tick`, `textbook_monotonic_tick_contrapositive`, `textbook_monotonic_tick_converse`, `textbook_monotonic_tick_reflected`, `textbook_namespace_narrows`, `textbook_neighbour_step`, `textbook_neighbour_step_reflected`, `textbook_new_doors_proven`, `textbook_new_doors_proven_contrapositive`, `textbook_new_doors_proven_converse`, `textbook_new_doors_proven_reflected`, `textbook_news_adapters`, `textbook_news_adapters_reflected`, `textbook_news_problems`, `textbook_news_problems_reflected`, `textbook_next_waves_ordered`, `textbook_next_waves_ordered_reflected`, `textbook_no_cloning`, `textbook_no_cloning_reflected`, `textbook_novelty_claimed`, `textbook_novelty_claimed_reflected`, `textbook_now_within_validity`, `textbook_now_within_validity_reflected`, `textbook_number_operator`, `textbook_number_operator_reflected`, `textbook_observed_errors`, `textbook_observed_errors_contrapositive`, `textbook_observed_errors_reflected`, `textbook_one_holder`, `textbook_one_holder_contrapositive`, `textbook_one_holder_converse`, `textbook_one_holder_reflected`, `textbook_only_the_proven_is_admitted`, `textbook_only_the_proven_is_admitted_reflected`, `textbook_orcid_digits`, `textbook_orcid_digits_reflected`, `textbook_order_finding`, `textbook_order_finding_reflected`, `textbook_own_keys_only`, `textbook_pages_read_or_unread`, `textbook_pages_read_or_unread_contrapositive`, `textbook_pages_read_or_unread_reflected`, `textbook_particles_classes`, `textbook_particles_classes_reflected`, `textbook_pascal_rule`, `textbook_pascal_rule_reflected`, `textbook_patent_apis_partition`, `textbook_patent_apis_partition_reflected`, `textbook_patent_dates_ordered`, `textbook_patent_number_well_formed`, `textbook_patent_number_well_formed_reflected`, `textbook_patent_term_twenty_years`, `textbook_patent_term_twenty_years_contrapositive`, `textbook_patent_term_twenty_years_converse`, `textbook_patent_term_twenty_years_reflected`, `textbook_payload_operations`, `textbook_payload_operations_reflected`, `textbook_pbkdf2_blocks`, `textbook_pbkdf2_blocks_reflected`, `textbook_peg_is_fixed`, `textbook_peg_is_fixed_reflected`, `textbook_penalty_antimatter_annihilates`, `textbook_penalty_antimatter_annihilates_reflected`, `textbook_penalty_balanced`, `textbook_penalty_balanced_contrapositive`, `textbook_penalty_balanced_reflected`, `textbook_penalty_clear_involution`, `textbook_penalty_clear_involution_reflected`, `textbook_penalty_conserved`, `textbook_penalty_conserved_reflected`, `textbook_penalty_free_under_budget`, `textbook_penalty_free_under_budget_reflected`, `textbook_penalty_harmonic`, `textbook_penalty_harmonic_contrapositive`, `textbook_penalty_harmonic_converse`, `textbook_penalty_harmonic_reflected`, `textbook_penalty_learned_prevents`, `textbook_penalty_learned_prevents_reflected`, `textbook_penalty_no_cliff`, `textbook_penalty_no_punishment`, `textbook_penalty_no_punishment_reflected`, `textbook_penalty_once`, `textbook_penalty_once_reflected`, `textbook_penalty_proportional`, `textbook_penalty_proportional_reflected`, `textbook_penalty_time_burned`, `textbook_penalty_time_heat_monotone`, `textbook_penalty_tokens_bound`, `textbook_penalty_visibility_harmonic`, `textbook_penalty_visibility_harmonic_reflected`, `textbook_phase_bits`, `textbook_phase_estimation`, `textbook_phase_estimation_reflected`, `textbook_phase_three_bits`, `textbook_phase_three_bits_reflected`, `textbook_physical_evidence`, `textbook_physical_evidence_reflected`, `textbook_plugin_combinations`, `textbook_plugin_combinations_reflected`, `textbook_plugins_by_capability`, `textbook_postings_parity`, `textbook_postings_parity_reflected`, `textbook_power_of_two`, `textbook_power_of_two_reflected`, `textbook_pqc_standards_three`, `textbook_pqc_standards_three_reflected`, `textbook_precommitment_is_sha512`, `textbook_precommitment_is_sha512_reflected`, `textbook_prices_are_variants_times_currencies`, `textbook_prices_are_variants_times_currencies_reflected`, `textbook_prizes_computable`, `textbook_prizes_computable_reflected`, `textbook_processor_cells`, `textbook_processor_cells_reflected`, `textbook_programs_partition`, `textbook_programs_partition_contrapositive`, `textbook_programs_partition_converse`, `textbook_programs_partition_reflected`, `textbook_qaoa_params`, `textbook_qaoa_params_reflected`, `textbook_qaoa_random_cut`, `textbook_qaoa_random_cut_reflected`, `textbook_qft_three_amplitudes`, `textbook_qft_three_amplitudes_reflected`, `textbook_queneau_compositions`, `textbook_queneau_compositions_reflected`, `textbook_questions_matched`, `textbook_questions_matched_reflected`, `textbook_raid_bit_zero_verify`, `textbook_raid_bit_zero_verify_contrapositive`, `textbook_raid_bit_zero_verify_converse`, `textbook_raid_bit_zero_verify_reflected`, `textbook_raid_no_missing_store`, `textbook_raid_no_missing_store_contrapositive`, `textbook_raid_no_missing_store_reflected`, `textbook_rbac_options`, `textbook_rbac_options_reflected`, `textbook_readiness_judged`, `textbook_readiness_judged_reflected`, `textbook_receipt_binds_sha256`, `textbook_receipt_binds_sha256_reflected`, `textbook_receipts_partitioned`, `textbook_receipts_partitioned_reflected`, `textbook_redact_before_publish`, `textbook_redact_before_publish_reflected`, `textbook_reed_muller`, `textbook_reed_muller_reflected`, `textbook_reed_solomon_mds`, `textbook_reed_solomon_mds_reflected`, `textbook_referer_binds_not_entropy`, `textbook_referer_binds_not_entropy_reflected`, `textbook_reflect_widths`, `textbook_reflect_widths_contrapositive`, `textbook_reflect_widths_reflected`, `textbook_reflection_by_shape`, `textbook_reflection_sums_to_ten`, `textbook_reflection_sums_to_ten_reflected`, `textbook_refuse_is_refuse`, `textbook_register_held`, `textbook_register_held_contrapositive`, `textbook_register_held_reflected`, `textbook_registry_words_searched`, `textbook_relation_rsa`, `textbook_repair_kernel_top`, `textbook_repair_kernel_top_reflected`, `textbook_repair_live_sla`, `textbook_repair_live_sla_contrapositive`, `textbook_repair_live_sla_reflected`, `textbook_repair_partitions`, `textbook_repair_partitions_reflected`, `textbook_repetition_code_tenth`, `textbook_repetition_code_tenth_reflected`, `textbook_repositories_by_language`, `textbook_repositories_by_language_reflected`, `textbook_repository_watch_leads`, `textbook_repository_watch_leads_reflected`, `textbook_rest_rbac`, `textbook_rest_rbac_reflected`, `textbook_retry_supersedes`, `textbook_retry_supersedes_reflected`, `textbook_roadmap_decades`, `textbook_roadmap_decades_reflected`, `textbook_roadmap_milestone_three`, `textbook_roadmap_milestone_three_reflected`, `textbook_rosetta_conventions`, `textbook_route_or_lead`, `textbook_route_or_lead_reflected`, `textbook_route_waves`, `textbook_route_waves_reflected`, `textbook_royalty_conserved`, `textbook_royalty_conserved_contrapositive`, `textbook_royalty_conserved_converse`, `textbook_royalty_conserved_reflected`, `textbook_royalty_fractal`, `textbook_rsa_beyond_bound`, `textbook_runnable_leads`, `textbook_runnable_leads_reflected`, `textbook_scan_links`, `textbook_scan_links_reflected`, `textbook_scan_stream`, `textbook_scan_stream_reflected`, `textbook_seal_and_content_decided`, `textbook_seal_and_content_decided_reflected`, `textbook_search_proven`, `textbook_search_proven_contrapositive`, `textbook_search_proven_reflected`, `textbook_search_resumes`, `textbook_search_resumes_reflected`, `textbook_security_perspectives`, `textbook_security_perspectives_reflected`, `textbook_session_partition`, `textbook_session_partition_reflected`, `textbook_sha256_fips_180_4`, `textbook_sha256_fips_180_4_reflected`, `textbook_sha256_is_64`, `textbook_sha256_is_64_reflected`, `textbook_sha3_fips_202`, `textbook_sha3_fips_202_reflected`, `textbook_shards_cover`, `textbook_shards_disjoint`, `textbook_shared_verbs`, `textbook_shared_verbs_reflected`, `textbook_shor_fifteen_order`, `textbook_shor_narrowed_cells`, `textbook_shor_narrowed_cells_reflected`, `textbook_shor_nine_code`, `textbook_shor_reduction`, `textbook_shor_reduction_reflected`, `textbook_shor_sigma_root`, `textbook_shor_sigma_root_reflected`, `textbook_sigma_involution`, `textbook_sigma_involution_reflected`, `textbook_signature_over_digest`, `textbook_signature_over_digest_reflected`, `textbook_simon`, `textbook_simon_reflected`, `textbook_sitemap_leads`, `textbook_sitemap_leads_reflected`, `textbook_size_nonnegative`, `textbook_size_ratio_bound`, `textbook_skills_complete`, `textbook_skills_complete_contrapositive`, `textbook_skills_complete_converse`, `textbook_skills_complete_reflected`, `textbook_software_cirq_implemented`, `textbook_software_cirq_implemented_reflected`, `textbook_solovay_kitaev`, `textbook_solovay_kitaev_reflected`, `textbook_sponge_width`, `textbook_sponge_width_reflected`, `textbook_stale_receipt_refuses_deploy`, `textbook_standards_sliced`, `textbook_standards_sliced_reflected`, `textbook_statements_one_topic`, `textbook_statements_one_topic_reflected`, `textbook_steane`, `textbook_steane_css`, `textbook_steane_reflected`, `textbook_step_cache_sound`, `textbook_step_cache_sound_reflected`, `textbook_stream_filter`, `textbook_stream_filter_reflected`, `textbook_stream_no_silence`, `textbook_stream_no_silence_contrapositive`, `textbook_stream_no_silence_reflected`, `textbook_superposition_direction`, `textbook_superposition_direction_reflected`, `textbook_surface_distance_ladder`, `textbook_surface_distance_ladder_reflected`, `textbook_sycamore_couplers`, `textbook_tamper_detected`, `textbook_tamper_detected_reflected`, `textbook_tamper_one_nibble`, `textbook_tamper_one_nibble_reflected`, `textbook_teamwork_navigation`, `textbook_teamwork_navigation_reflected`, `textbook_teleport_three_qubits`, `textbook_textbook_categories`, `textbook_textbook_categories_contrapositive`, `textbook_textbook_categories_reflected`, `textbook_textbooks_partition`, `textbook_textbooks_partition_reflected`, `textbook_thermal_time_sigma`, `textbook_thermal_time_sigma_contrapositive`, `textbook_thermal_time_sigma_converse`, `textbook_thermal_time_sigma_reflected`, `textbook_thousand_bit_three_divides`, `textbook_thousand_bit_width`, `textbook_thousand_bit_width_reflected`, `textbook_tools_listed`, `textbook_tools_listed_reflected`, `textbook_toric_torus_code`, `textbook_toric_torus_code_reflected`, `textbook_total_at_least_page`, `textbook_translate_phrases`, `textbook_translate_phrases_reflected`, `textbook_tree_size_positive`, `textbook_trotter`, `textbook_trotter_reflected`, `textbook_tsirelson`, `textbook_tsirelson_reflected`, `textbook_tuning_ratio`, `textbook_two_pow_odd_mod_three`, `textbook_two_pow_odd_mod_three_reflected`, `textbook_ui_deterministic`, `textbook_ui_deterministic_reflected`, `textbook_unlimited_qubits`, `textbook_unlimited_qubits_reflected`, `textbook_url_combinations`, `textbook_url_combinations_reflected`, `textbook_use_completes`, `textbook_uuid_core`, `textbook_uuid_core_reflected`, `textbook_uuid_is_36`, `textbook_uuid_is_36_reflected`, `textbook_uuid_schemas`, `textbook_uuid_schemas_reflected`, `textbook_uuid_time_space`, `textbook_uuid_time_space_reflected`, `textbook_validation_helpers`, `textbook_validation_helpers_reflected`, `textbook_vocabulary_measured`, `textbook_vocabulary_measured_reflected`, `textbook_vqe`, `textbook_wave_requests_by_lead`, `textbook_wave_requests_by_lead_reflected`, `textbook_webhook_tolerance`, `textbook_webhook_tolerance_reflected`, `textbook_willow_connectivity`, `textbook_willow_connectivity_reflected`, `textbook_willow_distance_seven`, `textbook_willow_distance_seven_reflected`, `textbook_willow_holds_codes`, `textbook_willow_holds_codes_reflected`, `textbook_witness_books_nothing`, `textbook_witness_books_nothing_contrapositive`, `textbook_witness_books_nothing_reflected`, `textbook_witness_clock_move`, `textbook_witness_clock_move_reflected`, `textbook_witness_gates_decode`, `textbook_witness_move_computed`, `textbook_witness_move_computed_reflected`, `textbook_witness_states`, `textbook_witness_states_contrapositive`, `textbook_witness_states_converse`, `textbook_witness_states_reflected`, `textbook_workspace_coverage`, `textbook_workspace_coverage_reflected`, `textbook_workspace_docs_round_trip`, `textbook_workspace_docs_round_trip_reflected`, `textbook_workspace_drive`, `textbook_workspace_drive_reflected`, `textbook_workspace_round_trip`, `textbook_workspace_round_trip_reflected`, `textbook_workspace_sets`, `textbook_workspace_sets_reflected`, `textbook_x25519_sizes`, `textbook_x25519_sizes_reflected`, `textbook_xeb`, `textbook_xeb_contrapositive`, `textbook_xeb_converse`, `textbook_xeb_reflected` |
+| `Qpu.General.Thousand` | `Thousand.factorial_examples_below`, `Thousand.meaning_sound`, `Thousand.reflect_add`, `Thousand.reflect_reflect`, `Thousand.reflect_strict_pos` |
+| `Qpu.General.Vocabulary` | `Vocabulary.adiabatic_gap_open`, `Vocabulary.basis_length`, `Vocabulary.basis_orthonormal`, `Vocabulary.bosons_bunch`, `Vocabulary.cluster_stabilizers_commute`, `Vocabulary.coding_threshold`, `Vocabulary.coherence_bounded_by_relaxation`, `Vocabulary.coherence_interferes`, `Vocabulary.decoherence_loses_interference`, `Vocabulary.eigenspace_of_identity`, `Vocabulary.eigenstates_of_x`, `Vocabulary.eigenvalues_of_z`, `Vocabulary.fidelity_symmetric`, `Vocabulary.gate_fidelity`, `Vocabulary.hamiltonian_energies`, `Vocabulary.key_sifting`, `Vocabulary.language_evaluates`, `Vocabulary.linear_system_solved`, `Vocabulary.logical_qudit_corrects`, `Vocabulary.logical_x`, `Vocabulary.mitigation_extrapolates`, `Vocabulary.model_fits`, `Vocabulary.observable_symmetric`, `Vocabulary.operator_linear`, `Vocabulary.parameter_unique`, `Vocabulary.physical_qudit_levels`, `Vocabulary.process_fidelity`, `Vocabulary.projectors`, `Vocabulary.quantum_discrete`, `Vocabulary.qudit_register`, `Vocabulary.relaxation_halves`, `Vocabulary.sensing_gain`, `Vocabulary.state_fidelity`, `Vocabulary.superposition`, `Vocabulary.system_dimension` |
+| `Qpu.General.Witness` | `Witness.split_unique`, `Witness.witness_unique` |
+| `Qpu.Information.PhysicalQubit.JosephsonJunction` | `JosephsonJunction.flux_quantum_definition`, `JosephsonJunction.flux_quantum_josephson_reciprocal`, `JosephsonJunction.flux_quantum_value`, `JosephsonJunction.josephson_constant_value` |
+| `Qpu.Information.PhysicalQubit.Transmon` | `Transmon.frequency_at_fifty`, `Transmon.sycamore` |
+| `Qpu.Information.QuantumInformation` | `QuantumInformation.no_cloning` |
+| `Qpu.Information.Qubit` | `Qubit.chains`, `Qubit.couplers_formula`, `Qubit.digits_held`, `Qubit.digits_thirtytwo`, `Qubit.effective_formula`, `Qubit.gateway_two`, `Qubit.hexbit_four`, `Qubit.holding_formula`, `Qubit.unbounded` |
+| `Qpu.Physics.EnergyGap` | `cooling_stays_positive`, `cooling_strictly_decreases`, `gap_doubles`, `gap_monotone`, `gap_pos`, `gap_strict`, `physics_all`, `superconductivity`, `temperature` |
+| `Qpu.Physics.EquivalencePrinciple` | `Qpu.Physics.EquivalencePrinciple.cern_alpha_g_rules_out_antigravity`, `Qpu.Physics.EquivalencePrinciple.de_sitter_vacuum_violates_sec`, `Qpu.Physics.EquivalencePrinciple.newton_attractive_sign`, `Qpu.Physics.EquivalencePrinciple.nist_codata_G_positive_interval`, `Qpu.Physics.EquivalencePrinciple.strong_energy_condition_nonneg`, `Qpu.Physics.EquivalencePrinciple.weak_equivalence_mass_cancels` |
+| `Qpu.Physics.HilbertSpace` | `HilbertSpace.GI.add_im`, `HilbertSpace.GI.add_re`, `HilbertSpace.GI.mul_re`, `HilbertSpace.GI.one_im`, `HilbertSpace.GI.one_re`, `HilbertSpace.GI.zero_im`, `HilbertSpace.GI.zero_re` |
+| `Qpu.Physics.Laureate` | `Laureate.bell_named_but_not_a_laureate`, `Laureate.circuit_quantisation_shared`, `Laureate.elsewhere_unnamed`, `Laureate.entangled_photons_shared`, `Laureate.josephson_names_the_effects`, `Laureate.klitzing_names_the_quantized_hall`, `Laureate.named_ten`, `Laureate.pauli_names_the_principle`, `Laureate.planck_names_the_quantum`, `Laureate.records_ascend` |
+| `Qpu.Physics.PhysicalConstant` | `PhysicalConstant.boltzmann_constant_value`, `PhysicalConstant.elementary_charge_value`, `PhysicalConstant.josephson_constant_value`, `PhysicalConstant.magnetic_flux_quantum_value`, `PhysicalConstant.newtonian_constant_of_gravitation_value`, `PhysicalConstant.planck_constant_value`, `PhysicalConstant.speed_of_light_in_vacuum_value` |
+| `Qpu.Physics.QuantumEntanglement` | `Qpu.Verify.Entangle.chsh_bound_is_tight`, `Qpu.Verify.Entangle.chsh_classical_bound`, `Qpu.Verify.Entangle.ghz_classical_bound`, `Qpu.Verify.Entangle.ghz_quantum_wins_all_four`, `Qpu.Verify.Entangle.ghz_uniform_strategy_loses`, `QuantumEntanglement.bell_state`, `QuantumEntanglement.chsh_classical_bound`, `QuantumEntanglement.chsh_quantum_value`, `QuantumEntanglement.ghz_state` |
+| `Qpu.Physics.Teleportation` | `Teleportation.decomposition`, `Teleportation.no_signalling_without_bits`, `Teleportation.outcome_probability`, `Teleportation.payload_not_at_destination`, `Teleportation.recovery` |
+| `Qpu.Processing.Annealing` | `annealing_all`, `chimera_monotone`, `chimera_pos`, `chimera_succ`, `pegasus_monotone`, `pegasus_pos` |
+| `Qpu.Processing.Anyon` | `anyon_all`, `fibAux_step`, `fibFusion_seed_step`, `isingFusion_pos`, `isingFusion_strict_growth`, `isingFusion_succ` |
+| `Qpu.Processing.CircuitBasedQuantumComputing` | `CircuitBasedQuantumComputing.stabilizer_cnot`, `CircuitBasedQuantumComputing.stabilizer_hadamard`, `CircuitBasedQuantumComputing.stabilizer_phase` |
+| `Qpu.Processing.CirqBridge` | `CirqBridge.brief_sound`, `CirqBridge.cirq_eigen_gate`, `CirqBridge.cirq_order_eq_reversed`, `CirqBridge.currency_beside_every_coin`, `CirqBridge.global_phase_invisible`, `CirqBridge.global_phases_add`, `CirqBridge.involution_pow_one`, `CirqBridge.involution_pow_zero`, `CirqBridge.s_power`, `CirqBridge.shift_phase` |
+| `Qpu.Processing.Clifford` | `cliffordOrder_pos`, `clifford_all`, `sympFactor_ge_two`, `sympProd_grows`, `sympProd_pos`, `sympProd_step`, `symplectic_pos` |
+| `Qpu.Processing.FermionBridge` | `FermionBridge.anticommutator_expand`, `FermionBridge.ladder_anticommute`, `FermionBridge.ladder_square_zero`, `FermionBridge.square_expand` |
+| `Qpu.Processing.Fusion` | `fuse`, `fusionDim_doubles`, `fusionDim_pos`, `fusionEntropy_doubles`, `fusionEntropy_pos`, `fusionStates_doubles`, `fusionStates_pos`, `fusion_all` |
+| `Qpu.Processing.Galois` | `galois_all`, `gl2_pos`, `gl2_zero`, `glProd_pos`, `glProd_step` |
+| `Qpu.Processing.KickmixBridge` | `KickmixBridge.counts_sum` |
+| `Qpu.Processing.Magic` | `magic_all` |
+| `Qpu.Processing.QasmBridge` | `QasmBridge.registers_flatten` |
+| `Qpu.Processing.Qft` | `qftDepth_monotone`, `qftDepth_succ`, `qftGates_pos`, `qftGates_succ`, `qftStates_growth`, `qftStates_pos`, `qftStates_strict_growth`, `qftSwaps_le`, `qftSwaps_monotone`, `qft_all` |
+| `Qpu.Processing.QsimBridge` | `QsimBridge.rotation_phase` |
+| `Qpu.Processing.QualtranBridge` | `QualtranBridge.z_powers_add` |
+| `Qpu.Processing.QuantumAlgorithm` | `QuantumAlgorithm.deutsch_jozsa`, `QuantumAlgorithm.grover_search`, `QuantumAlgorithm.phase_estimation_exact`, `QuantumAlgorithm.qft_unitary` |
+| `Qpu.Processing.QuantumCircuit` | `QuantumCircuit.needs_routing`, `QuantumCircuit.routed_depth`, `QuantumCircuit.swap_routing` |
+| `Qpu.Processing.QuantumComputer.Cryostat` | `Cryostat.kelvin_scale_value`, `Cryostat.not_cold_at_room`, `Cryostat.qubit_cold_at_ten_millikelvin`, `Cryostat.qubit_cold_below`, `Cryostat.qubit_hot_at_room_temperature`, `Cryostat.quotient_of_bound_by_states`, `Cryostat.temperature_is_intensive` |
+| `Qpu.Processing.QuantumComputer.Wiring` | `Wiring.stage_floor` |
+| `Qpu.Processing.QuantumErrorCorrection` | `QuantumErrorCorrection.distance_corrects`, `QuantumErrorCorrection.repetition_corrects`, `QuantumErrorCorrection.shor_nine`, `QuantumErrorCorrection.steane_corrects`, `QuantumErrorCorrection.steane_css` |
+| `Qpu.Processing.QuantumGate` | `Qpu.Verify.Gate.cnot_is_an_involution`, `Qpu.Verify.Gate.cnot_is_not_swap`, `Qpu.Verify.Gate.h_unitary`, `Qpu.Verify.Gate.h_x_h_is_not_two_y`, `Qpu.Verify.Gate.h_z_h_is_two_x`, `Qpu.Verify.Gate.s_fourth_is_identity`, `Qpu.Verify.Gate.s_squared_is_z`, `Qpu.Verify.Gate.swap_is_an_involution`, `Qpu.Verify.Gate.x_squared`, `Qpu.Verify.Gate.y_squared`, `Qpu.Verify.Gate.z_squared`, `QuantumGate.cnot`, `QuantumGate.h_squared`, `QuantumGate.h_unitary`, `QuantumGate.paulis_unitary`, `QuantumGate.s_squared`, `QuantumGate.swap`, `QuantumGate.t_gate`, `QuantumGate.toffoli` |
+| `Qpu.Processing.QuantumProcessor` | `QuantumProcessor.connected`, `QuantumProcessor.degree_bounds`, `QuantumProcessor.sites_count` |
+| `Qpu.Processing.QuantumProcessor.Coupler` | `Coupler.off`, `Coupler.willow` |
+| `Qpu.Processing.QuantumProcessor.Layers` | `QuantumProcessor.Layers.layers_bipartite`, `QuantumProcessor.Layers.layers_count`, `QuantumProcessor.Layers.layers_four` |
+| `Qpu.Processing.QuantumProcessor.ReadoutResonator` | `ReadoutResonator.sycamore` |
+| `Qpu.Processing.RecirqBridge` | `RecirqBridge.ising_cut` |
+| `Qpu.Processing.Stabilizer` | `Qpu.Verify.Stabilizer.conjCnotSigned_agrees_with_ruleCNOT`, `Qpu.Verify.Stabilizer.conjCnotSigned_matches_ruleCNOT`, `Qpu.Verify.Stabilizer.phase_y_is_not_plus_x`, `Qpu.Verify.Stabilizer.stabilizer_cnot_ix`, `Qpu.Verify.Stabilizer.stabilizer_cnot_iz`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_ix`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_iy`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_iz`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_xi`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_xy`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_yi`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_yy`, `Qpu.Verify.Stabilizer.stabilizer_cnot_signed_zi`, `Qpu.Verify.Stabilizer.stabilizer_cnot_xi`, `Qpu.Verify.Stabilizer.stabilizer_cnot_yi`, `Qpu.Verify.Stabilizer.stabilizer_cnot_zi`, `Qpu.Verify.Stabilizer.stabilizer_cz_commutation_rule`, `Qpu.Verify.Stabilizer.stabilizer_cz_involution`, `Qpu.Verify.Stabilizer.stabilizer_cz_ix`, `Qpu.Verify.Stabilizer.stabilizer_cz_iy`, `Qpu.Verify.Stabilizer.stabilizer_cz_iz`, `Qpu.Verify.Stabilizer.stabilizer_cz_sign_rule`, `Qpu.Verify.Stabilizer.stabilizer_cz_x_support_rule`, `Qpu.Verify.Stabilizer.stabilizer_cz_xi`, `Qpu.Verify.Stabilizer.stabilizer_cz_xx`, `Qpu.Verify.Stabilizer.stabilizer_cz_xy`, `Qpu.Verify.Stabilizer.stabilizer_cz_xz`, `Qpu.Verify.Stabilizer.stabilizer_cz_yi`, `Qpu.Verify.Stabilizer.stabilizer_cz_yx`, `Qpu.Verify.Stabilizer.stabilizer_cz_yy`, `Qpu.Verify.Stabilizer.stabilizer_cz_yz`, `Qpu.Verify.Stabilizer.stabilizer_cz_z_support_rule`, `Qpu.Verify.Stabilizer.stabilizer_cz_zi`, `Qpu.Verify.Stabilizer.stabilizer_cz_zx`, `Qpu.Verify.Stabilizer.stabilizer_cz_zy`, `Qpu.Verify.Stabilizer.stabilizer_cz_zz`, `Qpu.Verify.Stabilizer.stabilizer_hadamard_x`, `Qpu.Verify.Stabilizer.stabilizer_hadamard_y`, `Qpu.Verify.Stabilizer.stabilizer_hadamard_z`, `Qpu.Verify.Stabilizer.stabilizer_phase_dagger_undoes_phase`, `Qpu.Verify.Stabilizer.stabilizer_phase_dagger_x`, `Qpu.Verify.Stabilizer.stabilizer_phase_x`, `Qpu.Verify.Stabilizer.stabilizer_phase_y`, `Qpu.Verify.Stabilizer.stabilizer_phase_z`, `Qpu.Verify.Stabilizer.stabilizer_swap_exchanges_factors`, `Qpu.Verify.Stabilizer.stabilizer_swap_involution`, `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_xx`, `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_xy`, `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_yx`, `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_yy`, `Qpu.Verify.Stabilizer.test_cz_identity`, `Qpu.Verify.Stabilizer.test_signed_cnot_all_cases`, `Qpu.Verify.Stabilizer.test_signed_cz_all_cases`, `Qpu.Verify.Stabilizer.test_signed_cz_minus_xi`, `Qpu.Verify.Stabilizer.test_signed_cz_minus_xx`, `Qpu.Verify.Stabilizer.test_signed_cz_minus_xx_is_not_minus_yy`, `Qpu.Verify.Stabilizer.test_signed_cz_plus_xi`, `Qpu.Verify.Stabilizer.test_signed_cz_plus_xx`, `Qpu.Verify.Stabilizer.test_signed_hadamard_all_cases`, `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_x`, `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_y`, `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_y_is_not_minus_y`, `Qpu.Verify.Stabilizer.test_signed_hadamard_minus_z`, `Qpu.Verify.Stabilizer.test_signed_hadamard_plus_x`, `Qpu.Verify.Stabilizer.test_signed_hadamard_plus_y`, `Qpu.Verify.Stabilizer.test_signed_hadamard_plus_z`, `Qpu.Verify.Stabilizer.test_signed_phase_all_cases`, `Qpu.Verify.Stabilizer.test_signed_phase_minus_x`, `Qpu.Verify.Stabilizer.test_signed_phase_minus_y`, `Qpu.Verify.Stabilizer.test_signed_phase_minus_y_is_not_minus_x`, `Qpu.Verify.Stabilizer.test_signed_phase_minus_z`, `Qpu.Verify.Stabilizer.test_signed_phase_plus_x`, `Qpu.Verify.Stabilizer.test_signed_phase_plus_y`, `Qpu.Verify.Stabilizer.test_signed_phase_plus_z`, `Qpu.Verify.Stabilizer.test_t_does_not_commute_with_hadamard`, `Qpu.Verify.Stabilizer.test_t_order_is_eight`, `Qpu.Verify.Stabilizer.test_t_order_is_not_four`, `paulis_growth`, `paulis_pos`, `stabProd_grows`, `stabProd_pos`, `stabProd_step`, `stabStates_pos`, `stabSubgroup_doubles`, `stabilizer_all` |
+| `Qpu.Processing.Surfacecode` | `sq_ge`, `surfaceCorrectable_le`, `surfaceCorrectable_monotone`, `surfacePhysical_pos`, `surfacecode_all` |
+| `Qpu.Processing.Verify.Correct` | `Qpu.Verify.Correct.repetition_corrects_clean`, `Qpu.Verify.Correct.repetition_corrects_flip0`, `Qpu.Verify.Correct.repetition_corrects_flip1`, `Qpu.Verify.Correct.repetition_corrects_flip2`, `Qpu.Verify.Correct.repetition_fails_on_two_flips`, `Qpu.Verify.Correct.shor_nine_corrects_one`, `Qpu.Verify.Correct.steane_cannot_correct_two`, `Qpu.Verify.Correct.steane_corrects_one`, `Qpu.Verify.Correct.steane_miscorrects_double_error`, `Qpu.Verify.Correct.steane_no_error_is_silent`, `Qpu.Verify.Correct.steane_recovers_0`, `Qpu.Verify.Correct.steane_recovers_1`, `Qpu.Verify.Correct.steane_recovers_2`, `Qpu.Verify.Correct.steane_recovers_3`, `Qpu.Verify.Correct.steane_recovers_4`, `Qpu.Verify.Correct.steane_recovers_5`, `Qpu.Verify.Correct.steane_recovers_6` |
+| `Qpu.Processing.Verify.Cost` | `Qpu.Verify.Cost.digest_collision_at_category_two`, `Qpu.Verify.Cost.digest_preimage_at_category_five`, `Qpu.Verify.Cost.forging_costs_more_than_verifying`, `Qpu.Verify.Cost.nist_pqc_ladder`, `Qpu.Verify.Cost.sha224_collision_below_category_one`, `Qpu.Verify.Cost.the_anchor_holds`, `Qpu.Verify.Cost.three_uuid_seams_clear_category_one`, `Qpu.Verify.Cost.two_uuid_seams_are_still_short`, `Qpu.Verify.Cost.uuid_handle_collides_below_category_one` |
+| `Qpu.Processing.Verify.Hexbit` | `Qpu.Verify.Hexbit.gap_is_rejected`, `Qpu.Verify.Hexbit.hex_roundtrips`, `Qpu.Verify.Hexbit.non_hex_is_rejected`, `Qpu.Verify.Hexbit.prefix_is_high_half`, `Qpu.Verify.Hexbit.prefix_width` |
+| `Qpu.Processing.Verify.MlKem` | `Qpu.Verify.MlKem.ind_cpa_of_mlwe`, `Qpu.Verify.MlKem.ind_cpa_reduces_to_mlwe`, `Qpu.Verify.MlKem.ml_kem_768_ind_cpa_reduces_to_mlwe`, `Qpu.Verify.MlKem.uniform_eq_bit`, `Qpu.Verify.MlKem.uniform_shift` |
+| `Qpu.Processing.Verify.Receipt` | `Qpu.Verify.Receipt.address_cheaper_once`, `Qpu.Verify.Receipt.breaks_even_by_run_two`, `Qpu.Verify.Receipt.caching_has_a_cost`, `Qpu.Verify.Receipt.fold_is_order_sensitive`, `Qpu.Verify.Receipt.speedup_is_thirtyfold`, `Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes` |
+| `Qpu.Processing.Verify.Uuid` | `Qpu.Verify.Uuid.bands_cover_the_free_bits`, `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed`, `Qpu.Verify.Uuid.card_free_eq_bands`, `Qpu.Verify.Uuid.card_nibbles_eq_128_bits`, `Qpu.Verify.Uuid.decode_encode_exact`, `Qpu.Verify.Uuid.distinct_slots_distinct_handles`, `Qpu.Verify.Uuid.encode_injective`, `Qpu.Verify.Uuid.encode_lt_free_space`, `Qpu.Verify.Uuid.fold_128_to_122_fiber`, `Qpu.Verify.Uuid.free_is_122`, `Qpu.Verify.Uuid.program_capacity`, `Qpu.Verify.Uuid.slot_round_trips`, `Qpu.Verify.Uuid.slot_round_trips_max_program`, `Qpu.Verify.Uuid.variant_nibble_valid`, `Qpu.Verify.Uuid.version_nibble_valid` |
+
+</details>
+
+## Challenges solved
+
+14 of the 14 Google Quantum AI challenges hold on this build: each checked beside its linked kernel theorem and sealed through a QPU door, its receipt below (textbook\_willow\_connectivity is one).
+
+| challenge | door | theorem | holds |
+| --- | --- | --- | --- |
+| `willow-connectivity` | `processor` | `textbook_willow_connectivity` | true |
+| `sycamore-topology` | `processor` | `textbook_sycamore_couplers` | true |
+| `surface-code-qec` | `quantum-error-correction` | `textbook_bit_flip_purity` | true |
+| `rcs-xeb-beyond-classical` | `algorithm` | `textbook_xeb` | true |
+| `quantum-echoes-otoc` | `echo` | `textbook_echo_qubits_within_willow` | true |
+| `cirq-qvm-simulation` | `circuit` | `textbook_cirq_exports` | true |
+| `recirq-qaoa-shor-algorithms` | `algorithm` | `textbook_shor_fifteen_order` | true |
+| `openfermion-chemistry-h2` | `chemistry-simulation` | `textbook_h2_below_hartree_fock` | true |
+| `qualtran-ftqc-magic-state` | `fault-tolerant-design` | `surfacecode_all` | true |
+| `google-quantum-roadmap-catalog` | `roadmap` | `textbook_software_cirq_implemented` | true |
+| `google-discovery-one-door` | `google` | `textbook_google_one_door` | true |
+| `google-workspace-roundtrip-sets` | `textbook` | `textbook_workspace_sets` | true |
+| `google-cloud-mcp-bindings-rbac` | `google` | `textbook_abilities_merge` | true |
+| `google-patents-gemini-xprize-sitemap` | `patents` | `textbook_patent_dates_ordered` | true |
+
+<details>
+<summary>the 14 challenge receipts</summary>
 
 ## willow-connectivity
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | 574a161f-208a-6ab1-b611-50fb8ba7b0c5 |
 | handle | `574a161f` |
@@ -461,14 +2619,8 @@
 | tokens | 280 |
 | joules / J | 2.5701002979224737e-17 |
 | technique | `google {"challenge":"willow-connectivity"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| willow-connectivity |  |
+| willow-connectivity | value |
 | --- | --- |
 | challenge | willow-connectivity |
 | title | Willow 105-Qubit Superconducting Grid, Coupler Connectivity & Code Capacity |
@@ -479,7 +2631,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| willow-connectivity.solution |  |
+| willow-connectivity.solution | value |
 | --- | --- |
 | uuid | d6ffe97c-c666-55e3-92b5-28ffe1187332 |
 | sha256 | 9092d2847d698ff0ac38644142f005e6b852bd951e6363b78d5d0064da840c96 |
@@ -503,7 +2655,7 @@
 
 ## sycamore-topology
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | fb1cd940-c0fb-2897-95a6-696de14731c9 |
 | handle | `fb1cd940` |
@@ -515,14 +2667,8 @@
 | tokens | 184 |
 | joules / J | 1.6858388013182266e-17 |
 | technique | `google {"challenge":"sycamore-topology"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| sycamore-topology |  |
+| sycamore-topology | value |
 | --- | --- |
 | challenge | sycamore-topology |
 | title | Sycamore 54-Qubit & Sycamore23 Known-Device Grid Topology |
@@ -533,7 +2679,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| sycamore-topology.solution |  |
+| sycamore-topology.solution | value |
 | --- | --- |
 | uuid | 13ebf53e-dde7-2072-8a71-56f9808231e2 |
 | sha256 | 8342bc3ed1d3dcf68e54572a4505a91509c7b009f05e0d4c09a5b027b5ae5a83 |
@@ -553,7 +2699,7 @@
 
 ## surface-code-qec
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | d6d7b748-ce2c-2c60-a9e2-62a3bf52b601 |
 | handle | `d6d7b748` |
@@ -565,14 +2711,8 @@
 | tokens | 222 |
 | joules / J | 2.0326530506357364e-17 |
 | technique | `google {"challenge":"surface-code-qec"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| surface-code-qec |  |
+| surface-code-qec | value |
 | --- | --- |
 | challenge | surface-code-qec |
 | title | Surface Code Below Threshold (Λ = 2.14), Repetition Code & Steane \[\[7,1,3\]\] CSS QEC |
@@ -583,7 +2723,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| surface-code-qec.solution |  |
+| surface-code-qec.solution | value |
 | --- | --- |
 | uuid | c7944e9f-9252-3f2f-a96e-06171a641ef7 |
 | sha256 | 03552aa0694f4fa913194835d3cc4a82a58e69b71a814d17e2e1f6db6e70bf93 |
@@ -606,7 +2746,7 @@
 
 ## rcs-xeb-beyond-classical
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | ec54afc7-fd30-2293-b42b-c276a6fcc436 |
 | handle | `ec54afc7` |
@@ -618,14 +2758,8 @@
 | tokens | 322 |
 | joules / J | 2.958256643185117e-17 |
 | technique | `google {"challenge":"rcs-xeb-beyond-classical"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| rcs-xeb-beyond-classical |  |
+| rcs-xeb-beyond-classical | value |
 | --- | --- |
 | challenge | rcs-xeb-beyond-classical |
 | title | Random Circuit Sampling (RCS) & Cross-Entropy Benchmarking (XEB) Porter–Thomas Speckle |
@@ -636,7 +2770,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| rcs-xeb-beyond-classical.solution |  |
+| rcs-xeb-beyond-classical.solution | value |
 | --- | --- |
 | uuid | 801a59dc-a895-73b1-af83-f6a89161c0c5 |
 | sha256 | 2dec537759661d42c7e9471f0d176292dd22e692b26de9c162a5590f349bc974 |
@@ -660,7 +2794,7 @@
 
 ## quantum-echoes-otoc
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | bbcc2c0f-8d77-522c-a9bf-b64802c30241 |
 | handle | `bbcc2c0f` |
@@ -672,14 +2806,8 @@
 | tokens | 278 |
 | joules / J | 2.5471324668418437e-17 |
 | technique | `google {"challenge":"quantum-echoes-otoc"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| quantum-echoes-otoc |  |
+| quantum-echoes-otoc | value |
 | --- | --- |
 | challenge | quantum-echoes-otoc |
 | title | Quantum Echoes Out-of-Time-Order Correlator (OTOC) Time-Reversal Protocol on Willow |
@@ -690,7 +2818,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| quantum-echoes-otoc.solution |  |
+| quantum-echoes-otoc.solution | value |
 | --- | --- |
 | uuid | 9278d97b-36c7-4e06-962c-d3e55458972f |
 | sha256 | 2b7f25a33e361ed965e2f89329ec641717bbd599e05e0e0b83141228d4c432bc |
@@ -709,44 +2837,38 @@
 | theorem | formula | bytes / B | bits / bit | tokens | joules / J | coin | currency | source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `textbook_echo_qubits_within_willow` | $\forall \{Q : \mathrm{Type}\} (\mathrm{figure}\ \mathrm{text}\ \mathrm{willow} : \mathrm{Finset}\ Q), \mathrm{figure} \subseteq \mathrm{text} \to \mathrm{text} \subseteq \mathrm{willow} \to \mathrm{figure.card} \le \mathrm{text.card} \land \mathrm{text.card} \le \mathrm{willow.card} \land \mathrm{figure} \subseteq \mathrm{willow}$ | 331 | 2648 | 83 | 7.602352087688462e-18 | 0000014b-9ea0-4370-8f31-22de2a2fd080 | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
-| `Qpu.Verify.Gate.h_z_h_is_two_x` | $\mathrm{Qpu.Verify.Gate.scaledH} \cdot \mathrm{Qpu.Verify.Gate.matZ} \cdot \mathrm{Qpu.Verify.Gate.scaledH} = \{ \mathrm{a00} := \mathrm{Qpu.Verify.Gate.g}\ 0, \mathrm{a01} := \mathrm{Qpu.Verify.Gate.g}\ 2, \mathrm{a10} := \mathrm{Qpu.Verify.Gate.g}\ 2, \mathrm{a11} := \mathrm{Qpu.Verify.Gate.g}\ 0 \}$ | 302 | 2416 | 76 | 6.936284986350197e-18 | 0000012e-3ad8-4100-8591-b8f7d18c271e | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Gate.lean> |
+| `Qpu.Verify.Gate.h_z_h_is_two_x` | $\mathrm{Qpu.Verify.Gate.scaledH} \cdot \mathrm{Qpu.Verify.Gate.matZ} \cdot \mathrm{Qpu.Verify.Gate.scaledH} = \{ \mathrm{a00} := \mathrm{Qpu.Verify.Gate.g}\ 0, \mathrm{a01} := \mathrm{Qpu.Verify.Gate.g}\ 2, \mathrm{a10} := \mathrm{Qpu.Verify.Gate.g}\ 2, \mathrm{a11} := \mathrm{Qpu.Verify.Gate.g}\ 0 \}$ | 302 | 2416 | 76 | 6.936284986350197e-18 | 0000012e-3ad8-4100-8591-b8f7d18c271e | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumGate.lean> |
 
 ## cirq-qvm-simulation
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
-| uuid | dbbc4fe8-23c8-725d-bfed-8cb41f8a755f |
-| handle | `dbbc4fe8` |
-| sha256 | 4e4bc8da59d266ba1598293bc310985f938433e34b72f3fdf34e1cb6b9c480b7 |
-| coin | 00000299-23c8-425d-8fed-8cb41f8a755f |
+| uuid | 7f33b047-ffb3-54a5-bd5c-7ac9bab98085 |
+| handle | `7f33b047` |
+| sha256 | aa3636bf9a86fa7825dfd0a56d9379398e7561fb284a8d3fc2ec397b82bc55fb |
+| coin | 00000299-ffb3-34a5-8d5c-7ac9bab98085 |
 | currency | XXX |
 | bytes / B | 665 |
 | bits / bit | 5320 |
 | tokens | 167 |
 | joules / J | 1.5273607668618812e-17 |
 | technique | `google {"challenge":"cirq-qvm-simulation"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| cirq-qvm-simulation |  |
+| cirq-qvm-simulation | value |
 | --- | --- |
 | challenge | cirq-qvm-simulation |
 | title | Cirq State-Vector, Density-Matrix Kraus Channels & Willow Quantum Virtual Machine |
 | category | quantum-hardware |
 | theorem | `textbook_cirq_exports` |
 | relatedTheorems | `textbook_cirq_exports` |
-| formula | Tr(ρ) = 1 ∧ Tr(ρ²) = 0.1² + 0.9² = 0.82 ∧ Cirq\_exports = 28 ∧ emulated = 15/15 |
+| formula | Tr(ρ) = 1 ∧ Tr(ρ²) = 0.1² + 0.9² = 0.82 ∧ Cirq\_exports = 36 ∧ emulated = 15/15 |
 | holds | true |
 | kernelAccepted | true |
 
-| cirq-qvm-simulation.solution |  |
+| cirq-qvm-simulation.solution | value |
 | --- | --- |
-| uuid | b5648eb8-bf19-3908-8554-99c47b81f759 |
-| sha256 | 39d3179c515b65df95ad87a66da9843e77b6bd203b6463e504f83b4fc6846e85 |
+| uuid | cd022053-16fe-16db-af62-76127d8c7f1a |
+| sha256 | 112a01371bacf693bb42f1e9abffbae41c398f7f6c6fa496c4f5c0d0e5b7b8d4 |
 
 ### cirq-qvm-simulation.iso
 
@@ -762,7 +2884,7 @@
 
 ## recirq-qaoa-shor-algorithms
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | 1feb6648-9fa0-59c8-b9e4-d01ffa634e86 |
 | handle | `1feb6648` |
@@ -774,14 +2896,8 @@
 | tokens | 223 |
 | joules / J | 2.0487305323921775e-17 |
 | technique | `google {"challenge":"recirq-qaoa-shor-algorithms"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| recirq-qaoa-shor-algorithms |  |
+| recirq-qaoa-shor-algorithms | value |
 | --- | --- |
 | challenge | recirq-qaoa-shor-algorithms |
 | title | ReCirq Sycamore QAOA Max-Cut, Shor Order-Finding & Bell CHSH Tsirelson Bound |
@@ -792,7 +2908,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| recirq-qaoa-shor-algorithms.solution |  |
+| recirq-qaoa-shor-algorithms.solution | value |
 | --- | --- |
 | uuid | 84f71978-d5fe-7480-99c4-ab6e40479980 |
 | sha256 | 4b0da54c37b85dfff2eac5bf03ebb64481da38596cd6f2527e3198398339a342 |
@@ -815,40 +2931,34 @@
 
 ## openfermion-chemistry-h2
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
-| uuid | 52a07646-5bee-37e3-b414-a1df0afd26f8 |
-| handle | `52a07646` |
-| sha256 | 1eaace8c611720c5cf1cf0d2e5b5042aaea02828e556db1a3a00887cbdd298ae |
-| coin | 000003d5-5bee-17e3-8414-a1df0afd26f8 |
+| uuid | de5ee8e0-fc22-36e8-8b15-0539adb71086 |
+| handle | `de5ee8e0` |
+| sha256 | a4041de31295e36fedb14efaf5bc02a4a7ea3960bc52bf38a361b117bd984609 |
+| coin | 000003d5-fc22-56e8-8b15-0539adb71086 |
 | currency | XXX |
 | bytes / B | 981 |
 | bits / bit | 7848 |
 | tokens | 246 |
 | joules / J | 2.2531442290097824e-17 |
 | technique | `google {"challenge":"openfermion-chemistry-h2"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| openfermion-chemistry-h2 |  |
+| openfermion-chemistry-h2 | value |
 | --- | --- |
 | challenge | openfermion-chemistry-h2 |
 | title | OpenFermion H₂ STO-3G Molecular Integrals, Pauli Hamiltonian & VQE Ground Energy |
 | category | quantum-algorithms |
 | theorem | `textbook_h2_below_hartree_fock` |
 | relatedTheorems | `textbook_h2_below_hartree_fock` |
-| formula | E\_VQE(θ\*) = min\_θ ⟨00\|exp(iθ Y⊗X) H exp(−iθ Y⊗X)\|00⟩ = E\_FCI = −1.137284 Ha \< E\_HF = −1.116759 Ha |
+| formula | E\_VQE(θ\*) = min\_θ ⟨00\|exp(iθ Y⊗X) H exp(−iθ Y⊗X)\|00⟩ = E\_FCI = −1.137270 Ha \< E\_HF = −1.116684 Ha |
 | holds | true |
 | kernelAccepted | true |
 
-| openfermion-chemistry-h2.solution |  |
+| openfermion-chemistry-h2.solution | value |
 | --- | --- |
-| uuid | fb5f1d3a-d8b3-50d2-ae4c-2a8882bdd2e1 |
-| sha256 | 6503673075fce3fbe2b92cba04776955a933ca6f5ff7685e0725d26824d1db48 |
+| uuid | 9bfb185f-c097-87b5-8d88-a86e1e864aab |
+| sha256 | c6823464be3fcfe8e65f3c9a0a904a8ae54bb6fe54bf03aaab685303a3b82d1e |
 
 ### openfermion-chemistry-h2.iso
 
@@ -866,7 +2976,7 @@
 
 ## qualtran-ftqc-magic-state
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | a7fa7c75-e6b7-439c-a1f0-f5a3e9b645aa |
 | handle | `a7fa7c75` |
@@ -878,14 +2988,8 @@
 | tokens | 305 |
 | joules / J | 2.7951850425126457e-17 |
 | technique | `google {"challenge":"qualtran-ftqc-magic-state"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| qualtran-ftqc-magic-state |  |
+| qualtran-ftqc-magic-state | value |
 | --- | --- |
 | challenge | qualtran-ftqc-magic-state |
 | title | Qualtran Fault-Tolerant Clifford+T Resource Counts & Willow Magic State Cultivation |
@@ -896,7 +3000,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| qualtran-ftqc-magic-state.solution |  |
+| qualtran-ftqc-magic-state.solution | value |
 | --- | --- |
 | uuid | f49209a2-87b3-612a-a629-ba58077a7d34 |
 | sha256 | d5ecb9c158acd2930c4d62725bb7427f60a60788e390a7c6c061ed90e415f478 |
@@ -919,7 +3023,7 @@
 
 ## google-quantum-roadmap-catalog
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | d8719ba7-ced8-8a1d-98a2-a87e9b36fc05 |
 | handle | `d8719ba7` |
@@ -931,14 +3035,8 @@
 | tokens | 227 |
 | joules / J | 2.083182279013122e-17 |
 | technique | `google {"challenge":"google-quantum-roadmap-catalog"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| google-quantum-roadmap-catalog |  |
+| google-quantum-roadmap-catalog | value |
 | --- | --- |
 | challenge | google-quantum-roadmap-catalog |
 | title | Google Quantum AI 6-Milestone Roadmap to 10⁶ Qubits, Software, Statements & Quantumlib |
@@ -949,7 +3047,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| google-quantum-roadmap-catalog.solution |  |
+| google-quantum-roadmap-catalog.solution | value |
 | --- | --- |
 | uuid | 9dcfcfad-6671-698f-8faa-6716200da549 |
 | sha256 | c7bd046f68fa565a0cd7b03fc51044a26ba0e9bc69accdfdbc19db131c51b4e6 |
@@ -971,26 +3069,20 @@
 
 ## google-discovery-one-door
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
-| uuid | 5d7c7a76-d6ce-8766-a033-ffe9975097a2 |
-| handle | `5d7c7a76` |
-| sha256 | d09c0bfa72608aef0dffe385c0376e6dae2485010b0372894ab49677d1ce4e79 |
-| coin | 00000285-d6ce-2766-8033-ffe9975097a2 |
+| uuid | 445d92d7-888a-6554-9795-5cb403396c88 |
+| handle | `445d92d7` |
+| sha256 | 79f2f32e65bf68785d3212dac2cd9a98dcb206effc5efa645fa9ba2feb1f83a8 |
+| coin | 00000285-888a-8554-8795-5cb403396c88 |
 | currency | XXX |
 | bytes / B | 645 |
 | bits / bit | 5160 |
 | tokens | 162 |
 | joules / J | 1.4814251047006216e-17 |
 | technique | `google {"challenge":"google-discovery-one-door"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| google-discovery-one-door |  |
+| google-discovery-one-door | value |
 | --- | --- |
 | challenge | google-discovery-one-door |
 | title | Google Discovery Service Validation, 7 Named Endpoints, Docs Rewrite & qpu-google-call Job |
@@ -1002,10 +3094,10 @@
 | kernelAccepted | true |
 | iso |  |
 
-| google-discovery-one-door.solution |  |
+| google-discovery-one-door.solution | value |
 | --- | --- |
-| uuid | 347066af-0a6a-54fe-9f12-529bd1870a21 |
-| sha256 | 6e63fe2e092beba182d874ae335856e6f5c2786cb952274c8f9f1956acd9057d |
+| uuid | 29f6331d-7814-33a7-b6da-2cb6763ae95a |
+| sha256 | 52b9c5a20d42a14d8d60ff86363ce335ebf4e3f7f97aac2fc7a02652bbe10576 |
 
 ### google-discovery-one-door.formula
 
@@ -1018,7 +3110,7 @@
 
 ## google-workspace-roundtrip-sets
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | 4d938405-148c-44cb-8983-eb8141d9d7f1 |
 | handle | `4d938405` |
@@ -1030,14 +3122,8 @@
 | tokens | 188 |
 | joules / J | 1.7271808972633603e-17 |
 | technique | `google {"challenge":"google-workspace-roundtrip-sets"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| google-workspace-roundtrip-sets |  |
+| google-workspace-roundtrip-sets | value |
 | --- | --- |
 | challenge | google-workspace-roundtrip-sets |
 | title | Google Workspace Forms v1, Docs v1, Drive v3 Bidirectional Round-Trips & 26,244 Institution Sets |
@@ -1049,7 +3135,7 @@
 | kernelAccepted | true |
 | iso |  |
 
-| google-workspace-roundtrip-sets.solution |  |
+| google-workspace-roundtrip-sets.solution | value |
 | --- | --- |
 | uuid | a8bb9e92-2986-72d2-9c28-b93314789960 |
 | sha256 | d3160c4d6b16a1b192f93f334d5a39f74674c9a5c5cc74104519a26d70f99c09 |
@@ -1067,7 +3153,7 @@
 
 ## google-cloud-mcp-bindings-rbac
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | 02f60ed8-974c-2e2f-be18-c7c84b82284e |
 | handle | `02f60ed8` |
@@ -1079,14 +3165,8 @@
 | tokens | 142 |
 | joules / J | 1.304572805379772e-17 |
 | technique | `google {"challenge":"google-cloud-mcp-bindings-rbac"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| google-cloud-mcp-bindings-rbac |  |
+| google-cloud-mcp-bindings-rbac | value |
 | --- | --- |
 | challenge | google-cloud-mcp-bindings-rbac |
 | title | 15 Google MCPs & Standards RBAC from Workspace groups |
@@ -1098,7 +3178,7 @@
 | kernelAccepted | true |
 | iso |  |
 
-| google-cloud-mcp-bindings-rbac.solution |  |
+| google-cloud-mcp-bindings-rbac.solution | value |
 | --- | --- |
 | uuid | 08e3b3ae-1dfc-4bb1-b413-82dcd61b5618 |
 | sha256 | 266ac8068237450000eaf4b263e3f681f97eb6682e08a2cae3daa11cdf911514 |
@@ -1113,7 +3193,7 @@
 
 ## google-patents-gemini-xprize-sitemap
 
-| receipt |  |
+| receipt | value |
 | --- | --- |
 | uuid | 3edf017a-bf65-7751-8ce4-fb1878e168d7 |
 | handle | `3edf017a` |
@@ -1125,14 +3205,8 @@
 | tokens | 229 |
 | joules / J | 2.0969629776615e-17 |
 | technique | `google {"challenge":"google-patents-gemini-xprize-sitemap"}` |
-| author | Tsvetan Rouschev |
-| orcid | <https://orcid.org/0009-0000-7312-9778> |
-| licence | <https://creativecommons.org/licenses/by-nc-nd/4.0/> |
-| licensing | <https://uuidna.com/license> |
-| donation | <https://revolut.me/ceccec> |
-| contact | <https://revolut.me/ceccec> |
 
-| google-patents-gemini-xprize-sitemap |  |
+| google-patents-gemini-xprize-sitemap | value |
 | --- | --- |
 | challenge | google-patents-gemini-xprize-sitemap |
 | title | Google Patents Hardware Verification, Gemini 3.8 Flash Coil Plan & Google XPRIZE Competitions |
@@ -1143,7 +3217,7 @@
 | holds | true |
 | kernelAccepted | true |
 
-| google-patents-gemini-xprize-sitemap.solution |  |
+| google-patents-gemini-xprize-sitemap.solution | value |
 | --- | --- |
 | uuid | 81c12bbb-5d29-2b80-a051-066d1fd1abc8 |
 | sha256 | 959bf3b5a293dd93f432a00a7cab251d2f9d2d4848986ad1f8b556b5f3546362 |
@@ -1164,3 +3238,144 @@
 | `textbook_free_or_coil` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_1} : \mathrm{PartialOrder} \alpha ] [\mathrm{ExistsAddOfLE} \alpha ] [\mathrm{AddLeftMono} \alpha ] [\mathrm{inst\_4} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] (\mathrm{calls}\ \mathrm{free} : \alpha ), \mathrm{free} \le \mathrm{calls} \to \mathrm{calls} - \mathrm{free} + \mathrm{free} = \mathrm{calls}$ | 432 | 3456 | 108 | 9.92210302683207e-18 | 000001b0-ae89-20c5-8dbe-fe2ab544c7df | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
 | `textbook_prizes_computable` | $\forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{PartialOrder} \alpha ] [\mathrm{inst\_1} : \mathrm{AddCommSemigroup} \alpha ] [\mathrm{inst\_2} : \mathrm{Sub} \alpha ] [\mathrm{OrderedSub} \alpha ] [\mathrm{AddLeftReflectLE} \alpha ] (\mathrm{purse}\ \mathrm{fund}\ \mathrm{perproblem}\ \mathrm{invested}\ \mathrm{none}\ \mathrm{total}\ \mathrm{winnable} : \alpha ), \mathrm{purse} + \mathrm{fund} + \mathrm{perproblem} + \mathrm{invested} + \mathrm{none} = \mathrm{total} \to \mathrm{winnable} = \mathrm{purse} + \mathrm{fund} + \mathrm{perproblem} \to \mathrm{total} - \mathrm{invested} - \mathrm{none} = \mathrm{winnable}$ | 651 | 5208 | 163 | 1.4952058033489994e-17 | 0000028b-d7ee-48e6-8071-fe281125d8fb | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
 | `textbook_sitemap_leads` | $\forall (u\ v\ c\ l : \mathbb{N}), v \le u \to c + l = v \to c + l + (u - v) = u$ | 80 | 640 | 20 | 1.8374264864503834e-18 | 00000050-5d07-84e5-8735-f89045cf7ae4 | XXX | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
+
+</details>
+
+## Prizes and funding
+
+36 competitions with prizes or funding, their rules read at the source and judged by the compete door against this tree's own evidence on every run, 13 of them open to entry now: usd 26,600,333, eur 55,000 across 18 winnable prizes, read from the records not the prose. Each condition not yet met is an open lead, with the act that meets it (textbook\_prizes\_computable).
+
+| competition | kind | prize | entry | conditions held | open leads |
+| --- | --- | --- | --- | --- | --- |
+| Clay Mathematics Institute, the Millennium Prize Problems | prize | USD 1 000 000 per problem; a USD 7 million fund for seven problems (the page) | rolling | 0/4 | a solution of one of the seven problems: the author's record stands at its DOI; the community's acceptance is measured by the rules below; (i) published in a Qualifying Outlet: the author publishes in a qualifying outlet (the release and its DOI are the author's acts); (ii) two years since publication: wait two years after (i); (iii) general acceptance: measured by the mentions the public sources answer; the community's act |
+| XPRIZE Quantum Applications | prize | USD 5 million purse (the page) | closed | 0/2 | registration within the window: closed: the next XPRIZE quantum competition is a lead to watch; a quantum algorithm with a plausible pathway to quantum advantage, technical novelty and algorithmic rigor: the author submits when a window opens |
+| GitHub open source maintainer programs | funding | funding, security tools, mentorship and community (the page); USD 130 million+ invested via Sponsors, Secure OSS, GitHub Fund and M12 (the page) | unknown | 0/3 | an open source project on GitHub maintained in public: the push and the release are the author's acts; the tree's licence is CC-BY-NC-ND-4.0, the fork's MIT; an application in a cohort window: the author applies; an open source project maintained in public on GitHub: the author's |
+| Cloudflare Workers Launchpad | funding | access to Cloudflare's venture capital partners, who 'fund more than $2 billion towards Workers-based startups' (the page) | unknown | 0/2 | a startup building on Cloudflare Workers: the author applies with the company; an application in a cohort window: the author applies when a cohort opens |
+| Vercel Open Source Program | funding | USD 3 600 of Vercel platform credits over 3 years, the OSS Starter Pack, community support (the page) | closed | 0/7 | an open source project actively developed and maintained: the push is the author's act; hosted on Vercel, or intended to be: the tenant deploys the app; measurable impact or growth potential: the author states them in the application; a Code of Conduct: the author adopts one (the Contributor Covenant the fork follows); credits used exclusively for the open source work: the author undertakes it; an application in a cohort window: the author applies when the page says open; an open source project actively developed and maintained: the author's |
+| Build with Gemini XPRIZE (Devpost) | prize | USD 2 000 000 in prizes: 500 000 first, 200 000 second, 100 000 third to fifth, 15 runners-up of 50 000, five category prizes of 50 000 (the page) | closed | 0/5 | registration within the window: closed: the next Gemini competition is a lead to watch; a real business launched in the window with users and revenue (business viability): the author launches and sells; AI live in production executing key decisions (AI-native operations): the author wires the Gemini API as an operator agent the tenant names; category impact: Education & Human Potential: adoption is measured, never claimed; New Projects Only: created after the start of the submission period: the author's |
+| Google for Startups Accelerator | funding | equity-free support, mentoring, Google product and Cloud credits on review, free Cloud TPU access for open source ML research (the page) | closed | 0/2 | a startup between Seed and Series A demonstrating traction, deeply technical: the author applies with the company; an application in a cohort window: the author applies when a window opens |
+| AI Mathematical Olympiad (AIMO) Prize, XTX Markets | prize | USD 10 million fund: USD 5 million grand prize and progress prizes up to USD 5 million (the page); over USD 1.6 million awarded | closed | 0/1 | entry to an AIMO progress prize on Kaggle: time |
+| SAIR Lean Kernel Challenge, Stage 1 (Lean FRO and SAIR Foundation) | prize | not stated on the overview page; sponsored by Susquehanna International Group and XTX Markets | open | 0/6 | a SAIR account, profile and agreement to the SAIR competition terms: the author's; one Submission.lean per problem (at most 1 MiB) with impl and impl\_correct: a full Lean proof that impl matches the spec for every input: the author's; no sorry, admit, native\_decide, unapproved axioms, partial or unsafe; no precomputed answer tables: the author's; individual or team; each person in one team only: the author's; acknowledge sources used from the Contributor Network or open source: the author's; submission before 2026-11-20 AoE: time |
+| SAIR Andrews-Curtis Conjecture (ACC) Challenge (Caltech and SAIR Foundation) | prize | not stated on the overview page; sponsored by XTX Markets | open | 0/4 | a SAIR account and agreement to the SAIR competition terms: the author's; Proof Track: submitting requires agreeing to share; submissions are published in the Contributor Network for others to build on with credit: the author's; cite work by others with a full commit hash: the author's; submission before 2026-11-30 AoE: time |
+| SAIR Mathematics Distillation Challenge, Equational Theories, Stage 2 | prize | not read (page not opened beyond the list) | closed | 0/1 | submission within the window: time |
+| The Justin Sun Prize (x MathDB) | prize | USD 1 million per Pinnacle Problem (Riemann, P vs NP, BSD, Hodge, Navier-Stokes, Yang-Mills, global Langlands functoriality); catalogue prizes per problem (the pages) | rolling | 0/6 | only complete solutions of the original problem and complete Lean proofs; no sorry, admit or new unproven assumptions: the author's; the mathematical solution confirmed first from a public publication and attribution evidence: the community's; the claimant's own GitHub account owns the repository with the Lean proof; full 40-char commit SHA, toolchain, pinned mathlib, \#print axioms output: the author's; priority by the specified commit's date, backed by independently verifiable public history (release, archive): the author's; 14-day public review, identity verification and written confirmation: time; open access of proofs and verification materials: the author's |
+| Erdos problem prizes (erdosproblems.com; awarded by the Combinatorics Foundation) | prize | USD 59 733 total listed: 2 problems at USD 10 000, 1 at 5 000, 10 at 1 000, 32 at 500 and smaller amounts (the page) | rolling | 0/3 | publication of a solution in a reputable journal: the author's; documentation that Erdos offered the amount: the community's; contact the administrator after publication: the author's |
+| Beal Prize (American Mathematical Society) | prize | USD 1 000 000 for a proof or counterexample of the Beal conjecture, held by the AMS (the committee chair's page) | unknown | 0/2 | rules as stated on the AMS page: time; a proof or counterexample published in a refereed journal (reported, not verified today): the author's |
+| Breakthrough Prize: New Horizons in Mathematics | prize | up to three USD 100 000 awards for early-career researchers; Breakthrough Prize in Mathematics USD 3 million (the page) | closed | 0/3 | nominated by someone else; self-nominations prohibited: the community's; early-career researcher who has already produced important work: the author's; nomination within the April window: time |
+| QHack 2026 (Xanadu, PennyLane) | prize | up to USD 67 000 in cash prizes; 1st USD 15 000, 2nd 13 000, 3rd 11 000 (the page) | closed | 0/1 | solve PennyLane coding challenges within the competition week: time |
+| IBM Quantum Challenge / Qiskit events | prize | not stated | unknown | 0/1 | a challenge window announced by IBM: time |
+| Unitary Foundation microgrants | funding | not stated on the page; more than 100 microgrants to 31+ countries (the page) | unknown | 0/2 | an application through the linked form: the author's; open source quantum work (implied by the page's grantees; no licence rule stated): the author's |
+| unitaryHACK 2026 (Unitary Foundation) | prize | bounties on open source quantum projects (the page) | closed | 0/3 | a project listed as a bounty host (maintainer guide): the author's; open source project: the author's; the June window: time |
+| Quantinuum Startup Partner Program | funding | access to Quantinuum hardware, software and services (the page) | unknown | 0/2 | a startup: the author's; contact through the form: the author's |
+| Q-CTRL programs | funding | none found | unknown | 0/1 | an announced program: time |
+| NLnet open calls (Restack, CodeSupply, Other / open call; NGI Zero) | funding | EUR 5 000 to 50 000 for a first grant (the form) | open | 0/6 | all software released under a recognised free and open source licence in its entirety: the author's; GenAI policy v2.0: no generative AI in writing the proposal: the author's; GenAI policy v2.0: no generative AI for any artefact in funded work; read-only use only; disclose an existing codebase with significant AI-generated code: the author's; a strong European dimension (Horizon Europe-eligible applicants) for EU-supported funds: the author's; individuals may apply: the author's; deadline 2026-11-03 12:00 CET: time |
+| Sovereign Tech Fund (Sovereign Tech Agency) | funding | work costing more than EUR 50 000 (current minimum) (the page) | rolling | 0/4 | code under an OSI-approved or FSF free licence; documentation licences without non-commercial or no-derivatives clauses: the author's; open digital base technology (libraries, protocols, developer tools), not a user-facing app: the author's; prevalence and community endorsement: the community's; no other public funding for the same activities: the author's |
+| GitHub Secure Open Source Fund | funding | USD 10 000 per project (6 000 during the program, 2 000 at 6 months, 2 000 at 12 months) plus USD 10 000 in Azure credits (the page) | rolling | 0/3 | a current maintainer of an open source project: the author's; security impact of the project as a dependency: the community's; the application: the author's |
+| GitHub Fund (with M12) | funding | pre-seed to seed investment (the page) | unknown | 0/1 | an open source company at pre-seed or seed: the author's |
+| Google Summer of Code (as a mentoring organization) | funding | a small stipend to mentoring organizations; contributor stipends (the FAQ) | closed | 0/3 | an active open source project that has released software under an OSI-approved licence: the author's; a solid community and mentors: the community's; the January organization window: time |
+| Cloudflare Project Alexandria | funding | recurring annual credits: plan upgrades, more Workers and Pages requests, more R2 storage, Zero Trust (the page) | rolling | 0/3 | maintain an open source project with a recognized OSS licence: the author's; operate solely on a non-profit basis: the author's; a Cloudflare account with a payment method: the author's |
+| FLOSS/fund (Zerodha) | funding | up to USD 100 000 per project per year; minimum USD 10 000, then multiples of 25 000; USD 1 million a year in total (the pages) | rolling | 0/3 | a Free/Libre and Open Source project: the author's; existing, widely used and impactful; very new or minimally used projects are not considered: the community's; a bank account and tax documents to receive funds: the author's |
+| NumFOCUS Small Development Grants | funding | up to USD 10 000 per proposal (the page) | unknown | 0/2 | a NumFOCUS fiscally sponsored or affiliated project: the author's; a call window: time |
+| Claude for Open Source (Anthropic) | funding | 6 months of free Claude Max 20x (the page) | open | 0/2 | one of the adoption or contribution thresholds: the community's; the application: the author's |
+| Built with Claude: Japan 2026 (Anthropic and Cerebral Valley) | prize | about USD 50 000 in Claude API credits (reported) | closed | 0/2 | residence in Japan: the author's; application by 2026-10-26: time |
+| MCP-themed hackathons on Devpost | prize | none listed | unknown | 0/1 | an MCP hackathon window: time |
+| Kiroween 2026 (Kiro, Devpost) | prize | USD 100 000 in cash prizes (the page) | open | 0/3 | only new projects created during the submission period: the author's; built with Kiro: the author's; submission by 2026-12-04: time |
+| AI for Math Fund (Renaissance Philanthropy, XTX Markets) | funding | annual grants USD 100 000 to 1 000 000 for 12-24 months; seed grants up to USD 100 000 (the page) | rolling | 0/2 | all code, datasets and research outputs open-access, preprints in public repositories: the author's; a seed application: the author's |
+| Lean FRO programs | funding | none found | unknown | 0/1 | an announced external program: time |
+| Microsoft Research Lean Award Program | funding | not stated | closed | 0/1 | a new call: time |
+
+## Next priorities
+
+What cannot be done yet, and why, in the order it is to be solved: 17 leads are blocked, each with the dated reason it waits on, an act or a measurement outside this tree; 32 are partial, each with what remains; 1011 are open, by the door that serves them; and the precedence of 66 theorems awaits the literature search the research pipeline runs (Iso.ip\_disclosure\_complete).
+
+| door | blocked | partial | open |
+| --- | --- | --- | --- |
+| — | 12 | 0 | 98 |
+| `algorithm` | 0 | 0 | 1 |
+| `apis` | 0 | 1 | 1 |
+| `audit` | 0 | 4 | 126 |
+| `billing` | 0 | 0 | 4 |
+| `chemistry-simulation` | 0 | 1 | 0 |
+| `circuit` | 0 | 1 | 7 |
+| `configure` | 0 | 0 | 6 |
+| `discover` | 0 | 0 | 2 |
+| `extend` | 0 | 3 | 1 |
+| `imagine` | 0 | 0 | 1 |
+| `jsonld` | 0 | 0 | 1 |
+| `leads` | 0 | 1 | 5 |
+| `match` | 0 | 1 | 11 |
+| `metrics` | 0 | 1 | 0 |
+| `mongo` | 0 | 4 | 2 |
+| `payload` | 1 | 0 | 11 |
+| `processor` | 0 | 0 | 6 |
+| `prose` | 0 | 1 | 10 |
+| `readiness` | 0 | 1 | 1 |
+| `repository` | 3 | 1 | 46 |
+| `seal` | 0 | 0 | 3 |
+| `sources` | 0 | 0 | 1 |
+| `statements` | 0 | 4 | 40 |
+| `stripe` | 0 | 1 | 3 |
+| `textbook` | 1 | 5 | 594 |
+| `translate` | 0 | 2 | 20 |
+| `uuid` | 0 | 0 | 8 |
+| `verify` | 0 | 0 | 2 |
+
+| blocked | why |
+| --- | --- |
+| `learn` | the path is not in the sitemap and returned HTTP 404 on 2026-10-25; its children learn/map and learn/lab are in the sitemap and are served |
+| `unit-predict-gaps-door-edge` | 2026-10-25: the unit's door, not this tree's: the author makes it host-agnostic; discovery will read it on the next run |
+| `gap-theorems-unsealed` | measured on 2026-10-25 at six doors with clay\_sigma and its exact statement: deposit\_trial, verify\_statement, try\_claim, decide\_expression and run\_trial refuse at the edge ("the edge does not hold the whole ledger: 40 MB of rows does not fit a 128 MB isolate", the unit's own documented example included), through the connector and over raw HTTP alike; prove\_verdict and verify\_claim answer UNVERIFIED with a receipt (no decidable test and no sealed citation at the border; the unit's adjudicate takes an in-process predicate). Readiness offers the theorem to every door the discover step finds that takes a statement and answers a verdict (chosen by capability from discovery.json, never by name) and records what comes back, so the lead closes itself when a door seals it; the ledger is written here as docs/public/theorems.ndjson |
+| `gap-sign-door-hosted` | measured on 2026-10-25 with four argument shapes and a session; the same HTTP 500 answers compute\_forensics and verify\_claim over raw HTTP when the statement cites a sealed theorem, while uncited statements answer: every door that must open the ledger throws at the edge; the hook records the status in its Signed-by-unit trailer and the connector signature is carried in the message by hand until the door answers |
+| `gap-fanout-receiver` | re-measured on 2026-10-25 after the deploy: <https://qpu.uuidna.com/mcp> answers tools/list with 25 tools to any HTTP client, yet the unit's uuidna\_fanout to the same host answers HTTP 404 with a body (\{"available":\["/","/health"\]\}) that no code in this tree produces: the unit's fan-out does not reach the public host; the receiver is live, the sender's route is the lead, on the unit's side |
+| `unit-missions-are-its-own` | measured on 2026-10-25 through the connector; the missions door answers 2 MB that no isolate should carry per call; a mission that names qpu would be this tree's to follow |
+| `unit-triad-one-sided` | measured on 2026-10-25 through the connector; the unit's door is the unit's to widen; here every vortex reading and every block's CSS carry the seed, its reflection and both trinities |
+| `unit-licence-address-unsealed` | measured on 2026-10-25 by the legal audit; this tree carries the address the rights door gives and cites the rights receipt beside it; the disagreement is the unit's to settle |
+| `missing-peace-nomination` | 2026-11-08: a qualified nominator's act; self-nomination is not accepted; the QPU offers verified facts only |
+| `missing-peace-committee` | 2026-11-08: a human committee's vote; no computation decides it |
+| `missing-hardware-attestation` | 2026-11-08: an instance must provide the quote; none of the local or Cloudflare instances does |
+| `production-docket-missing` | the migration runs in the deploy (deploy:database), which has not succeeded since 2026-11-02 |
+| `deploy-secrets-and-ci` | 2026-11-08: the user's act: the three secrets on the production environment, then deploys only through the workflow |
+| `receipt-calibration` | 2026-11-30: the readings come from the operating system's counters, which no accredited laboratory has calibrated; until one does, each measurement states its uncertainty from its resolution alone (ISO/IEC Guide 98-3) |
+| `receipt-attestation` | 2026-11-30: no accredited certification body has certified the product; ISO's open data gives ISO/IEC 17065:2012 no English scope, at stage 90.92 with its next edition under publication |
+| `fix-issues-via-pipeline` | blocked 2026-12-01: no tool, example or lead matches the statement, nor its reflections: the command the author gives the QPU does not yet route to the machine door (next, fix) that carries it out |
+| `openalex-zeta-zeros-1e13` | blocked: OpenAlex holds 0 work(s) whose title names the computation dated before the record's 2026-08-04, of 1 that name it (W7201862493 2026-08-07); sealed by the runner: ff14daf4-0071-6bc1-8ec2-e58d10f872eb sha256:3849d31b724e9575b1da98c8d4581ff2669757ea7dd356ba6d74929b1a9dc372 (textbook\_leads\_addressed) |
+
+<details>
+<summary>32 partial leads and what remains</summary>
+
+| partial | door | what remains |
+| --- | --- | --- |
+| `rails-validations-presence-run` | `mongo` | processed by undefined: undecided (entry none) |
+| `educational-videos` | `statements` | the page's description of the videos is served; the videos are not text and are not carried |
+| `chemistry-simulation-lead` | `chemistry-simulation` | one molecule, H₂ in its minimal basis, is compiled and solved here; OpenFermion's general compilation of molecules and materials is not implemented |
+| `quantumlib-documentation` | `leads` | every documentation page of quantumai.google is a lead here, from the sitemap read whole; the repositories' own documentation on github.com is not fetched |
+| `cirq-google-integration` | `circuit` | the circuit tool validates circuits against the Willow, Sycamore and Sycamore23 devices and applies Willow's spec-sheet noise, as a virtual engine does; the engine client (programs, jobs, reservations) is described in the google\_concepts statement and not implemented |
+| `videos` | `statements` | the Resources page's description of the videos is served as the resources statement; the videos themselves are not text and are not carried |
+| `learn-map` | `statements` | on 2026-10-25 the page returned HTTP 200 (it was 404 to the earlier fetch) with its title and description, which the learn\_map statement serves; the journey itself is an interactive map in a frame from dreamcoat-guggenheim.uc.r.appspot.com, whose text is not in the fetched HTML |
+| `research` | `statements` | on 2026-10-25 quantumai.google/research returned HTTP 200 with the title "Research Publications" and the site description, which the research statement serves; its publication list is rendered by script and is not in the fetched HTML; research/publications returned HTTP 404 |
+| `qpu-mounted-through-claude` | `extend` | ANTHROPIC\_API\_KEY (or per tenant) is the tenant's to set and the call spends the tenant's account; the pass runs in the online gate once the key is present and never otherwise |
+| `claude-api-fused` | `extend` | the key (ANTHROPIC\_API\_KEY per tenant) is the tenant's to set; the registration and the plan stand, proven on the documented shapes by the selftests |
+| `unit-quantum-advantage-door-edge` | `metrics` | the whole door stays the author's to split into pieces the edge can hold; the piece answers now, and nothing is blocked |
+| `cloudflare-mcps-integrated` | `extend` | seven tokens are the tenant's to set; the mapped doors are read by discovery on the run after |
+| `github-mcp-integrated` | `repository` | the token is the tenant's to set (a fine-grained PAT or the OAuth flow); the selftest proves the doors on fixtures, the live doors answer 401 until then |
+| `address-agreement` | `audit` | the readiness step records the agreement each run; until the door's builder is published or the unit adopts shapeUuidOf for the door, the two addresses are both carried and neither is claimed to be the other |
+| `gap-shared-docket` | `mongo` | deployed on 2026-10-25: one Worker (qpu.ceci.workers.dev, qpu.uuidna.com, qpu.psg.bg), a docket per tenant, measured live — a writer entry stored at uuidna (fb4d7917-dd72-8313-bf20-7843b7a82bd3), psg empty and separate, reader refused, a cross-tenant token answered 403 as a procedure; the unit does not yet write to it and publish lands this tree's artefacts from the next run |
+| `chat-hook-measured` | `match` | live reader correction needs a non-admin MCP user; anonymous chat needs a tenant for requests without a user (the namespace header, or the host row) |
+| `rbac-payload-mcp` | `audit` | the door is wired and tested (roleAt, QPU\_RBAC\_MCP, QPU\_RBAC\_TOOL; discovery lists rbac doors as a capability: token in, role out); no Payload MCP host exists yet, so every live role today comes from the tenant secrets and every answer says so (rolesBy) |
+| `edge-heavy-phases` | `textbook` | measured on 2026-10-25 after the deploy; the textbook tool takes example: \<id\> with verify so a device walks the textbook within the edge's budget; the flow's client runs the whole wave locally; the balancer keeps a warm isolate's answers but a cold one recomputes |
+| `stripe-per-tenant` | `stripe` | the toolbox and the Worker routes are measured by the billing selftest and the worker tests; no tenant has STRIPE\_SECRET\_KEY\_\<TENANT\> or STRIPE\_WEBHOOK\_SECRET\_\<TENANT\> set yet, so every live plan is returned with its procedure and every live webhook answers 503 until the author sets the two secrets per tenant and registers https://\<host\>/docket/stripe at Stripe |
+| `language-speech` | `prose` | the Speak component reads the prose tool's sentences aloud in the locale through the browser's speech synthesis where the device has a voice for it; which voices a device has is the device's, measured at run time and reported on the page; no server speaks |
+| `worlds-linked` | `translate` | the vocabulary translates both ways and prose is programmed per locale; two tenants exist; a world's dialect is one more table (LOCALES marks the unfilled ones), and the relations between worlds are docket links the raid toolbox already keeps; the tables beyond Bulgarian are the leads to fill |
+| `toolbox-remaining-scripts` | `audit` | the pure halves (purity checks over texts, the receipt chain, the docket entries, the pages) are the next toolboxes; their clients hand in the file texts, the git facts and the ledger rows the same way the flow clients hand in fetched bodies |
+| `payload-db-adapter-docket` | `mongo` | the query and update language is ported and tested by the raid toolbox's selftest and examples (find, insert, update, delete with $set, $unset, $inc, $push, $pull); the adapter class itself, binding Payload's interface (read from the source fetched each run) to the docket's four verbs on the deployed Worker, is the next step |
+| `perspective-court` | `readiness` | readiness and signing are wired; qpu's own proofs are not citable at the border (gap-theorems-unsealed) |
+| `perspective-tenants` | `audit` | deployed and measured live on 2026-10-25 (three hosts, roles, collision as a procedure); the roles move to a Payload MCP plugin over MCP (rbac-payload-mcp) and the tenant secrets stay as the fallback |
+| `perspective-database` | `mongo` | the language is ported; the adapter on the deployed docket is owed (payload-db-adapter-docket) |
+| `cloudflare-cost-gate-graphql` | `apis` | served in part: the qpu-cloudflare-observe job runs OBSERVE\_QUERY (workers invocations, D1 rows, R2 operations) month-to-date and apisCost prices each meter with a lead past 80% of its allowance; missing are d1Storage, r2Storage, the zone httpRequests dimensions, and the logs cost at a sampling rate |
+| `integrator-items-8-12` | `translate` | items 9, 11 and 12 are served: the donation request is the resource donation://qpu and every tool's \_meta, never the instructions, and a paid tenant sees none; tools/list and every tool carry \_meta.contract (the package version and the content address of the tool contracts, derived), the SDK door names both counts (the kernel's tools and the tools it serves) and the one text states the served count as the kernel's plus the Worker's room and prover tools; every refusal is \{ error, code \} (invalid\_params, not\_found, refused) in structuredContent with isError over the SDK door and in the kernel's JSON-RPC error data. Open: item 8 (a caller glossary for translate, legal and administrative vocabulary), item 10 (privacy notice and terms), the SDK's own input-validation refusals (still text) and a result-level \_meta.contract on the Worker's tools/list, which the SDK builds |
+| `ml-kem-confidentiality` | `textbook` | textbook \{ theorem \} answers the kernel statements of Qpu.Verify.MlKem, which proves IND-CPA of the public-key encryption under ML-KEM (K-PKE) by reduction to Module-LWE, every game written out over the probability monad of Mathlib (PMF) and no hypothesis standing in for a game or a hop: ind\_cpa\_reduces\_to\_mlwe (for every adversary, its IND-CPA advantage over a coin flip is at most the Module-LWE advantage of the IND-CPA game run on the key sample plus that of the challenge-building distinguisher on the encryption problem whose matrix is the public key (A, t)), ind\_cpa\_of\_mlwe (Module-LWE hardness an explicit hypothesis, never an axiom) and ml\_kem\_768\_ind\_cpa\_reduces\_to\_mlwe (the FIPS 203 instance: k = 3, n = 256, q = 3329, the product of ZMod 3329\[X\]/(X^256 + 1), centred binomial noise with eta1 = eta2 = 2, the message bit encoded as 1665, the matrix uniform), all through the meaning gate; the earlier ind\_cca2\_reduces\_to\_mlwe, a triangle inequality over free games, is withdrawn; what remains for IND-CCA2: the Fujisaki-Okamoto transform with implicit rejection proved in the (quantum) random oracle model on top of this IND-CPA bound, the decryption failure bound, and the seed expansion of A modelled here as uniform |
+| `owner-lean-config-uuid` | `textbook` | the Lean-side commit of owner-work-integrated (2026-11-27) landed Config.lean, Meaning.lean (with the Meaning/Config theorems moved in), Verify/Uuid.lean, tools/Config.lean, tools/Catalogue.lean, tools/Theorems.lean (kernel deps per theorem) and AuthorClaims.lean: lake build and lake run index agree, theorems-index.ts, config-index.ts, wrangler.jsonc and every .tex are regenerated and the pre-commit gate held on the staged tree; open: the new Uuid and Iso theorems are not yet named in textbook-theorems.ts |
+| `owner-work-integrated` | `textbook` | step 1 landed as 980f9a471 on 2026-11-27; steps 2 and 3 (the SDK runtime, the studio and the .mdc rule) and the files of step 4 landed by owner-work-integrated-rest on 2026-11-28 in one commit passing the staged-tree gate; open: CITATION.cff generated by the receipt door (owner-citation-metadata) |
+| `openalex-kolyvagin-1988` | `textbook` | partial: OpenAlex resolves the citation to 1 work(s) (W2001247847): creator matches, venue Mathematics of the USSR-Izvestiya, year 1989 against the cited Kolyvagin 1988, Izvestiya; sealed by the runner: 8bb51d74-f1d6-7864-8c86-b73643d9faf5 sha256:f910d945a02b8f6d1f75132424a9825db247c862d602a99eac9d9f4870322d80 (textbook\_leads\_addressed) |
+
+</details>

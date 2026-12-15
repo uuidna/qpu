@@ -35,5 +35,6 @@ def quantumProcessingAlpine_s27 : String := "moves an element in the document (t
 def quantumProcessingAlpine_s28 : String := "names an element in the document (textbook_alpine_ported)"
 def quantumProcessingAlpine_s29 : String := "an index is digits in brackets (textbook_alpine_ported)"
 def quantumProcessingAlpine_s30 : String := "fires an event on the document (textbook_alpine_ported)"
+def quantumProcessingAlpine_eslintUnsealed : String := "the ESLint rules held here have the address ⟦0⟧, not the ⟦1⟧ their validation was sealed under, so nothing is linted until textbook { scripts: { eslintOptions } } validates and seals them again (Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes)"
 
 end Prose

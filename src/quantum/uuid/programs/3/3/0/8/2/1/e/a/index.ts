@@ -58,20 +58,23 @@ export const planMachine = (r: MachineRequest, decide: Decide) => {
   // decides the same rules strictly: a rule unknown here is deferred to it, one violated here refuses at once; dispatch runs no hook
   const deferred = (a.workflow === 'pre-commit' || a.id === 'push') && decision && !decision.allowed && decision.violated.length === 0
   if (decision && !decision.allowed && !deferred) return { ...refuse('collision', `the ${a.workflow} rules refuse it: ${decision.says}`, { action: a.id, violated: decision.violated, unknown: decision.unknown }), decision }
+  // a merge of the base into a branch resolves no hunk by itself: the runner takes each conflicted generated file from the base before the
+  // generators run (takeGenerated), as the catchup plan does, and a hand-written conflict stands for its author (uuidna/qpu#254)
   return { allowed: true as const, action: a.id, kind: a.kind, command: { cmd: a.cmd, args: a.needs === 'branch' ? [...a.args, r.branch!] : [...a.args, ...param, ...(a.needs === 'message' && paths ? paths : [])] }, input: a.needs === 'message' ? r.message : a.needs === 'patch' ? r.patch : null, worktree, decision, deferred: deferred ? decision!.unknown : [], says: a.says, theorems: ['textbook_machine_allow_list'] }
 }
 
-export type MachineRun = { action: string; command: { cmd: string; args: readonly string[] }; status: number | null; stdout: string; stderr: string; ms: number; root: string; home?: string }
+export type MachineRun = { action: string; command: { cmd: string; args: readonly string[] }; status: number | null; stdout: string; stderr: string; ms: number; root: string; home?: string; input?: string | null }
 /** Paths made relative to the tree (the root as ., the home as ~) and, unless asked not to, every leak redacted by its kind: what any record may hold. */
 export const redact = (text: string, root?: string, home?: string, leaks = true) => {
   let t = text; if (root) t = t.split(root).join('.'); if (home) t = t.split(home).join('~')
   if (leaks) for (const p of LEAK_PATTERNS) t = t.replace(p.re, (m) => (p.kind === 'email' && /^[0-9a-f-]{36}@/i.test(m) ? m : `[${p.kind}]`))
   return t
 }
-/** A run judged: redacted, the record a docket entry at its address. */
+/** A run judged: redacted, the record a docket entry at its address. What the run was given on its input (a patch, a message) is named by its
+ *  SHA-256, so the address tells two runs apart that printed alike, and a run given nothing keeps the address it had. */
 export const recordMachine = (run: MachineRun) => {
   const relative = redact(`${run.stdout}${run.stderr ? `\n${run.stderr}` : ''}`, run.root, run.home, false), found = listLeaks({ output: relative }), output = redact(relative)
-  const body = { action: run.action, command: [run.command.cmd, ...run.command.args].join(' '), status: run.status, ms: run.ms, output, leaks: found.byKind }
+  const body = { action: run.action, command: [run.command.cmd, ...run.command.args].join(' '), status: run.status, ms: run.ms, output, leaks: found.byKind, ...(run.input ? { input: hex(sha256(utf8(run.input))) } : {}) }
   const text = entryText({ kind: 'machine', from: 'local', body })
   const id = uuid(text)
   return { entry: { id, kind: 'machine', from: 'local', body, sha256: hex(sha256(utf8(text))) }, ok: run.status === 0, redacted: found.total, says: `${run.action} ${run.status === 0 ? 'ran' : `ended with status ${run.status}`} in ${run.ms} ms; ${found.total ? `${found.total} leak(s) redacted by kind; ` : ''}recorded at ${id}`, theorems: ['textbook_machine_allow_list', 'textbook_leaks_redacted'] }
@@ -116,28 +119,64 @@ export const machineStatus = (s: { events: readonly StreamEvent[]; times?: Recor
 // tests, the Lean kernel). A wave waits for the one before it (textbook_next_waves_ordered); the lanes of a wave are bounded by the cores and
 // by the memory (lanes × heap ≤ capacity); a step past its budget is killed and recorded red, never waited for; a red step is retried once
 // after the generators ran. `{ $file: path }` in a door's arguments is that file's text; `{ $exec: { cmd, args, script } }` is the output of
-// that command over the script text another door answers. `{ tool: '*', arguments: { selftest: true } }` is one tool of each toolbox whose
-// schema names selftest, expanded at run time from tools/list. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
-export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number }
+// that command over the script text another door answers. `{ tool: 'clone', arguments: { toolbox: '*' } }` is clone asked for each toolbox
+// tools/list names, expanded at run time. offline skips the steps that need the network; fast skips the long ones (the pre-commit form).
+export type NextStep = { name: string; wave: number; budgetMs: number; via: 'door' | 'generator' | 'process'; tool?: string; arguments?: Record<string, unknown>; cmd?: string; args?: readonly string[]; needs?: 'online'; long?: true; shards?: number; measures?: true }
+/** Where a step a mode skips runs instead, read from the workflows' text: every workflow with a next run that keeps the step (no flag that
+ *  skips it) or the step's own door call with its arguments. Empty is a gap: nothing runs the step, so a run that skipped it left it undone. */
+export const coveredBy = (step: NextStep, workflows: Readonly<Record<string, string>>): string[] => {
+  const same = (a: unknown, b: unknown): boolean => JSON.stringify(a, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v)) === JSON.stringify(b, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v))
+  const runs = (line: string): boolean => {
+    if (/index\.ts next\b/.test(line)) return !(step.long && /--fast\b/.test(line)) && !(step.needs === 'online' && /--offline\b/.test(line)) && !/--generators\b/.test(line)
+    const m = /index\.ts step (\S+) '([^']*)'/.exec(line)
+    if (!m || m[1] !== step.tool) return false
+    try { return same(JSON.parse(m[2]!), step.arguments ?? {}) } catch { return false }
+  }
+  return Object.entries(workflows).filter(([, text]) => text.split('\n').some(runs)).map(([file]) => file).sort()
+}
 export const NEXT_STEPS: readonly NextStep[] = [
   { name: 'clay:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { clay: { lean: { $file: 'lean/Qpu/General/Clay.lean' } } } } },
   { name: 'docs:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { textbookLean: true } } },
   { name: 'factors:gen', wave: 1, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factors: true } } },
+  { name: 'eslint:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { eslintOptions: true } } },
   { name: 'skills:gen', wave: 1, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { skills: true } } },
-  { name: 'lean', wave: 1.5, budgetMs: 1_800_000, via: 'process', cmd: 'lake', args: ['build'] },
+  { name: 'lean', wave: 1.5, budgetMs: 1_800_000, via: 'process', cmd: 'lake', args: ['run', 'build'] },
   { name: 'theorems:index', wave: 1.75, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { theoremsIndex: { output: { $exec: { cmd: 'lake', args: ['env', 'lean'], script: { tool: 'textbook', arguments: { scripts: { theoremsIndex: {} } }, key: 'lean' } } } } } } },
-  { name: 'prose:links', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { proseLinks: true } } },
+  // before outputs:gen: the commit example decides the linked gate, so its answer reads the list prose:links writes
+  { name: 'prose:links', wave: 1.85, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { proseLinks: true } } },
   { name: 'outputs:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { outputs: true } } },
+  // every incomplete factoring carried on by a fixed budget per run, from the state the last run committed: long, so the fast hooks skip it
+  { name: 'chain:gen', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { factorChain: true } }, long: true },
+  { name: 'kernel:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { kernelBindings: true } } },
+  // the copies of the one text and the published manifest, written in their order by the pipeline itself, never by hand: the receipt and its
+  // copies (doiRecord) after the prose and the outputs they read, then the site's manifest of tools/list, which carries the receipt's proof
+  { name: 'doi:gen', wave: 1.95, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/doiRecord.ts'], measures: true },
+  // every Clay formalisation addressed by its algebra: its content read from the Lean that states it, after Lean has built it
+  { name: 'clay:content', wave: 1.86, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { clayContent: true } } },
+  // every UUID program received as itself, its receipt a static file by address: the API the site serves without computing
+  { name: 'receipts:gen', wave: 1.96, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { programReceipts: { list: { $run: { cmd: 'git', args: ['ls-files', 'src/quantum/uuid/programs'] } } } } } },
+  { name: 'site:gen', wave: 1.97, budgetMs: 300_000, via: 'process', cmd: 'node', args: ['scripts/site.ts'], measures: true },
+  { name: 'tex:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { moduleTex: { lean: { $lean: true } } } } },
   { name: 'status:gen', wave: 1.9, budgetMs: 300_000, via: 'generator', tool: 'textbook', arguments: { scripts: { status: true } } },
   { name: 'blueprint:gen', wave: 1.8, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { blueprint: { lean: { $lean: true } } } } },
-  { name: 'dead', wave: 2, budgetMs: 300_000, via: 'door', tool: 'audit', arguments: { dead: { output: { $run: { cmd: 'npx', args: ['tsc', '--noEmit', '-p', 'tsconfig.json', '--noUnusedLocals', '--pretty', 'false'] } } } } },
-  { name: 'typecheck', wave: 2, budgetMs: 900_000, via: 'process', cmd: 'npx', args: ['tsc', '--noEmit', '-p', 'tsconfig.json'] },
+  // one run of the compiler is the type check and the dead code both: the audit reads its report, and an error of another kind does not hold
+  { name: 'typecheck', wave: 2, budgetMs: 900_000, via: 'door', tool: 'audit', arguments: { dead: { output: { $run: { cmd: 'npx', args: ['tsc', '--noEmit', '-p', 'tsconfig.json', '--noUnusedLocals', '--pretty', 'false'] } } } } },
   { name: 'prose', wave: 2, budgetMs: 300_000, via: 'process', cmd: 'lake', args: ['run', 'prose'] },
   { name: 'test', wave: 2, budgetMs: 600_000, via: 'process', cmd: 'npm', args: ['test'] },
-  { name: 'selftest', wave: 2, budgetMs: 300_000, via: 'door', tool: '*', arguments: { selftest: true } },
+  { name: 'selftest', wave: 2, budgetMs: 300_000, via: 'door', tool: 'clone', arguments: { toolbox: '*' } },
   { name: 'imagine', wave: 3, budgetMs: 300_000, via: 'door', tool: 'imagine', arguments: { open: 8 }, long: true },
   { name: 'leads', wave: 2, budgetMs: 300_000, via: 'door', tool: 'leads', arguments: { consistent: true } },
   { name: 'textbook', wave: 2, budgetMs: 300_000, via: 'door', tool: 'textbook', arguments: { particles: true } },
+  // every kernel textbook theorem put to the chat by its own sentence, the census sealed: red when one is left unanswered
+  { name: 'chat', wave: 2, budgetMs: 300_000, via: 'door', tool: 'textbook', arguments: { chat: { all: true } }, long: true },
+  // the claims searched for every theorem: online, so it is skipped offline and in the fast hooks; the index it writes is committed
+  // every lead and tree fact verified across every source that can see it, OpenAlex among them: each failure has its handling or the step is red
+  { name: 'wave', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'wave', arguments: {}, needs: 'online', long: true },
+  // the payload skill from the committed index, every run, so a change of its template or prose is never left stale
+  { name: 'payload:skill', wave: 1.9, budgetMs: 60_000, via: 'generator', tool: 'textbook', arguments: { scripts: { payloadSkill: true } } },
+  { name: 'payload:gen', wave: 3, budgetMs: 120_000, via: 'generator', tool: 'textbook', arguments: { scripts: { payloadDocs: true } }, needs: 'online', long: true },
+  { name: 'shadcn:gen', wave: 3, budgetMs: 1_800_000, via: 'generator', tool: 'textbook', arguments: { scripts: { shadcn: true } }, needs: 'online', long: true },
+  { name: 'claims:gen', wave: 3, budgetMs: 600_000, via: 'generator', tool: 'textbook', arguments: { scripts: { claims: true } }, needs: 'online', long: true },
   { name: 'e2e', wave: 3, budgetMs: 300_000, via: 'door', tool: 'e2e', arguments: { hosts: ['http://localhost:3000/api/mcp'] }, needs: 'online', long: true },
   { name: 'metrics', wave: 5, budgetMs: 300_000, via: 'door', tool: 'metrics', arguments: {}, long: true },
 ]

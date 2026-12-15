@@ -10,14 +10,14 @@ beside its theorems when there is one, and every theorem of the module with its 
 kernel accepted it. Nothing on a page is typed outside Lean.
 
 Run from the repository root: `lake env lean lean/tools/Applications.lean`.
-The pages land in `site/patents/`, where the VitePress site reads them. -/
+The pages land in `docs/patents/`, where the VitePress site reads them. -/
 
 open Lean Meta
 
 namespace Applications
 
 /-- The directory the pages are written to, relative to the repository root. -/
-def outDir : System.FilePath := "site" / "patents"
+def outDir : System.FilePath := "docs" / "patents"
 
 /-- A module doc split into its frontmatter pairs and its prose. -/
 structure Use where

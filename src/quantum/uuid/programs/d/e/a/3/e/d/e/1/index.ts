@@ -9,30 +9,33 @@ export const OFFICIAL_PLUGINS = ["@payloadcms/plugin-ecommerce","@payloadcms/plu
 export const CLAY_FIRST: readonly string[] = ["clay","match","verify"]
 /** The most theorems one chat share carries. */
 export const CHAT_SHARE = 12
-/** The protocol version the connector answers initialize with. */
-export const PROTOCOL_VERSION = "2025-06-18"
 /** The address of the theorem ledger among the connector's resources. */
 export const LEAN_RESOURCE = "lean://qpu/theorems"
 /** The ways an operation is inserted into a circuit, and the one used when none is named. */
 export const INSERT_SCHEMA = { enum: ["EARLIEST","NEW","INLINE","NEW_THEN_INLINE"], default: "EARLIEST" }
 /** The coin qubit space, from Config.coinQubitSpace: the most remembered results a computation keeps at once. */
 export const COIN_QUBIT_SPACE = 16
-/** The bytes of answers a process remembers at once: 2 ^ 26, sixty-four mebibytes, half of the memory a Worker is given, so the answers kept can never be what ends it; past it the oldest answer is forgotten. */
-export const ANSWER_MEMORY_BYTES = 67108864
+/** The prover's instances and the cores of each, from Config.proverInstances and Config.proverCores (prover_instances_fit, pack_exact). */
+export const PROVER_INSTANCES = 3744
+export const PROVER_CORES = 4
+/** The bytes of answers a process remembers at once: 2 ^ 24, sixteen mebibytes, an eighth of the 128 MiB a Worker is given, each answer held as its text, deflated where zlib is at hand, and counted at the bytes its held form takes; the rest stays for the code itself and the request being answered, so the answers kept can never be what ends it; past it the oldest answer is forgotten. */
+export const ANSWER_MEMORY_BYTES = 16777216
 /** The PBKDF2 iterations a password is hashed with, from Config.passwordHashIterations: the largest Payload offers that a Worker runs. */
 export const PASSWORD_HASH_ITERATIONS = 100000
 /** The workflows the repository tool serves, from Config.workflows. */
-export const WORKFLOWS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg","ci","pre-deploy","pre-tool"] as const
+export const WORKFLOWS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg","ci","pre-deploy","pre-tool","session-start","retire","catchup"] as const
 /** The workflows git starts, from Config.gitHooks. */
 export const GIT_HOOKS = ["pre-commit","commit-msg","pre-push","post-commit","post-push","prepare-commit-msg"] as const
 /** The workflows that run after the act and cannot refuse it, from Config.afterHooks. */
 export const AFTER_HOOKS = ["post-commit","post-push"] as const
 /** The workflows the harness of an agent starts before it runs a tool, from Config.agentEvents. */
-export const AGENT_HOOKS = ["pre-tool"] as const
+export const AGENT_HOOKS = ["pre-tool","session-start"] as const
 /** The harness tools that write a file, from Config.agentWriteTools. */
 export const AGENT_WRITE_TOOLS = ["Edit","Write","MultiEdit","NotebookEdit"] as const
 /** The harness tools that spawn agents, from Config.agentSpawnTools. */
 export const AGENT_SPAWN_TOOLS = ["Agent","Task","Workflow"] as const
+/** The harness tool that runs a shell command, from Config.agentShellTools. */
+export const AGENT_SHELL_TOOLS = ["Bash"] as const
 /** The rules of an agent hook that ask the owner instead of refusing, from Config.agentConfirmRules. */
 export const AGENT_CONFIRM_RULES = ["timed"] as const
 /** The groups of a UUID as it is written, from Advantage.uuidGroups: the hexadecimal digits between its dashes. */
@@ -41,3 +44,13 @@ export const UUID_GROUPS = [8,4,4,4,12] as const
 export const UUID_SHAPE = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 /** The domains bound to the Worker, each with its tenant, from Config.tenants: Wrangler's routes and the hosts served free. */
 export const TENANTS: Readonly<Record<string, string>> = { "qpu.uuidna.com": "uuidna", "qpu.psg.bg": "psg" }
+/** The Payload ecommerce collections seeded in order, from Config.catalogCollections. */
+export const CATALOG_COLLECTIONS = ["variantTypes","variantOptions","products","variants"] as const
+/** The variant types every theorem product carries, from Config.catalogVariantTypes. */
+export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
+/** Every collection the harmonized Payload and VitePress SDK serves through Cloudflare, from Config.sdkCollections. */
+export const SDK_COLLECTIONS = ["variantTypes","variantOptions","products","variants","computations","standards","clauses"] as const
+/** The routes the Cloudflare Worker handles first, from Config.workerRoutes. */
+export const WORKER_ROUTES = ["/","/mcp","/api/*"] as const
+/** The headers every answer of the Worker and every static asset leaves with, from Config.securityHeaders. */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = { "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }

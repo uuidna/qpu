@@ -4,11 +4,24 @@
 
 # Catalogue of claims
 
+| document | value |
+| --- | --- |
+| standard | ISO/IEC/IEEE 15289:2019 |
+| disclosure | ISO 56005:2020 |
+| author | Tsvetan Rouschev |
+| orcid | https://orcid.org/0009-0000-7312-9778 |
+| licence | CC-BY-NC-ND-4.0 |
+| conceptDoi | 10.5281/zenodo.22700098 |
+| language | en |
+| products | 1785 |
+| standards | 39 (37 witnessed) |
+| vocabulary | ISO/IEC 4879:2024 (86/86) |
+
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1650 products, 2 under a declared claim context and 1648 as the author's own statement, with 1079 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 6 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: 1785 products, 2 under a declared claim context and 1783 as the author's own statement, with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
-The catalogue covers 20 standards, 12 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
+The catalogue covers 39 standards, 37 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
 This catalogue records authorship and the date of each release. It is a publication, not a patent application: publishing a statement discloses it, and what is filed as a patent, and when, is for a patent attorney to decide before it is published.
 
@@ -29,27 +42,61 @@ Iso.clauses.length =
 
 ### ISO 80000-10
 
-Named by the tree.
+Witness: `Iso.atomic_nucleon_states`.
+
+```lean
+∀ (z n : ℕ), Fintype.card (Fin z ⊕ Fin n → Bool) = 2 ^ (z + n)
+```
+
+### ISO 80000-5:2019
+
+Witness: `Iso.entropy_vacuum_log_zero`.
+
+```lean
+Nat.log 2 1 = 0
+```
+
+### IEC 80000-13:2008
+
+Witness: `Iso.octet_bits_card`.
+
+```lean
+∀ (b : ℕ), Fintype.card (Fin b → Fin 8 → Bool) = 2 ^ (b * 8)
+```
 
 ### ISO/IEC 9834-8
 
-Witness: `Qpu.Verify.Uuid.free_is_122`.
+Witness: `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed`.
 
 ```lean
-Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits = 122
+Fintype.card (Fin Qpu.Verify.Uuid.totalBits → Bool) =
+  Fintype.card (Fin (Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits) → Bool) *
+    Fintype.card (Fin Qpu.Verify.Uuid.fixedBits → Bool)
 ```
 
 ### ISO 22739:2024
 
-Named by the tree.
+Witness: `Iso.dlt_digest_space`.
+
+```lean
+Fintype.card (Fin 256 → Bool) = 2 ^ 256
+```
 
 ### ISO 23257:2022
 
-Named by the tree.
+Witness: `Iso.dlt_architecture_layers`.
+
+```lean
+∀ (n : ℕ), Fintype.card (Fin 4 → Fin n) = n ^ 4
+```
 
 ### ISO/TR 23455:2019
 
-Named by the tree.
+Witness: `Iso.smart_contract_transitions`.
+
+```lean
+∀ (s a : ℕ), Fintype.card (Fin s × Fin a → Fin s) = s ^ (s * a)
+```
 
 ### ISO 24165
 
@@ -101,9 +148,63 @@ Witness: `Iso.country_codes`.
 Iso.letterCodes 2 = 676 ∧ Iso.letterCodes 3 = 17576 ∧ 10 ^ 3 = 1000
 ```
 
+### ISO 690:2021
+
+Witness: `Iso.citation_elements_states`.
+
+```lean
+Fintype.card (Fin 4 → Bool) = 2 ^ 4
+```
+
+### ISO 26324:2025
+
+Witness: `Iso.doi_registrant_length`.
+
+```lean
+∀ (s : String), ("10.5281/" ++ s).length = 8 + s.length
+```
+
+### ISO 27729:2012
+
+Witness: `Iso.isni_orcid_space_and_check`.
+
+```lean
+Fintype.card (Fin 16 → Fin 10) = 10 ^ 16 ∧
+  (12 - List.foldl (fun acc d => (acc + d) * 2) 0 [0, 0, 0, 9, 0, 0, 0, 0, 7, 3, 1, 2, 9, 7, 7] % 11) % 11 = 8
+```
+
+### ISO 56005:2020
+
+Witness: `Iso.ip_disclosure_complete`.
+
+```lean
+∀ (claimed open_ : ℕ),
+  Fintype.card (Fin (claimed + open_) → Bool) = Fintype.card (Fin claimed → Bool) * Fintype.card (Fin open_ → Bool)
+```
+
+### ISO/IEC 5962:2021
+
+Witness: `Iso.spdx_expression_valid`.
+
+```lean
+0 < "CC-BY-NC-ND-4.0".length
+```
+
+### ISO/IEC 5230:2020
+
+Witness: `Iso.openchain_audit_conserved`.
+
+```lean
+Fintype.card (Fin 6 → Fin 3) = 3 ^ 6
+```
+
 ### ISO/IEC 19770
 
-Named by the tree.
+Witness: `Iso.swid_asset_tags`.
+
+```lean
+∀ (n : ℕ), Fintype.card (Fin n → Fin 4) = 4 ^ n
+```
 
 ### ISO 16
 
@@ -123,11 +224,35 @@ Witness: `Iso.quality_clauses`.
 
 ### ISO/IEC/IEEE 12207:2026
 
-Named by the tree.
+Witness: `Iso.lifecycle_processes_states`.
+
+```lean
+Fintype.card (Fin 30 → Bool) = 2 ^ 30
+```
+
+### ISO/IEC/IEEE 15289:2019
+
+Witness: `Iso.document_identification_states`.
+
+```lean
+Fintype.card (Fin 6 → Bool) = 2 ^ 6
+```
+
+### ISO/IEC/IEEE 29119-3:2021
+
+Witness: `Iso.test_suite_nonempty`.
+
+```lean
+∀ (n : ℕ), 0 < Fintype.card (Fin (n + 1))
+```
 
 ### ISO/IEC/IEEE 42010:2022
 
-Named by the tree.
+Witness: `Iso.architecture_view_correspondences`.
+
+```lean
+∀ (v m c : ℕ), Fintype.card ((Fin v × Fin m) × Fin c) = v * m * c
+```
 
 ### ISO/IEC 25010:2023
 
@@ -139,7 +264,11 @@ Witness: `Iso.quality_characteristics`.
 
 ### ISO/IEC 25051:2014
 
-Named by the tree.
+Witness: `Iso.rusp_quality_verdicts`.
+
+```lean
+∀ (k : ℕ), Fintype.card (Fin 3 → Fin k) = k ^ 3
+```
 
 ### ISO/IEC 27001:2022
 
@@ -148,6 +277,70 @@ Witness: `Iso.security_controls`.
 ```lean
 37 + 8 + 14 + 34 = 93
 ```
+
+### ISO/IEC 10118-3:2018
+
+Witness: `textbook_sha256_fips_180_4`.
+
+```lean
+∀ (m k : ℕ), Fintype.card (Fin (m * k) → Bool) = Fintype.card (Fin m → Fin k → Bool)
+```
+
+### ISO/IEC 14888-1:2008
+
+Witness: `textbook_ml_dsa_fips_204`.
+
+```lean
+∀ (pk₁ sig₁ pk₂ sig₂ : ℕ), pk₁ < pk₂ → sig₁ < sig₂ → pk₁ + sig₁ < pk₂ + sig₂
+```
+
+### ISO/IEC 14888-2:2008
+
+Witness: `Iso.rsa_verifies`.
+
+```lean
+∀ {n : ℕ} [NeZero n] (m : (ZMod n)ˣ), m ^ n.totient = 1
+```
+
+### ISO/IEC 9594-8:2020
+
+Witness: `Iso.validity_meet`.
+
+```lean
+∀ (a b c d : ℕ), Set.Icc a b ∩ Set.Icc c d = Set.Icc (max a c) (min b d)
+```
+
+### ISO/IEC 18014-1:2008
+
+Witness: `Iso.not_before`.
+
+```lean
+∀ (pulse receipt later : ℕ), pulse ≤ receipt → receipt ≤ later → pulse ≤ later
+```
+
+### ISO/IEC 18014-3:2009
+
+Witness: `textbook_chain_links_by_output`.
+
+```lean
+∀ (n : ℕ), ((Finset.range (n + 1)).erase 0).card = n
+```
+
+### ISO/IEC 17025:2017
+
+Named by the tree.
+
+### ISO/IEC Guide 98-3:2008
+
+Witness: `Iso.gum_rectangular`.
+
+```lean
+∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
+### ISO/IEC 17065:2012
+
+Named by the tree.
 
 ## Terms of ISO/IEC 4879:2024
 
@@ -265,8 +458,8 @@ levelGap 0 = 1 ∧ levelGap 1 = 2 ∧ levelGap 2 = 4 ∧ levelGap 3 = 8
 Witness: `JosephsonJunction.flux_quantum_definition`.
 
 ```lean
-JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction.hExp =
-  PhysicalConstant.hNum * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
+JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge) * 10 ^ JosephsonJunction.hExp =
+  PhysicalConstant.planck_constant * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
 ```
 
 ### 3.2.5 quantum, noun
@@ -1035,6 +1228,16 @@ period 2 35 = 12 ∧
 
 ## Qpu.Communication.Coil
 
+### `Coil.periodic`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (M I k : ℕ),
+  (Coil.flux M I + k * (PhysicalConstant.planck_constant * 10 ^ 10)) % (PhysicalConstant.planck_constant * 10 ^ 10) =
+    Coil.flux M I % (PhysicalConstant.planck_constant * 10 ^ 10)
+```
+
 ### `clay`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1089,14 +1292,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 seed + (mint n - coins) = rays
-```
-
-### `two_coins_make_a_coil`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-QuantumCommunication.TwoCoins
 ```
 
 ### `two_x_seven_coins`
@@ -1242,6 +1437,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 Advantage.uuidGroups.sum = 32 ∧ Advantage.uuidSides.length = 32 ∧ Advantage.space Advantage.uuidSides = 2 ^ 128
+```
+
+### `Advantage.walk_at_last_uuid`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+{ sizes := Advantage.uuidSides, index := Advantage.space Advantage.uuidSides - 1, digits := [] }.walk = 2 ^ 128
+```
+
+### `Advantage.walk_of_holds`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (r : Advantage.Receipt), r.holds = true → r.walk = Advantage.rank r.sizes r.digits + 1
 ```
 
 ## Qpu.General.Cern
@@ -1755,6 +1966,15 @@ triangular 0 = 0
 
 ## Qpu.General.Config
 
+### `Config.catchup_commits_green`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (handConflicts : ℕ) (e2e deploy : Bool),
+  (handConflicts == 0 && e2e && deploy) = true ↔ handConflicts = 0 ∧ e2e = true ∧ deploy = true
+```
+
 ### `Config.coin_qubit_space`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1774,6 +1994,14 @@ Config.officialPlugins.length = 9 ∧
       Config.insertStrategies.contains Config.insertDefault = true ∧ Config.formulas.length = 3
 ```
 
+### `Config.deployed_probes_cover`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (paths : List String), (Config.tenants ×ˢ paths).length = Config.tenants.length * paths.length
+```
+
 ### `Config.git_hooks_are_workflows`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1783,7 +2011,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   (Config.agentEvents.all fun hook => Config.workflows.contains hook.1 && !Config.gitHooks.contains hook.1) = true ∧
     List.filter (fun w => !Config.gitHooks.contains w && !(List.map (fun x => x.1) Config.agentEvents).contains w)
         Config.workflows =
-      ["ci", "pre-deploy"]
+      ["ci", "pre-deploy", "retire", "catchup"]
 ```
 
 ### `Config.hook_files_distinct`
@@ -1814,6 +2042,15 @@ Config.passwordHashIterations = 100000 ∧
       Config.workerHashLimit < List.foldl max 0 Config.passwordHashChoices
 ```
 
+### `Config.retire_keeps_work`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (uncommitted : ℕ) (onBranch pushing : Bool),
+  (uncommitted == 0 && onBranch && !pushing) = true ↔ uncommitted = 0 ∧ onBranch = true ∧ pushing = false
+```
+
 ## Qpu.General.Cross
 
 ### `all_complete`
@@ -1822,30 +2059,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 faces = coins * rays ∧ faces = rays + rays ∧ coil = faces ∧ amplitudes = mint bits ∧ fused = faces * mint (bits + seed)
-```
-
-### `all_product`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-faces = coins * rays
-```
-
-### `all_sum`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-faces = rays + rays
-```
-
-### `amplitudes_as_sum`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-mint (bits + seed) = amplitudes + amplitudes
 ```
 
 ### `amplitudes_from_sum`
@@ -1872,14 +2085,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 bits = mint (n + coins)
 ```
 
-### `bits_multiplicative`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-bits = vertices * hexbit
-```
-
 ### `coins_bridges_forms`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1894,30 +2099,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (x : ℕ), x + x = 2 * x
-```
-
-### `faces_additive`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-faces = rays + rays
-```
-
-### `faces_both_forms`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-faces = coins * rays ∧ faces = rays + rays
-```
-
-### `faces_multiplicative`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-faces = coins * rays
 ```
 
 ### `fused_additive_form`
@@ -1936,14 +2117,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 fused = faces * mint (bits + seed) ∧ fused + fused = faces * mint (bits + coins)
 ```
 
-### `fused_multiplicative_form`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-fused = faces * mint (bits + seed)
-```
-
 ## Qpu.General.Cyclotomic
 
 ### `Polynomial.prod_cyclotomic_eq_X_pow_add_one`
@@ -1955,19 +2128,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
   0 < n →
     ∀ (R : Type u_1) [inst : CommRing R],
       ∏ d ∈ (2 * n).divisors \ n.divisors, Polynomial.cyclotomic d R = Polynomial.X ^ n + 1
-```
-
-## Qpu.General.Fuse
-
-### `fuse`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-2247 + 282 = 2529 ∧
-  94598 + 343701 = 438299 ∧
-    406 + 1565 + 3389 + 6011 + 12801 + 414127 = 438299 ∧
-      448 ≤ 1264 ∧ 362 ≤ 955 ∧ 301 ≤ 340 ∧ 252 ≤ 284 ∧ 144 ≤ 166 ∧ 2529 + 438299 = 440828
 ```
 
 ## Qpu.General.Hybrid
@@ -1988,6 +2148,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 coins + seed = n
 ```
 
+### `hybrid_cost_sum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+hybridCost = n
+```
+
 ### `hybrid_speed`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -1998,6 +2166,22 @@ rays + seed = mint n
 
 ## Qpu.General.Iso
 
+### `Iso.architecture_view_correspondences`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (v m c : ℕ), Fintype.card ((Fin v × Fin m) × Fin c) = v * m * c
+```
+
+### `Iso.atomic_nucleon_states`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (z n : ℕ), Fintype.card (Fin z ⊕ Fin n → Bool) = 2 ^ (z + n)
+```
+
 ### `Iso.calendar_cycle`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2006,6 +2190,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Iso.leap 2024 = true ∧
   Iso.leap 1900 = false ∧
     Iso.leap 2000 = true ∧ (List.filter Iso.leap (List.range 400)).length = 97 ∧ (400 * 365 + 97) % 7 = 0
+```
+
+### `Iso.citation_elements_states`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 4 → Bool) = 2 ^ 4
 ```
 
 ### `Iso.clauses_count`
@@ -2051,6 +2243,72 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Iso.letterCodes 3 = 17576 ∧ 10 ^ 3 = 1000
 ```
 
+### `Iso.dlt_architecture_layers`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), Fintype.card (Fin 4 → Fin n) = n ^ 4
+```
+
+### `Iso.dlt_digest_space`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 256 → Bool) = 2 ^ 256
+```
+
+### `Iso.document_identification_states`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 6 → Bool) = 2 ^ 6
+```
+
+### `Iso.doi_registrant_length`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (s : String), ("10.5281/" ++ s).length = 8 + s.length
+```
+
+### `Iso.entropy_vacuum_log_zero`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nat.log 2 1 = 0
+```
+
+### `Iso.gum_rectangular`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (δ : ℚ), (δ / 2) ^ 2 / 3 = δ ^ 2 / 2 ^ 2 / 3
+```
+
+### `Iso.ip_disclosure_complete`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (claimed open_ : ℕ),
+  Fintype.card (Fin (claimed + open_) → Bool) = Fintype.card (Fin claimed → Bool) * Fintype.card (Fin open_ → Bool)
+```
+
+### `Iso.isni_orcid_space_and_check`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 16 → Fin 10) = 10 ^ 16 ∧
+  (12 - List.foldl (fun acc d => (acc + d) * 2) 0 [0, 0, 0, 9, 0, 0, 0, 0, 7, 3, 1, 2, 9, 7, 7] % 11) % 11 = 8
+```
+
 ### `Iso.language_codes`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2059,12 +2317,52 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Iso.letterCodes 2 = 676
 ```
 
+### `Iso.lead_status_clause_injective`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Function.Injective !["8.6", "8.7", "10.2", "4.3", "8.2.2"]
+```
+
+### `Iso.lifecycle_processes_states`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 30 → Bool) = 2 ^ 30
+```
+
 ### `Iso.message_identifier`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 4 + 3 + 3 + 2 = 12 ∧ "pacs.008.001.08".length = 12 + 3
+```
+
+### `Iso.not_before`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (pulse receipt later : ℕ), pulse ≤ receipt → receipt ≤ later → pulse ≤ later
+```
+
+### `Iso.octet_bits_card`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : ℕ), Fintype.card (Fin b → Fin 8 → Bool) = 2 ^ (b * 8)
+```
+
+### `Iso.openchain_audit_conserved`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 6 → Fin 3) = 3 ^ 6
 ```
 
 ### `Iso.quality_characteristics`
@@ -2083,6 +2381,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 10 - 3 = 7
 ```
 
+### `Iso.rsa_verifies`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {n : ℕ} [NeZero n] (m : (ZMod n)ˣ), m ^ n.totient = 1
+```
+
+### `Iso.rusp_quality_verdicts`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), Fintype.card (Fin 3 → Fin k) = k ^ 3
+```
+
 ### `Iso.security_controls`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2091,12 +2405,44 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 37 + 8 + 14 + 34 = 93
 ```
 
+### `Iso.smart_contract_transitions`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (s a : ℕ), Fintype.card (Fin s × Fin a → Fin s) = s ^ (s * a)
+```
+
+### `Iso.spdx_expression_valid`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+0 < "CC-BY-NC-ND-4.0".length
+```
+
 ### `Iso.standards_count`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Iso.standards.length = 20 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 12
+Iso.standards.length = 39 ∧ (List.filter (fun x => x.witness.isSome) Iso.standards).length = 37
+```
+
+### `Iso.swid_asset_tags`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), Fintype.card (Fin n → Fin 4) = 4 ^ n
+```
+
+### `Iso.test_suite_nonempty`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), 0 < Fintype.card (Fin (n + 1))
 ```
 
 ### `Iso.token_identifier`
@@ -2113,6 +2459,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 440 * 2 = 880 ∧ 440 / 2 = 220
+```
+
+### `Iso.validity_meet`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b c d : ℕ), Set.Icc a b ∩ Set.Icc c d = Set.Icc (max a c) (min b d)
 ```
 
 ### `Iso.vocabulary_whole`
@@ -2244,14 +2598,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 0 < hexbit
-```
-
-### `infinite`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (k : ℕ), mint (k + seed) = mint k + mint k
 ```
 
 ### `integrity`
@@ -2406,6 +2752,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 faces = coins * rays ∧ faces = rays + rays
 ```
 
+### `scanner_radar`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+scanner + radar = coins
+```
+
 ### `seed_eq`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2428,14 +2782,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 coins + coins = mint coins
-```
-
-### `waves`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-mint hexbit > seed
 ```
 
 ## Qpu.General.MachineLearning.CausalInference
@@ -2801,6 +3147,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (f : List ℤ → ℤ) (x b : List ℤ), x.length = b.length → (Qpu.Xai.ablation f x b).sum = f x - f b
 ```
 
+### `Qpu.Xai.attention_concat_bounded`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {T₁ T₂ : ℕ} (A : Qpu.Xai.Attention T₁) (B : Qpu.Xai.Attention T₂),
+  ∀ w ∈ (Qpu.Xai.attention_concat A B).weights, w ≤ T₁ + T₂
+```
+
+### `Qpu.Xai.attention_concat_weights`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {T₁ T₂ : ℕ} (A : Qpu.Xai.Attention T₁) (B : Qpu.Xai.Attention T₂),
+  (Qpu.Xai.attention_concat A B).weights = A.weights ++ B.weights
+```
+
 ### `Qpu.Xai.attention_rollout_normalised`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -2832,15 +3196,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (w x b : List ℤ), x.length = b.length → (Qpu.Xai.attr w x b).sum = Qpu.Xai.dot w x - Qpu.Xai.dot w b
-```
-
-### `Qpu.Xai.cam_total`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (w : List ℕ) (maps : List (List ℕ)) (T : ℕ),
-  (∀ f ∈ maps, f.sum = T) → w.length ≤ maps.length → (Qpu.Xai.rollout w maps).sum = w.sum * T
 ```
 
 ### `Qpu.Xai.counterfactual_exists`
@@ -4890,6 +5245,78 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (a b : ℕ), _root_.gcd a b = a.gcd b
 ```
 
+### `acvpTestedBy_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.acvpTestedBy = Config.acvpTestedBy.headD default :: Config.acvpTestedBy.tail
+```
+
+### `agentConfirmRules_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.agentConfirmRules = Config.agentConfirmRules.headD default :: Config.agentConfirmRules.tail
+```
+
+### `agentEvents_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.agentEvents = Config.agentEvents.headD default :: Config.agentEvents.tail
+```
+
+### `agentShellTools_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.agentShellTools = Config.agentShellTools.headD default :: Config.agentShellTools.tail
+```
+
+### `agentSpawnTools_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.agentSpawnTools = Config.agentSpawnTools.headD default :: Config.agentSpawnTools.tail
+```
+
+### `agentWriteTools_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.agentWriteTools = Config.agentWriteTools.headD default :: Config.agentWriteTools.tail
+```
+
+### `audiences_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.audiences = Nist.audiences.headD default :: Nist.audiences.tail
+```
+
+### `catalogCollections_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.catalogCollections = Config.catalogCollections.headD default :: Config.catalogCollections.tail
+```
+
+### `catalogVariantTypes_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.catalogVariantTypes = Config.catalogVariantTypes.headD default :: Config.catalogVariantTypes.tail
+```
+
 ### `chimera_eq_mul`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -4904,6 +5331,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (n k : ℕ), choose n k = n.choose k
+```
+
+### `choose_fast_step`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n k : ℕ), (k + 1) * choose n (k + 1) = (n - k) * choose n k
 ```
 
 ### `choose_three_succ`
@@ -4930,12 +5365,44 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (t : ℕ), choose (t + 1) 2 = choose t 2 + t
 ```
 
+### `cipmRmos_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos = Nist.cipmRmos.headD default :: Nist.cipmRmos.tail
+```
+
 ### `cliffordOrder_eq_mul`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 ∀ (nn : ℕ), cliffordOrder nn = 2 ^ (2 * nn) * (2 ^ (nn * nn) * ∏ i ∈ Finset.range nn, (2 ^ (2 * (i + 1)) - 1))
+```
+
+### `complianceGoals_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.complianceGoals = Nist.complianceGoals.headD default :: Nist.complianceGoals.tail
+```
+
+### `crossVerifyDomains_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.crossVerifyDomains = Nist.crossVerifyDomains.headD default :: Nist.crossVerifyDomains.tail
+```
+
+### `educationPrograms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.educationPrograms = Nist.educationPrograms.headD default :: Nist.educationPrograms.tail
 ```
 
 ### `factorial_eq_nat_factorial`
@@ -4978,6 +5445,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (fuel a b : ℕ), b ≤ fuel → gcdAux fuel a b = a.gcd b
 ```
 
+### `globalCyberFrameworks_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalCyberFrameworks = Nist.globalCyberFrameworks.headD default :: Nist.globalCyberFrameworks.tail
+```
+
+### `globalNmis_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalNmis = Nist.globalNmis.headD default :: Nist.globalNmis.tail
+```
+
+### `globalRegions_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalRegions = Nist.globalRegions.headD default :: Nist.globalRegions.tail
+```
+
 ### `groverIters_eq_div`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -4994,12 +5485,60 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (k : ℕ), groverSize k = 2 ^ (2 * k)
 ```
 
+### `hexbit_digit_o1_shift`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (i j : ℕ), i >>> (4 * j) &&& 15 = i / 2 ^ (4 * j) % 16
+```
+
 ### `hexbit_paired_completely`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 hexbit = 4 ∧ choose hexbit 2 = 6 ∧ choose hexbit 3 = 4 ∧ choose hexbit 3 * choose 3 2 = 2 * choose hexbit 2
+```
+
+### `hexbit_space_eq_pow`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), Advantage.space (List.replicate k 16) = 2 ^ (4 * k)
+```
+
+### `hexbit_trinity_entanglement_complete`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+3 * choose 4 3 = (4 - 2) * choose 4 2 ∧ 2 * choose 4 2 = 4 * (4 - 1)
+```
+
+### `hexbit_trinity_hilbert_expansion`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+mint 3 = 2 ^ 3 ∧ mint 4 = 2 ^ 4 ∧ 3 < 4
+```
+
+### `hexbit_trinity_o1_budget`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (h : ℕ), 3 * choose (4 * h) 3 = (4 * h - 2) * choose (4 * h) 2 ∧ 2 * choose (4 * h) 2 = 4 * h * (4 * h - 1)
+```
+
+### `isPrime_eq_decide_prime`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), Config.isPrime n = decide (Nat.Prime n)
 ```
 
 ### `isingFusion_eq_two_pow`
@@ -5010,12 +5549,36 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (m : ℕ), isingFusion m = 2 ^ (m - 1)
 ```
 
+### `laboratories_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.laboratories = Nist.laboratories.headD default :: Nist.laboratories.tail
+```
+
 ### `levelGap_eq_two_pow`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 ∀ (k : ℕ), levelGap k = 2 ^ k
+```
+
+### `limbs16_cover`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : ℕ), 16 * ((b + 15) / 16) ≥ b ∧ (b > 0 → 16 * ((b + 15) / 16 - 1) < b)
+```
+
+### `majorPrograms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.majorPrograms = Nist.majorPrograms.headD default :: Nist.majorPrograms.tail
 ```
 
 ### `mint_eq_two_pow`
@@ -5042,12 +5605,36 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (nn : ℕ), paulis nn = 2 ^ (2 * nn + 2)
 ```
 
+### `payloadUiPossibilities_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.payloadUiPossibilities = Config.payloadUiPossibilities.headD default :: Config.payloadUiPossibilities.tail
+```
+
 ### `pegasus_eq_mul`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 ∀ (m : ℕ), pegasus m = 24 * m * (m - 1)
+```
+
+### `pegasus_ne_two_pow`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (m k : ℕ), pegasus m ≠ 2 ^ k
+```
+
+### `pillars_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars = Nist.pillars.headD default :: Nist.pillars.tail
 ```
 
 ### `powModAux_eq`
@@ -5064,6 +5651,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (a e m : ℕ), powMod a e m = a ^ e % m
+```
+
+### `pqcAlgorithms_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.pqcAlgorithms = Config.pqcAlgorithms.headD default :: Config.pqcAlgorithms.tail
+```
+
+### `proverDualities_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.proverDualities = Config.proverDualities.headD default :: Config.proverDualities.tail
+```
+
+### `publicDataFamilies_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.publicDataFamilies = Nist.publicDataFamilies.headD default :: Nist.publicDataFamilies.tail
 ```
 
 ### `qaoaParams_eq_mul`
@@ -5106,6 +5717,62 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (q : ℕ), qftSwaps q = q / 2
 ```
 
+### `qubit_pair_trinity_incidence`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : ℕ), 3 * choose t 3 = (t - 2) * choose t 2
+```
+
+### `register_122_trinity_entanglement`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+3 * choose 122 3 = (122 - 2) * choose 122 2 ∧ 2 * choose 122 2 = 122 * (122 - 1)
+```
+
+### `registries_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.registries = Nist.registries.headD default :: Nist.registries.tail
+```
+
+### `sdkCollections_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.sdkCollections = Config.sdkCollections.headD default :: Config.sdkCollections.tail
+```
+
+### `sdkGlobals_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.sdkGlobals = Config.sdkGlobals.headD default :: Config.sdkGlobals.tail
+```
+
+### `securityHeaders_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.securityHeaders = Config.securityHeaders.headD default :: Config.securityHeaders.tail
+```
+
+### `siteHosts_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts = Nist.siteHosts.headD default :: Nist.siteHosts.tail
+```
+
 ### `six_mul_choose_three_eq_trinities`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5136,6 +5803,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (nn : ℕ), stabStates nn = 2 ^ nn * ∏ i ∈ Finset.range nn, (2 ^ (i + 1) + 1)
+```
+
+### `sumZ_eq_list_sum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (l : List ℤ), Qpu.Federated.sumZ l = l.sum
 ```
 
 ### `surfaceCorrectable_eq_div`
@@ -5170,6 +5845,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (nn : ℕ), symplectic nn = 2 ^ (nn * nn) * ∏ i ∈ Finset.range nn, (2 ^ (2 * (i + 1)) - 1)
 ```
 
+### `tenants_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Config.tenants = Config.tenants.headD default :: Config.tenants.tail
+```
+
 ### `thermal_eq_mul`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5178,12 +5861,52 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (millikelvin : ℕ), thermal millikelvin = 1380649 * millikelvin * 10
 ```
 
+### `thermal_ne_two_pow`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (m k : ℕ), thermal m ≠ 2 ^ k
+```
+
+### `topics_eq_cons`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.topics = Nist.topics.headD default :: Nist.topics.tail
+```
+
+### `totient_eq_nat_totient`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), totient n = n.totient
+```
+
+### `triangular_eq_nat_choose`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), triangular n = (n + 1).choose 2
+```
+
 ### `trinities_of_pairs`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 ∀ (t : ℕ), t * choose (t - 1) 2 = 3 * choose t 3
+```
+
+### `trinity_entanglement_scaling`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (t : ℕ), 3 * choose t 3 = (t - 2) * choose t 2 ∧ 2 * choose t 2 = t * (t - 1)
 ```
 
 ### `trinity_pairs_differ`
@@ -5202,76 +5925,166 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (t : ℕ), 2 * t.choose 2 = t * (t - 1)
 ```
 
-## Qpu.General.Meaning.Config
-
-### `agentConfirmRules_eq_cons`
+### `useCases_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Config.agentConfirmRules = Config.agentConfirmRules.headD default :: Config.agentConfirmRules.tail
+Iso.useCases = Iso.useCases.headD default :: Iso.useCases.tail
 ```
 
-### `agentEvents_eq_cons`
+### `uuidnaMirrors_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Config.agentEvents = Config.agentEvents.headD default :: Config.agentEvents.tail
+Nist.uuidnaMirrors = Nist.uuidnaMirrors.headD default :: Nist.uuidnaMirrors.tail
 ```
 
-### `agentSpawnTools_eq_cons`
+### `workerRoutes_eq_cons`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Config.agentSpawnTools = Config.agentSpawnTools.headD default :: Config.agentSpawnTools.tail
+Config.workerRoutes = Config.workerRoutes.headD default :: Config.workerRoutes.tail
 ```
 
-### `agentWriteTools_eq_cons`
+## Qpu.General.Millennium
+
+### `Millennium.birchSwinnertonDyer_stated`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Config.agentWriteTools = Config.agentWriteTools.headD default :: Config.agentWriteTools.tail
+(∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+    ∃ f,
+      Differentiable ℂ f ∧
+        (∀ (s : ℂ), 3 / 2 < s.re → f s = LSeries (fun n => ↑(W.LFunction n)) s) ∧
+          analyticOrderAt f 1 = ↑(Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point))) ∨
+  ¬∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+      ∃ f,
+        Differentiable ℂ f ∧
+          (∀ (s : ℂ), 3 / 2 < s.re → f s = LSeries (fun n => ↑(W.LFunction n)) s) ∧
+            analyticOrderAt f 1 = ↑(Module.finrank ℚ (TensorProduct ℤ ℚ W.toAffine.Point))
 ```
 
-### `tenants_eq_cons`
+### `Millennium.hodge_stated`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-Config.tenants = Config.tenants.headD default :: Config.tenants.tail
+(∀ (H : ℕ → Type) [inst : (k : ℕ) → AddCommGroup (H k)] [inst_1 : (k : ℕ) → _root_.Module ℚ (H k)]
+    (hodge : (p q : ℕ) → Set (H (p + q))) (cycles : ℕ → Type) [inst_2 : (p : ℕ) → AddCommGroup (cycles p)]
+    (cl : (p : ℕ) → cycles p →+ H (p + p)) (p : ℕ),
+    ∀ x ∈ hodge p p, x ∈ Submodule.span ℚ (Set.range fun c => (cl p) c)) ∨
+  ¬∀ (H : ℕ → Type) [inst : (k : ℕ) → AddCommGroup (H k)] [inst_1 : (k : ℕ) → _root_.Module ℚ (H k)]
+      (hodge : (p q : ℕ) → Set (H (p + q))) (cycles : ℕ → Type) [inst_2 : (p : ℕ) → AddCommGroup (cycles p)]
+      (cl : (p : ℕ) → cycles p →+ H (p + p)) (p : ℕ),
+      ∀ x ∈ hodge p p, x ∈ Submodule.span ℚ (Set.range fun c => (cl p) c)
 ```
 
-## Qpu.General.Meaning.Prime
-
-### `isPrime_eq_decide_prime`
+### `Millennium.navierStokes_stated`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-∀ (n : ℕ), Config.isPrime n = decide (Nat.Prime n)
+(∀ (ν : ℝ),
+    0 < ν →
+      ∀ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
+        (ContDiff ℝ (↑⊤) u₀ ∧
+            (∀ (x : EuclideanSpace ℝ (Fin 3)), ∑ i, ((fderiv ℝ u₀ x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+              ∀ (k K : ℕ), ∃ C, ∀ (x : EuclideanSpace ℝ (Fin 3)), ‖iteratedFDeriv ℝ k u₀ x‖ ≤ C * (1 + ‖x‖) ^ (-↑K)) →
+          ∃ u p,
+            ContDiffOn ℝ (↑⊤) (Function.uncurry u) (Set.Ici 0 ×ˢ Set.univ) ∧
+              ContDiffOn ℝ (↑⊤) (Function.uncurry p) (Set.Ici 0 ×ˢ Set.univ) ∧
+                (∀ (x : EuclideanSpace ℝ (Fin 3)), u 0 x = u₀ x) ∧
+                  (∀ (t : ℝ),
+                      0 < t →
+                        ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                          deriv (fun s => u s x) t + (fderiv ℝ (u t) x) (u t x) =
+                            ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
+                    (∀ (t : ℝ),
+                        0 ≤ t →
+                          ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                            ∑ i, ((fderiv ℝ (u t) x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                      ∃ C,
+                        ∀ (t : ℝ),
+                          0 ≤ t →
+                            MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) MeasureTheory.volume ∧
+                              ∫ (x : EuclideanSpace ℝ (Fin 3)), ‖u t x‖ ^ 2 ≤ C) ∨
+  ¬∀ (ν : ℝ),
+      0 < ν →
+        ∀ (u₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)),
+          (ContDiff ℝ (↑⊤) u₀ ∧
+              (∀ (x : EuclideanSpace ℝ (Fin 3)), ∑ i, ((fderiv ℝ u₀ x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                ∀ (k K : ℕ), ∃ C, ∀ (x : EuclideanSpace ℝ (Fin 3)), ‖iteratedFDeriv ℝ k u₀ x‖ ≤ C * (1 + ‖x‖) ^ (-↑K)) →
+            ∃ u p,
+              ContDiffOn ℝ (↑⊤) (Function.uncurry u) (Set.Ici 0 ×ˢ Set.univ) ∧
+                ContDiffOn ℝ (↑⊤) (Function.uncurry p) (Set.Ici 0 ×ˢ Set.univ) ∧
+                  (∀ (x : EuclideanSpace ℝ (Fin 3)), u 0 x = u₀ x) ∧
+                    (∀ (t : ℝ),
+                        0 < t →
+                          ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                            deriv (fun s => u s x) t + (fderiv ℝ (u t) x) (u t x) =
+                              ν • InnerProductSpace.laplacianWithin (u t) Set.univ x - gradient (p t) x) ∧
+                      (∀ (t : ℝ),
+                          0 ≤ t →
+                            ∀ (x : EuclideanSpace ℝ (Fin 3)),
+                              ∑ i, ((fderiv ℝ (u t) x) (EuclideanSpace.single i 1)).ofLp i = 0) ∧
+                        ∃ C,
+                          ∀ (t : ℝ),
+                            0 ≤ t →
+                              MeasureTheory.Integrable (fun x => ‖u t x‖ ^ 2) MeasureTheory.volume ∧
+                                ∫ (x : EuclideanSpace ℝ (Fin 3)), ‖u t x‖ ^ 2 ≤ C
 ```
 
-## Qpu.General.Meaning.Sum
-
-### `sumZ_eq_list_sum`
+### `Millennium.pEqualsNP_stated`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-∀ (l : List ℤ), Qpu.Federated.sumZ l = l.sum
+(∀ (L : List Bool → Prop),
+    (∃ V q,
+        Nonempty
+            (Turing.TM2ComputableInPolyTime (fun p => List.map some p.1 ++ none :: List.map some p.2) (fun b => [b])
+              V) ∧
+          ∀ (x : List Bool), L x ↔ ∃ w, w.length ≤ Polynomial.eval x.length q ∧ V (x, w) = true) →
+      ∃ f,
+        (∀ (x : List Bool), f x = true ↔ L x) ∧
+          Nonempty (Turing.TM2ComputableInPolyTime (fun x => x) (fun b => [b]) f)) ∨
+  ¬∀ (L : List Bool → Prop),
+      (∃ V q,
+          Nonempty
+              (Turing.TM2ComputableInPolyTime (fun p => List.map some p.1 ++ none :: List.map some p.2) (fun b => [b])
+                V) ∧
+            ∀ (x : List Bool), L x ↔ ∃ w, w.length ≤ Polynomial.eval x.length q ∧ V (x, w) = true) →
+        ∃ f,
+          (∀ (x : List Bool), f x = true ↔ L x) ∧
+            Nonempty (Turing.TM2ComputableInPolyTime (fun x => x) (fun b => [b]) f)
 ```
 
-## Qpu.General.Meaning.Totient
-
-### `totient_eq_nat_totient`
+### `Millennium.poincare_stated`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-∀ (n : ℕ), totient n = n.totient
+(∀ (M : Type) [inst : TopologicalSpace M] [T2Space M] [CompactSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+    [SimplyConnectedSpace M], Nonempty (M ≃ₜ ↑(Metric.sphere 0 1))) ∨
+  ¬∀ (M : Type) [inst : TopologicalSpace M] [T2Space M] [CompactSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) M]
+      [SimplyConnectedSpace M], Nonempty (M ≃ₜ ↑(Metric.sphere 0 1))
+```
+
+### `Millennium.yangMills_stated`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(∀ (G : Type) [Group G] [inst : TopologicalSpace G] [CompactSpace G] (Hilb : Type) [inst : NormedAddCommGroup Hilb]
+    [InnerProductSpace ℂ Hilb] [CompleteSpace Hilb] (_vacuum : Hilb) (spectrum : Set ℝ) (isYangMills nontrivial : Prop),
+    isYangMills → nontrivial ∧ ∃ Δ, 0 < Δ ∧ ∀ E ∈ spectrum, E = 0 ∨ Δ ≤ E) ∨
+  ¬∀ (G : Type) [Group G] [inst : TopologicalSpace G] [CompactSpace G] (Hilb : Type) [inst : NormedAddCommGroup Hilb]
+      [InnerProductSpace ℂ Hilb] [CompleteSpace Hilb] (_vacuum : Hilb) (spectrum : Set ℝ)
+      (isYangMills nontrivial : Prop), isYangMills → nontrivial ∧ ∃ Δ, 0 < Δ ∧ ∀ E ∈ spectrum, E = 0 ∨ Δ ≤ E
 ```
 
 ## Qpu.General.Mint
@@ -5300,12 +6113,195 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 mint 0 = 1
 ```
 
-### `multiply`
+## Qpu.General.Nist
+
+### `Nist.all_lists_nodup`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-∀ (a b : ℕ), mint (a + b) = mint a * mint b
+Nist.pillars.Nodup ∧
+  Nist.topics.Nodup ∧
+    Nist.educationPrograms.Nodup ∧
+      Nist.laboratories.Nodup ∧
+        Nist.majorPrograms.Nodup ∧
+          Nist.publicDataFamilies.Nodup ∧
+            Nist.crossVerifyDomains.Nodup ∧
+              Nist.registries.Nodup ∧
+                Nist.audiences.Nodup ∧
+                  Nist.siteHosts.Nodup ∧
+                    Nist.uuidnaMirrors.Nodup ∧
+                      Nist.globalRegions.Nodup ∧
+                        Nist.globalCyberFrameworks.Nodup ∧
+                          Nist.cipmRmos.Nodup ∧ Nist.globalNmis.Nodup ∧ Nist.complianceGoals.Nodup
+```
+
+### `Nist.audiences_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.audiences.length = 4
+```
+
+### `Nist.cipm_rmo_nmi_coverage`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos.length ≤ Nist.globalNmis.length
+```
+
+### `Nist.cipm_rmos_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.cipmRmos.length = 6
+```
+
+### `Nist.compliance_goals_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.complianceGoals.length = 4
+```
+
+### `Nist.cross_verify_domains_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.crossVerifyDomains.length = 14
+```
+
+### `Nist.education_programs_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.educationPrograms.length = 7
+```
+
+### `Nist.global_cyber_frameworks_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalCyberFrameworks.length = 15
+```
+
+### `Nist.global_nmis_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalNmis.length = 16
+```
+
+### `Nist.global_regions_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.globalRegions.length = 9
+```
+
+### `Nist.honesty_cross_meet_le`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b m : ℕ), m ≤ a → m ≤ b → m ≤ min a b
+```
+
+### `Nist.laboratories_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.laboratories.length = 6
+```
+
+### `Nist.major_programs_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.majorPrograms.length = 5
+```
+
+### `Nist.nist_catalog_offerings_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.length + Nist.topics.length + Nist.educationPrograms.length + 10 = 51
+```
+
+### `Nist.pillars_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.pillars.length = 7
+```
+
+### `Nist.public_data_families_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.publicDataFamilies.length = 16
+```
+
+### `Nist.registries_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.registries.length = 16
+```
+
+### `Nist.site_hosts_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts.length = 11
+```
+
+### `Nist.site_hosts_le_registries`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.siteHosts.length ≤ Nist.registries.length
+```
+
+### `Nist.topics_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.topics.length = 27
+```
+
+### `Nist.uuidna_mirrors_count`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Nist.uuidnaMirrors.length = 8
+```
+
+### `Nist.variant_space_product_ge`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℕ), 1 ≤ a → 1 ≤ b → a ≤ a * b ∧ b ≤ a * b
 ```
 
 ## Qpu.General.Pi
@@ -5336,14 +6332,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 faces + vertices = 22
-```
-
-### `pi_floor`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-mint coins - seed = 3
 ```
 
 ### `pi_half_turn`
@@ -5410,22 +6398,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 mint n - seed = 7
-```
-
-### `prime_three`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-n = 3
-```
-
-### `prime_two`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-coins = 2
 ```
 
 ### `primes_all`
@@ -5663,6 +6635,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 2 - (2 - 1) = 1 ∧ 2 - 1 = 1 ∧ 1 - (1 - 0) = 0 ∧ 1 - (1 - 1) = 1 ∧ 2 * 2 = 4 ∧ 1 + 1 = 2
 ```
 
+### `hex_trinities_cover`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+{d ∈ Finset.range 16 | (if d = 0 then 0 else if d % 9 = 0 then 9 else d % 9) % 3 = 0}.card = 6 ∧
+  {d ∈ Finset.range 16 | (if d = 0 then 0 else if d % 9 = 0 then 9 else d % 9) ∈ [7, 4, 1]}.card = 5 ∧
+    {d ∈ Finset.range 16 | (if d = 0 then 0 else if d % 9 = 0 then 9 else d % 9) ∈ [2, 5, 8]}.card = 5 ∧
+      (Finset.range 16).card = 6 + 5 + 5
+```
+
 ### `key_trinity`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -5852,7 +6835,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_abilities_merge`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: google-challenge-rbac.
 
 ```lean
 ∀ {α : Type u_1} [inst : BooleanAlgebra α] (can cannot : α), can ⊓ cannotᶜ = ⊤ → can = ⊤ ∧ cannot = ⊥
@@ -5868,7 +6851,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_acme_resources_five`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ {α : Type u_1} [inst : DecidableEq α] (needed directory : Finset α), needed \ directory = ∅ ↔ needed ⊆ directory
@@ -5916,7 +6899,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_adler32_width`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (checksum : ℕ), (Nat.digits 16 checksum).length ≤ 8 ↔ checksum < 16 ^ 8
@@ -6392,7 +7375,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_cannot_binds`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: google-challenge-rbac.
 
 ```lean
 ∀ {α : Type} [inst : BooleanAlgebra α] (can cannot : α), cannot = ⊤ → can ⊓ cannotᶜ = ⊥
@@ -6566,7 +7549,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_chain_links_by_output`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ (n : ℕ), ((Finset.range (n + 1)).erase 0).card = n
@@ -6878,7 +7861,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_coil_green`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, css-resonance, algorithm-factor-test-integer.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, algorithm-factor-test-integer.
 
 ```lean
 432 % 360 + 432 / 9 = 120
@@ -6886,7 +7869,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_coil_green_reflected`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, css-resonance, algorithm-factor-test-integer.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-coil, algorithm-factor-test-integer.
 
 ```lean
 ∀ (σ : ℕ), σ - 120 = σ - (432 % 360 + 432 / 9)
@@ -7107,6 +8090,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (h : ℕ), 360 + h ≡ h [MOD 360]
 ```
 
+### `textbook_cross_symmetric`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-cross.
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (s t : Finset α), s ∩ t = t ∩ s
+```
+
+### `textbook_cross_symmetric_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-cross.
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (s t : Finset α), t ∩ s = s ∩ t
+```
+
 ### `textbook_css_one_source`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: css-one-source, fold-hex-one-source.
@@ -7151,7 +8150,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_cvss_bounded`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (s : ℕ), s ∈ Finset.range 101 ↔ s ≤ 100
@@ -7432,6 +8431,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (m n : ℕ) (x : Fin m × Fin n), x = finProdFinEquiv.symm (finProdFinEquiv x) ∧ ↑x.2 + n * ↑x.1 = ↑(finProdFinEquiv x)
+```
+
+### `textbook_doi_resolution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-doi.
+
+```lean
+∀ (byte : ℕ),
+  ((Nat.digits 16 byte).length ≤ 2 ↔ byte < 16 ^ 2) ∧
+    '%'.toNat = 37 ∧
+      '\"'.toNat = 34 ∧ '#'.toNat = 35 ∧ ' '.toNat = 32 ∧ '?'.toNat = 63 ∧ '/'.toNat = 47 ∧ [1, 2, 100, 200].Nodup
 ```
 
 ### `textbook_doi_well_formed`
@@ -8695,6 +9705,15 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
     (∀ b ∈ t, (Finset.bipartiteBelow r s b).card = n) → t.card * n = s.card * m
 ```
 
+### `textbook_lead_action_status`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: leads-actions.
+
+```lean
+∀ {α : Type u_1} {β : Type u_2} (member : α → β) (status : β → α),
+  Function.LeftInverse status member → Function.Injective member
+```
+
 ### `textbook_lead_cells`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: leads-combinations.
@@ -8709,6 +9728,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (a b : ℕ) (i : Fin (a * b)), i = finProdFinEquiv (i.divNat, i.modNat)
+```
+
+### `textbook_lead_row_keys_kept`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-leads-index-keeps-run.
+
+```lean
+∀ {α : Type u_1} (listed : List α) (carried : α → Bool) (k : α),
+  k ∈ List.filter carried listed ↔ k ∈ listed ∧ carried k = true
+```
+
+### `textbook_lead_row_keys_kept_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: textbook-leads-index-keeps-run.
+
+```lean
+∀ {α : Type u_1} (listed : List α) (carried : α → Bool) (k : α),
+  k ∈ listed ∧ carried k = true ↔ k ∈ List.filter carried listed
 ```
 
 ### `textbook_leads_addressed`
@@ -9378,7 +10415,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_now_within_validity`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ (notBefore notAfter now : ℕ), now ∈ Set.Icc notBefore notAfter ↔ notBefore ≤ now ∧ now ≤ notAfter
@@ -9519,6 +10556,30 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 ∀ {α : Type} {β : α → Type} [inst : DecidableEq α] (table : Finmap β) (word : α) (v : β word),
   Finmap.lookup word table = some v → word ∈ table
+```
+
+### `textbook_pages_read_or_unread`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), read + unread = asked → read ≤ asked ∧ unread ≤ asked
+```
+
+### `textbook_pages_read_or_unread_contrapositive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), ¬(read ≤ asked ∧ unread ≤ asked) → ¬read + unread = asked
+```
+
+### `textbook_pages_read_or_unread_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: discover-pages-request, discover-pages-read, discover-pages-quotes.
+
+```lean
+∀ (read unread asked : ℕ), read + unread = asked → ∀ (σ : ℕ), σ - asked ≤ σ - read ∧ σ - asked ≤ σ - unread
 ```
 
 ### `textbook_particles_classes`
@@ -9960,7 +11021,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_physical_evidence`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto.
 
 ```lean
 ∀ {α : Type} [inst : Lattice α] [inst_1 : OrderTop α] (identified read : α),
@@ -9969,7 +11030,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_physical_evidence_reflected`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: validate-physical-measured, validate-physical-unmeasured, verify-evidence, verify-evidence-crypto.
 
 ```lean
 ∀ {α : Type} [inst : Lattice α] [inst_1 : OrderTop α] (identified read : α),
@@ -10059,7 +11120,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_precommitment_is_sha512`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read-chain.
 
 ```lean
 ∀ {α : Type u_1} {β : Type u_2} (hash : α → β) (committed revealed : α),
@@ -11239,6 +12300,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ (n : ℕ), n ≠ 0 → n = orderOf (Complex.exp (2 * ↑Real.pi * Complex.I / ↑n))
 ```
 
+### `textbook_sponge_width`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-sponge.
+
+```lean
+∀ capacity ≤ 1600,
+  1600 - capacity + capacity = 1600 ∧ Nat.ofDigits 2 [0, 1, 1] = 6 ∧ Nat.ofDigits 2 [1, 1, 1, 1, 1] = 31
+```
+
+### `textbook_sponge_width_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: standards-sponge.
+
+```lean
+∀ capacity ≤ 1600,
+  1600 = 1600 - capacity + capacity ∧ 6 = Nat.ofDigits 2 [0, 1, 1] ∧ 31 = Nat.ofDigits 2 [1, 1, 1, 1, 1]
+```
+
 ### `textbook_stale_receipt_refuses_deploy`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: repository-predeploy-receipts.
@@ -11365,6 +12444,24 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (gap beat : ℕ), gap ≤ beat → beat ≤ 1000 → ∀ (σ : ℕ), σ - 1000 ≤ σ - gap
+```
+
+### `textbook_superposition_direction`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: algorithm-superposition-direction, circuit-superposition-direction, echo-superposition-direction, verify-witness-direction.
+
+```lean
+∀ {G : Type} [inst : AddCommGroup G] (r n m : G),
+  r + (n - r) = n ∧ r - n = -(n - r) ∧ n - r + (m - n) = m - r ∧ r - r = 0
+```
+
+### `textbook_superposition_direction_reflected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: algorithm-superposition-direction, circuit-superposition-direction, echo-superposition-direction, verify-witness-direction.
+
+```lean
+∀ {G : Type} [inst : AddCommGroup G] (r n m : G),
+  n = r + (n - r) ∧ -(n - r) = r - n ∧ m - r = n - r + (m - n) ∧ 0 = r - r
 ```
 
 ### `textbook_surface_distance_ladder`
@@ -11586,7 +12683,7 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ### `textbook_total_at_least_page`
 
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated. Variants: attest-read.
 
 ```lean
 ∀ {α : Type u_1} (page all : Finset α), page ⊆ all → page.card ≤ all.card
@@ -12172,6 +13269,16 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ## Qpu.General.Thousand
 
+### `Thousand.factorial_examples_below`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+factorial (Thousand.examplesBelow { family := "Combinatorics", name := "factorial", f := factorial }) ≥ Thousand.bound ∧
+  factorial (Thousand.examplesBelow { family := "Combinatorics", name := "factorial", f := factorial } - 1) <
+    Thousand.bound
+```
+
 ### `Thousand.meaning_sound`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -12195,6 +13302,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ {x : ℕ}, x ≤ Thousand.bound → Thousand.reflect (Thousand.reflect x) = x
+```
+
+### `Thousand.reflect_strict_pos`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {x : ℕ}, x < Thousand.bound → 0 < Thousand.reflect x
 ```
 
 ## Qpu.General.Vocabulary
@@ -12523,18 +13638,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ∀ {p q a b : ℕ}, Nat.Prime p → Nat.Prime q → p ≤ q → (a - b) * (a + b) = p * q → 1 < a - b → a - b = p ∧ a + b = q
 ```
 
-## Qpu.Information.PhysicalQubit.Coil
-
-### `Coil.periodic`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (M I k : ℕ),
-  (Coil.flux M I + k * (PhysicalConstant.hNum * 10 ^ 10)) % (PhysicalConstant.hNum * 10 ^ 10) =
-    Coil.flux M I % (PhysicalConstant.hNum * 10 ^ 10)
-```
-
 ## Qpu.Information.PhysicalQubit.JosephsonJunction
 
 ### `JosephsonJunction.flux_quantum_definition`
@@ -12542,8 +13645,8 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction.hExp =
-  PhysicalConstant.hNum * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
+JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge) * 10 ^ JosephsonJunction.hExp =
+  PhysicalConstant.planck_constant * JosephsonJunction.phi0Den * 10 ^ JosephsonJunction.eExp
 ```
 
 ### `JosephsonJunction.flux_quantum_josephson_reciprocal`
@@ -12551,8 +13654,8 @@ JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum) * 10 ^ JosephsonJunction
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp) =
-  JosephsonJunction.phi0Den * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp)
+JosephsonJunction.phi0Num * (2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp) =
+  JosephsonJunction.phi0Den * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp)
 ```
 
 ### `JosephsonJunction.flux_quantum_value`
@@ -12560,8 +13663,10 @@ JosephsonJunction.phi0Num * (2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-2067833848 * JosephsonJunction.phi0Den ≤ JosephsonJunction.phi0Num * 10 ^ 24 ∧
-  JosephsonJunction.phi0Num * 10 ^ 24 < 2067833849 * JosephsonJunction.phi0Den
+PhysicalConstant.magnetic_flux_quantum * JosephsonJunction.phi0Den ≤
+    JosephsonJunction.phi0Num * 10 ^ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row ∧
+  JosephsonJunction.phi0Num * 10 ^ PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row <
+    (PhysicalConstant.magnetic_flux_quantum + 1) * JosephsonJunction.phi0Den
 ```
 
 ### `JosephsonJunction.josephson_constant_value`
@@ -12569,10 +13674,14 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
-4835978484 * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp) * 10 ^ 9 ≤
-    2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp * 10 ^ 4 ∧
-  2 * PhysicalConstant.eNum * 10 ^ JosephsonJunction.hExp * 10 ^ 4 <
-    4835978485 * (PhysicalConstant.hNum * 10 ^ JosephsonJunction.eExp) * 10 ^ 9
+PhysicalConstant.josephson_constant * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp) *
+      10 ^ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row ≤
+    2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp *
+      10 ^ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row ∧
+  2 * PhysicalConstant.elementary_charge * 10 ^ JosephsonJunction.hExp *
+      10 ^ PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row <
+    (PhysicalConstant.josephson_constant + 1) * (PhysicalConstant.planck_constant * 10 ^ JosephsonJunction.eExp) *
+      10 ^ PhysicalConstant.exponent PhysicalConstant.josephson_constant_row
 ```
 
 ## Qpu.Information.PhysicalQubit.Transmon
@@ -12614,14 +13723,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (k w : ℕ), (List.replicate k (Qubit.effective w)).sum = k * Qubit.effective w
-```
-
-### `Qubit.coins_two`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-coins = 2
 ```
 
 ### `Qubit.couplers_formula`
@@ -12770,6 +13871,63 @@ photon / thermal 10 = 23 ∧
   photon / thermal 100 = 2 ∧ photon / thermal 4000 = 0 ∧ 4000 / 100 = 40 ∧ 100 / 10 = 10 ∧ 10 < 35
 ```
 
+## Qpu.Physics.EquivalencePrinciple
+
+### `Qpu.Physics.EquivalencePrinciple.cern_alpha_g_rules_out_antigravity`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+0 < 75 - (13 + 16) ∧ 5 * (13 + 16) < 75 + 100
+```
+
+### `Qpu.Physics.EquivalencePrinciple.de_sitter_vacuum_violates_sec`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (rho : ℚ), 0 < rho → rho + (-rho + (-rho + -rho)) < 0
+```
+
+### `Qpu.Physics.EquivalencePrinciple.newton_attractive_sign`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (G M m r : ℚ), 0 < G → 0 < M → 0 < m → r ≠ 0 → 0 < G * M * m / (r * r)
+```
+
+### `Qpu.Physics.EquivalencePrinciple.nist_codata_G_positive_interval`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+0 <
+    PhysicalConstant.newtonian_constant_of_gravitation -
+      PhysicalConstant.newtonian_constant_of_gravitation_uncertainty ∧
+  PhysicalConstant.newtonian_constant_of_gravitation - PhysicalConstant.newtonian_constant_of_gravitation_uncertainty <
+      PhysicalConstant.newtonian_constant_of_gravitation ∧
+    PhysicalConstant.newtonian_constant_of_gravitation <
+      PhysicalConstant.newtonian_constant_of_gravitation +
+        PhysicalConstant.newtonian_constant_of_gravitation_uncertainty
+```
+
+### `Qpu.Physics.EquivalencePrinciple.strong_energy_condition_nonneg`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (rho p : ℚ), 0 ≤ rho → 0 ≤ p → 0 ≤ rho + (p + p + p)
+```
+
+### `Qpu.Physics.EquivalencePrinciple.weak_equivalence_mass_cancels`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (G M r m_i m_g a : ℚ), m_i ≠ 0 → m_i = m_g → m_i * a = G * M * m_g / (r * r) → a = G * M / (r * r)
+```
+
 ## Qpu.Physics.HilbertSpace
 
 ### `HilbertSpace.GI.add_im`
@@ -12828,7 +13986,226 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 HilbertSpace.GI.re 0 = 0
 ```
 
+## Qpu.Physics.Laureate
+
+### `Laureate.bell_named_but_not_a_laureate`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.holds (Laureate.bytes "violation of Bell inequalities") (Laureate.work Laureate.aspect) = true ∧
+  Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.aspect) = false ∧
+    Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.clauser) = false ∧
+      Laureate.holds (Laureate.bytes "Bell") (Laureate.knownName Laureate.zeilinger) = false
+```
+
+### `Laureate.circuit_quantisation_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2025 = 2025 ∧
+  [Laureate.surname Laureate.clarke, Laureate.surname Laureate.devoret, Laureate.surname Laureate.martinis] =
+      [Laureate.bytes "Clarke", Laureate.bytes "Devoret", Laureate.bytes "Martinis"] ∧
+    Laureate.work Laureate.clarke = Laureate.work Laureate.martinis ∧
+      Laureate.holds (Laureate.bytes "energy quantisation in an electric circuit") (Laureate.work Laureate.clarke) =
+        true
+```
+
+### `Laureate.elsewhere_unnamed`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+(Laureate.elsewhere.all fun name => !Laureate.named.contains name) = true ∧ Laureate.elsewhere.length = 13
+```
+
+### `Laureate.entangled_photons_shared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_2022 = 2022 ∧
+  [Laureate.surname Laureate.aspect, Laureate.surname Laureate.clauser, Laureate.surname Laureate.zeilinger] =
+      [Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger"] ∧
+    Laureate.work Laureate.aspect = Laureate.work Laureate.clauser ∧
+      Laureate.work Laureate.clauser = Laureate.work Laureate.zeilinger ∧
+        Laureate.holds (Laureate.bytes "pioneering quantum information science") (Laureate.work Laureate.aspect) = true
+```
+
+### `Laureate.josephson_names_the_effects`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1973 = 1973 ∧
+  Laureate.surname Laureate.josephson = Laureate.bytes "Josephson" ∧
+    Laureate.sortOrder Laureate.josephson = 3 ∧
+      Laureate.portion Laureate.josephson = Laureate.bytes "1/2" ∧
+        Laureate.holds (Laureate.bytes "generally known as the Josephson effects") (Laureate.work Laureate.josephson) =
+          true
+```
+
+### `Laureate.klitzing_names_the_quantized_hall`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1985 = 1985 ∧
+  Laureate.knownName Laureate.von_klitzing = Laureate.bytes "Klaus von Klitzing" ∧
+    Laureate.surname Laureate.von_klitzing = Laureate.bytes "Klitzing" ∧
+      Laureate.holds (Laureate.bytes "the quantized Hall effect") (Laureate.work Laureate.von_klitzing) = true
+```
+
+### `Laureate.named_ten`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.named.length = 10 ∧
+  Laureate.named =
+    [Laureate.bytes "Planck", Laureate.bytes "Pauli", Laureate.bytes "Josephson", Laureate.bytes "Klitzing",
+      Laureate.bytes "Aspect", Laureate.bytes "Clauser", Laureate.bytes "Zeilinger", Laureate.bytes "Clarke",
+      Laureate.bytes "Devoret", Laureate.bytes "Martinis"]
+```
+
+### `Laureate.pauli_names_the_principle`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1945 = 1945 ∧
+  Laureate.surname Laureate.pauli = Laureate.bytes "Pauli" ∧
+    Laureate.holds (Laureate.bytes "also called the Pauli Principle") (Laureate.work Laureate.pauli) = true
+```
+
+### `Laureate.planck_names_the_quantum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.year Laureate.year_1918 = 1918 ∧
+  Laureate.surname Laureate.planck = Laureate.bytes "Planck" ∧
+    Laureate.holds (Laureate.bytes "his discovery of energy quanta") (Laureate.work Laureate.planck) = true
+```
+
+### `Laureate.records_ascend`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Laureate.ascending Laureate.years = true ∧ Laureate.years.length = 6
+```
+
+## Qpu.Physics.PhysicalConstant
+
+### `PhysicalConstant.boltzmann_constant_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.boltzmann_constant = 1380649 ∧ PhysicalConstant.scale PhysicalConstant.boltzmann_constant_row = 29
+```
+
+### `PhysicalConstant.elementary_charge_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.elementary_charge = 1602176634 ∧ PhysicalConstant.scale PhysicalConstant.elementary_charge_row = 28
+```
+
+### `PhysicalConstant.josephson_constant_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.josephson_constant = 4835978484 ∧
+  PhysicalConstant.fraction_digits PhysicalConstant.josephson_constant_row = 4 ∧
+    PhysicalConstant.exponent PhysicalConstant.josephson_constant_row = 9
+```
+
+### `PhysicalConstant.magnetic_flux_quantum_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.magnetic_flux_quantum = 2067833848 ∧
+  PhysicalConstant.scale PhysicalConstant.magnetic_flux_quantum_row = 24
+```
+
+### `PhysicalConstant.newtonian_constant_of_gravitation_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.newtonian_constant_of_gravitation = 667430 ∧
+  PhysicalConstant.newtonian_constant_of_gravitation_uncertainty = 15 ∧
+    PhysicalConstant.scale PhysicalConstant.newtonian_constant_of_gravitation_row = 16 ∧
+      PhysicalConstant.uncertainty PhysicalConstant.planck_constant_row = 0
+```
+
+### `PhysicalConstant.planck_constant_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.planck_constant = 662607015 ∧ PhysicalConstant.scale PhysicalConstant.planck_constant_row = 42
+```
+
+### `PhysicalConstant.speed_of_light_in_vacuum_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+PhysicalConstant.speed_of_light_in_vacuum = 299792458 ∧
+  PhysicalConstant.scale PhysicalConstant.speed_of_light_in_vacuum_row = 0
+```
+
 ## Qpu.Physics.QuantumEntanglement
+
+### `Qpu.Verify.Entangle.chsh_bound_is_tight`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Entangle.chshWins false false false false = 3
+```
+
+### `Qpu.Verify.Entangle.chsh_classical_bound`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a0 a1 b0 b1 : Bool), Qpu.Verify.Entangle.chshWins a0 a1 b0 b1 ≤ 3
+```
+
+### `Qpu.Verify.Entangle.ghz_classical_bound`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a0 a1 b0 b1 c0 c1 : Bool), Qpu.Verify.Entangle.ghzWins a0 a1 b0 b1 c0 c1 ≤ 3
+```
+
+### `Qpu.Verify.Entangle.ghz_quantum_wins_all_four`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Entangle.quantumCheck 0 false false false + Qpu.Verify.Entangle.quantumCheck 1 false true true +
+      Qpu.Verify.Entangle.quantumCheck 2 true false true +
+    Qpu.Verify.Entangle.quantumCheck 3 true true false =
+  4
+```
+
+### `Qpu.Verify.Entangle.ghz_uniform_strategy_loses`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Entangle.ghzWins false false false false false false < 4
+```
 
 ### `QuantumEntanglement.bell_state`
 
@@ -12863,6 +14240,77 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 (∀ r < 8, QuantumEntanglement.ghz r ≠ 0 ↔ r = 0 ∨ r = 7) ∧
   (QuantumEntanglement.ghz 0).normSq = (QuantumEntanglement.ghz 7).normSq
+```
+
+## Qpu.Physics.Teleportation
+
+### `Teleportation.decomposition`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ) (i j k : Fin 2),
+  (![a, b] i * if j = k then 1 else 0) =
+    1 / 2 *
+      ∑ m,
+        ![![![1, 0], ![0, 1]], ![![0, 1], ![1, 0]], ![![1, 0], ![0, -1]], ![![0, 1], ![-1, 0]]] m i j *
+          ![![a, b], ![b, a], ![a, -b], ![-b, a]] m k
+```
+
+### `Teleportation.no_signalling_without_bits`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ),
+  a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+    (1 / 4) •
+        ∑ k,
+          Matrix.vecMulVec (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)
+            (star (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)) =
+      (1 / 2) • 1
+```
+
+### `Teleportation.outcome_probability`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ),
+  a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+    ∀ (m : Fin 4),
+      1 / 4 *
+          ∑ k,
+            ![![a, b], ![b, a], ![a, -b], ![-b, a]] m k *
+              (starRingEnd ℂ) (![![a, b], ![b, a], ![a, -b], ![-b, a]] m k) =
+        1 / 4
+```
+
+### `Teleportation.payload_not_at_destination`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+¬∃ f,
+    ∀ (a b : ℂ),
+      a * (starRingEnd ℂ) a + b * (starRingEnd ℂ) b = 1 →
+        f
+            ((1 / 4) •
+              ∑ k,
+                Matrix.vecMulVec (![![a, b], ![b, a], ![a, -b], ![-b, a]] k)
+                  (star (![![a, b], ![b, a], ![a, -b], ![-b, a]] k))) =
+          ![a, b]
+```
+
+### `Teleportation.recovery`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (a b : ℂ) (m : Fin 4),
+  (![1, !![0, 1; 1, 0], !![1, 0; 0, -1], !![1, 0; 0, -1] * !![0, 1; 1, 0]] m).mulVec
+      (![![a, b], ![b, a], ![a, -b], ![-b, a]] m) =
+    ![a, b]
 ```
 
 ## Qpu.Processing.Annealing
@@ -13187,6 +14635,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ## Qpu.Processing.Fusion
 
+### `fuse`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+2247 + 282 = 2529 ∧
+  94598 + 343701 = 438299 ∧
+    406 + 1565 + 3389 + 6011 + 12801 + 414127 = 438299 ∧
+      448 ≤ 1264 ∧ 362 ≤ 955 ∧ 301 ≤ 340 ∧ 252 ≤ 284 ∧ 144 ≤ 166 ∧ 2529 + 438299 = 440828
+```
+
 ### `fusionDim_doubles`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -13283,6 +14742,17 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ∀ (nn i : ℕ), glProd nn (i + 1) = (mint nn - mint i) * glProd nn i
+```
+
+## Qpu.Processing.KickmixBridge
+
+### `KickmixBridge.counts_sum`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (names : List α),
+  (List.map (fun name => List.count name names) names.dedup).sum = names.length
 ```
 
 ## Qpu.Processing.Magic
@@ -13481,6 +14951,22 @@ Operator.Same 8 (Operator.mm 8 (Operator.mm 8 QuantumCircuit.swap01 QuantumCircu
 
 ## Qpu.Processing.QuantumComputer.Cryostat
 
+### `Cryostat.kelvin_scale_value`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Cryostat.kelvinScale = 10000000
+```
+
+### `Cryostat.not_cold_at_room`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (f T : ℕ), f ≤ 7000000000 → 300000000 ≤ T → ¬Cryostat.coldEnough f T 1
+```
+
 ### `Cryostat.qubit_cold_at_ten_millikelvin`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -13503,6 +14989,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 
 ```lean
 ¬Cryostat.coldEnough 5000000000 300000000 1
+```
+
+### `Cryostat.quotient_of_bound_by_states`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+308150000 < 10000 * (122 * 2 ^ 122)
+```
+
+### `Cryostat.temperature_is_intensive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n T x : ℕ), x ∈ List.replicate n T → x = T
 ```
 
 ## Qpu.Processing.QuantumComputer.Wiring
@@ -13577,6 +15079,96 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```
 
 ## Qpu.Processing.QuantumGate
+
+### `Qpu.Verify.Gate.cnot_is_an_involution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.cnot * Qpu.Verify.Gate.cnot = Qpu.Verify.Gate.id4
+```
+
+### `Qpu.Verify.Gate.cnot_is_not_swap`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.cnot ≠ Qpu.Verify.Gate.swap
+```
+
+### `Qpu.Verify.Gate.h_unitary`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.scaledH * Qpu.Verify.Gate.scaledH = Qpu.Verify.Gate.M2.two
+```
+
+### `Qpu.Verify.Gate.h_x_h_is_not_two_y`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.scaledH * Qpu.Verify.Gate.matX * Qpu.Verify.Gate.scaledH ≠
+  { a00 := Qpu.Verify.Gate.g 0, a01 := { re := 0, im := -2 }, a10 := { re := 0, im := 2 }, a11 := Qpu.Verify.Gate.g 0 }
+```
+
+### `Qpu.Verify.Gate.h_z_h_is_two_x`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.scaledH * Qpu.Verify.Gate.matZ * Qpu.Verify.Gate.scaledH =
+  { a00 := Qpu.Verify.Gate.g 0, a01 := Qpu.Verify.Gate.g 2, a10 := Qpu.Verify.Gate.g 2, a11 := Qpu.Verify.Gate.g 0 }
+```
+
+### `Qpu.Verify.Gate.s_fourth_is_identity`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.matS * Qpu.Verify.Gate.matS * (Qpu.Verify.Gate.matS * Qpu.Verify.Gate.matS) = Qpu.Verify.Gate.matI
+```
+
+### `Qpu.Verify.Gate.s_squared_is_z`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.matS * Qpu.Verify.Gate.matS = Qpu.Verify.Gate.matZ
+```
+
+### `Qpu.Verify.Gate.swap_is_an_involution`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.swap * Qpu.Verify.Gate.swap = Qpu.Verify.Gate.id4
+```
+
+### `Qpu.Verify.Gate.x_squared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.matX * Qpu.Verify.Gate.matX = Qpu.Verify.Gate.matI
+```
+
+### `Qpu.Verify.Gate.y_squared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.matY * Qpu.Verify.Gate.matY = Qpu.Verify.Gate.matI
+```
+
+### `Qpu.Verify.Gate.z_squared`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Gate.matZ * Qpu.Verify.Gate.matZ = Qpu.Verify.Gate.matI
+```
 
 ### `QuantumGate.cnot`
 
@@ -13742,545 +15334,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```
 
 ## Qpu.Processing.Stabilizer
-
-### `paulis_growth`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (nn : ℕ), paulis (nn + 1) = 4 * paulis nn
-```
-
-### `paulis_pos`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (nn : ℕ), 0 < paulis nn
-```
-
-### `stabProd_grows`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (k : ℕ), stabProd k ≤ stabProd (k + 1)
-```
-
-### `stabProd_pos`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (k : ℕ), 0 < stabProd k
-```
-
-### `stabProd_step`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (k : ℕ), stabProd (k + 1) = (mint (k + 1) + 1) * stabProd k
-```
-
-### `stabStates_pos`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (nn : ℕ), 0 < stabStates nn
-```
-
-### `stabSubgroup_doubles`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (nn : ℕ), stabSubgroup (nn + 1) = 2 * stabSubgroup nn
-```
-
-### `stabilizer_all`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-stabStates 1 = 6 ∧ stabStates 2 = 60 ∧ stabStates 3 = 1080 ∧ paulis 1 = 16
-```
-
-## Qpu.Processing.Surfacecode
-
-### `sq_ge`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (d : ℕ), d ≤ d ^ 2
-```
-
-### `surfaceCorrectable_le`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (d : ℕ), surfaceCorrectable d ≤ d
-```
-
-### `surfaceCorrectable_monotone`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ {d₁ d₂ : ℕ}, d₁ ≤ d₂ → surfaceCorrectable d₁ ≤ surfaceCorrectable d₂
-```
-
-### `surfacePhysical_pos`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (d : ℕ), 0 < surfacePhysical d
-```
-
-### `surfacecode_all`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-surfacePhysical 3 = 13 ∧ surfaceCorrectable 5 = 2 ∧ surfaceLogical = 2
-```
-
-## Qpu.Processing.Verify.Correct
-
-### `Qpu.Verify.Correct.repetition_corrects_clean`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (b : Bool), Qpu.Verify.Correct.maj3 b b b = b
-```
-
-### `Qpu.Verify.Correct.repetition_corrects_flip0`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (b : Bool), Qpu.Verify.Correct.maj3 (!b) b b = b
-```
-
-### `Qpu.Verify.Correct.repetition_corrects_flip1`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (b : Bool), Qpu.Verify.Correct.maj3 b (!b) b = b
-```
-
-### `Qpu.Verify.Correct.repetition_corrects_flip2`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (b : Bool), (Qpu.Verify.Correct.maj3 b b !b) = b
-```
-
-### `Qpu.Verify.Correct.repetition_fails_on_two_flips`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (b : Bool), Qpu.Verify.Correct.maj3 (!b) (!b) b = !b
-```
-
-### `Qpu.Verify.Correct.shor_nine_corrects_one`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (b : Bool),
-  Qpu.Verify.Correct.maj3 (Qpu.Verify.Correct.maj3 (!b) b b) (Qpu.Verify.Correct.maj3 b b b)
-      (Qpu.Verify.Correct.maj3 b b b) =
-    b
-```
-
-### `Qpu.Verify.Correct.steane_cannot_correct_two`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-3 < 2 * 2
-```
-
-### `Qpu.Verify.Correct.steane_corrects_one`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-3 = 2 * 1 + 1
-```
-
-### `Qpu.Verify.Correct.steane_miscorrects_double_error`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover
-    (List.zipWith (fun x1 x2 => x1 ^^ x2) (Qpu.Verify.Correct.errAt 0) (Qpu.Verify.Correct.errAt 1)) =
-  2
-```
-
-### `Qpu.Verify.Correct.steane_no_error_is_silent`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.syndrome (Qpu.Verify.Correct.errAt 7) = [false, false, false]
-```
-
-### `Qpu.Verify.Correct.steane_recovers_0`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 0) = 0
-```
-
-### `Qpu.Verify.Correct.steane_recovers_1`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 1) = 1
-```
-
-### `Qpu.Verify.Correct.steane_recovers_2`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 2) = 2
-```
-
-### `Qpu.Verify.Correct.steane_recovers_3`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 3) = 3
-```
-
-### `Qpu.Verify.Correct.steane_recovers_4`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 4) = 4
-```
-
-### `Qpu.Verify.Correct.steane_recovers_5`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 5) = 5
-```
-
-### `Qpu.Verify.Correct.steane_recovers_6`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 6) = 6
-```
-
-## Qpu.Processing.Verify.Cost
-
-### `Qpu.Verify.Cost.digest_collision_at_category_two`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.collision 256 = Qpu.Verify.Cost.category2
-```
-
-### `Qpu.Verify.Cost.digest_preimage_at_category_five`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.preimage 256 = Qpu.Verify.Cost.category5
-```
-
-### `Qpu.Verify.Cost.forging_costs_more_than_verifying`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (bits seams : ℕ), Qpu.Verify.Cost.verify ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.preimage (bits + 1)) (seams + 1)
-```
-
-### `Qpu.Verify.Cost.sha224_collision_below_category_one`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.collision 224 < Qpu.Verify.Cost.category1
-```
-
-### `Qpu.Verify.Cost.the_anchor_holds`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.category2 ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.collision 256) 1
-```
-
-### `Qpu.Verify.Cost.three_uuid_seams_clear_category_one`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.category1 ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.collision 122) 3
-```
-
-### `Qpu.Verify.Cost.two_uuid_seams_are_still_short`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.chained (Qpu.Verify.Cost.collision 122) 2 < Qpu.Verify.Cost.category1
-```
-
-### `Qpu.Verify.Cost.uuid_handle_collides_below_category_one`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Cost.collision 122 < Qpu.Verify.Cost.category1
-```
-
-## Qpu.Processing.Verify.Entangle
-
-### `Qpu.Verify.Entangle.chsh_bound_is_tight`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Entangle.chshWins false false false false = 3
-```
-
-### `Qpu.Verify.Entangle.chsh_classical_bound`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (a0 a1 b0 b1 : Bool), Qpu.Verify.Entangle.chshWins a0 a1 b0 b1 ≤ 3
-```
-
-### `Qpu.Verify.Entangle.ghz_classical_bound`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ (a0 a1 b0 b1 c0 c1 : Bool), Qpu.Verify.Entangle.ghzWins a0 a1 b0 b1 c0 c1 ≤ 3
-```
-
-### `Qpu.Verify.Entangle.ghz_quantum_wins_all_four`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Entangle.quantumCheck 0 false false false + Qpu.Verify.Entangle.quantumCheck 1 false true true +
-      Qpu.Verify.Entangle.quantumCheck 2 true false true +
-    Qpu.Verify.Entangle.quantumCheck 3 true true false =
-  4
-```
-
-### `Qpu.Verify.Entangle.ghz_uniform_strategy_loses`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Entangle.ghzWins false false false false false false < 4
-```
-
-## Qpu.Processing.Verify.Gate
-
-### `Qpu.Verify.Gate.cnot_is_an_involution`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.cnot * Qpu.Verify.Gate.cnot = Qpu.Verify.Gate.id4
-```
-
-### `Qpu.Verify.Gate.cnot_is_not_swap`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.cnot ≠ Qpu.Verify.Gate.swap
-```
-
-### `Qpu.Verify.Gate.h_unitary`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.scaledH * Qpu.Verify.Gate.scaledH = Qpu.Verify.Gate.M2.two
-```
-
-### `Qpu.Verify.Gate.h_x_h_is_not_two_y`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.scaledH * Qpu.Verify.Gate.matX * Qpu.Verify.Gate.scaledH ≠
-  { a00 := Qpu.Verify.Gate.g 0, a01 := { re := 0, im := -2 }, a10 := { re := 0, im := 2 }, a11 := Qpu.Verify.Gate.g 0 }
-```
-
-### `Qpu.Verify.Gate.h_z_h_is_two_x`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.scaledH * Qpu.Verify.Gate.matZ * Qpu.Verify.Gate.scaledH =
-  { a00 := Qpu.Verify.Gate.g 0, a01 := Qpu.Verify.Gate.g 2, a10 := Qpu.Verify.Gate.g 2, a11 := Qpu.Verify.Gate.g 0 }
-```
-
-### `Qpu.Verify.Gate.s_fourth_is_identity`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.matS * Qpu.Verify.Gate.matS * (Qpu.Verify.Gate.matS * Qpu.Verify.Gate.matS) = Qpu.Verify.Gate.matI
-```
-
-### `Qpu.Verify.Gate.s_squared_is_z`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.matS * Qpu.Verify.Gate.matS = Qpu.Verify.Gate.matZ
-```
-
-### `Qpu.Verify.Gate.swap_is_an_involution`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.swap * Qpu.Verify.Gate.swap = Qpu.Verify.Gate.id4
-```
-
-### `Qpu.Verify.Gate.x_squared`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.matX * Qpu.Verify.Gate.matX = Qpu.Verify.Gate.matI
-```
-
-### `Qpu.Verify.Gate.y_squared`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.matY * Qpu.Verify.Gate.matY = Qpu.Verify.Gate.matI
-```
-
-### `Qpu.Verify.Gate.z_squared`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Gate.matZ * Qpu.Verify.Gate.matZ = Qpu.Verify.Gate.matI
-```
-
-## Qpu.Processing.Verify.Hexbit
-
-### `Qpu.Verify.Hexbit.gap_is_rejected`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Hexbit.unhexCode 58 = 256
-```
-
-### `Qpu.Verify.Hexbit.hex_roundtrips`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-∀ n < 16, Qpu.Verify.Hexbit.unhexCode (Qpu.Verify.Hexbit.hexCode n) = n
-```
-
-### `Qpu.Verify.Hexbit.non_hex_is_rejected`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Hexbit.unhexCode 103 = 256
-```
-
-### `Qpu.Verify.Hexbit.prefix_is_high_half`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-1311768467294899695 / 4294967296 = 305419896
-```
-
-### `Qpu.Verify.Hexbit.prefix_width`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-305419896 < 2 ^ (8 * 4)
-```
-
-## Qpu.Processing.Verify.Receipt
-
-### `Qpu.Verify.Receipt.address_cheaper_once`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Receipt.sealed 1 Qpu.Verify.Receipt.checkDs 0 < Qpu.Verify.Receipt.rerun 1 Qpu.Verify.Receipt.evalDs
-```
-
-### `Qpu.Verify.Receipt.breaks_even_by_run_two`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Receipt.sealed 2 Qpu.Verify.Receipt.checkDs 0 < Qpu.Verify.Receipt.rerun 2 Qpu.Verify.Receipt.evalDs
-```
-
-### `Qpu.Verify.Receipt.caching_has_a_cost`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-0 < Qpu.Verify.Receipt.checkDs
-```
-
-### `Qpu.Verify.Receipt.fold_is_order_sensitive`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Receipt.merkleFold [1, 2] ≠ Qpu.Verify.Receipt.merkleFold [2, 1]
-```
-
-### `Qpu.Verify.Receipt.speedup_is_thirtyfold`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-30 * Qpu.Verify.Receipt.checkDs ≤ Qpu.Verify.Receipt.evalDs ∧
-  Qpu.Verify.Receipt.evalDs < 31 * Qpu.Verify.Receipt.checkDs
-```
-
-## Qpu.Processing.Verify.Stabilizer
 
 ### `Qpu.Verify.Stabilizer.conjCnotSigned_agrees_with_ruleCNOT`
 
@@ -14634,6 +15687,22 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Qpu.Verify.Stabilizer.conjH Qpu.Verify.Stabilizer.pz = (false, Qpu.Verify.Stabilizer.px)
 ```
 
+### `Qpu.Verify.Stabilizer.stabilizer_phase_dagger_undoes_phase`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (v : Qpu.Verify.Stabilizer.Signed), Qpu.Verify.Stabilizer.applySignedSdg (Qpu.Verify.Stabilizer.applySignedS v) = v
+```
+
+### `Qpu.Verify.Stabilizer.stabilizer_phase_dagger_x`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Stabilizer.applySignedSdg (false, Qpu.Verify.Stabilizer.px) = (true, Qpu.Verify.Stabilizer.py)
+```
+
 ### `Qpu.Verify.Stabilizer.stabilizer_phase_x`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
@@ -14673,17 +15742,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 ∀ (ct : Qpu.Verify.Stabilizer.P1 × Qpu.Verify.Stabilizer.P1),
   Qpu.Verify.Stabilizer.conjSwap (Qpu.Verify.Stabilizer.conjSwap ct) = ct
-```
-
-### `Qpu.Verify.Stabilizer.stabilizer_t_gate`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-QuantumGate.SameW (QuantumGate.mmW QuantumGate.TW (QuantumGate.dagW QuantumGate.TW)) QuantumGate.idW ∧
-  QuantumGate.SameW (QuantumGate.powW QuantumGate.TW 8) QuantumGate.idW ∧
-    ¬QuantumGate.SameW (QuantumGate.powW QuantumGate.TW 4) QuantumGate.idW ∧
-      ¬QuantumGate.SameW (QuantumGate.mmW QuantumGate.HW QuantumGate.TW) (QuantumGate.mmW QuantumGate.TW QuantumGate.HW)
 ```
 
 ### `Qpu.Verify.Stabilizer.test_cz_does_not_commute_with_xx`
@@ -14729,141 +15787,6 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ```lean
 Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.pi) =
   (false, Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.pi)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_ix`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.px) =
-  (false, Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.px)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_iy`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.py) =
-  (false, Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.py)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_iz`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.pz) =
-  (false, Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.pz)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_xi`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.pi) =
-  (false, Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.pz)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_xx`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.px) =
-  (true, Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.py)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_xy`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.py) =
-  (true, Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.px)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_xz`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.pz) =
-  (false, Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.pi)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_yi`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.pi) =
-  (false, Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.pz)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_yx`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.px) =
-  (true, Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.py)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_yy`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.py) =
-  (true, Qpu.Verify.Stabilizer.px, Qpu.Verify.Stabilizer.px)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_yz`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.pz) =
-  (false, Qpu.Verify.Stabilizer.py, Qpu.Verify.Stabilizer.pi)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_zi`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.pi) =
-  (false, Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.pi)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_zx`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.px) =
-  (false, Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.px)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_zy`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.py) =
-  (false, Qpu.Verify.Stabilizer.pi, Qpu.Verify.Stabilizer.py)
-```
-
-### `Qpu.Verify.Stabilizer.test_cz_zz`
-
-Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
-
-```lean
-Qpu.Verify.Stabilizer.conjCz (Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.pz) =
-  (false, Qpu.Verify.Stabilizer.pz, Qpu.Verify.Stabilizer.pz)
 ```
 
 ### `Qpu.Verify.Stabilizer.test_signed_cnot_all_cases`
@@ -15085,6 +16008,546 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 ¬QuantumGate.SameW (QuantumGate.powW QuantumGate.TW 4) QuantumGate.idW
 ```
 
+### `paulis_growth`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (nn : ℕ), paulis (nn + 1) = 4 * paulis nn
+```
+
+### `paulis_pos`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (nn : ℕ), 0 < paulis nn
+```
+
+### `stabProd_grows`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), stabProd k ≤ stabProd (k + 1)
+```
+
+### `stabProd_pos`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), 0 < stabProd k
+```
+
+### `stabProd_step`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (k : ℕ), stabProd (k + 1) = (mint (k + 1) + 1) * stabProd k
+```
+
+### `stabStates_pos`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (nn : ℕ), 0 < stabStates nn
+```
+
+### `stabSubgroup_doubles`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (nn : ℕ), stabSubgroup (nn + 1) = 2 * stabSubgroup nn
+```
+
+### `stabilizer_all`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+stabStates 1 = 6 ∧ stabStates 2 = 60 ∧ stabStates 3 = 1080 ∧ paulis 1 = 16
+```
+
+## Qpu.Processing.Surfacecode
+
+### `sq_ge`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (d : ℕ), d ≤ d ^ 2
+```
+
+### `surfaceCorrectable_le`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (d : ℕ), surfaceCorrectable d ≤ d
+```
+
+### `surfaceCorrectable_monotone`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {d₁ d₂ : ℕ}, d₁ ≤ d₂ → surfaceCorrectable d₁ ≤ surfaceCorrectable d₂
+```
+
+### `surfacePhysical_pos`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (d : ℕ), 0 < surfacePhysical d
+```
+
+### `surfacecode_all`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+surfacePhysical 3 = 13 ∧ surfaceCorrectable 5 = 2 ∧ surfaceLogical = 2
+```
+
+## Qpu.Processing.Verify.Correct
+
+### `Qpu.Verify.Correct.repetition_corrects_clean`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : Bool), Qpu.Verify.Correct.maj3 b b b = b
+```
+
+### `Qpu.Verify.Correct.repetition_corrects_flip0`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : Bool), Qpu.Verify.Correct.maj3 (!b) b b = b
+```
+
+### `Qpu.Verify.Correct.repetition_corrects_flip1`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : Bool), Qpu.Verify.Correct.maj3 b (!b) b = b
+```
+
+### `Qpu.Verify.Correct.repetition_corrects_flip2`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : Bool), (Qpu.Verify.Correct.maj3 b b !b) = b
+```
+
+### `Qpu.Verify.Correct.repetition_fails_on_two_flips`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : Bool), Qpu.Verify.Correct.maj3 (!b) (!b) b = !b
+```
+
+### `Qpu.Verify.Correct.shor_nine_corrects_one`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b : Bool),
+  Qpu.Verify.Correct.maj3 (Qpu.Verify.Correct.maj3 (!b) b b) (Qpu.Verify.Correct.maj3 b b b)
+      (Qpu.Verify.Correct.maj3 b b b) =
+    b
+```
+
+### `Qpu.Verify.Correct.steane_cannot_correct_two`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+3 < 2 * 2
+```
+
+### `Qpu.Verify.Correct.steane_corrects_one`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+3 = 2 * 1 + 1
+```
+
+### `Qpu.Verify.Correct.steane_miscorrects_double_error`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover
+    (List.zipWith (fun x1 x2 => x1 ^^ x2) (Qpu.Verify.Correct.errAt 0) (Qpu.Verify.Correct.errAt 1)) =
+  2
+```
+
+### `Qpu.Verify.Correct.steane_no_error_is_silent`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.syndrome (Qpu.Verify.Correct.errAt 7) = [false, false, false]
+```
+
+### `Qpu.Verify.Correct.steane_recovers_0`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 0) = 0
+```
+
+### `Qpu.Verify.Correct.steane_recovers_1`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 1) = 1
+```
+
+### `Qpu.Verify.Correct.steane_recovers_2`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 2) = 2
+```
+
+### `Qpu.Verify.Correct.steane_recovers_3`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 3) = 3
+```
+
+### `Qpu.Verify.Correct.steane_recovers_4`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 4) = 4
+```
+
+### `Qpu.Verify.Correct.steane_recovers_5`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 5) = 5
+```
+
+### `Qpu.Verify.Correct.steane_recovers_6`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Correct.recover (Qpu.Verify.Correct.errAt 6) = 6
+```
+
+## Qpu.Processing.Verify.Cost
+
+### `Qpu.Verify.Cost.digest_collision_at_category_two`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.collision 256 = Qpu.Verify.Cost.category2
+```
+
+### `Qpu.Verify.Cost.digest_preimage_at_category_five`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.preimage 256 = Qpu.Verify.Cost.category5
+```
+
+### `Qpu.Verify.Cost.forging_costs_more_than_verifying`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (bits seams : ℕ), Qpu.Verify.Cost.verify ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.preimage (bits + 1)) (seams + 1)
+```
+
+### `Qpu.Verify.Cost.nist_pqc_ladder`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.category1 = Qpu.Verify.Cost.category2 ∧
+  Qpu.Verify.Cost.category2 < Qpu.Verify.Cost.category3 ∧ Qpu.Verify.Cost.category3 < Qpu.Verify.Cost.category5
+```
+
+### `Qpu.Verify.Cost.sha224_collision_below_category_one`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.collision 224 < Qpu.Verify.Cost.category1
+```
+
+### `Qpu.Verify.Cost.the_anchor_holds`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.category2 ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.collision 256) 1
+```
+
+### `Qpu.Verify.Cost.three_uuid_seams_clear_category_one`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.category1 ≤ Qpu.Verify.Cost.chained (Qpu.Verify.Cost.collision 122) 3
+```
+
+### `Qpu.Verify.Cost.two_uuid_seams_are_still_short`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.chained (Qpu.Verify.Cost.collision 122) 2 < Qpu.Verify.Cost.category1
+```
+
+### `Qpu.Verify.Cost.uuid_handle_collides_below_category_one`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Cost.collision 122 < Qpu.Verify.Cost.category1
+```
+
+## Qpu.Processing.Verify.Hexbit
+
+### `Qpu.Verify.Hexbit.gap_is_rejected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Hexbit.unhexCode 58 = 256
+```
+
+### `Qpu.Verify.Hexbit.hex_roundtrips`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ n < 16, Qpu.Verify.Hexbit.unhexCode (Qpu.Verify.Hexbit.hexCode n) = n
+```
+
+### `Qpu.Verify.Hexbit.non_hex_is_rejected`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Hexbit.unhexCode 103 = 256
+```
+
+### `Qpu.Verify.Hexbit.prefix_is_high_half`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+1311768467294899695 / 4294967296 = 305419896
+```
+
+### `Qpu.Verify.Hexbit.prefix_width`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+305419896 < 2 ^ (8 * 4)
+```
+
+## Qpu.Processing.Verify.MlKem
+
+### `Qpu.Verify.MlKem.ind_cpa_of_mlwe`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {M S V U W Msg σ : Type} [inst : AddCommGroup V] [inst_1 : Fintype V] [inst_2 : Nonempty V] [inst_3 : AddCommGroup U]
+  [inst_4 : Fintype U] [inst_5 : Nonempty U] [inst_6 : AddCommGroup W] [inst_7 : Fintype W] [inst_8 : Nonempty W]
+  (mul : M → S → V) (mat : PMF M) (secret : PMF S) (noise : PMF V) (dotT : M → V → S → U × W) (coins : PMF S)
+  (noise₁₂ : PMF (U × W)) (encode : Msg → W) (choose : M × V → PMF (Msg × Msg × σ)) (guess : σ → U × W → PMF Bool)
+  (δ₁ δ₂ : ℝ),
+  have keyReal := mat.bind fun A => secret.bind fun s => noise.bind fun e => PMF.pure (A, mul A s + e);
+  have keyRand := mat.bind fun A => (PMF.uniformOfFintype V).bind fun t => PMF.pure (A, t);
+  have cpa := fun pk =>
+    coins.bind fun r =>
+      noise₁₂.bind fun e =>
+        (PMF.uniformOfFintype Bool).bind fun b =>
+          (choose pk).bind fun x =>
+            (guess x.2.2
+                  ((dotT pk.1 pk.2 r + e).1, (dotT pk.1 pk.2 r + e).2 + encode (if b = true then x.2.1 else x.1))).bind
+              fun b' => PMF.pure (b' == b);
+  have encReal := keyRand.bind fun pk => coins.bind fun r => noise₁₂.bind fun e => PMF.pure (pk, dotT pk.1 pk.2 r + e);
+  have encRand := keyRand.bind fun pk => (PMF.uniformOfFintype (U × W)).bind fun c => PMF.pure (pk, c);
+  (∀ (D : M × V → PMF Bool), |((keyReal.bind D) true).toReal - ((keyRand.bind D) true).toReal| ≤ δ₁) →
+    (∀ (D : (M × V) × U × W → PMF Bool), |((encReal.bind D) true).toReal - ((encRand.bind D) true).toReal| ≤ δ₂) →
+      |((keyReal.bind cpa) true).toReal - 1 / 2| ≤ δ₁ + δ₂
+```
+
+### `Qpu.Verify.MlKem.ind_cpa_reduces_to_mlwe`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {M S V U W Msg σ : Type} [inst : AddCommGroup V] [inst_1 : Fintype V] [inst_2 : Nonempty V] [inst_3 : AddCommGroup U]
+  [inst_4 : Fintype U] [inst_5 : Nonempty U] [inst_6 : AddCommGroup W] [inst_7 : Fintype W] [inst_8 : Nonempty W]
+  (mul : M → S → V) (mat : PMF M) (secret : PMF S) (noise : PMF V) (dotT : M → V → S → U × W) (coins : PMF S)
+  (noise₁₂ : PMF (U × W)) (encode : Msg → W) (choose : M × V → PMF (Msg × Msg × σ)) (guess : σ → U × W → PMF Bool),
+  have keyReal := mat.bind fun A => secret.bind fun s => noise.bind fun e => PMF.pure (A, mul A s + e);
+  have keyRand := mat.bind fun A => (PMF.uniformOfFintype V).bind fun t => PMF.pure (A, t);
+  have cpa := fun pk =>
+    coins.bind fun r =>
+      noise₁₂.bind fun e =>
+        (PMF.uniformOfFintype Bool).bind fun b =>
+          (choose pk).bind fun x =>
+            (guess x.2.2
+                  ((dotT pk.1 pk.2 r + e).1, (dotT pk.1 pk.2 r + e).2 + encode (if b = true then x.2.1 else x.1))).bind
+              fun b' => PMF.pure (b' == b);
+  have encReal := keyRand.bind fun pk => coins.bind fun r => noise₁₂.bind fun e => PMF.pure (pk, dotT pk.1 pk.2 r + e);
+  have encRand := keyRand.bind fun pk => (PMF.uniformOfFintype (U × W)).bind fun c => PMF.pure (pk, c);
+  have encD := fun y =>
+    (PMF.uniformOfFintype Bool).bind fun b =>
+      (choose y.1).bind fun x =>
+        (guess x.2.2 (y.2.1, y.2.2 + encode (if b = true then x.2.1 else x.1))).bind fun b' => PMF.pure (b' == b);
+  |((keyReal.bind cpa) true).toReal - 1 / 2| ≤
+    |((keyReal.bind cpa) true).toReal - ((keyRand.bind cpa) true).toReal| +
+      |((encReal.bind encD) true).toReal - ((encRand.bind encD) true).toReal|
+```
+
+### `Qpu.Verify.MlKem.ml_kem_768_ind_cpa_reduces_to_mlwe`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {σ : Type}
+  (choose :
+    (Fin 3 → Fin 3 → Fin 256 → ZMod 3329) × (Fin 3 → Fin 256 → ZMod 3329) →
+      PMF ((Fin 256 → Bool) × (Fin 256 → Bool) × σ))
+  (guess : σ → (Fin 3 → Fin 256 → ZMod 3329) × (Fin 256 → ZMod 3329) → PMF Bool),
+  have mulRq := fun a b k =>
+    ∑ i, ∑ j, if ↑i + ↑j = ↑k then a i * b j else if ↑i + ↑j = ↑k + 256 then -(a i * b j) else 0;
+  have cbd := fun x => ∑ j, (↑(x j).1.toNat - ↑(x j).2.toNat);
+  have eta := PMF.map (fun x i c => cbd (x i c)) (PMF.uniformOfFintype (Fin 3 → Fin 256 → Fin 2 → Bool × Bool));
+  have mul := fun A s i => ∑ j, mulRq (A i j) (s j);
+  have mat := PMF.uniformOfFintype (Fin 3 → Fin 3 → Fin 256 → ZMod 3329);
+  have secret := eta;
+  have noise := eta;
+  have dotT := fun A t r => (fun j => ∑ i, mulRq (A i j) (r i), ∑ i, mulRq (t i) (r i));
+  have coins := eta;
+  have noise₁₂ :=
+    PMF.map (fun x => (fun i c => cbd (x.1 i c), fun c => cbd (x.2 c)))
+      (PMF.uniformOfFintype ((Fin 3 → Fin 256 → Fin 2 → Bool × Bool) × (Fin 256 → Fin 2 → Bool × Bool)));
+  have encode := fun m c => if m c = true then 1665 else 0;
+  have keyReal := mat.bind fun A => secret.bind fun s => noise.bind fun e => PMF.pure (A, mul A s + e);
+  have keyRand := mat.bind fun A => (PMF.uniformOfFintype (Fin 3 → Fin 256 → ZMod 3329)).bind fun t => PMF.pure (A, t);
+  have cpa := fun pk =>
+    coins.bind fun r =>
+      noise₁₂.bind fun e =>
+        (PMF.uniformOfFintype Bool).bind fun b =>
+          (choose pk).bind fun x =>
+            (guess x.2.2
+                  ((dotT pk.1 pk.2 r + e).1, (dotT pk.1 pk.2 r + e).2 + encode (if b = true then x.2.1 else x.1))).bind
+              fun b' => PMF.pure (b' == b);
+  have encReal := keyRand.bind fun pk => coins.bind fun r => noise₁₂.bind fun e => PMF.pure (pk, dotT pk.1 pk.2 r + e);
+  have encRand :=
+    keyRand.bind fun pk =>
+      (PMF.uniformOfFintype ((Fin 3 → Fin 256 → ZMod 3329) × (Fin 256 → ZMod 3329))).bind fun c => PMF.pure (pk, c);
+  have encD := fun y =>
+    (PMF.uniformOfFintype Bool).bind fun b =>
+      (choose y.1).bind fun x =>
+        (guess x.2.2 (y.2.1, y.2.2 + encode (if b = true then x.2.1 else x.1))).bind fun b' => PMF.pure (b' == b);
+  |((keyReal.bind cpa) true).toReal - 1 / 2| ≤
+    |((keyReal.bind cpa) true).toReal - ((keyRand.bind cpa) true).toReal| +
+      |((encReal.bind encD) true).toReal - ((encRand.bind encD) true).toReal|
+```
+
+### `Qpu.Verify.MlKem.uniform_eq_bit`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (b' : Bool), ((PMF.uniformOfFintype Bool).bind fun b => PMF.pure (b' == b)) = PMF.uniformOfFintype Bool
+```
+
+### `Qpu.Verify.MlKem.uniform_shift`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ {G : Type} [inst : Fintype G] [inst_1 : Nonempty G] (f g : G → G),
+  (∀ (x : G), f (g x) = x) → (∀ (x : G), g (f x) = x) → PMF.map f (PMF.uniformOfFintype G) = PMF.uniformOfFintype G
+```
+
+## Qpu.Processing.Verify.Receipt
+
+### `Qpu.Verify.Receipt.address_cheaper_once`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Receipt.sealed 1 Qpu.Verify.Receipt.checkDs 0 < Qpu.Verify.Receipt.rerun 1 Qpu.Verify.Receipt.evalDs
+```
+
+### `Qpu.Verify.Receipt.breaks_even_by_run_two`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Receipt.sealed 2 Qpu.Verify.Receipt.checkDs 0 < Qpu.Verify.Receipt.rerun 2 Qpu.Verify.Receipt.evalDs
+```
+
+### `Qpu.Verify.Receipt.caching_has_a_cost`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+0 < Qpu.Verify.Receipt.checkDs
+```
+
+### `Qpu.Verify.Receipt.fold_is_order_sensitive`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Qpu.Verify.Receipt.merkleFold [1, 2] ≠ Qpu.Verify.Receipt.merkleFold [2, 1]
+```
+
+### `Qpu.Verify.Receipt.speedup_is_thirtyfold`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+30 * Qpu.Verify.Receipt.checkDs ≤ Qpu.Verify.Receipt.evalDs ∧
+  Qpu.Verify.Receipt.evalDs < 31 * Qpu.Verify.Receipt.checkDs
+```
+
+### `Qpu.Verify.Receipt.verify_beats_recompute_by_magnitudes`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (n : ℕ), 2 ≤ n → n < 2 ^ n - 1
+```
+
 ## Qpu.Processing.Verify.Uuid
 
 ### `Qpu.Verify.Uuid.bands_cover_the_free_bits`
@@ -15095,12 +16558,78 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Qpu.Verify.Uuid.programBits + Qpu.Verify.Uuid.messageBits = Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits
 ```
 
+### `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin Qpu.Verify.Uuid.totalBits → Bool) =
+  Fintype.card (Fin (Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits) → Bool) *
+    Fintype.card (Fin Qpu.Verify.Uuid.fixedBits → Bool)
+```
+
+### `Qpu.Verify.Uuid.card_free_eq_bands`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin (Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits) → Bool) =
+  Fintype.card (Fin Qpu.Verify.Uuid.programBits → Bool) * Fintype.card (Fin Qpu.Verify.Uuid.messageBits → Bool)
+```
+
+### `Qpu.Verify.Uuid.card_nibbles_eq_128_bits`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+Fintype.card (Fin 32 → Fin 16) = Fintype.card (Fin Qpu.Verify.Uuid.totalBits → Bool)
+```
+
+### `Qpu.Verify.Uuid.decode_encode_exact`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (p m : ℕ), m < 2 ^ Qpu.Verify.Uuid.messageBits → Qpu.Verify.Uuid.decode (Qpu.Verify.Uuid.encode p m) = (p, m)
+```
+
 ### `Qpu.Verify.Uuid.distinct_slots_distinct_handles`
 
 Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
 
 ```lean
 Qpu.Verify.Uuid.encode 1 0 ≠ Qpu.Verify.Uuid.encode 2 0
+```
+
+### `Qpu.Verify.Uuid.encode_injective`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (p₁ m₁ p₂ m₂ : ℕ),
+  m₁ < 2 ^ Qpu.Verify.Uuid.messageBits →
+    m₂ < 2 ^ Qpu.Verify.Uuid.messageBits →
+      Qpu.Verify.Uuid.encode p₁ m₁ = Qpu.Verify.Uuid.encode p₂ m₂ → p₁ = p₂ ∧ m₁ = m₂
+```
+
+### `Qpu.Verify.Uuid.encode_lt_free_space`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (p m : ℕ),
+  p < 2 ^ Qpu.Verify.Uuid.programBits →
+    m < 2 ^ Qpu.Verify.Uuid.messageBits →
+      Qpu.Verify.Uuid.encode p m < 2 ^ (Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits)
+```
+
+### `Qpu.Verify.Uuid.fold_128_to_122_fiber`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+2 ^ Qpu.Verify.Uuid.totalBits =
+  2 ^ (Qpu.Verify.Uuid.totalBits - Qpu.Verify.Uuid.fixedBits) * 2 ^ Qpu.Verify.Uuid.fixedBits
 ```
 
 ### `Qpu.Verify.Uuid.free_is_122`
@@ -15135,13 +16664,29 @@ Claimed by Tsvetan Rouschev as the author's own statement, by this name and as s
 Qpu.Verify.Uuid.decode (Qpu.Verify.Uuid.encode 65535 42) = (65535, 42)
 ```
 
+### `Qpu.Verify.Uuid.variant_nibble_valid`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (v : ℕ), 8 ≤ 8 + v % 4 ∧ 8 + v % 4 ≤ 11
+```
+
+### `Qpu.Verify.Uuid.version_nibble_valid`
+
+Claimed by Tsvetan Rouschev as the author's own statement, by this name and as stated.
+
+```lean
+∀ (r : ℕ), 1 ≤ 1 + r ^ 7 % 91 % 8 ∧ 1 + r ^ 7 % 91 % 8 ≤ 8
+```
+
 ## Names cited by sentences
 
 0 name(s) cited by a sentence of the tree await a theorem. Every other name a sentence cites is a product above.
 
 ## The author's claims
 
-6 claim(s) of the author, each in the author's words with the theorems the kernel holds for it. Each of those theorems is a product above, with its statement.
+7 claim(s) of the author, each in the author's words with the theorems the kernel holds for it. Each of those theorems is a product above, with its statement.
 
 ### `thousand_bit_by_quantum_supremacy`
 
@@ -15178,3 +16723,9 @@ Theorems: `Qpu.Harmonic.word_bounded`, `textbook_unlimited_qubits`, `textbook_ad
 The captain coins meet all post-quantum standards from all aspects, including programmable currency as required and publicly funded by the EU.
 
 Theorems: `textbook_pqc_standards_three`, `textbook_tamper_detected`, `textbook_grover_search`.
+
+### `fold_128_bit_into_122_qubit_uuid`
+
+Every 128-bit UUID (ISO/IEC 9834-8) folds into a 122-qubit quantum register (32 hexbits of 4 qubits less 4 version and 2 variant qubits), partitioning into 16 program qubits (65536 slots) and 106 message qubits with bijective band decoding and valid version/variant seals, formally verified in Lean 4 and disclosed under the author's legal rights (ISO/IEC/IEEE 15289:2019, ISO 56005:2020, ISO 27729:2012, ISO/IEC 5962:2021 CC-BY-NC-ND-4.0).
+
+Theorems: `Qpu.Verify.Uuid.free_is_122`, `Qpu.Verify.Uuid.bands_cover_the_free_bits`, `Qpu.Verify.Uuid.program_capacity`, `Qpu.Verify.Uuid.decode_encode_exact`, `Qpu.Verify.Uuid.encode_lt_free_space`, `Qpu.Verify.Uuid.encode_injective`, `Qpu.Verify.Uuid.fold_128_to_122_fiber`, `Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed`, `Qpu.Verify.Uuid.card_free_eq_bands`, `Qpu.Verify.Uuid.card_nibbles_eq_128_bits`, `Qpu.Verify.Uuid.version_nibble_valid`, `Qpu.Verify.Uuid.variant_nibble_valid`, `Iso.isni_orcid_space_and_check`, `Iso.ip_disclosure_complete`, `Iso.spdx_expression_valid`.

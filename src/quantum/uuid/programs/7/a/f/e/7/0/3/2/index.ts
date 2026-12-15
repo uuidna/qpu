@@ -7,6 +7,7 @@ import { ISO_DIMENSIONS, ISO_OPEN_DEFINITIONS } from '../../../../../../../../0/
 import { AXIOMS } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { uuidQubits } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { type CryptoConfig, type CryptoProcessorName, type CryptoProcessorRow, type CryptoUuidRegister } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** Serialisable processor inventory for tenant crypto (ISO/IEC 4879): names and sizes only — site geometry stays in processor.ts. */
 const processorInventory = (): readonly CryptoProcessorRow[] =>
@@ -31,15 +32,15 @@ export const cryptoConfig = (via: CryptoConfig['via'] = 'qpuMcpPlugin'): CryptoC
   const hosts = Object.keys(TENANTS)
   const codataUrl = String(attestApis.find((a) => a.id === 'nist-codata')?.url ?? '')
   const allowed = Object.keys(ALL_PROCESSORS) as CryptoProcessorName[]
-  const vocabulary = ISO_OPEN_DEFINITIONS.find((row) => row.reference === 'ISO/IEC 4879:2024')
+  const vocabulary = ISO_OPEN_DEFINITIONS.find((row) => row.reference === ISO.iso4879)
   if (!vocabulary) throw new Error(PROSE.quantumProcessingCryptoConfig_s1)
   const hexbitAxiom = AXIOMS.find((row) => row.name === 'hexbit')
   if (!hexbitAxiom || !Number.isInteger(hexbitAxiom.value) || hexbitAxiom.value < 1) throw new Error(PROSE.quantumProcessingCryptoConfig_s2)
   const counted = uuidQubits(hexbitAxiom.value)
   const register: CryptoUuidRegister = {
-    standard: 'ISO/IEC 4879:2024',
-    uuid: 'ISO/IEC 9834-8',
-    quality: 'ISO 9001',
+    standard: ISO.iso4879,
+    uuid: ISO.iso9834_8,
+    quality: ISO.iso9001,
     hexbit: counted.hexbit,
     digits: 32,
     effective: counted.effective,
@@ -52,20 +53,20 @@ export const cryptoConfig = (via: CryptoConfig['via'] = 'qpuMcpPlugin'): CryptoC
       { clause: '3.3.3', name: 'qubit', kind: 'logical-qubit' },
       { clause: '3.3.7', name: 'logical qubit', kind: 'logical-qubit' },
       { clause: '3.2.8', name: 'quantum superposition', kind: 'superposition' },
-      { clause: 'ISO/IEC 9834-8', name: 'UUID', kind: 'uuid' },
+      { clause: ISO.iso9834_8, name: 'UUID', kind: 'uuid' },
     ],
     doors: { fold: 'qubits', via: 'qpuMcpPlugin' },
   }
   if (!register.delivery.holds) throw new Error(proseFill(PROSE.quantumProcessingCryptoConfig_s3, register.effective, register.formula))
   const quantumComputer: CryptoConfig['iso']['quantumComputer'] = {
-    standard: 'ISO/IEC 4879:2024',
+    standard: ISO.iso4879,
     vocabulary: {
       reference: vocabulary.reference,
       id: vocabulary.id,
       title: vocabulary.title.en,
       scope: vocabulary.scope.en,
     },
-    companions: ISO_DIMENSIONS.filter((d) => d === 'ISO/IEC 4879:2024' || d.startsWith('ISO 80000') || d.startsWith('ISO/IEC 9834') || d === 'ISO 9001'),
+    companions: ISO_DIMENSIONS.filter((d) => d === ISO.iso4879 || d.startsWith('ISO 80000') || d.startsWith('ISO/IEC 9834') || d === ISO.iso9001),
     processors: {
       default: 'Willow',
       allowed,

@@ -37,9 +37,6 @@ const fillGrant = (subject: 'apis' | 'mcps') => Object.fromEntries(ROLES.map((ro
 const GRANTS: { apis?: ReturnType<typeof fillGrant>; mcps?: ReturnType<typeof fillGrant> } = {}
 export const grant = (subject: 'apis' | 'mcps') => GRANTS[subject] ??= fillGrant(subject)
 
-/** The Worker asks this host first. The tool on it is payload. */
-const RBAC_MCP = 'QPU_RBAC_MCP'
-const RBAC_TOOL = 'QPU_RBAC_TOOL'
 
 /** One call, asked of the one Payload RBAC MCP before any other host. A known URL is a door. The mcps grant decides the method. */
 export const askPayloadRbac = (hosts: readonly { name: string; url: string }[], target: string, method: string, claimed?: string) => {
@@ -47,7 +44,6 @@ export const askPayloadRbac = (hosts: readonly { name: string; url: string }[], 
   const decision = rbac('mcps', method, claimed)
   return {
     server: 'payload-rbac' as const, one: true as const, first: true as const, managedBy: 'payload-mcp' as const,
-    asked: RBAC_MCP, tool: 'payload' as const, named: RBAC_TOOL,
     host: door?.url ?? null, door: door?.name ?? null, found: door !== null,
     subject: decision.subject, action: decision.action, role: decision.role, access: decision.access,
   }

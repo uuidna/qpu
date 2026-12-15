@@ -40,7 +40,7 @@ const writeProse = (toolbox: { name: string; idea: string; instructions: string 
 const translate = defineTool('language', {
   name: 'translate',
   description: PROSE.quantumProcessingToolboxesLanguage_description2,
-  inputSchema: { type: 'object', properties: { text: { type: 'string' }, from: { type: 'string', enum: Object.keys(LOCALES) }, to: { type: 'string', enum: Object.keys(LOCALES) }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { text: { type: 'string' }, from: { type: 'string', enum: Object.keys(LOCALES) }, to: { type: 'string', enum: Object.keys(LOCALES) } } },
   run: (args, ctx) => {
     if (typeof args.text !== 'string') { const coverage = getLocaleCoverage(); return { phase: 'coverage' as const, terms: SURFACE_TERMS.length, locales: coverage.length, filled: coverage.filter((c) => c.filled).length, missingTotal: coverage.reduce((n, c) => n + c.missing.length, 0), coverage } }
     const from = typeof args.from === 'string' ? args.from : 'en'; const to = typeof args.to === 'string' ? args.to : 'bg'
@@ -71,7 +71,7 @@ export const verifyProse = (asked: string) => {
 const prose = defineTool('language', {
   name: 'prose',
   description: PROSE.quantumProcessingToolboxesLanguage_description3,
-  inputSchema: { type: 'object', properties: { tool: { type: 'string', description: PROSE.quantumProcessingToolboxesLanguage_description4 }, arguments: { type: 'object' }, locale: { type: 'string', enum: Object.keys(LOCALES) }, verify: { type: 'string', description: PROSE.quantumProcessingToolboxesLanguage_verify1 }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { tool: { type: 'string', description: PROSE.quantumProcessingToolboxesLanguage_description4 }, arguments: { type: 'object' }, locale: { type: 'string', enum: Object.keys(LOCALES) }, verify: { type: 'string', description: PROSE.quantumProcessingToolboxesLanguage_verify1 } } },
   run: (args, ctx) => {
     if (typeof args.verify === 'string') return verifyProse(args.verify)
     if (typeof args.tool !== 'string') return unlimited()

@@ -28,6 +28,7 @@ import { HEXBIT_LAW } from '../../../../../../../6/4/6/e/a/0/1/index.ts'
 // the handler's call, bound by mcp.ts once it is defined: a toolbox imports nothing from the handler, so the chooser's import of raid
 // (raid → payload → google) no longer pulls the handler and its examples in while raid is still loading (the cycle that threw on RAID)
 import type { Call } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { ISO } from '../../../../../../../4/2/5/4/0/d/7/index.ts'
 let boundCall: Call | null = null
 export const bindGoogleCall = (c: Call): void => { boundCall = c }
 const call: Call = (name, args) => { if (!boundCall) throw new Error(PROSE.quantumProcessingToolboxesGoogle_s1); return boundCall(name, args) }
@@ -157,8 +158,8 @@ type QubitCapacitySale = {
   currency: 'eur' | 'usd' | 'bgn'
   register: number
   left: number
-  temperatureK: 0
-  landauer: '0'
+  temperatureK: null
+  landauer: null
   fractal: string
   demand: number
   handles: number
@@ -176,6 +177,7 @@ type QubitCapacitySale = {
   formula: string
   cross: CapacityCross
   gateway: 2
+  registered: boolean
   ftl: boolean
   law: 'hexbit + 2 gateway bits teleport any hexbit faster than light'
   theorem: 'textbook_hexbit_gateway_ftl'
@@ -228,7 +230,7 @@ const crossCapacity = (handles: number, qubits: number, perHandle: number, regis
   const oneRegister = agrees(THEOREMS.find((row) => row.key === 'textbook_coin_lean_sot')?.statement.split('∧')[0] ?? '', register)
   const digestBytes = readSide('256 / 8')
   const nistKernel = kernelHolds('textbook_sha256_fips_180_4')
-  const quantum = ISO_OPEN_DEFINITIONS.find((row) => row.reference === 'ISO/IEC 4879:2024')
+  const quantum = ISO_OPEN_DEFINITIONS.find((row) => row.reference === ISO.iso4879)
   const uuidStandard = ISO_OPEN_DEFINITIONS.find((row) => row.reference === 'ISO/IEC 9834-8:2014')
   const lean = { handles: 'relation_4294967296', width: 'textbook_clay_register_width', nist: 'textbook_sha256_fips_180_4', kernel: clayHandles && width && nistKernel }
   const clay = { relation: 'relation_4294967296', handles: clayHandles, capacity, shares, prices, register: oneRegister }
@@ -279,18 +281,21 @@ const sellQubitCapacity = (challenges: readonly { id: string; category: string; 
   const cross = crossCapacity(handles, qubits, perHandle, register, quantity, currencies)
   const formula = proseFill(PROSE.quantumProcessingToolboxesGoogle_s17, counted.handles.possible, perHandle, counted.handles.capacity, demand, quantity, unitAmount, amount)
   const address = uuid(formula)
-  const ftl = offered.ftl === true && offered.gateway === 2 && offered.law.holds === true && offered.speed.walked === false
-  const holds = offered.utilisation.holds && offered.utilisation.left === 0 && offered.zero.temperatureK === 0 && offered.zero.landauer === '0' && ftl && register === LEAN_REGISTER && perHandle === 32 && counted.handles.capacity === '137438953472' && counted.handles.possible === '4294967296' && handles === 4294967296 && qubits === 137438953472 && covered && balanced && amount === quantity * unitAmount && quantum.every((row) => row.holds) && offers.every((row) => row.holds && row.covered) && currencies.every((row) => row.amount === row.quantity * row.unitAmount) && trinities.length === 3 && trinities.reduce((sum, row) => sum + row.qubits, 0) === register && trinities.reduce((sum, row) => sum + row.sold, 0) === qubits && seal(address).valid && seal(proof).valid && cross.holds
+  // the sale holds by the register's classical round trip; faster than light is carried as NIST and CERN decide it, never assumed
+  const registered = offered.register === true && offered.gateway === 2 && offered.law.holds === true && offered.speed.walked === false
+  // a sale holds by what it computes; the temperature and the heat are a device's measurements, carried by its receipt, never assumed here
+  const holds = offered.utilisation.holds && offered.utilisation.left === 0 && registered && register === LEAN_REGISTER && perHandle === 32 && counted.handles.capacity === '137438953472' && counted.handles.possible === '4294967296' && handles === 4294967296 && qubits === 137438953472 && covered && balanced && amount === quantity * unitAmount && quantum.every((row) => row.holds) && offers.every((row) => row.holds && row.covered) && currencies.every((row) => row.amount === row.quantity * row.unitAmount) && trinities.length === 3 && trinities.reduce((sum, row) => sum + row.qubits, 0) === register && trinities.reduce((sum, row) => sum + row.sold, 0) === qubits && seal(address).valid && seal(proof).valid && cross.holds
   return {
     product: 'qpu-delivered', variant: 'per-thousand-copies', sku: channel(uuid(`${delivered.product}\n${delivered.variant}`)).sku, currency,
-    register, left: offered.utilisation.left, temperatureK: 0, landauer: '0', fractal: counted.handles.capacity,
+    register, left: offered.utilisation.left, temperatureK: null, landauer: null, fractal: counted.handles.capacity,
     demand, handles, qubits, covered,
     order: { quantity, unitAmount, amount, unit: delivered.unit, interval: delivered.interval },
     currencies, offers,
     lines, balanced, trinities,
     address, sealed: seal(address).valid, holds, formula, cross,
     gateway: 2 as const,
-    ftl,
+    registered,
+    ftl: offered.ftl,
     law: HEXBIT_LAW,
     theorem: 'textbook_hexbit_gateway_ftl' as const,
   }
@@ -300,6 +305,47 @@ const getToolResult = (tool: string, args: Record<string, unknown> = {}): Record
   const r = call(tool, args)
   if (r.error) throw new Error(`${tool}: ${r.error.message}`)
   return (r.result?.structuredContent ?? {}) as Record<string, any>
+}
+
+/** The numbers a value computes, at any depth. */
+const valueNumbers = (v: unknown): number[] => (typeof v === 'number' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(valueNumbers) : [])
+const keyOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
+const readNumber = (text: string) => Number(text.replace('−', '-'))
+/** What a formula states that its value contradicts: a number named after a key of the value (Cirq_exports = n against cirqExports) that
+ *  differs from it, and a result stated to three or more places (an energy, a fidelity, a percentage) that no computed number matches at
+ *  the precision printed. Short constants of the arithmetic (0.9 in 0.1² + 0.9²) state no result. Empty when the formula says what was
+ *  computed. */
+/** A formula read once, left to right, into the tokens the rules need: a name, a number (its sign, its decimals, a percent), = and /. */
+type FormulaToken = { kind: 'name' | 'number' | '=' | '/' | 'other'; text: string; value?: number; decimals?: number; percent?: boolean }
+const formulaTokens = (formula: string): FormulaToken[] => {
+  const out: FormulaToken[] = [], digit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9', letter = (c: string | undefined) => c !== undefined && /[A-Za-z_]/.test(c)
+  for (let i = 0; i < formula.length;) {
+    const c = formula[i]!
+    if (letter(c)) { let j = i + 1; while (j < formula.length && letter(formula[j])) j++; out.push({ kind: 'name', text: formula.slice(i, j) }); i = j; continue }
+    const signed = (c === '-' || c === '−') && digit(formula[i + 1]) && !(out.at(-1)?.kind === 'number' || out.at(-1)?.kind === 'name')
+    if (digit(c) || signed) {
+      let j = signed ? i + 1 : i; while (j < formula.length && digit(formula[j])) j++
+      let decimals = 0; if (formula[j] === '.' && digit(formula[j + 1])) { j++; const from = j; while (j < formula.length && digit(formula[j])) j++; decimals = j - from }
+      const percent = formula[j] === '%', text = formula.slice(i, j + (percent ? 1 : 0))
+      out.push({ kind: 'number', text, value: Number(formula.slice(i, j).replace('−', '-')), decimals, percent }); i = j + (percent ? 1 : 0); continue
+    }
+    out.push({ kind: c === '=' ? '=' : c === '/' ? '/' : 'other', text: c }); i++
+  }
+  return out.filter((t) => t.kind !== 'other' || t.text.trim() !== '')
+}
+/** What a formula states that its value contradicts: a number named after a key of the value (Cirq_exports = n against cirqExports) that
+ *  differs from it, and a result stated to three or more places or as a percentage that no computed number matches at the precision printed.
+ *  Short constants of the arithmetic (0.9 in 0.1² + 0.9²) state no result. Read in one pass, so no formula costs more than its length. */
+export const formulaDisagrees = (formula: string, value: Record<string, unknown>): string[] => {
+  const numbers = valueNumbers(value), named = new Map(Object.entries(value).flatMap(([k, v]) => (typeof v === 'number' ? [[keyOf(k), v] as const] : [])))
+  const tokens = formulaTokens(formula), wrong: string[] = [], precise: string[] = []
+  tokens.forEach((t, i) => {
+    if (t.kind !== 'number') return
+    if (t.decimals! >= 3 || t.percent) { const x = t.value! / (t.percent ? 100 : 1), digits = t.decimals! + (t.percent ? 2 : 0); if (!numbers.some((n) => Math.abs(x - n) <= 0.5 * 10 ** -digits + 1e-12)) precise.push(t.text) }
+    const eq = tokens[i - 1], name = tokens[i - 2]
+    if (eq?.kind === '=' && name?.kind === 'name' && tokens[i + 1]?.kind !== '/') { const v = named.get(keyOf(name.text)); if (v !== undefined && v !== t.value) wrong.push(`${name.text} = ${t.text}`) }
+  })
+  return [...wrong, ...precise]
 }
 
 const createReceipt = (spec: {
@@ -315,6 +361,7 @@ const createReceipt = (spec: {
   holds: boolean
 }): GoogleChallengeReceipt => {
   const relatedTheorems = spec.relatedTheorems ?? [spec.theorem]
+  const disagrees = formulaDisagrees(spec.formula, spec.value)
   const kernelAccepted = THEOREM_KEYS.has(spec.theorem) && relatedTheorems.every((t) => THEOREM_KEYS.has(t))
   const core = canonicalText({
     id: spec.id,
@@ -344,7 +391,8 @@ const createReceipt = (spec: {
     kernelAccepted,
     formula: spec.formula,
     value: spec.value,
-    holds: spec.holds && kernelAccepted,
+    holds: spec.holds && kernelAccepted && disagrees.length === 0,
+    ...(disagrees.length ? { disagrees } : {}),
     address,
     hex: address.replace(/-/g, ''),
     sha256: digest,
@@ -580,7 +628,7 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi23,
       door,
       theorem: 'textbook_cirq_exports',
-      formula: 'Tr(ρ) = 1 ∧ Tr(ρ²) = 0.1² + 0.9² = 0.82 ∧ Cirq_exports = 28 ∧ emulated = 15/15',
+      formula: `Tr(ρ) = ${Number(noisy.trace.toFixed(6))} ∧ Tr(ρ²) = ${Number(noisy.probabilities[0].toFixed(6))}² + ${Number((1 - noisy.probabilities[0]).toFixed(6))}² = ${Number(noisy.purity.toFixed(6))} ∧ Cirq_exports = ${cirqExports} ∧ emulated = ${qlib.emulated}/${qlib.total}`,
       value: {
         bitFlipP0: Number(noisy.probabilities[0].toFixed(6)),
         bitFlipPurity: Number(noisy.purity.toFixed(6)),
@@ -656,7 +704,7 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
       googleApi: PROSE.quantumProcessingToolboxesGoogle_googleApi26,
       door,
       theorem: 'textbook_h2_below_hartree_fock',
-      formula: PROSE.quantumProcessingToolboxesGoogle_formula27,
+      formula: proseFill(PROSE.quantumProcessingToolboxesGoogle_formula27, fci.toFixed(6).replace('-', '−'), hf.toFixed(6).replace('-', '−')),
       value: {
         bondLengthAngstrom: chem.molecule.bondLength,
         hartreeFockHa: Number(hf.toFixed(6)),
@@ -1000,7 +1048,7 @@ export const googleChallenges = (
   const digest = hex(sha256(utf8(bundleText)))
   const sale = sellQubitCapacity(challenges, address)
   const solution = hexbit(address)
-  const teleported = solution.ftl === true && solution.gateway === 2 && solution.law.holds === true && sale.ftl === true && sale.holds === true
+  const teleported = solution.register === true && solution.gateway === 2 && solution.law.holds === true && sale.registered === true && sale.holds === true
 
   const report: GoogleChallengesReport = {
     phase: 'google-challenges',

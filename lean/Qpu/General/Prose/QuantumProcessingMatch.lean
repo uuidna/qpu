@@ -24,6 +24,7 @@ def quantumProcessingMatch_reason18 : String := "found only in the mirror form o
 def quantumProcessingMatch_s19 : String := "the best match covers ⟦0⟧% of the statement's words (⟦1⟧ ⟦2⟧); too little to serve it honestly; proposed as a new lead to develop"
 def quantumProcessingMatch_s20 : String := "no tool, example or lead matches the statement, nor its reflections; proposed as a new lead to develop"
 def quantumProcessingMatch_s21 : String := "lead ⟦0⟧ is served by ⟦1⟧, a tool the matcher does not call to serve (it fetches, judges or lays out): the call that witnesses it is not made here"
+def quantumProcessingMatch_openLead : String := "honesty hooked to the court (legal_only_the_proven_is_admitted — only the proven is admitted): lead ⟦0⟧ is ⟦1⟧, so nothing it names is proven yet — the overclaim is processed as an underclaim (textbook_claim_prove_involution: a claim never exceeds the proven) and routed towards discovery"
 def quantumProcessingMatch_s22 : String := "honesty hooked to the court (legal_only_the_proven_is_admitted — only the proven is admitted): the best match ⟦0⟧ ⟦1⟧ — not admitted as served; the overclaim is processed as an underclaim (textbook_claim_prove_involution: a claim never exceeds the proven) and routed towards discovery for verified online research"
 def quantumProcessingMatch_reason23 : String := "overclaim processed as underclaim (⟦0⟧% coverage); the court admits only the proven — discover and verify online, then it is a lead or a served proof"
 def quantumProcessingMatch_s24 : String := "the words ⟦0⟧: ⟦1⟧ states none of them"
@@ -35,4 +36,5 @@ def quantumProcessingMatch_says29 : String := "⟦0⟧: ⟦1⟧ solved news item
 
 def quantumProcessingMatch_answeredFor : String := "⟦1⟧: the call ⟦2⟧ answered for ⟦3⟧ ⟦4⟧, not ⟦5⟧"
 
+def quantumProcessingMatch_incomplete : String := "the door answered without completing: ⟦0⟧ searched, every factor it claims divides (textbook_factors_divide), and the rest is its lead, not a solution"
 end Prose

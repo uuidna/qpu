@@ -4,10 +4,10 @@ import { handle, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { LEADS } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { matchStatement, reflectStatement } from '../../../../../../../b/d/6/b/2/4/4/index.ts'
-import { extractFacts, createVerifyRequests, VERIFIERS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
+import { extractFacts, createVerifyRequests, readAnswer, VERIFIERS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { block, fold, uuid, seal, verify, channel, tailReadings, reflection, canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TREE_FACTS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
-import { KEY, getCss, cmykOfUuid, accentOfUuid, hue, HARMONICS } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { KEY, createTheme, getCss, cmykOfUuid, accentOfUuid, hue, HARMONICS } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { translate, LOCALES } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 
 const match = (statement: string) => matchStatement(statement, handle, EXAMPLES, LEADS)
@@ -54,11 +54,21 @@ test('the verifiers registry covers every fact kind and only free sources', () =
   for (const k of ['integer', 'factors', 'repository', 'page', 'preprint', 'doi', 'constant']) assert.ok(kinds.has(k as never), k)
   assert.ok(VERIFIERS.every((v) => v.free))
   const reqs = createVerifyRequests({ kind: 'doi', value: '10.5281/zenodo.23156998' })
-  assert.deepEqual(reqs.map((r) => r.verifier).sort(), ['datacite', 'doi-org', 'zenodo'])
+  assert.deepEqual(reqs.map((r) => r.verifier).sort(), ['datacite', 'doi-org', 'openalex', 'zenodo'])
   const cern = createVerifyRequests({ kind: 'doi', value: '10.7483/OPENDATA.CMS.53FG.V2S9' })
-  assert.deepEqual(cern.map((r) => r.verifier).sort(), ['cern-opendata', 'datacite', 'doi-org'])
+  assert.deepEqual(cern.map((r) => r.verifier).sort(), ['cern-opendata', 'datacite', 'doi-org', 'openalex'])
   const repo = LEADS.find((l) => l.id.startsWith('repo-'))
   if (repo) assert.ok(extractFacts(repo).some((f) => f.kind === 'repository'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a DOI is asked by its encoded prefix, a slash and its encoded suffix, and a resolver answer that names no value is not a verification. */
+test('a DOI is asked by its encoded prefix, a slash and its encoded suffix, and a resolver answer that names no value is not a verification', () => {
+  const reqs = createVerifyRequests({ kind: 'doi', value: '10.1000/x y' }), by = (id: string) => reqs.find((r) => r.verifier === id)!
+  assert.deepEqual(['doi-org', 'datacite', 'crossref'].map((id) => by(id).url), ['https://doi.org/api/handles/10.1000/x%20y', 'https://api.datacite.org/dois/10.1000/x%20y', 'https://api.crossref.org/works/10.1000/x%20y'])
+  assert.deepEqual(readAnswer(by('doi-org'), '{"responseCode":1,"handle":"10.1000/x y"}'), { holds: true, status: 'resolved' })
+  assert.deepEqual(readAnswer(by('doi-org'), '{"responseCode":100}'), { holds: false, status: 'not-found' })
+  assert.deepEqual(readAnswer(by('doi-org'), 'not json'), { holds: false, status: 'unread' })
+  assert.deepEqual([readAnswer(by('datacite'), '{"data":{}}').holds, readAnswer(by('datacite'), '').holds], [true, false])
 })
 
 // The licence, the Open Graph block and the registry item are added to every result by one wrapper, so one result
@@ -84,8 +94,8 @@ test('every tool result carries an Open Graph block and a shadcn registry item w
   assert.notEqual(block('a', {}, 1, '', '').id, block('b', {}, 1, '', '').id)
 })
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: small: blocks and receipts are named by content-addressed RFC 9562 v8 UUIDs over FNV-1a 64, and DOIs are verified by a trinity. */
-test('small: blocks and receipts are named by content-addressed RFC 9562 v8 UUIDs over FNV-1a 64, and DOIs are verified by a trinity', () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: small: blocks and receipts are named by content-addressed RFC 9562 v8 UUIDs over FNV-1a 64, and DOIs are verified by a trinity and by OpenAlex across every repository it harvests. */
+test('small: blocks and receipts are named by content-addressed RFC 9562 v8 UUIDs over FNV-1a 64, and DOIs are verified by a trinity and by OpenAlex across every repository it harvests', () => {
   const fnv = (t: string) => [...Array(t.length).keys()].reduce((h, i) => ((h ^ BigInt(t.charCodeAt(i))) * 0x100000001b3n) % 2n ** 64n, 0xcbf29ce484222325n).toString(16).padStart(16, '0')
   for (const t of ['', 'qpu', 'Ⰰ漢字', 'x'.repeat(4096)]) assert.equal(fold(t), fnv(t))
   const u = uuid('qpu')
@@ -93,7 +103,7 @@ test('small: blocks and receipts are named by content-addressed RFC 9562 v8 UUID
   assert.equal(u, uuid('qpu'))
   assert.notEqual(u, uuid('qpu '))
   const doi = TREE_FACTS.find((f) => f.kind === 'doi')!
-  assert.deepEqual(createVerifyRequests(doi).map((r) => r.verifier).sort(), ['datacite', 'doi-org', 'zenodo'])
+  assert.deepEqual(createVerifyRequests(doi).map((r) => r.verifier).sort(), ['datacite', 'doi-org', 'openalex', 'zenodo'])
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the stylesheet derives from the key 432 and each block takes its accent from the middle of its UUID as CMYK. */
@@ -116,9 +126,11 @@ test('the stylesheet derives from the key 432 and each block takes its accent fr
   assert.ok(meta.widget.includes(meta.theme.accent))
   assert.ok(meta.widget.includes('--qpu-c:'))
   assert.ok(meta.widget.includes(`--qpu-hex: #${meta.block.meta.id.slice(0, 8)}`))
-  assert.ok(meta.widget.includes('data-qpu-temperature="0"'))
+  // the block measures no temperature: it is unmeasured, never claimed 0 K
+  assert.ok(meta.widget.includes('data-qpu-temperature="null"') && !meta.widget.includes('data-qpu-temperature="0"'))
   assert.ok(meta.widget.includes('data-qpu-left="0"'))
-  assert.ok(meta.widget.includes('data-qpu-landauer="0"'))
+  // nor is any heat claimed: the Landauer cost is the device receipt's measurement, unmeasured here
+  assert.ok(meta.widget.includes('data-qpu-landauer="null"') && !meta.widget.includes('data-qpu-landauer="0"'))
   assert.ok(meta.widget.includes('data-qpu-walked="false"'))
 })
 
@@ -244,4 +256,20 @@ test('every vortex seed carries its trinity and the reflected trinity at the sam
     seen.add(v.trinity.join())
   }
   assert.deepEqual([...seen].sort(), ['2,5,8', '3,6,9', '7,4,1'], 'all three trinities occur across the seeds')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: createTheme light primary, ring, and sidebar tokens meet WCAG 2.2 contrast ratios across all hues. */
+test('createTheme light primary, ring, and sidebar tokens meet WCAG 2.2 contrast ratios across all hues', () => {
+  const theme = createTheme(432)
+  assert.equal(theme.item.cssVars.light.primary, 'hsl(72 62% 28%)')
+  assert.equal(theme.item.cssVars.light.ring, 'hsl(72 62% 28%)')
+  assert.equal(theme.item.cssVars.light['sidebar-primary'], 'hsl(72 62% 28%)')
+  assert.ok(theme.wcag.primaryVsForeground >= 4.5, String(theme.wcag.primaryVsForeground))
+  assert.ok(theme.wcag.ringVsBackground >= 3, String(theme.wcag.ringVsBackground))
+  assert.equal(theme.wcag.passesAaText, true)
+  assert.equal(theme.wcag.passesNonText, true)
+  for (const angle of [0, 60, 72, 120, 180, 240, 300]) {
+    const t = createTheme(360 + angle)
+    assert.ok(t.wcag.passesAaText && t.wcag.passesNonText, `hue ${angle}: ${JSON.stringify(t.wcag)}`)
+  }
 })

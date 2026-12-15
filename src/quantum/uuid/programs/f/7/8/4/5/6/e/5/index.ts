@@ -11,15 +11,14 @@ type Kind = 'lean-holds' | 'lean-fails' | 'selftest' | 'audit'
 export type DeployedRequest = { id: string; kind: Kind; url: string; method: 'POST'; accept: string; timeoutMs: number; body: { jsonrpc: '2.0'; id: number; method: 'tools/call'; params: { name: string; arguments: Record<string, unknown> } } }
 export type DeployedAnswer = DeployedRequest & { status: number; ms?: number; text: string }
 
-/** The requests of the gate: Lean both ways, the two doors of the crypto selftest, and the audit in `shards` shares that cover it once. */
+/** The requests of the gate: Lean both ways, the crypto selftest through its one door, and the audit in `shards` shares that cover it once. */
 export const createDeployedRequests = (url: string, shards = 8): DeployedRequest[] => {
   const ask = (id: string, kind: Kind, name: string, args: Record<string, unknown>, timeoutMs: number, n: number): DeployedRequest => ({ id, kind, url, method: 'POST', accept: 'application/json, text/event-stream', timeoutMs, body: { jsonrpc: '2.0', id: n, method: 'tools/call', params: { name, arguments: args } } })
   return [
     ask('lean-holds', 'lean-holds', 'lean', { source: HOLDS }, 330000, 1),
     ask('lean-fails', 'lean-fails', 'lean', { source: FAILS }, 330000, 2),
-    ask('selftest-seal', 'selftest', 'seal', { selftest: true }, 300000, 3),
-    ask('selftest-fold', 'selftest', 'fold', { selftest: true }, 300000, 4),
-    ...Array.from({ length: shards }, (_, i) => ask(`audit-${i}-of-${shards}`, 'audit', 'audit', { shard: { i, n: shards } }, 300000, 5 + i)),
+    ask('selftest-crypto', 'selftest', 'clone', { toolbox: 'crypto' }, 300000, 3),
+    ...Array.from({ length: shards }, (_, i) => ask(`audit-${i}-of-${shards}`, 'audit', 'audit', { shard: { i, n: shards } }, 300000, 4 + i)),
   ]
 }
 
@@ -54,8 +53,8 @@ export const judgeDeployed = (url: string, shards: number, answers: readonly Dep
       if (q.kind === 'lean-holds') { const passed = s?.ok === true && !hasError(s); checks.push({ id: q.id, passed, evidence: passed ? proseFill(PROSE.quantumProcessingDeployed_holdsAccepted, s!.ms ?? ms) : proseFill(PROSE.quantumProcessingDeployed_holdsWrong, said) }) }
       else { const passed = s?.ok === false && s.timedOut !== true && hasError(s); checks.push({ id: q.id, passed, evidence: passed ? proseFill(PROSE.quantumProcessingDeployed_failsRejected, brief(s!.messages[0].text)) : proseFill(PROSE.quantumProcessingDeployed_failsWrong, said) }) }
     } else if (q.kind === 'selftest') {
-      const passed = s?.selftest === true && s.passed === true && Array.isArray(s.checks) && s.checks.length > 0
-      checks.push({ id: q.id, passed, evidence: passed ? proseFill(PROSE.quantumProcessingDeployed_selftestPassed, q.body.params.name, s!.checks.length, ms) : proseFill(PROSE.quantumProcessingDeployed_selftestWrong, q.body.params.name, s?.checks ? brief(s.checks.filter((c: { passed?: boolean }) => c.passed !== true)) : said) })
+      const passed = s?.passed === true && Array.isArray(s.checks) && s.checks.length > 0
+      checks.push({ id: q.id, passed, evidence: passed ? proseFill(PROSE.quantumProcessingDeployed_selftestPassed, q.body.params.arguments.toolbox, s!.checks.length, ms) : proseFill(PROSE.quantumProcessingDeployed_selftestWrong, q.body.params.arguments.toolbox, s?.checks ? brief(s.checks.filter((c: { passed?: boolean }) => c.passed !== true)) : said) })
     } else {
       const share = q.body.params.arguments.shard as { i: number; n: number }, passed = typeof s?.total === 'number' && s.total > 0 && s.failed === 0 && s.passed === s.total && s.shard?.i === share.i && s.shard?.n === share.n
       checks.push({ id: q.id, passed, evidence: passed ? proseFill(PROSE.quantumProcessingDeployed_shardPassed, share.i, share.n, s!.total, ms) : proseFill(PROSE.quantumProcessingDeployed_shardWrong, share.i, share.n, s?.checks ? brief({ total: s.total, failed: s.failed, checks: s.checks.filter((c: { passed?: boolean }) => c.passed !== true).slice(0, 5) }) : said) })

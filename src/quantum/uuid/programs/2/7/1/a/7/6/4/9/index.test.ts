@@ -5,8 +5,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits } from './index.ts'
+import { hexTrinity } from './index.ts'
 import { numerology } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: uuid is deterministic, RFC-shaped, and the seal it mints holds (version decided, variant 8..b). */
 test('uuid is deterministic, RFC-shaped, and the seal it mints holds (version decided, variant 8..b)', () => {
@@ -125,6 +127,15 @@ test('presentation and stream read a hex as itself: a nibble is one of sixteen c
   assert.ok(styled.hue >= 0 && styled.hue < 360 && styled.vars['--qpu-accent'] === p.style['--qpu-accent'] && b.html.includes(`style="${style(b.id).css};`) && style(b.id).vars['--qpu-accent'] === b.theme.accent)
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the Open Graph description is the tool's description, never a second copy of the answer. */
+test('the Open Graph description is the tool\'s description, never a second copy of the answer', () => {
+  const answer = { leads: Array.from({ length: 2000 }, (_, i) => ({ id: `lead-${i}`, statement: 'x'.repeat(100) })) }
+  assert.equal(block('leads', {}, answer, '', 'the leads, ranked').openGraph['og:description'], 'the leads, ranked')
+  const r = call('leads', { ideas: { next: 'quantum' } }) as { result: { structuredContent: unknown; _meta: { openGraph: Record<string, string> } } }
+  const full = JSON.stringify(r.result.structuredContent)
+  assert.ok(r.result._meta.openGraph['og:description'].length < 1000 && full.length > 100_000 && !r.result._meta.openGraph['og:description'].includes(full.slice(0, 200)))
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: overlays are formulated calls of the UUID core; the sealed address alone matches password/address. */
 test('overlays are formulated calls of the UUID core; the sealed address alone matches password/address', () => {
   const o = overlays('a432')
@@ -205,12 +216,14 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.handles.scales.length, 8)
   assert.equal(counted.handles.scales.every((row, i, rows) => i === 0 ? row.handles === '16' && row.qubits === 4 : BigInt(row.handles) === BigInt(rows[i - 1]!.handles) * 16n && row.qubits === rows[i - 1]!.qubits + 4), true)
   assert.equal(counted.receipt.kind, 'iso-quantum')
-  assert.equal(counted.receipt.process, 'ISO 9001')
+  assert.equal(counted.receipt.process, ISO.iso9001)
   assert.equal(counted.receipt.documented, true)
   assert.equal(counted.receipt.balanced, true)
   assert.equal(counted.receipt.debits, counted.receipt.credits)
   assert.equal(counted.receipt.debits, 122)
-  assert.equal(counted.receipt.coin, uuid(counted.receipt.formula))
+  // the coin is the UUID of the register's whole statement, the formula among its figures
+  assert.equal(counted.receipt.coin, uuid(counted.receipt.carried))
+  assert.equal(counted.receipt.carried.includes(counted.receipt.formula), true)
   assert.equal(seal(counted.receipt.coin).valid, true)
   assert.equal(counted.receipt.holds, true)
   assert.equal(counted.organised.fingerprint.digits, 8)
@@ -220,12 +233,13 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(counted.organised.combination.qubits, 40)
   assert.equal(counted.organised.trinities.reduce((sum, row) => sum + row.symbols, 0), 16)
   assert.equal(counted.organised.trinities.reduce((sum, row) => sum + row.qubits, 0), 64)
-  assert.equal(counted.organised.zero.temperatureK, 0)
-  assert.equal(counted.organised.zero.landauer, '0')
+  // the address measures no temperature and no heat: those are the device receipt's, so here they are unmeasured
+  assert.equal(counted.organised.zero.temperatureK, null)
+  assert.equal(counted.organised.zero.landauer, null)
   assert.equal(counted.organised.zero.teleported, 120)
   assert.equal(counted.organised.zero.classical, 2)
-  assert.equal(counted.organised.zero.used, 122)
-  assert.equal(counted.organised.zero.left, 0)
+  // the register states no used or left of its own: the capacity measures them from the content its address carries
+  assert.equal('used' in counted.organised.zero || 'left' in counted.organised.zero, false)
   assert.equal(counted.organised.zero.walked, false)
   assert.equal(counted.organised.zero.programs, '1099511627776')
   const laid = organiseQubits(counted.receipt.coin, 4)
@@ -294,8 +308,8 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(moved.receipt.holds, true)
   assert.equal(seal(moved.receipt.coin).valid, true)
   assert.equal(moved.receipt.idle, 2)
-  assert.equal(moved.zero.temperatureK, 0)
-  assert.equal(moved.zero.landauer, '0')
+  assert.equal(moved.zero.temperatureK, null)
+  assert.equal(moved.zero.landauer, null)
   assert.equal(moved.utilisation.used, 122)
   assert.equal(moved.utilisation.left, 0)
   assert.equal(moved.utilisation.classical, 2)
@@ -332,21 +346,31 @@ test('hexbit qubits are a coin, and that coin is the ISO quantum receipt', () =>
   assert.equal(moved.dimension, 'hexbit')
   assert.equal(moved.of, 'qubit')
   assert.equal(moved.gateway, 2)
-  assert.equal(moved.ftl, true)
+  assert.equal(moved.register, true)
+  assert.equal(moved.ftl, moved.physics.light.verified)
   assert.equal(moved.law.formula, 'hexbit + 2 gateway bits teleport any hexbit faster than light')
   assert.equal(moved.law.gateway, 2)
-  assert.equal(moved.law.physics, true)
+  assert.equal(moved.law.physics, moved.physics.light.verified)
   assert.equal(moved.law.holds, true)
-  assert.equal(moved.teleport.ftl, true)
-  assert.equal(moved.teleport.physics, true)
+  assert.equal(moved.teleport.register, true)
+  assert.equal(moved.teleport.ftl, moved.physics.light.verified)
+  assert.equal(moved.teleport.physics, moved.physics.light.verified)
   assert.equal(moved.physics.holds, true)
-  assert.equal(moved.physics.physics, true)
+  assert.equal(moved.physics.physics, moved.physics.light.verified)
   assert.equal(moved.speed.walked, false)
   assert.equal(moved.holds, true)
   assert.equal(counted.gateway, 2)
-  assert.equal(counted.organised.zero.ftl, true)
-  assert.equal(counted.organised.zero.physics, true)
+  assert.equal(counted.organised.zero.register, true)
+  assert.equal(counted.organised.zero.ftl, moved.physics.light.verified)
+  assert.equal(counted.organised.zero.physics, moved.physics.light.verified)
   assert.equal(counted.organised.zero.law, 'hexbit + 2 gateway bits teleport any hexbit faster than light')
   assert.equal(typeof counted.organised.zero.program, 'string')
   assert.equal(counted.receipt.theorem, 'textbook_hexbit_gateway_ftl')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the sixteen hex symbols fill the three trinities six, five and five by their vortex seed, as Sigma.hex_trinities_cover states. */
+test('the sixteen hex symbols fill the three trinities six, five and five by their vortex seed, as Sigma.hex_trinities_cover states', () => {
+  const byTrinity = new Map<string, number>()
+  for (let d = 0; d < 16; d++) { const t = hexTrinity(d).trinity.join(); byTrinity.set(t, (byTrinity.get(t) ?? 0) + 1) }
+  assert.deepEqual(Object.fromEntries(byTrinity), { '3,6,9': 6, '7,4,1': 5, '2,5,8': 5 })
 })

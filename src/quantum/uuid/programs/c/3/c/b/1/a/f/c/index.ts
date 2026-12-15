@@ -3,6 +3,7 @@ import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { aspects, entryText, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { decodeImpossible, seededTrapdoor } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** One entry per exit. Covered plus uncovered are the exits (textbook_standards_sliced). Nothing is written. */
 export const entriesCover = (exits: readonly { from: string; body: Record<string, unknown> }[]) => {
@@ -22,7 +23,7 @@ export const entriesCover = (exits: readonly { from: string; body: Record<string
 export const DECODE_THEOREMS = ['textbook_factors_divide', 'textbook_double_torus', 'textbook_order_finding', 'textbook_shor_reduction', 'textbook_rsa_beyond_bound', 'textbook_impossible_trapdoor'] as const
 
 const exits = (() => {
-  const rows: { code: number; case: number; standard: 'ISO 9001'; strategy: 'conforming' | 'nonconforming'; forth: number; back: number; closed: boolean; bit: 0 | null; exited: false; says: string; formula: string; bound: string; id: string; sha256: string; parent: string | null; depth: number; sealed: boolean; documented: true }[] = []
+  const rows: { code: number; case: number; standard: typeof ISO.iso9001; strategy: 'conforming' | 'nonconforming'; forth: number; back: number; closed: boolean; bit: 0 | null; exited: false; says: string; formula: string; bound: string; id: string; sha256: string; parent: string | null; depth: number; sealed: boolean; documented: true }[] = []
   let parent: string | null = null
   for (let code = 0; code <= 255; code += 1) {
     const forth = code + 1
@@ -31,7 +32,7 @@ const exits = (() => {
     const says = strategy === 'conforming' ? 'exit 0 conforms to ISO 9001' : `exit ${code} is a nonconforming ISO 9001 output`
     const bound = parent === null ? says : `${parent}\n${says}`
     const id = uuid(bound)
-    rows.push({ code, case: code, standard: 'ISO 9001', strategy, forth, back, closed: back === code && code < forth, bit: code === 0 ? 0 : null, exited: false, says, formula: says, bound, id, sha256: hex(sha256(utf8(bound))), parent, depth: code + 1, sealed: seal(id).valid, documented: true })
+    rows.push({ code, case: code, standard: ISO.iso9001, strategy, forth, back, closed: back === code && code < forth, bit: code === 0 ? 0 : null, exited: false, says, formula: says, bound, id, sha256: hex(sha256(utf8(bound))), parent, depth: code + 1, sealed: seal(id).valid, documented: true })
     parent = id
   }
   return rows
@@ -56,7 +57,7 @@ export const decodeIso = (decoded: boolean, verified: boolean, receipt: string, 
   const witnessed = aspects(receipt)
   const covered = witnessed.aspects.length === 4 && witnessed.hooks === witnessed.declared && witnessed.all
   return {
-    standard: 'ISO 9001' as const,
+    standard: ISO.iso9001,
     documented: formula.length > 0,
     code: row.code,
     case: row.case,
@@ -100,7 +101,7 @@ export const ISO_EXIT = {
   through: 255 as const,
   count: exits.length,
   includesZero: true as const,
-  standard: 'ISO 9001' as const,
+  standard: ISO.iso9001,
   verbosity: JSON.stringify(exits).length,
   via: 'crypto' as const,
   bounded: false as const,

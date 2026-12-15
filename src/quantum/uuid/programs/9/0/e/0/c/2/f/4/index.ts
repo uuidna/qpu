@@ -10,6 +10,7 @@ import { QUANTUM_TERMS } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { HARMONICS, KEY } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { gcd } from '../../../../../../../d/1/0/1/4/3/9/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 const WAVE_HZ = KEY
 const PITCH_HZ = 440
@@ -75,7 +76,7 @@ export const followWave = (leads: readonly { id: string; statement?: string }[] 
     address,
     sealed: seal(address).valid,
   }
-  const holds = ratioHolds && protonHolds && waves.length === QUANTUM_TERMS.length && waves.every((row) => row.hz === 432 && row.standard === 'ISO/IEC 4879:2024') && textbooks.length === TEXTBOOK_THEOREMS.length && textbooks.every((row) => row.hz === 432 && row.solved) && problems.every((row) => row.solved) && signal.balanced && signal.deducted === signal.added && signal.net === 0 && signal.sealed && signal.measured === false && signal.proof.holds === true && signal.ftl === false
+  const holds = ratioHolds && protonHolds && waves.length === QUANTUM_TERMS.length && waves.every((row) => row.hz === 432 && row.standard === ISO.iso4879) && textbooks.length === TEXTBOOK_THEOREMS.length && textbooks.every((row) => row.hz === 432 && row.solved) && problems.every((row) => row.solved) && signal.balanced && signal.deducted === signal.added && signal.net === 0 && signal.sealed && signal.measured === false && signal.proof.holds === true && signal.ftl === false
   const says = holds
     ? proseFill(PROSE.quantumProcessingLeadWave_s1, computes, stated, difference, computes, stated, low, high, PROTON_ELECTRON_INTEGER, scale, low, scale, high, protonHigh, low, textbooks.length, drifted.length, stated, difference, line.debit, line.credit, proof.says)
     : PROSE.quantumProcessingLeadWave_s2
@@ -88,7 +89,7 @@ export const followWave = (leads: readonly { id: string; statement?: string }[] 
     difference,
     ratio: { low, high, unit, parts },
     proton: { integer: PROTON_ELECTRON_INTEGER, scale, low: protonLow, high: protonHigh, drift: protonDrift, relative: { numerator: 1 as const, denominator: low }, same: protonHolds, published: { ...PROTON_MASS, replaced: false as const } },
-    waves: { standard: 'ISO/IEC 4879:2024' as const, hz: computes, terms: waves.length, rows: waves },
+    waves: { standard: ISO.iso4879, hz: computes, terms: waves.length, rows: waves },
     textbooks: { exposed: textbooks.length, immediate: true as const, drifted, solved: textbooks.length },
     problems: { solved: problems.length, rows: problems },
     signal,

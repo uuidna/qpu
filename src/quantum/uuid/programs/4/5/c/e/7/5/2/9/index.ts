@@ -23,9 +23,7 @@ const register = hexbitRegister()
 const QUANTUM_BOUNDS = { ceiling: null, capacity: 'unlimited' as const, qubits: register.effective, handles: register.handles.possible, scale: register.handles.capacity }
 const protectedResource = (origin: string, env?: Record<string, unknown>) => {
   const host = tenant(new URL(origin).hostname)
-  const issuerVar = `QPU_OAUTH_ISSUER_${host.toUpperCase()}`
-  const issuer = (env as Record<string, string | undefined> | undefined)?.[issuerVar]
-  return { resource: `${origin}/mcp`, authorization_servers: issuer ? [issuer] : [], scopes_supported: Object.keys(ROLES).map((r) => `docket:${r}`), bearer_methods_supported: ['header'], resource_documentation: `${origin}/.well-known/qpu.json`, 'x-qpu': { pure: PROSE.quantumProcessingDiscoveryDocument_pure1, issuer: issuerVar, bound: Boolean(issuer), adapter: PROSE.quantumProcessingDiscoveryDocument_adapter2 } }
+  return { resource: `${origin}/mcp`, authorization_servers: [], scopes_supported: Object.keys(ROLES).map((r) => `docket:${r}`), bearer_methods_supported: ['header'], resource_documentation: `${origin}/.well-known/qpu.json`, 'x-qpu': { pure: PROSE.quantumProcessingDiscoveryDocument_pure1, adapter: PROSE.quantumProcessingDiscoveryDocument_adapter2 } }
 }
 
 export const discovery = (origin: string, env?: Record<string, unknown>) => {
@@ -37,7 +35,7 @@ export const discovery = (origin: string, env?: Record<string, unknown>) => {
     ...createOpenapi(origin, list, [origin, ...Object.keys(TENANTS).map((h) => `https://${h}`).filter((u) => u !== origin)]),
     oauthProtectedResource: protectedResource(origin, env),
     name: '@uuidna/qpu', kind: 'qpu', mcp: `${origin}/mcp`, docket: `${origin}/docket`, methods: ['initialize', 'tools/list', 'tools/call'],
-    version, versioning: PROSE.quantumProcessingDiscoveryDocument_versioning3, tenant: host, tenants: Object.entries(TENANTS).map(([host, t]) => ({ host, tenant: t, docket: `https://${host}/docket` })), mcpHosts: (((env as Record<string, string | undefined> | undefined)?.[`QPU_MCP_HOSTS_${host.toUpperCase()}`]) ?? DEFAULT_MCP_HOSTS.join(',')).split(',').map((s) => s.trim()).filter(Boolean), mcpHostsNote: PROSE.quantumProcessingDiscoveryDocument_mcpHostsNote4, roles: ROLES, rbacServer: askPayloadRbac(mcpHostList(), (env as Record<string, string | undefined> | undefined)?.QPU_RBAC_MCP || `${origin}/mcp`, 'tools/list'), rbac: PROSE.quantumProcessingDiscoveryDocument_rbac5,
+    version, versioning: PROSE.quantumProcessingDiscoveryDocument_versioning3, tenant: host, tenants: Object.entries(TENANTS).map(([host, t]) => ({ host, tenant: t, docket: `https://${host}/docket` })), mcpHosts: [...DEFAULT_MCP_HOSTS], mcpHostsNote: PROSE.quantumProcessingDiscoveryDocument_mcpHostsNote4, roles: ROLES, rbacServer: askPayloadRbac(mcpHostList(), (env as Record<string, string | undefined> | undefined)?.QPU_RBAC_MCP || `${origin}/mcp`, 'tools/list'), rbac: PROSE.quantumProcessingDiscoveryDocument_rbac5,
     tools: names, examples: EXAMPLES.length, leads: LEADS.length,
     bounds: { ...QUANTUM_BOUNDS, note: PROSE.quantumProcessingDiscoveryDocument_note6 },
     key: KEY, license: { spdx: LICENSE.spdx, url: LICENSE.url, address: LICENSE.address, imprint: LICENSE.imprint, author: LICENSE.author, orcid: LICENSE.orcid },

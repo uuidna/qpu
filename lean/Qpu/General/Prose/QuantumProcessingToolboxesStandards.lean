@@ -47,5 +47,10 @@ def quantumProcessingToolboxesStandards_currencies : String := "the caller's own
 def quantumProcessingToolboxesStandards_cldrShape : String := "cldr is an object: { languages, currencies, territories? }, each the CLDR JSON document the plan's requestList fetches"
 def quantumProcessingToolboxesStandards_cldrDocument : String := "the CLDR document(s) ⟦0⟧ have the wrong shape: each is the JSON the plan's requestList answers, { main: { <locale>: { localeDisplayNames | numbers: … } } }, passed whole"
 def quantumProcessingToolboxesStandards_iso80000Part10 : String := "Quantities and units — Part 10: Atomic and nuclear physics"
+def quantumProcessingToolboxesStandards_sponge : String := "true: every FIPS 202 sponge, its rate and pad byte derived from its row (textbook_sponge_width)"
+def quantumProcessingToolboxesStandards_doi : String := "a DOI name or doi: URI read as ISO 26324 states it (textbook_doi_resolution)"
+def quantumProcessingToolboxesStandards_handle : String := "the resolver's answer to that DOI, read by its responseCode (textbook_doi_resolution)"
+def quantumProcessingToolboxesStandards_showsSponge : String := "Every FIPS 202 sponge is read from its row. The rate is 1600 less the capacity, and the pad byte is the domain suffix then pad10*1 (textbook_sponge_width)."
+def quantumProcessingToolboxesStandards_showsDoi : String := "A DOI URI is read as its name and its display, handle and agency URLs. The resolver's answer holds only on responseCode 1 (textbook_doi_resolution)."
 
 end Prose

@@ -33,6 +33,6 @@ The `algorithm` tool's `name` is one of the 22 names in [`ALGORITHMS.md`](ALGORI
 
 `listFactors` splits \(2^{k}\pm 1\) into cyclotomic pieces, tries primes to \(2^{20}\), then the σ-reflection, then Lenstra's curves. A composite piece those doors leave is appended to `left`. The product of `factors` and `left` is checked against the integer. A general integer has no cyclotomic split: trial below \(2^{16}\), Miller–Rabin, then the σ-reflection. The same rule names whatever remains.
 
-\(2^{999}+1\) completes with `left` empty. The product check and the factor count are [`CRYPTO.md`](CRYPTO.md). A leftover on any other integer stays in `left` under its own value. The order door for that part is `algorithm { name: 'order', N }`. `textbook_rsa_beyond_bound` is \(2^{4} < 21 < 2^{5}\) and \(5 < 2048\).
+\(2^{999}+1\) completes with `left` empty. The product check and the factor count are [`CRYPTO.md`](CRYPTO.md). A leftover on any other integer stays in `left` under its own value. The order door for that part is `algorithm { name: 'order', N }`. `textbook_rsa_beyond_bound` proves `2 ^ Nat.log 2 n ≤ n ∧ n < 2 ^ (Nat.log 2 n + 1)` and `21 < 2 ^ 2048`.
 
 `createImpossible` mints \(N = p \cdot q\) with the witness \(a = (p+q)/2\). `decodeImpossible` splits that \(N\) in one reflection when the witness is the one that was minted. A wrong witness decodes nothing. An unknown semiprime is not given factors.

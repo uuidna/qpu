@@ -8,12 +8,13 @@ import { hmacSha256, utf8, hex, sameHex, sha256 } from '../../../../../../../../
 import { digitalRoot, trinityFor } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { uuid, canonicalText, aspects, compositions, composition, seal, verify, channel, uuidFromParts } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { createVerifyRequests } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
+import { createVerifyRequests, readAnswer } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { diffMembers, listRemedies, GENERATOR_REMEDIES } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { seconds } from '../../../../../../../../clock/index.ts'
 import { handleOfBytes } from '../../../../../../../../e/3/3/2/3/2/9/c/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 type Checkout = { tenant: string; host: string; subject: string; domains: string[]; mode: 'payment' | 'subscription'; price?: string; amount?: number; currency: string; successUrl: string; cancelUrl: string; customerEmail?: string }
 type StripeEvent = { id: string; type: string; created?: number; data?: { object?: Record<string, unknown> } }
@@ -134,7 +135,7 @@ const licenceState = (entries: readonly LicenceEntry[], subject: string, domain:
 const stripe = defineTool('billing', {
   name: 'stripe',
   description: PROSE.quantumProcessingToolboxesBilling_description14,
-  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'webhook', 'state', 'catalogue', 'usage', 'settle', 'usecases', 'fusion', 'ledger'] }, currency: { type: 'string', enum: ['eur', 'usd', 'bgn'], description: PROSE.quantumProcessingToolboxesBilling_description15 }, calls: objs(PROSE.quantumProcessingToolboxesBilling_s16), settled: objs(PROSE.quantumProcessingToolboxesBilling_s17), journal: objs(PROSE.quantumProcessingToolboxesBilling_s18), mint: { type: 'array', description: PROSE.quantumProcessingToolboxesBilling_description19 }, ideas: objs(PROSE.quantumProcessingToolboxesBilling_s20), royalty: { type: 'object', description: proseFill(PROSE.quantumProcessingToolboxesBilling_description21, ROYALTY.num, ROYALTY.den) }, tools: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesBilling_description22 }, currencies: { type: 'array', items: { type: 'string' } }, from: { type: 'integer' }, to: { type: 'integer' }, transactions: objs(PROSE.quantumProcessingToolboxesBilling_s23), tenant: { type: 'string' }, host: { type: 'string' }, checkout: { type: 'object', description: PROSE.quantumProcessingToolboxesBilling_description24 }, payload: { type: 'string', description: 'webhook: the raw body' }, signature: { type: 'string', description: PROSE.quantumProcessingToolboxesBilling_description25 }, secret: { type: 'string', description: PROSE.quantumProcessingToolboxesBilling_description26 }, now: { type: 'integer', description: PROSE.quantumProcessingToolboxesBilling_description27 }, entries: objs(PROSE.quantumProcessingToolboxesBilling_s28), subject: { type: 'string' }, domain: { type: 'string' }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'webhook', 'state', 'catalogue', 'usage', 'settle', 'usecases', 'fusion', 'ledger'] }, currency: { type: 'string', enum: ['eur', 'usd', 'bgn'], description: PROSE.quantumProcessingToolboxesBilling_description15 }, calls: objs(PROSE.quantumProcessingToolboxesBilling_s16), settled: objs(PROSE.quantumProcessingToolboxesBilling_s17), journal: objs(PROSE.quantumProcessingToolboxesBilling_s18), mint: { type: 'array', description: PROSE.quantumProcessingToolboxesBilling_description19 }, ideas: objs(PROSE.quantumProcessingToolboxesBilling_s20), royalty: { type: 'object', description: proseFill(PROSE.quantumProcessingToolboxesBilling_description21, ROYALTY.num, ROYALTY.den) }, tools: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesBilling_description22 }, currencies: { type: 'array', items: { type: 'string' } }, from: { type: 'integer' }, to: { type: 'integer' }, transactions: objs(PROSE.quantumProcessingToolboxesBilling_s23), tenant: { type: 'string' }, host: { type: 'string' }, checkout: { type: 'object', description: PROSE.quantumProcessingToolboxesBilling_description24 }, payload: { type: 'string', description: 'webhook: the raw body' }, signature: { type: 'string', description: PROSE.quantumProcessingToolboxesBilling_description25 }, secret: { type: 'string', description: PROSE.quantumProcessingToolboxesBilling_description26 }, now: { type: 'integer', description: PROSE.quantumProcessingToolboxesBilling_description27 }, entries: objs(PROSE.quantumProcessingToolboxesBilling_s28), subject: { type: 'string' }, domain: { type: 'string' } } },
   run: (args, ctx) => {
     if (args.op === undefined && args.subject === undefined && args.checkout === undefined && args.payload === undefined && args.entries === undefined && args.transactions === undefined && args.calls === undefined && args.tools === undefined && args.paths === undefined && args.journal === undefined && args.mint === undefined && args.ideas === undefined && args.royalty === undefined && args.currencies === undefined && args.costs === undefined) return unlimited() as never
     const op = String(args.op ?? 'state'); const host = String(args.tenant ?? 'local'); const now = seconds(typeof args.now === 'number' ? args.now : undefined)
@@ -536,8 +537,7 @@ const authorClaim = (idea: unknown) => {
   const verify = own ? createVerifyRequests({ kind: 'doi', value: doi }) : []
   const answers = isObj(idea) && isObj(idea.answers) ? idea.answers : {}
   const text = answerText(answers)
-  const holds = (check: string, body: string) => (check.includes(LICENSE.author) ? body.includes(LICENSE.author) && body.includes(LICENSE.orcid) : body.length > 0)
-  const verified = own && verify.length > 0 && verify.every((request) => holds(request.check, text(request.url)))
+  const verified = own && verify.length > 0 && verify.every((request) => readAnswer(request, text(request.url)).holds)
   return { user: 'author' as const, doi: doi || null, own, verified, verify }
 }
 /** Idea royalty via linked UUIDs to the contributor. */
@@ -599,7 +599,7 @@ const QUBIT_SHOTS = [{ id: 'iqm', perQubitShotUSD: 7.25e-5 }, { id: 'quera', per
 export const market = (rows = QUBIT_SHOTS, rate = { source: 'ECB', date: '2026-11-09', usdPerEur: 1.1193 } as const) => {
   const used = [...rows].sort((a, b) => a.perQubitShotUSD - b.perQubitShotUSD)
   const mid = used.length % 2 ? used[(used.length - 1) / 2]!.perQubitShotUSD : (used[used.length / 2 - 1]!.perQubitShotUSD + used[used.length / 2]!.perQubitShotUSD) / 2
-  return { unit: 'per qubit per shot' as const, currencies: ['USD', 'EUR'] as const, standard: 'ISO 4217' as const, usd: mid, eur: mid / rate.usdPerEur, rate, from: used, forged: { code: 'QPU' as const, iso4217: false as const, refused: true as const, reason: 'not ISO 4217' } }
+  return { unit: 'per qubit per shot' as const, currencies: ['USD', 'EUR'] as const, standard: ISO.iso4217, usd: mid, eur: mid / rate.usdPerEur, rate, from: used, forged: { code: 'QPU' as const, iso4217: false as const, refused: true as const, reason: 'not ISO 4217' } }
 }
 /** The usage bill as the ecommerce plugin's own order, strictly the upstream shape (textbook_billing_complete). Pure. */
 export const orderUsage = (calls: number, currency = 'eur', energy?: { kWh: number; tariffEurPerKwh: number | null }, split?: { free: number; coils: number; commercial?: boolean; delivered?: number; readings?: number }) => {
@@ -654,7 +654,7 @@ export const convertAmounts = (amount: number, rates: Record<string, { rate: num
 const currency = defineTool('billing', {
   name: 'currency',
   description: PROSE.quantumProcessingToolboxesBilling_description102,
-  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'harmonise', 'market'] }, answers: { type: 'array', items: { type: 'object', properties: { source: { type: 'string' }, text: { type: 'string' } } }, description: PROSE.quantumProcessingToolboxesBilling_description103 }, symbols: { type: 'array', items: { type: 'string' } }, amounts: { type: 'object', description: PROSE.quantumProcessingToolboxesBilling_description104 }, tenant: { type: 'string' }, domain: { type: 'string' }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['plan', 'harmonise', 'market'] }, answers: { type: 'array', items: { type: 'object', properties: { source: { type: 'string' }, text: { type: 'string' } } }, description: PROSE.quantumProcessingToolboxesBilling_description103 }, symbols: { type: 'array', items: { type: 'string' } }, amounts: { type: 'object', description: PROSE.quantumProcessingToolboxesBilling_description104 }, tenant: { type: 'string' }, domain: { type: 'string' } } },
   run: (args, ctx) => {
     const op = String(args.op ?? 'plan')
     if (op === 'plan') return { op, sources: RATE_SOURCES, requests: RATE_SOURCES.map((r) => ({ id: `currency:${r.id}`, source: r.id, method: 'GET' as const, url: r.url, accept: r.format.startsWith('xml') ? '*/*' : 'application/json' })) /* the BNB's gateway refuses an accept of text/xml (measured 2026-10-26): any accept, the XML comes */, pegs: PEGS, relatedMcps: CURRENCY_MCPS, realtime: PROSE.quantumProcessingToolboxesBilling_realtime105 , forged: market().forged }
@@ -685,7 +685,7 @@ export const BILLING: Toolbox = {
   tools: [stripe, currency],
   examples: [
     { id: 'currency-plan', tool: 'currency', theorem: 'textbook_peg_is_fixed', arguments: { op: 'plan' }, shows: PROSE.quantumProcessingToolboxesBilling_shows109, expect: (s) => (s.requests.length === 5 && s.pegs.BGN.perEur === 1.95583 && s.relatedMcps.length === 9 && s.forged.refused === true && s.forged.code === 'QPU' ? null : JSON.stringify(s.requests)) },
-    { id: 'currency-market', tool: 'currency', theorem: 'textbook_market_iso_4217', arguments: { op: 'market' }, shows: PROSE.quantumProcessingToolboxesBilling_shows110, expect: (s) => (s.op === 'market' && s.standard === 'ISO 4217' && s.usd > 0 && s.eur === s.usd / s.rate.usdPerEur && s.forged.refused ? null : JSON.stringify(s)) },
+    { id: 'currency-market', tool: 'currency', theorem: 'textbook_market_iso_4217', arguments: { op: 'market' }, shows: PROSE.quantumProcessingToolboxesBilling_shows110, expect: (s) => (s.op === 'market' && s.standard === ISO.iso4217 && s.usd > 0 && s.eur === s.usd / s.rate.usdPerEur && s.forged.refused ? null : JSON.stringify(s)) },
     { id: 'currency-refuse-qpu', tool: 'currency', theorem: 'textbook_peg_is_fixed', arguments: { op: 'harmonise', answers: [{ source: 'ecb', text: ECB_FIXTURE }], symbols: ['EUR', 'QPU', 'USD'] }, shows: PROSE.quantumProcessingToolboxesBilling_shows111, expect: (s) => (s.forged?.[0]?.code === 'QPU' && !s.rates.QPU ? null : JSON.stringify(s.forged)) },
     { id: 'currency-harmonise', tool: 'currency', theorem: 'textbook_peg_is_fixed', arguments: { op: 'harmonise', answers: [{ source: 'ecb', text: ECB_FIXTURE }, { source: 'er-api', text: ERAPI_FIXTURE }, { source: 'frankfurter', text: FRANKFURTER_FIXTURE }], symbols: ['EUR', 'USD', 'BGN', 'GBP'], amounts: { 'qpu-domain-yearly': 43200 }, tenant: 'psg', domain: 'qpu.psg.bg' }, shows: PROSE.quantumProcessingToolboxesBilling_shows112, expect: (s) => (s.rates.USD.outcome === 'agree' && s.rates.USD.rate === 1.1193 && s.rates.BGN.outcome === 'peg' && s.amounts['qpu-domain-yearly'].bgn === 84491.86 && s.domain.currency === 'EUR' ? null : JSON.stringify(s.rates)) },
     { id: 'stripe-fusion', tool: 'stripe', theorem: 'textbook_double_torus', arguments: { op: 'fusion', tools: ['css', 'fold', 'verify', 'clay', 'processor', 'payload', 'seal', 'currency'] }, shows: PROSE.quantumProcessingToolboxesBilling_shows113, expect: (s) => (s.coins === 4 && s.coils === 4 && s.tools.every((r: { side: string; tool: string }) => (r.side === 'coin') === ['css', 'fold', 'verify', 'clay'].includes(r.tool)) && s.theorems.includes('textbook_double_torus') ? null : JSON.stringify(s.tools.map((r: { tool: string; side: string }) => r.tool + ':' + r.side))) },
@@ -736,7 +736,7 @@ export const BILLING: Toolbox = {
       check('billing:amounts-in-every-currency', convertAmounts(43200, h).usd === 48353.76 && convertAmounts(43200, h).bgn === 84491.86 && convertAmounts(43200, h).eur === 43200, PROSE.quantumProcessingToolboxesBilling_s141)
       check('billing:tenant-and-domain-currency', TENANT_CURRENCY.psg === 'EUR' && DOMAIN_CURRENCY.bg === 'EUR' && DOMAIN_CURRENCY.com === 'USD', PROSE.quantumProcessingToolboxesBilling_s142)
       const m = market()
-      check('billing:market-iso-4217', m.usd > 0 && m.eur === m.usd / m.rate.usdPerEur && m.standard === 'ISO 4217' && m.forged.refused && m.from.length === 3 && !CATALOGUE.some((v) => 'qpu' in v.amounts), 'market ISO 4217; QPU refused')
+      check('billing:market-iso-4217', m.usd > 0 && m.eur === m.usd / m.rate.usdPerEur && m.standard === ISO.iso4217 && m.forged.refused && m.from.length === 3 && !CATALOGUE.some((v) => 'qpu' in v.amounts), 'market ISO 4217; QPU refused')
       return done()
     },
   },

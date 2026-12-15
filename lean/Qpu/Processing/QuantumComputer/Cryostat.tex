@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+\title{Qpu.Processing.QuantumComputer.Cryostat}
+\author{Tsvetan Rouschev}
+\date{@uuidna/qpu v1.1.1, CC-BY-NC-ND-4.0}
+\begin{document}
+\maketitle
+\noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean}
+
+\paragraph{\texttt{Cryostat.kelvin\_scale\_value}}
+\[ \mathrm{Cryostat.kelvinScale} = 10000000 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L20}
+
+\paragraph{\texttt{Cryostat.not\_cold\_at\_room}}
+At every temperature of 300 K or more and every qubit frequency up to 7 GHz, the top of the 5-7 GHz band Sycamore operates in (arXiv:1910.11333, SI VI.2.1), h·f is below k\_B·T, so `coldEnough` fails even at ratio 1. The constants are NIST's, as its CODATA 2022 table states them exact (https://physics.nist.gov/cuu/Constants/Table/allascii.txt, pinned as CODATA-2022-allascii in vectors/nist/acvp.json): h = 6.626 070 15 e-34 J Hz\^{}-1 and k\_B = 1.380 649 e-23 J K\^{}-1, which are `planck\_constant` and `boltzmann\_constant`. The proof uses, from Lean: `Nat.mul\_le\_mul\_left`, `Nat.mul\_le\_mul\_right`, `of\_decide\_eq\_true`, `congrArg`, `Eq.mpr`, `Nat.lt\_irrefl`, `Nat.lt\_of\_le\_of\_lt`, `Nat.le\_trans`, and no axiom.
+\[ \forall (f\ T : \mathbb{N}), f \le 7000000000 \to 300000000 \le T \to \neg \mathrm{Cryostat.coldEnough}\ f\ T\ 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L58}
+
+\paragraph{\texttt{Cryostat.qubit\_cold\_at\_ten\_millikelvin}}
+at a mixing chamber of 10 mK, a qubit at 5 GHz, the floor of the 5-7 GHz band Sycamore operates in (arXiv:1910.11333, SI VI.2.1),, has h·f at least 19 times k\_B·T
+\[ \mathrm{Cryostat.coldEnough}\ 5000000000\ 10000\ 19 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L23}
+
+\paragraph{\texttt{Cryostat.qubit\_cold\_below}}
+the margin grows as the stage gets colder or the qubit higher: at every T ≤ 10 mK and every f ≥ 5 GHz, h·f ≥ 19 · k\_B·T
+\[ \forall (f\ T : \mathbb{N}), 5000000000 \le f \to T \le 10000 \to \mathrm{Cryostat.coldEnough}\ f\ T\ 19 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L26}
+
+\paragraph{\texttt{Cryostat.qubit\_hot\_at\_room\_temperature}}
+at room temperature (300 K) the same qubit is far from cold: h·f is below k\_B·T
+\[ \neg \mathrm{Cryostat.coldEnough}\ 5000000000\ 300000000\ 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L36}
+
+\paragraph{\texttt{Cryostat.quotient\_of\_bound\_by\_states}}
+The ambient maximum of the device's maker, 308.15 K (308150000 µK), divided by the free qubits of every UUID, 122 · 2\^{}122, is below 10 mK (10000 µK): true arithmetic, by `Nat.lt\_of\_lt\_of\_le`, `Nat.mul\_le\_mul\_left` and `Nat.pow\_le\_pow\_right`. It is a quotient of a temperature figure by a count of states, never the temperature of a qubit: temperature is intensive (`temperature\_is\_intensive`), so this quotient decides nothing of clause 3.4.10, which `coldEnough` decides only on a temperature a device measures.
+\[ 308150000 < 10000 \cdot (122 \cdot 2 ^{122}) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L43}
+
+\paragraph{\texttt{Cryostat.temperature\_is\_intensive}}
+A system at temperature `T` cut into `n` parts leaves every part at `T`, by `List.eq\_of\_mem\_replicate`: temperature is intensive, so dividing it by a count of parts or of states gives the temperature of no part.
+\[ \forall (n\ T\ x : \mathbb{N}), x \in \mathrm{List.replicate}\ n\ T \to x = T \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean\#L49}
+\end{document}

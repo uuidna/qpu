@@ -36,8 +36,11 @@ export const createAssociation = (a: Association) => {
 }
 
 export type Validation = { name: string; helper: 'absence' | 'acceptance' | 'confirmation' | 'comparison' | 'format' | 'inclusion' | 'exclusion' | 'length' | 'numericality' | 'presence' | 'uniqueness' | 'validates_associated' | 'validates_each' | 'validates_with'; options?: { with?: string; in?: readonly (string | number)[]; minimum?: number; maximum?: number; is?: number; onlyInteger?: boolean; greaterThan?: number | string; lessThan?: number | string; allowNil?: boolean; allowBlank?: boolean; message?: string; on?: 'create' | 'update'; if?: string; unless?: string; validator?: string } }
+// a value enters the generated validator as a JSON literal with <, >, / and the line separators escaped: the same string to JavaScript, and nothing
+// in it can close a script tag or a line the code is written in (OWASP XSS prevention, rule 3)
+const literal = (x: unknown): string => JSON.stringify(x).replace(/[<>/\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
 export const createValidation = (v: Validation) => {
-  const o = v.options ?? {}, say = (m: string) => JSON.stringify(o.message ?? `${v.name} ${m}`), field: Field = {}
+  const o = v.options ?? {}, say = (m: string) => literal(o.message ?? `${v.name} ${m}`), field: Field = {}
   const test: string | null =
     v.helper === 'presence' ? (field.required = true, null)
     : v.helper === 'uniqueness' ? (field.unique = true, field.index = true, null)
@@ -48,9 +51,9 @@ export const createValidation = (v: Validation) => {
     : v.helper === 'acceptance' ? `value === true || ${say('must be accepted')}`
     : v.helper === 'confirmation' ? `value === siblingData?.${v.name}Confirmation || ${say('doesn\'t match confirmation')}`
     : v.helper === 'comparison' ? `(${o.greaterThan !== undefined ? `value > ${typeof o.greaterThan === 'string' ? `siblingData?.${o.greaterThan}` : o.greaterThan}` : 'true'} && ${o.lessThan !== undefined ? `value < ${typeof o.lessThan === 'string' ? `siblingData?.${o.lessThan}` : o.lessThan}` : 'true'}) || ${say('is out of comparison')}`
-    : v.helper === 'format' ? `new RegExp(${JSON.stringify(o.with ?? '.*')}).test(String(value ?? '')) || ${say('is invalid')}`
-    : v.helper === 'inclusion' ? `${JSON.stringify(o.in ?? [])}.includes(value) || ${say('is not included in the list')}`
-    : v.helper === 'exclusion' ? `!${JSON.stringify(o.in ?? [])}.includes(value) || ${say('is reserved')}`
+    : v.helper === 'format' ? `new RegExp(${literal(o.with ?? '.*')}).test(String(value ?? '')) || ${say('is invalid')}`
+    : v.helper === 'inclusion' ? `${literal(o.in ?? [])}.includes(value) || ${say('is not included in the list')}`
+    : v.helper === 'exclusion' ? `!${literal(o.in ?? [])}.includes(value) || ${say('is reserved')}`
     : v.helper === 'length' ? `String(value ?? '').length === ${o.is} || ${say(proseFill(PROSE.quantumProcessingToolboxesRaid_s24, o.is))}`
     : v.helper === 'numericality' ? (field.type = 'number', o.minimum !== undefined && (field.min = o.minimum), o.maximum !== undefined && (field.max = o.maximum), o.onlyInteger ? `Number.isInteger(value) || ${say('must be an integer')}` : null)
     : `(${o.validator ?? '() => true'})(value, siblingData)` // validates_each and validates_with: the tenant's own validator
@@ -165,7 +168,7 @@ const smartHealth = (copies: Readonly<Record<string, Readonly<Record<string, str
 const mongo = defineTool('raid', {
   name: 'mongo',
   description: PROSE.quantumProcessingToolboxesRaid_description3,
-  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['find', 'insert', 'update', 'delete', 'mirror', 'restore', 'verify', 'health', 'associate', 'validate'] }, association: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description4 }, validation: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description5 }, files: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description6 }, copies: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description7 }, collection: { type: 'string' }, docs: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRaid_description8 }, filter: { type: 'object' }, update: { type: 'object' }, sort: { type: 'object' }, skip: { type: 'integer' }, limit: { type: 'integer' }, selftest: { type: 'boolean' } } },
+  inputSchema: { type: 'object', properties: { op: { type: 'string', enum: ['find', 'insert', 'update', 'delete', 'mirror', 'restore', 'verify', 'health', 'associate', 'validate'] }, association: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description4 }, validation: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description5 }, files: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description6 }, copies: { type: 'object', description: PROSE.quantumProcessingToolboxesRaid_description7 }, collection: { type: 'string' }, docs: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRaid_description8 }, filter: { type: 'object' }, update: { type: 'object' }, sort: { type: 'object' }, skip: { type: 'integer' }, limit: { type: 'integer' } } },
   run: (args, ctx) => {
     const op = String(args.op ?? 'find'); const collection = String(args.collection ?? 'documents'); const docs = (Array.isArray(args.docs) ? args.docs : []) as Doc[]; const filter = (args.filter ?? {}) as Filter
     if (op === 'find') { const found = listDocs(docs, filter, (args.sort ?? {}) as Record<string, 1 | -1>, Number(args.skip ?? 0), typeof args.limit === 'number' ? args.limit : undefined); return { op, collection, scanned: docs.length, matched: found.length, docs: found } }

@@ -32,16 +32,19 @@ export const ALTERNATIVES: Readonly<Record<string, readonly Alternative[]>> = {
     { keys: ['navigate'], with: ['query'] }, { keys: ['uuids'], with: ['query'] }, { keys: ['pieces'], with: ['root', 'withPieces'] }, { keys: ['text'], with: ['bound', 'key', 'withPieces'] },
   ],
   seal: [
-    { keys: ['token'] }, { keys: ['nist'] }, { keys: ['aead'], with: ['text'] }, { keys: ['x25519'] }, { keys: ['pbkdf2'] }, { keys: ['receipts'] }, { keys: ['merkle'] }, { keys: ['witnesses'] }, { keys: ['pqc'] }, { keys: ['kem'] },
+    { keys: ['token'] }, { keys: ['kernel'] }, { keys: ['nist'] }, { keys: ['aead'], with: ['text'] }, { keys: ['x25519'] }, { keys: ['pbkdf2'] }, { keys: ['receipts'] }, { keys: ['merkle'] }, { keys: ['witnesses'] }, { keys: ['pqc'] }, { keys: ['kem'] },
     { keys: ['slh'], with: ['text'] }, { keys: ['ed25519'], with: ['text'] }, { keys: ['constants'], with: ['text'] }, { keys: ['texts'], with: ['brief'] }, { keys: ['gltf'], with: ['text'] }, { keys: ['artifacts'], with: ['text'] }, { keys: ['tamper'], with: ['text'] },
-    { keys: ['text'], with: ['brief', 'fips180', 'sha3', 'shake', 'ecdsa', 'entropy', 'key', 'sign', 'referer'] },
+    { keys: ['text'], with: ['brief', 'fips180', 'cnsa', 'sha3', 'shake', 'ecdsa', 'entropy', 'key', 'sign', 'referer'] },
+  ],
+  validate: [
+    { keys: ['sponge'] }, { keys: ['doi'], with: ['handle'] }, { keys: ['physical'] }, { keys: ['classify'], with: ['files'] }, { keys: ['online'] }, { keys: ['bound'] },
   ],
   verify: [
-    { keys: ['numerology'] }, { keys: ['move'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
+    { keys: ['animate'] }, { keys: ['evidence'] }, { keys: ['ledger'] }, { keys: ['numerology'] }, { keys: ['move'], with: ['referrer'] }, { keys: ['theorem', 'call'] }, { keys: ['witnesses'] }, { keys: ['scan'] }, { keys: ['uuid'], with: ['content', 'prev', 'self', 'next'] },
   ],
 }
 /** Inputs every tool reads beside any alternative. */
-const FREE = new Set(['selftest', 'records', 'lead'])
+const FREE = new Set(['records', 'lead'])
 
 /** Why a call is ambiguous, or null: two alternatives named at once, or an input beside an alternative it does not combine with. Inputs the
  *  tool's schema does not name are not judged here. */
@@ -68,7 +71,7 @@ export const BOUND_TOOLS = ['send', 'receive', 'lean'] as const
 /** The tools whose answer to the same arguments may differ between calls, each with why; every other kernel tool is a function of its arguments. */
 export const NOT_IDEMPOTENT: Readonly<Record<string, string>> = {
   seal: PROSE.quantumProcessingContract_fresh,
-  ...Object.fromEntries(['audit', 'e2e', 'imagine', 'jsonld', 'legal', 'metrics', 'repository'].map((tool) => [tool, PROSE.quantumProcessingContract_clock])),
+  ...Object.fromEntries(['audit', 'e2e', 'extend', 'imagine', 'jsonld', 'legal', 'metrics', 'repository', 'wave'].map((tool) => [tool, PROSE.quantumProcessingContract_clock])),
 }
 /** What a kernel tool writes: nothing that outlives the call. The Worker's send is the one tool that writes durably and says so itself. */
 export const KERNEL_STATE = { writes: false, says: PROSE.quantumProcessingContract_state } as const

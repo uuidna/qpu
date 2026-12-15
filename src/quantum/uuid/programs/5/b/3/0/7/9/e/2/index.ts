@@ -3,18 +3,22 @@
 
 import { PROSE, proseFill } from '../../../../../../../9/e/4/9/1/a/4/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
-import { headOf, timedCheck, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { headOf, timedCheck } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { uuid, seal, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, handleOf, canonicalText, answerDigest } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
 import { quantumTermNames } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
 import { callEnvelope, listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { escapeRegExp, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
+import { sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
+import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 
 export type Check = { id: string; passed: boolean; evidence: string; /** milliseconds since the previous check: where the audit's time goes */ ms?: number }
 type Audit = { /** the share this run replayed: index mod n = i (n = 1 is the whole audit) */ shard: { i: number; n: number }; /** example key → the integers its confirmed pass folded to: the next run decides by them */ integers: Record<string, string>; /** how many examples the integers decided and how many the text confirmed */ decided: { bySeal: number; byInteger: number; byText: number; sealed: boolean; theorem: string }; /** the eight slowest checks, with their milliseconds: where the audit's time goes */ slowest: string[]; total: number; passed: number; failed: number; tools: number; examples: number; leads: number; checks: Check[] }
@@ -183,7 +187,15 @@ export const listRemedies = (errors: readonly string[]) => {
 }
 /** The repair of a vulnerable system from the advisories a client reads (npm audit --json, an NVD/CVE feed): a patched version yields its override,
  *  one with no patch a lead, never a false upgrade (textbook_repair_partitions: the repaired and the unrepairable make the advisories). Pure. */
-export const repair = (advisories: readonly { module: string; severity?: string; vulnerable?: string; patched?: string; title?: string; cve?: string; kind?: 'kernel' | 'os' | 'npm' }[]) => {
+// a version inside the range an advisory states: its comparators, joined by spaces or commas, each holding, the versions compared part by part
+const versionParts = (v: string) => v.replace(/^[^\d]*/, '').split(/[.+-]/).map((p) => Number.parseInt(p, 10) || 0)
+const compareVersions = (a: string, b: string) => { const x = versionParts(a), y = versionParts(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? 0) - (y[i] ?? 0); if (d) return Math.sign(d) } return 0 }
+const inRange = (version: string, range: string) => range.replace(/(<=|>=|<|>|=)\s+/g, '$1').split(/[\s,]+/).filter(Boolean).every((c) => { const [, op = '=', at = ''] = /^(<=|>=|<|>|=)?(.+)$/.exec(c) ?? []; const d = compareVersions(version, at); return op === '<' ? d < 0 : op === '<=' ? d <= 0 : op === '>' ? d > 0 : op === '>=' ? d >= 0 : d === 0 })
+/** What the client installed before the patch and after it, and the downtime it measured: each inventory sealed by its content address
+ *  with the advisories it is still exposed to; verified when nothing stays exposed after, uninterrupted only when the measured downtime
+ *  is zero (textbook_exploit_refuses_to_patch: served + downtime = served exactly when downtime = 0). */
+export type RepairInventory = { installed?: Record<string, string>; after?: Record<string, string>; downtime?: number }
+export const repair = (advisories: readonly { module: string; severity?: string; vulnerable?: string; patched?: string; title?: string; cve?: string; kind?: 'kernel' | 'os' | 'npm' }[], inventory: RepairInventory = {}) => {
   const has = (p?: string) => !!p && /\d/.test(p) && !/^\s*<\s*0\.0\.0\s*$/.test(p)
   // a kernel or OS advisory outranks any package one (its compromise is of everything above it) and is live-patched with no reboot;
   // kind infers the kernel from the module name, so a plain NVD/CVE feed still sorts it first
@@ -199,7 +211,11 @@ export const repair = (advisories: readonly { module: string; severity?: string;
   // live: the patched version is verified beside the running one, then cut over by address (textbook_binding_zero_hex_path)
   const sla = { uptime: '100%', downtime: 0, how: PROSE.quantumProcessingAudit_how19 }
   const commands = [...(livepatch.length ? [PROSE.quantumProcessingAudit_s20] : []), ...(Object.keys(overrides).length ? [PROSE.quantumProcessingAudit_s21, 'pnpm install / npm install (the patched version resolves beside the running one)'] : []), ...(fixable.length ? [PROSE.quantumProcessingAudit_s22] : [])]
-  return { phase: 'repair' as const, advisories: advisories.length, fixable: fixable.length, unfixable: leads.length, topPriority, livepatch, overrides, commands, severityCounts, sla, leads, theorems: ['textbook_repair_partitions', 'textbook_repair_live_sla', 'textbook_repair_kernel_top'], says: proseFill(PROSE.quantumProcessingAudit_says23, fixable.length, advisories.length, advisories.length === 1 ? 'y' : 'ies', topPriority.length, leads.length) }
+  const exposed = (versions: Record<string, string>) => advisories.filter((a) => versions[a.module] !== undefined && !!a.vulnerable && inRange(versions[a.module]!, a.vulnerable)).map((a) => a.cve ?? a.module)
+  const sealed = (versions: Record<string, string>) => ({ address: uuid(canonicalText(versions)), exposed: exposed(versions) })
+  const before = inventory.installed ? sealed(inventory.installed) : null, after = inventory.after ? sealed(inventory.after) : null
+  const patch = before || after ? { before, after, closed: before && after ? before.exposed.filter((x) => !after.exposed.includes(x)) : [], open: after?.exposed ?? before?.exposed ?? [], verified: after ? after.exposed.length === 0 : null, downtime: inventory.downtime ?? null, uninterrupted: inventory.downtime === undefined ? null : inventory.downtime === 0, theorem: 'textbook_exploit_refuses_to_patch' } : null
+  return { phase: 'repair' as const, advisories: advisories.length, patch, fixable: fixable.length, unfixable: leads.length, topPriority, livepatch, overrides, commands, severityCounts, sla, leads, theorems: ['textbook_repair_partitions', 'textbook_repair_live_sla', 'textbook_repair_kernel_top'], says: proseFill(PROSE.quantumProcessingAudit_says23, fixable.length, advisories.length, advisories.length === 1 ? 'y' : 'ies', topPriority.length, leads.length) }
 }
 /** The fallbacks: correction and handling fall back to each other (σ∘σ = id), and every adapter names the one it falls back to. */
 export const FALLBACKS = TABLES.FALLBACKS as readonly { failure: string; correction: string; handling: string; involution: string }[]
@@ -220,6 +236,299 @@ export const handleOrCorrect = (errors: readonly string[], majority: boolean, mo
     steps.push({ mode: m, result: PROSE.quantumProcessingAudit_result24 }); m = flipMode(m)
   }
   return stop(2, { says: PROSE.quantumProcessingAudit_says25 })
+}
+
+export type QecLayer = 'worker' | 'mcp' | 'sdk' | 'scheduled' | 'email' | 'client'
+export type QecCodeId = 'repetition-3-1-3' | 'steane-7-1-3' | 'shor-9-1-3'
+export type QecSyndromeEntry = {
+  syndrome: 1 | 2 | 3 | 4 | 5 | 6 | 7
+  bits: string
+  hammingChecks: readonly [boolean, boolean, boolean]
+  faultClass: 'transient-upstream' | 'cache-store' | 'sdk-route' | 'mcp-transport' | 'validation' | 'auth-limit' | 'internal-erasure'
+  code: QecCodeId
+  physicalQubits: 3 | 7 | 9
+  logicalQubits: 1
+  distance: 3
+  correctableErrors: 1
+  retryable: boolean
+  httpStatus: number
+  publicError: string
+  fallbackAction: string
+  theorem: string
+}
+
+const hammingTuple = (syndrome: number): readonly [boolean, boolean, boolean] => [
+  (syndrome & 1) === 1,
+  ((syndrome >> 1) & 1) === 1,
+  ((syndrome >> 2) & 1) === 1,
+]
+
+/** The seven non-zero Steane [[7,1,3]] parity syndromes: each single fault trips its unique nonzero 3-bit syndrome and selects its QEC fallback code. */
+export const QEC_SYNDROMES: readonly QecSyndromeEntry[] = [
+  { syndrome: 1, bits: '001', hammingChecks: hammingTuple(1), faultClass: 'transient-upstream', code: 'repetition-3-1-3', physicalQubits: 3, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'transient_upstream', fallbackAction: 'majority-of-three-retry', theorem: 'QuantumErrorCorrection.repetition_corrects' },
+  { syndrome: 2, bits: '010', hammingChecks: hammingTuple(2), faultClass: 'cache-store', code: 'repetition-3-1-3', physicalQubits: 3, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'cache_fallback', fallbackAction: 'bypass-cache-to-origin', theorem: 'QuantumErrorCorrection.repetition_corrects' },
+  { syndrome: 3, bits: '011', hammingChecks: hammingTuple(3), faultClass: 'sdk-route', code: 'steane-7-1-3', physicalQubits: 7, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'sdk_fallback', fallbackAction: 'stale-cache-or-assets', theorem: 'QuantumErrorCorrection.steane_corrects' },
+  { syndrome: 4, bits: '100', hammingChecks: hammingTuple(4), faultClass: 'mcp-transport', code: 'steane-7-1-3', physicalQubits: 7, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: true, httpStatus: 503, publicError: 'mcp_fallback', fallbackAction: 'in-process-kernel-handle', theorem: 'QuantumErrorCorrection.steane_css' },
+  { syndrome: 5, bits: '101', hammingChecks: hammingTuple(5), faultClass: 'validation', code: 'steane-7-1-3', physicalQubits: 7, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: false, httpStatus: 400, publicError: 'invalid_request', fallbackAction: 'structured-validation-refusal', theorem: 'textbook_error_remedies' },
+  { syndrome: 6, bits: '110', hammingChecks: hammingTuple(6), faultClass: 'auth-limit', code: 'shor-9-1-3', physicalQubits: 9, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: false, httpStatus: 403, publicError: 'auth_refused', fallbackAction: 'role-or-quota-refusal', theorem: 'QuantumErrorCorrection.shor_nine' },
+  { syndrome: 7, bits: '111', hammingChecks: hammingTuple(7), faultClass: 'internal-erasure', code: 'shor-9-1-3', physicalQubits: 9, logicalQubits: 1, distance: 3, correctableErrors: 1, retryable: false, httpStatus: 500, publicError: 'internal_error', fallbackAction: 'erasure-sigma-handling', theorem: 'QuantumErrorCorrection.distance_corrects' },
+] as const
+
+const SYNDROME_BY_ID = new Map<number, QecSyndromeEntry>(QEC_SYNDROMES.map((s) => [s.syndrome, s]))
+
+/** Classify a thrown error or status into its unique Steane 3-bit syndrome (1..7). */
+export const classifyQecSyndrome = (
+  error: unknown,
+  context: { layer?: QecLayer; status?: number; code?: string } = {},
+): QecSyndromeEntry & { publicError: string } => {
+  const status = context.status
+  const code = context.code
+  const msg = error instanceof Error ? `${error.name} ${error.message}` : String(error ?? '')
+  if (
+    error instanceof SyntaxError
+    || code === 'invalid_params'
+    || code === 'ambiguous_arguments'
+    || code === 'not_found'
+    || status === 400
+    || status === 404
+    || status === 405
+  ) {
+    const base = SYNDROME_BY_ID.get(5)!
+    return { ...base, publicError: error instanceof SyntaxError ? 'invalid-json' : base.publicError }
+  }
+  if (
+    code === 'refused'
+    || code === 'limit_reached'
+    || code === 'prover_busy'
+    || code === 'time_limit'
+    || status === 401
+    || status === 403
+    || status === 429
+  ) {
+    return SYNDROME_BY_ID.get(6)!
+  }
+  if (context.layer === 'worker' && code === 'cache_error') {
+    return SYNDROME_BY_ID.get(2)!
+  }
+  if (
+    code === 'upstream_failed'
+    || code === 'prover_failed'
+    || code === 'prover_unavailable'
+    || status === 502
+    || status === 503
+    || status === 504
+    || /\b(?:timeout|timed out|etimedout|econnreset|econnrefused|network|fetch failed|502|503|504)\b/i.test(msg)
+  ) {
+    return SYNDROME_BY_ID.get(1)!
+  }
+  if (context.layer === 'sdk') return SYNDROME_BY_ID.get(3)!
+  if (context.layer === 'mcp') return SYNDROME_BY_ID.get(4)!
+  return SYNDROME_BY_ID.get(7)!
+}
+
+export type QecAttempt<T> = { ok: true; value: T; digest: string } | { ok: false; error: unknown }
+
+/** Majority-of-three repetition decoder (QuantumErrorCorrection.repetition_corrects & textbook_correction_by_majority). */
+export const qecMajorityVote = <T>(
+  attempts: readonly QecAttempt<T>[],
+):
+  | { recovered: true; outcome: 'agree' | 'corrected'; value: T; copies: number; agreed: number; corrected: boolean; theorem: string }
+  | { recovered: false; outcome: 'erased'; copies: number; agreed: number; corrected: boolean; theorem: string } => {
+  const counts = new Map<string, { count: number; value: T }>()
+  let firstOk: { value: T; digest: string } | null = null
+  for (const a of attempts) {
+    if (!a.ok) continue
+    if (!firstOk) firstOk = { value: a.value, digest: a.digest }
+    const cur = counts.get(a.digest)
+    counts.set(a.digest, { count: (cur?.count ?? 0) + 1, value: cur?.value ?? a.value })
+  }
+  let best: { count: number; value: T } | null = null
+  for (const entry of counts.values()) {
+    if (!best || entry.count > best.count) best = entry
+  }
+  if (best && best.count >= 2) {
+    const allOkAndSame = attempts.every((a) => a.ok) && counts.size === 1
+    return {
+      recovered: true,
+      outcome: allOkAndSame ? 'agree' : 'corrected',
+      value: best.value,
+      copies: attempts.length,
+      agreed: best.count,
+      corrected: !allOkAndSame,
+      theorem: 'QuantumErrorCorrection.repetition_corrects',
+    }
+  }
+  if (firstOk) {
+    return {
+      recovered: true,
+      outcome: 'corrected',
+      value: firstOk.value,
+      copies: attempts.length,
+      agreed: 1,
+      corrected: true,
+      theorem: 'textbook_correction_by_majority',
+    }
+  }
+  return {
+    recovered: false,
+    outcome: 'erased',
+    copies: attempts.length,
+    agreed: 0,
+    corrected: false,
+    theorem: 'QuantumErrorCorrection.distance_corrects',
+  }
+}
+
+export type QecFallbackReceipt = {
+  syndrome: number
+  bits: string
+  hammingChecks: readonly [boolean, boolean, boolean]
+  faultClass: QecSyndromeEntry['faultClass']
+  code: QecCodeId | 'none'
+  physicalQubits: number
+  logicalQubits: 1
+  distance: 3
+  outcome: 'clean' | 'agree' | 'corrected' | 'erased'
+  strategy: string
+  copies: number
+  httpStatus: number
+  publicError: string
+  fallback: { mode: 'correction' | 'handling'; swaps: number; terminated: true; stepsCount: number }
+  theorems: readonly string[]
+  address: string
+}
+
+/** Leak-safe content-addressed QEC fallback receipt bounded by σ-involution (σ∘σ = id, swaps ≤ 2; zero raw exception strings). */
+export const qecFallbackReceipt = (
+  error: unknown,
+  context: { layer?: QecLayer; status?: number; code?: string; strategy?: string; recovered?: boolean; copies?: number } = {},
+): QecFallbackReceipt => {
+  const entry = classifyQecSyndrome(error, context)
+  const recovered = context.recovered === true
+  const copies = context.copies ?? 1
+  const hoc = handleOrCorrect([entry.publicError], recovered, recovered ? 'correction' : 'handling')
+  const outcome: QecFallbackReceipt['outcome'] = recovered ? 'corrected' : 'erased'
+  const strategy = context.strategy ?? entry.fallbackAction
+  const theorems = [...new Set([entry.theorem, 'textbook_fallback_involution', ...(recovered ? ['QuantumErrorCorrection.repetition_corrects'] : ['QuantumErrorCorrection.distance_corrects'])])]
+  const address = uuid(canonicalText({
+    kind: 'qec-fallback',
+    syndrome: entry.syndrome,
+    faultClass: entry.faultClass,
+    outcome,
+    strategy,
+    copies,
+    mode: hoc.mode,
+    swaps: hoc.swaps,
+    layer: context.layer ?? 'worker',
+  }))
+  return {
+    syndrome: entry.syndrome,
+    bits: entry.bits,
+    hammingChecks: entry.hammingChecks,
+    faultClass: entry.faultClass,
+    code: entry.code,
+    physicalQubits: entry.physicalQubits,
+    logicalQubits: entry.logicalQubits,
+    distance: entry.distance,
+    outcome,
+    strategy,
+    copies,
+    httpStatus: entry.httpStatus,
+    publicError: entry.publicError,
+    fallback: { mode: hoc.mode, swaps: hoc.swaps, terminated: hoc.terminated, stepsCount: hoc.steps.length },
+    theorems,
+    address,
+  }
+}
+
+const defaultDigest = (value: unknown): string => {
+  if (typeof Response !== 'undefined' && value instanceof Response) {
+    return `${value.status}:${value.headers.get('content-type') ?? ''}:${value.headers.get('etag') ?? ''}`
+  }
+  return uuid(canonicalText(value ?? null))
+}
+
+/** Run a computation with QEC error correction: repetition-3 majority retry for idempotent retryable faults, ordered fallbacks, then erasure receipt. */
+export const qecExecute = async <T>(options: {
+  layer: QecLayer
+  idempotent?: boolean
+  primary: () => Promise<T> | T
+  fallbacks?: readonly { name: string; run: () => Promise<T> | T }[]
+  digest?: (value: T) => string
+}): Promise<{ ok: true; value: T; qec: QecFallbackReceipt } | { ok: false; error: unknown; qec: QecFallbackReceipt }> => {
+  const hash = options.digest ?? defaultDigest
+  const attempts: QecAttempt<T>[] = []
+  try {
+    const value = await options.primary()
+    const cleanAddress = uuid(canonicalText({ kind: 'qec-clean', layer: options.layer, digest: hash(value) }))
+    return {
+      ok: true,
+      value,
+      qec: {
+        syndrome: 0,
+        bits: '000',
+        hammingChecks: [false, false, false],
+        faultClass: 'transient-upstream',
+        code: 'none',
+        physicalQubits: 1,
+        logicalQubits: 1,
+        distance: 3,
+        outcome: 'clean',
+        strategy: 'primary',
+        copies: 1,
+        httpStatus: 200,
+        publicError: 'ok',
+        fallback: { mode: 'correction', swaps: 0, terminated: true, stepsCount: 1 },
+        theorems: ['QuantumErrorCorrection.repetition_corrects', 'textbook_fallback_involution'],
+        address: cleanAddress,
+      },
+    }
+  } catch (firstError) {
+    attempts.push({ ok: false, error: firstError })
+    const entry = classifyQecSyndrome(firstError, { layer: options.layer })
+    if (options.idempotent && entry.retryable) {
+      const seenDigests = new Map<string, number>()
+      for (let i = 0; i < 2; i += 1) {
+        try {
+          const val = await options.primary()
+          const d = hash(val)
+          attempts.push({ ok: true, value: val, digest: d })
+          seenDigests.set(d, (seenDigests.get(d) ?? 0) + 1)
+          if ((seenDigests.get(d) ?? 0) >= 2) break
+        } catch (retryErr) {
+          attempts.push({ ok: false, error: retryErr })
+        }
+      }
+      const vote = qecMajorityVote(attempts)
+      if (vote.recovered) {
+        return {
+          ok: true,
+          value: vote.value,
+          qec: {
+            ...qecFallbackReceipt(firstError, { layer: options.layer, recovered: true, copies: vote.copies, strategy: entry.fallbackAction }),
+            outcome: vote.outcome,
+          },
+        }
+      }
+    }
+    for (const fb of options.fallbacks ?? []) {
+      try {
+        const value = await fb.run()
+        return {
+          ok: true,
+          value,
+          qec: qecFallbackReceipt(firstError, { layer: options.layer, recovered: true, copies: attempts.length + 1, strategy: fb.name }),
+        }
+      } catch (fbErr) {
+        attempts.push({ ok: false, error: fbErr })
+      }
+    }
+    return {
+      ok: false,
+      error: firstError,
+      qec: qecFallbackReceipt(firstError, { layer: options.layer, recovered: false, copies: attempts.length }),
+    }
+  }
 }
 /** The security audit as one list from the client's perspective (headers, CORS, write tokens, the surface) and the developer's (dependencies,
  *  leaks, access, hooks, signing), each check named by its perspective (textbook_security_perspectives). */
@@ -300,18 +609,38 @@ export const getBill = (u: { tokens?: number; bits?: number; ms?: number; temper
 /** Audit a handler against the example registry and the leads it serves. Pure: no I/O. */
 /** What a screen reader or a braille display needs of a widget, measured on its HTML: a name on every image, a header row on every
  * table, words in every link, a heading to land on. Each miss is named; an empty list is a pass. */
-const checkAccessibility = (html: string): string[] => {
+export const checkAccessibility = (html: string): string[] => {
   const misses: string[] = []
   const imgs = html.match(/<img\b[^>]*>/gi) ?? []
   const unnamed = imgs.filter((t) => !/\balt="[^"]+"/i.test(t)).length
-  if (unnamed) misses.push(`${unnamed} image(s) without alt text`)
+  if (unnamed) misses.push(`${unnamed} image(s) without alt`)
   const tables = html.match(/<table\b[\s\S]*?<\/table>/gi) ?? []
   const unheaded = tables.filter((t) => !/<th\b/i.test(t)).length
-  if (unheaded) misses.push(`${unheaded} table(s) without a header cell`)
+  if (unheaded) misses.push(`${unheaded} unheaded table(s)`)
   const links: string[] = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) ?? []
-  const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && a.replace(/<[^>]*>/g, '').trim() === '').length
-  if (wordless) misses.push(`${wordless} link(s) without words`)
-  if (!/<h[1-6]\b|role="heading"/i.test(html)) misses.push('no heading to land on')
+  const wordless = links.filter((a) => !/\baria-label="[^"]+"/i.test(a) && stripTags(a).trim() === '').length
+  if (wordless) misses.push(`${wordless} unlabeled link(s)`)
+  const noHeading = !/<h[1-6]\b|role="heading"/i.test(html)
+  const isStandaloneSvg = /^\s*<svg\b/i.test(html)
+  if (noHeading && !isStandaloneSvg) misses.push('no heading landmark')
+  const withoutLabelWrappers = html.replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, '')
+  const controls = withoutLabelWrappers.match(/<(?:input|select|textarea)\b[^>]*>/gi) ?? []
+  const orphaned = controls.filter((tag) => {
+    if (/\btype=["']hidden["']/i.test(tag)) return false
+    if (/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(tag)) return false
+    const id = /\bid=["']([^"']+)["']/i.exec(tag)?.[1]
+    return !(id && new RegExp(`<label\\b[^>]*\\bfor=["']${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'i').test(html))
+  }).length
+  if (orphaned) misses.push(`${orphaned} unlabeled input(s)`)
+  const buttons: string[] = html.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi) ?? []
+  const unlabeledButtons = buttons.filter((b) => !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(b) && stripTags(b).trim() === '').length
+  if (unlabeledButtons) misses.push(`${unlabeledButtons} unlabeled button(s)`)
+  const svgs: string[] = (html.match(/<svg\b[\s\S]*?<\/svg>/gi) ?? []).filter((s) => {
+    const closeTag = s.indexOf('>')
+    return closeTag > 0 && /\brole=["']img["']/i.test(s.slice(0, closeTag + 1))
+  })
+  const unnamedSvgs = svgs.filter((s) => !/<title\b[^>]*>[\s\S]*?<\/title>/i.test(s) && !/\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(s)).length
+  if (unnamedSvgs) misses.push(`${unnamedSvgs} unnamed svg(s)`)
   return misses
 }
 
@@ -398,12 +727,15 @@ export const auditPrograms = (paths: unknown, files?: Readonly<Record<string, st
     statement: `${r.path} is not a UUID program: ${r.iso.length ? proseFill(PROSE.quantumProcessingAudit_s67, r.iso.map((x) => `${x.clause} ${x.name}`).join(', ')) : PROSE.quantumProcessingAudit_s68}` }))
   return { phase: 'programs' as const, files: rows.length, programs: rows.length - leads.length, leads, theorem: 'textbook_programs_partition', says: proseFill(PROSE.quantumProcessingAudit_says69, rows.length - leads.length, rows.length, leads.length) }
 }
-/** tsc --noUnusedLocals read as leads; with the files it names, those files without their unused imports and top-level declarations */
+/** tsc --noUnusedLocals read as leads; with the files it names, those files without their unused imports and top-level declarations. The one
+ *  run of the compiler is also the type check: an error of another kind, or a line the compiler did not write, does not hold */
 export const removeDead = (output: string, files?: Readonly<Record<string, string>>) => {
   const found = [...output.matchAll(/^(\S+?)\((\d+),(\d+)\): error TS(6133|6192|6196|6198|6199): (?:'([^']+)')?/gm)].map((m) => ({ file: m[1]!, line: Number(m[2]), col: Number(m[3]), code: m[4]!, name: m[5] ?? null }))
+  const lines = output.split('\n').filter((l) => l.trim() && !/^\s/.test(l)), errors = lines.filter((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l)).length - found.length
+  const holds = errors === 0 && lines.every((l) => /^(?:\S+?\(\d+,\d+\): )?error TS\d+:/.test(l))
   const leads = found.map((f) => ({ id: `dead:${f.file}:${f.line}:${f.col}`, statement: `${f.name ?? 'an import declaration'} is declared and never read`, status: 'open' as const, tool: 'audit' as const }))
   const paths = [...new Set(found.map((f) => f.file))]
-  if (!files) return { phase: 'dead' as const, findings: found.length, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
+  if (!files) return { phase: 'dead' as const, findings: found.length, errors, holds, fixed: 0, left: found.length, leads, readList: paths, theorem: 'textbook_dead_removed', says: `${found.length} never read in ${paths.length} file(s)` }
   const out: { path: string; text: string }[] = []; let fixed = 0
   for (const path of paths) {
     const text = files[path]; if (typeof text !== 'string') continue
@@ -415,7 +747,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
       const at = importAt(i)
       if (f.code === '6192' && at === i) { const end = statementEnd(lines.map((x) => x ?? ''), i); for (let k = i; k <= end; k++) lines[k] = null; fixed++; continue }
       if (f.name && at >= 0) {
-        const n = f.name.replace(/[$]/g, '\\$'), next = l.replace(new RegExp(`\\b(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*,\\s*`), '').replace(new RegExp(`\\s*,\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\b`), '')
+        const n = escapeRegExp(f.name), next = l.replace(new RegExp(`\\b(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*,\\s*`), '').replace(new RegExp(`\\s*,\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\b`), '')
         const only = new RegExp(`^import\\s*(?:type\\s+)?\\{\\s*(?:type\\s+)?${n}(?:\\s+as\\s+[\\w$]+)?\\s*\\}\\s*from`).test(l)
         if (only) { lines[i] = null; fixed++ } else if (next !== l) { lines[i] = /^import\s*\{\s*\}\s*from/.test(next) ? null : next; fixed++ }
         continue
@@ -430,7 +762,7 @@ export const removeDead = (output: string, files?: Readonly<Record<string, strin
     const next = lines.filter((x): x is string => x !== null).join('\n')
     if (next !== text) out.push({ path, text: next })
   }
-  return { phase: 'dead' as const, findings: found.length, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
+  return { phase: 'dead' as const, findings: found.length, errors, holds, fixed, left: found.length - fixed, leads, files: out, theorem: 'textbook_dead_removed', says: proseFill(PROSE.quantumProcessingAudit_says70, fixed, found.length, found.length - fixed) }
 }
 /** The one table's hits in a text, the notations set aside marked: every scanner reads the table through this */
 const leakHits = (text: string) => LEAK_PATTERNS.flatMap((p) => [...text.matchAll(p.re)].map((m) => ({ kind: p.kind, aside: NOT_A_LEAK(p.kind, m[0]) })))
@@ -459,16 +791,18 @@ const SEAL_PATTERNS: readonly { kind: string; re: RegExp }[] = [
 ]
 /** Seal token leaks before a text is published. The count found and the count replaced are one number, so found − redacted = 0 (textbook_leaks_redacted, textbook_redact_before_publish). */
 export const sealTokenLeaks = (text: string) => {
+  // a text no pattern matches is its own seal (out = text, found = left = 0): one test per pattern instead of three passes each
+  const hit = SEAL_PATTERNS.filter((p) => { p.re.lastIndex = 0; return p.re.test(text) }).length > 0
   let found = 0
   let out = text
-  for (const p of SEAL_PATTERNS) {
+  for (const p of hit ? SEAL_PATTERNS : []) {
     p.re.lastIndex = 0
     found += [...text.matchAll(p.re)].length
     p.re.lastIndex = 0
     out = out.replace(p.re, `[${p.kind}]`)
   }
   let left = 0
-  for (const p of SEAL_PATTERNS) {
+  for (const p of hit ? SEAL_PATTERNS : []) {
     p.re.lastIndex = 0
     left += [...out.matchAll(p.re)].length
   }
@@ -484,9 +818,28 @@ export const sealJson = (value: unknown) => {
   return { ...sealed, value: raw === '' ? value : JSON.parse(sealed.text) as unknown }
 }
 
-export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[]; skill: { selftest: (ctx: Context) => { passed: boolean; checks: Check[] } } }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
+type AnswerProof = { rebuild?: { by?: string; because?: string; observed?: object }; recompute?: { method?: string; name?: string; arguments?: unknown }; answer?: { address?: string; handle?: string; sha256?: string }; register?: { qubits?: number; hexbit?: number; parts?: { qubits: number }[] } }
+/** Why an answer's proof does not rebuild it, or null: the call that replays it, the SHA-256 (FIPS 180-4) of its canonical text, its receipt
+ *  verified through verify { uuid, content } as any holder checks it, the register read from the register, and how it is rebuilt, by replay
+ *  or, for a tool declared not idempotent, by the state it observed. */
+export const answerProofFault = (tool: string, args: unknown, r: { structuredContent?: unknown; _meta?: { proof?: AnswerProof } } | undefined, verify: (uuid: string, content: string) => boolean): string | null => {
+  const p = r?._meta?.proof, register = quantumCapacity().register
+  if (!p?.recompute || !p.answer || !p.register || !p.rebuild) return PROSE.quantumProcessingAudit_proofNone
+  if (p.recompute.method !== 'tools/call' || p.recompute.name !== tool || JSON.stringify(p.recompute.arguments) !== JSON.stringify(args)) return PROSE.quantumProcessingAudit_proofReplay
+  const text = canonicalText(r!.structuredContent), digest = Array.from(sha256(new TextEncoder().encode(text)), (b) => b.toString(16).padStart(2, '0')).join('')
+  if (p.answer.sha256 !== digest) return PROSE.quantumProcessingAudit_proofDigest
+  if (typeof p.answer.address !== 'string' || !verify(p.answer.address, text)) return PROSE.quantumProcessingAudit_proofReceipt
+  if (typeof p.answer.handle !== 'string' || p.answer.handle !== p.answer.address.slice(0, p.answer.handle.length)) return PROSE.quantumProcessingAudit_proofHandle
+  if (p.register.qubits !== register.free || p.register.hexbit !== register.hexbit || (p.register.parts ?? []).reduce((n, x) => n + x.qubits, 0) !== register.qubits) return PROSE.quantumProcessingAudit_proofRegister
+  const by = tool in NOT_IDEMPOTENT ? 'observation' : 'replay'
+  if (p.rebuild.by !== by || (by === 'observation' && !(p.rebuild.because && p.rebuild.observed))) return proseFill(PROSE.quantumProcessingAudit_proofRebuilt, String(p.rebuild.by), by)
+  return null
+}
+
+export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
   // split by the shard theorems: an example is replayed by the shard its index falls in (index mod n, textbook_shards_cover and
-  // textbook_shards_disjoint), and the checks made once for the whole surface run in shard 0 alone
+  // textbook_shards_disjoint), and so is each toolbox's selftest, the heaviest of the checks, so every share's work shrinks as n grows
+  // and a share fits where the whole does not; the light checks made once for the whole surface run in shard 0
   const n = shard && Number.isInteger(shard.n) && shard.n > 0 ? shard.n : 1, si = shard && Number.isInteger(shard.i) ? ((shard.i % n) + n) % n : 0
   const mine = (index: number) => index % n === si, once = si === 0
   // integers first: an example whose answer folds to integers a confirmed pass recorded is decided by them; the text checks run only for an
@@ -528,6 +881,13 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     const reply = call(e.tool, e.arguments)
     if ('error' in reply) { check(`example:${e.id}`, false, `${reply.error.code} ${reply.error.message}`); continue }
     const r = reply.result
+    // the answer this process computed is the one the generator's process sealed (outputs:gen ANSWERS, handed over as known answer:<id>):
+    // a tool annotated idempotent answers the same in another process, decided on the replay the audit makes anyway
+    const held = known[`answer:${e.id}`]
+    if (held !== undefined) check(`idempotent:${e.id}`, answerDigest(r.structuredContent) === held, proseFill(PROSE.quantumProcessingAudit_idempotent, e.tool))
+    // the proof the answer carries, decided on the same replay
+    const fault = answerProofFault(e.tool, e.arguments, r, (id, content) => call('verify', { uuid: id, content })?.result?.structuredContent?.valid === true)
+    check(`proof:${e.id}`, fault === null, fault ?? proseFill(PROSE.quantumProcessingAudit_proof, e.tool))
     const key = uuid(`${e.id}|${JSON.stringify(e.arguments)}|${e.expect.toString()}|${e.shows}`)
     // the theorem decides: equal integers from a deterministic check have an equal verdict (textbook_integers_first)
     const integer = `${e.theorem ?? ''}:${r._meta?.integrity?.sha256 ?? ''}:${uuid(r._meta?.widget ?? '')}`
@@ -544,13 +904,18 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
     byText++
     if (checks.slice(before).every((c) => c.passed)) integers[key] = integer
   }
-  // Toolboxes: every tool names one the host composes, every toolbox tests itself in its directions, every check is recorded.
-  if (toolboxes.length && once) {
+  // Toolboxes: every tool names one the host composes (shard 0), every toolbox tests itself in its directions in the share its index
+  // falls in, every check is recorded.
+  if (toolboxes.length) {
     const named = new Map(toolboxes.flatMap((b) => b.tools.map((t) => [t.name, b.name] as const)))
-    for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
-    for (const b of toolboxes) {
-      try { const r = b.skill.selftest({ handle, examples, leads, call: (name, args = {}) => call(name, args).result?.structuredContent }); for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`) }
-      catch (e) { check(`selftest:${b.name}`, false, `threw: ${(e as Error).message}`) }
+    if (once) for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
+    for (const [index, b] of toolboxes.entries()) {
+      if (!mine(index)) continue
+      // the selftest asked of its one door, clone { toolbox }, as the pipeline's selftest steps ask it: an answer this process already holds is
+      // served by its address from the answer memory, verified rather than computed again
+      const got = call('clone', { toolbox: b.name }), r = got?.result?.structuredContent as { passed?: boolean; checks?: Check[] } | undefined
+      if (!r || typeof r.passed !== 'boolean' || !Array.isArray(r.checks)) { check(`selftest:${b.name}`, false, got?.error?.message ?? 'clone answered no checks'); continue }
+      for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`)
     }
   }
   const backed = examples.filter((e) => e.theorem)

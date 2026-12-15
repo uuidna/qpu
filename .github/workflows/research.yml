@@ -1,0 +1,76 @@
+# Research run by the pipeline, never by hand: OpenAlex searched for every theorem whose meanings changed, the author's works discovered
+# under the author's ORCID and each claimed, and every lead verified across every source. What is final is sealed under the hexbit
+# address of its request in the committed indexes, so no source is ever asked twice for one thing and a run with nothing new commits
+# nothing. What changed goes to a branch and a pull request whose gates this run dispatches (a pull request opened with the workflow's
+# own token starts none by itself); land merges it when every gate has passed.
+name: research
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # the key OpenAlex gives agents is a secret of the production environment, which only a protected branch (main) may use
+    environment: production
+    env:
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # the gates the research commit passes rebuild the prose and theorem indexes with lake, so Lean is installed as every gated job installs it
+      - uses: ./.github/actions/setup-lean-env
+      - name: Search, discover and claim through OpenAlex
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"claims":true}}' --write
+      - name: Verify the references the records lean on through OpenAlex (ISO 690)
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"references":true}}' --write
+      - name: Payload docs (the index the payload skill renders)
+        continue-on-error: true
+        run: |
+          for attempt in 1 2 3; do
+            node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"payloadDocs":true}}' --write && break
+            [ "$attempt" -lt 3 ] && sleep 15 || exit 1
+          done
+      - name: shadcn's design system and registry (the tables every case's design is composed from)
+        continue-on-error: true
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"shadcn":true}}' --write
+      - name: Verify every lead across every source
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step wave '{}' --write
+      - name: Follow Earth, Astronomy, Double-Torus, and Antigravity leads via the product catalog
+        run: |
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"earthAstronomy":true}}}' --json
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"cloudflareOps":true}}}' --json
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"discoveryLoop":true}}}' --json
+      - name: Carry every incomplete factoring on from where it stopped
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step textbook '{"scripts":{"factorChain":true}}' --write
+      - name: Open what changed as a pull request and dispatch its gates
+        run: |
+          if git diff --quiet -- src/quantum/uuid/programs; then echo "nothing new: every answer was already sealed"; exit 0; fi
+          branch="research/${GITHUB_RUN_ID}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898341+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add -- src/quantum/uuid/programs
+          git commit -m "Seal the research the pipeline ran" -m "OpenAlex answered the searches and lookups this run owed; each final answer is sealed under the hexbit address of its request in the claims, verified and lead indexes, so none is asked again."
+          for pidf in .qpu/chain/*.pid; do
+            [ -f "$pidf" ] || continue
+            pid=$(cat "$pidf" 2>/dev/null || true)
+            [ -n "$pid" ] && while kill -0 "$pid" 2>/dev/null; do sleep 2; done
+          done
+          local_head=$(git rev-parse HEAD)
+          remote_head=$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')
+          if [ "$remote_head" != "$local_head" ]; then
+            git push origin "$branch" || [ "$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')" = "$local_head" ]
+          fi
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')" ]; then
+            gh pr create --base main --head "$branch" --title "Seal the research the pipeline ran" --body "Opened by the research workflow (run ${GITHUB_RUN_ID}). Its gates were dispatched on this branch; land merges it when they pass."
+          fi
+          for gate in test.yml lean-verify.yml site.yml alpine.yml; do gh workflow run "$gate" --ref "$branch"; done

@@ -15,6 +15,7 @@ import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/ind
 import { KEY } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { decodeImpossible, seededTrapdoor } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 const leanExpression = (lean: string) => {
   const at = lean.lastIndexOf(' :=')
@@ -157,6 +158,6 @@ export const allAsUuid = (leads: readonly { id: string; statement?: string; stat
 export const getImaginePage = (im: Imagination, date: string, ms: number): string => ['---', 'title: Imagination', 'order: 54', '---', '', '# Imagination leads all leads', '',
   proseFill(PROSE.quantumProcessingImagine_s17, date, (ms / 1000).toFixed(1), im.leads), '',
   '| Verdict | Leads |', '|---|---:|', ...Object.entries(im.verdicts).map(([v, n]) => `| ${v} | ${n} |`), `| verification requests emitted | ${im.verifyRequests} |`, `| leads imagined (new, open) | ${im.imaginedLeads} |`, '',
-  '## Imagined leads', '', '| Lead | Statement | From |', '|---|---|---|', ...im.imagined.map((l) => `| ${l.id} | ${l.statement.replace(/\|/g, '\\|')} | ${l.source.replace(/\|/g, '\\|')} |`), '',
+  '## Imagined leads', '', '| Lead | Statement | From |', '|---|---|---|', ...im.imagined.map((l) => `| ${l.id} | ${l.statement.replace(TABLE_ESCAPES, escapeTable)} | ${l.source.replace(TABLE_ESCAPES, escapeTable)} |`), '',
   '## Every lead, imagined', '', PROSE.quantumProcessingImagine_s18, '|---|---|---|---|---:|---:|---:|---:|---:|---:|',
   ...im.rows.map((r) => `| ${r.lead} | ${r.status} | ${r.verdict} | ${r.tool ?? '—'} | ${r.cluster} | ${r.verify} | ${r.factors} | ${r.angles} | ${r.queries} | ${r.opened} |`), ''].join('\n')

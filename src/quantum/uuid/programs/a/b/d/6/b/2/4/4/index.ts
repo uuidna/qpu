@@ -8,7 +8,7 @@ import type { Rpc } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { extractFacts, createVerifyRequests, type VerifyRequest } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { LOCALES, listNumerals, translate } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
-import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
+import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { closedOf, evaluate, evaluateTheorem, getStatement, numbers, sides } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { listFactors, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
@@ -27,7 +27,7 @@ const namedOf = (examples: readonly Example[]) => { let named = namedBy.get(exam
 export const routedStrongly = (x: { r: ReturnType<typeof routeStatement> }): boolean => x.r.routed && (x.r.theorems[0]?.shared.length ?? 0) >= 2
 export const routeStatement = (statement: string, examples: readonly Example[], top?: number) => {
   if (!routeIndex || !routeIdf) {
-    const textbook = new Set(TEXTBOOK_THEOREMS.map((t) => t.key))
+    const textbook = TEXTBOOK_KEYS
     // a textbook theorem routes by its key and what it says, any other by its key and its module; the examples naming it are its routes
     const key = (k: string) => routeStems(k.replace(/^textbook_/, '').replace(/^Qpu\./, ''))
     routeIndex = [
@@ -69,6 +69,7 @@ const CLAIM = new RegExp(`(${VERB}\\s*(?:to\\s+|about\\s+|exactly\\s+)?|=\\s*)?(
 const RELATION = /(?<![\w.])[\d(][\d\s().,+\-*/%^×·−]*?(?:=|≠|≤|≥|<|>)[\d\s().,+\-*/%^×·−]*\d\)*/g
 import { uuid, navigate } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { trimChar } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type Verdict = 'served' | 'impossible' | 'unknown'
 /** The unit's verdict vocabularies mapped onto this tree's, so a verdict crossing the border is translated, never guessed.
@@ -130,7 +131,7 @@ type Match = { /** the content address of the recognised call: a recognition is 
 /** The surface's own names: they name where, never what, so they count for nothing in coverage. */
 const BRAND = new Set(['qpu', 'uuidna', 'mcp', 'tool', 'tools'])
 const STOP = new Set(['the', 'a', 'an', 'of', 'per', 'to', 'in', 'on', 'for', 'and', 'or', 'is', 'are', 'it', 'its', 'with', 'as', 'by', 'at', 'from', 'this', 'that', 'be', 'can', 'do', 'does', 'what', 'how', 'me', 'i', 'you', 'we', 'please', 'show', 'give', 'run', 'use', 'using', 'now', 'today', 'here', 'there', 'then', 'just', 'also', 'very', 'any', 'all', 'some', 'one', 'two', 'not', 'no', 'yes', 'has', 'have', 'had', 'was', 'were', 'will', 'would', 'should', 'may', 'might', 'into', 'over', 'under', 'than', 'when', 'where', 'which', 'who', 'why'])
-export const tokens = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9.\s_-]/g, ' ').split(/[\s_-]+/).map((t) => t.replace(/^\.+|\.+$/g, '')).filter((t) => t.length > 1 && !STOP.has(t))
+export const tokens = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9.\s_-]/g, ' ').split(/[\s_-]+/).map((t) => trimChar(t, '.')).filter((t) => t.length > 1 && !STOP.has(t))
 
 /** The words two texts share, each counted by its weight: one, the surface's own names none. */
 const overlap = (a: string[], b: string[], w: (t: string) => number = (t) => (BRAND.has(t) ? 0 : 1)): number => {
@@ -297,7 +298,13 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   // an example's arguments enter the index by their words, never their keys (a key named `now` is no statement about now)
   const leaves = (v: unknown): string[] => (typeof v === 'string' ? [v] : typeof v === 'number' ? [String(v)] : Array.isArray(v) ? v.flatMap(leaves) : v && typeof v === 'object' ? Object.values(v as Record<string, unknown>).flatMap(leaves) : [])
   const exampleText = (e: Example) => `${e.tool} ${e.id} ${e.shows} ${leaves(e.arguments).join(' ')}`
-  const leadText = (l: Lead) => `${l.id} ${l.statement} ${l.source} ${l.tool ?? ''} ${l.reason ?? ''}`
+  // a lead found at an address (a DOI, a URL) names where by it, never what: the address's words, the numbers of a DOI among them, count for
+  // nothing in what the lead states, so a number in an address never matches a statement nor weighs the words the doors use
+  const leadText = (l: Lead) => {
+    const where = /^https?:\/\//.test(l.source ?? '') ? new Set(tokens(l.source!.replace(/[./:]/g, ' '))) : null
+    const words = tokens(`${l.id} ${l.statement} ${where ? '' : l.source} ${l.tool ?? ''} ${l.reason ?? ''}`)
+    return (where ? words.flatMap((w) => (w.includes('.') ? w.split('.') : [w])).filter((w) => w.length > 1 && !where.has(w)) : words).join(' ')
+  }
   const w = weighTerms([...tools.map(toolText), ...examples.map(exampleText), ...leads.map(leadText)])
   const toolTok = tools.map((t) => tokens(toolText(t)))
   const exTok = examples.map((e) => tokens(exampleText(e)))
@@ -407,7 +414,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   const coverage = top ? top.hits / Math.max(1, substantive.length) : 0
   const reason = top && top.hits >= 2 && coverage < 0.5 && found.length === 0 ? proseFill(PROSE.quantumProcessingMatch_s19, Math.round(coverage * 100), top.kind, top.id)
     : !top || top.hits < 2 ? PROSE.quantumProcessingMatch_s20 : null
-  if (reason || !top) return { statement, verdict: 'unknown', evidence: [reason!], ...around, lead: { ...asLead, status: 'blocked', reason: reason! } }
+  if (reason || !top) return { statement, verdict: 'unknown', evidence: [reason!], ...around, lead: { ...asLead, status: 'open', tool: 'discover', reason: reason! } }
   if (top.kind === 'lead') {
     const lead = leads.find((l) => l.id === top.id)!
     // a lead's status is the docket's record, never a witness recomputed now: served by a door the matcher does not call (calling imagine or
@@ -416,9 +423,9 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     if (lead.status === 'served' && lead.tool) {
       const { call, reply } = replay({ kind: 'tool', id: lead.tool, score: 0, hits: 0, text: '' })
       if ('result' in reply) return { statement, verdict: 'served', evidence: [`lead ${lead.id} is served by ${lead.tool}; called it`], tool: lead.tool, call, result: reply.result.structuredContent, ...around, lead: { ...lead, statement } }
-      return { statement, verdict: 'impossible', evidence: [`lead ${lead.id} names ${lead.tool}, which refused: ${reply.error.message}`], tool: lead.tool, call, ...around, lead: { ...lead, status: 'blocked', reason: reply.error.message } }
+      return { statement, verdict: 'impossible', evidence: [`lead ${lead.id} names ${lead.tool}, which refused: ${reply.error.message}`], tool: lead.tool, call, ...around, lead: { ...lead, status: 'open', reason: reply.error.message } }
     }
-    return { statement, verdict: 'unknown', evidence: [`lead ${lead.id} is ${lead.status}: ${lead.reason ?? 'no reason recorded'}`], ...around, lead: { ...lead, statement } }
+    return { statement, verdict: 'unknown', evidence: [`lead ${lead.id} is ${lead.status}: ${lead.reason ?? 'no reason recorded'}`, proseFill(PROSE.quantumProcessingMatch_openLead, lead.id, lead.status)], ...around, lead: { ...lead, statement } }
   }
   const { example, tool, call, reply } = replay(top)
   if ('result' in reply) {
@@ -429,7 +436,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     if (share < 0.7 || (example && why !== null)) return { statement, verdict: 'unknown', evidence: [proseFill(PROSE.quantumProcessingMatch_s22, example ? `example ${example.id}` : `tool ${tool}`, why !== null ? `does not replay as documented (${why})` : `covers only ${Math.round(share * 100)}% of the statement`)], tool: 'discover', coverage, ...around, lead: { ...asLead, status: 'open', tool: 'discover', reason: proseFill(PROSE.quantumProcessingMatch_reason23, Math.round(share * 100)) } }
     return { statement, verdict: 'served', evidence: [example ? `example ${example.id}: ${why ?? 'as documented'}` : `tool ${tool} answered the call`], tool, call, result: reply.result.structuredContent, example: example?.id, coverage, weak: coverage < 0.7, ...around, lead: { ...asLead, status: 'served', tool } }
   }
-  return { statement, verdict: 'impossible', evidence: [`tool ${tool} refused: ${reply.error.message}`], tool, call, ...around, lead: { ...asLead, status: 'blocked', reason: reply.error.message } }
+  return { statement, verdict: 'impossible', evidence: [`tool ${tool} refused: ${reply.error.message}`], tool, call, ...around, lead: { ...asLead, status: 'open', tool, reason: reply.error.message } }
   }
   /** One statement decided through its witnesses: its bounds against the door that answers, its arithmetic recomputed, the answer (the
    *  kernel's theorem, or the call made now and its example replayed), each value it claims against the answer's and its routed theorem's, its
@@ -451,7 +458,8 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     // a primality claim is recomputed, never taken from a door that answered about the number (91 is prime: 91 = 7 × 13)
     for (const p of plain.matchAll(/\b(\d+)\s+is\s+(?:an?\s+)?(prime|composite)\b/gi)) { const r = testPrimality(BigInt(p[1]!)); put((r.prime === (p[2]!.toLowerCase() === 'prime')) !== negated, `${p[1]} is ${p[2]}: recomputed, ${p[1]} is ${r.prime ? 'prime' : 'composite'}${r.certain ? '' : ' (probable)'}`) }
     if (served) put(true, proven ? `the kernel accepts ${m.theorem}` : `${m.tool} answered the call now${example ? `; example ${example.id} replays as documented` : ''}`)
-    else for (const e of m.evidence) if (!w.contradicted.includes(e)) put(m.verdict === 'impossible' ? false : null, e)
+    const courted = served || m.verdict === 'impossible' ? [] : m.evidence.filter((e) => !w.contradicted.includes(e))
+    if (!served) for (const e of m.evidence) if (!w.contradicted.includes(e)) put(m.verdict === 'impossible' ? false : null, e)
     // a named theorem witnesses only its own words (sigma reflect proves P equals NP)
     const words = (key = '', text = '') => new Set(stems(`${key.replace(/[_.]/g, () => ' ')} ${text} ${TEXTBOOK_THEOREMS.find((t) => t.key === key)?.says ?? ''}`)), own = words(m.theorem, `${theorem?.statement} ${theorem?.module}`), near = words(computed?.theorem)
     const uncovered = proven ? [...new Set(stems(plain))].filter((x) => !own.has(x)) : []
@@ -474,14 +482,25 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     // a number stated but neither an input nor a claim is witnessed only by a value equal to it (91 is prime, answered about another integer)
     for (const n of stated) if (served && !witnessed.some((v) => agree(n, v.n))) put(null, `${n}: no witness states it`)
     if (negated && served && !found.length && !relations.length) put(proven && !uncovered.length ? false : null, `the statement negates what ${proven ? `${m.theorem} proves` : `${m.tool} answers`}`)
-    const state = w.contradicted.length ? 'collision' : w.missing.length || !w.present.length ? 'gas' : KERNEL.has(m.theorem ?? example?.theorem ?? '') ? 'solid' : 'liquid'
-    const verdict = state === 'collision' ? 'impossible' : state === 'gas' && served ? 'unknown' : m.verdict, why = verdict === 'impossible' ? w.contradicted : w.missing
+    // the kernel computed it: when the routed theorem's own expression states every value the statement claims and nothing contradicts it,
+    // the theorem is the answer, and what the court said of the nearest example's share of the words no longer decides it
+    const kernel = !served && courted.length > 0 && computed !== null && found.length > 0 && !w.contradicted.length && w.present.some((p) => p.includes(`${computed.theorem} states`)) && w.missing.every((x) => courted.includes(x))
+    if (kernel) w.missing = []
+    const state = w.contradicted.length ? 'collision' : w.missing.length || !w.present.length ? 'gas' : KERNEL.has(m.theorem ?? example?.theorem ?? (kernel ? computed!.theorem : '')) ? 'solid' : 'liquid'
+    const verdict = state === 'collision' ? 'impossible' : state === 'gas' && served ? 'unknown' : kernel ? 'served' : m.verdict, why = verdict === 'impossible' ? w.contradicted : w.missing
     return { ...m, witnesses: w, state, ...(verdict === m.verdict ? {} : { verdict, evidence: [...new Set(verdict === 'impossible' ? [...why, ...m.evidence] : [...m.evidence, ...why])], lead: { ...m.lead, status: verdict === 'impossible' ? 'blocked' : 'open', reason: why.join('; ') } }) }
   }
   return { match, judge }
 }
 
-export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = createMatcher(handle, allExamples, leads)(statement, locale); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
+// an answer that did not complete (a factoring that left a part, a search that ran out of reflections) is not a solution: it is unknown, and the
+// door's own continuation is its lead, so the work goes on from where it stopped and never counts as served
+const incomplete = (m: Match): Match => {
+  const r = m.result as { complete?: unknown; searched?: unknown; continue?: { lead?: Lead } } | undefined
+  if (m.verdict !== 'served' || !r || typeof r !== 'object' || r.complete !== false) return m
+  return { ...m, verdict: 'unknown', evidence: [...m.evidence, proseFill(PROSE.quantumProcessingMatch_incomplete, String(r.searched ?? 0))], lead: r.continue?.lead ?? m.lead }
+}
+export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = incomplete(createMatcher(handle, allExamples, leads)(statement, locale)); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
 /** The news as problems: every item's title matched, so a served item carries its solution, an impossible one its proof and an unknown one a
  *  lead; the three make the items (textbook_news_problems). The client fetches the news; the match is pure. */
 export const matchNews = (items: readonly { title: string; source?: string; url?: string }[], handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string) => {

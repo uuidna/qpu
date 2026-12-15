@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { handle, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { LEADS } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { matchStatement, tokens, translateVerdict, listForeignVerdicts } from './index.ts'
@@ -44,10 +45,11 @@ test('a statement about an out-of-scope lead is unknown, the lead its missing wi
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a statement nothing serves becomes a new lead to develop. */
 test('a statement nothing serves becomes a new lead to develop', () => {
-  // nothing in the tree shares a word with this statement: it is unknown, and the lead it becomes is blocked on its reason
+  // nothing in the tree shares a word with this statement: it is unknown, and the lead it becomes is open, routed to discover with its reason: nothing is left blocked
   const none = match('zyxwv plugh xyzzy')
   assert.equal(none.verdict, 'unknown')
-  assert.equal(none.lead.status, 'blocked')
+  assert.equal(none.lead.status, 'open')
+  assert.equal(none.lead.tool, 'discover')
   assert.ok(none.lead.id.length > 0)
   // an example shares some of this statement's words and covers too little of it to serve it: the match is not
   // admitted, and the lead stays open for research
@@ -76,7 +78,7 @@ test('tokens drop stop words and keep numbers', () => {
 test('the surface\'s own names never count as coverage: a question about uuidna and qpu that nothing answers is unknown, a lead', () => {
   const m = match('are uuidna and qpu developing alife now?')
   assert.equal(m.verdict, 'unknown')
-  assert.equal(m.lead.status, 'blocked')
+  assert.equal(m.lead.status, 'open')
   assert.ok((m.lead.reason ?? '').includes('lead'))
 })
 
@@ -84,10 +86,11 @@ test('the surface\'s own names never count as coverage: a question about uuidna 
 test('a verdict crossing the border is translated by table, and a call carries its referer in _meta', () => {
   assert.equal(translateVerdict('VERIFIED'), 'served'); assert.equal(translateVerdict('UNVERIFIED'), 'unknown'); assert.equal(translateVerdict('REFUTED'), 'impossible'); assert.equal(translateVerdict('NOT-PROVEN'), 'unknown'); assert.equal(translateVerdict('nonsense'), undefined)
   assert.deepEqual(listForeignVerdicts('impossible'), ['REFUTED'])
-  const r = handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'processor', arguments: { name: 'Willow' }, _meta: { prev: 'https://uuidna.com/docket/abc' } } }) as { result: { _meta: { prev?: string; openGraph: Record<string, string> } } }
+  const withPrev = callEnvelope('processor', { name: 'Willow' }, 1)
+  const r = handle({ ...withPrev, params: { ...withPrev.params, _meta: { prev: 'https://uuidna.com/docket/abc' } } }) as { result: { _meta: { prev?: string; openGraph: Record<string, string> } } }
   assert.equal(r.result._meta.prev, 'https://uuidna.com/docket/abc')
   assert.equal(r.result._meta.openGraph['og:see_also'], 'https://uuidna.com/docket/abc')
-  const plain = handle({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'processor', arguments: { name: 'Willow' } } }) as { result: { _meta: { prev?: string } } }
+  const plain = call('processor', { name: 'Willow' }) as { result: { _meta: { prev?: string } } }
   assert.equal(plain.result._meta.prev, undefined)
 })
 

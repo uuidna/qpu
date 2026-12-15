@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { callPriceUsd, isMcp, sealSettlement, serveMcp } from './index.ts'
+import { callPriceUsd, isMcp, isReceipts, sealSettlement, serveMcp, serveReceipts } from './index.ts'
 
 // Node's Request carries no Host header: set it from the URL, as the Worker's runtime does
 const hosted = (url: string, init: RequestInit = {}) => { const r = new Request(url, init); const h = new Headers(r.headers); h.set('host', new URL(url).host); return new Request(r, { headers: h }) }
@@ -19,9 +19,9 @@ test('serveMcp serves the kernel\'s tools through the Agents SDK, acknowledges a
   const note = await post({ jsonrpc: '2.0', method: 'notifications/initialized' })
   assert.equal(note.status, 202, 'a notification is answered with 202 and no body')
 
-  const call = { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'clay', arguments: {} } }, env = { QPU_X402_RECIPIENT: '0x0000000000000000000000000000000000000001', QPU_MCP_HOSTS: 'qpu.test' }
+  const call = { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'clay', arguments: {} } }, env = { QPU_X402_RECIPIENT: '0x0000000000000000000000000000000000000001' }
   assert.ok(!(await read(await post(call, env))).result._meta['x402/error'], 'free')
-  const ask = async (body: unknown, e: object) => (await read(await post(body, e, 'qpu.test'))).result, none = { QPU_MCP_HOSTS: 'qpu.test' }
+  const ask = async (body: unknown, e: object) => (await read(await post(body, e, 'qpu.test'))).result, none = {}
   const free = await ask(call, none), { url, request } = free._meta.donation, paid = await ask(call, env), required = paid._meta['x402/error']
   assert.ok(free.content && url === 'https://revolut.me/ceccec' && request.includes(url), 'no wallet: a donation is asked beside the answer')
   assert.ok(!(await ask(initialize, none)).instructions.includes(url), 'and never in the instructions, where a payment request reads as an injection')
@@ -40,7 +40,7 @@ test('serveMcp serves the kernel\'s tools through the Agents SDK, acknowledges a
 })
 
 const site = () => Promise.resolve(new Response('<html>site</html>', { headers: { 'content-type': 'text/html' } }))
-const worker = (r: Request) => (isMcp(r) ? serveMcp(r, { QPU_MCP_HOSTS: 'qpu.test' }) : site())
+const worker = (r: Request) => (isMcp(r) ? serveMcp(r, {}) : site())
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: an agent harness pointed at the domain, /mcp or /api/mcp initializes, lists and calls. */
 test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, lists and calls', async () => {
@@ -48,7 +48,7 @@ test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, list
     assert.equal((await worker(rpc(url, initialize))).status, 200, url)
     const list = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })))
     assert.ok(list.result.tools.length > 10, `${url}: ${list.result.tools.length} tools`)
-    const called = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'currency', arguments: { selftest: true } } })))
+    const called = await read(await worker(rpc(url, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clone', arguments: { toolbox: 'billing' } } })))
     assert.ok(called.result?.content, `${url}: answered`)
   }
 })
@@ -56,8 +56,20 @@ test('an agent harness pointed at the domain, /mcp or /api/mcp initializes, list
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a browser at / and /mcp still gets the site, and a browser-based client from another origin is served. */
 test('a browser at / and /mcp still gets the site, and a browser-based client from another origin is served', async () => {
   for (const p of ['/', '/mcp']) assert.equal(isMcp(new Request(`https://qpu.test${p}`, { headers: { accept: 'text/html,*/*' } })), false, p)
-  const r = await serveMcp(rpc('https://qpu.test/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { origin: 'https://inspector.example' }), { QPU_MCP_HOSTS: 'qpu.test' })
+  const r = await serveMcp(rpc('https://qpu.test/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { origin: 'https://inspector.example' }), {})
   assert.equal(r.status, 200, await r.clone().text())
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a client that accepts JSON alone is answered without no-transform, so the edge may compress the answer, and an event stream keeps it. */
+test('a client that accepts JSON alone is answered without no-transform, so the edge may compress the answer, and an event stream keeps it', async () => {
+  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' }
+  const plain = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', list, { accept: 'application/json' }), {})
+  assert.equal(plain.headers.get('content-type'), 'application/json')
+  assert.equal(plain.headers.get('cache-control'), 'no-cache')
+  assert.ok((await read(plain)).result.tools.length > 0)
+  const stream = await post(list)
+  assert.ok(stream.headers.get('content-type')?.includes('text/event-stream'))
+  assert.ok(stream.headers.get('cache-control')?.includes('no-transform'), String(stream.headers.get('cache-control')))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every example's arguments satisfy the schema its tool advertises, so a client the SDK validates reaches what the kernel answers. */
@@ -99,4 +111,76 @@ test('a refusal is one shape at every door: { error, code, kind } in structuredC
   assert.deepEqual([answer.isError, answer.structuredContent, JSON.parse(answer.content[0].text)], [true, { error: thrown.message, code: 'invalid_params', kind: 'validation' }, { error: thrown.message, code: 'invalid_params', kind: 'validation' }])
   const ok = (await read(await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clay', arguments: {} } }))).result
   assert.ok(ok.isError === false && !('error' in ok.structuredContent), 'a successful answer keeps its own fields')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the receipts stream as server-sent events, every held receipt first with each element carried or owed, then each answer with its own receipt, widget and verifying text, then the count. */
+test('the receipts stream as server-sent events, every held receipt first with each element carried or owed, then each answer with its own receipt, widget and verifying text, then the count', async () => {
+  const url = 'https://qpu.uuidna.com/api/receipts?limit=3'
+  assert.deepEqual([isReceipts(new Request(url)), isReceipts(new Request(url, { method: 'POST' })), isMcp(new Request(url))], [true, false, false])
+  const res = serveReceipts(new Request(url))
+  assert.match(res.headers.get('content-type') ?? '', /text\/event-stream/)
+  const events = (await res.text()).split('\n\n').filter(Boolean).map((block) => ({ event: /^event: (.*)$/m.exec(block)![1]!, data: JSON.parse(/^data: (.*)$/m.exec(block)![1]!) }))
+  assert.deepEqual([events[0]!.event, events[0]!.data.css.includes('.qpu-block')], ['style', true])
+  const held = events.filter((e) => e.event === 'receipt'), answers = events.filter((e) => e.event === 'answer'), end = events.at(-1)!
+  assert.ok(held.length >= 7)
+  for (const { data } of held) assert.ok(data.elements.every((e: { holds: boolean; owed: string | null }) => e.holds || e.owed), data.name)
+  assert.equal(answers.length, 3)
+  for (const { data } of answers) assert.ok(/^[0-9a-f-]{36}$/.test(data.address) && /^[0-9a-f]{64}$/.test(data.sha256) && data.widget.length > 0 && typeof data.content === 'string', data.example)
+  assert.deepEqual([end.event, end.data.receipts, end.data.answers], ['end', held.length, 3])
+  assert.ok(events.findIndex((e) => e.event === 'answer') > events.findLastIndex((e) => e.event === 'receipt'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the Lean feed serves every theorem as a receipt at its Lean address, filtered by search and tags, each one linking the theorems around it. */
+test('the Lean feed serves every theorem as a receipt at its Lean address, filtered by search and tags, each one linking the theorems around it', async () => {
+  const origin = 'https://qpu.uuidna.com', ask = async (q: string) => (await serveReceipts(new Request(`${origin}/api/feed${q}`))).json() as Promise<any>
+  assert.ok(isReceipts(new Request(`${origin}/api/feed`)))
+  const all = await ask('')
+  assert.ok(all.total > 1000 && all.items.length === all.size, JSON.stringify({ total: all.total }))
+  const first = all.items[0]
+  assert.ok(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(first.identifier) && first['@id'] === `${origin}/${first.identifier}`, first.identifier)
+  assert.ok(first.elements.length > 0 && /^[0-9a-f]{64}$/.test(first.sha256) && first.keywords.includes(first.isPartOf.split('.')[0]))
+  const tagged = await ask(`?tag=${encodeURIComponent(first.keywords[0])}`)
+  assert.ok(tagged.total > 0 && tagged.items.every((x: any) => x.keywords.includes(first.keywords[0])))
+  const searched = await ask(`?q=${encodeURIComponent(first.name)}`)
+  assert.ok(searched.items.some((x: any) => x.identifier === first.identifier))
+  const one = await ask(`?id=${first.identifier}`)
+  assert.ok(one.name === first.name && Array.isArray(one.citedBy) && one.citation.every((c: string) => c.startsWith(`${origin}/`)))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every theorem the Lean feed serves lacks no element, each carried by the theorem, by the kernel receipt that includes it or owed by a lead, and one theorem is served with the audit path that reaches that receipt's root. */
+test('every theorem the Lean feed serves lacks no element, each carried by the theorem, by the kernel receipt that includes it or owed by a lead, and one theorem is served with the audit path that reaches that receipt\'s root', async () => {
+  const origin = 'https://qpu.uuidna.com', ask = async (q: string) => (await serveReceipts(new Request(`${origin}/api/feed${q}`))).json() as Promise<any>
+  const { merkleTree } = await import('../../../../../../../../e/1/9/1/6/4/9/c/index.ts'), { RECEIPT_KERNEL } = await import('../../../../../../../../2/b/c/0/d/1/3/d/index.ts')
+  const receipt = (RECEIPT_KERNEL as { uuid: string }).uuid
+  const first = await ask(''), pages = Math.ceil(first.total / first.size), items: any[] = [...first.items]
+  for (let page = 1; page < pages; page++) items.push(...(await ask(`?page=${page}`)).items)
+  assert.equal(items.length, first.total)
+  for (const x of items) assert.ok(x.elements.every((e: any) => e.holds || e.owed), `${x.name}: ${x.elements.filter((e: any) => !e.holds && !e.owed).map((e: any) => e.element).join(', ')}`)
+  const signature = items[0].elements.find((e: any) => e.element === 'signature')
+  assert.deepEqual([signature.holds, signature.by], [true, receipt])
+  const one = await ask(`?id=${items[0].identifier}`)
+  assert.deepEqual([one.inclusion.receipt, one.inclusion.leaf, one.inclusion.leaves, one.inclusion.verified], [receipt, one.identifier, first.total, true])
+  assert.equal((merkleTree({ leaf: one.identifier, proof: one.inclusion.path, root: one.inclusion.root }) as { verified: boolean }).verified, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: initialize answers the MCP SDK's newest protocol version, or an older one it supports when asked, over HTTP, from the kernel and in the discovery document. */
+test('initialize answers the MCP SDK\'s newest protocol version, or an older one it supports when asked, over HTTP, from the kernel and in the discovery document', async () => {
+  const [{ LATEST_PROTOCOL_VERSION: latest, SUPPORTED_PROTOCOL_VERSIONS: all }, { handle }, { createOpenapi }] = await Promise.all([import('@modelcontextprotocol/server'), import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'), import('../../../../../../../../0/1/7/0/5/2/4/8/index.ts')])
+  assert.equal(latest, [...all].sort().at(-1))
+  for (const v of ['1999-01-01', ...all]) {
+    const ask = { ...initialize, params: { ...initialize.params, protocolVersion: v } }, want = all.includes(v) ? v : latest
+    assert.deepEqual([(await read(await post(ask))).result.protocolVersion, ((await handle(ask as never)) as any).result.protocolVersion], [want, want], v)
+  }
+  assert.equal(createOpenapi('https://qpu.test', [])['x-mcp'].protocol, latest)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveMcp answers the os plugin-mcp catalogue's calls as it reads them: no session, a licence and structured content in the shapes it builds from. */
+test('serveMcp answers the os plugin-mcp catalogue\'s calls as it reads them: no session, a licence and structured content in the shapes it builds from', async () => {
+  // the calls of src/plugins/qpu/catalogue/sync.ts in uuidna/os, sent as its mcp.ts sends them
+  const call = async (args: object) => { const r = (await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'textbook', arguments: args } }))).result; assert.ok(!r.isError && r.structuredContent && ['spdx', 'url', 'copyright'].every((k) => typeof r._meta.license[k] === 'string'), JSON.stringify(args)); return r.structuredContent }
+  const tools = (await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }))).result.tools, s = (x: unknown) => typeof x === 'string'
+  const { clauses, pages } = await call({ nested: true }), theorem = await call({ theorem: 'textbook_uuid_is_36' }), { tool } = (await call({ category: 'tool' })).textbook, { toolbox } = (await call({ category: 'toolbox' })).textbook
+  assert.ok(tools.every((t: any) => s(t.name) && s(t.description)) && clauses.every((c: any) => s(c.slug) && s(c.title) && Number.isInteger(c.pages)))
+  assert.ok(pages.every((m: any) => s(m.title) && s(m.slug) && clauses.some((c: any) => c.slug === m.parent) && Number.isInteger(m.productCount + m.variantCount)))
+  assert.ok(s(theorem.doc ?? theorem.statement) && s(theorem.module) && [tool, toolbox].every((c) => Object.values(c).flat().every(s)) && tools.some((t: any) => tool[t.name]?.length))
 })

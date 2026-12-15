@@ -1,11 +1,12 @@
-// Challenge physics and laws. Soft gates fail; only register FTL through the physics UUID program survives.
+// Challenge physics and laws. Soft gates fail; the register survives by its round trip, and physics only as NIST and CERN verify it.
 import { PROSE, proseFill } from '../5/9/e/4/9/1/a/4/index.ts'
 import { seal, uuid } from '../1/6/4/f/0/6/2/1/index.ts'
 import leafModule from '../8/3/b/4/a/0/c/1/index.ts'
 import { hexbit, uuidQubits, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
-import { competeProgramNeighbours, program } from '../index.ts'
-import { physics } from '../physics/index.ts'
+import { program, quantumNeighbours } from '../index.ts'
+import { lightVerdict, physics } from '../physics/index.ts'
 import { ENTROPY_LAW, ENTROPY_MEANS, HEXBIT_LAW, PHYSICS_CONCEPT } from '../b/6/4/6/e/a/0/1/index.ts'
+import { ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 
 const CONCEPT = PHYSICS_CONCEPT, LAW = HEXBIT_LAW
 
@@ -16,33 +17,38 @@ export const challenge = () => {
   const handle = handleOf(address)
   const installed = program(handle)
 
+  const light = lightVerdict().verified
   const adversarial = [
-    { name: 'register-ok' as const, args: { ftl: true, gateway: 2, walked: false }, want: { register: true, physics: true, holds: true } },
-    { name: 'ftl-false' as const, args: { ftl: false, gateway: 2, walked: false }, want: { register: false, physics: false, holds: false } },
-    { name: 'gateway-1' as const, args: { ftl: true, gateway: 1, walked: false }, want: { register: false, physics: false, holds: false } },
-    { name: 'walked' as const, args: { ftl: true, gateway: 2, walked: true }, want: { register: false, physics: false, holds: false } },
-    { name: 'gateway-0' as const, args: { ftl: true, gateway: 0, walked: false }, want: { register: false, physics: false, holds: false } },
+    { name: 'register-ok' as const, args: { register: true, gateway: 2, walked: false } },
+    { name: 'register-false' as const, args: { register: false, gateway: 2, walked: false } },
+    { name: 'gateway-1' as const, args: { register: true, gateway: 1, walked: false } },
+    { name: 'walked' as const, args: { register: true, gateway: 2, walked: true } },
+    { name: 'gateway-0' as const, args: { register: true, gateway: 0, walked: false } },
   ].map((row) => {
     const decided = physics(row.args)
-    const alias = decided.physics === decided.register
+    // what each case must decide, from its arguments alone: the register round-trips only with two gateway bits and no walk
+    const register = row.args.register && row.args.gateway === 2 && !row.args.walked
+    const alias = decided.physics === (decided.register && decided.light.verified)
     const match =
-      decided.register === row.want.register
-      && decided.physics === row.want.physics
-      && decided.holds === row.want.holds
+      decided.register === register
+      && decided.physics === (register && light)
+      && decided.holds === register
       && alias === true
     return { name: row.name, register: decided.register, physics: decided.physics, holds: decided.holds, alias, match }
   })
 
-  const proven = physics({ ftl: true, gateway: 2, walked: false })
+  const proven = physics({ register: true, gateway: 2, walked: false })
   const hexLeaf = proven.path
-  const concept = CONCEPT === 'src/quantum/uuid/programs/physics/index.ts'
+  // the concept's path is the physics program's to hold: its verdict names the concept it checked, and this challenge names the same one
+  const concept = proven.concept === CONCEPT && proven.holds === true
   const leaf = leafModule.prefix === proven.handle && leafModule.depth === proven.depth && proven.indexed === true
-  const pathGate = concept && leaf && proven.path === hexLeaf && proven.holds === true && proven.physics === true
+  const pathGate = concept && leaf && proven.path === hexLeaf && proven.holds === true && proven.register === true
 
   const cold = uuidQubits(4).organised.zero
   const zeroViaProgram =
-    cold.ftl === true
-    && cold.physics === true
+    cold.register === true
+    && cold.ftl === proven.physics
+    && cold.physics === proven.physics
     && cold.law === LAW
     && typeof cold.program === 'string'
     && cold.program === proven.handle
@@ -52,24 +58,25 @@ export const challenge = () => {
   const lawGate =
     moved.law.formula === LAW
     && moved.law.holds === true
-    && moved.law.physics === true
+    && moved.law.physics === moved.physics.physics
     && moved.law.program.holds === true
-    && moved.ftl === true
+    && moved.register === true
+    && moved.ftl === moved.physics.physics
     && moved.physics.holds === true
-    && moved.physics.physics === true
     && moved.physics.register === true
     && moved.receipt.theorem === 'textbook_hexbit_gateway_ftl'
     && moved.holds === true
 
-  const games = competeProgramNeighbours(proven.handle)
-  const online = games.holds === true && games.holding === games.competitions && games.competitions > 0
+  // the physics leaf's register address: each of its 6 neighbours steps back to it (textbook_neighbour_step)
+  const around = quantumNeighbours(proven.handle)
+  const stepped = around.holds && around.neighbours.length === around.of && around.neighbours.every((row) => row.back)
 
-  const ordered = adversarial.every((row) => row.match) && pathGate && zeroViaProgram && lawGate && online
+  const ordered = adversarial.every((row) => row.match) && pathGate && zeroViaProgram && lawGate && stepped
   const entropy = {
     law: ENTROPY_LAW,
     dictionary: ENTROPY_MEANS,
     verified: {
-      standard: 'ISO 80000-5:2019' as const,
+      standard: ISO.iso80000_5,
       definition: 'S = k ln W' as const,
       W: ordered ? 1 : 2,
       S: ordered ? 0 : Math.LN2,
@@ -87,7 +94,7 @@ export const challenge = () => {
     && pathGate
     && zeroViaProgram
     && lawGate
-    && online
+    && stepped
     && entropy.verified.holds === true
     && entropy.verified.W === 1
     && entropy.verified.S === 0
@@ -114,11 +121,11 @@ export const challenge = () => {
     adversarial,
     zero: { ftl: cold.ftl, physics: cold.physics, law: cold.law, program: cold.program, viaProgram: zeroViaProgram },
     hexbit: { ftl: moved.ftl, law: moved.law.holds, physics: moved.physics.physics, holds: moved.holds, gate: lawGate },
-    compete: { handle: proven.handle, holding: games.holding, competitions: games.competitions, holds: games.holds, online },
+    neighbours: { handle: proven.handle, theorem: around.theorem, of: around.of, back: around.neighbours.filter((row) => row.back).length, stepped },
     entropy,
     holds,
     says: holds
-      ? proseFill(PROSE.quantumUuidProgramsChallengeIndex_s1, handle, games.competitions)
+      ? proseFill(PROSE.quantumUuidProgramsChallengeIndex_s1, handle, around.of)
       : proseFill(PROSE.quantumUuidProgramsChallengeIndex_s2, handle),
   }
 }

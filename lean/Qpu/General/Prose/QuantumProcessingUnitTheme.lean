@@ -4,8 +4,6 @@ The prose of `src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts`. Each definiti
 
 namespace Prose
 
-def quantumProcessingUnitTheme_s1 : String := "eight UUID versions, eight dimensions, paired into cyan, magenta, yellow and black; the odd pairs are full and the even pairs are empty, and the key ⟦0⟧ divides their sum ⟦1⟧, so the resonance opens"
-def quantumProcessingUnitTheme_s2 : String := "eight UUID versions stay eight dimensions; the key ⟦0⟧ does not open them"
 def quantumProcessingUnitTheme_says3 : String := "the a432 hue: the free, harmonic side"
 def quantumProcessingUnitTheme_says4 : String := "green: the coin's hue advanced by a ninth of the key, the heart chakra, cyan and yellow full in CMYK"
 def quantumProcessingUnitTheme_says5 : String := "compile and execute the next step: its address has its own tail, which moves the ring"

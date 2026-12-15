@@ -4,6 +4,7 @@
 import { COIN_QUBIT_SPACE, UUID_GROUPS, UUID_SHAPE } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
+import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 export type BlockTests = {
   passed: boolean
   count: number
@@ -11,11 +12,11 @@ export type BlockTests = {
   receipt: string
   sealed: boolean
   thousandBit?: {
-    passed: true
-    clayCases: 55
+    passed: boolean
+    clayCases: null
     defaultWaveHz: 1000
-    verifiedOnWaveHz: 1001
-    viceVersaVerified: true
+    verifiedOnWaveHz: null
+    viceVersaVerified: null
     bits: 1000
     newEraBits: 1001
     cmykKShift3: '1 * 10^3 = 1000 = 2^3 * 5^3'
@@ -24,23 +25,34 @@ export type BlockTests = {
     shorModulusDecrypt: 'gcd(1000 + 1, 91) = gcd(1001, 91) = 91 = 7 * 13'
     newEra1001: '1000 + 1 = 1001 = 7 * 11 * 13 = 11 * 91 = 71 * 14 + 7'
     reflections: 14
-    waveGaps: 0
-    nowhereToHide: true
-    unaccountedBits: 0
+    waveGaps: null
+    nowhereToHide: null
+    unaccountedBits: null
   }
 }
 
-type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'article:author': string; license: string }
+export const openGraphMediaUrl = (address: string, origin = WEBSITE_ORIGIN): string =>
+  `${trimTrailingSlashes(origin)}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(address)}`
+
+export const posInt = (n: unknown, fallback: number): number =>
+  typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : fallback
+
+type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'og:image': string; 'og:image:secure_url': string; 'og:image:type': 'image/svg+xml'; 'og:image:width': '1200'; 'og:image:height': '630'; 'article:author': string; license: string }
 type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string } } }
-import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays, resonance } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
+import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
 import { seal as sealAlone, uuid as uuidAlone } from '../../../../../../../../1/6/4/f/0/6/2/1/index.ts'
 import { uuid, stamp, version } from '../../../../../../../../7/b/5/e/2/f/f/f/index.ts'
 export { uuid, stamp }
+/** An answer's address at the resolution an idempotent tool repeats on every machine: each number that is not an integer read to ten
+ *  significant digits, since the last bits of a transcendental function (exp, log) are the platform's, not the tool's. */
+export const answerDigest = (answer: unknown): string => uuid(JSON.stringify(answer ?? null, (_k, v: unknown) => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(10)) : v)))
 export { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss }
 export const stylesheet = getCss
 import { LICENSE, attributionHtml } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 export type Block = { id: string; html: string; theme: { key: number; hue: number; cmyk: { c: number; m: number; y: number; k: number }; accent: string; create: 'https://ui.shadcn.com/create' }; openGraph: OpenGraph; shadcn: RegistryItem; tests: BlockTests }
 
@@ -98,11 +110,12 @@ export type PhysicsDecision = {
   address: string
   handle: string
   holds: boolean
+  light: { theorem: string; nist: boolean; cern: boolean; verified: boolean }
   theorem: 'textbook_hexbit_gateway_ftl'
   law: string
   says: string
 }
-type PhysicsOf = (args: { ftl: boolean; gateway: number; walked: boolean }) => PhysicsDecision
+type PhysicsOf = (args: { register: boolean; gateway: number; walked: boolean }) => PhysicsDecision
 let physicsOf: PhysicsOf | null = null
 /** A memory of results that never holds more than the coin qubit space: when it is full, the oldest result leaves.
  *  It remembers pure results only, so a result that has left is computed again and is the same (textbook_memo_identity). */
@@ -183,18 +196,20 @@ export const hexbit = (address: string, width = 4) => {
     return { trinity: [...trinity], reflected, arrives, glyphs: whole?.glyphs ?? '', places: rows.map((row) => row.at), qubits, teleported: tele, classical: qubits - tele, fingerprint, combination, tail, uuid: whole?.uuid ?? '', holds }
   })
   const trinityHolds = laid !== null && trinities.length === 3 && trinities.every((row) => row.holds) && trinities.reduce((sum, row) => sum + row.qubits, 0) === counted.effective && trinities.reduce((sum, row) => sum + row.teleported, 0) === teleported && trinities.reduce((sum, row) => sum + row.classical, 0) === idle && trinities.reduce((sum, row) => sum + row.combination.reads, 0) === 10 && trinities.reduce((sum, row) => sum + row.fingerprint.qubits, 0) === 8 * width && trinities.reduce((sum, row) => sum + row.combination.qubits, 0) === 10 * width && trinities.reduce((sum, row) => sum + row.tail.qubits, 0) === 12 * width
-  const zero = { temperatureK: 0 as const, landauer: '0' as const, says: PROSE.quantumUuidIndex_says3 }
+  // the address's arithmetic measures no temperature: what a device's sensors read is carried by its own receipt, so here it is unmeasured
+  const zero = { temperatureK: null, landauer: null, says: PROSE.quantumUuidIndex_says3 }
   const combinatorics = laid === null ? null : { fingerprint: laid.fingerprint.count, programs, addressable, index: index.toString(), digits: laid.combination.digits, qubits: laid.combination.qubits, reads: laid.combination.digits, walked: false as const, roundTrip, table: false as const, trinities: trinities.map((row) => row.combination) }
   const utilisation = { register: counted.effective, teleported, classical: classicalBits, signal: signalQubits, used, left: counted.effective - used, fractal: counted.handles.capacity, programs, addressable, table: false as const, holds: conserved && used === counted.effective && classicalBits === idle && roundTrip && laid?.holds === true && trinityHolds }
-  const speed = { temperatureK: 0 as const, landauer: '0' as const, teleport: 1 as const, trinities: trinities.length, signal: classicalBits, beside: steps, reads: combinatorics?.reads ?? 0, space: programs, walked: false as const }
+  const speed = { temperatureK: null, landauer: null, teleport: 1 as const, trinities: trinities.length, signal: classicalBits, beside: steps, reads: combinatorics?.reads ?? 0, space: programs, walked: false as const }
   const fwd = reflection(address)
   const back = reflection(fwd.mirror)
   const origin = channel(address)
   const partsBack = back.handle === origin.handle && back.tail === origin.tail && back.program.length === origin.program.length && back.program.every((n, i) => n === origin.program[i])
   const reflectionOf = { of: address, mirror: fwd.mirror, handle: fwd.handle, program: fwd.program, tail: fwd.tail, roundTrip: partsBack, sealed: seal(fwd.mirror).valid, holds: partsBack && seal(fwd.mirror).valid && seal(address).valid }
-  const ftl = gateway === 2 && speed.walked === false && (combinatorics === null || combinatorics.walked === false) && programHex.length > 0 && roundTrip
+  // the register holds by its classical round trip; faster than light is the physics program's, decided by what NIST and CERN verify
+  const register = gateway === 2 && speed.walked === false && (combinatorics === null || combinatorics.walked === false) && programHex.length > 0 && roundTrip
   if (!physicsOf) throw new Error(PROSE.quantumUuidIndex_s4)
-  const decided = physicsOf({ ftl, gateway, walked: speed.walked })
+  const decided = physicsOf({ register, gateway, walked: speed.walked })
   const law = {
     qubit: 'base' as const,
     hexbit: 'next dimension of qubit' as const,
@@ -202,7 +217,7 @@ export const hexbit = (address: string, width = 4) => {
     formula: decided.law,
     physics: decided.physics,
     program: { address: decided.address, handle: decided.handle, holds: decided.holds },
-    holds: gateway === 2 && ftl && reflectionOf.holds && utilisation.holds && decided.holds && decided.physics === true,
+    holds: gateway === 2 && register && reflectionOf.holds && utilisation.holds && decided.holds && decided.register === true,
   }
   const holds = counted.receipt.holds && conserved && balanced && signal.every((row) => row.holds && row.trinity.length === 3) && steps === 6 && seal(coin).valid && uuid(formula) === coin && utilisation.holds && law.holds
   return {
@@ -211,12 +226,13 @@ export const hexbit = (address: string, width = 4) => {
     width,
     gateway,
     law,
-    ftl,
+    register,
+    ftl: decided.physics,
     physics: decided,
     reflection: reflectionOf,
     effective: counted.effective,
     navigate: { here: moved.here, directions: steps, axes: 3 as const, steps: moved.neighbours.map((n) => ({ axis: n.axis, step: n.step, uuid: n.uuid })), stream: moved.stream.rows.length },
-    teleport: { qubits: 3 as const, triples, left: idle, roles: ['message', 'alice', 'bob'] as const, received: 'bob' as const, message: programHex, index: index.toString(), gateway, ftl, physics: decided.physics, program: decided.address, law: law.formula },
+    teleport: { qubits: 3 as const, triples, left: idle, roles: ['message', 'alice', 'bob'] as const, received: 'bob' as const, message: programHex, index: index.toString(), gateway, register, ftl: decided.physics, physics: decided.physics, program: decided.address, law: law.formula },
     signal: { digits: signal.length, holds: signal.every((row) => row.holds), classical: classicalBits, rows: signal },
     radar: quantumRadar(address),
     zero, combinatorics, utilisation, speed, trinities,
@@ -339,7 +355,6 @@ const deliverCapacity = (coin: string, effective: number) => {
   const rays = castRays([coin, ...leads.map((lead) => lead.uuid)])
   const grid = rosetta([6, 7])
   const cell = grid.to(0n)
-  const tone = resonance()
   const coil = coilColour()
   const string = HARMONICS.map((hz, i) => ({ hz, hue: hz % 360, forth: HARMONICS.at(i + 1) ?? 0, back: i === 0 ? 0 : HARMONICS[i - 1]! }))
   const width = effective < 1 ? 0 : effective.toString(2).length
@@ -350,7 +365,7 @@ const deliverCapacity = (coin: string, effective: number) => {
   const digits = [2, 3, 5, 7] as const
   const other = divide(11n, 0n)
   const prose = { count: toGlagolitic(effective), address: speakHex(coin).spoken, roundTrip: speakHex(coin).roundTrip }
-  const witnessed = seal(coin).valid && seal(fwd.mirror).valid && roundTrip && leads.length === 6 && leads.every((lead) => lead.sealed && lead.roundTrip) && prose.roundTrip && byZero.value === 0n && byZero.remainder === BigInt(effective) && other.value === 0n && folded.full.reduced === 0 && string[string.length - 1]!.forth === 0 && string[0]!.back === 0 && torus.every((row) => row.back === row.at && row.forth - 1 === row.at) && grid.scale === 42n && cell === grid.from(cell) && tone.unlocked === true
+  const witnessed = seal(coin).valid && seal(fwd.mirror).valid && roundTrip && leads.length === 6 && leads.every((lead) => lead.sealed && lead.roundTrip) && prose.roundTrip && byZero.value === 0n && byZero.remainder === BigInt(effective) && other.value === 0n && folded.full.reduced === 0 && string[string.length - 1]!.forth === 0 && string[0]!.back === 0 && torus.every((row) => row.back === row.at && row.forth - 1 === row.at) && grid.scale === 42n && cell === grid.from(cell) && coil.coil.hue === 432 % 360 + 432 / 9
   return {
     via: 'uuid' as const, coin, colour: accentOfUuid(coin), vibration: [...HARMONICS], hz: KEY, coil: coil.coil.hue, prose,
     cross: { directions: 6 as const, reflections: 2 as const, roundTrip, mirror: fwd.mirror, sealed: seal(fwd.mirror).valid },
@@ -370,6 +385,20 @@ export const uuidQubits = (width: number) => {
   qubitRegisters.set(width, counted)
   return counted
 }
+const UTF8_ENCODER = new TextEncoder()
+/** The Shannon information of a content in bits (IEC 80000-13): the sum of −c log₂(c/n) over its byte counts. */
+const informationOf = (text: string | Uint8Array) => {
+  const bytes = typeof text === 'string' ? UTF8_ENCODER.encode(text) : text, counts = new Map<number, number>()
+  for (const b of bytes) counts.set(b, (counts.get(b) ?? 0) + 1)
+  return { bytes: bytes.length, information: [...counts.values()].reduce((s, c) => s - c * Math.log2(c / bytes.length), 0) }
+}
+/** A content measured into a register of `qubits`: used is its information rounded up and at most the register, left is the rest
+ *  (textbook_capacity_conserved: used ≤ qubits gives used + (qubits − used) = qubits). */
+export const measureOf = (text: string | Uint8Array, qubits: number) => {
+  const { bytes, information } = informationOf(text), used = Math.min(qubits, Math.ceil(information)), left = qubits - used
+  return { qubits, bytes, information, used, left }
+}
+
 const countQubits = (width: number) => {
   const digits = 32
   const hex = digits * width
@@ -379,19 +408,21 @@ const countQubits = (width: number) => {
   const effective = hex - version - gateway
   const handles = handleFractal(width)
   const formula = `${digits} * ${width} - ${width} - 2 = ${effective}`
-  const coin = uuid(formula)
-  const stamped = seal(coin)
   const line = { debit: 'usage:qubits' as const, credit: 'coins:register' as const, amount: effective, count: effective }
+  // the coin addresses the register's whole statement, every figure the receipt states, so the content its address carries is the receipt itself
+  const carried = canonicalText({ kind: 'iso-quantum', isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit', standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001], digits, hexbit: width, hex, version, gateway, variant, effective, formula, line })
+  const coin = uuid(carried)
+  const stamped = seal(coin)
   const balanced = line.amount === effective && line.amount === line.count
   const symbols = Array.from({ length: 16 }, (_, digit) => { const { seed, trinity } = hexTrinity(digit); return { digit, glyph: digit.toString(16), seed, trinity: [...trinity], qubits: width } })
   const byTrinity = TRINITIES.map((trinity) => { const members = symbols.filter((row) => row.trinity.join() === trinity.join()); return { trinity: [...trinity], glyphs: members.map((row) => row.glyph).join(''), symbols: members.length, qubits: members.length * width } })
-  const holds = hex === digits * width && version === width && gateway === 2 && variant === 2 && effective === hex - version - gateway && balanced && stamped.valid && uuid(formula) === coin && coin.length === 36 && byTrinity.reduce((sum, row) => sum + row.symbols, 0) === 16 && byTrinity.reduce((sum, row) => sum + row.qubits, 0) === 16 * width
+  const holds = hex === digits * width && version === width && gateway === 2 && variant === 2 && effective === hex - version - gateway && balanced && stamped.valid && uuid(carried) === coin && coin.length === 36 && byTrinity.reduce((sum, row) => sum + row.symbols, 0) === 16 && byTrinity.reduce((sum, row) => sum + row.qubits, 0) === 16 * width
   const receipt = {
     id: coin, coin, kind: 'iso-quantum' as const,
     isoClause: 'ISO/IEC 4879:2024, 3.3.3 qubit' as const,
     postulate: PROSE.quantumUuidIndex_postulate8,
-    module: 'uuid' as const, process: 'ISO 9001' as const, documented: formula.length > 0, formula,
-    standards: ['ISO/IEC 4879:2024', 'ISO/IEC 9834-8', 'ISO 9001'] as const,
+    module: 'uuid' as const, process: ISO.iso9001, documented: formula.length > 0, formula, carried,
+    standards: [ISO.iso4879, ISO.iso9834_8, ISO.iso9001] as const,
     line, debits: line.amount, credits: line.amount, balanced, sealed: stamped.valid, holds,
     theorem: 'textbook_hexbit_gateway_ftl' as const,
   }
@@ -400,19 +431,18 @@ const countQubits = (width: number) => {
   const walked = false as const
   const register = gateway === 2 && walked === false
   // Law and FTL are not constants: only the physics UUID program may prove them.
-  const decided = physicsOf?.({ ftl: register, gateway, walked })
+  const decided = physicsOf?.({ register, gateway, walked })
   const zero = {
-    temperatureK: 0 as const,
-    landauer: '0' as const,
+    temperatureK: null,
+    landauer: null,
     teleported,
     classical,
-    used: teleported + classical,
-    left: 0,
     programs: (16n ** 10n).toString(),
     reads: 10,
     walked,
     table: false as const,
-    ftl: decided?.register === true && decided?.physics === true,
+    register: decided?.register === true,
+    ftl: decided?.physics === true,
     physics: decided?.physics === true,
     program: decided?.handle ?? null,
     law: decided?.law ?? null,
@@ -421,7 +451,7 @@ const countQubits = (width: number) => {
 }
 
 /** A hex digit's vortex seed and the trinity that seed belongs to. 0 sits with 3, 6, 9. a–f reduce by 9, so the sixteen hex symbols fill the three trinities. */
-const hexTrinity = (digit: number) => {
+export const hexTrinity = (digit: number) => {
   const seed = digit === 0 ? 0 : digit % 9 || 9
   const trinity = seed === 0 || seed % 3 === 0 ? [3, 6, 9] as const : ([7, 4, 1] as readonly number[]).includes(seed) ? [7, 4, 1] as const : [2, 5, 8] as const
   return { seed, trinity }
@@ -466,9 +496,9 @@ const quantumRadar = (address: string) => {
   const posted = digits.reduce((sum, row) => sum + row.line.count + -row.line.count, 0)
   const parity = (coinsBooked - coinsBooked) + (coinsBooked - coinsBooked)
   const chain = { id: chainId, sealed: seal(chainId).valid, blocks: digits.length, links: digits.length - 1, genesis: digits[0]?.serial ?? null, head: digits[digits.length - 1]?.serial ?? null, linked: links === digits.length, entangled: digits.every((row) => row.entangled), cross: { directions: 6 as const, reflections: 2 as const, mirror: sent.mirror } }
-  const standards = ['ISO/IEC 9834-8', 'ISO 22739:2024', 'ISO 23257:2022', 'ISO 20022', 'ISO 4217'] as const
+  const standards = [ISO.iso9834_8, ISO.iso22739, ISO.iso23257, ISO.iso20022, ISO.iso4217] as const
   const books = `${coinsBooked} = ${coinsBooked}`
-  const iso = { process: 'ISO 9001' as const, standards, address: 'ISO/IEC 9834-8' as const, ledger: 'ISO 22739:2024' as const, architecture: 'ISO 23257:2022' as const, message: 'ISO 20022' as const, currency: 'ISO 4217' as const, documented: books.length > 0, formula: books }
+  const iso = { process: ISO.iso9001, standards, address: ISO.iso9834_8, ledger: ISO.iso22739, architecture: ISO.iso23257, message: ISO.iso20022, currency: ISO.iso4217, documented: books.length > 0, formula: books }
   const ledger = { lines: digits.length, coins: coinsBooked, coils: 0 as const, debits: coinsBooked, credits: coinsBooked, net: coinsBooked - coinsBooked, parity, amount: { debits: amountMoved, credits: amountMoved, net: amountMoved - amountMoved }, syndrome: { amount: amountMoved + -amountMoved, count: posted }, balanced: coinsBooked === coinsBooked && posted === 0 && parity === 0 && amountMoved === 0 && digits.every((row) => row.line.debit !== row.line.credit && row.line.amount === 0 && row.line.count === 1) }
   const formula = `${address}\n${sent.mirror}\n${neighboursMet.join('\n')}\n${digits.map((row) => row.serial).join('\n')}\n${books}`
   const coin = uuid(formula)
@@ -615,6 +645,16 @@ export const memo = <A extends unknown[], R>(f: (...a: A) => R): ((...a: A) => R
 
 const escape = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+const gcdOf = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcdOf(b, a % b))
+/** The arithmetic the thousand-bit descriptor states, each identity computed: its passed is their conjunction, never a literal. What no
+ *  computation here decides (a count of Clay cases, a second wave, a factoring) is null, undecided, until a receipt decides it. */
+const THOUSAND_BIT_IDENTITIES = {
+  cmykKShift3: 10n ** 3n === 1000n && 2n ** 3n * 5n ** 3n === 1000n,
+  cliffordIdentity: 2n ** 10n - 24n === 1000n,
+  waveLockA432: 71 * 14 + 6 === 1000 && Math.ceil(1000 / 14) === 72 && 72 * 6 === 432,
+  shorModulusDecrypt: gcdOf(1001n, 91n) === 91n && 7n * 13n === 91n,
+  newEra1001: 7n * 11n * 13n === 1001n && 11n * 91n === 1001n && 71n * 14n + 7n === 1001n,
+}
 /** Executable test descriptor held by every Payload block (`block.tests`); the `clay` block is tested via the 1,000-bit → 1,001-bit scenario. */
 const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: string): BlockTests => {
   const id = idArg && seal(idArg).valid ? idArg : uuid(`${tool}${JSON.stringify(args)}`)
@@ -638,11 +678,11 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
     ...(isClay
       ? {
           thousandBit: {
-            passed: true as const,
-            clayCases: 55 as const,
+            passed: Object.values(THOUSAND_BIT_IDENTITIES).every(Boolean),
+            clayCases: null,
             defaultWaveHz: 1000 as const,
-            verifiedOnWaveHz: 1001 as const,
-            viceVersaVerified: true as const,
+            verifiedOnWaveHz: null,
+            viceVersaVerified: null,
             bits: 1000 as const,
             newEraBits: 1001 as const,
             cmykKShift3: '1 * 10^3 = 1000 = 2^3 * 5^3' as const,
@@ -651,9 +691,9 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
             shorModulusDecrypt: 'gcd(1000 + 1, 91) = gcd(1001, 91) = 91 = 7 * 13' as const,
             newEra1001: '1000 + 1 = 1001 = 7 * 11 * 13 = 11 * 91 = 71 * 14 + 7' as const,
             reflections: 14 as const,
-            waveGaps: 0 as const,
-            nowhereToHide: true as const,
-            unaccountedBits: 0 as const,
+            waveGaps: null,
+            nowhereToHide: null,
+            unaccountedBits: null,
           },
         }
       : {}),
@@ -669,7 +709,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   // the page of a call is its address, which its arguments already decide: carrying them in the URL repeated them in every link
   const page = `qpu://tools/${tool}/${id}`
   const laid = presentation(id)
-  const type = `<nav class="qpu-type">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
+  const type = `<nav class="qpu-type" aria-label="${tool}">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}">${escape(part.item)}</a>`).join('')}</nav>`
   // A heading to land on: what a screen reader announces first, and what the audit's accessibility check measures.
   const heading = `<div role="heading" aria-level="2" style="font-size: var(--font-size-footnote); color: var(--text-muted); margin-bottom: var(--gap-sm, 6px);">${tool} · ${escape(description)}</div>`
   // the wrapper: https://ui.shadcn.com/create, and the cascade computed from this address (ISO 12647-2 CMYK, the tail colour)
@@ -680,12 +720,12 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
   const fromUuid = proseFill(PROSE.quantumUuidIndex_s15, hexColor)
-  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${cold.left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
+  const wrapped = `<div data-block="${id}" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; border-left: 3px solid var(--qpu-hex); padding-left: var(--pad-sm, 8px);">${hero + type + heading + html + attributionHtml()}</div>`
   return {
     id,
     html: wrapped,
     theme: { key: KEY, hue: hue(KEY), cmyk: cmykOfUuid(id), accent: accentOfUuid(id), create },
-    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': JSON.stringify(structured) ?? '', 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
+    openGraph: { 'og:title': `${tool} · @uuidna/qpu`, 'og:description': description, 'og:type': 'website', 'og:url': page, 'og:site_name': '@uuidna/qpu', 'og:image': openGraphMediaUrl(id), 'og:image:secure_url': openGraphMediaUrl(id), 'og:image:type': 'image/svg+xml', 'og:image:width': '1200', 'og:image:height': '630', 'article:author': LICENSE.author, license: `${LICENSE.spdx} ${LICENSE.url}` },
     shadcn: {
       $schema: 'https://ui.shadcn.com/schema/registry-item.json',
       create,
@@ -693,7 +733,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
       type: 'registry:block',
       title: `${tool} · @uuidna/qpu`,
       description,
-      registryDependencies: [...new Set(laid.parts.map((part) => part.item))],
+      registryDependencies: [...new Set([...laid.parts.map((part) => part.item), ...[...html.matchAll(/\bdata-shadcn="([^"]+)"/g)].map((m) => m[1]!)])],
       author: `${LICENSE.author} <${LICENSE.contact}> (${LICENSE.orcid})`,
       license: LICENSE.spdx,
       files: [{ path: `blocks/qpu-${tool}-${id.slice(0, 8)}.html`, type: 'registry:block', content: wrapped }],

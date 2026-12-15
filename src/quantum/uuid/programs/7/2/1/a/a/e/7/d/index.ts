@@ -33,19 +33,6 @@ export const cmykOfUuid = (uuid: string): Cmyk => {
  *  --qpu-coin and --qpu-coil carry both hues, the block rule turns green under data-coil. */
 const cmykOfRgb = ([r, g, b]: Rgb): Cmyk => { const k = 1 - Math.max(r, g, b) / 255; const f = (v: number) => (k === 1 ? 0 : Math.round(((1 - v / 255 - k) / (1 - k)) * 100) / 100); return { c: f(r), m: f(g), y: f(b), k: Math.round(k * 100) / 100 } }
 export const rgbOfHsl = (h: number, s: number, l: number): Rgb => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)] }
-/** The eight UUID versions are eight dimensions. Two versions a channel: 1 and 5 cyan, 2 and 6 magenta, 3 and 7 yellow, 4 and 8 black.
- *  The odd pairs are full and the even pairs are empty, which is the coil's CMYK. Their sum is 36, and 432 divides 36, so the a432 key opens it. */
-export const resonance = (key: number = KEY) => {
-  const versions = [1, 2, 3, 4, 5, 6, 7, 8] as const
-  const inks = ['c', 'm', 'y', 'k'] as const
-  const dimensions = versions.map((version) => ({ version, ink: inks[(version - 1) % 4]! }))
-  const channels = inks.map((ink) => { const held = versions.filter((v) => inks[(v - 1) % 4] === ink); return { ink, versions: [...held], value: held.every((v) => v % 2 === 1) ? 1 as const : 0 as const } })
-  const sum = versions.reduce((n, v) => n + v, 0)
-  const unlocked = key === KEY && KEY % sum === 0
-  const cmyk = unlocked ? { c: channels[0]!.value, m: channels[1]!.value, y: channels[2]!.value, k: channels[3]!.value } : null
-  const angle = unlocked ? hue(KEY) + KEY / sum * 4 : null
-  return { key, dimensions: dimensions.length, versions: [...versions], channels, sum, quotient: KEY / sum, unlocked, cmyk, hue: angle, theorem: 'textbook_coil_green' as const, says: unlocked ? proseFill(PROSE.quantumProcessingUnitTheme_s1, key, sum) : proseFill(PROSE.quantumProcessingUnitTheme_s2, key) }
-}
 export const coilColour = (key: number = KEY) => {
   const coin = hue(key), coil = coin + key / 9
   const rgb = rgbOfHsl(coil, 1, 0.5), cmyk = cmykOfRgb(rgb)
@@ -109,6 +96,19 @@ export const getCss = (key: number = KEY): string => {
   return lines.join('\n') + '\n'
 }
 
+const wcagLuminance = ([r, g, b]: Rgb): number => {
+  const linear = (ch: number) => {
+    const c = ch / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+}
+const wcagContrastRatio = (fgHsl: readonly [number, number, number], bgHsl: readonly [number, number, number]): number => {
+  const l1 = wcagLuminance(rgbOfHsl(fgHsl[0], fgHsl[1] / 100, fgHsl[2] / 100))
+  const l2 = wcagLuminance(rgbOfHsl(bgHsl[0], bgHsl[1] / 100, bgHsl[2] / 100))
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+}
+
 /** shadcn's create (ui.shadcn.com/create) decided by the a432 settings: the ten choices of the page (style, base colour, theme, chart colours,
  *  heading, font, icon library, radius, menu, menu accent) derived from the key — the theme the a432 hue (432 mod 360 = 72, textbook_create_hue),
  *  the five chart colours the five harmonics' hues, the radius the key in rem over a thousand — and the project it initialises as one registry
@@ -117,13 +117,22 @@ export const getCss = (key: number = KEY): string => {
 export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com', registryItems: readonly string[] = []) => {
   const angle = hue(key), hues = HARMONICS.map(hue)
   const radius = `${(key / 1000).toFixed(3)}rem`
+  const lightPrimaryL = 28, lightFgL = 98
+  const primaryVsForeground = Number(wcagContrastRatio([angle, 62, lightPrimaryL], [angle, 62, lightFgL]).toFixed(2))
+  const ringVsBackground = Number(wcagContrastRatio([angle, 62, lightPrimaryL], [0, 0, 100]).toFixed(2))
+  const wcag = {
+    primaryVsForeground,
+    ringVsBackground,
+    passesAaText: primaryVsForeground >= 4.5,
+    passesNonText: ringVsBackground >= 3,
+  }
   const settings = {
-    style: 'nova', baseColor: 'neutral', theme: `a432: hsl(${angle} 62% 44%)`, chartColor: `the harmonics: hsl(${hues.join(' | ')} 62% 50%)`, heading: 'Inter', font: 'Inter', iconLibrary: 'lucide', radius, menu: 'default', menuAccent: 'subtle',
+    style: 'nova', baseColor: 'neutral', theme: `a432: hsl(${angle} 62% ${lightPrimaryL}%)`, chartColor: `the harmonics: hsl(${hues.join(' | ')} 62% 50%)`, heading: 'Inter', font: 'Inter', iconLibrary: 'lucide', radius, menu: 'default', menuAccent: 'subtle',
   }
   const light: Record<string, string> = {
     background: 'oklch(1 0 0)', foreground: 'oklch(0.145 0 0)', card: 'oklch(1 0 0)', 'card-foreground': 'oklch(0.145 0 0)', popover: 'oklch(1 0 0)', 'popover-foreground': 'oklch(0.145 0 0)',
-    primary: `hsl(${angle} 62% 44%)`, 'primary-foreground': `hsl(${angle} 62% 98%)`, secondary: `hsl(${angle} 30% 96%)`, 'secondary-foreground': `hsl(${angle} 62% 20%)`, muted: 'oklch(0.97 0 0)', 'muted-foreground': 'oklch(0.556 0 0)',
-    accent: `hsl(${angle} 40% 94%)`, 'accent-foreground': `hsl(${angle} 62% 20%)`, destructive: 'oklch(0.577 0.245 27.325)', 'destructive-foreground': 'oklch(0.985 0 0)', border: 'oklch(0.922 0 0)', input: 'oklch(0.922 0 0)', ring: `hsl(${angle} 62% 44%)`,
+    primary: `hsl(${angle} 62% ${lightPrimaryL}%)`, 'primary-foreground': `hsl(${angle} 62% ${lightFgL}%)`, secondary: `hsl(${angle} 30% 96%)`, 'secondary-foreground': `hsl(${angle} 62% 20%)`, muted: 'oklch(0.97 0 0)', 'muted-foreground': 'oklch(0.556 0 0)',
+    accent: `hsl(${angle} 40% 94%)`, 'accent-foreground': `hsl(${angle} 62% 20%)`, destructive: 'oklch(0.577 0.245 27.325)', 'destructive-foreground': 'oklch(0.985 0 0)', border: 'oklch(0.922 0 0)', input: 'oklch(0.922 0 0)', ring: `hsl(${angle} 62% ${lightPrimaryL}%)`,
     ...Object.fromEntries(hues.map((h, i) => [`chart-${i + 1}`, `hsl(${h} 62% 50%)`])),
   }
   // the sidebar wears the page's own tokens (its foreground, primary, accent, border, ring), only its background its own: derived, never written twice
@@ -145,10 +154,10 @@ export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com'
     registryDependencies: registryItems.map((n) => `${origin}/r/${n}.json`),
     cssVars: { theme: { 'font-sans': PROSE.quantumProcessingUnitTheme_s38, radius }, light, dark },
     files: [{ path: 'app/globals.css', type: 'registry:file', target: 'app/globals.css', content: globalsCss }, { path: 'components.json', type: 'registry:file', target: 'components.json', content: JSON.stringify(componentsJson, null, 2) }],
-    meta: { create: settings, key, hue: angle, harmonics: HARMONICS, theorem: 'textbook_create_hue' },
+    meta: { create: settings, wcag, key, hue: angle, harmonics: HARMONICS, theorem: 'textbook_create_hue' },
   }
   return {
-    settings, key, hue: angle, chartHues: hues, radius, theorem: 'textbook_create_hue', item,
+    settings, wcag, key, hue: angle, chartHues: hues, radius, theorem: 'textbook_create_hue', item,
     url: 'https://ui.shadcn.com/create' as const,
     commands: { init: `npx shadcn@latest init ${origin}/r/qpu-create.json`, add: `npx shadcn@latest add ${origin}/r/qpu-create.json`, v0: `https://v0.dev/chat/api/open?url=${encodeURIComponent(`${origin}/r/qpu-create.json`)}`, page: 'https://ui.shadcn.com/create' as const },
     says: proseFill(PROSE.quantumProcessingUnitTheme_says39, key, angle, hues.join('/'), radius),

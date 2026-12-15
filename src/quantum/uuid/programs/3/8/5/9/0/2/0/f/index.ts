@@ -4,7 +4,8 @@
 
 import { listGaps } from '../../../../../../../../7/8/8/4/b/f/4/6/index.ts'
 import { scripts, type ScriptsArgs } from '../../../../../../../../2/f/b/0/0/f/c/e/index.ts'
-import { CHAT_SHARE, CLAY_FIRST, COIN_QUBIT_SPACE, FORMULA, INSERT_SCHEMA, LEAN_RESOURCE, NIBBLE_PRIMES, OFFICIAL_PLUGINS, PROTOCOL_VERSION, ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { CHAT_SHARE, CLAY_FIRST, COIN_QUBIT_SPACE, FORMULA, INSERT_SCHEMA, LEAN_RESOURCE, NIBBLE_PRIMES, OFFICIAL_PLUGINS, ANSWER_MEMORY_BYTES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/server'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ALTERNATIVES, BOUND_TOOLS, ERROR_KINDS, KERNEL_STATE, NOT_IDEMPOTENT, codeOfThrown, findAmbiguity, thrownText, type ErrorCode } from '../../../../../../../1/1/a/2/d/9/3/index.ts'
 import { INPUT_EXAMPLES, OUTPUTS } from '../../../../../../../../f/e/e/2/8/4/4/7/index.ts'
@@ -15,7 +16,7 @@ import { GOOGLE_DOOR, bindGoogleCall } from '../../../../../../../../b/f/8/0/7/c
 import * as cirq from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { listDeclarations, removeDead, auditPrograms, scanLexical, runAudit, getEntropy, uncap, diffMembers, auditSecurity, listRemedies, repair, getAdvantage, getAddressedByTheorem, getBill, FALLBACKS, FALLBACK_ADAPTERS, handleOrCorrect, linkAxioms, listLeaks, sealJson, sealTokenLeaks } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { listDeclarations, removeDead, auditPrograms, scanLexical, runAudit, getEntropy, uncap, diffMembers, auditSecurity, listRemedies, repair, getAdvantage, getAddressedByTheorem, getBill, FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, handleOrCorrect, qecFallbackReceipt, linkAxioms, listLeaks, sealJson, sealTokenLeaks } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { TEXTBOOK_THEOREMS, getReflections, searchTextbookPrograms } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { NESTED as NESTED_CATALOGUE, NESTED_COUNTS } from '../../../../../../../../1/8/a/3/8/3/8/c/index.ts'
 import { THOUSAND, THOUSAND_SHARED, THOUSAND_WALK } from '../../../../../../../../6/6/3/7/3/f/6/6/index.ts'
@@ -24,12 +25,12 @@ import { crossVerifiedFormula, developViaHooks, serveViaHooks } from '../../../.
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
 import { processorsForRole, mayUseProcessor, type CryptoProcessorName } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { askPayloadRbac } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
-import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba, sequenceUuid, isUuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { capabilities } from '../../../../../../../../b/f/6/7/0/2/c/f/index.ts'
 import { listAlpine, portAlpine } from '../../../../../../../../b/f/9/0/a/a/1/b/index.ts'
 import { pageSeed } from '../../../../../../../9/4/0/5/6/c/e/index.ts'
 import { INSTRUCTIONS, LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
-import { RECEIPT, RECEIPTS, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { RECEIPT, RECEIPTS, RECEIPT_DEVICE, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { receiptBody } from '../../../../../../../../c/6/6/e/6/f/2/6/index.ts'
 import { QPU_ORIGIN, tenantAddress } from '../../../../../../../2/9/8/5/d/5/6/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
@@ -39,8 +40,9 @@ import { composePage } from '../../../../../../../../c/f/9/4/9/c/c/b/index.ts'
 import { mayChoose, ROLE_RANK, type Role } from '../../../../../../../../0/c/f/1/4/0/c/c/index.ts'
 import { evaluate, evaluateKernel, evaluateTheorem, getStatement, listExpressions, getProse, bindingFor } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { getTheorem, verifyTheorems } from '../../../../../../../../d/5/2/5/1/2/a/3/index.ts'
-import { checkWitnesses, mergeWitnesses, witnessMove } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
+import { checkWitnesses, mergeWitnesses, superpositionWalk, witnessMove } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { planClaims, listClaims } from '../../../../../../../../2/3/3/6/7/5/e/f/index.ts'
+import { RECORD } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { planInstitution, listFamilySets, createFamilySet, createCreateCall, assessEducation } from '../../../../../../../../1/8/5/3/8/b/4/f/index.ts'
 import { listCollisions } from '../../../../../../../../6/7/8/3/c/3/4/b/index.ts'
 import { developIdeas, ideaFilesFromLeads, nextIdeas, placeInIdea } from '../../../../../../../../e/4/1/5/d/7/9/d/index.ts'
@@ -54,18 +56,19 @@ import { apisDoors, apisCost, apisIndex, apisCoverage, payloadOperations, cloudf
 import { createdThousandExit, decodeIso, DECODE_THEOREMS, entriesCover, ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { SOURCES, planSources, next, listSources, type SourceContext, type SourceRequest, type SourceAnswer } from '../../../../../../../../9/f/2/a/6/2/5/d/index.ts'
 import { scientificDomains } from '../../../../../../../../a/7/5/6/2/a/7/7/index.ts'
-import { getScan } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { getScan, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { matchStatement, matchNews, editorial, translateVerdict, listForeignVerdicts, evaluateRouted } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { LOCALES, listNumerals } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { CNOT, CZ, type Channel, Circuit, DensityMatrixSimulator, GridQubit, H, type InsertStrategy, LineQubit, NamedQubit, S, Simulator, seededRandom, SWAP, T, TOFFOLI, X, Y, Z, applied, getExpectation, phasedXZGate, qubitKey, measure, raiseGate, type Gate, type Operation, type Qubit } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
-import { echoCircuit, echoProbability, QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
+import { echoCircuit, echoSegments, QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { WILLOW as WILLOW_PROC, ALL_PROCESSORS, QUANTUM_HARDWARE_STACK, DEVICES, PROCESSORS, toDevice, willowNoise, getAverageConnectivity, isBelowThreshold } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { engineReceipt } from '../../../../../../../../6/3/4/6/7/2/e/4/index.ts'
+import { decodeEntities, ledgerWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { algorithmWidget, chemistryWidget, circuitWidget, echoBenchmarkWidget, echoWidget, errorCorrectionWidget, leadsWidget, entropyWidget, processorWidget, quantumlibWidget, repositoriesWidget, resourcesWidget, roadmapWidget, softwareWidget, statementsWidget, auditWidget, apisWidget, matchWidget, clayWidget, verifyWidget, seoWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { APPLICATIONS, ROADMAP } from '../../../../../../../../4/c/8/3/c/b/c/a/index.ts'
-import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorFactors, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, qaoaExpectedCut, qaoaSweep, totalWeight, pageInstance, qftOperations, shorCircuit, shorCost, shorFactors, shorVariants, circuitQasm, teleportationCircuit, teleportProof, getInteger, pasteInteger, writeInteger, testPrimality, listFactors, shorReduction, createImpossible, decodeImpossible, orderFinding, orderWitness, sqrtBig, deutschJozsaCircuit, bernsteinVaziraniCircuit, simonCircuit, vqeGroundEnergy, chshValue, trotterFidelity, xebCollision, cloningFidelity, holevoChi, stabilizerCompression, cliffordOrder, htUniversality, steaneCorrection, courtState, deepen, pollardRho, pollardPm1, ecm } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
-import { LEADS, leadCounts, combineLeads, listRunnableLeads, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
+import { LEADS, leadCounts, combineLeads, listRunnableLeads, listLeadActions, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
 import { getBreakEven, codePoint, repetitionCycle, channel as qecChannel, textbookLogicalError, type ErrorChannel, type LogicalState, type RepetitionCode } from '../../../../../../../../4/5/c/9/9/3/0/e/index.ts'
 import { BOHR_ANGSTROM, STO3G_H, TUTORIAL_ENERGIES, ansatzCircuit, energyAt, hydrogen, hydrogenHamiltonian, jordanWigner, tutorialChecks, vqeSweep, type Ladder } from '../../../../../../../../f/1/5/e/c/2/5/4/index.ts'
@@ -82,11 +85,11 @@ export type Reply =
  *  doors that verify online (the others answer offline, formulated). */
 const ISO_QUANTUM_AI = {
   experience: 'iso-quantum-ai' as const,
-  vocabulary: 'ISO/IEC 4879:2024' as const,
+  vocabulary: ISO.iso4879,
   entropy: {
     law: ENTROPY_LAW,
     dictionary: 'disorder; unpredictability; unavailable energy or information' as const,
-    verified: { standard: 'ISO 80000-5:2019' as const, definition: 'S = k ln W' as const },
+    verified: { standard: ISO.iso80000_5, definition: 'S = k ln W' as const },
   },
   online: ['validate', 'codes', 'attest', 'repository', 'discover', 'wave', 'e2e', 'verify'] as const,
 } as const
@@ -244,6 +247,82 @@ const fromQasm = (text: string): { operations: OperationJson[]; measure?: Measur
   }
   return { operations, phase, ...(measured.length ? { measure: { key: 'm', qubits: measured } } : {}) }
 }
+// Kickmix circuit text (.kmx) as kickmix's own documents state it (quantumlib/Qualtran, docs/kickmix/kickmix_format.md and kickmix_instructions.md,
+// read on 2026-12-08): a line is blank or one instruction, a comment runs from # to the line's end, and an instruction is an upper-case name, its
+// targets, an optional condition `if b<n>` and, for REGISTER and INFO_TAG, quoted text. Each name takes the targets its heading states: its
+// qubits, then a bit, then an exponent in decimal, checked as text and never read as a float. Two refusals are the ones kickmix's own reader
+// adds (kickmix/src/kickmix/circuit, read the same day): an instruction naming one qubit twice and a register name given twice; a refusal says
+// why in that reader's word where it has one. The counts by name add up to the instructions read (KickmixBridge.counts_sum). No state is
+// built and no cost is stated: the format document says no instruction creates a superposition, and its circuits name thousands of qubits.
+const KICKMIX: Readonly<Record<string, { qubits?: number; bit?: true; exponent?: true; condition?: 'must' | 'never' }>> = {
+  X: { qubits: 1 }, CX: { qubits: 2 }, CCX: { qubits: 3 }, Z: { qubits: 1 }, CZ: { qubits: 2 }, CCZ: { qubits: 3 }, Z_POW: { qubits: 1, exponent: true }, NEG: {},
+  SWAP: { qubits: 2 }, CSWAP: { qubits: 3 }, R: { qubits: 1 }, HMR: { qubits: 1, bit: true }, BIT_INVERT: { bit: true }, BIT_STORE0: { bit: true }, BIT_STORE1: { bit: true },
+  PUSH_CONDITION: { condition: 'must' }, POP_CONDITION: { condition: 'never' }, REGISTER: { condition: 'never' }, APPEND_TO_REGISTER: { condition: 'never' }, DEBUG_PRINT: {}, INFO_TAG: { condition: 'never' },
+}
+const KICKMIX_ESCAPES: Readonly<Record<string, string>> = { B: '\\', Q: '"', P: '#', n: '\n', r: '\r' }
+const fromKickmix = (text: string) => {
+  const counts = new Map<string, number>(), qubits = new Set<number>(), bits = new Set<number>(), registers = new Map<number, { name: string | null; qubits: number; bits: number }>()
+  const lines = text === '' ? [] : text.replace(/(\r\n|\r|\n)$/, '').split(/\r\n|\r|\n/)
+  let conditioned = 0
+  lines.forEach((raw, at) => {
+    const refuse = (why: string): never => { throw new ParamError(`kickmix line ${at + 1} is refused (${why}): ${raw}`) }
+    const hash = raw.indexOf('#'), body = hash < 0 ? raw : raw.slice(0, hash)
+    if (/[^\x00-\x7f]/.test(body)) refuse('not_ascii')
+    const quote = body.indexOf('"'), close = quote < 0 ? -1 : body.indexOf('"', quote + 1)
+    if (quote >= 0 && close < 0) refuse('expected_quoted_string')
+    const quoted = quote < 0 ? undefined : body.slice(quote + 1, close)
+    if (quoted !== undefined && /\\(?![BQPnr])/.test(quoted)) refuse('unknown_escape')
+    // the words are read with the quoted text taken out, so a condition written after it is still seen as one
+    const [name, ...words] = (quote < 0 ? body : `${body.slice(0, quote)} ${body.slice(close + 1)}`).split(/[ \t]+/).filter(Boolean)
+    if (name === undefined) return quoted === undefined ? undefined : refuse('unknown_operation')
+    const spec = Object.hasOwn(KICKMIX, name) ? KICKMIX[name]! : refuse('unknown_operation')
+    const id = (word: string | undefined, kinds: string, why: string): number => {
+      const digits = word !== undefined && kinds.includes(word[0] ?? ' ') && /^\d+$/.test(word.slice(1)) ? Number(word.slice(1)) : refuse(why)
+      return Number.isSafeInteger(digits) ? digits : refuse('number_too_large')
+    }
+    const named = (word: string | undefined, kinds: string, why: string) => { const n = id(word, kinds, why); (word![0] === 'q' ? qubits : bits).add(n); return n }
+    const register = (word: string | undefined) => { const n = id(word, 'r', 'expected_a_register_id'); if (!registers.has(n)) registers.set(n, { name: null, qubits: 0, bits: 0 }); return registers.get(n)! }
+    const conditional = words.at(-2) === 'if'
+    if (conditional) named(words.at(-1), 'b', 'expected_a_bit_id')
+    const targets = conditional ? words.slice(0, -2) : words
+    if (!conditional && spec.condition === 'must') refuse('missing_condition')
+    if (conditional && spec.condition === 'never') refuse('unexpected_condition')
+    if (quoted !== undefined && name !== 'REGISTER' && name !== 'INFO_TAG') refuse('unexpected_term')
+    let taken = 0
+    if (name === 'REGISTER') {
+      const declared = register(targets[taken++])
+      if (quoted) {
+        const given = quoted.replace(/\\([BQPnr])/g, (_, c: string) => KICKMIX_ESCAPES[c]!)
+        if ([...registers.values()].some((other) => other !== declared && other.name === given)) refuse('duplicate_register_name')
+        declared.name = given
+      }
+    } else if (name === 'APPEND_TO_REGISTER') {
+      const member = targets[taken++]
+      named(member, 'qb', 'expected_a_bit_or_qubit_id')
+      const to = register(targets[taken++])
+      if (member![0] === 'q') to.qubits++; else to.bits++
+    } else if (name === 'DEBUG_PRINT') {
+      for (; taken < targets.length; taken++) if (targets[taken]![0] === 'r') id(targets[taken], 'r', 'expected_a_bit_or_qubit_or_reg_id'); else named(targets[taken], 'qb', 'expected_a_bit_or_qubit_or_reg_id')
+    } else if (name === 'INFO_TAG') {
+      if (quoted === undefined) refuse('expected_quoted_string')
+    } else {
+      const acted = Array.from({ length: spec.qubits ?? 0 }, () => named(targets[taken++], 'q', 'expected_a_qubit_id'))
+      if (new Set(acted).size < acted.length) refuse('qubit_collision')
+      if (spec.bit) named(targets[taken++], 'b', 'expected_a_bit_id')
+      if (spec.exponent && !/^[-+]?\d+\.\d+$/.test(targets[taken++] ?? '')) refuse('expected_an_exponent')
+    }
+    if (taken < targets.length) refuse('unexpected_term')
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+    if (conditional) conditioned++
+  })
+  const largest = (ids: Iterable<number>) => { let most: number | null = null; for (const n of ids) if (most === null || n > most) most = n; return most }
+  return {
+    format: 'kickmix' as const, lines: lines.length, instructions: [...counts.values()].reduce((a, b) => a + b, 0),
+    counts: Object.fromEntries(Object.keys(KICKMIX).filter((name) => counts.has(name)).map((name) => [name, counts.get(name)!])), conditioned,
+    qubits: qubits.size, bits: bits.size, largestQubit: largest(qubits), largestBit: largest(bits), largestRegister: largest(registers.keys()),
+    registers: [...registers].sort(([a], [b]) => a - b).map(([n, r]) => ({ id: n, ...r })),
+  }
+}
 const fromCirq = (given: unknown): { operations: OperationJson[]; measure?: MeasureJson; phase: number } => {
   const c = (typeof given === 'string' ? JSON.parse(given) : given) as CirqJson
   const qubit = (q: CirqJson): QubitJson => q.cirq_type === 'GridQubit' ? { kind: 'grid', row: Number(q.row), col: Number(q.col) } : q.cirq_type === 'NamedQubit' ? { kind: 'named', name: String(q.name) } : { kind: 'line', x: Number(q.x) }
@@ -352,13 +431,44 @@ const continuationOf = (n: bigint, reached: bigint | null, left: readonly bigint
   const lead = { id: `factor-${uuid(`factor\n${n}\n${reached}`)}`, statement: proseFill(PROSE.quantumProcessingMcp_statement5, n.toString(2).length, uuid(n.toString()), reached, reflections), status: 'open' as const, tool: 'algorithm', theorem: 'textbook_search_resumes', run }
   return { continue: { run, lead } }
 }
-const answerFactor = (n: bigint, via?: string, reflections = 1n << 12n, from?: bigint) => {
+// every factor example asked of an integer alone is replayed when the runnable leads are asked: a part it leaves is the continuation lead the
+// door names, run by next as qpu-lead-run, and the lead is gone the call the door completes it (textbook_search_resumes); nothing typed keeps it
+const searchLeads = (): Lead[] => EXAMPLES.filter((e) => e.tool === 'algorithm' && isObj(e.arguments) && Object.keys(e.arguments).sort().join() === 'integer,name' && (e.arguments as { name?: unknown }).name === 'factor')
+  .flatMap((e) => { const lead = (call(e.tool, e.arguments).result?.structuredContent as { continue?: { lead?: Omit<Lead, 'source'> } } | undefined)?.continue?.lead; return lead ? [{ ...lead, source: e.id }] : [] })
+// the calls that carry a part further, each from where its method stopped: the σ-reflection on, Pollard's rho and p − 1 from their states, and
+// order-finding; an answer that leaves a part names every one of them, so a reader proceeds instead of stopping at incomplete
+const nextCalls = (n: bigint, reached: bigint | null, reflections: bigint, left: readonly { part: bigint; rho: { x: bigint; y: bigint; c: bigint; q: bigint; done: bigint }; pm1: { k: bigint; a: bigint }; ecm: { a: bigint; k: bigint; x: bigint; y: bigint; tried: bigint } }[], referrer?: string) => left.flatMap((l) => [
+  ...(reached !== null && l.part === n ? [{ method: 'σ-reflection', tool: 'algorithm', arguments: { name: 'factor', integer: n.toString(), from: reached.toString(), reflections: (reflections * 16n).toString() } }] : []),
+  { method: 'rho', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'rho', iterations: '1048576', state: { x: l.rho.x.toString(), y: l.rho.y.toString(), c: l.rho.c.toString(), q: l.rho.q.toString(), done: l.rho.done.toString() } } },
+  { method: 'p-1', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'pm1', bound: (l.pm1.k * 64n).toString(), state: { k: l.pm1.k.toString(), a: l.pm1.a.toString() } } },
+  { method: 'ecm', tool: 'algorithm', arguments: { name: 'factor', integer: l.part.toString(), method: 'ecm', bound: '65536', curves: '64', state: { a: l.ecm.a.toString(), k: l.ecm.k.toString(), x: l.ecm.x.toString(), y: l.ecm.y.toString(), tried: '0' } } },
+  { method: 'order', tool: 'algorithm', arguments: { name: 'order', N: l.part.toString(), a: '2' } },
+  vortexOf(l.part, referrer),
+])
+/** When every method above is spent, the sequence: the part read on the vortex, computed from it. Its binary dimension is the coin polarity,
+ *  0 or 1, the part's parity; its analog dimension is its digital root on the circuit 1 2 4 8 7 5 (the powers of 2 modulo 9) or the court
+ *  3 6 9, and that root's σ₁₀ reflection on the mirror 9 8 6 2 3 5 · 7 4 1; the call verifies the sequence UUID that seals the circle
+ *  0 1 2 4 8 7 5 3 6 9 0 1 and its reflection. A reading, not a factor: it decides divisibility by 3 and 9, and points on. With a referrer
+ *  the same part is read from the referrer's angle: the digital root of the referrer's handle on the circuit, and the part's place counted
+ *  from it, so the reading, 0 on the court among it, is the referrer's as well as the part's (referrer-based superposition). */
+const vortexOf = (n: bigint, referrer?: string) => {
+  const seq = sequenceUuid(), digits = (x: bigint) => (x === 0n ? 0 : Number((x - 1n) % 9n) + 1), root = digits(n), sigma = (d: number) => (d === 0 ? 0 : 10 - d)
+  const cycle = seq.circuit as readonly number[], circuit = cycle.indexOf(root), court = (seq.court as readonly number[]).indexOf(root)
+  const angle = referrer && isUuid(referrer) ? digits(BigInt(`0x${handleOf(referrer)}`)) : null, from = angle === null ? -1 : cycle.indexOf(angle)
+  const relative = angle === null ? null : { referrer, angle, place: circuit >= 0 && from >= 0 ? { circuit: ((circuit - from + cycle.length) % cycle.length) + 1 } : { court: court >= 0 ? court + 1 : 0, through: angle } }
+  return { method: 'vortex', tool: 'verify', arguments: { uuid: seq.uuid }, reading: { polarity: Number(n % 2n), root, place: circuit >= 0 ? { circuit: circuit + 1 } : { court: court + 1 }, reflected: sigma(root), sequence: seq.sequence, mirror: seq.reflected, ...(relative ? { relative } : {}) } }
+}
+const answerFactor = (n: bigint, via?: string, reflections = 1n << 12n, from?: bigint, deep = true, referrer?: string) => {
   const bits = n.toString(2).length, p = testPrimality(n)
-  const f = p.prime ? { factors: [n], left: [] as bigint[], reached: null as bigint | null, searched: 0n, verified: true } : listFactors(n, reflections, from)
+  const searched0 = p.prime ? { factors: [n], left: [] as bigint[], reached: null as bigint | null, searched: 0n, verified: true } : listFactors(n, reflections, from)
+  // every part the σ-reflection left is carried by rho and p − 1 before the answer is given
+  const deeper = deep && searched0.left.length ? deepen(searched0.left) : null
+  const f = deeper ? { ...searched0, factors: [...searched0.factors, ...deeper.factors].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)), left: deeper.left.map((l) => l.part), verified: [...searched0.factors, ...deeper.factors, ...deeper.left.map((l) => l.part)].reduce((x, y) => x * y, 1n) === n } : searched0
+  const next = deeper ? nextCalls(n, f.reached, reflections, deeper.left, referrer) : []
   const primality = n < 2n ? `${n}, neither prime nor composite` : p.prime ? (p.certain ? 'prime' : PROSE.quantumProcessingMcp_s6) : 'composite'
   // a part no reflection splits is the order door's: algorithm { name: "order" } returns the least r, the powers and r = m·i − j when the order fits the budget (textbook_order_finding)
   const quantumOrder = f.left.length ? { needs: 'order-finding', the: PROSE.quantumProcessingMcp_the7, door: f.left.map((m) => ({ tool: 'algorithm', arguments: { name: 'order', N: m.toString(), a: '2' } })), backend: PROSE.quantumProcessingMcp_backend8, bound: 'textbook_rsa_beyond_bound', theorem: 'textbook_order_finding' } : null
-  return { name: 'factor', integer: n.toString(), bits, prime: p.prime, certain: p.certain, factors: f.factors.map(String), left: f.left.map(String), complete: f.left.length === 0 && (!p.prime || p.certain), verified: f.verified, searched: f.searched.toString(), reached: f.reached === null ? null : f.reached.toString(), ...continuationOf(n, f.reached, f.left, reflections), ...(quantumOrder ? { quantumOrder } : {}), theorem: 'textbook_factors_divide',
+  return { name: 'factor', integer: n.toString(), bits, prime: p.prime, certain: p.certain, factors: f.factors.map(String), left: f.left.map(String), complete: f.left.length === 0 && (!p.prime || p.certain), verified: f.verified, ...(next.length ? { next } : {}), searched: f.searched.toString(), reached: f.reached === null ? null : f.reached.toString(), ...continuationOf(n, f.reached, f.left, reflections), ...(quantumOrder ? { quantumOrder } : {}), theorem: 'textbook_factors_divide',
     says: proseFill(PROSE.quantumProcessingMcp_says9, bits, primality, p.prime ? '' : `: ${f.factors.length} prime factor(s) found${f.left.length ? proseFill(PROSE.quantumProcessingMcp_s10, f.left.length, f.searched, f.reached, f.reached) : ''}`, f.verified),
     ...(via ? { via } : {}), summary: [['Bits', String(bits)], ['Primality', primality], ['Prime factors found', String(f.factors.length)], ['Under σ-reflection search', String(f.left.length)], ['Reflections searched', f.searched.toString()], ['Product checked', f.verified ? 'yes' : 'no']], header: ['part', 'bits', 'kind'], rows: [...f.factors.map((x) => [x.toString(), String(x.toString(2).length), 'prime']), ...f.left.map((x) => [x.toString(), String(x.toString(2).length), 'composite, under σ-reflection search'])] }
 }
@@ -395,16 +505,82 @@ const hybridDecode = (args: Record<string, unknown>) => {
     // the quantum channel: the order r is what the register measures, at any width; the reduction is a formula
     const order = getInteger(args.order, 'order'), a = getInteger(args.a, 'a', 2n)
     const red = shorReduction(N, a, order), r = decode(N, 'order', (red.factors ?? []).map(String), !!red.factors, red.verified)
-    return { ...r, order: order.toString(), a: a.toString(), why: red.why, theorem: 'textbook_shor_reduction', next: createdThousandExit(),
+    return { ...r, complete: r.decoded === true && r.verified === true, order: order.toString(), a: a.toString(), why: red.why, theorem: 'textbook_shor_reduction', next: createdThousandExit(),
       says: proseFill(PROSE.quantumProcessingMcp_says14, order, a, red.factors ? proseFill(PROSE.quantumProcessingMcp_s15, r.bits, r.factors.join(' × ')) : `does not split it (${red.why})`, r.receipt, r.sha256),
       summary: [['Bits', String(r.bits)], ['Order r', order.toString()], ['Decoded', red.factors ? 'yes' : 'no'], ['Product checked', red.verified ? 'yes' : 'no'], ['Receipt SHA-256', r.sha256]] }
   }
   const witness = getInteger(args.witness, 'witness')
   // the witness gates the decode; the address, a witness too, is missing (null) when not given
   const d = decodeImpossible(N, witness), address = impossibleAddress(N, witness), addressVerified = typeof args.address === 'string' ? args.address === address : null, r = decode(N, 'witness', d.factors.map(String), d.decoded, d.verified)
-  return { ...r, route: d.route, witness: witness.toString(), address, addressVerified, searched: d.searched.toString(), theorem: 'textbook_impossible_trapdoor', next: createdThousandExit(),
+  return { ...r, complete: r.decoded === true && r.verified === true, route: d.route, witness: witness.toString(), address, addressVerified, searched: d.searched.toString(), theorem: 'textbook_impossible_trapdoor', next: createdThousandExit(),
     says: proseFill(PROSE.quantumProcessingMcp_says16, d.decoded ? proseFill(PROSE.quantumProcessingMcp_s17, witness, r.bits, r.factors.join(' × ')) : proseFill(PROSE.quantumProcessingMcp_s18, witness, r.bits), addressVerified === null ? PROSE.quantumProcessingMcp_s19 : proseFill(PROSE.quantumProcessingMcp_s20, addressVerified), r.receipt, r.sha256),
     summary: [['Bits', String(r.bits)], ['Reflections searched', d.searched.toString()], ['Decoded', d.decoded ? 'yes' : 'no'], ['Product checked', d.verified ? 'yes' : 'no'], ['Address verified', addressVerified === null ? 'missing' : addressVerified ? 'yes' : 'no'], ['Receipt SHA-256', r.sha256]] }
+}
+
+/** Shor for many cases in one call: N, a and the counting width are each one value or a list (a also 'all', every a from 2 to N − 2,
+ *  paged by offset and limit), and every combination is a variant. shorVariants settles what needs no quantum run (even, prime, perfect
+ *  power, a sharing a factor) and says why; every other variant is priced exactly by shorCost, at any size, without building its circuit,
+ *  with the bounds it meets (maxQubits, maxGates, N beyond 2^53 − 1). With qasm, a variant within them carries its decomposed circuit as
+ *  OpenQASM 2.0 (circuitQasm) for a backend outside the tree; without, it is answered by `one`, the tool's own single-value path. counts
+ *  reads a backend's answer back: each entry's counts, Qiskit's order (c[0] the last character), decoded by shorFactors beside the order
+ *  orderFinding computes, which says which outcomes are ideal and is never fed to shorFactors. */
+const isShorList = (args: Record<string, unknown>) => Array.isArray(args.N) || Array.isArray(args.a) || args.a === 'all' || Array.isArray(args.counting) || args.qasm === true || Array.isArray(args.counts)
+const decodeShor = (run: Record<string, unknown>) => {
+  const N = Number(run.N), a = Number(run.a), t = Number(run.counting), counts = isObj(run.counts) ? run.counts as Record<string, number> : {}
+  const strings = Object.entries(counts).flatMap(([bits, shots]) => Array.from({ length: Number(shots) }, () => [...bits].reverse().join('')))
+  const found = shorFactors(N, a, strings, t), reference = orderFinding(BigInt(a), BigInt(N)), r = reference.found && reference.order !== null ? Number(reference.order) : null
+  // the ideal outcomes are the t-bit integers nearest k·2^t/r; a uniform distribution puts (their number)/2^t of the shots there by chance
+  const ideal = new Set(r ? Array.from({ length: r }, (_, k) => Math.round((k * 2 ** t) / r) % 2 ** t) : [])
+  const onIdeal = strings.filter((bits) => ideal.has(parseInt(bits, 2))).length
+  return { N: String(N), a: String(a), quantum: true as boolean, reason: undefined as string | undefined, factors: undefined as [string, string] | undefined, counting: t as number | null, cost: null as ReturnType<typeof shorCost> | null, bounds: [] as string[],
+    result: { order: found.order, factors: found.factors, referenceOrder: r, shots: strings.length, idealShare: strings.length ? onIdeal / strings.length : 0, chanceShare: ideal.size / 2 ** t,
+      summary: [['Order', String(found.order ?? '—')], ['Factors', found.factors ? found.factors.join(' × ') : '—']] } as unknown }
+}
+const shorFanOut = <T>(args: Record<string, unknown>, one: (single: Record<string, unknown>) => T) => {
+  if (Array.isArray(args.counts)) { const variants = args.counts.filter(isObj).map(decodeShor); return { variants, offset: 0, limit: variants.length, total: String(variants.length), more: false } }
+  const page = shorVariants({ N: args.N, a: args.a, offset: typeof args.offset === 'number' ? args.offset : undefined, limit: typeof args.limit === 'number' ? args.limit : undefined })
+  const countings = Array.isArray(args.counting) ? args.counting.map(Number) : [typeof args.counting === 'number' ? args.counting : undefined]
+  const maxQubits = typeof args.maxQubits === 'number' ? args.maxQubits : 127, maxGates = typeof args.maxGates === 'number' ? args.maxGates : 200_000
+  const { offset: _offset, limit: _limit, counting: _counting, qasm: _qasm, maxQubits: _maxQubits, maxGates: _maxGates, ...rest } = args
+  const variants = page.variants.flatMap((v) => {
+    if (!v.quantum) return [{ ...v, counting: null as number | null, cost: null as ReturnType<typeof shorCost> | null, bounds: [] as string[], result: null as unknown }]
+    return countings.map((t) => {
+      const cost = shorCost(BigInt(v.N), BigInt(v.a), t)
+      const bounds = [...(cost.qubits > maxQubits ? [`qubits ${cost.qubits} > ${maxQubits}`] : []), ...(cost.operations > maxGates ? [`operations ${cost.operations} > ${maxGates}`] : []), ...(BigInt(v.N) > BigInt(Number.MAX_SAFE_INTEGER) ? ['N > 2^53 − 1'] : [])]
+      const qasm = args.qasm === true && bounds.length === 0 ? { qasm: circuitQasm(shorCircuit(Number(v.N), Number(v.a), { decompose: true, counting: cost.counting })) } : {}
+      return { ...v, counting: cost.counting as number | null, cost: cost as ReturnType<typeof shorCost> | null, bounds, ...qasm, result: (args.qasm === true ? null : one({ ...rest, N: v.N, a: v.a })) as unknown }
+    })
+  })
+  return { ...page, variants }
+}
+
+/** A tool's run, taking Shor lists: when `when` holds and N or a is a list (or a is 'all'), every variant is run through the single-value
+ *  path and `gather` writes the many answers as one; otherwise the run is the single-value path itself. */
+type ShorFan<T> = ReturnType<typeof shorFanOut<T>>
+const withShorLists = <T>(when: (args: Record<string, unknown>) => boolean, gather: (fan: ShorFan<T>) => unknown, run: (args: Record<string, unknown>, ctx: Context) => T, single: (args: Record<string, unknown>) => Record<string, unknown> = (x) => x) =>
+  (args: Record<string, unknown>, ctx: Context): T => (isShorList(args) && when(args) ? gather(shorFanOut(args, (one) => run(single(one), ctx))) as T : run(args, ctx))
+const algorithmFan = (fan: ShorFan<unknown>) => {
+  type Said = { summary?: readonly (readonly unknown[])[]; order?: unknown } | null
+  const said = (r: unknown, key: string) => (r as Said)?.summary?.find((row) => String(row[0]).startsWith(key))?.[1]
+  const quantum = fan.variants.filter((v) => v.quantum).length
+  return {
+    name: 'shor', ...fan, theorem: 'textbook_shor_reduction',
+    summary: [['Variants', String(fan.variants.length)], ['Quantum', String(quantum)], ['Settled classically', String(fan.variants.length - quantum)], ['Of', fan.total], ['More', fan.more ? 'yes: raise offset' : 'no']],
+    header: ['N', 'a', 'case', 'counting', 'qubits', 'T-count', 'order', 'factors'],
+    rows: fan.variants.map((v) => [v.N, v.a, v.quantum ? 'quantum' : v.reason ?? '', v.counting === null ? '—' : String(v.counting), v.cost ? String(v.cost.qubits) : '—', v.cost ? String(v.cost.tCount) : '—',
+      String(said(v.result, 'Order') ?? (v.result as Said)?.order ?? '—'), v.factors ? v.factors.join(' × ') : String(said(v.result, 'Factors') ?? '—')]),
+  }
+}
+const designFan = (fan: ShorFan<unknown>) => {
+  type Design = { circuits?: { name: string; count: unknown }[]; costs?: unknown; library?: unknown }
+  const first = fan.variants.find((v) => v.result)?.result as Design | undefined
+  // a variant small enough is the circuit built and counted by countResources; any other is shorCost's record of it, counted: 'formula'
+  const circuits = fan.variants.flatMap((v) => {
+    if (!v.cost) return []
+    const built = (v.result as Design | null)?.circuits?.find((c) => c.name.startsWith('shor'))
+    return [{ name: `shor N=${v.N} a=${v.a} t=${v.counting}`, count: built?.count ?? v.cost }]
+  })
+  return { circuits, variants: fan.variants.map(({ result: _result, ...v }) => v), offset: fan.offset, limit: fan.limit, total: fan.total, more: fan.more, ...(first ? { costs: first.costs, library: first.library } : {}) }
 }
 
 const openDoors = (args: Record<string, unknown>): ('order' | 'shor' | 'factor')[] => {
@@ -473,7 +649,7 @@ const factorExit = (complete: boolean, receipt?: string, digest?: string, leftov
   return { ...row, closed: complete, open: !complete, status: complete ? 'factored' as const : 'open' as const, ...(receipt ? { receipt, readingSha256: digest } : {}), next }
 }
 
-const FORMULA_HOOKS = { manual: false as const, process: 'ISO 9001' as const, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, beforeChange: 'the formula is recorded' as const, afterChange: 'the formula is handed to the docs door' as const, afterRead: 'the documented formula is served' as const }
+const FORMULA_HOOKS = { manual: false as const, process: ISO.iso9001, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, beforeChange: 'the formula is recorded' as const, afterChange: 'the formula is handed to the docs door' as const, afterRead: 'the documented formula is served' as const }
 const coverLeftovers = (left: readonly bigint[]) => {
   const developed = left.map((part) => {
     const width = part.toString(2).length
@@ -482,9 +658,9 @@ const coverLeftovers = (left: readonly bigint[]) => {
     const documented = 'documented' in served.iso && served.iso.documented === true
     return { from: uuid(part.toString()), width, formula, served, documented }
   })
-  const cover = entriesCover(developed.map((row) => ({ from: row.from, body: { code: 1, strategy: 'nonconforming', standard: 'ISO 9001', bits: row.width, formula: row.formula, iso: row.served.iso, docs: row.served.docs } })))
+  const cover = entriesCover(developed.map((row) => ({ from: row.from, body: { code: 1, strategy: 'nonconforming', standard: ISO.iso9001, bits: row.width, formula: row.formula, iso: row.served.iso, docs: row.served.docs } })))
   return {
-    ...cover, via: 'hooks' as const, manual: false as const, process: 'ISO 9001' as const, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const,
+    ...cover, via: 'hooks' as const, manual: false as const, process: ISO.iso9001, hooks: ['beforeChange', 'afterChange', 'afterRead'] as const,
     ...HOOK_STEPS,
     documented: developed.every((row) => row.documented),
     developed: developed.map((row) => ({ from: row.from, bits: row.width, formula: row.formula, documented: row.documented })),
@@ -769,9 +945,9 @@ const challengeInvariants = (n: bigint) => {
     opened: opened.leads.length, ideas: opened.leads.map((lead) => ({ id: lead.id, path: lead.path, status: lead.status, documented: lead.developed.iso?.documented === true })),
   }
 }
-const finishFactor = (n: bigint, a?: bigint, reflections = 1n << 12n, from?: bigint, budget?: bigint) => {
+const finishFactor = (n: bigint, a?: bigint, reflections = 1n << 12n, from?: bigint, budget?: bigint, referrer?: string) => {
   const reading = serveViaHooks()
-  const base = answerFactor(n, undefined, reflections, from)
+  const base = answerFactor(n, undefined, reflections, from, true, referrer)
   if (base.left.length === 0) return { ...base, open: !base.complete, closed: base.complete, status: base.complete ? 'factored' as const : 'open' as const, exit: factorExit(base.complete), served: reading, cover: coverLeftovers([]), shadow: factorShadow(n, base.factors, []), time: timeCover(n, true, base.searched, base.reached, base.factors), invariants: challengeInvariants(n), gateways: foldZero(n, reflections), quantum: { ...quantumFold(n.toString(2).length), hexbit: hexbitRegister(n) }, utilisation: imprintRegister(n) }
   const factors = base.factors.map((x) => BigInt(x))
   const left: bigint[] = []
@@ -857,12 +1033,14 @@ import { KERNEL_THEOREMS, GENERATED_LEMMAS, THEOREMS, THEOREM_KEYS } from '../..
 import { PATTERNS, getPattern } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { flowWidget } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
-import { getCss, KEY, createTheme, coilColour, resonance, programHues, castRays, CSS_FRAMEWORKS, compareCss, media } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { getCss, KEY, createTheme, coilColour, programHues, castRays, CSS_FRAMEWORKS, compareCss, media } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { LANGUAGE } from '../../../../../../../../d/1/4/f/5/d/a/c/index.ts'
 import { RAID } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { BILLING, orderUsage, ALGEBRA_TOOLS, fuseCall, accountCoins, accountBytes, measureContext, CATALOGUE, mintWitnessCoins } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { LEGAL, summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { REPOSITORY } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
+import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
+import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 import { STANDARDS_BOX } from '../../../../../../../../0/d/3/d/2/8/0/1/index.ts'
 import { getAccess, type Ability } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { MCP_APPS, build, ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
@@ -875,6 +1053,35 @@ import { cell } from '../../../../../../../2/b/b/2/3/c/c/index.ts'
 import { ENTROPY_LAW } from '../../../../../../../../b/6/4/6/e/a/0/1/index.ts'
 import { HOOK_STEPS } from '../../../../../../../../a/d/e/f/a/3/2/5/index.ts'
 import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { ISO, ISO_CLAUSES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { theoremEvidence, theoremFeed, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { stamp as stampAddress } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+/** Quantum witnessing through NIST and CERN, on the algebra's hex alone: every theorem is its Lean address (four term hashes, the variant
+ *  fixed and the version stamped), theorems witness each other through Lean by the addresses of the kernel theorems each rests on, and an
+ *  address is verified only where the NIST door and the CERN door both name its theorem while each holds (verifiedByBoth, unchanged). An
+ *  ISO/IEC 4879 clause is verified only when its witness's address is; the quantum computer of clause 3.4.10 is true only then, undecided
+ *  otherwise: no hand decides it, and nothing here proves it false. */
+const witnessedByBoth = (asked: readonly string[]) => {
+  const doors = verifyingDoors(), kernel = THEOREMS.flatMap((t) => { const h = (t as { hex?: string }).hex ?? ''; return /^[0-9a-f]{32}$/.test(h) ? [{ key: t.key, deps: t.deps, address: stampAddress(`${h.slice(0, 16)}${(8 | (parseInt(h[16]!, 16) & 3)).toString(16)}${h.slice(17)}`) }] : [] })
+  const byKey = new Map(kernel.map((t) => [t.key, t] as const)), byAddress = new Map(kernel.map((t) => [t.address, t] as const)), at = (key: string) => byKey.get(key)?.address ?? null
+  const addressed = (keys: readonly string[]) => keys.flatMap((k) => { const a = at(k); return a ? [a] : [] }), both = new Set(addressed(verifiedByBoth(doors.nist, doors.cern)))
+  const clauses = ISO_CLAUSES.map((c) => { const a = at(c.witness); return { clause: c.clause, witness: a, held: a !== null, verified: a !== null && both.has(a) } })
+  const addresses = asked.length ? asked.map((x) => (byAddress.has(x) ? x : at(x) ?? x)) : [...new Set(clauses.flatMap((c) => (c.witness ? [c.witness] : [])))]
+  const witnesses = addresses.map((a) => { const t = byAddress.get(a); return { address: a, held: t !== undefined, verifiedByBoth: both.has(a), witnessedBy: addressed(t?.deps ?? []).map((w) => ({ address: w, verifiedByBoth: both.has(w) })) } })
+  // the device as its own sensors measured it, read from its sealed receipt: the design witness of clause 3.4.10 holds of a device only when the
+  // measured temperature is one the kernel decides, at most 10 mK for a qubit of at least 5 GHz (Cryostat.qubit_cold_below); a warmer reading
+  // is shown and left undecided, since no kernel theorem decides it, and with no sensor nothing is measured
+  const fact = (name: string) => (RECEIPT_DEVICE.additionalProperty as { name: string; value: unknown }[] | undefined)?.find((p) => p.name === name)?.value
+  const kelvin = typeof fact('temperatureK') === 'number' ? fact('temperatureK') as number : null, microkelvin = kelvin === null ? null : Math.round(kelvin * 1000000)
+  const measured = { kelvin, microkelvin, sensor: fact('temperatureSensor') ?? null, decidedBy: microkelvin !== null && microkelvin <= 10000 ? 'Cryostat.qubit_cold_below' : null }
+  // a maker's bound is reported as a bound, never as a reading
+  const computer = clauses.find((c) => c.clause === '3.4.10') ?? null, bound = String(measured.sensor ?? '').startsWith('spec-bound:'), state = kelvin === null ? PROSE.quantumProcessingMcp_witnessedUnmeasured : proseFill(measured.decidedBy ? PROSE.quantumProcessingMcp_witnessedCold : bound ? PROSE.quantumProcessingMcp_witnessedBound : PROSE.quantumProcessingMcp_witnessedUndecided, kelvin)
+  return {
+    phase: 'witnessed' as const, doors: { nist: { holds: doors.nist.holds, addresses: addressed(doors.nist.theorems) }, cern: { holds: doors.cern.holds, addresses: addressed(doors.cern.theorems) } }, verifiedByBoth: [...both], witnesses, clauses,
+    isQuantumComputer: (computer?.held && measured.decidedBy !== null) || null, quantumComputer: computer ? { ...computer, measured } : null, state, theorem: 'textbook_physical_evidence' as const,
+    says: proseFill(PROSE.quantumProcessingMcp_witnessed, clauses.filter((c) => c.verified).length, clauses.length, state),
+  }
+}
 export { cell }
 export { redact } from '../../../../../../../3/0/8/2/1/e/a/index.ts' // the leak table's redaction, for the generated plugin
 
@@ -992,6 +1199,29 @@ const clayCatalog = () => {
   return { products, total: products.length, theorems: ['textbook_free_or_coil'], says: PROSE.quantumProcessingMcp_says44 }
 }
 
+// Each clay case's receipt: its statement addressed and digested, the kernel theorems that prove it, and the verified quantum clock's pulse
+// as its time-stamp; it holds only when every theorem the case rests on is kernel-accepted and the clock verifies.
+const clayCaseReceipt = (statement: string, theorems: readonly { theorem: string; kernelAccepted: boolean }[]) => ({
+  uuid: uuid(statement), sha256: hex(sha256(utf8(statement))), proof: theorems.filter((t) => t.kernelAccepted).map((t) => t.theorem),
+  timestamp: VERIFIED_CLOCK.holds ? { authority: VERIFIED_CLOCK.authority, token: VERIFIED_CLOCK.outputValue, notBefore: VERIFIED_CLOCK.instant } : null,
+  holds: theorems.length > 0 && theorems.every((t) => t.kernelAccepted) && VERIFIED_CLOCK.holds,
+})
+
+// The cross-textbook use: a theorem crosses another when a clay case instances both; the cases a pair shares are the same
+// read from either side (textbook_cross_symmetric), so the answer checks that symmetry rather than assuming it.
+const textbookCross = (which: true | string) => {
+  const { products } = clayCatalog()
+  const cases = new Map(products.map((p) => [p.product, new Set(p.variants.map((v) => v.relation))]))
+  const shared = (a: string, b: string) => [...(cases.get(a) ?? [])].filter((r) => cases.get(b)?.has(r)).sort()
+  const rows = products.filter((p) => which === true || p.product === which).map((p) => ({
+    theorem: p.product, kernelAccepted: p.kernelAccepted, cases: [...cases.get(p.product)!].sort(), crossVerified: p.variants.filter((v) => v.crossVerified).length,
+    crosses: p.variations.map((other) => ({ theorem: other, shared: shared(p.product, other), mirrored: canonicalText(shared(p.product, other)) === canonicalText(shared(other, p.product)) })),
+  }))
+  const symmetric = rows.every((r) => r.crosses.every((c) => c.mirrored && c.shared.length > 0))
+  const address = uuid(canonicalText(rows))
+  return { cross: which, rows, total: rows.length, symmetric, holds: rows.length > 0 && symmetric, address, sealed: seal(address).valid, theorem: 'textbook_cross_symmetric', says: PROSE.quantumProcessingMcp_crossSays }
+}
+
 const productCombinations = () => {
   const reg = recomputeClay()
   const cat = clayCatalog()
@@ -1027,7 +1257,7 @@ const productCombinations = () => {
   const variants = products.reduce((n, p) => n + p.variants.length, 0)
   const crossVerified = products.every((p) => p.variants.every((v) => v.crossVerified))
   const depth = products.reduce((d, p) => p.variants.reduce((n, v) => Math.max(n, v.depth), d), 0)
-  const hooks = { collection: 'products' as const, iso: 'ISO 9001' as const, beforeChange: PROSE.quantumProcessingMcp_beforeChange45, afterChange: PROSE.quantumProcessingMcp_afterChange46, afterRead: PROSE.quantumProcessingMcp_afterRead47, validated: products.every((p) => p.variants.every((v) => v.iso.documented && v.holds && v.crossVerified)), proved: proved.every((a) => a.proved) }
+  const hooks = { collection: 'products' as const, iso: ISO.iso9001, beforeChange: PROSE.quantumProcessingMcp_beforeChange45, afterChange: PROSE.quantumProcessingMcp_afterChange46, afterRead: PROSE.quantumProcessingMcp_afterRead47, validated: products.every((p) => p.variants.every((v) => v.iso.documented && v.holds && v.crossVerified)), proved: proved.every((a) => a.proved) }
   return { phase: 'combinations' as const, verified, crossVerified, depth, axioms: proved, params, products, hooks, problems: problems.length, solved, space: space.toString(), radices, rows: problems, theorems: ['textbook_mixed_radix', 'textbook_plugin_combinations', 'textbook_standards_sliced'] as const, says: proseFill(PROSE.quantumProcessingMcp_says48, proved.length, proved.length, products.length, variants, depth, solved, problems.length, space.toString()) }
 }
 
@@ -1048,7 +1278,7 @@ const portToZero = (parts: readonly bigint[]) => {
     theorems: combos.products.length, axioms: combos.axioms.length, crossVerified: combos.crossVerified, verified: combos.verified, combinations: combos.space, problems: combos.problems, solved: combos.solved, depth: combos.depth,
     rows,
     hooks: ['beforeChange', 'afterChange', 'afterRead'] as const, ...HOOK_STEPS,
-    manual: false as const, process: 'ISO 9001' as const, documented,
+    manual: false as const, process: ISO.iso9001, documented,
     open: true as const, closed: false as const, status: 'open' as const,
     holds: false as const,
   }
@@ -1177,8 +1407,7 @@ const clayReadme = (m: ReadmeMeasured = {}) => {
   L.push(proseFill(PROSE.quantumProcessingMcp_s60, reg.total), '')
   L.push(PROSE.quantumProcessingMcp_s61, '')
   L.push(PROSE.quantumProcessingMcp_s62, '')
-  const res = resonance()
-  L.push(proseFill(PROSE.quantumProcessingMcp_s63, res.dimensions, res.dimensions, res.cmyk?.c, res.cmyk?.m, res.cmyk?.y, res.cmyk?.k, res.key, res.sum, res.quotient, res.hue, reg.holding, reg.total, reg.maxBits, reg.maxLimbs16), '')
+  L.push(proseFill(PROSE.quantumProcessingMcp_s63, coilColour().coil.hue, reg.holding, reg.total, reg.maxBits, reg.maxLimbs16), '')
   if (m.rows?.length) { L.push(proseFill(PROSE.quantumProcessingMcp_s64, date), '', `| Measure | Value |`, `|---|---:|`, ...m.rows.map(([k, v]) => `| ${k} | ${v} |`), '') }
   // §1 Clay
   L.push(`## 1. The Clay register — one σ-involution, recomputed by any client`, '')
@@ -1227,6 +1456,29 @@ const proofCheck = (args: Record<string, unknown>) => {
   const roundTrip = at === null ? null : proves.some((x) => callAt(x.tool, x.arguments) === at)
   return { theorem: key, accepted: !!t, statement: t?.statement ?? null, examples: proves.map((x) => x.id), call: at, digest: roundTrip ? JSON.stringify({ call: at, sha256: hex(sha256(utf8(JSON.stringify([c?.tool, c?.arguments ?? {}])))), theorem: key }) : null, example: e?.id ?? null, roundTrip, cost: PROSE.quantumProcessingMcp_cost89 }
 }
+/** A ledger of claimed witnesses read the way the QPU proves, every aspect exposed: a witness (a theorem key, or keys joined by ' / ') is
+ *  held when the kernel holds the name, witnessed when it names a computation the tree's own convention binds to a kernel theorem (an
+ *  example saying the computation is proven here, or the clay walk of that name), and otherwise an underclaim. No row is called false: a
+ *  claim beyond what is held is shown with what is held and the call that carries the rest on. */
+export const ledgerCheck = (rows: readonly unknown[]) => {
+  const known = (k: string) => THEOREMS.find((x) => x.key === k || x.key.endsWith('.' + k))
+  const witnessing = (name: string) => EXAMPLES.filter((x) => x.theorem && known(x.theorem) && ((typeof x.shows === 'string' && x.shows.includes(`${name} circuit/compute is proven here`)) || x.id === `clay-walk-${name.toLowerCase()}`))
+  const checked = rows.map((row) => {
+    const r = (typeof row === 'string' ? { witness: row } : row ?? {}) as { witness?: unknown; claimed?: unknown }
+    const witness = typeof r.witness === 'string' ? r.witness : null, claimed = typeof r.claimed === 'string' ? r.claimed : null
+    const parts = witness ? witness.split('/').map((p) => p.trim()).filter(Boolean) : []
+    const aspects = [
+      ...parts.flatMap((p) => { const t = known(p); return t ? [{ via: 'kernel' as const, name: p, theorem: t.key, statement: t.statement, example: null }] : [] }),
+      ...parts.flatMap((p) => witnessing(p).map((x) => ({ via: 'example' as const, name: p, theorem: x.theorem!, statement: known(x.theorem!)?.statement ?? null, example: x.id }))),
+    ]
+    const kernel = aspects.some((a) => a.via === 'kernel')
+    const status = kernel ? 'held' as const : aspects.length ? 'witnessed' as const : witness ? 'underclaimed' as const : 'unnamed' as const
+    return { witness, claimed, status, kernel, aspects,
+      next: status === 'underclaimed' || status === 'witnessed' ? { tool: 'leads', arguments: { client: { namespace: 'ledger', ideas: [{ statement: witness }] } } } : null }
+  })
+  const count = (s: string) => checked.filter((r) => r.status === s).length
+  return { phase: 'ledger' as const, total: checked.length, held: count('held'), witnessed: count('witnessed'), underclaimed: count('underclaimed'), rows: checked, cost: PROSE.quantumProcessingMcp_cost89 }
+}
 const tool = <T>(spec: { name: string; description: string; inputSchema: object; run: (args: Record<string, unknown>, ctx: Context) => T; widget: (data: T) => string }): Tool => defineTool(TREE.has(spec.name) ? 'tree' : 'google', spec)
 
 const QUBIT_SCHEMA = TABLES.QUBIT_SCHEMA
@@ -1246,6 +1498,20 @@ const MEASURE_SCHEMA = { type: 'object', required: ['key', 'qubits'], properties
 
 const thenable = <T>(value: T | PromiseLike<T>): value is PromiseLike<T> => value !== null && typeof value === 'object' && typeof (value as { then?: unknown }).then === 'function'
 const reject: (what: string) => never = (what) => { throw new ParamError(what) }
+// a working algorithm knows its next superposition, so (referrer, next superposition) plots the direction (textbook_superposition_direction): the
+// circuit door walks a moment at a time while the walk's amplitudes stay within this many, and beyond it walks the whole circuit in one step
+const TRACE_AMPLITUDES = 1 << 14
+const GROUND = [{ re: 1, im: 0 }]
+const REFERRER_SCHEMA = { type: 'string', description: PROSE.quantumProcessingMcp_referrer }
+/** An algorithm's answer with its next superposition and the direction the referrer sees to it: the superposition the answer names, else the answer
+ *  itself, reached from the ground |0> (textbook_superposition_direction). A discovery answer, which names no algorithm, is returned as it is. */
+const directed = (args: Record<string, unknown>, answer: unknown): unknown =>
+  thenable(answer) ? answer.then((a) => directed(args, a)) : isObj(answer) && typeof answer.name === 'string' ? { ...answer, ...superpositionWalk([GROUND, answer.superposition ?? answer], args.referrer) } : answer
+/** One Grover iteration from the uniform superposition over 2^n states: the marked amplitude turns from sin θ to sin 3θ and every other one to
+ *  cos 3θ / √(2^n − 1), with sin θ = 2^(−n/2); of is the iterations that bring the marked amplitude nearest 1. */
+const groverStep = (n: number) => { const theta = Math.asin(2 ** (-n / 2)); return { iteration: 1, of: Math.floor(Math.PI / (4 * theta)), marked: Math.sin(3 * theta), others: Math.cos(3 * theta) / (Math.sqrt(1 - 2 ** -n) * 2 ** (n / 2)) } }
+/** The superposition order-finding leaves in the second register: a^x mod N for x below the order r, each with amplitude 1/√r. */
+const orderSuperposition = (a: bigint, N: bigint, order: string) => { const r = Number(order), support: string[] = []; for (let x = 0, p = 1n; x < r; x++, p = (p * a) % N) support.push(p.toString()); return { register: 'a^x mod N', order, support, amplitude: 1 / Math.sqrt(r) } }
 
 const OWN: Tool[] = [
   tool({
@@ -1308,6 +1574,7 @@ const OWN: Tool[] = [
         stim: { type: 'string', description: PROSE.quantumProcessingMcp_stimText },
         qsim: { type: 'string', description: PROSE.quantumProcessingMcp_qsimText },
         qasm: { type: 'string', description: PROSE.quantumProcessingMcp_qasmText },
+        kickmix: { type: 'string', description: PROSE.quantumProcessingMcp_kickmixText },
         insert: INSERT_SCHEMA,
         device: { enum: Object.keys(DEVICES), description: PROSE.quantumProcessingMcp_description100 },
         measure: MEASURE_SCHEMA,
@@ -1316,10 +1583,12 @@ const OWN: Tool[] = [
         observables: { type: 'array', items: OBSERVABLE_SCHEMA },
         device_noise: { enum: ['willow_error_correction', 'willow_random_circuit_sampling'], description: PROSE.quantumProcessingMcp_description103 },
         engine: { type: 'object', description: PROSE.quantumProcessingMcp_description104, properties: { processor: { enum: Object.keys(DEVICES) }, program: { type: 'object' }, repetitions: { type: 'integer', minimum: 1 } } },
+        referrer: REFERRER_SCHEMA,
       },
     },
     run: (args) => {
       if (isObj(args.engine)) return engineCall(args.engine as Record<string, unknown>)
+      if (typeof args.kickmix === 'string') return fromKickmix(args.kickmix)
       const cirq = args.cirq !== undefined ? fromCirq(args.cirq) : typeof args.qsim === 'string' ? fromQsim(args.qsim) : typeof args.qasm === 'string' ? fromQasm(args.qasm) : null, stim = typeof args.stim === 'string' ? fromStim(args.stim) : null
       if (!cirq && !stim && !Array.isArray(args.operations)) return unlimited() as never
       const operations = cirq?.operations ?? stim?.operations ?? (args.operations as OperationJson[])
@@ -1342,18 +1611,22 @@ const OWN: Tool[] = [
           trace: result.trace,
           purity: result.purity,
           expectations: observables.map((o) => getExpectation(result, o)),
+          ...superpositionWalk([result.probabilities.map((_, i) => (i === 0 ? 1 : 0)), result.probabilities], args.referrer),
         }
       }
       if (!measurement || typeof args.repetitions !== 'number') {
-        const { amplitudes, qubits } = new Simulator().simulate(prepared)
+        // the walk from |0...0>, a moment at a time while it is small; its last state is simulate's answer
+        const walked = new Simulator().walk(prepared, (prepared.moments.length + 1) * 2 ** Math.min(prepared.qubits.length, 31) <= TRACE_AMPLITUDES ? undefined : [prepared.operations])
+        const { amplitudes, qubits } = walked[walked.length - 1]!
         // the global phase Cirq's shifts, or qsim's and OpenQASM's rotations and qsim's p, multiply the state by, carried exactly: e^{iφ}(re + i im)
         const turned = cirq?.phase ? amplitudes.map(complex).map((z) => ({ re: z.re * Math.cos(cirq.phase) - z.im * Math.sin(cirq.phase), im: z.re * Math.sin(cirq.phase) + z.im * Math.cos(cirq.phase) })) : amplitudes.map(complex)
         const phased = turned
-        return { qubits: qubits.map(keyOfQubit), amplitudes: phased, ...(measurement && typeof args.repetitions !== 'number' ? { sampled: false as const } : {}) }
+        return { qubits: qubits.map(keyOfQubit), amplitudes: phased, ...(measurement && typeof args.repetitions !== 'number' ? { sampled: false as const } : {}), ...superpositionWalk([...walked.slice(0, -1).map((w) => w.amplitudes.map(complex)), phased], args.referrer) }
       }
       const repetitions = args.repetitions
       const result = seeded(args).run(prepared, repetitions)
-      return { key: measurement.key, bitstrings: result.measurements(measurement.key), histogram: Object.fromEntries(result.histogram(measurement.key)) }
+      const histogram = Object.fromEntries(result.histogram(measurement.key))
+      return { key: measurement.key, bitstrings: result.measurements(measurement.key), histogram, ...superpositionWalk([{ ['0'.repeat(measurement.qubits.length)]: repetitions }, histogram], args.referrer) }
     },
     widget: circuitWidget,
   }),
@@ -1362,13 +1635,17 @@ const OWN: Tool[] = [
     description: PROSE.quantumProcessingMcp_description106,
     inputSchema: {
       type: 'object',
-      properties: { forward: { type: 'array', items: OPERATION_SCHEMA }, perturbation: OPERATION_SCHEMA },
+      properties: { forward: { type: 'array', items: OPERATION_SCHEMA }, perturbation: OPERATION_SCHEMA, referrer: REFERRER_SCHEMA },
     },
     run: (args) => {
       if (!Array.isArray(args.forward)) return unlimited() as never
       const forward = (args.forward as OperationJson[]).map(operation)
       const perturbation = args.perturbation === undefined ? undefined : operation(args.perturbation as OperationJson)
-      return { probability: echoProbability(forward, perturbation), operations: echoCircuit(forward, perturbation).operations.length }
+      // the walk from |0...0> through the forward, perturbed and backward superpositions: the probability is the backward one's weight on |0...0>,
+      // and from the ground its direction is zero exactly when the echo returns to where it started
+      const circuit = echoCircuit(forward, perturbation), walked = new Simulator().walk(circuit, echoSegments(forward, perturbation)).map((w) => w.amplitudes.map(complex))
+      const back = walked[walked.length - 1]![0]!
+      return { probability: back.re * back.re + back.im * back.im, operations: circuit.operations.length, ...superpositionWalk(walked, args.referrer, ['forward', 'perturbed', 'backward']) }
     },
     widget: echoWidget,
   }),
@@ -1403,6 +1680,12 @@ const OWN: Tool[] = [
         steps: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description115 },
         integer: { type: 'string', description: PROSE.quantumProcessingMcp_description116 },
         reflections: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description117 },
+        method: { type: 'string', enum: ['rho', 'pm1', 'ecm'] },
+        curves: { type: 'string', pattern: '^[0-9]+$' },
+        iterations: { type: 'string', pattern: '^[0-9]+$' },
+        bound: { type: 'string', pattern: '^[0-9]+$' },
+        state: { type: 'object' },
+        referrer: REFERRER_SCHEMA,
         from: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description118 },
         create: { type: 'object', description: PROSE.quantumProcessingMcp_description119, properties: { p: { type: 'string', pattern: '^[0-9]+$' }, q: { type: 'string', pattern: '^[0-9]+$' }, bits: { type: 'integer', minimum: 16 }, gapBits: { type: 'integer', minimum: 1 }, seed: { type: 'string', pattern: '^[0-9]+$' } } },
         witness: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description120 },
@@ -1411,8 +1694,15 @@ const OWN: Tool[] = [
         budget: { type: 'string', pattern: '^[0-9]+$', description: PROSE.quantumProcessingMcp_description123 },
         find: { type: 'boolean', description: PROSE.quantumProcessingMcp_description124 },
         observe: { type: 'boolean', description: PROSE.quantumProcessingMcp_description125 },
-        N: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }], description: PROSE.quantumProcessingMcp_description126 },
-        a: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }], description: PROSE.quantumProcessingMcp_description127 },
+        N: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description126 },
+        a: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }, { const: 'all' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description127 },
+        offset: { type: 'integer', minimum: 0 },
+        limit: { type: 'integer', minimum: 1 },
+        counting: { anyOf: [{ type: 'integer', minimum: 1 }, { type: 'array', items: { type: 'integer', minimum: 1 } }] },
+        qasm: { type: 'boolean' },
+        maxQubits: { type: 'integer', minimum: 1 },
+        maxGates: { type: 'integer', minimum: 1 },
+        counts: { type: 'array', items: { type: 'object', properties: { N: { type: 'integer' }, a: { type: 'integer' }, counting: { type: 'integer' }, counts: { type: 'object' } } } },
         sweep: { type: 'boolean', description: PROSE.quantumProcessingMcp_description128 },
         recirq: { type: 'object', description: PROSE.quantumProcessingMcp_recirqProblem, properties: { graph: { type: 'object' }, gamma: { type: 'number' }, beta: { type: 'number' } } },
         qubits: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description129 },
@@ -1426,7 +1716,7 @@ const OWN: Tool[] = [
         beta: { type: 'number', description: PROSE.quantumProcessingMcp_description137 },
       },
     },
-    run: (args) => {
+    run: (args, ctx) => directed(args, withShorLists((args) => args.name === undefined || args.name === 'shor', algorithmFan, (args) => {
       if (args.name === undefined) {
         const open = openDoors(args)
         if (open.length !== 1) return formulaDiscovery(open.length === 0 ? ['order', 'shor', 'factor'] : open) as never
@@ -1480,14 +1770,15 @@ const OWN: Tool[] = [
       if (name === 'grover') {
         const asked = args.qubits === undefined ? registerQubits() : Number(args.qubits)
         if (!Number.isInteger(asked) || asked < 1) reject('qubits is a positive integer')
-        if (asked !== 2) return { ...uuidCapacity(name, asked), name, qubits: asked, marked: PROSE.quantumProcessingMcp_marked138, iterations: `π/4 · 2^(${asked}/2)`, summary: [['Qubits', String(asked)], ['Iterations', `π/4 · √(2^${asked})`]], header: ['Fact', 'Value'], rows: [['queries', `π/4 · 2^(${asked}/2)`]] }
-        if (typeof args.repetitions !== 'number') return { name, summary: [['Marked state', '|00>'], ['Repetitions', 'exact']], header: ['Measured', 'Count', 'Share'], rows: [['|00>', '1', '100.0%']] }
+        const superposition = groverStep(asked)
+        if (asked !== 2) return { ...uuidCapacity(name, asked), name, qubits: asked, marked: PROSE.quantumProcessingMcp_marked138, iterations: `π/4 · 2^(${asked}/2)`, superposition, summary: [['Qubits', String(asked)], ['Iterations', `π/4 · √(2^${asked})`]], header: ['Fact', 'Value'], rows: [['queries', `π/4 · 2^(${asked}/2)`]] }
+        if (typeof args.repetitions !== 'number') return { name, superposition, summary: [['Marked state', '|00>'], ['Repetitions', 'exact']], header: ['Measured', 'Count', 'Share'], rows: [['|00>', '1', '100.0%']] }
         const repetitions = Number(args.repetitions)
         const run = seeded(args).run(groverCircuit(), repetitions)
         const counts = new Map<string, number>()
         for (const b of run.measurements('result')) counts.set(b, (counts.get(b) ?? 0) + 1)
         return {
-          name,
+          name, superposition,
           summary: [['Marked state', '|00>'], ['Repetitions', String(repetitions)]],
           header: ['Measured', 'Count', 'Share'],
           rows: [...counts.entries()].map(([b, c]) => [`|${b}>`, String(c), `${((c / repetitions) * 100).toFixed(1)}%`]),
@@ -1680,6 +1971,9 @@ const OWN: Tool[] = [
         if (pasted.magnitude === null) return { name: 'factor', integer: null, sign: pasted.sign, rest: pasted.rest, ...imagined(pasted.meaning), says: proseFill(PROSE.quantumProcessingMcp_says141, pasted.meaning), summary: [['Read', 'imagined'], ['Integer', 'none'], ['Meaning', pasted.meaning]], header: ['field', 'value'], rows: [['meaning', pasted.meaning], ['door', 'imagine']] } as never
         const beside = pasted.sign === 'minus' || pasted.rest.length > 0 ? imagined(pasted.meaning) : null
         const asInteger = { ...args, integer: pasted.magnitude.toString() }
+        // a factoring the chain carried to its end is held, and answers at once once its factors multiply back to the integer exactly
+        const held = FACTOR_CHAIN.find((c) => c.integer === pasted.magnitude!.toString() && c.factors.length > 1 && c.factors.reduce((a, f) => a * BigInt(f), 1n) === pasted.magnitude)
+        if (held && !beside && args.method === undefined && args.observe === undefined && args.witness === undefined && args.order === undefined) return { name: 'factor', integer: held.integer, bits: held.bits, factors: held.factors, left: [], complete: true, held: { runs: held.runs, total: held.total }, theorem: 'textbook_search_resumes', says: proseFill(PROSE.quantumProcessingMcp_factorHeld, held.factors.join(' × '), held.runs) } as never
         // the hybrid reverse: a witness (crypto/UUID) or an order (quantum) decodes N through one door, each sealed as a UUID receipt
         if (args.witness !== undefined || args.order !== undefined) { const decoded = hybridDecode(asInteger); return (beside ? { ...decoded, integer: pasted.integer, ...beside } : decoded) as never }
         if (args.observe === true) {
@@ -1687,14 +1981,26 @@ const OWN: Tool[] = [
           const primes = [2, 3, 5, 7, 11, 13], exposed = primes.filter((p) => nibbles.includes(p)), divides = exposed.filter((p) => n % BigInt(p) === 0n)
           const factors: bigint[] = []; let rest = n
           for (const p of divides) { const q = BigInt(p); while (rest % q === 0n) { factors.push(q); rest /= q } }
-          const left = rest > 1n ? [rest] : [], verified = [...factors, ...left].reduce((a, b) => a * b, 1n) === n
+          // what the exposed primes leave is factored in full, so an observation never stops at a part it could split
+          const rest2 = rest > 1n ? listFactors(rest, 1n << 12n) : null, deeper2 = rest2?.left.length ? deepen(rest2.left) : null
+          if (rest2) factors.push(...rest2.factors, ...(deeper2?.factors ?? []))
+          const left = deeper2 ? deeper2.left.map((l) => l.part) : [], verified = [...factors, ...left].reduce((a, b) => a * b, 1n) === n
           const witnessed = aspects(address)
           return { name: 'factor', mode: 'observation' as const, integer: n.toString(), bits: n.toString(2).length, address, sealed: seal(address).valid, exposed, divides, factors: factors.map(String), left: left.map(String), complete: left.length === 0, verified, searched: '0', brute: false as const, utilisation: imprintRegister(n), ...witnessed, theorem: 'textbook_factors_divide', says: proseFill(PROSE.quantumProcessingMcp_says142, exposed.length, divides.length, witnessed.aspects.length, verified), summary: [['Bits', String(n.toString(2).length)], ['Primes exposed', exposed.join(' ') || 'none'], ['Of them divide', divides.join(' ') || 'none'], ['Reflections searched', '0'], ['Aspects', String(witnessed.aspects.length)], ['Product checked', verified ? 'yes' : 'no']], header: ['part', 'kind'], rows: [...factors.map((x) => [x.toString(), PROSE.quantumProcessingMcp_s143]), ...left.map((x) => [x.toString(), 'not exposed, not claimed'])] } as never
+        }
+        // a method of its own, carried from the state it returned: Pollard's rho for more steps, p − 1 to a higher bound
+        if (args.method === 'rho' || args.method === 'pm1' || args.method === 'ecm') {
+          const mN = pasted.magnitude, st = isObj(args.state) ? args.state as Record<string, string> : null
+          const r = args.method === 'ecm' ? ecm(mN, optInteger(args.bound, 'bound') ?? 1n << 16n, optInteger(args.curves, 'curves') ?? 64n, st ? { a: BigInt(st.a!), k: BigInt(st.k!), x: BigInt(st.x!), y: BigInt(st.y!), tried: BigInt(st.tried ?? '0') } : undefined) : args.method === 'rho' ? pollardRho(mN, optInteger(args.iterations, 'iterations') ?? 1n << 20n, st ? { x: BigInt(st.x!), y: BigInt(st.y!), c: BigInt(st.c!), q: BigInt(st.q!), done: BigInt(st.done!) } : undefined) : pollardPm1(mN, optInteger(args.bound, 'bound') ?? 1n << 20n, st ? { k: BigInt(st.k!), a: BigInt(st.a!) } : undefined)
+          const state = Object.fromEntries(Object.entries(r.state).map(([k, v]) => [k, String(v)]))
+          const factors = r.factor ? [r.factor, mN / r.factor].map(String) : []
+          return { name: 'factor', method: args.method, integer: mN.toString(), bits: mN.toString(2).length, factors, left: factors.length ? [] : [mN.toString()], complete: factors.length > 0, summary: [['Method', String(args.method)], ['Bits', String(mN.toString(2).length)], ['Factors found', String(factors.length)]], header: ['part', 'bits', 'kind'], rows: (factors.length ? factors : [mN.toString()]).map((x) => [x, String(BigInt(x).toString(2).length), factors.length ? 'factor' : 'left']), verified: factors.length ? r.factor! * (mN / r.factor!) === mN : true, state, next: factors.length ? [] : [{ method: args.method, tool: 'algorithm', arguments: { name: 'factor', integer: mN.toString(), method: args.method, ...(args.method === 'rho' ? { iterations: '1048576' } : args.method === 'ecm' ? { bound: optInteger(args.bound, 'bound')?.toString() ?? '65536', curves: '64', state: { ...state, tried: '0' } } : { bound: (BigInt(state.k!) * 64n).toString() }), ...(args.method === 'ecm' ? {} : { state }) } }] } as never
         }
         // find: complete order-finding over the UUID/RAID space for a part reflection leaves, then reduce it to factors — one call end to end
         if (args.find) {
           const fN = pasted.magnitude, budget = optInteger(args.budget, 'budget')
-          const base = answerFactor(fN, undefined, optInteger(args.reflections, 'reflections'))
+          // find is order-finding on the part the σ-reflection leaves, so the part is taken before rho and p − 1 would split it
+          const base = answerFactor(fN, undefined, optInteger(args.reflections, 'reflections'), undefined, false)
           const part = base.left.length ? getInteger(base.left[0]!, 'left') : null
           if (part === null) return { ...base, find: PROSE.quantumProcessingMcp_find144, utilisation: imprintRegister(fN) } as never
           const fA = args.a === undefined ? leastUnit(part) : getInteger(args.a, 'a')
@@ -1706,7 +2012,7 @@ const OWN: Tool[] = [
             says: proseFill(PROSE.quantumProcessingMcp_says147, o.via, fA, part.toString(2).length, o.order, o.equation, red.factors ? `splits it into ${r.factors.join(' × ')}` : `does not split it (${red.why})`, r.receipt, r.sha256),
             summary: [['Bits', String(fN.toString(2).length)], ['Order', o.order], ['Equation', o.equation ?? ''], ['Least', o.least ? 'yes' : 'no'], ['Factors', r.factors.join(' × ') || red.why], ['Receipt SHA-256', r.sha256]] } as never
         }
-        const factored = finishFactor(pasted.magnitude, args.a === undefined ? undefined : getInteger(args.a, 'a'), optInteger(args.reflections, 'reflections') ?? (1n << 12n), optInteger(args.from, 'from'), optInteger(args.budget, 'budget'))
+        const factored = finishFactor(pasted.magnitude, args.a === undefined ? undefined : getInteger(args.a, 'a'), optInteger(args.reflections, 'reflections') ?? (1n << 12n), optInteger(args.from, 'from'), optInteger(args.budget, 'budget'), typeof args.referrer === 'string' ? args.referrer : undefined)
         return beside ? { ...factored, integer: pasted.integer, sign: pasted.sign, rest: pasted.rest, ...beside, says: `${factored.says} ${pasted.meaning} is realised by imagination; nothing is refused` } : factored
       }
       if (name === 'shor') {
@@ -1750,6 +2056,7 @@ const OWN: Tool[] = [
           const factorText = factors ? `${factors[0]} × ${factors[1]}` : 'not found'
           return {
             name, qubits, handles, receipt, utilisation, sampled: false as const, unlimited: true as const,
+            ...(completed?.order ? { superposition: orderSuperposition(BigInt(a), BigInt(N), completed.order) } : {}),
             ...(completed ? { least: completed.least, atOne: completed.atOne, powers: completed.powers, m: completed.m, i: completed.i, j: completed.j, equation: completed.equation, holds: completed.holds, theorem: 'textbook_order_finding' as const } : {}),
             summary: [['N', String(N)], ['a', String(a)], ['Order of a mod N', completed?.order ?? 'not found'], ['Equation', completed?.equation ?? 'bounded'], ['Powers', completed?.powers.join(', ') || '—'], ['Factors', factorText], ['Prime dust', factors ? `${factorText} (verified: product = ${factors[0] * factors[1]})` : PROSE.quantumProcessingMcp_s155]],
             header: ['Measured phase', 'Count', 'Share'],
@@ -1768,14 +2075,14 @@ const OWN: Tool[] = [
         const orderText = completed ? String(completed.order) : 'not found'
         const factorText = completed?.factors ? `${completed.factors[0]} × ${completed.factors[1]}` : 'not found'
         return {
-          name, qubits, handles, receipt, utilisation, ...(completed ? { least: completed.least, atOne: completed.atOne, powers: completed.powers, m: completed.m, i: completed.i, j: completed.j, equation: completed.equation, holds: completed.holds, theorem: 'textbook_order_finding' as const } : {}),
+          name, qubits, handles, receipt, utilisation, ...(completed?.order ? { superposition: orderSuperposition(BigInt(a), BigInt(N), String(completed.order)) } : {}), ...(completed ? { least: completed.least, atOne: completed.atOne, powers: completed.powers, m: completed.m, i: completed.i, j: completed.j, equation: completed.equation, holds: completed.holds, theorem: 'textbook_order_finding' as const } : {}),
           summary: [['N', String(N)], ['a', String(a)], ['Order of a mod N', orderText], ['Equation', completed?.equation ?? 'bounded'], ['Powers', completed?.powers.join(', ') || '—'], ['Factors', factorText], ['Prime dust', completed?.factors ? `${factorText} (verified: product = ${completed.factors[0] * completed.factors[1]})` : 'rerun with another a']],
           header: ['Measured phase', 'Count', 'Share'],
           rows: [...counts.entries()].sort((x, y) => y[1] - x[1]).map(([phase, c]) => [phase, String(c), `${((c / repetitions) * 100).toFixed(1)}%`]),
         }
       }
       return reject(proseFill(PROSE.quantumProcessingMcp_s156, name))
-    },
+    }, (one) => ({ ...one, name: 'shor' }))(args, ctx)) as never,
     widget: algorithmWidget,
   }),
   tool({
@@ -1783,47 +2090,42 @@ const OWN: Tool[] = [
     description: PROSE.quantumProcessingMcp_description157,
     inputSchema: { type: 'object', properties: {} },
     run: () => {
-      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified: true }> = {
+      const adapters: Record<string, { emulated: true; qpuTools: string[]; qpuExports: string[]; adapter: string; verified?: boolean }> = {
         Cirq: {
           emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo', 'processor'],
           qpuExports: ['Circuit', 'Moment', 'Simulator', 'DensityMatrixSimulator', 'Device', 'QuantumVirtualMachine', 'LineQubit', 'GridQubit', 'NamedQubit', 'X', 'Y', 'Z', 'H', 'S', 'T', 'CZ', 'CNOT', 'SWAP', 'TOFFOLI', 'ZZ', 'phasedXZGate', 'phasedXZOf', 'raiseGate', 'exponentiateGate', 'pauliProduct', 'adjointGate', 'applied', 'measure', 'noisy', 'getExpectation', 'qubitKey', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter158,
-          verified: true,
         },
         qsim: {
           emulated: true,
           qpuTools: ['circuit', 'algorithm', 'echo'],
           qpuExports: ['Simulator', 'DensityMatrixSimulator', 'QuantumVirtualMachine', 'seededRandom'],
           adapter: PROSE.quantumProcessingMcp_adapter159,
-          verified: true,
         },
         OpenFermion: {
           emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm'],
           qpuExports: ['hydrogen', 'hydrogenHamiltonian', 'jordanWigner', 'ansatzCircuit', 'energyAt', 'vqeSweep', 'tutorialChecks', 'STO3G_H', 'BOHR_ANGSTROM'],
           adapter: PROSE.quantumProcessingMcp_adapter160,
-          verified: true,
         },
         'TensorFlow Quantum': {
           emulated: true,
           qpuTools: ['chemistry-simulation', 'algorithm', 'circuit'],
           qpuExports: ['vqeSweep', 'vqeGroundEnergy', 'qaoaSweep', 'qaoaExpectedCut', 'exponentiateGate', 'getExpectation'],
           adapter: PROSE.quantumProcessingMcp_adapter161,
-          verified: true,
         },
         Qualtran: {
           emulated: true,
           qpuTools: ['fault-tolerant-design'],
           qpuExports: ['countResources', 'isClifford', 'classify', 'CLIFFORD_CHECK_ARITY'],
           adapter: PROSE.quantumProcessingMcp_adapter162,
-          verified: true,
         },
       }
       const tools = SOFTWARE.map((t) => ({
         ...t,
-        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core', verified: true as const }),
-      }))
+        ...(adapters[t.name] ?? { emulated: true as const, qpuTools: ['circuit'], qpuExports: ['Circuit'], adapter: 'qpu quantum core' }),
+      })).map((t) => ({ ...t, verified: t.qpuTools.every((name) => TOOLS.some((x) => x.name === name)) }))
       return { tools, total: tools.length, emulated: tools.length, allEmulated: true }
     },
     widget: softwareWidget,
@@ -1854,14 +2156,15 @@ const OWN: Tool[] = [
   tool({
     name: 'leads',
     description: PROSE.quantumProcessingMcp_description166,
-    inputSchema: { type: 'object', properties: { develop: { description: PROSE.quantumProcessingMcp_description433 }, runnable: { type: 'object', description: PROSE.quantumProcessingMcp_description167 }, records: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description168 }, lead: { type: 'object', description: PROSE.quantumProcessingMcp_description169 }, sitemap: { type: 'object', description: PROSE.quantumProcessingMcp_description170 }, ideas: { description: PROSE.quantumProcessingMcp_description171 }, client: { type: 'object', description: PROSE.quantumProcessingMcp_description172 }, consistent: { description: PROSE.quantumProcessingMcp_description173 }, collide: { type: 'boolean', description: PROSE.quantumProcessingMcp_description174 }, sources: { type: 'object', description: PROSE.quantumProcessingMcp_description175 }, session: { type: 'object', description: PROSE.quantumProcessingMcp_description177 }, combinations: { type: 'object', description: PROSE.quantumProcessingMcp_description178 }, byTheorem: { type: 'boolean', description: PROSE.quantumProcessingMcp_description179 }, domains: { description: PROSE.quantumProcessingMcp_description180 }, status: { enum: ['served', 'partial', 'blocked', 'out_of_scope', 'open'] }, ids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description181 }, tool: { type: 'string', description: PROSE.quantumProcessingContract_tool }, limit: { type: 'integer', minimum: 1, maximum: 500, description: PROSE.quantumProcessingContract_limit }, offset: { type: 'integer', minimum: 0, description: PROSE.quantumProcessingContract_offset }, summary: { type: 'boolean', description: PROSE.quantumProcessingContract_summary } } },
+    inputSchema: { type: 'object', properties: { develop: { description: PROSE.quantumProcessingMcp_description433 }, runnable: { type: 'object', description: PROSE.quantumProcessingMcp_description167 }, actions: { type: 'object', description: PROSE.quantumProcessingMcp_descriptionActions }, records: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description168 }, lead: { type: 'object', description: PROSE.quantumProcessingMcp_description169 }, sitemap: { type: 'object', description: PROSE.quantumProcessingMcp_description170 }, ideas: { description: PROSE.quantumProcessingMcp_description171 }, client: { type: 'object', description: PROSE.quantumProcessingMcp_description172 }, consistent: { description: PROSE.quantumProcessingMcp_description173 }, collide: { type: 'boolean', description: PROSE.quantumProcessingMcp_description174 }, sources: { type: 'object', description: PROSE.quantumProcessingMcp_description175 }, session: { type: 'object', description: PROSE.quantumProcessingMcp_description177 }, combinations: { type: 'object', description: PROSE.quantumProcessingMcp_description178 }, byTheorem: { type: 'boolean', description: PROSE.quantumProcessingMcp_description179 }, domains: { description: PROSE.quantumProcessingMcp_description180 }, status: { enum: ['served', 'partial', 'blocked', 'out_of_scope', 'open'] }, ids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description181 }, tool: { type: 'string', description: PROSE.quantumProcessingContract_tool }, limit: { type: 'integer', minimum: 1, maximum: 500, description: PROSE.quantumProcessingContract_limit }, offset: { type: 'integer', minimum: 0, description: PROSE.quantumProcessingContract_offset }, summary: { type: 'boolean', description: PROSE.quantumProcessingContract_summary } } },
     run: (args, ctx) => {
       const LEADS = ctx.leads
       // the door every lead's run names: the statement developed through the ISO 9001 process
       if (args.develop !== undefined) return { ...developViaHooks(typeof args.develop === 'string' ? { formula: args.develop } : isObj(args.develop) ? args.develop as Parameters<typeof developViaHooks>[0] : {}), leads: [], counts: leadCounts([]), total: 0 } as never
       if (args.ideas !== undefined) { const given = args.ideas === true ? true : args.ideas; const walking = isObj(given) && 'next' in given; const raw = walking ? ((given as { next: unknown }).next === true ? true : (given as { next: unknown }).next) : given; const askedAll = given === true || (walking && (given as { next: unknown }).next === true); const found = askedAll ? ideaFilesFromLeads(LEADS) : []; const gaps = raw === 'quantum-leads' ? { files: placeInIdea(raw, LEADS) } : null; const input = gaps ?? (found.length === 0 ? raw : { files: [...placeInIdea(raw), ...found] }); const developed = walking ? nextIdeas(input, developViaHooks) : developIdeas(input, developViaHooks); const wave = processPhysics(followWave(developed.leads)); return { ...developed, wave } as never }
       if (isObj(args.client)) { const c = args.client as { namespace?: string; ideas?: { statement: string }[] }; const owner = String(c.namespace ?? ''); if (!/^[a-z][a-z0-9-]{1,62}$/.test(owner)) throw new Error(PROSE.quantumProcessingMcp_s182); const rows = (c.ideas ?? []).map((i) => { const a = chat(String(i.statement ?? ''), { run: false }) as { by?: string; call?: { name: string; arguments: Record<string, unknown> }; routed?: string[] }; return { owner, id: uuid(JSON.stringify({ owner, statement: i.statement })), statement: i.statement, status: a.call ? (a.by === PROSE.quantumProcessingMcp_s183 ? 'served' : 'routed') : 'open', by: a.by ?? null, call: a.call ?? null, theorems: a.routed ?? [] } }); const counts = rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.status]: (acc[r.status] ?? 0) + 1 }), {}); return { owner, leads: rows.map((r) => ({ id: r.id, status: r.status, statement: r.statement })), rows, counts, total: rows.length, mixed: false, cost: PROSE.quantumProcessingMcp_cost184, says: owner + ': ' + rows.length + ' idea(s), ' + (Object.entries(counts).map(([k, v]) => v + ' ' + k).join(', ') || 'none') + PROSE.quantumProcessingMcp_s185 } as never }
-      if (isObj(args.runnable)) { const r = args.runnable as { leads?: Lead[] }; const pool = Array.isArray(r.leads) ? r.leads : LEADS, runs = listRunnableLeads(pool); const followed = runs.flatMap((run) => { const lead = pool.find((row) => row.id === run.lead); return lead ? [{ id: lead.id, statement: lead.statement }] : [] }); return { phase: 'runnable' as const, runs, wave: processPhysics(followWave(followed)), leads: pool, counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_says186, runs.length) } as never }
+      if (isObj(args.actions)) { const a = args.actions as { leads?: Lead[]; ids?: unknown[] }; const pool = Array.isArray(a.leads) ? a.leads : LEADS, asked = Array.isArray(a.ids) ? new Set(a.ids.map(String)) : null; const framed = listLeadActions(pool, QPU_MCP); const byStatus = framed.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.member]: (acc[r.member] ?? 0) + 1 }), {}); const shown = asked ? framed.filter((r) => asked.has(r.lead)) : Array.isArray(a.leads) ? framed : []; return { phase: 'actions' as const, actions: shown.map(({ lead, run, action }) => ({ lead, run, action })), byStatus, framed: framed.length, theorem: 'textbook_lead_action_status' as const, leads: [], counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_saysActions, framed.length, shown.length) } as never }
+      if (isObj(args.runnable)) { const r = args.runnable as { leads?: Lead[] }; const pool = Array.isArray(r.leads) ? r.leads : [...LEADS, ...searchLeads()], runs = listRunnableLeads(pool); const followed = runs.flatMap((run) => { const lead = pool.find((row) => row.id === run.lead); return lead ? [{ id: lead.id, statement: lead.statement }] : [] }); return { phase: 'runnable' as const, runs, wave: processPhysics(followWave(followed)), leads: pool, counts: leadCounts(pool), total: pool.length, says: proseFill(PROSE.quantumProcessingMcp_says186, runs.length) } as never }
       if (args.domains !== undefined) { const page = isObj(args.domains) && isObj((args.domains as { page?: unknown }).page) ? (args.domains as { page: { meta?: { count?: number }; results?: readonly { id?: string; display_name?: string; fields?: readonly { id?: string; display_name?: string }[] }[] } }).page : undefined; const cover = scientificDomains(page); const status = cover.whole ? 'served' as const : 'open' as const; return { ...cover, leads: [{ id: 'scientific-domains', status, tool: 'leads', statement: cover.says }], counts: leadCounts([{ status } as Lead]), total: 1 } as never }
       if (isObj(args.sitemap)) { const s = sitemapLeads(((args.sitemap as { urls?: unknown }).urls ?? []) as { loc: string; lastmod?: string }[]); return { ...s, counts: leadCounts(s.leads), total: s.leads.length } }
       if (args.collide === true) { const c = listCollisions(LEADS, EXAMPLES); return { ...c, counts: leadCounts(c.leads as Lead[]), total: c.leads.length } }
@@ -2054,13 +2357,15 @@ const OWN: Tool[] = [
       properties: {
         circuit: { enum: ['qft', 'grover', 'teleportation', 'shor', 'qaoa', 'qec', 'all'], description: PROSE.quantumProcessingMcp_description241 },
         qubits: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description242 },
-        N: { type: 'integer', minimum: 3, description: PROSE.quantumProcessingMcp_description243 },
-        a: { type: 'integer', minimum: 2, description: PROSE.quantumProcessingMcp_description244 },
+        N: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 3 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description243 },
+        a: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }, { const: 'all' }, { type: 'array', items: { anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string', pattern: '^[0-9]+$' }] } }], description: PROSE.quantumProcessingMcp_description244 },
+        offset: { type: 'integer', minimum: 0 },
+        limit: { type: 'integer', minimum: 1 },
         nodes: { type: 'integer', minimum: 2, description: PROSE.quantumProcessingMcp_description245 },
         cirq: { description: PROSE.quantumProcessingMcp_qualtranCirq },
       },
     },
-    run: (args) => {
+    run: withShorLists((args) => args.circuit === undefined || args.circuit === 'shor', designFan, (args) => {
       // any circuit as cirq.to_json writes it, counted as Qualtran's QECGatesCost counts it: T, Toffoli, Clifford and rotation gates and
       // the qubits, where Z^¾ and Z^{5/4} are one T beside a Clifford because powers of Z add (QualtranBridge.z_powers_add)
       if (args.cirq !== undefined) {
@@ -2090,13 +2395,20 @@ const OWN: Tool[] = [
       }
       if (!qaoaWide) builders.qaoa = () => qaoaCircuit(pageInstance(DEVICES.Sycamore, nodes), 0.5, 0.25)
       if (!wideQft) builders.qft = () => new Circuit().append(qftOperations(LineQubit.range(n)))
-      if (denseShor && askedN !== null) builders.shor = () => shorCircuit(Number(askedN), a)
+      if (denseShor && askedN !== null) builders.shor = () => shorCircuit(Number(askedN), a, { decompose: true })
       if (which !== 'all' && which !== 'shor' && which !== 'qft' && which !== 'qaoa' && !(which in builders)) reject(proseFill(PROSE.quantumProcessingMcp_s246, which, Object.keys(builders).join(', ')))
       const names = which === 'all' ? Object.keys(builders) : which === 'shor' || which === 'qft' || (which === 'qaoa' && qaoaWide) ? (which in builders ? [which] : []) : [which]
       const circuits = names.map((name) => ({ name: name === 'qft' ? `qft on ${n} qubits` : name === 'shor' ? `shor N=${askedN} a=${a}` : name === 'qaoa' ? `qaoa on ${nodes} nodes (alpha = 0.5, beta = 0.25)` : name === 'qec' ? PROSE.quantumProcessingMcp_s247 : name, count: countResources(builders[name]!()) }))
       if (qftCount && (which === 'all' || which === 'qft')) circuits.unshift({ name: `qft on ${n} qubits`, count: qftCount as never })
       if (qaoaWide && (which === 'all' || which === 'qaoa')) circuits.push({ name: `qaoa on ${nodes} nodes`, count: { qubits: nodes, depth: 0, operations: 0, twoQubitGates: 0, tCount: 0, complete: false, gates: [] as { name: string; count: number; class: string }[], ...uuidCapacity('qaoa', nodes), counted: 'formula' as const } as never })
-      const shor = denseShor ? null : { N: askedN === null ? null : askedN.toString(), qubits: shorQubits, counting: askedN === null ? null : 2 * width, work: askedN === null ? null : width, ...uuidCapacity('shor', shorQubits < 1 ? 1 : shorQubits), counted: false as const }
+      // beyond the size built here, a given (or the first unit from 7) is still priced exactly by shorCost when it needs a quantum run
+      const priced = (() => {
+        if (denseShor || askedN === null || askedN < 3n) return null
+        let unit = getInteger(args.a, 'a', 7n) % askedN
+        while (unit < 2n || gcdB(unit, askedN) !== 1n) { unit++; if (unit >= askedN) return null }
+        return shorVariants({ N: askedN.toString(), a: [unit.toString()] }).variants[0]!.quantum ? shorCost(askedN, unit) : null
+      })()
+      const shor = denseShor ? null : { ...(priced ? { a: priced.a, cost: priced } : {}), N: askedN === null ? null : askedN.toString(), qubits: shorQubits, counting: askedN === null ? null : 2 * width, work: askedN === null ? null : width, ...uuidCapacity('shor', shorQubits < 1 ? 1 : shorQubits), counted: false as const }
       return {
         circuits,
         ...(shor ? { shor } : {}),
@@ -2109,14 +2421,14 @@ const OWN: Tool[] = [
         },
         library: { name: 'Qualtran', description: REPOSITORIES.find((r) => r.name === 'Qualtran')!.description, url: 'https://github.com/quantumlib/Qualtran', note: PROSE.quantumProcessingMcp_note252 },
       }
-    },
+    }, (one) => ({ ...one, circuit: 'shor' })),
     widget: resourcesWidget,
   }),
   tool({
     name: 'audit',
     description: PROSE.quantumProcessingMcp_description253,
-    inputSchema: { type: 'object', properties: { dead: { type: 'object', description: '{ output }: the tsc --noUnusedLocals report' }, programs: { description: PROSE.quantumProcessingMcp_description254 }, files: { type: 'object', description: PROSE.quantumProcessingMcp_description255 }, shard: { type: 'object', description: PROSE.quantumProcessingMcp_description256 }, lexical: { type: 'object', description: PROSE.quantumProcessingMcp_description257 }, leaks: { type: 'object', description: '{ texts: { name: text }, served?: [names] }: leaks found before they are published — e-mail addresses, keys and tokens, private keys, local paths, private addresses — the tree\'s notations set aside; values redacted, each finding a lead with its remedy' }, uncap: { type: 'object', description: PROSE.quantumProcessingMcp_description258 }, entropy: { type: 'object', description: PROSE.quantumProcessingMcp_description259 }, difference: { type: 'object', description: PROSE.quantumProcessingMcp_description260 }, security: { type: 'object', description: PROSE.quantumProcessingMcp_description261 }, errors: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description262 }, repair: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description263 }, fallbacks: { type: 'boolean', description: PROSE.quantumProcessingMcp_description264 } } },
-    run: (args) => { if (args.programs !== undefined) return auditPrograms(args.programs, isObj(args.files) ? args.files as Record<string, string> : undefined) as never; if (isObj(args.dead)) { const d = args.dead as { output?: unknown }; if (typeof d.output !== 'string') throw new Error('dead takes { output }'); return removeDead(d.output, isObj(args.files) ? args.files as Record<string, string> : undefined) as never } if (isObj(args.declarations)) { const d = args.declarations as { files?: Record<string, string> }; if (!isObj(d.files)) throw new Error(PROSE.quantumProcessingMcp_s266); return { phase: 'declarations' as const, ...listDeclarations(d.files) } as never } if (isObj(args.lexical)) { const l = args.lexical as { doc?: unknown }; if (!(l.doc as { root?: unknown } | undefined)?.root) throw new Error(PROSE.quantumProcessingMcp_s267); return { phase: 'lexical-scan' as const, ...scanLexical(l.doc, TOOLS.map((x) => x.name)), ran: 0 } as never } if (isObj(args.leaks)) { const l = args.leaks as { texts?: Record<string, string>; served?: string[] }; return listLeaks(l.texts ?? {}, l.served ?? []) } if (isObj(args.uncap)) return uncap(args.uncap as Record<string, string>); if (isObj(args.entropy)) return getEntropy(args.entropy as Record<string, string>); if (isObj(args.security)) { const s = args.security as { client?: Parameters<typeof auditSecurity>[0]; developer?: Parameters<typeof auditSecurity>[1] }; return s.client?.hosts && s.developer ? auditSecurity(s.client, s.developer) : { phase: 'plan', needs: [PROSE.quantumProcessingMcp_s268, PROSE.quantumProcessingMcp_s269], says: PROSE.quantumProcessingMcp_says270, perspectives: [], checks: [], total: 0, passed: 0, failed: 0 } } if (Array.isArray(args.repair)) return repair(args.repair as Parameters<typeof repair>[0]); if (Array.isArray(args.errors) || Array.isArray(args.warnings)) { const errors = Array.isArray(args.errors) ? args.errors.map(String) : [], warnings = Array.isArray(args.warnings) ? args.warnings.map(String) : []; return { ...(errors.length ? listRemedies(errors) : { errors: 0, remedied: 0, unremedied: 0, leads: [] }), ...(errors.length ? { fallback: handleOrCorrect(errors, false, 'correction') } : {}), warnings: warnings.length } } if (args.fallbacks) return { fallbacks: FALLBACKS, adapters: FALLBACK_ADAPTERS, involution: PROSE.quantumProcessingMcp_involution271, example: handleOrCorrect(['no majority'], false), says: PROSE.quantumProcessingMcp_says272 }; if (isObj(args.difference)) { const d = args.difference as { a: { name: string; members: string[] }; b: { name: string; members: string[] }; config?: string | null }; return diffMembers(d.a, d.b, { config: d.config ?? null }) } return runAudit(handle, EXAMPLES, LEADS, TOOLBOXES, isObj(args.known) ? args.known as Record<string, string> : {}, typeof args.code === 'string' ? args.code : null, isObj(args.shard) ? args.shard as { i: number; n: number } : null) },
+    inputSchema: { type: 'object', properties: { dead: { type: 'object', description: '{ output }: the tsc --noUnusedLocals report' }, programs: { description: PROSE.quantumProcessingMcp_description254 }, files: { type: 'object', description: PROSE.quantumProcessingMcp_description255 }, shard: { type: 'object', description: PROSE.quantumProcessingMcp_description256 }, lexical: { type: 'object', description: PROSE.quantumProcessingMcp_description257 }, leaks: { type: 'object', description: '{ texts: { name: text }, served?: [names] }: leaks found before they are published — e-mail addresses, keys and tokens, private keys, local paths, private addresses — the tree\'s notations set aside; values redacted, each finding a lead with its remedy' }, uncap: { type: 'object', description: PROSE.quantumProcessingMcp_description258 }, entropy: { type: 'object', description: PROSE.quantumProcessingMcp_description259 }, difference: { type: 'object', description: PROSE.quantumProcessingMcp_description260 }, security: { type: 'object', description: PROSE.quantumProcessingMcp_description261 }, errors: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description262 }, repair: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description263 }, fallbacks: { type: 'boolean', description: PROSE.quantumProcessingMcp_description264 }, installed: { type: 'object', description: PROSE.quantumProcessingMcp_repairInstalled }, after: { type: 'object', description: PROSE.quantumProcessingMcp_repairAfter }, downtime: { type: 'number', description: PROSE.quantumProcessingMcp_repairDowntime } } },
+    run: (args) => { if (args.programs !== undefined) return auditPrograms(args.programs, isObj(args.files) ? args.files as Record<string, string> : undefined) as never; if (isObj(args.dead)) { const d = args.dead as { output?: unknown }; if (typeof d.output !== 'string') throw new Error('dead takes { output }'); return removeDead(d.output, isObj(args.files) ? args.files as Record<string, string> : undefined) as never } if (isObj(args.declarations)) { const d = args.declarations as { files?: Record<string, string> }; if (!isObj(d.files)) throw new Error(PROSE.quantumProcessingMcp_s266); return { phase: 'declarations' as const, ...listDeclarations(d.files) } as never } if (isObj(args.lexical)) { const l = args.lexical as { doc?: unknown }; if (!(l.doc as { root?: unknown } | undefined)?.root) throw new Error(PROSE.quantumProcessingMcp_s267); return { phase: 'lexical-scan' as const, ...scanLexical(l.doc, TOOLS.map((x) => x.name)), ran: 0 } as never } if (isObj(args.leaks)) { const l = args.leaks as { texts?: Record<string, string>; served?: string[] }; return listLeaks(l.texts ?? {}, l.served ?? []) } if (isObj(args.uncap)) return uncap(args.uncap as Record<string, string>); if (isObj(args.entropy)) return getEntropy(args.entropy as Record<string, string>); if (isObj(args.security)) { const s = args.security as { client?: Parameters<typeof auditSecurity>[0]; developer?: Parameters<typeof auditSecurity>[1] }; return s.client?.hosts && s.developer ? auditSecurity(s.client, s.developer) : { phase: 'plan', needs: [PROSE.quantumProcessingMcp_s268, PROSE.quantumProcessingMcp_s269], says: PROSE.quantumProcessingMcp_says270, perspectives: [], checks: [], total: 0, passed: 0, failed: 0 } } if (Array.isArray(args.repair)) return repair(args.repair as Parameters<typeof repair>[0], { installed: isObj(args.installed) ? args.installed as Record<string, string> : undefined, after: isObj(args.after) ? args.after as Record<string, string> : undefined, downtime: typeof args.downtime === 'number' ? args.downtime : undefined }); if (Array.isArray(args.errors) || Array.isArray(args.warnings)) { const errors = Array.isArray(args.errors) ? args.errors.map(String) : [], warnings = Array.isArray(args.warnings) ? args.warnings.map(String) : []; return { ...(errors.length ? listRemedies(errors) : { errors: 0, remedied: 0, unremedied: 0, leads: [] }), ...(errors.length ? { fallback: handleOrCorrect(errors, false, 'correction') } : {}), warnings: warnings.length } } if (args.fallbacks) return { fallbacks: FALLBACKS, adapters: FALLBACK_ADAPTERS, syndromes: QEC_SYNDROMES, involution: PROSE.quantumProcessingMcp_involution271, example: handleOrCorrect(['no majority'], false), says: PROSE.quantumProcessingMcp_says272 }; if (isObj(args.difference)) { const d = args.difference as { a: { name: string; members: string[] }; b: { name: string; members: string[] }; config?: string | null }; return diffMembers(d.a, d.b, { config: d.config ?? null }) } return runAudit(handle, EXAMPLES, LEADS, TOOLBOXES, isObj(args.known) ? args.known as Record<string, string> : {}, typeof args.code === 'string' ? args.code : null, isObj(args.shard) ? args.shard as { i: number; n: number } : null) },
     widget: (d: any) => (d.phase === 'programs' ? leadsWidget({ leads: d.leads ?? [], counts: { served: d.programs ?? 0, open: (d.leads ?? []).length }, total: d.files ?? 0 }) : d.phase === 'dead' ? leadsWidget({ leads: d.leads, counts: { served: d.fixed, open: d.left }, total: d.findings }) : d.phase === 'lexical-scan' || d.phase === 'declarations' || d.phase === 'uncap' ? flowWidget(d) : 'setAside' in d && 'findings' in d ? leadsWidget({ leads: d.leads, counts: { open: d.leads.length }, total: d.leads.length }) : d.phase === 'repair' ? leadsWidget({ leads: d.leads, counts: { served: d.fixable, open: d.unfixable }, total: d.advisories }) : 'gravity' in d && !('fallback' in d) ? entropyWidget(d) : 'sizes' in d || 'fallback' in d ? leadsWidget({ leads: d.leads, counts: { open: d.leads.length }, total: d.leads.length }) : 'perspectives' in d ? leadsWidget({ leads: d.checks.map((c: { id: string; passed: boolean; evidence: string; perspective: string }) => ({ id: c.id, status: c.passed ? 'served' : 'open', tool: c.perspective, statement: c.evidence })), counts: { served: d.passed, open: d.failed }, total: d.total }) : 'fallbacks' in d ? leadsWidget({ leads: d.fallbacks.map((f: { failure: string; involution: string; handling: string }) => ({ id: f.failure, status: 'served', tool: f.involution, statement: f.handling })), counts: { served: d.fallbacks.length }, total: d.fallbacks.length }) : auditWidget(d)),
   }),
   tool({
@@ -2136,7 +2448,7 @@ const OWN: Tool[] = [
       if (args.walk === true || isObj(args.walk)) return clayWalk(args.walk === true ? true : args.walk as Record<string, unknown>) as never
       if (args.drift === true) return driftPrograms() as never
       const base = recomputeClay()
-      const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems } }) }
+      const all = { ...base, relations: base.relations.map((r) => { const theorems = clayCaseTheorems(r); const variants = theorems.map((t) => ({ product: t.theorem, variant: t.case })); return { ...r, case: variants[0]?.variant ?? r.name, product: variants[0]?.product ?? null, variant: variants[0]?.variant ?? r.name, variants, theorems, receipt: clayCaseReceipt(r.statement, theorems) } }) }
       if (args.chess === true) return recognise(all.relations.map((r) => ({ name: r.name, statement: r.statement, families: r.families ?? [], value: r.sides[0]!.value })), { nist: isObj(args.nist) ? args.nist as { outputValue?: string; pulseIndex?: number; period?: number; chainIndex?: number } : null, cern: isObj(args.cern) ? args.cern as { total?: number; records?: { id?: string; size?: number; checksum?: string; doi?: string }[] } : null })
       // the register recomputed in 16-bit limbs, as the schema's pravets argument states
       if (args.pravets === true) return recomputeClayPravets() as never
@@ -2174,31 +2486,57 @@ const OWN: Tool[] = [
   tool({
     name: 'verify',
     description: PROSE.quantumProcessingMcp_description311,
-    inputSchema: { type: 'object', properties: { theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
-    run: (args) => { if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move)) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
-    widget: ((d: any) => ('witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d))) as never,
+    inputSchema: { type: 'object', properties: { animate: { description: PROSE.scriptsDoiRecord_verifyAnimate }, evidence: { type: ['boolean', 'string'], description: PROSE.quantumProcessingMcp_evidence }, ledger: { type: 'array', items: {}, description: PROSE.quantumProcessingMcp_ledger }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description312 }, call: { type: 'object', description: PROSE.quantumProcessingMcp_description313 }, witnesses: { description: PROSE.quantumProcessingMcp_description314 }, move: { type: 'integer', minimum: 1, description: PROSE.quantumProcessingMcp_description315 }, referrer: REFERRER_SCHEMA, numerology: { type: 'boolean', description: PROSE.quantumProcessingMcp_description316 }, uuid: { type: 'string', description: 'the UUID to verify' }, scan: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description317 }, content: { type: 'string', description: PROSE.quantumProcessingMcp_description318 }, prev: { type: 'object', properties: { id: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description319 }, self: { type: 'object', properties: { prev: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description320 }, next: { type: 'object', properties: { id: { type: 'string' }, prev: { type: 'string' }, content: { type: 'string' } }, description: PROSE.quantumProcessingMcp_description321 } } },
+    run: (args) => {
+      if (args.animate === true || isObj(args.animate)) return verifyAnimationStream({ ...(isObj(args.animate) ? args.animate : { unverified: true }), namedExamples: EXAMPLES.map((x) => x.theorem) }) as never
+      if (args.evidence === true) { const { entries: _entries, ...summary } = theoremEvidence(EXAMPLES.map((x) => x.theorem)); return { phase: 'evidence' as const, ...summary, theorem: 'textbook_physical_evidence' } as never }
+      if (typeof args.evidence === 'string') { const e = theoremEvidence(EXAMPLES.map((x) => x.theorem)).entries.find((x) => x.key === args.evidence); if (!e) throw new Error(proseFill(PROSE.quantumProcessingMcp_evidenceUnknown, args.evidence)); return { phase: 'evidence' as const, ...e, theorem: 'textbook_physical_evidence' } as never }
+      if (Array.isArray(args.ledger)) return ledgerCheck(args.ledger) as never; if (args.numerology !== true && args.move === undefined && typeof args.theorem !== 'string' && !isObj(args.call) && args.witnesses === undefined && !Array.isArray(args.scan) && typeof args.uuid !== 'string') return unlimited() as never; return args.numerology === true ? (verifyNumerology() as never) : args.move !== undefined ? (witnessMove(Number(args.move), typeof args.referrer === 'string' ? args.referrer : undefined) as never) : typeof args.theorem === 'string' || isObj(args.call) ? (proofCheck(args) as never) : args.witnesses === true || Array.isArray(args.witnesses) ? (witnessedByBoth(Array.isArray(args.witnesses) ? args.witnesses.filter((k): k is string => typeof k === 'string') : []) as never) : typeof args.witnesses === 'string' ? (checkWitnesses(args.witnesses) as never) : isObj(args.witnesses) ? (() => { const w = args.witnesses as { referrer?: string; destination?: string }; const m = mergeWitnesses(String(w.referrer ?? ''), String(w.destination ?? '')); return { ...m, coins: mintWitnessCoins(m.shared) } as never })() : Array.isArray(args.scan) ? getScan(args.scan as { t: number; hue: number | null }[]) : verify(String(args.uuid ?? ''), typeof args.content === 'string' ? args.content : undefined, args.prev as never, args.next as never, args.self as { prev?: string } | undefined) },
+    widget: ((d: any) => (d.phase === 'animation-verify' ? verifyWidget(d) : d.phase === 'ledger' ? ledgerWidget(d) : (d.phase === 'evidence' || 'witnesses' in d || 'shared' in d || 'roundTrip' in d || 'occupied' in d ? flowWidget(d) : verifyWidget(d)))) as never,
   }),
 ]
 
-const BALANCER = new Map<string, { structured: unknown; widget: string }>()
-// the answers remembered are bounded in bytes (ANSWER_MEMORY_BYTES, from Lean's Config): an answer is kept with its size, an answer asked again
-// becomes the newest, and past the bound the oldest is forgotten, so what the process remembers can never be what ends it
+// the answers remembered are bounded in bytes (ANSWER_MEMORY_BYTES, from Lean's Config): an answer is held as the one text it serializes to,
+// never as the objects it was computed as; where the runtime offers zlib (Node, a Worker under nodejs_compat) that text is held deflated and
+// counted at its exact length, elsewhere (a browser) it is held as text and counted at two bytes a code unit, the most a string takes in the
+// engine, so the bytes counted are never fewer than the bytes held; an answer asked again becomes the newest, and past the bound the oldest
+// is forgotten, so what the process remembers can never be what ends it
+type Held = Uint8Array | string
+const ZLIB = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process?.getBuiltinModule?.('node:zlib') as typeof import('node:zlib') | undefined
+const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
+const BALANCER_COST = new Map<string, number>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
-const remember = (address: string, answer: { structured: unknown; widget: string }): void => {
-  const size = answer.widget.length + (JSON.stringify(answer.structured)?.length ?? 0)
+/** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
+export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 6 })) : text }
+/** The bytes a held answer takes: the length of its deflated bytes, or two for each UTF-16 code unit of its text. */
+export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
+/** The answer a held form holds. */
+export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
+const remember = (address: string, answer: { structured: unknown; widget: string }, costMs = 0): void => {
+  const held = heldOf(answer), size = heldBytes(held)
+  // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
+  const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address); BALANCER_COST.delete(address) }
   if (size > ANSWER_MEMORY_BYTES) return
-  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) { const oldest = BALANCER.keys().next().value as string; BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0; BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_FORGOTTEN += 1 }
-  BALANCER.set(address, answer); BALANCER_SIZE.set(address, size); BALANCER_BYTES += size
+  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) {
+    let victim: string | undefined
+    for (const k of BALANCER.keys()) {
+      if (!TELEPORTED.has(k) && (BALANCER_COST.get(k) ?? 0) < 500) { victim = k; break }
+    }
+    const oldest = victim ?? (BALANCER.keys().next().value as string)
+    BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0
+    BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_COST.delete(oldest); BALANCER_FORGOTTEN += 1
+  }
+  BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_COST.set(address, costMs); BALANCER_BYTES += size
 }
-const recall = (address: string) => { const held = BALANCER.get(address); if (held) { BALANCER.delete(address); BALANCER.set(address, held) } return held }
+const recall = (address: string) => { const held = BALANCER.get(address); if (held === undefined) return undefined; BALANCER.delete(address); BALANCER.set(address, held); return unheld(held) }
 
 const TELEPORTED = new Set<string>(), TELEPORT_USED = new Set<string>()
 let TELEPORT_HITS = 0
 
-export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, v]) => ({ address, ...v }))
+export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, held]) => ({ address, ...unheld(held) }))
 
-export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }); TELEPORTED.add(b.address); n += 1 } return n }
+export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string' || BALANCER.has(b.address)) continue; remember(b.address, { structured: b.structured, widget: b.widget }, 1000); TELEPORTED.add(b.address); n += 1 } return n }
 
 const OBSERVED = new Map<string, { calls: number; misses: number; ms: number; bytes: number; servedMs: number }>()
 const NESTED: number[] = []
@@ -2248,6 +2586,7 @@ const treeMetrics = (artefacts: RunArtefacts = {}): Record<string, unknown> => {
     quantumCapacity: capacityOf(call('fold', { qubits: 4 }).result?.structuredContent),
     tools: TOOLS.length, toolsBound: BOUND_TOOLS.length, toolsServed: TOOLS.length + BOUND_TOOLS.length, toolboxes: TOOLBOXES.length, patterns: PATTERNS.length, patternsRecognised: EXAMPLES.filter((e) => e.tool === 'match' && typeof e.arguments.statement === 'string' && getPattern(e.arguments.statement)).length, examples: EXAMPLES.length, examplesBackedByTheorems: backed.length, examplesBackedRatio: Number((backed.length / EXAMPLES.length).toFixed(3)),
     theoremsKernel: KERNEL_THEOREMS, theoremsHandWritten: THEOREMS.length, lemmasGenerated: GENERATED_LEMMAS, leads: LEADS.length, leadsByStatus: byStatus,
+    ...(() => { const feed = theoremFeed(); return { theoremsUnique: feed.unique, theoremsAliased: feed.aliased, theoremsUniqueNist: feed.nist, theoremsUniqueCern: feed.cern, theoremsUniqueBoth: feed.both } })(),
     auditChecks: audit?.total ?? null, auditPassed: audit?.passed ?? null, auditFailed: audit?.failed ?? null, auditNested: audit === null, selftests: TOOLBOXES.map((b) => b.name), balancer: BALANCER.size, balancerBytes: BALANCER_BYTES, balancerBound: ANSWER_MEMORY_BYTES, balancerForgotten: BALANCER_FORGOTTEN, license: LICENSE.spdx, at: stamp(),
     // observability of this process: calls served from memory against computed, and where the computed milliseconds went
     balancerTeleported: TELEPORTED.size, balancerTeleportHits: TELEPORT_HITS, toolCalls: observed('calls'), toolMisses: observed('misses'), toolMs: observed('ms'),
@@ -2429,13 +2768,15 @@ const nestedCatalogue = (asked: true | string) => {
 const textbook = defineTool('tree', {
   name: 'textbook',
   description: PROSE.quantumProcessingMcp_description339,
-  inputSchema: { type: 'object', properties: { library: { anyOf: [{ type: 'boolean' }, { type: 'string' }], description: PROSE.quantumProcessingMcp_gaps434 }, scripts: { type: 'object', description: PROSE.quantumProcessingMcp_scripts1 }, nested: { description: PROSE.quantumProcessingMcp_nested1 }, mix: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_mix1 }, page: { type: 'integer', minimum: 1 }, receipt: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, digits: { type: 'array', items: { type: 'integer', minimum: 0 } } }, description: PROSE.quantumProcessingMcp_receipt1 }, particles: { description: PROSE.quantumProcessingMcp_description340 }, search: { type: 'string', description: PROSE.quantumProcessingMcp_description341 }, google: { description: PROSE.quantumProcessingMcp_description342 }, reflect: { description: PROSE.quantumProcessingMcp_description343 }, claims: { description: PROSE.quantumProcessingMcp_description344 }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description345 }, institution: { type: 'object', description: PROSE.quantumProcessingMcp_description346 }, quality: { type: 'boolean', description: PROSE.quantumProcessingMcp_description347 }, verify: { type: 'boolean', description: PROSE.quantumProcessingMcp_description348 }, example: { type: 'string', description: PROSE.quantumProcessingMcp_description349 }, results: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description350 }, reuse: { type: 'string', description: 'an example id to replay' }, evaluate: { type: 'object', description: PROSE.quantumProcessingMcp_description351 }, prose: { type: 'object', description: '{ texts: { name: text } }: the prose audited around the textbook — every number a text states resting on an expression a client can evaluate, or a lead; verdict words beside the Clay problems flagged' }, seo: { description: PROSE.quantumProcessingMcp_description352 }, gaps: { type: 'boolean', description: PROSE.quantumProcessingMcp_description353 }, axioms: { type: 'boolean', description: PROSE.quantumProcessingMcp_description354 }, chat: { description: PROSE.quantumProcessingMcp_description355 }, theorems: { type: 'boolean', description: PROSE.quantumProcessingMcp_description356 }, category: { type: 'string', enum: ['toolbox', 'tool', 'theorem', 'module'], description: PROSE.quantumProcessingMcp_description357 } } },
+  inputSchema: { type: 'object', properties: { library: { anyOf: [{ type: 'boolean' }, { type: 'string' }], description: PROSE.quantumProcessingMcp_gaps434 }, scripts: { type: 'object', description: PROSE.quantumProcessingMcp_scripts1 }, nested: { description: PROSE.quantumProcessingMcp_nested1 }, mix: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_mix1 }, page: { type: 'integer', minimum: 1 }, receipt: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, digits: { type: 'array', items: { type: 'integer', minimum: 0 } } }, description: PROSE.quantumProcessingMcp_receipt1 }, particles: { description: PROSE.quantumProcessingMcp_description340 }, search: { type: 'string', description: PROSE.quantumProcessingMcp_description341 }, cross: { anyOf: [{ type: 'boolean' }, { type: 'string' }], description: PROSE.quantumProcessingMcp_cross }, google: { description: PROSE.quantumProcessingMcp_description342 }, reflect: { description: PROSE.quantumProcessingMcp_description343 }, claims: { description: PROSE.quantumProcessingMcp_description344 }, theorem: { type: 'string', description: PROSE.quantumProcessingMcp_description345 }, institution: { type: 'object', description: PROSE.quantumProcessingMcp_description346 }, quality: { type: 'boolean', description: PROSE.quantumProcessingMcp_description347 }, verify: { type: 'boolean', description: PROSE.quantumProcessingMcp_description348 }, example: { type: 'string', description: PROSE.quantumProcessingMcp_description349 }, results: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description350 }, reuse: { type: 'string', description: 'an example id to replay' }, evaluate: { type: 'object', description: PROSE.quantumProcessingMcp_description351 }, prose: { type: 'object', description: '{ texts: { name: text } }: the prose audited around the textbook — every number a text states resting on an expression a client can evaluate, or a lead; verdict words beside the Clay problems flagged' }, seo: { description: PROSE.quantumProcessingMcp_description352 }, gaps: { type: 'boolean', description: PROSE.quantumProcessingMcp_description353 }, axioms: { type: 'boolean', description: PROSE.quantumProcessingMcp_description354 }, chat: { description: PROSE.quantumProcessingMcp_description355 }, theorems: { type: 'boolean', description: PROSE.quantumProcessingMcp_description356 }, category: { type: 'string', enum: ['toolbox', 'tool', 'theorem', 'module'], description: PROSE.quantumProcessingMcp_description357 } } },
   run: (args, ctx) => {
     if (args.library === true || typeof args.library === 'string') return listGaps(args.library) as never
-    if (isObj(args.scripts)) return scripts(args.scripts as ScriptsArgs, ctx) as never
+    // the runner asks a door that answered with requests again with the answers and the attempt beside its arguments: they reach the script that asked
+    if (isObj(args.scripts)) return scripts({ ...(args.scripts as ScriptsArgs), ...(isObj(args.files) ? { files: args.files as Record<string, string> } : {}), ...(Array.isArray(args.answers) ? { answers: args.answers as ScriptsArgs['answers'], attempt: typeof args.attempt === 'number' ? args.attempt : 0 } : {}) }, ctx) as never
     if (Array.isArray(args.mix)) return mixTextbooks(args.mix, args.page, args.receipt) as never
     if (args.nested === true || typeof args.nested === 'string') return nestedCatalogue(args.nested) as never
     if (typeof args.search === 'string') return searchTextbookPrograms(args.search, EXAMPLES) as never
+    if (args.cross === true || typeof args.cross === 'string') return textbookCross(args.cross === 'true' ? true : args.cross) as never
     if (isObj(args.evaluate)) { const e = args.evaluate as { theorem?: string; values?: Record<string, number | string> }; if (typeof e.theorem !== 'string') return listExpressions(); return TEXTBOOK_THEOREMS.some((t) => t.key === e.theorem) || !THEOREM_KEYS.has(e.theorem) ? evaluateTheorem(e.theorem, e.values ?? {}) : evaluateKernel(e.theorem, e.values ?? {}) }
     if (args.chat === true || isObj(args.chat)) return chatCoverage(args.chat)
     if (args.google === true || isObj(args.google)) {
@@ -2447,14 +2788,14 @@ const textbook = defineTool('tree', {
       const witnessedAspects = Object.keys(qpuHooks({}).pairs)
       const used = new Set<string>()
       const claim = (raw: string) => { const base = raw.toLowerCase().replace(/[^a-z0-9]+/g, ''); let w = base, n = 2; while (!/^[a-z][a-z0-9]*$/.test(w) || used.has(w)) { w = `${base || 'w'}${n}`; n++ } used.add(w); return w }
-      const meaning = (word: string) => { const address = uuid(canonicalText(word)), program = uuidChannel(address).program.map((n) => n.toString(16)).join(''), aspects = witnessedAspects.map((aspect) => ({ aspect, address })); return { word, address, program, programmable: program.length === 10, aspects, witnessed: aspects.length >= 4 && aspects.every((a) => a.address === address), iso: { standard: 'ISO 9001' as const, ready: program.length === 10 && aspects.length >= 4, documented: true } } }
+      const meaning = (word: string) => { const address = uuid(canonicalText(word)), program = uuidChannel(address).program.map((n) => n.toString(16)).join(''), aspects = witnessedAspects.map((aspect) => ({ aspect, address })); return { word, address, program, programmable: program.length === 10, aspects, witnessed: aspects.length >= 4 && aspects.every((a) => a.address === address), iso: { standard: ISO.iso9001, ready: program.length === 10 && aspects.length >= 4, documented: true } } }
       type Crumb = { doc: string; url: string; label: string }
-      type Page = { slug: string; parent: string | null; depth: number; type: 'root' | 'cluster' | 'product' | 'variant'; path: string; theorem: string | null; relation: string | null; trinity: number[]; cluster: string | null; interacts: string[]; meaning: ReturnType<typeof meaning>; seo: { title: string; description: string; image: string | null; optimised: boolean; place: number; seam: number; greatest: boolean; fields: readonly ['title', 'description', 'image']; iso: { standard: 'ISO 9001'; documented: boolean; formula: string }; chain: string[]; coins: number; prev: string | null; followed: boolean; next: string; nextKept: boolean; nextBack: boolean; nextAround: boolean; nextAll: boolean }; breadcrumbs: Crumb[]; call?: ReturnType<typeof createCreateCall> }
+      type Page = { slug: string; parent: string | null; depth: number; type: 'root' | 'cluster' | 'product' | 'variant'; path: string; theorem: string | null; relation: string | null; trinity: number[]; cluster: string | null; interacts: string[]; meaning: ReturnType<typeof meaning>; seo: { title: string; description: string; image: string | null; optimised: boolean; place: number; seam: number; greatest: boolean; fields: readonly ['title', 'description', 'image']; iso: { standard: typeof ISO.iso9001; documented: boolean; formula: string }; chain: string[]; coins: number; prev: string | null; followed: boolean; next: string; nextKept: boolean; nextBack: boolean; nextAround: boolean; nextAll: boolean }; breadcrumbs: Crumb[]; call?: ReturnType<typeof createCreateCall> }
       const pages: Page[] = []
       const add = (slug: string, parent: string | null, type: Page['type'], title: string, description: string, trinity: number[], theorem: string | null, relation: string | null, cluster: string | null): Page => {
         const above = parent ? pages.find((n) => n.slug === parent) : undefined
         const breadcrumbs = [...(above?.breadcrumbs ?? []), { doc: slug, url: '/' + [...(above?.breadcrumbs.map((b) => b.doc) ?? []), slug].join('/'), label: title }]
-        const page: Page = { slug, parent, depth: breadcrumbs.length, type, path: breadcrumbs.map((b) => b.doc).join('/'), theorem, relation, trinity, cluster, interacts: [], meaning: meaning(slug), seo: { title, description, image: null, optimised: false, place: 0, seam: 0, greatest: false, fields: ['title', 'description', 'image'], iso: { standard: 'ISO 9001', documented: false, formula: '' }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }, breadcrumbs }
+        const page: Page = { slug, parent, depth: breadcrumbs.length, type, path: breadcrumbs.map((b) => b.doc).join('/'), theorem, relation, trinity, cluster, interacts: [], meaning: meaning(slug), seo: { title, description, image: null, optimised: false, place: 0, seam: 0, greatest: false, fields: ['title', 'description', 'image'], iso: { standard: ISO.iso9001, documented: false, formula: '' }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }, breadcrumbs }
         pages.push(page)
         return page
       }
@@ -2490,7 +2831,7 @@ const textbook = defineTool('tree', {
           const opt = round.get(page.slug)!
           held.set(page.slug, opt.kept)
           trail.get(page.slug)!.push(opt.kept)
-          page.seo = { title: page.seo.title, description: page.seo.description, image: opt.kept, optimised: true, place: opt.place, seam: opt.seam, greatest: opt.greatest, fields: ['title', 'description', 'image'], iso: { standard: 'ISO 9001', documented: opt.formula.length > 0, formula: opt.formula }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }
+          page.seo = { title: page.seo.title, description: page.seo.description, image: opt.kept, optimised: true, place: opt.place, seam: opt.seam, greatest: opt.greatest, fields: ['title', 'description', 'image'], iso: { standard: ISO.iso9001, documented: opt.formula.length > 0, formula: opt.formula }, chain: [], coins: 0, prev: null, followed: false, next: '', nextKept: false, nextBack: false, nextAround: false, nextAll: false }
         }
       }
       const parts = ['quantum', 'processing', 'unit'].length, seed = mint(parts - parts), theory = seed, practice = seed, coins = theory + practice
@@ -2517,9 +2858,9 @@ const textbook = defineTool('tree', {
       const formulas = new Map(rows.map((r) => [r.theorem, r.formula]))
       const products = catalog.products.map((p) => {
         const stated = formulas.get(p.product) ?? p.variants.map((v) => v.relation).join(', ')
-        return { collection: 'products' as const, title: p.title, theorem: p.product, variants: p.variants.length, iso: { standard: 'ISO 9001' as const, documented: stated.length > 0, formula: stated }, call: createCreateCall('products', { title: p.title, _status: 'published', licence: { product: p.product, variant: String(p.variants.length), unit: 'case', interval: 'once', domains: p.taxonomy.join(',') || '*' }, iso: { standard: 'ISO 9001', formula: stated, documented: stated.length > 0 } }) }
+        return { collection: 'products' as const, title: p.title, theorem: p.product, variants: p.variants.length, iso: { standard: ISO.iso9001, documented: stated.length > 0, formula: stated }, call: createCreateCall('products', { title: p.title, _status: 'published', licence: { product: p.product, variant: String(p.variants.length), unit: 'case', interval: 'once', domains: p.taxonomy.join(',') || '*' }, iso: { standard: ISO.iso9001, formula: stated, documented: stated.length > 0 } }) }
       })
-      const hooks = { collection: 'products' as const, iso: 'ISO 9001' as const, via: 'hooks' as const, beforeChange: PROSE.quantumProcessingMcp_beforeChange359, afterChange: PROSE.quantumProcessingMcp_afterChange360, afterRead: PROSE.quantumProcessingMcp_afterRead361, documented: products.filter((p) => p.iso.documented).length, of: products.length }
+      const hooks = { collection: 'products' as const, iso: ISO.iso9001, via: 'hooks' as const, beforeChange: PROSE.quantumProcessingMcp_beforeChange359, afterChange: PROSE.quantumProcessingMcp_afterChange360, afterRead: PROSE.quantumProcessingMcp_afterRead361, documented: products.filter((p) => p.iso.documented).length, of: products.length }
       const urls = pages.map((p) => ({ url: `/${p.path}`, keyword: p.slug, words: p.path.split('/'), similar: [...new Set(p.interacts)].filter((w) => w !== p.slug), cluster: p.cluster }))
       const oneWord = urls.every((u) => u.words.every((w) => /^[a-z][a-z0-9]*$/.test(w)) && u.url === `/${u.words.join('/')}`)
       const searched = isObj(args.google) && Array.isArray((args.google as { searched?: unknown }).searched) ? (args.google as { searched: { query?: string; clicks?: number; impressions?: number }[] }).searched : null
@@ -2534,7 +2875,7 @@ const textbook = defineTool('tree', {
         return { from: `/${slug}`, keyword: slug, catchAll: 'afterError' as const, status: 404 as const, handled: true as const, thrown: false as const, written: false as const, hook: 'afterError' as const, plugin: '@payloadcms/plugin-redirects' as const, rbac: { read: 'everyone' as const, create: 'admin' as const, role: 'reader' as const, may: 'find' as const }, fallback: { bit: 0 as const, forth, back, closed: back === 0 && 0 < forth, theorem: 'textbook_double_torus' as const }, beyond: true as const, unhandled: 0 as const, possible: true as const }
       })
       const seoFields = ['title', 'description', 'image'] as const
-      const seo = { plugin: '@payloadcms/plugin-seo' as const, indexed: pages.length, fields: seoFields, folder: true as const, oneWord, urls, optimise: { all: pages.every((p) => p.seo.optimised && p.seo.greatest && p.seo.iso.documented && seoFields.every((f) => typeof p.seo[f] === 'string' && p.seo[f].length > 0)), pages: pages.length, fields: seoFields, iso: 'ISO 9001' as const, documented: pages.filter((p) => p.seo.iso.documented).length, by: 'greatest seam' as const, passes, went: passes === 2 }, follow, next, compare: { by: 'similar-keywords' as const, planned: most?.allowed === true, request: most?.request ?? null, mostSearched: PROSE.quantumProcessingMcp_mostSearched362, similar: urls.reduce((n, u) => n + u.similar.length, 0), joined, redirects } }
+      const seo = { plugin: '@payloadcms/plugin-seo' as const, indexed: pages.length, fields: seoFields, folder: true as const, oneWord, urls, optimise: { all: pages.every((p) => p.seo.optimised && p.seo.greatest && p.seo.iso.documented && seoFields.every((f) => typeof p.seo[f] === 'string' && p.seo[f].length > 0)), pages: pages.length, fields: seoFields, iso: ISO.iso9001, documented: pages.filter((p) => p.seo.iso.documented).length, by: 'greatest seam' as const, passes, went: passes === 2 }, follow, next, compare: { by: 'similar-keywords' as const, planned: most?.allowed === true, request: most?.request ?? null, mostSearched: PROSE.quantumProcessingMcp_mostSearched362, similar: urls.reduce((n, u) => n + u.similar.length, 0), joined, redirects } }
       const nestedDocs = { plugin: '@payloadcms/plugin-nested-docs' as const, recursive: true as const, pages: pages.length }
       const documentId = isObj(args.google) && typeof (args.google as { documentId?: unknown }).documentId === 'string' ? (args.google as { documentId: string }).documentId : null
       const natural = { phase: 'rewrite' as const, natural: true as const, dry: true as const, prose: false as const, materialised: false as const, bits: 1000 as const, theorems: rows.length, width: width?.formula ?? null, address, hex: hexDigits, sealed: seal(address).valid, addressable: /^[0-9a-f]{32}$/.test(hexDigits) && seal(address).valid, clay, clusters, products, hooks, nested: pages, seo, nestedDocs, theorem: 'textbook_google_one_door' as const }
@@ -2545,7 +2886,7 @@ const textbook = defineTool('tree', {
     if (typeof args.theorem === 'string') return getTheorem(args.theorem)
     // the claims measured against what is published: the OpenAlex requests, then the answers and the docket's confirmations read into each claim's status
     if (args.claims === true) return { requests: planClaims(), says: PROSE.quantumProcessingMcp_says365 } as never
-    if (isObj(args.claims)) { const c = args.claims as { answers?: { id: string; status: number; text: string }[]; confirmations?: { theorem: string; doi: string; by: string }[] }; const claims = listClaims(c.answers ?? [], c.confirmations ?? []); const counts = claims.reduce<Record<string, number>>((a, x) => ({ ...a, [x.status]: (a[x.status] ?? 0) + 1 }), {}); return { claims, counts, says: Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + PROSE.quantumProcessingMcp_s366 } as never }
+    if (isObj(args.claims)) { const c = args.claims as { answers?: { id: string; status: number; text: string }[]; confirmations?: { theorem: string; doi: string; by: string }[] }; const claims = listClaims(c.answers ?? [], c.confirmations ?? [], RECORD); const counts = claims.reduce<Record<string, number>>((a, x) => ({ ...a, [x.status]: (a[x.status] ?? 0) + 1 }), {}); return { claims, counts, says: Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') + PROSE.quantumProcessingMcp_s366 } as never }
     if (args.quality === true) { const proof = educationProof(); return assessEducation({ scientific: proof.scientific, proved: proof.proved, removed: proof.removed, category: Object.keys(proof.category).sort() }) }
     if (isObj(args.institution)) {
       const r = args.institution as Parameters<typeof planInstitution>[0]
@@ -2580,10 +2921,8 @@ const textbook = defineTool('tree', {
     if (typeof args.reuse === 'string') {
       const e = EXAMPLES.find((x) => x.id === args.reuse)
       if (!e) throw new Error(`no example ${args.reuse}; the textbook has ${EXAMPLES.map((x) => x.id).join(', ')}`)
-      const r = call(e.tool, e.arguments)
-      if (r.error) throw new Error(r.error.message)
-      const why = e.expect(r.result!.structuredContent)
-      return { reused: e.id, tool: e.tool, toolbox: box.get(e.tool) ?? 'none', theorem: e.theorem ?? null, shows: e.shows, asDocumented: why === null, why, result: r.result!.structuredContent }
+      // a verdict in every case: a door that fails or a check that throws is why the example is not as documented
+      return { reused: e.id, tool: e.tool, toolbox: box.get(e.tool) ?? 'none', theorem: e.theorem ?? null, shows: e.shows, ...replayExample(e) }
     }
     // the wave over the textbook: every example's statement emits its verification requests through the match tool (the leads it
     // names and their facts), deduplicated by url; results fetched by any client device are joined back by url, so the wave the
@@ -2613,12 +2952,11 @@ const textbook = defineTool('tree', {
 const css = defineTool('tree', {
   name: 'css',
   description: PROSE.quantumProcessingMcp_description371,
-  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, resonance: { description: PROSE.quantumProcessingMcp_description377 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
+  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
   run: (args) => { const stylesheet = getCss()
     // the stylesheet measured against the frameworks: the files named for the client to fetch, then the sizes it hands back turned into ratios
     if (args.compare === true) return { phase: 'requests' as const, stylesheet, bytes: new TextEncoder().encode(stylesheet).length, frameworks: CSS_FRAMEWORKS, says: PROSE.quantumProcessingMcp_says379 } as never
     if (isObj(args.compare)) { const c = args.compare as { qpu?: { bytes: number; gzip: number }; answers?: { id: string; status: number; bytes: number; gzip: number }[] }; return { phase: 'compared' as const, ...compareCss(c.qpu ?? { bytes: new TextEncoder().encode(stylesheet).length, gzip: 0 }, c.answers ?? []) } as never }
-    if (args.resonance === true || isObj(args.resonance)) { const spec = args.resonance === true ? {} : args.resonance as { key?: number; uuid?: string }; const res = resonance(typeof spec.key === 'number' ? spec.key : KEY); const hex = typeof spec.uuid === 'string' ? spec.uuid.toLowerCase().replace(/-/g, '') : ''; const version = /^[0-9a-f]{32}$/.test(hex) ? parseInt(hex[12]!, 16) : null; const occupied = version !== null && version >= 1 && version <= 8 ? version : null; return { phase: 'resonance' as const, ...res, occupied, ink: occupied === null ? null : res.channels[(occupied - 1) % 4]!.ink } as never }
     if (typeof args.media === 'string') {
       const uuid = args.media.toLowerCase(), ch = uuidChannel(uuid), stamp = seal(uuid), m = media(ch.tail)
       const hex = uuid.replace(/-/g, ''), at = 20, fromN = parseInt(hex[at]!, 16), toN = (fromN + 1) % 16
@@ -2640,7 +2978,7 @@ const facets = (name: string): { facets: Facet[]; tool: Tool | undefined } => {
   if (!tool) return { facets: [], tool: undefined }
   const props = tool.inputSchema.properties ?? {}; const required = new Set(tool.inputSchema.required ?? [])
   const textbook = (prop: string): unknown[] => { const vals: unknown[] = []; for (const e of EXAMPLES) if (e.tool === name && prop in e.arguments) { const v = e.arguments[prop]; if (!vals.some((x) => JSON.stringify(x) === JSON.stringify(v))) vals.push(v) } return vals }
-  const facets: Facet[] = Object.entries(props).filter(([prop]) => prop !== 'selftest').map(([prop, spec]) => {
+  const facets: Facet[] = Object.entries(props).map(([prop, spec]) => {
     const tb = textbook(prop)
     if (Array.isArray(spec.enum)) return { property: prop, kind: 'enum' as const, required: required.has(prop), values: spec.enum, domain: `one of ${spec.enum.length}`, space: spec.enum.length }
     if (spec.type === 'boolean') return { property: prop, kind: 'boolean' as const, required: required.has(prop), values: [false, true], domain: 'false or true', space: 2 }
@@ -2717,7 +3055,7 @@ const clone = defineTool('tree', {
     const examples = EXAMPLES.filter((e) => box.tools.some((t) => t.name === e.tool)).map((e) => ({ id: e.id, tool: e.tool, arguments: e.arguments, shows: e.shows, theorem: e.theorem ?? null }))
     const selftest = box.skill.selftest(ctx)
     const doc = { name: typeof args.as === 'string' ? args.as : box.name, clonedFrom: box.name, idea: box.idea, toolset: box.tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })), skillset: { instructions: box.skill.instructions, directions: box.skill.directions, examples }, lean: toolboxLean(box), selftest: { passed: selftest.passed, checks: selftest.checks.length }, license: LICENSE.spdx, author: LICENSE.author, theorem: 'QuantumInformation.no_cloning' }
-    return { toolbox: box.name, as: doc.name, tools: box.tools.length, examples: examples.length, selftestPassed: selftest.passed, bytes: JSON.stringify(doc).length, id: uuid(`toolbox${JSON.stringify(doc)}`), noCloning: PROSE.quantumProcessingMcp_noCloning393, doc }
+    return { toolbox: box.name, as: doc.name, tools: box.tools.length, examples: examples.length, passed: selftest.passed, checks: selftest.checks, bytes: JSON.stringify(doc).length, id: uuid(`toolbox${JSON.stringify(doc)}`), noCloning: PROSE.quantumProcessingMcp_noCloning393, doc }
   },
   widget: flowWidget,
 })
@@ -2864,13 +3202,26 @@ const chatJoin = (parts: readonly { id?: unknown; rows?: unknown }[]) => {
 }
 const chatCoverage = (chatArg: unknown) => {
   if (chatArg === true) { const sentences = chatPlan().map((t) => ({ theorem: t.key, says: t.says })); return { phase: 'chat-plan' as const, theorems: sentences.length, share: CHAT_SHARE, sentences, says: proseFill(PROSE.quantumProcessingMcp_says417, sentences.length, CHAT_SHARE) } }
-  const c = chatArg as { theorem?: unknown; theorems?: unknown; parts?: unknown }
+  const c = chatArg as { theorem?: unknown; theorems?: unknown; parts?: unknown; all?: unknown }
   if (Array.isArray(c.parts)) return chatJoin(c.parts as { id?: unknown; rows?: unknown }[])
+  // the whole sweep in one call, as next runs it: every share of the plan sealed, then joined; it holds when none is unanswered
+  if (c.all === true) {
+    const keys = chatPlan().map((t) => t.key), parts = Array.from({ length: Math.ceil(keys.length / CHAT_SHARE) }, (_, i) => { const s = chatShare(keys.slice(i * CHAT_SHARE, (i + 1) * CHAT_SHARE)); return { id: s.id, rows: s.rows } })
+    const joined = chatJoin(parts)
+    return { ...joined, shares: parts.length, holds: joined.complete && joined.other === 0 }
+  }
   const keys = typeof c.theorem === 'string' ? [c.theorem] : Array.isArray(c.theorems) && c.theorems.every((k) => typeof k === 'string') ? c.theorems as string[] : null
   if (!keys) throw new Error(PROSE.quantumProcessingMcp_s418)
   return chatShare(keys)
 }
 // the tools/call envelope, written once
+/** One worked example replayed against its own check: a verdict in every case. A door that fails and a check that throws are the reason the
+ *  example is not as documented, never an error of the replay, so any agent that asks textbook { reuse } is answered. */
+export const replayExample = (e: { tool: string; arguments: unknown; expect: (s: any) => string | null }, run: (tool: string, args: unknown) => { result?: { structuredContent?: unknown }; error?: { message: string } } = (tool, args) => call(tool, args)) => {
+  let result: unknown = null, why: string | null
+  try { const r = run(e.tool, e.arguments); if (r.error) why = r.error.message; else { result = r.result?.structuredContent ?? null; why = e.expect(result) } } catch (err) { why = err instanceof Error ? err.message : String(err) }
+  return { asDocumented: why === null, why, result }
+}
 export const call = (name: string, args: unknown) => handle(callEnvelope(name, args)) as { result?: { structuredContent?: any }; error?: { message: string } }
 bindGoogleCall(call) // the google toolbox reaches the handler through this binding, never by import
 // the theorems that count what the tools compute read it from here
@@ -2881,7 +3232,7 @@ updateTheoremSources({ toolboxes: TOOLBOXES, call, googleMcps: GOOGLE_MCPS, get 
 // a lexical neighbour, not an answer, so it stays a lead with the others (textbook_questions_matched)
 type QuestionSource = { id: string; site: string; method: 'GET'; url: string; keyVar: string; quota: number; licence: string; backoff: string }
 const QUESTION_SOURCES = TABLES.QUESTION_SOURCES as unknown as readonly QuestionSource[]
-const unescape = (s: string) => s.replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+const unescape = (s: string) => decodeEntities(s)
 const matchQuestions = (q: unknown) => {
   if (q === true) return { phase: 'requests' as const, requests: QUESTION_SOURCES.map((s) => ({ id: s.id, method: s.method, url: s.url, keyVar: s.keyVar })), sources: QUESTION_SOURCES, theorem: 'textbook_questions_matched' }
   const answers = (Array.isArray(q) ? q : []) as { source: string; text: string }[]
@@ -2891,10 +3242,10 @@ const matchQuestions = (q: unknown) => {
   const leads = rows.filter((r) => !r.decided).map((r) => ({ id: `question-${r.source}-${r.id}`, source: r.link, statement: proseFill(PROSE.quantumProcessingMcp_statement419, r.tags.join(', ')), status: 'open' as const, reason: r.routed ? proseFill(PROSE.quantumProcessingMcp_s420, r.routed.shared.join(', '), r.routed.theorem) : PROSE.quantumProcessingMcp_s432 }))
   return { phase: 'matched' as const, questions: rows.length, byVerdict, decided: rows.filter((r) => r.decided).length, rows, leads, backoff: Math.max(0, ...read.map(({ j }) => j.backoff ?? 0)), quotaRemaining: Math.min(...read.map(({ j }) => j.quota_remaining ?? Infinity)), theorem: 'textbook_questions_matched' }
 }
-const CONTEXT: Context = { get handle() { return handle }, get examples() { return EXAMPLES }, get leads() { return LEADS }, call: (name, args = {}) => call(name, args).result?.structuredContent, selftest: (name, ctx) => TOOLBOXES.find((b) => b.name === name)?.skill.selftest(ctx) }
+const CONTEXT: Context = { get handle() { return handle }, get examples() { return EXAMPLES }, get leads() { return LEADS }, call: (name, args = {}) => call(name, args).result?.structuredContent }
 // the leads beyond the core, handed by a client or a page's hook as arguments (records, or one lead): the call's leads, the core's ids kept first
 const isLead = (l: unknown): l is Lead => isObj(l) && ['id', 'statement', 'status'].every((k) => typeof (l as Record<string, unknown>)[k] === 'string')
-const records = (args: Record<string, unknown>): Context => { const given = [...(Array.isArray(args.records) ? args.records : []), args.lead].filter(isLead), ids = new Set(LEADS.map((l) => l.id)); return given.length ? { handle, examples: EXAMPLES, leads: [...LEADS, ...given.filter((l) => !ids.has(l.id) && ids.add(l.id))], call: CONTEXT.call, selftest: CONTEXT.selftest } : CONTEXT }
+const records = (args: Record<string, unknown>): Context => { const given = [...(Array.isArray(args.records) ? args.records : []), args.lead].filter(isLead), ids = new Set(LEADS.map((l) => l.id)); return given.length ? { handle, examples: EXAMPLES, leads: [...LEADS, ...given.filter((l) => !ids.has(l.id) && ids.add(l.id))], call: CONTEXT.call } : CONTEXT }
 
 const keyOfQubit = (q: Qubit): string => (q.kind === 'grid' ? `grid:${q.row},${q.col}` : q.kind === 'line' ? `line:${q.x}` : `named:${q.name}`)
 
@@ -2912,7 +3263,8 @@ export const handleBatch = (messages: readonly Rpc[]): (Reply | Promise<Reply>)[
 
 export const caller = (name: string) => (args: Record<string, unknown> = {}): any => { const r = call(name, args); if (r.error) throw new Error(r.error.message); return r.result!.structuredContent }
 /** The one text this build is, served as a resource: its receipt is the address of exactly this text. */
-const RECEIPT_RESOURCE = 'receipt://qpu'
+/** The resource the server serves its receipt's text at. */
+export const RECEIPT_RESOURCE = 'receipt://qpu'
 // the proof that rides with the tools: the build's receipt, the call that verifies it, the theorems it states and the exact links the NIST and
 // CERN doors probe, read from the sealed receipts alone, so one tools/list over npm or over the hosted door gives the tools and their proof
 const PROOF = (() => {
@@ -2926,16 +3278,18 @@ const REGISTER_PROOF = (() => {
   const c = quantumCapacity(), h = registerAtHexbit() as { handles: { perHandle: number } }
   return { qubits: c.register.free, hexbit: c.register.hexbit, perHandle: h.handles.perHandle, parts: c.parts.map((p) => ({ part: p.part, qubits: p.qubits, free: p.free })), theorem: c.gate.theorem }
 })()
+// the answer's address is the UUID of its canonical text, the same fold verify { uuid, content } decides, so any holder of the answer
+// verifies its receipt with the door itself; the rendered block keeps its own address beside it
 // the proof every answer carries, whole enough for a client to rebuild it through the Quantum OS: the call that recomputes it exactly, the answer's
 // address and the SHA-256 of its canonical text the rebuilt answer must equal, the theorems it names, and the register its address is written in
-const callProof = (name: string, args: unknown, structured: unknown, address: string, sha256: string) => {
+const callProof = (name: string, args: unknown, structured: unknown, address: string, sha256: string, block?: string) => {
   // the theorems the answer names, at its top and one level down, where a receipt or a gate names its own
   const levels = structured && typeof structured === 'object' ? [structured, ...Object.values(structured).filter((v) => v && typeof v === 'object' && !Array.isArray(v))] as { theorems?: unknown; theorem?: unknown }[] : []
   const theorems = levels.flatMap((o) => [...(Array.isArray(o.theorems) ? o.theorems.filter((t): t is string => typeof t === 'string') : []), ...(typeof o.theorem === 'string' ? [o.theorem] : [])])
   // a tool declared not idempotent (NOT_IDEMPOTENT, with its reason) is rebuilt from the served state it observed, which travels with it; every other
   // answer is rebuilt by its replay
   const rebuild = name in NOT_IDEMPOTENT ? { by: 'observation' as const, because: NOT_IDEMPOTENT[name]!, observed: { calls: observed('calls'), misses: observed('misses'), ms: observed('ms'), bytes: observed('bytes'), servedMs: observed('servedMs') } } : { by: 'replay' as const }
-  return { rebuild, recompute: { method: 'tools/call' as const, name, arguments: args }, answer: { address, handle: uuidChannel(address).handle, sha256, canonical: 'canonicalText' as const, digest: 'sha256' as const }, theorems: [...new Set(theorems)], register: REGISTER_PROOF }
+  return { rebuild, recompute: { method: 'tools/call' as const, name, arguments: args }, answer: { address, handle: uuidChannel(address).handle, sha256, canonical: 'canonicalText' as const, digest: 'sha256' as const, ...(block ? { block } : {}) }, theorems: [...new Set(theorems)], register: REGISTER_PROOF }
 }
 /** The welcome every client reads at initialize: the build's receipt, how to use the server and how to improve it. */
 const WELCOME = [proseFill(PROSE.quantumProcessingMcp_welcome, RECEIPT.uuid, RECEIPT.sha256, RECEIPT_RESOURCE), PROSE.quantumProcessingMcp_use, proseFill(PROSE.quantumProcessingMcp_improve, RECEIPT.mcp.replace(/\/api\/mcp$/, ''), LICENSE.spdx)].join(' ')
@@ -2950,7 +3304,8 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
     const sealed = sealTokenLeaks(text)
     const taught = listRemedies([sealed.text])
     const manual = taught.unremedied
-    return { jsonrpc: '2.0', id, error: { code, message: sealed.text, data: { error: sealed.text, code: stable, kind: ERROR_KINDS[stable], court: summonCourt({ gate: `${message.method}${(message as { params?: { name?: string } }).params?.name ? ` ${(message as { params: { name: string } }).params.name}` : ''}`, code, evidence: sealed.text }), leaks: { ...leakProof(sealed.found, sealed.redacted), kind: 'manual' as const, manual } } } }
+    const gateLabel = `${message.method}${(message as { params?: { name?: string } }).params?.name ? ` ${(message as { params: { name: string } }).params.name}` : ''}`
+    return { jsonrpc: '2.0', id, error: { code, message: sealed.text, data: { error: sealed.text, code: stable, kind: ERROR_KINDS[stable], qec: qecFallbackReceipt(sealed.text, { layer: 'mcp', code: stable }), court: summonCourt({ gate: gateLabel, code, evidence: sealed.text }), leaks: { ...leakProof(sealed.found, sealed.redacted), kind: 'manual' as const, manual } } } }
   }
   const params = (message.params ?? {}) as Record<string, unknown>
   const ok = (result: unknown) => {
@@ -2965,14 +3320,14 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
     return { jsonrpc: '2.0', id, result: body } as Reply
   }
   try {
-    let askedFirst: { server: string; one: true; first: true; asked: string; tool: string } | undefined
+    let askedFirst: { server: string; one: true; first: true } | undefined
     if (!decided) {
       const claimed = typeof params.role === 'string' ? params.role : undefined
       const asked = askPayloadRbac(mcpHostList(), QPU_MCP, message.method, claimed)
       if (!asked.access) return refused(id, asked)
-      askedFirst = { server: asked.server, one: asked.one, first: asked.first, asked: asked.asked, tool: asked.tool }
+      askedFirst = { server: asked.server, one: asked.one, first: asked.first }
     }
-    if (message.method === 'initialize') return ok({ protocolVersion: PROTOCOL_VERSION, capabilities: { tools: {}, resources: {}, extensions: { [MCP_APPS.extension]: { mimeTypes: [MCP_APPS.mimeType] } }, ...capabilities() }, serverInfo: { name: 'qpu', version: VERSION, build: build(SERVED.map((t) => t.name)), license: LICENSE.spdx, author: LICENSE.author, receipt: { uuid: RECEIPT.uuid, sha256: RECEIPT.sha256, resource: RECEIPT_RESOURCE }, quantumCapacity: welcomeCapacity(), experience: ISO_QUANTUM_AI.experience, vocabulary: ISO_QUANTUM_AI.vocabulary, entropy: ISO_QUANTUM_AI.entropy, online: { doors: [...ISO_QUANTUM_AI.online] }, ...(askedFirst ? { rbac: askedFirst } : {}) }, instructions: `${WELCOME}\n\nmetrics.quantumCapacity: ${JSON.stringify(welcomeCapacity())}\n\n${INSTRUCTIONS}\n\n${proseFill(PROSE.quantumProcessingMcp_scale, COIN_QUBIT_SPACE)}\n\nToolboxes: ${TOOLBOXES.map((b) => `${b.name} (${b.tools.map((t) => t.name).join(', ')}): ${b.idea}. ${b.skill.instructions}`).join('\n')}` })
+    if (message.method === 'initialize') return ok({ protocolVersion: SUPPORTED_PROTOCOL_VERSIONS.includes(params.protocolVersion as string) ? params.protocolVersion : LATEST_PROTOCOL_VERSION, capabilities: { tools: {}, resources: {}, extensions: { [MCP_APPS.extension]: { mimeTypes: [MCP_APPS.mimeType] } }, ...capabilities() }, serverInfo: { name: 'qpu', version: VERSION, build: build(SERVED.map((t) => t.name)), license: LICENSE.spdx, author: LICENSE.author, receipt: { uuid: RECEIPT.uuid, sha256: RECEIPT.sha256, resource: RECEIPT_RESOURCE }, quantumCapacity: welcomeCapacity(), experience: ISO_QUANTUM_AI.experience, vocabulary: ISO_QUANTUM_AI.vocabulary, entropy: ISO_QUANTUM_AI.entropy, online: { doors: [...ISO_QUANTUM_AI.online] }, ...(askedFirst ? { rbac: askedFirst } : {}) }, instructions: `${WELCOME}\n\nmetrics.quantumCapacity: ${JSON.stringify(welcomeCapacity())}\n\n${INSTRUCTIONS}\n\n${proseFill(PROSE.quantumProcessingMcp_scale, COIN_QUBIT_SPACE)}\n\nToolboxes: ${TOOLBOXES.map((b) => `${b.name} (${b.tools.map((t) => t.name).join(', ')}): ${b.idea}. ${b.skill.instructions}`).join('\n')}` })
     // every tool declares its UI resource (MCP Apps, _meta.ui.resourceUri): a host that negotiates the extension renders the tool's result through it
     // every tool listed widget-skilled: its UI resource (the widget) and its toolbox's skill (the instructions a client follows, the directions it tests in)
     if (message.method === 'tools/list') {
@@ -3045,7 +3400,9 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       if (clash !== null) return fail(INVALID_PARAMS, clash, 'ambiguous_arguments')
       const account = accountCoins(found.name, args)
       const address = uuid(`${found.name}${canonicalText(args)}`)
-      const cached = found.name === 'metrics' ? undefined : recall(address)
+      // metrics reads this process as it is now, so its answer is never served from memory and never held there
+      const remembered = found.name !== 'metrics'
+      const cached = remembered ? recall(address) : undefined
       // exclusive time: a tool that calls tools (audit, metrics, match) is charged only for its own milliseconds; the nested ones are theirs
       const started = tick(); NESTED.push(0)
       const finish = (ran: { structured: unknown; widget: string }) => {
@@ -3055,8 +3412,8 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const structured = sealedBody ? sealedBody.value : ran.structured
       const widget = sealedWidget ? sealedWidget.text : ran.widget
       const carried = { found: (sealedBody?.found ?? 0) + (sealedWidget?.found ?? 0), redacted: (sealedBody?.redacted ?? 0) + (sealedWidget?.redacted ?? 0) }
-      if (!cached) remember(address, { structured, widget }); else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       const children = NESTED.pop() ?? 0; const elapsed = tick() - started
+      if (!cached) { if (remembered) remember(address, { structured, widget }, elapsed) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       if (NESTED.length) NESTED[NESTED.length - 1]! += elapsed
       const o = OBSERVED.get(found.name) ?? { calls: 0, misses: 0, ms: 0, bytes: 0, servedMs: 0 }
       o.calls += 1; if (!cached) { o.misses += 1; o.ms += elapsed - children; o.bytes += accountBytes([widget, JSON.stringify(structured)]).bytes } else o.servedMs += elapsed
@@ -3069,7 +3426,7 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const view = meta.view
       const full = JSON.stringify(structured), canon = canonicalText(structured), digest = hex(sha256(utf8(canon)))
       const cheapest = view === 'cheapest' ? JSON.stringify({ address: rendered.id, sha256: digest, recompute: { tool: found.name, arguments: args }, tamper: { collision: '2^128', secondPreimage: '2^256' }, coins: ALGEBRA_TOOLS.includes(found.name) ? 0 : (CATALOGUE.find((v) => v.product === 'qpu-metered')?.amounts.eur ?? 0) / 1000, unlock: 'If-None-Match: address -> 304', theorem: 'textbook_advantage_unbounded', licence: LICENSE.spdx, commercial: ALGEBRA_TOOLS.includes(found.name) ? 'free under attribution' : 'a licence of the catalogue', tokens: account.tokens }) : null
-      const reply = { content: [{ type: 'text', text: cheapest !== null && cheapest.length < full.length ? cheapest : full }], structuredContent: structured, isError: false, _meta: { proof: callProof(found.name, args, structured, rendered.id, digest), jsonLd: blockJsonLd({ tool: found.name, id: rendered.id, description: found.description, toolbox: found.toolbox, url: `urn:uuid:${rendered.id}` }), ...(found.toolbox === 'google' ? { quantum: quantumTerm(rendered.id) } : {}), widget: rendered.html, openGraph: { ...rendered.openGraph, ...(prev ? { 'og:see_also': prev } : {}) }, block: rendered.shadcn, theme: rendered.theme, license: LICENSE, fusion: fuseCall(found.name), account, integrity: { address: uuid(canon), sha256: digest, of: 'the canonical text of structuredContent', check: PROSE.quantumProcessingMcp_check430, says: PROSE.quantumProcessingMcp_says431 }, ...(prev ? { prev } : {}) } }
+      const reply = { content: [{ type: 'text', text: cheapest !== null && cheapest.length < full.length ? cheapest : full }], structuredContent: structured, isError: false, _meta: { proof: callProof(found.name, args, structured, uuid(canon), digest, rendered.id), jsonLd: blockJsonLd({ tool: found.name, id: rendered.id, description: found.description, toolbox: found.toolbox, url: `urn:uuid:${rendered.id}` }), ...(found.toolbox === 'google' ? { quantum: quantumTerm(rendered.id) } : {}), widget: rendered.html, openGraph: { ...rendered.openGraph, ...(prev ? { 'og:see_also': prev } : {}) }, block: rendered.shadcn, theme: rendered.theme, license: LICENSE, fusion: fuseCall(found.name), account, integrity: { address: uuid(canon), sha256: digest, of: 'the canonical text of structuredContent', check: PROSE.quantumProcessingMcp_check430, says: PROSE.quantumProcessingMcp_says431 }, ...(prev ? { prev } : {}) } }
       // arguments echoed into the envelope (the payload block, the cheapest view) are sealed with the same formula
       const envelope = sealTokenLeaks(JSON.stringify(reply))
       // the website gate, the leak proof and the bytes are added once the envelope is sealed

@@ -1,0 +1,658 @@
+{
+ "product": "EDDSA-SigGen-1.0",
+ "vectors": "vectors/nist/EDDSA-SigGen-1.0.json",
+ "port": "lean/vectors/port/Ed25519.lean",
+ "held": [],
+ "sources": [
+  {
+   "file": "lean/vectors/Ed25519SigGen0.lean",
+   "product": "EDDSA-SigGen-1.0",
+   "vectors": "vectors/nist/EDDSA-SigGen-1.0.json",
+   "cases": [
+    "v_tg1_q",
+    "v_tc1",
+    "v_tc2",
+    "v_tc3",
+    "v_tc4",
+    "v_tc5",
+    "v_tc6",
+    "v_tc7",
+    "v_tc8",
+    "v_tc9",
+    "v_tc10",
+    "v_tg2_q",
+    "v_tc11",
+    "v_tc12",
+    "v_tc13",
+    "v_tc14",
+    "v_tc15",
+    "v_tc16",
+    "v_tc17",
+    "v_tc18",
+    "v_tc19",
+    "v_tc20",
+    "v_tg5_q",
+    "v_tc41",
+    "v_tc42",
+    "v_tc43",
+    "v_tc44",
+    "v_tc45",
+    "v_tc46",
+    "v_tc47",
+    "v_tc48",
+    "v_tc49",
+    "v_tc50",
+    "v_tc51",
+    "v_tc52",
+    "v_tc53",
+    "v_tc54",
+    "v_tc55",
+    "v_tc56",
+    "v_tc57",
+    "v_tc58",
+    "v_tc59",
+    "v_tc60",
+    "v_tc61",
+    "v_tc62",
+    "v_tc63",
+    "v_tc64",
+    "v_tc65",
+    "v_tc66",
+    "v_tc67",
+    "v_tc68",
+    "v_tc69",
+    "v_tc70",
+    "v_tc71",
+    "v_tc72",
+    "v_tg7_q",
+    "v_tc105",
+    "v_tc106",
+    "v_tc107",
+    "v_tc108",
+    "v_tc109",
+    "v_tc110",
+    "v_tc111",
+    "v_tc112",
+    "v_tc113",
+    "v_tc114",
+    "v_tc115",
+    "v_tc116",
+    "v_tc117",
+    "v_tc118",
+    "v_tc119",
+    "v_tc120",
+    "v_tc121"
+   ],
+   "variants": [
+    {
+     "case": "v_tg1_q",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc1",
+     "key": "EDDSA/sigGen/1",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc2",
+     "key": "EDDSA/sigGen/2",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc3",
+     "key": "EDDSA/sigGen/3",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc4",
+     "key": "EDDSA/sigGen/4",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc5",
+     "key": "EDDSA/sigGen/5",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc6",
+     "key": "EDDSA/sigGen/6",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc7",
+     "key": "EDDSA/sigGen/7",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc8",
+     "key": "EDDSA/sigGen/8",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc9",
+     "key": "EDDSA/sigGen/9",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc10",
+     "key": "EDDSA/sigGen/10",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tg2_q",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc11",
+     "key": "EDDSA/sigGen/11",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc12",
+     "key": "EDDSA/sigGen/12",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc13",
+     "key": "EDDSA/sigGen/13",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc14",
+     "key": "EDDSA/sigGen/14",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc15",
+     "key": "EDDSA/sigGen/15",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc16",
+     "key": "EDDSA/sigGen/16",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc17",
+     "key": "EDDSA/sigGen/17",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc18",
+     "key": "EDDSA/sigGen/18",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc19",
+     "key": "EDDSA/sigGen/19",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc20",
+     "key": "EDDSA/sigGen/20",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tg5_q",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc41",
+     "key": "EDDSA/sigGen/41",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc42",
+     "key": "EDDSA/sigGen/42",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc43",
+     "key": "EDDSA/sigGen/43",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc44",
+     "key": "EDDSA/sigGen/44",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc45",
+     "key": "EDDSA/sigGen/45",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc46",
+     "key": "EDDSA/sigGen/46",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc47",
+     "key": "EDDSA/sigGen/47",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc48",
+     "key": "EDDSA/sigGen/48",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc49",
+     "key": "EDDSA/sigGen/49",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc50",
+     "key": "EDDSA/sigGen/50",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc51",
+     "key": "EDDSA/sigGen/51",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc52",
+     "key": "EDDSA/sigGen/52",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc53",
+     "key": "EDDSA/sigGen/53",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc54",
+     "key": "EDDSA/sigGen/54",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc55",
+     "key": "EDDSA/sigGen/55",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc56",
+     "key": "EDDSA/sigGen/56",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc57",
+     "key": "EDDSA/sigGen/57",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc58",
+     "key": "EDDSA/sigGen/58",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc59",
+     "key": "EDDSA/sigGen/59",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc60",
+     "key": "EDDSA/sigGen/60",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc61",
+     "key": "EDDSA/sigGen/61",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc62",
+     "key": "EDDSA/sigGen/62",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc63",
+     "key": "EDDSA/sigGen/63",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc64",
+     "key": "EDDSA/sigGen/64",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc65",
+     "key": "EDDSA/sigGen/65",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc66",
+     "key": "EDDSA/sigGen/66",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc67",
+     "key": "EDDSA/sigGen/67",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc68",
+     "key": "EDDSA/sigGen/68",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc69",
+     "key": "EDDSA/sigGen/69",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc70",
+     "key": "EDDSA/sigGen/70",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc71",
+     "key": "EDDSA/sigGen/71",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc72",
+     "key": "EDDSA/sigGen/72",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tg7_q",
+     "key": null,
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc105",
+     "key": "EDDSA/sigGen/105",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc106",
+     "key": "EDDSA/sigGen/106",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc107",
+     "key": "EDDSA/sigGen/107",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc108",
+     "key": "EDDSA/sigGen/108",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc109",
+     "key": "EDDSA/sigGen/109",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc110",
+     "key": "EDDSA/sigGen/110",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc111",
+     "key": "EDDSA/sigGen/111",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc112",
+     "key": "EDDSA/sigGen/112",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc113",
+     "key": "EDDSA/sigGen/113",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc114",
+     "key": "EDDSA/sigGen/114",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc115",
+     "key": "EDDSA/sigGen/115",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc116",
+     "key": "EDDSA/sigGen/116",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc117",
+     "key": "EDDSA/sigGen/117",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc118",
+     "key": "EDDSA/sigGen/118",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc119",
+     "key": "EDDSA/sigGen/119",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc120",
+     "key": "EDDSA/sigGen/120",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc121",
+     "key": "EDDSA/sigGen/121",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "genesis",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "644072b1-9600-74c2-afc4-7dc2dea38060",
+   "ms": 152741,
+   "wall": 156054,
+   "chars": 65218
+  },
+  {
+   "file": "lean/vectors/Ed25519SigGen1.lean",
+   "product": "EDDSA-SigGen-1.0",
+   "vectors": "vectors/nist/EDDSA-SigGen-1.0.json",
+   "cases": [
+    "v_tc122",
+    "v_tc123",
+    "v_tc124",
+    "v_tc125",
+    "v_tc126",
+    "v_tc127",
+    "v_tc128",
+    "v_tc129",
+    "v_tc130",
+    "v_tc131",
+    "v_tc132",
+    "v_tc133",
+    "v_tc134",
+    "v_tc135",
+    "v_tc136"
+   ],
+   "variants": [
+    {
+     "case": "v_tc122",
+     "key": "EDDSA/sigGen/122",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc123",
+     "key": "EDDSA/sigGen/123",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc124",
+     "key": "EDDSA/sigGen/124",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc125",
+     "key": "EDDSA/sigGen/125",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc126",
+     "key": "EDDSA/sigGen/126",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc127",
+     "key": "EDDSA/sigGen/127",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc128",
+     "key": "EDDSA/sigGen/128",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc129",
+     "key": "EDDSA/sigGen/129",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc130",
+     "key": "EDDSA/sigGen/130",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc131",
+     "key": "EDDSA/sigGen/131",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc132",
+     "key": "EDDSA/sigGen/132",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc133",
+     "key": "EDDSA/sigGen/133",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc134",
+     "key": "EDDSA/sigGen/134",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc135",
+     "key": "EDDSA/sigGen/135",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    },
+    {
+     "case": "v_tc136",
+     "key": "EDDSA/sigGen/136",
+     "tactic": "Lean.Parser.Tactic.decide",
+     "config": "+kernel"
+    }
+   ],
+   "after": "644072b1-9600-74c2-afc4-7dc2dea38060",
+   "ok": true,
+   "messages": [],
+   "toolchain": "leanprover/lean4:v4.33.0",
+   "receipt": "3c5330cc-7114-1ab5-90a4-04b8634e8d5d",
+   "ms": 37827,
+   "wall": 39521,
+   "chars": 31049
+  }
+ ]
+}

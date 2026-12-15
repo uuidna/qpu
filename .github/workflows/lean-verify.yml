@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,48 +20,11 @@ jobs:
     timeout-minutes: 30
     steps:
       # two commits deep: the meaning gate compares its list with the one the parent commit holds
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 2
 
-      - name: Install elan
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Cache elan toolchains
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.elan/toolchains
-          key: elan-${{ hashFiles('lean-toolchain') }}
-
-      - name: Cache Lake packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .lake/packages
-          key: lake-packages-${{ hashFiles('lake-manifest.json', 'lean-toolchain') }}
-
-      - name: Fetch the Mathlib build cache
-        run: lake exe cache get
-
-      # the tree's own compiled modules: Lake rebuilds only the modules whose sources changed since the cached build
-      - name: Cache the tree's Lean build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .lake/build
-          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('lakefile.lean', 'lean/**/*.lean') }}
-          restore-keys: |
-            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
-
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-        with:
-          version: 10.34.9
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version: 26
-          cache: pnpm
-      # lake run verify ends in scripts/leanDerived.ts, which imports the tree, and the tree imports its dependencies
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup-lean-env
 
       - name: Lake verifies everything
         # the build, the claim manifest, the files rendered from Lean, and the draft applications

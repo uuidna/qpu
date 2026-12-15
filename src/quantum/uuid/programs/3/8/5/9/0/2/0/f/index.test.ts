@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { handle, type Reply } from './index.ts'
+import { handle, ledgerCheck, replayExample, type Reply } from './index.ts'
+import { circuitQasm, shorCircuit, shorCost } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 
@@ -71,6 +73,79 @@ test('echo returns probability 1 without a perturbation, and less than 1 when a 
   assert.ok('result' in clean && Math.abs((clean.result as { structuredContent: { probability: number } }).structuredContent.probability - 1) < 1e-12)
   const perturbed = call('echo', { forward, perturbation: { gate: 'X', qubits: [{ kind: 'line', x: 1 }] } })
   assert.ok('result' in perturbed && (perturbed.result as { structuredContent: { probability: number } }).structuredContent.probability < 1 - 1e-6)
+})
+
+// a UUID moved by a direction, nibble by nibble in ℤ/16: referrer + direction is the next superposition (textbook_superposition_direction)
+const moved = (from: string, direction: string) => { const a = from.replace(/-/g, ''), b = [...a].map((c, i) => ((parseInt(c, 16) + parseInt(direction[i]!, 16)) % 16).toString(16)).join(''); return `${b.slice(0, 8)}-${b.slice(8, 12)}-${b.slice(12, 16)}-${b.slice(16, 20)}-${b.slice(20)}` }
+const added = (directions: readonly string[]) => [...directions[0]!].map((_, i) => (directions.reduce((n, d) => n + parseInt(d[i]!, 16), 0) % 16).toString(16)).join('')
+type Step = { referrer: string; next_superposition: string; direction: string; superpositions?: { next_superposition: string; direction: string; at?: string }[] }
+const structured = <T>(r: Reply) => { assert.ok('result' in r, JSON.stringify(r)); return (r.result as { structuredContent: T }).structuredContent }
+const REFERRER = '07f88f07-b4ba-1038-a90e-f92bc70c6282'
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: algorithm binds the referrer: Shor and Grover answer a concrete next superposition, a UUID for it and the direction from the referrer. */
+test('algorithm binds the referrer: Shor and Grover answer a concrete next superposition, a UUID for it and the direction from the referrer', () => {
+  type Shor = Step & { superposition: { support: string[]; amplitude: number } }
+  const plain = structured<Shor>(call('algorithm', { name: 'shor', N: 15, a: 7 }))
+  const referred = structured<Shor>(call('algorithm', { name: 'shor', N: 15, a: 7, referrer: REFERRER }))
+  assert.deepEqual(referred.superposition, plain.superposition, 'the next superposition is the state reached, whoever refers')
+  assert.deepEqual([referred.superposition.support, referred.superposition.amplitude], [['1', '7', '4', '13'], 0.5], 'a^x mod 15 for a = 7 is 1, 7, 4, 13, each with amplitude 1/√4')
+  assert.equal(referred.referrer, REFERRER)
+  assert.notEqual(referred.direction, plain.direction, 'a referrer passed in changes the answer')
+  assert.equal(referred.next_superposition, plain.next_superposition)
+  for (const s of [plain, referred]) assert.equal(moved(s.referrer, s.direction), s.next_superposition, 'referrer + direction = next')
+  type Grover = Step & { superposition: { iteration: number; marked: number; others: number } }
+  const grover = structured<Grover>(call('algorithm', { name: 'grover', qubits: 3, referrer: REFERRER }))
+  assert.equal(grover.superposition.iteration, 1)
+  assert.ok(Math.abs(grover.superposition.marked ** 2 + 7 * grover.superposition.others ** 2 - 1) < 1e-9, 'the next superposition is a unit vector')
+  assert.ok(Math.abs(grover.superposition.marked - Math.sin(3 * Math.asin(1 / Math.sqrt(8)))) < 1e-9, 'one Grover iteration turns the marked amplitude to sin 3θ')
+  assert.equal(moved(grover.referrer, grover.direction), grover.next_superposition)
+  assert.notEqual(grover.direction, structured<Step>(call('algorithm', { name: 'grover', qubits: 3 })).direction)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: circuit takes a referrer and traces each moment's next superposition, and the moments' directions add up to the whole. */
+test("circuit takes a referrer and traces each moment's next superposition, and the moments' directions add up to the whole", () => {
+  const operations = [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }, { gate: 'CNOT', qubits: [{ kind: 'line', x: 0 }, { kind: 'line', x: 1 }] }, { gate: 'Z', qubits: [{ kind: 'line', x: 1 }] }]
+  const plain = structured<Step>(call('circuit', { operations }))
+  const referred = structured<Step>(call('circuit', { operations, referrer: REFERRER }))
+  assert.equal(referred.superpositions?.length, 3, 'one step per moment')
+  assert.equal(referred.referrer, REFERRER)
+  assert.equal(referred.next_superposition, plain.next_superposition)
+  assert.notEqual(referred.direction, plain.direction)
+  assert.equal(referred.superpositions!.at(-1)!.next_superposition, referred.next_superposition, 'the last moment reaches the answer')
+  for (const s of [plain, referred]) assert.equal(added(s.superpositions!.map((t) => t.direction)), s.direction, "the moments' directions add up to the whole")
+  assert.equal(moved(referred.referrer, referred.direction), referred.next_superposition)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: echo answers its forward, perturbed and backward superpositions, and an unperturbed echo has no direction from the ground state. */
+test('echo answers its forward, perturbed and backward superpositions, and an unperturbed echo has no direction from the ground state', () => {
+  const forward = [{ gate: 'H', qubits: [{ kind: 'line', x: 0 }] }], perturbation = { gate: 'Z', qubits: [{ kind: 'line', x: 0 }] }
+  const clean = structured<Step>(call('echo', { forward }))
+  assert.equal(clean.direction, '0'.repeat(32), 'nothing perturbs it, so it returns to where it started')
+  const perturbed = structured<Step & { probability: number }>(call('echo', { forward, perturbation }))
+  assert.deepEqual(perturbed.superpositions?.map((t) => t.at), ['forward', 'perturbed', 'backward'])
+  assert.notEqual(perturbed.direction, '0'.repeat(32), 'H·Z·H is X: the echo comes back as |1>, away from |0>')
+  assert.equal(perturbed.probability, 0)
+  const referred = structured<Step>(call('echo', { forward, perturbation, referrer: REFERRER }))
+  assert.equal(referred.next_superposition, perturbed.next_superposition)
+  assert.notEqual(referred.direction, perturbed.direction)
+  assert.equal(moved(referred.referrer, referred.direction), referred.next_superposition)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: verify orients witnesses from referrer to destination, and a referrer chooses the way a move goes. */
+test('verify orients witnesses from referrer to destination, and a referrer chooses the way a move goes', () => {
+  const destination = 'de369917-8fd9-7f0b-8704-1f7ba26d198e'
+  const merged = structured<{ direction: string; invalid: string[] }>(call('verify', { witnesses: { referrer: REFERRER, destination } }))
+  assert.deepEqual(merged.invalid, [])
+  assert.equal(moved(REFERRER, merged.direction), destination, 'referrer + direction = destination')
+  const back = structured<{ direction: string }>(call('verify', { witnesses: { referrer: destination, destination: REFERRER } }))
+  assert.equal(added([merged.direction, back.direction]), '0'.repeat(32), 'the way back is the negation')
+  type Move = Step & { heading: 'up' | 'down'; next: { k: number; span: number } }
+  const up = structured<Move>(call('verify', { move: 7, referrer: '00000000-0000-4000-8000-000000000000' }))
+  const down = structured<Move>(call('verify', { move: 7, referrer: '00000000-0000-4000-8000-000000000001' }))
+  assert.deepEqual([up.heading, up.next], ['up', { k: 8, span: 16 }])
+  assert.deepEqual([down.heading, down.next], ['down', { k: 6, span: 12 }])
+  for (const s of [up, down]) assert.equal(moved(s.referrer, s.direction), s.next_superposition)
+  assert.ok(['up', 'down'].includes(structured<Move>(call('verify', { move: 7 })).heading), 'with no referrer the move still has a heading')
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the echo benchmark is the figures Google states. */
@@ -564,6 +639,54 @@ test('a circuit as cirq.to_json writes it is counted on the fault-tolerant door 
   assert.deepEqual(t!.axioms.filter((a: string) => !['propext', 'Classical.choice', 'Quot.sound'].includes(a)), [], 'QualtranBridge.z_powers_add')
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Shor's circuit for 15 and 7, its multiplications decomposed and written as OpenQASM 2.0, runs on the circuit door to the state the simulator gives the circuit itself, and fault-tolerant-design counts it with no gate left whole. */
+test('Shor\'s circuit for 15 and 7, its multiplications decomposed and written as OpenQASM 2.0, runs on the circuit door to the state the simulator gives the circuit itself, and fault-tolerant-design counts it with no gate left whole', () => {
+  const circuit = shorCircuit(15, 7, { decompose: true })
+  const unmeasured = new Circuit().append(circuit.operations.filter((op) => op.kind !== 'measure'))
+  const direct = new Simulator().simulate(unmeasured).amplitudes
+  const qasm = circuitQasm(unmeasured)
+  const door = (call('circuit', { qasm }) as { result: { structuredContent: { amplitudes: { re: number; im: number }[] } } }).result.structuredContent.amplitudes
+  assert.equal(door.length, direct.length)
+  door.forEach((z, k) => assert.ok(Math.abs(z.re - direct[k]![0]) < 1e-9 && Math.abs(z.im - direct[k]![1]) < 1e-9, `amplitude ${k}`))
+  const design = (call('fault-tolerant-design', { circuit: 'shor', N: 15, a: 7 }) as { result: { structuredContent: { circuits: { name: string; count: { undecomposed: unknown[]; tCountBy: { toffoli: number }; qubits: number } }[] } } }).result.structuredContent.circuits
+  const shor = design.find((c) => c.name.startsWith('shor'))!
+  assert.deepEqual(shor.count.undecomposed, [])
+  assert.equal(shor.count.tCountBy.toffoli, 70)
+  assert.equal(shor.count.qubits, 14)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: fault-tolerant-design and algorithm take N and a as lists (a also 'all', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason. */
+test('fault-tolerant-design and algorithm take N and a as lists (a also \'all\', paged), one entry per variant: small ones built or run, large ones priced by shorCost, the rest settled classically with the reason', () => {
+  const rsa100 = '1522605027922533360535618378132637429718068114961380688657908494580122963258952897654000350692006139'
+  type Count = { qubits: number; tCount: number; counted?: string; tCountBy?: { toffoli: number } }
+  type Design = { circuits: { name: string; count: Count }[]; variants: { N: string; a: string; quantum: boolean; reason?: string; factors?: string[] }[]; total: string; more: boolean; costs?: unknown }
+  const design = (call('fault-tolerant-design', { circuit: 'shor', N: [15, 16, rsa100], a: [2, 7] }) as { result: { structuredContent: Design } }).result.structuredContent
+  assert.equal(design.variants.length, 6, 'every N with every a')
+  assert.deepEqual(design.variants.filter((v) => !v.quantum).map((v) => [v.N, v.a, v.reason, v.factors]), [['16', '2', 'even', ['2', '8']], ['16', '7', 'even', ['2', '8']]])
+  assert.deepEqual(design.circuits.map((c) => c.name), ['shor N=15 a=2 t=8', 'shor N=15 a=7 t=8', `shor N=${rsa100} a=2 t=660`, `shor N=${rsa100} a=7 t=660`])
+  assert.equal(design.circuits[1]!.count.tCountBy!.toffoli, 70, 'N = 15, a = 7 is the circuit built, as the single call counts it')
+  const priced = design.circuits[2]!.count
+  assert.equal(priced.counted, 'formula', 'RSA-100 is priced, not built')
+  assert.equal(priced.qubits, shorCost(BigInt(rsa100), 2n).qubits)
+  assert.equal(priced.tCount, shorCost(BigInt(rsa100), 2n).tCount)
+  assert.ok(design.costs, 'the gate costs are said once')
+  type Algorithm = { variants: { N: string; a: string; quantum: boolean; reason?: string }[]; rows: string[][]; total: string; more: boolean }
+  const algorithm = (call('algorithm', { name: 'shor', N: [15, 13], a: 'all', limit: 3, repetitions: 12 }) as { result: { structuredContent: Algorithm } }).result.structuredContent
+  assert.deepEqual(algorithm.variants.map((v) => `${v.N}:${v.a}:${v.quantum ? 'quantum' : v.reason}`), ['15:2:quantum', '15:3:a shares a factor with N', '15:4:quantum', '13:2:prime', '13:3:prime', '13:4:prime'])
+  assert.deepEqual([algorithm.total, algorithm.more], ['22', true], '12 values of a for 15 and 10 for 13, three of each shown')
+  assert.deepEqual(algorithm.rows[0]!.slice(6), ['4', '3 × 5'], '15 and 2: order 4, factors 3 and 5')
+  assert.deepEqual(algorithm.rows[2]!.slice(6), ['2', '3 × 5'], '15 and 4: order 2, factors 3 and 5')
+  // with qasm a variant within the bounds carries its decomposed circuit for a backend outside the tree, and counts read that backend back
+  type Carried = { variants: { N: string; a: string; counting: number; bounds: string[]; qasm?: string; result: { order: number | null; factors: number[] | null; referenceOrder: number | null; idealShare: number; chanceShare: number } | null }[] }
+  const carried = (call('algorithm', { name: 'shor', N: [15, rsa100], a: 7, counting: [6, 8], qasm: true }) as { result: { structuredContent: Carried } }).result.structuredContent.variants
+  assert.deepEqual(carried.map((v) => [v.N === rsa100 ? 'rsa100' : v.N, v.counting, v.qasm === undefined, v.bounds.length > 0]), [['15', 6, false, false], ['15', 8, false, false], ['rsa100', 6, true, true], ['rsa100', 8, true, true]])
+  assert.equal(carried[1]!.qasm, circuitQasm(shorCircuit(15, 7, { decompose: true, counting: 8 })), 'the door carries the circuit circuitQasm writes')
+  // the ideal answer for 15 and 7 at t = 8: the four phases 0, 1/4, 1/2, 3/4, written as Qiskit writes them (c[0] last)
+  const counts = Object.fromEntries([0, 64, 128, 192].map((y) => [y.toString(2).padStart(8, '0').split('').reverse().join(''), 250]))
+  const read = (call('algorithm', { name: 'shor', counts: [{ N: 15, a: 7, counting: 8, counts }] }) as { result: { structuredContent: Carried } }).result.structuredContent.variants[0]!.result!
+  assert.deepEqual([read.order, read.factors, read.referenceOrder, read.idealShare, read.chanceShare], [4, [3, 5], 4, 1, 4 / 256])
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a circuit in OpenQASM 2.0 runs on the circuit door to the state Cirq's own qasm importer and simulator give, its registers laid out in order, and a gate the door does not compute is refused. */
 test('a circuit in OpenQASM 2.0 runs on the circuit door to the state Cirq\'s own qasm importer and simulator give, its registers laid out in order, and a gate the door does not compute is refused', () => {
   // the fixture is Cirq's own output (qasm.json): each circuit through cirq.contrib.qasm_import and cirq.final_state_vector, in Cirq's order
@@ -640,4 +763,107 @@ test('the algorithm door\'s QFT and inverse QFT of |x> are the states Cirq\'s ow
       assert.ok(Math.abs(z.re - want.re) < 5e-5 && Math.abs(z.im - want.im) < 5e-5, `${c.transform} n=${c.qubits} x=${c.input} at ${k}: ${amplitude} against ${want.re} ${want.im}`)
     })
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a ledger is read with every aspect exposed: held by the kernel, witnessed by a computation its example proves, or an underclaim carried on, and never called false. */
+test('a ledger is read with every aspect exposed: held by the kernel, witnessed by a computation its example proves, or an underclaim carried on, and never called false', () => {
+  const s = ledgerCheck([{ witness: 'groverSize_eq_two_pow', claimed: 'Kernel Accepted' }, { witness: 'cloningFidelity', claimed: 'Kernel Accepted' }, { witness: 'vqeAnsatz_eq_mul', claimed: 'Kernel Accepted' }, { witness: 'relation_7 / groverSize_eq_two_pow' }, { claimed: 'Repository Source' }, { witness: 'cliffordOrder' }])
+  assert.deepEqual([s.total, s.held, s.witnessed, s.underclaimed], [6, 2, 2, 1])
+  assert.deepEqual(s.rows.map((r) => r.status), ['held', 'witnessed', 'underclaimed', 'held', 'unnamed', 'witnessed'])
+  // a claim of kernel acceptance for a computation is shown as what it is: witnessed through its example's theorem, the name itself no theorem
+  assert.deepEqual([s.rows[1].kernel, s.rows[1].aspects.map((a) => [a.via, a.theorem, a.example])], [false, [['example', 'textbook_no_cloning', 'algorithm-no-cloning']]])
+  // every aspect, not the first: cliffordOrder is witnessed by Eastin-Knill and by its own clay walk
+  assert.deepEqual(s.rows[5].aspects.map((a) => a.example).sort(), ['algorithm-eastin-knill', 'clay-walk-cliffordorder'])
+  // text that merely names a witness binds nothing: the ledger example's own words do not witness vqeAnsatz_eq_mul
+  assert.deepEqual([s.rows[2].aspects, s.rows[2].next?.tool], [[], 'leads'])
+  assert.ok(!s.rows.some((r) => 'misclaimed' in r), 'no row is called false')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: textbook { cross } answers the same whether true arrives as a boolean or as the string a page block or an MCP client sends. */
+test('textbook { cross } answers the same whether true arrives as a boolean or as the string a page block or an MCP client sends', () => {
+  const as = (cross: unknown) => (call('textbook', { cross }) as { result?: { structuredContent?: { cross: unknown; total: number; address: string; holds: boolean } } }).result?.structuredContent
+  const b = as(true), s = as('true')
+  assert.equal(b?.holds, true)
+  assert.ok((b?.total ?? 0) > 0)
+  assert.deepEqual([s?.cross, s?.total, s?.address, s?.holds], [true, b?.total, b?.address, true])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: an example replayed against its own check answers a verdict in every case: a door that fails and a check that throws are the reason it is not as documented, never an error of the replay. */
+test('an example replayed against its own check answers a verdict in every case: a door that fails and a check that throws are the reason it is not as documented, never an error of the replay.', () => {
+  const held = { id: 'held', tool: 'door', arguments: {}, expect: (s: { n: number }) => (s.n === 1 ? null : 'n is not 1') }
+  assert.deepEqual(replayExample(held, () => ({ result: { structuredContent: { n: 1 } } })), { asDocumented: true, why: null, result: { n: 1 } })
+  assert.deepEqual(replayExample(held, () => ({ result: { structuredContent: { n: 2 } } })), { asDocumented: false, why: 'n is not 1', result: { n: 2 } })
+  assert.deepEqual(replayExample(held, () => ({ error: { message: 'the door failed' } })), { asDocumented: false, why: 'the door failed', result: null })
+  assert.deepEqual(replayExample(held, () => { throw new Error('the door threw') }), { asDocumented: false, why: 'the door threw', result: null })
+  const thrower = { id: 'thrower', tool: 'door', arguments: {}, expect: (s: { rows: unknown[] }) => (s.rows.length ? null : 'empty') }
+  const thrown = replayExample(thrower, () => ({ result: { structuredContent: {} } }))
+  assert.equal(thrown.asDocumented, false)
+  assert.match(String(thrown.why), /length/)
+  assert.deepEqual(thrown.result, {})
+  // through the door: an example the tree holds is as documented, by the same verdict
+  const r = call('textbook', { reuse: 'textbook-leads-index-keeps-run' })
+  assert.ok('result' in r)
+  const reused = (r.result as { structuredContent: { asDocumented: boolean; why: string | null } }).structuredContent
+  assert.equal(reused.asDocumented, true)
+  assert.equal(reused.why, null)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a page that opens a comment or a tag many times and closes none is read in a time that follows its length, and the sentences after it are still quoted. */
+test('a page that opens a comment or a tag many times and closes none is read in a time that follows its length, and the sentences after it are still quoted', () => {
+  const sentence = 'Eligible teams register before the first deadline of the year.'
+  for (const mark of ['<!--', '<']) {
+    const text = `<html><body><p>${mark.repeat(100000)}</p><p>${sentence}</p></body></html>`
+    const began = performance.now()
+    const s = structured<{ read: number; leads: { statement: string }[] }>(call('discover', { date: '2026-12-08', pages: ['https://example.org/long'], answers: [{ id: 'page:https://example.org/long', status: 200, text }] }))
+    const took = performance.now() - began
+    assert.equal(s.read, 1)
+    assert.ok(s.leads[0]!.statement.includes(sentence), `${mark} repeated: the sentence after it is quoted`)
+    assert.ok(took < 2000, `${mark} repeated 100000 times was read in ${Math.round(took)} ms`)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a circuit in kickmix text is read on the circuit door as kickmix's own documents state it, its instructions counted by name and its qubits, bits and registers named, and a line the format does not allow is refused by its number. */
+test('a circuit in kickmix text is read on the circuit door as kickmix\'s own documents state it, its instructions counted by name and its qubits, bits and registers named, and a line the format does not allow is refused by its number', () => {
+  type Read = { format: string; lines: number; instructions: number; counts: Record<string, number>; conditioned: number; qubits: number; bits: number; largestQubit: number | null; largestBit: number | null; largestRegister: number | null; registers: { id: number; name: string | null; qubits: number; bits: number }[] }
+  const read = (kickmix: string) => structured<Read>(call('circuit', { kickmix }))
+  // every one of the 21 instructions once or twice, with a comment, an indent, a blank line, conditions, a name with escapes and an exponent no float holds
+  const all = [
+    '# written for this test', 'REGISTER r1 "out \\Q1\\Q \\P \\B"   # the name is: out "1" # \\', 'APPEND_TO_REGISTER q0 r0', 'APPEND_TO_REGISTER b0 r1', '', '\t  X q0', 'CX q0 q1 if b2', 'CCX q0 q1 q2', 'Z q0', 'CZ q0 q1', 'CCZ q0 q1 q2',
+    'Z_POW q3 -0.5', 'Z_POW q3 +1.50000000000000000000000000000000000000000000000000000000000000000001 if b0', 'NEG if b1', 'SWAP q0 q1', 'CSWAP q0 q1 q2', 'R q4', 'HMR q4 b0', 'BIT_INVERT b1', 'BIT_STORE0 b1 if b2', 'BIT_STORE1 b3',
+    'PUSH_CONDITION if b0', 'POP_CONDITION', 'DEBUG_PRINT', 'DEBUG_PRINT q0 b0 r1 if b3', 'INFO_TAG "@enter:sub"  # é is allowed in a comment',
+  ].join('\n')
+  const s = read(all)
+  assert.equal(s.format, 'kickmix')
+  assert.equal(s.lines, 26)
+  assert.equal(s.instructions, 24)
+  // the names in the order kickmix's instructions document lists them, each with how often it was read
+  assert.deepEqual(Object.entries(s.counts), [['X', 1], ['CX', 1], ['CCX', 1], ['Z', 1], ['CZ', 1], ['CCZ', 1], ['Z_POW', 2], ['NEG', 1], ['SWAP', 1], ['CSWAP', 1], ['R', 1], ['HMR', 1], ['BIT_INVERT', 1], ['BIT_STORE0', 1], ['BIT_STORE1', 1], ['PUSH_CONDITION', 1], ['POP_CONDITION', 1], ['REGISTER', 1], ['APPEND_TO_REGISTER', 2], ['DEBUG_PRINT', 2], ['INFO_TAG', 1]])
+  // the counts by name add up to the instructions read (KickmixBridge.counts_sum)
+  assert.equal(Object.values(s.counts).reduce((a, b) => a + b, 0), s.instructions)
+  assert.equal(s.conditioned, 6)
+  assert.deepEqual([s.qubits, s.largestQubit, s.bits, s.largestBit, s.largestRegister], [5, 4, 4, 3, 1])
+  // a register is declared by REGISTER or by a member appended to it; r0 has no name
+  assert.deepEqual(s.registers, [{ id: 0, name: null, qubits: 1, bits: 0 }, { id: 1, name: 'out "1" # \\', qubits: 0, bits: 1 }])
+  // the registers listed are the ones named or given a member: REGISTER r2 lists r2 alone, and its number says kickmix holds r0 and r1 too, so a large number costs nothing
+  assert.deepEqual([read('REGISTER r2').registers, read('REGISTER r2').largestRegister, read('REGISTER r4000000000').registers.length], [[{ id: 2, name: null, qubits: 0, bits: 0 }], 2, 1])
+  // an empty text is a circuit of no instruction
+  assert.deepEqual(read(''), { format: 'kickmix', lines: 0, instructions: 0, counts: {}, conditioned: 0, qubits: 0, bits: 0, largestQubit: null, largestBit: null, largestRegister: null, registers: [] })
+  // a line may end with a carriage return, and the qubits are counted as named, never laid out as a state: two thousand of them answer at once
+  assert.deepEqual([read('X q0\r\nCX q0 q1\r\n').instructions, read('CCX q0 q1 q1999').qubits, read('CCX q0 q1 q1999').largestQubit], [2, 3, 1999])
+  // each refusal names the line and says why in a word, the word kickmix's own reader uses where it has one
+  const refusals: [string, number, string][] = [
+    ['X q0\nH q0', 2, 'unknown_operation'], ['x q0', 1, 'unknown_operation'], ['CX q0', 1, 'expected_a_qubit_id'], ['CX q0 b1', 1, 'expected_a_qubit_id'], ['CX q0 q0', 1, 'qubit_collision'], ['CSWAP q2 q1 q2', 1, 'qubit_collision'],
+    ['X q0 q1', 1, 'unexpected_term'], ['X q0 if', 1, 'unexpected_term'], ['X q0 if q1', 1, 'expected_a_bit_id'], ['HMR q0 q1', 1, 'expected_a_bit_id'], ['PUSH_CONDITION', 1, 'missing_condition'], ['POP_CONDITION if b0', 1, 'unexpected_condition'],
+    ['INFO_TAG "a" if b0', 1, 'unexpected_condition'], ['INFO_TAG "a" q0', 1, 'unexpected_term'], ['Z_POW q0 1e-3', 1, 'expected_an_exponent'], ['Z_POW q0 1', 1, 'expected_an_exponent'], ['INFO_TAG', 1, 'expected_quoted_string'], ['INFO_TAG "open', 1, 'expected_quoted_string'], ['INFO_TAG "a\\x"', 1, 'unknown_escape'],
+    ['X q0 "name"', 1, 'unexpected_term'], ['REGISTER r0 "a"\n\nREGISTER r1 "a"', 3, 'duplicate_register_name'], ['REGISTER q0', 1, 'expected_a_register_id'], ['APPEND_TO_REGISTER r0 r0', 1, 'expected_a_bit_or_qubit_id'], ['APPEND_TO_REGISTER q0', 1, 'expected_a_register_id'],
+    ['DEBUG_PRINT x0', 1, 'expected_a_bit_or_qubit_or_reg_id'], ['X q0 é', 1, 'not_ascii'], ['X q99999999999999999999', 1, 'number_too_large'], ['constructor q0', 1, 'unknown_operation'],
+  ]
+  for (const [kickmix, line, why] of refusals) {
+    const refused = call('circuit', { kickmix })
+    assert.ok((refused as { result?: { isError?: boolean } }).result?.isError || 'error' in (refused as object), `${JSON.stringify(kickmix)} is refused`)
+    assert.ok(JSON.stringify(refused).includes(`kickmix line ${line} is refused (${why})`), `${JSON.stringify(kickmix)}: ${JSON.stringify(refused).slice(0, 240)}`)
+  }
+  const t = new Map(THEOREMS.map((theorem) => [theorem.key, theorem])).get('KickmixBridge.counts_sum')
+  assert.ok(t, 'KickmixBridge.counts_sum')
+  assert.deepEqual(t.axioms.filter((a: string) => !['propext', 'Classical.choice', 'Quot.sound'].includes(a)), [])
 })

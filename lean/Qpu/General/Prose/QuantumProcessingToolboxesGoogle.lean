@@ -30,7 +30,7 @@ def quantumProcessingToolboxesGoogle_googleApi23 : String := "cirq.Simulator, ci
 def quantumProcessingToolboxesGoogle_googleApi24 : String := "quantumlib/ReCirq QAOA on Sycamore & Cirq Textbook Algorithms (Shor, QFT, Grover, CHSH)"
 def quantumProcessingToolboxesGoogle_formula25 : String := "7^4 ≡ 1 (mod 15) ∧ gcd(7² ± 1, 15) = (3, 5) ∧ E_QAOA(α*, β*) > E_random ∧ S_CHSH = 2√2 > 2"
 def quantumProcessingToolboxesGoogle_googleApi26 : String := "quantumlib/OpenFermion MolecularData & Jordan–Wigner VQE on Cirq DensityMatrixSimulator"
-def quantumProcessingToolboxesGoogle_formula27 : String := "E_VQE(θ*) = min_θ ⟨00|exp(iθ Y⊗X) H exp(−iθ Y⊗X)|00⟩ = E_FCI = −1.137284 Ha < E_HF = −1.116759 Ha"
+def quantumProcessingToolboxesGoogle_formula27 : String := "E_VQE(θ*) = min_θ ⟨00|exp(iθ Y⊗X) H exp(−iθ Y⊗X)|00⟩ = E_FCI = ⟦0⟧ Ha < E_HF = ⟦1⟧ Ha"
 def quantumProcessingToolboxesGoogle_googleApi28 : String := "quantumlib/Qualtran Clifford+T Resource Counter & Willow Magic State Cultivation"
 def quantumProcessingToolboxesGoogle_googleApi29 : String := "Google Quantum AI Roadmap, Software Suite, Statements & github.com/quantumlib"
 def quantumProcessingToolboxesGoogle_googleApi30 : String := "Google Discovery API (discovery/v1), Google Docs v1 batchUpdate, Search Console & reCAPTCHA"

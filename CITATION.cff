@@ -1,0 +1,127 @@
+cff-version: 1.2.0
+message: "If you use or reference @uuidna/qpu or its Lean-verified folding of 128 bits into a register of 122 qubits (Qpu.Verify.Uuid.free_is_122), please cite it using the metadata below (ISO 690:2021, ISO 26324:2025, ISO 27729:2012)."
+type: software
+title: "@uuidna/qpu v1.1.1: An exact quantum processing unit served over MCP"
+version: 1.1.1
+doi: 10.5281/zenodo.22700098
+url: "https://qpu.uuidna.com"
+repository-code: "https://github.com/uuidna/qpu"
+license: CC-BY-NC-ND-4.0
+license-url: "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode"
+authors:
+  - family-names: Rouschev
+    given-names: Tsvetan
+    orcid: "https://orcid.org/0009-0000-7312-9778"
+keywords:
+  - lean4
+  - formal-verification
+  - theorem-proving
+  - mcp
+  - mcp-server
+  - model-context-protocol
+  - model-context-protocol-server
+  - qpu
+  - uuidna-qpu
+  - ai-agent-tools
+  - claude-mcp
+  - openai-mcp
+  - gemini-mcp
+  - lean4-mcp
+  - quantum-computing
+  - quantum-processing-unit
+  - post-quantum-cryptography
+  - nist
+  - nist-pqc
+  - nist-compliance-mcp
+  - post-quantum-mcp
+  - fips-203
+  - fips-204
+  - fips-205
+  - fips-140-3
+  - ml-kem
+  - ml-dsa
+  - slh-dsa
+  - cnsa-2.0
+  - nist-acvp
+  - nist-codata
+  - nist-randomness-beacon
+  - nist-nvd
+  - nist-nestr
+  - nist-csrc
+  - csrc
+  - cprt
+  - cmvp
+  - nist-research-library
+  - nist-publications
+  - nist-topics
+  - nist-labs-major-programs
+  - nist-services-resources
+  - nist-news-events
+  - nist-about
+  - nist-education
+  - iso-4879-2024
+  - iso-9834-8
+  - iso-27001
+  - iso-27002
+  - iso-42001
+  - eu-nis2
+  - eu-dora
+  - eu-ai-act
+  - gdpr
+  - uk-ncsc-caf
+  - cis-controls
+  - apec-cbpr
+  - bipm
+  - cipm-mra
+  - euramet
+  - apmp
+  - afrimets
+  - coomet
+  - gulfmet
+  - ptb
+  - npl
+  - rfc-9562
+  - uuid
+  - sha-3
+  - sha-384
+  - merkle-tree
+  - payloadcms
+  - cloudflare-workers
+  - mathlib
+  - cirq
+  - quantumlib
+  - uuidna
+  - uuidna-os
+  - uuidna-school
+  - uuidna-lean
+  - google
+  - tree
+  - flow
+  - language
+  - raid
+  - billing
+  - legal
+  - repository
+  - standards
+  - extension
+  - crypto
+  - double-torus
+  - entropy-recycling
+  - earth-geodesy
+  - astronomy-catalog
+  - iers
+  - gaia-dr3
+  - gwosc
+  - mcp-apps
+  - sep-1865
+  - payload-qfs
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.22700098
+    description: "Concept DOI for all versions of @uuidna/qpu (ISO 26324, textbook_novelty_claimed)"
+  - type: doi
+    value: 10.5281/zenodo.21781602
+    description: "Author record of precedence (ISO 26324, textbook_novelty_claimed)"
+  - type: doi
+    value: 10.5281/zenodo.23156998
+    description: "Author record of precedence (ISO 26324, textbook_novelty_claimed)"

@@ -1,0 +1,32 @@
+# The tree run on a schedule by its own doors: every generator, door, selftest and test of next, offline, with no key and no language
+# model. What the doors can decide they decide here every day; a step that turns red turns the run red, and the receipt is the last line.
+name: cron
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 2
+
+      - uses: ./.github/actions/setup-lean-env
+
+      - name: The doors decide what they can
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts next --offline
+      - name: Verify live online autonomous pipeline across all tenant hosts
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"smoke":{}}' --json
+      - name: Verify live Lean prover and deployed MCP server
+        timeout-minutes: 20
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"deployed":{}}' --json
+      - name: Scan recursive npm dependencies and emit QPU security audit receipt
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"security":true}}}' --json

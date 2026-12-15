@@ -4,7 +4,6 @@ The prose of `src/scripts/site.ts`. Each definition is one sentence, read in Typ
 
 namespace Prose
 
-def scriptsSite_says1 : String := "what tools/list answers, served statically; a static site answers no tools/call"
 def scriptsSite_s2 : String := "description: \"The QPU pages and MCP catalogue, written by Lean and served beside /api/mcp\""
 
 def scriptsSite_proofs1 : String := "The theorems below are stated in Lean 4 and were accepted by its kernel, each with the axioms it rests on; the page carries them as schema.org microdata an MCP client reads."

@@ -23,6 +23,7 @@ import {
   CERN,
 } from './index.ts'
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
+import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 const cfg = () => cryptoConfig()
 const hosts = () => cryptoHosts(cfg())
@@ -99,7 +100,7 @@ test('ISO/IEC 4879 quantum computers are crypto per tenant', () => {
   const c = cfg()
   const qc = c.iso.quantumComputer
   assert.equal(c.phase, 'crypto-config')
-  assert.equal(qc.standard, 'ISO/IEC 4879:2024')
+  assert.equal(qc.standard, ISO.iso4879)
   assert.equal(qc.processors.default, 'Willow')
   assert.equal(qc.processors.allowed.length, 6)
   assert.equal(qc.processors.inventory.length, 6)
@@ -113,8 +114,8 @@ test('ISO/IEC 4879 quantum computers are crypto per tenant', () => {
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: UUID hexbit qubit register is tenant crypto under ISO/IEC 4879 and 9834-8. */
 test('UUID hexbit qubit register is tenant crypto under ISO/IEC 4879 and 9834-8', () => {
   const reg = cfg().iso.quantumComputer.register
-  assert.equal(reg.standard, 'ISO/IEC 4879:2024')
-  assert.equal(reg.uuid, 'ISO/IEC 9834-8')
+  assert.equal(reg.standard, ISO.iso4879)
+  assert.equal(reg.uuid, ISO.iso9834_8)
   assert.equal(reg.hexbit, 4)
   assert.equal(reg.digits, 32)
   assert.equal(reg.effective, 122)
@@ -187,4 +188,41 @@ test('attestAnswers verifies fixtures and asks for the beacon previous pulse', (
   assert.equal(read.followUps.length, 1)
   assert.equal(read.followUps[0]?.id, 'nist-beacon-previous')
   assert.ok(read.checked >= 10)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: attestAnswers flags every algorithm a TLS endpoint names outside CNSA 2.0, as NSA PP-26-4956 prohibits them, and leaves an endpoint that names none unjudged. */
+test('attestAnswers flags every algorithm a TLS endpoint names outside CNSA 2.0, as NSA PP-26-4956 prohibits them, and leaves an endpoint that names none unjudged', () => {
+  const cert = { notBefore: '2026-09-09T03:31:22Z', notAfter: '2026-12-08T04:31:19Z', issuer: 'Test CA' }
+  const tls = (host: string, named: Record<string, string>) => ({ id: `tls:${host}`, text: JSON.stringify({ ...cert, ...named }) })
+  const read = attestAnswers([
+    tls('legacy.example', { protocol: 'TLSv1.2', cipher: 'TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256', group: 'X25519', key: 'ECDSA P-256' }),
+    tls('cnsa.example', { protocol: 'TLSv1.3', cipher: 'TLS_AES_256_GCM_SHA384', group: 'SecP384r1MLKEM1024', key: 'ECDSA P-384' }),
+    tls('transitional.example', { protocol: 'TLSv1.3', cipher: 'TLS_AES_256_GCM_SHA384', group: 'ffdhe3072', key: 'RSA 3072' }),
+    tls('prohibited.example', { protocol: 'TLSv1.3', cipher: 'TLS_CHACHA20_POLY1305_SHA256', group: 'ffdhe2048', key: 'Ed25519' }),
+    tls('dsa.example', { key: 'DSA' }),
+    tls('pairing.example', { group: 'BLS12-381', key: 'ML-DSA-87' }),
+    tls('plain.example', {}),
+  ], 1793005826714)
+  const cnsa = read.sources.cnsa!
+  assert.equal(cnsa.status, 'read')
+  const hosts = cnsa.facts.hosts as Record<string, { prohibited: string[]; transitional: string[] }>
+  assert.deepEqual(Object.keys(hosts).sort(), ['cnsa.example', 'dsa.example', 'legacy.example', 'pairing.example', 'prohibited.example', 'transitional.example'])
+  assert.deepEqual(hosts['legacy.example']!.prohibited, ['protocol TLSv1.2', 'cipher TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256', 'group X25519', 'key ECDSA P-256'])
+  assert.deepEqual(hosts['cnsa.example'], { protocol: 'TLSv1.3', cipher: 'TLS_AES_256_GCM_SHA384', group: 'SecP384r1MLKEM1024', key: 'ECDSA P-384', prohibited: [], transitional: [] })
+  assert.deepEqual([hosts['transitional.example']!.prohibited, hosts['transitional.example']!.transitional], [[], ['group ffdhe3072', 'key RSA 3072']])
+  assert.deepEqual(hosts['prohibited.example']!.prohibited, ['cipher TLS_CHACHA20_POLY1305_SHA256', 'group ffdhe2048', 'key Ed25519'])
+  assert.deepEqual([hosts['dsa.example']!.prohibited, hosts['pairing.example']!.prohibited], [['key DSA'], ['group BLS12-381']])
+  assert.equal(cnsa.verdicts.length, 6)
+  assert.ok(cnsa.verdicts.every((v) => v.theorem === 'textbook_machine_allow_list'))
+  const failed = cnsa.verdicts.filter((v) => !v.passed).map((v) => v.says.split(':')[0]).sort()
+  assert.deepEqual(failed, ['dsa.example', 'legacy.example', 'pairing.example', 'prohibited.example'])
+  assert.deepEqual(read.violations.filter((v) => v.source === 'cnsa').map((v) => v.says.split(':')[0]).sort(), failed)
+  assert.ok(read.sources['tls-live']!.verdicts.every((v) => v.passed), 'the certificate verdicts are judged apart from CNSA 2.0')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a CERN Open Data record is read by its own DOI and carries its file and event counts, as every CMS dataset states them. */
+test('a CERN Open Data record is read by its own DOI and carries its file and event counts, as every CMS dataset states them', () => {
+  const c = cernOpenData({ hits: { total: 1, hits: [{ id: '38', metadata: { title: '/SingleMu/Run2011A-v1/RAW', doi: '10.7483/OPENDATA.CMS.53FG.V2S9', distribution: { number_files: 116, number_events: 2079006 } } }] } })
+  assert.equal(c.holds, true)
+  assert.deepEqual([c.rows[0]?.doi, c.rows[0]?.doiHolds, c.rows[0]?.files, c.rows[0]?.events], ['10.7483/OPENDATA.CMS.53FG.V2S9', true, 116, 2079006])
 })

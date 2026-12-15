@@ -11,6 +11,7 @@ import { textbookLogicalError } from '../../../../../../../../4/5/c/9/9/3/0/e/in
 import { handleOrCorrect } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { listTools, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { callEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
+import { TABLE_ESCAPES, escapeTable } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
 type E2eRequest = { id: string; combo: string; tool: string; toolbox: string; from: 'example' | 'cell'; arguments: Record<string, unknown>; host: string; url: string; method: 'POST'; accept: string; headers: Record<string, string>; body: unknown; local: string; localError?: string }
 export type E2eAnswer = E2eRequest & { status: number; ms: number; text: string; etag?: string | null; address?: string | null; version?: string | null }
@@ -67,20 +68,22 @@ const executedAtEdge = (tool: string, args: Record<string, unknown>): boolean =>
 /** The hash of a result with the clock masked: ISO 8601 instants and epoch-shaped integers (seconds or milliseconds since 2020) become one token, so copies computed at different moments agree and only what the arguments determine is compared. Read as it travels (JSON), by its canonical text: one value, one hash, whatever its keys' order. */
 export const hash = (v: unknown) => uuid(canonicalText(JSON.parse(JSON.stringify(v) ?? 'null')).replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g, '<instant>').replace(/(?<![\d.])1[6-9]\d{8}(\d{3})?(?![\d.])/g, '<epoch>'))
 
-/** The combinations: every example and every dashboard cell, once per host, with the tree's own answer hashed. */
-export const createE2eRequests = (ctx: Context, hosts: readonly string[], only?: readonly string[]): E2eRequest[] => {
+/** The combinations: every example and every dashboard cell, once per host, with the tree's own answer hashed, and how many there are. With no
+ * host the combinations are counted and nothing is asked: the tree's answer is the copy a host's is compared with, so it is computed only
+ * where a host will answer (textbook_tools_listed). */
+export const createE2eRequests = (ctx: Context, hosts: readonly string[], only?: readonly string[]): E2eRequest[] & { combos: number } => {
   const tools = listTools(ctx)
   const box = new Map(tools.map((t) => [t.name, t._meta?.toolbox ?? 'none']))
   const combos = new Map<string, { tool: string; from: 'example' | 'cell'; arguments: Record<string, unknown> }>()
-  const add = (tool: string, args: Record<string, unknown>, from: 'example' | 'cell') => { if (E2E_SKIP.has(tool) || args.selftest || !box.has(tool) || (only && !only.includes(tool)) || executedAtEdge(tool, args)) return; const combo = uuid(`${tool}${JSON.stringify(args)}`); if (!combos.has(combo)) combos.set(combo, { tool, from, arguments: args }) }
+  const add = (tool: string, args: Record<string, unknown>, from: 'example' | 'cell') => { if (E2E_SKIP.has(tool) || !box.has(tool) || (only && !only.includes(tool)) || executedAtEdge(tool, args)) return; const combo = uuid(`${tool}${JSON.stringify(args)}`); if (!combos.has(combo)) combos.set(combo, { tool, from, arguments: args }) }
   for (const e of ctx.examples) add(e.tool, e.arguments, 'example')
   for (const t of tools) if (!E2E_SKIP.has(t.name) && (!only || only.includes(t.name))) { const d = ctx.call('dashboard', { tool: t.name }) as { cellList: { arguments: Record<string, unknown> }[] } | undefined; for (const c of d?.cellList ?? []) add(t.name, c.arguments, 'cell') }
   const out: E2eRequest[] = []
-  for (const [combo, c] of combos) {
+  if (hosts.length) for (const [combo, c] of combos) {
     const { local, localError } = tree(ctx)(c.tool, c.arguments)
     for (const host of hosts) out.push({ id: `${combo}@${new URL(host).host}`, combo, tool: c.tool, toolbox: box.get(c.tool)!, from: c.from, arguments: c.arguments, host: new URL(host).host, url: host, method: 'POST', accept: PROSE.quantumProcessingE2e_accept3, headers: { 'if-none-match': `"${local}"` }, body: rpcBody('tools/call', { name: c.tool, arguments: c.arguments }), local, ...(localError ? { localError } : {}) })
   }
-  return out
+  return Object.assign(out, { combos: combos.size })
 }
 /** The tree's own answer to a call, hashed: recomputed by the handler, never a caller's. */
 export const tree = (ctx: Context) => (tool: string, args: Record<string, unknown>): { local: string; localError?: string } => { const r = ctx.handle(callEnvelope(tool, args)) as { result?: { structuredContent: unknown }; error?: { message: string } }; return r.result ? { local: hash(r.result.structuredContent) } : { local: hash({ error: r.error?.message }), localError: r.error?.message } }
@@ -173,5 +176,5 @@ export const getE2ePage = (r: ReturnType<typeof decodeE2e>, date: string, hosts:
   '## By toolbox', '', PROSE.quantumProcessingE2e_s23, '|---|---:|---:|---:|---:|', ...Object.entries(r.byToolbox).map(([b, x]) => `| ${b} | ${x.agree} | ${x.corrected} | ${x.erased} | ${x.uncorrectable} |`), '',
   '## Errors, as blocks in the stream', '', PROSE.quantumProcessingE2e_s24, '',
   PROSE.quantumProcessingE2e_s25, '|---|---|---|---|---|---|---|', ...r.errors.map((e) => `| ${e.uuid} | ${e.kind} | ${e.host} | ${e.tool} | ${e.expected.slice(0, 8)} | ${e.got.slice(0, 8)} | ${e.syndrome.join(' ')} |`), '',
-  '## Leads', '', '| Lead | Statement | Reason |', '|---|---|---|', ...r.leads.map((l) => `| ${l.id} | ${l.statement.replace(/\|/g, '\\|')} | ${l.reason} |`), '',
+  '## Leads', '', '| Lead | Statement | Reason |', '|---|---|---|', ...r.leads.map((l) => `| ${l.id} | ${l.statement.replace(TABLE_ESCAPES, escapeTable)} | ${l.reason} |`), '',
 ].join('\n')
