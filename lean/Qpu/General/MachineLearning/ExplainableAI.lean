@@ -456,6 +456,11 @@ theorem attention_weight_le_total {T : Nat} (A : Attention T) (w : Nat) (h : w �
 /-- **Heads concatenate**: two heads with totals `T₁`, `T₂` form one with `T₁ + T₂`. -/
 def attention_concat {T₁ T₂ : Nat} (A : Attention T₁) (B : Attention T₂) : Attention (T₁ + T₂) :=
   ⟨A.weights ++ B.weights, by rw [List.sum_append, A.sums, B.sums]⟩
+theorem attention_concat_bounded {T₁ T₂ : Nat} (A : Attention T₁) (B : Attention T₂) (w : Nat)
+    (h : w ∈ (attention_concat A B).weights) : w ≤ T₁ + T₂ :=
+  attention_weight_le_total (attention_concat A B) w h
+theorem attention_concat_weights {T₁ T₂ : Nat} (A : Attention T₁) (B : Attention T₂) :
+    (attention_concat A B).weights = A.weights ++ B.weights := rfl
 
 /-- Scale a row. -/
 def smul (k : Nat) (r : List Nat) : List Nat := r.map (k * ·)

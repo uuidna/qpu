@@ -1,6 +1,6 @@
 /-! # Qpu.Processing.QuantumProcessor.Coupler
 ---
-component: tunable coupler (ISO/IEC 4879:2024 3.4.8; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
+component: tunable coupler (ISO/IEC 4879:2024 3.4.32; Yan et al. 2018, doi:10.1103/PhysRevApplied.10.054062)
 ---
 A transmon between two qubits, tuned by its own coil. The qubits couple directly by g₁₂ and through the coupler by g₁g₂/Δ, of
 opposite sign, so the coupling is off where g₁₂·Δ = g₁g₂. Sycamore tunes it from 55 MHz to −40 MHz, through zero (arXiv:1910.11333,

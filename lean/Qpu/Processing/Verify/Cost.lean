@@ -31,6 +31,8 @@ def category3 : Nat := 192
 /-- NIST PQC category 5 ≈ AES-256. -/
 def category5 : Nat := 256
 
+theorem nist_pqc_ladder : category1 = category2 ∧ category2 < category3 ∧ category3 < category5 := by decide
+
 /-- SHA-256 preimage strength sits at the category-5 floor (256-bit classical). -/
 theorem digest_preimage_at_category_five : preimage 256 = category5 := by decide
 

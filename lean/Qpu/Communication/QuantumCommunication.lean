@@ -2,7 +2,7 @@ import Qpu.Physics.QuantumEntanglement
 
 /-! # Qpu.Communication.QuantumCommunication
 ---
-component: quantum communication, superdense coding and teleportation (ISO/IEC 4879:2024 3.6.1)
+component: quantum communication (ISO/IEC 4879:2024 3.6.1)
 ---
 Teleportation on three qubits, exact over the Gaussian integers with the measurements deferred (the corrections applied as the
 controlled gates they condition): qubits 1 and 2 are made a Bell pair, qubit 0 is entangled with qubit 1 by CNOT and turned by

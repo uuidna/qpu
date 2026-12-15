@@ -4,7 +4,7 @@
 // under an address that already answered is a credit, and the licence's own terms stand beside the numbers (the author cited, commercial use licensed).
 // Coordination is the shard theorems applied to agents: item k belongs to agent k mod n, so the shares cover the list and are disjoint.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import { measureOf, quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
@@ -42,12 +42,12 @@ export const usageReport = (given: unknown) => {
 export const coordinate = (list: readonly unknown[], agents: unknown, secret?: unknown) => {
   const capacity = quantumCapacity(), most = Number(capacity.scales[2]!.handles)
   if (!Number.isInteger(agents) || (agents as number) < 1 || (agents as number) > most) throw new Error(proseFill(PROSE.quantumProcessingAgents_agentsRefused, most))
-  const n = agents as number, group = uuid(canonicalText({ list, agents: n }))
+  const n = agents as number, carried = canonicalText({ list, agents: n }), group = uuid(carried), m = measureOf(carried, capacity.register.free)
   const rows = Array.from({ length: n }, (_, index) => { const shareList = list.filter((_item, k) => k % n === index), address = uuid(`agent\n${group}\n${index}`); return { index, name: `agent-${index}`, address, handle: address.replace(/-/g, '').substring(0, 8), share: shareList.length, shareList } })
   const shares = rows.map((r) => r.share), covered = shares.reduce((a, b) => a + b, 0) === list.length
   return {
     phase: 'coordinate' as const, group, items: list.length, agents: n, covered, disjoint: true as const, largest: Math.max(...shares), smallest: Math.min(...shares),
-    capacity: { agents: n, most, handles: capacity.spaces.handles, free: capacity.register.free, full: capacity.full, gate: capacity.gate.holds },
+    capacity: { agents: n, most, handles: capacity.spaces.handles, free: capacity.register.free, used: m.used, left: m.left, information: m.information, full: m.left === 0, gate: capacity.gate.holds && m.used <= m.qubits && m.used + m.left === m.qubits },
     // a room is named only by a secret the agents share: its name is its only credential
     ...(typeof secret === 'string' && secret.length > 0 ? { room: { id: hex(sha256(utf8(`${secret}\n${group}`))), tools: ['send', 'receive'] as const, names: rows.map((r) => r.name) } } : {}),
     rows,

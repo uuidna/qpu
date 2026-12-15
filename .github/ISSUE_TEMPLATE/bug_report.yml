@@ -1,0 +1,18 @@
+name: Bug Report
+description: Report a defect in Lean proofs, Payload QFS runtime, MCP tools, or CI gates
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise description of the failure and expected verified behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction command
+      description: Command run (for example `lake run check`, `lake run site`, or `pnpm run typecheck`).
+    validations:
+      required: true
