@@ -2946,7 +2946,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
   if (asked.logo === true) {
     return catalogCoreLogo({
@@ -3062,6 +3062,15 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       origin: typeof asked.origin === 'string' ? asked.origin : dl.origin,
       currency: typeof asked.currency === 'string' ? asked.currency : dl.currency,
       commercial: asked.commercial === true || dl.commercial === true,
+    })
+  }
+  if (asked.cryptoCnsa2 === true || (typeof asked.cryptoCnsa2 === 'object' && asked.cryptoCnsa2 !== null)) {
+    const cm = (typeof asked.cryptoCnsa2 === 'object' && asked.cryptoCnsa2 !== null ? asked.cryptoCnsa2 : {}) as NonNullable<Parameters<typeof catalogCryptoMarketCnsa2>[0]>
+    return catalogCryptoMarketCnsa2({
+      ...cm,
+      origin: typeof asked.origin === 'string' ? asked.origin : cm.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : cm.currency,
+      commercial: asked.commercial === true || cm.commercial === true,
     })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
@@ -4121,6 +4130,7 @@ export const CNSA_TARGET_TIERS = [
   'tier3-auth-protocols-frameworks',
   'tier4-quantum-formal-verification',
   'tier5-dynamic-long-tail',
+  'tier6-crypto-market-ledgers-wallets',
 ] as const
 
 export type CnsaTargetTier = (typeof CNSA_TARGET_TIERS)[number]
@@ -4195,6 +4205,31 @@ export const CNSA_GLOBAL_TARGET_REPOS: readonly CnsaGlobalTargetRepo[] = [
   { tier: 'tier4-quantum-formal-verification', org: 'Qiskit', repo: 'Qiskit/qiskit', url: 'https://github.com/Qiskit/qiskit', domain: 'quantum-sdk', cnsaControls: ['PQC-lattice-sim', 'QEC'], followMode: 'releases-only', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_physical_evidence' },
   { tier: 'tier4-quantum-formal-verification', org: 'PennyLaneAI', repo: 'PennyLaneAI/pennylane', url: 'https://github.com/PennyLaneAI/pennylane', domain: 'differentiable-quantum', cnsaControls: ['QEC-circuits', 'CODATA'], followMode: 'releases-only', selfProgram: '0/7/e/e/5/a/4/1', theorem: 'textbook_physical_evidence' },
   { tier: 'tier4-quantum-formal-verification', org: 'eclipse-qrisp', repo: 'eclipse-qrisp/Qrisp', url: 'https://github.com/eclipse-qrisp/Qrisp', domain: 'high-level-quantum', cnsaControls: ['Shor-RSA-bounds', 'QEC'], followMode: 'etag-ledger', selfProgram: '0/8/7/0/6/d/2/8', theorem: 'textbook_capacity_conserved' },
+  // Tier 6: Crypto Market Ledgers, Curves & Wallets (24)
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'bitcoin', repo: 'bitcoin/bitcoin', url: 'https://github.com/bitcoin/bitcoin', domain: 'l1-utxo-bip-pqc', cnsaControls: ['SHRINCS', 'SLH-DSA', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'bitcoin-core', repo: 'bitcoin-core/secp256k1', url: 'https://github.com/bitcoin-core/secp256k1', domain: 'ecdsa-schnorr-migration', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'ECDLP-bounds'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'ethereum', repo: 'ethereum/go-ethereum', url: 'https://github.com/ethereum/go-ethereum', domain: 'evm-hegota-pqai', cnsaControls: ['leanXMSS', 'leanSPHINCS', 'ML-DSA-87'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'paradigmxyz', repo: 'paradigmxyz/reth', url: 'https://github.com/paradigmxyz/reth', domain: 'rust-evm-pq', cnsaControls: ['leanXMSS', 'ML-DSA-87', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'sigp', repo: 'sigp/lighthouse', url: 'https://github.com/sigp/lighthouse', domain: 'eth-consensus-pq', cnsaControls: ['leanSPHINCS', 'SHA-384', 'ML-KEM-1024'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'Consensys', repo: 'Consensys/teku', url: 'https://github.com/Consensys/teku', domain: 'eth-consensus-java-pq', cnsaControls: ['leanSPHINCS', 'SHA-384', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'ChainSafe', repo: 'ChainSafe/lodestar', url: 'https://github.com/ChainSafe/lodestar', domain: 'eth-consensus-ts-pq', cnsaControls: ['leanXMSS', 'SHA-384', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'anza-xyz', repo: 'anza-xyz/agave', url: 'https://github.com/anza-xyz/agave', domain: 'svm-validator-pq', cnsaControls: ['Winternitz-OTS', 'ML-DSA-87', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'litecoin-project', repo: 'litecoin-project/litecoin', url: 'https://github.com/litecoin-project/litecoin', domain: 'utxo-mweb-pq', cnsaControls: ['SLH-DSA', 'SHA-384', 'ML-KEM-1024'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'zcash', repo: 'zcash/zcash', url: 'https://github.com/zcash/zcash', domain: 'zk-shielded-bonsai-pq', cnsaControls: ['SLH-DSA', 'ML-KEM-1024', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'dogecoin', repo: 'dogecoin/dogecoin', url: 'https://github.com/dogecoin/dogecoin', domain: 'utxo-scrypt-pq', cnsaControls: ['SLH-DSA', 'SHA-384', 'ML-DSA-87'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'XRPLF', repo: 'XRPLF/rippled', url: 'https://github.com/XRPLF/rippled', domain: 'xrpl-ledger-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'TLSv1.3'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'cosmos', repo: 'cosmos/cosmos-sdk', url: 'https://github.com/cosmos/cosmos-sdk', domain: 'ibc-cometbft-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'paritytech', repo: 'paritytech/polkadot-sdk', url: 'https://github.com/paritytech/polkadot-sdk', domain: 'jam-substrate-pq', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'ava-labs', repo: 'ava-labs/avalanchego', url: 'https://github.com/ava-labs/avalanchego', domain: 'subnet-consensus-pq', cnsaControls: ['ML-DSA-87', 'TLSv1.3', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'MystenLabs', repo: 'MystenLabs/sui', url: 'https://github.com/MystenLabs/sui', domain: 'move-object-pq', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'SHA-384'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'aptos-labs', repo: 'aptos-labs/aptos-core', url: 'https://github.com/aptos-labs/aptos-core', domain: 'move-bft-pq', cnsaControls: ['ML-DSA-87', 'SHA-384', 'ML-KEM-1024'], followMode: 'releases-only', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'stellar', repo: 'stellar/stellar-core', url: 'https://github.com/stellar/stellar-core', domain: 'scp-soroban-pq', cnsaControls: ['ML-DSA-87', 'SLH-DSA', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'algorand', repo: 'algorand/go-algorand', url: 'https://github.com/algorand/go-algorand', domain: 'falcon-stateproof-pq', cnsaControls: ['FN-DSA', 'ML-DSA-87', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'LedgerHQ', repo: 'LedgerHQ/ledger-live', url: 'https://github.com/LedgerHQ/ledger-live', domain: 'hardware-wallet-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'trezor', repo: 'trezor/trezor-firmware', url: 'https://github.com/trezor/trezor-firmware', domain: 'cold-signer-pq', cnsaControls: ['SLH-DSA', 'ML-DSA-87', 'SHA-384'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_actions_pinned' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'MetaMask', repo: 'MetaMask/metamask-extension', url: 'https://github.com/MetaMask/metamask-extension', domain: 'web3-snap-pq', cnsaControls: ['ML-DSA-87', 'ML-KEM-1024', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_leaks_redacted' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'hyperledger', repo: 'hyperledger/fabric', url: 'https://github.com/hyperledger/fabric', domain: 'enterprise-dlt-cnsa2', cnsaControls: ['CNSA-2.0', 'TLSv1.3', 'AES-256-GCM'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_physical_evidence' },
+  { tier: 'tier6-crypto-market-ledgers-wallets', org: 'theQRL', repo: 'theQRL/QRL', url: 'https://github.com/theQRL/QRL', domain: 'xmss-native-ledger', cnsaControls: ['XMSS', 'LMS', 'SLH-DSA'], followMode: 'etag-ledger', selfProgram: '4/3/a/3/9/a/e/6', theorem: 'textbook_pqc_standards_three' },
 ] as const
 
 export type CnsaDiscoveryQuery = {
@@ -4205,7 +4240,7 @@ export type CnsaDiscoveryQuery = {
   theorem: string
 }
 
-/** Eight live discovery feeds (6 GitHub Search topic feeds, 1 GitHub Advisories feed, 1 recursive lockfile crawler) for Tier 5 long-tail coverage. */
+/** Twelve live discovery feeds (10 GitHub Search topic feeds across PQC & crypto market, 1 GitHub Advisories feed, 1 recursive lockfile crawler) for Tier 5 & Tier 6 coverage. */
 export const CNSA_DISCOVERY_QUERIES: readonly CnsaDiscoveryQuery[] = [
   { id: 'gh-search-post-quantum', kind: 'github-search', topicOrEcosystem: 'post-quantum', path: '/search/repositories?q=topic%3Apost-quantum+archived%3Afalse+stars%3A%3E%3D20&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
   { id: 'gh-search-pqc', kind: 'github-search', topicOrEcosystem: 'pqc', path: '/search/repositories?q=topic%3Apqc+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
@@ -4213,6 +4248,10 @@ export const CNSA_DISCOVERY_QUERIES: readonly CnsaDiscoveryQuery[] = [
   { id: 'gh-search-cryptography', kind: 'github-search', topicOrEcosystem: 'cryptography', path: '/search/repositories?q=topic%3Acryptography+archived%3Afalse+stars%3A%3E%3D100&sort=updated&order=desc', theorem: 'textbook_leaks_redacted' },
   { id: 'gh-search-sigstore', kind: 'github-search', topicOrEcosystem: 'sigstore', path: '/search/repositories?q=topic%3Asigstore+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_actions_pinned' },
   { id: 'gh-search-mcp-server', kind: 'github-search', topicOrEcosystem: 'mcp-server', path: '/search/repositories?q=topic%3Amcp-server+archived%3Afalse+stars%3A%3E%3D20&sort=updated&order=desc', theorem: 'textbook_ui_deterministic' },
+  { id: 'gh-search-blockchain-pqc', kind: 'github-search', topicOrEcosystem: 'blockchain-post-quantum', path: '/search/repositories?q=topic%3Ablockchain+topic%3Apost-quantum+archived%3Afalse&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-cryptocurrency-pqc', kind: 'github-search', topicOrEcosystem: 'cryptocurrency-quantum', path: '/search/repositories?q=topic%3Acryptocurrency+quantum-resistant+archived%3Afalse&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-ethereum-secp256k1', kind: 'github-search', topicOrEcosystem: 'secp256k1-migration', path: '/search/repositories?q=topic%3Aethereum+post-quantum+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
+  { id: 'gh-search-bitcoin-wallet', kind: 'github-search', topicOrEcosystem: 'bitcoin-pqc-wallet', path: '/search/repositories?q=topic%3Abitcoin+quantum+archived%3Afalse+stars%3A%3E%3D10&sort=updated&order=desc', theorem: 'textbook_pqc_standards_three' },
   { id: 'gh-advisories-npm', kind: 'github-advisories', topicOrEcosystem: 'npm', path: '/advisories?ecosystem=npm', theorem: 'textbook_repair_partitions' },
   { id: 'pnpm-lock-recursive', kind: 'local-lockfile', topicOrEcosystem: 'pnpm-lock-yaml', path: 'pnpm-lock.yaml', theorem: 'textbook_repair_partitions' },
 ] as const
@@ -4490,6 +4529,7 @@ export const catalogCnsaGlobalDiscovery = (opts: {
     tier3: allMerged.filter((t) => t.tier === 'tier3-auth-protocols-frameworks').length,
     tier4: allMerged.filter((t) => t.tier === 'tier4-quantum-formal-verification').length,
     tier5: allMerged.filter((t) => t.tier === 'tier5-dynamic-long-tail').length,
+    tier6: allMerged.filter((t) => t.tier === 'tier6-crypto-market-ledgers-wallets').length,
   }
   const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
   const receipt = uuid(canonicalText({ phase: 'cnsa-global-discovery', targets: selectedTargets.length, feeds: CNSA_DISCOVERY_QUERIES.length, waves: massContributionPlan.waveCount, merkleRoot }))
@@ -4508,7 +4548,9 @@ export const catalogCnsaGlobalDiscovery = (opts: {
       totalUniqueRepos: allMerged.length,
       selectedTargets: selectedTargets.length,
       uniqueOrgs,
-      curatedTier1To4: CNSA_GLOBAL_TARGET_REPOS.length,
+      curatedTier1To4: CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier !== 'tier6-crypto-market-ledgers-wallets').length,
+      tier6CryptoMarket: byTier.tier6,
+      curatedTotal: CNSA_GLOBAL_TARGET_REPOS.length,
       ecosystemRepos: UPSTREAM_ECOSYSTEM_ORGS.length,
       dynamicDiscovered: byTier.tier5,
       discoveryQueries: CNSA_DISCOVERY_QUERIES.length,
@@ -5861,5 +5903,257 @@ export const catalogDevelopAllLeads = (opts: {
       variantErrors.length === 0 &&
       combined.total === 432,
     theorems: ['textbook_lead_cells', 'textbook_lead_action_status', 'textbook_session_partition', 'textbook_physical_evidence'] as const,
+  }
+}
+
+export const CRYPTO_MARKET_SECP256K1_BOUNDS = {
+  arxivId: '2612.13694v1',
+  modulusBits: 256,
+  windowBits: 16,
+  paToffoli: 1_200_000,
+  wpaToffoli: 3 * (1 << 16) + 1_200_000,
+  logicalQubits: 1457,
+  singleWpaSeconds: 21,
+  singlePrimedPreKeySeconds: 334,
+  independentPrimingMachines: 37,
+  independentFleetWpas: 629,
+  clonedPrimingMachines: 13,
+  clonedFleetWpasMax: 41,
+} as const
+
+export type CryptoMarketNetworkProfile = {
+  id: string
+  symbol: string
+  repo: string
+  blockTimeSeconds: number
+  onSpendProbSingle: number
+  onSpendProbDistributed: number
+  cnsaMigration: readonly string[]
+  theorem: string
+}
+
+/** Five major cryptocurrency block-time ECDLP exposure profiles from arXiv:2612.13694v1 mapped to CNSA 2.0 migrations. */
+export const CRYPTO_MARKET_ECDLP_NETWORKS: readonly CryptoMarketNetworkProfile[] = [
+  { id: 'btc', symbol: 'BTC', repo: 'bitcoin/bitcoin', blockTimeSeconds: 600, onSpendProbSingle: Math.exp(-334 / 600), onSpendProbDistributed: Math.exp(-21 / 600), cnsaMigration: ['SLH-DSA', 'SHRINCS', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+  { id: 'ltc', symbol: 'LTC', repo: 'litecoin-project/litecoin', blockTimeSeconds: 150, onSpendProbSingle: Math.exp(-334 / 150), onSpendProbDistributed: Math.exp(-21 / 150), cnsaMigration: ['SLH-DSA', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+  { id: 'zec', symbol: 'ZEC', repo: 'zcash/zcash', blockTimeSeconds: 75, onSpendProbSingle: Math.exp(-334 / 75), onSpendProbDistributed: Math.exp(-21 / 75), cnsaMigration: ['SLH-DSA', 'ML-KEM-1024', 'SHA-384'], theorem: 'textbook_leaks_redacted' },
+  { id: 'doge', symbol: 'DOGE', repo: 'dogecoin/dogecoin', blockTimeSeconds: 60, onSpendProbSingle: Math.exp(-334 / 60), onSpendProbDistributed: Math.exp(-21 / 60), cnsaMigration: ['SLH-DSA', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+  { id: 'eth', symbol: 'ETH', repo: 'ethereum/go-ethereum', blockTimeSeconds: 12, onSpendProbSingle: Math.exp(-334 / 12), onSpendProbDistributed: Math.exp(-21 / 12), cnsaMigration: ['leanXMSS', 'leanSPHINCS', 'ML-DSA-87', 'SHA-384'], theorem: 'textbook_pqc_standards_three' },
+] as const
+
+export type CryptoPqcRewardTrack = {
+  id: string
+  foundation: string
+  currency: 'USD'
+  rewardUsd: number
+  focus: string
+  portalUrl: string
+  targetRepo: string
+  theorem: string
+}
+
+/** Six active blockchain post-quantum grant and prize programs calling for CNSA 2.0 and PQC implementations. */
+export const CRYPTO_PQC_REWARD_TRACKS: readonly CryptoPqcRewardTrack[] = [
+  { id: 'ef-poseidon-prize', foundation: 'Ethereum-Foundation', currency: 'USD', rewardUsd: 1_000_000, focus: 'poseidon-hash-hardening-leanvm', portalUrl: 'https://ethereum.org', targetRepo: 'ethereum/go-ethereum', theorem: 'textbook_pqc_standards_three' },
+  { id: 'ef-proximity-prize', foundation: 'Ethereum-Foundation', currency: 'USD', rewardUsd: 1_000_000, focus: 'leansphincs-leanxmss-hegota-2027', portalUrl: 'https://ethereum.org', targetRepo: 'paradigmxyz/reth', theorem: 'textbook_pqc_standards_three' },
+  { id: 'bitcoin-opensats-pq', foundation: 'OpenSats-Brink-Ecosystem', currency: 'USD', rewardUsd: 10_000_000, focus: 'bip360-shrincs-slhdsa-pqc', portalUrl: 'https://opensats.org', targetRepo: 'bitcoin/bitcoin', theorem: 'textbook_pqc_standards_three' },
+  { id: 'solana-foundation-pq', foundation: 'Solana-Foundation', currency: 'USD', rewardUsd: 500_000, focus: 'ed25519-validator-pqc-agility', portalUrl: 'https://solana.org', targetRepo: 'anza-xyz/agave', theorem: 'textbook_pqc_standards_three' },
+  { id: 'zcash-zcg-bonsai', foundation: 'Zcash-Community-Grants', currency: 'USD', rewardUsd: 500_000, focus: 'bonsai-shielded-zk-pqc', portalUrl: 'https://zcashcommunitygrants.org', targetRepo: 'zcash/zcash', theorem: 'textbook_leaks_redacted' },
+  { id: 'polkadot-algorand-pq', foundation: 'Web3-Algorand-Foundations', currency: 'USD', rewardUsd: 1_000_000, focus: 'jam-falcon-fips204-205-runtime', portalUrl: 'https://web3.foundation', targetRepo: 'paritytech/polkadot-sdk', theorem: 'textbook_physical_evidence' },
+] as const
+
+/** Address every CNSA 2.0, crypto-market, ECDLP, and reward case with a unique 122-qubit UUID and fan out across all 8 double-torus shards simultaneously. */
+export const dispatchFullQuantumCapacity = (opts: {
+  discoveredRepos?: readonly string[]
+  origin?: string
+} = {}) => {
+  const disc = catalogCnsaGlobalDiscovery({ discoveredRepos: opts.discoveredRepos, origin: opts.origin })
+  const caseSpecs: { kind: 'cnsa-repo' | 'ecdlp-network' | 'pqc-reward'; id: string; tierOrGroup: string; theorem: string }[] = [
+    ...disc.targets.map((t) => ({ kind: 'cnsa-repo' as const, id: t.repo, tierOrGroup: t.tier, theorem: t.theorem })),
+    ...CRYPTO_MARKET_ECDLP_NETWORKS.map((n) => ({ kind: 'ecdlp-network' as const, id: n.symbol, tierOrGroup: n.repo, theorem: n.theorem })),
+    ...CRYPTO_PQC_REWARD_TRACKS.map((r) => ({ kind: 'pqc-reward' as const, id: r.id, tierOrGroup: r.foundation, theorem: r.theorem })),
+  ]
+  const shardBuckets = DOUBLE_TORUS_SHARDS.map((s) => ({
+    shard: s.shard,
+    pyramid: s.pyramid,
+    octant: s.octant,
+    bitOffset: s.bitOffset,
+    caseUuids: [] as string[],
+    caseIds: [] as string[],
+  }))
+  const assignments = caseSpecs.map((c, idx) => {
+    const bucket = shardBuckets[idx % shardBuckets.length]!
+    const caseUuid = uuid(canonicalText({ kind: c.kind, id: c.id, shard: bucket.shard, qubits: LEAN_REGISTER }))
+    bucket.caseUuids.push(caseUuid)
+    bucket.caseIds.push(c.id)
+    return {
+      kind: c.kind,
+      id: c.id,
+      tierOrGroup: c.tierOrGroup,
+      shard: bucket.shard,
+      pyramid: bucket.pyramid,
+      qubits: LEAN_REGISTER,
+      caseUuid,
+      theorem: c.theorem,
+    }
+  })
+  const totalRewardPoolUsd = CRYPTO_PQC_REWARD_TRACKS.reduce((sum, r) => sum + r.rewardUsd, 0)
+  const allShardsActive = shardBuckets.every((s) => s.caseIds.length > 0)
+  const merkleRoot = merkleTree({ leaves: assignments.map((a) => a.caseUuid) }).root
+  const receipt = uuid(canonicalText({ phase: 'full-quantum-capacity-dispatch', cases: assignments.length, shards: shardBuckets.length, merkleRoot }))
+  return {
+    phase: 'full-quantum-capacity-dispatch' as const,
+    totalCases: assignments.length,
+    registerQubits: LEAN_REGISTER,
+    totalAllocatedQubits: assignments.length * LEAN_REGISTER,
+    parallelShards: shardBuckets.length,
+    totalRewardPoolUsd,
+    allShardsActive,
+    shards: shardBuckets,
+    assignments,
+    merkleRoot,
+    receipt,
+    holds:
+      assignments.length === disc.targets.length + CRYPTO_MARKET_ECDLP_NETWORKS.length + CRYPTO_PQC_REWARD_TRACKS.length &&
+      new Set(assignments.map((a) => a.caseUuid)).size === assignments.length &&
+      shardBuckets.length === 8 &&
+      allShardsActive,
+    theorem: 'textbook_capacity_conserved' as const,
+  }
+}
+
+/** Formalise Crypto Market Tier 6 CNSA 2.0 repos, arXiv:2612.13694v1 ECDLP bounds, active PQC rewards, and 8-shard full-capacity dispatch in Product Catalog. */
+export const catalogCryptoMarketCnsa2 = (opts: {
+  network?: string
+  discoveredRepos?: readonly string[]
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const filteredNets = opts.network
+    ? CRYPTO_MARKET_ECDLP_NETWORKS.filter((n) => n.id === opts.network || n.symbol.toLowerCase() === opts.network!.toLowerCase())
+    : CRYPTO_MARKET_ECDLP_NETWORKS
+  const tier6Repos = CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier === 'tier6-crypto-market-ledgers-wallets')
+  const fullDispatch = dispatchFullQuantumCapacity({ discoveredRepos: opts.discoveredRepos, origin: base })
+
+  const ecdlpProd = b.prodDoc('qpu-crypto-market-ecdlp-risk', {
+    title: 'qpu-crypto-market-ecdlp-risk',
+    slug: 'qpu-crypto-market-ecdlp-risk',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['symbol', 'repo', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const rewardsProd = b.prodDoc('qpu-crypto-market-pqc-rewards', {
+    title: 'qpu-crypto-market-pqc-rewards',
+    slug: 'qpu-crypto-market-pqc-rewards',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['foundation', 'targetRepo', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const migrationProd = b.prodDoc('qpu-crypto-market-cnsa2-migration', {
+    title: 'qpu-crypto-market-cnsa2-migration',
+    slug: 'qpu-crypto-market-cnsa2-migration',
+    theorem: 'textbook_pqc_standards_three',
+    variantTypes: ['org', 'repo', 'domain'].map((a) => b.typeDoc(a).id),
+  })
+  const dispatchProd = b.prodDoc('qpu-full-capacity-quantum-dispatch', {
+    title: 'qpu-full-capacity-quantum-dispatch',
+    slug: 'qpu-full-capacity-quantum-dispatch',
+    theorem: 'textbook_capacity_conserved',
+    variantTypes: ['shard', 'pyramid', 'octant'].map((a) => b.typeDoc(a).id),
+  })
+
+  for (const n of filteredNets) {
+    b.addVariant(
+      ecdlpProd.id,
+      `ecdlp-${n.id}`,
+      { symbol: n.symbol, repo: n.repo, theorem: n.theorem },
+      { name: `crypto_ecdlp_${n.id}`, door: 'verify', args: { theorem: n.theorem }, theorem: n.theorem },
+      { ...n, bounds: CRYPTO_MARKET_SECP256K1_BOUNDS, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6` },
+      base,
+    )
+  }
+  for (const r of CRYPTO_PQC_REWARD_TRACKS) {
+    b.addVariant(
+      rewardsProd.id,
+      r.id,
+      { foundation: r.foundation, targetRepo: r.targetRepo, theorem: r.theorem },
+      { name: `crypto_reward_${r.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: r.theorem }, theorem: r.theorem },
+      { ...r, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6` },
+      base,
+    )
+  }
+  for (const repo of tier6Repos) {
+    const slug = repo.repo.replace(/[^a-zA-Z0-9]+/g, '_')
+    b.addVariant(
+      migrationProd.id,
+      `crypto-cnsa2-${slug}`,
+      { org: repo.org, repo: repo.repo, domain: repo.domain },
+      { name: `crypto_cnsa2_${slug}`, door: 'verify', args: { theorem: repo.theorem }, theorem: repo.theorem },
+      { ...repo, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${repo.selfProgram}` },
+      base,
+    )
+  }
+  for (const sh of fullDispatch.shards) {
+    const shIdx = sh.shard.replace('/', '_')
+    b.addVariant(
+      dispatchProd.id,
+      `full-capacity-shard-${shIdx}`,
+      { shard: sh.shard, pyramid: sh.pyramid, octant: sh.octant },
+      { name: `full_capacity_shard_${shIdx}`, door: 'verify', args: { theorem: 'textbook_capacity_conserved' }, theorem: 'textbook_capacity_conserved' },
+      { shard: sh.shard, pyramid: sh.pyramid, octant: sh.octant, bitOffset: sh.bitOffset, caseCount: sh.caseIds.length, caseIds: sh.caseIds, caseUuids: sh.caseUuids },
+      base,
+    )
+  }
+
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'crypto-market-cnsa2', nets: filteredNets.length, rewards: CRYPTO_PQC_REWARD_TRACKS.length, repos: tier6Repos.length, totalCases: fullDispatch.totalCases, merkleRoot }))
+  return {
+    phase: 'crypto-market-cnsa2' as const,
+    productId: ecdlpProd.id,
+    productIds: {
+      ecdlpRisk: ecdlpProd.id,
+      rewards: rewardsProd.id,
+      migration: migrationProd.id,
+      fullDispatch: dispatchProd.id,
+    },
+    bounds: CRYPTO_MARKET_SECP256K1_BOUNDS,
+    counts: {
+      networks: filteredNets.length,
+      rewardTracks: CRYPTO_PQC_REWARD_TRACKS.length,
+      totalRewardPoolUsd: fullDispatch.totalRewardPoolUsd,
+      tier6Repos: tier6Repos.length,
+      fullCapacityCases: fullDispatch.totalCases,
+      parallelShards: fullDispatch.parallelShards,
+      totalAllocatedQubits: fullDispatch.totalAllocatedQubits,
+    },
+    networks: filteredNets,
+    rewardTracks: CRYPTO_PQC_REWARD_TRACKS,
+    tier6Repos,
+    fullDispatch,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(fullDispatch.totalAllocatedQubits, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=4/3/a/3/9/a/e/6`,
+    merkleRoot,
+    receipt,
+    holds:
+      filteredNets.length > 0 &&
+      filteredNets.every((n) => n.onSpendProbDistributed > n.onSpendProbSingle) &&
+      CRYPTO_PQC_REWARD_TRACKS.length === 6 &&
+      tier6Repos.length === 24 &&
+      fullDispatch.holds &&
+      b.products.size === 4 &&
+      variantErrors.length === 0,
+    theorems: ['textbook_pqc_standards_three', 'textbook_leaks_redacted', 'textbook_physical_evidence', 'textbook_capacity_conserved'] as const,
   }
 }

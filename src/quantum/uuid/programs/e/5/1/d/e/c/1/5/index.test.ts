@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -2155,14 +2155,14 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   assert.equal(imagineGrants.phase, 'institutional-grants')
   assert.equal(imagineGrants.holds, true)
 
-  assert.equal(CNSA_TARGET_TIERS.length, 5)
-  assert.equal(CNSA_GLOBAL_TARGET_REPOS.length, 52)
-  assert.equal(new Set(CNSA_GLOBAL_TARGET_REPOS.map((r) => r.repo.toLowerCase())).size, 52)
+  assert.equal(CNSA_TARGET_TIERS.length, 6)
+  assert.equal(CNSA_GLOBAL_TARGET_REPOS.length, 76)
+  assert.equal(new Set(CNSA_GLOBAL_TARGET_REPOS.map((r) => r.repo.toLowerCase())).size, 76)
   assert.deepEqual(
-    CNSA_TARGET_TIERS.slice(0, 4).map((tier) => CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier === tier).length),
-    [16, 16, 10, 10],
+    ['tier1-crypto-tls-pqc', 'tier2-runtime-edge-supply-chain', 'tier3-auth-protocols-frameworks', 'tier4-quantum-formal-verification', 'tier6-crypto-market-ledgers-wallets'].map((tier) => CNSA_GLOBAL_TARGET_REPOS.filter((r) => r.tier === tier).length),
+    [16, 16, 10, 10, 24],
   )
-  assert.equal(CNSA_DISCOVERY_QUERIES.length, 8)
+  assert.equal(CNSA_DISCOVERY_QUERIES.length, 12)
 
   const extracted = extractGitHubReposFromText([
     'https://github.com/openssl/openssl.git',
@@ -2185,7 +2185,7 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   assert.equal(pqcFeed.request.headers['If-None-Match'], '"etag-1"')
   assert.equal(etagPlan.watchMutations.length, 0)
   const watchPlan = planCnsaDiscoveryRequests({ includeWatchMutations: true })
-  assert.equal(watchPlan.watchMutations.length, 52)
+  assert.equal(watchPlan.watchMutations.length, 76)
   assert.equal(watchPlan.watchMutations[0].request.method, 'PUT')
   assert.equal(watchPlan.watchMutations[0].request.minDelayMs, 1000)
 
@@ -2199,7 +2199,8 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
     globalDisc.products.map((p) => p.data.slug),
     ['qpu-cnsa2-global-targets', 'qpu-cnsa2-discovery-feeds', 'qpu-cnsa2-contribution-waves'],
   )
-  assert.equal(globalDisc.counts.totalUniqueRepos, 66)
+  assert.equal(globalDisc.counts.totalUniqueRepos, 90)
+  assert.equal(globalDisc.counts.tier6CryptoMarket, 24)
   assert.equal(globalDisc.counts.dynamicDiscovered, 2)
   const tier5Only = catalogCnsaGlobalDiscovery({
     tier: 'tier5-dynamic-long-tail',
@@ -2218,6 +2219,30 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   assert.equal(imagineDisc.holds, true)
 
   assert.ok(contributeWf.includes('catalogCnsaGlobalDiscovery') && contributeWf.includes('extractGitHubReposFromText'))
+  assert.ok(contributeWf.includes('Promise.allSettled') && contributeWf.includes('catalogCryptoMarketCnsa2'))
+
+  assert.equal(CRYPTO_MARKET_ECDLP_NETWORKS.length, 5)
+  for (const net of CRYPTO_MARKET_ECDLP_NETWORKS) {
+    assert.ok(net.onSpendProbDistributed > net.onSpendProbSingle, net.symbol)
+  }
+  assert.equal(CRYPTO_PQC_REWARD_TRACKS.length, 6)
+  assert.equal(CRYPTO_PQC_REWARD_TRACKS.reduce((s, r) => s + r.rewardUsd, 0), 14_000_000)
+  const fullCap = dispatchFullQuantumCapacity({ origin })
+  assert.equal(fullCap.holds, true)
+  assert.equal(fullCap.parallelShards, 8)
+  assert.equal(fullCap.allShardsActive, true)
+  assert.equal(fullCap.registerQubits, 122)
+  const cryptoCatalog = catalogCryptoMarketCnsa2({ origin })
+  assert.equal(cryptoCatalog.holds, true)
+  assert.equal(cryptoCatalog.bounds.wpaToffoli, 1_396_608)
+  assert.equal(cryptoCatalog.bounds.independentPrimingMachines, 37)
+  assert.equal(cryptoCatalog.bounds.clonedPrimingMachines, 13)
+  assert.equal(cryptoCatalog.products.length, 4)
+  assert.equal(cryptoCatalog.payloadValidation.violations, 0)
+  assert.equal(catalogNist({ cryptoCnsa2: true, origin }).phase, 'crypto-market-cnsa2')
+  const cryptoRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=crypto-cnsa2`))
+  assert.equal(cryptoRes.status, 200)
+  assert.equal((await cryptoRes.json() as any).holds, true)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU prose violation fixer, Payload validation hooks across all 7 collections, NIST HDYMI 28 stories, and Commerce VDP/Source-Code catalog hold with zero violations. */

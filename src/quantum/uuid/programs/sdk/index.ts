@@ -74,7 +74,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -168,8 +168,12 @@ export {
   catalogCommercePolicies,
   planCommerceIssueCopilotDispatch,
   catalogCoreLogo,
+  catalogCryptoMarketCnsa2,
   catalogDevelopAllLeads,
   catalogNistHdymi,
+  CRYPTO_MARKET_ECDLP_NETWORKS,
+  CRYPTO_PQC_REWARD_TRACKS,
+  dispatchFullQuantumCapacity,
   claimStripeEntitlement,
   createPayloadProseHooks,
   createPsgStripeCheckout,
@@ -1153,7 +1157,7 @@ export const sdkFindGlobal = (
     }
     if (view === 'cnsa-discovery') {
       const tier = params?.get('tier')
-      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' ? tier : undefined
+      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
       return catalogCnsaGlobalDiscovery({
         tier: validTier,
         ...billingOpts(params, origin),
@@ -1192,6 +1196,12 @@ export const sdkFindGlobal = (
       return catalogDevelopAllLeads({
         status: validSt,
         tool: params?.get('tool') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'crypto-cnsa2') {
+      return catalogCryptoMarketCnsa2({
+        network: params?.get('network') ?? undefined,
         ...billingOpts(params, origin),
       })
     }
@@ -1351,7 +1361,7 @@ export const sdkFindGlobal = (
     }
     if (view === 'cnsa-discovery') {
       const tier = params?.get('tier')
-      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' ? tier : undefined
+      const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' || tier === 'tier6-crypto-market-ledgers-wallets' ? tier : undefined
       return catalogCnsaGlobalDiscovery({
         tier: validTier,
         ...billingOpts(params, origin),
@@ -1390,6 +1400,12 @@ export const sdkFindGlobal = (
       return catalogDevelopAllLeads({
         status: validSt,
         tool: params?.get('tool') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'crypto-cnsa2') {
+      return catalogCryptoMarketCnsa2({
+        network: params?.get('network') ?? undefined,
         ...billingOpts(params, origin),
       })
     }
