@@ -294,7 +294,7 @@ Conventions for notations in identifiers:
  * The recommended spelling of `::` in identifiers is `cons`.
 
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
-def workerRoutes : List String := ["/", "/mcp", "/api/*"]
+def workerRoutes : List String := ["/", "/mcp", "/api/*", "/.well-known/*"]
 
 -- The headers every answer of the Worker and every static asset leaves with, each as its own specification names it:
 -- Content-Security-Policy (W3C CSP Level 3), X-Content-Type-Options (WHATWG Fetch), X-Frame-Options (RFC 7034),

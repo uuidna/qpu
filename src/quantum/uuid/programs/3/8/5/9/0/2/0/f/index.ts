@@ -1456,10 +1456,13 @@ const proofCheck = (args: Record<string, unknown>) => {
   const roundTrip = at === null ? null : proves.some((x) => callAt(x.tool, x.arguments) === at)
   return { theorem: key, accepted: !!t, statement: t?.statement ?? null, examples: proves.map((x) => x.id), call: at, digest: roundTrip ? JSON.stringify({ call: at, sha256: hex(sha256(utf8(JSON.stringify([c?.tool, c?.arguments ?? {}])))), theorem: key }) : null, example: e?.id ?? null, roundTrip, cost: PROSE.quantumProcessingMcp_cost89 }
 }
+const DENIAL_CLAIM_RE = /\b(?:not\s+proven|unproven|unverified|false|absent|missing|none|open|impossible|unbacked|denied|unheld)\b/i
+const ASSERT_CLAIM_RE = /\b(?:kernel\s+accepted|proven|verified|true|held|served|passed|complete|proved)\b/i
+
 /** A ledger of claimed witnesses read the way the QPU proves, every aspect exposed: a witness (a theorem key, or keys joined by ' / ') is
  *  held when the kernel holds the name, witnessed when it names a computation the tree's own convention binds to a kernel theorem (an
- *  example saying the computation is proven here, or the clay walk of that name), and otherwise an underclaim. No row is called false: a
- *  claim beyond what is held is shown with what is held and the call that carries the rest on. */
+ *  example saying the computation is proven here, or the clay walk of that name), and otherwise an underclaim. Overclaims and underclaims
+ *  receive symmetric verification treatment: neither is accepted without kernel check and both are routed to the leads door. */
 export const ledgerCheck = (rows: readonly unknown[]) => {
   const known = (k: string) => THEOREMS.find((x) => x.key === k || x.key.endsWith('.' + k))
   const witnessing = (name: string) => EXAMPLES.filter((x) => x.theorem && known(x.theorem) && ((typeof x.shows === 'string' && x.shows.includes(`${name} circuit/compute is proven here`)) || x.id === `clay-walk-${name.toLowerCase()}`))
@@ -1473,11 +1476,36 @@ export const ledgerCheck = (rows: readonly unknown[]) => {
     ]
     const kernel = aspects.some((a) => a.via === 'kernel')
     const status = kernel ? 'held' as const : aspects.length ? 'witnessed' as const : witness ? 'underclaimed' as const : 'unnamed' as const
-    return { witness, claimed, status, kernel, aspects,
-      next: status === 'underclaimed' || status === 'witnessed' ? { tool: 'leads', arguments: { client: { namespace: 'ledger', ideas: [{ statement: witness }] } } } : null }
+    const assertsHeld = !!claimed && ASSERT_CLAIM_RE.test(claimed), deniesHeld = !!claimed && DENIAL_CLAIM_RE.test(claimed)
+    const discrepancy = !claimed || (!assertsHeld && !deniesHeld)
+      ? ('unclaimed' as const)
+      : assertsHeld && !kernel
+        ? ('overclaim' as const)
+        : deniesHeld && (kernel || aspects.length > 0)
+          ? ('underclaim' as const)
+          : ('aligned' as const)
+    const needsVerification = discrepancy === 'overclaim' || discrepancy === 'underclaim' || status === 'underclaimed' || status === 'witnessed' || status === 'unnamed'
+    const treatment = needsVerification ? ('verify-and-lead' as const) : ('verified' as const)
+    return {
+      witness, claimed, status, discrepancy, needsVerification, treatment, kernel, aspects,
+      next: needsVerification && witness ? { tool: 'leads', arguments: { client: { namespace: 'ledger', ideas: [{ statement: witness }] } } } : null,
+    }
   })
   const count = (s: string) => checked.filter((r) => r.status === s).length
-  return { phase: 'ledger' as const, total: checked.length, held: count('held'), witnessed: count('witnessed'), underclaimed: count('underclaimed'), rows: checked, cost: PROSE.quantumProcessingMcp_cost89 }
+  const countDiscrepancy = (d: string) => checked.filter((r) => r.discrepancy === d).length
+  return {
+    phase: 'ledger' as const,
+    total: checked.length,
+    held: count('held'),
+    witnessed: count('witnessed'),
+    underclaimed: count('underclaimed'),
+    overclaims: countDiscrepancy('overclaim'),
+    underclaims: countDiscrepancy('underclaim'),
+    aligned: countDiscrepancy('aligned'),
+    needsVerification: checked.filter((r) => r.needsVerification).length,
+    rows: checked,
+    cost: PROSE.quantumProcessingMcp_cost89,
+  }
 }
 const tool = <T>(spec: { name: string; description: string; inputSchema: object; run: (args: Record<string, unknown>, ctx: Context) => T; widget: (data: T) => string }): Tool => defineTool(TREE.has(spec.name) ? 'tree' : 'google', spec)
 
@@ -2513,12 +2541,15 @@ export const heldOf = (answer: { structured: unknown; widget: string }): Held =>
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */
 export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
+const WORKER_BALANCER_CAP = 4 * 1024 * 1024
+const runtimeBalancerBound = (): number => (typeof caches !== 'undefined' ? Math.min(ANSWER_MEMORY_BYTES, WORKER_BALANCER_CAP) : ANSWER_MEMORY_BYTES)
+
 const remember = (address: string, answer: { structured: unknown; widget: string }, costMs = 0): void => {
-  const held = heldOf(answer), size = heldBytes(held)
+  const held = heldOf(answer), size = heldBytes(held), cap = runtimeBalancerBound()
   // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
   const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address); BALANCER_COST.delete(address) }
-  if (size > ANSWER_MEMORY_BYTES) return
-  while (BALANCER_BYTES + size > ANSWER_MEMORY_BYTES) {
+  if (size > cap) return
+  while (BALANCER_BYTES + size > cap) {
     let victim: string | undefined
     for (const k of BALANCER.keys()) {
       if (!TELEPORTED.has(k) && (BALANCER_COST.get(k) ?? 0) < 500) { victim = k; break }
