@@ -779,6 +779,26 @@ test('a ledger is read with every aspect exposed: held by the kernel, witnessed 
   assert.ok(!s.rows.some((r) => 'misclaimed' in r), 'no row is called false')
 })
 
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: overclaims and underclaims receive identical symmetric verification treatment and leads routing */
+test('overclaims and underclaims receive identical symmetric verification treatment and leads routing', () => {
+  const s = ledgerCheck([
+    { witness: 'groverSize_eq_two_pow', claimed: 'Kernel Accepted' },
+    { witness: 'groverSize_eq_two_pow', claimed: 'not proven' },
+    { witness: 'vqeAnsatz_eq_mul', claimed: 'Kernel Accepted' },
+  ])
+  assert.deepEqual([s.overclaims, s.underclaims, s.aligned, s.needsVerification], [1, 1, 1, 2])
+  assert.equal(s.rows[0]?.discrepancy, 'aligned')
+  assert.equal(s.rows[0]?.needsVerification, false)
+  assert.equal(s.rows[0]?.treatment, 'verified')
+  assert.equal(s.rows[1]?.discrepancy, 'underclaim')
+  assert.equal(s.rows[2]?.discrepancy, 'overclaim')
+  assert.equal(s.rows[1]?.treatment, s.rows[2]?.treatment)
+  assert.equal(s.rows[1]?.needsVerification, true)
+  assert.equal(s.rows[2]?.needsVerification, true)
+  assert.equal(s.rows[1]?.next?.tool, 'leads')
+  assert.equal(s.rows[2]?.next?.tool, 'leads')
+})
+
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: textbook { cross } answers the same whether true arrives as a boolean or as the string a page block or an MCP client sends. */
 test('textbook { cross } answers the same whether true arrives as a boolean or as the string a page block or an MCP client sends', () => {
   const as = (cross: unknown) => (call('textbook', { cross }) as { result?: { structuredContent?: { cross: unknown; total: number; address: string; holds: boolean } } }).result?.structuredContent

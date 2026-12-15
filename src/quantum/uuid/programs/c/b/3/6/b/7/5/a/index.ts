@@ -3,7 +3,7 @@
 // quantum clock's pulse as its time-stamp (ISO/IEC 18014-1). A receipt holds only when its program names a registered standard, cites a
 // kernel theorem and the clock verifies; what it lacks is named, so every gap is a lead. Receipts are the API: computed once when the tree
 // is built, served as static files by address, and checked by recomputing the address from the source they carry.
-import { uuid, stamp } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, stamp, handleOf, seal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
@@ -42,7 +42,8 @@ export const programReceipt = (path: string, source: string) => {
   const theorems = [...new Set(source.match(/\b(?:textbook_[a-z0-9_]+|Iso\.[a-z_]+|Qpu\.[A-Za-z0-9_.]+)/g) ?? [])].filter((k) => KERNEL.has(k)).sort()
   const timestamp = VERIFIED_CLOCK.holds ? { authority: VERIFIED_CLOCK.authority, token: VERIFIED_CLOCK.outputValue, notBefore: VERIFIED_CLOCK.instant } : null
   // each gap as an auditor names it and a teacher answers it: the element, the standard that asks it, what to do, and the door call that does it
-  const address = leanAddress(theorems)
+  const content = contentAddressOf(handle, source), lean = leanAddress(theorems)
+  const address = { ...lean, content, derived: content ? path : lean.derived }
   const header = source.split('\n').filter((l) => l.startsWith('//')).slice(0, 4).map((l) => l.replace(/^\/\/\s?/, '')).join(' ').slice(0, 400)
   const gaps = [
     ...(iso.length ? [] : [{ element: 'standard', standard: ISO.iso9001, says: PROSE.quantumProcessingToolboxesRepository_gapStandard, fix: { tool: 'match', arguments: { search: header } } }]),
@@ -63,4 +64,14 @@ export const programReceipts = (list: string, files?: Readonly<Record<string, st
     phase: 'scripts-program-receipts' as const, programs: receipts.length, holding, gaps: receipts.length - holding,
     files: [...receipts.map((r) => ({ path: `docs/public/receipts/programs/${r.handle}.json`, text: JSON.stringify(r) })), { path: 'docs/public/receipts/programs/index.json', text: JSON.stringify({ programs: receipts.length, holding, clock: VERIFIED_CLOCK.outputValue, index }) }],
   }
+}
+/** ISO/IEC 9834-8 also admits a content-addressed register file: a generated snapshot whose handle is the name-based UUID of the identity its generator derives it from (shadcnRegistryHandle, 2/f/b/0/0/f/c/e), declared in the source and preimage-hard to place elsewhere (textbook_hash_bits). */
+const CONTENT_SCHEMES: readonly { of: RegExp; key: (style: string) => string }[] = [
+  { of: /^export const SHADCN_STYLE = "([^"]+)"/m, key: (style) => `shadcn registry ${style}` },
+]
+/** The content address a source carries when its handle is the sealed name-based UUID of a scheme identity; null when the source declares none. */
+const contentAddressOf = (handle: string, source: string): string | null => {
+  const bare = handle.replace(/\//g, () => "")
+  for (const s of CONTENT_SCHEMES) { const m = s.of.exec(source); if (m) { const a = uuid(s.key(m[1]!)); if (handleOf(a) === bare && seal(a).valid) return a } }
+  return null
 }

@@ -110,6 +110,7 @@ type Match = { /** the content address of the recognised call: a recognition is 
   example?: string
   witnesses?: Witnesses
   state?: 'gas' | 'liquid' | 'solid' | 'collision'
+  claimAudit?: { kind: 'overclaim' | 'underclaim' | 'unverified' | 'aligned'; needsVerification: boolean; treatment: 'symmetric-kernel-verify' }
   weak?: boolean
   call?: { name: string; arguments: Record<string, unknown> }
   result?: unknown
@@ -470,13 +471,21 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     // a side its theorem's own words name (the order is 4) decides first
     const labelled = (lean: string, by: string, words: Set<string>, values = {}) => { const named = claims(TEXTBOOK_THEOREMS.find((t) => t.key === by)?.says ?? ''); return sides(lean, values).map((n) => ({ n, by, words, label: named.filter((l) => agree(l.n, n)).flatMap((l) => l.subject) })) }
     const witnessed = [...((found.length || stated.length) && served && m.result !== undefined ? values(m.result).map((v) => ({ ...v, by: `${m.example ?? m.tool} at ${v.at}` })) : []), ...(proven && theorem ? labelled(`theorem ${theorem.key} : ${theorem.statement}`, theorem.key, own) : []), ...(computed ? labelled(computed.lean, computed.theorem, near, computed.values) : [])]
+    const claimDirections: ('overclaim' | 'underclaim')[] = []
     for (const c of found) {
-      const all = witnessed.map((v) => ({ ...v, full: c.subject.every((x) => v.words.has(x)), named: 'label' in v && v.label.length > 0 && v.label.every((x) => c.subject.includes(x)), agrees: agree(c.n, v.n) })), full = all.filter((v) => v.full)
-      // when no value's place names the whole subject, the values whose place names part of it decide (a factor is
-      // looked for among the factors), before any agreeing value anywhere in the result is taken as a witness
-      const partial = full.length ? full : all.filter((v) => c.subject.some((x) => v.words.has(x)))
+      const all = witnessed.map((v) => ({ ...v, hits: c.subject.filter((x) => v.words.has(x)).length, full: c.subject.every((x) => v.words.has(x)), named: 'label' in v && v.label.length > 0 && v.label.every((x) => c.subject.includes(x)), agrees: agree(c.n, v.n) })), full = all.filter((v) => v.full), topHits = Math.max(0, ...all.map((v) => v.hits))
+      // when no value's place names the whole subject, the values whose place names the most of it decide (qubits before
+      // averageConnectivity on the same processor), before any agreeing value anywhere in the result is taken as a witness
+      const partial = full.length ? full : topHits > 0 ? all.filter((v) => v.hits === topHits) : []
       const decisive = full.some((v) => v.named) ? full.filter((v) => v.named || !('label' in v)) : partial
       const ok = decisive.length ? decisive.some((v) => v.agrees) : all.some((v) => v.agrees) || null, shown = (decisive.length ? decisive : all).filter((v) => (ok ? v.agrees : ok === false))
+      if (ok === false) {
+        const pool = decisive.length ? decisive : all
+        const direct = pool.filter((v) => 'at' in v && stems(String((v as { at?: string }).at ?? '').split('.').pop() ?? '').some((x) => c.subject.includes(x)))
+        const nClaim = Number(c.n), cmp = (direct.length ? direct : pool).map((v) => Number(v.n)).filter(Number.isFinite)
+        if (Number.isFinite(nClaim) && cmp.some((v) => nClaim > v)) claimDirections.push('overclaim')
+        else if (Number.isFinite(nClaim) && cmp.some((v) => nClaim < v)) claimDirections.push('underclaim')
+      }
       put(ok === null ? null : ok !== negated, `${c.shown} (${c.subject.join(' ')}): ${[...new Set(shown.map((v) => v.by))].map((b) => `${b} states ${shown.filter((v) => v.by === b).map((v) => v.n).join(', ')}`).join('; ') || 'no witness states it'}`)
     }
     // a number stated but neither an input nor a claim is witnessed only by a value equal to it (91 is prime, answered about another integer)
@@ -488,7 +497,14 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     if (kernel) w.missing = []
     const state = w.contradicted.length ? 'collision' : w.missing.length || !w.present.length ? 'gas' : KERNEL.has(m.theorem ?? example?.theorem ?? (kernel ? computed!.theorem : '')) ? 'solid' : 'liquid'
     const verdict = state === 'collision' ? 'impossible' : state === 'gas' && served ? 'unknown' : kernel ? 'served' : m.verdict, why = verdict === 'impossible' ? w.contradicted : w.missing
-    return { ...m, witnesses: w, state, ...(verdict === m.verdict ? {} : { verdict, evidence: [...new Set(verdict === 'impossible' ? [...why, ...m.evidence] : [...m.evidence, ...why])], lead: { ...m.lead, status: verdict === 'impossible' ? 'blocked' : 'open', reason: why.join('; ') } }) }
+    const auditKind: 'overclaim' | 'underclaim' | 'unverified' | 'aligned' =
+      claimDirections.includes('overclaim') ? 'overclaim'
+      : claimDirections.includes('underclaim') || (negated && served) ? 'underclaim'
+      : state === 'collision' ? 'overclaim'
+      : state === 'gas' || verdict !== 'served' ? 'unverified'
+      : 'aligned'
+    const claimAudit = { kind: auditKind, needsVerification: auditKind !== 'aligned', treatment: 'symmetric-kernel-verify' as const }
+    return { ...m, witnesses: w, state, claimAudit, ...(verdict === m.verdict ? {} : { verdict, evidence: [...new Set(verdict === 'impossible' ? [...why, ...m.evidence] : [...m.evidence, ...why])], lead: { ...m.lead, status: verdict === 'impossible' ? 'blocked' : 'open', reason: why.join('; ') } }) }
   }
   return { match, judge }
 }

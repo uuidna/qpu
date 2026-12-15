@@ -144,7 +144,7 @@ const serveLocally = async (url: string, cwd: string, answers: () => Promise<boo
   if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return false
   const assets = join(cwd, 'docs', 'dist'), made = !existsSync(assets)
   if (made) mkdirSync(assets, { recursive: true })
-  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
+  const server = spawn(cmdOf('pnpm'), ['exec', 'wrangler', 'dev', '--local', '--port', u.port || '80'], { cwd, shell: false, detached: process.platform !== 'win32', stdio: 'ignore' })
   const stop = () => { try { if (server.pid) process.kill(process.platform === 'win32' ? server.pid : -server.pid) } catch { /* gone */ } if (made) rmSync(assets, { recursive: true, force: true }) }
   // the server is unref'd: a live child would hold the step's event loop open, 'exit' would never fire, and stop would never run
   server.unref()
@@ -644,8 +644,8 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)]
     const time = async () => { let slowest = 0; for (const [tool, args] of asked) { const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0; if (ms >= 1000) slow.add(uuid(`${tool}${canonicalText(args)}`)); slowest = Math.max(slowest, ms) } return slowest }
     const computeMs = Math.round(await time())
-    memory.write(kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address)))
-    const readMs = Math.round(await time())
+    if (slow.size > 0) memory.write(kernel.balancerSnapshot({ onlyNew: true }).filter((b) => slow.has(b.address)))
+    const readMs = slow.size === 0 ? computeMs : Math.round(await time())
     facts.calls = { asked: asked.length, computeMs, readMs, seconds: Math.floor(readMs / 1000) }
   }
   if (name === 'pre-push') {
