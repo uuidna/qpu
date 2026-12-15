@@ -151,7 +151,7 @@ test('incoming and outgoing mail enforce DMARC, RFC 2047, RFC 3834 loop suppress
   const sizeRes = await deliverMail(rooms, big, 9_001)
   assert.equal('refused' in sizeRes ? sizeRes.refused : null, 'size')
   assert.match(MTA_STS_POLICY, /^version: STSv1\nmode: enforce\n/)
-  assert.ok(MAIL_DOMAINS.includes('uuidna.com'))
+  assert.ok(MAIL_DOMAINS.some((d) => d === 'uuidna.com'))
 
   const d = validateOutgoingMail({ from: 'x@evil.example', to: 'u@example.com', subject: 'hi', text: 'body' })
   assert.equal('refused' in d ? d.refused : null, 'domain')

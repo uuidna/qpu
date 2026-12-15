@@ -179,7 +179,8 @@ export default {
         const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
         if (!receipt.holds) {
           if (env?.AI) {
-            try { aiNote = await (await loadAi()).executeWorkersAiResearch(env.AI, { pipeline: 'lead-routing-and-priority', state: { passed: receipt.passed, total: receipt.total, receipt: receipt.receipt } }) } catch { /* free fallback only */ }
+            const aiModLoaded = await loadAi()
+            try { aiNote = await aiModLoaded.executeWorkersAiResearch({ pipeline: 'lead-routing-and-priority', state: { passed: receipt.passed, total: receipt.total, version: receipt.version } }, env as Parameters<typeof aiModLoaded.executeWorkersAiResearch>[1]) } catch { /* free fallback only */ }
           }
           throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
         }
