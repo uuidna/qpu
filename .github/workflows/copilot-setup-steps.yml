@@ -1,0 +1,18 @@
+# Environment setup workflow for GitHub Copilot Coding Agent on uuidna/qpu with Node.js + gh CNSA 2.0 readiness checks.
+name: copilot-setup-steps
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-lean-env
+      - name: Verify Node.js and gh CNSA 2.0 readiness
+        run: |
+          gh --version
+          node -e 'const c=require("node:crypto"),t=require("node:tls");console.log(JSON.stringify({node:process.version,openssl:process.versions.openssl,tlsMin:t.DEFAULT_MIN_VERSION,tlsMax:t.DEFAULT_MAX_VERSION,sha384:c.getHashes().includes("sha384"),aes256gcm:c.getCiphers().includes("aes-256-gcm")}))'
+          node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"cnsaGhNode":true}}}' --json

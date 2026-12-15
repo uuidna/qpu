@@ -4,16 +4,18 @@
 // commit, the branch and the context before it, so the contexts are a chain and a stage started by a hook carries the address of the stage
 // that started it. A hook before a stage checks that address; a stage started by hand carries none and is gated as it always was.
 import { receiptOf } from '../../../../../../../../index.ts'
-import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import { measureOf, quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import { canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 
 /** The stages the hooks chain on this machine, in order; the workflows carry the pull request on to the landing, the deploy and the release. */
 export const PIPELINE = ['commit', 'push', 'ship'] as const
 export type Stage = (typeof PIPELINE)[number]
 
-/** A stage's context, of a hook's stage or of any exit of the runner: its address is the receipt of { stage, head, branch, prev }, a UUID of the register, and prev is the context before it. */
+/** A stage's context, of a hook's stage or of any exit of the runner: its address is the receipt of { stage, head, branch, prev }, a UUID of the register, and prev is the context before it.
+ *  The register's used and left are measured from the very text the address is the UUID of (textbook_capacity_conserved). */
 export const stageContext = (stage: string, head: string, branch: string, prev: string | null = null) => {
-  const r = receiptOf('pipeline', { stage, head, branch, prev }), c = quantumCapacity()
-  return { stage, head, branch, prev, address: r.address, handle: r.handle, sealed: r.sealed, register: { free: c.register.free, full: c.full } }
+  const body = { stage, head, branch, prev }, r = receiptOf('pipeline', body), c = quantumCapacity(), m = measureOf(`pipeline;${canonicalText(body)}`, c.register.free)
+  return { stage, head, branch, prev, address: r.address, handle: r.handle, sealed: r.sealed, register: { free: c.register.free, used: m.used, left: m.left, information: m.information, full: m.left === 0, gate: c.gate.holds && m.used <= m.qubits && m.used + m.left === m.qubits } }
 }
 /** The contexts of one commit on one branch, each holding the address of the one before. */
 export const pipelineContexts = (head: string, branch: string) => {

@@ -204,8 +204,10 @@ test('where Payload is installed the catalog is created collection by collection
     true,
   )
   assert.deepEqual(Object.keys(CATALOG_RELATIONS), [...CATALOG_COLLECTIONS])
-  // this tree does not install Payload: its SDK does not resolve, so the site serves the catalog and no seeder runs
-  assert.deepEqual(await recognisePayload(), { installed: false, sdk: null })
+  // Payload 4.0.0-beta.14 SDK is installed in this tree: recognisePayload resolves the live PayloadSDK constructor
+  const recognised = await recognisePayload()
+  assert.equal(recognised.installed, true)
+  assert.equal(typeof recognised.sdk, 'function')
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a theorem of the kernel stated over the naturals is evaluated from the statement Lean printed, at values that meet its premises, none the kernel holds evaluates false, and each one bound has its example. */

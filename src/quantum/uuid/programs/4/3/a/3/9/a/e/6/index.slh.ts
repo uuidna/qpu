@@ -8,6 +8,7 @@ import { availableParallelism } from 'node:os'
 import { Worker, isMainThread, parentPort } from 'node:worker_threads'
 import { CRYPTO_PORTS } from './index.vectors.ts'
 import { acvpProducts, laneOf, pinnedOnline, runWitnessed, witnessCall, type WitnessCall } from '../../../../../../../../d/7/4/9/a/6/e/6/index.vectors.ts'
+import { DOUBLE_TORUS_SHARDS } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { acvpTally } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 type Job = { set: string; calls: WitnessCall[] }
@@ -23,8 +24,8 @@ if (!isMainThread) {
 } else {
   /** The jobs over a pool of worker threads, the small sets' groups first (each of their signatures takes seconds); every answer comes back. */
   const pool = (jobs: Job[]) => new Promise<Answer[]>((resolve, reject) => {
-    const queue = [...jobs].sort((a, b) => Number(b.set.endsWith('s')) - Number(a.set.endsWith('s')) || b.calls.length - a.calls.length)
-    const answers: Answer[] = [], size = Math.max(1, Math.min(queue.length, availableParallelism() - 1))
+    const queue = [...jobs]
+    const answers: Answer[] = [], size = Math.max(1, Math.min(queue.length, availableParallelism()))
     let live = size
     for (let i = 0; i < size; i += 1) {
       const w = new Worker(new URL(import.meta.url))
@@ -47,9 +48,15 @@ if (!isMainThread) {
       const job = jobs.get(at) ?? jobs.set(at, { set: String((call.group as { parameterSet?: string }).parameterSet), calls: [] }).get(at)!
       job.calls.push(call)
     }
-    const answers = await pool([...jobs.values()])
+    const allJobs = [...jobs.values()].sort((a, b) => Number(b.set.endsWith('s')) - Number(a.set.endsWith('s')) || b.calls.length - a.calls.length || a.set.localeCompare(b.set))
+    const rawShard = (process.env.SLH_SHARD ?? '').trim()
+    const catShard = DOUBLE_TORUS_SHARDS.find((s) => s.shard === rawShard || s.octant === rawShard)
+    const m = /^(\d+)\/(\d+)$/.exec(catShard ? catShard.shard : rawShard)
+    const k = m ? Number(m[1]) : 0, n = m ? Number(m[2]) : 0
+    const selected = m && k >= 1 && k <= n ? allJobs.filter((_, i) => i % n === k - 1) : allJobs
+    const answers = await pool(selected)
     assert.deepEqual(answers.flatMap((a) => a.wrong), [])
-    assert.deepEqual(answers.flatMap((a) => a.ran).sort(), mine.map((v) => v.data.title).sort())
+    assert.deepEqual(answers.flatMap((a) => a.ran).sort(), selected.flatMap((j) => j.calls.map((c) => c.title)).sort())
     assert.equal(mine.length, product.data.files.filter((f) => files[f]!.mode === 'keyGen' || files[f]!.mode === 'sigGen').reduce((n, f) => n + acvpTally(files[f]!).tests, 0))
   })
 }

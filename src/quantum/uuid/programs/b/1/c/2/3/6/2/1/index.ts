@@ -756,13 +756,15 @@ const gcdBig = (x: bigint, y: bigint): bigint => { while (y) [x, y] = [y, x % y]
 /** The integer square root ⌊√n⌋ over BigInt, by Newton's descent: exact at any size, the pivot the reflect-shift begins from. */
 export const sqrtBig = (n: bigint): bigint => { if (n < 2n) return n; let x = 1n << BigInt((n.toString(2).length >> 1) + 1), y = (x + n / x) >> 1n; while (y < x) { x = y; y = (x + n / x) >> 1n } return x }
 // the primes below 2^16 by the sieve of Eratosthenes: the same list trial division gives, in linear time, so loading it costs a Worker no startup
-const SMALL_PRIMES = (() => { const n = 1 << 16, composite = new Uint8Array(n), s: number[] = []; for (let i = 2; i < n; i++) { if (composite[i]) continue; s.push(i); for (let j = i * i; j < n; j += i) composite[j] = 1 } return s })()
+let cachedSmallPrimes: number[] | null = null
+const smallPrimes = (): readonly number[] => (cachedSmallPrimes ??= (() => { const n = 1 << 16, composite = new Uint8Array(n), s: number[] = []; for (let i = 2; i < n; i++) { if (composite[i]) continue; s.push(i); for (let j = i * i; j < n; j += i) composite[j] = 1 } return s })())
 /** Miller–Rabin over the first `rounds` primes as bases: certain below 3.3·10^24 (the first thirteen bases decide it), probable above it. */
 export const testPrimality = (n: bigint, rounds = 24): { prime: boolean; certain: boolean } => {
   if (n < 2n) return { prime: false, certain: true }
-  for (const p of SMALL_PRIMES) { const q = BigInt(p); if (n === q) return { prime: true, certain: true }; if (n % q === 0n) return { prime: false, certain: true } }
+  const primes = smallPrimes()
+  for (const p of primes) { const q = BigInt(p); if (n === q) return { prime: true, certain: true }; if (n % q === 0n) return { prime: false, certain: true } }
   let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++ }
-  for (const p of SMALL_PRIMES.slice(0, rounds)) { let x = powMod(BigInt(p), d, n), i = 1; if (x === 1n || x === n - 1n) continue; for (; i < s; i++) { x = (x * x) % n; if (x === n - 1n) break } if (i === s) return { prime: false, certain: true } }
+  for (const p of primes.slice(0, rounds)) { let x = powMod(BigInt(p), d, n), i = 1; if (x === 1n || x === n - 1n) continue; for (; i < s; i++) { x = (x * x) % n; if (x === n - 1n) break } if (i === s) return { prime: false, certain: true } }
   // a Mersenne number 2^p − 1 is decided for certain by Lucas–Lehmer, whatever its size
   const mersenne = lucasLehmer(n)
   if (mersenne !== null) return { prime: mersenne, certain: true }
@@ -773,8 +775,8 @@ export const testPrimality = (n: bigint, rounds = 24): { prime: boolean; certain
  *  not 2^p − 1 for an odd prime p. */
 export const lucasLehmer = (n: bigint): boolean | null => {
   if (n < 7n || (n & (n + 1n)) !== 0n) return null
-  const p = n.toString(2).length
-  if (!SMALL_PRIMES.includes(p) && !(p > SMALL_PRIMES[SMALL_PRIMES.length - 1]! && testPrimality(BigInt(p)).prime)) return null
+  const p = n.toString(2).length, primes = smallPrimes()
+  if (!primes.includes(p) && !(p > primes[primes.length - 1]! && testPrimality(BigInt(p)).prime)) return null
   const P = BigInt(p), mod = (x: bigint) => { while (x > n) x = (x & n) + (x >> P); return x === n ? 0n : x }
   let s4 = 4n
   for (let i = 0; i < p - 2; i++) s4 = mod(s4 * s4 + n - 2n)
@@ -874,7 +876,7 @@ const reflectShift = (n: bigint, reflections: bigint, from?: bigint): { factor: 
 }
 const factorClassical = (n: bigint, reflections: bigint, from?: bigint) => {
   const factors: bigint[] = [], left: bigint[] = []; let rest = n, searched = 0n, reached: bigint | null = null
-  for (const p of SMALL_PRIMES) { const q = BigInt(p); if (q * q > rest) break; while (rest % q === 0n) { factors.push(q); rest /= q } }
+  for (const p of smallPrimes()) { const q = BigInt(p); if (q * q > rest) break; while (rest % q === 0n) { factors.push(q); rest /= q } }
   const open = rest > 1n ? [rest] : []
   while (open.length) {
     const m = open.pop()!

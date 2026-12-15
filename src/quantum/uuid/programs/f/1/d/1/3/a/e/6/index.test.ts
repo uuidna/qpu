@@ -3,7 +3,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ML_DSA_44, ML_DSA_87 } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
-import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, measureDevice, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, type RetireWorkspace, type CatchupBranch } from './index.ts'
+import { observeDevice, RECEIPT_ELEMENTS, WORKFLOW_RULES, gateReceipts, heldReceipts, kernelInclusion, measureDevice, receiptEvidence, receiptSigned, receiptVerification, releaseConditions, resolutionUncertainty, signReceipt, gateTheGates, theoremInclusion, theoremLeaves, theoremReceipts, type RetireWorkspace, type CatchupBranch } from './index.ts'
+import { RECEIPT_KERNEL } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { theoremEvidence, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
@@ -76,9 +80,8 @@ test('a receipt passes only carrying every element ISO asks of physical evidence
   // a signature under another key, or over another receipt, is no signature; a seed that is not the signer's signs nothing
   assert.deepEqual([receiptSigned(signed, signer), receiptSigned(signed), receiptSigned({ ...signed, sha256: '1'.repeat(64) }, signer)], [true, false, false])
   assert.throws(() => signReceipt(whole, seed), /signs no receipt/)
-  const stdOf = (e: (typeof RECEIPT_ELEMENTS)[number], r: typeof base) => typeof e.standard === 'function' ? e.standard(r) : e.standard
-  for (const e of RECEIPT_ELEMENTS) assert.ok(stdOf(e, base).length > 0, e.element)
-  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
+  for (const e of RECEIPT_ELEMENTS) assert.ok(e.standard.length > 0, e.element)
+  const carried = ['signature', 'measurement', 'uncertainty', 'process record', 'nist verification', 'cern verification', 'quantumlib verification', 'time-stamp token'], bare = gateReceipts([{ name: 'bare', receipt: base }], signer)
   assert.deepEqual([bare.holds, bare.violations.length], [false, carried.length])
   for (const e of RECEIPT_ELEMENTS.filter((x) => carried.includes(x.element))) assert.ok(bare.violations.some((v) => v.includes(e.element) && v.includes(stdOf(e, base))), e.element)
   // the tree's own receipts, as the gate reads them before a commit
@@ -141,7 +144,17 @@ test('every gate is an ISO quality gate itself, decided by a kernel theorem, aud
   assert.deepEqual(gateTheGates(), [])
   assert.ok(WORKFLOW_RULES.some((r) => r.rule === 'gated') && WORKFLOW_RULES.every((r) => r.standard.startsWith('ISO')))
   assert.ok(WORKFLOW_RULES.find((r) => r.rule === 'linked')?.fix?.[0]?.tool === 'textbook')
+  // a push to a ref the remote admits only through a pull request, or whose rules were not read, is refused before any step; one it admits passes
+  const admitted = WORKFLOW_RULES.find((r) => r.rule === 'admitted')!
+  assert.ok(admitted.first && admitted.appliesTo.includes('pre-push'))
+  // a rules read that timed out is no answer: the branch the push is on is kept, and only the default branch waits for its rules
+  for (const [rules, base, holds] of [[[], false, true], [['non_fast_forward'], false, true], [['pull_request', 'non_fast_forward'], false, false], [null, false, true], [null, true, false]] as const) assert.equal(admitted.decide({ remote: [{ ref: 'refs/heads/x', base, rules }] }).holds, holds)
 })
+  // green names the run whose receipt it read, by the receipt's address and time, so a verdict that does not move is traced to its run
+  const green = WORKFLOW_RULES.find((r) => r.rule === 'green')!, run = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }], run: THEOREMS[0]!.key, date: THEOREMS[1]!.key } })
+  assert.ok(run.holds === true && run.evidence.includes(THEOREMS[0]!.key) && run.evidence.includes(THEOREMS[1]!.key), run.evidence)
+  // a receipt that names no run reads as before: the run's sentence is added to the evidence, never put in place of it
+  const plain = green.decide({ receipt: { steps: [{ name: 'a', status: 'green' }] } }).evidence; assert.ok(run.evidence.startsWith(plain) && run.evidence.length > plain.length, plain)
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a receipt's signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused. */
 test('a receipt\'s signature is verified by the ML-DSA set it names, so an ML-DSA-87 receipt verifies under an ML-DSA-87 signer, and a set FIPS 204 does not define is refused', () => {
@@ -193,7 +206,7 @@ test('a release waits while any published quantumlib example disagrees with the 
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced. */
 test('retiring a workspace never loses work: what it left uncommitted and a head no branch holds are kept on a new branch kept/<name>, its removal waits until git holds all of it, and nothing is pushed to main or forced', () => {
-  const w: RetireWorkspace = { path: '/r/qpu-x', name: 'qpu-x', branch: 'topic', head: 'a'.repeat(40), onBranch: true, uncommitted: 0, pushing: false, pushed: true }
+  const w: RetireWorkspace = { path: '/r/qpu-x', name: 'qpu-x', branch: 'topic', head: 'a'.repeat(40), onBranch: true, uncommitted: 0, pushing: false, pushed: true, differs: ['src/x.ts'] }
   type Plan = { branch: string | null; steps: { at: string; argv: string[]; input?: string }[]; refused: string | null }
   const ask = (workspaces?: readonly RetireWorkspace[], branches: readonly string[] = []) => call('repository', { workflow: 'retire', facts: workspaces ? { workspaces, branches } : {} }).result!.structuredContent as { plans: Plan[]; decision: { rules: { rule: string; holds: boolean | null }[] } }
   const planRetire = (x: RetireWorkspace, branches: readonly string[] = []) => ask([x], branches).plans[0]!
@@ -201,6 +214,15 @@ test('retiring a workspace never loses work: what it left uncommitted and a head
   // a clean workspace whose branch the remote holds at this head is only removed; one the remote lacks is pushed under its own name
   assert.deepEqual(argv(planRetire(w)), ['tree: git worktree remove /r/qpu-x'])
   assert.deepEqual(argv(planRetire({ ...w, pushed: false })), ['tree: git worktree remove /r/qpu-x', 'tree: git push -u origin refs/heads/topic:refs/heads/topic'])
+  // a branch whose work main already holds (merged, squashed or not) is never pushed back: merged into main it changes no file but those the
+  // generators write, and its ref is deleted only at the head measured; a hand-written file it would change, or one unmeasured, keeps the push
+  const deleted = ['tree: git worktree remove /r/qpu-x', `tree: git update-ref -d refs/heads/topic ${'a'.repeat(40)}`]
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: [] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['.zenodo.json', 'README.md', 'docs/mcp.md', 'src/quantum/README.md'] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, differs: [] })), deleted)
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: ['README.md', 'src/x.ts'] })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
+  assert.deepEqual(argv(planRetire({ ...w, pushed: false, differs: null })).at(-1), 'tree: git push -u origin refs/heads/topic:refs/heads/topic')
+  assert.deepEqual(argv(planRetire({ ...w, branch: 'main', pushed: false, differs: [] })), ['tree: git worktree remove /r/qpu-x'])
   // work left uncommitted is kept on its own new branch first, so the branch in flight and its pull request are not touched
   const dirty = planRetire({ ...w, uncommitted: 3 })
   assert.equal(dirty.branch, 'kept/qpu-x')
@@ -231,6 +253,8 @@ test('catching a branch up with its base merges it in its own workspace, has the
   // the merge is made in a workspace of its own and may stop on conflicts; nothing is committed by it
   assert.deepEqual(argv(plan.prepare), ['tree: git worktree add /r/.claude/worktrees/topic topic', 'workspace: git merge --no-ff --no-commit origin/main'])
   assert.equal(plan.prepare[1]!.mayFail, true)
+  // a branch a worktree already holds is merged there: git adds no second worktree for a branch one holds
+  assert.deepEqual(argv(ask([{ ...b, held: true }]).plans[0]!.prepare), ['workspace: git merge --no-ff --no-commit origin/main'])
   // the generators run over the merged tree, then the e2e gate and a dry-run deploy, then the commit
   assert.equal(plan.regenerate[0]!.argv.join(' '), 'lake run index')
   assert.ok(plan.regenerate.slice(1).every((s) => s.argv.includes('--write')))
@@ -261,4 +285,71 @@ test('the smoke after a deploy probes every tenant host at every path once, hold
   const some = smoke({ answers })
   assert.deepEqual([some.holds, some.right, some.wrong], [false, 12, [`${host} studio`, `${host} gqai`]])
   assert.match(some.checks.find((c: { id: string }) => c.id === `${host} gqai`).evidence, /answered 200/)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: the kernel receipt holds every theorem at its Lean address under one RFC 6962 root, verifies by its own content, is held and signed like every receipt, and a theorem's audit path reaches its root. */
+test('the kernel receipt holds every theorem at its Lean address under one RFC 6962 root, verifies by its own content, is held and signed like every receipt, and a theorem\'s audit path reaches its root', () => {
+  const leaves = theoremLeaves(), k = kernelInclusion()
+  // one leaf for each theorem, in the index's order; two names of one Lean term share its address, and each still has its own leaf
+  assert.equal(leaves.length, THEOREMS.length)
+  assert.deepEqual(leaves.map((l) => l.key), THEOREMS.map((t) => t.key))
+  assert.ok(leaves.every((l) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(l.address) && /^[0-9a-f]{64}$/.test(l.sha256)))
+  assert.deepEqual([k.receipt, k.leaves, k.sealed, k.rooted, k.holds], [(RECEIPT_KERNEL as { uuid: string }).uuid, leaves.length, true, true, true])
+  // held with every other receipt, each element carried or owed by its open lead
+  assert.ok(heldReceipts().some((r) => r.name === 'RECEIPT_KERNEL'))
+  const elements = receiptEvidence('RECEIPT_KERNEL', RECEIPT_KERNEL).elements
+  assert.deepEqual(elements.filter((e) => !e.holds).map((e) => [e.element, e.owed]), [['calibration', 'receipt-calibration'], ['attestation', 'receipt-attestation']])
+  // one theorem's audit path: as many siblings as the tree has levels at that leaf, verified by the seal door's own reading of RFC 6962
+  const at = leaves[7]!, path = theoremInclusion(at.key)!
+  assert.deepEqual([path.receipt, path.index, path.leaves, path.leaf, path.root, path.verified], [k.receipt, 7, leaves.length, at.address, k.root, true])
+  assert.ok(path.path.length > 0 && path.path.length <= Math.ceil(Math.log2(leaves.length)))
+  assert.equal((merkleTree({ leaf: at.address, proof: path.path, root: path.root }) as { verified: boolean }).verified, true)
+  // another theorem's address does not reach the root by this path, and a name the kernel does not hold has no path
+  assert.equal((merkleTree({ leaf: leaves[8]!.address, proof: path.path, root: path.root }) as { verified: boolean }).verified, false)
+  assert.equal(theoremInclusion('no_such_theorem'), null)
+  // a receipt of another tree includes none of them
+  const other = kernelInclusion({ ...RECEIPT_KERNEL, tree: { rfc: 6962, root: '0'.repeat(64), leaves: leaves.length } })
+  assert.deepEqual([other.sealed, other.rooted, other.holds], [false, false, false])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every theorem carries its own identifier and digest, the signature, time-stamp token, measurement, uncertainty and process record of the kernel receipt that includes it, and its verification by each source that confirms it, with nothing lacking. */
+test('every theorem carries its own identifier and digest, the signature, time-stamp token, measurement, uncertainty and process record of the kernel receipt that includes it, and its verification by each source that confirms it, with nothing lacking', () => {
+  const named = EXAMPLES.map((x) => x.theorem), rows = theoremReceipts(named), receipt = (RECEIPT_KERNEL as { uuid: string }).uuid
+  assert.equal(rows.length, THEOREMS.length)
+  const of = (key: string) => rows.find((r) => r.key === key)!, state = (r: (typeof rows)[number]) => Object.fromEntries(r.elements.map((e) => [e.element, e]))
+  for (const r of rows) {
+    const e = state(r)
+    assert.ok(r.elements.every((x) => x.holds || x.owed), `${r.key}: ${r.elements.filter((x) => !x.holds && !x.owed).map((x) => x.element).join(', ')}`)
+    assert.deepEqual(['identifier', 'digest'].map((n) => [e[n]!.holds, e[n]!.by]), [[true, null], [true, null]], r.key)
+    assert.deepEqual(['signature', 'time-stamp token', 'measurement', 'uncertainty', 'process record'].map((n) => [e[n]!.holds, e[n]!.by]), Array.from({ length: 5 }, () => [true, receipt]), r.key)
+    assert.deepEqual(['calibration', 'attestation'].map((n) => [e[n]!.holds, e[n]!.owed]), [[false, 'receipt-calibration'], [false, 'receipt-attestation']], r.key)
+  }
+  // a verification is stated of a theorem only by the source that confirms that theorem, as the evidence gate decides it
+  const doors = verifyingDoors(), evidence = theoremEvidence(named)
+  const holding = (element: string) => rows.filter((r) => r.elements.some((e) => e.element === element && e.holds)).map((r) => r.key).sort()
+  const confirmed = (source: string) => evidence.entries.filter((e) => e.confirmedBy.includes(source)).map((e) => e.key).sort()
+  assert.deepEqual(holding('nist verification'), [...doors.nist.theorems].sort())
+  assert.deepEqual(holding('cern verification'), [...doors.cern.theorems].sort())
+  assert.deepEqual(holding('open data verification'), [])
+  assert.deepEqual(holding('worked example'), confirmed('example'))
+  assert.ok(doors.nist.theorems.length > 0 && doors.cern.theorems.length > 0 && confirmed('opendata').length > 0 && confirmed('example').length > 0)
+  // the claims search confirms no theorem here: its own dated record or an unread candidate work is stated as no verification
+  // a theorem no public source confirms states no public verification: it is owed by the open lead, never shown as carried, and a
+  // worked example beside it is stated as a worked example; one a public source confirms owes none
+  const open = new Set([...confirmed('nist'), ...confirmed('cern')]), unconfirmed = evidence.entries.filter((e) => !open.has(e.key))
+  assert.ok(unconfirmed.length > 0 && unconfirmed.some((e) => e.confirmedBy.length === 0) && unconfirmed.some((e) => e.confirmedBy.includes('example')))
+  for (const e of unconfirmed) assert.deepEqual(of(e.key).elements.filter((x) => /verification|example/.test(x.element)).map((x) => [x.element, x.holds, x.owed]), [...(e.confirmedBy.includes('example') ? [['worked example', true, null]] : []), ['public data verification', false, 'theorem-public-data-unconfirmed']], e.key)
+  for (const key of open) assert.ok(!of(key).elements.some((e) => e.element === 'public data verification'), key)
+  // under a receipt of another tree nothing is carried by inclusion: the five elements are lacking, and each names no receipt
+  const stray = theoremReceipts(named, { ...RECEIPT_KERNEL, tree: { rfc: 6962, root: '0'.repeat(64), leaves: rows.length } })[0]!
+  assert.deepEqual(stray.elements.filter((e) => !e.holds && !e.owed).map((e) => e.element), ['signature', 'time-stamp token', 'measurement', 'uncertainty', 'process record'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: a new export is proven by one line of the example registry, the one traceability record, and every other hand-written file, the textbook's included, counts as code. */
+test('a new export is proven by one line of the example registry, the one traceability record, and every other hand-written file, the textbook\'s included, counts as code', () => {
+  const registry = 'src/quantum/uuid/programs/9/d/4/f/e/4/4/2/index.ts', textbook = 'src/quantum/uuid/programs/3/4/7/e/0/c/e/0/index.ts'
+  const rules = (diff: string) => Object.fromEntries((call('repository', { workflow: 'pre-commit', facts: { staged: { diff } } }).result!.structuredContent.decision.rules as { rule: string; holds: boolean | null }[]).map((r) => [r.rule, r.holds]))
+  const once = rules(`+++ b/scripts/x.ts\n-const a = 1\n-const b = 2\n+export const fooBar = 1\n+++ b/${registry}\n+// proven: fooBar — exercised by x\n`)
+  const grown = rules(`+++ b/${textbook}\n+export const grown = [1, 2, 3, 4, 5, 6]\n`)
+  assert.deepEqual([once.proven, grown.folded, grown.proven, readFileSync(textbook, 'utf8').split('\n').filter((l) => l.startsWith('// proven')).length], [true, null, false, 0])
 })
