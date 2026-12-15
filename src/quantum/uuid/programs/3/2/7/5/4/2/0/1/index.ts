@@ -5447,7 +5447,7 @@ const scoreCommerceDomainMatch = (ann: CommerceAnnouncementInput, domain: Commer
 }
 
 const matchCommerceWorkPathway = (ann: CommerceAnnouncementInput): string => {
-  if (ann.url?.toLowerCase().includes('grants.gov')) return 'grants'
+  if (ann.url && hostIs(ann.url, 'grants.gov', 'www.grants.gov', 'api.grants.gov')) return 'grants'
   const lower = ann.title.toLowerCase()
   let bestId = 'services-for-businesses'
   let bestScore = 0
