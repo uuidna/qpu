@@ -7683,10 +7683,9 @@ export const optimizeUuidQubitSpace = (opts: { origin?: string } = {}) => {
     cloudflare.merkleRoot,
   ]
   const merkleRoot = merkleTree({ leaves }).root
-  const address = uuid(canonicalText({ phase: 'qubit-space', merkleRoot }))
   const qubits = fullRegisterCapacity(
-    address,
     canonicalText({
+      phase: 'qubit-space',
       merkleRoot,
       widgets: widgets.qubits.address,
       surfaces: surfaces.focus,
@@ -7695,6 +7694,7 @@ export const optimizeUuidQubitSpace = (opts: { origin?: string } = {}) => {
       cloudflare: cloudflare.receipt,
     }),
   )
+  const address = qubits.address
   return {
     phase: 'qubit-space' as const,
     address,

@@ -532,8 +532,8 @@ export const collapseGates = (workflow?: WorkflowName) => {
     }
   })
   const rootHex = hex(merkleRoot(clusters.map((c) => sha256(utf8(c.address)))))
-  const foldAddress = uuid(canonicalText({ workflow: workflow ?? 'all', rootHex, count: rules.length, clusters: clusters.length }))
-  const qubits = fullRegisterCapacity(foldAddress, canonicalText({ rootHex, clusters }))
+  const qubits = fullRegisterCapacity(canonicalText({ workflow: workflow ?? 'all', rootHex, count: rules.length, clusters }))
+  const foldAddress = qubits.address
   const badGates = gateTheGates()
   const recycledGates = rules.length - clusters.length
   return {

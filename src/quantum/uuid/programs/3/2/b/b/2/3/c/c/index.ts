@@ -6,7 +6,7 @@ import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import type { WILLOW } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
-import { fullRegisterCapacity, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { fullRegisterCapacity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SHADCN_COMPONENTS } from '../../../../../../../../shadcn/index.ts'
 /** A markdown table cell is text, never markup or a link: the characters a table, Vue or a link would read are escaped, and a URL to a
  *  local host is never linkable, so no generated page carries a dead link. The one escaper every page writer folds onto. */
@@ -635,8 +635,7 @@ export const auditStrictShadcnWidgets = () => {
     htmlList.some((html) => html.includes('minmax(128px, 1fr)') && html.includes('max-height: 320px') && html.includes('position: sticky') && html.includes('overflow-wrap: anywhere') && html.includes('tabular-nums')),
   )
   const digest = Object.keys(samples).sort().map((k) => `${k}\n${samples[k]}`).join('\n')
-  const address = uuid(digest)
-  const qubits = fullRegisterCapacity(address, digest)
+  const qubits = fullRegisterCapacity(digest)
   return {
     phase: 'strict-shadcn-widgets' as const,
     total: SHADCN_COMPONENTS.length,

@@ -572,20 +572,23 @@ const [HANDLE_DIGITS, SECOND, THIRD] = UUID_GROUPS, TAIL_DIGITS = UUID_GROUPS[UU
 /** The register as the kernel decided it: the value textbook_coin_lean_sot states for 32 × 4 − 4 − 2, read from the theorem's own statement, so no
  *  program types it. */
 export const LEAN_REGISTER = Number(/= (\d+)/.exec(THEOREMS.find((t) => t.key === 'textbook_coin_lean_sot')?.statement ?? '')?.[1] ?? Number.NaN)
-/** Measure one UUID address and optional content into full 122-qubit register utilisation without walking the 16^10 space. */
-export const fullRegisterCapacity = (address: string, content?: string) => {
+/** Measure real Shannon information of `carried` bound to `uuid(carried)` into the 122-qubit register without falling back to unmeasured slot counts. */
+export const fullRegisterCapacity = (carried: string) => {
+  const address = uuid(carried)
   const reg = hexbit(address, 4)
-  const measured = content === undefined ? null : measureOf(content, LEAN_REGISTER)
-  const used = measured ? measured.used : reg.utilisation.used
-  const left = measured ? measured.left : reg.utilisation.left
+  const measured = measureOf(carried, reg.effective)
+  const sealed = seal(address).valid
   return {
     address,
+    bytes: measured.bytes,
+    information: measured.information,
     effective: reg.effective,
-    used,
-    left,
+    used: measured.used,
+    left: measured.left,
     walked: reg.speed.walked,
     teleport: reg.speed.teleport,
-    full: Boolean(left === 0 && used === reg.effective && reg.utilisation.holds && reg.speed.walked === false && reg.speed.teleport === 1),
+    sealed,
+    full: Boolean(sealed && measured.left === 0 && measured.used === reg.effective && measured.used + measured.left === reg.effective && reg.utilisation.holds && reg.speed.walked === false && reg.speed.teleport === 1),
   }
 }
 /** A UUID's handle: its first group, as wide as Lean states it. */
