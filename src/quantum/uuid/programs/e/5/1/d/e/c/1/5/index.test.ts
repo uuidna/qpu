@@ -1716,9 +1716,10 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes('color-scheme: light dark'))
   assert.ok(view.html.includes(':root[data-theme="dark"]'))
   assert.ok(view.html.includes('var(--color-background-primary'))
-  assert.ok(view.html.includes('.qpu-block { background: var(--card) !important; color: var(--card-foreground) !important;'))
-  assert.ok(view.html.includes('a.qpu-type { display: inline-flex !important;'))
-  assert.ok(view.html.includes(".qpu-block > nav.qpu-type"))
+  assert.ok(!view.html.includes('!important'))
+  assert.ok(view.html.includes('.qpu-view .qpu-block { background: var(--card); color: var(--card-foreground);'))
+  assert.ok(view.html.includes('.qpu-view a.qpu-type { display: inline-flex;'))
+  assert.ok(view.html.includes('.qpu-block > nav.qpu-type'))
   assert.ok(view.html.includes('<details class="qpu-auth"'))
   for (const id of ['id="k"', 'id="ok"', 'id="tok"', 'id="view"', 'id="args"', 'id="status"']) {
     assert.ok(view.html.includes(id), id)

@@ -110,16 +110,31 @@ test('clay1000CmiGoogleProof unites CMI and Google Quantum AI over 1000-bit doub
   assert.equal(proof.productVariantOptions.totalVariants, 5243696)
   assert.equal(proof.cmi.combinations, 10584000)
   assert.equal(proof.cmi.releasableHolds, false)
+  assert.equal(proof.cmi.statedInLean, 5)
   assert.equal(proof.cmi.provedInKernel, 0)
+  assert.equal(proof.cmi.verifiedByCmi, 0)
   assert.equal(proof.googleQuantumAi.qubits, 105)
   assert.equal(proof.googleQuantumAi.circuitHolds, true)
   assert.equal(proof.qubits.used <= proof.qubits.effective && proof.qubits.used + proof.qubits.left === proof.qubits.effective, true)
 
-  const req = new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=cmi-google')
+  const req = new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=cmi-google&fresh=true')
   const res = await serveSdk(req)
   assert.equal(res.status, 200)
   const payload = await res.json() as typeof proof
   assert.equal(payload.address, proof.address)
+  assert.equal(payload.cmi.statedInLean, 5)
+
+  const missRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=cmi-google'))
+  assert.equal(missRes.status, 200)
+  const missPayload = await missRes.json() as typeof proof
+  assert.equal(missPayload.address, proof.address)
+
+  const hitRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/clay-1000bit?view=cmi-google'))
+  assert.equal(hitRes.status, 200)
+  assert.equal(hitRes.headers.get('x-qpu-isolate-cache'), 'HIT')
+  const hitPayload = await hitRes.json() as typeof proof
+  assert.equal(hitPayload.address, proof.address)
+  assert.equal(hitPayload.cmi.statedInLean, 5)
 
   const catReq = new Request('https://qpu.uuidna.com/api/globals/catalog?view=cmi-google-1000bit')
   const catRes = await serveSdk(catReq)

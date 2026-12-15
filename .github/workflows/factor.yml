@@ -40,7 +40,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet; then exit 0; fi
+          if git diff --quiet -- src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts; then exit 0; fi
+          mkdir -p .qpu
+          cp src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts .qpu/factor-chain-next.ts
+          git checkout -- .
+          git fetch origin main
+          git checkout -B "$BRANCH" origin/main
+          cp .qpu/factor-chain-next.ts src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts
+          rm -f .qpu/factor-chain-next.ts
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts stage --files src/quantum/uuid/programs/8/9/c/8/3/2/5/c/index.ts
@@ -62,4 +69,4 @@ jobs:
           if [ -z "$current_pr" ]; then
             gh pr create --base main --head "$BRANCH" --title 'Carry the 1000-bit factoring search on' --body 'The search chain advanced from the state main held (textbook_search_resumes).'
           fi
-          for w in alpine test lean-verify site; do gh workflow run "$w.yml" --ref "$BRANCH"; done
+          gh workflow run ci.yml --ref "$BRANCH"

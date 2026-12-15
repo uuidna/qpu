@@ -247,7 +247,8 @@ export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com') => {
   const releasable = call('repository', { releasable: true }).result!.structuredContent as {
     holds: boolean
     factor?: { holds?: boolean }
-    clay?: { stated?: number; proved?: number; verified?: number; problems?: readonly { id: string; stated: boolean; proved: boolean; proof: string | null }[] }
+    problems?: readonly { id: string; stated: boolean; proved: boolean; verified?: boolean; proof: string | null }[]
+    clay?: { stated?: number; proved?: number; verified?: number; problems?: readonly { id: string; stated: boolean; proved: boolean; verified?: boolean; proof: string | null }[] }
   }
   const processor = call('processor', {}).result!.structuredContent as { name: string; qubits: number; belowThreshold: boolean }
   const echo = call('echo_benchmark', {}).result!.structuredContent as { processor: string; qubits: number; speedup: number }
@@ -334,9 +335,10 @@ export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com') => {
     processor.qubits === 105 &&
     circuitHolds
 
-  const cmiStated = releasable.clay?.stated ?? 0
-  const cmiProved = releasable.clay?.proved ?? 0
-  const cmiVerified = releasable.clay?.verified ?? 0
+  const clayProblems = releasable.problems ?? releasable.clay?.problems ?? []
+  const cmiStated = releasable.clay?.stated ?? clayProblems.filter((p) => p.stated).length
+  const cmiProved = releasable.clay?.proved ?? clayProblems.filter((p) => p.proved).length
+  const cmiVerified = releasable.clay?.verified ?? clayProblems.filter((p) => p.verified === true).length
 
   const summary = {
     phase: 'clay-1000bit-cmi-google-double-torus' as const,
