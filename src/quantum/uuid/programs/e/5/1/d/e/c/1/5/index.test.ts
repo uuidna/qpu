@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -2357,12 +2357,15 @@ test('QPU prose violation fixer, Payload validation hooks across all 7 collectio
     { id: 'FR-2026-CHIPS', title: 'CHIPS Semiconductor Wafer Metrology Program', agencies: ['national-institute-of-standards-and-technology'], publishedAt: '2026-12-15' },
     { id: 'FR-2026-25375', title: 'Certain Oil Country Tubular Goods Antidumping Duty Review', agencies: ['international-trade-administration'], publishedAt: '2026-12-15' },
     { id: '2023-NIST-CHIPS-SMME-01', title: 'CHIPS Incentives Program Semiconductor Grant', url: 'https://www.grants.gov/search-results-detail/350338', agencies: ['national-institute-of-standards-and-technology'], publishedAt: '2026-12-15' },
+    { id: '2026-25375', title: 'Oil Country Tubular Goods From the Republic of Korea: Preliminary Results and Rescission, in Part, of Countervailing Duty Administrative Review; 2024', agencies: ['commerce-department'], publishedAt: '2026-12-15' },
+    { id: '2026-25374', title: 'Crystalline Silicon Photovoltaic Cells, Whether or Not Assembled Into Modules, From the People\'s Republic of China: Final Results of Countervailing Duty Administrative Review; 2023', agencies: ['commerce-department'], publishedAt: '2026-12-15' },
+    { id: '2026-25373', title: 'Certain Oil Country Tubular Goods From Mexico: Amended Final Results of Antidumping Duty Administrative Review; 2023-2024', agencies: ['commerce-department'], publishedAt: '2026-12-15' },
   ], { origin })
   assert.equal(dispatched.holds, true)
-  assert.equal(dispatched.dispatched, 4)
+  assert.equal(dispatched.dispatched, 7)
   assert.deepEqual(
     dispatched.dispatches.map((d) => d.domainId),
-    ['cybersecurity', 'semiconductor-industry', 'trade-enforcement', 'semiconductor-industry'],
+    ['cybersecurity', 'semiconductor-industry', 'trade-enforcement', 'semiconductor-industry', 'trade-enforcement', 'trade-enforcement', 'trade-enforcement'],
   )
   assert.equal(dispatched.dispatches[3]!.workPathwayId, 'grants')
   for (const d of dispatched.dispatches) {
@@ -2374,6 +2377,31 @@ test('QPU prose violation fixer, Payload validation hooks across all 7 collectio
   assert.equal(existsSync(commerceWfPath), true)
   const commerceWf = readFileSync(commerceWfPath, 'utf8')
   assert.ok(commerceWf.includes('planCommerceIssueCopilotDispatch') && commerceWf.includes('repository_dispatch') && commerceWf.includes('@copilot'))
-  assert.ok(commerceWf.includes('grants-api') && commerceWf.includes('search-results-detail'))
+  assert.ok(commerceWf.includes('grants-api') && commerceWf.includes('search-results-detail') && commerceWf.includes('COPILOT_ASSIGN_TOKEN'))
   assert.ok(commerceWf.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'))
+
+  const dev = catalogDevelopAllLeads({ origin })
+  assert.equal(dev.phase, 'develop-leads')
+  assert.equal(dev.holds, true)
+  assert.ok(dev.counts.total >= 1349)
+  assert.equal(dev.counts.runnable, dev.counts.open + dev.counts.partial + dev.counts.blocked)
+  assert.equal(dev.counts.blocked, 17)
+  assert.equal(dev.counts.partial, 32)
+  assert.equal(dev.counts.clustersTotal, 432)
+  assert.equal(dev.products.length, 3)
+  assert.equal(dev.payloadValidation.violations, 0)
+  assert.equal(catalogNist({ developLeads: true, origin }).phase, 'develop-leads')
+  const devRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=develop-leads`))
+  assert.equal(devRes.status, 200)
+  assert.equal((await devRes.json() as any).holds, true)
+
+  const watchdogWf = readFileSync(join(root, '.github/workflows/ci-watchdog.yml'), 'utf8')
+  assert.ok(watchdogWf.includes('workflow_run') && watchdogWf.includes('deploy') && watchdogWf.includes('research') && watchdogWf.includes('factor') && watchdogWf.includes('release'))
+  assert.ok(watchdogWf.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'))
+  const deployWf = readFileSync(join(root, '.github/workflows/deploy.yml'), 'utf8')
+  assert.ok(deployWf.includes('timeout-minutes: 120') && deployWf.includes('timeout-minutes: 90'))
+  const factorWf = readFileSync(join(root, '.github/workflows/factor.yml'), 'utf8')
+  assert.ok(factorWf.includes('git push origin') && factorWf.includes('ls-remote origin'))
+  const researchWf = readFileSync(join(root, '.github/workflows/research.yml'), 'utf8')
+  assert.ok(researchWf.includes('git push origin') && researchWf.includes('ls-remote origin'))
 })

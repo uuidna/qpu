@@ -74,7 +74,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -168,6 +168,7 @@ export {
   catalogCommercePolicies,
   planCommerceIssueCopilotDispatch,
   catalogCoreLogo,
+  catalogDevelopAllLeads,
   catalogNistHdymi,
   claimStripeEntitlement,
   createPayloadProseHooks,
@@ -1185,6 +1186,15 @@ export const sdkFindGlobal = (
         ...billingOpts(params, origin),
       })
     }
+    if (view === 'develop-leads') {
+      const st = params?.get('status')
+      const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
+      return catalogDevelopAllLeads({
+        status: validSt,
+        tool: params?.get('tool') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1371,6 +1381,15 @@ export const sdkFindGlobal = (
         policy: validPol,
         issue: params?.get('issue') ?? undefined,
         pathway: params?.get('pathway') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'develop-leads') {
+      const st = params?.get('status')
+      const validSt = st === 'open' || st === 'partial' || st === 'blocked' ? st : undefined
+      return catalogDevelopAllLeads({
+        status: validSt,
+        tool: params?.get('tool') ?? undefined,
         ...billingOpts(params, origin),
       })
     }

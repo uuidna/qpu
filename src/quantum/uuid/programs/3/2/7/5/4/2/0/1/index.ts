@@ -32,6 +32,8 @@ import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../..
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
 import { COLLECTION_PROSE_VALIDATION_RULES, auditSubscriptionPricing, createPayloadProseHooks, distributeAcrossPlugins, entangleMarketCatalog, fixCollectionProseDoc, payloadSecurityAudit, psgStripeCatalogue, validatePayloadFields } from '../../../../../../../../sdk/payload/index.ts'
+import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
+import { combineLeads, listLeadActions, listRunnableLeads } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -2944,7 +2946,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
   if (asked.logo === true) {
     return catalogCoreLogo({
@@ -3051,6 +3053,15 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       origin: typeof asked.origin === 'string' ? asked.origin : cp.origin,
       currency: typeof asked.currency === 'string' ? asked.currency : cp.currency,
       commercial: asked.commercial === true || cp.commercial === true,
+    })
+  }
+  if (asked.developLeads === true || (typeof asked.developLeads === 'object' && asked.developLeads !== null)) {
+    const dl = (typeof asked.developLeads === 'object' && asked.developLeads !== null ? asked.developLeads : {}) as NonNullable<Parameters<typeof catalogDevelopAllLeads>[0]>
+    return catalogDevelopAllLeads({
+      ...dl,
+      origin: typeof asked.origin === 'string' ? asked.origin : dl.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : dl.currency,
+      commercial: asked.commercial === true || dl.commercial === true,
     })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
@@ -5276,7 +5287,7 @@ export const COMMERCE_ISSUES: readonly CommerceIssueDomain[] = [
     pluginSuite: 'antigravity-sdk',
     selfProgram: '3/2/7/5/4/2/0/1',
     theorem: 'textbook_physical_evidence',
-    agencySlugs: ['commerce-department', 'national-institute-of-standards-and-technology'],
+    agencySlugs: ['national-institute-of-standards-and-technology', 'ai-safety-institute'],
     keywords: ['artificial-intelligence', 'ai', 'aisi', 'quantum', 'emerging', 'model', 'evaluation'],
     deliverables: ['ai-rmf-proof-receipt', 'agent-eval-suite', 'pr-verification'],
     copilotAssignee: '@copilot',
@@ -5290,7 +5301,7 @@ export const COMMERCE_ISSUES: readonly CommerceIssueDomain[] = [
     selfProgram: '0/d/b/3/5/7/8/9',
     theorem: 'Iso.quality_clauses',
     agencySlugs: ['international-trade-administration', 'industry-and-security-bureau'],
-    keywords: ['tariff', 'antidumping', 'countervailing', 'section232', 'enforcement', 'export-control'],
+    keywords: ['tariff', 'antidumping', 'countervailing', 'section232', 'enforcement', 'export-control', 'duty', 'administrative review', 'photovoltaic', 'tubular'],
     deliverables: ['conformity-audit-theorem', 'control-register-update', 'pr-verification'],
     copilotAssignee: '@copilot',
   },
@@ -5439,9 +5450,9 @@ export type CommerceAnnouncementInput = {
 const scoreCommerceDomainMatch = (ann: CommerceAnnouncementInput, domain: CommerceIssueDomain): number => {
   const lower = ann.title.toLowerCase()
   const agencies = new Set((ann.agencies ?? []).map((a) => a.toLowerCase()))
-  let score = domain.agencySlugs.reduce((n, s) => n + (agencies.has(s) ? 3 : 0), 0)
+  let score = domain.agencySlugs.reduce((n, s) => n + (agencies.has(s) ? 2 : 0), 0)
   for (const kw of domain.keywords) {
-    if (lower.includes(kw)) score += 2
+    if (lower.includes(kw)) score += 4
   }
   return score
 }
@@ -5693,5 +5704,162 @@ export const catalogCommercePolicies = (opts: {
       codeJson.version === '2.0.0' &&
       copilotDispatch.holds,
     theorems: ['textbook_physical_evidence', 'textbook_payload_operations', 'textbook_leaks_redacted', 'textbook_actions_pinned'] as const,
+  }
+}
+
+/** Develop all active open, partial, and blocked LEAD_ROWS across 432 a432 cells into sealed Payload products and MCP tools. */
+export const catalogDevelopAllLeads = (opts: {
+  status?: 'open' | 'partial' | 'blocked'
+  tool?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const runnableAll = listRunnableLeads(LEAD_ROWS)
+  const runById = new Map(runnableAll.map((r) => [r.lead, r]))
+  const actionsAll = listLeadActions(LEAD_ROWS, `${base}/api/mcp`)
+  const actionById = new Map(actionsAll.map((a) => [a.lead, a]))
+  const combined = combineLeads(LEAD_ROWS)
+  let openCount = 0
+  let partialCount = 0
+  let blockedCount = 0
+  let servedCount = 0
+  let outOfScopeCount = 0
+  for (const l of LEAD_ROWS) {
+    if (l.status === 'open') openCount += 1
+    else if (l.status === 'partial') partialCount += 1
+    else if (l.status === 'blocked') blockedCount += 1
+    else if (l.status === 'served') servedCount += 1
+    else if (l.status === 'out_of_scope') outOfScopeCount += 1
+  }
+  const activeRows = LEAD_ROWS.filter((l) => {
+    if (l.status === 'served' || l.status === 'out_of_scope') return false
+    if (opts.status && l.status !== opts.status) return false
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    if (opts.tool && rt !== opts.tool) return false
+    return true
+  })
+  const waveMap = new Map<string, { tool: string; leadCount: number; openCount: number; partialCount: number; blockedCount: number; leadIds: string[] }>()
+  for (const l of activeRows) {
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    const entry = waveMap.get(rt) ?? { tool: rt, leadCount: 0, openCount: 0, partialCount: 0, blockedCount: 0, leadIds: [] }
+    entry.leadCount += 1
+    if (l.status === 'open') entry.openCount += 1
+    else if (l.status === 'partial') entry.partialCount += 1
+    else if (l.status === 'blocked') entry.blockedCount += 1
+    entry.leadIds.push(l.id)
+    waveMap.set(rt, entry)
+  }
+  const waves = [...waveMap.values()].sort((a, b2) => b2.leadCount - a.leadCount || a.tool.localeCompare(b2.tool))
+  const wavesProd = b.prodDoc('qpu-leads-development-waves', {
+    title: 'qpu-leads-development-waves',
+    slug: 'qpu-leads-development-waves',
+    theorem: 'textbook_lead_cells',
+    variantTypes: ['tool', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const blockedProd = b.prodDoc('qpu-leads-blocked-unblock', {
+    title: 'qpu-leads-blocked-unblock',
+    slug: 'qpu-leads-blocked-unblock',
+    theorem: 'textbook_lead_action_status',
+    variantTypes: ['leadId', 'tool', 'actionStatus', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const partialProd = b.prodDoc('qpu-leads-partial-completion', {
+    title: 'qpu-leads-partial-completion',
+    slug: 'qpu-leads-partial-completion',
+    theorem: 'textbook_session_partition',
+    variantTypes: ['leadId', 'tool', 'actionStatus', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const w of waves) {
+    const toolSafe = w.tool.replace(/[^a-zA-Z0-9]+/g, '_')
+    b.addVariant(
+      wavesProd.id,
+      `lead-wave-${w.tool}`,
+      { tool: w.tool, theorem: 'textbook_lead_cells' },
+      { name: `develop_leads_${toolSafe}`, door: 'leads', args: { develop: { product: w.tool, count: w.leadCount } }, theorem: 'textbook_lead_cells' },
+      { ...w, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=7/b/0/4/c/3/6/8` },
+      base,
+    )
+  }
+  for (const l of activeRows.filter((x) => x.status === 'blocked')) {
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    const act = actionById.get(l.id)
+    const slugSafe = l.id.replace(/[^a-zA-Z0-9-]+/g, '-')
+    const dispatchUuid = uuid(canonicalText({ leadId: l.id, status: l.status, tool: rt }))
+    b.addVariant(
+      blockedProd.id,
+      `lead-blocked-${slugSafe}`,
+      { leadId: l.id, tool: rt, actionStatus: 'FailedActionStatus', theorem: 'textbook_lead_action_status' },
+      { name: `unblock_lead_${slugSafe.replace(/-/g, '_')}`, door: 'leads', args: { develop: { formula: l.id, product: rt, variant: l.id } }, theorem: 'textbook_lead_action_status' },
+      { leadId: l.id, tool: rt, actionStatus: 'FailedActionStatus', actionId: act?.action['@id'] ?? `urn:uuid:${dispatchUuid}`, dispatchUuid },
+      base,
+    )
+  }
+  for (const l of activeRows.filter((x) => x.status === 'partial')) {
+    const rt = runById.get(l.id)?.tool ?? l.tool ?? 'leads'
+    const act = actionById.get(l.id)
+    const slugSafe = l.id.replace(/[^a-zA-Z0-9-]+/g, '-')
+    const dispatchUuid = uuid(canonicalText({ leadId: l.id, status: l.status, tool: rt }))
+    b.addVariant(
+      partialProd.id,
+      `lead-partial-${slugSafe}`,
+      { leadId: l.id, tool: rt, actionStatus: 'ActiveActionStatus', theorem: 'textbook_session_partition' },
+      { name: `complete_lead_${slugSafe.replace(/-/g, '_')}`, door: 'leads', args: { develop: { formula: l.id, product: rt, variant: l.id } }, theorem: 'textbook_session_partition' },
+      { leadId: l.id, tool: rt, actionStatus: 'ActiveActionStatus', actionId: act?.action['@id'] ?? `urn:uuid:${dispatchUuid}`, dispatchUuid },
+      base,
+    )
+  }
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'develop-leads', total: LEAD_ROWS.length, active: activeRows.length, waves: waves.length, merkleRoot }))
+  return {
+    phase: 'develop-leads' as const,
+    productId: wavesProd.id,
+    productIds: {
+      waves: wavesProd.id,
+      blocked: blockedProd.id,
+      partial: partialProd.id,
+    },
+    counts: {
+      total: LEAD_ROWS.length,
+      served: servedCount,
+      open: openCount,
+      partial: partialCount,
+      blocked: blockedCount,
+      outOfScope: outOfScopeCount,
+      runnable: runnableAll.length,
+      filteredActive: activeRows.length,
+      waves: waves.length,
+      clustersFilled: combined.filled,
+      clustersTotal: combined.total,
+    },
+    clustersSummary: {
+      total: combined.total,
+      filled: combined.filled,
+      empty: combined.empty,
+    },
+    waves,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits((waves.length + blockedCount + partialCount) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=7/b/0/4/c/3/6/8`,
+    merkleRoot,
+    receipt,
+    holds:
+      LEAD_ROWS.length > 1000 &&
+      runnableAll.length === openCount + partialCount + blockedCount &&
+      b.products.size === 3 &&
+      variantErrors.length === 0 &&
+      combined.total === 432,
+    theorems: ['textbook_lead_cells', 'textbook_lead_action_status', 'textbook_session_partition', 'textbook_physical_evidence'] as const,
   }
 }
