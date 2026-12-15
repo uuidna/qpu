@@ -24,6 +24,7 @@ import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
 import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import {
+  COLLECTION_PROSE_VALIDATION_RULES,
   DEPENDENCY_SECURITY_AUDIT,
   GITHUB_REPO_SURFACES,
   MARKET_PLAYER_SEGMENTS,
@@ -37,6 +38,7 @@ import {
   PSG_STRIPE_ACCOUNT,
   auditSubscriptionPricing,
   claimStripeEntitlement,
+  createPayloadProseHooks,
   createPsgStripeCheckout,
   createPsgStripeInvoice,
   createPsgStripePaymentIntent,
@@ -46,7 +48,9 @@ import {
   distributeAcrossPlugins,
   entangleMarketCatalog,
   executePayloadGraphQL,
+  fixCollectionProseDoc,
   handlePsgStripeWebhook,
+  isProseSentence,
   issueOfflineLicenceCertificate,
   issueProductEntitlement,
   lexicalToHtml,
@@ -65,11 +69,12 @@ import {
   runPluginAutomation,
   toolsForPurchasedProduct,
   validatePayloadFields,
+  validateQpuProseField,
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, antigravityActions, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogSeeds, catalogStrictShadcnWidgets, catalogSummary, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, manageChannelStreams, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -122,6 +127,13 @@ export {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
   CATALOG_VARIANT_TYPES,
+  COLLECTION_PROSE_VALIDATION_RULES,
+  COMMERCE_ISSUES,
+  COMMERCE_POLICIES,
+  COMMERCE_REALTIME_FEEDS,
+  COMMERCE_WORK_PATHWAYS,
+  NIST_HDYMI_CATEGORIES,
+  NIST_HDYMI_STORIES,
   PAYLOAD_UI_POSSIBILITIES,
   PQC_ALGORITHMS,
   PROVER_DUALITIES,
@@ -149,10 +161,16 @@ export {
   auditAntigravityQpuBridge,
   auditEarthAstronomyDoubleTorus,
   auditSubscriptionPricing,
+  buildCommerceCodeJson,
   catalogCloudflareDoubleTorus,
   catalogCnsaGlobalDiscovery,
+  catalogCollectionProseGate,
+  catalogCommercePolicies,
+  planCommerceIssueCopilotDispatch,
   catalogCoreLogo,
+  catalogNistHdymi,
   claimStripeEntitlement,
+  createPayloadProseHooks,
   createPsgStripeCheckout,
   createPsgStripeInvoice,
   createPsgStripePaymentIntent,
@@ -162,7 +180,9 @@ export {
   distributeAcrossPlugins,
   entangleMarketCatalog,
   executePayloadGraphQL,
+  fixCollectionProseDoc,
   handlePsgStripeWebhook,
+  isProseSentence,
   issueOfflineLicenceCertificate,
   issueProductEntitlement,
   lexicalToHtml,
@@ -181,6 +201,7 @@ export {
   runPluginAutomation,
   toolsForPurchasedProduct,
   validatePayloadFields,
+  validateQpuProseField,
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
@@ -385,8 +406,23 @@ export const sdkCompute = async (tool: string, args: Record<string, unknown> = {
     vitepressPath: `/mcp/${slug(toolbox)}`,
     mcpTool: { name: tool, arguments: args },
   }
-  const doc = catalogDoc('computations', data)
+  const gated = runPayloadHooks(createPayloadProseHooks('computations'), { doc: { ...data }, operation: 'create' })
+  const doc = catalogDoc('computations', gated.doc as ComputationData)
   return { id: doc.id, ...doc.data }
+}
+
+/** Audit and fix prose violations across all 7 live SDK_COLLECTIONS using QPU theorem-linking and Payload validation hooks. */
+export const auditAndFixCollectionProse = (opts: {
+  collection?: SdkCollection
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const targets = opts.collection ? [opts.collection] : [...SDK_COLLECTIONS]
+  const collections = Object.fromEntries(
+    targets.map((col) => [col, sdkCollection(col, 1, 50000).docs]),
+  ) as Partial<Record<SdkCollection, readonly Record<string, unknown>[]>>
+  return catalogCollectionProseGate({ ...opts, collections })
 }
 
 /** Interact two theorems through the product catalog and return their entanglement variants and client MCP tools. */
@@ -1122,6 +1158,33 @@ export const sdkFindGlobal = (
         ...billingOpts(params, origin),
       })
     }
+    if (view === 'prose-gate') {
+      const col = params?.get('collection')
+      const validCol = col && (SDK_COLLECTIONS as readonly string[]).includes(col) ? (col as SdkCollection) : undefined
+      return auditAndFixCollectionProse({
+        collection: validCol,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'nist-hdymi') {
+      const cat = params?.get('category')
+      const validCat = cat && (NIST_HDYMI_CATEGORIES as readonly string[]).includes(cat) ? (cat as (typeof NIST_HDYMI_CATEGORIES)[number]) : undefined
+      return catalogNistHdymi({
+        category: validCat,
+        pluginSuite: params?.get('pluginSuite') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'commerce-policies') {
+      const pol = params?.get('policy')
+      const validPol = pol === 'vdp' || pol === 'source-code' || pol === 'commerce-wide' || pol === 'website' ? pol : undefined
+      return catalogCommercePolicies({
+        policy: validPol,
+        issue: params?.get('issue') ?? undefined,
+        pathway: params?.get('pathway') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
     if (view === 'payload-docs') return payloadDocsCatalog({ part: params?.get('part') ?? undefined, topic: params?.get('topic') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'payload-runtime') return payloadRuntimeCapabilities()
     if (view === 'payload-security') return payloadSecurityAudit()
@@ -1281,6 +1344,33 @@ export const sdkFindGlobal = (
       const validTier = tier === 'tier1-crypto-tls-pqc' || tier === 'tier2-runtime-edge-supply-chain' || tier === 'tier3-auth-protocols-frameworks' || tier === 'tier4-quantum-formal-verification' || tier === 'tier5-dynamic-long-tail' ? tier : undefined
       return catalogCnsaGlobalDiscovery({
         tier: validTier,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'prose-gate') {
+      const col = params?.get('collection')
+      const validCol = col && (SDK_COLLECTIONS as readonly string[]).includes(col) ? (col as SdkCollection) : undefined
+      return auditAndFixCollectionProse({
+        collection: validCol,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'nist-hdymi') {
+      const cat = params?.get('category')
+      const validCat = cat && (NIST_HDYMI_CATEGORIES as readonly string[]).includes(cat) ? (cat as (typeof NIST_HDYMI_CATEGORIES)[number]) : undefined
+      return catalogNistHdymi({
+        category: validCat,
+        pluginSuite: params?.get('pluginSuite') ?? undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'commerce-policies') {
+      const pol = params?.get('policy')
+      const validPol = pol === 'vdp' || pol === 'source-code' || pol === 'commerce-wide' || pol === 'website' ? pol : undefined
+      return catalogCommercePolicies({
+        policy: validPol,
+        issue: params?.get('issue') ?? undefined,
+        pathway: params?.get('pathway') ?? undefined,
         ...billingOpts(params, origin),
       })
     }

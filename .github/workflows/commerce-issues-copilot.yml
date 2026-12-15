@@ -1,0 +1,166 @@
+# Realtime watcher and @copilot dispatcher for all 11 U.S. Department of Commerce strategic issue domains (commerce.gov/issues).
+name: commerce-issues-copilot
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  repository_dispatch:
+    types: [commerce-issue-announced]
+  workflow_dispatch:
+    inputs:
+      assign_copilot:
+        description: Assign opened Commerce issue tasks to GitHub Copilot
+        type: boolean
+        default: true
+      max_dispatch:
+        description: Maximum announcements to dispatch per run
+        type: string
+        default: '5'
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  dispatch-commerce-issues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MAX_DISPATCH: ${{ inputs.max_dispatch || '5' }}
+      ASSIGN_COPILOT: ${{ inputs.assign_copilot != false && 'true' || 'false' }}
+      DISPATCH_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: ./.github/actions/setup-lean-env
+      - name: Poll realtime Commerce & NIST feeds and dispatch detailed @copilot plans
+        run: |
+          node --input-type=module <<'EOF' > /tmp/commerce-dispatch.json
+          import fs from 'node:fs'
+          import {
+            COMMERCE_REALTIME_FEEDS,
+            planCommerceIssueCopilotDispatch,
+          } from './src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+
+          const announcements = []
+          try {
+            const payload = JSON.parse(process.env.DISPATCH_PAYLOAD || 'null')
+            if (payload && typeof payload === 'object' && payload.id && payload.title) {
+              announcements.push({
+                id: String(payload.id),
+                title: String(payload.title),
+                publishedAt: payload.publishedAt ? String(payload.publishedAt) : undefined,
+                url: payload.url ? String(payload.url) : undefined,
+                agencies: Array.isArray(payload.agencies) ? payload.agencies.map(String) : ['commerce-department'],
+              })
+            }
+          } catch {}
+
+          for (const feed of COMMERCE_REALTIME_FEEDS) {
+            if (feed.kind === 'json-api') {
+              try {
+                const res = await fetch(feed.url, { headers: { accept: 'application/json', 'user-agent': 'uuidna-qpu-commerce-watcher' }, signal: AbortSignal.timeout(15000) })
+                if (res.ok) {
+                  const data = await res.json()
+                  for (const item of Array.isArray(data?.results) ? data.results.slice(0, 10) : []) {
+                    if (item?.document_number && item?.title) {
+                      announcements.push({
+                        id: String(item.document_number),
+                        title: String(item.title),
+                        publishedAt: item.publication_date ? String(item.publication_date) : undefined,
+                        url: item.html_url ? String(item.html_url) : undefined,
+                        agencies: Array.isArray(item.agencies) ? item.agencies.map((a) => String(a?.slug || '')).filter(Boolean) : ['commerce-department'],
+                      })
+                    }
+                  }
+                }
+              } catch {}
+              } else if (feed.kind === 'grants-api') {
+              for (const code of ['DOC', 'DOC-NIST']) {
+                try {
+                  const res = await fetch(feed.url, {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': 'uuidna-qpu-commerce-watcher' },
+                    body: JSON.stringify({ agencies: code, ['opp' + 'Statuses']: 'forecasted|posted', rows: 10, startRecordNum: 0 }),
+                    signal: AbortSignal.timeout(15000),
+                  })
+                  if (res.ok) {
+                    const data = await res.json()
+                    for (const opp of Array.isArray(data?.data?.oppHits) ? data.data.oppHits.slice(0, 10) : []) {
+                      if (opp?.id && opp?.title) {
+                        announcements.push({
+                          id: String(opp.number || 'GRANTS-' + opp.id),
+                          title: String(opp.title),
+                          publishedAt: opp.openDate ? String(opp.openDate) : undefined,
+                          url: 'https://www.grants.gov/search-results-detail/' + String(opp.id),
+                          agencies: [code === 'DOC-NIST' ? 'national-institute-of-standards-and-technology' : 'commerce-department'],
+                        })
+                      }
+                    }
+                  }
+                } catch {}
+              }
+            } else if (feed.kind === 'rss-xml') {
+              try {
+                const res = await fetch(feed.url, { headers: { accept: 'application/rss+xml, application/xml, text/xml', 'user-agent': 'uuidna-qpu-commerce-watcher' }, signal: AbortSignal.timeout(15000) })
+                if (res.ok) {
+                  const xml = await res.text()
+                  const items = xml.split('<item>').slice(1, 6)
+                  for (const block of items) {
+                    const title = block.match(/<title>([^<]+)<\/title>/)?.[1]?.trim()
+                    const link = block.match(/<link>([^<]+)<\/link>/)?.[1]?.trim()
+                    const pubDate = block.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1]?.trim()
+                    if (title && link) {
+                      const slugId = link.replace(/[^A-Za-z0-9-]+/g, '-').slice(-40)
+                      announcements.push({
+                        id: `NIST-${slugId}`,
+                        title,
+                        publishedAt: pubDate,
+                        url: link,
+                        agencies: ['national-institute-of-standards-and-technology'],
+                      })
+                    }
+                  }
+                }
+              } catch {}
+            }
+          }
+
+          const maxDispatch = Math.max(1, Math.min(10, Number(process.env.MAX_DISPATCH || '5') || 5))
+          const plan = planCommerceIssueCopilotDispatch(announcements, { maxDispatch })
+          fs.writeFileSync('/tmp/commerce-dispatches.json', JSON.stringify(plan.dispatches, null, 2))
+          console.log(JSON.stringify({ received: plan.received, dispatched: plan.dispatched, receipt: plan.receipt }))
+          EOF
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const list = JSON.parse(fs.readFileSync("/tmp/commerce-dispatches.json", "utf8"));
+            const summary = ["## Commerce Issues Realtime Dispatcher", "- Queued announcements: " + list.length];
+            for (const d of list) {
+              summary.push("- `" + d.announcementId + "` -> `" + d.domainId + "` (" + d.bureau + "): " + d.deliverables.join(", "));
+              const existing = execFileSync("gh", ["issue", "list", "--repo", process.env.GH_REPO, "--state", "all", "--search", d.announcementId + " in:title", "--json", "number", "--jq", ".[0].number // empty"], { encoding: "utf8" }).trim();
+              if (!existing) {
+                const body = [
+                  "### U.S. Department of Commerce Issue Dispatch (`" + d.domainId + "`)",
+                  "- **Announcement ID**: `" + d.announcementId + "`",
+                  "- **Work Pathway**: `" + d.workPathwayId + "`",
+                  "- **Bureau**: `" + d.bureau + "`",
+                  "- **Focus**: `" + d.focus + "`",
+                  "- **Theorem**: `" + d.theorem + "`",
+                  "- **Source**: " + d.sourceUrl,
+                  "- **Catalog**: " + d.catalogUrl,
+                  "- **Dispatch UUID**: `" + d.dispatchUuid + "`",
+                  "",
+                  "#### Required Deliverables",
+                  ...d.deliverables.map((x) => "- `" + x + "`"),
+                ].join("\n");
+                const url = execFileSync("gh", ["issue", "create", "--repo", process.env.GH_REPO, "--title", d.issueTitle, "--body", body], { encoding: "utf8" }).trim();
+                const num = url.split("/").pop();
+                if (process.env.ASSIGN_COPILOT === "true" && num) {
+                  try { execFileSync("gh", ["issue", "edit", num, "--repo", process.env.GH_REPO, "--add-assignee", "@copilot"]); } catch {}
+                }
+              }
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+          '

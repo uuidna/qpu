@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogStrictShadcnWidgets, catalogUpstreamEcosystem, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, manageChannelStreams, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -19,7 +19,7 @@ import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, catalogCloudflareDoubleTorus, catalogCoreLogo, claimStripeEntitlement, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, followLeadsToConvergence, handlePsgStripeWebhook, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runAutonomousPipeline, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, catalogCloudflareDoubleTorus, catalogCoreLogo, claimStripeEntitlement, createPayloadProseHooks, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runAutonomousPipeline, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -2218,4 +2218,160 @@ test('Autonomous CNSA 2.0 compliance across gh and node and GitHub Notifications
   assert.equal(imagineDisc.holds, true)
 
   assert.ok(contributeWf.includes('catalogCnsaGlobalDiscovery') && contributeWf.includes('extractGitHubReposFromText'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU prose violation fixer, Payload validation hooks across all 7 collections, NIST HDYMI 28 stories, and Commerce VDP/Source-Code catalog hold with zero violations. */
+test('QPU prose violation fixer, Payload validation hooks across all 7 collections, NIST HDYMI 28 stories, and Commerce VDP/Source-Code catalog hold with zero violations', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(isProseSentence('This sentence has enough words here'), true)
+  assert.equal(isProseSentence('short_slug'), false)
+
+  const badField = validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, {
+    title: '<b>Ungrounded prose sentence about HTML and unlinked text</b>',
+    product: 'prod-1',
+    theorem: 'textbook_ui_deterministic',
+  })
+  assert.equal(badField.valid, false)
+  assert.equal(badField.errors[0]?.message, 'html-tag-violation')
+
+  const isoBad = validateQpuProseField('ISO/IEC 4879:2024 prose string written outside field', {
+    policy: 'strict-qpu',
+    docTheorem: 'textbook_ui_deterministic',
+    allowIsoField: false,
+  })
+  assert.equal(isoBad.valid, false)
+  assert.equal(isoBad.reason, 'iso-literal-violation')
+
+  const fixed = fixCollectionProseDoc('variants', {
+    title: '<b>Ungrounded prose about widgets and ISO/IEC 4879:2024 here</b>',
+    product: 'prod-1',
+    theorem: 'textbook_ui_deterministic',
+  })
+  assert.equal(fixed.validation.valid, true)
+  assert.ok(!fixed.doc.title.includes('<b>'))
+  assert.ok(!fixed.doc.title.includes(ISO.iso4879))
+  assert.ok(fixed.doc.title.includes('[textbook_ui_deterministic]'))
+
+  const hooks = createPayloadProseHooks('variants')
+  const hooked = runPayloadHooks(hooks, {
+    doc: {
+      title: 'Ungrounded prose sentence about buttons in catalog',
+      product: 'prod-1',
+      theorem: 'textbook_ui_deterministic',
+    },
+    operation: 'create',
+  })
+  assert.equal(hooked.stages.includes('beforeValidate'), true)
+  assert.equal(hooked.stages.includes('beforeChange'), true)
+
+  assert.throws(() =>
+    runPayloadHooks(hooks, {
+      doc: {
+        title: 'Ungrounded prose sentence without any theorem link',
+        product: 'prod-1',
+      },
+      operation: 'create',
+    }),
+  )
+
+  const baseGate = catalogCollectionProseGate({ origin })
+  assert.equal(baseGate.holds, true)
+  assert.equal(baseGate.summary.collectionsAudited, 7)
+  assert.equal(baseGate.summary.remainingViolations, 0)
+
+  const liveAudit = auditAndFixCollectionProse({ origin })
+  assert.equal(liveAudit.holds, true)
+  assert.equal(liveAudit.summary.collectionsAudited, 7)
+  assert.equal(liveAudit.summary.remainingViolations, 0)
+  assert.equal(liveAudit.proseLinksGate.holds, true)
+  assert.equal(liveAudit.products.length, 2)
+  assert.ok(liveAudit.summary.totalDocs > 30_000)
+
+  const proseRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=prose-gate`))
+  assert.equal(proseRes.status, 200)
+  assert.equal((await proseRes.json() as any).holds, true)
+
+  const imagineProse = call('imagine', { catalog: { nist: { proseGate: true } } }).result?.structuredContent as any
+  assert.equal(imagineProse.phase, 'collection-prose-gate')
+  assert.equal(imagineProse.holds, true)
+
+  assert.equal(NIST_HDYMI_CATEGORIES.length, 5)
+  assert.equal(NIST_HDYMI_STORIES.length, 28)
+  assert.equal(new Set(NIST_HDYMI_STORIES.map((s) => s.slug)).size, 28)
+  const theoremKeys = new Set(THEOREMS.map((t) => t.key))
+  for (const s of NIST_HDYMI_STORIES) {
+    assert.ok(theoremKeys.has(s.theorem), `HDYMI theorem exists: ${s.theorem}`)
+  }
+  const hdymi = catalogNistHdymi({ origin })
+  assert.equal(hdymi.holds, true)
+  assert.equal(hdymi.counts.stories, 28)
+  assert.equal(hdymi.payloadValidation.violations, 0)
+  assert.equal(catalogNistHdymi({ category: 'the-cosmos', origin }).stories.length, 2)
+
+  const hdymiRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist-hdymi`))
+  assert.equal(hdymiRes.status, 200)
+  assert.equal((await hdymiRes.json() as any).counts.stories, 28)
+
+  const imagineHdymi = call('imagine', { catalog: { nist: { hdymi: true } } }).result?.structuredContent as any
+  assert.equal(imagineHdymi.phase, 'nist-hdymi')
+  assert.equal(imagineHdymi.holds, true)
+
+  assert.equal(COMMERCE_POLICIES.length, 17)
+  assert.equal(COMMERCE_ISSUES.length, 11)
+  for (const iss of COMMERCE_ISSUES) {
+    assert.ok(theoremKeys.has(iss.theorem), `Commerce issue theorem exists: ${iss.theorem}`)
+  }
+  const codeJson = buildCommerceCodeJson({ origin })
+  assert.equal(codeJson.version, '2.0.0')
+  assert.equal(codeJson.vdpURL, 'https://www.commerce.gov/vulnerability-disclosure-policy')
+  assert.equal(codeJson.sourceCodePolicyURL, 'https://www.commerce.gov/about/policies/source-code')
+  const commerce = catalogCommercePolicies({ origin })
+  assert.equal(commerce.holds, true)
+  assert.equal(commerce.products.length, 4)
+  assert.equal(commerce.counts.policies, 13)
+  assert.equal(commerce.counts.controls, 17)
+  assert.equal(commerce.counts.issues, 11)
+  assert.equal(commerce.sources.includes('https://www.commerce.gov/about/policies'), true)
+  assert.equal(commerce.sources.includes('https://www.commerce.gov/issues'), true)
+  assert.equal(catalogCommercePolicies({ policy: 'website', origin }).policies.length, 3)
+  assert.equal(catalogCommercePolicies({ issue: 'cybersecurity', origin }).issues.length, 1)
+  assert.equal(commerce.payloadValidation.violations, 0)
+
+  const commerceRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=commerce-policies`))
+  assert.equal(commerceRes.status, 200)
+  assert.equal((await commerceRes.json() as any).holds, true)
+
+  const imagineCommerce = call('imagine', { catalog: { nist: { commercePolicies: true } } }).result?.structuredContent as any
+  assert.equal(imagineCommerce.phase, 'commerce-policies')
+  assert.equal(imagineCommerce.holds, true)
+
+  assert.equal(commerce.counts.workPathways, 6)
+  assert.equal(commerce.workWithUs.length, 6)
+  assert.ok(Boolean(commerce.productIds.workWithUs))
+  assert.equal(COMMERCE_WORK_PATHWAYS.length, 6)
+  assert.equal(COMMERCE_REALTIME_FEEDS.length, 4)
+  const dispatched = planCommerceIssueCopilotDispatch([
+    { id: 'FR-2026-PQC', title: 'NIST Post-Quantum Cryptography CNSA 2.0 Standards Update', agencies: ['national-institute-of-standards-and-technology'], publishedAt: '2026-12-15' },
+    { id: 'FR-2026-CHIPS', title: 'CHIPS Semiconductor Wafer Metrology Program', agencies: ['national-institute-of-standards-and-technology'], publishedAt: '2026-12-15' },
+    { id: 'FR-2026-25375', title: 'Certain Oil Country Tubular Goods Antidumping Duty Review', agencies: ['international-trade-administration'], publishedAt: '2026-12-15' },
+    { id: '2023-NIST-CHIPS-SMME-01', title: 'CHIPS Incentives Program Semiconductor Grant', url: 'https://www.grants.gov/search-results-detail/350338', agencies: ['national-institute-of-standards-and-technology'], publishedAt: '2026-12-15' },
+  ], { origin })
+  assert.equal(dispatched.holds, true)
+  assert.equal(dispatched.dispatched, 4)
+  assert.deepEqual(
+    dispatched.dispatches.map((d) => d.domainId),
+    ['cybersecurity', 'semiconductor-industry', 'trade-enforcement', 'semiconductor-industry'],
+  )
+  assert.equal(dispatched.dispatches[3]!.workPathwayId, 'grants')
+  for (const d of dispatched.dispatches) {
+    assert.equal(d.copilotAssignee, '@copilot')
+    assert.ok(d.deliverables.length > 0 && d.dispatchUuid.length === 36 && Boolean(d.workPathwayId))
+  }
+
+  const commerceWfPath = join(root, '.github/workflows/commerce-issues-copilot.yml')
+  assert.equal(existsSync(commerceWfPath), true)
+  const commerceWf = readFileSync(commerceWfPath, 'utf8')
+  assert.ok(commerceWf.includes('planCommerceIssueCopilotDispatch') && commerceWf.includes('repository_dispatch') && commerceWf.includes('@copilot'))
+  assert.ok(commerceWf.includes('grants-api') && commerceWf.includes('https://www.grants.gov/search-results-detail/'))
+  assert.ok(commerceWf.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'))
 })

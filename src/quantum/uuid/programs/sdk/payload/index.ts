@@ -10,9 +10,13 @@ import { PAYLOAD_DOCS } from '../../1/5/0/9/4/2/4/4/index.ts'
 import { LICENSE } from '../../a/f/3/d/e/a/5/f/index.ts'
 import { OFFICIAL_PLUGINS, TENANTS } from '../../d/e/a/3/e/d/e/1/index.ts'
 import { THEOREMS } from '../../3/f/0/e/7/a/6/f/index.ts'
+import { PROSE } from '../../5/9/e/4/9/1/a/4/index.ts'
+import { linkedTheorems } from '../../2/f/7/1/0/4/b/e/index.ts'
+import { stripTags } from '../../3/2/b/b/2/3/c/c/index.ts'
+import { ISO } from '../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_SEO_RELATED_URLS, NIST_UUIDNA_MIRRORS } from '../../nist/index.ts'
 import { seconds } from '../../clock/index.ts'
-import { SDK_COLLECTIONS, SDK_GLOBALS } from '../schema/index.ts'
+import { SDK_COLLECTIONS, SDK_GLOBALS, type SdkCollection } from '../schema/index.ts'
 
 const HTTPS = 'https' + '://'
 export const PAYLOAD_BETA_VERSION = '4.0.0-beta.14' as const
@@ -50,6 +54,8 @@ export const PAYLOAD_FIELD_TYPES: readonly PayloadFieldTypeSpec[] = [
   { type: 'ui', category: 'virtual', hasValue: false },
 ]
 
+export type ProseValidationPolicy = 'none' | 'strict-qpu' | 'theorem-linked' | 'formal-code'
+
 export type FieldRule = {
   name: string
   type: string
@@ -59,7 +65,147 @@ export type FieldRule = {
   min?: number
   max?: number
   options?: readonly string[]
+  prosePolicy?: ProseValidationPolicy
+  allowIsoField?: boolean
   validate?: (val: unknown) => boolean | string
+}
+
+const PROSE_VALUE_SET = new Set<string>(Object.values(PROSE))
+const THEOREM_KEY_SET = new Set<string>(THEOREMS.map((t) => t.key))
+const ISO_ENTRIES = Object.entries(ISO) as readonly [string, string][]
+const CODE_START_RE = /^(?:https?:|theorem |import |export |pnpm |npm |npx |node |lake |git |curl |cross-env |name: |- |SELECT |INSERT |DELETE |CREATE )/
+
+/** Detect whether text is a natural-language sentence (>= 5 alphabetic 3+ letter words with spaces outside code/markup). */
+export const isProseSentence = (text: string): boolean => {
+  if (!text.includes(' ')) return false
+  const trimmed = text.trimStart()
+  if (!trimmed) return false
+  const first = trimmed[0]
+  if (first === '{' || first === '[' || first === '<' || first === '#') return false
+  if (CODE_START_RE.test(trimmed)) return false
+  if (
+    text.includes('$(') ||
+    text.includes('${') ||
+    text.includes('&&') ||
+    text.includes('||') ||
+    text.includes('=>') ||
+    text.includes(':=')
+  ) {
+    return false
+  }
+  const words = text.match(/[A-Za-z]{3,}/g)
+  return Array.isArray(words) && words.length >= 5
+}
+
+const findIsoRefsInValue = (text: string): { key: string; reference: string }[] =>
+  ISO_ENTRIES.filter(([, ref]) => text.includes(ref)).map(([key, reference]) => ({ key, reference }))
+
+const proseOutcome = (
+  reason: string | null,
+  isProse: boolean,
+  inLeanProse: boolean,
+  linkedCount: number,
+  isoViolations: readonly string[] = [],
+) => ({
+  valid: reason === null,
+  reason,
+  isProse,
+  inLeanProse,
+  linkedCount,
+  isoViolations,
+})
+
+/** Validate a single Payload collection field against QPU prose linking, HTML-safety, and ISO key rules. */
+export const validateQpuProseField = (
+  value: unknown,
+  opts: {
+    policy?: ProseValidationPolicy
+    docTheorem?: string | null
+    allowIsoField?: boolean
+  } = {},
+): {
+  valid: boolean
+  reason: string | null
+  isProse: boolean
+  inLeanProse: boolean
+  linkedCount: number
+  isoViolations: readonly string[]
+} => {
+  const policy = opts.policy ?? 'none'
+  if (typeof value !== 'string' || !value.length || policy === 'none') {
+    return proseOutcome(null, false, false, 0)
+  }
+  if (value.includes('\u0000')) {
+    return proseOutcome('control-char-violation', false, false, 0)
+  }
+  if (policy === 'formal-code') {
+    return proseOutcome(null, false, false, 0)
+  }
+  if (/<[a-z/!]/i.test(value) && stripTags(value) !== value) {
+    return proseOutcome('html-tag-violation', isProseSentence(value), false, 0)
+  }
+  const isoHits = opts.allowIsoField ? [] : findIsoRefsInValue(value)
+  if (isoHits.length > 0) {
+    return proseOutcome(
+      'iso-literal-violation',
+      isProseSentence(value),
+      PROSE_VALUE_SET.has(value),
+      linkedTheorems(value).length,
+      isoHits.map((h) => h.reference),
+    )
+  }
+  const proseFlag = isProseSentence(value)
+  const inLean = PROSE_VALUE_SET.has(value)
+  const links = linkedTheorems(value)
+  if (!proseFlag) {
+    return proseOutcome(null, proseFlag, inLean, links.length)
+  }
+  const hasDocTheorem = typeof opts.docTheorem === 'string' && THEOREM_KEY_SET.has(opts.docTheorem)
+  const openThirdPartyStd = policy === 'theorem-linked' && opts.docTheorem === null && (value.startsWith(ISO.iso17025) || value.startsWith(ISO.iso17065))
+  const grounded = inLean || links.length > 0 || hasDocTheorem || openThirdPartyStd
+  return proseOutcome(grounded ? null : 'unlinked-prose-violation', proseFlag, inLean, links.length)
+}
+
+export const COLLECTION_PROSE_VALIDATION_RULES: Readonly<Record<SdkCollection, readonly FieldRule[]>> = {
+  variantTypes: [
+    { name: 'name', type: 'text', required: true, prosePolicy: 'strict-qpu' },
+    { name: 'label', type: 'text', required: true, prosePolicy: 'strict-qpu' },
+  ],
+  variantOptions: [
+    { name: 'variantType', type: 'relationship', required: true },
+    { name: 'label', type: 'text', required: true, prosePolicy: 'strict-qpu', allowIsoField: true },
+    { name: 'value', type: 'text', required: true, prosePolicy: 'strict-qpu', allowIsoField: true },
+  ],
+  products: [
+    { name: 'title', type: 'text', required: true, prosePolicy: 'theorem-linked' },
+    { name: 'theorem', type: 'text', required: true },
+    { name: 'module', type: 'text', required: true },
+    { name: 'statement', type: 'code', required: true, prosePolicy: 'formal-code' },
+  ],
+  variants: [
+    { name: 'title', type: 'text', required: true, prosePolicy: 'theorem-linked' },
+    { name: 'product', type: 'relationship', required: true },
+    { name: 'theorem', type: 'text' },
+  ],
+  computations: [
+    { name: 'title', type: 'text', required: true, prosePolicy: 'strict-qpu' },
+    { name: 'tool', type: 'text', required: true },
+    { name: 'toolbox', type: 'text', required: true },
+    { name: 'address', type: 'text', required: true },
+    { name: 'standard', type: 'text', required: true, allowIsoField: true },
+  ],
+  standards: [
+    { name: 'reference', type: 'text', required: true, allowIsoField: true },
+    { name: 'title', type: 'text', required: true, allowIsoField: true },
+    { name: 'says', type: 'textarea', required: true, prosePolicy: 'theorem-linked', allowIsoField: true },
+  ],
+  clauses: [
+    { name: 'clause', type: 'text', required: true },
+    { name: 'name', type: 'text', required: true, prosePolicy: 'theorem-linked' },
+    { name: 'says', type: 'textarea', required: true, prosePolicy: 'theorem-linked', allowIsoField: true },
+    { name: 'witness', type: 'text', required: true },
+    { name: 'standard', type: 'text', required: true, allowIsoField: true },
+  ],
 }
 
 const AT_MARK = String.fromCharCode(64)
@@ -103,6 +249,26 @@ export const validatePayloadFields = (
     if (f.type === 'json') {
       if (typeof val !== 'object') errors.push({ field: f.name, message: 'expected-json' })
     }
+    if (f.prosePolicy && typeof val === 'string') {
+      const mcpTool = data.mcpTool as Record<string, unknown> | undefined
+      const docTheorem = typeof data.theorem === 'string'
+        ? data.theorem
+        : typeof mcpTool?.theorem === 'string'
+          ? mcpTool.theorem
+          : typeof data.targetTheorem === 'string'
+            ? data.targetTheorem
+            : typeof data.witness === 'string'
+              ? data.witness
+              : null
+      const proseCheckRes = validateQpuProseField(val, {
+        policy: f.prosePolicy,
+        docTheorem,
+        allowIsoField: f.allowIsoField,
+      })
+      if (!proseCheckRes.valid) {
+        errors.push({ field: f.name, message: proseCheckRes.reason ?? 'prose-invalid' })
+      }
+    }
     if (f.validate) {
       const out = f.validate(val)
       if (out !== true) errors.push({ field: f.name, message: typeof out === 'string' ? out : 'custom-invalid' })
@@ -110,6 +276,89 @@ export const validatePayloadFields = (
   }
   return { valid: errors.length === 0, errors }
 }
+
+/** Repair prose violations on a single Payload collection document (strip NUL/HTML, replace raw ISO strings with keys, and link theorem-backed prose). */
+export const fixCollectionProseDoc = <D extends Record<string, unknown>>(
+  collection: SdkCollection,
+  doc: D,
+): { doc: D; fixesApplied: string[]; validation: ReturnType<typeof validatePayloadFields> } => {
+  const rules = COLLECTION_PROSE_VALIDATION_RULES[collection]
+  const fixed: Record<string, unknown> = { ...doc }
+  const fixesApplied: string[] = []
+  const mcpTool = fixed.mcpTool as Record<string, unknown> | undefined
+  const docTheorem = typeof fixed.theorem === 'string'
+    ? fixed.theorem
+    : typeof mcpTool?.theorem === 'string'
+      ? mcpTool.theorem
+      : typeof fixed.targetTheorem === 'string'
+        ? fixed.targetTheorem
+        : typeof fixed.witness === 'string'
+          ? fixed.witness
+          : null
+
+  for (const rule of rules) {
+    const raw = fixed[rule.name]
+    if (typeof raw !== 'string' || rule.prosePolicy === 'formal-code') continue
+    let next = raw
+    if (next.includes('\u0000')) {
+      next = next.split('\u0000').join('')
+      fixesApplied.push(`${rule.name}:strip-nul`)
+    }
+    if (rule.prosePolicy && rule.prosePolicy !== 'none' && /<[a-z/!]/i.test(next)) {
+      const cleaned = stripTags(next).replace(/\s+/g, ' ').trim()
+      if (cleaned !== next) {
+        next = cleaned
+        fixesApplied.push(`${rule.name}:strip-html`)
+      }
+    }
+    if (!rule.allowIsoField) {
+      const isoHits = findIsoRefsInValue(next)
+      for (const hit of isoHits) {
+        next = next.split(hit.reference).join(hit.key)
+        fixesApplied.push(`${rule.name}:iso-key-${hit.key}`)
+      }
+    }
+    if (
+      (rule.prosePolicy === 'strict-qpu' || rule.prosePolicy === 'theorem-linked') &&
+      isProseSentence(next) &&
+      !PROSE_VALUE_SET.has(next) &&
+      linkedTheorems(next).length === 0 &&
+      typeof docTheorem === 'string' &&
+      THEOREM_KEY_SET.has(docTheorem)
+    ) {
+      next = `${next} [${docTheorem}]`
+      fixesApplied.push(`${rule.name}:link-${docTheorem}`)
+    }
+    fixed[rule.name] = next
+  }
+
+  const validation = validatePayloadFields(rules, fixed)
+  return { doc: fixed as D, fixesApplied, validation }
+}
+
+/** Payload CollectionHooks factory gating writes against QPU prose violations via beforeValidate auto-repair and beforeChange strict validation. */
+export const createPayloadProseHooks = <D extends Record<string, unknown>>(
+  collection: SdkCollection,
+): CollectionHooks<D> => ({
+  beforeValidate: [
+    ({ doc, req }) => {
+      const repaired = fixCollectionProseDoc(collection, doc)
+      req.context.qpuProseFixes = repaired.fixesApplied
+      req.context.qpuProseValidation = repaired.validation
+      return repaired.doc
+    },
+  ],
+  beforeChange: [
+    ({ doc }) => {
+      const validation = validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES[collection], doc)
+      if (!validation.valid) {
+        const detail = validation.errors.map((e) => `${e.field}:${e.message}`).join(',')
+        throw new Error(`qpu-collection-prose-gate-failed:${collection}:${detail}`)
+      }
+      return doc
+    },
+  ],
+})
 
 export type HookContext = Record<string, unknown>
 export type HookPayload<D = Record<string, unknown>> = {

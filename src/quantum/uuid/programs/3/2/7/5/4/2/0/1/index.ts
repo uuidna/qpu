@@ -26,11 +26,12 @@ import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, checkAccessibility, handle
 import { auditStrictShadcnWidgets, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { Example } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
-import { ISO, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
+import { ISO, ISO_CLAUSES, ISO_STANDARDS, ISO_USE_CASES } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
-import { auditSubscriptionPricing, distributeAcrossPlugins, entangleMarketCatalog, payloadSecurityAudit, psgStripeCatalogue } from '../../../../../../../../sdk/payload/index.ts'
+import { COLLECTION_PROSE_VALIDATION_RULES, auditSubscriptionPricing, createPayloadProseHooks, distributeAcrossPlugins, entangleMarketCatalog, fixCollectionProseDoc, payloadSecurityAudit, psgStripeCatalogue, validatePayloadFields } from '../../../../../../../../sdk/payload/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import {
   CATALOG_COLLECTIONS,
@@ -39,6 +40,8 @@ import {
   CATALOG_VARIANT_TYPES,
   PROVER_DUALITIES,
   SDK_API_PREFIX,
+  SDK_COLLECTIONS,
+  SDK_VOCABULARY,
   type CatalogCollection,
   type CatalogDoc,
   type CatalogSdk,
@@ -48,6 +51,7 @@ import {
   type PayloadRelationId,
   type ProverDuality,
   type ProductData,
+  type SdkCollection,
   type VariantData,
   type VariantOptionData,
   type VariantTypeData,
@@ -2940,7 +2944,7 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown } = {}) => {
   if (asked.security === true) return payloadSecurityAudit()
   if (asked.logo === true) {
     return catalogCoreLogo({
@@ -3020,6 +3024,33 @@ export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?
       origin: typeof asked.origin === 'string' ? asked.origin : d.origin,
       currency: typeof asked.currency === 'string' ? asked.currency : d.currency,
       commercial: asked.commercial === true || d.commercial === true,
+    })
+  }
+  if (asked.proseGate === true || (typeof asked.proseGate === 'object' && asked.proseGate !== null)) {
+    const p = (typeof asked.proseGate === 'object' && asked.proseGate !== null ? asked.proseGate : {}) as NonNullable<Parameters<typeof catalogCollectionProseGate>[0]>
+    return catalogCollectionProseGate({
+      ...p,
+      origin: typeof asked.origin === 'string' ? asked.origin : p.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : p.currency,
+      commercial: asked.commercial === true || p.commercial === true,
+    })
+  }
+  if (asked.hdymi === true || (typeof asked.hdymi === 'object' && asked.hdymi !== null)) {
+    const h = (typeof asked.hdymi === 'object' && asked.hdymi !== null ? asked.hdymi : {}) as NonNullable<Parameters<typeof catalogNistHdymi>[0]>
+    return catalogNistHdymi({
+      ...h,
+      origin: typeof asked.origin === 'string' ? asked.origin : h.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : h.currency,
+      commercial: asked.commercial === true || h.commercial === true,
+    })
+  }
+  if (asked.commercePolicies === true || (typeof asked.commercePolicies === 'object' && asked.commercePolicies !== null)) {
+    const cp = (typeof asked.commercePolicies === 'object' && asked.commercePolicies !== null ? asked.commercePolicies : {}) as NonNullable<Parameters<typeof catalogCommercePolicies>[0]>
+    return catalogCommercePolicies({
+      ...cp,
+      origin: typeof asked.origin === 'string' ? asked.origin : cp.origin,
+      currency: typeof asked.currency === 'string' ? asked.currency : cp.currency,
+      commercial: asked.commercial === true || cp.commercial === true,
     })
   }
   if (asked.antigravityAudit === true || (typeof asked.antigravityAudit === 'object' && asked.antigravityAudit !== null)) {
@@ -4818,5 +4849,849 @@ export const catalogCnsaGhNode = (opts: {
     receipt,
     holds: evaluations.length === 12 && patched.fixable + patched.unfixable === advisories.length && vulnerabilityAudit.holds,
     theorems: ['textbook_pqc_standards_three', 'textbook_repair_partitions', 'textbook_actions_pinned', 'textbook_leaks_redacted'] as const,
+  }
+}
+
+/** Audit and fix prose violations across all 7 SDK_COLLECTIONS via QPU theorem linking and Payload field validations. */
+export const catalogCollectionProseGate = (opts: {
+  collection?: SdkCollection
+  collections?: Partial<Record<SdkCollection, readonly Record<string, unknown>[]>>
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const proseLinksGate = gateProseLinks()
+  const defaultCollections: Record<SdkCollection, readonly Record<string, unknown>[]> = {
+    variantTypes: CATALOG_VARIANT_TYPES.map((name) => ({ name, label: name })),
+    variantOptions: [{ variantType: 'vt-example', label: 'example-opt', value: 'example-opt' }],
+    products: THEOREMS.slice(0, 12).map((t) => ({ title: t.key, theorem: t.key, module: t.module, statement: t.statement })),
+    variants: THEOREMS.slice(0, 12).map((t) => ({ title: t.key, product: t.key, theorem: t.key })),
+    computations: [{ title: 'textbook_physical_evidence', tool: 'verify', toolbox: 'tree', address: '00000000-0000-4000-8000-000000000000', standard: SDK_VOCABULARY }],
+    standards: ISO_STANDARDS.map((s) => ({ reference: s.reference, title: s.reference, says: s.says, witness: s.witness })),
+    clauses: ISO_CLAUSES.map((c) => ({ clause: c.clause, name: c.name, says: c.says, witness: c.witness, standard: SDK_VOCABULARY })),
+  }
+  const selectedCols = opts.collection ? [opts.collection] : [...SDK_COLLECTIONS]
+  const gateProd = b.prodDoc('qpu-collection-prose-gate', {
+    title: 'qpu-collection-prose-gate',
+    slug: 'qpu-collection-prose-gate',
+    theorem: 'textbook_physical_evidence',
+    variantTypes: ['collection', 'status', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const rulesProd = b.prodDoc('qpu-payload-prose-rules', {
+    title: 'qpu-payload-prose-rules',
+    slug: 'qpu-payload-prose-rules',
+    theorem: 'textbook_payload_operations',
+    variantTypes: ['collection', 'field', 'prosePolicy'].map((a) => b.typeDoc(a).id),
+  })
+
+  let totalDocs = 0
+  let totalValidBefore = 0
+  let totalViolationsBefore = 0
+  let totalFixed = 0
+  let totalRemaining = 0
+
+  const perCollection = selectedCols.map((col) => {
+    const docs = opts.collections?.[col] ?? defaultCollections[col]
+    const rules = COLLECTION_PROSE_VALIDATION_RULES[col]
+    let validBefore = 0
+    let violationsBefore = 0
+    let fixedCount = 0
+    let remainingViolations = 0
+    const hooks = createPayloadProseHooks(col)
+
+    for (const d of docs) {
+      const before = validatePayloadFields(rules, d)
+      if (before.valid) {
+        validBefore += 1
+      } else {
+        violationsBefore += before.errors.length
+      }
+      const repaired = fixCollectionProseDoc(col, d)
+      if (repaired.fixesApplied.length > 0) fixedCount += 1
+      if (!repaired.validation.valid) remainingViolations += repaired.validation.errors.length
+    }
+
+    totalDocs += docs.length
+    totalValidBefore += validBefore
+    totalViolationsBefore += violationsBefore
+    totalFixed += fixedCount
+    totalRemaining += remainingViolations
+
+    const status = remainingViolations === 0 ? 'clean' : 'violations-remain'
+    b.addVariant(
+      gateProd.id,
+      `prose-col-${col}`,
+      { collection: col, status, theorem: 'textbook_physical_evidence' },
+      { name: `prose_gate_${col}`, door: 'verify', args: { theorem: 'textbook_physical_evidence' }, theorem: 'textbook_physical_evidence' },
+      {
+        collection: col,
+        totalDocs: docs.length,
+        validBefore,
+        violationsBefore,
+        fixedCount,
+        remainingViolations,
+        rulesCount: rules.length,
+        hasPayloadHooks: Boolean(hooks.beforeValidate?.length && hooks.beforeChange?.length),
+        coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=2/f/7/1/0/4/b/e`,
+      },
+      base,
+    )
+    for (const r of rules) {
+      const policy = r.prosePolicy ?? 'none'
+      b.addVariant(
+        rulesProd.id,
+        `prose-rule-${col}-${r.name}`,
+        { collection: col, field: r.name, prosePolicy: policy },
+        { name: `prose_rule_${col}_${r.name}`, door: 'verify', args: { theorem: 'textbook_payload_operations' }, theorem: 'textbook_payload_operations' },
+        { collection: col, field: r.name, type: r.type, required: Boolean(r.required), prosePolicy: policy, allowIsoField: Boolean(r.allowIsoField) },
+        base,
+      )
+    }
+
+    return {
+      collection: col,
+      totalDocs: docs.length,
+      validBefore,
+      violationsBefore,
+      fixedCount,
+      remainingViolations,
+      rulesCount: rules.length,
+    }
+  })
+
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'collection-prose-gate', cols: perCollection.length, totalDocs, totalRemaining, merkleRoot }))
+  return {
+    phase: 'collection-prose-gate' as const,
+    productId: gateProd.id,
+    productIds: {
+      gate: gateProd.id,
+      rules: rulesProd.id,
+    },
+    proseLinksGate,
+    summary: {
+      collectionsAudited: perCollection.length,
+      totalDocs,
+      validBefore: totalValidBefore,
+      violationsBefore: totalViolationsBefore,
+      fixedCount: totalFixed,
+      remainingViolations: totalRemaining,
+      proseSentencesInLean: proseLinksGate.sentences,
+      proseUnlinked: proseLinksGate.unlinked,
+    },
+    perCollection,
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(Math.max(1, perCollection.length) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=2/f/7/1/0/4/b/e`,
+    merkleRoot,
+    receipt,
+    holds: proseLinksGate.holds && totalRemaining === 0 && b.products.size === 2 && perCollection.length > 0,
+    theorems: ['textbook_physical_evidence', 'textbook_payload_operations', 'Iso.quality_clauses'] as const,
+  }
+}
+
+export const NIST_HDYMI_CATEGORIES = [
+  'health-and-nutrition',
+  'around-the-home',
+  'our-world',
+  'technology',
+  'the-cosmos',
+] as const
+
+export type NistHdymiCategory = (typeof NIST_HDYMI_CATEGORIES)[number]
+
+export type NistHdymiStory = {
+  slug: string
+  category: NistHdymiCategory
+  url: string
+  measurand: string
+  siUnit: string
+  pluginSuite: 'genomics' | 'chemistry' | 'mass-spectrometry' | 'structural-biology' | 'scientific-literature' | 'cad' | 'qpu'
+  theorem: string
+}
+
+const HDYMI_BASE = 'https://www.nist.gov/how-do-you-measure-it/'
+
+/** Twenty-eight official NIST "How Do You Measure It?" stories across 5 categories mapped to SI units, science plugins, and Lean theorems. */
+export const NIST_HDYMI_STORIES: readonly NistHdymiStory[] = [
+  // health-and-nutrition (9)
+  { slug: 'how-do-glucose-monitors-measure-sugar-levels-blood', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-glucose-monitors-measure-sugar-levels-blood`, measurand: 'blood-glucose-concentration', siUnit: 'mmol-per-L', pluginSuite: 'chemistry', theorem: 'measurement' },
+  { slug: 'how-does-mri-machine-work', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-does-mri-machine-work`, measurand: 'nuclear-spin-relaxation', siUnit: 'T', pluginSuite: 'structural-biology', theorem: 'Vocabulary.relaxation_halves' },
+  { slug: 'how-do-you-measure-blood-oxygen-levels', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-you-measure-blood-oxygen-levels`, measurand: 'pulse-oximetry-ratio', siUnit: 'ratio', pluginSuite: 'chemistry', theorem: 'Vocabulary.sensing_gain' },
+  { slug: 'how-do-you-measure-heat-pepper', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-you-measure-heat-pepper`, measurand: 'capsaicinoid-concentration', siUnit: 'mol-per-kg', pluginSuite: 'mass-spectrometry', theorem: 'Iso.gum_rectangular' },
+  { slug: 'how-do-you-measure-cholesterol-blood-tests', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-you-measure-cholesterol-blood-tests`, measurand: 'lipoprotein-cholesterol-mass', siUnit: 'mol-per-L', pluginSuite: 'mass-spectrometry', theorem: 'Iso.gum_rectangular' },
+  { slug: 'how-do-you-measure-percentage-alcohol-beer-wine-and-other-beverages', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-you-measure-percentage-alcohol-beer-wine-and-other-beverages`, measurand: 'ethanol-volume-fraction', siUnit: 'm3-per-m3', pluginSuite: 'chemistry', theorem: 'measurement' },
+  { slug: 'how-do-you-know-if-grocery-store-scales-are-accurate', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-you-know-if-grocery-store-scales-are-accurate`, measurand: 'commercial-mass-calibration', siUnit: 'kg', pluginSuite: 'qpu', theorem: 'Iso.gum_rectangular' },
+  { slug: 'how-do-companies-measure-dna-discover-your-ancestry', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-companies-measure-dna-discover-your-ancestry`, measurand: 'genomic-snp-variants', siUnit: 'bp', pluginSuite: 'genomics', theorem: 'Iso.atomic_nucleon_states' },
+  { slug: 'how-do-you-know-your-foods-nutrition-facts-label-accurate', category: 'health-and-nutrition', url: `${HDYMI_BASE}how-do-you-know-your-foods-nutrition-facts-label-accurate`, measurand: 'food-reference-nutrients', siUnit: 'kg-per-kg', pluginSuite: 'scientific-literature', theorem: 'textbook_physical_evidence' },
+  // around-the-home (5)
+  { slug: 'how-do-you-measure-flammability', category: 'around-the-home', url: `${HDYMI_BASE}how-do-you-measure-flammability`, measurand: 'heat-release-rate', siUnit: 'W', pluginSuite: 'cad', theorem: 'Iso.entropy_vacuum_log_zero' },
+  { slug: 'how-do-recycling-facilities-sort-different-kinds-plastic', category: 'around-the-home', url: `${HDYMI_BASE}how-do-recycling-facilities-sort-different-kinds-plastic`, measurand: 'polymer-nir-spectroscopy', siUnit: 'm', pluginSuite: 'chemistry', theorem: 'Vocabulary.sensing_gain' },
+  { slug: 'how-do-you-ensure-tape-measure-accurate', category: 'around-the-home', url: `${HDYMI_BASE}how-do-you-ensure-tape-measure-accurate`, measurand: 'linear-length-traceability', siUnit: 'm', pluginSuite: 'cad', theorem: 'Iso.gum_rectangular' },
+  { slug: 'how-do-carbon-monoxide-detectors-work', category: 'around-the-home', url: `${HDYMI_BASE}how-do-carbon-monoxide-detectors-work`, measurand: 'co-electrochemical-ppm', siUnit: 'mol-per-mol', pluginSuite: 'chemistry', theorem: 'Vocabulary.sensing_gain' },
+  { slug: 'how-do-smoke-detectors-work', category: 'around-the-home', url: `${HDYMI_BASE}how-do-smoke-detectors-work`, measurand: 'aerosol-optical-obscuration', siUnit: 'm-inv', pluginSuite: 'qpu', theorem: 'measurement' },
+  // our-world (9)
+  { slug: 'how-do-you-measure-fuel-gas-pump', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-fuel-gas-pump`, measurand: 'volumetric-fuel-flow', siUnit: 'm3', pluginSuite: 'cad', theorem: 'Iso.gum_rectangular' },
+  { slug: 'how-do-you-measure-age-tree', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-age-tree`, measurand: 'dendrochronology-and-c14', siUnit: 's', pluginSuite: 'scientific-literature', theorem: 'Iso.atomic_nucleon_states' },
+  { slug: 'how-do-you-measure-air-temperature-accurately', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-air-temperature-accurately`, measurand: 'thermodynamic-air-temperature', siUnit: 'K', pluginSuite: 'qpu', theorem: 'Cryostat.qubit_cold_at_ten_millikelvin' },
+  { slug: 'how-do-you-measure-acidity-ph-ocean', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-acidity-ph-ocean`, measurand: 'seawater-hydrogen-ion-activity', siUnit: 'pH', pluginSuite: 'chemistry', theorem: 'measurement' },
+  { slug: 'how-do-you-measure-pfas', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-pfas`, measurand: 'perfluoroalkyl-lcms-trace', siUnit: 'ng-per-L', pluginSuite: 'mass-spectrometry', theorem: 'textbook_physical_evidence' },
+  { slug: 'how-do-you-measure-greenhouse-gases', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-greenhouse-gases`, measurand: 'atmospheric-co2-ch4-flux', siUnit: 'mol-per-mol', pluginSuite: 'chemistry', theorem: 'Vocabulary.sensing_gain' },
+  { slug: 'how-do-you-measure-second', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-second`, measurand: 'cs133-hyperfine-frequency', siUnit: 's', pluginSuite: 'qpu', theorem: 'measurement' },
+  { slug: 'how-do-you-measure-depth-ocean', category: 'our-world', url: `${HDYMI_BASE}how-do-you-measure-depth-ocean`, measurand: 'acoustic-bathymetry-time', siUnit: 'm', pluginSuite: 'qpu', theorem: 'Vocabulary.sensing_gain' },
+  { slug: 'how-do-you-know-age-fossils-and-other-old-things', category: 'our-world', url: `${HDYMI_BASE}how-do-you-know-age-fossils-and-other-old-things`, measurand: 'radiometric-isotope-decay', siUnit: 's', pluginSuite: 'scientific-literature', theorem: 'Iso.atomic_nucleon_states' },
+  // technology (3)
+  { slug: 'how-do-you-test-body-armor', category: 'technology', url: `${HDYMI_BASE}how-do-you-test-body-armor`, measurand: 'ballistic-impact-velocity', siUnit: 'm-per-s', pluginSuite: 'cad', theorem: 'textbook_physical_evidence' },
+  { slug: 'how-do-you-measure-thrust-rocket-engine', category: 'technology', url: `${HDYMI_BASE}how-do-you-measure-thrust-rocket-engine`, measurand: 'propulsion-impulse-force', siUnit: 'N', pluginSuite: 'cad', theorem: 'propulsion' },
+  { slug: 'how-do-you-measure-your-location-using-gps', category: 'technology', url: `${HDYMI_BASE}how-do-you-measure-your-location-using-gps`, measurand: 'gnss-atomic-clock-ranging', siUnit: 'm', pluginSuite: 'qpu', theorem: 'measurement' },
+  // the-cosmos (2)
+  { slug: 'how-do-you-measure-distance-moon-planets-stars-and-beyond', category: 'the-cosmos', url: `${HDYMI_BASE}how-do-you-measure-distance-moon-planets-stars-and-beyond`, measurand: 'lunar-laser-parallax-distance', siUnit: 'm', pluginSuite: 'qpu', theorem: 'light' },
+  { slug: 'how-do-you-measure-strength-gravity', category: 'the-cosmos', url: `${HDYMI_BASE}how-do-you-measure-strength-gravity`, measurand: 'kibble-gravitational-force', siUnit: 'm-per-s2', pluginSuite: 'qpu', theorem: 'energy' },
+] as const
+
+/** Formalise all 28 NIST "How Do You Measure It?" stories as sealed Payload Product Catalog variants with zero prose violations. */
+export const catalogNistHdymi = (opts: {
+  category?: NistHdymiCategory
+  pluginSuite?: string
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const filtered = NIST_HDYMI_STORIES.filter((s) =>
+    (!opts.category || s.category === opts.category) &&
+    (!opts.pluginSuite || s.pluginSuite === opts.pluginSuite),
+  )
+  const prod = b.prodDoc('qpu-nist-how-do-you-measure-it', {
+    title: 'qpu-nist-how-do-you-measure-it',
+    slug: 'qpu-nist-how-do-you-measure-it',
+    theorem: 'measurement',
+    variantTypes: ['category', 'siUnit', 'pluginSuite', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const s of filtered) {
+    b.addVariant(
+      prod.id,
+      s.slug,
+      { category: s.category, siUnit: s.siUnit, pluginSuite: s.pluginSuite, theorem: s.theorem },
+      { name: `hdymi_${s.slug.replace(/-/g, '_')}`, door: 'verify', args: { theorem: s.theorem }, theorem: s.theorem },
+      { ...s, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1` },
+      base,
+    )
+  }
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'nist-hdymi', count: filtered.length, merkleRoot }))
+  return {
+    phase: 'nist-hdymi' as const,
+    productId: prod.id,
+    source: 'https://www.nist.gov/how-do-you-measure-it/list' as const,
+    categories: NIST_HDYMI_CATEGORIES,
+    counts: {
+      stories: filtered.length,
+      totalAll: NIST_HDYMI_STORIES.length,
+      byCategory: Object.fromEntries(NIST_HDYMI_CATEGORIES.map((c) => [c, NIST_HDYMI_STORIES.filter((s) => s.category === c).length])),
+    },
+    stories: filtered,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits(Math.max(1, filtered.length) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1`,
+    merkleRoot,
+    receipt,
+    holds: filtered.length > 0 && b.variants.length === filtered.length && variantErrors.length === 0,
+    theorems: ['measurement', 'Iso.gum_rectangular', 'Vocabulary.sensing_gain', 'textbook_physical_evidence'] as const,
+  }
+}
+
+export type CommercePolicyControl = {
+  id: string
+  policy: 'vdp' | 'source-code' | 'commerce-wide' | 'website'
+  authority: string
+  url: string
+  control: string
+  theorem: string
+}
+
+/** Seventeen structured controls covering all 13 official U.S. Department of Commerce policies (commerce.gov/about/policies). */
+export const COMMERCE_POLICIES: readonly CommercePolicyControl[] = [
+  { id: 'doc-vdp-scope', policy: 'vdp', authority: 'CISA-BOD-20-01', url: 'https://www.commerce.gov/vulnerability-disclosure-policy', control: 'public-doc-and-nist-systems', theorem: 'textbook_leaks_redacted' },
+  { id: 'doc-vdp-safe-harbor', policy: 'vdp', authority: 'CISA-BOD-20-01', url: 'https://www.commerce.gov/vulnerability-disclosure-policy', control: 'good-faith-authorized-research', theorem: 'textbook_actions_pinned' },
+  { id: 'doc-vdp-guidelines', policy: 'vdp', authority: 'CISA-BOD-20-01', url: 'https://www.commerce.gov/vulnerability-disclosure-policy', control: 'no-privacy-disruption-minimal-poc', theorem: 'textbook_repair_partitions' },
+  { id: 'doc-source-code-m1621', policy: 'source-code', authority: 'OMB-M-16-21', url: 'https://www.commerce.gov/about/policies/source-code', control: 'federal-source-code-inventory-reuse', theorem: 'textbook_physical_evidence' },
+  { id: 'doc-source-code-json', policy: 'source-code', authority: 'OMB-M-16-21', url: 'https://www.commerce.gov/about/policies/source-code', control: 'code-json-v2-metadata-manifest', theorem: 'textbook_payload_operations' },
+  { id: 'doc-source-code-oss-repo', policy: 'source-code', authority: 'OMB-M-16-21', url: 'https://github.com/CommerceGov/Policies-and-Guidance', control: 'commercegov-nist-oss-guidance', theorem: 'textbook_pqc_standards_three' },
+  { id: 'doc-ai-use-case-inventory', policy: 'commerce-wide', authority: 'EO-14110-OMB-M-24-10', url: 'https://www.commerce.gov/about/policies', control: 'ai-use-case-inventory', theorem: 'textbook_physical_evidence' },
+  { id: 'doc-digital-strategy', policy: 'commerce-wide', authority: '21st-Century-IDEA', url: 'https://www.commerce.gov/about/policies', control: 'modern-digital-services-strategy', theorem: 'textbook_ui_deterministic' },
+  { id: 'doc-email-records-retention', policy: 'commerce-wide', authority: 'NARA-36CFR1236', url: 'https://www.commerce.gov/about/policies', control: 'electronic-messaging-records-retention', theorem: 'textbook_raid_bit_zero_verify' },
+  { id: 'doc-information-quality', policy: 'commerce-wide', authority: 'OMB-IQG-PL106-554', url: 'https://www.commerce.gov/about/policies', control: 'information-quality-objectivity-integrity', theorem: 'textbook_physical_evidence' },
+  { id: 'doc-ipv6-policy', policy: 'commerce-wide', authority: 'OMB-M-21-07', url: 'https://www.commerce.gov/about/policies', control: 'ipv6-only-federal-network-transition', theorem: 'textbook_pqc_standards_three' },
+  { id: 'doc-it-policy-archive', policy: 'commerce-wide', authority: 'DOC-OCIO-DAO', url: 'https://www.commerce.gov/about/policies', control: 'cio-administrative-order-archive', theorem: 'textbook_actions_pinned' },
+  { id: 'doc-plain-language', policy: 'commerce-wide', authority: 'Plain-Writing-Act-2010', url: 'https://www.commerce.gov/about/policies', control: 'plain-language-and-prose-gate', theorem: 'textbook_code_folds' },
+  { id: 'doc-social-media-web2', policy: 'commerce-wide', authority: 'DOC-Web2-Records', url: 'https://www.commerce.gov/about/policies', control: 'web2-public-channels-governance', theorem: 'textbook_leaks_redacted' },
+  { id: 'doc-web-section508', policy: 'website', authority: 'Section-508-WCAG-2.2', url: 'https://www.commerce.gov/about/policies', control: 'accessibility-wcag-contrast-a11y', theorem: 'textbook_ui_deterministic' },
+  { id: 'doc-web-comment-policy', policy: 'website', authority: 'DOC-Public-Comment', url: 'https://www.commerce.gov/about/policies', control: 'public-comment-moderation-policy', theorem: 'textbook_leaks_redacted' },
+  { id: 'doc-web-privacy-policy', policy: 'website', authority: 'E-Gov-Act-2002-Privacy-Act', url: 'https://www.commerce.gov/about/policies', control: 'zero-pii-privacy-protection', theorem: 'textbook_leaks_redacted' },
+] as const
+
+export type CommerceIssueDomain = {
+  id: string
+  bureau: string
+  url: string
+  focus: string
+  pluginSuite: string
+  selfProgram: string
+  theorem: string
+  agencySlugs: readonly string[]
+  keywords: readonly string[]
+  deliverables: readonly string[]
+  copilotAssignee: '@copilot'
+}
+
+/** Eleven strategic U.S. Department of Commerce issue domains (commerce.gov/issues) mapped to bureaus, plugins, and theorems. */
+export const COMMERCE_ISSUES: readonly CommerceIssueDomain[] = [
+  {
+    id: 'cybersecurity',
+    bureau: 'NIST-NTIA',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'cnsa2-fips203-204-205-csf2',
+    pluginSuite: 'qpu',
+    selfProgram: '4/3/a/3/9/a/e/6',
+    theorem: 'textbook_pqc_standards_three',
+    agencySlugs: ['national-institute-of-standards-and-technology', 'national-telecommunications-and-information-administration'],
+    keywords: ['cybersecurity', 'cnsa', 'pqc', 'post-quantum', 'fips', 'vulnerability', 'encryption'],
+    deliverables: ['cnsa2-compliance-theorem', 'fips-203-204-205-vectors', 'qpu-self-patch-pr'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'export-and-investment-promotion',
+    bureau: 'ITA-SelectUSA',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'global-standards-trade-settlement',
+    pluginSuite: 'stripe',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Iso.currency_codes',
+    agencySlugs: ['international-trade-administration'],
+    keywords: ['export', 'investment', 'selectusa', 'trade', 'settlement', 'currency'],
+    deliverables: ['iso4217-settlement-receipt', 'catalog-billing-alignment', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'fisheries-and-aquaculture',
+    bureau: 'NOAA-Fisheries',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'marine-ecosystems-ph-metrology',
+    pluginSuite: 'chemistry',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'measurement',
+    agencySlugs: ['national-oceanic-and-atmospheric-administration'],
+    keywords: ['fisheries', 'aquaculture', 'marine', 'ocean', 'noaa', 'ecosystem'],
+    deliverables: ['marine-metrology-theorem', 'telemetry-schema-update', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'ict-supply-chain',
+    bureau: 'BIS-NIST-NTIA',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'spdx-openchain-slsa-provenance',
+    pluginSuite: 'qpu',
+    selfProgram: '0/d/b/3/5/7/8/9',
+    theorem: 'Iso.openchain_audit_conserved',
+    agencySlugs: ['industry-and-security-bureau', 'bureau-of-industry-and-security'],
+    keywords: ['supply-chain', 'ict', 'spdx', 'sbom', 'openchain', 'slsa', 'provenance'],
+    deliverables: ['openchain-provenance-theorem', 'slsa-sbom-attestation', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'intellectual-property',
+    bureau: 'USPTO',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'iso56005-ip-and-open-licensing',
+    pluginSuite: 'scientific-literature',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Iso.ip_disclosure_complete',
+    agencySlugs: ['patent-and-trademark-office'],
+    keywords: ['patent', 'trademark', 'intellectual-property', 'uspto', 'licensing'],
+    deliverables: ['iso56005-licence-audit', 'zenodo-citation-sync', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'manufacturing',
+    bureau: 'NIST-MEP',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'cad-step-ap242-robotics-metrology',
+    pluginSuite: 'cad',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Iso.gum_rectangular',
+    agencySlugs: ['manufacturing-extension-partnership'],
+    keywords: ['manufacturing', 'mep', 'step', 'cad', 'robotics', 'metrology', 'calibration'],
+    deliverables: ['gum-uncertainty-theorem', 'cad-step-verification', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'semiconductor-industry',
+    bureau: 'NIST-CHIPS',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'chips-metrology-and-quantum-fab',
+    pluginSuite: 'qpu',
+    selfProgram: '0/7/e/e/5/a/4/1',
+    theorem: 'Transmon.sycamore',
+    agencySlugs: ['chips-program-office'],
+    keywords: ['semiconductor', 'chips', 'wafer', 'fab', 'transmon', 'cryogenic', 'quantum'],
+    deliverables: ['chips-metrology-theorem', 'qec-decoder-benchmark', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'space-commerce',
+    bureau: 'NOAA-OSC',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'orbital-tracking-and-cosmos-metrology',
+    pluginSuite: 'qpu',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'light',
+    agencySlugs: ['office-of-space-commerce'],
+    keywords: ['space', 'orbital', 'satellite', 'cosmos', 'navigation', 'conjunction'],
+    deliverables: ['orbital-frame-theorem', 'double-torus-telemetry', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'emerging-technologies-ai',
+    bureau: 'NIST-AISI-QIS',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'ai-risk-management-and-quantum-science',
+    pluginSuite: 'antigravity-sdk',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'textbook_physical_evidence',
+    agencySlugs: ['commerce-department', 'national-institute-of-standards-and-technology'],
+    keywords: ['artificial-intelligence', 'ai', 'aisi', 'quantum', 'emerging', 'model', 'evaluation'],
+    deliverables: ['ai-rmf-proof-receipt', 'agent-eval-suite', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'trade-enforcement',
+    bureau: 'ITA-BIS',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'section232-and-conformity-audit',
+    pluginSuite: 'qpu',
+    selfProgram: '0/d/b/3/5/7/8/9',
+    theorem: 'Iso.quality_clauses',
+    agencySlugs: ['international-trade-administration', 'industry-and-security-bureau'],
+    keywords: ['tariff', 'antidumping', 'countervailing', 'section232', 'enforcement', 'export-control'],
+    deliverables: ['conformity-audit-theorem', 'control-register-update', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+  {
+    id: 'weather-and-satellites',
+    bureau: 'NOAA-NESDIS',
+    url: 'https://www.commerce.gov/issues',
+    focus: 'earth-observation-double-torus',
+    pluginSuite: 'qpu',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Vocabulary.sensing_gain',
+    agencySlugs: ['national-oceanic-and-atmospheric-administration'],
+    keywords: ['weather', 'climate', 'goes', 'nesdis', 'forecast', 'hurricane', 'atmosphere'],
+    deliverables: ['sensing-gain-theorem', 'earth-torus-projection', 'pr-verification'],
+    copilotAssignee: '@copilot',
+  },
+] as const
+
+export type CommerceWorkPathway = {
+  id: string
+  portal: string
+  portalUrl: string
+  apiUrl?: string
+  bureaus: string
+  focus: string
+  pluginSuite: string
+  selfProgram: string
+  theorem: string
+  keywords: readonly string[]
+}
+
+/** Six U.S. Department of Commerce Work with Us engagement pathways (commerce.gov/work-with-us) wired to live portals and APIs. */
+export const COMMERCE_WORK_PATHWAYS: readonly CommerceWorkPathway[] = [
+  {
+    id: 'grants',
+    portal: 'Grants.gov',
+    portalUrl: 'https://www.grants.gov',
+    apiUrl: 'https://api.grants.gov/v1/api/search2',
+    bureaus: 'DOC-NIST-NOAA-EDA-NTIA-MBDA',
+    focus: 'doc-nist-noaa-eda-ntia-grants',
+    pluginSuite: 'qpu',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'textbook_physical_evidence',
+    keywords: ['grant', 'grants', 'chips', 'nofo', 'funding', 'award', 'fellowship'],
+  },
+  {
+    id: 'contract-opportunities',
+    portal: 'SAM.gov',
+    portalUrl: 'https://sam.gov',
+    bureaus: 'DOC-OAM',
+    focus: 'far-procurement-cnsa2-acquisitions',
+    pluginSuite: 'qpu',
+    selfProgram: '0/d/b/3/5/7/8/9',
+    theorem: 'Iso.openchain_audit_conserved',
+    keywords: ['contract', 'procurement', 'acquisition', 'solicitation', 'rfp', 'sam'],
+  },
+  {
+    id: 'small-business-sbir',
+    portal: 'DOC-OSDBU-SBIR',
+    portalUrl: 'https://www.commerce.gov/work-with-us',
+    bureaus: 'OSDBU-NIST-NOAA',
+    focus: 'osdbu-sbir-sttr-rd-awards',
+    pluginSuite: 'qpu',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Iso.ip_disclosure_complete',
+    keywords: ['sbir', 'sttr', 'osdbu', 'small-business', 'minority', 'mbda'],
+  },
+  {
+    id: 'services-for-businesses',
+    portal: 'DOC-Business-Services',
+    portalUrl: 'https://www.commerce.gov/work-with-us',
+    bureaus: 'ITA-SelectUSA-MEP-USPTO',
+    focus: 'business-exporters-inventors-mep',
+    pluginSuite: 'stripe',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Iso.currency_codes',
+    keywords: ['exporter', 'business', 'inventor', 'selectusa', 'trade', 'mep'],
+  },
+  {
+    id: 'careers',
+    portal: 'USAJOBS',
+    portalUrl: 'https://www.usajobs.gov',
+    bureaus: 'DOC-HQ-Bureaus-OIG',
+    focus: 'usajobs-hq-bureaus-ses-veterans',
+    pluginSuite: 'qpu',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'Iso.quality_clauses',
+    keywords: ['career', 'hiring', 'vacancy', 'usajobs', 'veteran', 'ses'],
+  },
+  {
+    id: 'internships-fellowships',
+    portal: 'DOC-Pathways-PMF',
+    portalUrl: 'https://www.commerce.gov/work-with-us',
+    bureaus: 'DOC-NIST-SURF-NOAA-Hollings',
+    focus: 'pathways-pmf-nist-surf-noaa-hollings',
+    pluginSuite: 'scientific-literature',
+    selfProgram: '3/2/7/5/4/2/0/1',
+    theorem: 'measurement',
+    keywords: ['internship', 'pathways', 'pmf', 'surf', 'hollings', 'student'],
+  },
+] as const
+
+export type CommerceRealtimeFeed = {
+  id: string
+  kind: 'json-api' | 'grants-api' | 'rss-xml' | 'portal'
+  agencySlug: string
+  url: string
+}
+
+/** Realtime announcement feeds covering Department of Commerce Federal Register rules, Grants.gov DOC/NIST search2, NIST news RSS, and Commerce Issues portal. */
+export const COMMERCE_REALTIME_FEEDS: readonly CommerceRealtimeFeed[] = [
+  {
+    id: 'federal-register-commerce',
+    kind: 'json-api',
+    agencySlug: 'commerce-department',
+    url: 'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=commerce-department&per_page=10&order=newest',
+  },
+  {
+    id: 'grants-gov-doc',
+    kind: 'grants-api',
+    agencySlug: 'commerce-department',
+    url: 'https://api.grants.gov/v1/api/search2',
+  },
+  {
+    id: 'nist-news-rss',
+    kind: 'rss-xml',
+    agencySlug: 'national-institute-of-standards-and-technology',
+    url: 'https://www.nist.gov/news-events/news/rss.xml',
+  },
+  {
+    id: 'commerce-issues-portal',
+    kind: 'portal',
+    agencySlug: 'commerce-department',
+    url: 'https://www.commerce.gov/issues',
+  },
+] as const
+
+export type CommerceAnnouncementInput = {
+  id: string
+  title: string
+  publishedAt?: string
+  url?: string
+  agencies?: readonly string[]
+}
+
+const scoreCommerceDomainMatch = (ann: CommerceAnnouncementInput, domain: CommerceIssueDomain): number => {
+  const lower = ann.title.toLowerCase()
+  const agencies = new Set((ann.agencies ?? []).map((a) => a.toLowerCase()))
+  let score = domain.agencySlugs.reduce((n, s) => n + (agencies.has(s) ? 3 : 0), 0)
+  for (const kw of domain.keywords) {
+    if (lower.includes(kw)) score += 2
+  }
+  return score
+}
+
+const matchCommerceWorkPathway = (ann: CommerceAnnouncementInput): string => {
+  if (ann.url?.toLowerCase().includes('grants.gov')) return 'grants'
+  const lower = ann.title.toLowerCase()
+  let bestId = 'services-for-businesses'
+  let bestScore = 0
+  for (const w of COMMERCE_WORK_PATHWAYS) {
+    let score = 0
+    for (const kw of w.keywords) {
+      if (lower.includes(kw)) score += 2
+    }
+    if (score > bestScore) {
+      bestScore = score
+      bestId = w.id
+    }
+  }
+  return bestId
+}
+
+/** Route incoming Department of Commerce announcements in realtime to matching strategic domains, Work with Us pathways, and detailed @copilot issue dispatches. */
+export const planCommerceIssueCopilotDispatch = (
+  announcements: readonly CommerceAnnouncementInput[],
+  opts: { maxDispatch?: number; origin?: string } = {},
+) => {
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const limit = Math.max(1, Math.min(25, opts.maxDispatch ?? 10))
+  const seen = new Set<string>()
+  const dispatches = announcements
+    .filter((a) => a.id && a.title && !seen.has(a.id) && (seen.add(a.id), true))
+    .slice(0, limit)
+    .map((ann) => {
+      const ranked = [...COMMERCE_ISSUES].sort(
+        (a, b) => scoreCommerceDomainMatch(ann, b) - scoreCommerceDomainMatch(ann, a),
+      )
+      const domain = scoreCommerceDomainMatch(ann, ranked[0]!) > 0 ? ranked[0]! : COMMERCE_ISSUES[8]!
+      const workPathwayId = matchCommerceWorkPathway(ann)
+      const dispatchUuid = uuid(canonicalText({ announcementId: ann.id, domainId: domain.id, workPathwayId, theorem: domain.theorem }))
+      return {
+        announcementId: ann.id,
+        domainId: domain.id,
+        workPathwayId,
+        bureau: domain.bureau,
+        focus: domain.focus,
+        pluginSuite: domain.pluginSuite,
+        selfProgram: domain.selfProgram,
+        theorem: domain.theorem,
+        sourceUrl: ann.url ?? domain.url,
+        catalogUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=commerce-policies&issue=${domain.id}`,
+        dispatchUuid,
+        deliverables: domain.deliverables,
+        copilotAssignee: domain.copilotAssignee,
+        publishedAt: ann.publishedAt ?? '2026-12-15',
+        agencies: ann.agencies ?? domain.agencySlugs,
+        issueTitle: `[Commerce Issue] [${domain.id}] ${ann.id}: ${ann.title.trim()}`,
+      }
+    })
+  const receipt = uuid(canonicalText({ phase: 'commerce-copilot-dispatch', count: dispatches.length, ids: dispatches.map((d) => d.dispatchUuid) }))
+  return {
+    phase: 'commerce-copilot-dispatch' as const,
+    received: announcements.length,
+    dispatched: dispatches.length,
+    dispatches,
+    receipt,
+    holds:
+      COMMERCE_ISSUES.length === 11 &&
+      COMMERCE_WORK_PATHWAYS.length === 6 &&
+      dispatches.every((d) => Boolean(d.dispatchUuid) && Boolean(d.workPathwayId) && d.deliverables.length > 0 && d.copilotAssignee === '@copilot'),
+  }
+}
+
+/** Generate an OMB M-16-21 / Code.gov 2.0.0 compliant code.json inventory aligned with U.S. Department of Commerce policies. */
+export const buildCommerceCodeJson = (opts: { origin?: string } = {}) => {
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  return {
+    version: '2.0.0' as const,
+    measurementType: { method: 'projects' as const },
+    agency: 'DOC-NIST-ALIGNED' as const,
+    vdpURL: 'https://www.commerce.gov/vulnerability-disclosure-policy' as const,
+    sourceCodePolicyURL: 'https://www.commerce.gov/about/policies/source-code' as const,
+    releases: [
+      {
+        name: '@uuidna/qpu',
+        description: 'textbook_physical_evidence',
+        repositoryURL: 'https://github.com/uuidna/qpu',
+        homepageURL: base,
+        vcs: 'git',
+        permissions: {
+          usageType: 'openSource' as const,
+          licenses: [{ name: LICENSE.spdx, URL: 'https://github.com/uuidna/qpu/blob/main/LICENCE.md' }],
+        },
+        laborHours: 0,
+        tags: ['quantum', 'cnsa-2.0', 'lean4', 'nist', 'fips-203', 'fips-204', 'fips-205', 'payload-cms'],
+        contact: {
+          URL: `${base}/api/globals/catalog?view=commerce-policies`,
+        },
+        date: {
+          metadataLastUpdated: '2026-12-15',
+        },
+      },
+    ],
+  }
+}
+
+/** Formalise all 13 U.S. Department of Commerce policies, 11 strategic issues, 6 Work with Us pathways, realtime @copilot dispatcher, and code.json 2.0.0 inventory in the Product Catalog. */
+export const catalogCommercePolicies = (opts: {
+  policy?: 'vdp' | 'source-code' | 'commerce-wide' | 'website'
+  issue?: string
+  pathway?: string
+  announcements?: readonly CommerceAnnouncementInput[]
+  origin?: string
+  currency?: string
+  commercial?: boolean
+} = {}) => {
+  const b = createSealedCatalogBuilder()
+  const base = (opts.origin ?? WEBSITE_ORIGIN).replace(/\/$/, '')
+  const filtered = opts.policy ? COMMERCE_POLICIES.filter((p) => p.policy === opts.policy) : COMMERCE_POLICIES
+  const filteredIssues = opts.issue ? COMMERCE_ISSUES.filter((i) => i.id === opts.issue) : COMMERCE_ISSUES
+  const filteredPathways = opts.pathway ? COMMERCE_WORK_PATHWAYS.filter((w) => w.id === opts.pathway) : COMMERCE_WORK_PATHWAYS
+  const prod = b.prodDoc('qpu-commerce-vdp-source-code', {
+    title: 'qpu-commerce-vdp-source-code',
+    slug: 'qpu-commerce-vdp-source-code',
+    theorem: 'textbook_physical_evidence',
+    variantTypes: ['policy', 'authority', 'control', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const codeJsonProd = b.prodDoc('qpu-commerce-code-json', {
+    title: 'qpu-commerce-code-json',
+    slug: 'qpu-commerce-code-json',
+    theorem: 'textbook_payload_operations',
+    variantTypes: ['schemaVersion', 'agency', 'usageType'].map((a) => b.typeDoc(a).id),
+  })
+  const issuesProd = b.prodDoc('qpu-commerce-issues', {
+    title: 'qpu-commerce-issues',
+    slug: 'qpu-commerce-issues',
+    theorem: 'textbook_physical_evidence',
+    variantTypes: ['issue', 'bureau', 'pluginSuite', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  const workWithUsProd = b.prodDoc('qpu-commerce-work-with-us', {
+    title: 'qpu-commerce-work-with-us',
+    slug: 'qpu-commerce-work-with-us',
+    theorem: 'textbook_physical_evidence',
+    variantTypes: ['pathway', 'portal', 'pluginSuite', 'theorem'].map((a) => b.typeDoc(a).id),
+  })
+  for (const p of filtered) {
+    b.addVariant(
+      prod.id,
+      p.id,
+      { policy: p.policy, authority: p.authority, control: p.control, theorem: p.theorem },
+      { name: `commerce_${p.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: p.theorem }, theorem: p.theorem },
+      { ...p, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1` },
+      base,
+    )
+  }
+  const codeJson = buildCommerceCodeJson({ origin: base })
+  b.addVariant(
+    codeJsonProd.id,
+    'commerce-code-json-v2',
+    { schemaVersion: codeJson.version, agency: codeJson.agency, usageType: codeJson.releases[0]!.permissions.usageType },
+    { name: 'commerce_code_json_v2', door: 'verify', args: { theorem: 'textbook_payload_operations' }, theorem: 'textbook_payload_operations' },
+    { ...codeJson, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1` },
+    base,
+  )
+  for (const iss of filteredIssues) {
+    b.addVariant(
+      issuesProd.id,
+      `commerce-issue-${iss.id}`,
+      { issue: iss.id, bureau: iss.bureau, pluginSuite: iss.pluginSuite, theorem: iss.theorem },
+      { name: `commerce_issue_${iss.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: iss.theorem }, theorem: iss.theorem },
+      { ...iss, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${iss.selfProgram}` },
+      base,
+    )
+  }
+  for (const w of filteredPathways) {
+    b.addVariant(
+      workWithUsProd.id,
+      `commerce-work-${w.id}`,
+      { pathway: w.id, portal: w.portal, pluginSuite: w.pluginSuite, theorem: w.theorem },
+      { name: `commerce_work_${w.id.replace(/-/g, '_')}`, door: 'verify', args: { theorem: w.theorem }, theorem: w.theorem },
+      { ...w, coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=${w.selfProgram}` },
+      base,
+    )
+  }
+  const copilotDispatch = planCommerceIssueCopilotDispatch(
+    opts.announcements ??
+      filteredIssues.map((iss) => ({
+        id: `DOC-ISSUE-${iss.id}`,
+        title: `${iss.focus} ${iss.keywords[0] ?? iss.id}`,
+        publishedAt: '2026-12-15',
+        url: iss.url,
+        agencies: iss.agencySlugs,
+      })),
+    { origin: base, maxDispatch: 11 },
+  )
+  const variantErrors = b.variants.flatMap((v) => validatePayloadFields(COLLECTION_PROSE_VALIDATION_RULES.variants, v.data).errors)
+  const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const receipt = uuid(canonicalText({ phase: 'commerce-policies', controls: filtered.length, issues: filteredIssues.length, workPathways: filteredPathways.length, merkleRoot, dispatch: copilotDispatch.receipt }))
+  return {
+    phase: 'commerce-policies' as const,
+    productId: prod.id,
+    productIds: {
+      policies: prod.id,
+      codeJson: codeJsonProd.id,
+      issues: issuesProd.id,
+      workWithUs: workWithUsProd.id,
+    },
+    sources: [
+      'https://www.commerce.gov/vulnerability-disclosure-policy',
+      'https://www.commerce.gov/about/policies/source-code',
+      'https://www.commerce.gov/about/policies',
+      'https://www.commerce.gov/issues',
+      'https://www.commerce.gov/work-with-us',
+      'https://api.grants.gov/v1/api/search2',
+      'https://github.com/CommerceGov/Policies-and-Guidance',
+    ] as const,
+    counts: {
+      policies: 13,
+      controls: filtered.length,
+      issues: filteredIssues.length,
+      workPathways: filteredPathways.length,
+    },
+    policies: filtered,
+    issues: filteredIssues,
+    workWithUs: filteredPathways,
+    realtimeFeeds: COMMERCE_REALTIME_FEEDS,
+    copilotDispatch,
+    codeJson,
+    payloadValidation: {
+      validCount: b.variants.length - variantErrors.length,
+      violations: variantErrors.length,
+      errors: variantErrors,
+    },
+    products: [...b.products.values()],
+    variants: b.variants,
+    variantTypes: [...b.types.values()],
+    variantOptions: [...b.options.values()],
+    mcpTools: b.variants.map((v) => ({ ...(v.data.mcpTool as McpClientTool), variantId: v.id })),
+    billing: billQubits((filtered.length + filteredIssues.length + filteredPathways.length + 1) * LEAN_REGISTER, opts.currency ?? 'EUR', opts.commercial === true),
+    coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/7/5/4/2/0/1`,
+    merkleRoot,
+    receipt,
+    holds:
+      filtered.length > 0 &&
+      filteredIssues.length > 0 &&
+      filteredPathways.length > 0 &&
+      b.products.size === 4 &&
+      variantErrors.length === 0 &&
+      codeJson.version === '2.0.0' &&
+      copilotDispatch.holds,
+    theorems: ['textbook_physical_evidence', 'textbook_payload_operations', 'textbook_leaks_redacted', 'textbook_actions_pinned'] as const,
   }
 }
