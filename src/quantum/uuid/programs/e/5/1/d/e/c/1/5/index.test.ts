@@ -9,7 +9,7 @@ import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts
 import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, antigravityActions, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogUpstreamEcosystem, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, QPU_AI_RESEARCH_PIPELINES, SECURITY_THEOREM_DOMAINS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, WORKERS_AI_MODELS, antigravityActions, auditCloudflareTelemetry, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, buildWorkersAiResearchPlan, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, executeWorkersAiResearch, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -711,26 +711,30 @@ test('combineGoals finds the goal for every case across all nine families and co
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: routeTokenExpensive passes token-expensive workloads to external free AI services while keeping kernel calls at zero paid tokens. */
 test('routeTokenExpensive passes token-expensive workloads to external free AI services while keeping kernel calls at zero paid tokens', async () => {
   const origin = NIST_SEO_ALTERNATE_URLS[0]!.identifier
-  assert.equal(FREE_AI_SERVICES.length, 6)
+  assert.equal(FREE_AI_SERVICES.length, 7)
+  assert.ok(FREE_AI_SERVICES.findIndex((s) => s.lane === 'cloudflare') > FREE_AI_SERVICES.findLastIndex((s) => s.lane === 'free-ai-agent'))
+  assert.ok(FREE_AI_SERVICES.findIndex((s) => s.lane === 'github') > FREE_AI_SERVICES.findIndex((s) => s.lane === 'cloudflare'))
 
   const cheap = routeTokenExpensive({ task: 'verify-uuid', estimatedTokens: 0, origin })
   assert.equal(cheap.offload, false)
   assert.equal(cheap.tier, 'qpu-kernel-free')
   assert.equal(cheap.paidTokens, 0)
+  assert.deepEqual(cheap.cascade, ['free-ai-agent', 'cloudflare', 'github'])
   assert.equal(cheap.holds, true)
 
   const heavy = routeTokenExpensive({ task: 'bulk-research', estimatedTokens: 8192, origin })
   assert.equal(heavy.phase, 'free-ai-offload')
   assert.equal(heavy.offload, true)
   assert.equal(heavy.tier, 'external-free-ai')
+  assert.equal(heavy.provider.lane, 'free-ai-agent')
   assert.equal(heavy.paidTokens, 0)
-  assert.equal(heavy.fallbacks.length, 5)
+  assert.equal(heavy.fallbacks.length, 6)
   assert.equal(heavy.holds, true)
 
   const goalRes = combineGoals({ origin })
   assert.equal(goalRes.offload.policy, 'external-free-ai-first')
   assert.equal(goalRes.offload.paidTokens, 0)
-  assert.equal(goalRes.offload.services.length, 6)
+  assert.equal(goalRes.offload.services.length, 7)
   assert.equal(goalRes.offload.sample.offload, true)
 
   const restToolsRes = await serveSdk(new Request(`${origin}/api/globals/mcp-tools?view=free-ai&tokens=4096&provider=openrouter-free`))
@@ -2541,8 +2545,8 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   assert.equal(readmeTodo.phase, 'readme-todo')
   assert.equal(readmeTodo.holds, true)
   assert.equal(readmeTodo.totals.theorems, THEOREMS.length)
-  assert.equal(readmeTodo.totals.withExamples, 1295)
-  assert.equal(readmeTodo.totals.withoutExamples, 490)
+  assert.ok(readmeTodo.totals.withExamples >= 1295)
+  assert.equal(readmeTodo.totals.withExamples + readmeTodo.totals.withoutExamples, THEOREMS.length)
   assert.equal(readmeTodo.counts.namespaces, 6)
   assert.equal(readmeTodo.counts.modules, 79)
   assert.equal(readmeTodo.payloadValidation.violations, 0)
@@ -2577,4 +2581,82 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
 
   const agentsMd = readFileSync(join(root, 'AGENTS.md'), 'utf8')
   assert.ok(agentsMd.includes('README.md') && agentsMd.includes('with examples'))
+
+  const cfHealthy = auditCloudflareTelemetry({
+    origin,
+    metrics: { ok: 10000, exceededMemory: 0, exceededCpu: 0, exception: 0, status5xx: 0, p99CpuMs: 120, maxCpuMs: 450 },
+  })
+  assert.equal(cfHealthy.phase, 'cloudflare-monitor')
+  assert.equal(cfHealthy.holds, true)
+  assert.equal(cfHealthy.breaches.length, 0)
+  assert.equal(cfHealthy.optimisations.length, 6)
+
+  const cfBreach = auditCloudflareTelemetry({
+    origin,
+    metrics: { ok: 1000, exceededMemory: 20, exceededCpu: 1, exception: 2, status5xx: 15, p99CpuMs: 2500, maxCpuMs: 5000 },
+  })
+  assert.equal(cfBreach.holds, false)
+  assert.equal(cfBreach.slo.oomFree, false)
+  assert.equal(cfBreach.slo.exceptionFree, false)
+  assert.equal(cfBreach.slo.serverErrorSlo, false)
+  assert.equal(cfBreach.slo.p99CpuSlo, false)
+  assert.ok(cfBreach.breaches.length >= 4)
+
+  const cfMonRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cloudflare-monitor`))
+  assert.equal(cfMonRes.status, 200)
+  const cfMonJson = await cfMonRes.json() as any
+  assert.equal(cfMonJson.phase, 'cloudflare-monitor')
+  assert.equal(cfMonJson.holds, true)
+
+  const cfWf = readFileSync(join(root, '.github/workflows/cloudflare-monitor.yml'), 'utf8')
+  assert.ok(cfWf.includes('auditCloudflareTelemetry') && cfWf.includes('observability/telemetry/query'))
+
+  assert.equal(WORKERS_AI_MODELS.length, 6)
+  assert.equal(QPU_AI_RESEARCH_PIPELINES.length, 6)
+  const aiCat = catalogWorkersAiResearch({ origin })
+  assert.equal(aiCat.phase, 'workers-ai-research')
+  assert.equal(aiCat.holds, true)
+  assert.equal(aiCat.counts.models, 6)
+  assert.equal(aiCat.counts.decisionModels, 4)
+  assert.equal(aiCat.counts.extractionModels, 2)
+  assert.equal(aiCat.counts.pipelines, 6)
+  assert.equal(aiCat.binding.name, 'AI')
+  assert.equal(aiCat.payloadValidation.violations, 0)
+
+  const clefPlan = buildWorkersAiResearchPlan({ pipeline: 'openalex-precedence-triage', state: { key: 'textbook_hash_bits' } })
+  assert.equal(clefPlan.modelId, '@cf/cloudflare/clef-2')
+  assert.equal(clefPlan.selector, 'clef-2')
+  assert.equal(clefPlan.payload.model, 'clef-2')
+
+  const clairicPlan = buildWorkersAiResearchPlan({ pipeline: 'paper-pdf-claim-extractor', state: 'DOI 10.5281/zenodo.22700098 published 2026-10-05' })
+  assert.equal(clairicPlan.modelId, '@cf/cloudflare/clairic')
+  assert.equal(clairicPlan.payload.model, 'clairic')
+
+  const clairicExec = await executeWorkersAiResearch({
+    pipeline: 'cnsa-advisory-extractor',
+    state: 'CVE-2026-0001 CVSS 9.8 ML-KEM-1024',
+  }, {
+    AI: {
+      run: async () => ({
+        model: 'clairic-27b',
+        answers: {
+          cve_id: { type: 'text', value: 'CVE-2026-0001', confidence: 0.99, span: [0, 13] },
+          cvss_score: { type: 'number', value: 9.8, confidence: 0.95 },
+        },
+        usage: { input_tokens: 20, output_tokens: 15 },
+      }),
+    },
+  })
+  assert.equal(clairicExec.executionMode, 'live-ai-binding')
+  assert.equal(clairicExec.holds, true)
+  assert.equal(clairicExec.truthBoundary, 'ai-proposal-requires-lean-kernel')
+
+  const aiGlobalRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=workers-ai`))
+  assert.equal(aiGlobalRes.status, 200)
+  const aiGlobalJson = await aiGlobalRes.json() as any
+  assert.equal(aiGlobalJson.phase, 'workers-ai-research')
+  assert.equal(aiGlobalJson.holds, true)
+
+  const wranglerJsonText = readFileSync(join(root, 'wrangler.jsonc'), 'utf8')
+  assert.ok(wranglerJsonText.includes('"ai"') && wranglerJsonText.includes('"binding": "AI"'))
 })

@@ -4,7 +4,7 @@
 // throwing or colliding — so a change that breaks the address space fails here, not in a client.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits } from './index.ts'
+import { block, uuid, uuidFromParts, fold, seal, channel, reflection, neighbours, style, presentation, stream, overlays, canonicalText, memo, compositions, composition, compositionIndex, rosetta, harmonicDefaults, tailReadings, sequenceUuid, uuidQubits, hexbit, merkaba, organiseQubits, fullRegisterCapacity } from './index.ts'
 import { hexTrinity } from './index.ts'
 import { numerology } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
@@ -373,4 +373,28 @@ test('the sixteen hex symbols fill the three trinities six, five and five by the
   const byTrinity = new Map<string, number>()
   for (let d = 0; d < 16; d++) { const t = hexTrinity(d).trinity.join(); byTrinity.set(t, (byTrinity.get(t) ?? 0) + 1) }
   assert.deepEqual(Object.fromEntries(byTrinity), { '3,6,9': 6, '7,4,1': 5, '2,5,8': 5 })
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: fullRegisterCapacity measures real Shannon information bound to uuid(carried) and never fakes qubits on empty or short inputs. */
+test('fullRegisterCapacity measures real Shannon information bound to uuid(carried) and never fakes qubits on empty or short inputs', () => {
+  const empty = fullRegisterCapacity('')
+  assert.equal(empty.bytes, 0)
+  assert.equal(empty.information, 0)
+  assert.equal(empty.used, 0)
+  assert.equal(empty.left, 122)
+  assert.equal(empty.full, false)
+
+  const short = fullRegisterCapacity('hi')
+  assert.equal(short.used + short.left, 122)
+  assert.ok(short.used > 0 && short.used < 122 && short.left > 0)
+  assert.equal(short.full, false)
+
+  const payload = canonicalText({ phase: 'real-entropy', values: Array.from({ length: 16 }, (_, i) => `${i}:${(i * 17) % 13}`) })
+  const full = fullRegisterCapacity(payload)
+  assert.equal(full.address, uuid(payload))
+  assert.equal(full.sealed, true)
+  assert.ok(full.information >= 122)
+  assert.equal(full.used, 122)
+  assert.equal(full.left, 0)
+  assert.equal(full.full, true)
 })
