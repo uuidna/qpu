@@ -36,14 +36,17 @@ details.qpu-auth, details.qpu-raw { font-size: 12px; color: var(--muted-foregrou
 details.qpu-auth > summary, details.qpu-raw > summary { cursor: pointer; user-select: none; list-style: none; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); display: inline-flex; align-items: center; font-weight: 500; }
 details.qpu-auth[open] { width: 100%; margin-top: 6px; }
 .qpu-view { min-width: 0; }
+.qpu-view a, .qpu-view a:link, .qpu-view a:visited { color: inherit; text-decoration: none; }
 .qpu-view .qpu-block { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden; }
+.qpu-view .qpu-block > .qpu-hero:empty { display: none; }
 .qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 14px; font-weight: 600; }
 .qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 12px; line-height: 1.45; }
 .qpu-view nav.qpu-type { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
 .qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type, .qpu-view nav.qpu-type a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.qpu-view .qpu-block nav a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .qpu-view .qpu-block [role="heading"], .qpu-view .qpu-block [data-slot="card-title"], .qpu-view .qpu-block [data-slot="card-description"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .qpu-view .qpu-block [role="heading"] { color: var(--card-foreground); }
-[data-slot="card"], [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+[data-slot="card"], [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 [data-shadcn] { box-sizing: border-box; }
 [data-slot="table-row"]:hover { background: var(--muted); }
 .qpu-args { color: var(--muted-foreground); font-size: 12px; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
@@ -51,7 +54,7 @@ details.qpu-auth[open] { width: 100%; margin-top: 6px; }
 .qpu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .qpu-kv { padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); font-size: 12px; min-width: 0; overflow: hidden; }
 .qpu-kv b { display: block; font-size: 11px; color: var(--muted-foreground); font-weight: 500; }
-.qpu-kv span { display: block; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.qpu-kv span { display: block; white-space: normal; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; }
 .qpu-verify { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .qpu-verify div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .qpu-ask, #view label { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
@@ -73,32 +76,77 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
   var setStatus = function (state, label) { if (statusEl) { statusEl.setAttribute('data-state', state); statusEl.textContent = label || state } }
   var size = function () { var h = Math.min(Math.max(Math.ceil(document.documentElement.scrollHeight), 64), 800); send({ method: 'ui/notifications/size-changed', params: { height: h } }) }
+  var resolveColor = function (raw) {
+    if (!raw || typeof document === 'undefined' || !document.body) return raw || ''
+    if (/^(#|rgb|color\\(srgb)/i.test(raw)) return raw
+    var el = document.createElement('span')
+    el.style.color = raw
+    document.body.appendChild(el)
+    var c = getComputedStyle(el).color
+    el.remove()
+    return c || raw
+  }
   var luma = function (raw) {
-    var m = raw && raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)
-    var hex = !m && /^#([0-9a-f]{6})$/i.exec(raw || '')
-    var r = m ? +m[1] : hex ? parseInt(hex[1].slice(0, 2), 16) : -1
-    var g = m ? +m[2] : hex ? parseInt(hex[1].slice(2, 4), 16) : -1
-    var b = m ? +m[3] : hex ? parseInt(hex[1].slice(4, 6), 16) : -1
+    var c = resolveColor(String(raw || '').trim())
+    var m = c && c.match(/^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)/)
+    var cs = !m && c && c.match(/^color\\(srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)/i)
+    var hex6 = !m && !cs && /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(c)
+    var hex3 = !m && !cs && !hex6 && /^#([0-9a-f]{3})$/i.exec(c)
+    var r = m ? +m[1] : cs ? +cs[1] * 255 : hex6 ? parseInt(hex6[1].slice(0, 2), 16) : hex3 ? parseInt(hex3[1][0] + hex3[1][0], 16) : -1
+    var g = m ? +m[2] : cs ? +cs[2] * 255 : hex6 ? parseInt(hex6[1].slice(2, 4), 16) : hex3 ? parseInt(hex3[1][1] + hex3[1][1], 16) : -1
+    var b = m ? +m[3] : cs ? +cs[3] * 255 : hex6 ? parseInt(hex6[1].slice(4, 6), 16) : hex3 ? parseInt(hex3[1][2] + hex3[1][2], 16) : -1
     return r >= 0 ? (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 : -1
   }
   var applyHostContext = function (ctx) {
     if (!ctx || typeof ctx !== 'object') return
-    if (ctx.styles && ctx.styles.variables) { var vars = ctx.styles.variables; for (var vk in vars) document.documentElement.style.setProperty(vk, String(vars[vk])) }
-    if (ctx.theme === 'dark' || ctx.theme === 'light') { document.documentElement.dataset.theme = ctx.theme; document.documentElement.style.colorScheme = ctx.theme }
+    var root = document.documentElement, rs = root.style, gcs = getComputedStyle(root)
+    if (ctx.styles && ctx.styles.variables) { var vars = ctx.styles.variables; for (var vk in vars) rs.setProperty(vk, String(vars[vk])) }
+    if (ctx.theme === 'dark' || ctx.theme === 'light') { root.dataset.theme = ctx.theme; rs.colorScheme = ctx.theme }
     else {
-      var bgRaw = getComputedStyle(document.documentElement).getPropertyValue('--color-background-primary').trim() || getComputedStyle(document.body).backgroundColor
+      var bgRaw = gcs.getPropertyValue('--color-background-primary').trim() || getComputedStyle(document.body).backgroundColor
       var bgLum = luma(bgRaw), sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
       if ((bgLum >= 0 && bgLum < 0.35) || (bgLum < 0 && sysDark)) {
-        document.documentElement.dataset.theme = 'dark'
-        document.documentElement.style.colorScheme = 'dark'
+        root.dataset.theme = 'dark'
+        rs.colorScheme = 'dark'
       }
     }
-    if (document.documentElement.dataset.theme === 'dark') {
+    if (root.dataset.theme === 'dark') {
+      var priLum = luma(gcs.getPropertyValue('--color-text-primary').trim())
+      if (priLum < 0 || priLum < 0.7) {
+        rs.setProperty('--color-text-primary', '#fafafa')
+        rs.setProperty('--foreground', '#fafafa')
+        rs.setProperty('--card-foreground', '#fafafa')
+        rs.setProperty('--text-primary', '#fafafa')
+      }
       var secLum = luma(getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim())
       if (secLum < 0 || secLum < 0.55) {
-        document.documentElement.style.setProperty('--color-text-secondary', '#d4d4d8')
-        document.documentElement.style.setProperty('--color-text-tertiary', '#a1a1aa')
-        document.documentElement.style.setProperty('--muted-foreground', '#d4d4d8')
+        rs.setProperty('--color-text-secondary', '#d4d4d8')
+        rs.setProperty('--muted-foreground', '#d4d4d8')
+        rs.setProperty('--text-secondary', '#d4d4d8')
+      }
+      var terLum = luma(gcs.getPropertyValue('--color-text-tertiary').trim())
+      if (terLum < 0 || terLum < 0.45) {
+        rs.setProperty('--color-text-tertiary', '#a1a1aa')
+        rs.setProperty('--text-muted', '#a1a1aa')
+      }
+    } else {
+      var priLight = luma(gcs.getPropertyValue('--color-text-primary').trim())
+      if (priLight > 0.45) {
+        rs.setProperty('--color-text-primary', '#09090b')
+        rs.setProperty('--foreground', '#09090b')
+        rs.setProperty('--card-foreground', '#09090b')
+        rs.setProperty('--text-primary', '#09090b')
+      }
+      var secLight = luma(getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim())
+      if (secLight > 0.65) {
+        rs.setProperty('--color-text-secondary', '#52525b')
+        rs.setProperty('--muted-foreground', '#52525b')
+        rs.setProperty('--text-secondary', '#52525b')
+      }
+      var terLight = luma(gcs.getPropertyValue('--color-text-tertiary').trim())
+      if (terLight > 0.7) {
+        rs.setProperty('--color-text-tertiary', '#71717a')
+        rs.setProperty('--text-muted', '#71717a')
       }
     }
     if (ctx.styles && ctx.styles.css && ctx.styles.css.fonts) {
@@ -138,21 +186,32 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
       var blks = target.querySelectorAll('.qpu-block')
       for (var bi = 0; bi < blks.length; bi++) {
         var blk = blks[bi]
-        ;['--surface-1', '--surface-2', '--text-primary', '--text-secondary', '--text-muted', '--fill-accent', '--border', '--radius', '--font-sans', 'border-left', 'padding-left'].forEach(function (p) { blk.style.removeProperty(p) })
+        ;['--surface-1', '--surface-2', '--text-primary', '--text-secondary', '--text-muted', '--fill-accent', '--border', '--radius', '--font-sans', '--qpu-surface', '--qpu-ink', 'border-left', 'padding-left'].forEach(function (p) { blk.style.removeProperty(p) })
         var lh = blk.querySelector(':scope > [role="heading"]')
-        if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '12px'; lh.style.lineHeight = '1.45' }
+        if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '12px'; lh.style.lineHeight = '1.45'; lh.style.display = '-webkit-box'; lh.style.webkitLineClamp = '2'; lh.style.webkitBoxOrient = 'vertical'; lh.style.overflow = 'hidden' }
       }
       var navs = target.querySelectorAll('.qpu-block nav.qpu-type')
       for (var ni = 0; ni < navs.length; ni++) {
         var nav = navs[ni]
+        var navLinks = nav.querySelectorAll('a')
+        for (var li = 0; li < navLinks.length; li++) {
+          navLinks[li].classList.add('qpu-type')
+          navLinks[li].style.removeProperty('color')
+          navLinks[li].style.removeProperty('text-decoration')
+        }
         if (nav.closest && nav.closest('details')) continue
         var det = document.createElement('details'), sum = document.createElement('summary')
         det.setAttribute('data-slot', 'collapsible'); det.setAttribute('data-shadcn', 'collapsible'); det.style.margin = '0'
         sum.setAttribute('data-slot', 'collapsible-trigger'); sum.style.cssText = 'cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--muted-foreground);'
-        var navLinks = nav.querySelectorAll('a')
-        for (var li = 0; li < navLinks.length; li++) navLinks[li].classList.add('qpu-type')
         sum.textContent = navLinks.length + ' parts'
         nav.parentNode.insertBefore(det, nav); det.appendChild(sum); det.appendChild(nav)
+      }
+      var nowrapEls = target.querySelectorAll('[data-slot="card-title"], .qpu-kv span')
+      for (var wi = 0; wi < nowrapEls.length; wi++) {
+        nowrapEls[wi].style.whiteSpace = 'normal'
+        nowrapEls[wi].style.textOverflow = 'clip'
+        nowrapEls[wi].style.overflowWrap = 'anywhere'
+        nowrapEls[wi].style.wordBreak = 'break-word'
       }
     } else {
       var rawJson = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 1)
@@ -194,6 +253,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
     }).catch(function () { tok.textContent = ' refused' })
   }
   if (k && ok) { k.onkeydown = function (e) { if (e.key === 'Enter') accept() }; ok.onclick = accept }
+  applyHostContext({})
   send({ id: ++seq, method: 'ui/initialize', params: { protocolVersion: '${PROTOCOL_VERSION}', appCapabilities: { availableDisplayModes: ['inline'] }, appInfo: { name: 'qpu', version: '${VERSION}' } } })
   new ResizeObserver(size).observe(document.documentElement)
 })()
