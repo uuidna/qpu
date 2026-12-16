@@ -1003,7 +1003,12 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.equal(getDisc.headers.get('X-QPU-Suite'), 'CNSA-2.0')
   const discBody = await getDisc.text()
   assert.equal(getDisc.headers.get('X-QPU-SHA384'), hex(sha384(utf8(discBody))))
-  assert.equal((JSON.parse(discBody) as any).institutionsCount, 18)
+  const getDiscJson = JSON.parse(discBody) as any
+  assert.equal(getDiscJson.status, 'action-required')
+  assert.equal(getDiscJson.vulnerableCount, 6)
+  assert.equal(getDiscJson.dispatchesRequired, 18)
+  assert.equal(getDiscJson.institutionsCount, 18)
+  assert.equal(getDiscJson.minSlaHours, 12)
 
   const postDisc = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
     method: 'POST',
@@ -1716,10 +1721,14 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes('color-scheme: light dark'))
   assert.ok(view.html.includes(':root[data-theme="dark"]'))
   assert.ok(view.html.includes('var(--color-background-primary'))
+  assert.ok(view.html.includes('luma(getComputedStyle(document.documentElement).getPropertyValue(\'--color-text-secondary\')'))
+  assert.ok(view.html.includes('--muted-foreground'))
   assert.ok(!view.html.includes('!important'))
   assert.ok(view.html.includes('.qpu-view .qpu-block { background: var(--card); color: var(--card-foreground);'))
-  assert.ok(view.html.includes('.qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type { display: inline-flex;'))
-  assert.ok(view.html.includes('.qpu-block > nav.qpu-type'))
+  assert.ok(view.html.includes('a, a:link, a:visited { color: inherit; text-decoration: none; }'))
+  assert.ok(view.html.includes('.qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type, .qpu-view nav.qpu-type a { display: inline-flex;'))
+  assert.ok(view.html.includes('.qpu-block nav.qpu-type'))
+  assert.ok(view.html.includes('0.2126 * r + 0.7152 * g + 0.0722 * b'))
   assert.ok(view.html.includes('blk.style.removeProperty(p)'))
   assert.ok(view.html.includes('<details class="qpu-auth"'))
   for (const id of ['id="k"', 'id="ok"', 'id="tok"', 'id="view"', 'id="args"', 'id="status"']) {
@@ -2710,28 +2719,44 @@ test('All 20 installed plugin suites and individual skill use cases compile as f
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for vulnerabilities and spec hazards via the product catalog. */
 test('auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for vulnerabilities and spec hazards via the product catalog', async () => {
   const { auditCnsa2Catalog } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { CNSA2_SELF_AUDIT_SPEC } = await import('../../../../../../../../nist/index.ts')
   const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
   const origin = 'https://qpu.uuidna.com'
 
   const selfAudit = auditCnsa2Catalog({ origin, fresh: true })
   assert.equal(selfAudit.phase, 'cnsa-2-0-self-audit')
+  assert.deepEqual(selfAudit.leanSpec, CNSA2_SELF_AUDIT_SPEC.witnesses)
+  assert.equal(selfAudit.leanSpec.length, 16)
+  for (const w of CNSA2_SELF_AUDIT_SPEC.witnesses) {
+    const t = THEOREMS.find((x) => x.key === w)
+    assert.ok(t, `missing kernel theorem ${w}`)
+    assert.deepEqual(t.axioms, [], `${w} must use zero axioms (decide +kernel)`)
+  }
   assert.equal(selfAudit.totalCases, 16)
   assert.equal(selfAudit.passedCases, 16)
-  assert.equal(selfAudit.vulnerabilitiesFound, 0)
+  assert.equal(selfAudit.implementationVulnerabilities, 0)
+  assert.equal(selfAudit.specVulnerabilities, 6)
+  assert.equal(selfAudit.vulnerabilitiesFound, 6)
   assert.equal(selfAudit.targetFindings.length, 0)
   assert.ok(selfAudit.specHazards.length >= 6)
   assert.equal(selfAudit.holds, true)
   assert.equal(selfAudit.sealed, true)
   assert.equal(selfAudit.products.length, 16)
   assert.equal(selfAudit.variants.length, 16)
-  assert.equal(selfAudit.disclosure.status, 'clear')
-  assert.ok(selfAudit.cases.some((c) => c.id === 'aes-256-gcm-nonce-reuse-forbidden-attack' && c.passed))
+  assert.equal(selfAudit.disclosure.status, 'action-required')
+  assert.equal(selfAudit.disclosure.vulnerableCount, 6)
+  assert.equal(selfAudit.disclosure.dispatchesRequired, 18)
+  assert.equal(selfAudit.disclosure.minSlaHours, 12)
+  assert.ok(selfAudit.cases.some((c) => c.id === 'aes-256-gcm-nonce-reuse-forbidden-attack' && c.passed && c.vulnerable))
 
   const badSuite = auditCnsa2Catalog({ target: 'legacy-app', algorithms: ['RSA-2048', 'ECDSA-P256', 'ML-KEM-768', 'AES-128-GCM', 'SHA-256'], origin, fresh: true })
   assert.equal(badSuite.holds, false)
-  assert.equal(badSuite.vulnerabilitiesFound, 1)
+  assert.equal(badSuite.implementationVulnerabilities, 1)
+  assert.equal(badSuite.specVulnerabilities, 6)
+  assert.equal(badSuite.vulnerabilitiesFound, 7)
   assert.equal(badSuite.targetFindings.length, 5)
   assert.equal(badSuite.disclosure.status, 'action-required')
+  assert.equal(badSuite.disclosure.vulnerableCount, 7)
 
   const getRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa-self-audit`))
   assert.equal(getRes.status, 200)
@@ -2752,4 +2777,292 @@ test('auditCnsa2Catalog audits CNSA 2.0 itself and caller algorithm suites for v
   assert.equal(mcpRes.phase, 'cnsa-2-0-self-audit')
   assert.equal(mcpRes.holds, true)
   assert.ok(mcpRes.filteredCases < 16 && mcpRes.cases.every((c) => c.severity === 'critical'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: draftCnsa3Coins drafts CNSA 3.0 via 122-qubit RFC 9562 coins to patch all preserved CNSA 2.0 hazards via the product catalog. */
+test('draftCnsa3Coins drafts CNSA 3.0 via 122-qubit RFC 9562 coins to patch all preserved CNSA 2.0 hazards via the product catalog', async () => {
+  const { draftCnsa3Coins } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { CNSA3_COIN_DRAFT_SPEC } = await import('../../../../../../../../nist/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+
+  const draft = draftCnsa3Coins({ origin, fresh: true })
+  assert.equal(draft.phase, 'cnsa-3-0-coin-draft')
+  assert.equal(draft.status, 'draft')
+  assert.deepEqual(draft.leanSpec, CNSA3_COIN_DRAFT_SPEC.witnesses)
+  assert.equal(draft.leanSpec.length, 6)
+  for (const w of CNSA3_COIN_DRAFT_SPEC.witnesses) {
+    const t = THEOREMS.find((x) => x.key === w)
+    assert.ok(t, `missing kernel theorem ${w}`)
+    assert.deepEqual(t.axioms, [], `${w} must use zero axioms (decide +kernel)`)
+  }
+  assert.equal(draft.totalPatches, 8)
+  assert.equal(draft.patchesVerified, 8)
+  assert.equal(draft.patchedCnsa2Hazards, 6)
+  assert.equal(draft.unpatchedCnsa2Hazards, 0)
+  assert.equal(draft.residualVulnerabilities, 0)
+  assert.equal(draft.cnsa2Baseline.vulnerabilitiesFound, 6)
+  assert.equal(draft.cnsa2Baseline.disclosureStatus, 'action-required')
+  assert.equal(draft.coinLedger.sealed, true)
+  assert.equal(draft.holds, true)
+  assert.equal(draft.sealed, true)
+  assert.equal(draft.products.length, 8)
+  assert.equal(draft.variants.length, 8)
+
+  const getRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa3-draft`))
+  assert.equal(getRes.status, 200)
+  const getJson = await getRes.json() as typeof draft
+  assert.equal(getJson.holds, true)
+  assert.equal(getJson.patchedCnsa2Hazards, 6)
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ cnsa3Draft: { patch: 'coin-512bit-cascade-grover-256' } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as typeof draft
+  assert.equal(postJson.filteredPatches, 1)
+  assert.equal(postJson.patches[0]?.verified, true)
+
+  const mcpRes = call('imagine', { catalog: { nist: { cnsa3Draft: true } } }).result?.structuredContent as typeof draft
+  assert.equal(mcpRes.phase, 'cnsa-3-0-coin-draft')
+  assert.equal(mcpRes.holds, true)
+  assert.equal(mcpRes.patchedCnsa2Hazards, 6)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catalogLibraryGaps covers every open or undecided Lean Mathlib gap in the kernel with zero false positives or uncovered gaps. */
+test('catalogLibraryGaps covers every open or undecided Lean Mathlib gap in the kernel with zero false positives or uncovered gaps', async () => {
+  const { catalogLibraryGaps } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+
+  const libGaps = catalogLibraryGaps({ origin })
+  assert.equal(libGaps.phase, 'library-gaps-catalog')
+  assert.equal(libGaps.uncoveredGaps, 0)
+  assert.equal(libGaps.provedInKernelCount, libGaps.openGapsCount)
+  assert.equal(libGaps.holds, true)
+  assert.equal(libGaps.sealed, true)
+  for (const row of libGaps.openGaps) {
+    assert.equal(row.inKernel, true, row.theorem)
+    assert.equal(row.own.length, 0, row.theorem)
+    for (const falseHyp of [
+      'Qpu.CausalInference.ordered_edge',
+      'Qpu.CausalInference.children_gt',
+      'Qpu.CausalInference.parents_lt',
+      'Qpu.CausalInference.path_lt',
+      'Qpu.Federated.trimmed_mem_bounded',
+      'Qpu.ProgramSynthesis.satisfiable_monotone',
+      'Qpu.Xai.attention_weight_le_total',
+      'Qpu.Xai.attention_concat_bounded',
+    ]) {
+      assert.notEqual(row.theorem, falseHyp, `false open hypothesis gap ${row.theorem}`)
+    }
+  }
+
+  const getRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=library-gaps`))
+  assert.equal(getRes.status, 200)
+  const getJson = await getRes.json() as typeof libGaps
+  assert.equal(getJson.uncoveredGaps, 0)
+  assert.equal(getJson.holds, true)
+
+  const postRes = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    body: JSON.stringify({ libraryGaps: { verdict: 'open' } }),
+  }))
+  assert.equal(postRes.status, 200)
+  const postJson = await postRes.json() as typeof libGaps
+  assert.equal(postJson.uncoveredGaps, 0)
+  assert.equal(postJson.holds, true)
+
+  const mcpRes = call('imagine', { catalog: { nist: { libraryGaps: true } } }).result?.structuredContent as typeof libGaps
+  assert.equal(mcpRes.phase, 'library-gaps-catalog')
+  assert.equal(mcpRes.uncoveredGaps, 0)
+  assert.equal(mcpRes.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: auditCnsa3Draft verifies CNSA 3.0 clean of all CNSA 2.0 vulnerabilities while preserving CNSA 2.0 findings, and catalogNistVectorGaps confirms 12/12 approved hashes and 50+ ACVP pins. */
+test('auditCnsa3Draft verifies CNSA 3.0 clean of all CNSA 2.0 vulnerabilities while preserving CNSA 2.0 findings, and catalogNistVectorGaps confirms 12/12 approved hashes and 50+ ACVP pins', async () => {
+  const { auditCnsa2Catalog, auditCnsa3Draft, catalogNistVectorGaps } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+
+  const baseline = auditCnsa2Catalog({ origin })
+  assert.equal(baseline.vulnerabilitiesFound, 6)
+  assert.equal(baseline.disclosure.status, 'action-required')
+
+  const c3 = auditCnsa3Draft({ origin })
+  assert.equal(c3.phase, 'cnsa3-audit')
+  assert.equal(c3.verifiedCleanOfCnsa2Vulnerabilities, true)
+  assert.equal(c3.vulnerabilitiesFound, 0)
+  assert.equal(c3.cnsa2VulnerabilitiesRemaining, 0)
+  assert.equal(c3.disclosure.status, 'clear')
+  assert.equal(c3.patchesVerified, 8)
+  assert.equal(c3.holds, true)
+
+  const vg = catalogNistVectorGaps({ origin })
+  assert.equal(vg.phase, 'nist-vector-gaps')
+  assert.equal(vg.approvedHashesPinned, 12)
+  assert.deepEqual(vg.missingHashes, [])
+  assert.equal(vg.hmacSuitesPinned, 5)
+  assert.equal(vg.pbkdfPinned, true)
+  assert.equal(vg.xwingAcvpPinned, true)
+  assert.equal(vg.xecdhPinned, true)
+  assert.equal(vg.lmsSp800208Pinned, true)
+  assert.equal(vg.crossModePairs, 8)
+  assert.ok(vg.pinnedFiles >= 50)
+  assert.equal(vg.holds, true)
+
+  const resC3 = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cnsa3-audit`))
+  assert.equal(resC3.status, 200)
+  const jsonC3 = await resC3.json() as typeof c3
+  assert.equal(jsonC3.verifiedCleanOfCnsa2Vulnerabilities, true)
+  assert.equal(jsonC3.vulnerabilitiesFound, 0)
+
+  const resVg = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist-vectors`))
+  assert.equal(resVg.status, 200)
+  const jsonVg = await resVg.json() as typeof vg
+  assert.equal(jsonVg.approvedHashesPinned, 12)
+  assert.deepEqual(jsonVg.missingHashes, [])
+
+  const mcpC3 = call('imagine', { catalog: { nist: { cnsa3Audit: true } } }).result?.structuredContent as typeof c3
+  assert.equal(mcpC3.verifiedCleanOfCnsa2Vulnerabilities, true)
+  const mcpVg = call('imagine', { catalog: { nist: { vectorGaps: true } } }).result?.structuredContent as typeof vg
+  assert.equal(mcpVg.approvedHashesPinned, 12)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: catalogFips140_3Readiness and catalogLabTools prepare QPU for CSTL/HSM validation and universal 12-discipline lab tools across all 20 Antigravity plugin suites. */
+test('catalogFips140_3Readiness and catalogLabTools prepare QPU for CSTL/HSM validation and universal 12-discipline lab tools across all 20 Antigravity plugin suites', async () => {
+  const { catalogFips140_3Readiness, catalogLabTools, labToolOfProduct } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+
+  const fips = catalogFips140_3Readiness({ origin })
+  assert.equal(fips.phase, 'fips-140-3-readiness')
+  assert.equal(fips.labReady, true)
+  assert.equal(fips.cmvpValidated, false)
+  assert.equal(fips.esvCertificate, null)
+  assert.equal(fips.securityAreasCount, 11)
+  assert.equal(fips.selfTests.castsTotal, 16)
+  assert.equal(fips.selfTests.castsPassed, 16)
+  assert.equal(fips.selfTests.pctTotal, 6)
+  assert.equal(fips.selfTests.pctPassed, 6)
+  assert.equal(fips.nvMonotonicCounter.nvWriteAheadVerified, true)
+  assert.equal(fips.nvMonotonicCounter.rollbackBlocked, true)
+  assert.equal(fips.nvMonotonicCounter.exhaustionAutoZeroized, true)
+  assert.equal(fips.fsm.criticalErrorBlocksCrypto, true)
+  assert.equal(fips.fsm.zeroizeWipesCspAndBlocks, true)
+  assert.equal(fips.holds, true)
+
+  const labs = catalogLabTools({ origin })
+  assert.equal(labs.phase, 'lab-tools-catalog')
+  assert.equal(labs.totalLabDisciplines, 12)
+  assert.equal(labs.installedPluginSuites, 20)
+  assert.equal(labs.coveredPluginSuites, 20)
+  assert.equal(labs.allProductsServeLabTools, true)
+  assert.ok(labs.totalProductsMapped >= 300)
+  assert.equal(labs.holds, true)
+
+  const sampleLab = labToolOfProduct({ title: 'cad-solidworks', standard: 'STEP-AP242' }, origin)
+  assert.equal(sampleLab.labDiscipline, 'cad-mcad-ecad-cae')
+  assert.ok(sampleLab.pluginSuites.includes('cad'))
+
+  const resFips = await serveSdk(new Request(`${origin}/api/globals/catalog?view=fips-140-3`))
+  assert.equal(resFips.status, 200)
+  assert.equal((await resFips.json() as typeof fips).selfTests.castsPassed, 16)
+
+  const resLabs = await serveSdk(new Request(`${origin}/api/globals/catalog?view=lab-tools&discipline=mass-spectrometry`))
+  assert.equal(resLabs.status, 200)
+  const labsJson = await resLabs.json() as typeof labs
+  assert.equal(labsJson.holds, true)
+  assert.ok(labsJson.filteredCount >= 1)
+
+  const prodRes = await serveSdk(new Request(`${origin}/api/products?limit=3`))
+  assert.equal(prodRes.status, 200)
+  const prodJson = await prodRes.json() as { docs: { labTool?: { labDiscipline?: string; pluginSuites?: string[] } }[] }
+  assert.ok(prodJson.docs.length > 0)
+  assert.ok(prodJson.docs.every((d) => Boolean(d.labTool?.labDiscipline && d.labTool.pluginSuites?.length)))
+
+  const mcpFips = call('imagine', { catalog: { nist: { fips140_3: true } } }).result?.structuredContent as typeof fips
+  assert.equal(mcpFips.labReady, true)
+  const mcpLabs = call('imagine', { catalog: { nist: { labTools: { discipline: 'chemistry-cheminformatics' } } } }).result?.structuredContent as typeof labs
+  assert.equal(mcpLabs.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: selectShard balances heavy and light bands across all eight double-torus octants with zero drops or overlap. */
+test('selectShard balances heavy and light bands across all eight double-torus octants with zero drops or overlap', async () => {
+  const { selectShard } = await import('../../../../../../../../d/7/4/9/a/6/e/6/index.vectors.ts')
+  const items = Array.from({ length: 16 }, (_, i) => i + 1)
+  const seen = new Set<number>()
+  for (let k = 1; k <= 8; k += 1) {
+    const slice = selectShard(items, `${k}/8`)
+    assert.equal(slice.length, 2)
+    assert.equal(slice[0]! + slice[1]!, 17)
+    for (const x of slice) {
+      assert.equal(seen.has(x), false)
+      seen.add(x)
+    }
+  }
+  assert.equal(seen.size, 16)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: auditRhythmAnimationGaps verifies zero internal cracks and zero starved lab disciplines across all 12 disciplines. */
+test('auditRhythmAnimationGaps verifies zero internal cracks and zero starved lab disciplines across all 12 disciplines', async () => {
+  const { auditRhythmAnimationGaps } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const origin = 'https://qpu.uuidna.com'
+
+  const rg = auditRhythmAnimationGaps({ origin })
+  assert.equal(rg.phase, 'rhythm-animation-gaps')
+  assert.equal(rg.internalCracks, 0)
+  assert.equal(rg.starvedLabDisciplines, 0)
+  assert.equal(rg.layers.vortexAnimation.totalCracks, 0)
+  assert.equal(rg.layers.vortexAnimation.rayCollisions, 0)
+  assert.equal(rg.layers.doubleTorusClay.layerGaps, 0)
+  assert.equal(rg.layers.octantReflection.skew, 0)
+  assert.ok(rg.layers.labDisciplineRhythm.minProductsPerDiscipline >= 10)
+  assert.equal(rg.layers.uuidnaDoubleHelixRhythm.allRoundTrip, true)
+  assert.equal(rg.layers.uuidnaDoubleHelixRhythm.allWatsonCrickReflect, true)
+  assert.equal(rg.layers.uuidnaDoubleHelixRhythm.holds, true)
+  assert.equal(rg.holds, true)
+
+  const prodRes = await serveSdk(new Request(`${origin}/api/products?limit=3`))
+  assert.equal(prodRes.status, 200)
+  const prodJson = await prodRes.json() as { docs: { labTool?: { uuidna?: { bases?: number; roundTrips?: boolean; watsonCrickReflectionHolds?: boolean; peptide?: string; fasta?: string } } }[] }
+  assert.ok(prodJson.docs.every((d) =>
+    d.labTool?.uuidna?.bases === 64
+    && d.labTool.uuidna.roundTrips === true
+    && d.labTool.uuidna.watsonCrickReflectionHolds === true
+    && d.labTool.uuidna.peptide?.length === 21
+    && Boolean(d.labTool.uuidna.fasta?.startsWith('>uuidna|'))
+  ))
+
+  const res = await serveSdk(new Request(`${origin}/api/globals/catalog?view=rhythm-gaps`))
+  assert.equal(res.status, 200)
+  const json = await res.json() as typeof rg
+  assert.equal(json.starvedLabDisciplines, 0)
+  assert.equal(json.holds, true)
+
+  const mcp = call('imagine', { catalog: { nist: { rhythmGaps: true } } }).result?.structuredContent as typeof rg
+  assert.equal(mcp.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: auditUniversal performs any audit type for any client type through MCP and catalogNist without hiding CNSA 2.0 vulnerabilities. */
+test('auditUniversal performs any audit type for any client type through MCP and catalogNist without hiding CNSA 2.0 vulnerabilities', async () => {
+  const { UNIVERSAL_AUDIT_TYPES, UNIVERSAL_CLIENT_PROFILES, auditUniversal } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  assert.equal(UNIVERSAL_AUDIT_TYPES.length, 16)
+  assert.equal(UNIVERSAL_CLIENT_PROFILES.length, 12)
+
+  const gov = auditUniversal({ type: 'cnsa-2.0', clientType: 'government-defense', target: 'https://qpu.uuidna.com' })
+  assert.equal(gov.counts.totalFindings, 6)
+  assert.equal(gov.allClean, false)
+  assert.equal(gov.accepted, true)
+  assert.equal(gov.holds, true)
+
+  const iso = call('audit', { universal: { type: 'iso-27001', clientType: 'enterprise-soc', controls: [{ id: 'A.8.24', passed: false, severity: 'high' }] } }).result?.structuredContent as ReturnType<typeof auditUniversal>
+  assert.equal(iso.phase, 'universal-audit')
+  assert.equal(iso.clientProfile.id, 'enterprise-soc')
+  assert.equal(iso.counts.failedControls, 1)
+  assert.ok(iso.resolvedEngines.includes('cnsa-3.0'))
+  assert.equal(iso.holds, true)
 })

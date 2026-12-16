@@ -697,7 +697,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
       let slowest = 0
       for (const [tool, args] of asked) {
         const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0
-        if (capture && ms >= 1000) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({}).find((x) => x.address === a); if (b) pinned.set(a, b) }
+        if (capture && ms >= 500) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({}).find((x) => x.address === a); if (b) pinned.set(a, b) }
         slowest = Math.max(slowest, ms)
       }
       return slowest

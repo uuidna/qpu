@@ -184,3 +184,72 @@ test('serveMcp answers the os plugin-mcp catalogue\'s calls as it reads them: no
   assert.ok(pages.every((m: any) => s(m.title) && s(m.slug) && clauses.some((c: any) => c.slug === m.parent) && Number.isInteger(m.productCount + m.variantCount)))
   assert.ok(s(theorem.doc ?? theorem.statement) && s(theorem.module) && [tool, toolbox].every((c) => Object.values(c).flat().every(s)) && tools.some((t: any) => tool[t.name]?.length))
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveMcp executes JSON-RPC batches concurrently with Server-Timing and ETag 304 involution while bypassing non-idempotent calls. */
+test('serveMcp executes JSON-RPC batches concurrently with Server-Timing and ETag 304 involution while bypassing non-idempotent calls', async () => {
+  const { isCacheableMcpRpc } = await import('./index.ts')
+  assert.equal(isCacheableMcpRpc({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }), true)
+  assert.equal(isCacheableMcpRpc({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'clay', arguments: {} } }), true)
+  assert.equal(isCacheableMcpRpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'metrics', arguments: {} } }), false)
+
+  const singleReq = { jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'clay', arguments: {} } }
+  const first = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', singleReq, { accept: 'application/json' }), {})
+  assert.equal(first.status, 200)
+  const etag = first.headers.get('etag')
+  assert.ok(etag && /^"[0-9a-f-]{36}"$/.test(etag), String(etag))
+  assert.match(first.headers.get('server-timing') ?? '', /qpu;dur=/)
+  assert.equal(first.headers.get('cache-control'), 'no-cache')
+  await first.text()
+
+  const revalidated = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', singleReq, { accept: 'application/json', 'if-none-match': etag! }), {})
+  assert.equal(revalidated.status, 304)
+  assert.equal(revalidated.headers.get('x-qpu-involution'), '304')
+  assert.equal(await revalidated.text(), '')
+
+  const nonCache = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'metrics', arguments: {} } }, { accept: 'application/json' }), {})
+  assert.equal(nonCache.status, 200)
+  assert.equal(nonCache.headers.get('etag'), null)
+
+  const batch = [
+    { jsonrpc: '2.0', id: 'b1', method: 'tools/list', params: {} },
+    { jsonrpc: '2.0', id: 'b2', method: 'tools/call', params: { name: 'clay', arguments: {} } },
+    { jsonrpc: '2.0', id: 'b3', method: 'tools/call', params: { name: 'fold', arguments: { qubits: 4 } } },
+  ]
+  const batchRes = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', batch, { accept: 'application/json' }), {})
+  assert.equal(batchRes.status, 200)
+  assert.equal(batchRes.headers.get('x-qpu-batch-size'), '3')
+  assert.match(batchRes.headers.get('x-qpu-speedup') ?? '', /x$/)
+  assert.match(batchRes.headers.get('server-timing') ?? '', /sum;dur=/)
+  const batchEtag = batchRes.headers.get('etag')
+  assert.ok(batchEtag)
+  const batchArr = await batchRes.json() as { id: string; result?: unknown }[]
+  assert.equal(batchArr.length, 3)
+
+  const batch304 = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', batch, { accept: 'application/json', 'if-none-match': batchEtag! }), {})
+  assert.equal(batch304.status, 304)
+  assert.equal(batch304.headers.get('x-qpu-involution'), '304')
+
+  const notesOnly = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', [{ jsonrpc: '2.0', method: 'notifications/initialized' }], { accept: 'application/json' }), {})
+  assert.equal(notesOnly.status, 202)
+
+  // Preserve agents-x402 discovery metadata on paid tools, resource _meta, ID-independent ETag, and invalid empty batch -32600.
+  const paidEnv = { QPU_X402_RECIPIENT: '0x0000000000000000000000000000000000000001' }
+  const paidList = await read(await post({ jsonrpc: '2.0', id: 21, method: 'tools/list', params: {} }, paidEnv, 'qpu.test'))
+  assert.equal(paidList.result.tools[0]._meta['agents-x402/paymentRequired'], true)
+  assert.equal(paidList.result.tools[0]._meta['agents-x402/priceUSD'], callPriceUsd())
+
+  const freeResources = await read(await post({ jsonrpc: '2.0', id: 22, method: 'resources/list', params: {} }, {}, 'qpu.test'))
+  const donationRes = freeResources.result.resources.find((r: { uri: string }) => r.uri === 'donation://qpu')
+  assert.equal(donationRes._meta?.donation?.url, 'https://revolut.me/ceccec')
+
+  const listId1 = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }, { accept: 'application/json' }), {})
+  const listEtag1 = listId1.headers.get('etag')
+  assert.ok(listEtag1)
+  await listId1.text()
+  const listId2Reval = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, { accept: 'application/json', 'if-none-match': listEtag1! }), {})
+  assert.equal(listId2Reval.status, 304)
+
+  const emptyBatch = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', [], { accept: 'application/json' }), {})
+  assert.equal(emptyBatch.status, 400)
+  assert.equal((await emptyBatch.json() as { error: { code: number } }).error.code, -32600)
+})

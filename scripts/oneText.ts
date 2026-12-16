@@ -51,7 +51,7 @@ const DOORS = { nist: { nist: true }, cern: { nist: { reverse: true, via: 'cern'
 const nist = await answered('seal', DOORS.nist), cern = await answered('seal', DOORS.cern)
 /** The theorems the text states: those NIST or CERN verified in the fetched, sealed verdicts. */
 export const verified: string[] = (() => { const d = verifyingDoors(); return [...new Set([...d.nist.theorems, ...d.cern.theorems])] })()
-if (!verified.length) throw new Error('no theorem is verified by NIST or CERN in the fetched verdicts')
+if (!verified.length) throw new Error(PROSE.scriptsDoiRecord_noVerifiedTheorem)
 
 // the receipts: one a theorem, its body what the kernel holds of it and what each door answers, every body sealed in one call of the seal door
 const kernel = new Map(THEOREMS.map((t) => [t.key, t]))
@@ -208,7 +208,7 @@ const doorSummaryRows = (cases: readonly { e: (typeof EXAMPLES)[number] }[]) =>
 const connect = [
   ['any MCP client', code(JSON.stringify({ mcpServers: { qpu: { type: 'http', url: MCP } } }))],
   ['Claude Code', code(['claude', 'mcp', 'add', '--transport', 'http', 'qpu', MCP].join(' '))],
-  ['HTTP', code(['curl', '-s', MCP, '-H', "'content-type: application/json'", '-H', "'accept: application/json, text/event-stream'", '-d', `'${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}'`].join(' '))],
+  ['HTTP', code(['curl', '-s', MCP, '-H', "'content-type: application/json'", '-H', `'accept: ${'application/json'}, ${'text/event-stream'}'`, '-d', `'${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}'`].join(' '))],
 ]
 // the key Payload's MCP plugin reads, named where the bindings registry names it
 const payloadKey = BINDINGS.find((row) => row.provider === 'payload-mcp')!.names[0]!
@@ -237,6 +237,8 @@ const superposition = await sealedAnswer(hadamard.tool, hadamard.arguments as ob
 const amplitudes = ((superposition.s.amplitudes ?? []) as { re: number; im: number }[]).map((a, i) => `${a.re.toFixed(4)}${a.im ? ` ${a.im < 0 ? '−' : '+'} ${Math.abs(a.im).toFixed(4)}i` : ''} |${i}⟩`).join(' + ')
 const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-integer')!.arguments as { integer: string }).integer
 const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger })
+const thousandBitEx = EXAMPLES.find((e) => e.id === 'algorithm-factor-1000-bit')!
+const factoredCyclotomic = await sealedAnswer(thousandBitEx.tool, thousandBitEx.arguments as object)
 // the thousand-bit register through the clay door: every qubit count whose superposition lies below its bound walked and claimed, and every
 // family formula below the bound counted by Lean; the factoring search beside it carries on by the calls it names, each resumable
 const walk = await sealedAnswer('clay', { walk: true }), thousand = await sealedAnswer('clay', { thousand: true })
@@ -256,11 +258,11 @@ const baselineText = readFileSync('lean/GateBaseline.lean', 'utf8'), baseline = 
 const unbound = baseline.filter((x) => x.includes('no Mathlib meaning')).length, notFromMathlib = baseline.filter((x) => x.includes('meaning not from Mathlib')).length
 const bound = THEOREMS.filter((t) => t.module === 'Qpu.General.Meaning').length
 const verifiedThrough: string[][] = [
-  ['NIST', 'probes per theorem', `holds ${verifiedDoors.nist.holds}, ${nistTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, nistSeal.receipt],
-  ['CERN', 'theorems read back via CERN', `holds ${verifiedDoors.cern.holds}, ${cernTheorems.length} theorems, ${byBoth.length} verified by both, ${unprobed} unprobed`, cernSeal.receipt],
+  ['NIST', 'probes per theorem', proseFill(PROSE.scriptsDoiRecord_doorVerified, verifiedDoors.nist.holds, nistTheorems.length, byBoth.length, unprobed), nistSeal.receipt],
+  ['CERN', PROSE.scriptsDoiRecord_cernWhat, proseFill(PROSE.scriptsDoiRecord_doorVerified, verifiedDoors.cern.holds, cernTheorems.length, byBoth.length, unprobed), cernSeal.receipt],
   ['quantumlib', PROSE.scriptsDoiRecord_quantumlibWhat, proseFill(PROSE.scriptsDoiRecord_quantumlibMeasured, quantumlib.s.emulated, quantumlib.s.total), quantumlib.receipt],
   ['OpenAlex', 'literature per claimed theorem', `${CLAIMS.length} searched, ${((literature.s.requestList ?? []) as unknown[]).length} queued in research`, literature.receipt],
-  ['Mathlib', 'meaning bound to Mathlib', `${bound} bindings; ${unbound} definitions and ${notFromMathlib} statements unbound; axioms ${[...axiomBase].sort().join(', ')}`, code(uuid(baselineText))],
+  ['Mathlib', 'meaning bound to Mathlib', proseFill(PROSE.scriptsDoiRecord_mathlibMeasured, bound, unbound, notFromMathlib, [...axiomBase].sort().join(', ')), code(uuid(baselineText))],
 ]
 const measured: string[][] = [
   ['register qubits', String(q.register.free), `$${q.register.formula.replace(/\*/g, '\\cdot')}$`, capacity.receipt],
@@ -271,14 +273,15 @@ const measured: string[][] = [
   ['programs', q.spaces.programs, `$16^{${log16(q.spaces.programs)}} = 2^{${log2(q.spaces.programs)}}$`, capacity.receipt],
   ['addressable registers', q.spaces.addressable, `$2^{${log2(q.spaces.handles)}} \\cdot 2^{${log2(q.spaces.programs)}} = 2^{${log2(q.spaces.addressable)}}$`, capacity.receipt],
   ['each further hex digit', `×${growth} handles`, `$16^{d+1} = ${growth} \\cdot 16^{d}$`, capacity.receipt],
-  ['basis states one register names', `$2^{${q.register.free}}$`, `$|\\{0,1\\}^{${q.register.free}}| = 2^{${q.register.free}}$`, capacity.receipt],
-  ['state space over every handle', `$2^{${q.spaces.onEveryHandle}}$`, `$2^{2^{${log2(q.spaces.handles)}} \\cdot ${q.perHandle}}$`, capacity.receipt],
+  [PROSE.scriptsDoiRecord_basisStates, `$2^{${q.register.free}}$`, `$|\\{0,1\\}^{${q.register.free}}| = 2^{${q.register.free}}$`, capacity.receipt],
+  [PROSE.scriptsDoiRecord_stateSpace, `$2^{${q.spaces.onEveryHandle}}$`, `$2^{2^{${log2(q.spaces.handles)}} \\cdot ${q.perHandle}}$`, capacity.receipt],
   ['superposition, computed', amplitudes, '$H|0\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt{2}$', superposition.receipt],
   ['kernel theorems', String(metrics.s.theoremsHandWritten), `$${metrics.s.theoremsKernel} - ${metrics.s.lemmasGenerated} = ${metrics.s.theoremsHandWritten}$`, metrics.receipt],
   ['worked examples', String(metrics.s.examples), `$${metrics.s.examples}$`, metrics.receipt],
-  ['qubits the clay walk claims', `${walk.s.claimed} of ${walk.s.qubits}, ${walk.s.held} of ${walk.s.members} held, discovered ${walk.s.discovered}`, `$2^{k} < ${exponent(walk.s.bound)}$`, walk.receipt],
-  ['family formulas below the bound', `${(thousand.s.formulas as unknown[]).length} in ${(thousand.s.families as unknown[]).length} families, ${(thousand.s.shared as unknown[]).length} shared`, `$f(n) < ${exponent(thousand.s.bound)}$`, thousand.receipt],
-  ['1000-bit integer', `${factored.s.bits} bits, complete: ${factored.s.complete}, factors ${((factored.s.factors ?? []) as unknown[]).length}`, `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left; next ${resumes}`, factored.receipt],
+  [PROSE.scriptsDoiRecord_clayWalkLabel, `${walk.s.claimed} of ${walk.s.qubits}, ${walk.s.held} of ${walk.s.members} held, discovered ${walk.s.discovered}`, `$2^{k} < ${exponent(walk.s.bound)}$`, walk.receipt],
+  [PROSE.scriptsDoiRecord_familyFormulasLabel, `${(thousand.s.formulas as unknown[]).length} in ${(thousand.s.families as unknown[]).length} families, ${(thousand.s.shared as unknown[]).length} shared`, `$f(n) < ${exponent(thousand.s.bound)}$`, thousand.receipt],
+  [PROSE.scriptsDoiRecord_thousandCyclotomicLabel, `${factoredCyclotomic.s.bits} bits, complete: ${factoredCyclotomic.s.complete}, factors ${((factoredCyclotomic.s.factors ?? []) as unknown[]).length}`, `$2^{999}+1$; ${((factoredCyclotomic.s.left ?? []) as unknown[]).length} left`, factoredCyclotomic.receipt],
+  [PROSE.scriptsDoiRecord_thousandSearchLabel, `${factored.s.bits} bits, complete: ${factored.s.complete}, factors ${((factored.s.factors ?? []) as unknown[]).length}`, `$${String((factored.s.left ?? [testInteger])[0]).length}$ digits left; next ${resumes}`, factored.receipt],
 ]
 /** The abstract's first paragraph with the build's numbers: the register, its capacity and the kernel, as the site's description reads it. */
 export const abstractRegister = proseFill(PROSE.scriptsDoiRecord_abstractRegister, digits, width, version, variant, qubits, uuidBytes, THEOREMS.length, SORRIED)
@@ -384,7 +387,7 @@ const lead: IsoBlock[] = [
   { kind: 'table', head: ['verified through', 'what', 'measured', 'receipt'], rows: verifiedThrough },
   ...iso.identification,
   ...iso.legal,
-  { kind: 'h2', text: `3. Scope and invention specification: 128-bit folding into ${LEAN_REGISTER}-qubit UUIDs` },
+  { kind: 'h2', text: proseFill(PROSE.scriptsDoiRecord_scopeHeading, LEAN_REGISTER) },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_summary, digits, width, version, variant, qubits, uuidBytes, programQubits, programs, qubits - programQubits, THEOREMS.length, KERNEL_THEOREMS, SORRIED, recomputed, MCP) },
   { kind: 'h3', text: '3.1 Quantum OS fractal pivot' },
   { kind: 'table', head: ['scale', 'entity', 'count', 'surface', 'endpoint'], rows: pivot.rows.map((r) => [r.scale, r.entity, r.count, code(r.surface), code(r.endpoint)]) },
@@ -392,12 +395,12 @@ const lead: IsoBlock[] = [
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_solved, EXAMPLES.filter((e) => e.made).length, THEOREMS.length - recomputed) },
   ...iso.capacity,
   ...iso.standards,
-  { kind: 'h2', text: '6. Verification evidence and test cases' },
+  { kind: 'h2', text: PROSE.scriptsDoiRecord_verificationHeading },
   { kind: 'h3', text: '6.1 Kernel ledger' },
   { kind: 'table', head: ['kernel', 'value'], rows: [['declared theorems', String(THEOREMS.length)], ['kernel theorems', String(KERNEL_THEOREMS)], ['generated lemmas', String(GENERATED_LEMMAS)], ['sorry', String(SORRIED)], ['recomputed by an example', String(recomputed)], ['source', `${REPO}/tree/${TAG}/lean`]] },
   { kind: 'h3', text: '6.2 Verified statements' },
   { kind: 'table', head: ['theorem', 'statement', 'lean', 'axioms', 'proof'], rows: stated.map((s) => [code(s.key), `$${s.tex}$`, code(TEXTBOOK_THEOREMS.find((t) => t.key === s.key)?.lean ?? kernelOf.get(s.key)!.statement), kernelOf.get(s.key)!.axioms.join(', ') || 'none', `${s.url}#L${lines.get(s.key)}`]) },
-  { kind: 'h3', text: '6.3 Executable quantum test cases (ISO/IEC/IEEE 29119-3)' },
+  { kind: 'h3', text: PROSE.scriptsDoiRecord_testCasesHeading },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_teleport, teleport.qubits, teleport.bits, teleport.corrections) },
   { kind: 'table', head: ['door', 'count', 'theorems', 'examples'], rows: doorSummaryRows(computer) },
   { kind: 'h3', text: '6.4 Use' },
@@ -473,7 +476,7 @@ const PIVOT_HEAD = ['theorems', 'own', 'unrecognised', 'candidate', 'unsearched'
 const QUBIT_THEOREMS = ['Vocabulary.basis_orthonormal', 'Vocabulary.basis_length', 'Qpu.Verify.Uuid.free_is_122', 'Qpu.Verify.Uuid.card_128_eq_card_122_mul_fixed']
 const physical = THEOREMS.filter((t) => t.module.includes('PhysicalQubit'))
 const claimBlocks: IsoBlock[] = [
-  { kind: 'h2', text: 'Qubits, as the kernel defines them' },
+  { kind: 'h2', text: PROSE.scriptsDoiRecord_qubitsHeading },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_qubitsDefined, qubits, physical.length) },
   { kind: 'table', head: ['theorem', 'states'], rows: QUBIT_THEOREMS.map((k) => { const t = theoremOf(k); return [code(k), t ? '$' + t.tex + '$' : PROSE.scriptsDoiRecord_claimUnheld] }) },
   { kind: 'details', text: `${physical.length} theorems on physical qubits`, blocks: [{ kind: 'table', head: ['theorem', 'states'], rows: physical.map((t) => [code(t.key), '$' + t.tex + '$']) }] },
@@ -486,7 +489,7 @@ const claimBlocks: IsoBlock[] = [
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_claimsHeld, claimed.length, PRECEDENCE_GROUNDS.join(', '), AUTHORSHIP_GROUNDS.join(', '), DISCLOSURE_GROUNDS.join(', '), CLAIM_LIMITS.join(', ')) },
   { kind: 'p', text: proseFill(PROSE.scriptsDoiRecord_authorship, THEOREMS.length, byModule.length, SORRIED, AUTHORSHIP_GROUNDS.join(', ')) },
   { kind: 'table', head: ['namespace', ...PIVOT_HEAD], rows: namespacePivot },
-  { kind: 'details', text: `${byModule.length} modules, each with its source`, blocks: [{ kind: 'table', head: ['module', ...PIVOT_HEAD, 'source'], rows: modulePivot }] },
+  { kind: 'details', text: proseFill(PROSE.scriptsDoiRecord_modulesDetails, byModule.length), blocks: [{ kind: 'table', head: ['module', ...PIVOT_HEAD, 'source'], rows: modulePivot }] },
   { kind: 'details', text: `${claimed.length} theorems claimed with precedence`, blocks: [{ kind: 'table', head: ['claimed', 'proves', 'literature (OpenAlex)', 'precedence'], rows: claimed.map((c) => { const t = theoremOf(c.theorem), p = c.precedence as { record?: string; date?: string }; return [code(c.theorem), t ? '$' + t.tex + '$' : PROSE.scriptsDoiRecord_claimUnheld, c.status, `${p.record ?? ''} (${p.date ?? ''})`] }) }] },
   { kind: 'details', text: `${THEOREMS.length} theorems by module`, blocks: [{ kind: 'table', head: ['module', 'theorems'], rows: byModule.map(([module, keys]) => [code(module), keys.map((k) => code(k)).join(', ')]) }] },
 ]
@@ -559,7 +562,7 @@ const priorityBlocks: IsoBlock[] = [
   // the pivot by door: how much waits at each, in view; the blocked with why in view, since each waits on an act; the rest folded
   { kind: 'table', head: ['door', 'blocked', 'partial', 'open'], rows: doorPivot },
   { kind: 'table', head: ['blocked', 'why'], rows: blocked.map((l) => [code(l.id), l.reason ?? '']) },
-  { kind: 'details', text: `${partial.length} partial leads and what remains`, blocks: [{ kind: 'table', head: ['partial', 'door', 'what remains'], rows: partial.map((l) => [code(l.id), l.tool ? code(l.tool) : '', l.reason ?? '']) }] },
+  { kind: 'details', text: proseFill(PROSE.scriptsDoiRecord_partialLeadsDetails, partial.length), blocks: [{ kind: 'table', head: ['partial', 'door', 'what remains'], rows: partial.map((l) => [code(l.id), l.tool ? code(l.tool) : '', l.reason ?? '']) }] },
 ]
 const challengeBlocks = [...challengeSummary, { kind: 'details' as const, text: `the ${challenges.length} challenge receipts`, blocks: challenges.flatMap((r) => blocksOf(r)) }, ...prizeBlocks, ...priorityBlocks]
 const register = (await answered('metrics', {})).quantumCapacity.register as { free: number; bits: number }

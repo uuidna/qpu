@@ -5,8 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isMainThread } from 'node:worker_threads'
 import { CRYPTO_PORTS } from './index.vectors.ts'
-import { acvpProducts, formatSpeedup, laneOf, pinnedOnline, runWitnessPool, serveWitnessWorker, witnessCall } from '../../../../../../../../d/7/4/9/a/6/e/6/index.vectors.ts'
-import { DOUBLE_TORUS_SHARDS } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { acvpProducts, formatSpeedup, laneOf, pinnedOnline, runWitnessPool, selectShard, serveWitnessWorker, witnessCall } from '../../../../../../../../d/7/4/9/a/6/e/6/index.vectors.ts'
 import { acvpTally } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 
 if (!isMainThread) {
@@ -25,11 +24,7 @@ if (!isMainThread) {
       .map((v) => { const call = witnessCall(files, v); return { set: String((call.group as { parameterSet?: string }).parameterSet), mode: String(v.data.mode ?? ''), call } })
       .sort((a, b) => rank(b.set, b.mode) - rank(a.set, a.mode) || a.call.title.localeCompare(b.call.title))
       .map((x) => x.call)
-    const rawShard = (process.env.SLH_SHARD ?? '').trim()
-    const catShard = DOUBLE_TORUS_SHARDS.find((s) => s.shard === rawShard || s.octant === rawShard)
-    const m = /^(\d+)\/(\d+)$/.exec(catShard ? catShard.shard : rawShard)
-    const k = m ? Number(m[1]) : 0, n = m ? Number(m[2]) : 0
-    const selected = m && k >= 1 && k <= n ? allCalls.filter((_, i) => i % n === k - 1) : allCalls
+    const rawShard = (process.env.SLH_SHARD ?? '').trim(), selected = selectShard(allCalls, rawShard)
     const res = await runWitnessPool(new URL(import.meta.url), selected)
     console.log(formatSpeedup('slh', res, { shard: rawShard || 'all' }))
     assert.deepEqual(res.wrong, [])

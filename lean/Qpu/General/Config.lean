@@ -262,7 +262,9 @@ Conventions for notations in identifiers:
  * The recommended spelling of `[a]` in identifiers is `singleton`.-/
 def acvpTestedBy : List (String × String × String × String) :=
   [ ("ML-DSA", "mode", "sigGen", "sigVer"), ("SLH-DSA", "mode", "sigGen", "sigVer"), ("EDDSA", "mode", "sigGen", "sigVer")
-  , ("ML-KEM", "function", "encapsulation", "decapsulation"), ("ACVP-AES-GCM", "direction", "encrypt", "decrypt") ]
+  , ("ML-KEM", "function", "encapsulation", "decapsulation"), ("ACVP-AES-GCM", "direction", "encrypt", "decrypt")
+  , ("ECDSA", "mode", "sigGen", "sigVer"), ("LMS", "mode", "sigGen", "sigVer")
+  , ("X-WING", "function", "encapsulation", "decapsulation") ]
 
 -- The two Lean prover duality poles carried as product variants on every theorem product: primal (constructive proof acceptance) and dual (contrapositive refutation rejection).
 /-- The list whose first element is `head`, where `tail` is the rest of the list.

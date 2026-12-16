@@ -20,7 +20,7 @@ import { heldReceipts, receiptEvidence, theoremInclusion, theoremReceipts } from
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { accentOfUuid, getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
-import { canonicalText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { verifyOfflineLicenceCertificate, verifyProductEntitlement } from '../../../../../../../../sdk/payload/index.ts'
@@ -60,6 +60,19 @@ const DONATION_RESOURCE = 'donation://qpu'
 /** A refusal as every door gives it: { error, code } in structuredContent, the pair the kernel's JSON-RPC error carries in data. */
 const refusal = (e: Answer['error']) => { const code = (e?.data?.code && e.data.code in ERROR_KINDS ? e.data.code : 'internal_error') as ErrorCode, structured = { error: e?.data?.error ?? e?.message ?? 'no answer', code, kind: ERROR_KINDS[code] }; return { content: [{ type: 'text', text: JSON.stringify(structured) }], structuredContent: structured, isError: true } }
 
+const toolSchemaCache = new Map<string, { input: z.ZodObject; output: z.ZodObject }>()
+
+const compiledSchemas = (t: { name: string; inputSchema: unknown; outputSchema?: { description?: string; properties?: object } }) => {
+  const cached = toolSchemaCache.get(t.name)
+  if (cached) return cached
+  const schema = z.fromJSONSchema(JSON.parse(JSON.stringify(t.inputSchema, (k, v) => (k === 'default' ? undefined : v)))) as z.ZodObject
+  const stated = t.outputSchema
+  const outputSchema = z.looseObject({}).meta({ ...(stated?.description ? { description: stated.description } : {}), properties: stated?.properties ?? {} })
+  const pair = { input: schema, output: outputSchema }
+  toolSchemaCache.set(t.name, pair)
+  return pair
+}
+
 /** One MCP SDK server over the kernel: each tool registered with its own schema, paid where the tenant names a wallet, free with a
  *  donation asked where it names none; the Worker serves it over Streamable HTTP, scripts/stdio.ts over stdio. */
 export const mcpServer = async (env: Env) => {
@@ -75,13 +88,15 @@ export const mcpServer = async (env: Env) => {
   for (const [t, call] of all) {
     const meta = { ...t._meta, contract, ...(entitlement ? { entitlement } : server ? {} : { donation }) }
     // a schema's default is a choice shown, never an argument the client gave
-    const schema = z.fromJSONSchema(JSON.parse(JSON.stringify(t.inputSchema, (k, v) => (k === 'default' ? undefined : v)))) as z.ZodObject, run = async (args: Args) => { const r: any = await call(args); return (entitlement ? { ...r, _meta: { ...r._meta, entitlement } } : server ? r : { ...r, _meta: { ...r._meta, donation } }) as never }
+    const { input: schema, output: outputSchema } = compiledSchemas(t)
+    const run = async (args: Args) => { const r: any = await call(args); return (entitlement ? { ...r, _meta: { ...r._meta, entitlement } } : server ? r : { ...r, _meta: { ...r._meta, donation } }) as never }
     // the answer's shape as the tool states it, published and never enforced: the keys are what its worked examples answered, and an answer may carry others
-    const stated = (t as { outputSchema?: { description?: string; properties?: object } }).outputSchema, outputSchema = z.looseObject({}).meta({ ...(stated?.description ? { description: stated.description } : {}), properties: stated?.properties ?? {} })
-    if (server) server.paidTool(t.name, t.description, callPriceUsd(), schema.shape, t.annotations ?? {}, async (args: Args) => sealSettlement(await run(args))).update({ _meta: meta, outputSchema })
-    else base.registerTool(t.name, { description: t.description, inputSchema: schema, outputSchema, annotations: t.annotations, _meta: meta }, run)
+    if (server) {
+      const reg = server.paidTool(t.name, t.description, callPriceUsd(), schema.shape, t.annotations ?? {}, async (args: Args) => sealSettlement(await run(args)))
+      reg.update({ _meta: { ...(reg as { _meta?: Record<string, unknown> })._meta, ...meta }, outputSchema })
+    } else base.registerTool(t.name, { description: t.description, inputSchema: schema, outputSchema, annotations: t.annotations, _meta: meta }, run)
   }
-  for (const r of resources) base.registerResource(r.name, r.uri, { description: r.description, mimeType: r.mimeType }, async (uri: URL) => (await kernel('resources/read', { uri: uri.href })).result as never)
+  for (const r of resources) base.registerResource(r.name, r.uri, { description: r.description, mimeType: r.mimeType, ...(r._meta ? { _meta: r._meta } : {}) }, async (uri: URL) => (await kernel('resources/read', { uri: uri.href })).result as never)
   if (!server) base.registerResource('qpu · donation', DONATION_RESOURCE, { description: donation.request, mimeType: 'text/plain', _meta: { donation } }, async (uri: URL) => ({ contents: [{ uri: uri.href, mimeType: 'text/plain', text: donation.request, _meta: { donation } }] }))
   return base
 }
@@ -157,12 +172,80 @@ export const isMcp = (request: Request): boolean => {
   return path === '/api/mcp' || (MCP_PATHS.includes(path) && (!['GET', 'HEAD'].includes(request.method) || (accept.includes('text/event-stream') && !accept.includes('text/html'))))
 }
 
-/** The MCP endpoint at every path of MCP_PATHS: Streamable HTTP through the Agents SDK, the hostnames the tenants
- *  Cloudflare's routes (Config.tenants) delivering the hosts, every origin allowed since no call rides a cookie. A tenant's host is free;
- *  a call on an added host carries its own payment. */
-export const serveMcp = async (request: Request, env: Env = (globalThis as { process?: { env?: Env } }).process?.env ?? {}): Promise<Response> => {
-  x402Of(env) // a tenant whose wallet is not an address is refused before anything is served
-  const reqUrl = new URL(request.url)
+const NON_CACHEABLE_TOOLS = new Set(['send', 'receive', 'lean'])
+
+const isCacheableItem = (item: unknown): boolean => {
+  if (!item || typeof item !== 'object') return false
+  const method = (item as { method?: unknown }).method
+  if (method === 'tools/list' || method === 'resources/list' || method === 'resources/read') return true
+  if (method !== 'tools/call') return false
+  const params = (item as { params?: unknown }).params
+  if (!params || typeof params !== 'object') return false
+  const name = (params as { name?: unknown }).name
+  return typeof name === 'string' && !(name in NOT_IDEMPOTENT) && !NON_CACHEABLE_TOOLS.has(name)
+}
+
+/** Whether an MCP JSON-RPC single or batch request is purely read-only / idempotent and safe to ETag/edge-cache. */
+export const isCacheableMcpRpc = (body: unknown): boolean =>
+  Array.isArray(body) ? body.length > 0 && body.every(isCacheableItem) : isCacheableItem(body)
+
+const stripWeakQuote = (tag: string): string => tag.trim().replace(/^W\//i, '').replace(/^"(.*)"$/, '$1')
+
+export const etagMatches = (ifNoneMatch: string | null, etag: string): boolean => {
+  if (!ifNoneMatch) return false
+  const want = stripWeakQuote(etag)
+  return ifNoneMatch.split(',').some((tok) => tok.trim() === '*' || stripWeakQuote(tok) === want)
+}
+
+export const parseJsonSafe = (raw: string): unknown => { try { return JSON.parse(raw) } catch { return undefined } }
+
+const stableReplyKey = (item: unknown): string => {
+  const addr = (item as { result?: { _meta?: { proof?: { answer?: { address?: unknown } } } } } | null)?.result?._meta?.proof?.answer?.address
+  if (typeof addr === 'string' && addr) return addr
+  if (item && typeof item === 'object' && !Array.isArray(item)) {
+    return canonicalText({ ...(item as Record<string, unknown>), id: 0 }).replace(/"dateModified":"[^"]*"/g, '"dateModified":""')
+  }
+  return canonicalText(item)
+}
+
+const etagOfMcpBody = (text: string, parsed?: unknown): string => {
+  if (Array.isArray(parsed)) return `"${uuid(parsed.map(stableReplyKey).join('|'))}"`
+  if (parsed && typeof parsed === 'object') {
+    const addr = (parsed as { result?: { _meta?: { proof?: { answer?: { address?: unknown } } } } }).result?._meta?.proof?.answer?.address
+    return `"${typeof addr === 'string' && addr ? addr : uuid(stableReplyKey(parsed))}"`
+  }
+  return `"${uuid(text)}"`
+}
+
+const MCP_EXPOSE_HEADERS = [
+  'ETag', 'Server-Timing', 'X-QPU-Speedup', 'X-QPU-Batch-Size', 'X-QPU-Edge-Cache', 'X-QPU-Involution',
+  'Mcp-Session-Id', 'x-qpu-entitlement-grant', 'x-qpu-entitlement-access', 'x-qpu-entitlement-mode', 'x-qpu-cert-expires',
+].join(', ')
+
+type McpCtx = { waitUntil?: (promise: Promise<unknown>) => void; passThroughOnException?: () => void; props?: unknown }
+const mcpHandlerCache = new Map<string, ReturnType<typeof createMcpHandler>>()
+
+const mcpHandlerFor = (pathname: string, grantedEnv: Env) => {
+  if (grantedEnv.QPU_ENTITLEMENT_GRANT) {
+    return createMcpHandler(() => mcpServer(grantedEnv), { route: pathname, responseMode: 'json', allowedOriginHostnames: '*' })
+  }
+  const key = [
+    pathname,
+    String(grantedEnv.QPU_X402_RECIPIENT ?? ''),
+    String(grantedEnv.QPU_X402_NETWORK ?? ''),
+    String(grantedEnv.QPU_X402_FACILITATOR ?? ''),
+    Boolean(grantedEnv.MAILBOX),
+    Boolean(grantedEnv.PROVER),
+  ].join('|')
+  let cached = mcpHandlerCache.get(key)
+  if (!cached) {
+    cached = createMcpHandler(() => mcpServer(grantedEnv), { route: pathname, responseMode: 'json', allowedOriginHostnames: '*' })
+    mcpHandlerCache.set(key, cached)
+  }
+  return cached
+}
+
+const resolveGrant = (request: Request, env: Env, reqUrl: URL) => {
   const authHeader = request.headers.get('authorization')
   const bearerTok = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null
   const rawCert = request.headers.get('x-qpu-certificate') ?? (bearerTok?.startsWith('qpu_cert_') || bearerTok?.includes('BEGIN QPU LICENCE CERTIFICATE') ? bearerTok : null)
@@ -174,12 +257,6 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   const grantedEnv = verified?.valid && verified.x402Exempt && verified.grant
     ? { ...env, QPU_X402_RECIPIENT: '', QPU_ENTITLEMENT_GRANT: verified.grant }
     : reqUrl.hostname in TENANTS ? { ...env, QPU_X402_RECIPIENT: '' } : env
-  const handler = createMcpHandler(() => mcpServer(grantedEnv), { route: reqUrl.pathname, responseMode: 'json', allowedOriginHostnames: '*' })
-  // a client that accepts JSON alone is answered JSON: the transport underneath insists on an event stream beside it, so the stream is asked for here
-  // and its one message handed back as the plain JSON-RPC answer
-  const plain = request.method === 'POST' && !(request.headers.get('accept') ?? '').includes('text/event-stream')
-  const headers = new Headers(request.headers); if (plain) headers.set('accept', 'application/json, text/event-stream')
-  const response = await handler(plain ? new Request(request, { headers }) : request, env, { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as Parameters<typeof handler>[2])
   const expiresAtUnix = verified?.valid && verified.grant ? (verified.grant as { expiresAt?: number }).expiresAt : undefined
   const entHeaders: Record<string, string> | null = verified?.valid && verified.grant
     ? {
@@ -189,6 +266,26 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
         ...(typeof expiresAtUnix === 'number' ? { 'x-qpu-cert-expires': new Date(expiresAtUnix * 1000).toISOString() } : {}),
       }
     : null
+  return { grantedEnv, entHeaders }
+}
+
+const serveMcpSingle = async (
+  request: Request,
+  env: Env,
+  reqUrl: URL,
+  grantedEnv: Env,
+  entHeaders: Record<string, string> | null,
+  plain: boolean,
+  ctx?: McpCtx,
+): Promise<Response> => {
+  const handler = mcpHandlerFor(reqUrl.pathname, grantedEnv)
+  const headers = new Headers(request.headers); if (plain) headers.set('accept', 'application/json, text/event-stream')
+  const execCtx = {
+    waitUntil: (p: Promise<unknown>) => ctx?.waitUntil?.(p),
+    passThroughOnException: () => ctx?.passThroughOnException?.(),
+    props: ctx?.props ?? {},
+  } as unknown as Parameters<typeof handler>[2]
+  const response = await handler(plain ? new Request(request, { headers }) : request, env, execCtx)
   if (!plain || !(response.headers.get('content-type') ?? '').includes('text/event-stream')) {
     if (!entHeaders) return response
     const hdrs = new Headers(response.headers)
@@ -200,4 +297,94 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   const answered = new Headers(response.headers); answered.set('content-type', 'application/json'); answered.set('cache-control', 'no-cache'); answered.delete('content-length')
   if (entHeaders) for (const [k, v] of Object.entries(entHeaders)) answered.set(k, v)
   return new Response(messages.length === 1 ? messages[0] : `[${messages.join(',')}]`, { status: response.status, headers: answered })
+}
+
+/** The MCP endpoint at every path of MCP_PATHS: Streamable HTTP through the Agents SDK, with parallel JSON-RPC batching and ETag 304 involution. */
+export const serveMcp = async (request: Request, env: Env = (globalThis as { process?: { env?: Env } }).process?.env ?? {}, ctx?: McpCtx): Promise<Response> => {
+  x402Of(env) // a tenant whose wallet is not an address is refused before anything is served
+  const reqUrl = new URL(request.url)
+  const { grantedEnv, entHeaders } = resolveGrant(request, env, reqUrl)
+  // a client that accepts JSON alone is answered JSON: the transport underneath insists on an event stream beside it, so the stream is asked for here
+  // and its one message handed back as the plain JSON-RPC answer
+  const plain = request.method === 'POST' && !(request.headers.get('accept') ?? '').includes('text/event-stream')
+  if (request.method !== 'POST') {
+    const t0 = performance.now()
+    const res = await serveMcpSingle(request, env, reqUrl, grantedEnv, entHeaders, false, ctx)
+    const hdrs = new Headers(res.headers)
+    hdrs.set('server-timing', `qpu;dur=${(performance.now() - t0).toFixed(2)}`)
+    hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
+    return new Response(res.body, { status: res.status, headers: hdrs })
+  }
+
+  const rawText = await request.text()
+  const parsed = parseJsonSafe(rawText)
+
+  if (Array.isArray(parsed)) {
+    if (parsed.length === 0) {
+      return Response.json(
+        { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid_batch' } },
+        { status: 400, headers: { 'access-control-expose-headers': MCP_EXPOSE_HEADERS } },
+      )
+    }
+    const batchStart = performance.now()
+    const baseHeaders = new Headers(request.headers)
+    baseHeaders.set('content-type', 'application/json')
+    baseHeaders.set('accept', 'application/json, text/event-stream')
+    baseHeaders.delete('content-length')
+    const settled = await Promise.all(parsed.map(async (item) => {
+      const t0 = performance.now()
+      const subReq = new Request(request.url, { method: 'POST', headers: baseHeaders, body: JSON.stringify(item) })
+      const subRes = await serveMcpSingle(subReq, env, reqUrl, grantedEnv, entHeaders, true, ctx)
+      const ms = performance.now() - t0
+      const text = subRes.status === 202 ? '' : await subRes.text()
+      return { status: subRes.status, text, ms }
+    }))
+    const wallMs = Math.max(0.01, performance.now() - batchStart)
+    const sumMs = settled.reduce((s, r) => s + r.ms, 0)
+    const speedup = `${(sumMs / wallMs).toFixed(2)}x`
+    const hdrs = new Headers({
+      'server-timing': `qpu;dur=${wallMs.toFixed(2)}, sum;dur=${sumMs.toFixed(2)}`,
+      'x-qpu-batch-size': String(parsed.length),
+      'x-qpu-speedup': speedup,
+      'access-control-expose-headers': MCP_EXPOSE_HEADERS,
+    })
+    if (entHeaders) for (const [k, v] of Object.entries(entHeaders)) hdrs.set(k, v)
+    const nonEmpty = settled.filter((r) => r.status !== 202 && r.text.length > 0)
+    if (nonEmpty.length === 0) return new Response(null, { status: 202, headers: hdrs })
+    const jsonBody = `[${nonEmpty.map((r) => r.text).join(',')}]`
+    hdrs.set('content-type', 'application/json')
+    hdrs.set('cache-control', 'no-cache')
+    if (isCacheableMcpRpc(parsed) && settled.every((r) => r.status === 200) && !jsonBody.includes('"x402/error"')) {
+      const parsedBatch = parseJsonSafe(jsonBody)
+      const etag = etagOfMcpBody(jsonBody, parsedBatch)
+      hdrs.set('etag', etag)
+      if (etagMatches(request.headers.get('if-none-match'), etag)) {
+        hdrs.set('x-qpu-involution', '304')
+        return new Response(null, { status: 304, headers: hdrs })
+      }
+    }
+    return new Response(jsonBody, { status: 200, headers: hdrs })
+  }
+
+  const t0 = performance.now()
+  const singleReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
+  const response = await serveMcpSingle(singleReq, env, reqUrl, grantedEnv, entHeaders, plain, ctx)
+  const durMs = Math.max(0.01, performance.now() - t0)
+  const hdrs = new Headers(response.headers)
+  hdrs.set('server-timing', `qpu;dur=${durMs.toFixed(2)}`)
+  hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
+  if (response.status !== 200 || !(hdrs.get('content-type') ?? '').includes('application/json')) {
+    return new Response(response.body, { status: response.status, headers: hdrs })
+  }
+  const bodyText = await response.text()
+  const parsedReply = parseJsonSafe(bodyText)
+  if (parsed !== undefined && isCacheableMcpRpc(parsed) && !bodyText.includes('"x402/error"')) {
+    const etag = etagOfMcpBody(bodyText, parsedReply)
+    hdrs.set('etag', etag)
+    if (etagMatches(request.headers.get('if-none-match'), etag)) {
+      hdrs.set('x-qpu-involution', '304')
+      return new Response(null, { status: 304, headers: hdrs })
+    }
+  }
+  return new Response(bodyText, { status: 200, headers: hdrs })
 }

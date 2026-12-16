@@ -137,7 +137,7 @@ const cards = (items: [label: string, value: string][]): string =>
         .map(([label, value]) => {
           const wide = value.length > 14 || /[_/:-]/.test(value)
           const valStyle = wide ? WIDE_VAL_STYLE : KPI_VAL_STYLE
-          return s.card(`<div data-slot="card-header" style="display: grid; gap: 2px; min-width: 0;"><div data-slot="card-description" style="font-size: 11px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, value.length > 14 ? { style: 'grid-column: 1 / -1;' } : {})
+          return s.card(`<div data-slot="card-header" style="display: grid; gap: 2px; min-width: 0;"><div data-slot="card-description" style="font-size: 11px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, wide ? { style: 'grid-column: 1 / -1;' } : {})
         })
         .join('')}</div>`
 

@@ -4,7 +4,42 @@
 // (npm run test:vectors); the LDT cases, gigabytes each, through the same ports in the ldt lane (index.ldt.ts).
 import assert from 'node:assert/strict'
 import { crc32, inflateRawSync } from 'node:zlib'
-import { aesGcmDecrypt, aesGcmEncrypt, hex, sha384, sha384Stream, sha512, sha512Stream, unhex, type AcvpPort, type PinPort, type Sha512Stream } from './index.ts'
+import {
+  APPROVED_HASHES,
+  aesGcmDecrypt,
+  aesGcmEncrypt,
+  hex,
+  hmacOf,
+  pbkdf2,
+  sha224,
+  sha224Stream,
+  sha256,
+  sha256Stream,
+  sha384,
+  sha384Stream,
+  sha3_224,
+  sha3_224Stream,
+  sha3_256,
+  sha3_256Stream,
+  sha3_384,
+  sha3_384Stream,
+  sha3_512,
+  sha3_512Stream,
+  sha512,
+  sha512Stream,
+  sha512_224,
+  sha512_224Stream,
+  sha512_256,
+  sha512_256Stream,
+  shake128,
+  shake256,
+  unhex,
+  utf8,
+  type AcvpPort,
+  type HashName,
+  type PinPort,
+  type Sha512Stream,
+} from './index.ts'
 
 type ShaGroup = { testType: string; mctVersion?: 'standard' | 'alternate' }
 type ShaCase = { msg?: string; len: number; md?: string; resultsArray?: { md: string }[]; largeMsg?: { content: string; contentLength: number; fullLength: number; expansionTechnique: string } }
@@ -42,13 +77,52 @@ const shaPort = (hash: (m: Uint8Array, bits?: number) => Uint8Array, stream: () 
   else if (g.testType === 'MCT') assert.deepEqual(shaMonteCarlo(hash, unhex(t.msg!), t.len, g.mctVersion === 'alternate'), t.resultsArray!.map((r) => r.md.toLowerCase()))
   else assert.fail(g.testType)
 }
+/** ACVP SHA-3 Monte Carlo (FIPS 202): 100 outer checkpoints of 1000 chained hashes `md = hash(md)`. */
+const sha3MonteCarlo = (hash: (m: Uint8Array, bits?: number) => Uint8Array, seed: Uint8Array): string[] => {
+  const out: string[] = []; let md = seed
+  for (let j = 0; j < 100; j += 1) { for (let i = 0; i < 1000; i += 1) md = hash(md); out.push(hex(md)) }
+  return out
+}
+const sha3Port = (hash: (m: Uint8Array, bits?: number) => Uint8Array, stream: () => Sha512Stream) => (g: ShaGroup, t: ShaCase) => {
+  if (g.testType === 'LDT') assert.equal(streamed(stream, t.largeMsg!), t.md!.toLowerCase())
+  else if (g.testType === 'AFT') assert.equal(hex(hash(unhex(t.msg!), t.len)), t.md!.toLowerCase())
+  else if (g.testType === 'MCT') assert.deepEqual(sha3MonteCarlo(hash, unhex(t.msg!)), t.resultsArray!.map((r) => r.md.toLowerCase()))
+  else assert.fail(g.testType)
+}
+const shakePort = (xof: (m: Uint8Array, outBytes: number, bits?: number) => Uint8Array) => (_g: unknown, t: { msg: string; len: number; outLen: number; md: string }) => {
+  const bytes = Math.ceil(t.outLen / 8), out = xof(unhex(t.msg), bytes, t.len), rem = t.outLen & 7
+  if (rem) out[bytes - 1] = (out[bytes - 1]! & ((1 << rem) - 1)) << (8 - rem)
+  assert.equal(hex(out), t.md.toLowerCase())
+}
+const hmacPort = (hash: (m: Uint8Array) => Uint8Array, blockBytes: number) => (_g: unknown, t: { key: string; msg: string; mac: string; macLen: number }) =>
+  assert.equal(hex(hmacOf(hash, blockBytes)(unhex(t.key), unhex(t.msg)).subarray(0, t.macLen / 8)), t.mac.toLowerCase())
+const PBKDF_BLOCKS: Partial<Record<HashName, number>> = { 'SHA2-224': 64, 'SHA2-256': 64, 'SHA2-384': 128, 'SHA2-512': 128, 'SHA2-512/224': 128, 'SHA2-512/256': 128, 'SHA3-224': 144, 'SHA3-256': 136, 'SHA3-384': 104, 'SHA3-512': 72 }
 
 type GcmGroup = { direction: 'encrypt' | 'decrypt'; keyLen: number; ivLen: number; tagLen: number }
 type GcmCase = { testPassed?: boolean; key: string; iv: string; pt?: string; aad: string; ct?: string; tag?: string }
 /** Each ACVP product's modes, by algorithm as the file names it, each handed one case and its group. */
 export const HASH_PORTS = {
+  'SHA2-224': shaPort(sha224, sha224Stream),
+  'SHA2-256': shaPort(sha256, sha256Stream),
   'SHA2-384': shaPort(sha384, sha384Stream),
   'SHA2-512': shaPort(sha512, sha512Stream),
+  'SHA2-512/224': shaPort(sha512_224, sha512_224Stream),
+  'SHA2-512/256': shaPort(sha512_256, sha512_256Stream),
+  'SHA3-224': sha3Port(sha3_224, sha3_224Stream),
+  'SHA3-256': sha3Port(sha3_256, sha3_256Stream),
+  'SHA3-384': sha3Port(sha3_384, sha3_384Stream),
+  'SHA3-512': sha3Port(sha3_512, sha3_512Stream),
+  'SHAKE-128': shakePort(shake128),
+  'SHAKE-256': shakePort(shake256),
+  'HMAC-SHA2-256': hmacPort(sha256, 64),
+  'HMAC-SHA2-384': hmacPort(sha384, 128),
+  'HMAC-SHA2-512': hmacPort(sha512, 128),
+  'HMAC-SHA3-256': hmacPort(sha3_256, 136),
+  'HMAC-SHA3-512': hmacPort(sha3_512, 72),
+  PBKDF: (g: { hmacAlg: HashName }, t: { password: string; salt: string; iterationCount: number; keyLen: number; derivedKey: string }) => {
+    const prf = hmacOf(APPROVED_HASHES[g.hmacAlg].hash, PBKDF_BLOCKS[g.hmacAlg]!)
+    assert.equal(hex(pbkdf2(prf, utf8(t.password), unhex(t.salt), t.iterationCount, t.keyLen / 8)), t.derivedKey.toLowerCase())
+  },
   'ACVP-AES-GCM': (g: GcmGroup, t: GcmCase) => {
     assert.deepEqual([t.key.length * 4, t.iv.length * 4], [g.keyLen, g.ivLen])
     if (g.direction === 'encrypt') {

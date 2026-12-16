@@ -325,3 +325,63 @@ test('Autonomous online pipeline, Clay duality, and 1000-bit factoring are serve
   assert.equal(c1000.docs.length, 10)
   assert.equal(c1000.docs.every((d: { exact: boolean; variants: unknown[] }) => d.exact && d.variants.length === 16), true)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: createQpuSdk accelerates repeated and batched MCP calls via 304 ETag involution and serves universal audits for any audit and client type. */
+test('createQpuSdk accelerates repeated and batched MCP calls via 304 ETag involution and serves universal audits for any audit and client type', async () => {
+  let networkStatuses: number[] = []
+  const fetcher: typeof fetch = async (input, init) => {
+    const req = new Request(input, init)
+    if (!isMcp(req)) return serveSdk(req)
+    const headers = new Headers(req.headers)
+    if (!headers.has('host')) headers.set('host', new URL(req.url).host)
+    const res = await serveMcp(new Request(req, { headers }), {})
+    networkStatuses.push(res.status)
+    return res
+  }
+  const client = createQpuSdk('https://qpu.uuidna.com', fetcher)
+
+  const first = await client.mcp('tools/call', { name: 'clay', arguments: {} }) as { id: unknown; result?: { structuredContent?: unknown } }
+  const second = await client.mcp('tools/call', { name: 'clay', arguments: {} }) as { id: unknown; result?: { structuredContent?: unknown } }
+  assert.deepEqual(networkStatuses, [200, 304])
+  assert.deepEqual(second.result?.structuredContent, first.result?.structuredContent)
+
+  const batch = await client.mcpBatch([
+    { method: 'tools/call', params: { name: 'clay', arguments: {} } },
+    { method: 'tools/call', params: { name: 'fold', arguments: { qubits: 4 } } },
+    { method: 'tools/list', params: {} },
+  ])
+  assert.equal(batch.batchSize, 3)
+  assert.equal(batch.cacheHits, 1)
+  assert.equal(batch.results.length, 3)
+  assert.ok(batch.speedup > 0)
+
+  const euAiRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=universal-audit&type=eu-ai-act&clientType=legal-regulatory'))
+  assert.equal(euAiRes.status, 200)
+  const euAi = await euAiRes.json() as { phase: string; resolvedEngines: string[]; clientProfile: { id: string; recognizedProfile: boolean }; accepted: boolean; holds: boolean; uuidna: { bases: number; watsonCrickReflectionHolds: boolean } }
+  assert.equal(euAi.phase, 'universal-audit')
+  assert.equal(euAi.clientProfile.id, 'legal-regulatory')
+  assert.equal(euAi.clientProfile.recognizedProfile, true)
+  assert.equal(euAi.accepted, true)
+  assert.equal(euAi.holds, true)
+  assert.equal(euAi.uuidna.bases, 64)
+  assert.equal(euAi.uuidna.watsonCrickReflectionHolds, true)
+  assert.ok(euAi.resolvedEngines.includes('cnsa-3.0'))
+
+  const postRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      view: 'universal-audit',
+      type: 'custom-board-compliance',
+      clientType: 'spacecraft-flight-computer',
+      controls: [{ id: 'ctrl-1', standard: 'DO-178C', passed: true, evidence: 'kernel-verified' }],
+    }),
+  }))
+  assert.equal(postRes.status, 200)
+  const customAudit = await postRes.json() as { clientProfile: { id: string; recognizedProfile: boolean }; allClean: boolean; holds: boolean; counts: { controls: number; failedControls: number } }
+  assert.equal(customAudit.clientProfile.id, 'spacecraft-flight-computer')
+  assert.equal(customAudit.clientProfile.recognizedProfile, false)
+  assert.equal(customAudit.counts.controls, 1)
+  assert.equal(customAudit.counts.failedControls, 0)
+  assert.equal(customAudit.holds, true)
+})

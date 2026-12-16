@@ -71,10 +71,10 @@
     "./os": "./uuid/programs/e/7/a/6/d/5/2/2/index.ts"
   },
   "dependencies": {
-    "agents": "0.34.0",
-    "@modelcontextprotocol/server": "2.4.0",
-    "@x402/core": "2.32.0",
-    "@x402/evm": "2.32.0",
+    "agents": "0.36.2",
+    "@modelcontextprotocol/server": "2.5.0",
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
     "zod": "4.6.7"
   }
 }

@@ -18,9 +18,10 @@ import { TENANTS } from '../src/quantum/uuid/programs/3/a/4/f/9/2/3/c/index.ts'
 import { SECURITY_HEADERS } from '../src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts'
 import { VERSION } from '../src/quantum/uuid/programs/c/0/7/0/9/8/4/3/index.ts'
 import { fusionReceipt } from '../src/quantum/uuid/programs/c/f/5/8/f/d/5/b/index.ts'
-import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditCnsa2Catalog, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNist, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogFips140_3Readiness, catalogLabTools, catalogLibraryGaps, catalogNist, catalogNistVectorGaps, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, draftCnsa3Coins, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, payloadGraphqlSdl, payloadRuntimeCapabilities, payloadSecurityAudit, payloadUiManifest, sdkCollection, sdkFindById, sdkFindGlobal, sdkProductRoutes, sdkSummary } from '../src/quantum/uuid/programs/sdk/index.ts'
 import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
+import { cell } from '../src/quantum/uuid/programs/3/2/b/b/2/3/c/c/index.ts'
 import { FOLD } from '../docs/theme/fold-index.ts'
 import { abstractRegister, pkg } from './oneText.ts'
 
@@ -33,7 +34,19 @@ const MCP = `${HOST}/api/mcp`
 const REPOSITORY = `https://github.com/${RELEASE_REPOSITORY}`
 const HOSTS = new Intl.ListFormat('en').format(Object.keys(TENANTS))
 const yaml = (text: string) => JSON.stringify(text.replace(/\s+/g, ' ').trim())
-const write = (path: string, text: string) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text) }
+const CHECK = process.argv.includes('--check')
+const checkedDocs: string[] = []
+const docMismatches: string[] = []
+const write = (path: string, text: string, required = false) => {
+  if (CHECK) {
+    checkedDocs.push(path)
+    const cur = existsSync(path) ? readFileSync(path, 'utf8') : null
+    if (cur === null ? required : cur !== text) docMismatches.push(path)
+    return
+  }
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, text)
+}
 const mdTable = (head: readonly string[], rows: readonly (readonly string[])[]) => [
   `| ${head.join(' | ')} |`,
   `| ${head.map(() => '---').join(' | ')} |`,
@@ -48,6 +61,12 @@ const homeDescription = abstractRegister.split(/(?<=\.)\s+/).slice(0, 2).join(' 
 const qfs = qfsPayloadStore({ origin })
 const cnsa = cnsaVulnerabilityAudit({ origin })
 const cnsaSelf = auditCnsa2Catalog({ origin })
+const cnsa3 = draftCnsa3Coins({ origin })
+const cnsa3Audit = auditCnsa3Draft({ origin })
+const nistVectors = catalogNistVectorGaps({ origin })
+const fips140_3 = catalogFips140_3Readiness({ origin })
+const labTools = catalogLabTools({ origin })
+const libGaps = catalogLibraryGaps({ origin })
 const streams = channelSubscriptions({ origin })
 const crosswalk = catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
 const nistArch = catalogNist({ architecture: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'nist-architecture' }>
@@ -78,9 +97,15 @@ write(join(out, 'agencies.md'), [
     ['buildWithoutDb', `${qfs.buildWithoutDb.strategy} (dbAtBuild: ${qfs.buildWithoutDb.dbConnectionRequiredAtBuild})`],
     ['headers', qfs.separation.transportHeaders.map((h) => `\`${h}\``).join(', ')],
     ['suite', cnsa.suite.map((s) => `\`${s}\``).join(', ')],
-    ['probes', `${cnsa.passedProbes}/${cnsa.totalProbes} (${cnsa.vulnerabilitiesFound} vuln)`],
-    ['cnsaSelfAudit', `${cnsaSelf.passedCases}/${cnsaSelf.totalCases} (${cnsaSelf.vulnerabilitiesFound} vuln, ${cnsaSelf.specHazards.length} spec)`],
-    ['disclosure', `${cnsa.disclosure.status} (${cnsa.disclosure.institutionsCount})`],
+    ['probes', `${cnsa.passedProbes}/${cnsa.totalProbes} (${cnsa.vulnerabilitiesFound} impl vuln)`],
+    ['cnsaSelfAudit', `${cnsaSelf.passedCases}/${cnsaSelf.totalCases} (${cnsaSelf.vulnerabilitiesFound} vuln: ${cnsaSelf.specVulnerabilities} spec, ${cnsaSelf.implementationVulnerabilities} impl)`],
+    ['cnsa3Draft', proseFill(PROSE.scriptsSite_cnsa3Draft, cnsa3.patchesVerified, cnsa3.totalPatches, cnsa3.patchedCnsa2Hazards, cnsa3.cnsa2Baseline.specVulnerabilities, cnsa3.bounds.groverFloorBits, cnsa3.bounds.coinQubits)],
+    ['cnsa3Audit', proseFill(PROSE.scriptsSite_cnsa3Audit, cnsa3Audit.patchesVerified, cnsa3Audit.totalPatches, cnsa3Audit.vulnerabilitiesFound, cnsa3Audit.disclosure.status)],
+    ['nistVectors', proseFill(PROSE.scriptsSite_nistVectors, nistVectors.pinnedFiles, nistVectors.approvedHashesPinned, nistVectors.approvedHashes, nistVectors.hmacSuitesPinned, nistVectors.crossModePairs, nistVectors.legacyKernelTcIds)],
+    ['fips140_3', proseFill(PROSE.scriptsSite_fips140_3, fips140_3.securityAreasCount, 11, fips140_3.selfTests.castsPassed, fips140_3.selfTests.pctPassed, fips140_3.labReady, fips140_3.cmvpValidated)],
+    ['labTools', proseFill(PROSE.scriptsSite_labTools, labTools.totalLabDisciplines, 12, labTools.installedPluginSuites, labTools.totalProductsMapped, labTools.allProductsServeLabTools)],
+    ['libraryGaps', [`${libGaps.counts.library + libGaps.counts.decided}:mathlib`, `${libGaps.openGapsCount}:open`, `${libGaps.provedInKernelCount}/${libGaps.openGapsCount}:kernel`, `${libGaps.uncoveredGaps}:uncovered`, `${libGaps.counts.own}:own`].join(' · ')],
+    ['disclosure', `${cnsaSelf.disclosure.status} (${cnsaSelf.disclosure.vulnerableCount} findings · ${cnsaSelf.disclosure.dispatchesRequired}/${cnsaSelf.disclosure.institutionsCount} agencies · min ${cnsaSelf.disclosure.minSlaHours}h · sha384 ${cnsaSelf.disclosure.packageSha384.slice(0, 16)})`],
     ['mailbox', `\`${streams.mailbox}\` (${streams.totalChannels})`],
     ['crosswalk', `${crosswalk.frameworks.length} fw · ${crosswalk.rmos.length} RMO · ${crosswalk.nmis.length} NMI · ${crosswalk.registries.length} NIST`],
     ['goals', `${goals.totalFamilies} families · ${goals.totalCases} cases`],
@@ -99,6 +124,13 @@ write(join(out, 'agencies.md'), [
     ['`/api/globals/catalog?view=qfs`', 'GET/POST', 'QFS Binding-0'],
     ['`/api/globals/catalog?view=cnsa-audit`', 'GET/POST', 'CNSA 2.0 probes'],
     ['`/api/globals/catalog?view=cnsa-self-audit`', 'GET/POST', 'CNSA 2.0 self-audit'],
+    ['`/api/globals/catalog?view=cnsa3-draft`', 'GET/POST', 'CNSA 3.0 coin draft'],
+    ['`/api/globals/catalog?view=cnsa3-audit`', 'GET/POST', 'CNSA 3.0 audit'],
+    ['`/api/globals/catalog?view=nist-vectors`', 'GET/POST', 'NIST ACVP vectors'],
+    ['`/api/globals/catalog?view=fips-140-3`', 'GET/POST', 'FIPS 140-3 & NV counters'],
+    ['`/api/globals/catalog?view=lab-tools`', 'GET/POST', '12-discipline lab tools'],
+    ['`/api/globals/catalog?view=rhythm-gaps`', 'GET/POST', 'Rhythm & animation gap audit'],
+    ['`/api/globals/catalog?view=library-gaps`', 'GET/POST', 'Mathlib library gaps'],
     ['`/api/globals/clay-1000bit?view=fill-gaps`', 'GET', 'Clay 1000-bit fill-gaps'],
     ['`/api/globals/clay-1000bit?view=cmi-google`', 'GET', 'Clay 1000-bit CMI/GQAI'],
     ['`/api/globals/catalog?view=movie`', 'GET', '6+1 Double-Torus movie'],
@@ -121,11 +153,58 @@ write(join(out, 'agencies.md'), [
     `\`${p.id}\``, `\`${p.algorithm}\``, p.standard, p.severity, String(p.passed && !p.vulnerable), String(p.qubitsUsed),
   ])),
   '',
+  '## CNSA 2.0 Self-Audit',
+  '',
+  ...mdTable(['case', 'algorithm', 'standard', 'cwe', 'category', 'severity', 'vulnerable', 'hazard', 'mitigation', 'evidence', 'witness'], cnsaSelf.cases.map((c) => [
+    `\`${c.id}\``, `\`${c.algorithm}\``, c.standard, `\`${c.cwe}\``, `\`${c.category}\``, c.severity, String(c.vulnerable), c.specHazard ? `\`${c.specHazard}\`` : 'none', `\`${c.mitigation}\``, `\`${c.evidence}\``, `\`${c.witness}\``,
+  ])),
+  '',
+  '## CNSA 3.0 Draft (Coins)',
+  '',
+  ...mdTable(['patch', 'patchesCnsa2', 'algorithm', 'cwe', 'coin', 'verified', 'evidence', 'witness'], cnsa3.patches.map((p) => [
+    `\`${p.id}\``, `\`${p.patchesCnsa2}\``, `\`${p.algorithm}\``, `\`${p.cwe}\``, `\`${p.coin}\``, String(p.verified), `\`${p.evidence}\``, `\`${p.witness}\``,
+  ])),
+  '',
+  '## CNSA 3.0 Audit',
+  '',
+  ...mdTable(['case', 'algorithm', 'baselineVulnerable', 'patchedBy', 'patchCoin', 'vulnerable', 'witness'], cnsa3Audit.cases.map((c) => [
+    `\`${c.id}\``, `\`${c.algorithm}\``, String(c.baselineVulnerable), `\`${c.patchedBy}\``, `\`${c.patchCoin}\``, String(c.vulnerable), `\`${c.witness}\``,
+  ])),
+  '',
+  '## NIST Vector Coverage',
+  '',
+  ...mdTable(['metric', 'value', 'theorem'], [
+    ['pinnedFiles', String(nistVectors.pinnedFiles), `\`${nistVectors.theorem}\``],
+    ['approvedHashes', `${nistVectors.approvedHashesPinned}/${nistVectors.approvedHashes}`, `\`${nistVectors.theorem}\``],
+    ['hmacSuites', String(nistVectors.hmacSuitesPinned), `\`${nistVectors.theorem}\``],
+    ['crossModePairs', String(nistVectors.crossModePairs), `\`${nistVectors.theorem}\``],
+    ['legacyKernelTcIds', String(nistVectors.legacyKernelTcIds), `\`${nistVectors.theorem}\``],
+  ]),
+  '',
+  '## FIPS 140-3 Lab & HSM Readiness',
+  '',
+  ...mdTable(['area', 'standard', 'section', 'artifact', 'theorem'], fips140_3.securityAreas.map((a) => [
+    `\`${a.title}\``, a.isoReference, `\`${a.sp800_140Section}\``, `\`${a.artifact}\``, `\`${a.theorem}\``,
+  ])),
+  '',
+  '## Universal Lab Tools',
+  '',
+  ...mdTable(['discipline', 'standard', 'suites', 'skills', 'products'], labTools.disciplines.map((d) => [
+    `\`${d.id}\``, `\`${d.standard}\``, d.suites.map((s) => `\`${s}\``).join(', '), String(d.skillsCount), String(d.mappedProductsCount),
+  ])),
+  '',
+  '## Library Gaps',
+  '',
+  ...mdTable(['theorem', 'module', 'statement', 'kernel', 'upstream'], libGaps.openGaps.length
+    ? libGaps.openGaps.map((g) => [`\`${g.theorem}\``, `\`${g.module}\``, `\`${cell(g.statement)}\``, String(g.inKernel), `\`${g.upstreamTarget}\``])
+    : [['`none`', '`Mathlib`', '`0:open`', 'true', '`leanprover-community/mathlib4`']]),
+  '',
   '## Disclosure',
   '',
-  ...mdTable(['institution', 'region', 'law', 'format', 'sla', 'endpoint'], cnsa.disclosure.institutions.map((i) => [
-    i.name, `\`${i.region}\``, `\`${i.law}\``, `\`${i.format}\``, `${i.slaHours}h`, `\`${i.endpoint}\``,
-  ])),
+  ...mdTable(['institution', 'region', 'law', 'format', 'sla', 'status', 'findings', 'endpoint'], cnsaSelf.disclosure.institutions.map((i) => {
+    const dispatch = cnsaSelf.disclosure.dispatches.find((d) => d.institution === i.id)
+    return [i.name, `\`${i.region}\``, `\`${i.law}\``, `\`${i.format}\``, `${i.slaHours}h`, dispatch ? cnsaSelf.disclosure.status : 'clear', String(dispatch ? dispatch.findings.length : 0), `\`${i.endpoint}\``]
+  })),
   '',
   '## Streams',
   '',
@@ -153,6 +232,37 @@ write(join(out, 'agencies.md'), [
   })),
   '',
 ].join('\n'))
+
+const catalogueMd = readFileSync('src/quantum/CATALOGUE.md', 'utf8')
+const catalogueCtxMatch = /(\d+\/\d+) under a declared claim context/.exec(catalogueMd)
+const leanSyncBlock = [
+  '<!-- lean-sync:start -->',
+  ...mdTable(['metric', 'value'], [
+    ['theorems', String(THEOREMS.length)],
+    ['catalogue', catalogueCtxMatch?.[1] ?? `${THEOREMS.length}/${THEOREMS.length}`],
+    ['cnsa2SelfAudit', `${cnsaSelf.passedCases}/${cnsaSelf.totalCases} (${cnsaSelf.vulnerabilitiesFound}:vuln · ${cnsaSelf.specVulnerabilities}:spec · ${cnsaSelf.implementationVulnerabilities}:impl · ${cnsaSelf.leanSpec.length}:theorems)`],
+    ['cnsa2Disclosure', `${cnsaSelf.disclosure.status} (${cnsaSelf.disclosure.vulnerableCount}:findings · ${cnsaSelf.disclosure.dispatchesRequired}/${cnsaSelf.disclosure.institutionsCount}:agencies · ${cnsaSelf.disclosure.minSlaHours}h)`],
+    ['cnsa3CoinDraft', `${cnsa3.patchesVerified}/${cnsa3.totalPatches} (${cnsa3.patchedCnsa2Hazards}/${cnsa3.cnsa2Baseline.specVulnerabilities}:patched · ${cnsa3.bounds.groverFloorBits}b · ${cnsa3.bounds.coinQubits}q · ${cnsa3.leanSpec.length}:theorems)`],
+    ['cnsa3Audit', `${cnsa3Audit.patchesVerified}/${cnsa3Audit.totalPatches} · ${cnsa3Audit.vulnerabilitiesFound}:vuln · disclosure:${cnsa3Audit.disclosure.status}`],
+    ['nistVectors', `${nistVectors.pinnedFiles}:pins · ${nistVectors.approvedHashesPinned}/${nistVectors.approvedHashes}:hashes · ${nistVectors.hmacSuitesPinned}:hmac · ${nistVectors.crossModePairs}:crossMode`],
+    ['fips140_3', proseFill(PROSE.scriptsSite_fips140_3, fips140_3.securityAreasCount, 11, fips140_3.selfTests.castsPassed, fips140_3.selfTests.pctPassed, fips140_3.labReady, fips140_3.cmvpValidated)],
+    ['labTools', proseFill(PROSE.scriptsSite_labTools, labTools.totalLabDisciplines, 12, labTools.installedPluginSuites, labTools.totalProductsMapped, labTools.allProductsServeLabTools)],
+    ['libraryGaps', [`${libGaps.counts.library + libGaps.counts.decided}:mathlib`, `${libGaps.openGapsCount}:open`, `${libGaps.provedInKernelCount}/${libGaps.openGapsCount}:kernel`, `${libGaps.uncoveredGaps}:uncovered`, `${libGaps.counts.own}:own`].join(' · ')],
+    ['standards', `${ISO_GROUPS.length}:groups · ${ISO_CLAUSES.length}:clauses`],
+    ['streams', String(streams.totalChannels)],
+  ]),
+  '<!-- lean-sync:end -->',
+].join('\n')
+const mcpPath = join(out, 'mcp.md')
+const mcpSrc = readFileSync(mcpPath, 'utf8')
+const updatedMcp = mcpSrc.replace(/<!-- lean-sync:start -->[\s\S]*?<!-- lean-sync:end -->/, leanSyncBlock)
+write(mcpPath, updatedMcp, true)
+
+if (CHECK) {
+  const agrees = docMismatches.length === 0
+  console.log(JSON.stringify({ check: true, agrees, checked: checkedDocs, mismatches: docMismatches }))
+  process.exit(agrees ? 0 : 1)
+}
 
 console.log(JSON.stringify({ pages: receiptsCount + 2, receipts: receiptsCount, out, sections: ISO_GROUPS.length, clauses: ISO_CLAUSES.length }))
 

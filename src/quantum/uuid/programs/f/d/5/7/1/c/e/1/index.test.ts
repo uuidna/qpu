@@ -2,7 +2,7 @@
 // cases of RFC 8554 Appendix F, verified, tampered and reproduced byte for byte from the published seeds; NIST's ACVP LMS cases as the LMS product tests them, online, each handed through its port (index.vectors.ts).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { hssPublicKey, hssSign, hssVerify, LMOTS_TYPES, LMS_TYPES, lmsPublicKey, lmsSign, lmsVerify } from './index.ts'
+import { createNvMonotonicCounter, hssPublicKey, hssSign, hssSignWithNvCounter, hssVerify, LMOTS_TYPES, LMS_TYPES, lmsPublicKey, lmsSign, lmsSignWithNvCounter, lmsVerify } from './index.ts'
 
 const bytes = (h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16)))
 const hexOf = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
@@ -157,4 +157,27 @@ test('every SP 800-208 family (SHA-256/256, SHA-256/192, SHAKE256/256, SHAKE256/
     assert.equal(lmsVerify(pk, new TextEncoder().encode('another'), signature), false)
   }
   assert.throws(() => lmsPublicKey({ lmsType: 10, otsType: 1, I: new Uint8Array(16), seed: new Uint8Array(24) }))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: SP 800-208 NV monotonic counters enforce write-ahead persistence, rollback refusal, and seed zeroization on exhaustion. */
+test('SP 800-208 NV monotonic counters enforce write-ahead persistence, rollback refusal, and seed zeroization on exhaustion', () => {
+  const seed = new Uint8Array(32).fill(9), I = new Uint8Array(16).fill(4)
+  const key = { lmsType: 5, otsType: 4, seed, I }, pk = lmsPublicKey(key)
+  const ctr = createNvMonotonicCounter({ slotId: 'slot-nv-1', maxValue: 2, backend: 'tpm2-nv', hardwareBacked: false })
+  const msg0 = new TextEncoder().encode('nv-0'), msg1 = new TextEncoder().encode('nv-1')
+  const s0 = lmsSignWithNvCounter(key, ctr, msg0)
+  const s1 = lmsSignWithNvCounter(key, ctr, msg1)
+  assert.deepEqual([s0.leafIndex, s0.persistedNext, s1.leafIndex, s1.persistedNext, ctr.hardwareBacked], [0, 1, 1, 2, false])
+  assert.equal(lmsVerify(pk, msg0, s0.signature), true)
+  assert.equal(lmsVerify(pk, msg1, s1.signature), true)
+  assert.throws(() => ctr.reserveAndIncrement(0, 1), /NV_ROLLBACK_DETECTED/)
+  assert.throws(() => lmsSignWithNvCounter(key, ctr, msg1), /LMS_KEY_EXHAUSTED/)
+  assert.equal(seed.every((b) => b === 0), true)
+
+  const memCtr = createNvMonotonicCounter({ slotId: 'mem-1', maxValue: 8, backend: 'memory-test-nv', hardwareBacked: true })
+  assert.equal(memCtr.hardwareBacked, false)
+  const lvl = { lmsType: 5, otsType: 4, seed: new Uint8Array(32).fill(3), I: new Uint8Array(16).fill(2), q: 0 }
+  const hssPk = hssPublicKey([lvl]), hssRes = hssSignWithNvCounter([lvl], [memCtr], msg0)
+  assert.equal(hssVerify(hssPk, msg0, hssRes.signature), true)
+  assert.deepEqual(hssRes.leafIndices, [0])
 })

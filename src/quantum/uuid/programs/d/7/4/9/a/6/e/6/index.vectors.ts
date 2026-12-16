@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { availableParallelism } from 'node:os'
 import { Worker, parentPort } from 'node:worker_threads'
-import type { catalogVectors } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { DOUBLE_TORUS_SHARDS, type catalogVectors } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { seal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { ACVP_TESTED_BY } from '../../../../../../../../sdk/schema/index.ts'
@@ -108,6 +108,20 @@ export const serveWitnessWorker = (ports: Readonly<Record<string, AcvpPort>>) =>
 /** Format and print measured worker-pool throughput without multi-word prose literals. */
 export const formatSpeedup = (lane: string, stats: { workers: number; cases: number; wallMs: number; sumMs: number; speedup: number }, extra: Record<string, string | number> = {}) =>
   [lane, ...Object.entries({ ...extra, workers: stats.workers, cases: stats.cases, wallMs: Math.round(stats.wallMs), sumMs: Math.round(stats.sumMs), speedup: `${stats.speedup.toFixed(2)}x` }).map(([k, v]) => `${k}=${v}`)].join(' ')
+
+/** Select one double-torus reflected octant slice (`1/8`..`8/8` or octant address) balancing heavy and light bands across all shards. */
+export const selectShard = <T>(items: readonly T[], rawShard: string): T[] => {
+  const trimmed = rawShard.trim()
+  const cat = DOUBLE_TORUS_SHARDS.find((s) => s.shard === trimmed || s.octant === trimmed)
+  const m = /^(\d+)\/(\d+)$/.exec(cat ? cat.shard : trimmed)
+  const k = m ? Number(m[1]) : 0, n = m ? Number(m[2]) : 0
+  return m && k >= 1 && k <= n
+    ? items.filter((_, i) => {
+      const band = Math.floor(i / n), rem = i % n
+      return (band % 2 === 0 ? rem : n - 1 - rem) === k - 1
+    })
+    : [...items]
+}
 
 /** Fan out individual WitnessCalls across available CPU cores one call at a time, reporting measured sumMs / wallMs speedup. */
 export const runWitnessPool = (workerUrl: URL, calls: readonly WitnessCall[], concurrency = availableParallelism()) => new Promise<{ ran: string[]; wrong: string[]; workers: number; cases: number; wallMs: number; sumMs: number; speedup: number }>((resolve, reject) => {
