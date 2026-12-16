@@ -26,6 +26,11 @@ let tenantMod: Promise<typeof import('../../../../../../../../3/a/4/f/9/2/3/c/in
 const loadTenants = () => (tenantMod ??= import('../../../../../../../../3/a/4/f/9/2/3/c/index.ts'))
 let versionMod: Promise<typeof import('../../../../../../../../c/0/7/0/9/8/4/3/index.ts')> | undefined
 const loadVersion = () => (versionMod ??= import('../../../../../../../../c/0/7/0/9/8/4/3/index.ts'))
+let receiptMod: Promise<typeof import('../../../../../../../../2/b/c/0/d/1/3/d/index.ts')> | undefined
+const loadReceipt = () => (receiptMod ??= import('../../../../../../../../2/b/c/0/d/1/3/d/index.ts'))
+let uiMod: Promise<typeof import('../../../../../../../../c/d/6/5/1/d/5/8/index.ts')> | undefined
+const loadUi = () => (uiMod ??= import('../../../../../../../../c/d/6/5/1/d/5/8/index.ts'))
+let buildFingerprintMemo: string | undefined
 
 // An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
 // _headers file the site build writes to the static assets it serves without the Worker, never to an answer the Worker gives, and an answer
@@ -139,13 +144,14 @@ const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext)
     return secured(await mcp.serveMcp(forwardReq, env, ctx))
   }
   const reqUrl = new URL(request.url)
-  const [{ TENANTS }, { canonicalText, uuid }, { VERSION }] = await Promise.all([loadTenants(), loadUuid(), loadVersion()])
+  const [{ TENANTS }, { canonicalText, uuid }, { VERSION }, { RECEIPT }, { ui }] = await Promise.all([loadTenants(), loadUuid(), loadVersion(), loadReceipt(), loadUi()])
   const isFreeTenant = reqUrl.hostname in TENANTS || !env.QPU_X402_RECIPIENT
   if (!isFreeTenant) {
     return secured(await mcp.serveMcp(forwardReq, env, ctx))
   }
+  const buildFingerprint = (buildFingerprintMemo ??= uuid(`${VERSION}:${RECEIPT.uuid}:${ui('repository').html}`))
   const { normalized, ids, isBatch } = normalizeRpcForCache(parsed)
-  const cacheKey = new Request(`${reqUrl.origin}/__mcp_cache/${uuid(canonicalText({ v: VERSION, host: reqUrl.hostname, rpc: normalized }))}`, { method: 'GET' })
+  const cacheKey = new Request(`${reqUrl.origin}/__mcp_cache/${uuid(canonicalText({ v: VERSION, b: buildFingerprint, host: reqUrl.hostname, rpc: normalized }))}`, { method: 'GET' })
   const cache = edgeCacheStore()
   let cacheDegraded = false
   if (cache) {

@@ -8,6 +8,10 @@ import { registerHooks } from 'node:module'
 import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
 import { apisDoors } from '../../../../../../../../apis/index.ts'
+import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
+import { RECEIPT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
+import { ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
+import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 
 registerHooks({ resolve: (specifier, context, next) => (specifier === 'cloudflare:workers' ? { url: 'data:text/javascript,export class DurableObject {}', shortCircuit: true } : next(specifier, context)) })
 const worker = (await import(new URL('./index.ts', import.meta.url).href) as { default: { fetch: (request: Request, env: Record<string, unknown>) => Promise<Response> } }).default
@@ -204,6 +208,9 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
     const etag = missRes.headers.get('etag')
     assert.ok(etag)
     assert.equal((await missRes.json() as { id: string }).id, 'caller-a')
+    const buildFingerprint = uuid(`${VERSION}:${RECEIPT.uuid}:${ui('repository').html}`)
+    const expectedCacheKey = `https://qpu.uuidna.com/__mcp_cache/${uuid(canonicalText({ v: VERSION, b: buildFingerprint, host: 'qpu.uuidna.com', rpc: { jsonrpc: '2.0', id: 0, method: 'tools/call', params: { name: 'clay', arguments: {} } } }))}`
+    assert.ok(mcpCacheStore.has(expectedCacheKey))
 
     const hitRes = await worker.fetch(new Request(mcpUrl, {
       method: 'POST',
