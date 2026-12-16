@@ -6,7 +6,7 @@ QPU is a formally verified quantum processing unit served over MCP. Its register
 
 The author's thesis: a machine running QPU realises every term of ISO/IEC 4879, each computed and witnessed, its vocabulary checked by the kernel term by term (Vocabulary.basis\_length is one), and the Clay problems are approached by σ-involution reflections cross-checked against public datasets and standards (NIST, CERN, OpenAlex).
 
-Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1879 kernel theorems and 1839 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
+Where QPU stands, computed at this build and stated once for every copy: of the seven Clay problems 5 are stated in Lean, 0 proved in the kernel and 0 verified by Clay's rules; algorithm \{ name: factor, integer \} answers the 1000-bit RSA-class integer composite with 0 prime factor(s) found and 1 part(s) left (complete: false), the search carried on by the next call it names (textbook\_search\_resumes), as the example replayed on every build decides; the quantum computer of ISO/IEC 4879 clause 3.4.10 is bounded at 308.15 K by its maker's specification, not a reading, and far warmer than any temperature the kernel decides cold (Cryostat.qubit\_cold\_below), and quantum supremacy is claimed nowhere, since no theorem the kernel holds decides one; 0 theorems are verified by both NIST and CERN; and the hosted uuidna server counts verifying one of 2^n leaves at n Merkle merges against 2^n − 1 to recompute them, 12 against 4095 at 4096 leaves on any host (verify\_beats\_recompute\_by\_magnitudes), a theorem this kernel holds as Qpu.Verify.Receipt.verify\_beats\_recompute\_by\_magnitudes. Whoever doubts it has the same test as the author: 1879 kernel theorems and 2289 worked examples, each a Lean statement or a call anyone can replay (textbook\_expressions\_evaluate).
 
 Every figure the abstract states, read only from the QPU's sealed answers on this build: each beside the formula that yields it and the receipt its answer is sealed under, so anyone checks it with verify \{ uuid, content \} (textbook\_expressions\_evaluate).
 
@@ -23,8 +23,8 @@ Every figure the abstract states, read only from the QPU's sealed answers on thi
 | basis states one register names (Vocabulary.basis\_length) | $2^{122}$ | $\|\{0,1\}^{122}\| = 2^{122}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | state space over every handle (textbook\_unlimited\_qubits) | $2^{137438953472}$ | $2^{2^{32} \cdot 32}$ | `3f772aa8-a583-7af3-b322-ea84e49cb82c` |
 | superposition, computed | 0.7071 \|0⟩ + 0.7071 \|1⟩ | $H\|0\rangle = (\|0\rangle + \|1\rangle)/\sqrt{2}$ | `bd9440a3-5b89-5dca-9581-e1a7c887ace0` |
-| kernel theorems | 1879 | $2808 - 929 = 1879$ | `dec53b96-4c9d-6c9b-8ee3-7eb44b2ffb1a` |
-| worked examples | 1839 | $1839$ | `dec53b96-4c9d-6c9b-8ee3-7eb44b2ffb1a` |
+| kernel theorems | 1879 | $2808 - 929 = 1879$ | `b0b35ace-d99b-46dc-8393-dd4a4a15e214` |
+| worked examples | 2289 | $2289$ | `b0b35ace-d99b-46dc-8393-dd4a4a15e214` |
 | qubits the clay walk claims (textbook\_expressions\_evaluate) | 1000 of 1000, 9509 of 9509 held, discovered 100% | $2^{k} < 2^{1000}$ | `f40c5285-b18c-24e4-ba50-ce93143fdd88` |
 | family formulas below the bound (textbook\_expressions\_evaluate) | 22 in 12 families, 121 shared | $f(n) < 2^{1000}$ | `f87577b7-69d4-8be9-935c-00a489c10510` |
 | 1000-bit integer 2^999 + 1 (Polynomial.prod\_cyclotomic\_eq\_X\_pow\_add\_one) | 1000 bits, complete: true, factors 20 | $2^{999}+1$; 0 left | `86da3cd2-ae4b-1587-83a6-b1bd570b46c4` |
@@ -82,7 +82,7 @@ This ISO/IEC/IEEE 15289:2019 technical disclosure records authorship, moral and 
 
 ## 3. Scope and invention specification: 128-bit folding into 122-qubit UUIDs (Qpu.Verify.Uuid.free\_is\_122)
 
-One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity; runtime splits the 122 free bits into 32 handle + 40 program + 2 variant-free + 48 tail), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1879 declared theorems, 2808 in the Lean 4 kernel, rest on 0 sorry, 1429 are linked to worked examples (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
+One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant qubits: 122 qubits in 16 bytes (Qpu.Verify.Uuid.free\_is\_122). Its high 16 qubits address 65536 hexbit programs and its low 106 carry the message (Qpu.Verify.Uuid.program\_capacity; runtime splits the 122 free bits into 32 handle + 40 program + 2 variant-free + 48 tail), so a machine holds one register for every 16 bytes of its memory at 122 qubits each, as the device receipt below counts. 1879 declared theorems, 2808 in the Lean 4 kernel, rest on 0 sorry, 1879 are linked to worked examples (textbook\_expressions\_evaluate), each statement below is shown with its Lean proof and the line it stands on, and every tool is served over MCP at <https://qpu.uuidna.com/api/mcp>.
 
 ### 3.1 Quantum OS fractal pivot
 
@@ -90,15 +90,15 @@ One UUID is a register of 32 hexbits of 4 qubits, less 4 version and 2 variant q
 | --- | --- | --- | --- | --- |
 | 0 · register | UUID register (128 bit → 122 qubit) | 122/128 (122 used) | `src/quantum/uuid` | `/api/mcp` |
 | 1 · kernel | Lean 4 theorems (0 sorry) | 1879 declared / 2808 kernel | `lean/Qpu` | `/api/products` |
-| 2 · catalog | Payload products & variants | 1879 products / 40758 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
-| 3 · entanglements | Theorem links as MCP tools | 1830 edges / 40758 variant descriptors (47 kernel / 50 live MCP tools, textbook\_mcp\_tools\_by\_toolbox) | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
+| 2 · catalog | Payload products & variants | 1879 products / 47058 variants | `src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts` | `/api/globals/catalog` |
+| 3 · entanglements | Theorem links as MCP tools | 1830 edges / 47058 variant descriptors (47 kernel / 50 live MCP tools, textbook\_mcp\_tools\_by\_toolbox) | `lean/tools/Theorems.lean` | `/api/globals/mcp-tools` |
 | 4 · sdk | Payload Studio + VitePress SDK | 7 collections / 47 UI | `lean/tools/Sdk.lean` | `/studio` |
 | 5 · cloudflare | Edge, Google APIs & MCP | 4 routes (/, /mcp, /api/\*, /.well-known/\*) | `src/quantum/uuid/programs/8/7/b/1/e/7/e/9/index.ts` | `/api/globals/pipeline` |
 | 6 · iso | Normative ISO & vocabulary | 40 standards (39 witnessed) / 86 clauses | `lean/Qpu/General/Iso.lean` | `/api/standards` |
 
 The computer these registers make is every circuit its quantum doors build: 62 worked examples across 5 doors, each replayed on this build and each named by the kernel theorem that makes it true (textbook\_teleport\_three\_qubits is one), as the examples below list.
 
-1210 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 450 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
+1660 of the worked examples were made by the build itself, each from a statement no hand had worked, evaluated and replayed (textbook\_expressions\_evaluate); 0 declared theorems still have no example and stay open; and no language model takes part, so every figure here is computed by the build at no token cost.
 
 ## 4. Qubit capacity & utilisation
 
@@ -196,7 +196,7 @@ This repository tracks 40 normative ISO standards registered in Lean (39 witness
 | kernel theorems | 2808 |
 | generated lemmas | 929 |
 | sorry | 0 |
-| recomputed by an example | 1429 |
+| recomputed by an example | 1879 |
 | source | <https://github.com/uuidna/qpu/tree/v1.1.1/lean> |
 
 ### 6.2 Verified statements
@@ -303,7 +303,7 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | cnsa-2.0 | FIPS 203/204/205 | 10/10 · 0 vuln · ML-KEM-1024, ML-DSA-87, HSS/LMS, SHA-384, SHA-512, AES-256-GCM | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-audit> |
 | cnsa-2.0-self-audit | FIPS 203/204/205 · CNSA 2.0 | 16/16 · 6 hazards · 6 vuln | <https://qpu.uuidna.com/api/globals/catalog?view=cnsa-self-audit> |
 | theorem-security-scan | textbook\_pqc\_standards\_three | 1879/1879 theorems (100%) · 8 domains · 79 modules · sorry 0 | <https://qpu.uuidna.com/api/globals/catalog?view=security-scan> |
-| readme-todo | textbook\_court\_audits\_repo | 1429/1879 examples · 160 unsearched · 450 algebraic · 33/79 modules | <https://qpu.uuidna.com/api/globals/catalog?view=readme-todo> |
+| readme-todo | textbook\_court\_audits\_repo | 1879/1879 examples · 160 unsearched · 0 algebraic · 62/79 modules | <https://qpu.uuidna.com/api/globals/catalog?view=readme-todo> |
 | crypto-market-cnsa2 | FIPS 203/204/205 | 5 nets · 24 repos · 6 rewards · $14000000 | <https://qpu.uuidna.com/api/globals/catalog?view=crypto-cnsa2> |
 | global-crosswalk | NIST/NIS2/CIPM | 15 fw · 6 RMO · 16 NMI · 16 NIST | <https://qpu.uuidna.com/api/globals/catalog?view=global> |
 | disclosure-cvd | NIST SP 800-61r3 | 18 agencies · clear | <https://qpu.uuidna.com/api/globals/catalog?view=disclosure> |
@@ -313,7 +313,7 @@ To improve it: every lead that leads \{ \} lists as open, partial or blocked is 
 | antigravity-actions | Agent Plugins 1.0 | 69 actions · 20/224 · 10 CAD/135 · 10 gaps | <https://qpu.uuidna.com/api/globals/catalog?view=antigravity-audit> |
 | payload-docs | ISO/IEC/IEEE 12207:2026 | 5 · 32 · 190 | <https://qpu.uuidna.com/api/globals/catalog?view=payload-docs> |
 | double-torus-64bit | textbook\_double\_torus | 2×4 shards · 64 bits · 10 cf-ops | <https://qpu.uuidna.com/api/globals/catalog?view=double-torus> |
-| clay-1000bit-fill-gaps | Thousand.thousand\_div\_zero\_double\_torus | 1429/1879 claimed · 450 gaps · 0 unaccounted · 0 singularities | <https://qpu.uuidna.com/api/globals/clay-1000bit?view=fill-gaps> |
+| clay-1000bit-fill-gaps | Thousand.thousand\_div\_zero\_double\_torus | 1879/1879 claimed · 0 gaps · 0 unaccounted · 0 singularities | <https://qpu.uuidna.com/api/globals/clay-1000bit?view=fill-gaps> |
 | clay-1000bit-cmi-google | Thousand.double\_torus\_octant\_div\_mod | 327680 products · 5243696 variants · 8 octants | <https://qpu.uuidna.com/api/globals/clay-1000bit?view=cmi-google> |
 | earth-astronomy | IERS/Gaia/GWOSC/BIPM | 4 earth · 5 astro · 1 metrology · 10 leads | <https://qpu.uuidna.com/api/globals/catalog?view=earth-astronomy> |
 | discovery-loop | textbook\_capacity\_conserved | 8 domains · 39 discoveries · 35 recycled · 8 improvements · 6 perspectives | <https://qpu.uuidna.com/api/globals/catalog?view=discovery-loop> |
@@ -457,18 +457,18 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | text | value |
 | --- | --- |
-| uuid | 4e0ea57d-f0da-75ab-ac18-1c7b2b726953 |
-| sha256 | ecf158d1cade8aeb366fcc3693666553d843b7a375df363b1582a1872c3b5479 |
+| uuid | 1b53b31c-da5a-1ad1-bb3a-17556c981791 |
+| sha256 | 18eaaadab371e11851275493124fe451ca213f39f593036e46ef3859bb899f8e |
 | merge | 9dba9826-c223-2dfd-978c-64ac6dd2df5f |
-| verify | `verify {"uuid":"4e0ea57d-f0da-75ab-ac18-1c7b2b726953","content":"text"}` |
+| verify | `verify {"uuid":"1b53b31c-da5a-1ad1-bb3a-17556c981791","content":"text"}` |
 | mcp | <https://qpu.uuidna.com/api/mcp> |
 
 <!-- hardware -->
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-16T03:58:51.970Z |
-| hardware | 2f5db90d-cb79-89be-b91a-51dcabf801dc |
+| issued | 2026-12-16T07:47:05.299Z |
+| hardware | 677385d7-0ce2-803d-9dd2-c44f5c5cb292 |
 
 <details>
 <summary>hardware</summary>
@@ -477,24 +477,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | 2f5db90d-cb79-89be-b91a-51dcabf801dc |
-| handle | `2f5db90d` |
-| sha256 | 677562fcbe1429649b00612bf5e56ca7a7c436189c3d4f05c0fd29cdf12b15c1 |
+| uuid | 677385d7-0ce2-803d-9dd2-c44f5c5cb292 |
+| handle | `677385d7` |
+| sha256 | c94a7ffe8688bad97addffb2a2d6f470b5363ae83a36e2708b899356935dfa62 |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-16T03:58:51.970Z |
+| issued | 2026-12-16T07:47:05.299Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 459871232 |
-| freeMemoryQubits | 56104290304 |
-| usedMemoryRegisters | 1687612416 |
-| usedMemoryQubits | 205888714752 |
-| memoryUtilisationPct | 78.59 |
-| processRssRegisters | 32060416 |
-| processRssQubits | 3911370752 |
+| freeMemoryRegisters | 442210304 |
+| freeMemoryQubits | 53949657088 |
+| usedMemoryRegisters | 1705273344 |
+| usedMemoryQubits | 208043347968 |
+| memoryUtilisationPct | 79.41 |
+| processRssRegisters | 32625664 |
+| processRssQubits | 3980331008 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -506,48 +506,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 735447810 |
+| cpuUserMs | 748486990 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 240931530 |
-| cpuIdleMs | 1434292750 |
+| cpuSysMs | 246890890 |
+| cpuIdleMs | 1551970660 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 7357939712 |
-| load1 | 3.56787109375 |
-| load5 | 2.65185546875 |
-| load15 | 2.67333984375 |
-| uptimeS | 241839 |
+| freeMemoryBytes | 7075364864 |
+| load1 | 3.95654296875 |
+| load5 | 4.3720703125 |
+| load15 | 3.82763671875 |
+| uptimeS | 255533 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 729736716288 |
-| diskAvailableBytes | 729736716288 |
+| diskFreeBytes | 730040303616 |
+| diskAvailableBytes | 730040303616 |
 | diskBlockBytes | 4096 |
-| inodes | 7143863608 |
-| inodesFree | 7126335120 |
+| inodes | 7146804403 |
+| inodesFree | 7129299840 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 512966656 |
-| heapTotalBytes | 243662848 |
-| heapUsedBytes | 195034352 |
-| externalBytes | 14058111 |
-| arrayBuffersBytes | 7478204 |
-| processUserMicros | 17465877 |
-| processSystemMicros | 324784 |
-| maxRssKb | 504704 |
-| pageFaults | 34172 |
+| rssBytes | 522010624 |
+| heapTotalBytes | 239812608 |
+| heapUsedBytes | 171328352 |
+| externalBytes | 13421590 |
+| arrayBuffersBytes | 6841683 |
+| processUserMicros | 17768840 |
+| processSystemMicros | 328655 |
+| maxRssKb | 509792 |
+| pageFaults | 34211 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 8835 |
+| contextSwitches | 11474 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 1315975d, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 15208 |
-| at | 2026-12-16T03:58:51.970Z |
+| buildMs | 15458 |
+| at | 2026-12-16T07:47:05.299Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 24.856 |
-| processCpuSeconds | 17.790661 |
-| processJoulesEstimate | 44.22 |
-| head | 38722b9e5 |
+| systemWatts | 48.8 |
+| processCpuSeconds | 18.097495 |
+| processJoulesEstimate | 88.316 |
+| head | a1b9e75ae |
 
 | hardware.versions | value |
 | --- | --- |
@@ -703,10 +703,10 @@ The author claims authorship of all 1879 theorems the kernel holds, across 79 mo
 | --- | --- | --- | --- | --- | --- | --- |
 | `Qpu.Application` | 15 | 4 | 10 | 1 | 0 | 15 |
 | `Qpu.Communication` | 13 | 7 | 5 | 1 | 0 | 13 |
-| `Qpu.General` | 1517 | 230 | 1109 | 44 | 134 | 1147 |
+| `Qpu.General` | 1517 | 230 | 1109 | 44 | 134 | 1517 |
 | `Qpu.Information` | 16 | 1 | 12 | 3 | 0 | 16 |
 | `Qpu.Physics` | 53 | 13 | 19 | 3 | 17 | 53 |
-| `Qpu.Processing` | 265 | 28 | 211 | 17 | 9 | 185 |
+| `Qpu.Processing` | 265 | 28 | 211 | 17 | 9 | 265 |
 
 <details>
 <summary>79 modules, each with its source (textbook_court_audits_repo)</summary>
@@ -721,32 +721,32 @@ The author claims authorship of all 1879 theorems the kernel holds, across 79 mo
 | `Qpu.General.Advantage` | 14 | 0 | 12 | 0 | 2 | 14 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Advantage.lean> |
 | `Qpu.General.Cern` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cern.lean> |
 | `Qpu.General.Clay` | 40 | 37 | 3 | 0 | 0 | 40 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Clay.lean> |
-| `Qpu.General.Combinatorics` | 13 | 7 | 6 | 0 | 0 | 12 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Combinatorics.lean> |
+| `Qpu.General.Combinatorics` | 13 | 7 | 6 | 0 | 0 | 13 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Combinatorics.lean> |
 | `Qpu.General.Config` | 11 | 0 | 9 | 0 | 2 | 11 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Config.lean> |
 | `Qpu.General.Cross` | 8 | 7 | 1 | 0 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cross.lean> |
 | `Qpu.General.Cyclotomic` | 1 | 0 | 0 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Cyclotomic.lean> |
-| `Qpu.General.Hybrid` | 4 | 3 | 0 | 0 | 1 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean> |
+| `Qpu.General.Hybrid` | 4 | 3 | 0 | 0 | 1 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Hybrid.lean> |
 | `Qpu.General.Iso` | 39 | 8 | 27 | 2 | 2 | 39 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Iso.lean> |
-| `Qpu.General.Lattice` | 37 | 31 | 5 | 0 | 1 | 36 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Lattice.lean> |
-| `Qpu.General.MachineLearning.CausalInference` | 39 | 0 | 37 | 2 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/CausalInference.lean> |
-| `Qpu.General.MachineLearning.ExplainableAI` | 48 | 0 | 44 | 2 | 2 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ExplainableAI.lean> |
-| `Qpu.General.MachineLearning.FederatedLearning` | 60 | 1 | 56 | 3 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/FederatedLearning.lean> |
-| `Qpu.General.MachineLearning.HarmonicClosure` | 19 | 4 | 15 | 0 | 0 | 17 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/HarmonicClosure.lean> |
-| `Qpu.General.MachineLearning.ProgramSynthesis` | 57 | 0 | 52 | 5 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ProgramSynthesis.lean> |
-| `Qpu.General.MachineLearning.ZeroShotLearning` | 52 | 0 | 52 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ZeroShotLearning.lean> |
-| `Qpu.General.Meaning` | 90 | 4 | 60 | 9 | 17 | 46 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean> |
+| `Qpu.General.Lattice` | 37 | 31 | 5 | 0 | 1 | 37 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Lattice.lean> |
+| `Qpu.General.MachineLearning.CausalInference` | 39 | 0 | 37 | 2 | 0 | 39 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/CausalInference.lean> |
+| `Qpu.General.MachineLearning.ExplainableAI` | 48 | 0 | 44 | 2 | 2 | 48 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ExplainableAI.lean> |
+| `Qpu.General.MachineLearning.FederatedLearning` | 60 | 1 | 56 | 3 | 0 | 60 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/FederatedLearning.lean> |
+| `Qpu.General.MachineLearning.HarmonicClosure` | 19 | 4 | 15 | 0 | 0 | 19 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/HarmonicClosure.lean> |
+| `Qpu.General.MachineLearning.ProgramSynthesis` | 57 | 0 | 52 | 5 | 0 | 57 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ProgramSynthesis.lean> |
+| `Qpu.General.MachineLearning.ZeroShotLearning` | 52 | 0 | 52 | 0 | 0 | 52 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/MachineLearning/ZeroShotLearning.lean> |
+| `Qpu.General.Meaning` | 90 | 4 | 60 | 9 | 17 | 90 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Meaning.lean> |
 | `Qpu.General.Millennium` | 6 | 1 | 4 | 1 | 0 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Millennium.lean> |
 | `Qpu.General.Mint` | 3 | 1 | 2 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Mint.lean> |
 | `Qpu.General.Nist` | 54 | 0 | 0 | 0 | 54 | 54 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean> |
 | `Qpu.General.Pi` | 7 | 7 | 0 | 0 | 0 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Pi.lean> |
 | `Qpu.General.Primes` | 11 | 11 | 0 | 0 | 0 | 11 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Primes.lean> |
-| `Qpu.General.Program` | 13 | 3 | 10 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Program.lean> |
+| `Qpu.General.Program` | 13 | 3 | 10 | 0 | 0 | 13 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Program.lean> |
 | `Qpu.General.Schedule` | 1 | 0 | 0 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Schedule.lean> |
-| `Qpu.General.Sigma` | 18 | 13 | 5 | 0 | 0 | 17 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Sigma.lean> |
+| `Qpu.General.Sigma` | 18 | 13 | 5 | 0 | 0 | 18 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Sigma.lean> |
 | `Qpu.General.Supremacy` | 5 | 4 | 1 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Supremacy.lean> |
-| `Qpu.General.Textbook` | 816 | 86 | 673 | 13 | 44 | 772 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
+| `Qpu.General.Textbook` | 816 | 86 | 673 | 13 | 44 | 816 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean> |
 | `Qpu.General.Thousand` | 13 | 0 | 4 | 0 | 9 | 13 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Thousand.lean> |
-| `Qpu.General.Vocabulary` | 35 | 1 | 29 | 5 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Vocabulary.lean> |
+| `Qpu.General.Vocabulary` | 35 | 1 | 29 | 5 | 0 | 35 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Vocabulary.lean> |
 | `Qpu.General.Witness` | 2 | 0 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Witness.lean> |
 | `Qpu.Information.PhysicalQubit.JosephsonJunction` | 4 | 0 | 2 | 2 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Information/PhysicalQubit/JosephsonJunction.lean> |
 | `Qpu.Information.PhysicalQubit.Transmon` | 2 | 0 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Information/PhysicalQubit/Transmon.lean> |
@@ -759,33 +759,33 @@ The author claims authorship of all 1879 theorems the kernel holds, across 79 mo
 | `Qpu.Physics.PhysicalConstant` | 7 | 0 | 0 | 0 | 7 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/PhysicalConstant.lean> |
 | `Qpu.Physics.QuantumEntanglement` | 9 | 0 | 6 | 3 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/QuantumEntanglement.lean> |
 | `Qpu.Physics.Teleportation` | 5 | 3 | 1 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Physics/Teleportation.lean> |
-| `Qpu.Processing.Annealing` | 6 | 3 | 3 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Annealing.lean> |
-| `Qpu.Processing.Anyon` | 6 | 1 | 5 | 0 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Anyon.lean> |
+| `Qpu.Processing.Annealing` | 6 | 3 | 3 | 0 | 0 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Annealing.lean> |
+| `Qpu.Processing.Anyon` | 6 | 1 | 5 | 0 | 0 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Anyon.lean> |
 | `Qpu.Processing.CircuitBasedQuantumComputing` | 3 | 0 | 0 | 3 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/CircuitBasedQuantumComputing.lean> |
-| `Qpu.Processing.CirqBridge` | 10 | 0 | 9 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/CirqBridge.lean> |
-| `Qpu.Processing.Clifford` | 7 | 1 | 6 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Clifford.lean> |
-| `Qpu.Processing.FermionBridge` | 4 | 2 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/FermionBridge.lean> |
-| `Qpu.Processing.Fusion` | 8 | 2 | 6 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Fusion.lean> |
-| `Qpu.Processing.Galois` | 5 | 2 | 3 | 0 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Galois.lean> |
-| `Qpu.Processing.KickmixBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/KickmixBridge.lean> |
+| `Qpu.Processing.CirqBridge` | 10 | 0 | 9 | 1 | 0 | 10 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/CirqBridge.lean> |
+| `Qpu.Processing.Clifford` | 7 | 1 | 6 | 0 | 0 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Clifford.lean> |
+| `Qpu.Processing.FermionBridge` | 4 | 2 | 2 | 0 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/FermionBridge.lean> |
+| `Qpu.Processing.Fusion` | 8 | 2 | 6 | 0 | 0 | 8 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Fusion.lean> |
+| `Qpu.Processing.Galois` | 5 | 2 | 3 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Galois.lean> |
+| `Qpu.Processing.KickmixBridge` | 1 | 0 | 1 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/KickmixBridge.lean> |
 | `Qpu.Processing.Magic` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Magic.lean> |
 | `Qpu.Processing.QasmBridge` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QasmBridge.lean> |
-| `Qpu.Processing.Qft` | 10 | 3 | 7 | 0 | 0 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Qft.lean> |
-| `Qpu.Processing.QsimBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QsimBridge.lean> |
-| `Qpu.Processing.QualtranBridge` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QualtranBridge.lean> |
-| `Qpu.Processing.QuantumAlgorithm` | 4 | 0 | 1 | 3 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumAlgorithm.lean> |
-| `Qpu.Processing.QuantumCircuit` | 3 | 0 | 3 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumCircuit.lean> |
-| `Qpu.Processing.QuantumComputer.Cryostat` | 7 | 1 | 5 | 0 | 1 | 6 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean> |
-| `Qpu.Processing.QuantumComputer.Wiring` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Wiring.lean> |
+| `Qpu.Processing.Qft` | 10 | 3 | 7 | 0 | 0 | 10 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Qft.lean> |
+| `Qpu.Processing.QsimBridge` | 1 | 0 | 1 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QsimBridge.lean> |
+| `Qpu.Processing.QualtranBridge` | 1 | 0 | 1 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QualtranBridge.lean> |
+| `Qpu.Processing.QuantumAlgorithm` | 4 | 0 | 1 | 3 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumAlgorithm.lean> |
+| `Qpu.Processing.QuantumCircuit` | 3 | 0 | 3 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumCircuit.lean> |
+| `Qpu.Processing.QuantumComputer.Cryostat` | 7 | 1 | 5 | 0 | 1 | 7 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Cryostat.lean> |
+| `Qpu.Processing.QuantumComputer.Wiring` | 1 | 0 | 1 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumComputer/Wiring.lean> |
 | `Qpu.Processing.QuantumErrorCorrection` | 5 | 0 | 0 | 5 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumErrorCorrection.lean> |
-| `Qpu.Processing.QuantumGate` | 19 | 0 | 16 | 3 | 0 | 4 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumGate.lean> |
-| `Qpu.Processing.QuantumProcessor` | 3 | 0 | 2 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor.lean> |
-| `Qpu.Processing.QuantumProcessor.Coupler` | 2 | 0 | 2 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/Coupler.lean> |
-| `Qpu.Processing.QuantumProcessor.Layers` | 3 | 0 | 2 | 1 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/Layers.lean> |
-| `Qpu.Processing.QuantumProcessor.ReadoutResonator` | 1 | 0 | 1 | 0 | 0 | 0 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/ReadoutResonator.lean> |
+| `Qpu.Processing.QuantumGate` | 19 | 0 | 16 | 3 | 0 | 19 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumGate.lean> |
+| `Qpu.Processing.QuantumProcessor` | 3 | 0 | 2 | 1 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor.lean> |
+| `Qpu.Processing.QuantumProcessor.Coupler` | 2 | 0 | 2 | 0 | 0 | 2 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/Coupler.lean> |
+| `Qpu.Processing.QuantumProcessor.Layers` | 3 | 0 | 2 | 1 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/Layers.lean> |
+| `Qpu.Processing.QuantumProcessor.ReadoutResonator` | 1 | 0 | 1 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/QuantumProcessor/ReadoutResonator.lean> |
 | `Qpu.Processing.RecirqBridge` | 1 | 1 | 0 | 0 | 0 | 1 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/RecirqBridge.lean> |
-| `Qpu.Processing.Stabilizer` | 85 | 1 | 82 | 0 | 2 | 63 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Stabilizer.lean> |
-| `Qpu.Processing.Surfacecode` | 5 | 2 | 3 | 0 | 0 | 3 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Surfacecode.lean> |
+| `Qpu.Processing.Stabilizer` | 85 | 1 | 82 | 0 | 2 | 85 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Stabilizer.lean> |
+| `Qpu.Processing.Surfacecode` | 5 | 2 | 3 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Surfacecode.lean> |
 | `Qpu.Processing.Verify.Correct` | 18 | 2 | 15 | 0 | 1 | 18 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Correct.lean> |
 | `Qpu.Processing.Verify.Cost` | 9 | 0 | 8 | 0 | 1 | 9 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Cost.lean> |
 | `Qpu.Processing.Verify.Hexbit` | 5 | 2 | 3 | 0 | 0 | 5 | <https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/Processing/Verify/Hexbit.lean> |

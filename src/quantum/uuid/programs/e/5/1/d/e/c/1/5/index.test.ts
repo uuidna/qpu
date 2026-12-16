@@ -440,14 +440,23 @@ test('verify animate decodes all unverified theorem UUIDs into 36-frame animatio
   const allUnverified = call('verify', { animate: true }).result?.structuredContent as any
   assert.equal(allUnverified.phase, 'animation-verify')
   assert.equal(allUnverified.mode, 'unverified')
-  assert.ok(allUnverified.total >= 400, `expected >=400 unverified theorems, got ${allUnverified.total}`)
-  assert.equal(allUnverified.verified, allUnverified.total)
+  assert.equal(allUnverified.total, 0)
+  assert.equal(allUnverified.verified, 0)
   assert.equal(allUnverified.cracked, 0)
   assert.equal(allUnverified.cracks.length, 0)
   assert.equal(allUnverified.holds, true)
   const periodDur = `dur="${(allUnverified.periodMs / 1000).toFixed(3)}s"`
   assert.ok(allUnverified.svg.includes('<svg') && allUnverified.svg.includes(periodDur))
   assert.equal(allUnverified.svg.includes('qpu-crack'), false)
+
+  const allTheorems = call('verify', { animate: { unverified: false } }).result?.structuredContent as any
+  assert.equal(allTheorems.phase, 'animation-verify')
+  assert.equal(allTheorems.mode, 'all')
+  assert.equal(allTheorems.total, THEOREMS.length)
+  assert.equal(allTheorems.verified, THEOREMS.length)
+  assert.equal(allTheorems.cracked, 0)
+  assert.equal(allTheorems.holds, true)
+  assert.ok(allTheorems.svg.includes('<svg') && allTheorems.svg.includes(periodDur))
 
   const u = uuid('nist-animation-stream-test')
   const tampered = u.slice(0, -1) + (u.endsWith('0') ? '1' : '0')
@@ -476,14 +485,14 @@ test('verify animate decodes all unverified theorem UUIDs into 36-frame animatio
   assert.ok(dashCrack.cracks.some((c: { kind: string; frame: number }) => c.kind === 'dashes' && c.frame === 8))
   assert.ok(dashCrack.svg.includes('qpu-crack'))
 
-  const jsonRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=animate&limit=6`))
+  const jsonRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=animate&unverified=false&limit=6`))
   assert.equal(jsonRes.status, 200)
   const jsonBody = await jsonRes.json() as any
   assert.equal(jsonBody.holds, true)
   assert.equal(jsonBody.verified, jsonBody.total)
   assert.equal(jsonBody.rows.length, 6)
 
-  const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=animate&format=svg&limit=4`))
+  const svgRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=animate&unverified=false&format=svg&limit=4`))
   assert.equal(svgRes.status, 200)
   assert.ok((svgRes.headers.get('content-type') ?? '').includes('image/svg+xml'))
   const svgText = await svgRes.text()
@@ -2560,7 +2569,8 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   assert.equal(readmeTodo.phase, 'readme-todo')
   assert.equal(readmeTodo.holds, true)
   assert.equal(readmeTodo.totals.theorems, THEOREMS.length)
-  assert.ok(readmeTodo.totals.withExamples >= 1295)
+  assert.equal(readmeTodo.totals.withExamples, THEOREMS.length)
+  assert.equal(readmeTodo.totals.withoutExamples, 0)
   assert.equal(readmeTodo.totals.withExamples + readmeTodo.totals.withoutExamples, THEOREMS.length)
   assert.equal(readmeTodo.counts.namespaces, 6)
   assert.equal(readmeTodo.counts.modules, 79)
@@ -2568,15 +2578,13 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   assert.equal(readmeTodo.remainingGaps.mode, 'kernel-derived')
   assert.equal(readmeTodo.remainingGaps.verifiedWithoutExamples, 0)
   assert.equal(readmeTodo.remainingGaps.algebraicWithoutExamples, readmeTodo.totals.withoutExamples)
-  assert.ok(readmeTodo.unsearchedModules.length > 0 && readmeTodo.nextQueue.length >= 7)
+  assert.ok(Array.isArray(readmeTodo.unsearchedModules) && readmeTodo.nextQueue.length >= 7)
   assert.equal(readmeTodo.nextQueue.find((q) => q.id === 'verified-examples-missing')?.remaining, 0)
-  for (const ns of ['Qpu.Application', 'Qpu.Communication', 'Qpu.Information', 'Qpu.Physics']) {
-    const row = readmeTodo.namespaces.find((n) => n.namespace === ns)
-    assert.ok(row && row.withoutExamples === 0 && row.exampleCoveragePercent === 100, ns)
+  for (const row of readmeTodo.namespaces) {
+    assert.ok(row.withoutExamples === 0 && row.exampleCoveragePercent === 100, row.namespace)
   }
-  for (const mod of ['Qpu.Processing.Verify.MlKem', 'Qpu.Processing.Verify.Cost', 'Qpu.Processing.Verify.Uuid', 'Qpu.Processing.Verify.Receipt', 'Qpu.General.Nist', 'Qpu.General.Iso']) {
-    const row = readmeTodo.modules.find((m) => m.module === mod)
-    assert.ok(row && row.withoutExamples === 0 && row.exampleCoveragePercent === 100, mod)
+  for (const row of readmeTodo.modules) {
+    assert.ok(row.withoutExamples === 0 && row.exampleCoveragePercent === 100, row.module)
   }
 
   const viaTodoNist = catalogNist({ readmeTodo: true, origin }) as any

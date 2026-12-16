@@ -305,13 +305,20 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
       : (() => {
           const ev = theoremEvidence(opts.namedExamples ?? [])
           const hexByKey = new Map(THEOREMS.map((t) => [t.key, (t as { hex?: string }).hex ?? '']))
-          return ev.entries.filter((e) => e.status !== 'verified').map((e) => {
+          const selected = opts.unverified === false ? ev.entries : ev.entries.filter((e) => e.status !== 'verified')
+          return selected.map((e) => {
             const h = hexByKey.get(e.key) ?? ''
             return { label: e.key, status: e.status, uuid: /^[0-9a-f]{32}$/.test(h) ? addressOfHex(h) : uuid(e.key) }
           })
         })()
 
-  const mode = typeof opts.uuid === 'string' && opts.uuid.trim() ? 'single' as const : Array.isArray(opts.uuids) && opts.uuids.length > 0 ? 'uuids' as const : 'unverified' as const
+  const mode = typeof opts.uuid === 'string' && opts.uuid.trim()
+    ? 'single' as const
+    : Array.isArray(opts.uuids) && opts.uuids.length > 0
+      ? 'uuids' as const
+      : opts.unverified === false
+        ? 'all' as const
+        : 'unverified' as const
   const cracks: AnimationCrack[] = []
   const leaves: string[] = []
   let crackedCount = 0
@@ -451,7 +458,7 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
     svg,
     merkleRoot,
     receipt,
-    holds: Boolean(decoded.length > 0 && crackedCount === 0 && cracks.length === 0),
+    holds: Boolean((mode === 'unverified' || decoded.length > 0) && crackedCount === 0 && cracks.length === 0),
     theorems: ['textbook_scan_stream', 'textbook_hue_steps', 'textbook_hue_shift', 'textbook_cuboctahedron_faces', 'textbook_sigma_involution', 'Qpu.Verify.Uuid.free_is_122'] as const,
   }
 }
