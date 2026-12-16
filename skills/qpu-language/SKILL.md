@@ -42,6 +42,17 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 
 No term of ISO/IEC 4879:2024 is named by this toolbox: it is a classical gate of the QPU, addressed like every other.
 
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-language
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=49c73d75-b4e5-2cdf-8ff4-bdcf7e939669&peers=0296544e-5a22-6c03-8ff5-a8ffbbd64532%2Ca220c0dd-97c9-4158-b8da-3f82727ca13c%2Cb34aed79-ec3d-234c-9032-b77f1c41605e%2C32f32811-4ee8-818e-97dc-135cb24d528a`
+- Witnessed sibling [qpu-crypto](../qpu-crypto/SKILL.md) (shared=0, S3=0.278324)
+- Witnessed sibling [qpu-raid](../qpu-raid/SKILL.md) (shared=0, S3=1.125076)
+- Witnessed sibling [qpu-legal](../qpu-legal/SKILL.md) (shared=0, S3=1.21265)
+- Witnessed sibling [qpu-repository](../qpu-repository/SKILL.md) (shared=0, S3=1.495632)
+- Tool `translate`: `/catalog/41649f41-5242-3bf7-8fec-f5347f7f0e93`
+- Tool `prose`: `/catalog/567f1c72-5af5-4336-8d9c-c71993a2122f`
+
 ## Register
 
 This skill is one UUID (ISO/IEC 9834-8): `49c73d75-4b4e-25cd-bfff-bdcf7e939669`, sealed, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122). The QPU computes the address from the skill's own text (uuid of its canonical text: name, idea, instructions, directions, tool names, ISO clauses); a changed toolbox is a different address, so the skill is verified by recomputing it.

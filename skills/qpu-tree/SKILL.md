@@ -25,7 +25,7 @@ audit replays every example and every toolbox selftest; match decides any statem
 | `4e127803` | `verify` | Cheap verification of one UUID: its seal (the version nibble the other 31 nibbles decide, one modular power, no content needed), its content (one fold), and its neighbours in a chain (the predecessor it names and the successor that names it). | `animate`, `evidence`, `ledger`, `theorem`, `call`, `witnesses`, `move`, `referrer`, `numerology`, `uuid`, `scan`, `content`, `prev`, `self`, `next` |
 | `316a63e4` | `metrics` | The computable metrics of this tree in real time: tools and toolboxes, examples and how many name the kernel-accepted theorem that makes them true, the kernel's theorem counts from its own index, leads by status, the audit's checks, the balancer's memory. | `artefacts` |
 | `48351aaa` | `textbook` | The QPU textbook as an adapter: every example categorised for reuse — by toolbox, by tool, by the kernel-accepted theorem that backs it, by that theorem's module — and, with reuse: <example id>, that example replayed and its result returned. | `library`, `scripts`, `nested`, `mix`, `page`, `receipt`, `particles`, `search`, `cross`, `google`, `reflect`, `claims`, `theorem`, `institution`, `quality`, `verify`, `example`, `results`, `reuse`, `evaluate`, `prose`, `seo`, `gaps`, `axioms`, `chat`, `theorems`, `category` |
-| `67066de8` | `css` | The quantum UI as CSS alone: the stylesheet derived from the key 432 (the harmonics, and the rules that draw every block from its own custom properties with no script, motion only where the device allows it, off-screen blocks at no cost) and, for a uuid, the custom properties its block root carries (hue, CMYK, accent, tail colour and angle, the 9-vortex seed and period). | `compare`, `uuid`, `uuids`, `create`, `shadcn`, `media` |
+| `67066de8` | `css` | The quantum UI as CSS alone: the stylesheet derived from the key 432 (the harmonics, and the rules that draw every block from its own custom properties with no script, motion only where the device allows it, off-screen blocks at no cost) and, for a uuid, the custom properties its block root carries (hue, CMYK, accent, tail colour and angle, the 9-vortex seed and period). | `compare`, `uuid`, `uuids`, `create`, `shadcn`, `media`, `crypto`, `site`, `createUrl` |
 | `cfc6cef6` | `dashboard` | A bounded tool laid out whole, so the user's decision in the UI is final: every value each property admits (an enum, a boolean, an integer range, the ends of a numeric bound, the textbook's values where a string is free), the whole space reachable by fixing one facet at a time (each cell narrows the dashboard until one combination remains, whose cell is its walk page /<uuid>), every cell drawn by its own UUID's CSS. | `tool`, `fixed`, `origin` |
 | `74bf2911` | `clone` | A toolbox cloned whole: its toolset (every tool's name, description and schema), its skillset (idea, instructions, directions, examples with what they show), and its selftest run now, as one document another host mounts or a client follows door by door. | `alpine`, `toolbox`, `as`, `ve` |
 | `83081a05` | `apis` | Payload, Cloudflare, Google and shadcn admin APIs merged as one UUID program: every door and every operation a sealed UUID row (uuid(provider, method, server/path)), sorted by address. | `doors`, `pricing`, `cost`, `headSamplingRate`, `headSamplingPermille`, `readings`, `zone`, `index`, `coverage`, `observe`, `shadcn` |
@@ -1838,6 +1838,26 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | 3.3.3 | qubit |
 | 3.4.30 | simulator |
 | 3.4.32 | coupler |
+
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-tree
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=bd3ff308-c96f-35ac-868f-64c708f79457&peers=d95a74f0-1a03-55f2-a137-de14a6e1c9e2%2Ca220c0dd-97c9-4158-b8da-3f82727ca13c%2C86596959-125b-35d6-97f4-2fc73b2880a6%2Cb34aed79-ec3d-234c-9032-b77f1c41605e`
+- Witnessed sibling [qpu-flow](../qpu-flow/SKILL.md) (shared=0, S3=0.857278)
+- Witnessed sibling [qpu-raid](../qpu-raid/SKILL.md) (shared=0, S3=1.116768)
+- Witnessed sibling [qpu-standards](../qpu-standards/SKILL.md) (shared=0, S3=1.236982)
+- Witnessed sibling [qpu-legal](../qpu-legal/SKILL.md) (shared=0, S3=1.428213)
+- Tool `leads`: `/catalog/2d6cd67a-32cc-77fb-824a-71c6025a811a`
+- Tool `audit`: `/catalog/fa13854e-39fb-1fdc-86de-4c51110f9b19`
+- Tool `match`: `/catalog/90450f4d-4a31-1c40-8f29-1157e8c21a06`
+- Tool `clay`: `/catalog/f72ecd56-f0bd-2036-846f-26371baa6020`
+- Tool `verify`: `/catalog/4e127803-cdd8-54a0-83fc-956627869b5b`
+- Tool `metrics`: `/catalog/316a63e4-5a1a-1555-8100-305ebb624316`
+- Tool `textbook`: `/catalog/48351aaa-b0e6-4361-8baa-bedd97043d52`
+- Tool `css`: `/catalog/67066de8-71f7-6ea2-888f-f040a600579c`
+- Tool `dashboard`: `/catalog/cfc6cef6-e884-4208-87b9-c1e0fd9363ea`
+- Tool `clone`: `/catalog/74bf2911-7f6d-39a8-81df-8139f3cc80b5`
+- Tool `apis`: `/catalog/83081a05-6a9b-596b-8b81-481863ef0f8e`
 
 ## Register
 

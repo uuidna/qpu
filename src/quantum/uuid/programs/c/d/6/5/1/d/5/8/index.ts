@@ -14,7 +14,7 @@ const PROTOCOL_VERSION = /\/(\d{4}-\d{2}-\d{2})\//.exec(MCP_APPS.specification)?
 export const ui = (tool: string, key: number = KEY): { uri: string; name: string; mimeType: string; html: string; csp: { connectDomains: string[]; resourceDomains: string[] }; prefersBorder: boolean } => {
   const accent = `hsl(${hue(key)} 62% 44%)`
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>qpu · ${tool}</title>
+<html lang="en" data-create="https://ui.shadcn.com/create"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>qpu · ${tool}</title>
 <style>
 :root { color-scheme: light dark; --a432-key: ${key}; --a432-accent: ${accent}; --qpu-coin: ${accent}; --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%); --chart-1: hsl(12 76% 61%); --chart-2: hsl(173 58% 39%); --chart-3: hsl(197 37% 24%); --chart-4: hsl(43 74% 66%); --chart-5: hsl(27 87% 67%); ${UI_TOKENS.map(([t, h, d]) => `${t}: var(${h}, ${d});`).join(' ')} --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; --background: var(--color-background-primary); --foreground: var(--color-text-primary); --card: var(--color-background-primary); --card-foreground: var(--color-text-primary); --popover: var(--color-background-primary); --popover-foreground: var(--color-text-primary); --primary: var(--color-text-primary); --primary-foreground: var(--color-background-primary); --secondary: var(--color-background-secondary); --secondary-foreground: var(--color-text-primary); --muted: var(--color-background-tertiary); --muted-foreground: var(--color-text-secondary); --accent: var(--color-background-secondary); --accent-foreground: var(--color-text-primary); --destructive: #ef4444; --destructive-foreground: #fafafa; --border: var(--color-border-primary); --input: var(--color-border-primary); --ring: var(--color-text-secondary); --radius: 0.5rem; }
 @media (prefers-color-scheme: dark) {
@@ -24,23 +24,23 @@ export const ui = (tool: string, key: number = KEY): { uri: string; name: string
 :root[data-theme="light"] { --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; }
-body { padding: 8px; }
+body { padding: 2px; font-size: 12px; line-height: 1.35; }
 a, a:link, a:visited { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; }
-.qpu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 12px; color: var(--muted-foreground); }
-.qpu-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--foreground); }
-.qpu-pill { padding: 1px 8px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 11px; font-weight: 500; }
+.qpu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; padding: 2px 6px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 11px; color: var(--muted-foreground); }
+.qpu-title { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--foreground); }
+.qpu-pill { padding: 0 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; font-weight: 500; }
 .qpu-pill[data-state="ok"] { border-color: var(--border); color: var(--foreground); }
 .qpu-pill[data-state="error"] { border-color: var(--destructive); color: var(--destructive-foreground); background: var(--destructive); }
-details.qpu-auth, details.qpu-raw { font-size: 12px; color: var(--muted-foreground); }
-details.qpu-auth > summary, details.qpu-raw > summary { cursor: pointer; user-select: none; list-style: none; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); display: inline-flex; align-items: center; font-weight: 500; }
-details.qpu-auth[open] { width: 100%; margin-top: 6px; }
+details.qpu-auth, details.qpu-raw { font-size: 11px; color: var(--muted-foreground); }
+details.qpu-auth > summary, details.qpu-raw > summary { cursor: pointer; user-select: none; list-style: none; padding: 1px 6px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); display: inline-flex; align-items: center; font-weight: 500; line-height: 1.3; }
+details.qpu-auth[open] { width: 100%; margin-top: 4px; }
 .qpu-view { min-width: 0; }
 .qpu-view a, .qpu-view a:link, .qpu-view a:visited { color: inherit; text-decoration: none; }
-.qpu-view .qpu-block { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden; }
+.qpu-view .qpu-block { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; }
 .qpu-view .qpu-block > .qpu-hero:empty { display: none; }
-.qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 14px; font-weight: 600; }
-.qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 12px; line-height: 1.45; }
+.qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 13px; line-height: 1.25; font-weight: 600; }
+.qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 11px; line-height: 1.35; }
 .qpu-view nav.qpu-type { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
 .qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type, .qpu-view nav.qpu-type a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .qpu-view .qpu-block nav a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
@@ -49,23 +49,25 @@ details.qpu-auth[open] { width: 100%; margin-top: 6px; }
 [data-slot="card"], [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 [data-shadcn] { box-sizing: border-box; }
 [data-slot="table-row"]:hover { background: var(--muted); }
-.qpu-args { color: var(--muted-foreground); font-size: 12px; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
+.qpu-args { color: var(--muted-foreground); font-size: 11px; margin-bottom: 4px; white-space: pre-wrap; word-break: break-word; }
 .qpu-args:empty { display: none; }
-.qpu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-bottom: 8px; }
-.qpu-kv { padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); font-size: 12px; min-width: 0; overflow: hidden; }
-.qpu-kv b { display: block; font-size: 11px; color: var(--muted-foreground); font-weight: 500; }
+.qpu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 4px; margin-bottom: 4px; }
+.qpu-kv { padding: 4px 6px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); font-size: 11px; min-width: 0; overflow: hidden; }
+.qpu-kv b { display: block; font-size: 10px; color: var(--muted-foreground); font-weight: 500; }
 .qpu-kv span { display: block; white-space: normal; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; }
-.qpu-verify { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.qpu-verify div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.qpu-ask, #view label { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
-.qpu-ask input { flex: 1; min-width: 0; font: inherit; padding: 4px 8px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); }
-.qpu-verify button, .qpu-ask button { font: inherit; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); cursor: pointer; }
+.qpu-verify { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.qpu-verify div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.qpu-ask, #view label { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.qpu-ask input { flex: 1; min-width: 0; min-height: 24px; font: inherit; padding: 2px 6px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); }
+.qpu-verify button, .qpu-ask button { min-height: 24px; font: inherit; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); cursor: pointer; }
 .qpu-verify button:first-child, .qpu-ask button { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-.qpu-verify span { font-size: 12px; color: var(--muted-foreground); }
-pre { background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; overflow: auto; max-height: 280px; margin: 6px 0 0; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.qpu-verify span { font-size: 11px; color: var(--muted-foreground); }
+:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition: none; } }
+pre { background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; overflow: auto; max-height: 160px; margin: 4px 0 0; font-size: 11px; white-space: pre-wrap; word-break: break-word; }
 </style></head>
 <body>
-<div data-slot="menubar" data-shadcn="menubar" class="qpu-bar"><span class="qpu-title"><span>qpu · ${tool}</span><span id="status" data-slot="badge" data-shadcn="badge" data-variant="secondary" class="qpu-pill" data-state="init">init</span></span><details class="qpu-auth" data-slot="collapsible" data-shadcn="collapsible"><summary data-slot="collapsible-trigger">Auth</summary><div data-slot="field" data-shadcn="field" class="qpu-ask"><span data-slot="input-group" data-shadcn="input-group"><input data-slot="input" data-shadcn="input" id="k" type="password" autocomplete="off" spellcheck="false" aria-label="token"></span><button data-slot="button" data-shadcn="button" id="ok" type="button">Accept</button><span id="tok"></span></div></details></div>
+<div data-slot="menubar" data-shadcn="menubar" class="qpu-bar"><span class="qpu-title"><span>qpu · ${tool}</span><span id="status" data-slot="badge" data-shadcn="badge" data-variant="secondary" class="qpu-pill" data-state="init">init</span><button id="goalBtn" data-slot="badge" data-shadcn="badge" data-variant="outline" data-goal="/goal" class="qpu-pill" type="button" style="cursor:pointer;">/goal</button></span><details class="qpu-auth" data-slot="collapsible" data-shadcn="collapsible"><summary data-slot="collapsible-trigger">Auth</summary><div data-slot="field" data-shadcn="field" class="qpu-ask"><span data-slot="input-group" data-shadcn="input-group"><input data-slot="input" data-shadcn="input" id="k" type="password" autocomplete="off" spellcheck="false" aria-label="token"></span><button data-slot="button" data-shadcn="button" id="ok" type="button">Accept</button><span id="tok"></span></div></details></div>
 ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask"><input data-slot="input" data-shadcn="input" id="s" aria-label="problem"><button data-slot="button" data-shadcn="button" id="go" type="button">Ask</button></div>' : ''}
 <div id="args" data-slot="sonner" data-shadcn="sonner" class="qpu-args" role="status" aria-live="polite"></div>
 <div id="view" data-slot="${tool === 'chat' ? 'message-scroller' : 'card-group'}" data-shadcn="${tool === 'chat' ? 'message-scroller' : 'card'}" class="qpu-view" data-tool="${tool}">${tool === 'chat' ? '<div data-slot="message" data-shadcn="message"><div data-slot="bubble" data-shadcn="bubble"></div></div>' : `<span data-slot="spinner" data-shadcn="spinner"></span> ${PROSE.quantumProcessingMcpApps_s1}<div data-slot="skeleton" data-shadcn="skeleton"></div>`}</div>
@@ -75,7 +77,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
   var send = function (m) { parent.postMessage(Object.assign({ jsonrpc: '2.0' }, m), '*') }
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
   var setStatus = function (state, label) { if (statusEl) { statusEl.setAttribute('data-state', state); statusEl.textContent = label || state } }
-  var size = function () { var h = Math.min(Math.max(Math.ceil(document.documentElement.scrollHeight), 64), 800); send({ method: 'ui/notifications/size-changed', params: { height: h } }) }
+  var size = function () { var h = Math.min(Math.max(Math.ceil(document.documentElement.scrollHeight), 48), 520); send({ method: 'ui/notifications/size-changed', params: { height: h } }) }
   var resolveColor = function (raw) {
     if (!raw || typeof document === 'undefined' || !document.body) return raw || ''
     if (/^(#|rgb|color\\(srgb)/i.test(raw)) return raw
@@ -100,7 +102,26 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
   var applyHostContext = function (ctx) {
     if (!ctx || typeof ctx !== 'object') return
     var root = document.documentElement, rs = root.style, gcs = getComputedStyle(root)
-    if (ctx.styles && ctx.styles.variables) { var vars = ctx.styles.variables; for (var vk in vars) rs.setProperty(vk, String(vars[vk])) }
+    if (ctx.site || ctx.host) root.dataset.host = String(ctx.site || ctx.host)
+    if (ctx.create) root.dataset.create = String(ctx.create)
+    if (ctx.styles && ctx.styles.variables) {
+      var vars = ctx.styles.variables
+      var hostMap = {
+        '--color-background-primary': ['--background', '--card', '--popover'],
+        '--color-background-secondary': ['--secondary'],
+        '--color-background-tertiary': ['--muted'],
+        '--color-border-primary': ['--border', '--input'],
+        '--color-text-primary': ['--foreground', '--card-foreground', '--popover-foreground'],
+        '--color-text-secondary': ['--muted-foreground', '--ring'],
+        '--border-radius-md': ['--radius'],
+      }
+      for (var vk in vars) {
+        var val = String(vars[vk])
+        rs.setProperty(vk, val)
+        var aliases = hostMap[vk]
+        if (aliases) for (var ai = 0; ai < aliases.length; ai++) rs.setProperty(aliases[ai], val)
+      }
+    }
     if (ctx.theme === 'dark' || ctx.theme === 'light') { root.dataset.theme = ctx.theme; rs.colorScheme = ctx.theme }
     else {
       var bgRaw = gcs.getPropertyValue('--color-background-primary').trim() || getComputedStyle(document.body).backgroundColor
@@ -177,7 +198,8 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
     return count ? out + '</div>' : ''
   }
   var render = function (r, el) {
-    var meta = r && r._meta ? r._meta : {}, target = el || document.getElementById('view')
+    var meta = r && r._meta ? r._meta : {}, target = el || document.getElementById('view'), goalBtn = document.getElementById('goalBtn')
+    if (goalBtn && meta.goal && meta.goal.path) { goalBtn.setAttribute('data-goal', String(meta.goal.path)); goalBtn.setAttribute('data-family', meta.goal.family ? String(meta.goal.family) : ''); goalBtn.textContent = meta.goal.family ? '/goal · ' + meta.goal.family : '/goal' }
     if (meta.theme) for (var k in meta.theme) target.style.setProperty(k, meta.theme[k])
     setStatus(r && r.isError ? 'error' : 'ok', r && r.isError ? 'error' : 'ok')
     var payload = parsePayload(r)
@@ -188,7 +210,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
         var blk = blks[bi]
         ;['--surface-1', '--surface-2', '--text-primary', '--text-secondary', '--text-muted', '--fill-accent', '--border', '--radius', '--font-sans', '--qpu-surface', '--qpu-ink', 'border-left', 'padding-left'].forEach(function (p) { blk.style.removeProperty(p) })
         var lh = blk.querySelector(':scope > [role="heading"]')
-        if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '12px'; lh.style.lineHeight = '1.45'; lh.style.display = '-webkit-box'; lh.style.webkitLineClamp = '2'; lh.style.webkitBoxOrient = 'vertical'; lh.style.overflow = 'hidden' }
+        if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '11px'; lh.style.lineHeight = '1.3'; lh.style.display = '-webkit-box'; lh.style.webkitLineClamp = '1'; lh.style.webkitBoxOrient = 'vertical'; lh.style.overflow = 'hidden' }
       }
       var navs = target.querySelectorAll('.qpu-block nav.qpu-type')
       for (var ni = 0; ni < navs.length; ni++) {
@@ -202,7 +224,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
         if (nav.closest && nav.closest('details')) continue
         var det = document.createElement('details'), sum = document.createElement('summary')
         det.setAttribute('data-slot', 'collapsible'); det.setAttribute('data-shadcn', 'collapsible'); det.style.margin = '0'
-        sum.setAttribute('data-slot', 'collapsible-trigger'); sum.style.cssText = 'cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--muted-foreground);'
+        sum.setAttribute('data-slot', 'collapsible-trigger'); sum.style.cssText = 'cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--muted-foreground);'
         sum.textContent = navLinks.length + ' parts'
         nav.parentNode.insertBefore(det, nav); det.appendChild(sum); det.appendChild(nav)
       }
@@ -252,6 +274,8 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
       send({ id: id, method: 'tools/call', params: { name: 'seal', arguments: { token: { witness: hex, via: 'widget' } } } })
     }).catch(function () { tok.textContent = ' refused' })
   }
+  var goalBtn = document.getElementById('goalBtn')
+  if (goalBtn) goalBtn.onclick = function () { var fam = goalBtn.getAttribute('data-family'); var nist = fam ? { goals: true, family: fam } : { goals: true }; var id = ++seq; pending[id] = function (m) { if (m && m.result) render(m.result) }; send({ id: id, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { nist: nist } } } }) }
   if (k && ok) { k.onkeydown = function (e) { if (e.key === 'Enter') accept() }; ok.onclick = accept }
   applyHostContext({})
   send({ id: ++seq, method: 'ui/initialize', params: { protocolVersion: '${PROTOCOL_VERSION}', appCapabilities: { availableDisplayModes: ['inline'] }, appInfo: { name: 'qpu', version: '${VERSION}' } } })

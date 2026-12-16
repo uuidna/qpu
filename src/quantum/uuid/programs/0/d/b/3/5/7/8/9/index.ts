@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Tsvetan Rouschev, @uuidna/qpu, CC-BY-NC-ND-4.0 (https://orcid.org/0009-0000-7312-9778)
 // The one runner of a planned machine action, in the tree: the argument vector the plan returns, spawned with no shell, its output read line by
 // line as it arrives (each line handed to the caller at once, so a client that sent a progress token sees the run as it happens) and the whole
@@ -17,7 +18,7 @@ import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } fro
 import { fileURLToPath } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
-import { canonicalText, uuid, handleOf, hexTrinity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 
 export type MachineProgress = { progress: number; total?: number; message: string }
@@ -185,13 +186,20 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
   if (Array.isArray(s?.requestList) && !(args as { answers?: unknown }).answers) {
     // a request may name the variable its service's key is held under (bearer): the runner, the client, sends it when it holds one; the door never sees it
     type Asked = { url: string; method: string; accept: string; headers?: Record<string, string>; body?: unknown; timeoutMs?: number; bearer?: string }
-    // each request is answered in its own space, sealed under its address; its lane is its host and the trinity of its address's first hex
-    // digit (Sigma.hex_trinities_cover: the sixteen symbols fill three), a slow host holding only its own three lanes
+    // each request is answered in its own space, sealed under its address; local hosts fan out across 16 hexbit lanes
+    // and remote hosts across the 3 trinity lanes of the request's content address (Sigma.hex_trinities_cover)
     const hostOf = (url: string) => { try { return new URL(url).host } catch { return '' } }
     const isLocal = (host: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host)
+    const e2eMod = tool === 'e2e' ? await import('../../../../../../../../f/4/1/9/b/9/0/e/index.ts') : null
     const fetchAll = async (requests: Asked[], afresh = false) => {
       const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), throttled = new Map<string, { runs: number; status: number; text: string }>(), lanes = new Map<string, { host: string; list: Asked[] }>()
-      for (const q of requests) { const host = hostOf(q.url), key = `${host} ${hexTrinity(parseInt(uuid(q.url)[0]!, 16)).trinity.join()}`; (lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q) }
+      for (const q of requests) {
+        const host = hostOf(q.url)
+        const reqAddr = q.body !== undefined ? uuid(`${q.url}:${JSON.stringify(q.body)}`) : uuid(q.url)
+        const lane = isLocal(host) ? reqAddr[0]! : hexTrinity(parseInt(reqAddr[0]!, 16)).trinity.join()
+        const key = `${host} ${lane}`
+        ;(lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q)
+      }
       await Promise.all([...lanes.values()].map(async ({ host, list }) => {
         let fetchedHere = 0
         for (const q of list) {
@@ -204,7 +212,15 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
           try {
             const headers: Record<string, string> = { 'user-agent': 'qpu/1.1.1 (uuidna/qpu)', ...(q.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(q.accept ? { accept: q.accept } : {}), ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }
             const res = await fetch(q.url, { method: q.method, headers, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) })
-            const answer = { status: res.status, text: await res.text(), etag: res.headers.get('etag'), ...answeredFrom(res) }
+            const rawText = await res.text()
+            const compacted = e2eMod && res.status === 200 ? e2eMod.witness(rawText) : rawText
+            const answer = {
+              status: res.status,
+              text: compacted,
+              etag: res.headers.get('etag'),
+              ...(e2eMod ? { address: res.headers.get('x-qpu-address'), version: res.headers.get('x-qpu-version') } : {}),
+              ...answeredFrom(res),
+            }
             down.delete(host)
             if (res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0')) throttled.set(host, { runs: (throttled.get(host)?.runs ?? 0) + 1, status: res.status, text: answer.text })
             else { throttled.delete(host); sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')) }
@@ -279,7 +295,7 @@ export const lanesNow = (load = loadavg()[0]!) => Math.max(1, Math.min(available
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
  *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; run?: string }
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; run?: string; goal?: GoalDiscovery }
 /** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -379,10 +395,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const run = async (s: NextStep, attempt: number): Promise<boolean> => {
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
-    if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
+    if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
     const t0 = clock(), at = kept(s), from = existsSync(at) ? at : shared(at)
     ranAt.set(s.name, tick)
-    if (existsSync(from)) { const had = (() => { try { return readJson<any>(from) } catch { return null } })(); if (had) { receipt.steps.push({ ...had, attempt }); say(`✓ ${s.name} (${from === at ? 'receipt' : 'common receipt'} ${basename(from, '.json')})`); return true } }
+    if (existsSync(from)) { const had = (() => { try { return readJson<any>(from) } catch { return null } })(); if (had) { receipt.steps.push({ ...had, attempt, goal: had.goal ?? goalDiscoveryFor({ step: s.name, tool: s.tool }) }); say(`✓ ${s.name} (${from === at ? 'receipt' : 'common receipt'} ${basename(from, '.json')})`); return true } }
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
@@ -392,7 +408,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
     const failing = [...new Set(out.split('\n').filter((l) => /^(✖|✗|not ok) |error TS\d+|^\s*AssertionError|^error:/.test(l)))]
     const tail = redact((failing.length ? failing.join('\n') + '\n' : '') + (r.timedOut ? `⏱ killed at its budget of ${s.budgetMs / 1000} s\n` : '') + out.trim().split('\n').slice(-8).join('\n'), o.cwd, homedir())
-    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, cpuS, via: s.via, tail, attempt })
+    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, cpuS, via: s.via, tail, attempt, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
     if (ok && s.needs !== 'online') { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: 'green', ms: clock() - t0, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, device: await readDevice(o.cwd) })) }
     say(`${ok ? '✓' : r.timedOut ? '⏱' : '✗'} ${s.name} (${((clock() - t0) / 1000).toFixed(1)} s)`)
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
@@ -434,7 +450,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   say(proseFill(PROSE.quantumProcessingMachineRun_s3, receipt.green, receipt.red, receipt.skipped, (receipt.wallMs / 1000).toFixed(1), receipt.lanes, receipt.speedup))
   // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
   // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
-  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs'); receipt.run = uuid(text)
+  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs'); receipt.run = uuid(text); receipt.goal = goalDiscoveryFor({ step: 'next', address: receipt.run })
   mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run}.json`), text)
   console.log(`RECEIPT ${JSON.stringify(receipt)}`)
   return receipt
@@ -688,16 +704,16 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     facts.staged = await stagedOf(git, LITERAL_ROOTS)
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
-    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object) => unknown; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
     const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), memory = memoryOf(cwd), slow = new Set<string>()
-    kernel.balancerLoad(memory.read())
+    kernel.balancerLoad(memory.read(), 100)
     const tools = ((await kernel.handle(listEnvelope(undefined, 0))) as { result: { tools: { name: string }[] } }).result.tools
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)], pinned = new Map<string, Block>()
     const time = async (capture: boolean) => {
       let slowest = 0
       for (const [tool, args] of asked) {
         const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0
-        if (capture && ms >= 500) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({}).find((x) => x.address === a); if (b) pinned.set(a, b) }
+        if (capture && ms >= 150) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({ address: a })[0]; if (b) pinned.set(a, b) }
         slowest = Math.max(slowest, ms)
       }
       return slowest
@@ -708,7 +724,7 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
       for (const b of imprinted) pinned.set(b.address, b)
       memory.write(imprinted)
       // reload captured slow blocks right before the second pass so earlier balancer writes never evict them before readMs runs
-      kernel.balancerLoad([...pinned.values()])
+      kernel.balancerLoad([...pinned.values()], 10_000)
     }
     const readMs = slow.size === 0 ? computeMs : Math.round(await time(false))
     facts.calls = { asked: asked.length, computeMs, readMs, seconds: Math.floor(readMs / 1000) }
@@ -784,7 +800,8 @@ const createExit = async (cwd: string, stage: string, status: number, extra: Rec
   const { stageContext } = await import('../../../../../../../../1/3/2/6/0/0/3/e/index.ts')
   const dir = chainDir(cwd), file = join(dir, 'exit.json')
   const prev = process.env.QPU_CONTEXT || readJson<{ address?: string }>(file)?.address || null
-  const exit = { ...stageContext(stage, await git('rev-parse', 'HEAD'), await git('branch', '--show-current'), prev), status, ...extra }
+  const baseExit = stageContext(stage, await git('rev-parse', 'HEAD'), await git('branch', '--show-current'), prev)
+  const exit = { ...baseExit, goal: goalDiscoveryFor({ step: stage, address: baseExit.address, prev }), status, ...extra }
   mkdirSync(dir, { recursive: true }); writeFileSync(file, JSON.stringify(exit))
   process.stderr.write(`${JSON.stringify({ exit })}\n`)
   return status
@@ -1179,8 +1196,15 @@ const watchFix = async (files: readonly string[], cwd: string) => {
 }
 
 // the runner from the command line: `step <tool> <json> [--write]` (the child of a door step), `next [--offline] [--fast]`, `fix [--watch] [test…]`, or any allowed action
-if (process.argv[1] && SELF === fileURLToPath(new URL(process.argv[1], 'file://')) ) {
-  const [, , action, ...rest] = process.argv
+const isCliEntry = (() => {
+  if (!process.argv[1]) return false
+  try { return realpathSync(SELF) === realpathSync(fileURLToPath(new URL(process.argv[1], 'file://'))) } catch { return false }
+})()
+if (isCliEntry) {
+  const invokedAsNext = basename(process.argv[1]!) === 'qpu-next'
+  const [, , rawAction, ...rawRest] = process.argv
+  const action = invokedAsNext ? 'next' : rawAction
+  const rest = invokedAsNext ? (rawAction === 'next' ? rawRest : rawAction ? [rawAction, ...rawRest] : rawRest) : rawRest
   // a patch named /dev/stdin is read as a stream to its end: a pipe that is not ready yet answers a whole read with EAGAIN, a stream waits for it
   const readPatch = async (path: string) => { if (path !== '/dev/stdin') return readFileSync(path, 'utf8'); const chunks: Buffer[] = []; for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk)); return Buffer.concat(chunks).toString('utf8') }
   let exitExtra: Record<string, unknown> = {}

@@ -31,14 +31,20 @@ export type BlockTests = {
   }
 }
 
-export const openGraphMediaUrl = (address: string, origin = WEBSITE_ORIGIN): string =>
-  `${trimTrailingSlashes(origin)}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(address)}`
+export const openGraphMediaUrl = (address: string, origin = WEBSITE_ORIGIN, peers?: readonly string[]): string => {
+  const base = `${trimTrailingSlashes(origin)}/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(address)}`
+  const normAddr = address.trim().toLowerCase()
+  const peerList = Array.isArray(peers)
+    ? [...new Set(peers.map((p) => String(p).trim().toLowerCase()).filter((p) => Boolean(p) && p !== normAddr))]
+    : []
+  return peerList.length > 0 ? `${base}&peers=${encodeURIComponent(peerList.join(','))}` : base
+}
 
 export const posInt = (n: unknown, fallback: number): number =>
   typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : fallback
 
 type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'og:image': string; 'og:image:secure_url': string; 'og:image:type': 'image/svg+xml'; 'og:image:width': '1200'; 'og:image:height': '630'; 'article:author': string; license: string }
-type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string } } }
+type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string; createUrl?: string } } }
 import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
@@ -723,6 +729,125 @@ const blockTests = (tool: string, args: Record<string, unknown> = {}, idArg?: st
   }
 }
 
+/** Canonical mapping from next steps / MCP tool doors / generators to combineGoals families so /goal is discoverable from every step. */
+export const GOAL_STEP_FAMILIES: Readonly<Record<string, string>> = {
+  e2e: 'e2e-product-audits',
+  css: 'css-crypto',
+  seal: 'css-crypto',
+  verify: 'theorem-security-scan',
+  audit: 'cnsa-2-0-audit',
+  leads: 'develop-all-leads',
+  textbook: 'readme-todo',
+  'skills:gen': 'seo-skills',
+  'payload:skill': 'payload-features',
+  'payload:gen': 'payload-docs-leads',
+  'shadcn:gen': 'host-shadcn-sites',
+  'site:gen': 'strict-shadcn-widgets',
+  'clay:gen': 'double-torus-shards',
+  'clay:content': 'double-torus-shards',
+  'claims:gen': 'readme-todo',
+  'receipts:gen': 'e2e-product-audits',
+  wave: 'cnsa-global-discovery',
+  metrics: 'cloudflare-monitor',
+  dashboard: 'strict-shadcn-widgets',
+  stripe: 'stripe-monetisation',
+  repository: 'github-rest-guides',
+  discover: 'cnsa-global-discovery',
+  clay: 'double-torus-shards',
+  fold: 'full-quantum-capacity',
+  match: 'theorem-security-scan',
+  imagine: 'antigravity-actions',
+  seo: 'seo-skills',
+  fips: 'nist-fips-all',
+  'nist-fips': 'nist-fips-all',
+  'nist-fips-all': 'nist-fips-all',
+  'lab-projects': 'nist-lab-projects',
+  'nist-lab-projects': 'nist-lab-projects',
+  swarm: 'swarm-teamwork',
+  'swarm-teamwork': 'swarm-teamwork',
+  'thousand-bit-facts': 'thousand-bit-facts',
+  'category-contexts': 'category-contexts',
+  context: 'category-contexts',
+  'open-problems': 'open-problems',
+  'problem-engine': 'open-problems',
+  blockchains: 'blockchains',
+  chains: 'blockchains',
+  'api-coverage': 'api-coverage',
+  apis: 'api-coverage',
+}
+
+export type GoalDiscovery = {
+  slash: '/goal'
+  step: string
+  family: string | null
+  path: string
+  url: string
+  og: string
+  rest: string
+  mcp: { tool: 'imagine'; arguments: { catalog: { nist: { goals: true; family?: string } } } }
+  address: string
+  prev: string | null
+  linkHeader: string
+  swarm: {
+    plugin: 'swarm'
+    slash: '/swarm'
+    teamwork: '/teamwork'
+    rbacRole: 'swarm-worker'
+    agentId: string
+    streamNext: string
+    freeAgentCascade: readonly ['free-ai-agent', 'cloudflare', 'github']
+    rest: string
+    mcp: { tool: 'imagine'; arguments: { catalog: { nist: { swarm: true; step: string; family?: string } } } }
+  }
+  theorem: 'textbook_next_waves_ordered'
+}
+
+/** Rotate a 128-bit UUID's 10-nibble program once around the hex channel. */
+export const rotateStreamUuid = (address: string): string => { const ch = channel(address); return uuidFromParts(ch.handle, [...ch.program.slice(1), ch.program[0]!], ch.tail) }
+
+export const goalDiscoveryFor = (opts: { step?: string; tool?: string; family?: string | null; address?: string; prev?: string | null; origin?: string } = {}): GoalDiscovery => {
+  const step = opts.step?.trim() || opts.tool?.trim() || 'next'
+  const mapped = GOAL_STEP_FAMILIES[step] ?? (opts.tool ? GOAL_STEP_FAMILIES[opts.tool] : undefined) ?? null
+  const family = opts.family !== undefined ? opts.family : mapped
+  const originRaw = (opts.origin ?? 'https://qpu.uuidna.com').trim()
+  let end = originRaw.length
+  while (end > 0 && originRaw[end - 1] === '/') end -= 1
+  const origin = originRaw.slice(0, end) || 'https://qpu.uuidna.com'
+  const q = family ? `?family=${encodeURIComponent(family)}` : ''
+  const path = `/goal${q}`
+  const rest = family ? `/api/globals/catalog?view=goals&family=${encodeURIComponent(family)}` : '/api/globals/catalog?view=goals'
+  const prev = opts.prev ?? null
+  const address = opts.address && seal(opts.address).valid ? opts.address : uuid(`goal-step:${step}:${family ?? 'all'}:${prev ?? ''}`)
+  const og = openGraphMediaUrl(address, origin, prev ? [prev] : undefined)
+  const streamNext = rotateStreamUuid(address)
+  const swarmRest = `/api/globals/catalog?view=swarm&step=${encodeURIComponent(step)}${family ? `&family=${encodeURIComponent(family)}` : ''}`
+  return {
+    slash: '/goal',
+    step,
+    family,
+    path,
+    url: `${origin}${path}`,
+    og,
+    rest,
+    mcp: { tool: 'imagine', arguments: { catalog: { nist: family ? { goals: true, family } : { goals: true } } } },
+    address,
+    prev,
+    linkHeader: `<${path}>; rel="goal"; type="application/json", <${og.slice(origin.length)}>; rel="preview"; type="image/svg+xml"`,
+    swarm: {
+      plugin: 'swarm',
+      slash: '/swarm',
+      teamwork: '/teamwork',
+      rbacRole: 'swarm-worker',
+      agentId: address,
+      streamNext,
+      freeAgentCascade: ['free-ai-agent', 'cloudflare', 'github'],
+      rest: swarmRest,
+      mcp: { tool: 'imagine', arguments: { catalog: { nist: family ? { swarm: true, step, family } : { swarm: true, step } } } },
+    },
+    theorem: 'textbook_next_waves_ordered',
+  }
+}
+
 export const block = (tool: string, args: Record<string, unknown>, structured: unknown, html: string, description: string): Block => {
   const id = uuid(`${tool}${JSON.stringify(args)}`)
   const tests = blockTests(tool, args, id)
@@ -732,9 +857,11 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   // the page of a call is its address, which its arguments already decide: carrying them in the URL repeated them in every link
   const page = `qpu://tools/${tool}/${id}`
   const laid = presentation(id)
-  const type = `<details data-slot="collapsible" data-shadcn="collapsible" style="margin: 0;"><summary data-slot="collapsible-trigger" style="cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: var(--muted-foreground); user-select: none;"><span>${laid.parts.length} parts</span><span data-slot="badge" data-shadcn="badge" data-variant="outline" style="font-size: 10px; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted-foreground); font-family: monospace;">${id.slice(0, 8)}</span></summary><nav class="qpu-type" data-slot="navigation-menu" aria-label="${tool}" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}" data-slot="badge" style="display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap;">${escape(part.item)}</a>`).join('')}</nav></details>`
+  const type = `<details data-slot="collapsible" data-shadcn="collapsible" style="margin: 0;"><summary data-slot="collapsible-trigger" style="cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; color: var(--muted-foreground); user-select: none;"><span>${laid.parts.length} parts</span><span data-slot="badge" data-shadcn="badge" data-variant="outline" style="font-size: 10px; padding: 0 5px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted-foreground); font-family: monospace;">${id.slice(0, 8)}</span></summary><nav class="qpu-type" data-slot="navigation-menu" aria-label="${tool}" style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px;">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}" data-slot="badge" style="display: inline-flex; align-items: center; padding: 0 5px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.3; text-decoration: none; white-space: nowrap;">${escape(part.item)}</a>`).join(' ')}</nav></details>`
   // Strict shadcn CardHeader + CardTitle + clamped CardDescription with accessible heading semantics.
-  const heading = `<div data-slot="card-header" style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;"><div role="heading" aria-level="2" data-slot="card-title" style="font-size: 14px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--card-foreground); margin: 0;">${escape(tool)}</div>${type}</div><p data-slot="card-description" style="font-size: 12px; line-height: 1.45; color: var(--muted-foreground); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escape(description)}</p></div>`
+  const goalRef = goalDiscoveryFor({ step: tool, tool, address: id })
+  const goalBadge = `<a data-slot="badge" data-shadcn="badge" data-variant="outline" href="${escape(goalRef.path)}" style="display: inline-flex; align-items: center; padding: 0 5px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted-foreground); font-size: 10px; line-height: 1.3; font-weight: 500; text-decoration: none; white-space: nowrap;">/goal</a>`
+  const heading = `<div data-slot="card-header" style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;"><div role="heading" aria-level="2" data-slot="card-title" style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: var(--card-foreground); margin: 0;">${escape(tool)}</div><span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;">${type}${goalBadge}</span></div><p data-slot="card-description" style="font-size: 11px; line-height: 1.3; color: var(--muted-foreground); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">${escape(description)}</p></div>`
   // Strict shadcn Card wrapper (zero non-shadcn left-border or colour overrides).
   const styled = style(id)
   const preset = shadcnCreatePreset({ uuid: id, key: KEY })
@@ -743,8 +870,8 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
   const fromUuid = `--qpu-hex: ${hexColor}`
-  const contentWrap = `<div data-slot="card-content" style="display: flex; flex-direction: column; gap: 10px; min-width: 0;">${html}</div>`
-  const wrapped = `<div data-block="${id}" data-slot="card" data-shadcn="card" data-create="${create}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: hidden;">${hero + heading + contentWrap + attributionHtml()}</div>`
+  const contentWrap = `<div data-slot="card-content" style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">${html}</div>`
+  const wrapped = `<div data-block="${id}" data-goal="${escape(goalRef.path)}" data-slot="card" data-shadcn="card" data-create="${create}" data-create-config="${escape(preset.createUrl)}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden;">${hero + heading + contentWrap + attributionHtml()}</div>`
   return {
     id,
     html: wrapped,
@@ -761,7 +888,7 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
       author: `${LICENSE.author} <${LICENSE.contact}> (${LICENSE.orcid})`,
       license: LICENSE.spdx,
       files: [{ path: `blocks/qpu-${tool}-${id.slice(0, 8)}.html`, type: 'registry:block', content: wrapped }],
-      meta: { tool, arguments: args, id, tests, preset: { style: preset.style, baseColor: preset.baseColor, themeHue: preset.themeHue, font: preset.font, iconLibrary: preset.iconLibrary, radius: preset.radius, menuColor: preset.menuColor, menuAccent: preset.menuAccent } },
+      meta: { tool, arguments: args, id, tests, preset: { style: preset.style, baseColor: preset.baseColor, themeHue: preset.themeHue, font: preset.font, iconLibrary: preset.iconLibrary, radius: preset.radius, menuColor: preset.menuColor, menuAccent: preset.menuAccent, createUrl: preset.createUrl } },
     },
     tests,
   }
@@ -814,7 +941,7 @@ export const stream = (hexes: readonly string[], q: StreamQuery = {}) => {
   const filtered = rows.filter((r) => (w.handle ? r.handle.startsWith(w.handle.toLowerCase()) : true) && (w.nibble ? r.hex[w.nibble.at] === w.nibble.is.toLowerCase() : true) && (w.item ? r.item === w.item : true) && (w.variant ? r.variant === w.variant : true) && (w.hueBetween ? r.hue >= w.hueBetween[0] && r.hue <= w.hueBetween[1] : true))
   const key = q.sort ?? 'hex'
   const sorted = [...filtered].sort((a, b) => (key === 'hue' ? a.hue - b.hue : key === 'program' ? a.sum - b.sum : key === 'tail' ? a.tail.localeCompare(b.tail) : a.hex.localeCompare(b.hex)) * (q.descending ? -1 : 1))
-  const executed = q.execute ? sorted.map((r) => { const ch = channel(r.uuid); const next = uuidFromParts(ch.handle, [...ch.program.slice(1), ch.program[0]!], ch.tail); return { ...r, next, dashboard: `${origin}/${uuid(`dashboard${JSON.stringify({ uuid: r.uuid })}`)}`, page: `${origin}/${r.uuid}` } }) : sorted
+  const executed = q.execute ? sorted.map((r) => { const ch = channel(r.uuid); const next = uuidFromParts(ch.handle, [...ch.program.slice(1), ch.program[0]!], ch.tail); return { ...r, next, goal: goalDiscoveryFor({ step: 'stream', address: next, prev: r.uuid, origin }), dashboard: `${origin}/${uuid(`dashboard${JSON.stringify({ uuid: r.uuid })}`)}`, page: `${origin}/${r.uuid}` } }) : sorted
   return { stream: hexes.length, filtered: filtered.length, rows: executed, ops: { where: w, sort: key, descending: !!q.descending, executed: !!q.execute }, says: PROSE.quantumUuidIndex_says19 }
 }
 
@@ -1127,8 +1254,12 @@ const shadcnCreatePreset = (params: ShadcnCreatePresetParams = {}) => {
   const referrer = (1 << 10) - 24
   const radius = params.radius ?? `calc(${key}rem / ${referrer})`
   const combination = params.combination ?? ((n0 * 32 + n1 * 2 + (n2 % 2)) % 512)
+  const createUrl = `https://ui.shadcn.com/create?base=radix&style=${encodeURIComponent(styled)}&iconLibrary=${encodeURIComponent(iconLibrary)}&baseColor=${encodeURIComponent(baseColor)}&theme=${encodeURIComponent(String(themeHue))}&chartColor=${encodeURIComponent(String(themeHue))}&font=${encodeURIComponent(font)}&fontHeading=${encodeURIComponent(font)}&menuAccent=${encodeURIComponent(menuAccent)}&menuColor=${encodeURIComponent(menuColor)}&radius=${encodeURIComponent(radius)}&rtl=false`
   return {
     url: 'https://ui.shadcn.com/create' as const,
+    createUrl,
+    base: 'radix' as const,
+    rtl: false as const,
     uuid: rawUuid,
     key,
     squareFaces,

@@ -60,6 +60,18 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | 3.2.4 | quantum, adjective |
 | 3.2.5 | quantum, noun |
 
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-legal
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=c9049682-7eb5-66ee-8888-42fe60822af0&peers=32f32811-4ee8-818e-97dc-135cb24d528a%2Ca220c0dd-97c9-4158-b8da-3f82727ca13c%2Cf4ecb2b3-b431-8b3a-9865-f684edf25a2d%2C0296544e-5a22-6c03-8ff5-a8ffbbd64532`
+- Witnessed sibling [qpu-repository](../qpu-repository/SKILL.md) (shared=0, S3=1.175015)
+- Witnessed sibling [qpu-raid](../qpu-raid/SKILL.md) (shared=0, S3=1.115827)
+- Witnessed sibling [qpu-language](../qpu-language/SKILL.md) (shared=0, S3=1.21265)
+- Witnessed sibling [qpu-crypto](../qpu-crypto/SKILL.md) (shared=0, S3=1.328827)
+- Tool `legal`: `/catalog/0137811b-1669-38b1-8748-c1cac22a1a2e`
+- Tool `compete`: `/catalog/d905511f-a5c1-6e96-89c2-9e7db9a59620`
+- Tool `patents`: `/catalog/03ff82cb-9bd3-67da-8c7c-06363034f2ef`
+
 ## Register
 
 This skill is one UUID (ISO/IEC 9834-8): `c9049682-e888-57eb-b56e-42fe60822af0`, sealed, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122). The QPU computes the address from the skill's own text (uuid of its canonical text: name, idea, instructions, directions, tool names, ISO clauses); a changed toolbox is a different address, so the skill is verified by recomputing it.

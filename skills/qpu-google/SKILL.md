@@ -264,6 +264,29 @@ Every term of the vocabulary, computed by the QPU (3.4.8 quantum processor, 3.4.
 | 3.6.3 | quantum sensor | yes | `31bd03b9-c5f9-6ad2-96ed-a9ec973772e1` |
 | 3.6.4 | quantum sensing | yes | `6fed6b18-d316-37c0-aa30-3c908e1e608f` |
 
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-google
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=e04e7ffc-7a3a-3465-84e3-0cf0367a88d8&peers=32f32811-4ee8-818e-97dc-135cb24d528a%2C29e53607-4d5b-7fbc-8f61-7232058d5341%2C86596959-125b-35d6-97f4-2fc73b2880a6%2C657baeed-8530-3227-aaa8-2ea2a3ec1993`
+- Witnessed sibling [qpu-repository](../qpu-repository/SKILL.md) (shared=0, S3=0.623589)
+- Witnessed sibling [qpu-billing](../qpu-billing/SKILL.md) (shared=0, S3=0.820466)
+- Witnessed sibling [qpu-standards](../qpu-standards/SKILL.md) (shared=0, S3=1.427284)
+- Witnessed sibling [qpu-extension](../qpu-extension/SKILL.md) (shared=0, S3=1.402131)
+- Tool `processor`: `/catalog/395f7995-f57b-30dc-87f3-25733d4879aa`
+- Tool `circuit`: `/catalog/4a5824c7-00f1-250b-8b05-7a5fc96fbbf1`
+- Tool `echo`: `/catalog/4a66c3c4-69a0-3988-8822-62f9f22e8600`
+- Tool `echo_benchmark`: `/catalog/0e2e19f8-81a5-8c16-8418-e68cb0f156e7`
+- Tool `roadmap`: `/catalog/20dd4b43-c664-7e4e-82b4-151dc8506ff9`
+- Tool `algorithm`: `/catalog/3ab314fb-5e04-4d60-888e-c8d181b9c75b`
+- Tool `software`: `/catalog/3131b83b-310c-7ece-8789-8319bc6780f4`
+- Tool `statements`: `/catalog/d73f235b-b83c-6ff1-844c-bf5102d1751f`
+- Tool `repositories`: `/catalog/1696146b-1a35-139e-805d-578b201582a0`
+- Tool `quantumlib`: `/catalog/01d9cb0b-b09a-4fc5-8e39-f436b6317216`
+- Tool `quantum-error-correction`: `/catalog/9b74de08-b521-12de-85a8-06fba54e35c3`
+- Tool `chemistry-simulation`: `/catalog/365ae87b-d205-6924-8bfa-a90597d0e7c6`
+- Tool `fault-tolerant-design`: `/catalog/fa550db7-0555-56dd-8b6d-218adf935458`
+- Tool `google`: `/catalog/17f15ed0-63d0-5284-88bd-5a3f133a602a`
+
 ## Register
 
 This skill is one UUID (ISO/IEC 9834-8): `e04e7ffc-7a3a-3465-84e3-0cf0367a88d8`, sealed, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122). The QPU computes the address from the skill's own text (uuid of its canonical text: name, idea, instructions, directions, tool names, ISO clauses); a changed toolbox is a different address, so the skill is verified by recomputing it.

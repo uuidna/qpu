@@ -646,6 +646,92 @@ export const checkAccessibility = (html: string): string[] => {
   return misses
 }
 
+const parseRgbString = (raw: string): [number, number, number] | null => {
+  const s = raw.trim().toLowerCase()
+  if (s.startsWith('#')) {
+    const h = s.slice(1)
+    if (h.length === 3 || h.length === 4) {
+      return [parseInt(h[0]! + h[0]!, 16), parseInt(h[1]! + h[1]!, 16), parseInt(h[2]! + h[2]!, 16)]
+    }
+    if (h.length === 6 || h.length === 8) {
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
+    }
+  }
+  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(s)
+  if (!m) return null
+  const [, r, g, b] = m
+  return [Number(r), Number(g), Number(b)]
+}
+
+/** WCAG 2.1/2.2 relative luminance & contrast ratio using exact web.dev piecewise sRGB linearization. */
+export const wcagContrastRatio = (fgHexOrRgb: string, bgHexOrRgb: string): { ratio: number; passesAA: boolean; passesAALarge: boolean; passesAAA: boolean } => {
+  const fg = parseRgbString(fgHexOrRgb)
+  const bg = parseRgbString(bgHexOrRgb)
+  if (!fg || !bg) return { ratio: 0, passesAA: false, passesAALarge: false, passesAAA: false }
+  const lum = (rgb: [number, number, number]) => {
+    const [r, g, b] = rgb.map((v) => {
+      const c = Math.max(0, Math.min(255, v)) / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const l1 = lum(fg)
+  const l2 = lum(bg)
+  const ratio = Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2))
+  return {
+    ratio,
+    passesAA: ratio >= 4.5,
+    passesAALarge: ratio >= 3.0,
+    passesAAA: ratio >= 7.0,
+  }
+}
+
+/** Global page accessibility audit (/a11y-debugging): lang, title, viewport zoomability, reduced motion, focus ring, heading order, tap targets, and DOM checks. */
+export const auditPageA11y = (html: string) => {
+  const baseMisses = checkAccessibility(html)
+  const lower = html.toLowerCase()
+  const isDoc = lower.includes('<html')
+  const langMatch = /<html\b[^>]*\blang=["']([^"']+)["']/i.exec(html)
+  const hasLang = !isDoc || Boolean(langMatch?.[1]?.trim())
+  const titleOpen = lower.indexOf('<title')
+  const titleGt = titleOpen >= 0 ? lower.indexOf('>', titleOpen) : -1
+  const titleClose = titleGt >= 0 ? lower.indexOf('</title>', titleGt) : -1
+  const titleText = titleGt >= 0 && titleClose > titleGt ? html.slice(titleGt + 1, titleClose).trim() : ''
+  const hasTitle = !isDoc || titleText.length > 0
+  const vpMatch = /<meta\b[^>]*\bname=["']viewport["'][^>]*\bcontent=["']([^"']*)["']/i.exec(html)
+  const vpContent = (vpMatch?.[1] ?? '').toLowerCase()
+  const viewportZoomAllowed = !vpContent.includes('user-scalable=no') && !vpContent.includes('maximum-scale=1')
+  const hasReducedMotion = lower.includes('prefers-reduced-motion')
+  const hasFocusVisible = lower.includes(':focus-visible')
+  const headingLevels = [...html.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]))
+  let headingSkipped = false
+  for (let i = 1; i < headingLevels.length; i += 1) {
+    if (headingLevels[i]! - headingLevels[i - 1]! > 1) headingSkipped = true
+  }
+  const issues: string[] = [...baseMisses]
+  if (!hasLang) issues.push('missing-html-lang')
+  if (!hasTitle) issues.push('missing-title')
+  if (!viewportZoomAllowed) issues.push('viewport-blocks-zoom')
+  if (isDoc && !hasReducedMotion) issues.push('missing-prefers-reduced-motion')
+  if (isDoc && !hasFocusVisible) issues.push('missing-focus-visible')
+  if (headingSkipped) issues.push('skipped-heading-level')
+  return {
+    phase: 'a11y-page-audit' as const,
+    passed: issues.length === 0,
+    issues,
+    checks: {
+      hasLang,
+      hasTitle,
+      viewportZoomAllowed,
+      hasReducedMotion,
+      hasFocusVisible,
+      headingOrderValid: !headingSkipped,
+      baseMisses: baseMisses.length,
+    },
+    theorem: 'textbook_ui_deterministic' as const,
+  }
+}
+
 /** Every example names the kernel-accepted theorem it rests on and every theorem only examples that exist: an example with none is an axiom,
  *  an unaccepted theorem a broken link, a missing example a dangling one (textbook_axioms_linked). */
 /** A non-scientific textbook key renamed to the scientific name the textbook states for the same law. The register's amplitudes are the powers of two. The RSA cross-formula on 91 is Shor's σ-root. */

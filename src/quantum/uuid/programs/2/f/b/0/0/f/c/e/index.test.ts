@@ -11,7 +11,11 @@ import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { WEBSITE_CLIENT } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 
 const leadsIndex = (args: Record<string, unknown>) => { const r = call('textbook', { scripts: { leadsIndex: args } }); if (r.error) throw new Error(r.error.message); return r.result!.structuredContent }
-const rowsOf = (text: string) => JSON.parse(text.slice(text.indexOf('= ') + 2)) as { id: string; status: string; statement: string }[]
+const rowsOf = (text: string) => {
+  const chunks = [...text.matchAll(/const _LEAD_CHUNK_\d+: readonly Lead\[\] = (\[[^\n]+\])/g)]
+  if (chunks.length) return chunks.flatMap((m) => JSON.parse(m[1]!) as { id: string; status: string; statement: string }[])
+  return JSON.parse(text.slice(text.indexOf('= ') + 2)) as { id: string; status: string; statement: string }[]
+}
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: one call of the leads door deposits a new lead into the record and keeps every lead already recorded as it is. */
 test('one call of the leads door deposits a new lead into the record and keeps every lead already recorded as it is', () => {

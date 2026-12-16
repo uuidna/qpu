@@ -20,7 +20,7 @@ import { heldReceipts, receiptEvidence, theoremInclusion, theoremReceipts } from
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { accentOfUuid, getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
-import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, goalDiscoveryFor, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { verifyOfflineLicenceCertificate, verifyProductEntitlement } from '../../../../../../../../sdk/payload/index.ts'
@@ -218,7 +218,7 @@ const etagOfMcpBody = (text: string, parsed?: unknown): string => {
 }
 
 const MCP_EXPOSE_HEADERS = [
-  'ETag', 'Server-Timing', 'X-QPU-Speedup', 'X-QPU-Batch-Size', 'X-QPU-Edge-Cache', 'X-QPU-Involution',
+  'ETag', 'Link', 'X-QPU-Goal', 'X-QPU-Swarm', 'Server-Timing', 'X-QPU-Speedup', 'X-QPU-Batch-Size', 'X-QPU-Edge-Cache', 'X-QPU-Involution',
   'Mcp-Session-Id', 'x-qpu-entitlement-grant', 'x-qpu-entitlement-access', 'x-qpu-entitlement-mode', 'x-qpu-cert-expires',
 ].join(', ')
 
@@ -309,10 +309,14 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   const plain = request.method === 'POST' && !(request.headers.get('accept') ?? '').includes('text/event-stream')
   if (request.method !== 'POST') {
     const t0 = performance.now()
+    const goalRef = goalDiscoveryFor({ step: 'mcp', origin: reqUrl.origin })
     const res = await serveMcpSingle(request, env, reqUrl, grantedEnv, entHeaders, false, ctx)
     const hdrs = new Headers(res.headers)
     hdrs.set('server-timing', `qpu;dur=${(performance.now() - t0).toFixed(2)}`)
     hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
+    hdrs.set('link', goalRef.linkHeader)
+    hdrs.set('x-qpu-goal', goalRef.path)
+    hdrs.set('x-qpu-swarm', goalRef.swarm.rest)
     return new Response(res.body, { status: res.status, headers: hdrs })
   }
 
@@ -342,10 +346,14 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
     const wallMs = Math.max(0.01, performance.now() - batchStart)
     const sumMs = settled.reduce((s, r) => s + r.ms, 0)
     const speedup = `${(sumMs / wallMs).toFixed(2)}x`
+    const goalRef = goalDiscoveryFor({ step: 'mcp-batch', origin: reqUrl.origin })
     const hdrs = new Headers({
       'server-timing': `qpu;dur=${wallMs.toFixed(2)}, sum;dur=${sumMs.toFixed(2)}`,
       'x-qpu-batch-size': String(parsed.length),
       'x-qpu-speedup': speedup,
+      link: goalRef.linkHeader,
+      'x-qpu-goal': goalRef.path,
+      'x-qpu-swarm': goalRef.swarm.rest,
       'access-control-expose-headers': MCP_EXPOSE_HEADERS,
     })
     if (entHeaders) for (const [k, v] of Object.entries(entHeaders)) hdrs.set(k, v)
@@ -367,12 +375,19 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   }
 
   const t0 = performance.now()
+  const rpcName = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed as { method?: unknown }).method === 'tools/call'
+    ? String(((parsed as { params?: { name?: unknown } }).params?.name) ?? 'mcp')
+    : 'mcp'
+  const goalRef = goalDiscoveryFor({ step: rpcName, tool: rpcName, origin: reqUrl.origin })
   const singleReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
   const response = await serveMcpSingle(singleReq, env, reqUrl, grantedEnv, entHeaders, plain, ctx)
   const durMs = Math.max(0.01, performance.now() - t0)
   const hdrs = new Headers(response.headers)
   hdrs.set('server-timing', `qpu;dur=${durMs.toFixed(2)}`)
   hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
+  hdrs.set('link', goalRef.linkHeader)
+  hdrs.set('x-qpu-goal', goalRef.path)
+  hdrs.set('x-qpu-swarm', goalRef.swarm.rest)
   if (response.status !== 200 || !(hdrs.get('content-type') ?? '').includes('application/json')) {
     return new Response(response.body, { status: response.status, headers: hdrs })
   }

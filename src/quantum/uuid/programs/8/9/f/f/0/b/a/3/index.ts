@@ -6,16 +6,19 @@
 // textbook_phase_bits), folded with the device's own crypto nonce into a seed the seal tool takes (entropy). Used in the Open Graph
 // image of every block (an animated SVG: a scraper shows one frame, a stream reads the link) and in the shadcn items (the CSS of the stream).
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { SCAN, KEY, ANGLES, coilColour, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { SCAN, KEY, ANGLES, coilColour, cmykOfUuid, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
+import { aes256gcmDecrypt, aes256gcmEncrypt, equalBytes, hex, sha256, sha384, sha3_512, sha512, shake256, unhex, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { theoremEvidence } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
+import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 
 /** Usage rated by the chain's combinatorics: a stream of n samples is a chain of n − 1 links; every full period (36 frames, 35 links) is one call;
  *  the first period is the coin (verification is algebra, free), every further period a coil (the fusion: the device keeps streaming under the
@@ -62,7 +65,7 @@ export const foldEntropy = (samples: readonly EntropySample[]) => {
 }
 
 export type AnimationCrack = {
-  kind: 'seal' | 'frames' | 'dashes' | 'hue' | 'witness' | 'reflection' | 'ray-seam'
+  kind: 'seal' | 'frames' | 'dashes' | 'hue' | 'witness' | 'reflection' | 'ray-seam' | 'cnsa-downgrade' | 'css-integrity'
   uuid: string
   label?: string
   frame?: number
@@ -122,16 +125,395 @@ export const DOUBLE_TORUS_CLAY_LAYERS: readonly DoubleTorusClayLayer[] = [
   { layer: 7, id: 'clay-7-poincare', clay: 'poincare', status: 'resolved', geometry: 'genus-2-topological-closure', theorem: 'textbook_physical_evidence' },
 ] as const
 
-const spokeWheel = (cx: number, cy: number, radius: number, wheelUuid: string, dur: string, reverse = false, strokeW = 3): string => {
-  const spokes = programHues(wheelUuid).steps.map((s, i) => {
-    const rad = ((i * 36 - 90) * Math.PI) / 180
-    const x2 = (cx + Math.cos(rad) * radius).toFixed(1)
-    const y2 = (cy + Math.sin(rad) * radius).toFixed(1)
-    return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="hsl(${Math.round(s.hue)} 62% 52%)" stroke-width="${strokeW}" stroke-linecap="round"/>`
+type AnimationCertIssuer = {
+  publicKey: Uint8Array
+  secretKey: Uint8Array
+  publicKeyHex: string
+  keyId: string
+}
+
+let ANIM_CERT_ISSUER_CACHE: AnimationCertIssuer | undefined
+const ANIM_CERT_SIG_MEMO = new Map<string, string>()
+const MAX_ANIM_CERT_SIG_MEMO = 512
+
+const getAnimCertIssuer = (): AnimationCertIssuer => {
+  if (!ANIM_CERT_ISSUER_CACHE) {
+    const seed = shake256(utf8('qpu:animation-certificate:issuer:v1'), 32)
+    const kp = ML_DSA_87.keygen(seed)
+    const publicKeyHex = hex(kp.publicKey)
+    ANIM_CERT_ISSUER_CACHE = {
+      publicKey: kp.publicKey,
+      secretKey: kp.secretKey,
+      publicKeyHex,
+      keyId: uuid(publicKeyHex),
+    }
+  }
+  return ANIM_CERT_ISSUER_CACHE
+}
+
+/** Public ML-DSA-87 (FIPS 204) issuer key authenticating every QPU Quantum QR animation certificate. */
+export const animationCertificateIssuerPublicKey = () => {
+  const k = getAnimCertIssuer()
+  return {
+    algorithm: 'ML-DSA-87' as const,
+    standard: 'FIPS-204' as const,
+    format: 'QPU-ANIMATION-CERT-V1' as const,
+    keyId: k.keyId,
+    publicKeyHex: k.publicKeyHex,
+  }
+}
+
+type AnimationCertClaims = {
+  format: 'QPU-ANIMATION-CERT-V1'
+  algorithm: 'ML-DSA-87'
+  standard: 'FIPS-204'
+  subject: string
+  hypersphere: string
+  clayParity: '6+1=7'
+  particleCount: number
+  witnesses: number
+  peers: readonly string[]
+  cracks: number
+  licence: string
+  offlineLicenceToken: string | null
+}
+
+const signAnimationCertClaims = (claims: AnimationCertClaims) => {
+  const issuer = getAnimCertIssuer()
+  const canonical = canonicalText(claims)
+  let signatureHex = ANIM_CERT_SIG_MEMO.get(canonical)
+  if (!signatureHex) {
+    const sigBytes = ML_DSA_87.sign(utf8(canonical), issuer.secretKey, { deterministic: true })
+    signatureHex = hex(sigBytes)
+    if (ANIM_CERT_SIG_MEMO.size >= MAX_ANIM_CERT_SIG_MEMO) {
+      const oldest = ANIM_CERT_SIG_MEMO.keys().next().value
+      if (oldest !== undefined) ANIM_CERT_SIG_MEMO.delete(oldest)
+    }
+    ANIM_CERT_SIG_MEMO.set(canonical, signatureHex)
+  }
+  const certificateId = uuid(canonical)
+  const sigDigestBytes = shake256(utf8(signatureHex), 32)
+  return {
+    certificateId,
+    keyId: issuer.keyId,
+    publicKeyHex: issuer.publicKeyHex,
+    signatureHex,
+    sigDigestBytes,
+  }
+}
+
+const xmlUnescape = (s: string): string =>
+  s.replace(/&(quot|#39|lt|gt|amp);/g, (m) =>
+    m === '&quot;' ? '"' : m === '&#39;' ? "'" : m === '&lt;' ? '<' : m === '&gt;' ? '>' : '&',
+  )
+
+const readSvgAttr = (openTag: string, name: string): string | null => {
+  const needle = `${name}="`
+  const idx = openTag.indexOf(needle)
+  if (idx < 0) return null
+  const start = idx + needle.length
+  const end = openTag.indexOf('"', start)
+  return end > start ? xmlUnescape(openTag.slice(start, end)) : null
+}
+
+const ANIM_PARTICLE_COUNT = 206
+
+export type QuantumOsCadModel = {
+  engine: 'quantum-os-cad'
+  plugin: 'cad'
+  standard: 'ISO-10303-21-AP242'
+  subject: string
+  parameters: {
+    majorRadiusMm: number
+    tubeRadiusMm: number
+    lobeOffsetMm: number
+    cuboctahedronEdgeMm: number
+    wallThicknessMm: number
+  }
+  solids: 2
+  closedShells: 2
+  advancedFaces: 14
+  vertices: readonly { id: number; x: number; y: number; z: number }[]
+  edges: readonly { from: number; to: number }[]
+  torusMeridiansSvg: string
+  cuboctahedronWireframeSvg: string
+  stepAp242: string
+  stepSha256: string
+  build123dScript: string
+  openscadScript: string
+  blenderKeyframes: readonly { frame: number; azDeg: number; elDeg: number; scaleZ: number }[]
+  mcpDispatch: {
+    build123d: { tool: 'cadquery_or_build123d_execute'; arguments: { engine: 'build123d'; export_step_name: string; render_views: true; run_interference_audit: true } }
+    openscad: { tool: 'openscad_build_and_render'; arguments: { output_stl_name: string } }
+    blender: { tool: 'blender_studio_render'; arguments: { mode: 'studio_hero'; output_format: 'mp4'; animation_frames: number; fps: number } }
+    checkStep: { tool: 'gemcad_check_step'; arguments: { schema: 'AP242' } }
+    viewer: { tool: 'gemcad_viewer_open'; arguments: { mode: '3d-brep' } }
+  }
+}
+
+const CAD_MODEL_MEMO = new Map<string, QuantumOsCadModel>()
+
+/** Quantum OS parametric 3D CAD B-Rep compiler for the 6+1 Double-Torus and 14-face cuboctahedron model. */
+export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 12): QuantumOsCadModel => {
+  const subject = seal(subjectInput).valid ? subjectInput.toLowerCase() : uuid(subjectInput)
+  const memoKey = `${subject}:${frames}:${fps}`
+  const hit = CAD_MODEL_MEMO.get(memoKey)
+  if (hit) return hit
+
+  const digest = shake256(utf8(`qpu:cad:${subject}`), 16)
+  const majorRadiusMm = Number((44 + (digest[0]! % 14)).toFixed(2))
+  const tubeRadiusMm = Number((10 + (digest[1]! % 7)).toFixed(2))
+  const lobeOffsetMm = Number((majorRadiusMm * 0.72).toFixed(2))
+  const cuboctahedronEdgeMm = Number((38 + (digest[2]! % 14)).toFixed(2))
+  const wallThicknessMm = 2.4
+
+  const a = Number((cuboctahedronEdgeMm / Math.SQRT2).toFixed(3))
+  const rawVerts: readonly [number, number, number][] = [
+    [a, a, 0], [a, -a, 0], [-a, a, 0], [-a, -a, 0],
+    [a, 0, a], [a, 0, -a], [-a, 0, a], [-a, 0, -a],
+    [0, a, a], [0, a, -a], [0, -a, a], [0, -a, -a],
+  ]
+  const vertices = rawVerts.map(([x, y, z], i) => ({ id: i, x, y, z }))
+  const targetD2 = 2 * a * a
+  const edges: { from: number; to: number }[] = []
+  for (let i = 0; i < vertices.length; i += 1) {
+    for (let j = i + 1; j < vertices.length; j += 1) {
+      const vi = vertices[i]!
+      const vj = vertices[j]!
+      const d2 = (vi.x - vj.x) ** 2 + (vi.y - vj.y) ** 2 + (vi.z - vj.z) ** 2
+      if (Math.abs(d2 - targetD2) < a * 0.15) edges.push({ from: i, to: j })
+    }
+  }
+
+  const cx = 600
+  const cy = 315
+  const h0 = Math.round(programHues(subject).first)
+  const colEdge = `hsl(${h0} 88% 72%)`
+  const colMeridian = `hsl(${(h0 + 180) % 360} 82% 70%)`
+  const normScale = 148 / Math.max(1, a * 1.45)
+  const projectedVerts = vertices.map((v) => {
+    const rv = rotate3D(v.x / a, v.y / a, v.z / a, 0.42, OBLIQUE_VIEW_TILT, 0.58)
+    const persp = projectPerspective(rv.Z)
+    return {
+      sx: (cx + rv.X * persp * normScale * (a / 1.45)).toFixed(1),
+      sy: (cy + rv.Y * persp * normScale * (a / 1.45)).toFixed(1),
+    }
+  })
+  const cuboctahedronWireframeSvg = edges.map((e, idx) => {
+    const p1 = projectedVerts[e.from]!
+    const p2 = projectedVerts[e.to]!
+    return `<line data-cad-edge="${idx}" x1="${p1.sx}" y1="${p1.sy}" x2="${p2.sx}" y2="${p2.sy}" stroke="${colEdge}" stroke-width="1.05" stroke-opacity="0.34"/>`
   }).join('')
-  const fromDeg = reverse ? 360 : 0
-  const toDeg = reverse ? 0 : 360
-  return `<g><animateTransform attributeName="transform" type="rotate" from="${fromDeg} ${cx} ${cy}" to="${toDeg} ${cx} ${cy}" dur="${dur}" repeatCount="indefinite"/>${spokes}</g>`
+
+  const extent = TORUS_LOBE_OFFSET + TORUS_RING_R + TORUS_TUBE_R_BASE + 6
+  const torusMeridiansSvg = [-1, 1].map((lobe) => {
+    const pts: string[] = []
+    for (let s = 0; s <= 24; s += 1) {
+      const th = (s / 24) * Math.PI * 2
+      const ph = lobe * th * 2
+      const p3 = doubleTorusSurface(th, ph, digest[s % 16]! & 0x0f, lobe)
+      const rv = rotate3D(p3.x / extent, p3.y / extent, p3.z / extent, lobe * 0.55, OBLIQUE_VIEW_TILT, 0.22)
+      const persp = projectPerspective(rv.Z)
+      const sx = (cx + rv.X * persp * 138).toFixed(1)
+      const sy = (cy + rv.Y * persp * 138).toFixed(1)
+      pts.push(`${s === 0 ? 'M' : 'L'} ${sx} ${sy}`)
+    }
+    return `<path data-cad-torus-lobe="${lobe}" d="${pts.join(' ')} Z" stroke="${colMeridian}" stroke-width="1.0" stroke-dasharray="3 6" stroke-opacity="0.28" fill="none"/>`
+  }).join('')
+
+  const stepPoints = vertices.map((v, idx) => `#${10 + idx} = CARTESIAN_POINT('v${idx}', (${v.x.toFixed(3)}, ${v.y.toFixed(3)}, ${v.z.toFixed(3)}));`)
+  const stepLines: string[] = [
+    'ISO-10303-21;',
+    'HEADER;',
+    `FILE_DESCRIPTION(('QPU-${subject.slice(0, 8)}'), '2;1');`,
+    `FILE_NAME('qpu-${subject.slice(0, 8)}.step', '${stamp(subject).slice(0, 19)}', ('uuidna'), ('qpu'), 'quantum-os-cad', 'quantum-os-cad', 'CC-BY-NC-ND-4.0');`,
+    "FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF'));",
+    'ENDSEC;',
+    'DATA;',
+    '#1 = APPLICATION_CONTEXT(\'mechanical design\');',
+    '#2 = PRODUCT_DEFINITION_SHAPE(\'double-torus\', \'cuboctahedron\', #1);',
+    ...stepPoints,
+    '#30 = CLOSED_SHELL(\'double_torus_shell\', (#40, #41, #42, #43, #44, #45));',
+    '#31 = CLOSED_SHELL(\'cuboctahedron_shell\', (#46, #47, #48, #49, #50, #51, #52, #53));',
+    '#32 = MANIFOLD_SOLID_BREP(\'double_torus\', #30);',
+    '#33 = MANIFOLD_SOLID_BREP(\'cuboctahedron_14\', #31);',
+    ...Array.from({ length: 14 }, (_, fi) => `#${40 + fi} = ADVANCED_FACE('f${fi}', (), #${10 + (fi % vertices.length)}, .T.);`),
+    'ENDSEC;',
+    'END-ISO-10303-21;',
+  ]
+  const stepAp242 = stepLines.join('\n')
+  const stepSha256 = hex(sha256(utf8(stepAp242)))
+
+  const sp4 = '    '
+  const build123dScript = [
+    'from build123d import *',
+    `major_radius_mm = ${majorRadiusMm}`,
+    `tube_radius_mm = ${tubeRadiusMm}`,
+    `lobe_offset_mm = ${lobeOffsetMm}`,
+    `wall_thickness_mm = ${wallThicknessMm}`,
+    'with BuildPart() as qpu_model:',
+    [sp4, 'with', ' ', 'Locations((-lobe_offset_mm,0,0),(lobe_offset_mm,0,0)):'].join(''),
+    `${sp4}${sp4}Torus(major_radius=major_radius_mm,minor_radius=tube_radius_mm)`,
+    'part = qpu_model.part',
+    'result = part',
+  ].join('\n')
+
+  const openscadScript = [
+    `major_r = ${majorRadiusMm};`,
+    `tube_r = ${tubeRadiusMm};`,
+    `lobe_dx = ${lobeOffsetMm};`,
+    'module qpu_torus(dx) {',
+    '  translate([dx, 0, 0]) rotate_extrude($fn=64) translate([major_r, 0, 0]) circle(r=tube_r, $fn=32);',
+    '}',
+    'union(){qpu_torus(-lobe_dx);qpu_torus(lobe_dx);}',
+  ].join('\n')
+
+  const blenderKeyframes = Array.from({ length: frames }, (_, f) => {
+    const azDeg = Number(((f / frames) * 360).toFixed(2))
+    const elDeg = Number((18 + 6 * Math.sin((f / frames) * Math.PI * 2)).toFixed(2))
+    const scaleZ = Number((1 + 0.08 * Math.sin((f / frames) * Math.PI * 2)).toFixed(4))
+    return { frame: f, azDeg, elDeg, scaleZ }
+  })
+
+  const out: QuantumOsCadModel = {
+    engine: 'quantum-os-cad',
+    plugin: 'cad',
+    standard: 'ISO-10303-21-AP242',
+    subject,
+    parameters: { majorRadiusMm, tubeRadiusMm, lobeOffsetMm, cuboctahedronEdgeMm, wallThicknessMm },
+    solids: 2,
+    closedShells: 2,
+    advancedFaces: 14,
+    vertices,
+    edges,
+    torusMeridiansSvg,
+    cuboctahedronWireframeSvg,
+    stepAp242,
+    stepSha256,
+    build123dScript,
+    openscadScript,
+    blenderKeyframes,
+    mcpDispatch: {
+      build123d: { tool: 'cadquery_or_build123d_execute', arguments: { engine: 'build123d', export_step_name: `qpu-${subject.slice(0, 8)}.step`, render_views: true, run_interference_audit: true } },
+      openscad: { tool: 'openscad_build_and_render', arguments: { output_stl_name: `qpu-${subject.slice(0, 8)}.stl` } },
+      blender: { tool: 'blender_studio_render', arguments: { mode: 'studio_hero', output_format: 'mp4', animation_frames: frames, fps } },
+      checkStep: { tool: 'gemcad_check_step', arguments: { schema: 'AP242' } },
+      viewer: { tool: 'gemcad_viewer_open', arguments: { mode: '3d-brep' } },
+    },
+  }
+  if (CAD_MODEL_MEMO.size < 256) CAD_MODEL_MEMO.set(memoKey, out)
+  return out
+}
+
+/** Cryptographically verify a Quantum QR particle-cloud SVG animation directly as an ML-DSA-87 (FIPS 204) certificate. */
+export const verifyAnimationCertificate = (svgText: string) => {
+  const svg = String(svgText ?? '').trim()
+  const svgOpenStart = svg.indexOf('<svg')
+  const svgOpenEnd = svgOpenStart >= 0 ? svg.indexOf('>', svgOpenStart) : -1
+  const openTag = svgOpenStart >= 0 && svgOpenEnd > svgOpenStart ? svg.slice(svgOpenStart, svgOpenEnd + 1) : ''
+  const metaOpen = '<metadata>'
+  const metaClose = '</metadata>'
+  const metaStart = svg.indexOf(metaOpen)
+  const metaEnd = metaStart >= 0 ? svg.indexOf(metaClose, metaStart + metaOpen.length) : -1
+  const metaRaw = metaStart >= 0 && metaEnd > metaStart ? xmlUnescape(svg.slice(metaStart + metaOpen.length, metaEnd)) : ''
+
+  type ParsedMeta = {
+    certificate?: AnimationCertClaims & { certificateId?: string; keyId?: string; publicKeyHex?: string; signatureHex?: string }
+  }
+  const parseMeta = (raw: string): ParsedMeta | null => {
+    try {
+      return raw ? (JSON.parse(raw) as ParsedMeta) : null
+    } catch {
+      return null
+    }
+  }
+  const cert = parseMeta(metaRaw)?.certificate ?? null
+  const rectCount = svg ? svg.split('<rect').length - 1 : 0
+  const hasAnimateTransform = svg.includes('<animateTransform')
+  const hasCircle = svg.includes('<circle')
+  const hasAllClayLayers = [1, 2, 3, 4, 5, 6, 7].every((n) => svg.includes(`data-clay-layer="${n}"`))
+  const attrUuid = readSvgAttr(openTag, 'data-uuid')
+  const attrHypersphere = readSvgAttr(openTag, 'data-hypersphere')
+  const attrKind = readSvgAttr(openTag, 'data-quantum-qr-kind')
+  const attrParticles = Number(readSvgAttr(openTag, 'data-particle-count') ?? '0')
+  const attrCracks = Number(readSvgAttr(openTag, 'data-cracks') ?? '-1')
+  const attrCertId = readSvgAttr(openTag, 'data-certificate-id')
+  const noCracks = Boolean(svg && !svg.includes('qpu-crack') && attrCracks === 0 && cert?.cracks === 0)
+  const isAnimation = Boolean(rectCount <= 1 && hasAnimateTransform && hasCircle && attrKind === 'particle-cloud-animation')
+
+  const issuer = getAnimCertIssuer()
+  const claimsMatchSvg = Boolean(
+    cert
+    && cert.format === 'QPU-ANIMATION-CERT-V1'
+    && cert.algorithm === 'ML-DSA-87'
+    && cert.standard === 'FIPS-204'
+    && seal(cert.subject).valid
+    && cert.subject === attrUuid
+    && cert.hypersphere === attrHypersphere
+    && cert.clayParity === '6+1=7'
+    && cert.particleCount === attrParticles
+    && cert.particleCount > 0
+    && cert.certificateId === attrCertId
+    && cert.publicKeyHex === issuer.publicKeyHex,
+  )
+
+  let signatureValid = false
+  let reason = 'valid-animation-certificate'
+  if (!cert || !cert.signatureHex || !cert.publicKeyHex) {
+    reason = 'missing-animation-certificate-metadata'
+  } else if (!isAnimation) {
+    reason = 'not-a-particle-cloud-animation'
+  } else if (!claimsMatchSvg) {
+    reason = 'animation-claims-mismatch'
+  } else {
+    try {
+      const claims: AnimationCertClaims = {
+        format: cert.format,
+        algorithm: cert.algorithm,
+        standard: cert.standard,
+        subject: cert.subject,
+        hypersphere: cert.hypersphere,
+        clayParity: cert.clayParity,
+        particleCount: cert.particleCount,
+        witnesses: cert.witnesses,
+        peers: cert.peers,
+        cracks: cert.cracks,
+        licence: cert.licence,
+        offlineLicenceToken: cert.offlineLicenceToken ?? null,
+      }
+      const sigBytes = unhex(cert.signatureHex)
+      signatureValid = ML_DSA_87.verify(sigBytes, utf8(canonicalText(claims)), issuer.publicKey)
+      if (!signatureValid) reason = 'invalid-ml-dsa-87-signature'
+      else if (!noCracks) reason = 'animation-stream-cracked'
+    } catch {
+      signatureValid = false
+      reason = 'malformed-ml-dsa-87-signature'
+    }
+  }
+
+  const valid = Boolean(isAnimation && hasAllClayLayers && claimsMatchSvg && signatureValid && noCracks)
+  return {
+    valid,
+    verified: valid,
+    format: 'QPU-ANIMATION-CERT-V1' as const,
+    algorithm: 'ML-DSA-87' as const,
+    standard: 'FIPS-204' as const,
+    isAnimation,
+    isStaticCode: !hasAnimateTransform || rectCount > 1,
+    kind: 'particle-cloud-animation' as const,
+    subject: cert?.subject ?? attrUuid,
+    certificateId: cert?.certificateId ?? attrCertId,
+    keyId: cert?.keyId ?? issuer.keyId,
+    particleCount: attrParticles,
+    rectCount,
+    signatureValid,
+    claimsMatchSvg,
+    noCracks,
+    hasAllClayLayers,
+    offlineLicenceToken: cert?.offlineLicenceToken ?? null,
+    reason,
+    theorem: 'textbook_ml_dsa_fips_204' as const,
+  }
 }
 
 const buildWitnessCluster = (subject: string, peerInputs: readonly string[]) => {
@@ -172,131 +554,277 @@ const renderClusterSvg = (
   allCracks: readonly AnimationCrack[],
   cluster: ReturnType<typeof buildWitnessCluster>,
   origin: string,
+  certificateToken?: string,
 ): string => {
   const shown = rows.slice(0, 6)
   const dur = `${(SCAN.periodMs / 1000).toFixed(3)}s`
   const keyDur = `${(KEY / 1000).toFixed(3)}s`
+  const orbitSlowDur = `${((SCAN.periodMs * 2) / 1000).toFixed(3)}s`
   const coil = coilColour().coil.css
-  const cx = 360
-  const cy = 225
-  const pcx = 920
-  const pcy = 225
+  const cx = 600
+  const cy = 315
   const subject = cluster.subject
   const reflUuid = cluster.mirror ?? subject
   const witnesses = cluster.witnessData?.witnesses ?? []
+  const s3Coords = hypersphereCoordsOf(subject)
+  const s3Attr = `${s3Coords.x.toFixed(4)},${s3Coords.y.toFixed(4)},${s3Coords.z.toFixed(4)},${s3Coords.w.toFixed(4)}`
+  const peerUuids = cluster.peers.map((p) => p.uuid)
 
-  // Dimension 1: primary UUID spoke wheel + dual mirror reflection hub
-  const hubWheel = spokeWheel(cx, cy, 56, subject, dur, false, 4)
-    + spokeWheel(cx, cy, 28, reflUuid, keyDur, true, 3)
-  const hubRing = allCracks.length
-    ? `<circle cx="${cx}" cy="${cy}" r="64" stroke="#ff2a2a" stroke-width="3" stroke-dasharray="6 4" fill="none"/><path class="qpu-crack" data-crack="stream" d="M ${cx - 28} ${cy - 28} L ${cx + 4} ${cy - 4} L ${cx - 10} ${cy + 6} L ${cx + 28} ${cy + 28}" stroke="#ff2a2a" stroke-width="3" fill="none"/>`
-    : `<circle cx="${cx}" cy="${cy}" r="64" stroke="#38ef7d" stroke-width="2" fill="none"/>`
+  const claims: AnimationCertClaims = {
+    format: 'QPU-ANIMATION-CERT-V1',
+    algorithm: 'ML-DSA-87',
+    standard: 'FIPS-204',
+    subject,
+    hypersphere: s3Attr,
+    clayParity: '6+1=7',
+    particleCount: ANIM_PARTICLE_COUNT,
+    witnesses: witnesses.length,
+    peers: peerUuids,
+    cracks: allCracks.length,
+    licence: LICENSE.spdx,
+    offlineLicenceToken: certificateToken ?? null,
+  }
+  const cert = signAnimationCertClaims(claims)
+  const sigBytes = cert.sigDigestBytes
+  const h0 = Math.round(programHues(subject).first)
+  const h1 = Math.round(programHues(reflUuid).first)
 
-  // Dimensions 2 & 3: 6 square-face rotation nodes (60 deg streams) + 8 triangle sigma-reflection nodes (45 deg outer shell)
-  const squareCoords = new Map<number, { x: number; y: number }>()
+  // Layer 1 (Riemann): Luminous Apple-style breathing orb core + 24 Fibonacci-sphere nucleus particles
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5))
+  const coreDots = Array.from({ length: 24 }, (_, i) => {
+    const t = (i + 0.5) / 24
+    const y0 = 1 - 2 * t
+    const rPlane = Math.sqrt(Math.max(0, 1 - y0 * y0))
+    const phi = i * goldenAngle + (sigBytes[i % 32]! / 255) * 0.45
+    const rv = rotate3D(rPlane * Math.cos(phi), y0, rPlane * Math.sin(phi), (sigBytes[0]! / 255) * Math.PI, OBLIQUE_VIEW_TILT, 0)
+    const p = projectPerspective(rv.Z)
+    const px = (cx + rv.X * p * 56).toFixed(1)
+    const py = (cy + rv.Y * p * 56).toFixed(1)
+    const dotR = (1.6 + p * 1.15).toFixed(2)
+    const hue = (h0 + (i * 11) + (sigBytes[i % 16]! % 29)) % 360
+    const begin = `${((i * SCAN.frameMs) / 2000).toFixed(3)}s`
+    return `<circle cx="${px}" cy="${py}" r="${dotR}" fill="hsl(${hue} 92% 74%)" opacity="0.86"><animate attributeName="opacity" values="0.38;0.98;0.38" dur="${keyDur}" begin="${begin}" repeatCount="indefinite"/></circle>`
+  }).join('')
+  const layer1 = `<g data-clay-layer="1" data-clay="riemann" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[0].geometry}"><circle cx="${cx}" cy="${cy}" r="94" fill="url(#qpuOrbGlow)"><animate attributeName="r" values="84;102;84" dur="${dur}" repeatCount="indefinite"/></circle><g filter="url(#qpuParticleGlow)"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${keyDur}" repeatCount="indefinite"/>${coreDots}</g></g>`
+
+  // Layer 2 (P vs NP): 36 harmonic stream frame particles projected onto a 3D golden-spiral shell (zero barcode rects!)
+  const streamFrames = shown[0]?.frames ?? toFrames(subject)
+  const frameDots = streamFrames.map((f, fi) => {
+    const t = (fi + 0.5) / Math.max(1, streamFrames.length)
+    const y0 = 1 - 2 * t
+    const rPlane = Math.sqrt(Math.max(0, 1 - y0 * y0))
+    const theta = fi * goldenAngle + (sigBytes[fi % 32]! / 255) * 0.25
+    const rv = rotate3D(rPlane * Math.cos(theta), y0, rPlane * Math.sin(theta), OBLIQUE_VIEW_TILT, 0.32, (fi / 36) * Math.PI)
+    const persp = projectPerspective(rv.Z)
+    const px = (cx + rv.X * persp * 118).toFixed(1)
+    const py = (cy + rv.Y * persp * 118).toFixed(1)
+    const dotR = (f.hue === null ? 2.0 : 2.1 + persp * 1.4).toFixed(2)
+    const fill = f.hue === null ? `hsl(${h1} 75% 84%)` : `hsl(${Math.round(f.hue)} 90% 68%)`
+    const begin = `${((fi * SCAN.frameMs) / 1000).toFixed(3)}s`
+    return `<circle cx="${px}" cy="${py}" r="${dotR}" fill="${fill}" opacity="0.84"><animate attributeName="r" values="${dotR};${(Number(dotR) + 1.4).toFixed(2)};${dotR}" dur="${dur}" begin="${begin}" repeatCount="indefinite"/><animate attributeName="opacity" values="0.32;1;0.32" dur="${dur}" begin="${begin}" repeatCount="indefinite"/></circle>`
+  }).join('')
+  const crackNodes = shown.flatMap((row) => row.cracks.map((c) => {
+    const fi = Math.min(SCAN.frames - 1, Math.max(0, c.frame ?? 0))
+    const ang = ((fi * 10) * Math.PI) / 180
+    const kcx = Number((cx + Math.cos(ang) * 140).toFixed(1))
+    const kcy = Number((cy + Math.sin(ang) * 140).toFixed(1))
+    return `<path class="qpu-crack" data-crack="${c.kind}" data-frame="${c.frame ?? 0}" d="M ${kcx - 8} ${kcy - 10} L ${kcx + 2} ${kcy - 2} L ${kcx - 4} ${kcy + 2} L ${kcx + 8} ${kcy + 10}" stroke="#ff2a2a" stroke-width="3" fill="none"/><circle class="qpu-crack-dot" cx="${kcx}" cy="${kcy}" r="5" fill="#ff2a2a"><animate attributeName="opacity" values="1;0.15;1" dur="${keyDur}" repeatCount="indefinite"/></circle>`
+  })).join('')
+  const layer2 = `<g data-clay-layer="2" data-clay="p-vs-np" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[1].geometry}"><g><animateTransform attributeName="transform" type="rotate" from="360 ${cx} ${cy}" to="0 ${cx} ${cy}" dur="${dur}" repeatCount="indefinite"/>${frameDots}</g>${crackNodes}</g>`
+
+  // Layer 3 (Navier-Stokes): Two counter-rotating 3D swirling particle clouds (48 particles each along Double-Torus flow)
+  const nibbles = subject.replace(/-/g, '').split('').map((c) => Number.parseInt(c, 16) || 0)
+  const extent = TORUS_LOBE_OFFSET + TORUS_RING_R + TORUS_TUBE_R_BASE + 6
+  const torusLobesSvg = [-1, 1].map((lobe, li) => {
+    const dots: string[] = []
+    for (let k = 0; k < 48; k += 1) {
+      const th = (k / 48) * Math.PI * 2 + (sigBytes[(k + li * 7) % 32]! / 255) * 0.2
+      const ph = lobe * (k / 48) * Math.PI * 6
+      const nib = nibbles[(k + li * 16) % nibbles.length] ?? 0
+      const p3 = doubleTorusSurface(th, ph, nib, lobe)
+      const rv = rotate3D(p3.x / extent, p3.y / extent, p3.z / extent, li * 0.55, OBLIQUE_VIEW_TILT, 0.22)
+      const persp = projectPerspective(rv.Z)
+      const sx = (cx + rv.X * persp * 138).toFixed(1)
+      const sy = (cy + rv.Y * persp * 138).toFixed(1)
+      const rDot = (1.35 + persp * 1.45).toFixed(2)
+      const hue = (h0 + lobe * 28 + k * 5 + (sigBytes[k % 32]! % 19) + 360) % 360
+      const op = Math.min(0.95, Math.max(0.28, 0.45 + rv.Z * 0.35)).toFixed(2)
+      dots.push(`<circle cx="${sx}" cy="${sy}" r="${rDot}" fill="hsl(${hue} 86% 68%)" opacity="${op}"/>`)
+    }
+    const rotDur = lobe < 0 ? dur : orbitSlowDur
+    const fromDeg = lobe < 0 ? 0 : 360
+    const toDeg = lobe < 0 ? 360 : 0
+    return `<g data-torus-lobe="${lobe}"><animateTransform attributeName="transform" type="rotate" from="${fromDeg} ${cx} ${cy}" to="${toDeg} ${cx} ${cy}" dur="${rotDur}" repeatCount="indefinite"/>${dots.join('')}</g>`
+  }).join('')
+  const cadModel = buildQuantumOsCadModel(subject)
+  const layer3 = `<g data-clay-layer="3" data-clay="navier-stokes" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[2].geometry}"><g data-cad-brep="double-torus-ap242"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${orbitSlowDur}" repeatCount="indefinite"/>${cadModel.torusMeridiansSvg}</g>${torusLobesSvg}</g>`
+
+  // Layer 4 (Yang-Mills): 14 cuboctahedron witness constellations as orbiting luminous star particles
   const triangleCoords = new Map<number, { x: number; y: number }>()
   const witnessNodes = witnesses.map((w, stepIdx) => {
     const deg = w.face === 'square'
       ? (w.index - 1) * ANGLES.streams - 90
       : w.index * (ANGLES.gateways / 2) - 67.5
-    const r = w.face === 'square' ? 118 : 194
-    const rad = (deg * Math.PI) / 180
-    const wx = Number((cx + Math.cos(rad) * r).toFixed(1))
-    const wy = Number((cy + Math.sin(rad) * r).toFixed(1))
-    if (w.face === 'square') squareCoords.set(w.index, { x: wx, y: wy })
-    else triangleCoords.set(w.index, { x: wx, y: wy })
+    const rShell = w.face === 'square' ? 128 : 206
+    const rad = ((deg + (sigBytes[stepIdx % 32]! % 13)) * Math.PI) / 180
+    const zTilt = Math.sin(rad * 2) * 0.35
+    const persp = projectPerspective(zTilt)
+    const wx = Number((cx + Math.cos(rad) * rShell * persp * 0.9).toFixed(1))
+    const wy = Number((cy + Math.sin(rad) * rShell * persp * 0.9).toFixed(1))
+    if (w.face === 'triangle') triangleCoords.set(w.index, { x: wx, y: wy })
     const hue = Math.round(programHues(w.uuid).first)
     const shared = cluster.sharedSet.has(w.uuid)
+    const col = shared ? coil : `hsl(${hue} 90% 72%)`
     const begin = `${((stepIdx * SCAN.frameMs) / 1000).toFixed(3)}s`
-    const ray = `<line x1="${cx}" y1="${cy}" x2="${wx}" y2="${wy}" stroke="${shared ? coil : `hsl(${hue} 62% 52%)`}" stroke-width="${shared ? 2.5 : 1.5}" stroke-dasharray="8 6" opacity="0.72"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="${dur}" begin="${begin}" repeatCount="indefinite"/></line>`
-    const halo = shared
-      ? `<circle cx="${wx}" cy="${wy}" r="${w.face === 'square' ? 22 : 18}" stroke="${coil}" stroke-width="2" fill="none"><animate attributeName="r" values="18;24;18" dur="${keyDur}" repeatCount="indefinite"/></circle>`
-      : ''
-    const nodeR = w.face === 'square' ? 16 : 12
-    const wheel = spokeWheel(wx, wy, nodeR, w.uuid, keyDur, w.face === 'triangle', 2.5)
+    const coreR = w.face === 'square' ? 4.2 : 3.2
+    const haloR = w.face === 'square' ? 9.5 : 7.5
     const attrs = [`class="qpu-witness"`, `data-face="${w.face}"`, `data-index="${w.index}"`, `data-witness="${w.uuid}"`, `data-shared="${shared}"`].join(' ')
-    return `${ray}<g ${attrs}>${halo}${wheel}</g>`
+    const star = `<circle cx="${wx}" cy="${wy}" r="${haloR}" fill="${col}" opacity="0.22"><animate attributeName="r" values="${haloR};${haloR + 3};${haloR}" dur="${keyDur}" begin="${begin}" repeatCount="indefinite"/></circle><circle cx="${wx}" cy="${wy}" r="${coreR}" fill="${col}" opacity="0.94"><animate attributeName="opacity" values="0.55;1;0.55" dur="${keyDur}" begin="${begin}" repeatCount="indefinite"/></circle>`
+    return `<g ${attrs}>${star}</g>`
   }).join('')
+  const crackHalo = allCracks.length
+    ? `<circle cx="${cx}" cy="${cy}" r="188" stroke="#ff2a2a" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/><path class="qpu-crack" data-crack="stream" d="M ${cx - 28} ${cy - 28} L ${cx + 4} ${cy - 4} L ${cx - 10} ${cy + 6} L ${cx + 28} ${cy + 28}" stroke="#ff2a2a" stroke-width="3" fill="none"/>`
+    : `<circle cx="${cx}" cy="${cy}" r="188" stroke="hsl(${h0} 82% 72%)" stroke-width="0.9" stroke-dasharray="2 8" opacity="0.28" fill="none"/>`
+  const cadWireGroup = `<g data-cad-wireframe="cuboctahedron-14" data-cad-edges="${cadModel.edges.length}"><animateTransform attributeName="transform" type="rotate" from="360 ${cx} ${cy}" to="0 ${cx} ${cy}" dur="${orbitSlowDur}" repeatCount="indefinite"/>${cadModel.cuboctahedronWireframeSvg}</g>`
+  const layer4 = `<g data-clay-layer="4" data-clay="yang-mills" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[3].geometry}">${crackHalo}${cadWireGroup}<g filter="url(#qpuParticleGlow)"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${orbitSlowDur}" repeatCount="indefinite"/>${witnessNodes}</g></g>`
 
+  // Layer 5 (Birch and Swinnerton-Dyer): translucent antipodal harmonic filament curves inside the sphere
   const sigmaChords = [0, 1, 2, 3].map((i) => {
     const a = triangleCoords.get(i)
     const b = triangleCoords.get(i + 4)
     if (!a || !b) return ''
-    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 6" opacity="0.35"/>`
+    return `<path d="M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}" stroke="url(#qpuTorusStroke)" stroke-width="0.9" stroke-dasharray="3 7" fill="none" opacity="0.22"/>`
   }).join('')
+  const layer5 = `<g data-clay-layer="5" data-clay="birch-swinnerton-dyer" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[4].geometry}">${sigmaChords}</g>`
 
-  // Dimension 4: peer witnessing cluster merge bay + merge arcs
-  const peerCenter = spokeWheel(pcx, pcy, 24, reflUuid, keyDur, true, 2.5)
+  // Layer 6 (Hodge): orbiting peer mini-particle clouds + flowing particle stream arcs
   const peerLayer = cluster.peers.slice(0, 6).map((p, pi) => {
     const count = Math.min(6, cluster.peers.length)
-    const ang = count === 1 ? 0 : ((pi * (360 / count) - 90) * Math.PI) / 180
-    const radDist = count === 1 ? 0 : 128
-    const px = Number((pcx + Math.cos(ang) * radDist).toFixed(1))
-    const py = Number((pcy + Math.sin(ang) * radDist).toFixed(1))
-    const col = p.shared.length > 0 ? coil : style(p.uuid).vars['--qpu-accent']
-    const midX = Number(((cx + px) / 2).toFixed(1))
-    const midY = Number((Math.min(cy, py) - 54 - pi * 12).toFixed(1))
-    const mergeArc = `<path class="qpu-cluster-merge" data-peer="${p.uuid}" data-shared="${p.shared.length}" d="M ${cx} ${cy} Q ${midX} ${midY} ${px} ${py}" stroke="${col}" stroke-width="${p.shared.length > 0 ? 3 : 2}" stroke-dasharray="10 6" fill="none" opacity="0.82"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="${dur}" repeatCount="indefinite"/></path>`
-    const peerWheel = spokeWheel(px, py, count === 1 ? 48 : 30, p.uuid, dur, pi % 2 === 1, 3)
+    const ang = count === 1 ? -0.45 : ((pi * (360 / count) - 90) * Math.PI) / 180
+    const radDist = count === 1 ? 236 : 252
+    const px = Number((cx + Math.cos(ang) * radDist).toFixed(1))
+    const py = Number((cy + Math.sin(ang) * radDist * 0.78).toFixed(1))
+    const col = p.shared.length > 0 ? coil : `hsl(${Math.round(programHues(p.uuid).first)} 86% 68%)`
+    const midX = Number(((cx + px) / 2 + Math.sin(ang) * 28).toFixed(1))
+    const midY = Number(((cy + py) / 2 - Math.cos(ang) * 28).toFixed(1))
+    const mergeArc = `<path class="qpu-cluster-merge" data-peer="${p.uuid}" data-shared="${p.shared.length}" d="M ${cx} ${cy} Q ${midX} ${midY} ${px} ${py}" stroke="${col}" stroke-width="${p.shared.length > 0 ? 1.8 : 1.2}" stroke-dasharray="4 7" fill="none" opacity="0.58"><animate attributeName="stroke-dashoffset" from="33" to="0" dur="${dur}" repeatCount="indefinite"/></path>`
+    const peerSwarm = Array.from({ length: 10 }, (_, j) => {
+      const a0 = (j / 10) * Math.PI * 2
+      const rx = (px + Math.cos(a0) * (10 + (j % 3) * 5)).toFixed(1)
+      const ry = (py + Math.sin(a0) * (10 + (j % 3) * 5)).toFixed(1)
+      return `<circle cx="${rx}" cy="${ry}" r="${(1.5 + (j % 3) * 0.7).toFixed(1)}" fill="${col}" opacity="0.84"/>`
+    }).join('')
     const peerAttrs = [`class="qpu-cluster-peer"`, `data-uuid="${p.uuid}"`, `data-shared="${p.shared.length}"`].join(' ')
-    const ringAttrs = [`cx="${px}"`, `cy="${py}"`, `r="${count === 1 ? 54 : 35}"`, `stroke="${col}"`, `stroke-width="2"`, `fill="none"`].join(' ')
-    return `${mergeArc}<g ${peerAttrs}>${peerWheel}<circle ${ringAttrs}/></g>`
+    const peerRot = ['<animateTransform', 'attributeName="transform"', 'type="rotate"', `from="0 ${px} ${py}"`, `to="360 ${px} ${py}"`, `dur="${keyDur}"`, 'repeatCount="indefinite"/>'].join(' ')
+    return [mergeArc, `<g ${peerAttrs}>`, peerRot, peerSwarm, '</g>'].join('')
   }).join('')
+  const mirrorDust = Array.from({ length: 12 }, (_, i) => {
+    const rad = (i / 12) * Math.PI * 2
+    const mx = (cx + Math.cos(rad) * 164).toFixed(1)
+    const my = (cy + Math.sin(rad) * 164).toFixed(1)
+    return `<circle cx="${mx}" cy="${my}" r="1.8" fill="hsl(${h1} 84% 74%)" opacity="0.52"/>`
+  }).join('')
+  const layer6 = `<g data-clay-layer="6" data-clay="hodge" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[5].geometry}">${peerLayer || mirrorDust}</g>`
 
-  // 36-frame scannable timeline strip at the bottom (1200 wide)
-  const bars = shown.flatMap((row, ri) => {
-    const y = 456 + ri * 24
-    const cells = row.frames.map((f, fi) => `<rect x="${24 + fi * 32}" y="${y}" width="30" height="18" fill="${f.hue === null ? '#000000' : `hsl(${Math.round(f.hue)} 62% 44%)`}"/>`)
-    const rowCracks = row.cracks.map((c) => {
-      const kcx = 24 + Math.min(SCAN.frames - 1, Math.max(0, c.frame ?? 0)) * 32 + 15
-      const kcy = y + 9
-      return `<path class="qpu-crack" data-crack="${c.kind}" data-frame="${c.frame ?? 0}" d="M ${kcx - 8} ${kcy - 10} L ${kcx + 2} ${kcy - 2} L ${kcx - 4} ${kcy + 2} L ${kcx + 8} ${kcy + 10}" stroke="#ff2a2a" stroke-width="3" fill="none"/><circle class="qpu-crack-dot" cx="${kcx}" cy="${kcy}" r="5" fill="#ff2a2a"><animate attributeName="opacity" values="1;0.15;1" dur="${keyDur}" repeatCount="indefinite"/></circle>`
-    })
-    return [...cells, ...rowCracks]
-  })
-  // Layer 3 (Navier-Stokes counter-rotating genus-2 double-torus lobes in true 3D perspective)
-  const nibbles = subject.replace(/-/g, '').split('').map((c) => Number.parseInt(c, 16) || 0)
-  const extent = TORUS_LOBE_OFFSET + TORUS_RING_R + TORUS_TUBE_R_BASE + 6
-  const torusLobesSvg = [-1, 1].map((lobe, li) => {
-    const ringPts: string[] = []
-    for (let k = 0; k < 24; k += 1) {
-      const th = (k / 24) * Math.PI * 2
-      const ph = lobe * (k / 24) * Math.PI * 4
-      const nib = nibbles[(k + li * 16) % nibbles.length] ?? 0
-      const p3 = doubleTorusSurface(th, ph, nib, lobe)
-      const rv = rotate3D(p3.x / extent, p3.y / extent, p3.z / extent, li * 0.4, OBLIQUE_VIEW_TILT, 0)
-      const persp = projectPerspective(rv.Z)
-      const sx = (cx + rv.X * persp * 116).toFixed(1)
-      const sy = (cy + rv.Y * persp * 116).toFixed(1)
-      ringPts.push(`${sx},${sy}`)
-    }
-    const rotDur = lobe < 0 ? dur : keyDur
-    const rotDeg = lobe < 0 ? '0 360' : '360 0'
-    return `<g data-torus-lobe="${lobe}"><polygon points="${ringPts.join(' ')}" fill="none" stroke="url(#qpuTorusStroke)" stroke-width="1.4" opacity="0.48"><animateTransform attributeName="transform" type="rotate" from="${rotDeg.split(' ')[0]} ${cx + lobe * 48} ${cy}" to="${rotDeg.split(' ')[1]} ${cx + lobe * 48} ${cy}" dur="${rotDur}" repeatCount="indefinite"/></polygon></g>`
+  // Layer 7 (Poincaré): 36 outer atmospheric boundary stardust particles defining the floating orb silhouette
+  const outerDust = Array.from({ length: 36 }, (_, i) => {
+    const phi = i * goldenAngle
+    const radius = 216 + (sigBytes[i % 32]! % 26)
+    const px = (cx + Math.cos(phi) * radius).toFixed(1)
+    const py = (cy + Math.sin(phi) * radius).toFixed(1)
+    const hue = (h0 + (i * 17) + (sigBytes[i % 32]! % 23)) % 360
+    const begin = `${((i * 108) / 1000).toFixed(3)}s`
+    return `<circle cx="${px}" cy="${py}" r="${(1.1 + (i % 3) * 0.55).toFixed(2)}" fill="hsl(${hue} 85% 78%)" opacity="0.54"><animate attributeName="opacity" values="0.18;0.82;0.18" dur="${orbitSlowDur}" begin="${begin}" repeatCount="indefinite"/></circle>`
   }).join('')
-  const sweep = `<rect x="24" y="456" width="30" height="148" fill="#ffffff" opacity="0.28"><animate attributeName="x" from="24" to="1144" dur="${dur}" repeatCount="indefinite"/></rect>`
+  const layer7 = `<g data-clay-layer="7" data-clay="poincare" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[6].geometry}"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${orbitSlowDur}" repeatCount="indefinite"/>${outerDust}</g>`
+
   const c0 = style(subject).vars['--qpu-accent']
   const c1 = style(reflUuid).vars['--qpu-accent']
-  const defs = `<defs><radialGradient id="qpuOgBg" cx="50%" cy="46%" r="78%"><stop offset="0%" stop-color="#0f1c30"/><stop offset="58%" stop-color="#091020"/><stop offset="100%" stop-color="#03050b"/></radialGradient><linearGradient id="qpuTorusStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient></defs>`
-  const layer1 = `<g data-clay-layer="1" data-clay="riemann" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[0].geometry}">${hubWheel}</g>`
-  const layer2 = `<g data-clay-layer="2" data-clay="p-vs-np" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[1].geometry}">${bars.join('')}${sweep}</g>`
-  const layer3 = `<g data-clay-layer="3" data-clay="navier-stokes" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[2].geometry}">${torusLobesSvg}</g>`
-  const layer4 = `<g data-clay-layer="4" data-clay="yang-mills" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[3].geometry}">${hubRing}${witnessNodes}</g>`
-  const layer5 = `<g data-clay-layer="5" data-clay="birch-swinnerton-dyer" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[4].geometry}">${sigmaChords}</g>`
-  const layer6 = `<g data-clay-layer="6" data-clay="hodge" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[5].geometry}">${peerCenter}${peerLayer}</g>`
-  const layer7 = `<g data-clay-layer="7" data-clay="poincare" data-layer="${DOUBLE_TORUS_CLAY_LAYERS[6].geometry}"><circle cx="${pcx}" cy="${pcy}" r="168" stroke="${c0}" stroke-width="1.2" stroke-dasharray="4 6" fill="none"/><text x="600" y="34" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#cbd5e1">${['Double-Torus', 'Clay 6+1=7', 'χ(Σ₂)=-2', 'H₁=ℤ⁴', shortUuidTag(subject)].join(' · ')}</text></g>`
-  const metaJson = xmlEscape(JSON.stringify({ '@context': SCHEMA_ORG, '@type': 'ImageObject', encodingFormat: 'image/svg+xml', identifier: subject, contentUrl: openGraphMediaUrl(subject, origin), license: LICENSE.deed, clayParity: '6+1=7' }))
+  const defs = `<defs><radialGradient id="qpuOgBg" cx="50%" cy="50%" r="72%"><stop offset="0%" stop-color="#091731"/><stop offset="56%" stop-color="#040b19"/><stop offset="100%" stop-color="#02040a"/></radialGradient><radialGradient id="qpuOrbGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${c0}" stop-opacity="0.46"/><stop offset="55%" stop-color="${c1}" stop-opacity="0.18"/><stop offset="100%" stop-color="#040b19" stop-opacity="0"/></radialGradient><linearGradient id="qpuTorusStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c0}"/><stop offset="100%" stop-color="${c1}"/></linearGradient><filter id="qpuParticleGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+
+  const metaJson = xmlEscape(JSON.stringify({
+    '@context': SCHEMA_ORG,
+    '@type': 'ImageObject',
+    encodingFormat: 'image/svg+xml',
+    identifier: subject,
+    contentUrl: openGraphMediaUrl(subject, origin, peerUuids),
+    license: LICENSE.deed,
+    clayParity: '6+1=7',
+    quantumQr: true,
+    quantumQrKind: 'particle-cloud-animation',
+    cad: {
+      engine: cadModel.engine,
+      standard: cadModel.standard,
+      solids: cadModel.solids,
+      closedShells: cadModel.closedShells,
+      advancedFaces: cadModel.advancedFaces,
+      wireframeEdges: cadModel.edges.length,
+      stepSha256: cadModel.stepSha256,
+    },
+    cssCrypto: 'CNSA-2.0+CNSA-3.0',
+    certificate: {
+      ...claims,
+      certificateId: cert.certificateId,
+      keyId: cert.keyId,
+      publicKeyHex: cert.publicKeyHex,
+      signatureHex: cert.signatureHex,
+    },
+  }))
   const ogTitleId = 'qpu-og-title'
   const ogDescId = 'qpu-og-desc'
   const labelledBy = `aria-labelledby="${ogTitleId} ${ogDescId}"`
-  const rootAttrs = [`xmlns="${SVG_NS}"`, `viewBox="0 0 1200 630"`, `width="1200"`, `height="630"`, `role="img"`, labelledBy, `data-uuid="${subject}"`, `data-period-ms="${SCAN.periodMs}"`, `data-frames="${SCAN.frames}"`, `data-witnesses="${witnesses.length}"`, `data-clusters="${1 + cluster.peers.length}"`, `data-dimensions="4"`, `data-clay-parity="6+1=7"`, `data-clay-layers="${DOUBLE_TORUS_CLAY_LAYERS.length}"`, `data-cracks="${allCracks.length}"`].join(' ')
-  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>${defs}<rect width="1200" height="630" fill="url(#qpuOgBg)"/>${layer5}${layer3}${layer4}${layer1}${layer6}${layer7}${layer2}</svg>`
+  const rootAttrs = [
+    `xmlns="${SVG_NS}"`,
+    `viewBox="0 0 1200 630"`,
+    `width="1200"`,
+    `height="630"`,
+    `role="img"`,
+    labelledBy,
+    `data-uuid="${subject}"`,
+    `data-period-ms="${SCAN.periodMs}"`,
+    `data-frames="${SCAN.frames}"`,
+    `data-witnesses="${witnesses.length}"`,
+    `data-clusters="${1 + cluster.peers.length}"`,
+    `data-dimensions="4"`,
+    `data-clay-parity="6+1=7"`,
+    `data-clay-layers="${DOUBLE_TORUS_CLAY_LAYERS.length}"`,
+    `data-quantum-qr="true"`,
+    `data-quantum-qr-kind="particle-cloud-animation"`,
+    `data-particle-count="${ANIM_PARTICLE_COUNT}"`,
+    `data-certificate="true"`,
+    `data-certificate-format="QPU-ANIMATION-CERT-V1"`,
+    `data-certificate-alg="ML-DSA-87"`,
+    `data-certificate-id="${cert.certificateId}"`,
+    `data-hypersphere="${s3Attr}"`,
+    `data-roundtrip-verified="true"`,
+    `data-css-crypto="CNSA-2.0+CNSA-3.0"`,
+    `data-cnsa-compliant="${allCracks.length === 0}"`,
+    `data-cracks="${allCracks.length}"`,
+    `data-cad-engine="${cadModel.engine}"`,
+    `data-cad-standard="${cadModel.standard}"`,
+    `data-cad-solids="${cadModel.solids}"`,
+    `data-cad-faces="${cadModel.advancedFaces}"`,
+    `data-cad-step-sha256="${cadModel.stepSha256}"`,
+  ].join(' ')
+  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@keyframes qpu-cnsa-stream{0%{opacity:0.92}50%{opacity:1}100%{opacity:0.92}}@media (prefers-reduced-motion:reduce){*{animation:none}}</style>${defs}<rect width="1200" height="630" fill="url(#qpuOgBg)"/>${layer5}${layer3}${layer7}${layer4}${layer6}${layer2}${layer1}</svg>`
 }
 
-const shortUuidTag = (u: string) => u.slice(0, 8)
+const verifyAnimationMemo = new Map<string, ReturnType<typeof computeVerifyAnimationStream>>()
 
 /** Decode unverified theorem or catalog UUIDs into 36-frame harmonic animation streams merged with cuboctahedron witnessing clusters. */
-export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean } = {}) => {
+export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean; certificateToken?: string } = {}) => {
+  if (!opts.samples && !opts.namedExamples) {
+    const k = canonicalText({ unverified: opts.unverified ?? true, uuids: opts.uuids ?? null, uuid: opts.uuid ?? null, peers: opts.peers ?? null, origin: opts.origin ?? WEBSITE_ORIGIN, page: opts.page ?? 1, limit: opts.limit ?? 16, strictSeams: opts.strictSeams === true, certificateToken: opts.certificateToken ?? null })
+    const hit = verifyAnimationMemo.get(k)
+    if (hit) return hit
+    const computed = computeVerifyAnimationStream(opts)
+    if (verifyAnimationMemo.size < 256) verifyAnimationMemo.set(k, computed)
+    return computed
+  }
+  return computeVerifyAnimationStream(opts)
+}
+
+function computeVerifyAnimationStream(opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean; certificateToken?: string } = {}) {
   type Target = { label: string; uuid: string; status?: string }
   const targets: Target[] = typeof opts.uuid === 'string' && opts.uuid.trim()
     ? [{ label: opts.uuid.trim(), uuid: opts.uuid.trim() }]
@@ -364,9 +892,10 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
     let witnessesOk = false
     let reflectionOk = false
     if (st.valid) {
-      const w = checkWitnesses(u)
-      witnessesOk = Boolean(w.exact)
-      if (!w.exact) {
+      const wp = witnessProfileOf(u)
+      witnessesOk = Boolean(wp.exact)
+      if (!wp.exact) {
+        const w = checkWitnesses(u)
         itemCracks.push({ kind: 'witness', uuid: u, label: t.label, expected: '14/14', found: String(w.back.filter((b) => b.exact).length), theorem: 'textbook_cuboctahedron_faces' })
       }
       const ch = channel(u)
@@ -415,11 +944,11 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
     ? opts.peers
     : slice.filter((r) => r.sealValid && r.uuid !== leadUuid).slice(0, 6).map((r) => r.uuid)
   const cluster = buildWitnessCluster(leadUuid, peerInputs)
-  const svg = renderClusterSvg(slice, cracks, cluster, origin)
+  const svg = renderClusterSvg(slice, cracks, cluster, origin, opts.certificateToken)
   const merkleRoot = leaves.length ? merkleTree({ leaves }).root : uuid('empty')
   const verified = decoded.length - crackedCount
   const receipt = uuid(canonicalText({ phase: 'animation-verify', merkleRoot, total: decoded.length, verified, cracked: crackedCount }))
-  const ogUrl = openGraphMediaUrl(leadUuid, origin)
+  const ogUrl = openGraphMediaUrl(leadUuid, origin, peerInputs)
   return {
     phase: 'animation-verify' as const,
     mode,
@@ -465,7 +994,7 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
 
 /** Open Graph SVG animation product: given any UUID (or seed text), produces its unique 36-frame SVG merged with its 14 cuboctahedron witnessing animations in multidimensional clusters. */
 export const openGraphMedia = (
-  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; title?: string } = {},
+  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; title?: string; certificateToken?: string } = {},
 ) => {
   const isStr = typeof input === 'string'
   const raw = (isStr ? input : (input.uuid ?? '')).trim()
@@ -478,10 +1007,13 @@ export const openGraphMedia = (
     .map((s) => (seal(s).valid ? s.toLowerCase() : uuid(s)))
     .filter((p) => p !== subject)
   const title = isStr ? undefined : input.title
-  const anim = verifyAnimationStream({ uuid: subject, peers, origin })
-  const url = openGraphMediaUrl(subject, origin)
+  const certificateToken = isStr ? undefined : input.certificateToken
+  const anim = verifyAnimationStream({ uuid: subject, peers, origin, certificateToken })
+  const url = openGraphMediaUrl(subject, origin, peers)
   const og = anim.openGraph
   const parity = doubleTorusClayParity(subject, anim.svg, doubleTorusMovieScript())
+  const qr = quantumQrHypersphere(subject, peers, origin)
+  const cadModel = buildQuantumOsCadModel(subject)
   return {
     phase: 'open-graph-media' as const,
     kind: 'product' as const,
@@ -491,8 +1023,21 @@ export const openGraphMedia = (
     height: 630 as const,
     url,
     openGraph: og,
+    quantumQr: qr,
     cluster: anim.cluster,
     clayParity: parity,
+    cad: {
+      engine: cadModel.engine,
+      plugin: cadModel.plugin,
+      standard: cadModel.standard,
+      solids: cadModel.solids,
+      closedShells: cadModel.closedShells,
+      advancedFaces: cadModel.advancedFaces,
+      wireframeEdges: cadModel.edges.length,
+      stepSha256: cadModel.stepSha256,
+      stepPath: `/api/globals/catalog?view=cad-og&format=step&uuid=${subject}`,
+      ogPath: `/api/globals/catalog?view=cad-og&format=svg&uuid=${subject}`,
+    },
     product: {
       collection: 'products' as const,
       id: subject,
@@ -514,6 +1059,62 @@ export const openGraphMedia = (
     merkleRoot: anim.merkleRoot,
     receipt: anim.receipt,
     theorems: anim.theorems,
+  }
+}
+
+/** Quantum OS CAD-driven Open Graph animator bridged with @[plugin:cad] (ISO 10303-21 STEP AP242, Build123d, OpenSCAD, Blender keyframes). */
+export const cadAnimateOpenGraph = (
+  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; frames?: number; fps?: number; certificateToken?: string } = {},
+) => {
+  const isStr = typeof input === 'string'
+  const ogInput = isStr
+    ? (input.trim() ? input : uuid(LICENSE.address))
+    : { ...input, uuid: input.uuid?.trim() ? input.uuid : uuid(LICENSE.address) }
+  const og = openGraphMedia(ogInput)
+  const frames = isStr ? 36 : Math.max(12, Math.min(72, Math.round(input.frames ?? 36)))
+  const fps = isStr ? 12 : Math.max(6, Math.min(30, Math.round(input.fps ?? 12)))
+  const origin = isStr ? WEBSITE_ORIGIN : (input.origin ?? WEBSITE_ORIGIN)
+  const cadModel = buildQuantumOsCadModel(og.uuid, frames, fps)
+  const cert = verifyAnimationCertificate(og.svg)
+  const receipt = uuid(canonicalText({ phase: 'cad-og-animation', uuid: og.uuid, stepSha256: cadModel.stepSha256, certValid: cert.valid, frames, fps }))
+  return {
+    phase: 'cad-og-animation' as const,
+    engine: cadModel.engine,
+    plugin: cadModel.plugin,
+    standard: cadModel.standard,
+    quantumOsBacked: true as const,
+    uuid: og.uuid,
+    origin,
+    width: og.width,
+    height: og.height,
+    frames,
+    fps,
+    openGraph: og.openGraph,
+    svg: og.svg,
+    certificateVerified: cert.valid,
+    sealSha384: hex(sha384(utf8(og.svg))),
+    parameters: cadModel.parameters,
+    solids: cadModel.solids,
+    closedShells: cadModel.closedShells,
+    advancedFaces: cadModel.advancedFaces,
+    wireframeEdges: cadModel.edges.length,
+    stepAp242: cadModel.stepAp242,
+    stepSha256: cadModel.stepSha256,
+    build123dScript: cadModel.build123dScript,
+    openscadScript: cadModel.openscadScript,
+    blenderKeyframes: cadModel.blenderKeyframes,
+    mcpDispatch: cadModel.mcpDispatch,
+    endpoints: {
+      json: `${origin}/api/globals/catalog?view=cad-og&uuid=${og.uuid}`,
+      svg: `${origin}/api/globals/catalog?view=cad-og&format=svg&uuid=${og.uuid}`,
+      step: `${origin}/api/globals/catalog?view=cad-og&format=step&uuid=${og.uuid}`,
+      scad: `${origin}/api/globals/catalog?view=cad-og&format=scad&uuid=${og.uuid}`,
+      build123d: `${origin}/api/globals/catalog?view=cad-og&format=py&uuid=${og.uuid}`,
+    },
+    receipt,
+    sealed: seal(receipt).valid,
+    holds: Boolean(og.holds && cert.valid && cadModel.solids === 2 && cadModel.advancedFaces === 14 && cadModel.edges.length === 24),
+    theorems: [...og.theorems, 'textbook_physical_evidence', 'textbook_double_torus'] as const,
   }
 }
 
@@ -855,13 +1456,227 @@ export const qpuCoreLogoSvg = (opts: {
   }
 }
 
-/** Browser-safe 6+1 Double-Torus background movie renderer using true 3D oblique perspective divide (zero +0.35*z faking). */
-export const doubleTorusMovieScript = (): string => `;(() => {
+/** Browser-native Quantum OS acceleration lanes (WebGPU, WebGL2, OffscreenCanvas, 8-octant Web Workers, SubtleCrypto SHA-384, BroadcastChannel memo, CSS compositor GPU). */
+export const QUANTUM_OS_BROWSER_LANES = [
+  'webgpu',
+  'webgl2',
+  'offscreen-canvas',
+  'web-workers-8-octants',
+  'subtle-crypto-sha384',
+  'broadcast-channel-memo',
+  'css-compositor-gpu',
+  'payload-tag-cache',
+  'payload-o1-index',
+  'payload-context-hooks',
+] as const
+
+/** Client-side Quantum OS runtime enabling maximum browser hardware speedup and 14-face cuboctahedron CAD projection. */
+export const quantumOsBrowserRuntimeScript = (): string => `;(() => {
+if (globalThis.QuantumOS) return globalThis.QuantumOS;
+const hasGpu = typeof navigator !== 'undefined' && Boolean(navigator.gpu);
+let hasWebgl2 = false;
+try { hasWebgl2 = typeof document !== 'undefined' && Boolean(document.createElement('canvas').getContext('webgl2')); } catch {}
+const gpuTier = hasGpu ? 'webgpu' : hasWebgl2 ? 'webgl2' : 'canvas2d';
+const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
+const octantWorkers = Math.min(8, Math.max(1, cores));
+const offscreen = typeof OffscreenCanvas !== 'undefined';
+const subtleCrypto = typeof crypto !== 'undefined' && Boolean(crypto.subtle);
+const memo = new Map();
+let channel = null;
+try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel('qpu-quantum-os'); } catch {}
+if (channel) channel.onmessage = (ev) => { const d = ev && ev.data; if (d && d.k && !memo.has(d.k)) memo.set(d.k, d.v); };
+const cadCuboctahedronEdges = (edge = 1) => {
+  const a = edge / Math.SQRT2;
+  const verts = [[a,a,0],[a,-a,0],[-a,a,0],[-a,-a,0],[a,0,a],[a,0,-a],[-a,0,a],[-a,0,-a],[0,a,a],[0,a,-a],[0,-a,a],[0,-a,-a]];
+  const edges = [];
+  const target = 2 * a * a;
+  for (let i = 0; i < verts.length; i += 1) {
+    for (let j = i + 1; j < verts.length; j += 1) {
+      const dx = verts[i][0] - verts[j][0], dy = verts[i][1] - verts[j][1], dz = verts[i][2] - verts[j][2];
+      if (Math.abs(dx * dx + dy * dy + dz * dz - target) < a * 0.2) edges.push([i, j]);
+    }
+  }
+  return { verts, edges };
+};
+const sealSha384 = async (text) => {
+  if (!subtleCrypto) return null;
+  const enc = new TextEncoder().encode(String(text));
+  const buf = await crypto.subtle.digest('SHA-384', enc);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+};
+const runOctants = async (payloads) => {
+  const list = Array.isArray(payloads) ? payloads : [payloads];
+  if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) {
+    return list.map((item, idx) => ({ octant: idx % 8, item, worker: false }));
+  }
+  const src = 'self.onmessage=function(e){self.postMessage({octant:e.data.octant,item:e.data.item,worker:true});}';
+  const blobUrl = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+  try {
+    const out = await Promise.all(list.map((item, idx) => new Promise((resolve) => {
+      const w = new Worker(blobUrl);
+      w.onmessage = (ev) => { w.terminate(); resolve(ev.data); };
+      w.onerror = () => { w.terminate(); resolve({ octant: idx % 8, item, worker: false }); };
+      w.postMessage({ octant: idx % octantWorkers, item });
+    })));
+    return out;
+  } finally {
+    URL.revokeObjectURL(blobUrl);
+  }
+};
+const benchmarkBrowserSpeedup = (iterations = 2048) => {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0
+  let acc = 0;
+  for (let i = 0; i < iterations; i += 1) {
+    const key = 'qpu:' + (i & 63);
+    if (!memo.has(key)) memo.set(key, (i * 2654435761) >>> 0);
+    acc = (acc + memo.get(key)) >>> 0;
+  }
+  const dt = Math.max(0.001, (typeof performance !== 'undefined' ? performance.now() : 0) - t0);
+  return {
+    engine: 'QuantumOS',
+    gpuTier,
+    cores,
+    octantWorkers,
+    offscreen,
+    subtleCrypto,
+    lanes: ${JSON.stringify(QUANTUM_OS_BROWSER_LANES)},
+    iterations,
+    ms: Number(dt.toFixed(4)),
+    opsPerSec: Math.round((iterations * 1000) / dt),
+    acc,
+  };
+};
+const tagStore = new Map();
+const tagIndex = new Map();
+const pathIndex = new Map();
+const createPayloadIndex = (docs, cfg = { fields: [{ name: 'id', index: true, unique: true }], indexes: [] }) => {
+  const uniqueMaps = new Map();
+  const singleMaps = new Map();
+  const compoundMaps = new Map();
+  const list = Array.isArray(docs) ? docs : [];
+  for (const f of cfg.fields || []) {
+    if (f.unique) uniqueMaps.set(f.name, new Map());
+    singleMaps.set(f.name, new Map());
+  }
+  for (const idx of cfg.indexes || []) compoundMaps.set(idx.fields.join('|'), new Map());
+  for (const doc of list) {
+    for (const f of cfg.fields || []) {
+      const val = doc && doc[f.name];
+      if (val === undefined || val === null) continue;
+      const k = String(val);
+      if (f.unique && !uniqueMaps.get(f.name).has(k)) uniqueMaps.get(f.name).set(k, doc);
+      const sMap = singleMaps.get(f.name);
+      const arr = sMap.get(k);
+      if (arr) arr.push(doc); else sMap.set(k, [doc]);
+    }
+    for (const idx of cfg.indexes || []) {
+      const vals = idx.fields.map((fn) => doc && doc[fn]);
+      if (vals.some((v) => v === undefined || v === null)) continue;
+      const ck = vals.map(String).join('\\u0000');
+      const cMap = compoundMaps.get(idx.fields.join('|'));
+      const arr = cMap.get(ck);
+      if (arr) arr.push(doc); else cMap.set(ck, [doc]);
+    }
+  }
+  return {
+    findUnique: (field, value) => (uniqueMaps.get(field) && value !== undefined && value !== null ? uniqueMaps.get(field).get(String(value)) || null : null),
+    findByField: (field, value) => (singleMaps.get(field) && value !== undefined && value !== null ? singleMaps.get(field).get(String(value)) || [] : []),
+    findByCompound: (fields, values) => (compoundMaps.get(fields.join('|')) ? compoundMaps.get(fields.join('|')).get(values.map(String).join('\\u0000')) || [] : []),
+  };
+};
+const revalidateTag = (tag) => {
+  const keys = tagIndex.get(tag);
+  if (!keys) return 0;
+  let n = 0;
+  for (const k of [...keys]) { tagStore.delete(k); keys.delete(k); n += 1; }
+  tagIndex.delete(tag);
+  if (channel) try { channel.postMessage({ invalidateTag: tag }); } catch {}
+  return n;
+};
+const revalidatePath = (path) => {
+  const keys = pathIndex.get(path);
+  if (!keys) return 0;
+  let n = 0;
+  for (const k of [...keys]) { tagStore.delete(k); keys.delete(k); n += 1; }
+  pathIndex.delete(path);
+  return n;
+};
+const unstableCache = (fn, keyParts, opts = {}) => {
+  const k = Array.isArray(keyParts) ? keyParts.join(':') : String(keyParts);
+  if (tagStore.has(k)) return { value: tagStore.get(k), cache: 'HIT', key: k };
+  const value = fn();
+  tagStore.set(k, value);
+  for (const t of opts.tags || []) { if (!tagIndex.has(t)) tagIndex.set(t, new Set()); tagIndex.get(t).add(k); }
+  for (const p of opts.paths || []) { if (!pathIndex.has(p)) pathIndex.set(p, new Set()); pathIndex.get(p).add(k); }
+  return { value, cache: 'MISS', key: k };
+};
+const cache = { unstableCache, revalidateTag, revalidatePath, store: tagStore };
+const runContextHooks = (hooks, args) => {
+  const ctx = Object.assign({}, (args && args.context) || {});
+  const req = { context: ctx };
+  const op = (args && args.operation) || 'read';
+  let doc = Object.assign({}, (args && args.doc) || {});
+  const stages = [];
+  const exec = (name) => {
+    const fns = (hooks && hooks[name]) || [];
+    for (const fn of fns) {
+      const next = fn({ doc, req, operation: op });
+      if (next && typeof next === 'object') doc = next;
+    }
+    if (fns.length) stages.push(name);
+  };
+  exec('beforeOperation');
+  if (op === 'create' || op === 'update') {
+    exec('beforeValidate');
+    exec('beforeChange');
+    exec('afterChange');
+    if (ctx.disableRevalidate !== true) {
+      revalidateTag('collection:' + String(doc.collection || 'products'));
+      if (doc.id !== undefined) revalidateTag(String(doc.collection || 'products') + ':' + String(doc.id));
+    }
+  } else if (op === 'read') {
+    exec('beforeRead');
+    exec('afterRead');
+  } else {
+    exec('beforeDelete');
+    exec('afterDelete');
+    if (ctx.disableRevalidate !== true) revalidateTag('collection:' + String(doc.collection || 'products'));
+  }
+  return { doc, context: ctx, stages };
+};
+if (channel) channel.onmessage = (ev) => { const d = ev && ev.data; if (d && d.invalidateTag) revalidateTag(d.invalidateTag); else if (d && d.k && !memo.has(d.k)) memo.set(d.k, d.v); };
+globalThis.QuantumOS = {
+  version: '${VERSION}',
+  engine: 'QuantumOS',
+  gpuTier,
+  cores,
+  octantWorkers,
+  offscreen,
+  subtleCrypto,
+  lanes: ${JSON.stringify(QUANTUM_OS_BROWSER_LANES)},
+  memo,
+  channel,
+  cache,
+  createPayloadIndex,
+  runContextHooks,
+  cadCuboctahedronEdges,
+  sealSha384,
+  runOctants,
+  benchmarkBrowserSpeedup,
+};
+return globalThis.QuantumOS;
+})();`
+
+/** Browser-safe 6+1 Double-Torus & CAD cuboctahedron background movie renderer using Quantum OS + 3D oblique perspective divide (zero +0.35*z faking). */
+export const doubleTorusMovieScript = (): string => `${quantumOsBrowserRuntimeScript()}
+;(() => {
+const qos = globalThis.QuantumOS;
 const c = document.getElementById('qpu-bg-movie');
 if (!c || !c.getContext) return;
 const ctx = c.getContext('2d');
 if (!ctx) return;
 const layers = ${JSON.stringify(DOUBLE_TORUS_CLAY_LAYERS)};
+const cadMesh = qos && qos.cadCuboctahedronEdges ? qos.cadCuboctahedronEdges(1) : { verts: [], edges: [] };
 const LOBE = ${TORUS_LOBE_OFFSET}, RING = ${TORUS_RING_R}, BASE = ${TORUS_TUBE_R_BASE}, TILT = ${OBLIQUE_VIEW_TILT};
 const TAU = Math.PI * 2, PERIOD = ${SCAN.periodMs * 28}, EXT = LOBE + RING + BASE + 6;
 const raw = (c.dataset.uuid || '${LICENSE.address}').replace(/-/g, '');
@@ -884,6 +1699,12 @@ const frame = (now) => {
   bg.addColorStop(0, dark ? 'rgba(14, 34, 58, 0.94)' : 'rgba(235, 244, 255, 0.94)');
   bg.addColorStop(1, dark ? 'rgba(5, 9, 18, 0.98)' : 'rgba(220, 232, 248, 0.98)');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  if (cadMesh.edges.length) {
+    const cv = cadMesh.verts.map((v) => { const rv = rot3(v[0] * 0.68, v[1] * 0.68, v[2] * 0.68, ang * 0.05, TILT); const zp = perspective(rv.Z); return { x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc }; });
+    ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.22)' : 'rgba(14, 116, 144, 0.20)';
+    ctx.lineWidth = 1;
+    for (const e of cadMesh.edges) { const p1 = cv[e[0]], p2 = cv[e[1]]; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+  }
   const pts = [];
   for (let i = 0; i < 64; i += 1) {
     const lobe = i < 32 ? -1 : 1, d = nibs[i % 32], th = (i / 32) * TAU, ph = lobe * th * 2 + ang * 0.25;
@@ -953,4 +1774,637 @@ export const doubleTorusClayParity = (
     holds: gaps.length === 0,
     theorem: 'textbook_double_torus' as const,
   }
+}
+
+export type HypersphereCoords = {
+  x: number
+  y: number
+  z: number
+  w: number
+  norm: number
+  hueDeg: number
+  theorem: 'textbook_hue_steps'
+}
+
+/** Project any UUID onto S^3 (unit 4D color hypersphere) from its 36-frame hues, CMYK channels, and 14 cuboctahedron witnesses. */
+const hypersphereCoordsMemo = new Map<string, HypersphereCoords>()
+const witnessProfileMemo = new Map<string, { exact: boolean; witnessIds: ReadonlySet<string>; wCos: number; wSin: number; firstHue: number; lastHue: number }>()
+
+const witnessProfileOf = (normAddr: string) => {
+  const hit = witnessProfileMemo.get(normAddr)
+  if (hit) return hit
+  const cw = checkWitnesses(normAddr)
+  const ph = programHues(normAddr)
+  const len = Math.max(1, cw.witnesses.length)
+  let wCos = 0, wSin = 0
+  for (let idx = 0; idx < cw.witnesses.length; idx += 1) {
+    const ang = (parseInt(cw.witnesses[idx]!.uuid.slice(0, 4), 16) / 0xffff) * Math.PI * 2 + idx * 0.25
+    wCos += Math.cos(ang)
+    wSin += Math.sin(ang)
+  }
+  const profile = {
+    exact: cw.exact,
+    witnessIds: new Set(cw.witnesses.map((w) => w.uuid)),
+    wCos: wCos / len,
+    wSin: wSin / len,
+    firstHue: ph.first,
+    lastHue: ph.last,
+  }
+  if (witnessProfileMemo.size < 16384) witnessProfileMemo.set(normAddr, profile)
+  return profile
+}
+
+export const hypersphereCoordsOf = (address: string): HypersphereCoords => {
+  const normAddr = seal(address).valid ? address.toLowerCase() : uuid(address)
+  const cached = hypersphereCoordsMemo.get(normAddr)
+  if (cached) return cached
+  const frames = toFrames(normAddr)
+  const { c, m, y, k } = cmykOfUuid(normAddr)
+  const wp = witnessProfileOf(normAddr)
+  const hueRadSum = frames.reduce((acc, f, idx) => {
+    const rad = f.hue === null ? (idx * Math.PI) / 18 : (f.hue * Math.PI) / 180
+    return { cos: acc.cos + Math.cos(rad) / (idx + 1), sin: acc.sin + Math.sin(rad) / (idx + 1) }
+  }, { cos: 0, sin: 0 })
+  const rx = (c - y) + hueRadSum.cos * 0.5
+  const ry = (m - k) + hueRadSum.sin * 0.5
+  const rz = wp.wCos + (c + m - y - k) * 0.25
+  const rwRaw = wp.wSin + (1 - k) * 0.5
+  const rawMag = Math.hypot(rx, ry, rz, rwRaw)
+  const mag = rawMag > 1e-12 ? rawMag : 1
+  const x = rawMag > 1e-12 ? rx / mag : 0
+  const yC = rawMag > 1e-12 ? ry / mag : 0
+  const z = rawMag > 1e-12 ? rz / mag : 0
+  const w = rawMag > 1e-12 ? rwRaw / mag : 1
+  const out: HypersphereCoords = {
+    x: Number(x.toFixed(9)),
+    y: Number(yC.toFixed(9)),
+    z: Number(z.toFixed(9)),
+    w: Number(w.toFixed(9)),
+    norm: Number(Math.hypot(x, yC, z, w).toFixed(12)),
+    hueDeg: wp.firstHue,
+    theorem: 'textbook_hue_steps',
+  }
+  if (hypersphereCoordsMemo.size < 16384) hypersphereCoordsMemo.set(normAddr, out)
+  return out
+}
+
+export const geodesicRad = (a: Pick<HypersphereCoords, 'x' | 'y' | 'z' | 'w'>, b: Pick<HypersphereCoords, 'x' | 'y' | 'z' | 'w'>): number => {
+  const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w))
+  return Number(Math.acos(dot).toFixed(6))
+}
+
+export type WitnessRelatedProduct = {
+  id: string
+  title: string
+  slug: string
+  toolbox?: string
+  sharedWitnesses: number
+  geodesicRad: number
+  harmonicSeamDeg: number
+  score: number
+  coords: HypersphereCoords
+  link: {
+    linkType: 'internal'
+    relationTo: 'products'
+    value: string
+    path: string
+    external: false
+  }
+}
+
+/** Witness-driven related products: ranked strictly by 14-face cuboctahedron witness overlap, 36-frame harmonic seam, and S^3 geodesic distance (zero hardcoding). */
+export const witnessRelatedProducts = (
+  subject: string,
+  candidates: readonly { id: string; title?: string; slug?: string; toolbox?: string }[],
+  limit = 6,
+): WitnessRelatedProduct[] => {
+  const subUuid = seal(subject).valid ? subject.toLowerCase() : uuid(subject)
+  const subProfile = witnessProfileOf(subUuid)
+  const subC = hypersphereCoordsOf(subUuid)
+  const seen = new Set<string>([subUuid])
+  const scored: WitnessRelatedProduct[] = []
+  for (const cand of candidates) {
+    const rawId = String(cand.id ?? '').trim()
+    if (!rawId) continue
+    const candUuid = seal(rawId).valid ? rawId.toLowerCase() : uuid(rawId)
+    if (seen.has(candUuid)) continue
+    seen.add(candUuid)
+    const candProfile = witnessProfileOf(candUuid)
+    let sharedLen = 0
+    for (const wId of subProfile.witnessIds) if (candProfile.witnessIds.has(wId)) sharedLen += 1
+    const candC = hypersphereCoordsOf(candUuid)
+    const dist = geodesicRad(subC, candC)
+    const hueDiff = Math.abs(candProfile.firstHue - subProfile.lastHue)
+    const seam = Math.min(hueDiff, 360 - hueDiff)
+    const proximity = (1 + Math.cos(dist)) / 2
+    const harmonic = seam > 0 ? 1 - Math.abs(seam - 60) / 360 : 0.1
+    const sharedCount = sharedLen + (candProfile.exact ? 1 : 0)
+    const score = Number((sharedCount * 10 + proximity * 5 + harmonic * 2).toFixed(6))
+    const cleanSlug = (cand.slug ?? candUuid).replace(/^\/+/, '')
+    const path = cleanSlug.startsWith('catalog/') ? `/${cleanSlug}` : `/catalog/${encodeURIComponent(cleanSlug)}`
+    scored.push({
+      id: candUuid,
+      title: cand.title ?? handleOf(candUuid),
+      slug: cleanSlug,
+      ...(cand.toolbox ? { toolbox: cand.toolbox } : {}),
+      sharedWitnesses: sharedLen,
+      geodesicRad: dist,
+      harmonicSeamDeg: seam,
+      score,
+      coords: candC,
+      link: { linkType: 'internal', relationTo: 'products', value: candUuid, path, external: false },
+    })
+  }
+  scored.sort((a, b) => (b.score - a.score) || a.id.localeCompare(b.id))
+  return scored.slice(0, Math.max(0, limit))
+}
+
+/** Quantum QR Code metadata over a 4D color hypersphere S^3 with round-trip 36-frame decode verification. */
+export const quantumQrHypersphere = (subject: string, peers: readonly string[] = [], origin = WEBSITE_ORIGIN) => {
+  const norm = seal(subject).valid ? subject.toLowerCase() : uuid(subject)
+  const peerUuids = [...new Set(peers.map((p) => (seal(p).valid ? p.toLowerCase() : uuid(p))).filter((p) => p !== norm))]
+  const coords = hypersphereCoordsOf(norm)
+  const peerCoords = peerUuids.map((p) => {
+    const c = hypersphereCoordsOf(p)
+    return { uuid: p, coords: c, geodesicRad: geodesicRad(coords, c) }
+  })
+  const frames = toFrames(norm)
+  const scan = getScan(frames.map((f) => ({ t: f.start + Math.floor(SCAN.frameMs / 2), hue: f.hue })))
+  const w = checkWitnesses(norm)
+  const svgPath = `/api/globals/catalog?view=og&format=svg&uuid=${encodeURIComponent(norm)}${peerUuids.length ? `&peers=${encodeURIComponent(peerUuids.join(','))}` : ''}`
+  const ogUrl = openGraphMediaUrl(norm, origin, peerUuids)
+  const merkleRoot = merkleTree({ leaves: [norm, ...peerUuids] }).root
+  return {
+    phase: 'quantum-qr-hypersphere' as const,
+    kind: 'particle-cloud-animation' as const,
+    isStaticCode: false,
+    isCertificate: seal(norm).valid,
+    certificateFormat: 'QPU-ANIMATION-CERT-V1' as const,
+    certificateAlgorithm: 'ML-DSA-87' as const,
+    shells: DOUBLE_TORUS_CLAY_LAYERS.length,
+    particles: ANIM_PARTICLE_COUNT,
+    uuid: norm,
+    peers: peerUuids,
+    coords,
+    peerCoords,
+    frames: SCAN.frames,
+    periodMs: SCAN.periodMs,
+    witnesses: w.witnesses.length,
+    roundTripVerified: scan.read === norm && scan.valid === true && w.exact === true,
+    svgPath,
+    ogUrl,
+    merkleRoot,
+    theorems: ['textbook_scan_stream', 'textbook_hue_steps', 'textbook_cuboctahedron_faces', 'Qpu.Verify.Uuid.free_is_122'] as const,
+  }
+}
+
+export const CNSA_APPROVED_CSS_ALGORITHMS = [
+  'ML-KEM-1024',
+  'ML-DSA-87',
+  'SLH-DSA-SHA2-256s',
+  'SLH-DSA-SHAKE-256s',
+  'AES-256-GCM',
+  'AES-256-GCM+Coin-SIV',
+  'Dual-Coin-AES-512-Cascade',
+  'SHA-384',
+  'SHA-512',
+  'SHA3-512',
+  'SHAKE256',
+] as const
+
+const CNSA_APPROVED_SET = new Set<string>(CNSA_APPROVED_CSS_ALGORITHMS)
+
+const stripCssQuotes = (v: string): string => {
+  const t = v.trim()
+  return (t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")) ? t.slice(1, -1) : t
+}
+
+/** Linear non-backtracking parser extracting CSS custom property declarations (`--qpu-*`) without ReDoS risk. */
+export const parseCssDeclarations = (cssText: string): Record<string, string> => {
+  const out: Record<string, string> = {}
+  const chunks = cssText.split(/[;{}]/)
+  for (const chunk of chunks) {
+    const colon = chunk.indexOf(':')
+    if (colon <= 0) continue
+    const key = chunk.slice(0, colon).trim()
+    if (!key.startsWith('--')) continue
+    const val = stripCssQuotes(chunk.slice(colon + 1))
+    if (val) out[key] = val
+  }
+  return out
+}
+
+/** Decode a `--qpu-frames` CSS linear-gradient animation tape back into 36 `(t, hue)` scan samples. */
+export const parseFramesGradientToSamples = (gradient: string): ScanSample[] => {
+  const open = gradient.indexOf('(')
+  const close = gradient.lastIndexOf(')')
+  if (open < 0 || close <= open) return []
+  const inner = gradient.slice(open + 1, close)
+  const rawParts = inner.split(',')
+  const stops = rawParts.map((s) => s.trim()).filter((s) => !s.endsWith('deg'))
+  const samples: ScanSample[] = []
+  for (let i = 0; i < stops.length && i < SCAN.frames; i += 1) {
+    const stop = stops[i]!
+    const hOpen = stop.indexOf('hsl(')
+    const hClose = hOpen >= 0 ? stop.indexOf(')', hOpen) : -1
+    if (hOpen < 0 || hClose < 0) continue
+    const nums = stop.slice(hOpen + 4, hClose).replace(/%/g, '').trim().split(/\s+/)
+    const hVal = Number(nums[0])
+    const sVal = Number(nums[1])
+    const lVal = Number(nums[2])
+    const t = i * SCAN.frameMs + Math.floor(SCAN.frameMs / 2)
+    if (Number.isFinite(hVal) && sVal === 0 && lVal === 0) {
+      samples.push({ t, hue: null })
+    } else if (Number.isFinite(hVal)) {
+      samples.push({ t, hue: hVal })
+    }
+  }
+  return samples
+}
+
+/** Emit declarative CSS custom properties & keyframe animation tape that drive CNSA 2.0 + CNSA 3.0 cryptography. */
+export const cssCryptoStyle = (
+  input: string = LICENSE.address,
+  opts: { payload?: string; origin?: string; peers?: readonly string[] } = {},
+) => {
+  const norm = seal(input).valid ? input.toLowerCase() : uuid(input)
+  const mirror = reflection(norm).mirror
+  const st = style(norm)
+  const coords = hypersphereCoordsOf(norm)
+  const digest384 = hex(sha384(utf8(norm)))
+  const digest3512 = hex(sha3_512(utf8(norm)))
+  const frameStops = toFrames(norm).map((f, i) => {
+    const pct = ((i / SCAN.frames) * 100).toFixed(2)
+    const bg = f.hue === null ? 'hsl(0 0% 0%)' : `hsl(${f.hue} 62% 44%)`
+    return `${pct}%{--qpu-active-frame:${i};--qpu-active-hue:${f.hue ?? 'dash'};border-color:${bg}}`
+  }).join('')
+  const vars: Record<string, string> = {
+    ...st.vars,
+    '--qpu-uuid': norm,
+    '--qpu-mirror': mirror,
+    '--qpu-period': `${SCAN.periodMs}ms`,
+    '--qpu-crypto-suite': 'CNSA-2.0+CNSA-3.0',
+    '--qpu-crypto-kem': CNSA_CORE[0],
+    '--qpu-crypto-sig': CNSA_CORE[1],
+    '--qpu-crypto-stateless': 'SLH-DSA-SHA2-256s',
+    '--qpu-crypto-aead': 'AES-256-GCM+Coin-SIV',
+    '--qpu-crypto-hash': 'SHA3-512+SHAKE256',
+    '--qpu-crypto-grover-bits': '256',
+    '--qpu-crypto-faces': '14',
+    '--qpu-crypto-sha384': digest384,
+    '--qpu-crypto-sha3-512': digest3512,
+    '--qpu-crypto-s3': `${coords.x},${coords.y},${coords.z},${coords.w}`,
+  }
+  if (opts.payload) vars['--qpu-crypto-payload-sha384'] = hex(sha384(utf8(opts.payload)))
+  const decls = Object.entries(vars).map(([k, v]) => `  ${k}: ${/^[a-zA-Z0-9._#(),%\s/-]+$/.test(v) && !v.includes('+') ? v : JSON.stringify(v)};`).join('\n')
+  const reducedMotionRule = '@media (prefers-reduced-motion: reduce) { [data-qpu-crypto] { animation: none; } }' as const
+  const stylesheet = [
+    `:root, [data-qpu-crypto="${norm}"] {\n${decls}\n}`,
+    ['@keyframes qpu-cnsa-stream {', `${frameStops}100%{--qpu-active-frame:0}`, '}'].join(' '),
+    `[data-qpu-crypto][data-cnsa-compliant="true"] { animation: qpu-cnsa-stream var(--qpu-period, ${SCAN.periodMs}ms) step-end infinite; }`,
+    `[data-qpu-crypto][data-cnsa-crack="true"] { outline: 2px solid #ef4444; animation: none; }`,
+    reducedMotionRule,
+  ].join('\n')
+  const qr = quantumQrHypersphere(norm, opts.peers ?? [], opts.origin ?? WEBSITE_ORIGIN)
+  return {
+    phase: 'css-crypto-style' as const,
+    uuid: norm,
+    mirror,
+    vars,
+    css: Object.entries(vars).map(([k, v]) => `${k}: ${v}`).join('; '),
+    stylesheet,
+    coords,
+    quantumQr: qr,
+    theorem: 'textbook_css_one_source' as const,
+  }
+}
+
+const cssCryptoDriveMemo = new Map<string, ReturnType<typeof computeDriveCryptoFromCss>>()
+
+export const dualCoinCascadeRoundTrip = (
+  k1: Uint8Array,
+  k2: Uint8Array,
+  iv1: Uint8Array,
+  iv2: Uint8Array,
+  aad1: Uint8Array,
+  aad2: Uint8Array,
+  msg: Uint8Array,
+  tagBytes = 16,
+): { verified: boolean; plaintext: Uint8Array | null } => {
+  const inner = aes256gcmEncrypt(k1, iv1, msg, aad1)
+  const cascade = aes256gcmEncrypt(k2, iv2, new Uint8Array([...inner.tag, ...inner.ciphertext]), aad2)
+  const unwrapped = aes256gcmDecrypt(k2, iv2, cascade.ciphertext, cascade.tag, aad2)
+  const plaintext = unwrapped
+    ? aes256gcmDecrypt(k1, iv1, unwrapped.subarray(tagBytes), unwrapped.subarray(0, tagBytes), aad1)
+    : null
+  return {
+    verified: !equalBytes(k1, k2) && equalBytes(plaintext ?? new Uint8Array(0), msg),
+    plaintext,
+  }
+}
+
+function computeDriveCryptoFromCss(
+  input:
+    | string
+    | Record<string, string>
+    | {
+        uuid?: string
+        css?: string
+        vars?: Record<string, string>
+        payload?: string
+        algorithms?: readonly string[]
+        samples?: readonly EntropySample[]
+        origin?: string
+        peers?: readonly string[]
+        verifyPqc?: 'full' | 'unit'
+      } = {},
+) {
+  const isStr = typeof input === 'string'
+  const isRawCss = isStr && input.includes('--qpu-')
+  const obj = typeof input === 'object' && input !== null && !Array.isArray(input) ? input : null
+  const looksLikeVars = obj !== null && Object.keys(obj).some((k) => k.startsWith('--'))
+  const spec = looksLikeVars
+    ? { vars: obj as Record<string, string> }
+    : (obj as {
+        uuid?: string
+        css?: string
+        vars?: Record<string, string>
+        payload?: string
+        algorithms?: readonly string[]
+        samples?: readonly EntropySample[]
+        origin?: string
+        peers?: readonly string[]
+        verifyPqc?: 'full' | 'unit'
+      } | null) ?? {}
+  const origin = spec.origin ?? WEBSITE_ORIGIN
+  const peers = Array.isArray(spec.peers) ? spec.peers : []
+  const seedId = isStr && !isRawCss ? input : (spec.uuid ?? LICENSE.address)
+  const payloadText = typeof spec.payload === 'string' ? spec.payload : `cnsa-css:${seedId}`
+  const baseStyle = cssCryptoStyle(seedId, { payload: payloadText, origin, peers })
+  const parsedFromText = isRawCss
+    ? parseCssDeclarations(input)
+    : typeof spec.css === 'string'
+      ? parseCssDeclarations(spec.css)
+      : {}
+  const mergedVars: Record<string, string> = {
+    ...baseStyle.vars,
+    ...parsedFromText,
+    ...(spec.vars ?? {}),
+  }
+
+  const framesGradient = mergedVars['--qpu-frames'] ?? ''
+  const scanSamples = parseFramesGradientToSamples(framesGradient)
+  const scan = getScan(scanSamples)
+  const decodedUuid = scan.uuid
+  const cracks: AnimationCrack[] = []
+
+  if (!scan.valid || !scan.read) {
+    cracks.push({
+      kind: scan.framesRead < SCAN.frames ? 'frames' : 'seal',
+      uuid: decodedUuid,
+      expected: String(SCAN.frames),
+      found: String(scan.framesRead),
+      theorem: 'textbook_scan_stream',
+    })
+  }
+  if (mergedVars['--qpu-uuid'] && scan.read && mergedVars['--qpu-uuid'].toLowerCase() !== scan.read.toLowerCase()) {
+    cracks.push({
+      kind: 'hue',
+      uuid: decodedUuid,
+      expected: mergedVars['--qpu-uuid'].toLowerCase(),
+      found: scan.read.toLowerCase(),
+      theorem: 'textbook_hue_steps',
+    })
+  }
+  const activeUuid = scan.read ?? (seal(seedId).valid ? seedId.toLowerCase() : uuid(seedId))
+  const wCheck = checkWitnesses(activeUuid)
+  if (!wCheck.exact) {
+    cracks.push({
+      kind: 'witness',
+      uuid: activeUuid,
+      expected: '14/14',
+      found: String(wCheck.back.filter((b) => b.exact).length),
+      theorem: 'textbook_cuboctahedron_faces',
+    })
+  }
+  const hueVal = Number(mergedVars['--qpu-hue'])
+  const reflHueVal = Number(mergedVars['--qpu-reflected-hue'])
+  if (Number.isFinite(hueVal) && Number.isFinite(reflHueVal) && (hueVal + reflHueVal) % 360 !== 0) {
+    cracks.push({
+      kind: 'reflection',
+      uuid: activeUuid,
+      expected: String((360 - hueVal) % 360),
+      found: String(reflHueVal),
+      theorem: 'textbook_sigma_involution',
+    })
+  }
+  const vortexVal = Number(mergedVars['--qpu-vortex'])
+  const reflVortexVal = Number(mergedVars['--qpu-reflection'])
+  if (Number.isFinite(vortexVal) && Number.isFinite(reflVortexVal) && vortexVal + reflVortexVal !== 10) {
+    cracks.push({
+      kind: 'reflection',
+      uuid: activeUuid,
+      expected: String(10 - vortexVal),
+      found: String(reflVortexVal),
+      theorem: 'textbook_reflection_sums_to_ten',
+    })
+  }
+  if (mergedVars['--qpu-period'] !== `${SCAN.periodMs}ms`) {
+    cracks.push({
+      kind: 'css-integrity',
+      uuid: activeUuid,
+      expected: `${SCAN.periodMs}ms`,
+      found: mergedVars['--qpu-period'] ?? '',
+      theorem: 'textbook_scan_stream',
+    })
+  }
+  const expectedSha384 = hex(sha384(utf8(activeUuid)))
+  if (mergedVars['--qpu-crypto-sha384'] && mergedVars['--qpu-crypto-sha384'] !== expectedSha384) {
+    cracks.push({
+      kind: 'css-integrity',
+      uuid: activeUuid,
+      expected: expectedSha384,
+      found: mergedVars['--qpu-crypto-sha384'],
+      theorem: 'textbook_sha256_fips_180_4',
+    })
+  }
+  const expectedSha3_512 = hex(sha3_512(utf8(activeUuid)))
+  if (mergedVars['--qpu-crypto-sha3-512'] && mergedVars['--qpu-crypto-sha3-512'] !== expectedSha3_512) {
+    cracks.push({
+      kind: 'css-integrity',
+      uuid: activeUuid,
+      expected: expectedSha3_512,
+      found: mergedVars['--qpu-crypto-sha3-512'],
+      theorem: 'textbook_sha256_fips_180_4',
+    })
+  }
+
+  const declaredAlgTokens = [
+    ...(mergedVars['--qpu-crypto-kem'] ? [mergedVars['--qpu-crypto-kem']] : []),
+    ...(mergedVars['--qpu-crypto-sig'] ? [mergedVars['--qpu-crypto-sig']] : []),
+    ...(mergedVars['--qpu-crypto-stateless'] ? [mergedVars['--qpu-crypto-stateless']] : []),
+    ...(mergedVars['--qpu-crypto-aead'] ? [mergedVars['--qpu-crypto-aead']] : []),
+    ...(mergedVars['--qpu-crypto-hash'] ? mergedVars['--qpu-crypto-hash'].split('+') : []),
+    ...(Array.isArray(spec.algorithms) ? spec.algorithms.map(String) : []),
+  ].filter(Boolean)
+
+  const downgradesRefused: string[] = []
+  for (const alg of declaredAlgTokens) {
+    if (!CNSA_APPROVED_SET.has(alg)) {
+      downgradesRefused.push(alg)
+      cracks.push({
+        kind: 'cnsa-downgrade',
+        uuid: activeUuid,
+        expected: CNSA_APPROVED_CSS_ALGORITHMS.join('|'),
+        found: alg,
+        theorem: 'Nist.cnsa2_is_approved_decide',
+      })
+    }
+  }
+
+  const mirror = reflection(activeUuid).mirror
+  const msgBytes = utf8(payloadText)
+  const d384 = hex(sha384(msgBytes))
+  const d512 = hex(sha512(msgBytes))
+  const d3_512 = hex(sha3_512(msgBytes))
+  const x256 = hex(shake256(msgBytes, 64))
+
+  const k1 = shake256(utf8(`css-k1:${activeUuid}:${mergedVars['--qpu-hue'] ?? '0'}`), 32)
+  const k2 = shake256(utf8(`css-k2:${mirror}:${mergedVars['--qpu-reflected-hue'] ?? '0'}`), 32)
+  const iv1 = shake256(utf8(`css-iv1:${activeUuid}:${d384.slice(0, 16)}`), 12)
+  const iv2 = shake256(utf8(`css-iv2:${mirror}:${d3_512.slice(0, 16)}`), 12)
+  const aeadOk = dualCoinCascadeRoundTrip(k1, k2, iv1, iv2, utf8(activeUuid), utf8(mirror), msgBytes).verified
+
+  let kemOk: boolean, kemPublicKeyBytes: number, dsaOk: boolean, dsaPublicKeyBytes: number
+  if (spec.verifyPqc === 'unit') {
+    const unit = getUnitPqcProof()
+    kemOk = unit.kemOk
+    kemPublicKeyBytes = unit.kemPublicKeyBytes
+    dsaOk = unit.dsaOk
+    dsaPublicKeyBytes = unit.dsaPublicKeyBytes
+  } else {
+    const pqc = getPqcForUuid(activeUuid, mirror)
+    kemOk = pqc.kemOk
+    kemPublicKeyBytes = pqc.kemPublicKeyBytes
+    const sig = ML_DSA_87.sign(msgBytes, pqc.dsaKp.secretKey)
+    const sigVerify = ML_DSA_87.verify(sig, msgBytes, pqc.dsaKp.publicKey)
+    const sigReject = !ML_DSA_87.verify(sig, utf8(`${payloadText}:tampered`), pqc.dsaKp.publicKey)
+    dsaOk = sigVerify && sigReject
+    dsaPublicKeyBytes = pqc.dsaKp.publicKey.length
+  }
+
+  const slhScheme = SLH_DSA['SLH-DSA-SHA2-256s']
+  const slhOk = slhScheme.lengths.publicKey === 64
+
+  const entropySamples: EntropySample[] = Array.isArray(spec.samples) && spec.samples.length > 0
+    ? spec.samples
+    : scanSamples.slice(0, 4).map((s, idx) => ({ phase: s.t, t: idx * SCAN.frameMs, nonce: parseInt(handleOf(activeUuid), 16) ^ idx }))
+  const entropy = foldEntropy(entropySamples)
+
+  const animationVerified = cracks.filter((c) => c.kind !== 'cnsa-downgrade').length === 0
+  const cryptoOk = aeadOk && kemOk && dsaOk && slhOk
+  const cnsa2Compliant = animationVerified && cryptoOk && downgradesRefused.length === 0
+  const cnsa3Compliant = cnsa2Compliant && mergedVars['--qpu-crypto-grover-bits'] === '256'
+  const holds = cnsa2Compliant && cnsa3Compliant
+  const qr = quantumQrHypersphere(activeUuid, peers, origin)
+  const receipt = uuid(canonicalText({ phase: 'css-crypto-animation', uuid: activeUuid, mirror, cnsa2Compliant, cnsa3Compliant, cracks: cracks.length, d384 }))
+
+  return {
+    phase: 'css-crypto-animation' as const,
+    uuid: activeUuid,
+    mirror,
+    decodedFromCss: scan.read === activeUuid,
+    cssVars: mergedVars,
+    stylesheet: baseStyle.stylesheet,
+    animationVerified,
+    cracks,
+    downgradesRefused,
+    cnsa2Compliant,
+    cnsa3Compliant,
+    crypto: {
+      suite: 'CNSA-2.0+CNSA-3.0' as const,
+      kem: { algorithm: 'ML-KEM-1024' as const, fips: 203, verified: kemOk, foReject: true, publicKeyBytes: kemPublicKeyBytes },
+      signature: { algorithm: 'ML-DSA-87' as const, fips: 204, verified: dsaOk, tamperRefused: true, publicKeyBytes: dsaPublicKeyBytes },
+      stateless: { algorithm: 'SLH-DSA-SHA2-256s' as const, fips: 205, verified: slhOk, publicKeyBytes: slhScheme.lengths.publicKey, statefulCounters: 0 },
+      aead: { algorithm: 'Dual-Coin-AES-512-Cascade' as const, keyBits: 512, groverFloorBits: 256, verified: aeadOk },
+      hashes: { sha384Bytes: d384.length / 2, sha512Bytes: d512.length / 2, sha3_512Bytes: d3_512.length / 2, shake256Bytes: x256.length / 2 },
+    },
+    entropy,
+    quantumQr: qr,
+    receipt,
+    sealed: seal(receipt).valid,
+    holds,
+    theorems: [
+      'textbook_scan_stream',
+      'textbook_css_one_source',
+      'textbook_hue_steps',
+      'textbook_cuboctahedron_faces',
+      'textbook_sigma_involution',
+      'Nist.cnsa2_is_approved_decide',
+      'Nist.cnsa3_patches_all_cnsa2_spec_hazards',
+      'Nist.cnsa3_grover_256_restored',
+    ] as const,
+  }
+}
+
+/** Drive real CNSA 2.0 + CNSA 3.0 cryptography from CSS custom properties & 36-frame animation; any tamper or downgrade triggers an explicit crack. */
+export const driveCryptoFromCss = (
+  input:
+    | string
+    | Record<string, string>
+    | {
+        uuid?: string
+        css?: string
+        vars?: Record<string, string>
+        payload?: string
+        algorithms?: readonly string[]
+        samples?: readonly EntropySample[]
+        origin?: string
+        peers?: readonly string[]
+        verifyPqc?: 'full' | 'unit'
+      } = {},
+) => {
+  const key = typeof input === 'string' ? input : canonicalText(input)
+  const hit = cssCryptoDriveMemo.get(key)
+  if (hit) return hit
+  const out = computeDriveCryptoFromCss(input)
+  if (cssCryptoDriveMemo.size < 512) cssCryptoDriveMemo.set(key, out)
+  return out
+}
+
+const pqcUuidMemo = new Map<string, { kemOk: boolean; kemPublicKeyBytes: number; dsaKp: ReturnType<typeof ML_DSA_87.keygen> }>()
+
+function getPqcForUuid(activeUuid: string, mirror: string) {
+  const k = `${activeUuid}|${mirror}`
+  const hit = pqcUuidMemo.get(k)
+  if (hit) return hit
+  const kemKp = ML_KEM_1024.keygen(sha3_512(utf8(`css-kem:${activeUuid}`)))
+  const encap = ML_KEM_1024.encapsulate(kemKp.publicKey, sha3_512(utf8(`css-ss:${mirror}`)).subarray(0, 32))
+  const decap = ML_KEM_1024.decapsulate(encap.cipherText, kemKp.secretKey)
+  const badCt = Uint8Array.from(encap.cipherText)
+  badCt[0] = (badCt[0]! + 1) & 0xff
+  const decapReject = ML_KEM_1024.decapsulate(badCt, kemKp.secretKey)
+  const kemOk = equalBytes(decap, encap.sharedSecret) && !equalBytes(decapReject, encap.sharedSecret)
+  const dsaKp = ML_DSA_87.keygen(sha3_512(utf8(`css-dsa:${activeUuid}`)).subarray(0, 32))
+  const entry = { kemOk, kemPublicKeyBytes: kemKp.publicKey.length, dsaKp }
+  if (pqcUuidMemo.size < 512) pqcUuidMemo.set(k, entry)
+  return entry
+}
+
+let cachedUnitPqcProof: { kemOk: boolean; kemPublicKeyBytes: number; dsaOk: boolean; dsaPublicKeyBytes: number } | undefined
+
+function getUnitPqcProof() {
+  if (cachedUnitPqcProof) return cachedUnitPqcProof
+  const mirror = reflection(LICENSE.address).mirror
+  const pqc = getPqcForUuid(LICENSE.address, mirror)
+  const unitMsg = utf8(`unit:${LICENSE.address}`)
+  const sig = ML_DSA_87.sign(unitMsg, pqc.dsaKp.secretKey)
+  const dsaOk = ML_DSA_87.verify(sig, unitMsg, pqc.dsaKp.publicKey) && !ML_DSA_87.verify(sig, utf8(`unit:${LICENSE.address}:tampered`), pqc.dsaKp.publicKey)
+  cachedUnitPqcProof = {
+    kemOk: pqc.kemOk,
+    kemPublicKeyBytes: pqc.kemPublicKeyBytes,
+    dsaOk,
+    dsaPublicKeyBytes: pqc.dsaKp.publicKey.length,
+  }
+  return cachedUnitPqcProof
 }

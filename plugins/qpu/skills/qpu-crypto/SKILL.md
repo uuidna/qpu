@@ -19,7 +19,7 @@ fold { text, bound } before sending a payload to a place with a limit (an isolat
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
 | `54bb5b9b` | `fold` | The split folds: a payload larger than a place can hold is folded into pieces under the bound (bytes), each addressed by its content (fold address and SHA-256), the whole by its pieces (a root over their hashes); a key names the one piece it sits in (by address, or by the key range of its rows), so a door answers from that piece and never from the whole. | `proven`, `superpositions`, `qubits`, `exchange`, `organise`, `coins`, `speak`, `split`, `harmonic`, `decode`, `radices`, `rosetta`, `order`, `index`, `digits`, `combinatorics`, `spaces`, `hex`, `uuids`, `neighbours`, `next`, `navigate`, `query`, `text`, `bound`, `key`, `pieces`, `root`, `withPieces`, `integers`, `dna`, `reflect` |
-| `aa9f8fa4` | `seal` | SHA-256 of a text, and HMAC-SHA256 under a key the caller gives (a test key; a tenant's secret never travels here), pure and the same at every host; the fold address of the text beside them, so a block, a piece and a message are named by one scheme. | `token`, `kernel`, `witnesses`, `pqc`, `gltf`, `text`, `texts`, `brief`, `nist`, `fips180`, `cnsa`, `sha3`, `shake`, `kem`, `slh`, `ed25519`, `ecdsa`, `x25519`, `pbkdf2`, `merkle`, `constants`, `key`, `aead`, `sign`, `referer`, `artifacts`, `tamper`, `entropy`, `receipts` |
+| `aa9f8fa4` | `seal` | SHA-256 of a text, and HMAC-SHA256 under a key the caller gives (a test key; a tenant's secret never travels here), pure and the same at every host; the fold address of the text beside them, so a block, a piece and a message are named by one scheme. | `token`, `css`, `kernel`, `witnesses`, `pqc`, `gltf`, `text`, `texts`, `brief`, `nist`, `fips180`, `cnsa`, `sha3`, `shake`, `kem`, `slh`, `ed25519`, `ecdsa`, `x25519`, `pbkdf2`, `merkle`, `constants`, `key`, `aead`, `sign`, `referer`, `artifacts`, `tamper`, `entropy`, `receipts` |
 | `8eb94ed8` | `attest` | The crypto and certificate APIs, with NIST and CERN, verified by theorems in coordinated combinations: plan answers the requests to every open API (the NIST randomness beacon, a Certificate Transparency log's tree head, Let's Encrypt's ACME directory, NIST NVD's CVEs on ML-KEM, CERN Open Data's Higgs records, crt.sh, NIST CSRC) and names the hosts whose live certificates the client reads itself; read takes the bodies, verifies the theorems over each (the beacon's chain, period and SHA-512 precommitment; the tree head's widths; the five ACME resources; CVSS bounded and dates ordered; sizes, checksums and DOIs; certificates ordered, within 398 days and valid now; the three FIPS named) and answers the follow-ups the combination needs (the beacon's previous pulse), so a client reads again until nothing follows. | `op`, `nist`, `cern`, `hosts`, `answers`, `now` |
 
 ## Examples
@@ -94,6 +94,18 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | 3.2.5 | quantum, noun |
 | 3.3.3 | qubit |
 | 3.6.2 | quantum cryptography |
+
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-crypto
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=cca07823-a48a-7420-89e0-e9f332e79b23&peers=f4ecb2b3-b431-8b3a-9865-f684edf25a2d%2Cb34aed79-ec3d-234c-9032-b77f1c41605e%2Ca220c0dd-97c9-4158-b8da-3f82727ca13c%2C32f32811-4ee8-818e-97dc-135cb24d528a`
+- Witnessed sibling [qpu-language](../qpu-language/SKILL.md) (shared=0, S3=0.278324)
+- Witnessed sibling [qpu-legal](../qpu-legal/SKILL.md) (shared=0, S3=1.328827)
+- Witnessed sibling [qpu-raid](../qpu-raid/SKILL.md) (shared=0, S3=1.346627)
+- Witnessed sibling [qpu-repository](../qpu-repository/SKILL.md) (shared=0, S3=1.310645)
+- Tool `fold`: `/catalog/54bb5b9b-f4fc-37ec-87ed-a7199f80a2aa`
+- Tool `seal`: `/catalog/aa9f8fa4-747a-22a4-8655-3c9c4f217ef5`
+- Tool `attest`: `/catalog/8eb94ed8-b312-7d11-83c5-def0737e8329`
 
 ## Register
 

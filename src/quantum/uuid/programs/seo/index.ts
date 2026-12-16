@@ -1,6 +1,8 @@
 // @payloadcms/plugin-seo attached to @payloadcms/plugin-ecommerce (and any target) as MCP: whatever SEO is attached to IS the toolbox.
 import { CATALOG_COLLECTIONS, catalogSeeds } from '../3/2/7/5/4/2/0/1/index.ts'
 import { canonicalText, openGraphMediaUrl, optimise, seal, uuid, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { driveCryptoFromCss, quantumQrHypersphere, witnessRelatedProducts } from '../8/9/f/f/0/b/a/3/index.ts'
+import { buildLexicalLinkNode, classifyLink, type LexicalNode } from '../sdk/payload/index.ts'
 import { hex, sha256, utf8 } from '../9/e/8/6/7/0/6/8/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
@@ -8,6 +10,17 @@ import { ISO_CLAUSES, ISO_STANDARDS } from '../b/4/2/5/4/0/d/7/index.ts'
 import { SDK_API_PREFIX, SDK_VOCABULARY } from '../sdk/schema/index.ts'
 import type { Example } from '../9/d/4/f/e/4/4/2/index.ts'
 import { trimTrailingSlashes } from '../sdk/path/index.ts'
+
+export type SeoRelationLink = {
+  id: string
+  title: string
+  href: string
+  linkType: 'internal' | 'custom'
+  external: boolean
+  relationTo?: string
+  sharedWitnesses?: number
+  geodesicRad?: number
+}
 
 export type SeoItem = {
   id: string
@@ -18,6 +31,9 @@ export type SeoItem = {
   keywords?: readonly string[]
   price?: number
   currency?: string
+  witnessPeers?: readonly string[]
+  authorities?: readonly string[]
+  relatedLinks?: readonly SeoRelationLink[]
 }
 
 export type SeoAttachment = {
@@ -32,11 +48,24 @@ export type SeoMeta = {
   image: string
   imageUrl: string
   canonical: string
+  internalPath: string
   keywords: readonly string[]
   robots: string
   og: { title: string; description: string; url: string; type: string; image: string; imageUrl: string; imageType: 'image/svg+xml'; imageWidth: 1200; imageHeight: 630 }
   jsonLd: Record<string, unknown>
   optimised: { kept: string; place: number; seam: number; greatest: boolean; formula: string; theorem: 'textbook_hue_shift' }
+  quantumQr: ReturnType<typeof quantumQrHypersphere>
+  relatedLinks: readonly SeoRelationLink[]
+  lexicalLinks: { root: LexicalNode }
+  derivedSkill: {
+    name: string
+    path: string
+    toolbox: string
+    summary: string
+    internalLinks: readonly SeoRelationLink[]
+    externalLinks: readonly SeoRelationLink[]
+    cssCryptoReceipt: string
+  }
   score: number
   checks: { titleLength: boolean; descriptionLength: boolean; canonical: boolean; imageSealed: boolean; greatestSeam: boolean; jsonLd: boolean }
 }
@@ -120,12 +149,50 @@ export const seoMetaFor = (
   const title = normaliseTitle(item.title, item.id, duplicateTitle)
   const description = normaliseDescription(item.description, schemaType, item.id, duplicateDescription)
   const path = item.path.startsWith('/') ? item.path : `/${item.path}`
-  const canonical = `${root}${path}`
+  const internalPath = classifyLink(path, root).href
+  const canonical = `${root}${internalPath.startsWith('/') ? internalPath : path}`
   const baseUuid = seal(item.id).valid ? item.id : uuid(canonicalText({ seo: item.id, path }))
-  const opt = optimise(baseUuid, peers.filter((p) => p !== baseUuid))
+  const peerList = [...new Set([...(item.witnessPeers ?? []), ...peers].map((p) => String(p).trim()).filter((p) => Boolean(p) && p !== baseUuid))]
+  const opt = optimise(baseUuid, peerList)
   const image = opt.kept
-  const imageUrl = openGraphMediaUrl(image, root)
-  const keywords = item.keywords?.length ? [...item.keywords] : [schemaType, SDK_VOCABULARY, 'Lean 4']
+  const imageUrl = openGraphMediaUrl(image, root, peerList)
+  const quantumQr = quantumQrHypersphere(image, peerList, root)
+  const cssCrypto = driveCryptoFromCss({ uuid: image, peers: peerList, origin: root, payload: title, verifyPqc: 'unit' })
+  const normalizedLinks: SeoRelationLink[] = (item.relatedLinks ?? []).map((l) => {
+    const cls = classifyLink(l.href, root)
+    return {
+      ...l,
+      href: cls.href,
+      linkType: cls.linkType,
+      external: cls.external,
+    }
+  })
+  const lexicalLinks: { root: LexicalNode } = {
+    root: {
+      type: 'root',
+      children: [
+        {
+          type: 'paragraph',
+          children: [
+            buildLexicalLinkNode(title, { relationTo: 'products', value: baseUuid, path: internalPath }, root),
+            ...normalizedLinks.map((l) => buildLexicalLinkNode(l.title, l.external ? l.href : { relationTo: l.relationTo ?? 'products', value: l.id, path: l.href }, root)),
+          ],
+        },
+      ],
+    },
+  }
+  const internalLinks = normalizedLinks.filter((l) => !l.external)
+  const externalLinks = normalizedLinks.filter((l) => l.external)
+  const derivedSkill = {
+    name: `seo-${slugOf(item.id)}`,
+    path: internalPath,
+    toolbox: 'seo',
+    summary: description,
+    internalLinks,
+    externalLinks,
+    cssCryptoReceipt: cssCrypto.receipt,
+  }
+  const keywords = item.keywords?.length ? [...item.keywords, ...(item.authorities ?? [])] : [schemaType, SDK_VOCABULARY, 'Lean 4', ...(item.authorities ?? [])]
   const jsonLd: Record<string, unknown> = {
     '@type': schemaType,
     '@id': canonical,
@@ -163,13 +230,53 @@ export const seoMetaFor = (
     image,
     imageUrl,
     canonical,
+    internalPath,
     keywords,
     robots: 'index, follow',
     og: { title, description, url: canonical, type: schemaType === 'Product' ? 'product' : 'website', image, imageUrl, imageType: 'image/svg+xml', imageWidth: 1200, imageHeight: 630 },
     jsonLd,
     optimised: { kept: opt.kept, place: opt.place, seam: opt.seam, greatest: opt.greatest, formula: opt.formula, theorem: opt.theorem },
+    quantumQr,
+    relatedLinks: normalizedLinks,
+    lexicalLinks,
+    derivedSkill,
     score,
     checks,
+  }
+}
+
+/** Derive a Markdown SKILL.md descriptor from any SEO metadata with internal-links-first enforcement. */
+export const skillFromSeoMeta = (meta: SeoMeta, opts: { toolbox?: string; skillName?: string } = {}) => {
+  const toolbox = opts.toolbox ?? meta.derivedSkill.toolbox
+  const name = opts.skillName ?? meta.derivedSkill.name
+  const relLines = meta.relatedLinks.map((l) => `- [${l.title}](${l.href})${l.external ? ' (external)' : ` · shared=${l.sharedWitnesses ?? 0}`}`)
+  const text = [
+    '---',
+    `name: ${name}`,
+    `description: ${meta.description}`,
+    `license: ${LICENSE.spdx}`,
+    '---',
+    '',
+    `# ${meta.title}`,
+    '',
+    `- Internal route: [${meta.internalPath}](${meta.internalPath})`,
+    `- Quantum QR SVG: [${meta.quantumQr.svgPath}](${meta.quantumQr.svgPath})`,
+    `- CSS CNSA Receipt: \`${meta.derivedSkill.cssCryptoReceipt}\``,
+    '',
+    '## Witnessed Relations',
+    '',
+    ...(relLines.length ? relLines : [`- [${meta.title}](${meta.internalPath})`]),
+    '',
+  ].join('\n')
+  return {
+    name,
+    toolbox,
+    path: `skills/${name}/SKILL.md`,
+    internalPath: meta.internalPath,
+    quantumQr: meta.quantumQr,
+    internalLinksCount: meta.relatedLinks.filter((l) => !l.external).length,
+    externalLinksCount: meta.relatedLinks.filter((l) => l.external).length,
+    text,
   }
 }
 
@@ -263,9 +370,32 @@ export const attachSeoToolbox = (attachment: SeoAttachment, origin = 'https://qp
 
 const seedItemsForEcommerce = (examples: readonly Example[], col: typeof CATALOG_COLLECTIONS[number], limit: number): SeoItem[] => {
   const page = catalogSeeds(examples, col, 1, limit)
+  const candidates = page.docs.map((doc) => {
+    const d = doc as Record<string, unknown>
+    const id = String(d.id)
+    const slug = col === 'products' ? id : id
+    const title = col === 'products'
+      ? String(d.theorem ?? d.title ?? id)
+      : col === 'variants'
+        ? String(d.title ?? id)
+        : String(d.label ?? d.name ?? d.value ?? id)
+    return { id, title, slug, path: col === 'products' ? `/catalog/${id}` : `/api/${col}/${id}` }
+  })
   return page.docs.map((doc) => {
     const d = doc as Record<string, unknown>
     const id = String(d.id)
+    const witnessed = witnessRelatedProducts(id, candidates, 4)
+    const relatedLinks: SeoRelationLink[] = witnessed.map((w) => ({
+      id: w.id,
+      title: w.title,
+      href: col === 'products' ? w.link.path : `/api/${col}/${encodeURIComponent(w.id)}`,
+      linkType: 'internal',
+      external: false,
+      relationTo: col,
+      sharedWitnesses: w.sharedWitnesses,
+      geodesicRad: w.geodesicRad,
+    }))
+    const witnessPeers = witnessed.map((w) => w.id)
     if (col === 'products') {
       const key = String(d.theorem ?? d.title ?? id)
       return {
@@ -277,6 +407,8 @@ const seedItemsForEcommerce = (examples: readonly Example[], col: typeof CATALOG
         keywords: [key, String(d.module ?? 'Qpu'), SDK_VOCABULARY],
         price: 0,
         currency: 'EUR',
+        witnessPeers,
+        relatedLinks,
       }
     }
     if (col === 'variants') {
@@ -290,6 +422,8 @@ const seedItemsForEcommerce = (examples: readonly Example[], col: typeof CATALOG
         keywords: [String(d.kind ?? 'variant'), String(d.tool ?? 'qpu'), SDK_VOCABULARY],
         price: 0,
         currency: 'EUR',
+        witnessPeers,
+        relatedLinks,
       }
     }
     if (col === 'variantTypes') {
@@ -300,6 +434,8 @@ const seedItemsForEcommerce = (examples: readonly Example[], col: typeof CATALOG
         description: `variantType: ${label} · ${SDK_VOCABULARY} · @payloadcms/plugin-ecommerce`,
         path: `/api/variantTypes/${id}`,
         schemaType: 'DefinedTerm',
+        witnessPeers,
+        relatedLinks,
       }
     }
     const label = String(d.label ?? d.value ?? id)
@@ -309,14 +445,29 @@ const seedItemsForEcommerce = (examples: readonly Example[], col: typeof CATALOG
       description: `variantOption: ${label} · ${SDK_VOCABULARY} · @payloadcms/plugin-ecommerce`,
       path: `/api/variantOptions/${id}`,
       schemaType: 'DefinedTerm',
+      witnessPeers,
+      relatedLinks,
     }
   })
 }
 
 /** Attach @payloadcms/plugin-seo across every @payloadcms/plugin-ecommerce & QPU collection so each attached target is an MCP toolbox. */
+const ecommerceSeoMemo = new WeakMap<readonly Example[], Map<string, ReturnType<typeof computeEcommerceSeoToolboxes>>>()
+
 export const ecommerceSeoToolboxes = (examples: readonly Example[], origin = 'https://qpu.uuidna.com', limit = 12) => {
   const root = trimTrailingSlashes(origin)
   const cap = Math.max(1, Math.min(50, Math.floor(limit)))
+  let byKey = ecommerceSeoMemo.get(examples)
+  if (!byKey) { byKey = new Map(); ecommerceSeoMemo.set(examples, byKey) }
+  const k = `${root}|${cap}`
+  const hit = byKey.get(k)
+  if (hit) return hit
+  const res = computeEcommerceSeoToolboxes(examples, root, cap)
+  byKey.set(k, res)
+  return res
+}
+
+function computeEcommerceSeoToolboxes(examples: readonly Example[], root: string, cap: number) {
   const ecommerceAttachments: SeoAttachment[] = CATALOG_COLLECTIONS.map((col) => ({
     target: col,
     source: '@payloadcms/plugin-ecommerce',
@@ -354,6 +505,32 @@ export const ecommerceSeoToolboxes = (examples: readonly Example[], origin = 'ht
         description: `${ex.tool} · ${ex.theorem ?? THEOREMS[0]!.key} (${ex.id})`,
         path: '/mcp/',
         schemaType: 'SoftwareApplication',
+      })),
+    },
+    {
+      target: 'skills',
+      source: 'payload',
+      items: ['qpu', 'qpu-crypto', 'qpu-standards', 'qpu-tree', 'payload'].map((name) => {
+        const sId = uuid(`seo-skill:${name}`)
+        return {
+          id: sId,
+          title: `skill: ${name}`,
+          description: `seo-skill:${name}:${SDK_VOCABULARY}`,
+          path: `/api/globals/catalog?view=seo-skills&skill=${encodeURIComponent(name)}`,
+          schemaType: 'DefinedTerm',
+        }
+      }),
+    },
+    {
+      target: 'government',
+      source: 'payload',
+      items: ['nist-cnsa-2', 'eu-nis2-eidas2', 'uk-ncsc', 'nato-pqc'].map((gov) => ({
+        id: uuid(`seo-gov:${gov}`),
+        title: `gov: ${gov}`,
+        description: `gov-profile:${gov}:${SDK_VOCABULARY}:FIPS-203/204/205`,
+        path: `/api/globals/catalog?view=gov-institutional&profile=${encodeURIComponent(gov)}`,
+        schemaType: 'GovernmentService',
+        authorities: [gov],
       })),
     },
   ]

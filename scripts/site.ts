@@ -1,15 +1,14 @@
 // Pure Payload QFS site & Admin builder: every page, REST seed, GraphQL schema, discovery manifest, and WCAG 2.2 AA Studio UI built with zero VitePress and zero database connection.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { crc32, deflateSync } from 'node:zlib'
 import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/server'
 import { THEOREMS } from '../src/quantum/uuid/programs/3/f/0/e/7/a/6/f/index.ts'
 import { leanPath, proofLines } from '../src/quantum/uuid/programs/e/1/c/6/d/e/b/3/index.ts'
 import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { ISO, ISO_CLAUSES, ISO_GROUPS } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { LEAN_REGISTER, openGraphMediaUrl, stamp, style, uuid } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
-import { doubleTorusMovieScript } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
-import { coilColour, rgbOfHsl, toFrames } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
+import { doubleTorusMovieScript, openGraphMedia, quantumOsBrowserRuntimeScript } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
+import { rgbOfHsl } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
 import { WEBSITE_ORIGIN } from '../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
@@ -18,11 +17,10 @@ import { TENANTS } from '../src/quantum/uuid/programs/3/a/4/f/9/2/3/c/index.ts'
 import { SECURITY_HEADERS } from '../src/quantum/uuid/programs/d/e/a/3/e/d/e/1/index.ts'
 import { VERSION } from '../src/quantum/uuid/programs/c/0/7/0/9/8/4/3/index.ts'
 import { fusionReceipt } from '../src/quantum/uuid/programs/c/f/5/8/f/d/5/b/index.ts'
-import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogFips140_3Readiness, catalogLabTools, catalogLibraryGaps, catalogNist, catalogNistVectorGaps, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, draftCnsa3Coins, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
+import { EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, antigravityActions, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, billQubits, catalogCloudflareDoubleTorus, catalogFips140_3Readiness, catalogLabTools, catalogLibraryGaps, catalogNist, catalogNistVectorGaps, channelSubscriptions, cnsaVulnerabilityAudit, combineGoals, draftCnsa3Coins, followLeadsToConvergence, payloadDocsCatalog, qfsPayloadStore } from '../src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, payloadGraphqlSdl, payloadRuntimeCapabilities, payloadSecurityAudit, payloadUiManifest, sdkCollection, sdkFindById, sdkFindGlobal, sdkProductRoutes, sdkSummary } from '../src/quantum/uuid/programs/sdk/index.ts'
 import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index.ts'
 import { cell } from '../src/quantum/uuid/programs/3/2/b/b/2/3/c/c/index.ts'
-import { FOLD } from '../docs/theme/fold-index.ts'
 import { abstractRegister, pkg } from './oneText.ts'
 
 const out = 'docs'
@@ -282,19 +280,12 @@ const esc = (s: string) => s
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
 
-const DIGITS = toFrames(Array.from({ length: FOLD.digits }, (_, d) => d.toString(FOLD.digits)).join(''))
 const numbers = (css: string) => css.match(/[\d.]+/g)!.map(Number)
-const [, SATURATION, LIGHTNESS] = numbers(coilColour().coin.css) as [number, number, number]
-const rgbOf = (h: number, s: number, l: number) => rgbOfHsl(h, s / 100, l / 100)
 const hexOf = (rgb: readonly number[]) => `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`
-const INKS = DIGITS.map((d) => rgbOf(d.hue!, SATURATION, LIGHTNESS))
-const GROUND = rgbOf(...(numbers(style(LICENSE.address).vars['--qpu-ink']) as [number, number, number]))
-const HOLE = (DIGITS.length - Math.PI) / (DIGITS.length + Math.PI)
-const TURN = (2 * Math.PI) / DIGITS.length
-const LINE = (1 - HOLE) / DIGITS.length
-const SHOWN = HOLE
-const at = (angle: number, radius: number) => `${(radius * Math.sin(angle)).toFixed(4)} ${(-radius * Math.cos(angle)).toFixed(4)}`
-const FOLDS = FOLD.halves.map((half, j) => ({ fold: j + 1, half }))
+const themeHexOf = (id: string) => {
+  const [h, s, l] = numbers(style(id).vars['--qpu-ink']) as [number, number, number]
+  return hexOf(rgbOfHsl(h, s / 100, l / 100))
+}
 
 const ORCID = LICENSE.orcid
 const AT = String.fromCharCode(64)
@@ -329,35 +320,6 @@ const SOFTWARE = {
   citation: PRECEDENCE.filter((r) => !r.title.startsWith(NAME)).map((r) => ({ [`${AT}type`]: 'ScholarlyArticle', name: r.title, author: AUTHOR, datePublished: String(r.year), ...doi(r.doi) })),
 }
 
-const coreLogoHero = catalogCoreLogo({ variant: 'hero', version: VERSION, theoremCount: THEOREMS.length, metadata: { [`${AT}context`]: 'https://schema.org', ...SOFTWARE }, origin: HOST })
-const coreLogoIcon = catalogCoreLogo({ variant: 'icon', version: VERSION, theoremCount: THEOREMS.length, metadata: { [`${AT}context`]: 'https://schema.org', ...SOFTWARE }, origin: HOST })
-
-const markPng = (width: number, height: number) => {
-  const radius = height * HOLE / 2
-  const rows = Buffer.alloc(height * (1 + width * 3))
-  const sample = (x: number, y: number): readonly number[] => {
-    const r = Math.hypot(x, y) / radius
-    const turn = ((Math.atan2(x, -y) / TURN) % DIGITS.length + DIGITS.length) % DIGITS.length
-    const i = Math.round(turn) % DIGITS.length
-    if (r > 1) return GROUND
-    if (r >= HOLE) return INKS[i]!
-    const off = Math.abs(turn - Math.round(turn)) * TURN * r
-    const shown = off < LINE / 2 ? SHOWN * (r / HOLE) : 0
-    return GROUND.map((g, c) => g + (INKS[i]![c]! - g) * shown)
-  }
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const sum = [0, 0, 0]
-    for (const dy of [1, 3, 5]) for (const dx of [1, 3, 5]) sample(x + dx / 6 - width / 2, y + dy / 6 - height / 2).forEach((v, c) => { sum[c]! += v })
-    sum.forEach((v, c) => { rows[y * (1 + width * 3) + 1 + x * 3 + c] = Math.round(v / 9) })
-  }
-  const chunk = (type: string, data: Buffer) => { const body = Buffer.concat([Buffer.from(type, 'latin1'), data]), size = Buffer.alloc(4), sum = Buffer.alloc(4); size.writeUInt32BE(data.length); sum.writeUInt32BE(crc32(body)); return Buffer.concat([size, body, sum]) }
-  const header = Buffer.alloc(13)
-  header.writeUInt32BE(width, 0)
-  header.writeUInt32BE(height, 4)
-  header.set([8, 2, 0, 0, 0], 8)
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', Buffer.alloc(0))])
-}
-
 const STYLESHEET = `<style>
 :root{--bg:#0b0f19;--fg:#f1f5f9;--muted:#94a3b8;--card:rgba(17,24,39,0.78);--border:rgba(51,65,85,0.72);--accent:#38bdf8;--accent-fg:#082f49}
 *{box-sizing:border-box}
@@ -366,22 +328,23 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 .qpu-hdr,.qpu-main,.qpu-ftr{position:relative;z-index:2}
 a{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.qpu-hdr{border-bottom:1px solid var(--border);background:var(--card);backdrop-filter:blur(8px);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.qpu-nav{display:flex;flex-wrap:wrap;gap:10px}
-.qpu-nav a{text-decoration:none;padding:6px 10px;border-radius:6px;border:1px solid var(--border);min-height:36px;display:inline-flex;align-items:center}
-.qpu-main{max-width:1280px;margin:0 auto;padding:24px 20px}
-.qpu-card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
-.qpu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
-.qpu-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.qpu-btn{background:#1e293b;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:8px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.qpu-hdr{border-bottom:1px solid var(--border);background:var(--card);backdrop-filter:blur(8px);padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.qpu-nav{display:flex;flex-wrap:wrap;gap:6px}
+.qpu-nav a{text-decoration:none;padding:4px 8px;border-radius:6px;border:1px solid var(--border);min-height:28px;font-size:13px;display:inline-flex;align-items:center}
+.qpu-main{max-width:1280px;margin:0 auto;padding:12px 16px}
+.qpu-card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.qpu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px}
+.qpu-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qpu-btn{background:#1e293b;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:5px 8px;min-height:30px;cursor:pointer;font-size:13px}
 .qpu-btn[aria-selected="true"],.qpu-btn[aria-pressed="true"],.qpu-btn--accent{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
-.qpu-input,.qpu-select{background:#0f172a;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:8px 10px;min-height:36px;font-size:14px}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
-th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+.qpu-input,.qpu-select{background:#0f172a;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:5px 8px;min-height:30px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+th,td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}
 th{background:#0f172a}
 code,pre{background:#0f172a;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 pre{padding:12px;overflow:auto}
 .qpu-ftr{border-top:1px solid var(--border);padding:16px 20px;color:var(--muted);font-size:13px;text-align:center}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms;animation-iteration-count:1;transition-duration:0.01ms}}
 </style>`
 
 const NAV_LINKS = [
@@ -394,30 +357,32 @@ const NAV_LINKS = [
   ['Patents', '/patents/'],
   ['Prose', '/prose/'],
   ['Releases', '/releases'],
+  ['Goal', '/goal'],
   ['MCP', '/mcp'],
 ] as const
 
 const routeUrls: string[] = []
 
-const renderPage = (rel: string, title: string, description: string, bodyHtml: string, ogUuid: string = LICENSE.address, aliases: readonly string[] = []) => {
+const renderPage = (rel: string, title: string, description: string, bodyHtml: string, ogUuid?: string, aliases: readonly string[] = [], peers: readonly string[] = []) => {
   const cleanUrl = `${HOST}/${rel.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`
   routeUrls.push(cleanUrl)
-  const ogImg = openGraphMediaUrl(ogUuid, HOST)
+  const pageUuid = ogUuid ?? uuid(`page:${rel}`)
+  const ogImg = openGraphMediaUrl(pageUuid, HOST, peers)
   const ld = { [`${AT}context`]: 'https://schema.org', [`${AT}graph`]: [SOFTWARE, { [`${AT}type`]: rel === 'index.html' ? 'WebPage' : 'TechArticle', [`${AT}id`]: cleanUrl, url: cleanUrl, name: title, description, image: ogImg, author: AUTHOR }] }
   const html = [
     `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     `<title>${esc(title)}</title><meta name="description" content="${esc(description)}">`,
-    `<meta name="theme-color" content="${hexOf(GROUND)}"><meta name="robots" content="index, follow, max-image-preview:large">`,
-    `<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${esc(cleanUrl)}">`,
+    `<meta name="theme-color" content="${themeHexOf(pageUuid)}"><meta name="robots" content="index, follow, max-image-preview:large">`,
+    `<link rel="icon" href="${esc(ogImg)}" type="image/svg+xml"><link rel="canonical" href="${esc(cleanUrl)}">`,
     `<link rel="alternate" type="application/mcp-server-card+json" href="/api/mcp/server-card"><link rel="alternate" type="text/plain" href="/llms.txt"><link rel="author" href="${esc(ORCID)}">`,
-    `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(cleanUrl)}"><meta property="og:image" content="${esc(ogImg)}">`,
+    `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(cleanUrl)}"><meta property="og:image" content="${esc(ogImg)}"><meta property="og:image:secure_url" content="${esc(ogImg)}"><meta property="og:image:type" content="image/svg+xml"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${esc(ogImg)}">`,
     `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
     STYLESHEET,
     `<script defer src="/movie.js"></script>`,
     `</head><body>`,
-    `<canvas id="qpu-bg-movie" class="qpu-bg-movie" data-uuid="${esc(ogUuid)}" data-clay-parity="6+1=7" aria-hidden="true"></canvas>`,
-    `<header class="qpu-hdr"><a href="/"><img src="/favicon.svg" alt="${esc(NAME)}" width="28" height="28" style="vertical-align:middle;margin-right:8px" /><strong>${esc(NAME)}</strong></a><nav class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
+    `<canvas id="qpu-bg-movie" class="qpu-bg-movie" data-uuid="${esc(pageUuid)}" data-clay-parity="6+1=7" data-cnsa-compliant="true" aria-hidden="true"></canvas>`,
+    `<header class="qpu-hdr"><a href="/"><img src="${esc(ogImg)}" alt="${esc(title)} Quantum QR" width="28" height="28" style="vertical-align:middle;margin-right:8px;border-radius:4px" /><strong>${esc(NAME)}</strong></a><nav class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
     `<main id="main" class="qpu-main">${bodyHtml}</main>`,
     `<footer class="qpu-ftr"><p>${esc(NAME)} · ${esc(RELEASE_TAG)} · ${esc(LICENSE.spdx)} · ${esc(ISO.iso4879)} · <a href="${esc(REPOSITORY)}">GitHub</a> · <a href="${esc(RELEASE_URL)}">Release ${esc(RELEASE_TAG)}</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="/releases">Releases</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://qpu.psg.bg">psg.bg</a> · <a href="${esc(LICENSE.donation)}">Donate (Open Problems)</a></p></footer>`,
     `</body></html>\n`,
@@ -462,11 +427,12 @@ const mdToHtml = (md: string): string => {
   return outHtml.join('\n')
 }
 
-// 1. Static manifests & public files
-outFile('favicon.svg', `${coreLogoIcon.svg}\n`)
-outFile('qpu-logo.svg', `${coreLogoHero.svg}\n`)
+const siteFaviconUuid = uuid('site:favicon')
+const siteLogoUuid = uuid('site:logo')
+outFile('favicon.svg', `${openGraphMedia({ uuid: siteFaviconUuid, origin: HOST }).svg}\n`)
+outFile('qpu-logo.svg', `${openGraphMedia({ uuid: siteLogoUuid, origin: HOST }).svg}\n`)
 outFile('movie.js', `${doubleTorusMovieScript()}\n`)
-outFile('og.png', markPng(1200, 630))
+outFile('quantum-os.js', `${quantumOsBrowserRuntimeScript()}\n`)
 for (const pub of ['advantage.css', 'configs.json', 'manifest.webmanifest', 'receipt.json', 'prose.json']) {
   const p = join(out, 'public', pub)
   if (existsSync(p)) {
@@ -476,13 +442,17 @@ for (const pub of ['advantage.css', 'configs.json', 'manifest.webmanifest', 'rec
   }
 }
 
-const logoHeroBlock = `<p><a href="/api/globals/catalog?view=logo&amp;format=svg&amp;variant=hero" aria-label="${esc(NAME)} 10D Core Logo"><img src="/qpu-logo.svg" alt="${esc(NAME)} 10D Core Logo" style="width:100%;max-width:960px;border-radius:10px;border:1px solid var(--border)" /></a></p>`
+const quantumQrFigure = (id: string, label: string, peers: readonly string[] = []) => {
+  const src = openGraphMediaUrl(id, HOST, peers)
+  return `<figure style="margin:8px 0"><a href="${esc(src)}" aria-label="${esc(label)} Quantum QR animation certificate"><img src="${esc(src)}" alt="${esc(label)} Quantum QR animation certificate" style="width:100%;max-width:420px;border-radius:16px;background:#02040a;border:1px solid var(--border)" loading="lazy" /></a></figure>`
+}
 const evidenceBar = (id: string, leanProofUrl: string, includeReceipt: boolean) =>
-  `<p>Evidence: <a href="${esc(leanProofUrl)}">Lean Proof (${esc(RELEASE_TAG)})</a>${includeReceipt ? ` · <a href="/${esc(id)}">Receipt Page</a>` : ''} · <a href="/api/products/${esc(id)}">REST Product JSON</a> · <a href="/api/globals/catalog?view=logo&amp;format=svg&amp;program=${esc(id)}">10D Animation</a> · <a href="/api/mcp">MCP Endpoint</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm @uuidna/qpu</a></p>`
+  `<p>Evidence: <a href="${esc(leanProofUrl)}">Lean Proof (${esc(RELEASE_TAG)})</a>${includeReceipt ? ` · <a href="/${esc(id)}">Receipt Page</a>` : ''} · <a href="/api/products/${esc(id)}">REST Product JSON</a> · <a href="/api/globals/catalog?view=og&amp;format=svg&amp;uuid=${esc(id)}">Quantum QR Animation</a> · <a href="/api/mcp">MCP Endpoint</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm @uuidna/qpu</a></p>`
 
 // 2. Home page
+const homeUuid = uuid('page:/')
 renderPage('index.html', homeTitle, homeDescription, [
-  `<section class="qpu-card"><h1>${esc(NAME)}</h1><p>${esc(homeDescription)}</p>${logoHeroBlock}</section>`,
+  `<section class="qpu-card"><h1>${esc(NAME)}</h1><p>${esc(homeDescription)}</p>${quantumQrFigure(homeUuid, NAME)}</section>`,
   `<section class="qpu-grid">`,
   `<article class="qpu-card"><h2>${receiptsCount}</h2><p>Lean 4 receipts</p><p><a href="/receipts">Browse receipts</a></p></article>`,
   `<article class="qpu-card"><h2>${payloadDocs.pagesCount}</h2><p>Payload 3.x leads</p><p><a href="/payload">Open leads</a></p></article>`,
@@ -490,7 +460,7 @@ renderPage('index.html', homeTitle, homeDescription, [
   `<article class="qpu-card"><h2>${goals.totalFamilies}</h2><p>Goal families</p><p><a href="/studio">Open Studio</a></p></article>`,
   `</section>`,
   `<section class="qpu-card"><h2>7-scale Quantum OS Pivot</h2><table><thead><tr><th scope="col">Scale</th><th scope="col">Entity</th><th scope="col">Count</th><th scope="col">Surface</th><th scope="col">Endpoint</th></tr></thead><tbody>${pivot.rows.map((r) => `<tr><td>${esc(r.scale)}</td><td>${esc(r.entity)}</td><td>${esc(r.count)}</td><td><code>${esc(r.surface)}</code></td><td><code>${esc(r.endpoint)}</code></td></tr>`).join('')}</tbody></table></section>`,
-].join('\n'))
+].join('\n'), homeUuid)
 
 // 3. Interactive Payload Admin & Quantum Studio (/admin & /studio)
 const studioSeed = {
@@ -570,11 +540,11 @@ const adminHtml = [
 </script>`,
 ].join('\n')
 
-renderPage('studio.html', ['Payload', 'QFS', 'Studio'].join(' '), ['Payload', 'QFS', 'Studio'].join(' · '), adminHtml, LICENSE.address, ['studio/index.html', 'admin.html', 'admin/index.html'])
+renderPage('studio.html', ['Payload', 'QFS', 'Studio'].join(' '), ['Payload', 'QFS', 'Studio'].join(' · '), adminHtml, uuid('page:/studio'), ['studio/index.html', 'admin.html', 'admin/index.html'])
 
 // 4. Agencies, Payload docs leads, and MCP docs pages
-renderPage('agencies.html', ['Agencies', 'CNSA 2.0', 'NIST', 'CIPM MRA', 'QFS'].join(' · '), `${cnsa.passedProbes}/${cnsa.totalProbes} CNSA 2.0 · ${streams.totalChannels} streams`, mdToHtml(readFileSync(join(out, 'agencies.md'), 'utf8')), LICENSE.address, ['agencies/index.html'])
-renderPage('mcp.html', 'MCP · REST', 'MCP · REST · GraphQL', mdToHtml(readFileSync(join(out, 'mcp.md'), 'utf8')), LICENSE.address, ['mcp/index.html'])
+renderPage('agencies.html', ['Agencies', 'CNSA 2.0', 'NIST', 'CIPM MRA', 'QFS'].join(' · '), `${cnsa.passedProbes}/${cnsa.totalProbes} CNSA 2.0 · ${streams.totalChannels} streams`, mdToHtml(readFileSync(join(out, 'agencies.md'), 'utf8')), uuid('page:/agencies'), ['agencies/index.html'])
+renderPage('mcp.html', 'MCP · REST', 'MCP · REST · GraphQL', mdToHtml(readFileSync(join(out, 'mcp.md'), 'utf8')), uuid('page:/mcp'), ['mcp/index.html'])
 
 const payloadHtml = [
   `<section class="qpu-card"><h1>Payload ${esc(payloadSec.payloadBetaVersion)} (${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal})</h1>`,
@@ -596,7 +566,7 @@ const payloadHtml = [
   `<table><thead><tr><th scope="col">Title</th><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Surface</th></tr></thead>`,
   `<tbody>${payloadDocs.leads.map((l) => `<tr><td><a href="${esc(l.url)}">${esc(l.title)}</a></td><td>${esc(l.part)}</td><td>${esc(l.topic)}</td><td><code>${esc(l.surface)}</code></td></tr>`).join('')}</tbody></table></section>`,
 ].join('\n')
-renderPage('payload.html', `Payload ${payloadSec.payloadBetaVersion}`, `Payload ${payloadSec.payloadBetaVersion} · ${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal}`, payloadHtml, LICENSE.address, ['payload/index.html'])
+renderPage('payload.html', `Payload ${payloadSec.payloadBetaVersion}`, `Payload ${payloadSec.payloadBetaVersion} · ${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal}`, payloadHtml, uuid('page:/payload'), ['payload/index.html'])
 
 // 5. Receipts, Catalog, Patents, Prose, Releases
 const siteLeanFiles = Object.fromEntries([...new Set(THEOREMS.map((t) => t.module))].map((m) => [leanPath(m), readFileSync(leanPath(m), 'utf8')]))
@@ -616,13 +586,13 @@ for (const t of THEOREMS) {
     receiptIds.push(id)
     const leanProofUrl = proofUrlFor(t.key, t.module)
     renderPage(`${id}.html`, t.key, t.module, [
-      `<article class="qpu-card"><h1>${esc(t.key)}</h1><p><code>${esc(id)}</code> · <code>${esc(t.module)}</code></p><pre>${esc(t.statement)}</pre>`,
+      `<article class="qpu-card"><h1>${esc(t.key)}</h1><p><code>${esc(id)}</code> · <code>${esc(t.module)}</code></p>${quantumQrFigure(id, t.key)}<pre>${esc(t.statement)}</pre>`,
       evidenceBar(id, leanProofUrl, false),
       `</article>`,
     ].join('\n'), id)
   }
 }
-renderPage('receipts.html', 'Receipts', `${receiptIds.length} Lean 4 kernel receipts`, `<section class="qpu-card"><h1>Receipts (${receiptIds.length})</h1><ul>${receiptIds.map((id) => `<li><a href="/${id}"><code>${id}</code></a></li>`).join('')}</ul></section>`, LICENSE.address, ['receipts/index.html'])
+renderPage('receipts.html', 'Receipts', `${receiptIds.length} Lean 4 kernel receipts`, `<section class="qpu-card"><h1>Receipts (${receiptIds.length})</h1><ul>${receiptIds.map((id) => `<li><a href="/${id}"><code>${id}</code></a></li>`).join('')}</ul></section>`, uuid('page:/receipts'), ['receipts/index.html'])
 
 const theoremByKey = new Map(THEOREMS.map((t) => [t.key, t]))
 const productRoutes = sdkProductRoutes()
@@ -630,19 +600,20 @@ for (const r of productRoutes) {
   const t = theoremByKey.get(r.params.theorem)
   const leanProofUrl = t ? proofUrlFor(t.key, t.module) : `${REPOSITORY}/tree/${RELEASE_TAG}/lean`
   renderPage(`catalog/${r.params.product}.html`, r.params.theorem, r.params.statement, [
-    `<article class="qpu-card">${mdToHtml(r.content)}`,
+    `<article class="qpu-card">${quantumQrFigure(r.params.product, r.params.theorem)}${mdToHtml(r.content)}`,
     `<hr />${evidenceBar(r.params.product, leanProofUrl, true)}</article>`,
   ].join('\n'), r.params.product)
 }
-renderPage('catalog/index.html', 'Products Catalog', `${productRoutes.length} theorem products`, `<section class="qpu-card"><h1>Catalog (${productRoutes.length})</h1><ul>${productRoutes.map((r) => `<li><a href="/catalog/${r.params.product}">${esc(r.params.theorem)}</a></li>`).join('')}</ul></section>`)
+renderPage('catalog/index.html', 'Products Catalog', `${productRoutes.length} theorem products`, `<section class="qpu-card"><h1>Catalog (${productRoutes.length})</h1><ul>${productRoutes.map((r) => `<li><a href="/catalog/${r.params.product}">${esc(r.params.theorem)}</a></li>`).join('')}</ul></section>`, uuid('page:/catalog/'))
 
 const cfTorus = catalogCloudflareDoubleTorus({ origin: HOST })
 const eaTorus = auditEarthAstronomyDoubleTorus({ origin: HOST })
 const discLoop = followLeadsToConvergence({ origin: HOST })
+const releasesUuid = uuid('page:/releases')
 const releasesHtml = [
   `<section class="qpu-card"><h1>@uuidna/qpu ${esc(RELEASE_TAG)}</h1>`,
   `<p>Workflow chain: <code>land.yml</code> -&gt; <code>deploy.yml</code> (Cloudflare Workers + Live Server Gate) -&gt; <code>release.yml</code> (GitHub Release + OIDC npm provenance + Zenodo DOI).</p>`,
-  logoHeroBlock,
+  quantumQrFigure(releasesUuid, `${NAME} ${RELEASE_TAG}`),
   `<table><thead><tr><th scope="col">Artefact</th><th scope="col">Link</th></tr></thead><tbody>`,
   `<tr><td>GitHub Release (${esc(RELEASE_TAG)})</td><td><a href="${esc(RELEASE_URL)}">${esc(RELEASE_URL)}</a></td></tr>`,
   `<tr><td>Lean 4 Kernel Tree</td><td><a href="${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean">${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean</a></td></tr>`,
@@ -660,7 +631,7 @@ const releasesHtml = [
   ...EARTH_ASTRONOMY_REGISTRIES.map((r) => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(r.authority)}</td><td><a href="${esc(r.url)}">${esc(r.url)}</a></td></tr>`),
   `</tbody></table></section>`,
 ].join('\n')
-renderPage('releases.html', `Releases · ${RELEASE_TAG}`, [NAME, RELEASE_TAG, 'Zenodo', 'npm'].join(' · '), releasesHtml, LICENSE.address, ['releases/index.html'])
+renderPage('releases.html', `Releases · ${RELEASE_TAG}`, [NAME, RELEASE_TAG, 'Zenodo', 'npm'].join(' · '), releasesHtml, releasesUuid, ['releases/index.html'])
 
 const patentsDir = join(out, 'patents')
 if (existsSync(patentsDir)) {
@@ -668,8 +639,8 @@ if (existsSync(patentsDir)) {
   for (const f of files) {
     const slug = f.replace(/\.md$/, '')
     const md = readFileSync(join(patentsDir, f), 'utf8')
-    if (slug === 'index') renderPage('patents/index.html', 'Draft Applications', 'Lean patent draft applications', `<article class="qpu-card">${mdToHtml(md)}</article>`)
-    else renderPage(`patents/${slug}.html`, slug, 'Patent draft application', `<article class="qpu-card">${mdToHtml(md)}</article>`)
+    if (slug === 'index') renderPage('patents/index.html', 'Draft Applications', 'Lean patent draft applications', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid('page:/patents/'))
+    else renderPage(`patents/${slug}.html`, slug, 'Patent draft application', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid(`page:/patents/${slug}`))
   }
 }
 
@@ -679,8 +650,8 @@ if (existsSync(proseDir)) {
   for (const f of files) {
     const slug = f.replace(/\.md$/, '')
     const md = readFileSync(join(proseDir, f), 'utf8')
-    if (slug === 'index') renderPage('prose/index.html', 'Prose', 'Formalized prose index', `<article class="qpu-card">${mdToHtml(md)}</article>`)
-    else renderPage(`prose/${slug}.html`, slug, 'Formalized prose module', `<article class="qpu-card">${mdToHtml(md)}</article>`)
+    if (slug === 'index') renderPage('prose/index.html', 'Prose', 'Formalized prose index', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid('page:/prose/'))
+    else renderPage(`prose/${slug}.html`, slug, 'Formalized prose module', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid(`page:/prose/${slug}`))
   }
 }
 
@@ -692,14 +663,14 @@ const card = {
   description: proseFill(PROSE.siteVitepressConfig_card, HOSTS),
   websiteUrl: `${HOST}/`,
   repository: { url: REPOSITORY, source: 'github' },
-  icons: [{ src: `${HOST}/favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] }],
+  icons: [{ src: openGraphMediaUrl(uuid('server-card:com.uuidna/qpu'), HOST), mimeType: 'image/svg+xml', sizes: ['any'] }],
   remotes: [{ type: 'streamable-http', url: MCP, supportedProtocolVersions: [...SUPPORTED_PROTOCOL_VERSIONS] }],
   _meta: { 'com.uuidna/x402': { x402Version: 2, free: Object.keys(TENANTS), catalogue: MCP } },
 }
 outFile('api/mcp/server-card', `${JSON.stringify(card, null, 2)}\n`)
 outFile('.well-known/ai-catalog.json', `${JSON.stringify({
   specVersion: '0.9',
-  host: { displayName: 'uuidna', identifier: 'qpu.uuidna.com', documentationUrl: `${HOST}/llms.txt`, logoUrl: `${HOST}/favicon.svg` },
+  host: { displayName: 'uuidna', identifier: 'qpu.uuidna.com', documentationUrl: `${HOST}/llms.txt`, logoUrl: openGraphMediaUrl(uuid('ai-catalog:qpu.uuidna.com'), HOST) },
   entries: [{ identifier: 'urn:air:qpu.uuidna.com:qpu:mcp', displayName: NAME, type: 'application/mcp-server-card+json', url: `${MCP}/server-card` }],
 }, null, 2)}\n`)
 

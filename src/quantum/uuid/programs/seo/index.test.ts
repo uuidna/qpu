@@ -6,6 +6,7 @@ import {
   ecommerceSeoMcp,
   ecommerceSeoToolboxes,
   seoMetaFor,
+  skillFromSeoMeta,
 } from './index.ts'
 import { EXAMPLES } from '../9/d/4/f/e/4/4/2/index.ts'
 import { call } from '../3/8/5/9/0/2/0/f/index.ts'
@@ -124,4 +125,12 @@ test('Ecommerce collections attach @payloadcms/plugin-seo as MCP toolboxes over 
   assert.equal(attachedPost.attachedTo, 'qpu-storefront')
   assert.equal(attachedPost.sealed, true)
   assert.equal(ecommerceSeoMcp({ target: 'products' }, EXAMPLES).phase, 'seo-toolbox')
+  assert.ok(all.toolboxNames.includes('skills'))
+  assert.ok(all.toolboxNames.includes('government'))
+  const prodMeta = ecommerceSeoMcp({ target: 'products', tool: 'seo_products_meta' }, EXAMPLES) as { record: { meta: ReturnType<typeof seoMetaFor> } }
+  assert.ok(prodMeta.record.meta.relatedLinks.length > 0)
+  assert.ok(prodMeta.record.meta.relatedLinks.every((l) => !l.external && l.linkType === 'internal'))
+  const skill = skillFromSeoMeta(prodMeta.record.meta)
+  assert.equal(skill.quantumQr.roundTripVerified, true)
+  assert.ok(skill.text.includes('## Witnessed Relations'))
 })

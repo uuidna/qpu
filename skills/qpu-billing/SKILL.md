@@ -53,6 +53,17 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | --- | --- |
 | 3.3.3 | qubit |
 
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-billing
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=ca7b3d80-1cd1-1660-813d-d34427edae96&peers=415d1896-766a-4a44-afee-d71d58f9ad99%2C32f32811-4ee8-818e-97dc-135cb24d528a%2Cd95a74f0-1a03-55f2-a137-de14a6e1c9e2%2C86596959-125b-35d6-97f4-2fc73b2880a6`
+- Witnessed sibling [qpu-google](../qpu-google/SKILL.md) (shared=0, S3=0.820466)
+- Witnessed sibling [qpu-repository](../qpu-repository/SKILL.md) (shared=0, S3=0.893239)
+- Witnessed sibling [qpu-flow](../qpu-flow/SKILL.md) (shared=0, S3=1.144608)
+- Witnessed sibling [qpu-standards](../qpu-standards/SKILL.md) (shared=0, S3=1.068549)
+- Tool `stripe`: `/catalog/d349dd06-7465-846b-8e64-cc326cac9afd`
+- Tool `currency`: `/catalog/6ab3c48b-9790-2bca-8673-28bf574f8ce0`
+
 ## Register
 
 This skill is one UUID (ISO/IEC 9834-8): `ca7b3d80-013d-31cd-b166-d34427edae96`, sealed, a register of 122 qubits at hexbit width 4 (32 × 4 − 4 − 2 = 122). The QPU computes the address from the skill's own text (uuid of its canonical text: name, idea, instructions, directions, tool names, ISO clauses); a changed toolbox is a different address, so the skill is verified by recomputing it.

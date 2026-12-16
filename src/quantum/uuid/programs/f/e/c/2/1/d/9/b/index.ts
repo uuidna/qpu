@@ -6,11 +6,11 @@ import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { getInteger, writeInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { defineTool, isObj, type Toolbox, type Context } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
-import { createDiscoveryRequests, leadDecode, listFollowUps, getDiscovery, getDiscoveryPage, textbookUpgrade, DEFAULT_MCP_HOSTS, UNIT_MCP, QPU_MCP, createRegistryRequests, listRelatedServers, createSearchRequest, listRegistryServers, createPageRequests, readPages, PAGE_TERMS, type Answer, type Discovery } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
+import { createDiscoveryRequests, leadDecode, listFollowUps, getDiscovery, getDiscoveryPage, textbookUpgrade, DEFAULT_MCP_HOSTS, UNIT_MCP, QPU_MCP, createRegistryRequests, listRelatedServers, createSearchRequest, listRegistryServers, createPageRequests, readPages, PAGE_TERMS, rpcBody, type Answer, type Discovery } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { asRequest, createWaveRequests, getWave, getWavePage, toAskAgain, unsealed, verifiedIndex, type WaveResult } from '../../../../../../../../a/1/d/e/a/c/c/2/index.ts'
 import { followWave, processPhysics } from '../../../../../../../../9/0/e/0/c/2/f/4/index.ts'
 import { indexPages, judgeLead, listSources, planBorder, getBorder, getReadinessPage, type BorderAnswer, type UnitAnswers } from '../../../../../../../../d/f/6/c/1/f/7/7/index.ts'
-import { catalogInteract, catalogMcpTools, catalogNist, catalogOrder, catalogProduct, catalogSeeds, catalogSummary } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { PRODUCT_AUDIT_SUITES, catalogInteract, catalogMcpTools, catalogNist, catalogOrder, catalogProduct, catalogSeeds, catalogSummary, runProductAuditSuites } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { ecommerceSeoMcp } from '../../../../../../../../seo/index.ts'
 import { imagineLeads, getImaginePage, claySession, allAsUuid, integerLlm, imagineClayNext, imagineNilGame } from '../../../../../../../../9/c/3/d/1/3/4/3/index.ts'
 import { block, canonicalText, seal, uuid, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
@@ -18,7 +18,7 @@ import { runFlowSelftest } from '../../../../../../../../b/4/c/5/f/2/d/e/index.t
 import { createMatcher } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { VERIFIERS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
-import { createE2eRequests, decodeE2e, getE2ePage, tree, type E2eAnswer } from '../../../../../../../4/1/9/b/9/0/e/index.ts'
+import { createE2eRequests, decodeE2e, getE2ePage, hash as e2eHash, tree, type E2eAnswer } from '../../../../../../../4/1/9/b/9/0/e/index.ts'
 import { standardsSeeds } from '../../../../../../../../8/c/0/d/7/7/7/4/index.ts'
 import { TENANTS } from '../../../../../../../../3/a/4/f/9/2/3/c/index.ts'
 import { clock, stamp } from '../../../../../../../../clock/index.ts'
@@ -74,9 +74,48 @@ const discover = defineTool('flow', {
 const e2e = defineTool('flow', {
   name: 'e2e',
   description: PROSE.quantumProcessingToolboxesFlow_description16,
-  inputSchema: { type: 'object', properties: { standards: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description17 }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description18 }, tools: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description19 }, answers: { type: 'array', items: { type: 'object' } } } },
+  inputSchema: { type: 'object', properties: { standards: { type: 'boolean', description: PROSE.quantumProcessingToolboxesFlow_description17 }, audit: { description: 'E2E product audit suites' }, hosts: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description18 }, tools: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingToolboxesFlow_description19 }, answers: { type: 'array', items: { type: 'object' } } } },
   run: (args, ctx) => {
     if (args.standards === true) return standardsSeeds() as never
+    if (args.audit !== undefined) {
+      const selectedSuites = args.audit === true
+        ? [...PRODUCT_AUDIT_SUITES]
+        : typeof args.audit === 'string'
+          ? [args.audit]
+          : Array.isArray(args.audit)
+            ? args.audit.map(String)
+            : [...PRODUCT_AUDIT_SUITES]
+      if (Array.isArray(args.hosts) && args.hosts.length > 0 && !Array.isArray(args.answers)) {
+        const hostUrls = args.hosts.map(String)
+        const requestList = selectedSuites.flatMap((suite) => {
+          const suiteArgs = { audit: suite }
+          const combo = uuid(`e2e${JSON.stringify(suiteArgs)}`)
+          const localRes = runProductAuditSuites({ suite })
+          const local = e2eHash(localRes)
+          return hostUrls.map((url) => ({
+            id: `${combo}@${new URL(url).host}`,
+            combo,
+            tool: 'e2e',
+            toolbox: 'flow',
+            from: 'example' as const,
+            arguments: suiteArgs,
+            host: new URL(url).host,
+            url,
+            method: 'POST' as const,
+            accept: PROSE.quantumProcessingE2e_accept3,
+            headers: { 'if-none-match': `"${local}"` },
+            body: rpcBody('tools/call', { name: 'e2e', arguments: suiteArgs }),
+            local,
+          }))
+        })
+        return { phase: 'requests' as const, mode: 'product-audit-e2e' as const, hosts: hostUrls, combos: selectedSuites.length, suites: selectedSuites, requests: requestList.length, requestList } as never
+      }
+      if (Array.isArray(args.answers)) {
+        const decoded = decodeE2e(args.answers as E2eAnswer[])
+        return { phase: 'decoded' as const, mode: 'product-audit-e2e' as const, hosts: args.hosts ?? [], ...decoded, ...decoded.outcomes } as never
+      }
+      return runProductAuditSuites({ suites: selectedSuites }) as never
+    }
     const hosts = Array.isArray(args.hosts) ? args.hosts.map(String) : [...Object.keys(TENANTS).map((h) => `https://${h}/api/mcp`), 'https://qpu.ceci.workers.dev/api/mcp']
     if (!Array.isArray(args.answers)) { const requests = createE2eRequests(ctx, hosts, Array.isArray(args.tools) ? args.tools.map(String) : undefined); return { phase: 'requests' as const, hosts, combos: requests.combos, requests: requests.length, requestList: requests } }
     const r = decodeE2e(args.answers as E2eAnswer[], tree(ctx))
