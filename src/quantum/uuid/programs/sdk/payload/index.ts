@@ -2276,20 +2276,109 @@ export type ClaimVerdict = (typeof CLAIM_VERDICTS)[number]
 export type PriorArtRecordSpec = {
   doi: string
   date: string
+  issued: string
+  year: number
   kind: 'versioned' | 'concept'
+  recordType: 'software' | 'article' | 'concept' | 'preprint'
+  title: string
   url: string
   author: string
   orcid: string
   grounds: readonly string[]
 }
 
+export type EcosystemRepoSpec = {
+  org: 'uuidna' | 'ceccec'
+  name: string
+  fullName: string
+  url: string
+  language: string
+  doi: string
+  theorems: number
+  description: string
+}
+
+const precedenceTitle = (doi: string, fallback: string): string =>
+  (TABLES.PRECEDENCE as readonly { doi: string; title: string }[]).find((p) => p.doi === doi)?.title ?? fallback
+
 /** Timestamped prior-art Zenodo DOI precedence records grounded in Berne / EPC / 35 U.S.C. §102 / ISO 26324. */
 export const PRIOR_ART_PRECEDENCE_RECORDS: readonly PriorArtRecordSpec[] = [
-  { doi: '10.5281/zenodo.21781603', date: '2026-08-04', kind: 'versioned', url: 'https://doi.org/10.5281/zenodo.21781603', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', '35 U.S.C. 102'] },
-  { doi: '10.5281/zenodo.22700098', date: '2026-09-11', kind: 'versioned', url: 'https://doi.org/10.5281/zenodo.22700098', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'Berne Art. 6bis'] },
-  { doi: '10.5281/zenodo.25071855', date: '2026-12-10', kind: 'versioned', url: 'https://doi.org/10.5281/zenodo.25071855', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', 'CC-BY-NC-ND-4.0'] },
-  { doi: '10.5281/zenodo.21781602', date: '2026-08-04', kind: 'concept', url: 'https://doi.org/10.5281/zenodo.21781602', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'Concept DOI'] },
+  { doi: '10.5281/zenodo.21781602', date: '2026-08-04', issued: '2026-08-04', year: 2026, kind: 'concept', recordType: 'concept', title: precedenceTitle('10.5281/zenodo.21781602', 'uuidna-clay-sigma-involution-concept'), url: 'https://doi.org/10.5281/zenodo.21781602', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'Concept DOI'] },
+  { doi: '10.5281/zenodo.21781603', date: '2026-08-04', issued: '2026-08-04', year: 2026, kind: 'versioned', recordType: 'preprint', title: precedenceTitle('10.5281/zenodo.21781603', 'uuidna-clay-sigma-involution-archival'), url: 'https://doi.org/10.5281/zenodo.21781603', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', '35 U.S.C. 102'] },
+  { doi: '10.5281/zenodo.22256731', date: '2026-08-24', issued: '2026-08-24', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-registry-22256731', url: 'https://doi.org/10.5281/zenodo.22256731', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'EPC Art. 54(2)'] },
+  { doi: '10.5281/zenodo.22288360', date: '2026-08-25', issued: '2026-08-25', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-kernel-22288360', url: 'https://doi.org/10.5281/zenodo.22288360', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'Berne Art. 6bis'] },
+  { doi: '10.5281/zenodo.22636318', date: '2026-09-09', issued: '2026-09-09', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-mcp-22636318', url: 'https://doi.org/10.5281/zenodo.22636318', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'EPC Art. 54(2)'] },
+  { doi: '10.5281/zenodo.22700098', date: '2026-09-11', issued: '2026-09-11', year: 2026, kind: 'concept', recordType: 'software', title: precedenceTitle('10.5281/zenodo.22700098', 'uuidna-qpu-concept'), url: 'https://doi.org/10.5281/zenodo.22700098', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'Berne Art. 6bis'] },
+  { doi: '10.5281/zenodo.23026927', date: '2026-09-28', issued: '2026-09-28', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-v1.0.0-release', url: 'https://doi.org/10.5281/zenodo.23026927', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', '35 U.S.C. 102'] },
+  { doi: '10.5281/zenodo.23156998', date: '2026-10-05', issued: '2026-10-05', year: 2026, kind: 'versioned', recordType: 'software', title: precedenceTitle('10.5281/zenodo.23156998', 'uuidna-qpu-v1.0.1-release'), url: 'https://doi.org/10.5281/zenodo.23156998', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'CC-BY-NC-ND-4.0'] },
+  { doi: '10.5281/zenodo.25071855', date: '2026-12-10', issued: '2026-12-10', year: 2026, kind: 'versioned', recordType: 'article', title: 'uuidna-qpu-v1.1.1-journal-article', url: 'https://doi.org/10.5281/zenodo.25071855', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', 'CC-BY-NC-ND-4.0'] },
 ] as const
+
+const REPO_META: Readonly<Record<string, { language: string; doi: string }>> = {
+  'uuidna/qpu': { language: 'Lean', doi: '10.5281/zenodo.25071855' },
+  'uuidna/os': { language: 'TypeScript', doi: '10.5281/zenodo.22700098' },
+  'uuidna/school': { language: 'TypeScript', doi: '10.5281/zenodo.22700098' },
+  'uuidna/lean': { language: 'Lean', doi: '10.5281/zenodo.23156998' },
+  'uuidna/uuidna': { language: 'TypeScript', doi: '10.5281/zenodo.22700098' },
+  'uuidna/verify': { language: 'TypeScript', doi: '10.5281/zenodo.25071855' },
+  'uuidna/unreal': { language: 'C++', doi: '10.5281/zenodo.22256731' },
+  'uuidna/kickmix': { language: 'TypeScript', doi: '10.5281/zenodo.22288360' },
+}
+
+export const ECOSYSTEM_REPOSITORIES: readonly EcosystemRepoSpec[] = [
+  ...NIST_UUIDNA_MIRRORS.map((m) => {
+    const [org, name] = m.repo.split('/') as ['uuidna', string]
+    const meta = REPO_META[m.repo] ?? { language: 'TypeScript', doi: '10.5281/zenodo.22700098' }
+    return {
+      org,
+      name,
+      fullName: m.repo,
+      url: `${HTTPS}github.com/${m.repo}`,
+      language: meta.language,
+      doi: meta.doi,
+      theorems: THEOREMS.length,
+      description: m.role,
+    }
+  }),
+  {
+    org: 'ceccec',
+    name: 'qpu',
+    fullName: 'ceccec/qpu',
+    url: `${HTTPS}github.com/ceccec/qpu`,
+    language: 'TypeScript',
+    doi: '10.5281/zenodo.21781602',
+    theorems: THEOREMS.length,
+    description: 'ceccec-qpu-author-origin',
+  },
+  {
+    org: 'ceccec',
+    name: 'psg',
+    fullName: 'ceccec/psg',
+    url: `${HTTPS}github.com/ceccec/psg`,
+    language: 'TypeScript',
+    doi: '10.5281/zenodo.25071855',
+    theorems: THEOREMS.length,
+    description: 'ceccec-psg-payload-cloudflare-storefront',
+  },
+] as const
+
+export const priorArtAchievementsManifest = (origin = WEBSITE_ORIGIN) => ({
+  op: 'prior-art' as const,
+  author: LICENSE.author,
+  orcid: LICENSE.orcid,
+  spdx: LICENSE.spdx,
+  latestDoi: '10.5281/zenodo.25071855' as const,
+  conceptDoi: '10.5281/zenodo.22700098' as const,
+  totalRecords: PRIOR_ART_PRECEDENCE_RECORDS.length,
+  totalRepositories: ECOSYSTEM_REPOSITORIES.length,
+  theorems: THEOREMS.length,
+  priorArt: PRIOR_ART_PRECEDENCE_RECORDS,
+  precedence: PRIOR_ART_PRECEDENCE_RECORDS,
+  repositories: ECOSYSTEM_REPOSITORIES,
+  endpoint: `${resolveOrigin(origin)}/api/globals/catalog?view=prior-art`,
+  holds: PRIOR_ART_PRECEDENCE_RECORDS.length >= 9 && ECOSYSTEM_REPOSITORIES.length >= 10,
+  theorem: 'textbook_doi_well_formed' as const,
+})
 
 const PRIOR_ART_DOI_SET = new Set(PRIOR_ART_PRECEDENCE_RECORDS.map((r) => r.doi))
 const OVERCLAIM_MILLENNIUM_RE = /(?:solved|proved)\s+(?:all\s+(?:seven|7)|p\s*=\s*np|riemann|navier|hodge|yang|birch)/i

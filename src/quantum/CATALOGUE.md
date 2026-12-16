@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1879 |
+| products | 1899 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1879 products, 1879/1879 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1899 products, 1899/1899 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -5285,6 +5285,96 @@ Claimed by Tsvetan Rouschev under the declared research claim "Qpu.ZeroShot.vert
 
 ## Qpu.General.Meaning
 
+### `Config.afterHooks_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.afterHooks_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.afterHooks = Config.afterHooks.headD default :: Config.afterHooks.tail
+```
+
+### `Config.coinQubitSpace_eq_mint`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.coinQubitSpace_eq_mint" (Qpu.General.Meaning).
+
+```lean
+Config.coinQubitSpace = mint hexbit
+```
+
+### `Config.gitHooks_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.gitHooks_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.gitHooks = Config.gitHooks.headD default :: Config.gitHooks.tail
+```
+
+### `Config.insertStrategies_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.insertStrategies_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.insertStrategies = Config.insertStrategies.headD default :: Config.insertStrategies.tail
+```
+
+### `Config.nibblePrimes_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.nibblePrimes_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.nibblePrimes = Config.nibblePrimes.headD default :: Config.nibblePrimes.tail
+```
+
+### `Config.officialPlugins_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.officialPlugins_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.officialPlugins = Config.officialPlugins.headD default :: Config.officialPlugins.tail
+```
+
+### `Config.passwordHashChoices_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.passwordHashChoices_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.passwordHashChoices = Config.passwordHashChoices.headD default :: Config.passwordHashChoices.tail
+```
+
+### `Config.sdkCollections_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.sdkCollections_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.sdkCollections = Config.sdkCollections.headD default :: Config.sdkCollections.tail
+```
+
+### `Config.workflows_eq_cons`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Config.workflows_eq_cons" (Qpu.General.Meaning).
+
+```lean
+Config.workflows = Config.workflows.headD default :: Config.workflows.tail
+```
+
+### `Cryostat.coldEnough_eq_le`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Cryostat.coldEnough_eq_le" (Qpu.General.Meaning).
+
+```lean
+∀ (f T r : ℕ),
+  Cryostat.coldEnough f T r =
+    (r * PhysicalConstant.boltzmann_constant * T * Cryostat.kelvinScale ≤ PhysicalConstant.planck_constant * f)
+```
+
+### `Iso.letterCodes_eq_pow`
+
+Claimed by Tsvetan Rouschev under the declared product claim "Iso.letterCodes_eq_pow" (Qpu.General.Meaning).
+
+```lean
+∀ (n : ℕ), Iso.letterCodes n = 26 ^ n
+```
+
 ### `Qpu.gcd_eq_nat_gcd`
 
 Claimed by Tsvetan Rouschev under the declared product claim "Qpu.gcd_eq_nat_gcd" (Qpu.General.Meaning).
@@ -7725,6 +7815,38 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_bulgarian
 
 ```lean
 ∀ (σ : ℕ), σ - 4 = σ - (2 + 1 + 1) ∧ σ - 15 = σ - (10 + 5)
+```
+
+### `textbook_cache_tag_invalidation_idempotent`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_cache_tag_invalidation_idempotent" (Qpu.General.Textbook).
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (cache evicted : Finset α), (cache \ evicted) \ evicted = cache \ evicted
+```
+
+### `textbook_cache_tag_invalidation_idempotent_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_cache_tag_invalidation_idempotent_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (cache evicted : Finset α), cache \ evicted = (cache \ evicted) \ evicted
+```
+
+### `textbook_cad_cuboctahedron_euler`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_cad_cuboctahedron_euler" (Qpu.General.Textbook).
+
+```lean
+12 + 14 = 24 + 2 ∧ 2 * 14 = 28
+```
+
+### `textbook_cad_cuboctahedron_euler_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_cad_cuboctahedron_euler_reflected" (Qpu.General.Textbook).
+
+```lean
+24 + 2 = 12 + 14 ∧ 28 = 2 * 14
 ```
 
 ### `textbook_cannot_binds`
@@ -11044,6 +11166,14 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_patent_te
 ∀ (f term : ℕ), 0 < term → ∀ (σ : ℕ), f + term ≤ σ → σ - (f + term) < σ - f
 ```
 
+### `textbook_payload_index_bound`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_index_bound" (Qpu.General.Textbook).
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (indexed docs : Finset α), (indexed ∩ docs).card ≤ docs.card
+```
+
 ### `textbook_payload_operations`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_operations" (Qpu.General.Textbook). Variants: legal-court-method.
@@ -11506,6 +11636,14 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_prices_ar
 ```lean
 ∀ (Variant Currency : Type) [inst : Fintype Variant] [inst_1 : Fintype Currency],
   Fintype.card Variant * Fintype.card Currency = Fintype.card (Variant × Currency)
+```
+
+### `textbook_prior_art_manifest_monotone`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_prior_art_manifest_monotone" (Qpu.General.Textbook).
+
+```lean
+∀ {α : Type u_1} [inst : DecidableEq α] (base extra : Finset α), base.card ≤ (base ∪ extra).card
 ```
 
 ### `textbook_prizes_computable`
@@ -12404,6 +12542,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_repositor
 ```lean
 ∀ {ι κ : Type} [inst : DecidableEq κ] (f : ι → κ) (s : Finset ι) (t : Finset κ),
   (∀ x ∈ s, f x ∈ t) → ∑ k ∈ t, {x ∈ s | f x = k}.card = s.card
+```
+
+### `textbook_repositories_org_partition`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_repositories_org_partition" (Qpu.General.Textbook).
+
+```lean
+∀ (q u c : ℕ), q + u + c = q + (u + c)
+```
+
+### `textbook_repositories_org_partition_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_repositories_org_partition_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (q u c : ℕ), q + (u + c) = q + u + c
 ```
 
 ### `textbook_repository_watch_leads`
@@ -13669,6 +13823,14 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_wave_requ
 ```lean
 ∀ {Lead : Type} [inst : Fintype Lead] (Request : Lead → Type) [inst_1 : (l : Lead) → Fintype (Request l)],
   ∑ l, Fintype.card (Request l) = Fintype.card ((l : Lead) × Request l)
+```
+
+### `textbook_wcag_aa_contrast_floor`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_wcag_aa_contrast_floor" (Qpu.General.Textbook).
+
+```lean
+∀ (c : ℕ), 45 ≤ c → 30 ≤ c
 ```
 
 ### `textbook_webhook_tolerance`

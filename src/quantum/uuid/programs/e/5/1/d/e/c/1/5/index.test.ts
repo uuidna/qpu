@@ -20,7 +20,7 @@ import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLAIM_VERDICTS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PAYLOAD_BETA_VERSION, PAYLOAD_COLLECTION_INDEXES, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_DEFAULT_INDEXED_FIELDS, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRIOR_ART_PRECEDENCE_RECORDS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SDK_COLLECTIONS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, atomicStandardSlug, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditAtomicSlugs, auditClaimSet, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, benchmarkContextSpeedup, benchmarkPayloadCacheAndIndex, buildPayloadIndex, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNistFips, catalogNistLabProjects, catalogOpenProblems, catalogSyncConstants, catalogThousandBitFacts, categorizeFips199, categoryContextOfProduct, checkContextWriteRateLimit, claimStripeEntitlement, composePayloadHooks, createCategoryContext, createClaimGuardHooks, createPayloadCacheHooks, createPayloadProseHooks, createPayloadTagCache, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, createUnifiedPayloadHooks, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateFips200, evaluateSlugContextRbac, executeViaContextHooks, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadRuntimeCapabilities, payloadSecurityAudit, planNistLabProjectsRequests, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runApiDomainProductionOp, runAutonomousPipeline, runBlockchainProductionOp, runPayloadHooks, runPluginAutomation, runProductAuditSuites, serveSdk, solvePublicOpenProblem, syncApiCoverageLive, syncBlockchainsLive, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyAnimationCertificate, verifyFips201Piv, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLAIM_VERDICTS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ECOSYSTEM_REPOSITORIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PAYLOAD_BETA_VERSION, PAYLOAD_COLLECTION_INDEXES, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_DEFAULT_INDEXED_FIELDS, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRIOR_ART_PRECEDENCE_RECORDS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SDK_COLLECTIONS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, atomicStandardSlug, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditAtomicSlugs, auditClaimSet, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, benchmarkContextSpeedup, benchmarkPayloadCacheAndIndex, buildPayloadIndex, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNistFips, catalogNistLabProjects, catalogOpenProblems, catalogSyncConstants, catalogThousandBitFacts, categorizeFips199, categoryContextOfProduct, checkContextWriteRateLimit, claimStripeEntitlement, composePayloadHooks, createCategoryContext, createClaimGuardHooks, createPayloadCacheHooks, createPayloadProseHooks, createPayloadTagCache, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, createUnifiedPayloadHooks, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateFips200, evaluateSlugContextRbac, executeViaContextHooks, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadRuntimeCapabilities, payloadSecurityAudit, planNistLabProjectsRequests, priorArtAchievementsManifest, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runApiDomainProductionOp, runAutonomousPipeline, runBlockchainProductionOp, runPayloadHooks, runPluginAutomation, runProductAuditSuites, serveSdk, solvePublicOpenProblem, syncApiCoverageLive, syncBlockchainsLive, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyAnimationCertificate, verifyFips201Piv, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -3882,7 +3882,7 @@ test('Universal live API coverage spans all global blockchains (7 registries, 14
 test('Symmetric claiming logic, atomic slugs, O(1) edge write rate limit, SVG entitlement claiming, and one-shot QPU sync-constants hold across all sibling sessions', async () => {
   const origin = 'https://qpu.uuidna.com'
   assert.equal(CLAIM_VERDICTS.length, 7)
-  assert.equal(PRIOR_ART_PRECEDENCE_RECORDS.length, 4)
+  assert.equal(PRIOR_ART_PRECEDENCE_RECORDS.length, 9)
 
   assert.equal(atomicStandardSlug('blockchain-fix-bitcoin-eur'), 'bitcoin')
   assert.equal(atomicStandardSlug('Ethereum (EUR)'), 'ethereum')
@@ -4194,4 +4194,37 @@ test('Unified Payload Contexts and Hooks compose RBAC, rate limiting, prose vali
   assert.equal(ctxBody.phase, 'payload-context-hooks')
   assert.equal(ctxBody.holds, true)
   assert.ok(ctxBody.composedFamilies.includes('quantum-os-browser'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: WCAG 2.2 AA contrast in css({ create: true }) and complete 9-DOI Prior Art manifest with org repositories. */
+test('WCAG 2.2 AA contrast in css({ create: true }) and complete 9-DOI Prior Art manifest with org repositories', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const cssRes = call('css', { create: true }) as { result: { structuredContent: { wcag: { lightMutedContrast: number; darkDestructiveContrast: number; minPairContrast: number; allPairsPassAa: boolean; passesAaText: boolean } } } }
+  const wcag = cssRes.result.structuredContent.wcag
+  assert.ok(wcag.lightMutedContrast >= 4.5)
+  assert.ok(wcag.darkDestructiveContrast >= 4.5)
+  assert.ok(wcag.minPairContrast >= 4.5)
+  assert.equal(wcag.allPairsPassAa, true)
+  assert.equal(wcag.passesAaText, true)
+
+  const compRes = call('compete', { priorArt: true }) as { result: { structuredContent: { latestDoi: string; priorArt: typeof PRIOR_ART_PRECEDENCE_RECORDS; repositories: typeof ECOSYSTEM_REPOSITORIES } } }
+  const manifest = compRes.result.structuredContent
+  assert.equal(manifest.latestDoi, '10.5281/zenodo.25071855')
+  assert.equal(manifest.priorArt.length, 9)
+  assert.ok(manifest.priorArt.every((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.issued)))
+  assert.ok(manifest.repositories.some((r) => r.org === 'uuidna' && r.fullName === 'uuidna/qpu'))
+  assert.ok(manifest.repositories.some((r) => r.org === 'ceccec'))
+
+  const repUuidna = (call('repositories', { org: 'uuidna' }) as { result: { structuredContent: { total: number; repositories: { org: string }[] } } }).result.structuredContent
+  assert.equal(repUuidna.total, 8)
+  assert.ok(repUuidna.repositories.every((r) => r.org === 'uuidna'))
+
+  const repAll = (call('repositories', { org: 'all' }) as { result: { structuredContent: { total: number } } }).result.structuredContent
+  assert.equal(repAll.total, 25)
+
+  const sdkPrior = await serveSdk(new Request(`${origin}/api/globals/catalog?view=prior-art`))
+  assert.equal(sdkPrior.status, 200)
+  const sdkJson = await sdkPrior.json() as ReturnType<typeof priorArtAchievementsManifest>
+  assert.equal(sdkJson.totalRecords, 9)
+  assert.equal(sdkJson.latestDoi, '10.5281/zenodo.25071855')
 })

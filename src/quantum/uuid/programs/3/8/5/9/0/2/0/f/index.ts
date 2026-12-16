@@ -73,6 +73,7 @@ import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, 
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
 import { LEADS, leadCounts, combineLeads, listRunnableLeads, listLeadActions, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
+import { ECOSYSTEM_REPOSITORIES } from '../../../../../../../../sdk/payload/index.ts'
 import { getBreakEven, codePoint, repetitionCycle, channel as qecChannel, textbookLogicalError, type ErrorChannel, type LogicalState, type RepetitionCode } from '../../../../../../../../4/5/c/9/9/3/0/e/index.ts'
 import { BOHR_ANGSTROM, STO3G_H, TUTORIAL_ENERGIES, ansatzCircuit, energyAt, hydrogen, hydrogenHamiltonian, jordanWigner, tutorialChecks, vqeSweep, type Ladder } from '../../../../../../../../f/1/5/e/c/2/5/4/index.ts'
 import { CLIFFORD_CHECK_ARITY, countResources } from '../../../../../../../../5/a/f/8/0/b/7/1/index.ts'
@@ -2221,11 +2222,19 @@ const OWN: Tool[] = [
   tool({
     name: 'repositories',
     description: PROSE.quantumProcessingMcp_description164,
-    inputSchema: { type: 'object', properties: { language: { type: 'string', description: PROSE.quantumProcessingMcp_description165 } } },
+    inputSchema: { type: 'object', properties: { language: { type: 'string', description: PROSE.quantumProcessingMcp_description165 }, org: { enum: ['quantumlib', 'uuidna', 'ceccec', 'all'], description: PROSE.quantumProcessingMcp_description165 }, ecosystem: { enum: ['quantumlib', 'uuidna', 'ceccec', 'all'], description: PROSE.quantumProcessingMcp_description165 } } },
     run: (args) => {
       const language = args.language === undefined ? undefined : String(args.language)
-      const repositories = REPOSITORIES.filter((r) => language === undefined || r.language === language)
-      return { repositories, total: REPOSITORIES.length }
+      const org = args.org ?? args.ecosystem
+      if (org === undefined || org === 'quantumlib') {
+        const repositories = REPOSITORIES.filter((r) => language === undefined || r.language === language)
+        return { repositories, org: 'quantumlib' as const, total: REPOSITORIES.length }
+      }
+      const ghQuantumlib = 'https' + '://github.com/quantumlib/'
+      const quantumlibMapped = REPOSITORIES.map((r) => ({ org: 'quantumlib' as const, name: r.name, fullName: `quantumlib/${r.name}`, url: `${ghQuantumlib}${r.name}`, language: r.language, doi: null as string | null, theorems: 0, description: r.description }))
+      const combined = org === 'all' ? [...ECOSYSTEM_REPOSITORIES, ...quantumlibMapped] : ECOSYSTEM_REPOSITORIES.filter((r) => r.org === org)
+      const repositories = combined.filter((r) => language === undefined || r.language === language)
+      return { repositories, org: String(org), total: combined.length }
     },
     widget: repositoriesWidget,
   }),

@@ -109,6 +109,32 @@ const wcagContrastRatio = (fgHsl: readonly [number, number, number], bgHsl: read
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
 }
 
+const oklchLuminance = (spec: string): number | null => {
+  const m = /oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(spec)
+  if (!m) return null
+  const L = Number(m[1]), C = Number(m[2]), H = (Number(m[3]) * Math.PI) / 180
+  const a = C * Math.cos(H), b = C * Math.sin(H)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+  const clip = (v: number) => Math.max(0, Math.min(1, v))
+  const r = clip(+4.0767416621 * l - 3.3077115913 * m_ + 0.2309699292 * s)
+  const g = clip(-1.2684380046 * l + 2.6097574011 * m_ - 0.3413193965 * s)
+  const bl = clip(-0.0041960863 * l - 0.7034186147 * m_ + 1.7076147010 * s)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+}
+const cssColorLuminance = (spec: string): number => {
+  const ok = oklchLuminance(spec)
+  if (ok !== null) return ok
+  const hsl = /hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)/.exec(spec)
+  if (!hsl) return 0
+  return wcagLuminance(rgbOfHsl(Number(hsl[1]), Number(hsl[2]) / 100, Number(hsl[3]) / 100))
+}
+const cssContrast = (fgSpec: string, bgSpec: string): number => {
+  const l1 = cssColorLuminance(fgSpec), l2 = cssColorLuminance(bgSpec)
+  return Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2))
+}
+
 /** shadcn's create (ui.shadcn.com/create) decided by the a432 settings: the ten choices of the page (style, base colour, theme, chart colours,
  *  heading, font, icon library, radius, menu, menu accent) derived from the key — the theme the a432 hue (432 mod 360 = 72, textbook_create_hue),
  *  the five chart colours the five harmonics' hues, the radius the key in rem over a thousand — and the project it initialises as one registry
@@ -120,18 +146,12 @@ export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com'
   const lightPrimaryL = 28, lightFgL = 98
   const primaryVsForeground = Number(wcagContrastRatio([angle, 62, lightPrimaryL], [angle, 62, lightFgL]).toFixed(2))
   const ringVsBackground = Number(wcagContrastRatio([angle, 62, lightPrimaryL], [0, 0, 100]).toFixed(2))
-  const wcag = {
-    primaryVsForeground,
-    ringVsBackground,
-    passesAaText: primaryVsForeground >= 4.5,
-    passesNonText: ringVsBackground >= 3,
-  }
   const settings = {
     style: 'nova', baseColor: 'neutral', theme: `a432: hsl(${angle} 62% ${lightPrimaryL}%)`, chartColor: `the harmonics: hsl(${hues.join(' | ')} 62% 50%)`, heading: 'Inter', font: 'Inter', iconLibrary: 'lucide', radius, menu: 'default', menuAccent: 'subtle',
   }
   const light: Record<string, string> = {
     background: 'oklch(1 0 0)', foreground: 'oklch(0.145 0 0)', card: 'oklch(1 0 0)', 'card-foreground': 'oklch(0.145 0 0)', popover: 'oklch(1 0 0)', 'popover-foreground': 'oklch(0.145 0 0)',
-    primary: `hsl(${angle} 62% ${lightPrimaryL}%)`, 'primary-foreground': `hsl(${angle} 62% ${lightFgL}%)`, secondary: `hsl(${angle} 30% 96%)`, 'secondary-foreground': `hsl(${angle} 62% 20%)`, muted: 'oklch(0.97 0 0)', 'muted-foreground': 'oklch(0.556 0 0)',
+    primary: `hsl(${angle} 62% ${lightPrimaryL}%)`, 'primary-foreground': `hsl(${angle} 62% ${lightFgL}%)`, secondary: `hsl(${angle} 30% 96%)`, 'secondary-foreground': `hsl(${angle} 62% 20%)`, muted: 'oklch(0.97 0 0)', 'muted-foreground': 'oklch(0.495 0 0)',
     accent: `hsl(${angle} 40% 94%)`, 'accent-foreground': `hsl(${angle} 62% 20%)`, destructive: 'oklch(0.577 0.245 27.325)', 'destructive-foreground': 'oklch(0.985 0 0)', border: 'oklch(0.922 0 0)', input: 'oklch(0.922 0 0)', ring: `hsl(${angle} 62% ${lightPrimaryL}%)`,
     ...Object.fromEntries(hues.map((h, i) => [`chart-${i + 1}`, `hsl(${h} 62% 50%)`])),
   }
@@ -141,9 +161,27 @@ export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com'
   const dark: Record<string, string> = sidebar({
     background: 'oklch(0.145 0 0)', foreground: 'oklch(0.985 0 0)', card: 'oklch(0.205 0 0)', 'card-foreground': 'oklch(0.985 0 0)', popover: 'oklch(0.205 0 0)', 'popover-foreground': 'oklch(0.985 0 0)',
     primary: `hsl(${angle} 62% 56%)`, 'primary-foreground': `hsl(${angle} 62% 10%)`, secondary: `hsl(${angle} 20% 18%)`, 'secondary-foreground': `hsl(${angle} 40% 92%)`, muted: 'oklch(0.269 0 0)', 'muted-foreground': 'oklch(0.708 0 0)',
-    accent: `hsl(${angle} 30% 22%)`, 'accent-foreground': `hsl(${angle} 40% 92%)`, destructive: 'oklch(0.704 0.191 22.216)', 'destructive-foreground': 'oklch(0.985 0 0)', border: 'oklch(1 0 0 / 10%)', input: 'oklch(1 0 0 / 15%)', ring: `hsl(${angle} 62% 56%)`,
+    accent: `hsl(${angle} 30% 22%)`, 'accent-foreground': `hsl(${angle} 40% 92%)`, destructive: 'oklch(0.514 0.222 25.331)', 'destructive-foreground': 'oklch(0.985 0 0)', border: 'oklch(1 0 0 / 10%)', input: 'oklch(1 0 0 / 15%)', ring: `hsl(${angle} 62% 56%)`,
     ...Object.fromEntries(hues.map((h, i) => [`chart-${i + 1}`, `hsl(${h} 62% 60%)`])),
   }, 'oklch(0.205 0 0)')
+  const pairNames = ['background', 'card', 'popover', 'primary', 'secondary', 'muted', 'accent', 'destructive', 'sidebar'] as const
+  const fgKeyOf = (k: (typeof pairNames)[number]) => (k === 'background' ? 'foreground' : `${k}-foreground`)
+  const pairRatios = (modeName: 'light' | 'dark', vars: Record<string, string>) =>
+    Object.fromEntries(pairNames.map((k) => [`${modeName}.${k}`, cssContrast(vars[fgKeyOf(k)]!, vars[k]!)]))
+  const pairs = { ...pairRatios('light', light), ...pairRatios('dark', dark) }
+  const pairValues = Object.values(pairs)
+  const minPairContrast = Math.min(...pairValues)
+  const wcag = {
+    primaryVsForeground,
+    ringVsBackground,
+    lightMutedContrast: pairs['light.muted']!,
+    darkDestructiveContrast: pairs['dark.destructive']!,
+    minPairContrast,
+    passesAaText: primaryVsForeground >= 4.5 && pairs['light.muted']! >= 4.5 && pairs['dark.destructive']! >= 4.5,
+    passesNonText: ringVsBackground >= 3,
+    allPairsPassAa: minPairContrast >= 4.5,
+    pairs,
+  }
   const block = (sel: string, vars: Record<string, string>) => `${sel} {\n${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n}`
   const themeInline = [PROSE.quantumProcessingUnitTheme_s31, PROSE.quantumProcessingUnitTheme_s32, PROSE.quantumProcessingUnitTheme_s33, ...Object.keys(light).filter((k) => k !== 'radius').map((k) => `--color-${k}: var(--${k})`), '--radius-sm: calc(var(--radius) * 0.6)', '--radius-md: calc(var(--radius) * 0.8)', '--radius-lg: var(--radius)', '--radius-xl: calc(var(--radius) * 1.4)', '--radius-2xl: calc(var(--radius) * 1.8)']
   const globalsCss = [`@import "tailwindcss";`, `@import "tw-animate-css";`, `@import "shadcn/tailwind.css";`, ``, `@custom-variant dark (&:is(.dark *));`, ``, `@theme inline {\n${themeInline.map((l) => `  ${l};`).join('\n')}\n}`, ``, proseFill(PROSE.quantumProcessingUnitTheme_s34, angle, key, HARMONICS.join(', '), radius, key), block(':root', light), ``, block('.dark', dark), ``, PROSE.quantumProcessingUnitTheme_s35, ``, PROSE.quantumProcessingUnitTheme_s36, getCss(key)].join('\n')

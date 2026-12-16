@@ -50,11 +50,13 @@ import {
   buildLexicalLinkNode,
   buildPayloadIndex,
   CLAIM_VERDICTS,
+  ECOSYSTEM_REPOSITORIES,
   PRIOR_ART_PRECEDENCE_RECORDS,
   atomicStandardSlug,
   auditAtomicSlugs,
   auditClaimSet,
   checkContextWriteRateLimit,
+  priorArtAchievementsManifest,
   claimStripeEntitlement,
   classifyLink,
   composePayloadHooks,
@@ -386,11 +388,13 @@ export {
   catalogApiCoverage,
   syncApiCoverageLive,
   CLAIM_VERDICTS,
+  ECOSYSTEM_REPOSITORIES,
   PRIOR_ART_PRECEDENCE_RECORDS,
   atomicStandardSlug,
   auditAtomicSlugs,
   auditClaimSet,
   checkContextWriteRateLimit,
+  priorArtAchievementsManifest,
   createClaimGuardHooks,
   evaluateClaim,
   evaluateSlugContextRbac,
@@ -1763,6 +1767,9 @@ export const sdkFindGlobal = (
         holds: Boolean(sampleRead.holds && sampleWrite.holds && sampleWrite.context.skippedByContext === true),
         theorem: 'textbook_payload_operations' as const,
       }
+    }
+    if (view === 'prior-art' || view === 'achievements') {
+      return priorArtAchievementsManifest(origin)
     }
     if (view === 'movie') {
       const subject = params?.get('uuid') ?? LICENSE.address
