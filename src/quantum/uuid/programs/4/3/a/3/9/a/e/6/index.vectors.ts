@@ -4,7 +4,7 @@
 // (3/2/7/5/4/2/0/1/index.vectors.ts) runs every variant through these, online (npm run test:vectors); SLH-DSA keygen and signing through
 // the same ports in the slh lane (index.slh.ts).
 import assert from 'node:assert/strict'
-import { hex, unhex, type AcvpPort, type PinPort } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { X448_BASE, hex, unhex, x25519, x25519KeyVer, x448, x448KeyVer, type AcvpPort, type PinPort } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { ECDSA, EDDSA, ML_DSA, ML_KEM, SLH_DSA, X_WING, type EcdsaCurveName, type EcdsaHash, type PreHash, type SlhName } from './index.ts'
 
 const big = (h: string) => BigInt(`0x${h}`)
@@ -24,6 +24,9 @@ type SlhCase = { testPassed?: boolean; pk: string; sk?: string; skSeed?: string;
 type SlhSigGroup = SlhGroup & { deterministic?: boolean }
 /** The groups whose curve has had its own keygen checked: once a group, so on every curve the file names. */
 const keygenChecked = new WeakSet<EcGroup>()
+const X25519_BASE = (() => { const u = new Uint8Array(32); u[0] = 9; return u })()
+type XwingCase = { pk?: string; dk?: string; ct?: string; ss?: string; seed?: string; eseed?: string; reason?: string }
+type XecdhCase = { privateKey?: string; publicKey?: string; privateServer?: string; publicServer?: string; privateIut?: string; publicIut?: string; z?: string; testPassed?: boolean }
 const randomized = (t: EcCase) => (t.randomValue ? { randomValue: unhex(t.randomValue), randomValueBits: t.randomValueLen } : {})
 
 /** Each ACVP product's modes, by algorithm and mode as the file names them, each handed one case and its group. */
@@ -96,6 +99,41 @@ export const CRYPTO_PORTS = {
     // RFC 6979 derives k itself: the case's own k given beside it is refused, and so is an extendable-output function in place of its hash
     assert.throws(() => curve.sign(m, d, g.hashAlg, { deterministic: true, k: big(t.k!) }), /RFC 6979/)
     assert.throws(() => curve.sign(m, d, 'SHAKE-128', { deterministic: true }), /SHAKE-128/)
+  },
+  'X-WING keyGen': (_g: unknown, t: XwingCase) => {
+    const pair = X_WING.keygen(unhex(t.seed!))
+    assert.deepEqual([hex(pair.publicKey), hex(pair.secretKey)], [t.pk!.toLowerCase(), t.dk!.toLowerCase()])
+  },
+  'X-WING encapDecap': (g: { function: string }, t: XwingCase & { testPassed?: boolean }) => {
+    if (g.function === 'encapsulation') {
+      const pk = unhex(t.pk!), dk = unhex(t.dk!), ct = unhex(t.ct!), eseed = unhex(t.eseed!), out = X_WING.encapsulate(pk, eseed)
+      assert.deepEqual([hex(X_WING.keygen(dk).publicKey), hex(X_WING.decapsulate(ct, dk))], [t.pk!.toLowerCase(), t.ss!.toLowerCase()])
+      if (eseed.subarray(0, 32).some((b) => b !== 0)) assert.deepEqual([hex(out.cipherText), hex(out.sharedSecret)], [t.ct!.toLowerCase(), t.ss!.toLowerCase()])
+      else assert.equal(hex(out.cipherText.subarray(1088)), t.ct!.toLowerCase().slice(2176))
+    } else if (g.function === 'decapsulation') {
+      const ct = unhex(t.ct!), dk = unhex(t.dk!), got = hex(X_WING.decapsulate(ct, dk)), want = t.ss!.toLowerCase()
+      if (t.reason === 'valid decapsulation' || t.testPassed === true) assert.equal(got, want)
+      else {
+        assert.notEqual(got, want)
+        const repaired = Uint8Array.from(ct)
+        repaired[t.reason === 'modified ctM' ? 0 : 1088]! ^= 1
+        assert.equal(hex(X_WING.decapsulate(repaired, dk)), want)
+      }
+    } else assert.fail(g.function)
+  },
+  'XECDH keyGen': (g: { curve: 'Curve25519' | 'Curve448' }, t: XecdhCase) => {
+    const pub = g.curve === 'Curve25519' ? x25519(unhex(t.privateKey!), X25519_BASE) : x448(unhex(t.privateKey!), X448_BASE)
+    assert.equal(hex(pub), t.publicKey!.toLowerCase())
+  },
+  'XECDH keyVer': (g: { curve: 'Curve25519' | 'Curve448' }, t: XecdhCase) => {
+    const ok = g.curve === 'Curve25519' ? x25519KeyVer(unhex(t.publicKey!)) : x448KeyVer(unhex(t.publicKey!))
+    assert.equal(ok, t.testPassed)
+  },
+  'XECDH SSC': (g: { curve: 'Curve25519' | 'Curve448' }, t: XecdhCase) => {
+    const fn = g.curve === 'Curve25519' ? x25519 : x448
+    const z1 = fn(unhex(t.privateIut!), unhex(t.publicServer!))
+    const z2 = fn(unhex(t.privateServer!), unhex(t.publicIut!))
+    assert.deepEqual([hex(z1), hex(z2)], [t.z!.toLowerCase(), t.z!.toLowerCase()])
   },
 } satisfies Readonly<Record<string, AcvpPort>>
 

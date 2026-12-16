@@ -9,7 +9,7 @@ declared with at least one variable is split into its conjuncts, and each conjun
 context, is put to `Lean.Meta.LibrarySearch.librarySearch` over all of Mathlib, imported whole. A conjunct is
 
 * `library`: closed outright by a library theorem, no `Qpu` constant in the proof (the names are given);
-* `decided`: the search left it, a procedure of the library (`omega`, `grind`, `positivity`, `gcongr`, `nlinarith`) closed it (named);
+* `decided`: the search left it, a procedure of the library (`omega`, `grind`, `positivity`, `gcongr`, `nlinarith`, `linarith`, `norm_num`, `tauto`, `simp_all`, `aesop`) closed it without using any `Qpu` constant (named);
 * `open`: the search and the decision procedures ended without closing it, a candidate gap of the library: no imported library theorem proves it
   in one step followed by `solve_by_elim`, which is the search's bound, not a proof that none exists;
 * `undecided`: the search spent its budget, decided neither way;
@@ -33,14 +33,19 @@ def gapsOut : System.FilePath := ".lake" / "build" / "gaps-index.ts"
 def budget : Nat := 200000
 
 /-- The procedures of the library a conjunct the search leaves is put to. -/
-def procedures : List String := ["omega", "grind", "positivity", "gcongr", "nlinarith"]
+def procedures : List String := ["omega", "grind", "positivity", "gcongr", "nlinarith", "linarith", "norm_num", "tauto", "simp_all", "aesop"]
 
 def procedureSyntax : String → MetaM (TSyntax `tactic)
   | "omega" => `(tactic| omega)
   | "grind" => `(tactic| grind)
   | "positivity" => `(tactic| positivity)
   | "gcongr" => `(tactic| gcongr)
-  | _ => `(tactic| nlinarith)
+  | "nlinarith" => `(tactic| nlinarith)
+  | "linarith" => `(tactic| linarith)
+  | "norm_num" => `(tactic| norm_num)
+  | "tauto" => `(tactic| tauto)
+  | "simp_all" => `(tactic| simp_all)
+  | _ => `(tactic| aesop)
 
 /-- The committed index, the run before this one. -/
 def committed : System.FilePath := "src" / "quantum" / "uuid" / "programs" / "9" / "b" / "d" / "6" / "c" / "f" / "0" / "2" / "index.ts"
@@ -116,12 +121,20 @@ def search (goalType : Expr) : MetaM (List Name × Bool) :=
 /-- The library's decision procedures, tried on a conjunct the search leaves open: one that closes it decides it, so
     it is no gap. Each runs on the same budget as the search. -/
 def decideBy (order : List String) (goalType : Expr) : MetaM (Option String) := do
+  let env ← getEnv
+  let ours (e : Expr) := e.getUsedConstants.any fun c => (`Qpu).isPrefixOf (moduleOf env c)
   for name in order do
     let tactic ← procedureSyntax name
     let closed ← withTheReader Core.Context (fun c => { c with maxHeartbeats := budget * 1000 }) <| withCurrHeartbeats do
       let saved ← saveState
       let g ← mkFreshExprMVar goalType
-      let closed ← tryCatchRuntimeEx (do let (rest, _) ← Elab.runTactic g.mvarId! tactic; pure rest.isEmpty) (fun _ => pure false)
+      let closed ← tryCatchRuntimeEx (do
+        let (rest, _) ← Elab.runTactic g.mvarId! tactic
+        if !rest.isEmpty then pure false
+        else
+          let pf ← instantiateMVars g
+          pure (!ours pf)
+      ) (fun _ => pure false)
       saved.restore
       pure closed
     if closed then return some name
@@ -170,13 +183,20 @@ set_option maxHeartbeats 0 in
       | .ok ps => if ps.toList.map (fun p => (p.getObjValAs? String "statement").toOption.getD "") == statements then some ps else none
       | _ => none
     if before.isSome then reused := reused + 1
-    let parts ← if let some ps := before then pure ps else forallTelescope info.type fun _ body => do
+    let parts ← if let some ps := before then pure ps else forallTelescope info.type fun fvars body => do
+      let env ← getEnv
+      let mut hypOwn : Array Name := #[]
+      for fv in fvars do
+        let fty ← instantiateMVars (← inferType fv)
+        for d in fty.getUsedConstants do
+          if (`Qpu).isPrefixOf (moduleOf env d) && !hypOwn.contains d then hypOwn := hypOwn.push d
       (conjuncts body).toArray.mapM fun c => do
         let statement := toString (← ppExpr c) |>.replace "\n" " "
-        -- the tree's own notions the conjunct speaks of: a library knows none of them, so such a conjunct is a fact of
+        -- the tree's own notions the conjunct or its hypotheses speak of: a library knows none of them, so such a conjunct is a fact of
         -- this tree's own notion, never searched; only a conjunct in the library's own terms is put to the search
-        let env ← getEnv
-        let own := (← instantiateMVars c).getUsedConstants.filter fun d => (`Qpu).isPrefixOf (moduleOf env d)
+        let mut own := hypOwn
+        for d in (← instantiateMVars c).getUsedConstants do
+          if (`Qpu).isPrefixOf (moduleOf env d) && !own.contains d then own := own.push d
         if !own.isEmpty then return Json.mkObj [("statement", .str statement), ("own", .arr (own.map (.str ·.toString)))]
         let (names, decided) ← search c
         if !names.isEmpty then return Json.mkObj [("statement", .str statement), ("library", .arr (names.toArray.map (.str ·.toString)))]

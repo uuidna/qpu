@@ -20,6 +20,12 @@ let qecMod: Promise<typeof import('../../../../../../../../5/b/3/0/7/9/e/2/index
 const loadQec = () => (qecMod ??= import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts'))
 let aiMod: Promise<typeof import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')> | undefined
 const loadAi = () => (aiMod ??= import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts'))
+let uuidMod: Promise<typeof import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts')> | undefined
+const loadUuid = () => (uuidMod ??= import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts'))
+let tenantMod: Promise<typeof import('../../../../../../../../3/a/4/f/9/2/3/c/index.ts')> | undefined
+const loadTenants = () => (tenantMod ??= import('../../../../../../../../3/a/4/f/9/2/3/c/index.ts'))
+let versionMod: Promise<typeof import('../../../../../../../../c/0/7/0/9/8/4/3/index.ts')> | undefined
+const loadVersion = () => (versionMod ??= import('../../../../../../../../c/0/7/0/9/8/4/3/index.ts'))
 
 // An answer with every header of Config.securityHeaders set on a copy of it, its status, body and other headers kept: Cloudflare applies the
 // _headers file the site build writes to the static assets it serves without the Worker, never to an answer the Worker gives, and an answer
@@ -93,6 +99,101 @@ const withEdgeCache = async (request: Request, path: string, ctx: ExecutionConte
   return res
 }
 
+const normalizeRpcForCache = (body: unknown): { normalized: unknown; ids: unknown; isBatch: boolean } => {
+  if (Array.isArray(body)) {
+    return {
+      isBatch: true,
+      ids: body.map((item) => (item && typeof item === 'object' ? (item as { id?: unknown }).id ?? null : null)),
+      normalized: body.map((item) => (item && typeof item === 'object' ? { ...(item as Record<string, unknown>), id: 0 } : item)),
+    }
+  }
+  const obj = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+  return { isBatch: false, ids: obj.id ?? null, normalized: { ...obj, id: 0 } }
+}
+
+const restoreRpcIds = (text: string, ids: unknown, isBatch: boolean): string => {
+  try {
+    const parsed = JSON.parse(text) as unknown
+    if (isBatch && Array.isArray(parsed) && Array.isArray(ids)) {
+      return JSON.stringify(parsed.map((item, idx) => (item && typeof item === 'object' ? { ...(item as Record<string, unknown>), id: ids[idx] ?? null } : item)))
+    }
+    if (!isBatch && parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return JSON.stringify({ ...(parsed as Record<string, unknown>), id: ids ?? null })
+    }
+  } catch {
+    return text
+  }
+  return text
+}
+
+const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> => {
+  const mcp = await loadMcp()
+  const accept = request.headers.get('accept') ?? ''
+  if (request.method !== 'POST' || hasAuthMaterial(request) || accept.includes('text/event-stream')) {
+    return secured(await mcp.serveMcp(request, env))
+  }
+  const rawText = await request.text()
+  const forwardReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
+  const parsed = mcp.parseJsonSafe(rawText)
+  if (parsed === undefined || !mcp.isCacheableMcpRpc(parsed)) {
+    return secured(await mcp.serveMcp(forwardReq, env))
+  }
+  const reqUrl = new URL(request.url)
+  const [{ TENANTS }, { canonicalText, uuid }, { VERSION }] = await Promise.all([loadTenants(), loadUuid(), loadVersion()])
+  const isFreeTenant = reqUrl.hostname in TENANTS || !env.QPU_X402_RECIPIENT
+  if (!isFreeTenant) {
+    return secured(await mcp.serveMcp(forwardReq, env))
+  }
+  const { normalized, ids, isBatch } = normalizeRpcForCache(parsed)
+  const cacheKey = new Request(`${reqUrl.origin}/__mcp_cache/${uuid(canonicalText({ v: VERSION, host: reqUrl.hostname, rpc: normalized }))}`, { method: 'GET' })
+  const cache = edgeCacheStore()
+  let cacheDegraded = false
+  if (cache) {
+    try {
+      const hit = await cache.match(cacheKey)
+      if (hit) {
+        const hitEtag = hit.headers.get('etag')
+        if (hitEtag && mcp.etagMatches(request.headers.get('if-none-match'), hitEtag)) {
+          const hdrs = new Headers(hit.headers)
+          hdrs.set('cache-control', 'no-cache')
+          hdrs.set('x-qpu-edge-cache', 'HIT')
+          hdrs.set('x-qpu-involution', '304')
+          hdrs.delete('content-length')
+          return secured(new Response(null, { status: 304, headers: hdrs }))
+        }
+        const restored = restoreRpcIds(await hit.text(), ids, isBatch)
+        const hdrs = new Headers(hit.headers)
+        hdrs.set('content-type', 'application/json')
+        hdrs.set('cache-control', 'no-cache')
+        hdrs.set('x-qpu-edge-cache', 'HIT')
+        hdrs.delete('content-length')
+        return secured(new Response(restored, { status: 200, headers: hdrs }))
+      }
+    } catch {
+      cacheDegraded = true
+    }
+  }
+  const res = secured(await mcp.serveMcp(forwardReq, env))
+  if (cacheDegraded) {
+    return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
+  }
+  if (res.status === 200 && res.headers.has('etag')) {
+    res.headers.set('x-qpu-edge-cache', 'MISS')
+    if (cache) {
+      try {
+        const cacheCopy = new Response(res.clone().body, { status: 200, headers: new Headers(res.headers) })
+        cacheCopy.headers.set('cache-control', CACHE_HEADER)
+        const putOp = cache.put(cacheKey, cacheCopy)
+        if (ctx?.waitUntil) ctx.waitUntil(putOp)
+        else await putOp
+      } catch {
+        return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
+      }
+    }
+  }
+  return res
+}
+
 let kernelMod: Promise<typeof import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')> | undefined
 const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts'))
 
@@ -114,7 +215,7 @@ export default {
       if (path === '/api/mcp' || (MCP_PATHS.includes(path) && (!['GET', 'HEAD'].includes(request.method) || (accept.includes('text/event-stream') && !accept.includes('text/html'))))) {
         const fallbackClone = request.method === 'POST' ? request.clone() : null
         try {
-          return secured(await (await loadMcp()).serveMcp(request, env))
+          return await handleMcpEdge(request, env, ctx)
         } catch (mcpError) {
           if (fallbackClone) {
             try {

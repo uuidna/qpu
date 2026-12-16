@@ -25,7 +25,7 @@ export const ui = (tool: string, key: number = KEY): { uri: string; name: string
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; }
 body { padding: 8px; }
-a { color: inherit; text-decoration: none; }
+a, a:link, a:visited { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; }
 .qpu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 12px; color: var(--muted-foreground); }
 .qpu-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--foreground); }
@@ -40,9 +40,10 @@ details.qpu-auth[open] { width: 100%; margin-top: 6px; }
 .qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 14px; font-weight: 600; }
 .qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 12px; line-height: 1.45; }
 .qpu-view nav.qpu-type { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
-.qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type, .qpu-view nav.qpu-type a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.qpu-view .qpu-block [role="heading"], .qpu-view .qpu-block [data-slot="card-title"], .qpu-view .qpu-block [data-slot="card-description"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .qpu-view .qpu-block [role="heading"] { color: var(--card-foreground); }
-[data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+[data-slot="card"], [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 [data-shadcn] { box-sizing: border-box; }
 [data-slot="table-row"]:hover { background: var(--muted); }
 .qpu-args { color: var(--muted-foreground); font-size: 12px; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
@@ -72,10 +73,34 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
   var setStatus = function (state, label) { if (statusEl) { statusEl.setAttribute('data-state', state); statusEl.textContent = label || state } }
   var size = function () { var h = Math.min(Math.max(Math.ceil(document.documentElement.scrollHeight), 64), 800); send({ method: 'ui/notifications/size-changed', params: { height: h } }) }
+  var luma = function (raw) {
+    var m = raw && raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)
+    var hex = !m && /^#([0-9a-f]{6})$/i.exec(raw || '')
+    var r = m ? +m[1] : hex ? parseInt(hex[1].slice(0, 2), 16) : -1
+    var g = m ? +m[2] : hex ? parseInt(hex[1].slice(2, 4), 16) : -1
+    var b = m ? +m[3] : hex ? parseInt(hex[1].slice(4, 6), 16) : -1
+    return r >= 0 ? (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 : -1
+  }
   var applyHostContext = function (ctx) {
     if (!ctx || typeof ctx !== 'object') return
-    if (ctx.theme === 'dark' || ctx.theme === 'light') { document.documentElement.dataset.theme = ctx.theme; document.documentElement.style.colorScheme = ctx.theme }
     if (ctx.styles && ctx.styles.variables) { var vars = ctx.styles.variables; for (var vk in vars) document.documentElement.style.setProperty(vk, String(vars[vk])) }
+    if (ctx.theme === 'dark' || ctx.theme === 'light') { document.documentElement.dataset.theme = ctx.theme; document.documentElement.style.colorScheme = ctx.theme }
+    else {
+      var bgRaw = getComputedStyle(document.documentElement).getPropertyValue('--color-background-primary').trim() || getComputedStyle(document.body).backgroundColor
+      var bgLum = luma(bgRaw), sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      if ((bgLum >= 0 && bgLum < 0.35) || (bgLum < 0 && sysDark)) {
+        document.documentElement.dataset.theme = 'dark'
+        document.documentElement.style.colorScheme = 'dark'
+      }
+    }
+    if (document.documentElement.dataset.theme === 'dark') {
+      var secLum = luma(getComputedStyle(document.documentElement).getPropertyValue('--color-text-secondary').trim())
+      if (secLum < 0 || secLum < 0.55) {
+        document.documentElement.style.setProperty('--color-text-secondary', '#d4d4d8')
+        document.documentElement.style.setProperty('--color-text-tertiary', '#a1a1aa')
+        document.documentElement.style.setProperty('--muted-foreground', '#d4d4d8')
+      }
+    }
     if (ctx.styles && ctx.styles.css && ctx.styles.css.fonts) {
       var st = document.getElementById('qpu-host-fonts') || document.head.appendChild(document.createElement('style'))
       st.id = 'qpu-host-fonts'; st.textContent = String(ctx.styles.css.fonts)
@@ -117,9 +142,11 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
         var lh = blk.querySelector(':scope > [role="heading"]')
         if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '12px'; lh.style.lineHeight = '1.45' }
       }
-      var navs = target.querySelectorAll('.qpu-block > nav.qpu-type')
+      var navs = target.querySelectorAll('.qpu-block nav.qpu-type')
       for (var ni = 0; ni < navs.length; ni++) {
-        var nav = navs[ni], det = document.createElement('details'), sum = document.createElement('summary')
+        var nav = navs[ni]
+        if (nav.closest && nav.closest('details')) continue
+        var det = document.createElement('details'), sum = document.createElement('summary')
         det.setAttribute('data-slot', 'collapsible'); det.setAttribute('data-shadcn', 'collapsible'); det.style.margin = '0'
         sum.setAttribute('data-slot', 'collapsible-trigger'); sum.style.cssText = 'cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--muted-foreground);'
         var navLinks = nav.querySelectorAll('a')

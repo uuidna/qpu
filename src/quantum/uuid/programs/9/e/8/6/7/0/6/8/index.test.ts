@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
-import { acvpGroups, acvpPinHolds, acvpTally, aes256gcmDecrypt, aes256gcmEncrypt, aesGcmDecrypt, aesGcmEncrypt, hex, sha224, sha256, sha384, sha3_224, sha3_256, sha3_384, sha3_512, sha512, sha512_224, sha512_256, shake128, shake256, unhex, utf8 } from './index.ts'
+import { HmacDrbg, X448_BASE, acvpGroups, acvpPinHolds, acvpTally, aes256gcmDecrypt, aes256gcmEncrypt, aesGcmDecrypt, aesGcmEncrypt, ctEqualBytes, hex, hmacOf, pbkdf2, sha224, sha224Stream, sha256, sha256Stream, sha384, sha3_224, sha3_224Stream, sha3_256, sha3_256Stream, sha3_384, sha3_384Stream, sha3_512, sha3_512Stream, sha3Stream, sha512, sha512_224, sha512_224Stream, sha512_256, sha512_256Stream, shake128, shake256, sp800_90bAptCheck, sp800_90bRctCheck, unhex, utf8, x25519, x25519KeyVer, x448, x448KeyVer, zeroizeBytes } from './index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: SHA-384 gives FIPS 180-4 example digests for "" and "abc". */
 test('SHA-384 gives FIPS 180-4 example digests for "" and "abc"', () => {
@@ -70,4 +70,41 @@ test('SHA-224, SHA-512/224, SHA-512/256, SHA3-224 and SHA3-384 give their FIPS e
       assert.equal(hex(shake256(m, out)), createHash('shake256', { outputLength: out }).update(m).digest('hex'), `shake256 ${n}/${out}`)
     }
   }
+  const msg = utf8('streaming-hash-and-kdf-check'), half = msg.subarray(0, 11), rest = msg.subarray(11)
+  for (const [oneShot, mk] of [
+    [sha224, sha224Stream], [sha256, sha256Stream], [sha512_224, sha512_224Stream], [sha512_256, sha512_256Stream],
+    [sha3_224, sha3_224Stream], [sha3_256, sha3_256Stream], [sha3_384, sha3_384Stream], [sha3_512, sha3_512Stream],
+  ] as const) {
+    assert.equal(hex(mk().update(half).update(rest).digest()), hex(oneShot(msg)))
+  }
+  assert.equal(hex(sha3Stream(1088, 0x06, 32).update(msg).digest()), hex(sha3_256(msg)))
+  assert.equal(hex(pbkdf2(hmacOf(sha256, 64), utf8('password'), utf8('salt'), 2, 32)).length, 64)
+  const scalar = new Uint8Array(56).fill(7), scalar2 = new Uint8Array(32).fill(9)
+  assert.equal(x25519KeyVer(x25519(scalar2, Uint8Array.from([9, ...new Array(31).fill(0)]))), true)
+  assert.equal(x25519KeyVer(new Uint8Array(31)), false)
+  assert.equal(x448KeyVer(x448(scalar, X448_BASE)), true)
+  assert.equal(x448KeyVer(new Uint8Array(55)), false)
+
+  const csp = new Uint8Array([1, 2, 3, 4])
+  assert.equal(ctEqualBytes(csp, new Uint8Array([1, 2, 3, 4])), true)
+  assert.equal(ctEqualBytes(csp, new Uint8Array([1, 2, 3, 5])), false)
+  assert.deepEqual(zeroizeBytes(csp), { zeroized: true, bytesCleared: 4 })
+  assert.equal(csp.every((b) => b === 0), true)
+
+  const healthy = Array.from({ length: 512 }, (_, i) => (i * 73 + 19) & 0xff)
+  assert.equal(sp800_90bRctCheck(healthy, 6).passed, true)
+  assert.equal(sp800_90bRctCheck(new Array(21).fill(0xaa), 21).passed, false)
+  assert.equal(sp800_90bAptCheck(healthy, 512, 64).passed, true)
+  assert.equal(sp800_90bAptCheck(new Array(512).fill(0x55), 512, 64).passed, false)
+
+  const ent = sha384(utf8('drbg-ent')), nonce = sha256(utf8('drbg-nonce')).subarray(0, 16)
+  const d1 = new HmacDrbg('SHA-384', ent, nonce), d2 = new HmacDrbg('SHA-384', ent, nonce)
+  assert.equal(hex(d1.generate(48)), hex(d2.generate(48)))
+  d1.reseed(sha384(utf8('drbg-reseed')))
+  assert.equal(d1.state().reseedCounter, 1)
+  d1.generate(48)
+  assert.equal(d1.state().reseedCounter, 2)
+  assert.equal(d1.uninstantiate().zeroized, true)
+  assert.throws(() => d1.generate(16), /DRBG_ZEROIZED/)
+  d2.uninstantiate()
 })

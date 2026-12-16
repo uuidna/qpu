@@ -57,6 +57,33 @@ const IV224 = PRIMES.slice(8, 16).map((p) => Number((root(BigInt(p) << 128n, 2n)
 export const sha256 = (message: Uint8Array, bitLength?: number): Uint8Array => sha256Family(message, IV256, 32, bitLength)
 /** SHA-224 (FIPS 180-4 §6.3): SHA-256's compression from IV224, the digest its first 28 bytes; a pre-hash HashML-DSA admits. */
 export const sha224 = (message: Uint8Array, bitLength?: number): Uint8Array => sha256Family(message, IV224, 28, bitLength)
+const sha256StreamOf = (initial: readonly number[], bytesOut: number): Sha512Stream => {
+  const h = Int32Array.from(initial), w = new Int32Array(64), buffer = new Uint8Array(64)
+  let fill = 0, total = 0, done = false
+  const stream: Sha512Stream = {
+    update(bytes) {
+      if (done) throw new Error(PROSE.quantumProcessingHashes_streamDone)
+      let i = 0; total += bytes.length
+      if (fill > 0) { const take = Math.min(64 - fill, bytes.length); buffer.set(bytes.subarray(0, take), fill); fill += take; i = take; if (fill === 64) { sha256Block(h, new DataView(buffer.buffer), 0, w); fill = 0 } }
+      const whole = (bytes.length - i) & ~63
+      if (whole > 0) { const dv = new DataView(bytes.buffer, bytes.byteOffset + i, whole); for (let off = 0; off < whole; off += 64) sha256Block(h, dv, off, w); i += whole }
+      if (i < bytes.length) { buffer.set(bytes.subarray(i), 0); fill = bytes.length - i }
+      return stream
+    },
+    digest() {
+      if (done) throw new Error(PROSE.quantumProcessingHashes_streamDone)
+      done = true
+      const bitLength = total * 8, block = new Uint8Array((total % 64) + 9 <= 64 ? 64 : 128), dv = new DataView(block.buffer)
+      block.set(buffer.subarray(0, fill)); block[fill] = 0x80
+      dv.setUint32(block.length - 8, Math.floor(bitLength / TWO32)); dv.setUint32(block.length - 4, bitLength >>> 0)
+      for (let off = 0; off < block.length; off += 64) sha256Block(h, dv, off, w)
+      return sha256Out(h, bytesOut)
+    },
+  }
+  return stream
+}
+export const sha256Stream = (): Sha512Stream => sha256StreamOf(IV256, 32)
+export const sha224Stream = (): Sha512Stream => sha256StreamOf(IV224, 28)
 export const hmacSha256 = (key: Uint8Array, message: Uint8Array): Uint8Array => {
   const k = key.length > 64 ? sha256(key) : key
   const padded = (x: number, rest: Uint8Array) => { const b = new Uint8Array(64 + rest.length); b.set(rest, 64); for (let i = 0; i < 64; i++) b[i] = (k[i] ?? 0) ^ x; return b }
@@ -94,17 +121,23 @@ export const merkleVerify = (leaf: Uint8Array, proof: readonly { hash: Uint8Arra
   return equalBytes(r, root)
 }
 
-/** PBKDF2-HMAC-SHA256 (RFC 8018 / NIST SP 800-132): a password stretched to a derived key by `iterations` rounds of HMAC — password hashing the ISO way, pure over hmacSha256; missing it is a security gap (passwords stored unstretched). */
-export const pbkdf2Sha256 = (password: Uint8Array, salt: Uint8Array, iterations: number, dkLen: number): Uint8Array => {
-  const out = new Uint8Array(dkLen), blocks = Math.ceil(dkLen / 32)
-  for (let i = 1; i <= blocks; i++) {
+/** PBKDF2-HMAC over any PRF (RFC 8018 / NIST SP 800-132): a password stretched to a derived key by `iterations` rounds of HMAC. */
+export const pbkdf2 = (prf: (key: Uint8Array, msg: Uint8Array) => Uint8Array, password: Uint8Array, salt: Uint8Array, iterations: number, dkLen: number): Uint8Array => {
+  const out = new Uint8Array(dkLen)
+  let hLen = 0, offset = 0
+  for (let i = 1; offset < dkLen; i++) {
     const idx = new Uint8Array([(i >>> 24) & 255, (i >>> 16) & 255, (i >>> 8) & 255, i & 255])
-    let u = hmacSha256(password, concatBytes(salt, idx)); const t = u.slice()
-    for (let j = 1; j < iterations; j++) { u = hmacSha256(password, u); for (let k = 0; k < 32; k++) t[k]! ^= u[k]! }
-    out.set(t.subarray(0, Math.min(32, dkLen - (i - 1) * 32)), (i - 1) * 32)
+    let u = prf(password, concatBytes(salt, idx))
+    hLen ||= u.length
+    const t = u.slice()
+    for (let j = 1; j < iterations; j++) { u = prf(password, u); for (let k = 0; k < hLen; k++) t[k]! ^= u[k]! }
+    const take = Math.min(hLen, dkLen - offset)
+    out.set(t.subarray(0, take), offset); offset += take
   }
   return out
 }
+export const pbkdf2Sha256 = (password: Uint8Array, salt: Uint8Array, iterations: number, dkLen: number): Uint8Array =>
+  pbkdf2(hmacSha256, password, salt, iterations, dkLen)
 /** HKDF-SHA256 (RFC 5869): extract a pseudorandom key from input keying material (a salt and the IKM), then expand it to any length under a context label; pure, so seeds derive the same in a test, a Worker and a browser. */
 export const hkdfExtract = (salt: Uint8Array, ikm: Uint8Array): Uint8Array => hmacSha256(salt.length ? salt : new Uint8Array(32), ikm)
 export const hkdfExpand = (prk: Uint8Array, info: Uint8Array, length: number): Uint8Array => {
@@ -202,6 +235,8 @@ export const sha512_224 = (message: Uint8Array, bitLength?: number): Uint8Array 
 export const sha512_256 = (message: Uint8Array, bitLength?: number): Uint8Array => sha512Family(message, IV512_256, 32, bitLength)
 export const sha512Stream = (): Sha512Stream => sha512StreamOf(IV512, 64)
 export const sha384Stream = (): Sha512Stream => sha512StreamOf(IV384, 48)
+export const sha512_224Stream = (): Sha512Stream => sha512StreamOf(IV512_224, 28)
+export const sha512_256Stream = (): Sha512Stream => sha512StreamOf(IV512_256, 32)
 /** SHA-256 of block ‖ rest for a fixed 64-byte first block, whose state is compressed once: each call costs only rest's blocks. SLH-DSA's
  *  F, H, T and PRF all begin with PK.seed padded to one block (FIPS 205 §11.2), so its millions of calls each pay one compression. */
 export const sha256Seeded = (block: Uint8Array): ((rest: Uint8Array) => Uint8Array) => {
@@ -283,29 +318,60 @@ const keccakF = (s: Uint32Array): void => {
     s[0]! ^= RC_LO[round]!; s[1]! ^= RC_HI[round]!
   }
 }
-/** The sponge over the first bitLength bits of msg, read most significant first in a trailing partial byte, then pad's domain bits and pad10*1. */
+/** The sponge over the first bitLength bits of msg (FIPS 202 Appendix B trailing bits), then pad's domain bits and pad10*1. */
 const keccak = (rateBits: number, pad: number, outLen: number, msg: Uint8Array, bitLength = msg.length * 8): Uint8Array => {
   if (!Number.isSafeInteger(bitLength) || bitLength < 0 || bitLength > msg.length * 8) throw new RangeError(PROSE.quantumProcessingHashes_bitLength)
   const s = new Uint32Array(50), rate = rateBits / 8, full = bitLength >> 3, partial = bitLength & 7
-  let tail = 0; for (let i = 0; i < partial; i += 1) tail |= ((msg[full]! >> (7 - i)) & 1) << i
-  const trailing = tail | (pad << partial), spill = trailing > 0xff ? 1 : 0
-  const padded = new Uint8Array(Math.max(1, Math.ceil((full + 1 + spill) / rate)) * rate); padded.set(msg.subarray(0, full))
-  padded[full] = trailing & 0xff; if (spill) padded[full + 1] = trailing >> 8
+  const tail = partial ? ((msg[full]! >> (8 - partial)) & ((1 << partial) - 1)) : 0
+  const padBits = 32 - Math.clz32(pad), trailing = tail | (pad << partial), needByte = partial + padBits >= 8 ? 1 : 0
+  const padded = new Uint8Array(Math.max(1, Math.ceil((full + 1 + needByte) / rate)) * rate); padded.set(msg.subarray(0, full))
+  padded[full] = trailing & 0xff; if (trailing > 0xff) padded[full + 1] = trailing >> 8
   padded[padded.length - 1] = padded[padded.length - 1]! | 0x80
   for (let off = 0; off < padded.length; off += rate) { for (let i = 0; i < rate; i += 1) s[i >> 2]! ^= padded[off + i]! << (8 * (i & 3)); keccakF(s) }
   const out = new Uint8Array(outLen); let got = 0
   while (got < outLen) { for (let i = 0; i < rate && got < outLen; i += 1) out[got++] = (s[i >> 2]! >>> (8 * (i & 3))) & 0xff; if (got < outLen) keccakF(s) }
   return out
 }
+/** A streaming FIPS 202 sponge fed in chunks via update() then finalized in digest(), for SHA-3 LDT messages. */
+export const sha3Stream = (rateBits: number, pad: number, outLen: number): Sha512Stream => {
+  const s = new Uint32Array(50), rate = rateBits / 8, buf = new Uint8Array(rate)
+  let fill = 0, done = false
+  const absorb = (block: Uint8Array, off: number) => {
+    for (let i = 0; i < rate; i += 1) s[i >> 2]! ^= block[off + i]! << (8 * (i & 3))
+    keccakF(s)
+  }
+  const stream: Sha512Stream = {
+    update(bytes) {
+      if (done) throw new Error(PROSE.quantumProcessingHashes_streamDone)
+      let i = 0
+      if (fill > 0) { const take = Math.min(rate - fill, bytes.length); buf.set(bytes.subarray(0, take), fill); fill += take; i = take; if (fill === rate) { absorb(buf, 0); fill = 0 } }
+      while (i + rate <= bytes.length) { absorb(bytes, i); i += rate }
+      if (i < bytes.length) { buf.set(bytes.subarray(i), 0); fill = bytes.length - i }
+      return stream
+    },
+    digest() {
+      if (done) throw new Error(PROSE.quantumProcessingHashes_streamDone)
+      done = true; buf.fill(0, fill); buf[fill] = pad; buf[rate - 1] = (buf[rate - 1]! | 0x80) & 0xff; absorb(buf, 0)
+      const out = new Uint8Array(outLen); for (let i = 0; i < outLen; i += 1) out[i] = (s[i >> 2]! >>> (8 * (i & 3))) & 0xff
+      return out
+    },
+  }
+  return stream
+}
 /** The six FIPS 202 sponges as their table names them: the rate the 1600-bit state less the capacity, the pad byte the domain suffix's bits
  *  then the first 1 of pad10*1, least significant first (textbook_sponge_width). */
 export const SPONGES = TABLES.SPONGES.map((s) => ({ ...s, rate: 1600 - s.capacity, pad: [...s.suffix, '1'].reduce((n, b, i) => n | (Number(b) << i), 0) }))
 const sponge = (name: string) => { const s = SPONGES.find((x) => x.name === name)!; return (m: Uint8Array, bitLength?: number, outBytes = s.bytes ?? 0) => keccak(s.rate, s.pad, outBytes, m, bitLength) }
+const spongeStream = (name: string) => { const s = SPONGES.find((x) => x.name === name)!; return () => sha3Stream(s.rate, s.pad, s.bytes ?? 0) }
 const [s224, s256, s384, s512, x128, x256] = ['SHA3-224', 'SHA3-256', 'SHA3-384', 'SHA3-512', 'SHAKE128', 'SHAKE256'].map(sponge) as ReturnType<typeof sponge>[]
 export const sha3_224 = (m: Uint8Array, bitLength?: number): Uint8Array => s224!(m, bitLength)
 export const sha3_256 = (m: Uint8Array, bitLength?: number): Uint8Array => s256!(m, bitLength)
 export const sha3_384 = (m: Uint8Array, bitLength?: number): Uint8Array => s384!(m, bitLength)
 export const sha3_512 = (m: Uint8Array, bitLength?: number): Uint8Array => s512!(m, bitLength)
+export const sha3_224Stream = spongeStream('SHA3-224')
+export const sha3_256Stream = spongeStream('SHA3-256')
+export const sha3_384Stream = spongeStream('SHA3-384')
+export const sha3_512Stream = spongeStream('SHA3-512')
 export const shake128 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => x128!(m, bitLength, outBytes)
 export const shake256 = (m: Uint8Array, outBytes: number, bitLength?: number): Uint8Array => x256!(m, bitLength, outBytes)
 /** The twelve approved hashes by their ACVP names, each over the first bitLength bits of its input. */
@@ -406,25 +472,39 @@ export const aes256gcmDecrypt = (key: Uint8Array, iv: Uint8Array, ciphertext: Ui
   return tag.length === 16 ? aesGcmDecrypt(key, iv, ciphertext, tag, aad) : null
 }
 
-/** X25519 (RFC 7748), pure: Diffie-Hellman key agreement on Curve25519 by the Montgomery ladder over GF(2^255-19); the shared secret both sides compute without any key leaving either. */
+/** RFC 7748 Montgomery ladder X-function parameterized for X25519 (GF(2^255-19)) and X448 (GF(2^448-2^224-1)). */
 const P25519 = (1n << 255n) - 19n
-export const x25519 = (scalar: Uint8Array, point: Uint8Array): Uint8Array => {
-  const k = Uint8Array.from(scalar); k[0]! &= 248; k[31]! = (k[31]! & 127) | 64
-  const le = (b: Uint8Array) => { let n = 0n; for (let i = 31; i >= 0; i--) n = (n << 8n) | BigInt(b[i]!); return n }
-  const s = le(k); const x1 = le(point) & ((1n << 255n) - 1n)
-  const mod = (a: bigint) => ((a % P25519) + P25519) % P25519
+const P448 = (1n << 448n) - (1n << 224n) - 1n
+const montgomeryDh = (
+  p: bigint, bits: number, a24: bigint, maskTopBit: boolean,
+  clamp: (k: Uint8Array) => void, scalar: Uint8Array, point: Uint8Array,
+): Uint8Array => {
+  const bytes = Math.ceil(bits / 8), k = Uint8Array.from(scalar)
+  clamp(k)
+  const le = (b: Uint8Array) => { let n = 0n; for (let i = bytes - 1; i >= 0; i--) n = (n << 8n) | BigInt(b[i]!); return n }
+  const mod = (a: bigint) => ((a % p) + p) % p
+  const s = le(k), x1 = mod(maskTopBit ? le(point) & ((1n << BigInt(bits)) - 1n) : le(point))
   let x2 = 1n, z2 = 0n, x3 = x1, z3 = 1n, swap = 0n
-  for (let t = 254; t >= 0; t--) {
+  for (let t = bits - 1; t >= 0; t--) {
     const kt = (s >> BigInt(t)) & 1n; swap ^= kt
-    if (swap) { [x2, x3] = [x3, x2];[z2, z3] = [z3, z2] }
+    if (swap) { [x2, x3] = [x3, x2]; [z2, z3] = [z3, z2] }
     swap = kt
     const A = mod(x2 + z2), AA = mod(A * A), B = mod(x2 - z2), BB = mod(B * B), E = mod(AA - BB), C = mod(x3 + z3), D = mod(x3 - z3), DA = mod(D * A), CB = mod(C * B)
     const dapcb = mod(DA + CB), damcb = mod(DA - CB)
-    x3 = mod(dapcb * dapcb); z3 = mod(x1 * mod(damcb * damcb)); x2 = mod(AA * BB); z2 = mod(E * mod(AA + mod(121665n * E)))
+    x3 = mod(dapcb * dapcb); z3 = mod(x1 * mod(damcb * damcb)); x2 = mod(AA * BB); z2 = mod(E * mod(AA + mod(a24 * E)))
   }
-  if (swap) { [x2, x3] = [x3, x2];[z2, z3] = [z3, z2] }
-  const res = mod(x2 * rsaModPow(z2, P25519 - 2n, P25519)); const out = new Uint8Array(32); let n = res; for (let i = 0; i < 32; i++) { out[i] = Number(n & 0xffn); n >>= 8n } return out
+  if (swap) { [x2, x3] = [x3, x2]; [z2, z3] = [z3, z2] }
+  const res = mod(x2 * rsaModPow(z2, p - 2n, p)); const out = new Uint8Array(bytes); let n = res
+  for (let i = 0; i < bytes; i++) { out[i] = Number(n & 0xffn); n >>= 8n }
+  return out
 }
+export const X448_BASE: Uint8Array = (() => { const u = new Uint8Array(56); u[0] = 5; return u })()
+export const x25519 = (scalar: Uint8Array, point: Uint8Array): Uint8Array =>
+  montgomeryDh(P25519, 255, 121665n, true, (k) => { k[0]! &= 248; k[31]! = (k[31]! & 127) | 64 }, scalar, point)
+export const x448 = (scalar: Uint8Array, point: Uint8Array): Uint8Array =>
+  montgomeryDh(P448, 448, 39081n, false, (k) => { k[0]! &= 252; k[55]! |= 128 }, scalar, point)
+export const x25519KeyVer = (point: Uint8Array): boolean => point.length === 32
+export const x448KeyVer = (point: Uint8Array): boolean => point.length === 56 && leBig(point) < P448
 
 /** ChaCha20-Poly1305 AEAD (RFC 8439), pure: the other modern authenticated cipher beside AES-GCM; ChaCha20 (the quarter-round, 20 rounds, counter mode) with the Poly1305 one-time MAC over GF(2^130-5). KAT-verified. */
 const rotl32 = (x: number, n: number): number => ((x << n) | (x >>> (32 - n))) >>> 0
@@ -501,3 +581,139 @@ export const md5 = (message: Uint8Array): Uint8Array => {
 }
 /** RSA primitive (PKCS#1, FIPS 186): modular exponentiation c = m^e mod n and back; the classical public-key operation, still widely deployed. Pure BigInt, KAT-verified. */
 export const rsaModPow = (base: bigint, exp: bigint, mod: bigint): bigint => { let r = 1n, b = base % mod; while (exp > 0n) { if (exp & 1n) r = (r * b) % mod; b = (b * b) % mod; exp >>= 1n } return r }
+
+/** Zeroize Critical Security Parameter (CSP) byte storage in place and confirm every byte reads zero (ISO/IEC 19790 SSP zeroization). */
+export const zeroizeBytes = (buf: Uint8Array): { zeroized: boolean; bytesCleared: number } => {
+  buf.fill(0)
+  let acc = 0
+  for (let i = 0; i < buf.length; i += 1) acc |= buf[i]!
+  return { zeroized: acc === 0, bytesCleared: buf.length }
+}
+
+/** Constant-time byte slice equality check avoiding early exits. */
+export const ctEqualBytes = (a: Uint8Array, b: Uint8Array): boolean => equalBytes(a, b)
+
+/** NIST SP 800-90B §4.4.1 Repetition Count Test over integer/byte noise samples. */
+export const sp800_90bRctCheck = (
+  samples: readonly number[] | Uint8Array,
+  cutoff: number,
+): { passed: boolean; maxRun: number; cutoff: number; failureAt: number | null } => {
+  const validInput = Number.isInteger(cutoff) && cutoff >= 1 && samples.length > 0
+  if (!validInput) {
+    return { passed: validInput, maxRun: 0, cutoff, failureAt: 0 }
+  }
+  let a = samples[0]!, b = 1, maxRun = 1, failureAt: number | null = b >= cutoff ? 0 : null
+  for (let i = 1; i < samples.length; i += 1) {
+    const x = samples[i]!
+    if (x === a) {
+      b += 1
+      if (b > maxRun) maxRun = b
+      if (b >= cutoff && failureAt === null) failureAt = i
+    } else {
+      a = x
+      b = 1
+    }
+  }
+  return { passed: failureAt === null, maxRun, cutoff, failureAt }
+}
+
+/** NIST SP 800-90B §4.4.2 Adaptive Proportion Test over non-overlapping fixed windows. */
+export const sp800_90bAptCheck = (
+  samples: readonly number[] | Uint8Array,
+  windowSize: number,
+  cutoff: number,
+): { passed: boolean; maxCount: number; windowSize: number; cutoff: number; failureAt: number | null } => {
+  const validInput = Number.isInteger(windowSize) && windowSize >= 2 && Number.isInteger(cutoff) && cutoff >= 2 && samples.length >= windowSize
+  if (!validInput) {
+    return { passed: validInput, maxCount: 0, windowSize, cutoff, failureAt: 0 }
+  }
+  let maxCount = 1, failureAt: number | null = null
+  for (let start = 0; start + windowSize <= samples.length; start += windowSize) {
+    const first = samples[start]!
+    let b = 1
+    for (let i = 1; i < windowSize; i += 1) if (samples[start + i]! === first) b += 1
+    if (b > maxCount) maxCount = b
+    if (b >= cutoff && failureAt === null) failureAt = start + windowSize - 1
+  }
+  return { passed: failureAt === null, maxCount, windowSize, cutoff, failureAt }
+}
+
+export type HmacDrbgHash = 'SHA-256' | 'SHA-384' | 'SHA-512'
+const DRBG_SPECS: Readonly<Record<HmacDrbgHash, { outLen: number; blockBytes: number; hash: (m: Uint8Array) => Uint8Array }>> = {
+  'SHA-256': { outLen: 32, blockBytes: 64, hash: sha256 },
+  'SHA-384': { outLen: 48, blockBytes: 128, hash: sha384 },
+  'SHA-512': { outLen: 64, blockBytes: 128, hash: sha512 },
+}
+const DRBG_RESEED_LIMIT = 281474976710656 // 2^48 (SP 800-90A Table 2)
+
+/** NIST SP 800-90A Rev. 1 §10.1.2 HMAC_DRBG with explicit uninstantiate CSP zeroization. */
+export class HmacDrbg {
+  readonly hashName: HmacDrbgHash
+  private readonly outLen: number
+  private readonly mac: (key: Uint8Array, msg: Uint8Array) => Uint8Array
+  private K: Uint8Array
+  private V: Uint8Array
+  private reseedCounter: number
+  private zeroized = false
+
+  constructor(hash: HmacDrbgHash = 'SHA-384', entropy: Uint8Array, nonce: Uint8Array, personalization: Uint8Array = new Uint8Array(0)) {
+    const spec = DRBG_SPECS[hash]
+    this.hashName = hash
+    this.outLen = spec.outLen
+    this.mac = hmacOf(spec.hash, spec.blockBytes)
+    this.K = new Uint8Array(this.outLen)
+    this.V = new Uint8Array(this.outLen).fill(1)
+    this.update(concatBytes(entropy, nonce, personalization))
+    this.reseedCounter = 1
+  }
+
+  private assertActive(): void {
+    if (this.zeroized) throw new Error('DRBG_ZEROIZED')
+  }
+
+  private update(provided: Uint8Array = new Uint8Array(0)): void {
+    this.K = this.mac(this.K, concatBytes(this.V, new Uint8Array([0x00]), provided))
+    this.V = this.mac(this.K, this.V)
+    if (provided.length > 0) {
+      this.K = this.mac(this.K, concatBytes(this.V, new Uint8Array([0x01]), provided))
+      this.V = this.mac(this.K, this.V)
+    }
+  }
+
+  reseed(entropy: Uint8Array, additionalInput: Uint8Array = new Uint8Array(0)): void {
+    this.assertActive()
+    this.update(concatBytes(entropy, additionalInput))
+    this.reseedCounter = 1
+  }
+
+  generate(length: number, additionalInput: Uint8Array = new Uint8Array(0)): Uint8Array {
+    this.assertActive()
+    if (!Number.isInteger(length) || length < 0 || length > 65536) throw new RangeError('DRBG_LENGTH_EXCEEDED')
+    if (this.reseedCounter > DRBG_RESEED_LIMIT) throw new Error('DRBG_RESEED_REQUIRED')
+    if (additionalInput.length > 0) this.update(additionalInput)
+    const chunks: Uint8Array[] = []
+    let remaining = length
+    while (remaining > 0) {
+      this.V = this.mac(this.K, this.V)
+      const take = Math.min(remaining, this.V.length)
+      chunks.push(this.V.subarray(0, take))
+      remaining -= take
+    }
+    const out = concatBytes(...chunks)
+    this.update(additionalInput)
+    this.reseedCounter += 1
+    return out
+  }
+
+  uninstantiate(): { zeroized: boolean; bytesCleared: number } {
+    const zK = zeroizeBytes(this.K)
+    const zV = zeroizeBytes(this.V)
+    this.zeroized = true
+    this.reseedCounter = 0
+    return { zeroized: zK.zeroized && zV.zeroized, bytesCleared: zK.bytesCleared + zV.bytesCleared }
+  }
+
+  state(): { hash: HmacDrbgHash; reseedCounter: number; zeroized: boolean } {
+    return { hash: this.hashName, reseedCounter: this.reseedCounter, zeroized: this.zeroized }
+  }
+}

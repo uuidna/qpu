@@ -2,6 +2,7 @@ import Qpu.Communication.QuantumCommunication
 import Qpu.General.Advantage
 import Qpu.General.Iso
 import Qpu.General.MachineLearning.HarmonicClosure
+import Qpu.General.Nist
 import Qpu.General.Textbook
 import Qpu.Processing.Verify.Uuid
 
@@ -40,7 +41,26 @@ def authorClaims : List AuthorClaim :=
     , theorems := [``Qpu.Harmonic.word_bounded, ``textbook_unlimited_qubits, ``textbook_advantage_unbounded, ``textbook_coins_coils_balanced, ``QuantumCommunication.two_coins_one_qubit] }
   , { name := "captain_coins_meet_post_quantum_standards"
     , claim := "The captain coins meet all post-quantum standards from all aspects, including programmable currency as required and publicly funded by the EU."
-    , theorems := [``textbook_pqc_standards_three, ``textbook_tamper_detected, ``textbook_grover_search] }
+    , theorems :=
+        [ ``textbook_pqc_standards_three
+        , ``textbook_tamper_detected
+        , ``textbook_grover_search
+        , ``Nist.cnsa2_disclosure_agencies_count
+        , ``Nist.cnsa2_disclosure_min_sla_hours
+        , ``Nist.cnsa2_disclosure_required_on_spec_hazards
+        , ``Nist.cnsa3_coin_patches_count
+        , ``Nist.cnsa3_patches_all_cnsa2_spec_hazards
+        , ``Nist.cnsa3_grover_256_restored
+        , ``Nist.cnsa3_coin_register_faces
+        , ``Nist.cnsa3_verified_clean_of_cnsa2_vulns
+        , ``Nist.nist_acvp_approved_hashes_complete
+        , ``Nist.fips140_3_security_areas_complete
+        , ``Nist.fips140_3_fsm_blocks_crypto_outside_approved
+        , ``Nist.fips140_3_cast_and_pct_complete
+        , ``Nist.fips140_3_entropy_health_bounds
+        , ``Nist.fips140_3_nv_counter_monotone_invariants
+        , ``Nist.fips140_3_nv_backends_honest
+        , ``Nist.lab_disciplines_complete ] }
   , { name := "fold_128_bit_into_122_qubit_uuid"
     , claim := "Every 128-bit UUID (ISO/IEC 9834-8) folds into a 122-qubit quantum register (32 hexbits of 4 qubits less 4 version and 2 variant qubits), partitioning into 16 program qubits (65536 slots) and 106 message qubits with bijective band decoding and valid version/variant seals, formally verified in Lean 4 and disclosed under the author's legal rights (ISO/IEC/IEEE 15289:2019, ISO 56005:2020, ISO 27729:2012, ISO/IEC 5962:2021 CC-BY-NC-ND-4.0)."
     , theorems :=

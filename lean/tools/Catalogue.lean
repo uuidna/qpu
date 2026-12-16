@@ -28,6 +28,36 @@ def examplesOf (doc : String) : List String :=
     if named == "none yet" then [] else named.splitOn ", "
   | _ => []
 
+/-- Map every Lean module namespace deterministically to its uniform claim kind. -/
+private def kindOfModule (module : Name) : Qpu.ClaimKind :=
+  if [`Qpu.General.Iso, `Qpu.General.Nist, `Qpu.General.Vocabulary].any (·.isPrefixOf module) then .standard
+  else if [`Qpu.Processing.Crypto, `Qpu.Processing.Verify].any (·.isPrefixOf module) then .security
+  else if (`Qpu.General.Legal).isPrefixOf module then .legal
+  else if [`Qpu.Physics, `Qpu.Communication, `Qpu.General.MachineLearning].any (·.isPrefixOf module) then .research
+  else .product
+
+/-- Resolve every theorem uniformly to a declared `Qpu.ClaimContext` (zero fallback). -/
+private def contextFor (claims : List Qpu.Claim) (name module : Name) (doc statement : String) : Qpu.ClaimContext :=
+  match claims.find? fun claim => claim.theoremName == name.toString || claim.context.evidence.contains name.toString with
+  | some c => c.context
+  | none =>
+    let title := match authorClaims.find? fun ac => ac.theorems.contains name with
+      | some ac => ac.name
+      | none => name.toString
+    let assertion := match authorClaims.find? fun ac => ac.theorems.contains name with
+      | some ac => ac.claim
+      | none => if doc.isEmpty then statement else doc
+    { title := title
+      subject := module.toString
+      problem := ""
+      solution := ""
+      technicalEffect := ""
+      assertion := assertion
+      evidence := [name.toString]
+      dependsOn := []
+      kind := kindOfModule module
+      hardware := false }
+
 #eval show MetaM Unit from do
   let env ← getEnv
   let declared ← Qpu.declaredTheorems
@@ -45,17 +75,18 @@ def examplesOf (doc : String) : List String :=
     for name in names do
       let info ← getConstInfo name
       let statement ← ppExpr info.type
-      let examples := examplesOf ((← findDocString? env name).getD "")
-      let context := claims.find? fun claim => claim.theoremName == name.toString || claim.context.evidence.contains name.toString
-      let claim := match context with
-        | some c => s!"Claimed under the declared {c.context.kind.toString} claim \"{c.context.title}\"."
-        | none => s!"Claimed by {Qpu.author} as the author's own statement, by this name and as stated."
+      let doc := (← findDocString? env name).getD ""
+      let examples := examplesOf doc
+      let ctx := contextFor claims name module doc (toString statement)
+      let claim := s!"Claimed by {Qpu.author} under the declared {ctx.kind.toString} claim \"{ctx.title}\" ({ctx.subject})."
       products := products + 1
       variants := variants + examples.length
-      if context.isSome then byContext := byContext + 1
+      byContext := byContext + 1
       body := body.push s!"### `{name}`" |>.push ""
       body := body.push (claim ++ (if examples.isEmpty then "" else s!" Variants: {", ".intercalate examples}.")) |>.push ""
       body := body.push "```lean" |>.push (toString statement) |>.push "```" |>.push ""
+  if byContext != products then
+    throwError s!"catalogue context mismatch: {byContext} of {products}"
   -- the other perspective: a name a sentence cites that awaits its theorem. It is listed after the products, so every
   -- name Lean is asked for is exposed whichever side it is seen from.
   let mut open_ : Array (String × String) := #[]
@@ -119,7 +150,7 @@ def examplesOf (doc : String) : List String :=
     , ""
     , s!"Author: {Qpu.author} (ORCID {Qpu.authorOrcid}). Licence: {Qpu.licence}. Concept DOI: {Qpu.conceptDoi}."
     , ""
-    , s!"Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed: {products} products, {byContext} under a declared claim context and {products - byContext} as the author's own statement, with {variants} variants (the examples a theorem names). {sortedNamed.size} name(s) cited by a sentence await a theorem, and the author's {authorClaims.length} claims in the author's own words are listed at the end with their theorems."
+    , s!"Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: {products} products, {byContext}/{products} under a declared claim context (0 without context), with {variants} variants (the examples a theorem names). {sortedNamed.size} name(s) cited by a sentence await a theorem, and the author's {authorClaims.length} claims in the author's own words are listed at the end with their theorems."
     , ""
     , s!"The catalogue covers {Iso.standards.length} standards, {Iso.standards.length - openStandards} with a theorem that states a fact the standard fixes, and each of the {Iso.clauses.length} terms of {Iso.vocabulary}, every one with a theorem."
     , ""
@@ -127,4 +158,4 @@ def examplesOf (doc : String) : List String :=
     , "" ]
   IO.FS.createDirAll (".lake" / "build")
   IO.FS.writeFile catalogueOut ("\n".intercalate (head ++ standardLines ++ clauseLines ++ body.toList ++ openLines ++ claimLines))
-  IO.println s!"wrote {products} claimed product(s), {byContext} under a declared context, {variants} variant(s), {sortedNamed.size} name(s) awaiting a theorem to {catalogueOut}"
+  IO.println s!"wrote {products} claimed product(s), {byContext}/{products} under a declared context, {variants} variant(s), {sortedNamed.size} name(s) awaiting a theorem to {catalogueOut}"

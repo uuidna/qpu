@@ -6,6 +6,7 @@ import { EXAMPLES } from '../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_CLAUSES, ISO_STANDARDS, ISO_VOCABULARY, ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES, handle } from '../3/8/5/9/0/2/0/f/index.ts'
+import { isCacheableMcpRpc } from '../7/6/a/e/5/0/3/9/index.ts'
 import { callEnvelope, listTools } from '../d/e/7/d/b/7/1/6/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { TENANTS } from '../3/a/4/f/9/2/3/c/index.ts'
@@ -75,7 +76,7 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditEarthAstronomyDoubleTorus, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogMcpTools, catalogNist, catalogNistHdymi, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, executeWorkersAiResearch, followLeadsToConvergence, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, auditRhythmAnimationGaps, auditUniversal, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogFips140_3Readiness, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogLabTools, catalogLibraryGaps, catalogMcpTools, catalogNist, catalogNistHdymi, catalogNistVectorGaps, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, draftCnsa3Coins, executeWorkersAiResearch, followLeadsToConvergence, labToolOfProduct, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
 import { collapseGates } from '../f/1/d/1/3/a/e/6/index.ts'
 import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
@@ -99,6 +100,9 @@ import {
   type ClauseData,
   type CloudflareWorkerEnv,
   type ComputationData,
+  type McpBatchCall,
+  type McpBatchOptions,
+  type McpBatchResult,
   type McpClientTool,
   type PayloadPaginated,
   type PayloadRecord,
@@ -349,7 +353,7 @@ export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, 
   if ((CATALOG_COLLECTIONS as readonly string[]).includes(collection)) {
     const { phase: _p, collection: _c, ...found } = catalogSeeds(EXAMPLES, collection, page, limit)
     if (collection === 'products') {
-      const docs = found.docs.map((d) => ({ ...d, vitepressPath: `/catalog/${d.id}` }))
+      const docs = found.docs.map((d) => ({ ...d, vitepressPath: `/catalog/${d.id}`, labTool: labToolOfProduct(d as Record<string, unknown>) }))
       return { ...found, docs } as unknown as PayloadPaginated<SdkDocMap[C]>
     }
     return found as unknown as PayloadPaginated<SdkDocMap[C]>
@@ -369,6 +373,7 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string):
         id: p.product.id,
         ...p.product.data,
         vitepressPath: `/catalog/${p.product.id}`,
+        labTool: labToolOfProduct({ id: p.product.id, ...(p.product.data as Record<string, unknown>) }),
         variants: { docs: p.variants.map((v) => ({ id: v.id, ...v.data })), hasNextPage: false, totalDocs: p.variants.length },
         entanglements: p.entanglements.map((e) => ({
           targetTheorem: e.targetTheorem,
@@ -430,6 +435,8 @@ export const sdkCompute = async (tool: string, args: Record<string, unknown> = {
   return { id: doc.id, ...doc.data }
 }
 
+const AUDIT_COLLECTION_PROSE_CACHE = new Map<string, ReturnType<typeof catalogCollectionProseGate>>()
+
 /** Audit and fix prose violations across all 7 live SDK_COLLECTIONS using QPU theorem-linking and Payload validation hooks. */
 export const auditAndFixCollectionProse = (opts: {
   collection?: SdkCollection
@@ -437,11 +444,16 @@ export const auditAndFixCollectionProse = (opts: {
   currency?: string
   commercial?: boolean
 } = {}) => {
+  const key = `${opts.collection ?? ''}|${opts.origin ?? ''}|${opts.currency ?? ''}|${opts.commercial === true}`
+  const hit = AUDIT_COLLECTION_PROSE_CACHE.get(key)
+  if (hit) return hit
   const targets = opts.collection ? [opts.collection] : [...SDK_COLLECTIONS]
   const collections = Object.fromEntries(
     targets.map((col) => [col, sdkCollection(col, 1, 50000).docs]),
   ) as Partial<Record<SdkCollection, readonly Record<string, unknown>[]>>
-  return catalogCollectionProseGate({ ...opts, collections })
+  const res = catalogCollectionProseGate({ ...opts, collections })
+  AUDIT_COLLECTION_PROSE_CACHE.set(key, res)
+  return res
 }
 
 /** Interact two theorems through the product catalog and return their entanglement variants and client MCP tools. */
@@ -1130,6 +1142,62 @@ const sharedCatalogView = (
       ...billingOpts(params, origin),
     })
   }
+  if (view === 'cnsa3-draft') {
+    return draftCnsa3Coins({
+      patch: params?.get('patch') ?? undefined,
+      cnsa2Case: params?.get('cnsa2Case') ?? undefined,
+      fresh: params?.get('fresh') === 'true',
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'cnsa3-audit') {
+    return auditCnsa3Draft({
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'nist-vectors') {
+    return catalogNistVectorGaps({
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'fips-140-3') {
+    return catalogFips140_3Readiness({
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'lab-tools') {
+    return catalogLabTools({
+      discipline: params?.get('discipline') ?? undefined,
+      suite: params?.get('suite') ?? undefined,
+      product: params?.get('product') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'rhythm-gaps') {
+    return auditRhythmAnimationGaps({
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'universal-audit') {
+    const types = params?.get('types')?.split(',').map((s) => s.trim()).filter(Boolean)
+    const algs = params?.get('algorithms')?.split(',').map((s) => s.trim()).filter(Boolean)
+    return auditUniversal({
+      type: params?.get('type') ?? undefined,
+      types: types?.length ? types : undefined,
+      clientType: params?.get('clientType') ?? params?.get('client') ?? undefined,
+      target: params?.get('target') ?? params?.get('subject') ?? undefined,
+      standard: params?.get('standard') ?? undefined,
+      framework: params?.get('framework') ?? undefined,
+      algorithms: algs?.length ? algs : undefined,
+      ...billingOpts(params, origin),
+    })
+  }
+  if (view === 'library-gaps') {
+    return catalogLibraryGaps({
+      verdict: params?.get('verdict') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+  }
   if (view === 'cloudflare-ops' || view === 'double-torus') {
     return catalogCloudflareDoubleTorus({
       layer: (params?.get('layer') ?? undefined) as 'zone' | 'worker' | 'ci' | undefined,
@@ -1466,6 +1534,55 @@ export const sdkUpdateGlobal = (
       ...(typeof body.cnsaSelfAudit === 'object' && body.cnsaSelfAudit !== null ? body.cnsaSelfAudit as Record<string, unknown> : {}),
       origin,
     } as Parameters<typeof auditCnsa2Catalog>[0])
+  }
+  if (slug === 'catalog' && body.cnsa3Draft !== undefined) {
+    return draftCnsa3Coins({
+      ...(typeof body.cnsa3Draft === 'object' && body.cnsa3Draft !== null ? body.cnsa3Draft as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof draftCnsa3Coins>[0])
+  }
+  if (slug === 'catalog' && body.cnsa3Audit !== undefined) {
+    return auditCnsa3Draft({
+      ...(typeof body.cnsa3Audit === 'object' && body.cnsa3Audit !== null ? body.cnsa3Audit as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof auditCnsa3Draft>[0])
+  }
+  if (slug === 'catalog' && body.nistVectors !== undefined) {
+    return catalogNistVectorGaps({
+      ...(typeof body.nistVectors === 'object' && body.nistVectors !== null ? body.nistVectors as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogNistVectorGaps>[0])
+  }
+  if (slug === 'catalog' && body.fips140_3 !== undefined) {
+    return catalogFips140_3Readiness({
+      ...(typeof body.fips140_3 === 'object' && body.fips140_3 !== null ? body.fips140_3 as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogFips140_3Readiness>[0])
+  }
+  if (slug === 'catalog' && body.labTools !== undefined) {
+    return catalogLabTools({
+      ...(typeof body.labTools === 'object' && body.labTools !== null ? body.labTools as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogLabTools>[0])
+  }
+  if (slug === 'catalog' && (body.universalAudit !== undefined || body.view === 'universal-audit')) {
+    const ua = typeof body.universalAudit === 'object' && body.universalAudit !== null ? body.universalAudit as Record<string, unknown> : body
+    return auditUniversal({
+      ...ua,
+      origin,
+    } as Parameters<typeof auditUniversal>[0])
+  }
+  if (slug === 'catalog' && body.rhythmGaps !== undefined) {
+    return auditRhythmAnimationGaps({
+      ...(typeof body.rhythmGaps === 'object' && body.rhythmGaps !== null ? body.rhythmGaps as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof auditRhythmAnimationGaps>[0])
+  }
+  if (slug === 'catalog' && body.libraryGaps !== undefined) {
+    return catalogLibraryGaps({
+      ...(typeof body.libraryGaps === 'object' && body.libraryGaps !== null ? body.libraryGaps as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogLibraryGaps>[0])
   }
   if (slug === 'catalog' && body.disclosure !== undefined) {
     return planVulnerabilityDisclosure({
@@ -1847,12 +1964,78 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
     const s = p.toString()
     return s ? `?${s}` : ''
   }
+  const etagMemo = new Map<string, { etag: string; value: Record<string, unknown> }>()
+  const mcpKey = (method: string, params: Record<string, unknown>) => canonicalText([method, params])
+  const callMcpOne = async (method: string, params: Record<string, unknown> = {}): Promise<Record<string, unknown>> => {
+    const rpc = { jsonrpc: '2.0', id: 1, method, params }
+    const cacheable = isCacheableMcpRpc(rpc)
+    const key = cacheable ? mcpKey(method, params) : ''
+    const cached = cacheable ? etagMemo.get(key) : undefined
+    const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json' }
+    if (cached) headers['if-none-match'] = cached.etag
+    const res = await fetcher(api('/mcp'), { method: 'POST', headers, body: JSON.stringify(rpc) })
+    if (res.status === 304 && cached) return cached.value
+    const data = await readJson<Record<string, unknown>>(res)
+    const etag = res.headers.get('etag')
+    if (cacheable && etag && !(data as { error?: unknown }).error) etagMemo.set(key, { etag, value: data })
+    return data
+  }
+  const callMcpBatch = async (calls: readonly McpBatchCall[], options: McpBatchOptions = {}): Promise<McpBatchResult> => {
+    if (calls.length === 0) return { results: [], batchSize: 0, wallMs: 0, sumMs: 0, speedup: 1, cacheHits: 0 }
+    const useCache = options.etagCache !== false
+    const lanes = Math.max(1, options.concurrency ?? 8)
+    const results: Record<string, unknown>[] = new Array(calls.length)
+    const pending: { index: number; call: McpBatchCall }[] = []
+    let cacheHits = 0
+    const batchStart = performance.now()
+    for (let i = 0; i < calls.length; i++) {
+      const c = calls[i]!
+      const params = c.params ?? {}
+      const rpc = { jsonrpc: '2.0', id: i + 1, method: c.method, params }
+      if (useCache && isCacheableMcpRpc(rpc)) {
+        const hit = etagMemo.get(mcpKey(c.method, params))
+        if (hit) {
+          results[i] = hit.value
+          cacheHits++
+          continue
+        }
+      }
+      pending.push({ index: i, call: { method: c.method, params } })
+    }
+    let sumMs = cacheHits * 0.5
+    if (pending.length > 0) {
+      const groupCount = pending.length <= lanes ? 1 : lanes
+      const perGroup = Math.ceil(pending.length / groupCount)
+      const groups: { index: number; call: McpBatchCall }[][] = []
+      for (let g = 0; g < pending.length; g += perGroup) groups.push(pending.slice(g, g + perGroup))
+      await Promise.all(groups.map(async (group) => {
+        const t0 = performance.now()
+        const payload = group.map((g) => ({ jsonrpc: '2.0', id: g.index + 1, method: g.call.method, params: g.call.params ?? {} }))
+        const res = await fetcher(api('/mcp'), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(payload) })
+        const raw = await readJson<unknown>(res)
+        sumMs += performance.now() - t0
+        const arr = Array.isArray(raw) ? raw as Record<string, unknown>[] : [raw as Record<string, unknown>]
+        for (let k = 0; k < group.length; k++) {
+          const item = group[k]!
+          const reply = arr.find((r) => (r as { id?: unknown }).id === item.index + 1) ?? arr[k] ?? {}
+          results[item.index] = reply
+          if (useCache && !(reply as { error?: unknown }).error && isCacheableMcpRpc({ method: item.call.method, params: item.call.params })) {
+            const addr = (reply as { result?: { _meta?: { proof?: { answer?: { address?: unknown } } } } }).result?._meta?.proof?.answer?.address
+            if (typeof addr === 'string' && addr) etagMemo.set(mcpKey(item.call.method, item.call.params ?? {}), { etag: `"${addr}"`, value: reply })
+          }
+        }
+      }))
+    }
+    const wallMs = Math.max(0.01, performance.now() - batchStart)
+    return { results, batchSize: calls.length, wallMs, sumMs, speedup: Number((sumMs / wallMs).toFixed(2)), cacheHits }
+  }
   return {
     create: async ({ collection, data }) => readJson<{ id: PayloadRelationId }>(await fetcher(api(`/${collection}`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })),
     find: async ({ collection, page = 1, limit = 100 }) => qecGet(api(`/${collection}?page=${page}&limit=${limit}`)),
     findByID: async ({ collection, id }) => qecGet(api(`/${collection}/${encodeURIComponent(id)}`)),
     findGlobal: async ({ slug, query }) => qecGet(api(`/globals/${encodeURIComponent(slug)}${qs(query)}`)),
     updateGlobal: async ({ slug, data }) => readJson(await fetcher(api(`/globals/${encodeURIComponent(slug)}`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })),
-    mcp: async (method, params = {}) => readJson(await fetcher(api('/mcp'), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })),
+    mcp: callMcpOne,
+    mcpBatch: callMcpBatch,
   }
 }

@@ -830,6 +830,63 @@ export const dnaStream = (seq: string, q: StreamQuery = {}) => {
   return { bases: clean.length, basesPerUuid: 64, hex, uuids, readBack: hexToDna(hex).slice(0, clean.length), roundTrips: hexToDna(hex).slice(0, clean.length) === clean, address: uuid(clean), stream: stream(uuids, q), theorem: 'textbook_dna_base4', says: proseFill(PROSE.quantumUuidIndex_says21, clean.length, uuids.length) }
 }
 
+const CODON_TABLE: Readonly<Record<string, string>> = {
+  TTT: 'F', TTC: 'F', TTA: 'L', TTG: 'L', CTT: 'L', CTC: 'L', CTA: 'L', CTG: 'L',
+  ATT: 'I', ATC: 'I', ATA: 'I', ATG: 'M', GTT: 'V', GTC: 'V', GTA: 'V', GTG: 'V',
+  TCT: 'S', TCC: 'S', TCA: 'S', TCG: 'S', CCT: 'P', CCC: 'P', CCA: 'P', CCG: 'P',
+  ACT: 'T', ACC: 'T', ACA: 'T', ACG: 'T', GCT: 'A', GCC: 'A', GCA: 'A', GCG: 'A',
+  TAT: 'Y', TAC: 'Y', TAA: '*', TAG: '*', CAT: 'H', CAC: 'H', CAA: 'Q', CAG: 'Q',
+  AAT: 'N', AAC: 'N', AAA: 'K', AAG: 'K', GAT: 'D', GAC: 'D', GAA: 'E', GAG: 'E',
+  TGT: 'C', TGC: 'C', TGA: '*', TGG: 'W', CGT: 'R', CGC: 'R', CGA: 'R', CGG: 'R',
+  AGT: 'S', AGC: 'S', AGA: 'R', AGG: 'R', GGT: 'G', GGC: 'G', GGA: 'G', GGG: 'G',
+}
+const WC_PAIR: Readonly<Record<string, string>> = { A: 'T', C: 'G', G: 'C', T: 'A' }
+
+/** Project any 128-bit UUID (or content string) into its 64-base UUIDNA double helix, Watson-Crick reflection, 21 codons, peptide, and FASTA. */
+export const uuidnaOf = (address: string, label = 'qpu') => {
+  const cleaned = address.toLowerCase().replace(/[^0-9a-f]/g, '')
+  const rawHex = cleaned.length === 32 ? cleaned : uuid(address).replace(/-/g, '')
+  const normalizedUuid = dashed(rawHex)
+  const sense = hexToDna(rawHex)
+  const reflectedHex = [...rawHex].map((c) => (15 - parseInt(c, 16)).toString(16)).join('')
+  const antisense = hexToDna(reflectedHex)
+  const reverseComplement = [...antisense].reverse().join('')
+  const roundTrips = dnaToHex(sense) === rawHex
+  let watsonCrickReflectionHolds = sense.length === 64 && antisense.length === 64
+  let gcCount = 0, run = 0, prev = '', maxHomopolymer = 0
+  for (let i = 0; i < sense.length; i += 1) {
+    const b = sense[i]!
+    if (WC_PAIR[b] !== antisense[i]) watsonCrickReflectionHolds = false
+    if (b === 'G' || b === 'C') gcCount += 1
+    run = b === prev ? run + 1 : 1
+    prev = b
+    if (run > maxHomopolymer) maxHomopolymer = run
+  }
+  const codons: string[] = []
+  for (let i = 0; i + 3 <= sense.length; i += 3) codons.push(sense.slice(i, i + 3))
+  const tailBase = sense.slice(codons.length * 3)
+  const peptide = codons.map((c) => CODON_TABLE[c] ?? 'X').join('')
+  const gcContent = Number((gcCount / sense.length).toFixed(4))
+  const cleanLabel = label.replace(/[\r\n\s]/g, '-') || 'qpu'
+  const fasta = `>uuidna|${normalizedUuid}|${cleanLabel}\n${sense}`
+  return {
+    uuid: normalizedUuid,
+    bases: sense.length,
+    sense,
+    antisense,
+    reverseComplement,
+    gcContent,
+    maxHomopolymer,
+    codons,
+    tailBase,
+    peptide,
+    fasta,
+    roundTrips,
+    watsonCrickReflectionHolds,
+    theorems: ['textbook_dna_base4', 'textbook_reflection_sums_to_ten', 'Qpu.Verify.Uuid.free_is_122'] as const,
+  }
+}
+
 /** Formulated presentation overlays of the UUID core (DNA/Glagolitic/CMYK/a432/shadcn/OG/thousandBit); sealed address alone at password/address.ts. */
 export const overlays = (hex = 'a432') => {
   const address = isUuid(hex.toLowerCase()) && seal(hex).valid ? hex : uuid(hex)

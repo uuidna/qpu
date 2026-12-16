@@ -178,4 +178,54 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
   assert.equal(foldJson.qubits.used, 122)
   assert.equal(foldJson.qubits.left, 0)
   assert.equal(foldJson.collapsedClusters < foldJson.totalGates, true)
+
+  const mcpCacheStore = new Map<string, { status: number; headers: [string, string][]; body: string }>()
+  try {
+    ;(globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: async (req: Request) => {
+          const hit = mcpCacheStore.get(req.url)
+          return hit ? new Response(hit.body, { status: hit.status, headers: hit.headers }) : undefined
+        },
+        put: async (req: Request, res: Response) => {
+          mcpCacheStore.set(req.url, { status: res.status, headers: [...res.headers.entries()], body: await res.text() })
+        },
+      },
+    }
+    const mcpUrl = 'https://qpu.uuidna.com/api/mcp'
+    const missRes = await worker.fetch(new Request(mcpUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 'caller-a', method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+    }), env(page))
+    carries(missRes, 'mcp-edge-miss')
+    assert.equal(missRes.status, 200)
+    assert.equal(missRes.headers.get('x-qpu-edge-cache'), 'MISS')
+    const etag = missRes.headers.get('etag')
+    assert.ok(etag)
+    assert.equal((await missRes.json() as { id: string }).id, 'caller-a')
+
+    const hitRes = await worker.fetch(new Request(mcpUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 'caller-b', method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+    }), env(page))
+    carries(hitRes, 'mcp-edge-hit')
+    assert.equal(hitRes.status, 200)
+    assert.equal(hitRes.headers.get('x-qpu-edge-cache'), 'HIT')
+    assert.equal((await hitRes.json() as { id: string }).id, 'caller-b')
+
+    const hit304 = await worker.fetch(new Request(mcpUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'if-none-match': etag! },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 'caller-c', method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+    }), env(page))
+    carries(hit304, 'mcp-edge-304')
+    assert.equal(hit304.status, 304)
+    assert.equal(hit304.headers.get('x-qpu-edge-cache'), 'HIT')
+    assert.equal(hit304.headers.get('x-qpu-involution'), '304')
+  } finally {
+    if (prevCaches === undefined) delete (globalThis as { caches?: unknown }).caches
+    else (globalThis as { caches?: unknown }).caches = prevCaches
+  }
 })

@@ -6,7 +6,7 @@ export type CatalogCollection = (typeof CATALOG_COLLECTIONS)[number]
 export const CATALOG_VARIANT_TYPES = ["example","witness","entanglement","duality","useCase"] as const
 export type CatalogVariantType = (typeof CATALOG_VARIANT_TYPES)[number]
 /** The ACVP cases a second product tests: algorithm, the field and value that pick them, and the mode whose port checks their output, from Config.acvpTestedBy. */
-export const ACVP_TESTED_BY = [{"algorithm":"ML-DSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"SLH-DSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"EDDSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"ML-KEM","field":"function","mode":"decapsulation","value":"encapsulation"},{"algorithm":"ACVP-AES-GCM","field":"direction","mode":"decrypt","value":"encrypt"}] as const
+export const ACVP_TESTED_BY = [{"algorithm":"ML-DSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"SLH-DSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"EDDSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"ML-KEM","field":"function","mode":"decapsulation","value":"encapsulation"},{"algorithm":"ACVP-AES-GCM","field":"direction","mode":"decrypt","value":"encrypt"},{"algorithm":"ECDSA","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"LMS","field":"mode","mode":"sigVer","value":"sigGen"},{"algorithm":"X-WING","field":"function","mode":"decapsulation","value":"encapsulation"}] as const
 /** Lean prover duality poles on every theorem product, from Config.proverDualities. */
 export const PROVER_DUALITIES = ["primal","dual"] as const
 export type ProverDuality = (typeof PROVER_DUALITIES)[number]
@@ -182,6 +182,22 @@ export type SdkDocMap = {
 export type CatalogSdk = {
   create: (args: { collection: string; data: Record<string, unknown> }) => Promise<{ id: PayloadRelationId }>
 }
+export type McpBatchCall = {
+  method: string
+  params?: Record<string, unknown>
+}
+export type McpBatchOptions = {
+  concurrency?: number
+  etagCache?: boolean
+}
+export type McpBatchResult = {
+  results: Record<string, unknown>[]
+  batchSize: number
+  wallMs: number
+  sumMs: number
+  speedup: number
+  cacheHits: number
+}
 /** Harmonized @payloadcms/sdk client interface: standard Payload collections, globals, and MCP UI connector. */
 export type PayloadSdkClient = CatalogSdk & {
   find: <C extends SdkCollection>(args: { collection: C; page?: number; limit?: number }) => Promise<PayloadPaginated<SdkDocMap[C]>>
@@ -189,6 +205,7 @@ export type PayloadSdkClient = CatalogSdk & {
   findGlobal: <G extends SdkGlobal>(args: { slug: G; query?: Record<string, string | number> }) => Promise<Record<string, unknown>>
   updateGlobal: <G extends SdkGlobal>(args: { slug: G; data: Record<string, unknown> }) => Promise<Record<string, unknown>>
   mcp: (method: string, params?: Record<string, unknown>) => Promise<Record<string, unknown>>
+  mcpBatch: (calls: readonly McpBatchCall[], options?: McpBatchOptions) => Promise<McpBatchResult>
 }
 /** Typed VitePress dynamic route parameters for catalog product pages. */
 export type CatalogRouteParams = {

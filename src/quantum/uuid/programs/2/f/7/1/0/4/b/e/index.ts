@@ -7,13 +7,31 @@ import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { PROSE_UNLINKED } from '../../../../../../../../3/7/2/f/3/1/1/5/index.ts'
 
+const THEOREM_INDEX = THEOREMS
+  .filter((t) => /[_.]/.test(t.key))
+  .map((t, order) => ({
+    order,
+    entry: { theorem: t.key, module: t.module, source: `lean/${t.module.replace(/\./g, '/')}.lean`, statement: t.statement, mathlib: t.module === 'Qpu.General.Meaning' },
+  }))
+const THEOREM_MAP = new Map(THEOREM_INDEX.map((item) => [item.entry.theorem, item]))
+let cachedUnlinked: string[] | null = null
+
 /** The theorems a text names, each with the source of its proof: the Lean module, its file and its statement. */
 export const linkedTheorems = (text: string) => {
   const words = new Set(text.match(/[A-Za-z_][\w.]*/g) ?? [])
-  return THEOREMS.filter((t) => /[_.]/.test(t.key) && words.has(t.key)).map((t) => ({ theorem: t.key, module: t.module, source: `lean/${t.module.replace(/\./g, '/')}.lean`, statement: t.statement, mathlib: t.module === 'Qpu.General.Meaning' }))
+  const found: (typeof THEOREM_INDEX)[number][] = []
+  for (const w of words) {
+    const hit = THEOREM_MAP.get(w)
+    if (hit) found.push(hit)
+  }
+  found.sort((a, b) => a.order - b.order)
+  return found.map((item) => item.entry)
 }
 /** The names of the sentences that name no theorem, as the tree stands. */
-export const unlinkedProse = (): string[] => (Object.keys(PROSE) as (keyof typeof PROSE)[]).filter((name) => linkedTheorems(PROSE[name]).length === 0).sort()
+export const unlinkedProse = (): string[] => {
+  cachedUnlinked ??= (Object.keys(PROSE) as (keyof typeof PROSE)[]).filter((name) => linkedTheorems(PROSE[name]).length === 0).sort()
+  return [...cachedUnlinked]
+}
 /** The gate over a committed list: what would enter it (new prose with no proof's source) and what must leave it (prose since linked). */
 export const gateProseLinks = (listed: readonly string[] = PROSE_UNLINKED) => {
   const now = unlinkedProse(), held = new Set(listed), still = new Set(now)

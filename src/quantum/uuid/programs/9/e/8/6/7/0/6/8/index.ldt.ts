@@ -4,22 +4,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isMainThread } from 'node:worker_threads'
-import { acvpProducts, formatSpeedup, laneOf, pinnedOnline, runWitnessPool, serveWitnessWorker, witnessCall } from '../../../../../../../../d/7/4/9/a/6/e/6/index.vectors.ts'
+import { acvpProducts, formatSpeedup, laneOf, pinnedOnline, runWitnessPool, selectShard, serveWitnessWorker, witnessCall } from '../../../../../../../../d/7/4/9/a/6/e/6/index.vectors.ts'
 import { HASH_PORTS } from './index.vectors.ts'
 
 if (!isMainThread) {
   serveWitnessWorker(HASH_PORTS)
 } else {
-  const { files, catalogue } = await acvpProducts(await pinnedOnline((id) => id.startsWith('SHA2-')))
+  const { files, catalogue } = await acvpProducts(await pinnedOnline((id) => /^(SHA2|SHA3)-/.test(id)))
   const mine = catalogue.variants.filter((v) => laneOf(v) === 'ldt')
-  assert.deepEqual(catalogue.products.map((p) => [p.data.title, mine.filter((v) => v.data.product === p.id).length]), [['SHA2-384', 4], ['SHA2-512', 4]])
-  /** ISO/IEC/IEEE 29119-3 test case. Identifier: SHA-384 and SHA-512 large-data tests across parallel worker threads. */
+  assert.ok(catalogue.products.length >= 2 && mine.length >= 8)
+  /** ISO/IEC/IEEE 29119-3 test case. Identifier: SHA-2 and SHA-3 large-data tests across parallel worker threads and double-torus octants. */
   test(`${catalogue.products.map((p) => p.data.title).join(' ')} ldt`, async () => {
-    const calls = mine
+    const allCalls = mine
       .map((v) => witnessCall(files, v))
       .sort((a, b) => Number((b.test as { largeMsg?: { fullLength?: number } }).largeMsg?.fullLength ?? 0) - Number((a.test as { largeMsg?: { fullLength?: number } }).largeMsg?.fullLength ?? 0))
+    const rawShard = (process.env.LDT_SHARD ?? '').trim(), calls = selectShard(allCalls, rawShard)
     const res = await runWitnessPool(new URL(import.meta.url), calls)
-    console.log(formatSpeedup('ldt', res))
+    console.log(formatSpeedup('ldt', res, { shard: rawShard || 'all' }))
     assert.deepEqual(res.wrong, [])
     assert.deepEqual([...res.ran].sort(), calls.map((c) => c.title).sort())
   })

@@ -3,7 +3,7 @@
 // function alone. Pure and Worker-safe: the tree's own SHA-256 and SHAKE256, no randomness drawn.
 // The state is the caller's: the one-time key index q is passed in and the next one handed back, so this code never signs twice with one
 // one-time key; keys follow the pseudorandom derivation of RFC 8554 Appendix A from the caller's I and SEED.
-import { sha256, shake256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { hex, sha256, sha384, shake256, utf8, zeroizeBytes } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 
 const D_PBLC = 0x8080, D_MESG = 0x8181, D_LEAF = 0x8282, D_INTR = 0x8383
@@ -155,4 +155,131 @@ export const hssVerify = (publicKey: Uint8Array, message: Uint8Array, signature:
     key = next; at += length + size
   }
   return lmsSignatureLength(signature, at) === signature.length - at && lmsVerify(key, message, signature.subarray(at))
+}
+
+export type NvCounterBackend = 'tpm2-nv' | 'pkcs11-hsm' | 'kmip-2.1' | 'cloudflare-durable-object-nv' | 'memory-test-nv'
+
+export type NvMonotonicCommit = {
+  slotId: string
+  backend: NvCounterBackend
+  hardwareBacked: boolean
+  reservedFrom: number
+  persistedNext: number
+  epoch: number
+  commitDigest: string
+}
+
+export interface NvMonotonicCounter {
+  readonly slotId: string
+  readonly backend: NvCounterBackend
+  readonly hardwareBacked: boolean
+  readonly maxValue: number
+  read(): { slotId: string; backend: NvCounterBackend; hardwareBacked: boolean; value: number; epoch: number; maxValue: number; zeroized: boolean; commitDigest: string }
+  reserveAndIncrement(expectedCurrent: number, count?: number): NvMonotonicCommit
+  zeroizeSlot(): { zeroized: boolean; slotId: string; finalValue: number }
+}
+
+const NV_HW_BACKENDS = new Set<NvCounterBackend>(['tpm2-nv', 'pkcs11-hsm', 'kmip-2.1'])
+
+/** Monotonic non-volatile hardware counter abstraction enforcing SP 800-208 write-ahead reservations and rollback refusal. */
+export const createNvMonotonicCounter = (opts: {
+  slotId: string
+  maxValue: number
+  backend?: NvCounterBackend
+  initialValue?: number
+  hardwareBacked?: boolean
+}): NvMonotonicCounter => {
+  const backend: NvCounterBackend = opts.backend ?? 'memory-test-nv'
+  const hardwareBacked = NV_HW_BACKENDS.has(backend) ? opts.hardwareBacked === true : false
+  if (!Number.isInteger(opts.maxValue) || opts.maxValue < 1) throw new RangeError('NV_MAX_INVALID')
+  let value = opts.initialValue ?? 0
+  if (!Number.isInteger(value) || value < 0 || value > opts.maxValue) throw new RangeError('NV_INIT_INVALID')
+  let epoch = 0
+  let zeroized = false
+  let commitDigest = hex(sha384(utf8(`nv-init:${opts.slotId}:${backend}:${value}:${epoch}`)))
+
+  return {
+    slotId: opts.slotId,
+    backend,
+    hardwareBacked,
+    maxValue: opts.maxValue,
+    read() {
+      return { slotId: opts.slotId, backend, hardwareBacked, value, epoch, maxValue: opts.maxValue, zeroized, commitDigest }
+    },
+    reserveAndIncrement(expectedCurrent: number, count = 1): NvMonotonicCommit {
+      if (zeroized) throw new Error('NV_SLOT_ZEROIZED')
+      if (!Number.isInteger(count) || count < 1) throw new RangeError('NV_COUNT_INVALID')
+      if (expectedCurrent !== value) throw new Error('NV_ROLLBACK_DETECTED')
+      if (value + count > opts.maxValue) throw new Error('NV_COUNTER_EXHAUSTED')
+      const reservedFrom = value
+      const persistedNext = value + count
+      value = persistedNext
+      epoch += 1
+      commitDigest = hex(sha384(utf8(`${commitDigest}:${opts.slotId}:${epoch}:${reservedFrom}->${persistedNext}`)))
+      return { slotId: opts.slotId, backend, hardwareBacked, reservedFrom, persistedNext, epoch, commitDigest }
+    },
+    zeroizeSlot() {
+      zeroized = true
+      commitDigest = hex(sha384(utf8(`nv-zeroize:${opts.slotId}:${epoch}:${value}`)))
+      return { zeroized: true, slotId: opts.slotId, finalValue: value }
+    },
+  }
+}
+
+/** NIST SP 800-208 write-ahead LMS signing: commits monotonic NV increment BEFORE signing and zeroizes seed on exhaustion. */
+export const lmsSignWithNvCounter = (
+  k: LmsKey,
+  counter: NvMonotonicCounter,
+  message: Uint8Array,
+  C?: Uint8Array,
+): { signature: Uint8Array; leafIndex: number; persistedNext: number; epoch: number; commitDigest: string; backend: NvCounterBackend; hardwareBacked: boolean } => {
+  const { lms: { h } } = pairOf(k.lmsType, k.otsType)
+  const maxLeaves = 1 << h
+  const before = counter.read()
+  if (before.value >= maxLeaves || before.value >= counter.maxValue) {
+    zeroizeBytes(k.seed)
+    throw new Error('LMS_KEY_EXHAUSTED')
+  }
+  const commit = counter.reserveAndIncrement(before.value, 1)
+  if (commit.persistedNext !== before.value + 1) throw new Error('NV_ROLLBACK_DETECTED')
+  const signed = lmsSign(k, commit.reservedFrom, message, C)
+  return {
+    signature: signed.signature,
+    leafIndex: commit.reservedFrom,
+    persistedNext: commit.persistedNext,
+    epoch: commit.epoch,
+    commitDigest: commit.commitDigest,
+    backend: counter.backend,
+    hardwareBacked: counter.hardwareBacked,
+  }
+}
+
+/** NIST SP 800-208 write-ahead HSS signing across multi-tree levels with bottom-level NV counter enforcement. */
+export const hssSignWithNvCounter = (
+  levels: readonly (LmsKey & { q: number; C?: Uint8Array })[],
+  counters: readonly NvMonotonicCounter[],
+  message: Uint8Array,
+): { signature: Uint8Array; leafIndices: number[]; persistedNext: number; epoch: number; commitDigest: string; backend: NvCounterBackend; hardwareBacked: boolean } => {
+  if (levels.length === 0 || levels.length !== counters.length) throw new RangeError('HSS_COUNTER_MISMATCH')
+  const lastIdx = levels.length - 1
+  const lastLevel = levels[lastIdx]!
+  const lastCounter = counters[lastIdx]!
+  const { lms: { h } } = pairOf(lastLevel.lmsType, lastLevel.otsType)
+  const before = lastCounter.read()
+  if (before.value >= (1 << h) || before.value >= lastCounter.maxValue) {
+    for (const lvl of levels) zeroizeBytes(lvl.seed)
+    throw new Error('LMS_KEY_EXHAUSTED')
+  }
+  const commit = lastCounter.reserveAndIncrement(before.value, 1)
+  const boundLevels = levels.map((lvl, idx) => (idx === lastIdx ? { ...lvl, q: commit.reservedFrom } : lvl))
+  const signed = hssSign(boundLevels, message)
+  return {
+    signature: signed.signature,
+    leafIndices: boundLevels.map((l) => l.q),
+    persistedNext: commit.persistedNext,
+    epoch: commit.epoch,
+    commitDigest: commit.commitDigest,
+    backend: lastCounter.backend,
+    hardwareBacked: lastCounter.hardwareBacked,
+  }
 }

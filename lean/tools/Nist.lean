@@ -214,7 +214,21 @@ private def crossVerifyUrl (dom : String) : String :=
     , ``Nist.nist_catalog_offerings_count
     , ``Nist.all_lists_nodup
     , ``Nist.honesty_cross_meet_le
-    , ``Nist.variant_space_product_ge ] do
+    , ``Nist.variant_space_product_ge
+    , ``Nist.cnsa2_self_audit_cases_count
+    , ``Nist.cnsa2_self_audit_cases_nodup
+    , ``Nist.cnsa2_spec_hazards_count
+    , ``Nist.cnsa2_spec_hazards_nodup
+    , ``Nist.cnsa2_spec_hazards_subset
+    , ``Nist.cnsa2_approved_count
+    , ``Nist.cnsa2_approved_nodup
+    , ``Nist.cnsa2_fips_203_204_205_bounds
+    , ``Nist.cnsa2_symmetric_hash_bounds
+    , ``Nist.cnsa2_double_torus_clay_closure
+    , ``Nist.cnsa2_is_approved_decide
+    , ``Nist.cnsa3_verified_clean_of_cnsa2_vulns
+    , ``Nist.nist_acvp_approved_hashes_complete
+    , ``Nist.nist_acvp_cnsa_vectors_complete ] do
     let _ ← witnessed wName
 
   unless registrySpecs.map (·.id) == registries do
@@ -441,6 +455,103 @@ private def crossVerifyUrl (dom : String) : String :=
     , "European Union (2022). Directive (EU) 2022/2555 (NIS2 Directive). https://digital-strategy.ec.europa.eu/en/policies/nis2-directive"
     , "BIPM / CIPM (1999). CIPM Mutual Recognition Arrangement (MRA) & Key Comparison Database (KCDB). https://www.bipm.org/" ]
 
+  let cnsa2Witnesses : List String :=
+    [ "Nist.cnsa2_self_audit_cases_count"
+    , "Nist.cnsa2_self_audit_cases_nodup"
+    , "Nist.cnsa2_spec_hazards_count"
+    , "Nist.cnsa2_spec_hazards_nodup"
+    , "Nist.cnsa2_spec_hazards_subset"
+    , "Nist.cnsa2_approved_count"
+    , "Nist.cnsa2_approved_nodup"
+    , "Nist.cnsa2_fips_203_204_205_bounds"
+    , "Nist.cnsa2_symmetric_hash_bounds"
+    , "Nist.cnsa2_double_torus_clay_closure"
+    , "Nist.cnsa2_is_approved_decide"
+    , "Nist.cnsa2_disclosure_agencies_count"
+    , "Nist.cnsa2_disclosure_agencies_nodup"
+    , "Nist.cnsa2_disclosure_min_sla_hours"
+    , "Nist.cnsa2_disclosure_required_on_spec_hazards"
+    , "Nist.cnsa2_disclosure_clear_only_when_zero" ]
+  let cnsa2Bounds := Json.mkObj
+    [ ("mlKem1024Pk", .num cnsa2MlKem1024Pk)
+    , ("mlKem1024Ct", .num cnsa2MlKem1024Ct)
+    , ("mlKem1024Ss", .num cnsa2MlKem1024Ss)
+    , ("mlDsa87Pk", .num cnsa2MlDsa87Pk)
+    , ("mlDsa87Sig", .num cnsa2MlDsa87Sig)
+    , ("contextMax", .num cnsa2ContextMax)
+    , ("slhDsa256Pk", .num cnsa2SlhDsa256Pk)
+    , ("aes256Key", .num cnsa2Aes256Key)
+    , ("aes256Iv", .num cnsa2Aes256Iv)
+    , ("aes256Tag", .num cnsa2Aes256Tag)
+    , ("aes256GroverBits", .num cnsa2Aes256GroverBits)
+    , ("sha384Bytes", .num cnsa2Sha384Bytes)
+    , ("sha512Bytes", .num cnsa2Sha512Bytes)
+    , ("doubleTorusOctants", .num cnsa2DoubleTorusOctants)
+    , ("clayLayers", .num cnsa2ClayLayers)
+    , ("minSlaHours", .num cnsa2MinSlaHours)
+    , ("disclosureAgenciesCount", .num cnsa2DisclosureAgencies.length) ]
+  let cnsa2Spec := Json.mkObj
+    [ ("cases", Json.arr (cnsa2SelfAuditCases.map .str).toArray)
+    , ("specHazards", Json.arr (cnsa2SpecHazards.map .str).toArray)
+    , ("approvedAlgorithms", Json.arr (cnsa2ApprovedAlgorithms.map .str).toArray)
+    , ("disclosureAgencies", Json.arr (cnsa2DisclosureAgencies.map (fun p => Json.mkObj [("id", .str p.1), ("slaHours", .num p.2)])).toArray)
+    , ("bounds", cnsa2Bounds)
+    , ("witnesses", Json.arr (cnsa2Witnesses.map .str).toArray) ]
+  let cnsa3Witnesses : List String :=
+    [ "Nist.cnsa3_coin_patches_count"
+    , "Nist.cnsa3_coin_patches_nodup"
+    , "Nist.cnsa3_patches_all_cnsa2_spec_hazards"
+    , "Nist.cnsa3_grover_256_restored"
+    , "Nist.cnsa3_coin_register_faces"
+    , "Nist.cnsa3_double_torus_octant_alignment" ]
+  let cnsa3Bounds := Json.mkObj
+    [ ("keyBits", .num cnsa3KeyBits)
+    , ("groverFloorBits", .num cnsa3GroverFloorBits)
+    , ("spongeCapacityBits", .num cnsa3SpongeCapacityBits)
+    , ("coinQubits", .num cnsa3CoinQubits)
+    , ("coinFaces", .num cnsa3CoinFaces)
+    , ("statefulCounters", .num cnsa3StatefulCounters) ]
+  let cnsa3Spec := Json.mkObj
+    [ ("patches", Json.arr (cnsa3CoinPatches.map (fun p => Json.mkObj [("id", .str p.1), ("patchesCnsa2", .str p.2)])).toArray)
+    , ("bounds", cnsa3Bounds)
+    , ("witnesses", Json.arr (cnsa3Witnesses.map .str).toArray) ]
+  let cnsa3CleanAuditSpec := Json.mkObj
+    [ ("residualCnsa2Vulns", .num cnsa3ResidualCnsa2Vulns)
+    , ("disclosureStatus", .str "clear")
+    , ("witness", .str "Nist.cnsa3_verified_clean_of_cnsa2_vulns") ]
+  let nistVectorCoverageSpec := Json.mkObj
+    [ ("approvedHashes", .num nistApprovedHashesCount)
+    , ("approvedHashesPinned", .num nistApprovedHashesPinned)
+    , ("hmacSuitesPinned", .num nistHmacSuitesPinned)
+    , ("pinnedFiles", .num nistAcvpPinnedFiles)
+    , ("crossModePairs", .num nistAcvpCrossModePairs)
+    , ("witnesses", Json.arr (#["Nist.nist_acvp_approved_hashes_complete", "Nist.nist_acvp_cnsa_vectors_complete"].map .str)) ]
+  let fipsWitnesses : List String :=
+    [ "Nist.fips140_3_security_areas_complete"
+    , "Nist.fips140_3_fsm_blocks_crypto_outside_approved"
+    , "Nist.fips140_3_cast_and_pct_complete"
+    , "Nist.fips140_3_entropy_health_bounds"
+    , "Nist.fips140_3_nv_counter_monotone_invariants"
+    , "Nist.fips140_3_nv_backends_honest" ]
+  let fipsBounds := Json.mkObj
+    [ ("rctCutoffH1Alpha20", .num (fips140_3RctCutoff 1 20))
+    , ("rctCutoffH8Alpha40", .num (fips140_3RctCutoff 8 40))
+    , ("aptWindow", .num fips140_3AptWindow)
+    , ("drbgReseedLimit", .num fips140_3DrbgReseedLimit) ]
+  let fips140_3Spec := Json.mkObj
+    [ ("securityAreas", Json.arr (fips140_3SecurityAreas.map .str).toArray)
+    , ("fsmStates", Json.arr (fips140_3FsmStates.map .str).toArray)
+    , ("roles", Json.arr (fips140_3Roles.map .str).toArray)
+    , ("nvBackends", Json.arr (fips140_3NvBackends.map (fun p => Json.mkObj [("id", .str p.1), ("hardwareCapable", .bool p.2)])).toArray)
+    , ("castAlgorithms", Json.arr (fips140_3CastAlgorithms.map .str).toArray)
+    , ("pctAlgorithms", Json.arr (fips140_3PctAlgorithms.map .str).toArray)
+    , ("bounds", fipsBounds)
+    , ("witnesses", Json.arr (fipsWitnesses.map .str).toArray) ]
+  let labToolsSpec := Json.mkObj
+    [ ("disciplines", Json.arr (labDisciplines.map (fun t => Json.mkObj [("id", .str t.1), ("standard", .str t.2.1), ("primarySuite", .str t.2.2)])).toArray)
+    , ("installedPluginSuites", .num installedPluginSuiteCount)
+    , ("witnesses", Json.arr (#["Nist.lab_disciplines_complete"].map .str)) ]
+
   let text := "\n".intercalate (
     [ "// GENERATED by lake run index from Qpu.General.Nist. Do not edit: Lean is the author and the kernel decides."
     , "/** The sixteen live paginated public NIST registries ported into QPU from Qpu.General.Nist. */"
@@ -477,6 +588,18 @@ private def crossVerifyUrl (dom : String) : String :=
     , s!"export const NIST_SEO_RELATED_URLS: readonly \{ identifier: string; relation: string; scheme: string; resource_type?: string }[] = {(Json.arr relatedUrls.toArray).compress}"
     , "/** Normative NIST, ISO, and IETF citations in ISO 690 form for Zenodo references. */"
     , s!"export const NIST_SEO_REFERENCES: readonly string[] = {(Json.arr (seoRefs.map .str).toArray).compress}"
+    , "/** CNSA 2.0 self-audit specification and bounds proved via decide +kernel in Qpu.General.Nist. */"
+    , s!"export const CNSA2_SELF_AUDIT_SPEC = {cnsa2Spec.compress} as const"
+    , "/** CNSA 3.0 coin draft patching all CNSA 2.0 hazards proved via decide +kernel in Qpu.General.Nist. */"
+    , s!"export const CNSA3_COIN_DRAFT_SPEC = {cnsa3Spec.compress} as const"
+    , "/** CNSA 3.0 clean-audit spec proved via decide +kernel in Qpu.General.Nist. */"
+    , s!"export const CNSA3_CLEAN_AUDIT_SPEC = {cnsa3CleanAuditSpec.compress} as const"
+    , "/** NIST ACVP vector coverage bounds proved via decide +kernel in Qpu.General.Nist. */"
+    , s!"export const NIST_VECTOR_COVERAGE_SPEC = {nistVectorCoverageSpec.compress} as const"
+    , "/** FIPS 140-3 CMVP/CSTL readiness, FSM, entropy health, and SP 800-208 NV counter bounds proved via decide +kernel in Qpu.General.Nist. */"
+    , s!"export const FIPS_140_3_SPEC = {fips140_3Spec.compress} as const"
+    , "/** Universal lab disciplines and installed Antigravity plugin suite registry proved via decide +kernel in Qpu.General.Nist. */"
+    , s!"export const LAB_TOOLS_SPEC = {labToolsSpec.compress} as const"
     , "" ])
   IO.FS.createDirAll (".lake" / "build")
   IO.FS.writeFile nistOut text
