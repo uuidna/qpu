@@ -4,12 +4,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
-import { block, canonicalText, openGraphMediaUrl, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { GOAL_STEP_FAMILIES, block, canonicalText, goalDiscoveryFor, openGraphMediaUrl, stream, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { NEXT_STEPS, nextWaves } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { checkWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
-import { openGraphMedia } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { openGraphMedia, cadAnimateOpenGraph, quantumOsBrowserRuntimeScript } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { seoMetaFor } from '../../../../../../../../seo/index.ts'
 import { QEC_SYNDROMES, checkAccessibility, classifyQecSyndrome, qecExecute, qecFallbackReceipt, qecMajorityVote } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, QPU_AI_RESEARCH_PIPELINES, SECURITY_THEOREM_DOMAINS, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, WORKERS_AI_MODELS, antigravityActions, auditCloudflareTelemetry, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, buildWorkersAiResearchPlan, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, executeWorkersAiResearch, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { ANTIGRAVITY_ACTIONS, BIDIRECTIONAL_CONTRIBUTION_LESSONS, CNSA_CONTRIBUTION_PIPELINE_STAGES, CNSA_DISCOVERY_QUERIES, CNSA_GLOBAL_TARGET_REPOS, CNSA_TARGET_TIERS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, FREE_AI_SERVICES, GITHUB_NOTIFICATION_RULES, GITHUB_REST_GUIDES, GITHUB_REST_VERSION, INSTITUTIONAL_GRANT_TRACKS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, QPU_AI_RESEARCH_PIPELINES, SECURITY_THEOREM_DOMAINS, SWARM_RBAC_ABILITIES, SWARM_TEAMWORK_ROLES, UPSTREAM_ECOSYSTEM_ORGS, CNSA_GH_NODE_CONTROLS, WORKERS_AI_MODELS, antigravityActions, auditCloudflareTelemetry, billQubits, buildCommerceCodeJson, buildGitHubRestRequest, buildWorkersAiResearchPlan, cadInspectStep, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogNist, catalogNistHdymi, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogStrictShadcnWidgets, catalogSwarmTeamwork, catalogTheoremSecurityScan, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, checkSwarmRbac, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, extractGitHubReposFromText, dispatchFullQuantumCapacity, executeWorkersAiResearch, manageChannelStreams, mapSecurityFindingToTheorems, parseGitHubLinkHeader, payloadDocsCatalog, planCnsaContributionCycle, planCnsaDiscoveryRequests, planCommerceIssueCopilotDispatch, planGitHubRateLimitBackoff, planMassContributionWaves, planVulnerabilityDisclosure, productSwarmAgent, qfsPayloadStore, routeTokenExpensive } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { hex, hmacSha256, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
@@ -19,7 +20,7 @@ import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, PAYLOAD_BETA_VERSION, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, catalogCloudflareDoubleTorus, catalogCoreLogo, claimStripeEntitlement, createPayloadProseHooks, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, payloadRuntimeCapabilities, payloadSecurityAudit, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runAutonomousPipeline, runPayloadHooks, runPluginAutomation, serveSdk, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLAIM_VERDICTS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ECOSYSTEM_REPOSITORIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PAYLOAD_BETA_VERSION, PAYLOAD_COLLECTION_INDEXES, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_DEFAULT_INDEXED_FIELDS, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRIOR_ART_PRECEDENCE_RECORDS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SDK_COLLECTIONS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, atomicStandardSlug, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditAtomicSlugs, auditClaimSet, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, benchmarkContextSpeedup, benchmarkPayloadCacheAndIndex, buildPayloadIndex, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNistFips, catalogNistLabProjects, catalogOpenProblems, catalogSyncConstants, catalogThousandBitFacts, categorizeFips199, categoryContextOfProduct, checkContextWriteRateLimit, claimStripeEntitlement, composePayloadHooks, createCategoryContext, createClaimGuardHooks, createPayloadCacheHooks, createPayloadProseHooks, createPayloadTagCache, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, createUnifiedPayloadHooks, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateFips200, evaluateSlugContextRbac, executeViaContextHooks, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadRuntimeCapabilities, payloadSecurityAudit, planNistLabProjectsRequests, priorArtAchievementsManifest, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runApiDomainProductionOp, runAutonomousPipeline, runBlockchainProductionOp, runPayloadHooks, runPluginAutomation, runProductAuditSuites, serveSdk, solvePublicOpenProblem, syncApiCoverageLive, syncBlockchainsLive, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyAnimationCertificate, verifyFips201Piv, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
@@ -621,8 +622,8 @@ test('openGraphMedia produces a unique animated SVG per UUID merged with its 14 
   assert.equal(b.openGraph['og:image'], openGraphMediaUrl(b.id))
   assert.equal(b.openGraph['og:image:type'], 'image/svg+xml')
   const seo = seoMetaFor({ id: u1, title: 'OpenGraph UUID Media', description: 'Unique SVG animation merged with witnessing clusters', path: `/catalog/${u1}` }, [u2], origin)
-  assert.equal(seo.imageUrl, openGraphMediaUrl(seo.image, origin))
-  assert.equal(seo.og.imageUrl, openGraphMediaUrl(seo.image, origin))
+  assert.equal(seo.imageUrl, openGraphMediaUrl(seo.image, origin, [u2]))
+  assert.equal(seo.og.imageUrl, openGraphMediaUrl(seo.image, origin, [u2]))
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a11y-debugging audits orphaned controls, unlabeled buttons, unheaded tables, unnamed SVGs, and verifies QPU theme and Open Graph SVG accessibility. */
@@ -658,16 +659,17 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(res.phase, 'combined-goal')
   assert.equal(res.goal.id, 'qpu-combined-goal')
   assert.equal(res.holds, true)
-  assert.equal(res.totalFamilies, 24)
+  assert.equal(res.totalFamilies, 41)
   assert.ok(res.totalCases >= 2000)
   assert.deepEqual(res.families.map((f) => f.family), [
     'theorems', 'clay', 'nist-registries', 'nist-audiences', 'global-frameworks', 'cipm-rmos', 'global-nmis', 'open-graph-media', 'a11y', 'antigravity-actions', 'cnsa-2-0-audit', 'channel-streams', 'payload-docs-leads',
     'double-torus-cloudflare', 'earth-astronomy-leads', 'qec-shadcn-ui', 'cnsa-global-discovery', 'collection-prose-gate', 'nist-hdymi', 'commerce-policies-issues', 'develop-leads', 'crypto-market-cnsa2', 'theorem-security-scan', 'readme-todo-ledger',
+    'payload-features', 'seo-skills', 'gov-institutional', 'css-crypto-animation', 'plugin-channel-ports', 'quantum-singularity', 'society-unbounded', 'e2e-product-audits', 'nist-fips-all', 'nist-lab-projects', 'host-shadcn-sites', 'swarm-teamwork', 'thousand-bit-facts', 'category-contexts', 'open-problems', 'blockchains', 'api-coverage',
   ])
   assert.ok(res.families.every((f) => f.holds && f.count > 0 && f.passed === f.count && f.ogImage.includes('view=og&format=svg')))
-  assert.equal(res.og.cluster.peers.length, 24)
+  assert.equal(res.og.cluster.peers.length, 41)
   assert.equal(res.shards.length, 8)
-  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 24)
+  assert.equal(res.shards.reduce((n, s) => n + s.familyCount, 0), 41)
   const warmT0 = performance.now()
   const warmRes = combineGoals({ origin, family: 'a11y', currency: 'USD', commercial: true })
   const warmElapsed = performance.now() - warmT0
@@ -686,13 +688,13 @@ test('combineGoals finds the goal for every case across all nine families and co
   assert.equal(getRes.status, 200)
   const getJson = await getRes.json() as any
   assert.equal(getJson.phase, 'combined-goal')
-  assert.equal(getJson.totalFamilies, 24)
+  assert.equal(getJson.totalFamilies, 41)
 
   const directGoalRes = await serveSdk(new Request(`${origin}/goal`))
   assert.equal(directGoalRes.status, 200)
   const directGoalJson = await directGoalRes.json() as any
   assert.equal(directGoalJson.phase, 'combined-goal')
-  assert.equal(directGoalJson.totalFamilies, 24)
+  assert.equal(directGoalJson.totalFamilies, 41)
   assert.equal(directGoalJson.holds, true)
   const directGoalSvg = await serveSdk(new Request(`${origin}/goal?format=svg`))
   assert.equal(directGoalSvg.status, 200)
@@ -835,7 +837,7 @@ test('installed Antigravity actions extract cleanly into the qubit-billed QPU ca
   assert.equal(hooksOnly.filteredTotal, 6)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 24)
+  assert.equal(combined.totalFamilies, 41)
   const agyFam = combined.families.find((f) => f.family === 'antigravity-actions')
   assert.ok(agyFam && agyFam.count === ANTIGRAVITY_ACTIONS.length && agyFam.holds)
 
@@ -953,7 +955,7 @@ test('Payload QFS Binding-0 backend and VitePress frontend are separated in CNSA
   assert.ok(audit.probes.every((p) => p.passed && !p.vulnerable && p.qubitsUsed === 122 && p.ogImage.includes('view=og&format=svg')))
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 24)
+  assert.equal(combined.totalFamilies, 41)
   const cnsaFam = combined.families.find((f) => f.family === 'cnsa-2-0-audit')
   assert.ok(cnsaFam && cnsaFam.count === 10 && cnsaFam.holds)
 
@@ -1131,7 +1133,7 @@ test('payloadDocsCatalog follows all 190 leads across 5 parts and 32 topics from
   assert.equal(postJson.holds, true)
 
   const combined = combineGoals({ origin })
-  assert.equal(combined.totalFamilies, 24)
+  assert.equal(combined.totalFamilies, 41)
   const fam = combined.families.find((f) => f.family === 'payload-docs-leads')
   assert.ok(fam && fam.count === 190 && fam.holds)
 
@@ -2580,7 +2582,7 @@ test('Full-theorem security scanning utilizes all 1,785 kernel-proven theorems a
   const goalRes = await serveSdk(new Request(`${origin}/goal?family=theorem-security-scan`))
   assert.equal(goalRes.status, 200)
   const goalJson = await goalRes.json() as any
-  assert.equal(goalJson.totalFamilies, 24)
+  assert.equal(goalJson.totalFamilies, 41)
   assert.equal(goalJson.cases.length, 8)
   assert.equal(goalJson.holds, true)
 
@@ -3096,4 +3098,1135 @@ test('auditUniversal performs any audit type for any client type through MCP and
   assert.equal(iso.counts.failedControls, 1)
   assert.ok(iso.resolvedEngines.includes('cnsa-3.0'))
   assert.equal(iso.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: e2e product audits, CSS crypto, Quantum QR, host shadcn create, CAD/Robotics singularity, gov profiles, and unbounded society hold */
+test('e2e product audits, CSS crypto, Quantum QR, host shadcn create, CAD/Robotics singularity, gov profiles, and unbounded society hold', async () => {
+  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  const { SHADCN_DESIGN } = await import('../../../../../../../../3/3/f/b/b/6/0/1/index.ts')
+  const {
+    PRODUCT_AUDIT_SUITES,
+    auditPayloadFeatureMatrix,
+    bioPlddtConfidence,
+    cadAnalyzeTouchstone,
+    cadDcdcSizer,
+    cadFeaSanity,
+    cadInspectStep,
+    cadPinAndDiff,
+    cadPlmBomRollup,
+    catalogGovInstitutional,
+    catalogHostShadcnSites,
+    catalogPluginPorts,
+    catalogSocietyUnbounded,
+    chemDescriptors,
+    classifyLink,
+    createSeoSkillHooks,
+    driveCryptoFromCss,
+    edgeWorkersBudget,
+    figmaDesignTokensToCss,
+    firebaseRulesStaticAudit,
+    foldQuantumSingularity,
+    genomicsVariantClassify,
+    hypersphereCoordsOf,
+    litAuditCitations,
+    msAdductMass,
+    msSpectralCoverage,
+    quantumQrHypersphere,
+    resolveHostShadcnCreate,
+    roboticsForwardKinematics,
+    roboticsInverseKinematicsDls,
+    roboticsMjcfAudit,
+    roboticsPickPlacePlan,
+    roboticsSafetyGate,
+    runProductAuditSuites,
+    stripeUnitEconomics,
+    synthesizeSocietalProduct,
+    wcagContrastRatio,
+  } = await import('../../../../../../../../sdk/index.ts')
+
+  // 1. E2E Product Audits via MCP e2e { audit: true } and hosts planning
+  const e2eAll = call('e2e', { audit: true }).result?.structuredContent as ReturnType<typeof runProductAuditSuites>
+  assert.equal(e2eAll.phase, 'e2e-product-audits')
+  assert.equal(e2eAll.suitesCount, PRODUCT_AUDIT_SUITES.length)
+  assert.equal(e2eAll.passedCount, PRODUCT_AUDIT_SUITES.length)
+  assert.equal(e2eAll.failedCount, 0)
+  assert.equal(e2eAll.holds, true)
+
+  const e2eHttpPlan = call('e2e', { audit: ['css-crypto', 'strict-shadcn'], hosts: ['https://qpu.uuidna.com/api/mcp'] }).result?.structuredContent as { phase: string; requests: number; requestList: { headers: Record<string, string> }[] }
+  assert.equal(e2eHttpPlan.phase, 'requests')
+  assert.equal(e2eHttpPlan.requests, 2)
+  assert.ok(e2eHttpPlan.requestList.every((r) => Boolean(r.headers['if-none-match'])))
+
+  // 2. CSS-driven crypto & animation CNSA compliance + downgrade refusal + frame tamper crack
+  const cssOk = call('css', { crypto: { payload: 'css-cnsa-test' } }).result?.structuredContent as ReturnType<typeof driveCryptoFromCss>
+  assert.equal(cssOk.decodedFromCss, true)
+  assert.equal(cssOk.animationVerified, true)
+  assert.equal(cssOk.cnsa2Compliant, true)
+  assert.equal(cssOk.cnsa3Compliant, true)
+  assert.equal(cssOk.holds, true)
+
+  const sealCss = call('seal', { css: { payload: 'seal-via-css', algorithms: ['RSA-2048', 'SHA-256'] } }).result?.structuredContent as ReturnType<typeof driveCryptoFromCss>
+  assert.equal(sealCss.cnsa2Compliant, false)
+  assert.equal(sealCss.holds, false)
+  assert.deepEqual(sealCss.downgradesRefused, ['RSA-2048', 'SHA-256'])
+
+  const tamperedCss = cssOk.cssVars['--qpu-frames']!.replace(/hsl\([\d.]+ 62% 44%\)/, 'hsl(180 62% 44%)').replace(/hsl\([\d.]+ 62% 44%\)/g, 'hsl(90 62% 44%)')
+  const crackCheck = driveCryptoFromCss({ uuid: cssOk.uuid, vars: { ...cssOk.cssVars, '--qpu-frames': tamperedCss } })
+  assert.equal(crackCheck.animationVerified, false)
+  assert.ok(crackCheck.cracks.length > 0)
+
+  // 3. Hypersphere Quantum QR + /a11y-debugging contrast
+  const peer = '016da774-e74c-2e44-8742-f8bcf5e8e8f5'
+  const coords = hypersphereCoordsOf(cssOk.uuid)
+  assert.ok(Math.abs(coords.norm - 1) < 1e-6)
+  const qr = quantumQrHypersphere(cssOk.uuid, [peer])
+  assert.equal(qr.roundTripVerified, true)
+  assert.ok(qr.ogUrl.includes('peers='))
+  assert.equal(wcagContrastRatio('#fafafa', '#09090b').passesAAA, true)
+
+  // 4. Host-site https://ui.shadcn.com/create adaptation (Antigravity + custom URL + live dashboard strict shadcn)
+  const anti = resolveHostShadcnCreate(SHADCN_DESIGN, { site: 'antigravity', hostVars: { '--color-background-primary': '#0b0f19', '--color-text-primary': '#f8fafc' } })
+  assert.equal(anti.site, 'antigravity')
+  assert.equal(anti.mappedHostVars['--background'], '#0b0f19')
+  assert.ok(anti.create.startsWith('https://ui.shadcn.com/create?'))
+  const viaCssSite = call('css', { site: 'antigravity' }).result?.structuredContent as typeof anti
+  assert.equal(viaCssSite.address, anti.address)
+  const dashRes = call('dashboard', { tool: 'verify' }).result?.structuredContent as { html: string }
+  assert.ok(dashRes.html.includes('data-create="https://ui.shadcn.com/create"'))
+  assert.ok(!dashRes.html.includes('border-left: 3px'))
+
+  // 5. Payload 3.x internal links + hooks + matrix
+  assert.equal(classifyLink('https://qpu.uuidna.com/catalog/abc').linkType, 'internal')
+  assert.equal(classifyLink('https://payloadcms.com/docs').linkType, 'custom')
+  assert.equal(auditPayloadFeatureMatrix().topicsCount, 32)
+  assert.equal(typeof createSeoSkillHooks().beforeChange?.[0], 'function')
+
+  // 6. Ported CAD + Robotics (incl. DLS IK convergence & e-stop) + Channel Plugins
+  assert.equal(cadDcdcSizer({ topology: 'buck', vinV: 12, voutV: 3.3, ioutA: 2 }).holds, true)
+  assert.equal(cadAnalyzeTouchstone('# GHZ S RI R 50\n1.0 -0.05 0.01 0.9 -0.02').holds, true)
+  assert.equal(cadInspectStep('ISO-10303-21;\nHEADER;ENDSEC;\nDATA;\n#1=CARTESIAN_POINT(\'\',(0,0,0));\n#2=CARTESIAN_POINT(\'\',(1,2,3));\n#3=CLOSED_SHELL(\'\',(#4));\n#4=ADVANCED_FACE(\'\',(#3),.T.);\n#5=MANIFOLD_SOLID_BREP(\'\',#3);\nENDSEC;\nEND-ISO-10303-21;').holds, true)
+  assert.equal(cadFeaSanity({ lengthM: 0.1, forceN: 5, widthM: 0.02, heightM: 0.02, elasticModulusPa: 69e9, yieldStressPa: 270e6 }).holds, true)
+  assert.equal(cadPlmBomRollup([{ partNumber: 'A', revision: '1', massKg: 1, children: [{ partNumber: 'B', qty: 2 }] }, { partNumber: 'B', revision: '1', massKg: 0.5 }], 'A').totalMassKg, 2)
+  assert.equal(cadPinAndDiff({ w: 10 }, { w: 10 }).unchanged, true)
+  const fk = roboticsForwardKinematics([{ a: 0.3, alpha: 0, d: 0.1, theta: 0.2 }, { a: 0.2, alpha: 0, d: 0, theta: -0.1 }])
+  assert.equal(fk.rotationOrthogonal, true)
+  const ik = roboticsInverseKinematicsDls([{ a: 0.3, alpha: 0, d: 0.1, theta: 0 }, { a: 0.2, alpha: 0, d: 0, theta: 0 }], [0.42, 0.2, 0.1])
+  assert.equal(ik.converged, true)
+  assert.equal(roboticsSafetyGate({ jointVelRadS: [4], maxJointVelRadS: 2, endEffectorZM: 0.01, minTableZM: 0.05, heartbeatMs: 10, maxHeartbeatMs: 50, cameraAgeMs: 10, maxCameraAgeMs: 500, sim2realDeltaMm: 1, maxSim2RealMm: 10 }).estopRequired, true)
+  assert.equal(roboticsPickPlacePlan({ pick: [0.1, 0.2, 0.05], place: [0.3, 0.1, 0.05] }).waypointsCount, 9)
+  assert.equal(roboticsMjcfAudit('<mujoco><worldbody><body><joint/><geom mass="1"/><actuator/></body></worldbody></mujoco>').holds, true)
+  assert.equal(roboticsMjcfAudit('<mujoco><geom mass="0"/></mujoco>').holds, false)
+  assert.equal(msAdductMass({ neutralMass: 100, adduct: '[M+H]+' }).holds, true)
+  assert.equal(msSpectralCoverage({ spectrum: [{ mz: 50, intensity: 100 }], explained: [50] }).peakCoveragePct, 100)
+  assert.equal(chemDescriptors({ formula: 'H2O' }).holds, true)
+  assert.equal(bioPlddtConfidence({ plddt: [95, 80, 40] }).residues, 3)
+  assert.equal(genomicsVariantClassify({ chrom: 'chr1', pos: 100, ref: 'A', alt: 'G' }).holds, true)
+  assert.equal(litAuditCitations({ claims: [{ id: '1', doi: '10.5281/zenodo.22700098' }], verifiedDois: ['10.5281/zenodo.22700098'] }).grounded, 1)
+  assert.equal(edgeWorkersBudget({ cpuMs: 10, memoryMb: 16, subrequests: 2, payloadBytes: 1024, pbkdf2Iterations: 100000 }).withinBudget, true)
+  assert.equal(figmaDesignTokensToCss({ tokens: { foreground: '#fafafa', background: '#09090b' } }).holds, true)
+  assert.equal(firebaseRulesStaticAudit("rules_version = '2'; service cloud.firestore { match /x/{id} { allow read: if true; } }").secure, false)
+  assert.equal(stripeUnitEconomics({ amountMinor: 1000, currency: 'eur' }).netMinor, 941)
+
+  // 7. Singularity + Unbounded 1000-bit Society + 12 Gov Profiles + REST endpoints
+  const sing = foldQuantumSingularity({ need: 'clean-water-desalination-control' })
+  assert.equal(sing.holds, true)
+  const bigSociety = synthesizeSocietalProduct({ need: 'universal-basic-healthcare-audit', index: (1n << 1000n) + 1n })
+  assert.equal(bigSociety.mixedRadixBits, 1001)
+  assert.equal(bigSociety.holds, true)
+  assert.equal(catalogSocietyUnbounded().sectorsCount, 24)
+  assert.equal(catalogGovInstitutional().totalAuthorities, 12)
+  assert.equal(catalogPluginPorts().totalPorts, 21)
+  assert.equal(catalogHostShadcnSites().count, 8)
+
+  for (const view of ['e2e-audit', 'css-crypto', 'singularity', 'society', 'gov-institutional', 'payload-features', 'seo-skills', 'host-shadcn&site=antigravity']) {
+    const r = await serveSdk(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=${view}`))
+    assert.equal(r.status, 200, view)
+    assert.ok((r.headers.get('link') ?? '').includes('rel="goal"'), `${view} missing Link goal`)
+    assert.ok((r.headers.get('x-qpu-goal') ?? '').startsWith('/goal'), `${view} missing X-QPU-Goal`)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: /goal is discoverable via every next step across nextWaves, MCP calls, widgets, stream execution, combineGoals, REST, and HTTP headers */
+test('/goal is discoverable via every next step across nextWaves, MCP calls, widgets, stream execution, combineGoals, REST, and HTTP headers', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const direct = goalDiscoveryFor({ step: 'clay', origin })
+  assert.equal(direct.slash, '/goal')
+  assert.equal(direct.family, GOAL_STEP_FAMILIES.clay)
+  assert.equal(direct.path, '/goal?family=double-torus-shards')
+  assert.equal(direct.rest, '/api/globals/catalog?view=goals&family=double-torus-shards')
+  assert.ok(direct.linkHeader.includes('</goal?family=double-torus-shards>; rel="goal"'))
+
+  const waves = nextWaves()
+  assert.equal(waves.goal.slash, '/goal')
+  assert.equal(waves.stepGoals.length, NEXT_STEPS.length)
+  assert.ok(waves.stepGoals.every((sg) => sg.goal.slash === '/goal' && sg.goal.path.startsWith('/goal')))
+
+  const mcpReply = handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'clay', arguments: {} } }) as { result?: { _meta?: { goal?: { slash: string; path: string }; widget?: string } } }
+  assert.equal(mcpReply.result?._meta?.goal?.path, '/goal?family=double-torus-shards')
+  assert.ok((mcpReply.result?._meta?.widget ?? '').includes('data-goal="/goal?family=double-torus-shards"'))
+  assert.ok((mcpReply.result?._meta?.widget ?? '').includes('>/goal</a>'))
+
+  const shell = ui('clay')
+  assert.ok(shell.html.includes('id="goalBtn"') && shell.html.includes('data-goal="/goal"'))
+
+  const httpRes = await serveMcp(new Request(`${origin}/api/mcp`, {
+    method: 'POST',
+    headers: { host: 'qpu.uuidna.com', 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+  }), {})
+  assert.equal(httpRes.status, 200)
+  assert.equal(httpRes.headers.get('x-qpu-goal'), '/goal?family=double-torus-shards')
+  assert.ok((httpRes.headers.get('link') ?? '').includes('rel="goal"'))
+
+  const goals = combineGoals({ origin })
+  assert.equal(goals.nextStep.slash, '/goal')
+  assert.ok(goals.families.every((f) => f.nextStep.path === `/goal?family=${encodeURIComponent(f.family)}`))
+
+  const streamed = stream([LICENSE.address], { execute: true, origin })
+  assert.equal((streamed.rows[0] as { goal?: { slash: string } } | undefined)?.goal?.slash, '/goal')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: All 13 active/final NIST FIPS standards and portal companions are covered and verified with fast cached execution */
+test('All 13 active/final NIST FIPS standards and portal companions are covered and verified with fast cached execution', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(NIST_FIPS_STANDARDS.length, 13)
+  assert.deepEqual(
+    NIST_FIPS_STANDARDS.map((s) => s.id),
+    ['FIPS 140-2', 'FIPS 140-3', 'FIPS 180-4', 'FIPS 186-5', 'FIPS 197', 'FIPS 198-1', 'FIPS 199', 'FIPS 200', 'FIPS 201-3', 'FIPS 202', 'FIPS 203', 'FIPS 204', 'FIPS 205'],
+  )
+  assert.equal(NIST_FIPS_COMPANIONS.publications.length, 6)
+  assert.equal(NIST_FIPS_COMPANIONS.programs.length, 3)
+  assert.equal(FIPS_200_SECURITY_AREAS.length, 17)
+
+  const f199 = categorizeFips199({
+    systemName: 'QPU-Fed',
+    informationTypes: [
+      { name: 'public-docs', confidentiality: 'low', integrity: 'low', availability: 'low' },
+      { name: 'pqc-seals', confidentiality: 'moderate', integrity: 'high', availability: 'moderate' },
+    ],
+  })
+  assert.equal(f199.overallImpact, 'high')
+  assert.equal(f199.sp800_53Baseline, 'high')
+  assert.equal(f199.holds, true)
+
+  const f200Ok = evaluateFips200({ impactLevel: f199.overallImpact })
+  assert.equal(f200Ok.compliant, true)
+  assert.equal(f200Ok.coveredAreas, 17)
+  const f200Gap = evaluateFips200({ impactLevel: 'moderate', satisfiedAreas: ['AC', 'AU'] })
+  assert.equal(f200Gap.compliant, false)
+  assert.equal(f200Gap.missingAreas.length, 15)
+
+  const pivOk = verifyFips201Piv({ slot: '9C', algorithm: 'ML-DSA-87' })
+  assert.equal(pivOk.valid, true)
+  assert.equal(pivOk.pqCnsaReady, true)
+  const pivExp = verifyFips201Piv({ algorithm: 'DES-56', notAfterIso: '2020-01-01T00:00:00Z', nowIso: '2026-12-16T00:00:00Z' })
+  assert.equal(pivExp.valid, false)
+
+  const fipsAll = catalogNistFips({ origin })
+  const tWarm0 = performance.now()
+  const fipsWarm = catalogNistFips({ origin })
+  const warmMs = performance.now() - tWarm0
+  assert.equal(fipsAll.portalUrl, NIST_FIPS_PORTAL_URL)
+  assert.equal(fipsAll.csrcUrl, NIST_CSRC_FIPS_URL)
+  assert.equal(fipsAll.totalStandards, 13)
+  assert.equal(fipsAll.verifiedCount, 13)
+  assert.equal(fipsAll.coveragePercent, 100)
+  assert.equal(fipsAll.holds, true)
+  assert.equal(fipsAll.nextStep.path, '/goal?family=nist-fips-all')
+  assert.equal(fipsWarm.receipt, fipsAll.receipt)
+  assert.ok(warmMs < 5, `warm catalogNistFips took ${warmMs}ms`)
+
+  const viaNist = catalogNist({ fips: true, origin }) as { receipt: string; coveragePercent: number }
+  assert.equal(viaNist.receipt, fipsAll.receipt)
+  assert.equal(viaNist.coveragePercent, 100)
+
+  const viaRest = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist-fips`))
+  assert.equal(viaRest.status, 200)
+  assert.equal(viaRest.headers.get('x-qpu-goal'), '/goal?family=nist-fips-all')
+  const viaRestJson = await viaRest.json() as { coveragePercent: number; totalStandards: number }
+  assert.equal(viaRestJson.totalStandards, 13)
+  assert.equal(viaRestJson.coveragePercent, 100)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: NIST Laboratories Projects & Programs portal is covered across all 13 units, 27 topics, 68 unbounded pages, and HTML compiler */
+test('NIST Laboratories Projects & Programs portal is covered across all 13 units, 27 topics, 68 unbounded pages, and HTML compiler', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(NIST_LABORATORY_UNITS.length, 13)
+  assert.equal(NIST_LABORATORY_UNITS.filter((u) => u.kind === 'laboratory').length, 6)
+  assert.equal(NIST_LABORATORY_UNITS.filter((u) => u.kind === 'user-facility').length, 2)
+  assert.equal(NIST_LABORATORY_UNITS.filter((u) => u.kind === 'major-program').length, 5)
+  assert.equal(NIST_LAB_TOPICS.length, 27)
+  assert.deepEqual([...NIST_LAB_PROJECT_STATUSES], ['ongoing', 'paused', 'completed'])
+
+  const plan = planNistLabProjectsRequests({ status: 'ongoing', keyword: 'quantum' })
+  assert.equal(plan.portalUrl, NIST_LAB_PORTAL_URL)
+  assert.equal(plan.totalPages, 68)
+  assert.equal(plan.plannedPages, 68)
+  assert.ok(plan.requests[0]!.url.includes('field_project_status=ongoing') && plan.requests[0]!.url.includes('k=quantum'))
+  assert.ok(plan.requests[67]!.url.includes('page=67'))
+
+  const sampleHtml = [
+    '<div class="view-header">Displaying 1 - 25 of 1683</div>',
+    '<article><a href="/programs-projects/access-control-policy-testing-acpt">Access Control Policy Testing (ACPT)</a></article>',
+    '<article><a href="/programs-projects/rm-8375-microbial-genomic-measurements">RM 8375 Microbial Genomic Measurements</a></article>',
+    '<nav class="pager"><a href="/laboratories/projects-programs?page=1">Next page</a></nav>',
+  ].join('\n')
+  const parsed = parseNistLabProjectsHtml(sampleHtml, { page: 0, origin })
+  assert.equal(parsed.totalReported, 1683)
+  assert.equal(parsed.projectsCount, 2)
+  assert.equal(parsed.nextPage, 1)
+  assert.ok(parsed.projects[0]!.labTool.labDiscipline.length > 0 && parsed.holds)
+
+  const cat = catalogNistLabProjects({ origin })
+  const tWarm = performance.now()
+  const catWarm = catalogNistLabProjects({ origin })
+  assert.ok(performance.now() - tWarm < 5)
+  assert.equal(catWarm.receipt, cat.receipt)
+  assert.equal(cat.mode, 'plan-and-catalog')
+  assert.equal(cat.unitsCount, 13)
+  assert.equal(cat.topicsCount, 27)
+  assert.equal(cat.requests, 68)
+  assert.equal(cat.nextStep.path, '/goal?family=nist-lab-projects')
+  assert.equal(cat.holds, true)
+
+  const compiled = catalogNistLabProjects({ answers: [{ status: 200, text: sampleHtml }], origin })
+  assert.equal(compiled.mode, 'compiled')
+  assert.equal(compiled.compiledProjectsCount, 2)
+  assert.equal(compiled.nextPage, 1)
+  assert.equal(compiled.holds, true)
+
+  const viaNist = catalogNist({ labProjects: { unit: 'itl' }, origin }) as { unitsCount: number; holds: boolean }
+  assert.equal(viaNist.unitsCount, 1)
+  assert.equal(viaNist.holds, true)
+
+  const rest = await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist-lab-projects&unit=pml`))
+  assert.equal(rest.status, 200)
+  assert.equal(rest.headers.get('x-qpu-goal'), '/goal?family=nist-lab-projects')
+  const restJson = await rest.json() as { unitsCount: number; holds: boolean }
+  assert.equal(restJson.unitsCount, 1)
+  assert.equal(restJson.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Each catalog product operates as a /swarm agent via /teamwork RBAC and free online agents coordinated over quantum UUID streams */
+test('Each catalog product operates as a /swarm agent via /teamwork RBAC and free online agents coordinated over quantum UUID streams', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(SWARM_TEAMWORK_ROLES.length, 6)
+  assert.ok(SWARM_RBAC_ABILITIES.length >= 10)
+
+  const prod = catalogProduct(EXAMPLES, 'Qpu.Verify.Uuid.free_is_122', { includeWitnessMesh: false })
+  assert.equal(prod.swarmAgent.plugin, 'swarm')
+  assert.equal(prod.swarmAgent.slash, '/swarm')
+  assert.equal(prod.swarmAgent.teamwork, '/teamwork')
+  assert.equal(prod.swarmAgent.rbac.canExecute, true)
+  assert.equal(prod.swarmAgent.rbac.canVerify, true)
+  assert.equal(prod.swarmAgent.freeAgent.paidTokens, 0)
+  assert.equal(prod.swarmAgent.holds, true)
+  assert.equal(prod.nextStep.swarm.slash, '/swarm')
+  assert.equal(prod.nextStep.swarm.teamwork, '/teamwork')
+
+  const sw = catalogSwarmTeamwork({ origin })
+  assert.equal(sw.phase, 'swarm-teamwork')
+  assert.equal(sw.plugin, 'swarm')
+  assert.equal(sw.paidTokens, 0)
+  assert.equal(sw.rbacMatrix.coordinatorSpawn, true)
+  assert.equal(sw.rbacMatrix.workerExecute, true)
+  assert.equal(sw.rbacMatrix.verifierAttest, true)
+  assert.equal(sw.rbacMatrix.guestSpawnDenied, true)
+  assert.equal(sw.rbacMatrix.guestKillDenied, true)
+  assert.equal(sw.holds, true)
+
+  const owned = productSwarmAgent({ id: prod.product.id, theorem: prod.theorem, module: prod.module, roles: [{ name: 'product-owner', resourceType: 'products', resource: prod.product.id }] })
+  assert.ok(owned.rbac.roles.includes('product-owner'))
+  assert.equal(checkSwarmRbac([{ name: 'guest-reader' }], 'products', 'kill').allowed, false)
+
+  const viaNist = catalogNist({ swarm: true, origin }) as { receipt: string; holds: boolean }
+  assert.equal(viaNist.receipt, sw.receipt)
+  assert.equal(viaNist.holds, true)
+
+  const viaRest = await serveSdk(new Request(`${origin}/api/globals/catalog?view=swarm`))
+  assert.equal(viaRest.status, 200)
+  assert.ok((viaRest.headers.get('x-qpu-swarm') ?? '').includes('view=swarm'))
+  const viaRestJson = await viaRest.json() as { phase: string; holds: boolean }
+  assert.equal(viaRestJson.phase, 'swarm-teamwork')
+  assert.equal(viaRestJson.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Every goal step and catalog item emits a dedicated animated Quantum QR SVG URL without generic images */
+test('Every goal step and catalog item emits a dedicated animated Quantum QR SVG URL without generic images', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const g1 = goalDiscoveryFor({ step: 'clay', origin })
+  const g2 = goalDiscoveryFor({ step: 'seal', origin, prev: g1.address })
+  assert.ok(g1.og.includes(`/api/globals/catalog?view=og&format=svg&uuid=${g1.address}`))
+  assert.ok(g2.og.includes(`/api/globals/catalog?view=og&format=svg&uuid=${g2.address}`))
+  assert.notEqual(g1.og, g2.og)
+  assert.ok(g1.linkHeader.includes(`view=og&format=svg&uuid=${g1.address}`))
+
+  const logo = catalogCoreLogo({ origin })
+  assert.ok(logo.ogImage.includes('/api/globals/catalog?view=og&format=svg&uuid='))
+  assert.ok(!logo.ogImage.includes('og.png'))
+
+  const m1 = openGraphMedia({ uuid: g1.address, origin })
+  const m2 = openGraphMedia({ uuid: g2.address, peers: [g1.address], origin })
+  assert.ok(m1.svg.includes('data-quantum-qr="true"'))
+  assert.ok(m1.svg.includes('data-quantum-qr-kind="particle-cloud-animation"'))
+  assert.ok(m1.svg.includes('data-certificate="true"'))
+  assert.ok(m1.svg.includes('data-certificate-alg="ML-DSA-87"'))
+  assert.ok(m1.svg.includes(`data-uuid="${g1.address}"`))
+  assert.ok(m1.svg.includes('<animateTransform'))
+  assert.ok(m1.svg.includes('<circle'))
+  assert.equal(m1.svg.split('<rect').length - 1, 1)
+  assert.equal(m1.quantumQr.kind, 'particle-cloud-animation')
+  assert.equal(m1.quantumQr.isStaticCode, false)
+  assert.notEqual(m1.svg, m2.svg)
+
+  const certCheck = verifyAnimationCertificate(m1.svg)
+  assert.equal(certCheck.valid, true)
+  assert.equal(certCheck.signatureValid, true)
+  assert.equal(certCheck.isAnimation, true)
+  assert.equal(certCheck.isStaticCode, false)
+  const tamperedSvg = m1.svg.replace(`data-uuid="${g1.address}"`, `data-uuid="${g2.address}"`)
+  assert.equal(verifyAnimationCertificate(tamperedSvg).valid, false)
+
+  const offlineViaSvg = verifyOfflineLicenceCertificate(m1.svg)
+  assert.equal(offlineViaSvg.valid, true)
+  assert.equal(offlineViaSvg.offlineVerified, true)
+
+  const certEnv = { STRIPE_WEBHOOK_SECRET_PSG: 'whsec_test_anim_cert_secret_qpu' }
+  const issuedWithAnim = issueOfflineLicenceCertificate({ subject: 'anim-org', product: 'qpu-domain', paid: true }, certEnv)
+  assert.equal(issuedWithAnim.signed, true)
+  assert.ok(issuedWithAnim.animationCertificateSvg.includes('data-certificate="true"'))
+  const verifiedIssuedSvg = verifyOfflineLicenceCertificate(issuedWithAnim.animationCertificateSvg, certEnv, 'qpu.uuidna.com')
+  assert.equal(verifiedIssuedSvg.valid, true)
+  assert.equal(verifiedIssuedSvg.fullAccess, true)
+
+  const svgCertGet = await serveSdk(new Request(`${origin}/api/stripe/certificate?format=svg&uuid=${encodeURIComponent(g1.address)}`))
+  assert.equal(svgCertGet.status, 200)
+  assert.equal(svgCertGet.headers.get('x-qpu-certificate-format'), 'QPU-ANIMATION-CERT-V1')
+  assert.equal(svgCertGet.headers.get('x-qpu-quantum-qr'), 'particle-cloud-animation')
+  const svgCertPost = await serveSdk(new Request(`${origin}/api/stripe/certificate`, {
+    method: 'POST',
+    headers: { 'content-type': 'image/svg+xml' },
+    body: m1.svg,
+  }))
+  assert.equal(svgCertPost.status, 200)
+  const svgPostJson = await svgCertPost.json() as { valid: boolean }
+  assert.equal(svgPostJson.valid, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: 1000-bit seam, tool-gap, and boundary facts compile as /swarm-capable Payload products with live measurements and Quantum QR animations */
+test('1000-bit seam, tool-gap, and boundary facts compile as /swarm-capable Payload products with live measurements and Quantum QR animations', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const tf = catalogThousandBitFacts({ origin })
+  assert.equal(tf.phase, 'thousand-bit-facts')
+  assert.equal(tf.holds, true)
+  assert.equal(tf.counts.total, 12)
+  assert.equal(tf.counts.seams, 6)
+  assert.equal(tf.counts.toolGaps, 5)
+  assert.equal(tf.counts.boundaries, 1)
+  assert.equal(tf.counts.variants, 36)
+  assert.ok(tf.products.every((p) => p.holds && p.variants.length === 3 && p.ogImage.includes('view=og&format=svg&uuid=') && p.swarmAgent.holds && p.nextStep.family === 'thousand-bit-facts'))
+
+  const restCatalog = await serveSdk(new Request(`${origin}/api/globals/catalog?view=thousand-bit-facts`))
+  assert.equal(restCatalog.status, 200)
+  const restJson = await restCatalog.json() as { counts: { total: number }; holds: boolean }
+  assert.equal(restJson.counts.total, 12)
+  assert.equal(restJson.holds, true)
+
+  const restClay = await serveSdk(new Request(`${origin}/api/globals/clay-1000bit?view=facts&category=tool-gap`))
+  assert.equal(restClay.status, 200)
+  const clayJson = await restClay.json() as { products: unknown[]; holds: boolean }
+  assert.equal(clayJson.products.length, 5)
+  assert.equal(clayJson.holds, true)
+
+  const nistOut = catalogNist({ thousandBitFacts: true, origin }) as { receipt: string; holds: boolean }
+  assert.equal(nistOut.receipt, tf.receipt)
+  assert.equal(nistOut.holds, true)
+
+  const e2e = runProductAuditSuites({ suite: 'thousand-bit-facts', origin })
+  assert.equal(e2e.holds, true)
+  assert.equal(e2e.passedCount, 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: every QPU product category is a full Payload Context supporting hook sharing, loop guards, Local API flags, nested forks, headers, and React providers */
+test('every QPU product category is a full Payload Context supporting hook sharing, loop guards, Local API flags, nested forks, headers, and React providers', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const rootCtx = createCategoryContext({ category: 'Qpu.Crypto', kind: 'lean-namespace', tenant: 'qpu.uuidna.com', locale: 'en', skipWebhooks: false, origin })
+  assert.equal(rootCtx.capabilities.length, PAYLOAD_CONTEXT_CAPABILITIES.length)
+  assert.equal(rootCtx.capabilities.length, 9)
+  rootCtx.set('customNote', 'cnsa3-verified')
+  assert.equal(rootCtx.get('customNote'), 'cnsa3-verified')
+
+  let runs = 0
+  const outer = rootCtx.guard('skipCategorySync', rootCtx.id, () => {
+    runs += 1
+    const inner = rootCtx.guard('skipCategorySync', rootCtx.id, () => {
+      runs += 1
+      return 'should-skip'
+    })
+    return inner
+  })
+  assert.equal(outer.skipped, false)
+  assert.equal(outer.result?.skipped, true)
+  assert.equal(outer.result?.reason, 'loop-guarded')
+  assert.equal(runs, 1)
+
+  const execSkip = rootCtx.execute({
+    doc: { title: 'cnsa-probe', slug: 'cnsa-probe' },
+    operation: 'create',
+    context: { skipWebhooks: true, overrideAccess: true, flags: { tier: 'fips-203' } },
+  })
+  const shared = execSkip.context.shared as Record<string, unknown>
+  assert.equal(shared.preparedInBeforeChange, true)
+  assert.equal(shared.sharedFromBeforeChange, true)
+  assert.equal(shared.webhookDispatched, false)
+  assert.equal((execSkip.doc as Record<string, unknown>).categoryCrypto, undefined)
+  assert.equal(execSkip.sealed, true)
+
+  const childCtx = rootCtx.fork('Qpu.Crypto.SlhDsa', { flags: { childOnly: true } })
+  assert.equal(childCtx.parentCategory, 'Qpu.Crypto')
+  assert.equal(childCtx.lineage.length, 2)
+  assert.equal(childCtx.context.locale, 'en')
+  assert.equal((childCtx.context.flags as Record<string, unknown>).childOnly, true)
+
+  const bridged = rootCtx.bridge()
+  const roundTrip = childCtx.bridge(bridged.headerValue)
+  assert.equal(roundTrip.headerName, 'X-QPU-Category-Context')
+  assert.equal(roundTrip.decoded.id, rootCtx.id)
+  assert.equal(rootCtx.reactProvider.component, 'QpuCryptoCategoryProvider')
+  assert.equal(rootCtx.reactProvider.hookName, 'useQpuCryptoCategoryContext')
+  assert.ok(rootCtx.ogImage.includes('view=og&format=svg&uuid='))
+
+  const prep = rootCtx.prepareToolCall('verify', { uuid: LICENSE.address }, { alias: 'verify-license' })
+  assert.ok(prep.tokensSavedPerCall > 0)
+  assert.ok(prep.compressionRatio > 1)
+  const inv1 = rootCtx.invokePreparedTool(prep.handle)
+  const inv2 = childCtx.invokePreparedTool('verify-license')
+  assert.ok(inv1 && inv1.sealed && inv1.tokensSaved > 0)
+  assert.ok(inv2 && inv2.sealed && inv2.cumulativeTokensSaved > inv1.tokensSaved)
+  const prepPost = await serveSdk(new Request(`${origin}/api/computations`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contextPrep: prep.handle }),
+  }))
+  assert.equal(prepPost.status, 200)
+  assert.ok(Number(prepPost.headers.get('x-qpu-tokens-saved') ?? '0') > 0)
+  const prepPostJson = await prepPost.json() as { contextCache?: string; tokenReuse?: { tokensSaved: number; prepId: string } }
+  assert.equal(prepPostJson.tokenReuse?.prepId, prep.id)
+  assert.ok((prepPostJson.tokenReuse?.tokensSaved ?? 0) > 0)
+  const prepPost2 = await serveSdk(new Request(`${origin}/api/computations`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ contextPrep: prep.handle }),
+  }))
+  assert.equal(prepPost2.status, 200)
+  assert.equal(prepPost2.headers.get('x-qpu-context-cache'), 'HIT')
+  const bench = benchmarkContextSpeedup(origin)
+  assert.equal(bench.holds, true)
+  assert.ok(bench.create200Ms < 10, `create200Ms=${bench.create200Ms}`)
+  assert.ok(bench.execCreate100Ms < 25, `execCreate100Ms=${bench.execCreate100Ms}`)
+  assert.ok(bench.invokePrep500Ms < 10, `invokePrep500Ms=${bench.invokePrep500Ms}`)
+  assert.ok(bench.bridge500Ms < 5, `bridge500Ms=${bench.bridge500Ms}`)
+
+  const catalogCtx = catalogCategoryContexts({ origin })
+  assert.equal(catalogCtx.holds, true)
+  assert.ok(catalogCtx.counts.leanNamespaces >= 6)
+  assert.ok(catalogCtx.counts.catalogFamilies >= 39)
+  assert.equal(catalogCtx.verification.allHooksRun, true)
+  assert.equal(catalogCtx.verification.allDataShared, true)
+  assert.equal(catalogCtx.verification.allLoopGuarded, true)
+  assert.equal(catalogCtx.verification.allForkInherited, true)
+  assert.equal(catalogCtx.verification.allBridgeValid, true)
+  assert.equal(catalogCtx.verification.allToolPrepsReused, true)
+  assert.equal(catalogCtx.verification.allProvidersBound, true)
+  assert.ok(catalogCtx.tokenReuse.totalTokensSavedPerRound > 0)
+  assert.ok(catalogCtx.tokenReuse.averageCompressionRatio > 1)
+
+  const viaNist = catalogNist({ categoryContexts: { category: 'custom-category', parent: 'Qpu.General', dryRun: true }, origin }) as ReturnType<typeof catalogCategoryContexts>
+  assert.equal(viaNist.holds, true)
+  assert.equal(viaNist.customExecution?.context.dryRun, true)
+
+  const restGet = await serveSdk(new Request(`${origin}/api/globals/catalog?view=category-contexts&category=Qpu.Crypto`))
+  assert.equal(restGet.status, 200)
+  assert.ok(restGet.headers.get('x-qpu-category-context'))
+  const restProducts = await serveSdk(new Request(`${origin}/api/products?limit=2`))
+  assert.equal(restProducts.status, 200)
+  assert.ok(restProducts.headers.get('x-qpu-category-context'))
+  const prodJson = await restProducts.json() as { docs: { categoryContext?: { id: string; ogImage: string } }[] }
+  assert.equal(prodJson.docs.length, 2)
+  assert.ok(prodJson.docs.every((d) => Boolean(d.categoryContext?.id && d.categoryContext.ogImage.includes('view=og&format=svg&uuid='))))
+  const envCheck = categoryContextOfProduct({ module: 'Qpu.General.Sigma', id: rootCtx.id }, origin)
+  assert.equal(envCheck.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: next comes from next and goes to next improving the autonomous open-problem solving engine across all public registries */
+test('next comes from next and goes to next improving the autonomous open-problem solving engine across all public registries', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const engine = advanceNextProblemEngine({ origin, maxSteps: 5 })
+  assert.equal(engine.steps, 5)
+  assert.equal(engine.continuous, true)
+  assert.equal(engine.monotoneImprovement, true)
+  assert.equal(engine.holds, true)
+  for (let i = 0; i < engine.chain.length - 1; i++) {
+    assert.equal(engine.chain[i]!.goesTo.id, engine.chain[i + 1]!.id)
+    assert.equal(engine.chain[i + 1]!.comesFrom.id, engine.chain[i]!.id)
+  }
+
+  const followOn = advanceNextProblemEngine({ cursor: engine.nextCursor, prev: engine.prevAnchor, step: 5, maxSteps: 2, origin })
+  assert.equal(followOn.chain[0]!.id, engine.nextCursor)
+  assert.equal(followOn.chain[0]!.comesFrom.id, engine.prevAnchor)
+  assert.equal(followOn.holds, true)
+
+  const op = catalogOpenProblems({ origin })
+  assert.equal(op.phase, 'open-problems')
+  assert.equal(op.holds, true)
+  assert.equal(op.counts.registries, PUBLIC_OPEN_PROBLEM_REGISTRIES.length)
+  assert.equal(op.counts.total, PUBLIC_OPEN_PROBLEMS.length)
+  assert.equal(op.counts.registries, 10)
+  assert.equal(op.counts.total, 32)
+  assert.equal(op.improvementStrategies.length, ENGINE_IMPROVEMENT_STRATEGIES.length)
+  assert.ok(op.problems.every((p) => p.holds && p.variants.length === 3 && p.ogImage.includes('view=og&format=svg&uuid=') && p.swarmAgent.holds))
+
+  const goldbach = solvePublicOpenProblem(PUBLIC_OPEN_PROBLEMS.find((p) => p.id === 'landau-1-goldbach')!, origin)
+  assert.equal(goldbach.verifiedCount, 99)
+  assert.equal(goldbach.solutionFound, true)
+
+  const waves = nextWaves()
+  assert.equal(waves.stepGoals.length, NEXT_STEPS.length)
+  assert.equal(waves.stepGoals[waves.stepGoals.length - 1]!.goesTo, waves.openProblemsGoal.address)
+
+  const restOp = await serveSdk(new Request(`${origin}/api/globals/catalog?view=open-problems`))
+  assert.equal(restOp.status, 200)
+  assert.ok(restOp.headers.get('x-qpu-category-context'))
+  const opJson = await restOp.json() as { counts: { total: number; registries: number }; nextChain: { continuous: boolean }; holds: boolean }
+  assert.equal(opJson.counts.total, 32)
+  assert.equal(opJson.counts.registries, 10)
+  assert.equal(opJson.nextChain.continuous, true)
+  assert.equal(opJson.holds, true)
+
+  const nistOp = catalogNist({ openProblems: { registry: 'clay-millennium' }, origin }) as { problems: unknown[]; holds: boolean }
+  assert.equal(nistOp.problems.length, 7)
+  assert.equal(nistOp.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Universal live API coverage spans all global blockchains (7 registries, 14 families, 13 L1 probes) and all 8 API domains without static gaps */
+test('Universal live API coverage spans all global blockchains (7 registries, 14 families, 13 L1 probes) and all 8 API domains without static gaps', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(BLOCKCHAIN_API_REGISTRIES.length, 7)
+  assert.equal(BLOCKCHAIN_ECOSYSTEM_FAMILIES.length, 14)
+  assert.equal(FLAGSHIP_BLOCKCHAINS.length, 37)
+  assert.equal(FLAGSHIP_BLOCKCHAINS.filter((f) => Boolean(f.probe)).length, 37)
+  assert.equal(PRODUCTION_BLOCKCHAIN_OPERATIONS.length, 8)
+  assert.equal(Object.keys(BLOCKCHAIN_PROTOCOL_ADAPTERS).length, 14)
+  assert.equal(UNIVERSAL_API_DOMAINS.length, 8)
+  assert.equal(UNIVERSAL_API_DOMAINS[0]!.id, 'blockchains')
+
+  const slipMd = [
+    '| Coin type | Path component | Symbol | Coin |',
+    '| --- | --- | --- | --- |',
+    '| 0 | 0x80000000 | [BTC](https://bitcoin.org) | Bitcoin |',
+    '| 128 | 0x80000080 | [XMR](https://getmonero.org) | Monero |',
+    '| 238 | 0x800000ee | QRL | Quantum Resistant Ledger |',
+    '| 99999 | 0x8001869f | PQTEST | Post-Quantum AlphaChain |',
+  ].join('\n')
+
+  const samplePayloads = {
+    'chainlist-evm': [
+      { name: 'Ethereum Mainnet', chainId: 1, shortName: 'eth', nativeCurrency: { symbol: 'ETH' }, rpc: ['https://ethereum-rpc.publicnode.com'] },
+      { name: 'Custom Rollup Alpha', chainId: 777001, shortName: 'alpha-l2', nativeCurrency: { symbol: 'ETH' }, rpc: ['https://rpc.alpha.invalid'] },
+      { name: 'Unlisted Sovereign EVM', chainId: 888002, shortName: 'sov-evm', nativeCurrency: { symbol: 'SOV' }, rpc: ['https://rpc.sov.invalid'] },
+    ],
+    'slip-0044': slipMd,
+    'coingecko-platforms': [
+      { id: 'unlisted-cg-l1', chain_identifier: null, name: 'Unlisted CoinGecko L1', shortname: 'UCGL' },
+    ],
+    'defillama-chains': [
+      { name: 'Bitcoin', tokenSymbol: 'BTC', tvl: 1200000000, chainId: null },
+      { name: 'DefiLlama Exotic Chain', tokenSymbol: 'DLC', tvl: 500000, chainId: 999003 },
+    ],
+    'cosmos-directory': {
+      chains: [
+        { chain_name: 'osmosis', pretty_name: 'Osmosis', slip44: 118, bech32_prefix: 'osmo', best_apis: { rpc: [{ address: 'https://rpc.osmosis.zone' }] } },
+      ],
+    },
+    'polkadot-substrate': [
+      { chainId: '91b1', name: 'Polkadot', assets: [{ symbol: 'DOT' }], nodes: [{ url: 'wss://rpc.polkadot.io' }] },
+      { chainId: 'aaaa', name: 'Bittensor Subtensor', assets: [{ symbol: 'TAO' }], nodes: [{ url: 'https://subtensor.invalid' }] },
+    ],
+    'blockchair-stats': {
+      data: { bitcoin: { data: { blocks: 900000 } }, dash: { data: { blocks: 2100000 } } },
+    },
+  }
+
+  for (const reg of BLOCKCHAIN_API_REGISTRIES) {
+    const parsed = parseBlockchainApiPayload(reg.id, samplePayloads[reg.id])
+    assert.ok(parsed.length >= 1, `registry ${reg.id} parsed >= 1`)
+  }
+
+  const bc = catalogBlockchains({ origin, apiPayloads: samplePayloads, limit: 100 })
+  assert.equal(bc.phase, 'blockchain-api-catalog')
+  assert.equal(bc.holds, true)
+  assert.equal(bc.counts.familiesCovered, 14)
+  assert.ok(bc.counts.totalChains >= 42)
+  assert.ok(bc.counts.pqcReady >= 1)
+  assert.ok(bc.items.some((i) => i.slug === 'custom-rollup-alpha' || i.chainId === 777001))
+  assert.ok(bc.items.some((i) => i.slug === 'osmosis' && i.family === 'cosmos-ibc'))
+  assert.ok(bc.items.some((i) => i.name === 'Bittensor Subtensor' && i.family === 'substrate-polkadot'))
+  assert.ok(bc.items.every((i) => i.ogImage.includes('view=og&format=svg&uuid=') && i.holds))
+  assert.ok(bc.preparedTools.length >= 2 && bc.preparedTools.every((t) => t.tokensSavedPerCall > 0))
+
+  const mockFetcher: typeof fetch = async (input) => {
+    const u = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    const parsedUrl = new URL(u)
+    const host = parsedUrl.hostname
+    if (host === 'chainid.network' || host.endsWith('.chainid.network')) return new Response(JSON.stringify(samplePayloads['chainlist-evm']), { status: 200 })
+    if (u.includes('slip-0044')) return new Response(slipMd, { status: 200 })
+    if (host === 'api.coingecko.com' || host.endsWith('.coingecko.com')) return new Response(JSON.stringify(samplePayloads['coingecko-platforms']), { status: 200 })
+    if (host === 'api.llama.fi' || host.endsWith('.llama.fi')) return new Response(JSON.stringify(samplePayloads['defillama-chains']), { status: 200 })
+    if (host === 'chains.cosmos.directory' || host.endsWith('.cosmos.directory')) return new Response(JSON.stringify(samplePayloads['cosmos-directory']), { status: 200 })
+    if (u.includes('nova-utils')) return new Response(JSON.stringify(samplePayloads['polkadot-substrate']), { status: 200 })
+    if (host === 'api.blockchair.com' || host.endsWith('.blockchair.com')) return new Response(JSON.stringify(samplePayloads['blockchair-stats']), { status: 200 })
+    if (host === 'mempool.space' || host.endsWith('.mempool.space')) return new Response('973500', { status: 200 })
+    if (host.endsWith('.publicnode.com')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x19689f1' }), { status: 200 })
+    if (host === 'api.mainnet-beta.solana.com' || host.endsWith('.solana.com')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: 482207460 }), { status: 200 })
+    if (host === 'fullnode.mainnet.sui.io' || host.endsWith('.sui.io')) return new Response(JSON.stringify({ data: { checkpoint: { sequenceNumber: 356585742 } } }), { status: 200 })
+    return new Response('{}', { status: 200 })
+  }
+
+  const synced = await syncBlockchainsLive({ probe: ['btc', 'eth', 'sol', 'sui'], fetcher: mockFetcher, origin })
+  assert.equal(synced.live, true)
+  assert.equal(synced.liveSourcesTotal, 7)
+  assert.equal(synced.liveSourcesOk, 7)
+  assert.equal(synced.liveProbes.length, 4)
+  assert.equal(synced.liveProbes.find((p) => p.id === 'btc')?.tipHeight, 973500)
+  assert.equal(synced.liveProbes.find((p) => p.id === 'eth')?.tipHeight, 0x19689f1)
+  assert.equal(synced.liveProbes.find((p) => p.id === 'sol')?.tipHeight, 482207460)
+  assert.equal(synced.liveProbes.find((p) => p.id === 'sui')?.tipHeight, 356585742)
+  assert.equal(synced.holds, true)
+
+  const apiCov = catalogApiCoverage({ origin })
+  assert.equal(apiCov.phase, 'universal-api-coverage')
+  assert.equal(apiCov.blockchainFirst, true)
+  assert.equal(apiCov.staticOnlyDomains, 0)
+  assert.equal(apiCov.allDomainsApiBacked, true)
+  assert.equal(apiCov.counts.domains, 8)
+  assert.equal(apiCov.holds, true)
+
+  const liveCov = await syncApiCoverageLive({ domain: 'blockchains', fetcher: mockFetcher, origin })
+  assert.equal(liveCov.live, true)
+  assert.ok(liveCov.probesTotal >= 4 && liveCov.probesOk === liveCov.probesTotal)
+
+  const restBc = await serveSdk(new Request(`${origin}/api/globals/catalog?view=blockchains`))
+  assert.equal(restBc.status, 200)
+  assert.ok(restBc.headers.get('x-qpu-category-context'))
+  const restBcJson = await restBc.json() as { phase: string; holds: boolean; counts: { registries: number; flagshipChains: number } }
+  assert.equal(restBcJson.phase, 'blockchain-api-catalog')
+  assert.equal(restBcJson.holds, true)
+  assert.equal(restBcJson.counts.registries, 7)
+
+  const postBc = await serveSdk(new Request(`${origin}/api/globals/catalog?view=blockchains`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ apiPayloads: samplePayloads }),
+  }))
+  assert.equal(postBc.status, 200)
+  const postBcJson = await postBc.json() as { counts: { totalChains: number; liveIngested: number }; holds: boolean }
+  assert.ok(postBcJson.counts.liveIngested >= 10)
+  assert.equal(postBcJson.holds, true)
+
+  const restCov = await serveSdk(new Request(`${origin}/api/globals/catalog?view=api-coverage`))
+  assert.equal(restCov.status, 200)
+  assert.ok(restCov.headers.get('x-qpu-category-context'))
+  const restCovJson = await restCov.json() as { phase: string; staticOnlyDomains: number; blockchainFirst: boolean; holds: boolean }
+  assert.equal(restCovJson.phase, 'universal-api-coverage')
+  assert.equal(restCovJson.staticOnlyDomains, 0)
+  assert.equal(restCovJson.blockchainFirst, true)
+  assert.equal(restCovJson.holds, true)
+
+  const ethProd = await runBlockchainProductionOp({
+    chain: 'eth',
+    op: 'all',
+    address: '0x0000000000000000000000000000000000000000',
+    fetcher: async (_input, init) => {
+      const b = typeof init?.body === 'string' ? init.body : ''
+      if (b.includes('eth_gasPrice')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 2, result: '0x3b9aca00' }), { status: 200 })
+      if (b.includes('eth_getBalance')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 3, result: '0xde0b6b3a7640000' }), { status: 200 })
+      return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x19689f1' }), { status: 200 })
+    },
+    origin,
+  })
+  assert.equal(ethProd.phase, 'blockchain-production-op')
+  assert.equal(ethProd.holds, true)
+  assert.equal(ethProd.operations.head?.tipHeight, 0x19689f1)
+  assert.equal(ethProd.operations.fee?.ok, true)
+  assert.equal(ethProd.operations.pqcAudit?.pqcNative, false)
+  assert.equal(ethProd.certificate.valid, true)
+
+  const qrlProd = await runBlockchainProductionOp({
+    chain: 'qrl',
+    op: 'all',
+    fetcher: async () => new Response(JSON.stringify({ block_last_reward: '1265490320' }), { status: 200 }),
+    origin,
+  })
+  assert.equal(qrlProd.holds, true)
+  assert.equal(qrlProd.operations.pqcAudit?.pqcNative, true)
+
+  const chemProd = await runApiDomainProductionOp({
+    domain: 'chemistry-materials',
+    fetcher: async () => new Response(JSON.stringify({ status: 'UP' }), { status: 200 }),
+    origin,
+  })
+  assert.equal(chemProd.phase, 'api-domain-production')
+  assert.equal(chemProd.endpointsOk, chemProd.totalEndpoints)
+  assert.equal(chemProd.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Symmetric claiming logic, atomic slugs, O(1) edge write rate limit, SVG entitlement claiming, and one-shot QPU sync-constants hold across all sibling sessions */
+test('Symmetric claiming logic, atomic slugs, O(1) edge write rate limit, SVG entitlement claiming, and one-shot QPU sync-constants hold across all sibling sessions', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(CLAIM_VERDICTS.length, 7)
+  assert.equal(PRIOR_ART_PRECEDENCE_RECORDS.length, 9)
+
+  assert.equal(atomicStandardSlug('blockchain-fix-bitcoin-eur'), 'bitcoin')
+  assert.equal(atomicStandardSlug('Ethereum (EUR)'), 'ethereum')
+  const slugAudit = auditAtomicSlugs(['bitcoin', 'blockchain-fix-solana', 'herbal-v1'])
+  assert.equal(slugAudit.auditPassed, false)
+  assert.equal(slugAudit.validCount, 1)
+  assert.equal(slugAudit.invalidCount, 2)
+
+  const overMill = evaluateClaim({ text: 'Solved all seven Millennium Prize Problems in full', category: 'math' })
+  assert.equal(overMill.verdict, 'overclaim-refused')
+  assert.equal(overMill.overclaim, true)
+  assert.equal(overMill.allowed, false)
+
+  const overHealth = evaluateClaim({ text: 'Herbal extract cures disease', category: 'product-shop' })
+  assert.equal(overHealth.verdict, 'regulatory-claim-refused')
+  assert.equal(overHealth.regulatoryRefused, true)
+  assert.equal(overHealth.allowed, false)
+
+  const underCnsa = evaluateClaim({ text: 'CNSA 2.0 has zero vulnerabilities', category: 'crypto' })
+  assert.equal(underCnsa.verdict, 'underclaim-flagged')
+  assert.equal(underCnsa.underclaim, true)
+
+  const provedClaim = evaluateClaim({ text: 'textbook_pqc_standards_three', theorem: 'textbook_pqc_standards_three', doi: '10.5281/zenodo.25071855', category: 'crypto' })
+  assert.equal(provedClaim.verdict, 'proved')
+  assert.equal(provedClaim.allowed, true)
+
+  const hooks = createClaimGuardHooks({ category: 'product-shop', enforceHealthClaims: true })
+  const guardHooksResult = runPayloadHooks(hooks, {
+    doc: { slug: 'blockchain-fix-mint-tea-eur', title: 'Organic Mint Tea', description: 'Refined herbal tea' },
+    operation: 'create',
+    context: {},
+  })
+  assert.equal((guardHooksResult.doc as Record<string, unknown>).slug, 'mint-tea')
+  assert.equal((guardHooksResult.doc as Record<string, unknown>).claimAllowed, true)
+
+  const certEnv = { STRIPE_WEBHOOK_SECRET_PSG: 'whsec_test_claim_svg_parity' }
+  const issued = issueOfflineLicenceCertificate({ subject: 'claim-org', product: 'qpu-domain', paid: true }, certEnv)
+  const claimedFromSvg = await claimStripeEntitlement({ svg: issued.animationCertificateSvg, domain: 'qpu.uuidna.com' }, certEnv)
+  const claimedSvg = claimedFromSvg as { claimed: boolean; certificateFormat?: string; sealSha384?: string }
+  assert.equal(claimedSvg.claimed, true)
+  assert.equal(claimedSvg.certificateFormat, 'QPU-ANIMATION-CERT-V1')
+  assert.ok((claimedSvg.sealSha384 ?? '').length === 96)
+
+  const rlKey = `test-rl-${Date.now()}`
+  const r1 = checkContextWriteRateLimit(rlKey, { limit: 2, windowMs: 5000, nowMs: 1000 })
+  const r2 = checkContextWriteRateLimit(rlKey, { limit: 2, windowMs: 5000, nowMs: 1100 })
+  const r3 = checkContextWriteRateLimit(rlKey, { limit: 2, windowMs: 5000, nowMs: 1200 })
+  const r4 = checkContextWriteRateLimit(rlKey, { limit: 2, windowMs: 5000, nowMs: 7000 })
+  assert.equal(r1.allowed, true)
+  assert.equal(r2.allowed, true)
+  assert.equal(r3.allowed, false)
+  assert.equal(r4.allowed, true)
+
+  const rbacOk = evaluateSlugContextRbac('admin', 'mcp-write', 'bitcoin')
+  const rbacBadSlug = evaluateSlugContextRbac('admin', 'mcp-write', 'blockchain-fix-btc')
+  const rbacGuest = evaluateSlugContextRbac('guest', 'mcp-write', 'bitcoin')
+  assert.equal(rbacOk.allowed, true)
+  assert.equal(rbacBadSlug.allowed, false)
+  assert.equal(rbacGuest.allowed, false)
+
+  const ca = catalogClaimsAudit({ origin })
+  assert.equal(ca.phase, 'claims-audit')
+  assert.equal(ca.holds, true)
+
+  const sc = catalogSyncConstants({ origin })
+  assert.equal(sc.phase, 'qpu-sync-constants')
+  assert.equal(sc.holds, true)
+  assert.equal(sc.atomicSlugs.length, 37)
+
+  const restSc = await serveSdk(new Request(`${origin}/api/globals/catalog?view=sync-constants`))
+  assert.equal(restSc.status, 200)
+  assert.ok((restSc.headers.get('x-qpu-seal-sha384') ?? '').length === 96)
+  assert.ok(Number(restSc.headers.get('x-qpu-qubits') ?? '0') > 0)
+
+  const svgCert = await serveSdk(new Request(`${origin}/api/stripe/certificate?format=svg&uuid=${encodeURIComponent(LICENSE.address)}`))
+  assert.equal(svgCert.status, 200)
+  assert.ok((svgCert.headers.get('x-qpu-seal-sha384') ?? '').length === 96)
+  assert.equal(svgCert.headers.get('x-qpu-certificate-alg'), 'ML-DSA-87')
+  assert.ok(Number(svgCert.headers.get('x-qpu-qubits') ?? '0') > 0)
+
+  const postClaims = await serveSdk(new Request(`${origin}/api/globals/catalog?view=claims-audit`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ claims: [{ text: 'textbook_pqc_standards_three', theorem: 'textbook_pqc_standards_three', category: 'crypto' }] }),
+  }))
+  assert.equal(postClaims.status, 200)
+  const postClaimsJson = await postClaims.json() as { holds: boolean; cleanAudit: { provedCount: number } }
+  assert.equal(postClaimsJson.holds, true)
+  assert.equal(postClaimsJson.cleanAudit.provedCount, 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: next command in root/package/bin, CI, release workflow_call, and publish.yml for npm OIDC. */
+test('next command in root/package/bin, CI, release workflow_call, and publish.yml for npm OIDC', () => {
+  const rootPkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts?: Record<string, string> }
+  const pkgJson = JSON.parse(readFileSync('src/quantum/package.json', 'utf8')) as { scripts?: Record<string, string>; bin?: Record<string, string> }
+  assert.ok(rootPkg.scripts?.next?.includes('0/d/b/3/5/7/8/9/index.ts next'))
+  assert.ok(pkgJson.scripts?.next?.includes('0/d/b/3/5/7/8/9/index.ts next'))
+  assert.equal(pkgJson.bin?.['qpu-next'], './uuid/programs/0/d/b/3/5/7/8/9/index.ts')
+  assert.ok(readFileSync('src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts', 'utf8').startsWith('#!/usr/bin/env node'))
+
+  const ciYml = readFileSync('.github/workflows/ci.yml', 'utf8')
+  const relYml = readFileSync('.github/workflows/release.yml', 'utf8')
+  const pubYml = readFileSync('.github/workflows/publish.yml', 'utf8')
+  assert.ok(ciYml.includes('pnpm run next -- --offline --fast'))
+  assert.ok(relYml.includes('workflow_call:'))
+  assert.ok(relYml.includes('pnpm run next -- --offline --fast'))
+  assert.ok(pubYml.includes('id-token: write'))
+  assert.ok(pubYml.includes('uses: ./.github/workflows/release.yml'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Quantum OS CAD-animated Open Graph and browser speedup runtime across SDK, STEP AP242, and QuantumOS global. */
+test('Quantum OS CAD-animated Open Graph and browser speedup runtime across SDK, STEP AP242, and QuantumOS global', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const cadOg = cadAnimateOpenGraph({ origin })
+  assert.equal(cadOg.phase, 'cad-og-animation')
+  assert.equal(cadOg.engine, 'quantum-os-cad')
+  assert.equal(cadOg.quantumOsBacked, true)
+  assert.equal(cadOg.holds, true)
+  assert.equal(cadOg.solids, 2)
+  assert.equal(cadOg.advancedFaces, 14)
+  assert.equal(cadOg.wireframeEdges, 24)
+  assert.equal(cadOg.blenderKeyframes.length, 36)
+  assert.ok(cadOg.svg.includes('data-cad-engine="quantum-os-cad"'))
+  assert.equal(cadOg.svg.split('<rect').length - 1, 1)
+  assert.equal(verifyAnimationCertificate(cadOg.svg).valid, true)
+
+  const stepCheck = cadInspectStep(cadOg.stepAp242)
+  assert.equal(stepCheck.holds, true)
+  assert.equal(stepCheck.failure_class, 'pass')
+  assert.equal(stepCheck.solids, 2)
+  assert.equal(stepCheck.closedShells, 2)
+  assert.equal(stepCheck.advancedFaces, 14)
+
+  assert.equal(typeof quantumOs.cad.animateOg, 'function')
+  assert.equal(typeof quantumOs.og.cadAnimate, 'function')
+  assert.equal(typeof quantumOs.next.waves, 'function')
+  assert.equal(typeof quantumOs.browser.runtimeScript, 'function')
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  assert.ok(runtimeJs.includes('QuantumOS'))
+  assert.ok(runtimeJs.includes('webgpu'))
+  assert.ok(runtimeJs.includes('BroadcastChannel'))
+  assert.ok(runtimeJs.includes('SHA-384'))
+  assert.ok(runtimeJs.includes('cadCuboctahedronEdges'))
+
+  const resJson = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cad-og`))
+  assert.equal(resJson.status, 200)
+  const jsonBody = await resJson.json() as { holds: boolean; stepInspection: { holds: boolean } }
+  assert.equal(jsonBody.holds, true)
+  assert.equal(jsonBody.stepInspection.holds, true)
+
+  for (const [fmt, expectedType] of [
+    ['svg', 'image/svg+xml'],
+    ['step', 'model/step'],
+    ['scad', 'text/plain'],
+    ['py', 'text/x-python'],
+  ] as const) {
+    const res = await serveSdk(new Request(`${origin}/api/globals/catalog?view=cad-og&format=${fmt}`))
+    assert.equal(res.status, 200)
+    assert.ok((res.headers.get('content-type') ?? '').includes(expectedType))
+  }
+
+  const resQosJs = await serveSdk(new Request(`${origin}/api/globals/catalog?view=quantum-os&format=js`))
+  assert.equal(resQosJs.status, 200)
+  assert.ok((resQosJs.headers.get('content-type') ?? '').includes('application/javascript'))
+  assert.ok((await resQosJs.text()).includes('benchmarkBrowserSpeedup'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload CMS v3 database indexes, tag caching, afterChange and afterDelete hooks, context disableRevalidate bypass, and Quantum OS browser cache/index parity. */
+test('Payload CMS v3 database indexes, tag caching, afterChange and afterDelete hooks, context disableRevalidate bypass, and Quantum OS browser cache/index parity', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.deepEqual([...PAYLOAD_DEFAULT_INDEXED_FIELDS], ['id', 'createdAt', 'updatedAt'])
+  for (const col of SDK_COLLECTIONS) {
+    assert.ok(PAYLOAD_COLLECTION_INDEXES[col], col)
+    assert.ok(PAYLOAD_COLLECTION_INDEXES[col]!.fields.some((f) => f.name === 'id' && f.unique === true))
+    assert.ok(PAYLOAD_COLLECTION_INDEXES[col]!.indexes.length >= 1)
+  }
+
+  const docs = [
+    { id: 'd1', slug: 'alpha', module: 'Qpu.A', theorem: 'textbook_double_torus', _status: 'published', extra: 'one', items: { key: 'k1' } },
+    { id: 'd2', slug: 'beta', module: 'Qpu.B', theorem: 'textbook_pqc_standards_three', _status: 'published', extra: 'two', items: { key: 'k2' } },
+    { id: 'd3', slug: 'gamma', module: 'Qpu.A', theorem: 'textbook_payload_operations', _status: 'draft', extra: 'three', items: { key: 'k3' } },
+  ]
+  const idx = buildPayloadIndex(docs, PAYLOAD_COLLECTION_INDEXES.products!)
+  assert.equal(idx.findUnique('theorem', 'textbook_pqc_standards_three')?.id, 'd2')
+  assert.equal(idx.findByCompound(['module', '_status'], ['Qpu.A', 'published']).length, 1)
+
+  const qUnique = queryPayloadDocs(docs, {
+    where: { theorem: { equals: 'textbook_pqc_standards_three' } },
+    select: ['theorem', 'module'],
+    depth: 0,
+    collection: 'products',
+  })
+  assert.equal(qUnique.docs.length, 1)
+  assert.equal(qUnique.indexUsed.kind, 'unique')
+  assert.equal(qUnique.indexUsed.candidatesScanned, 1)
+  assert.equal(qUnique.depth, 0)
+  assert.equal('extra' in qUnique.docs[0]!, false)
+
+  const tagCache = createPayloadTagCache()
+  const cMiss = tagCache.unstableCache(() => ({ ok: true }), ['post', 'alpha'], { tags: ['collection:products', 'products:d1'], paths: ['/products/alpha'] })
+  const cHit = tagCache.unstableCache(() => ({ ok: false }), ['post', 'alpha'], { tags: ['collection:products'], paths: ['/products/alpha'] })
+  assert.equal(cMiss.cache, 'MISS')
+  assert.equal(cHit.cache, 'HIT')
+
+  const cacheHooks = createPayloadCacheHooks({ collection: 'products', cache: tagCache })
+  const skipped = runPayloadHooks(cacheHooks, { doc: { id: 'd1', slug: 'alpha' }, operation: 'update', context: { disableRevalidate: true } })
+  assert.equal(skipped.context.skippedByContext, true)
+  assert.equal(tagCache.stats().entries, 1)
+
+  const updated = runPayloadHooks(cacheHooks, {
+    doc: { id: 'd1', slug: 'alpha-v2' },
+    operation: 'update',
+    context: { previousDoc: { id: 'd1', slug: 'alpha' } },
+  })
+  assert.equal(updated.context.cacheRevalidated, true)
+  assert.equal(tagCache.stats().entries, 0)
+
+  tagCache.unstableCache(() => ({ ok: true }), ['post', 'beta'], { tags: ['collection:products', 'products:d2'], paths: ['/products/beta'] })
+  const deleted = runPayloadHooks(cacheHooks, { doc: { id: 'd2', slug: 'beta' }, operation: 'delete', context: {} })
+  assert.equal(deleted.context.cacheRevalidated, true)
+  assert.equal(tagCache.stats().entries, 0)
+
+  assert.equal(typeof quantumOs.indexes.build, 'function')
+  assert.equal(typeof quantumOs.cache.createTagCache, 'function')
+  const runtimeJs = quantumOs.browser.runtimeScript()
+  assert.ok(runtimeJs.includes('createPayloadIndex'))
+  assert.ok(runtimeJs.includes('revalidateTag'))
+
+  const col1 = await serveSdk(new Request(`${origin}/api/standards`))
+  assert.equal(col1.status, 200)
+  const etag = col1.headers.get('etag')
+  assert.ok(etag && etag.length > 4)
+  assert.equal(col1.headers.get('x-payload-index'), 'id')
+
+  const col2 = await serveSdk(new Request(`${origin}/api/standards`))
+  assert.equal(col2.status, 200)
+  assert.equal(col2.headers.get('x-payload-cache'), 'HIT')
+
+  const col304 = await serveSdk(new Request(`${origin}/api/standards`, { headers: { 'if-none-match': etag! } }))
+  assert.equal(col304.status, 304)
+
+  const info = await serveSdk(new Request(`${origin}/api/globals/catalog?view=payload-cache-index`))
+  assert.equal(info.status, 200)
+  const infoJson = await info.json() as { holds: boolean; phase: string; benchmark: { speedup: number } }
+  assert.equal(infoJson.phase, 'payload-cache-index')
+  assert.equal(infoJson.holds, true)
+  assert.ok(infoJson.benchmark.speedup > 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Unified Payload Contexts and Hooks compose RBAC, rate limiting, prose validation, SEO internal links, claim guards, O(1) index, tag cache, and Quantum OS browser hooks end-to-end. */
+test('Unified Payload Contexts and Hooks compose RBAC, rate limiting, prose validation, SEO internal links, claim guards, O(1) index, tag cache, and Quantum OS browser hooks end-to-end', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const cache = createPayloadTagCache()
+  const readExec = executeViaContextHooks({
+    collection: 'products',
+    operation: 'read',
+    doc: { id: 'p1' },
+    context: { cacheKeyParts: ['u', 'p1'], cacheTags: ['collection:products', 'products:p1'] },
+    cache,
+    origin,
+    readFn: () => ({ id: 'p1', theorem: 'textbook_double_torus' }),
+  })
+  assert.equal(readExec.holds, true)
+  assert.deepEqual([...readExec.stages], ['beforeOperation', 'beforeRead', 'afterRead'])
+  assert.equal(readExec.cacheEntry?.cache, 'MISS')
+  assert.ok(readExec.indexConfig?.collection === 'products')
+
+  const writeBypass = executeViaContextHooks({
+    collection: 'products',
+    operation: 'update',
+    doc: { id: 'p1', slug: 'blockchain-fix-bitcoin-eur', theorem: 'textbook_double_torus' },
+    context: { disableRevalidate: true, skipProseGate: true, overrideAccess: true },
+    cache,
+    origin,
+  })
+  assert.equal(writeBypass.doc.slug, 'bitcoin')
+  assert.deepEqual([...writeBypass.stages], ['beforeOperation', 'beforeValidate', 'beforeChange', 'afterChange'])
+  assert.equal(writeBypass.context.skippedByContext, true)
+  assert.equal(cache.stats().entries, 1)
+
+  const writeInvalidate = executeViaContextHooks({
+    collection: 'products',
+    operation: 'update',
+    doc: { id: 'p1', slug: 'bitcoin', theorem: 'textbook_double_torus' },
+    context: { skipProseGate: true, overrideAccess: true },
+    cache,
+    origin,
+  })
+  assert.equal(writeInvalidate.context.cacheRevalidated, true)
+  assert.equal(cache.stats().entries, 0)
+
+  const catCtx = createCategoryContext({ category: 'Qpu.Products', origin })
+  const ctxExec = catCtx.executeViaHooks({ collection: 'products', operation: 'read', doc: { id: 'p2' }, cache })
+  assert.equal(ctxExec.holds, true)
+  assert.equal(typeof composePayloadHooks, 'function')
+  assert.equal(typeof createUnifiedPayloadHooks, 'function')
+  assert.equal(typeof quantumOs.hooks.execute, 'function')
+  assert.equal(typeof quantumOs.contexts.create, 'function')
+  assert.ok(quantumOs.browser.runtimeScript().includes('runContextHooks'))
+
+  const stdRes = await serveSdk(new Request(`${origin}/api/standards`))
+  assert.equal(stdRes.status, 200)
+  assert.equal(stdRes.headers.get('x-payload-hooks'), 'beforeOperation,beforeRead,afterRead')
+
+  const ctxView = await serveSdk(new Request(`${origin}/api/globals/catalog?view=context-hooks`))
+  assert.equal(ctxView.status, 200)
+  const ctxBody = await ctxView.json() as { holds: boolean; phase: string; composedFamilies: string[] }
+  assert.equal(ctxBody.phase, 'payload-context-hooks')
+  assert.equal(ctxBody.holds, true)
+  assert.ok(ctxBody.composedFamilies.includes('quantum-os-browser'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: WCAG 2.2 AA contrast in css({ create: true }) and complete 9-DOI Prior Art manifest with org repositories. */
+test('WCAG 2.2 AA contrast in css({ create: true }) and complete 9-DOI Prior Art manifest with org repositories', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const cssRes = call('css', { create: true }) as { result: { structuredContent: { wcag: { lightMutedContrast: number; darkDestructiveContrast: number; minPairContrast: number; allPairsPassAa: boolean; passesAaText: boolean } } } }
+  const wcag = cssRes.result.structuredContent.wcag
+  assert.ok(wcag.lightMutedContrast >= 4.5)
+  assert.ok(wcag.darkDestructiveContrast >= 4.5)
+  assert.ok(wcag.minPairContrast >= 4.5)
+  assert.equal(wcag.allPairsPassAa, true)
+  assert.equal(wcag.passesAaText, true)
+
+  const compRes = call('compete', { priorArt: true }) as { result: { structuredContent: { latestDoi: string; priorArt: typeof PRIOR_ART_PRECEDENCE_RECORDS; repositories: typeof ECOSYSTEM_REPOSITORIES } } }
+  const manifest = compRes.result.structuredContent
+  assert.equal(manifest.latestDoi, '10.5281/zenodo.25071855')
+  assert.equal(manifest.priorArt.length, 9)
+  assert.ok(manifest.priorArt.every((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.issued)))
+  assert.ok(manifest.repositories.some((r) => r.org === 'uuidna' && r.fullName === 'uuidna/qpu'))
+  assert.ok(manifest.repositories.some((r) => r.org === 'ceccec'))
+
+  const repUuidna = (call('repositories', { org: 'uuidna' }) as { result: { structuredContent: { total: number; repositories: { org: string }[] } } }).result.structuredContent
+  assert.equal(repUuidna.total, 8)
+  assert.ok(repUuidna.repositories.every((r) => r.org === 'uuidna'))
+
+  const repAll = (call('repositories', { org: 'all' }) as { result: { structuredContent: { total: number } } }).result.structuredContent
+  assert.equal(repAll.total, 25)
+
+  const sdkPrior = await serveSdk(new Request(`${origin}/api/globals/catalog?view=prior-art`))
+  assert.equal(sdkPrior.status, 200)
+  const sdkJson = await sdkPrior.json() as ReturnType<typeof priorArtAchievementsManifest>
+  assert.equal(sdkJson.totalRecords, 9)
+  assert.equal(sdkJson.latestDoi, '10.5281/zenodo.25071855')
 })

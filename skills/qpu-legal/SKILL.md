@@ -19,7 +19,7 @@ The client reads the tree's texts (README, CITATION.cff, .zenodo.json, package.j
 | Handle | Tool | Does | Arguments |
 | --- | --- | --- | --- |
 | `0137811b` | `legal` | The full legal and security audit with forensic analysis, through MCP. | `now`, `texts`, `discovery`, `agents`, `theoremKeys`, `citeTheorem`, `answers`, `court`, `ancient` |
-| `d905511f` | `compete` | The competitions with prizes and funding, their rules read at the source and judged against this tree's own evidence on every run: the Clay Millennium Prize rules (three conditions), XPRIZE Quantum Applications (closed: finalists chosen, winners spring 2027), GitHub's maintainer programs, Cloudflare's Workers Launchpad, Vercel's open source program, the Build with Gemini XPRIZE Hackathon (closed 2026-08-17) and Google for Startups Accelerator; the registry's grant and funding MCPs proposed. | `conduct`, `claim`, `news`, `mentions`, `pages`, `now`, `published`, `pushed`, `hosts` |
+| `d905511f` | `compete` | The competitions with prizes and funding, their rules read at the source and judged against this tree's own evidence on every run: the Clay Millennium Prize rules (three conditions), XPRIZE Quantum Applications (closed: finalists chosen, winners spring 2027), GitHub's maintainer programs, Cloudflare's Workers Launchpad, Vercel's open source program, the Build with Gemini XPRIZE Hackathon (closed 2026-08-17) and Google for Startups Accelerator; the registry's grant and funding MCPs proposed. | `achievements`, `priorArt`, `conduct`, `claim`, `news`, `mentions`, `pages`, `now`, `published`, `pushed`, `hosts` |
 | `03ff82cb` | `patents` | Every patent API found, wired and measured: plan answers the requests to the open ones (Google Patents' query endpoint, the EPO publication server) and names the keyed ones (PatentsView, USPTO ODP, EPO OPS, Lens: the variable names, never values) and the registry's patent MCPs; read takes the bodies a client fetched, reads the patents (number, dates, assignee, inventor, title) and verifies the theorems over them — the dates ordered, the number well formed for its office, the twenty-year term — naming every violation. | `op`, `query`, `queries`, `count`, `answers` |
 
 ## Examples
@@ -59,6 +59,18 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | 3.2.2 | operator |
 | 3.2.4 | quantum, adjective |
 | 3.2.5 | quantum, noun |
+
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-legal
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=c9049682-7eb5-66ee-8888-42fe60822af0&peers=32f32811-4ee8-818e-97dc-135cb24d528a%2Ca220c0dd-97c9-4158-b8da-3f82727ca13c%2Cf4ecb2b3-b431-8b3a-9865-f684edf25a2d%2C0296544e-5a22-6c03-8ff5-a8ffbbd64532`
+- Witnessed sibling [qpu-repository](../qpu-repository/SKILL.md) (shared=0, S3=1.175015)
+- Witnessed sibling [qpu-raid](../qpu-raid/SKILL.md) (shared=0, S3=1.115827)
+- Witnessed sibling [qpu-language](../qpu-language/SKILL.md) (shared=0, S3=1.21265)
+- Witnessed sibling [qpu-crypto](../qpu-crypto/SKILL.md) (shared=0, S3=1.328827)
+- Tool `legal`: `/catalog/0137811b-1669-38b1-8748-c1cac22a1a2e`
+- Tool `compete`: `/catalog/d905511f-a5c1-6e96-89c2-9e7db9a59620`
+- Tool `patents`: `/catalog/03ff82cb-9bd3-67da-8c7c-06363034f2ef`
 
 ## Register
 

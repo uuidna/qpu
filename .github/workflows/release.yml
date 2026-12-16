@@ -14,23 +14,25 @@
 name: release
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [deploy]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    inputs:
+      allow_noop:
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: read
-  # npm's trusted publishing: the registry trusts this workflow's OIDC token, so no npm token is stored anywhere
+  # npm's trusted publishing: the registry trusts the caller workflow's OIDC token (publish.yml -> release.yml), so no npm token is stored anywhere
   id-token: write
 concurrency:
   group: release
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -52,16 +54,13 @@ jobs:
           deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=100" \
             --jq '[.workflow_runs[] | select(.name == "deploy" and .conclusion == "success")] | length')
           if [ "$deployed" = "0" ]; then echo "::error::deploy, with its gate on the live server, has not passed on $GITHUB_SHA, so the tree is not released"; exit 1; fi
+      - uses: ./.github/actions/setup-lean-env
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org
       # stable is the capacity utilised in full and no entropy (repository { stable }): the runner lists the tracked sources, the door measures
       # them with the audit door's entropy, and a tree that is not stable is not released
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          version: 10.34.9
-      - run: pnpm install --frozen-lockfile
       # the author's conditions (2026-11-30, widened 2026-12-01): the 1000-bit RSA-class integer factored through the QPU and every
       # one of the seven Clay problems proved in the kernel and verified by Clay's rules, all decided by the tree's own answers
       # replayed now (repository { releasable }); the release waits while any is open
@@ -69,6 +68,8 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"releasable":true}' --json
       - name: stable, the capacity utilised in full without entropy
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"stable":{"listing":{"$run":{"cmd":"git","args":["ls-files","src/quantum","scripts"]}}}}' --json
+      - name: Run QPU next command before cutting the release
+        run: pnpm run next -- --offline --fast
       - name: generated release artefacts match this tree
         run: |
           node --input-type=module -e "
@@ -86,6 +87,8 @@ jobs:
           node scripts/doiRecord.ts --check
       - name: the next tag, which the package states
         id: next
+        env:
+          ALLOW_NOOP: ${{ inputs.allow_noop || false }}
         run: |
           node --input-type=module -e "
             import { execFileSync } from 'node:child_process'
@@ -110,7 +113,7 @@ jobs:
             const resolved = resolveReleaseVersion(pkg.version, known)
             console.log(JSON.stringify(resolved))
             if (!resolved.ahead) {
-              if (process.env.GITHUB_EVENT_NAME === 'workflow_run') {
+              if (process.env.GITHUB_EVENT_NAME === 'workflow_run' || process.env.ALLOW_NOOP === 'true') {
                 console.log('::notice::nothing to release: highest is ' + resolved.highest + ' (minimum next ' + resolved.minimumNext + ') and src/quantum/package.json states ' + pkg.version)
                 process.exit(0)
               }
@@ -152,6 +155,7 @@ jobs:
         working-directory: src/quantum
         run: |
           if [ "$(node -p "require('./package.json').private === true")" = "true" ]; then echo "::error::src/quantum/package.json is marked private: npm publishes no private package"; exit 1; fi
-          npm publish --provenance --access public || { echo "::error::npm refused the publish: the package's trusted publisher on npmjs.com must name uuidna/qpu and release.yml"; exit 1; }
+          if [ "$(node -p "Boolean(require('./package.json').scripts?.next && require('./package.json').bin?.['qpu-next'])")" != "true" ]; then echo "::error::src/quantum/package.json must expose scripts.next and bin.qpu-next"; exit 1; fi
+          npm publish --provenance --access public || { echo "::error::npm refused the publish: the package's trusted publisher on npmjs.com must name uuidna/qpu and publish.yml (calling release.yml)"; exit 1; }
           # the registry answers the version it now holds: the publish is verified, not assumed
           npm view "$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")" version

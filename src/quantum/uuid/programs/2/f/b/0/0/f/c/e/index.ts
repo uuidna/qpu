@@ -41,6 +41,8 @@ import { theoremExampleLinks } from '../../../../../../../../3/2/7/5/4/2/0/1/ind
 import { leanPath, proofLines } from '../../../../../../../../e/1/c/6/d/e/b/3/index.ts'
 import { TABLE_ESCAPES, escapeTable, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { PAYLOAD_DOCS, type PayloadDocs } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
+import { witnessRelatedProducts } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { seoMetaFor, skillFromSeoMeta } from '../../../../../../../../seo/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 
 /** Qpu/General/Textbook.lean is written in Lean. This door renders nothing: it names the file and counts what the index read from it. */
@@ -166,21 +168,45 @@ const payloadSkill = (docs: PayloadDocs) => {
   const pages = docs.parts.flatMap((p) => p.topics.flatMap((t) => t.pages))
   if (!pages.length || !docs.source) return null
   const address = uuid(canonicalText({ skill: 'payload', source: docs.source, pages: pages.map((p) => p.url) }))
+  const seo = seoMetaFor({
+    id: address,
+    title: docs.title ?? 'Payload',
+    description: proseFill(PROSE.quantumProcessingScriptDoors_payloadIntro, pages.length, docs.parts.length, docs.source),
+    path: '/api/globals/catalog?view=payload-docs',
+    schemaType: 'TechArticle',
+    relatedLinks: [
+      { id: address, title: 'qpu', href: '../qpu/SKILL.md', linkType: 'internal', external: false, relationTo: 'skills' },
+      { id: uuid('payload-features'), title: 'payload-features', href: '/api/globals/catalog?view=payload-features', linkType: 'internal', external: false, relationTo: 'globals' },
+      { id: uuid('payload-docs-source'), title: docs.title ?? 'Payload Docs', href: docs.source, linkType: 'custom', external: true },
+    ],
+  })
   const text = [
     ...frontmatter('payload', proseFill(PROSE.quantumProcessingScriptDoors_payloadSkill, docs.title ?? 'Payload')),
     `# ${docs.title ?? 'Payload'}`, '', proseFill(PROSE.quantumProcessingScriptDoors_payloadIntro, pages.length, docs.parts.length, docs.source), '',
     '## In this tree', '', PROSE.quantumProcessingScriptDoors_payloadHere, '',
     ...docs.parts.flatMap((p) => [`## ${p.part}`, '', ...p.topics.flatMap((t) => [`### ${t.topic}`, '', ...t.pages.map((g) => `- [${g.title}](${g.url})`), ''])]),
+    '## SEO & Linked Relations', '',
+    `- Canonical: ${seo.canonical}`,
+    `- Internal QPU skill: [qpu](../qpu/SKILL.md)`,
+    `- Payload feature matrix: \`/api/globals/catalog?view=payload-features\``,
+    `- Quantum QR SVG: \`${seo.quantumQr.svgPath}\``,
+    '',
     '## Licence', '', PROSE.quantumProcessingScriptDoors_payloadLicence, '',
   ].join('\n')
-  return { name: 'payload', toolbox: null, path: `${SKILL_ROOT}/payload/SKILL.md`, links: skillLinks('payload'), uuid: address, sealed: seal(address).valid, complete: true, pages: pages.length, text }
+  return { name: 'payload', toolbox: null, path: `${SKILL_ROOT}/payload/SKILL.md`, links: skillLinks('payload'), uuid: address, sealed: seal(address).valid, complete: true, pages: pages.length, seo, text }
 }
 export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause: string; name: string }[] = QUANTUM_TERMS, allExamples: readonly { id: string; shows?: string; tool?: string }[] = [], checked: readonly CheckedTerm[] = quantumVocabulary()) => {
   const register = uuidQubits(4), qubits = register.effective, qubitsFormula = `32 × 4 − 4 − 2 = ${qubits}`
   // a toolbox that lists no examples of its own has the examples of the registry that call its tools; the toolbox holding the circuit gate is the one through which the QPU computed every term
   const boxes = boxesIn.map((b) => { const names = new Set(b.tools.map((t) => t.name)); return { ...b, examples: b.examples.length ? b.examples : allExamples.filter((e) => e.tool && names.has(e.tool)) } })
   const processor = boxes.find((b) => b.tools.some((t) => t.name === 'circuit'))?.name ?? null
-  const rows = boxes.map((b) => {
+  const boxCandidates = boxes.map((bx) => ({
+    id: uuid(canonicalText({ toolbox: bx.name, tools: bx.tools.map((t) => t.name) })),
+    title: `qpu-${bx.name}`,
+    slug: `qpu-${bx.name}`,
+    toolbox: bx.name,
+  }))
+  const rows = boxes.map((b, boxIdx) => {
     const text = [b.idea, b.skill.instructions, ...b.skill.directions, ...b.tools.map((t) => `${t.name} ${t.description}`), ...b.examples.map((e) => e.shows ?? '')].join('\n')
     const byText = terms.filter((t) => termRe(t.name).test(text)), checks = b.name === processor ? checked : []
     const named = b.name === processor ? terms.filter((t) => checked.some((c) => c.clause === t.clause) || byText.some((x) => x.clause === t.clause)) : byText
@@ -198,6 +224,21 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
     ].map((p) => { const h = hexagonHandle(catalogDoc('skillParts', { skill: slug, ...p }).id); return { ...p, uuid: h.uuid, handle: h.handle, hour12: h.clock.hour12, hour24: h.clock.hour24 } })
     const root = (merkleTree({ leaves: parts.map((p) => p.uuid.replace(/-/g, '')), hex: true }) as { root: string }).root
     const handleOf = (kind: string, name: string) => parts.find((p) => p.kind === kind && p.name === name)!.handle
+    const boxId = boxCandidates[boxIdx]!.id
+    const related = witnessRelatedProducts(boxId, boxCandidates, 4)
+    const seo = seoMetaFor({
+      id: address,
+      title: slug,
+      description: b.idea,
+      path: `/api/globals/catalog?view=seo-skills&skill=${encodeURIComponent(slug)}`,
+      schemaType: 'TechArticle',
+      witnessPeers: related.map((r) => r.id),
+      relatedLinks: [
+        ...related.map((r) => ({ id: r.id, title: r.title, href: `../${r.title}/SKILL.md`, linkType: 'internal' as const, external: false as const, relationTo: 'skills', sharedWitnesses: r.sharedWitnesses, geodesicRad: r.geodesicRad })),
+        ...parts.slice(0, 4).map((p) => ({ id: p.uuid, title: `${p.kind}:${p.name}`, href: `/catalog/${encodeURIComponent(p.uuid)}`, linkType: 'internal' as const, external: false as const, relationTo: 'skillParts' })),
+      ],
+    })
+    const seoDerived = skillFromSeoMeta(seo, { toolbox: b.name, skillName: slug })
     const md = [
       ...frontmatter(slug, proseFill(PROSE.quantumProcessingScriptDoors_s9, b.name, sentence(b.idea), selftestCall)),
       `# QPU · ${b.name}`, '', b.idea, '', proseFill(PROSE.quantumProcessingScriptDoors_s10, b.tools.length, b.examples.length, b.skill.directions.length), '',
@@ -207,9 +248,15 @@ export const qpuSkills = (boxesIn: readonly SkillBox[], terms: readonly { clause
       '## Directions it tests itself in', '', ...b.skill.directions.map((d) => `- ${d}`), '', proseFill(PROSE.quantumProcessingScriptDoors_s11, selftestCall, selftestAnswer), '',
       '## When a test fails', '', PROSE.quantumProcessingScriptDoors_skillFix, '',
       '## Vocabulary (ISO/IEC 4879:2024)', '', ...(checks.length ? [proseFill(PROSE.quantumProcessingScriptDoors_s12, checks.filter((c) => c.holds).length, checks.length), '', '| Clause | Term | Holds | UUID |', '| --- | --- | --- | --- |', ...checks.map((c) => `| ${c.clause} | ${c.name} | ${c.holds ? 'yes' : 'no'} | \`${c.uuid}\` |`)] : named.length ? ['| Clause | Term |', '| --- | --- |', ...named.map((t) => `| ${t.clause} | ${t.name} |`)] : [PROSE.quantumProcessingScriptDoors_s13]), '',
+      '## SEO & Linked Relations', '',
+      `- Canonical: ${seo.canonical}`,
+      `- Internal Quantum QR: \`${seo.quantumQr.svgPath}\``,
+      ...related.map((r) => `- Witnessed sibling [${r.title}](../${r.title}/SKILL.md) (shared=${r.sharedWitnesses}, S3=${r.geodesicRad})`),
+      ...b.tools.map((t) => `- Tool \`${t.name}\`: \`/catalog/${encodeURIComponent(parts.find((p) => p.kind === 'tool' && p.name === t.name)!.uuid)}\``),
+      '',
       '## Register', '', proseFill(PROSE.quantumProcessingScriptDoors_s14, address, qubits, qubitsFormula), '',
     ].join('\n')
-    return { name: slug, toolbox: b.name, path: `${SKILL_ROOT}/${slug}/SKILL.md`, links: skillLinks(slug), uuid: address, sealed: seal(address).valid, qubits, parts, root, terms: named.map((t) => t.clause), byText: byText.length, checked: checks.filter((c) => c.holds).length, tools: b.tools.length, examples: b.examples.length, directions: b.skill.directions.length, complete, text: md }
+    return { name: slug, toolbox: b.name, path: `${SKILL_ROOT}/${slug}/SKILL.md`, links: skillLinks(slug), uuid: address, sealed: seal(address).valid, qubits, parts, root, terms: named.map((t) => t.clause), byText: byText.length, checked: checks.filter((c) => c.holds).length, tools: b.tools.length, examples: b.examples.length, directions: b.skill.directions.length, complete, seo, seoDerived, text: md }
   })
   const namedClauses = new Set(rows.flatMap((r) => r.terms)), unnamed = terms.filter((t) => !namedClauses.has(t.clause)).map((t) => `${t.clause} ${t.name}`)
   const indexAddress = uuid(canonicalText({ skill: 'qpu', skills: rows.map((r) => r.uuid) }))
@@ -284,7 +331,20 @@ export const leadsIndex = (rows: readonly LeadRow[]) => {
   const keys = ['id', 'source', 'statement', 'status', 'tool', 'reason', 'lastmod', 'run'] as const
   const slim = rows.map((l) => { const row: LeadRow = { ...l, run: leadRun(l.run) }; return Object.fromEntries(keys.filter((k) => row[k] !== undefined).map((k) => [k, row[k]])) })
   const path = 'src/quantum/uuid/programs/f/3/5/3/8/2/1/2/index.ts'
-  const text = "// GENERATED by payload { scripts: { leadsIndex: { rows } } } from the lead records Payload holds. Do not edit: Payload decides.\nimport type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'\nexport const LEAD_ROWS: readonly Lead[] = " + JSON.stringify(slim) + '\n'
+  const header = "// GENERATED by payload { scripts: { leadsIndex: { rows } } } from the lead records Payload holds. Do not edit: Payload decides.\nimport type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'\n"
+  let body: string
+  if (slim.length <= 250) {
+    body = `export const LEAD_ROWS: readonly Lead[] = ${JSON.stringify(slim)}\n`
+  } else {
+    const chunkDecls: string[] = []
+    const spreads: string[] = []
+    for (let i = 0; i < slim.length; i += 200) {
+      chunkDecls.push(`const _LEAD_CHUNK_${i}: readonly Lead[] = ${JSON.stringify(slim.slice(i, i + 200))};`)
+      spreads.push(`..._LEAD_CHUNK_${i}`)
+    }
+    body = `${chunkDecls.join('\n')}\nexport const LEAD_ROWS: readonly Lead[] = [${spreads.join(', ')}]\n`
+  }
+  const text = `${header}${body}`
   return { phase: 'scripts-leads-index' as const, path, text, rows: slim.length, says: `${slim.length} lead(s) indexed from Payload` }
 }
 

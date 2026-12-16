@@ -136,7 +136,7 @@ jobs:
       group: ci-build-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -169,6 +169,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: No sentence is typed in TypeScript
         run: lake run prose
+      - name: Run QPU next command (offline fast)
+        run: pnpm run next -- --offline --fast
       - name: Seeds and Lean write the pages, VitePress builds them
         run: lake run site
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

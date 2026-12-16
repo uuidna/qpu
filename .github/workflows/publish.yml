@@ -1,0 +1,22 @@
+# npm Trusted Publishing (OIDC) default workflow name: publish.yml calls release.yml on main after deploy succeeds (or manually).
+# GitHub Actions does not execute symlinks inside .github/workflows/, so workflow_call delegates directly to release.yml with zero duplication.
+name: publish
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+  id-token: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    uses: ./.github/workflows/release.yml
+    with:
+      allow_noop: ${{ github.event_name == 'workflow_run' }}

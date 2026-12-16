@@ -6,7 +6,10 @@ import ubuntu from '../../../../../../../../c/a/a/c/7/1/f/b/index.ts'
 import { uuid, reflection, seal, style, neighbours, block, verify, coins, organiseQubits, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { quantumCapacity, stabilityOf, stableSource } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { catalogClay1000Bit, catalogClayDuality, catalogInteract, catalogMcpTools, catalogNist, catalogOrder, catalogProduct, catalogSeeds, catalogSummary } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { PAYLOAD_COLLECTION_INDEXES, benchmarkPayloadCacheAndIndex, buildPayloadIndex, composePayloadHooks, createCategoryContext, createPayloadCacheHooks, createPayloadTagCache, createUnifiedPayloadHooks, executeViaContextHooks } from '../../../../../../../../sdk/payload/index.ts'
+import { advanceNextProblemEngine, cadFeaSanity, cadInspectStep, cadPlmBomRollup, catalogApiCoverage, catalogBlockchains, catalogClaimsAudit, catalogClay1000Bit, catalogClayDuality, catalogInteract, catalogMcpTools, catalogNist, catalogOrder, catalogProduct, catalogSeeds, catalogSummary, catalogSyncConstants } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { QUANTUM_OS_BROWSER_LANES, cadAnimateOpenGraph, doubleTorusMovieScript, openGraphMedia, quantumOsBrowserRuntimeScript, verifyAnimationCertificate } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { NEXT_STEPS, nextWaves } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_VARIANT_TYPES,
@@ -89,6 +92,15 @@ export const quantumOs = {
   google: { discovery: googleDiscoveryDocument, geminiTools: googleGeminiTools, openapi: googleOpenapiDocument, integrations: googleIntegrations, enhance: googleEnhance },
   mcp: { handle, handleBatch, call, caller, chat, toolboxes: TOOLBOXES },
   iso: { document: isoDocument, conformance: isoConformance, unit: isoUnit, language: DOCUMENT_LANGUAGE, currency: ISO_4217_COIN, vocabulary: ISO_VOCABULARY },
+  cad: { animateOg: cadAnimateOpenGraph, inspectStep: cadInspectStep, feaSanity: cadFeaSanity, bomRollup: cadPlmBomRollup },
+  og: { media: openGraphMedia, cadAnimate: cadAnimateOpenGraph, verifyCertificate: verifyAnimationCertificate, movieScript: doubleTorusMovieScript },
+  next: { steps: NEXT_STEPS, waves: nextWaves, openProblems: advanceNextProblemEngine },
+  apis: { blockchains: catalogBlockchains, coverage: catalogApiCoverage, claims: catalogClaimsAudit, syncConstants: catalogSyncConstants },
+  browser: { lanes: QUANTUM_OS_BROWSER_LANES, runtimeScript: quantumOsBrowserRuntimeScript, movieScript: doubleTorusMovieScript },
+  indexes: { configs: PAYLOAD_COLLECTION_INDEXES, build: buildPayloadIndex, benchmark: benchmarkPayloadCacheAndIndex },
+  cache: { createTagCache: createPayloadTagCache, createHooks: createPayloadCacheHooks },
+  hooks: { compose: composePayloadHooks, unified: createUnifiedPayloadHooks, execute: executeViaContextHooks },
+  contexts: { create: createCategoryContext },
   pivot: quantumPivot,
 }
 

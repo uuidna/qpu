@@ -308,6 +308,13 @@ This tree reaches Payload through the one MCP: the qpu server is Payload's MCP p
 
 - [Performance](https://payloadcms.com/docs/v3/performance/overview.md)
 
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=payload-docs
+- Internal QPU skill: [qpu](../qpu/SKILL.md)
+- Payload feature matrix: `/api/globals/catalog?view=payload-features`
+- Quantum QR SVG: `/api/globals/catalog?view=og&format=svg&uuid=e24d1d82-42da-53e2-9c8c-5cec102cc43b`
+
 ## Licence
 
 The page titles and links are Payload's documentation index (payloadcms/payload, MIT licence, © Payload CMS, Inc.), carried with that notice (textbook_court_audits_repo).

@@ -24,6 +24,7 @@ import Qpu.Processing.Fusion
 import Qpu.Processing.Qft
 import Qpu.Processing.Stabilizer
 import Qpu.Processing.Surfacecode
+import Qpu.Processing.QuantumComputer.Cryostat
 
 /-! # Qpu.General.Meaning
 
@@ -855,3 +856,37 @@ theorem globalNmis_eq_cons : Nist.globalNmis = List.cons (Nist.globalNmis.headD 
 /-- The list whose first element is `head`, where `tail` is the rest of the list.
 Usually written `head :: tail`. -/
 theorem complianceGoals_eq_cons : Nist.complianceGoals = List.cons (Nist.complianceGoals.headD default) Nist.complianceGoals.tail := rfl
+
+/-- `letterCodes` computes `26 ^ letters` using Mathlib `Nat.pow`. -/
+theorem Iso.letterCodes_eq_pow (n : Nat) : Iso.letterCodes n = 26 ^ n := rfl
+
+/-- `Cryostat.coldEnough f T r` holds iff `r * k_B * T * kelvinScale ≤ h * f`. -/
+theorem Cryostat.coldEnough_eq_le (f T r : Nat) :
+    Cryostat.coldEnough f T r = (r * PhysicalConstant.boltzmann_constant * T * Cryostat.kelvinScale ≤ PhysicalConstant.planck_constant * f) := rfl
+
+/-- `Config.workflows` in Mathlib `List.cons` form. -/
+theorem Config.workflows_eq_cons : Config.workflows = List.cons (Config.workflows.headD default) Config.workflows.tail := rfl
+
+/-- `Config.insertStrategies` in Mathlib `List.cons` form. -/
+theorem Config.insertStrategies_eq_cons : Config.insertStrategies = List.cons (Config.insertStrategies.headD default) Config.insertStrategies.tail := rfl
+
+/-- `Config.afterHooks` in Mathlib `List.cons` form. -/
+theorem Config.afterHooks_eq_cons : Config.afterHooks = List.cons (Config.afterHooks.headD default) Config.afterHooks.tail := rfl
+
+/-- `Config.formulas` length in Mathlib `List.length`. -/
+theorem Config.nibblePrimes_eq_cons : Config.nibblePrimes = List.cons (Config.nibblePrimes.headD default) Config.nibblePrimes.tail := rfl
+
+/-- `Config.officialPlugins` in Mathlib `List.cons` form. -/
+theorem Config.officialPlugins_eq_cons : Config.officialPlugins = List.cons (Config.officialPlugins.headD default) Config.officialPlugins.tail := rfl
+
+/-- `Config.gitHooks` in Mathlib `List.cons` form. -/
+theorem Config.gitHooks_eq_cons : Config.gitHooks = List.cons (Config.gitHooks.headD default) Config.gitHooks.tail := rfl
+
+/-- `Config.passwordHashChoices` in Mathlib `List.cons` form. -/
+theorem Config.passwordHashChoices_eq_cons : Config.passwordHashChoices = List.cons (Config.passwordHashChoices.headD default) Config.passwordHashChoices.tail := rfl
+
+/-- `Config.coinQubitSpace` equals `mint hexbit`. -/
+theorem Config.coinQubitSpace_eq_mint : Config.coinQubitSpace = mint hexbit := rfl
+
+/-- `Config.sdkCollections` in Mathlib `List.cons` form. -/
+theorem Config.sdkCollections_eq_cons : Config.sdkCollections = List.cons (Config.sdkCollections.headD default) Config.sdkCollections.tail := rfl

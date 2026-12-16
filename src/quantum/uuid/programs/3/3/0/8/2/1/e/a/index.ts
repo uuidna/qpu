@@ -6,7 +6,7 @@
 // tool calls, executes only the argument vector a plan returns; files are staged and committed by their paths, never all at once.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { uuid, entryText } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, entryText, goalDiscoveryFor } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { listLeaks, LEAK_PATTERNS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
@@ -188,5 +188,13 @@ export const LONG_ACTIONS: readonly string[] = ['next', 'regenerate', 'settle', 
 /** The waves of next in their order, and the bound on the lanes of each: min(cores, ⌊capacity ÷ heap⌋), the formula the runner applies. */
 export const nextWaves = (steps: readonly NextStep[] = NEXT_STEPS) => {
   const waves = [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)
-  return { phase: 'machine-next' as const, runner: MACHINE_RUNNER, steps, waves, lanes: { formula: PROSE.quantumProcessingMachine_formula9, heapDefaultMb: 4096 }, long: LONG_ACTIONS, ordered: waves.every((w, i) => i === 0 || waves[i - 1]! < w), budgets: steps.every((s) => s.budgetMs > 0), kinds: { door: steps.filter((s) => s.via === 'door').length, generator: steps.filter((s) => s.via === 'generator').length, process: steps.filter((s) => s.via === 'process').length }, theorems: ['textbook_next_waves_ordered', 'textbook_long_action_queued'], says: proseFill(PROSE.quantumProcessingMachine_says10, steps.length, waves.length, MACHINE_RUNNER, LONG_ACTIONS.length) }
+  const goal = goalDiscoveryFor({ step: 'next' })
+  const openProblemsGoal = goalDiscoveryFor({ step: 'open-problems', family: 'open-problems' })
+  const rawGoals = steps.map((s) => ({ step: s.name, wave: s.wave, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) }))
+  const stepGoals = rawGoals.map((entry, idx) => ({
+    ...entry,
+    comesFrom: idx > 0 ? rawGoals[idx - 1]!.goal.address : openProblemsGoal.address,
+    goesTo: idx + 1 < rawGoals.length ? rawGoals[idx + 1]!.goal.address : openProblemsGoal.address,
+  }))
+  return { phase: 'machine-next' as const, runner: MACHINE_RUNNER, steps, waves, goal, openProblemsGoal, stepGoals, lanes: { formula: PROSE.quantumProcessingMachine_formula9, heapDefaultMb: 4096 }, long: LONG_ACTIONS, ordered: waves.every((w, i) => i === 0 || waves[i - 1]! < w), budgets: steps.every((s) => s.budgetMs > 0), kinds: { door: steps.filter((s) => s.via === 'door').length, generator: steps.filter((s) => s.via === 'generator').length, process: steps.filter((s) => s.via === 'process').length }, theorems: ['textbook_next_waves_ordered', 'textbook_long_action_queued'], says: proseFill(PROSE.quantumProcessingMachine_says10, steps.length, waves.length, MACHINE_RUNNER, LONG_ACTIONS.length) }
 }

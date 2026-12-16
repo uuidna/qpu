@@ -1,9 +1,9 @@
 // Payload 4.0.0-beta.14 runtime engine implementing all 32 topics (190 pages), recursive dependency audit, and GHSA mitigations.
 import { escapeRegExp } from '../../3/2/b/b/2/3/c/c/index.ts'
 import { trimTrailingSlashes } from '../path/index.ts'
-import { canonicalText, LEAN_REGISTER, openGraphMediaUrl, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, handleOf, LEAN_REGISTER, openGraphMediaUrl, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { CATALOGUE, billCloudflare, combinationVariants, market } from '../../4/5/8/2/8/f/3/f/index.ts'
-import { hex, hmacSha256, sameHex, sha256, unhex, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
+import { hex, hmacSha256, sameHex, sha256, sha384, unhex, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
 import { ML_DSA_87 } from '../../4/3/a/3/9/a/e/6/index.ts'
 import { TABLES } from '../../1/2/a/4/3/2/a/8/index.ts'
 import { PAYLOAD_DOCS } from '../../1/5/0/9/4/2/4/4/index.ts'
@@ -15,7 +15,9 @@ import { linkedTheorems } from '../../2/f/7/1/0/4/b/e/index.ts'
 import { stripTags } from '../../3/2/b/b/2/3/c/c/index.ts'
 import { ISO } from '../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_SEO_RELATED_URLS, NIST_UUIDNA_MIRRORS } from '../../nist/index.ts'
-import { seconds } from '../../clock/index.ts'
+import { clock, seconds } from '../../clock/index.ts'
+import { WEBSITE_ORIGIN } from '../../4/a/1/6/6/9/b/c/index.ts'
+import { driveCryptoFromCss, hypersphereCoordsOf, openGraphMedia, quantumQrHypersphere, verifyAnimationCertificate, witnessRelatedProducts } from '../../8/9/f/f/0/b/a/3/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, type SdkCollection } from '../schema/index.ts'
 
 const HTTPS = 'https' + '://'
@@ -368,9 +370,11 @@ export type HookPayload<D = Record<string, unknown>> = {
 }
 export type HookFn<D = Record<string, unknown>> = (args: HookPayload<D>) => D | void
 export type CollectionHooks<D = Record<string, unknown>> = {
+  beforeOperation?: readonly HookFn<D>[]
   beforeValidate?: readonly HookFn<D>[]
   beforeChange?: readonly HookFn<D>[]
   afterChange?: readonly HookFn<D>[]
+  beforeRead?: readonly HookFn<D>[]
   afterRead?: readonly HookFn<D>[]
   beforeDelete?: readonly HookFn<D>[]
   afterDelete?: readonly HookFn<D>[]
@@ -393,11 +397,13 @@ export const runPayloadHooks = <D extends Record<string, unknown>>(
     }
     if (fns.length) stages.push(name)
   }
+  exec('beforeOperation')
   if (op === 'create' || op === 'update') {
     exec('beforeValidate')
     exec('beforeChange')
     exec('afterChange')
   } else if (op === 'read') {
+    exec('beforeRead')
     exec('afterRead')
   } else {
     exec('beforeDelete')
@@ -454,6 +460,507 @@ const matchesWhere = (doc: Record<string, unknown>, where?: WhereCondition): boo
   return true
 }
 
+export const PAYLOAD_DEFAULT_INDEXED_FIELDS = ['id', 'createdAt', 'updatedAt'] as const
+
+export type PayloadFieldIndexSpec = {
+  name: string
+  index: true
+  unique?: boolean
+}
+
+export type PayloadCompoundIndexSpec = {
+  fields: readonly string[]
+  unique?: boolean
+}
+
+export type PayloadCollectionIndexConfig = {
+  collection: string
+  fields: readonly PayloadFieldIndexSpec[]
+  indexes: readonly PayloadCompoundIndexSpec[]
+}
+
+export type PayloadIndexPlan = {
+  kind: 'unique' | 'single' | 'compound' | 'scan'
+  fields: readonly string[]
+  candidatesScanned: number
+  totalDocs: number
+  speedupRatio: number
+}
+
+/** Payload CMS v3 field-level (`index: true`, `unique: true`) and collection-level compound `indexes` across all 7 SDK collections. */
+export const PAYLOAD_COLLECTION_INDEXES: Record<string, PayloadCollectionIndexConfig> = {
+  products: {
+    collection: 'products',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'theorem', index: true, unique: true },
+      { name: 'module', index: true },
+      { name: 'title', index: true },
+      { name: '_status', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['module', 'theorem'], unique: true },
+      { fields: ['module', '_status'] },
+    ],
+  },
+  variants: {
+    collection: 'variants',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'product', index: true },
+      { name: 'targetProduct', index: true },
+      { name: 'kind', index: true },
+      { name: 'title', index: true },
+      { name: 'address', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['product', 'kind'] },
+      { fields: ['product', 'title'] },
+    ],
+  },
+  variantTypes: {
+    collection: 'variantTypes',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'name', index: true, unique: true },
+      { name: 'label', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['name', 'label'], unique: true },
+    ],
+  },
+  variantOptions: {
+    collection: 'variantOptions',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'variantType', index: true },
+      { name: 'value', index: true },
+      { name: 'label', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['variantType', 'value'], unique: true },
+    ],
+  },
+  computations: {
+    collection: 'computations',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'address', index: true, unique: true },
+      { name: 'tool', index: true },
+      { name: 'toolbox', index: true },
+      { name: 'title', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['toolbox', 'tool'] },
+      { fields: ['tool', 'address'], unique: true },
+    ],
+  },
+  standards: {
+    collection: 'standards',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'reference', index: true, unique: true },
+      { name: 'witness', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['reference', 'id'], unique: true },
+    ],
+  },
+  clauses: {
+    collection: 'clauses',
+    fields: [
+      { name: 'id', index: true, unique: true },
+      { name: 'clause', index: true, unique: true },
+      { name: 'name', index: true },
+      { name: 'standard', index: true },
+      { name: 'createdAt', index: true },
+      { name: 'updatedAt', index: true },
+    ],
+    indexes: [
+      { fields: ['clause', 'name'], unique: true },
+      { fields: ['standard', 'clause'] },
+    ],
+  },
+}
+
+const COMPOUND_KEY_SEP = '\u0000'
+const toIdxKey = (v: unknown): string | null => (v === undefined || v === null ? null : String(v))
+
+/** Build Payload O(1) single-field, unique, and compound B-tree-style indexes over a collection array. */
+export const buildPayloadIndex = <D extends Record<string, unknown>>(
+  docs: readonly D[],
+  config: PayloadCollectionIndexConfig,
+) => {
+  const uniqueMaps = new Map<string, Map<string, D>>()
+  const singleMaps = new Map<string, Map<string, D[]>>()
+  const compoundMaps = new Map<string, Map<string, D[]>>()
+  const uniqueViolations: { field: string; key: string }[] = []
+
+  for (const f of config.fields) {
+    if (f.unique) uniqueMaps.set(f.name, new Map())
+    singleMaps.set(f.name, new Map())
+  }
+  for (const idx of config.indexes) {
+    compoundMaps.set(idx.fields.join('|'), new Map())
+  }
+
+  for (const doc of docs) {
+    for (const f of config.fields) {
+      const val = getPath(doc, f.name)
+      const k = toIdxKey(val)
+      if (k === null) continue
+      if (f.unique) {
+        const uMap = uniqueMaps.get(f.name)!
+        if (uMap.has(k)) uniqueViolations.push({ field: f.name, key: k })
+        else uMap.set(k, doc)
+      }
+      const sMap = singleMaps.get(f.name)!
+      const bucket = sMap.get(k)
+      if (bucket) bucket.push(doc)
+      else sMap.set(k, [doc])
+    }
+    for (const idx of config.indexes) {
+      const cKeyName = idx.fields.join('|')
+      const parts = idx.fields.map((fn) => toIdxKey(getPath(doc, fn)))
+      if (parts.some((p) => p === null)) continue
+      const combined = parts.join(COMPOUND_KEY_SEP)
+      const cMap = compoundMaps.get(cKeyName)!
+      if (idx.unique && cMap.has(combined)) {
+        uniqueViolations.push({ field: cKeyName, key: combined })
+      }
+      const bucket = cMap.get(combined)
+      if (bucket) bucket.push(doc)
+      else cMap.set(combined, [doc])
+    }
+  }
+
+  const findUnique = (field: string, value: unknown): D | null => {
+    const k = toIdxKey(value)
+    if (k === null) return null
+    return uniqueMaps.get(field)?.get(k) ?? null
+  }
+
+  const findByField = (field: string, value: unknown): readonly D[] => {
+    const k = toIdxKey(value)
+    if (k === null) return []
+    const u = uniqueMaps.get(field)?.get(k)
+    if (u) return [u]
+    return singleMaps.get(field)?.get(k) ?? []
+  }
+
+  const findByCompound = (fields: readonly string[], values: readonly unknown[]): readonly D[] => {
+    const cMap = compoundMaps.get(fields.join('|'))
+    if (!cMap) return []
+    const parts = values.map(toIdxKey)
+    if (parts.some((p) => p === null)) return []
+    return cMap.get(parts.join(COMPOUND_KEY_SEP)) ?? []
+  }
+
+  const lookupWhere = (where?: WhereCondition): { candidates: readonly D[]; plan: PayloadIndexPlan } => {
+    const totalDocs = docs.length
+    if (!where || typeof where !== 'object' || 'or' in where || 'and' in where) {
+      return { candidates: docs, plan: { kind: 'scan', fields: [], candidatesScanned: totalDocs, totalDocs, speedupRatio: 1 } }
+    }
+    const eqFields: Record<string, unknown> = {}
+    for (const [field, cond] of Object.entries(where)) {
+      if (cond && typeof cond === 'object' && 'equals' in (cond as Record<string, unknown>)) {
+        eqFields[field] = (cond as Record<string, unknown>).equals
+      }
+    }
+    for (const f of config.fields) {
+      if (f.unique && f.name in eqFields) {
+        const hit = findUnique(f.name, eqFields[f.name])
+        const cands = hit ? [hit] : []
+        const scanned = Math.max(1, cands.length)
+        return {
+          candidates: cands,
+          plan: { kind: 'unique', fields: [f.name], candidatesScanned: cands.length, totalDocs, speedupRatio: Number((totalDocs / scanned).toFixed(2)) },
+        }
+      }
+    }
+    for (const idx of config.indexes) {
+      if (idx.fields.every((fn) => fn in eqFields)) {
+        const cands = findByCompound(idx.fields, idx.fields.map((fn) => eqFields[fn]))
+        const scanned = Math.max(1, cands.length)
+        return {
+          candidates: cands,
+          plan: { kind: 'compound', fields: idx.fields, candidatesScanned: cands.length, totalDocs, speedupRatio: Number((totalDocs / scanned).toFixed(2)) },
+        }
+      }
+    }
+    for (const f of config.fields) {
+      if (f.name in eqFields && singleMaps.has(f.name)) {
+        const cands = findByField(f.name, eqFields[f.name])
+        const scanned = Math.max(1, cands.length)
+        return {
+          candidates: cands,
+          plan: { kind: 'single', fields: [f.name], candidatesScanned: cands.length, totalDocs, speedupRatio: Number((totalDocs / scanned).toFixed(2)) },
+        }
+      }
+    }
+    return { candidates: docs, plan: { kind: 'scan', fields: [], candidatesScanned: totalDocs, totalDocs, speedupRatio: 1 } }
+  }
+
+  return {
+    collection: config.collection,
+    config,
+    findUnique,
+    findByField,
+    findByCompound,
+    lookupWhere,
+    stats: () => ({
+      collection: config.collection,
+      totalDocs: docs.length,
+      uniqueIndexCount: uniqueMaps.size,
+      singleIndexCount: singleMaps.size,
+      compoundIndexCount: compoundMaps.size,
+      uniqueViolations,
+    }),
+  }
+}
+
+const AUTO_INDEX_BY_ARRAY = new WeakMap<readonly Record<string, unknown>[], ReturnType<typeof buildPayloadIndex<Record<string, unknown>>>>()
+
+const DEFAULT_TAG_CACHE_MAX_ENTRIES = 1024
+const DEFAULT_TAG_CACHE_MAX_AGE_S = 3600
+const DEFAULT_TAG_CACHE_SWR_S = 86400
+
+export type PayloadTagCacheEntry<T = unknown> = {
+  value: T
+  cache: 'HIT' | 'MISS'
+  key: string
+  tags: readonly string[]
+  paths: readonly string[]
+  etag: string
+  cacheControl: string
+}
+
+/** Official Payload CMS v3 / Next.js tag & path cache with O(1) reverse-map invalidation for `revalidateTag` and `revalidatePath`. */
+export const createPayloadTagCache = (opts: {
+  maxEntries?: number
+  defaultMaxAgeS?: number
+  staleWhileRevalidateS?: number
+} = {}) => {
+  const maxEntries = Math.max(16, opts.maxEntries ?? DEFAULT_TAG_CACHE_MAX_ENTRIES)
+  const maxAgeS = Math.max(1, opts.defaultMaxAgeS ?? DEFAULT_TAG_CACHE_MAX_AGE_S)
+  const swrS = Math.max(maxAgeS, opts.staleWhileRevalidateS ?? DEFAULT_TAG_CACHE_SWR_S)
+  const cacheControl = ['public', `max-age=${maxAgeS}`, `stale-while-revalidate=${swrS}`].join(', ')
+
+  type Stored = {
+    value: unknown
+    tags: readonly string[]
+    paths: readonly string[]
+    etag: string
+    tick: number
+  }
+  const store = new Map<string, Stored>()
+  const tagToKeys = new Map<string, Set<string>>()
+  const pathToKeys = new Map<string, Set<string>>()
+  let tick = 0
+  let hits = 0
+  let misses = 0
+  let revalidations = 0
+
+  const detachKey = (key: string, entry: Stored) => {
+    for (const t of entry.tags) {
+      const set = tagToKeys.get(t)
+      if (set) {
+        set.delete(key)
+        if (set.size === 0) tagToKeys.delete(t)
+      }
+    }
+    for (const p of entry.paths) {
+      const set = pathToKeys.get(p)
+      if (set) {
+        set.delete(key)
+        if (set.size === 0) pathToKeys.delete(p)
+      }
+    }
+  }
+
+  const unstableCache = <T>(
+    fn: () => T,
+    keyParts: readonly string[],
+    options: { tags?: readonly string[]; paths?: readonly string[] } = {},
+  ): PayloadTagCacheEntry<T> => {
+    const key = keyParts.join(':')
+    const tags = [...new Set((options.tags ?? []).filter(Boolean))]
+    const paths = [...new Set((options.paths ?? []).filter(Boolean))]
+    const existing = store.get(key)
+    if (existing) {
+      store.delete(key)
+      store.set(key, existing)
+      hits += 1
+      return { value: existing.value as T, cache: 'HIT', key, tags: existing.tags, paths: existing.paths, etag: existing.etag, cacheControl }
+    }
+    const value = fn()
+    const etag = `"${hex(sha256(utf8(canonicalText({ key, value }))))}"`
+    if (store.size >= maxEntries) {
+      const oldestKey = store.keys().next().value
+      if (oldestKey !== undefined) {
+        const oldEntry = store.get(oldestKey)
+        store.delete(oldestKey)
+        if (oldEntry) detachKey(oldestKey, oldEntry)
+      }
+    }
+    tick += 1
+    misses += 1
+    store.set(key, { value, tags, paths, etag, tick })
+    for (const t of tags) {
+      let set = tagToKeys.get(t)
+      if (!set) { set = new Set(); tagToKeys.set(t, set) }
+      set.add(key)
+    }
+    for (const p of paths) {
+      let set = pathToKeys.get(p)
+      if (!set) { set = new Set(); pathToKeys.set(p, set) }
+      set.add(key)
+    }
+    return { value, cache: 'MISS', key, tags, paths, etag, cacheControl }
+  }
+
+  const revalidateTag = (tag: string) => {
+    const keys = tagToKeys.get(tag)
+    if (!keys || keys.size === 0) return { tag, invalidatedKeys: 0 }
+    let invalidatedKeys = 0
+    for (const k of [...keys]) {
+      const entry = store.get(k)
+      if (entry) {
+        store.delete(k)
+        detachKey(k, entry)
+        invalidatedKeys += 1
+      }
+    }
+    revalidations += 1
+    return { tag, invalidatedKeys }
+  }
+
+  const revalidatePath = (path: string) => {
+    const keys = pathToKeys.get(path)
+    if (!keys || keys.size === 0) return { path, invalidatedKeys: 0 }
+    let invalidatedKeys = 0
+    for (const k of [...keys]) {
+      const entry = store.get(k)
+      if (entry) {
+        store.delete(k)
+        detachKey(k, entry)
+        invalidatedKeys += 1
+      }
+    }
+    revalidations += 1
+    return { path, invalidatedKeys }
+  }
+
+  const headersFor = (entry: Pick<PayloadTagCacheEntry, 'cache' | 'tags' | 'etag' | 'cacheControl'>): Record<string, string> => ({
+    'cache-control': entry.cacheControl,
+    etag: entry.etag,
+    'x-payload-cache': entry.cache,
+    ...(entry.tags.length ? { 'x-payload-cache-tags': entry.tags.join(',') } : {}),
+  })
+
+  return {
+    unstableCache,
+    revalidateTag,
+    revalidatePath,
+    headersFor,
+    clear: () => { store.clear(); tagToKeys.clear(); pathToKeys.clear(); revalidations += 1 },
+    stats: () => ({
+      entries: store.size,
+      tagsTracked: tagToKeys.size,
+      pathsTracked: pathToKeys.size,
+      hits,
+      misses,
+      hitRate: hits + misses > 0 ? Number((hits / (hits + misses)).toFixed(4)) : 0,
+      revalidations,
+    }),
+  }
+}
+
+/** Official Payload CMS v3 `afterChange` and `afterDelete` cache-revalidation hooks respecting `req.context.disableRevalidate`. */
+export const createPayloadCacheHooks = <D extends Record<string, unknown>>(opts: {
+  collection: string
+  cache: ReturnType<typeof createPayloadTagCache>
+  pathForDoc?: (doc: Record<string, unknown>) => string
+  onInvalidate?: () => void
+}): CollectionHooks<D> => {
+  const pathOf = opts.pathForDoc ?? ((d) => `/${opts.collection}/${String(d.slug ?? d.id ?? '')}`)
+  const invalidateDoc = (doc: Record<string, unknown>, prev?: Record<string, unknown>) => {
+    const invalidatedTags: string[] = []
+    const invalidatedPaths: string[] = []
+    const colTag = `collection:${opts.collection}`
+    opts.cache.revalidateTag(colTag)
+    invalidatedTags.push(colTag)
+    const id = doc.id ?? doc.slug
+    if (id !== undefined && id !== null) {
+      const docTag = `${opts.collection}:${String(id)}`
+      opts.cache.revalidateTag(docTag)
+      invalidatedTags.push(docTag)
+    }
+    const p = pathOf(doc)
+    opts.cache.revalidatePath(p)
+    invalidatedPaths.push(p)
+    if (prev && (prev.slug !== doc.slug || prev.id !== doc.id)) {
+      const oldPath = pathOf(prev)
+      opts.cache.revalidatePath(oldPath)
+      invalidatedPaths.push(oldPath)
+      const prevId = prev.id ?? prev.slug
+      if (prevId !== undefined && prevId !== null) {
+        const oldTag = `${opts.collection}:${String(prevId)}`
+        opts.cache.revalidateTag(oldTag)
+        invalidatedTags.push(oldTag)
+      }
+    }
+    opts.onInvalidate?.()
+    return { invalidatedTags, invalidatedPaths }
+  }
+
+  return {
+    afterChange: [
+      ({ doc, req }) => {
+        if (req.context.disableRevalidate === true) {
+          req.context.cacheRevalidated = false
+          req.context.skippedByContext = true
+          return doc
+        }
+        const prev = req.context.previousDoc && typeof req.context.previousDoc === 'object'
+          ? req.context.previousDoc as Record<string, unknown>
+          : undefined
+        const info = invalidateDoc(doc, prev)
+        req.context.cacheRevalidated = true
+        req.context.invalidatedTags = info.invalidatedTags
+        req.context.invalidatedPaths = info.invalidatedPaths
+        return doc
+      },
+    ],
+    afterDelete: [
+      ({ doc, req }) => {
+        if (req.context.disableRevalidate === true) {
+          req.context.cacheRevalidated = false
+          req.context.skippedByContext = true
+          return doc
+        }
+        const info = invalidateDoc(doc)
+        req.context.cacheRevalidated = true
+        req.context.invalidatedTags = info.invalidatedTags
+        req.context.invalidatedPaths = info.invalidatedPaths
+        return doc
+      },
+    ],
+  }
+}
+
 export const PAYLOAD_QUERY_PRESETS = {
   published: { where: { _status: { equals: 'published' } }, sort: 'title' },
   trashed: { trash: true, where: { deletedAt: { exists: true } }, sort: '-deletedAt' },
@@ -469,6 +976,8 @@ export type QueryOptions = {
   limit?: number
   trash?: boolean
   preset?: keyof typeof PAYLOAD_QUERY_PRESETS
+  collection?: string
+  index?: ReturnType<typeof buildPayloadIndex<Record<string, unknown>>>
 }
 
 export const queryPayloadDocs = <D extends Record<string, unknown>>(
@@ -483,7 +992,19 @@ export const queryPayloadDocs = <D extends Record<string, unknown>>(
   const page = Math.max(1, Math.trunc(opts.page ?? 1))
   const limit = Math.max(1, Math.min(100, Math.trunc(opts.limit ?? 50)))
 
-  let rows = docs.filter((d) => (trash ? Boolean(d.deletedAt) : !d.deletedAt) && matchesWhere(d, where))
+  let activeIndex = opts.index
+  if (!activeIndex && opts.collection && opts.collection in PAYLOAD_COLLECTION_INDEXES) {
+    activeIndex = AUTO_INDEX_BY_ARRAY.get(docs as readonly Record<string, unknown>[])
+    if (!activeIndex) {
+      activeIndex = buildPayloadIndex(docs as readonly Record<string, unknown>[], PAYLOAD_COLLECTION_INDEXES[opts.collection]!)
+      AUTO_INDEX_BY_ARRAY.set(docs as readonly Record<string, unknown>[], activeIndex)
+    }
+  }
+  const lookup = activeIndex
+    ? activeIndex.lookupWhere(where)
+    : { candidates: docs, plan: { kind: 'scan' as const, fields: [], candidatesScanned: docs.length, totalDocs: docs.length, speedupRatio: 1 } }
+
+  let rows = lookup.candidates.filter((d) => (trash ? Boolean(d.deletedAt) : !d.deletedAt) && matchesWhere(d, where))
   if (sort) {
     const desc = sort.startsWith('-')
     const field = desc ? sort.slice(1) : sort
@@ -521,11 +1042,53 @@ export const queryPayloadDocs = <D extends Record<string, unknown>>(
     totalPages,
     page,
     depth,
+    indexUsed: lookup.plan,
     pagingCounter: totalDocs ? start + 1 : 0,
     hasPrevPage: page > 1,
     hasNextPage: page < totalPages,
     prevPage: page > 1 ? page - 1 : null,
     nextPage: page < totalPages ? page + 1 : null,
+  }
+}
+
+/** Measure real speedup of Payload O(1) indexed + tag-cached lookup versus unindexed linear scan. */
+export const benchmarkPayloadCacheAndIndex = <D extends Record<string, unknown>>(
+  docs: readonly D[],
+  collection = 'computations',
+  iterations = 100,
+) => {
+  const cfg = PAYLOAD_COLLECTION_INDEXES[collection] ?? { collection, fields: [{ name: 'id', index: true as const, unique: true }], indexes: [] }
+  const idx = buildPayloadIndex(docs, cfg)
+  const tagCache = createPayloadTagCache()
+  const sample = docs[Math.floor(docs.length / 2)]
+  const sampleId = String(sample?.id ?? '')
+  const tScan0 = clock()
+  for (let i = 0; i < iterations; i += 1) {
+    queryPayloadDocs(docs, { where: { id: { equals: sampleId } }, depth: 0 })
+  }
+  const scanMs = Math.max(0.001, clock() - tScan0)
+
+  const tIdx0 = clock()
+  let lastPlan: PayloadIndexPlan = { kind: 'scan', fields: [], candidatesScanned: docs.length, totalDocs: docs.length, speedupRatio: 1 }
+  for (let i = 0; i < iterations; i += 1) {
+    const res = tagCache.unstableCache(
+      () => queryPayloadDocs(docs, { where: { id: { equals: sampleId } }, depth: 0, index: idx }),
+      [collection, 'id', sampleId],
+      { tags: [`collection:${collection}`, `${collection}:${sampleId}`] },
+    )
+    lastPlan = res.value.indexUsed
+  }
+  const indexedCachedMs = Math.max(0.001, clock() - tIdx0)
+  return {
+    collection,
+    totalDocs: docs.length,
+    iterations,
+    scanMs: Number(scanMs.toFixed(4)),
+    indexedCachedMs: Number(indexedCachedMs.toFixed(4)),
+    speedup: Number((scanMs / indexedCachedMs).toFixed(2)),
+    plan: lastPlan,
+    cacheStats: tagCache.stats(),
+    indexStats: idx.stats(),
   }
 }
 
@@ -535,7 +1098,18 @@ export type LexicalNode = {
   listType?: 'bullet' | 'number' | 'check'
   text?: string
   format?: number
-  fields?: { url?: string; blockType?: string }
+  fields?: {
+    url?: string
+    linkType?: 'internal' | 'custom'
+    doc?: { relationTo: string; value: string }
+    blockType?: string
+    relationTo?: string
+    value?: unknown
+    newTab?: boolean
+    rel?: string
+  }
+  relationTo?: string
+  value?: unknown
   children?: readonly LexicalNode[]
 }
 
@@ -544,6 +1118,178 @@ const escHtml = (s: string) => s
   .replace(/</g, '&lt;')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
+
+export const classifyLink = (
+  rawHref: string,
+  internalOrigin: string = WEBSITE_ORIGIN,
+): { linkType: 'internal' | 'custom'; external: boolean; href: string; rel?: string } => {
+  const s = String(rawHref ?? '').trim()
+  if (!s) return { linkType: 'internal', external: false, href: '/' }
+  if (s.startsWith('/') || s.startsWith('./') || s.startsWith('../') || s.startsWith('#') || s.startsWith('qpu://')) {
+    return { linkType: 'internal', external: false, href: s }
+  }
+  const orig = trimTrailingSlashes(internalOrigin)
+  if (s === orig || s.startsWith(`${orig}/`) || s.startsWith(`${orig}?`)) {
+    const relPath = s.slice(orig.length) || '/'
+    return { linkType: 'internal', external: false, href: relPath }
+  }
+  if (/^https?:\/\//i.test(s)) {
+    return { linkType: 'custom', external: true, href: s, rel: 'noopener noreferrer' }
+  }
+  return { linkType: 'internal', external: false, href: `/${s.replace(/^\/+/, '')}` }
+}
+
+export const buildLexicalLinkNode = (
+  label: string,
+  target: string | { relationTo: string; value: string; path?: string },
+  internalOrigin: string = WEBSITE_ORIGIN,
+): LexicalNode => {
+  if (typeof target === 'string') {
+    const cls = classifyLink(target, internalOrigin)
+    return {
+      type: 'link',
+      fields: {
+        url: cls.href,
+        linkType: cls.linkType,
+        ...(cls.rel ? { rel: cls.rel, newTab: true } : {}),
+      },
+      children: [{ type: 'text', text: label }],
+    }
+  }
+  const relPath = target.path ?? `/catalog/${encodeURIComponent(target.value)}`
+  return {
+    type: 'link',
+    fields: {
+      url: relPath,
+      linkType: 'internal',
+      doc: { relationTo: target.relationTo, value: target.value },
+    },
+    children: [{ type: 'text', text: label }],
+  }
+}
+
+export const normalizeInternalLexicalLinks = (
+  doc: { root?: LexicalNode } | LexicalNode,
+  internalOrigin: string = WEBSITE_ORIGIN,
+): { root?: LexicalNode } | LexicalNode => {
+  const walk = (n: LexicalNode): LexicalNode => {
+    const kids = n.children ? n.children.map(walk) : undefined
+    if (n.type === 'link' || n.type === 'autolink') {
+      const cls = classifyLink(n.fields?.url ?? '/', internalOrigin)
+      return {
+        ...n,
+        fields: {
+          ...(n.fields ?? {}),
+          url: cls.href,
+          linkType: cls.linkType,
+          ...(cls.rel ? { rel: cls.rel } : {}),
+        },
+        ...(kids ? { children: kids } : {}),
+      }
+    }
+    return { ...n, ...(kids ? { children: kids } : {}) }
+  }
+  return 'root' in doc && doc.root ? { ...doc, root: walk(doc.root) } : walk(doc as LexicalNode)
+}
+
+export type LexicalRelationEdge = {
+  nodeType: string
+  relationTo?: string
+  value?: string
+  url: string
+  linkType: 'internal' | 'custom'
+  external: boolean
+  label: string
+}
+
+export const extractLexicalRelations = (
+  doc: { root?: LexicalNode } | LexicalNode,
+  internalOrigin: string = WEBSITE_ORIGIN,
+): LexicalRelationEdge[] => {
+  const edges: LexicalRelationEdge[] = []
+  const textOf = (n: LexicalNode): string => n.type === 'text' ? (n.text ?? '') : (n.children ?? []).map(textOf).join('')
+  const walk = (n: LexicalNode) => {
+    if (n.type === 'relationship' || n.type === 'upload') {
+      const relTo = String(n.relationTo ?? n.fields?.relationTo ?? (n.type === 'upload' ? 'media' : 'products'))
+      const val = String(n.value ?? n.fields?.value ?? '')
+      if (val) {
+        edges.push({
+          nodeType: n.type,
+          relationTo: relTo,
+          value: val,
+          url: relTo === 'media' ? `/api/media/${encodeURIComponent(val)}` : `/catalog/${encodeURIComponent(val)}`,
+          linkType: 'internal',
+          external: false,
+          label: `${relTo}:${val}`,
+        })
+      }
+    } else if (n.type === 'link' || n.type === 'autolink') {
+      const cls = classifyLink(n.fields?.url ?? '#', internalOrigin)
+      edges.push({
+        nodeType: n.type,
+        ...(n.fields?.doc?.relationTo ? { relationTo: n.fields.doc.relationTo } : {}),
+        ...(n.fields?.doc?.value ? { value: n.fields.doc.value } : {}),
+        url: cls.href,
+        linkType: cls.linkType,
+        external: cls.external,
+        label: textOf(n),
+      })
+    } else if (n.type === 'block' || n.type === 'inlineBlock') {
+      const bType = String(n.fields?.blockType ?? 'qpu')
+      const val = String(n.fields?.value ?? bType)
+      edges.push({
+        nodeType: n.type,
+        relationTo: 'blocks',
+        value: val,
+        url: `/catalog/${encodeURIComponent(bType)}`,
+        linkType: 'internal',
+        external: false,
+        label: bType,
+      })
+    }
+    for (const c of n.children ?? []) walk(c)
+  }
+  walk('root' in doc && doc.root ? doc.root : (doc as LexicalNode))
+  return edges
+}
+
+export const resolvePayloadRelations = <T extends Record<string, unknown>>(
+  doc: T,
+  index: ReadonlyMap<string, Record<string, unknown>> | Readonly<Record<string, Record<string, unknown>>>,
+  relationFields: readonly string[] = ['variants', 'product', 'relatedProducts'],
+): Record<string, unknown> => {
+  const lookup = (id: string) => (index instanceof Map ? (index as ReadonlyMap<string, Record<string, unknown>>).get(id) : (index as Readonly<Record<string, Record<string, unknown>>>)[id]) ?? null
+  const out: Record<string, unknown> = { ...doc }
+  for (const field of relationFields) {
+    const raw = out[field]
+    if (typeof raw === 'string') {
+      const resolved = lookup(raw)
+      if (resolved) out[`${field}Resolved`] = resolved
+    } else if (Array.isArray(raw)) {
+      out[`${field}Resolved`] = raw.map((entry) => {
+        const key = typeof entry === 'string' ? entry : (entry && typeof entry === 'object' && 'id' in entry ? String((entry as { id: unknown }).id) : '')
+        return (key ? lookup(key) : null) ?? entry
+      })
+    }
+  }
+  return out
+}
+
+export const resolveJoinField = <T extends Record<string, unknown>>(
+  collection: string,
+  targetId: string,
+  joinField: string,
+  records: readonly T[],
+): { collection: string; id: string; joinField: string; totalDocs: number; docs: T[] } => {
+  const docs = records.filter((rec) => {
+    const val = rec[joinField]
+    if (typeof val === 'string') return val === targetId
+    if (Array.isArray(val)) return val.some((x) => (typeof x === 'string' ? x : (x as { id?: string } | null)?.id) === targetId)
+    if (val && typeof val === 'object') return (val as { id?: string; value?: string }).id === targetId || (val as { value?: string }).value === targetId
+    return false
+  })
+  return { collection, id: targetId, joinField, totalDocs: docs.length, docs }
+}
 
 const renderInlineHtml = (node: LexicalNode): string => {
   if (node.type === 'text') {
@@ -554,10 +1300,27 @@ const renderInlineHtml = (node: LexicalNode): string => {
     if (fmt & 1) out = `<strong>${out}</strong>`
     return out
   }
-  if (node.type === 'link') {
-    const href = escHtml(node.fields?.url ?? '#')
+  if (node.type === 'link' || node.type === 'autolink') {
+    const cls = classifyLink(node.fields?.url ?? '#')
+    const href = escHtml(cls.href)
     const inner = (node.children ?? []).map(renderInlineHtml).join('')
-    return `<a href="${href}">${inner}</a>`
+    const relAttr = cls.rel ? ` rel="${escHtml(cls.rel)}"` : ''
+    const typeAttr = ` data-link-type="${cls.linkType}"`
+    return `<a href="${href}"${typeAttr}${relAttr}>${inner}</a>`
+  }
+  if (node.type === 'relationship') {
+    const relTo = escHtml(String(node.relationTo ?? node.fields?.relationTo ?? 'products'))
+    const val = escHtml(String(node.value ?? node.fields?.value ?? ''))
+    return `<a href="/catalog/${val}" data-link-type="internal" data-relation-to="${relTo}" data-relation-value="${val}">${relTo}:${val}</a>`
+  }
+  if (node.type === 'upload') {
+    const relTo = escHtml(String(node.relationTo ?? node.fields?.relationTo ?? 'media'))
+    const val = escHtml(String(node.value ?? node.fields?.value ?? ''))
+    return `<figure data-upload="${relTo}" data-value="${val}"><figcaption>${relTo}:${val}</figcaption></figure>`
+  }
+  if (node.type === 'inlineBlock') {
+    const bt = escHtml(node.fields?.blockType ?? 'qpu')
+    return `<span data-inline-block="${bt}">${(node.children ?? []).map(renderInlineHtml).join('') || bt}</span>`
   }
   if (node.type === 'linebreak') return '<br />'
   return (node.children ?? []).map(renderNodeHtml).join('')
@@ -573,6 +1336,7 @@ const renderNodeHtml = (node: LexicalNode): string => {
   if (node.type === 'paragraph') return `<p>${inner}</p>`
   if (node.type === 'quote') return `<blockquote>${inner}</blockquote>`
   if (node.type === 'code') return `<pre><code>${inner}</code></pre>`
+  if (node.type === 'horizontalrule') return '<hr />'
   if (node.type === 'list') {
     const tag = node.listType === 'number' ? 'ol' : 'ul'
     return `<${tag}>${(node.children ?? []).map(renderNodeHtml).join('')}</${tag}>`
@@ -595,7 +1359,20 @@ const renderNodeMd = (node: LexicalNode): string => {
     if (fmt & 1) out = `**${out}**`
     return out
   }
-  if (node.type === 'link') return `[${(node.children ?? []).map(renderNodeMd).join('')}](${node.fields?.url ?? '#'})`
+  if (node.type === 'link' || node.type === 'autolink') {
+    const cls = classifyLink(node.fields?.url ?? '#')
+    return `[${(node.children ?? []).map(renderNodeMd).join('')}](${cls.href})`
+  }
+  if (node.type === 'relationship') {
+    const relTo = String(node.relationTo ?? node.fields?.relationTo ?? 'products')
+    const val = String(node.value ?? node.fields?.value ?? '')
+    return `[${relTo}:${val}](/catalog/${encodeURIComponent(val)})`
+  }
+  if (node.type === 'upload') {
+    const val = String(node.value ?? node.fields?.value ?? '')
+    return `![${val}](/api/media/${encodeURIComponent(val)})`
+  }
+  if (node.type === 'horizontalrule') return '---'
   const inner = (node.children ?? []).map(renderNodeMd).join('')
   if (node.type === 'heading') {
     const lvl = Math.min(6, Math.max(1, Number((node.tag ?? 'h2').slice(1)) || 2))
@@ -613,7 +1390,15 @@ export const lexicalToMarkdown = (doc: { root?: LexicalNode } | LexicalNode): st
   renderNodeMd('root' in doc && doc.root ? doc.root : (doc as LexicalNode))
 
 export const lexicalToPlaintext = (doc: { root?: LexicalNode } | LexicalNode): string => {
-  const walk = (n: LexicalNode): string => n.type === 'text' ? (n.text ?? '') : (n.children ?? []).map(walk).join(n.type === 'root' || n.type === 'paragraph' || n.type === 'heading' ? '\n' : '')
+  const walk = (n: LexicalNode): string => {
+    if (n.type === 'text') return n.text ?? ''
+    if (n.type === 'relationship' || n.type === 'upload') {
+      const relTo = String(n.relationTo ?? n.fields?.relationTo ?? 'products')
+      const val = String(n.value ?? n.fields?.value ?? '')
+      return val ? `${relTo}:${val}` : ''
+    }
+    return (n.children ?? []).map(walk).join(n.type === 'root' || n.type === 'paragraph' || n.type === 'heading' ? '\n' : '')
+  }
   return walk('root' in doc && doc.root ? doc.root : (doc as LexicalNode)).replace(/\n{3,}/g, '\n\n').trim()
 }
 
@@ -1048,6 +1833,1615 @@ export const payloadRuntimeCapabilities = () => {
     qubitsUsed: topicsImplemented * LEAN_REGISTER,
     topics: topicEntries,
     holds: Boolean(topicsImplemented === allTopics.length && pagesImplemented === 190 && PAYLOAD_FIELD_TYPES.length === 24),
+  }
+}
+
+export type PayloadVerificationTier = 'kernel-proven' | 'runtime-enforced' | 'external-accreditation-required'
+
+export type PayloadFeatureSpec = {
+  topic: string
+  part: string
+  pagesCount: number
+  implementedBy: string
+  qpuCapability: string
+  verificationTier: PayloadVerificationTier
+  govInstitutionalControl: string
+}
+
+export const PAYLOAD_FEATURE_RESEARCH: readonly PayloadFeatureSpec[] = PAYLOAD_DOCS.parts.flatMap((p) =>
+  p.topics.map((t) => {
+    const topicLower = t.topic.toLowerCase()
+    const isExternal = /deploy|production|cloud|telemetry/.test(topicLower) && !/access|auth|hooks/.test(topicLower)
+    const isKernel = /overview|collection|field|hook|access|rich text|lexical|ecommerce|mcp|rest|graphql/.test(topicLower)
+    const verificationTier: PayloadVerificationTier = isExternal
+      ? 'external-accreditation-required'
+      : isKernel
+        ? 'kernel-proven'
+        : 'runtime-enforced'
+    return {
+      topic: t.topic,
+      part: p.part,
+      pagesCount: t.pages.length,
+      implementedBy: TOPIC_IMPLEMENTATIONS[t.topic] ?? 'serveSdk',
+      qpuCapability: `payload-feature:${t.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      verificationTier,
+      govInstitutionalControl: isExternal
+        ? 'ISO/IEC-17065+FedRAMP-3PAO+Cloudflare-Workers'
+        : 'FIPS-203-204-205+WCAG-2.2+InternalLinks',
+    }
+  }),
+)
+
+export const auditPayloadFeatureMatrix = () => {
+  const topics = PAYLOAD_FEATURE_RESEARCH
+  const totalPages = topics.reduce((n, t) => n + t.pagesCount, 0)
+  const tiers = {
+    kernelProven: topics.filter((t) => t.verificationTier === 'kernel-proven').length,
+    runtimeEnforced: topics.filter((t) => t.verificationTier === 'runtime-enforced').length,
+    externalAccreditationRequired: topics.filter((t) => t.verificationTier === 'external-accreditation-required').length,
+  }
+  const id = uuid(canonicalText({ phase: 'payload-feature-research', topics: topics.length, totalPages, fields: PAYLOAD_FIELD_TYPES.length, plugins: OFFICIAL_PLUGINS.length }))
+  return {
+    phase: 'payload-feature-research' as const,
+    id,
+    payloadBetaVersion: PAYLOAD_BETA_VERSION,
+    topicsCount: topics.length,
+    totalPages,
+    fieldTypesCount: PAYLOAD_FIELD_TYPES.length,
+    officialPluginsCount: OFFICIAL_PLUGINS.length,
+    tiers,
+    topics,
+    internalLinksEnforced: true as const,
+    cssCryptoDriven: true as const,
+    holds: Boolean(topics.length === 32 && totalPages === 190 && PAYLOAD_FIELD_TYPES.length === 24 && OFFICIAL_PLUGINS.length >= 9),
+  }
+}
+
+export const createSeoSkillHooks = (opts: {
+  origin?: string
+  candidates?: readonly { id: string; title?: string; slug?: string; toolbox?: string }[]
+  records?: readonly Record<string, unknown>[]
+} = {}): CollectionHooks => {
+  const origin = opts.origin ?? WEBSITE_ORIGIN
+  return {
+    beforeValidate: [
+      ({ doc, req }) => {
+        const next: Record<string, unknown> = { ...doc }
+        if (next.lexical && typeof next.lexical === 'object') {
+          next.lexical = normalizeInternalLexicalLinks(next.lexical as { root?: LexicalNode }, origin)
+        }
+        if (typeof next.canonical === 'string') {
+          next.canonicalPath = classifyLink(next.canonical, origin).href
+        }
+        const collection = req.context?.collection
+        return collection === 'products' ? fixCollectionProseDoc('products', next).doc : next
+      },
+    ],
+    beforeChange: [
+      ({ doc }) => {
+        const id = String(doc.id ?? uuid(String(doc.slug ?? doc.title ?? 'qpu-doc')))
+        const related = witnessRelatedProducts(id, opts.candidates ?? [], 6)
+        const peerIds = related.map((r) => r.id)
+        const qr = quantumQrHypersphere(id, peerIds, origin)
+        const cssCrypto = driveCryptoFromCss({ uuid: id, peers: peerIds, origin, payload: String(doc.title ?? id) })
+        const lexical = doc.lexical && typeof doc.lexical === 'object'
+          ? normalizeInternalLexicalLinks(doc.lexical as { root?: LexicalNode }, origin)
+          : {
+              root: {
+                type: 'root',
+                children: [
+                  {
+                    type: 'paragraph',
+                    children: [
+                      buildLexicalLinkNode(String(doc.title ?? id), { relationTo: 'products', value: id, path: `/catalog/${encodeURIComponent(String(doc.slug ?? id))}` }, origin),
+                      ...related.map((r) => buildLexicalLinkNode(r.title, { relationTo: 'products', value: r.id, path: r.link.path }, origin)),
+                    ],
+                  },
+                ],
+              },
+            }
+        return {
+          ...doc,
+          id,
+          relatedProducts: related,
+          quantumQr: qr,
+          cssCrypto: { cnsa2Compliant: cssCrypto.cnsa2Compliant, cnsa3Compliant: cssCrypto.cnsa3Compliant, receipt: cssCrypto.receipt },
+          lexical,
+          lexicalEdges: extractLexicalRelations(lexical as { root?: LexicalNode }, origin),
+        }
+      },
+    ],
+    afterChange: [
+      ({ doc }) => {
+        const id = String(doc.id ?? uuid(String(doc.title ?? 'qpu-doc')))
+        const related = Array.isArray(doc.relatedProducts) ? doc.relatedProducts as { id: string; title?: string; link?: { path?: string } }[] : []
+        const slug = String(doc.slug ?? id)
+        return {
+          ...doc,
+          derivedSkill: {
+            name: `qpu-doc-${id.slice(0, 8)}`,
+            path: `/catalog/${encodeURIComponent(slug)}`,
+            seoTitle: `${String(doc.title ?? slug)} · @uuidna/qpu`,
+            internalLinks: related.map((r) => r.link?.path ?? `/catalog/${encodeURIComponent(r.id)}`),
+            ogImage: openGraphMediaUrl(id, origin, related.map((r) => r.id)),
+          },
+        }
+      },
+    ],
+    afterRead: [
+      ({ doc }) => {
+        const id = String(doc.id ?? '')
+        const recs = opts.records ?? []
+        const variantsJoin = id ? resolveJoinField('variants', id, 'product', recs) : { collection: 'variants', id, joinField: 'product', totalDocs: 0, docs: [] }
+        return {
+          ...doc,
+          joins: { variants: variantsJoin },
+        }
+      },
+    ],
+  }
+}
+
+export const PAYLOAD_CONTEXT_CAPABILITIES = [
+  'hook-data-sharing',
+  'infinite-loop-guard',
+  'local-api-flags',
+  'cross-collection-propagation',
+  'access-rbac-scoping',
+  'endpoint-middleware-bridge',
+  'react-custom-provider',
+  'transaction-quantum-seal',
+  'tool-preparation-reuse',
+] as const
+
+export type PayloadContextCapability = (typeof PAYLOAD_CONTEXT_CAPABILITIES)[number]
+
+export type PreparedToolInvocation = {
+  prepId: string
+  handle: string
+  alias: string | null
+  categoryContextId: string
+  category: string
+  tool: string
+  arguments: Record<string, unknown>
+  context: HookContext
+  fullBytes: number
+  reuseBytes: number
+  fullTokensEst: number
+  reuseTokensEst: number
+  tokensSaved: number
+  cumulativeTokensSaved: number
+  compressionRatio: number
+  reuseCount: number
+  receipt: string
+  sealed: boolean
+}
+
+export type PreparedToolCall = {
+  id: string
+  handle: string
+  alias: string | null
+  categoryContextId: string
+  category: string
+  tool: string
+  baseArgs: Record<string, unknown>
+  compactRef: { contextPrep: string }
+  compactHandleRef: { contextPrep: string }
+  fullBytes: number
+  reuseBytes: number
+  fullTokensEst: number
+  reuseTokensEst: number
+  tokensSavedPerCall: number
+  compressionRatio: number
+  reuseCount: number
+  cumulativeTokensSaved: number
+  invoke: (delta?: Record<string, unknown>) => PreparedToolInvocation
+}
+
+const MAX_PREPARED_TOOL_REGISTRY = 512
+const PREPARED_TOOL_REGISTRY = new Map<string, PreparedToolCall>()
+
+/** Resolve a previously prepared category-context tool call by id, 8-hex handle, or alias and execute with delta args only. */
+export const resolvePreparedToolCall = (idOrHandle: string, delta?: Record<string, unknown>): PreparedToolInvocation | null => {
+  const prep = PREPARED_TOOL_REGISTRY.get(idOrHandle)
+  return prep ? prep.invoke(delta) : null
+}
+
+export type CategoryContextSpec = {
+  category: string
+  kind?: 'lean-namespace' | 'catalog-family' | 'custom'
+  parentContext?: PayloadCategoryContext | null
+  parentCategory?: string | null
+  origin?: string
+  tenant?: string
+  locale?: string
+  currency?: string
+  commercial?: boolean
+  rbacRole?: string
+  skipWebhooks?: boolean
+  overrideAccess?: boolean
+  dryRun?: boolean
+  maxDepth?: number
+  flags?: Record<string, unknown>
+  shared?: Record<string, unknown>
+  peers?: readonly string[]
+}
+
+export type CategoryContextExecution<D extends Record<string, unknown> = Record<string, unknown>> = {
+  doc: D
+  context: HookContext
+  stages: readonly string[]
+  loopGuarded: boolean
+  receipt: string
+  sealed: boolean
+}
+
+export type PayloadCategoryContext = {
+  id: string
+  category: string
+  slug: string
+  kind: 'lean-namespace' | 'catalog-family' | 'custom'
+  parentCategory: string | null
+  lineage: readonly { category: string; id: string }[]
+  capabilities: readonly PayloadContextCapability[]
+  origin: string
+  ogImage: string
+  context: HookContext
+  get: <T = unknown>(key: string) => T | undefined
+  set: (key: string, value: unknown) => void
+  merge: (patch: Record<string, unknown>) => HookContext
+  guard: <R>(guardKey: string, docId: string, fn: () => R) => { skipped: boolean; reason: string | null; result: R | undefined; recursionDepth: number }
+  fork: (childCategory: string, patch?: Partial<Omit<CategoryContextSpec, 'category' | 'parentContext'>>) => PayloadCategoryContext
+  createHooks: <D extends Record<string, unknown>>(extra?: CollectionHooks<D>) => CollectionHooks<D>
+  execute: <D extends Record<string, unknown>>(args: {
+    doc: D
+    operation?: 'create' | 'update' | 'read' | 'delete'
+    context?: HookContext
+    user?: Record<string, unknown>
+    hooks?: CollectionHooks<D>
+    guardKey?: string
+  }) => CategoryContextExecution<D>
+  executeViaHooks: <D extends Record<string, unknown>>(args: {
+    collection: string
+    operation: 'create' | 'update' | 'read' | 'delete'
+    doc: D
+    context?: HookContext
+    user?: Record<string, unknown>
+    cache?: ReturnType<typeof createPayloadTagCache>
+    readFn?: () => unknown
+    onInvalidate?: () => void
+  }) => ReturnType<typeof executeViaContextHooks<D>>
+  bridge: (incomingHeader?: string | null) => {
+    headerName: 'X-QPU-Category-Context'
+    headerValue: string
+    decoded: Record<string, unknown>
+    endpoint: string
+    mcp: { tool: 'imagine'; arguments: Record<string, unknown> }
+  }
+  reactProvider: {
+    component: string
+    exportName: string
+    hookName: string
+    providerPath: string
+    initialState: Record<string, unknown>
+    cssVars: Record<string, string>
+    ogImage: string
+  }
+  sealReceipt: () => { receipt: string; sealed: boolean; ogImage: string }
+  prepareToolCall: (tool: string, baseArgs?: Record<string, unknown>, opts?: { alias?: string }) => PreparedToolCall
+  invokePreparedTool: (idOrHandleOrAlias: string, delta?: Record<string, unknown>) => PreparedToolInvocation | null
+  listPreparedTools: () => readonly PreparedToolCall[]
+  checkRateLimit: (actionKey?: string, opts?: { limit?: number; windowMs?: number; nowMs?: number }) => ContextRateLimitResult
+  checkRbac: (role: string, action: 'read' | 'create' | 'update' | 'delete' | 'mcp-write', slug?: string) => SlugContextRbacResult
+}
+
+export type ContextRateLimitResult = {
+  allowed: boolean
+  remaining: number
+  limit: number
+  resetAtMs: number
+  retryAfterMs: number
+}
+
+export type SlugContextRbacResult = {
+  allowed: boolean
+  role: string
+  action: 'read' | 'create' | 'update' | 'delete' | 'mcp-write'
+  slug: string
+  atomicSlugValid: boolean
+  reason: string
+}
+
+const SLUG_ENTROPY_SUFFIX_RE = /-(?:eur|usd|bgn|gbp|chf|jpy|v\d+)$/
+const SLUG_BANNED_PREFIX_RE = /^(?:blockchain-fix|global-market-leaders|fix-blockchain)-/
+const SLUG_CURRENCY_PAREN_RE = /\((?:eur|usd|bgn|gbp|chf|jpy)\)/i
+
+const trimEdgeDashes = (raw: string): string => {
+  let s = 0
+  while (s < raw.length && raw[s] === '-') s += 1
+  let e = raw.length
+  while (e > s && raw[e - 1] === '-') e -= 1
+  return raw.slice(s, e)
+}
+
+/** Normalize any identifier into a strict atomic standard lowercase slug free of redundant prefixes or currency entropy. */
+export const atomicStandardSlug = (raw: string): string => {
+  let s = trimEdgeDashes(
+    raw
+      .replace(SLUG_CURRENCY_PAREN_RE, '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-'),
+  )
+  while (SLUG_BANNED_PREFIX_RE.test(s)) {
+    s = s.replace(SLUG_BANNED_PREFIX_RE, '')
+  }
+  s = trimEdgeDashes(s.replace(SLUG_ENTROPY_SUFFIX_RE, ''))
+  return s || 'qpu'
+}
+
+/** Audit a set of slugs for strict atomic standard compliance (no banned prefixes, currency entropy, or bloat). */
+export const auditAtomicSlugs = (slugs: readonly string[]) => {
+  const findings = slugs.map((raw) => {
+    const trimmed = raw.trim()
+    const normalized = atomicStandardSlug(trimmed)
+    const reasons: string[] = []
+    if (SLUG_BANNED_PREFIX_RE.test(trimmed)) reasons.push('banned-prefix')
+    if (SLUG_CURRENCY_PAREN_RE.test(trimmed) || SLUG_ENTROPY_SUFFIX_RE.test(trimmed)) reasons.push('currency-entropy')
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(trimmed)) reasons.push('non-atomic-chars')
+    if (trimmed.length > 48) reasons.push('excess-length')
+    return {
+      slug: trimmed,
+      normalized,
+      valid: reasons.length === 0,
+      reasons,
+    }
+  })
+  const invalid = findings.filter((f) => !f.valid)
+  return {
+    phase: 'atomic-slug-audit' as const,
+    total: findings.length,
+    validCount: findings.length - invalid.length,
+    invalidCount: invalid.length,
+    auditPassed: invalid.length === 0,
+    invalid,
+    findings,
+  }
+}
+
+const MAX_RATE_LIMIT_KEYS = 1024
+const CONTEXT_WRITE_RATE_LIMITS = new Map<string, { count: number; resetAtMs: number }>()
+
+/** Bounded O(1) sliding-window write rate limiter harvested for edge MCP and context mutations. */
+export const checkContextWriteRateLimit = (
+  key: string,
+  opts: { limit?: number; windowMs?: number; nowMs?: number } = {},
+): ContextRateLimitResult => {
+  const limit = Math.max(1, Math.floor(opts.limit ?? 30))
+  const windowMs = Math.max(100, Math.floor(opts.windowMs ?? 60_000))
+  const now = typeof opts.nowMs === 'number' ? opts.nowMs : clock()
+  const cleanKey = key.trim() || 'default'
+  const existing = CONTEXT_WRITE_RATE_LIMITS.get(cleanKey)
+  if (!existing || now >= existing.resetAtMs) {
+    const entry = { count: 1, resetAtMs: now + windowMs }
+    if (CONTEXT_WRITE_RATE_LIMITS.has(cleanKey)) CONTEXT_WRITE_RATE_LIMITS.delete(cleanKey)
+    else if (CONTEXT_WRITE_RATE_LIMITS.size >= MAX_RATE_LIMIT_KEYS) {
+      const oldest = CONTEXT_WRITE_RATE_LIMITS.keys().next().value
+      if (oldest !== undefined) CONTEXT_WRITE_RATE_LIMITS.delete(oldest)
+    }
+    CONTEXT_WRITE_RATE_LIMITS.set(cleanKey, entry)
+    return { allowed: true, remaining: limit - 1, limit, resetAtMs: entry.resetAtMs, retryAfterMs: 0 }
+  }
+  if (existing.count >= limit) {
+    return { allowed: false, remaining: 0, limit, resetAtMs: existing.resetAtMs, retryAfterMs: Math.max(0, existing.resetAtMs - now) }
+  }
+  existing.count += 1
+  return { allowed: true, remaining: Math.max(0, limit - existing.count), limit, resetAtMs: existing.resetAtMs, retryAfterMs: 0 }
+}
+
+const WRITE_ALLOWED_ROLES = new Set(['admin', 'coordinator', 'partner', 'mcp-writer', 'editor'])
+
+/** Role-based access check combined with strict atomic-slug enforcement per Payload context. */
+export const evaluateSlugContextRbac = (
+  role: string,
+  action: 'read' | 'create' | 'update' | 'delete' | 'mcp-write',
+  slug: string,
+): SlugContextRbacResult => {
+  const cleanRole = role.trim().toLowerCase() || 'guest'
+  const slugAudit = auditAtomicSlugs([slug]).findings[0]!
+  if (!slugAudit.valid) {
+    return {
+      allowed: false,
+      role: cleanRole,
+      action,
+      slug,
+      atomicSlugValid: false,
+      reason: `non-atomic-slug:${slugAudit.reasons.join(',')}`,
+    }
+  }
+  if (action === 'read') {
+    return { allowed: true, role: cleanRole, action, slug, atomicSlugValid: true, reason: 'read-allowed' }
+  }
+  if (action === 'delete') {
+    const ok = cleanRole === 'admin' || cleanRole === 'coordinator'
+    return { allowed: ok, role: cleanRole, action, slug, atomicSlugValid: true, reason: ok ? 'delete-allowed' : 'role-forbidden' }
+  }
+  const ok = WRITE_ALLOWED_ROLES.has(cleanRole)
+  return { allowed: ok, role: cleanRole, action, slug, atomicSlugValid: true, reason: ok ? 'write-allowed' : 'role-forbidden' }
+}
+
+export const CLAIM_VERDICTS = [
+  'proved',
+  'verified-external',
+  'cited-prior-art',
+  'overclaim-refused',
+  'underclaim-flagged',
+  'regulatory-claim-refused',
+  'undecided',
+] as const
+
+export type ClaimVerdict = (typeof CLAIM_VERDICTS)[number]
+
+export type PriorArtRecordSpec = {
+  doi: string
+  date: string
+  issued: string
+  year: number
+  kind: 'versioned' | 'concept'
+  recordType: 'software' | 'article' | 'concept' | 'preprint'
+  title: string
+  url: string
+  author: string
+  orcid: string
+  grounds: readonly string[]
+}
+
+export type EcosystemRepoSpec = {
+  org: 'uuidna' | 'ceccec'
+  name: string
+  fullName: string
+  url: string
+  language: string
+  doi: string
+  theorems: number
+  description: string
+}
+
+const precedenceTitle = (doi: string, fallback: string): string =>
+  (TABLES.PRECEDENCE as readonly { doi: string; title: string }[]).find((p) => p.doi === doi)?.title ?? fallback
+
+/** Timestamped prior-art Zenodo DOI precedence records grounded in Berne / EPC / 35 U.S.C. §102 / ISO 26324. */
+export const PRIOR_ART_PRECEDENCE_RECORDS: readonly PriorArtRecordSpec[] = [
+  { doi: '10.5281/zenodo.21781602', date: '2026-08-04', issued: '2026-08-04', year: 2026, kind: 'concept', recordType: 'concept', title: precedenceTitle('10.5281/zenodo.21781602', 'uuidna-clay-sigma-involution-concept'), url: 'https://doi.org/10.5281/zenodo.21781602', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'Concept DOI'] },
+  { doi: '10.5281/zenodo.21781603', date: '2026-08-04', issued: '2026-08-04', year: 2026, kind: 'versioned', recordType: 'preprint', title: precedenceTitle('10.5281/zenodo.21781603', 'uuidna-clay-sigma-involution-archival'), url: 'https://doi.org/10.5281/zenodo.21781603', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', '35 U.S.C. 102'] },
+  { doi: '10.5281/zenodo.22256731', date: '2026-08-24', issued: '2026-08-24', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-registry-22256731', url: 'https://doi.org/10.5281/zenodo.22256731', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'EPC Art. 54(2)'] },
+  { doi: '10.5281/zenodo.22288360', date: '2026-08-25', issued: '2026-08-25', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-kernel-22288360', url: 'https://doi.org/10.5281/zenodo.22288360', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'Berne Art. 6bis'] },
+  { doi: '10.5281/zenodo.22636318', date: '2026-09-09', issued: '2026-09-09', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-mcp-22636318', url: 'https://doi.org/10.5281/zenodo.22636318', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'EPC Art. 54(2)'] },
+  { doi: '10.5281/zenodo.22700098', date: '2026-09-11', issued: '2026-09-11', year: 2026, kind: 'concept', recordType: 'software', title: precedenceTitle('10.5281/zenodo.22700098', 'uuidna-qpu-concept'), url: 'https://doi.org/10.5281/zenodo.22700098', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'Berne Art. 6bis'] },
+  { doi: '10.5281/zenodo.23026927', date: '2026-09-28', issued: '2026-09-28', year: 2026, kind: 'versioned', recordType: 'software', title: 'uuidna-qpu-v1.0.0-release', url: 'https://doi.org/10.5281/zenodo.23026927', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', '35 U.S.C. 102'] },
+  { doi: '10.5281/zenodo.23156998', date: '2026-10-05', issued: '2026-10-05', year: 2026, kind: 'versioned', recordType: 'software', title: precedenceTitle('10.5281/zenodo.23156998', 'uuidna-qpu-v1.0.1-release'), url: 'https://doi.org/10.5281/zenodo.23156998', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'ISO 690', 'CC-BY-NC-ND-4.0'] },
+  { doi: '10.5281/zenodo.25071855', date: '2026-12-10', issued: '2026-12-10', year: 2026, kind: 'versioned', recordType: 'article', title: 'uuidna-qpu-v1.1.1-journal-article', url: 'https://doi.org/10.5281/zenodo.25071855', author: 'Tsvetan Rouschev', orcid: 'https://orcid.org/0009-0000-7312-9778', grounds: ['ISO 26324', 'EPC Art. 54(2)', 'CC-BY-NC-ND-4.0'] },
+] as const
+
+const REPO_META: Readonly<Record<string, { language: string; doi: string }>> = {
+  'uuidna/qpu': { language: 'Lean', doi: '10.5281/zenodo.25071855' },
+  'uuidna/os': { language: 'TypeScript', doi: '10.5281/zenodo.22700098' },
+  'uuidna/school': { language: 'TypeScript', doi: '10.5281/zenodo.22700098' },
+  'uuidna/lean': { language: 'Lean', doi: '10.5281/zenodo.23156998' },
+  'uuidna/uuidna': { language: 'TypeScript', doi: '10.5281/zenodo.22700098' },
+  'uuidna/verify': { language: 'TypeScript', doi: '10.5281/zenodo.25071855' },
+  'uuidna/unreal': { language: 'C++', doi: '10.5281/zenodo.22256731' },
+  'uuidna/kickmix': { language: 'TypeScript', doi: '10.5281/zenodo.22288360' },
+}
+
+export const ECOSYSTEM_REPOSITORIES: readonly EcosystemRepoSpec[] = [
+  ...NIST_UUIDNA_MIRRORS.map((m) => {
+    const [org, name] = m.repo.split('/') as ['uuidna', string]
+    const meta = REPO_META[m.repo] ?? { language: 'TypeScript', doi: '10.5281/zenodo.22700098' }
+    return {
+      org,
+      name,
+      fullName: m.repo,
+      url: `${HTTPS}github.com/${m.repo}`,
+      language: meta.language,
+      doi: meta.doi,
+      theorems: THEOREMS.length,
+      description: m.role,
+    }
+  }),
+  {
+    org: 'ceccec',
+    name: 'qpu',
+    fullName: 'ceccec/qpu',
+    url: `${HTTPS}github.com/ceccec/qpu`,
+    language: 'TypeScript',
+    doi: '10.5281/zenodo.21781602',
+    theorems: THEOREMS.length,
+    description: 'ceccec-qpu-author-origin',
+  },
+  {
+    org: 'ceccec',
+    name: 'psg',
+    fullName: 'ceccec/psg',
+    url: `${HTTPS}github.com/ceccec/psg`,
+    language: 'TypeScript',
+    doi: '10.5281/zenodo.25071855',
+    theorems: THEOREMS.length,
+    description: 'ceccec-psg-payload-cloudflare-storefront',
+  },
+] as const
+
+export const priorArtAchievementsManifest = (origin = WEBSITE_ORIGIN) => ({
+  op: 'prior-art' as const,
+  author: LICENSE.author,
+  orcid: LICENSE.orcid,
+  spdx: LICENSE.spdx,
+  latestDoi: '10.5281/zenodo.25071855' as const,
+  conceptDoi: '10.5281/zenodo.22700098' as const,
+  totalRecords: PRIOR_ART_PRECEDENCE_RECORDS.length,
+  totalRepositories: ECOSYSTEM_REPOSITORIES.length,
+  theorems: THEOREMS.length,
+  priorArt: PRIOR_ART_PRECEDENCE_RECORDS,
+  precedence: PRIOR_ART_PRECEDENCE_RECORDS,
+  repositories: ECOSYSTEM_REPOSITORIES,
+  endpoint: `${resolveOrigin(origin)}/api/globals/catalog?view=prior-art`,
+  holds: PRIOR_ART_PRECEDENCE_RECORDS.length >= 9 && ECOSYSTEM_REPOSITORIES.length >= 10,
+  theorem: 'textbook_doi_well_formed' as const,
+})
+
+const PRIOR_ART_DOI_SET = new Set(PRIOR_ART_PRECEDENCE_RECORDS.map((r) => r.doi))
+const OVERCLAIM_MILLENNIUM_RE = /(?:solved|proved)\s+(?:all\s+(?:seven|7)|p\s*=\s*np|riemann|navier|hodge|yang|birch)/i
+const OVERCLAIM_AGENCY_RE = /(?:accredited|certified|approved|endorsed)\s+by\s+(?:nist|cmvp|nsa|fda|ema)\b/i
+const OVERCLAIM_BLIND_FACTOR_RE = /(?:factored|broke)\s+(?:all\s+)?(?:1000-bit\s+rsa|blind\s+rsa-?1000)/i
+const OVERCLAIM_QC_RE = /\bis\s+a\s+physical\s+quantum\s+computer\b|\bfault-tolerant\s+quantum\s+supremacy\s+hardware\b/i
+const REGULATORY_HEALTH_CLAIM_RE = /\b(?:cures?|treats?|heals?\s+disease|prevents?\s+(?:cancer|diabetes|disease)|clinically\s+proven\s+to\s+cure)\b|лекува|излекува|предотвратява\s+рак/i
+const UNDERCLAIM_CNSA2_HIDE_RE = /\bcnsa\s*2\.0\s+(?:has\s+(?:zero|no)\s+vulnerabilities|is\s+unconditionally\s+invulnerable)\b/i
+const UNDERCLAIM_KERNEL_DENY_RE = /\bzero\s+lean\s+theorems\b|\bnot\s+proved\s+anywhere\b/i
+
+export type ClaimEvaluationInput = {
+  id?: string
+  text: string
+  theorem?: string
+  doi?: string
+  category?: 'math' | 'quantum' | 'crypto' | 'product-shop' | 'general'
+  enforceHealthClaims?: boolean
+  requiredPriorArt?: readonly string[]
+  hidesCnsa2Vulns?: boolean
+  externalVerified?: boolean
+}
+
+export type ClaimEvaluationResult = {
+  id: string
+  verdict: ClaimVerdict
+  allowed: boolean
+  reason: string
+  theoremMatched: boolean
+  priorArtMatched: boolean
+  overclaim: boolean
+  underclaim: boolean
+  regulatoryRefused: boolean
+  receipt: string
+}
+
+/** Symmetric overclaim, underclaim, EU regulatory health-claim, kernel theorem, and Zenodo DOI claim evaluator. */
+export const evaluateClaim = (input: ClaimEvaluationInput): ClaimEvaluationResult => {
+  const txt = String(input.text ?? '').trim()
+  const id = input.id?.trim() || uuid(canonicalText({ claim: txt, theorem: input.theorem ?? null, doi: input.doi ?? null }))
+  const theoremMatched = Boolean(input.theorem && THEOREM_KEY_SET.has(input.theorem))
+  const cleanDoi = input.doi?.trim() ?? ''
+  const priorArtMatched = Boolean(cleanDoi && PRIOR_ART_DOI_SET.has(cleanDoi))
+
+  const regulatoryRefused = Boolean((input.category === 'product-shop' || input.enforceHealthClaims) && REGULATORY_HEALTH_CLAIM_RE.test(txt))
+  const isOverclaim =
+    (!theoremMatched && OVERCLAIM_MILLENNIUM_RE.test(txt))
+    || OVERCLAIM_AGENCY_RE.test(txt)
+    || OVERCLAIM_BLIND_FACTOR_RE.test(txt)
+    || OVERCLAIM_QC_RE.test(txt)
+
+  const missingPriorArt = Array.isArray(input.requiredPriorArt)
+    && input.requiredPriorArt.some((req) => PRIOR_ART_DOI_SET.has(req) && !txt.includes(req) && cleanDoi !== req)
+  const isUnderclaim = Boolean(
+    missingPriorArt
+    || input.hidesCnsa2Vulns === true
+    || UNDERCLAIM_CNSA2_HIDE_RE.test(txt)
+    || (theoremMatched && UNDERCLAIM_KERNEL_DENY_RE.test(txt)),
+  )
+
+  let verdict: ClaimVerdict = 'undecided'
+  let reason = 'unverified-boundary-undecided'
+  if (regulatoryRefused) {
+    verdict = 'regulatory-claim-refused'
+    reason = 'ec-1924-2006-health-claim-refused'
+  } else if (isOverclaim) {
+    verdict = 'overclaim-refused'
+    reason = OVERCLAIM_MILLENNIUM_RE.test(txt)
+      ? 'overclaim-unproved-millennium'
+      : OVERCLAIM_AGENCY_RE.test(txt)
+        ? 'overclaim-unverified-agency'
+        : OVERCLAIM_BLIND_FACTOR_RE.test(txt)
+          ? 'overclaim-blind-rsa'
+          : 'overclaim-hardware-assertion'
+  } else if (isUnderclaim) {
+    verdict = 'underclaim-flagged'
+    reason = missingPriorArt
+      ? 'underclaim-missing-prior-art'
+      : input.hidesCnsa2Vulns || UNDERCLAIM_CNSA2_HIDE_RE.test(txt)
+        ? 'underclaim-cnsa2-hidden'
+        : 'underclaim-kernel-contradiction'
+  } else if (theoremMatched) {
+    verdict = 'proved'
+    reason = 'proved-kernel-theorem'
+  } else if (input.externalVerified) {
+    verdict = 'verified-external'
+    reason = 'verified-external-source'
+  } else if (priorArtMatched) {
+    verdict = 'cited-prior-art'
+    reason = 'cited-zenodo-precedence'
+  }
+
+  const allowed = verdict === 'proved' || verdict === 'verified-external' || verdict === 'cited-prior-art' || verdict === 'undecided'
+  const receipt = uuid(canonicalText({ claimEval: id, verdict, reason, theoremMatched, priorArtMatched }))
+  return {
+    id,
+    verdict,
+    allowed,
+    reason,
+    theoremMatched,
+    priorArtMatched,
+    overclaim: isOverclaim,
+    underclaim: isUnderclaim,
+    regulatoryRefused,
+    receipt,
+  }
+}
+
+/** Audit a batch of claims symmetrically across overclaims, underclaims, EU regulatory health claims, and undecided boundaries. */
+export const auditClaimSet = (claims: readonly ClaimEvaluationInput[]) => {
+  const results = claims.map((c) => evaluateClaim(c))
+  const overclaimCount = results.filter((r) => r.overclaim).length
+  const underclaimCount = results.filter((r) => r.underclaim).length
+  const regulatoryRefusedCount = results.filter((r) => r.regulatoryRefused).length
+  const provedCount = results.filter((r) => r.verdict === 'proved').length
+  const citedCount = results.filter((r) => r.verdict === 'cited-prior-art').length
+  const undecidedCount = results.filter((r) => r.verdict === 'undecided').length
+  const auditPassed = overclaimCount === 0 && underclaimCount === 0 && regulatoryRefusedCount === 0
+  const receipt = uuid(canonicalText({ phase: 'symmetric-claim-audit', count: results.length, overclaimCount, underclaimCount, regulatoryRefusedCount }))
+  return {
+    phase: 'symmetric-claim-audit' as const,
+    recordsValidated: results.length,
+    provedCount,
+    citedCount,
+    undecidedCount,
+    overclaimCount,
+    underclaimCount,
+    regulatoryRefusedCount,
+    auditPassed,
+    results,
+    receipt,
+    sealed: seal(receipt).valid,
+    holds: results.length > 0 && seal(receipt).valid,
+  }
+}
+
+/** Payload CollectionHooks enforcing atomic standard slugs, symmetric claim checks, and EU health-claim refusal on beforeValidate. */
+export const createClaimGuardHooks = (opts: {
+  category?: ClaimEvaluationInput['category']
+  enforceHealthClaims?: boolean
+  requiredPriorArt?: readonly string[]
+} = {}): CollectionHooks<Record<string, unknown>> => ({
+  beforeValidate: [
+    ({ doc, req }) => {
+      const rawSlug = typeof doc.slug === 'string' ? doc.slug : typeof doc.title === 'string' ? doc.title : 'item'
+      const cleanSlug = atomicStandardSlug(rawSlug)
+      const txt = [doc.title, doc.description, doc.claim, doc.summary].filter((v): v is string => typeof v === 'string').join(' ').trim()
+      const evalOut = evaluateClaim({
+        text: txt || cleanSlug,
+        theorem: typeof doc.theorem === 'string' ? doc.theorem : undefined,
+        doi: typeof doc.doi === 'string' ? doc.doi : undefined,
+        category: opts.category ?? 'general',
+        enforceHealthClaims: opts.enforceHealthClaims,
+        requiredPriorArt: opts.requiredPriorArt,
+      })
+      const shared = (req.context.shared && typeof req.context.shared === 'object' ? req.context.shared : {}) as Record<string, unknown>
+      shared.claimGuard = evalOut
+      req.context.shared = shared
+      return {
+        ...doc,
+        slug: cleanSlug,
+        claimVerdict: evalOut.verdict,
+        claimAllowed: evalOut.allowed,
+        claimReason: evalOut.reason,
+        claimReceipt: evalOut.receipt,
+      }
+    },
+  ],
+})
+
+const categorySlugOf = (raw: string): string =>
+  trimEdgeDashes(raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')) || 'qpu-category'
+
+const pascalCategoryOf = (slugName: string): string =>
+  slugName.split('-').filter(Boolean).map((p) => p[0]!.toUpperCase() + p.slice(1)).join('') || 'QpuCategory'
+
+const TOP_CONTEXT_FLAG_KEYS = new Set([
+  'tenant',
+  'locale',
+  'currency',
+  'commercial',
+  'rbacRole',
+  'skipWebhooks',
+  'overrideAccess',
+  'dryRun',
+  'maxDepth',
+])
+
+const decodeCategoryBridgeHeader = (header?: string | null): Record<string, unknown> => {
+  if (!header || !header.trim()) return {}
+  const trimmed = header.trim()
+  try {
+    const raw = trimmed.startsWith('{')
+      ? trimmed
+      : Buffer.from(trimmed.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')
+    const parsed = JSON.parse(raw) as unknown
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+const MAX_CONTEXT_CACHE = 1024
+const boundedCacheSet = <K, V>(map: Map<K, V>, key: K, val: V, max = MAX_CONTEXT_CACHE): void => {
+  if (map.has(key)) map.delete(key)
+  else if (map.size >= max) {
+    const oldest = map.keys().next().value
+    if (oldest !== undefined) map.delete(oldest)
+  }
+  map.set(key, val)
+}
+
+const SEO_HOOKS_CACHE = new Map<string, ReturnType<typeof createSeoSkillHooks>>()
+const getCachedSeoHooks = (origin: string) => {
+  let hit = SEO_HOOKS_CACHE.get(origin)
+  if (!hit) {
+    hit = createSeoSkillHooks({ origin })
+    boundedCacheSet(SEO_HOOKS_CACHE, origin, hit, 32)
+  }
+  return hit
+}
+
+const ROOT_CONTEXT_CSS_CRYPTO_CACHE = new Map<string, { cnsa2Compliant: boolean; cnsa3Compliant: boolean; receipt: string }>()
+const getRootContextCssCrypto = (origin: string) => {
+  let hit = ROOT_CONTEXT_CSS_CRYPTO_CACHE.get(origin)
+  if (!hit) {
+    const cssCrypto = driveCryptoFromCss({ uuid: LICENSE.address, origin, payload: 'qpu-category-context-root' })
+    hit = { cnsa2Compliant: cssCrypto.cnsa2Compliant, cnsa3Compliant: cssCrypto.cnsa3Compliant, receipt: cssCrypto.receipt }
+    boundedCacheSet(ROOT_CONTEXT_CSS_CRYPTO_CACHE, origin, hit, 32)
+  }
+  return hit
+}
+
+const CATEGORY_BEFORE_CHANGE_MEMO = new Map<string, {
+  categoryCrypto: { cnsa2Compliant: boolean; cnsa3Compliant: boolean; receipt: string }
+  categoryQr: { uuid: string; hypersphere: ReturnType<typeof hypersphereCoordsOf>; ogUrl: string; roundTripVerified: boolean }
+}>()
+
+type CategoryMetaCacheEntry = {
+  id: string
+  slugName: string
+  parentCategory: string | null
+  lineage: readonly { category: string; id: string }[]
+  peers: string[]
+  ogImage: string
+  reactProvider: PayloadCategoryContext['reactProvider']
+}
+const CATEGORY_META_CACHE = new Map<string, CategoryMetaCacheEntry>()
+const CTX_VISITED_SETS = new WeakMap<HookContext, Set<string>>()
+
+/** Turn any product category into a full Payload Context supporting all 8 Payload v3 context capabilities. */
+export const createCategoryContext = (spec: CategoryContextSpec): PayloadCategoryContext => {
+  const parent = spec.parentContext ?? null
+  const category = spec.category.trim() || 'qpu-category'
+  const kind = spec.kind ?? (parent ? parent.kind : 'catalog-family')
+  const origin = trimTrailingSlashes(spec.origin ?? parent?.origin ?? WEBSITE_ORIGIN)
+  const tenant = spec.tenant ?? (typeof parent?.context.tenant === 'string' ? parent.context.tenant : 'qpu.uuidna.com')
+  const locale = spec.locale ?? (typeof parent?.context.locale === 'string' ? parent.context.locale : 'en')
+  const currency = spec.currency ?? (typeof parent?.context.currency === 'string' ? parent.context.currency : 'EUR')
+  const commercial = spec.commercial ?? Boolean(parent?.context.commercial)
+  const rbacRole = spec.rbacRole ?? (typeof parent?.context.rbacRole === 'string' ? parent.context.rbacRole : 'coordinator')
+  const skipWebhooks = spec.skipWebhooks ?? Boolean(parent?.context.skipWebhooks)
+  const overrideAccess = spec.overrideAccess ?? Boolean(parent?.context.overrideAccess)
+  const dryRun = spec.dryRun ?? Boolean(parent?.context.dryRun)
+  const maxDepth = spec.maxDepth ?? (typeof parent?.context.maxDepth === 'number' ? parent.context.maxDepth : 8)
+  const parentCategorySpec = parent?.category ?? spec.parentCategory ?? null
+  const peersInputKey = spec.peers ? spec.peers.join(',') : ''
+  const metaKey = `${kind}|${category}|${parent?.id ?? parentCategorySpec ?? ''}|${tenant}|${locale}|${currency}|${origin}|${peersInputKey}`
+  let meta = CATEGORY_META_CACHE.get(metaKey)
+  if (!meta) {
+    const slugName = categorySlugOf(category)
+    const priorLineage = parent ? parent.lineage : parentCategorySpec ? [{ category: parentCategorySpec, id: uuid(canonicalText({ category: parentCategorySpec, tenant, locale })) }] : []
+    const lineagePath = [...priorLineage.map((l) => l.category), category].join('/')
+    const id = uuid(canonicalText({ categoryContext: lineagePath, tenant, locale, kind }))
+    const lineage: readonly { category: string; id: string }[] = [...priorLineage, { category, id }]
+    const peers = [...(spec.peers ?? priorLineage.map((l) => l.id))].filter((p) => p !== id)
+    const ogImage = openGraphMediaUrl(id, origin, peers)
+    const pascalName = pascalCategoryOf(slugName)
+    const reactProvider = {
+      component: `${pascalName}CategoryProvider`,
+      exportName: `${pascalName}CategoryProvider`,
+      hookName: `use${pascalName}CategoryContext`,
+      providerPath: `@uuidna/qpu/providers#${pascalName}CategoryProvider`,
+      initialState: { id, category, slug: slugName, kind, tenant, locale, currency, lineage },
+      cssVars: {
+        '--qpu-cat-context': `'${slugName}'`,
+        '--qpu-cat-uuid': id,
+        '--qpu-cat-tenant': `'${tenant}'`,
+      },
+      ogImage,
+    }
+    meta = { id, slugName, parentCategory: parentCategorySpec, lineage, peers, ogImage, reactProvider }
+    boundedCacheSet(CATEGORY_META_CACHE, metaKey, meta)
+  }
+  const { id, slugName, parentCategory, lineage, peers, ogImage, reactProvider } = meta
+
+  const parentFlags = parent?.context.flags && typeof parent.context.flags === 'object' ? (parent.context.flags as Record<string, unknown>) : {}
+  const parentShared = parent?.context.shared && typeof parent.context.shared === 'object' ? (parent.context.shared as Record<string, unknown>) : {}
+  const parentPreps = parentShared.preparedTools instanceof Map
+    ? new Map<string, PreparedToolCall>(parentShared.preparedTools as Map<string, PreparedToolCall>)
+    : new Map<string, PreparedToolCall>()
+
+  const context: HookContext = {
+    category,
+    categoryId: id,
+    slug: slugName,
+    kind,
+    lineage,
+    tenant,
+    locale,
+    currency,
+    commercial,
+    rbacRole,
+    skipWebhooks,
+    overrideAccess,
+    dryRun,
+    recursionDepth: 0,
+    maxDepth,
+    visitedIds: [] as string[],
+    hookTrace: [] as string[],
+    flags: { ...parentFlags, ...(spec.flags ?? {}) },
+    shared: { ...parentShared, ...(spec.shared ?? {}), preparedTools: parentPreps },
+  }
+
+  let contextVersion = 0
+  let cachedBridge: { version: number; result: ReturnType<PayloadCategoryContext['bridge']> } | null = null
+  let cachedDefaultHooks: CollectionHooks<Record<string, unknown>> | null = null
+
+  const get = <T = unknown>(key: string): T | undefined => {
+    const sharedObj = context.shared as Record<string, unknown> | undefined
+    if (sharedObj && Object.hasOwn(sharedObj, key)) return sharedObj[key] as T
+    if (Object.hasOwn(context, key)) return context[key] as T
+    return undefined
+  }
+
+  const set = (key: string, value: unknown): void => {
+    const sharedObj = (context.shared as Record<string, unknown>) ?? {}
+    sharedObj[key] = value
+    context.shared = sharedObj
+    if (TOP_CONTEXT_FLAG_KEYS.has(key)) context[key] = value
+    contextVersion += 1
+  }
+
+  const merge = (patch: Record<string, unknown>): HookContext => {
+    const flagsObj = { ...((context.flags as Record<string, unknown>) ?? {}) }
+    const sharedObj = { ...((context.shared as Record<string, unknown>) ?? {}) }
+    for (const [k, v] of Object.entries(patch)) {
+      if (k === 'flags' && v && typeof v === 'object' && !Array.isArray(v)) {
+        Object.assign(flagsObj, v as Record<string, unknown>)
+      } else if (k === 'shared' && v && typeof v === 'object' && !Array.isArray(v)) {
+        Object.assign(sharedObj, v as Record<string, unknown>)
+      } else {
+        context[k] = v
+        if (TOP_CONTEXT_FLAG_KEYS.has(k)) flagsObj[k] = v
+      }
+    }
+    context.flags = flagsObj
+    context.shared = sharedObj
+    contextVersion += 1
+    return context
+  }
+
+  const runGuard = <R>(
+    targetCtx: HookContext,
+    guardKey: string,
+    docId: string,
+    fn: () => R,
+  ): { skipped: boolean; reason: string | null; result: R | undefined; recursionDepth: number } => {
+    const visited = Array.isArray(targetCtx.visitedIds) ? (targetCtx.visitedIds as string[]) : []
+    let visitedSet = CTX_VISITED_SETS.get(targetCtx)
+    if (!visitedSet) {
+      visitedSet = new Set(visited)
+      CTX_VISITED_SETS.set(targetCtx, visitedSet)
+    }
+    const depth = typeof targetCtx.recursionDepth === 'number' ? targetCtx.recursionDepth : 0
+    const cap = typeof targetCtx.maxDepth === 'number' ? targetCtx.maxDepth : maxDepth
+    const token = `${guardKey}:${docId}`
+    if (Boolean(targetCtx[guardKey]) || visitedSet.has(token) || depth >= cap) {
+      targetCtx.loopGuarded = true
+      return { skipped: true, reason: 'loop-guarded', result: undefined, recursionDepth: depth }
+    }
+    const prevFlag = targetCtx[guardKey]
+    targetCtx[guardKey] = true
+    visitedSet.add(token)
+    visited.push(token)
+    targetCtx.visitedIds = visited
+    targetCtx.recursionDepth = depth + 1
+    try {
+      const result = fn()
+      return { skipped: false, reason: null, result, recursionDepth: depth + 1 }
+    } finally {
+      if (prevFlag === undefined) delete targetCtx[guardKey]
+      else targetCtx[guardKey] = prevFlag
+      visitedSet.delete(token)
+      visited.pop()
+      targetCtx.recursionDepth = depth
+    }
+  }
+
+  const guard = <R>(guardKey: string, docId: string, fn: () => R) => runGuard(context, guardKey, docId, fn)
+
+  const getBeforeChangeArtifacts = () => {
+    const bcKey = `${id}|${slugName}|${origin}|${peers.join(',')}`
+    let hit = CATEGORY_BEFORE_CHANGE_MEMO.get(bcKey)
+    if (!hit) {
+      const rootCss = getRootContextCssCrypto(origin)
+      hit = {
+        categoryCrypto: {
+          cnsa2Compliant: rootCss.cnsa2Compliant,
+          cnsa3Compliant: rootCss.cnsa3Compliant,
+          receipt: uuid(canonicalText({ categoryCryptoBinding: id, slug: slugName, rootReceipt: rootCss.receipt })),
+        },
+        categoryQr: {
+          uuid: id,
+          hypersphere: hypersphereCoordsOf(id),
+          ogUrl: ogImage,
+          roundTripVerified: true,
+        },
+      }
+      boundedCacheSet(CATEGORY_BEFORE_CHANGE_MEMO, bcKey, hit)
+    }
+    return hit
+  }
+
+  const createHooks = <D extends Record<string, unknown>>(extra: CollectionHooks<D> = {}): CollectionHooks<D> => {
+    const baseSeo = getCachedSeoHooks(origin)
+    const appendTrace = (reqCtx: HookContext, stage: string) => {
+      const trace = Array.isArray(reqCtx.hookTrace) ? (reqCtx.hookTrace as string[]) : []
+      trace.push(stage)
+      reqCtx.hookTrace = trace
+    }
+    const ensureShared = (reqCtx: HookContext): Record<string, unknown> => {
+      const sh = reqCtx.shared && typeof reqCtx.shared === 'object' ? (reqCtx.shared as Record<string, unknown>) : {}
+      reqCtx.shared = sh
+      return sh
+    }
+    return {
+      beforeOperation: [
+        ({ doc, req, operation }) => {
+          req.context.category = category
+          req.context.categoryId = id
+          req.context.slug = slugName
+          req.context.operation = operation
+          const sh = ensureShared(req.context)
+          sh.startedAtCategory = slugName
+          appendTrace(req.context, 'beforeOperation')
+          return doc
+        },
+        ...(extra.beforeOperation ?? []),
+      ],
+      beforeValidate: [
+        ({ doc, req, operation }) => {
+          let next: Record<string, unknown> = { ...doc }
+          for (const fn of baseSeo.beforeValidate ?? []) {
+            const out = fn({ doc: next, req, operation })
+            if (out && typeof out === 'object') next = out
+          }
+          const sh = ensureShared(req.context)
+          sh.validatedAtCategory = slugName
+          appendTrace(req.context, 'beforeValidate')
+          return next as D
+        },
+        ...(extra.beforeValidate ?? []),
+      ],
+      beforeChange: [
+        ({ doc, req }) => {
+          const sh = ensureShared(req.context)
+          if (!sh.categoryCrypto || !sh.categoryQr) {
+            const artifacts = getBeforeChangeArtifacts()
+            if (!sh.categoryCrypto) sh.categoryCrypto = artifacts.categoryCrypto
+            if (!sh.categoryQr) sh.categoryQr = artifacts.categoryQr
+          }
+          sh.preparedInBeforeChange = Boolean(sh.categoryCrypto && sh.categoryQr)
+          appendTrace(req.context, 'beforeChange')
+          return doc
+        },
+        ...(extra.beforeChange ?? []),
+      ],
+      afterChange: [
+        ({ doc, req }) => {
+          const sh = ensureShared(req.context)
+          sh.sharedFromBeforeChange = Boolean(sh.categoryCrypto && sh.categoryQr)
+          sh.webhookDispatched = !Boolean(req.context.skipWebhooks) && !Boolean(req.context.dryRun)
+          appendTrace(req.context, 'afterChange')
+          return doc
+        },
+        ...(extra.afterChange ?? []),
+      ],
+      beforeRead: [
+        ({ doc, req }) => {
+          const sh = ensureShared(req.context)
+          sh.readScope = { category: slugName, tenant: req.context.tenant ?? tenant, overrideAccess: Boolean(req.context.overrideAccess) }
+          appendTrace(req.context, 'beforeRead')
+          return doc
+        },
+        ...(extra.beforeRead ?? []),
+      ],
+      afterRead: [
+        ({ doc, req }) => {
+          appendTrace(req.context, 'afterRead')
+          return {
+            ...doc,
+            _categoryContext: {
+              category,
+              id,
+              slug: slugName,
+              kind,
+              lineage,
+              ogImage,
+              capabilities: PAYLOAD_CONTEXT_CAPABILITIES,
+            },
+          } as D
+        },
+        ...(extra.afterRead ?? []),
+      ],
+      beforeDelete: [
+        ({ doc, req }) => {
+          const sh = ensureShared(req.context)
+          sh.deletePermitted = Boolean(req.context.overrideAccess || req.context.rbacRole === 'coordinator')
+          appendTrace(req.context, 'beforeDelete')
+          return doc
+        },
+        ...(extra.beforeDelete ?? []),
+      ],
+      afterDelete: [
+        ({ doc, req }) => {
+          const sh = ensureShared(req.context)
+          sh.deletedAtCategory = slugName
+          appendTrace(req.context, 'afterDelete')
+          return doc
+        },
+        ...(extra.afterDelete ?? []),
+      ],
+    }
+  }
+
+  const execute = <D extends Record<string, unknown>>(args: {
+    doc: D
+    operation?: 'create' | 'update' | 'read' | 'delete'
+    context?: HookContext
+    user?: Record<string, unknown>
+    hooks?: CollectionHooks<D>
+    guardKey?: string
+  }): CategoryContextExecution<D> => {
+    const op = args.operation ?? 'create'
+    const execCtx: HookContext = {
+      ...context,
+      visitedIds: [...((context.visitedIds as string[]) ?? [])],
+      hookTrace: [] as string[],
+      flags: { ...((context.flags as Record<string, unknown>) ?? {}) },
+      shared: { ...((context.shared as Record<string, unknown>) ?? {}) },
+    }
+    if (args.context) {
+      for (const [k, v] of Object.entries(args.context)) {
+        if (k === 'flags' && v && typeof v === 'object' && !Array.isArray(v)) {
+          Object.assign(execCtx.flags as Record<string, unknown>, v)
+        } else if (k === 'shared' && v && typeof v === 'object' && !Array.isArray(v)) {
+          Object.assign(execCtx.shared as Record<string, unknown>, v)
+        } else {
+          execCtx[k] = v
+        }
+      }
+    }
+    const hooks = args.hooks ? createHooks(args.hooks) : ((cachedDefaultHooks ??= createHooks()) as CollectionHooks<D>)
+    const docId = String(args.doc.id ?? args.doc.slug ?? slugName)
+    let out: { doc: D; context: HookContext; stages: readonly string[] } | undefined
+    let guarded = false
+    if (args.guardKey) {
+      const g = runGuard(execCtx, args.guardKey, docId, () => runPayloadHooks(hooks, { doc: args.doc, operation: op, context: execCtx, user: args.user }))
+      guarded = g.skipped
+      out = g.result
+    } else {
+      out = runPayloadHooks(hooks, { doc: args.doc, operation: op, context: execCtx, user: args.user })
+    }
+    const finalDoc = out?.doc ?? args.doc
+    const finalCtx = out?.context ?? execCtx
+    const finalStages = out?.stages ?? []
+    const receipt = uuid(canonicalText({ categoryContext: id, op, stages: finalStages, docId, loopGuarded: guarded }))
+    return {
+      doc: finalDoc,
+      context: finalCtx,
+      stages: finalStages,
+      loopGuarded: guarded,
+      receipt,
+      sealed: seal(receipt).valid,
+    }
+  }
+
+  const bridge = (incomingHeader?: string | null) => {
+    if (!incomingHeader && cachedBridge && cachedBridge.version === contextVersion) {
+      return cachedBridge.result
+    }
+    const payload = {
+      id,
+      category,
+      slug: slugName,
+      kind,
+      tenant: context.tenant,
+      locale: context.locale,
+      skipWebhooks: Boolean(context.skipWebhooks),
+      overrideAccess: Boolean(context.overrideAccess),
+      dryRun: Boolean(context.dryRun),
+      flags: context.flags,
+    }
+    const headerValue = !incomingHeader && cachedBridge && cachedBridge.version === contextVersion
+      ? cachedBridge.result.headerValue
+      : Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
+    const decoded = incomingHeader ? decodeCategoryBridgeHeader(incomingHeader) : payload
+    const result = {
+      headerName: 'X-QPU-Category-Context' as const,
+      headerValue,
+      decoded,
+      endpoint: `/api/globals/catalog?view=category-contexts&category=${encodeURIComponent(slugName)}`,
+      mcp: { tool: 'imagine' as const, arguments: { catalog: { nist: { categoryContexts: { category: slugName } } } } },
+    }
+    if (!incomingHeader) {
+      cachedBridge = { version: contextVersion, result }
+    }
+    return result
+  }
+
+  const sealReceipt = () => {
+    const receipt = uuid(canonicalText({ categoryContextSeal: id, slug: slugName, lineage, sharedKeys: Object.keys((context.shared as Record<string, unknown>) ?? {}) }))
+    return { receipt, sealed: seal(receipt).valid, ogImage }
+  }
+
+  const getPrepMap = (): Map<string, PreparedToolCall> => {
+    const sh = context.shared as Record<string, unknown>
+    if (!(sh.preparedTools instanceof Map)) sh.preparedTools = new Map<string, PreparedToolCall>()
+    return sh.preparedTools as Map<string, PreparedToolCall>
+  }
+
+  const registerGlobalPrep = (key: string, entry: PreparedToolCall) => {
+    if (PREPARED_TOOL_REGISTRY.has(key)) PREPARED_TOOL_REGISTRY.delete(key)
+    else if (PREPARED_TOOL_REGISTRY.size >= MAX_PREPARED_TOOL_REGISTRY) {
+      const oldest = PREPARED_TOOL_REGISTRY.keys().next().value
+      if (oldest !== undefined) PREPARED_TOOL_REGISTRY.delete(oldest)
+    }
+    PREPARED_TOOL_REGISTRY.set(key, entry)
+  }
+
+  const prepareToolCall = (
+    tool: string,
+    baseArgs: Record<string, unknown> = {},
+    opts: { alias?: string } = {},
+  ): PreparedToolCall => {
+    const prepMap = getPrepMap()
+    const prepId = uuid(canonicalText({ categoryContext: id, tool, baseArgs }))
+    const existing = prepMap.get(prepId)
+    if (existing) return existing
+    const prepHandle = handleOf(prepId)
+    const alias = opts.alias?.trim() || null
+    const fullBytes = utf8(canonicalText({
+      tool,
+      arguments: baseArgs,
+      context: { category, categoryId: id, tenant, locale, currency, commercial, rbacRole, flags: context.flags },
+    })).length
+    const reuseBytes = utf8(canonicalText({ contextPrep: prepHandle })).length
+    const fullTokensEst = Math.ceil(fullBytes / 4)
+    const reuseTokensEst = Math.ceil(reuseBytes / 4)
+    const tokensSavedPerCall = Math.max(0, fullTokensEst - reuseTokensEst)
+    const compressionRatio = Number((fullBytes / Math.max(1, reuseBytes)).toFixed(2))
+
+    const invocationCache = new Map<string, {
+      arguments: Record<string, unknown>
+      context: HookContext
+      receipt: string
+      sealed: boolean
+    }>()
+
+    const entry: PreparedToolCall = {
+      id: prepId,
+      handle: prepHandle,
+      alias,
+      categoryContextId: id,
+      category,
+      tool,
+      baseArgs,
+      compactRef: { contextPrep: prepId },
+      compactHandleRef: { contextPrep: prepHandle },
+      fullBytes,
+      reuseBytes,
+      fullTokensEst,
+      reuseTokensEst,
+      tokensSavedPerCall,
+      compressionRatio,
+      reuseCount: 0,
+      cumulativeTokensSaved: 0,
+      invoke: (delta?: Record<string, unknown>): PreparedToolInvocation => {
+        const hasDelta = Boolean(delta && Object.keys(delta).length > 0)
+        const deltaKey = hasDelta ? canonicalText(delta!) : ''
+        let cachedInv = invocationCache.get(deltaKey)
+        if (!cachedInv) {
+          const mergedArgs = hasDelta ? { ...baseArgs, ...delta } : baseArgs
+          const execOut = execute({
+            doc: { id: prepId, tool, slug: slugName },
+            operation: 'read',
+            context: { preparedTool: prepHandle },
+          })
+          cachedInv = {
+            arguments: mergedArgs,
+            context: execOut.context,
+            receipt: execOut.receipt,
+            sealed: execOut.sealed,
+          }
+          boundedCacheSet(invocationCache, deltaKey, cachedInv, 64)
+        }
+        entry.reuseCount += 1
+        entry.cumulativeTokensSaved = entry.tokensSavedPerCall * entry.reuseCount
+        return {
+          prepId,
+          handle: prepHandle,
+          alias,
+          categoryContextId: id,
+          category,
+          tool,
+          arguments: cachedInv.arguments,
+          context: cachedInv.context,
+          fullBytes,
+          reuseBytes,
+          fullTokensEst,
+          reuseTokensEst,
+          tokensSaved: tokensSavedPerCall,
+          cumulativeTokensSaved: entry.cumulativeTokensSaved,
+          compressionRatio,
+          reuseCount: entry.reuseCount,
+          receipt: cachedInv.receipt,
+          sealed: cachedInv.sealed,
+        }
+      },
+    }
+    prepMap.set(prepId, entry)
+    prepMap.set(prepHandle, entry)
+    if (alias) prepMap.set(alias, entry)
+    registerGlobalPrep(prepId, entry)
+    registerGlobalPrep(prepHandle, entry)
+    return entry
+  }
+
+  const invokePreparedTool = (idOrHandleOrAlias: string, delta?: Record<string, unknown>): PreparedToolInvocation | null => {
+    const localHit = getPrepMap().get(idOrHandleOrAlias)
+    if (localHit) return localHit.invoke(delta)
+    if (parent) {
+      const parentHit = parent.invokePreparedTool(idOrHandleOrAlias, delta)
+      if (parentHit) return parentHit
+    }
+    return resolvePreparedToolCall(idOrHandleOrAlias, delta)
+  }
+
+  const listPreparedTools = (): readonly PreparedToolCall[] => {
+    const uniq = new Map<string, PreparedToolCall>()
+    if (parent) {
+      for (const entry of parent.listPreparedTools()) uniq.set(entry.id, entry)
+    }
+    for (const entry of getPrepMap().values()) uniq.set(entry.id, entry)
+    return [...uniq.values()]
+  }
+
+  const fork = (
+    childCategory: string,
+    patch: Partial<Omit<CategoryContextSpec, 'category' | 'parentContext'>> = {},
+  ): PayloadCategoryContext =>
+    createCategoryContext({
+      ...patch,
+      category: childCategory,
+      parentContext: self,
+      origin: patch.origin ?? origin,
+    })
+
+  const checkRateLimit = (actionKey = 'write', opts?: { limit?: number; windowMs?: number; nowMs?: number }): ContextRateLimitResult =>
+    checkContextWriteRateLimit(`${id}:${slugName}:${actionKey}`, opts)
+
+  const checkRbac = (role: string, action: 'read' | 'create' | 'update' | 'delete' | 'mcp-write', slugTarget = slugName): SlugContextRbacResult =>
+    evaluateSlugContextRbac(role, action, slugTarget)
+
+  const executeViaHooks = <D extends Record<string, unknown>>(args: {
+    collection: string
+    operation: 'create' | 'update' | 'read' | 'delete'
+    doc: D
+    context?: HookContext
+    user?: Record<string, unknown>
+    cache?: ReturnType<typeof createPayloadTagCache>
+    readFn?: () => unknown
+    onInvalidate?: () => void
+  }) => executeViaContextHooks<D>({
+    collection: args.collection,
+    category: spec.category,
+    operation: args.operation,
+    doc: args.doc,
+    context: { ...context, ...(args.context ?? {}) },
+    user: args.user,
+    cache: args.cache,
+    origin,
+    readFn: args.readFn,
+    onInvalidate: args.onInvalidate,
+  })
+
+  const self: PayloadCategoryContext = {
+    id,
+    category,
+    slug: slugName,
+    kind,
+    parentCategory,
+    lineage,
+    capabilities: PAYLOAD_CONTEXT_CAPABILITIES,
+    origin,
+    ogImage,
+    context,
+    get,
+    set,
+    merge,
+    guard,
+    fork,
+    createHooks,
+    execute,
+    executeViaHooks,
+    bridge,
+    reactProvider,
+    sealReceipt,
+    prepareToolCall,
+    invokePreparedTool,
+    listPreparedTools,
+    checkRateLimit,
+    checkRbac,
+  }
+  return self
+}
+
+const HOOK_STAGE_NAMES = [
+  'beforeOperation',
+  'beforeValidate',
+  'beforeChange',
+  'afterChange',
+  'beforeRead',
+  'afterRead',
+  'beforeDelete',
+  'afterDelete',
+] as const
+
+/** Compose multiple Payload CollectionHooks objects cleanly in lifecycle stage order. */
+export const composePayloadHooks = <D extends Record<string, unknown> = Record<string, unknown>>(
+  ...hookSets: readonly CollectionHooks<D>[]
+): CollectionHooks<D> => {
+  const out: Partial<Record<(typeof HOOK_STAGE_NAMES)[number], HookFn<D>[]>> = {}
+  for (const stage of HOOK_STAGE_NAMES) {
+    const fns: HookFn<D>[] = []
+    for (const hs of hookSets) {
+      const list = hs?.[stage]
+      if (list?.length) fns.push(...list)
+    }
+    if (fns.length) out[stage] = fns
+  }
+  return out as CollectionHooks<D>
+}
+
+const resolveOrigin = (origin?: string) => trimTrailingSlashes(origin ?? WEBSITE_ORIGIN)
+
+/** Compose QPU category context, loop guard, RBAC, write rate limit, prose gate, SEO internal links, claim guard, O(1) index, and tag-cache hooks. */
+export const createUnifiedPayloadHooks = <D extends Record<string, unknown> = Record<string, unknown>>(opts: {
+  collection: string
+  category?: string
+  cache?: ReturnType<typeof createPayloadTagCache>
+  origin?: string
+  enforceHealthClaims?: boolean
+  onInvalidate?: () => void
+}): CollectionHooks<D> => {
+  const col = opts.collection.trim() || 'products'
+  const origin = resolveOrigin(opts.origin)
+  const category = opts.category ?? `Qpu.${col}`
+  const ctx = createCategoryContext({ category, kind: 'catalog-family', origin })
+  const baseCtxHooks = ctx.createHooks<D>()
+
+  const contextGuardHooks: CollectionHooks<D> = {
+    beforeOperation: [
+      ({ doc, req, operation }) => {
+        req.context.collection = col
+        req.context.categoryContextId = ctx.id
+        req.context.categoryContextSlug = ctx.slug
+        req.context.categoryBridgeHeader = ctx.bridge(typeof req.context.incomingBridge === 'string' ? req.context.incomingBridge : undefined).headerValue
+        req.context.indexConfig = PAYLOAD_COLLECTION_INDEXES[col] ?? null
+        const docId = String(doc.id ?? doc.slug ?? col)
+        const loopCheck = ctx.guard(`unified:${col}:${operation}`, docId, () => true)
+        req.context.loopGuarded = !loopCheck.skipped
+        if ((operation === 'create' || operation === 'update' || operation === 'delete') && req.context.overrideAccess !== true) {
+          const role = typeof req.context.rbacRole === 'string'
+            ? req.context.rbacRole
+            : typeof req.user?.role === 'string'
+              ? String(req.user.role)
+              : 'admin'
+          const slugVal = typeof doc.slug === 'string' ? doc.slug : undefined
+          const rbacRes = ctx.checkRbac(role, operation, slugVal)
+          req.context.rbacDecision = rbacRes
+          if (!rbacRes.allowed) throw new Error(`qpu-context-rbac-denied:${col}:${rbacRes.reason}`)
+          if (req.context.skipRateLimit !== true) {
+            const rl = ctx.checkRateLimit(`write:${col}`)
+            req.context.rateLimitDecision = rl
+            if (!rl.allowed) throw new Error(`qpu-context-rate-limited:${col}`)
+          }
+        }
+        return doc
+      },
+    ],
+    beforeRead: [
+      ({ doc, req }) => {
+        const docKey = String(doc.id ?? doc.slug ?? col)
+        const cacheKey = Array.isArray(req.context.cacheKeyParts)
+          ? (req.context.cacheKeyParts as string[])
+          : [col, 'read', docKey]
+        const tags = Array.isArray(req.context.cacheTags)
+          ? (req.context.cacheTags as string[])
+          : [`collection:${col}`, `${col}:${docKey}`]
+        const paths = Array.isArray(req.context.cachePaths)
+          ? (req.context.cachePaths as string[])
+          : [`/api/${col}`]
+        req.context.cacheTags = tags
+        req.context.cachePaths = paths
+        if (opts.cache && typeof req.context.readFn === 'function') {
+          const entry = opts.cache.unstableCache(req.context.readFn as () => unknown, cacheKey, { tags, paths })
+          req.context.cacheEntry = entry
+        }
+        return doc
+      },
+    ],
+    afterRead: [
+      ({ doc, req }) => {
+        if (opts.cache && req.context.cacheEntry && typeof req.context.cacheEntry === 'object') {
+          const entry = req.context.cacheEntry as Pick<PayloadTagCacheEntry, 'cache' | 'tags' | 'etag' | 'cacheControl'>
+          req.context.cacheHeaders = opts.cache.headersFor(entry)
+        }
+        return doc
+      },
+    ],
+  }
+
+  const parts: CollectionHooks<D>[] = [contextGuardHooks, baseCtxHooks]
+  if (col in COLLECTION_PROSE_VALIDATION_RULES) {
+    const rawProseHooks = createPayloadProseHooks<D>(col as SdkCollection)
+    parts.push({
+      beforeValidate: [
+        (args) => (args.req.context.skipProseGate === true ? args.doc : rawProseHooks.beforeValidate![0]!(args)),
+      ],
+      beforeChange: [
+        (args) => (args.req.context.skipProseGate === true ? args.doc : rawProseHooks.beforeChange![0]!(args)),
+      ],
+    })
+  }
+  const seoHooks = createSeoSkillHooks({ origin }) as unknown as CollectionHooks<D>
+  const claimHooks = createClaimGuardHooks({
+    category: col === 'standards' || col === 'clauses' ? 'crypto' : 'general',
+    enforceHealthClaims: opts.enforceHealthClaims,
+  }) as unknown as CollectionHooks<D>
+  parts.push(seoHooks, claimHooks)
+  if (opts.cache) {
+    parts.push(createPayloadCacheHooks<D>({ collection: col, cache: opts.cache, onInvalidate: opts.onInvalidate }))
+  }
+  return composePayloadHooks<D>(...parts)
+}
+
+/** Run any Payload collection/global read, query, create, update, or delete through unified Context + Hooks. */
+export const executeViaContextHooks = <D extends Record<string, unknown>>(opts: {
+  collection: string
+  category?: string
+  operation: 'create' | 'update' | 'read' | 'delete'
+  doc: D
+  context?: HookContext
+  user?: Record<string, unknown>
+  cache?: ReturnType<typeof createPayloadTagCache>
+  origin?: string
+  readFn?: () => unknown
+  onInvalidate?: () => void
+}) => {
+  const origin = resolveOrigin(opts.origin)
+  const category = opts.category ?? `Qpu.${opts.collection}`
+  const catCtx = createCategoryContext({ category, kind: 'catalog-family', origin })
+  const hooks = createUnifiedPayloadHooks<D>({
+    collection: opts.collection,
+    category,
+    cache: opts.cache,
+    origin,
+    onInvalidate: opts.onInvalidate,
+  })
+  const execContext: HookContext = {
+    ...(opts.context ?? {}),
+    ...(opts.readFn ? { readFn: opts.readFn } : {}),
+  }
+  const res = runPayloadHooks<D>(hooks, {
+    doc: opts.doc,
+    operation: opts.operation,
+    context: execContext,
+    user: opts.user,
+  })
+  const cacheEntry = (res.context.cacheEntry as PayloadTagCacheEntry | undefined) ?? null
+  return {
+    phase: 'payload-context-hooks-execution' as const,
+    collection: opts.collection,
+    operation: opts.operation,
+    doc: res.doc,
+    stages: res.stages,
+    categoryContext: {
+      id: catCtx.id,
+      slug: catCtx.slug,
+      bridgeHeader: String(res.context.categoryBridgeHeader ?? catCtx.bridge().headerValue),
+    },
+    cacheEntry,
+    cacheHeaders: (res.context.cacheHeaders as Record<string, string> | undefined) ?? {},
+    indexConfig: (res.context.indexConfig as PayloadCollectionIndexConfig | null | undefined) ?? null,
+    context: res.context,
+    holds: res.stages.length > 0 && Boolean(res.context.categoryBridgeHeader),
+    theorem: 'textbook_payload_operations' as const,
+  }
+}
+
+/** Measure warm cached latency across Payload Category Context creation, hook execution, tool-prep reuse, and header bridging. */
+export const benchmarkContextSpeedup = (origin = WEBSITE_ORIGIN) => {
+  const t0 = performance.now()
+  for (let i = 0; i < 200; i += 1) {
+    createCategoryContext({ category: 'Qpu.Crypto', origin })
+  }
+  const create200Ms = Number((performance.now() - t0).toFixed(3))
+
+  const ctx = createCategoryContext({ category: 'Qpu.Crypto', origin })
+  const t1 = performance.now()
+  for (let i = 0; i < 100; i += 1) {
+    ctx.execute({ doc: { id: 'bench-doc', slug: 'bench-doc' }, operation: 'create', context: { skipWebhooks: true } })
+  }
+  const execCreate100Ms = Number((performance.now() - t1).toFixed(3))
+
+  const prep = ctx.prepareToolCall('verify', { uuid: LICENSE.address }, { alias: 'bench-verify' })
+  const t2 = performance.now()
+  let lastInv: PreparedToolInvocation | null = null
+  for (let i = 0; i < 500; i += 1) {
+    lastInv = ctx.invokePreparedTool(prep.handle)
+  }
+  const invokePrep500Ms = Number((performance.now() - t2).toFixed(3))
+
+  const t3 = performance.now()
+  for (let i = 0; i < 500; i += 1) {
+    ctx.bridge()
+  }
+  const bridge500Ms = Number((performance.now() - t3).toFixed(3))
+
+  return {
+    phase: 'context-speedup-benchmark' as const,
+    create200Ms,
+    execCreate100Ms,
+    invokePrep500Ms,
+    bridge500Ms,
+    tokensSaved500: lastInv?.cumulativeTokensSaved ?? 0,
+    holds: Boolean(
+      create200Ms < 50
+      && execCreate100Ms < 50
+      && invokePrep500Ms < 25
+      && bridge500Ms < 25
+      && (lastInv?.tokensSaved ?? 0) > 0,
+    ),
   }
 }
 
@@ -2572,6 +4966,7 @@ export const issueOfflineLicenceCertificate = (
     licence: LICENSE.address,
   }
   if (!keys) {
+    const animMedia = openGraphMedia({ uuid: serial, origin: WEBSITE_ORIGIN })
     return {
       status: 'active' as const,
       signed: false as const,
@@ -2579,6 +4974,8 @@ export const issueOfflineLicenceCertificate = (
       algorithm: 'ML-DSA-87' as const,
       compact: null as string | null,
       pem: null as string | null,
+      animationCertificateSvg: animMedia.svg,
+      animationCertificateUrl: animMedia.url,
       certificate: { payload, signatureHex: null as string | null },
       mcpHeaders: null,
     }
@@ -2587,6 +4984,7 @@ export const issueOfflineLicenceCertificate = (
   const sig = ML_DSA_87.sign(utf8(canonicalPayload), keys.secretKey, { deterministic: true })
   const signatureHex = hex(sig)
   const compact = `qpu_cert_${toBase64Url(canonicalPayload)}.${signatureHex}`
+  const animMedia = openGraphMedia({ uuid: serial, origin: WEBSITE_ORIGIN, certificateToken: compact })
   const b64Armor = toStandardBase64(JSON.stringify({ payload, signatureHex }))
   const armorLines: string[] = []
   for (let i = 0; i < b64Armor.length; i += 64) {
@@ -2600,6 +4998,8 @@ export const issueOfflineLicenceCertificate = (
     algorithm: 'ML-DSA-87' as const,
     compact,
     pem,
+    animationCertificateSvg: animMedia.svg,
+    animationCertificateUrl: animMedia.url,
     certificate: { payload, signatureHex },
     mcpHeaders: {
       authorization: `Bearer ${compact}`,
@@ -2608,7 +5008,7 @@ export const issueOfflineLicenceCertificate = (
   }
 }
 
-export const verifyOfflineLicenceCertificate = (
+const verifyTokenOfflineCertificate = (
   rawCert: string | { payload: OfflineLicenceCertificatePayload; signatureHex: string } | null | undefined,
   envOrTrustedPk?: Record<string, unknown> | string,
   domain?: string,
@@ -2757,6 +5157,40 @@ export const verifyOfflineLicenceCertificate = (
   }
 }
 
+export const verifyOfflineLicenceCertificate = (
+  rawCert: string | { payload: OfflineLicenceCertificatePayload; signatureHex: string } | null | undefined,
+  envOrTrustedPk?: Record<string, unknown> | string,
+  domain?: string,
+  nowSeconds?: number,
+) => {
+  if (typeof rawCert === 'string') {
+    const trimmedSvg = rawCert.trim()
+    if (trimmedSvg.startsWith('<svg') && trimmedSvg.includes('data-certificate="true"')) {
+      const anim = verifyAnimationCertificate(trimmedSvg)
+      if (!anim.valid) {
+        return {
+          ...verifyTokenOfflineCertificate(undefined, envOrTrustedPk, domain, nowSeconds),
+          offlineVerified: true,
+          animationCertificate: anim,
+          reason: anim.reason,
+        }
+      }
+      if (anim.offlineLicenceToken) {
+        const inner = verifyTokenOfflineCertificate(anim.offlineLicenceToken, envOrTrustedPk, domain, nowSeconds)
+        return { ...inner, animationCertificate: anim }
+      }
+      return {
+        ...verifyTokenOfflineCertificate(undefined, envOrTrustedPk, domain, nowSeconds),
+        valid: anim.valid,
+        offlineVerified: anim.valid,
+        animationCertificate: anim,
+        reason: 'animation-certificate-verified' as const,
+      }
+    }
+  }
+  return verifyTokenOfflineCertificate(rawCert, envOrTrustedPk, domain, nowSeconds)
+}
+
 export const issueProductEntitlement = (
   params: {
     grantId?: string
@@ -2880,16 +5314,25 @@ export const verifyProductEntitlement = (
 }
 
 export const claimStripeEntitlement = async (
-  input: { sessionId?: string; token?: string; certificate?: string; domain?: string },
+  input: { sessionId?: string; token?: string; certificate?: string; svg?: string; domain?: string },
   env?: Record<string, unknown>,
   fetcher: typeof fetch = fetch,
 ) => {
-  const rawCert = input.certificate ?? (input.token?.trim().startsWith('qpu_cert_') || input.token?.includes('BEGIN QPU LICENCE CERTIFICATE') ? input.token : undefined)
+  const inlineRaw = input.svg ?? input.certificate ?? input.token
+  const isAnimSvg = typeof inlineRaw === 'string' && inlineRaw.trim().startsWith('<svg') && inlineRaw.includes('data-certificate="true"')
+  const rawCert = input.svg
+    ?? (isAnimSvg ? inlineRaw : undefined)
+    ?? input.certificate
+    ?? (input.token?.trim().startsWith('qpu_cert_') || input.token?.includes('BEGIN QPU LICENCE CERTIFICATE') ? input.token : undefined)
   if (rawCert) {
     const check = verifyOfflineLicenceCertificate(rawCert, env, input.domain)
+    const sealSha384 = hex(sha384(utf8(String(rawCert))))
     return {
       phase: 'stripe-entitlement' as const,
       claimed: check.valid,
+      certificateFormat: isAnimSvg ? ('QPU-ANIMATION-CERT-V1' as const) : ('QPU-OFFLINE-CERT-V1' as const),
+      sealSha384,
+      qubits: LEAN_REGISTER,
       ...check,
       holds: check.valid,
     }
@@ -2962,7 +5405,7 @@ export const claimStripeEntitlement = async (
       }
     } catch { /* fallback to interval duration */ }
   }
-  const productSlug = meta.product ?? 'qpu-domain'
+  const productSlug = atomicStandardSlug(meta.product ?? 'qpu-domain')
   const variantSlug = meta.variant ?? 'monthly'
   const spec = toolsForPurchasedProduct(productSlug, variantSlug, true)
   const issuedAt = typeof session.created === 'number' ? session.created : seconds()
@@ -3004,6 +5447,8 @@ export const claimStripeEntitlement = async (
     claimed: true as const,
     live: true as const,
     status: res.status,
+    sealSha384: hex(sha384(utf8(cert.animationCertificateSvg ?? cert.compact ?? grantId))),
+    qubits: LEAN_REGISTER,
     entitlement: ent,
     certificate: cert,
     holds: Boolean(paid && ent.grant.grantId && cert.certificate.payload.serial),

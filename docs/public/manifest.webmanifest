@@ -18,13 +18,13 @@
   ],
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/api/globals/catalog?view=og&format=svg&uuid=e7c6472a-89d4-315f-af05-2519e00e834e",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
+      "src": "/api/globals/catalog?view=og&format=svg&uuid=e7c6472a-89d4-315f-af05-2519e00e834e",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"

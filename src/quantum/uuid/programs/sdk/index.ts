@@ -19,12 +19,13 @@ import { createOpenapi } from '../0/1/7/0/5/2/4/8/index.ts'
 import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
 import { shadcnSurfaces } from '../shadcn/index.ts'
+import { HOST_SHADCN_SITES, resolveHostShadcnCreate } from '../shadcn/create/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
-import { DOUBLE_TORUS_CLAY_LAYERS, doubleTorusClayParity, doubleTorusMovieScript, openGraphMedia, verifyAnimationStream } from '../8/9/f/f/0/b/a/3/index.ts'
-import { canonicalText, seal, uuid, LEAN_REGISTER, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { DOUBLE_TORUS_CLAY_LAYERS, QUANTUM_OS_BROWSER_LANES, animationCertificateIssuerPublicKey, cadAnimateOpenGraph, cssCryptoStyle, doubleTorusClayParity, doubleTorusMovieScript, driveCryptoFromCss, geodesicRad, hypersphereCoordsOf, openGraphMedia, parseCssDeclarations, parseFramesGradientToSamples, quantumOsBrowserRuntimeScript, quantumQrHypersphere, verifyAnimationCertificate, verifyAnimationStream, witnessRelatedProducts } from '../8/9/f/f/0/b/a/3/index.ts'
+import { canonicalText, goalDiscoveryFor, GOAL_STEP_FAMILIES, seal, uuid, LEAN_REGISTER, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
 import {
   COLLECTION_PROSE_VALIDATION_RULES,
   DEPENDENCY_SECURITY_AUDIT,
@@ -32,24 +33,57 @@ import {
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
   PAYLOAD_BETA_VERSION,
+  PAYLOAD_COLLECTION_INDEXES,
+  PAYLOAD_CONTEXT_CAPABILITIES,
+  PAYLOAD_DEFAULT_INDEXED_FIELDS,
+  PAYLOAD_FEATURE_RESEARCH,
   PAYLOAD_FIELD_TYPES,
   PAYLOAD_QUERY_PRESETS,
   PAYLOAD_SECURITY_ADVISORIES,
   PLUGIN_AUTOMATION_MESH,
   PRODUCT_TOOL_GRANTS,
   PSG_STRIPE_ACCOUNT,
+  auditPayloadFeatureMatrix,
   auditSubscriptionPricing,
+  benchmarkContextSpeedup,
+  benchmarkPayloadCacheAndIndex,
+  buildLexicalLinkNode,
+  buildPayloadIndex,
+  CLAIM_VERDICTS,
+  ECOSYSTEM_REPOSITORIES,
+  PRIOR_ART_PRECEDENCE_RECORDS,
+  atomicStandardSlug,
+  auditAtomicSlugs,
+  auditClaimSet,
+  checkContextWriteRateLimit,
+  priorArtAchievementsManifest,
   claimStripeEntitlement,
+  classifyLink,
+  composePayloadHooks,
+  createCategoryContext,
+  createClaimGuardHooks,
+  createPayloadCacheHooks,
   createPayloadProseHooks,
+  createPayloadTagCache,
+  createUnifiedPayloadHooks,
+  evaluateClaim,
+  evaluateSlugContextRbac,
+  executeViaContextHooks,
+  type CategoryContextExecution,
+  type CategoryContextSpec,
+  type ClaimEvaluationInput,
+  type PayloadCategoryContext,
   createPsgStripeCheckout,
   createPsgStripeInvoice,
   createPsgStripePaymentIntent,
   createPsgStripePaymentLink,
   createPsgStripePortal,
+  createSeoSkillHooks,
   diagnoseScaleGaps,
   distributeAcrossPlugins,
   entangleMarketCatalog,
   executePayloadGraphQL,
+  extractLexicalRelations,
   fixCollectionProseDoc,
   handlePsgStripeWebhook,
   isProseSentence,
@@ -58,6 +92,7 @@ import {
   lexicalToHtml,
   lexicalToMarkdown,
   lexicalToPlaintext,
+  normalizeInternalLexicalLinks,
   payloadBetaConfigSummary,
   payloadGraphqlSdl,
   payloadRuntimeCapabilities,
@@ -66,6 +101,11 @@ import {
   psgStripeCatalogue,
   queryPayloadDocs,
   reportPsgStripeQubitUsage,
+  resolveJoinField,
+  resolvePayloadRelations,
+  resolvePreparedToolCall,
+  type PreparedToolCall,
+  type PreparedToolInvocation,
   revokeProductEntitlement,
   runPayloadHooks,
   runPluginAutomation,
@@ -76,9 +116,9 @@ import {
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, FREE_AI_SERVICES, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, SECURITY_THEOREM_DOMAINS, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, auditRhythmAnimationGaps, auditUniversal, billQubits, buildCommerceCodeJson, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogDevelopAllLeads, catalogDoc, catalogFips140_3Readiness, catalogGitHubNotifications, catalogGitHubRestGuides, catalogInstitutionalGrants, catalogInteract, catalogLabTools, catalogLibraryGaps, catalogMcpTools, catalogNist, catalogNistHdymi, catalogNistVectorGaps, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogStrictShadcnWidgets, catalogTheoremSecurityScan, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, channelSubscriptions, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, draftCnsa3Coins, executeWorkersAiResearch, followLeadsToConvergence, labToolOfProduct, manageChannelStreams, mapSecurityFindingToTheorems, optimizeUuidQubitSpace, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planVulnerabilityDisclosure, qfsPayloadStore, routeTokenExpensive } from '../3/2/7/5/4/2/0/1/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, FREE_AI_SERVICES, GLOBAL_INSTITUTIONAL_PROFILES, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_AUDIT_SUITES, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SECURITY_THEOREM_DOMAINS, SOCIETY_DOMAINS, SWARM_RBAC_ABILITIES, SWARM_TEAMWORK_ROLES, THOUSAND_BIT_FACT_SPECS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, auditRhythmAnimationGaps, auditUniversal, billQubits, bioPlddtConfidence, buildCommerceCodeJson, cadAnalyzeTouchstone, cadDcdcSizer, cadFeaSanity, cadInspectStep, cadPinAndDiff, cadPlmBomRollup, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogCssCrypto, catalogDevelopAllLeads, catalogDoc, catalogFips140_3Readiness, catalogGitHubNotifications, catalogGitHubRestGuides, catalogGovInstitutional, catalogHostShadcnSites, catalogInstitutionalGrants, catalogInteract, catalogLabTools, catalogLibraryGaps, catalogMcpTools, catalogNist, catalogNistFips, catalogNistHdymi, catalogNistLabProjects, catalogNistVectorGaps, catalogOpenProblems, catalogPayloadFeatures, catalogPluginPorts, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogSeoSkills, catalogSocietyUnbounded, catalogStrictShadcnWidgets, catalogSwarmTeamwork, catalogSyncConstants, catalogTheoremSecurityScan, catalogThousandBitFacts, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, categorizeFips199, categoryContextOfProduct, channelSubscriptions, checkSwarmRbac, chemDescriptors, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, draftCnsa3Coins, edgeWorkersBudget, evaluateFips200, executeWorkersAiResearch, figmaDesignTokensToCss, firebaseRulesStaticAudit, foldQuantumSingularity, followLeadsToConvergence, genomicsVariantClassify, labToolOfProduct, litAuditCitations, manageChannelStreams, mapSecurityFindingToTheorems, msAdductMass, msSpectralCoverage, optimizeUuidQubitSpace, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planNistLabProjectsRequests, planVulnerabilityDisclosure, productSwarmAgent, qfsPayloadStore, roboticsForwardKinematics, roboticsInverseKinematicsDls, roboticsMjcfAudit, roboticsPickPlacePlan, roboticsSafetyGate, routeTokenExpensive, runApiDomainProductionOp, runBlockchainProductionOp, runProductAuditSuites, solvePublicOpenProblem, stripeUnitEconomics, syncApiCoverageLive, syncBlockchainsLive, synthesizeSocietalProduct, verifyFips201Piv, type BlockchainApiRegistrySpec, type BlockchainEcosystemFamilyId, type BlockchainFamilySpec, type FlagshipBlockchainSpec, type NistFipsEntry, type NistLabUnitSpec, type NormalizedBlockchainRecord, type ProductionBlockchainOp, type PublicOpenProblemRegistry, type PublicOpenProblemSpec, type ThousandBitFactSpec, type UniversalApiDomainSpec } from '../3/2/7/5/4/2/0/1/index.ts'
 import { collapseGates } from '../f/1/d/1/3/a/e/6/index.ts'
-import { qecExecute, qecFallbackReceipt } from '../5/b/3/0/7/9/e/2/index.ts'
+import { auditPageA11y, qecExecute, qecFallbackReceipt, wcagContrastRatio } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
@@ -158,16 +198,55 @@ export {
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
   PAYLOAD_BETA_VERSION,
+  PAYLOAD_FEATURE_RESEARCH,
   PAYLOAD_FIELD_TYPES,
   PAYLOAD_QUERY_PRESETS,
   PAYLOAD_SECURITY_ADVISORIES,
   PLUGIN_AUTOMATION_MESH,
   PRODUCT_TOOL_GRANTS,
   PSG_STRIPE_ACCOUNT,
+  GLOBAL_INSTITUTIONAL_PROFILES,
+  HOST_SHADCN_SITES,
+  PRODUCT_AUDIT_SUITES,
+  SWARM_RBAC_ABILITIES,
+  SWARM_TEAMWORK_ROLES,
+  SOCIETY_DOMAINS,
+  NIST_FIPS_PORTAL_URL,
+  NIST_CSRC_FIPS_URL,
+  NIST_FIPS_STANDARDS,
+  NIST_FIPS_COMPANIONS,
+  FIPS_200_SECURITY_AREAS,
+  categorizeFips199,
+  evaluateFips200,
+  verifyFips201Piv,
+  catalogNistFips,
+  type NistFipsEntry,
+  NIST_LAB_PORTAL_URL,
+  NIST_LABORATORY_UNITS,
+  NIST_LAB_TOPICS,
+  NIST_LAB_PROJECT_STATUSES,
+  planNistLabProjectsRequests,
+  parseNistLabProjectsHtml,
+  catalogNistLabProjects,
+  type NistLabUnitSpec,
+  GOAL_STEP_FAMILIES,
+  goalDiscoveryFor,
+  type GoalDiscovery,
+  resolveHostShadcnCreate,
   auditAntigravityQpuBridge,
   auditEarthAstronomyDoubleTorus,
+  auditPageA11y,
+  auditPayloadFeatureMatrix,
   auditSubscriptionPricing,
+  bioPlddtConfidence,
   buildCommerceCodeJson,
+  buildLexicalLinkNode,
+  cadAnalyzeTouchstone,
+  cadDcdcSizer,
+  cadFeaSanity,
+  cadInspectStep,
+  cadPinAndDiff,
+  cadPlmBomRollup,
   catalogCloudflareDoubleTorus,
   catalogCnsaGlobalDiscovery,
   catalogCollectionProseGate,
@@ -175,13 +254,68 @@ export {
   planCommerceIssueCopilotDispatch,
   catalogCoreLogo,
   catalogCryptoMarketCnsa2,
+  catalogCssCrypto,
   catalogDevelopAllLeads,
+  catalogGovInstitutional,
+  catalogHostShadcnSites,
   catalogNistHdymi,
+  catalogPayloadFeatures,
+  catalogPluginPorts,
   catalogPluginUseCases,
   catalogReadmeTodo,
+  catalogSeoSkills,
+  catalogSocietyUnbounded,
+  catalogSwarmTeamwork,
   catalogTheoremSecurityScan,
+  catalogThousandBitFacts,
+  catalogCategoryContexts,
+  catalogOpenProblems,
+  categoryContextOfProduct,
+  createCategoryContext,
+  PAYLOAD_CONTEXT_CAPABILITIES,
+  PUBLIC_OPEN_PROBLEM_REGISTRIES,
+  PUBLIC_OPEN_PROBLEMS,
+  ENGINE_IMPROVEMENT_STRATEGIES,
+  solvePublicOpenProblem,
+  advanceNextProblemEngine,
+  THOUSAND_BIT_FACT_SPECS,
+  checkSwarmRbac,
+  productSwarmAgent,
+  chemDescriptors,
+  classifyLink,
   classifySecurityTheorem,
+  cssCryptoStyle,
+  driveCryptoFromCss,
+  edgeWorkersBudget,
+  extractLexicalRelations,
+  figmaDesignTokensToCss,
+  firebaseRulesStaticAudit,
+  foldQuantumSingularity,
+  genomicsVariantClassify,
+  geodesicRad,
+  hypersphereCoordsOf,
+  litAuditCitations,
   mapSecurityFindingToTheorems,
+  msAdductMass,
+  msSpectralCoverage,
+  normalizeInternalLexicalLinks,
+  parseCssDeclarations,
+  parseFramesGradientToSamples,
+  quantumQrHypersphere,
+  resolveJoinField,
+  resolvePayloadRelations,
+  benchmarkContextSpeedup,
+  roboticsForwardKinematics,
+  roboticsInverseKinematicsDls,
+  roboticsMjcfAudit,
+  roboticsPickPlacePlan,
+  roboticsSafetyGate,
+  runProductAuditSuites,
+  stripeUnitEconomics,
+  synthesizeSocietalProduct,
+  wcagContrastRatio,
+  witnessRelatedProducts,
+  createSeoSkillHooks,
   ALLOWED_KERNEL_AXIOMS,
   SECURITY_THEOREM_DOMAINS,
   CRYPTO_MARKET_ECDLP_NETWORKS,
@@ -223,12 +357,53 @@ export {
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
+  PAYLOAD_DEFAULT_INDEXED_FIELDS,
+  PAYLOAD_COLLECTION_INDEXES,
+  buildPayloadIndex,
+  createPayloadTagCache,
+  createPayloadCacheHooks,
+  benchmarkPayloadCacheAndIndex,
+  composePayloadHooks,
+  createUnifiedPayloadHooks,
+  executeViaContextHooks,
   followLeadsToConvergence,
   optimizeUuidQubitSpace,
   collapseGates,
   DOUBLE_TORUS_CLAY_LAYERS,
+  QUANTUM_OS_BROWSER_LANES,
+  animationCertificateIssuerPublicKey,
+  cadAnimateOpenGraph,
   doubleTorusClayParity,
   doubleTorusMovieScript,
+  quantumOsBrowserRuntimeScript,
+  resolvePreparedToolCall,
+  verifyAnimationCertificate,
+  BLOCKCHAIN_API_REGISTRIES,
+  BLOCKCHAIN_ECOSYSTEM_FAMILIES,
+  FLAGSHIP_BLOCKCHAINS,
+  UNIVERSAL_API_DOMAINS,
+  parseBlockchainApiPayload,
+  catalogBlockchains,
+  syncBlockchainsLive,
+  catalogApiCoverage,
+  syncApiCoverageLive,
+  CLAIM_VERDICTS,
+  ECOSYSTEM_REPOSITORIES,
+  PRIOR_ART_PRECEDENCE_RECORDS,
+  atomicStandardSlug,
+  auditAtomicSlugs,
+  auditClaimSet,
+  checkContextWriteRateLimit,
+  priorArtAchievementsManifest,
+  createClaimGuardHooks,
+  evaluateClaim,
+  evaluateSlugContextRbac,
+  catalogClaimsAudit,
+  catalogSyncConstants,
+  PRODUCTION_BLOCKCHAIN_OPERATIONS,
+  BLOCKCHAIN_PROTOCOL_ADAPTERS,
+  runBlockchainProductionOp,
+  runApiDomainProductionOp,
 }
 export type {
   CatalogCollection,
@@ -263,6 +438,22 @@ export type {
   VitePressRouteDoc,
   VitePressSidebarGroup,
   VitePressSidebarItem,
+  CategoryContextExecution,
+  CategoryContextSpec,
+  PayloadCategoryContext,
+  PreparedToolCall,
+  PreparedToolInvocation,
+  PublicOpenProblemRegistry,
+  PublicOpenProblemSpec,
+  ThousandBitFactSpec,
+  BlockchainApiRegistrySpec,
+  BlockchainEcosystemFamilyId,
+  BlockchainFamilySpec,
+  FlagshipBlockchainSpec,
+  NormalizedBlockchainRecord,
+  ProductionBlockchainOp,
+  UniversalApiDomainSpec,
+  ClaimEvaluationInput,
 }
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '')
@@ -331,8 +522,11 @@ const allClauses = (): PayloadRecord<ClauseData>[] => (cachedClauses ??= ISO_CLA
   return { id: doc.id, ...doc.data }
 }))
 
+let sdkSummaryCache: ReturnType<typeof computeSdkSummary> | undefined
 /** Unified catalog and SDK summary shared across Cloudflare, Payload and VitePress. */
-export const sdkSummary = () => {
+export const sdkSummary = () => (sdkSummaryCache ??= computeSdkSummary())
+
+function computeSdkSummary() {
   const base = catalogSummary(EXAMPLES)
   return {
     ...base,
@@ -353,7 +547,7 @@ export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, 
   if ((CATALOG_COLLECTIONS as readonly string[]).includes(collection)) {
     const { phase: _p, collection: _c, ...found } = catalogSeeds(EXAMPLES, collection, page, limit)
     if (collection === 'products') {
-      const docs = found.docs.map((d) => ({ ...d, vitepressPath: `/catalog/${d.id}`, labTool: labToolOfProduct(d as Record<string, unknown>) }))
+      const docs = found.docs.map((d) => ({ ...d, vitepressPath: `/catalog/${d.id}`, labTool: labToolOfProduct(d as Record<string, unknown>), categoryContext: categoryContextOfProduct({ id: d.id, ...(d as { module?: string; theorem?: string }) }) }))
       return { ...found, docs } as unknown as PayloadPaginated<SdkDocMap[C]>
     }
     return found as unknown as PayloadPaginated<SdkDocMap[C]>
@@ -364,7 +558,18 @@ export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, 
   throw new Error(`collection: ${SDK_COLLECTIONS.join(', ')}`)
 }
 
-/** Find one document by sealed UUID (or theorem key / slug / clause) in Payload REST shape. */
+const SDK_TAG_CACHE = createPayloadTagCache()
+const INDEX_CACHE = new Map<string, ReturnType<typeof buildPayloadIndex<Record<string, unknown>>>>()
+const getCollectionIndex = (col: SdkCollection, docs: readonly Record<string, unknown>[]) => {
+  let idx = INDEX_CACHE.get(col)
+  if (!idx && col in PAYLOAD_COLLECTION_INDEXES) {
+    idx = buildPayloadIndex(docs, PAYLOAD_COLLECTION_INDEXES[col]!)
+    INDEX_CACHE.set(col, idx)
+  }
+  return idx ?? null
+}
+
+/** Find one document by sealed UUID (or theorem key / slug / clause) in Payload REST shape using O(1) Payload indexes. */
 export const sdkFindById = <C extends SdkCollection>(collection: C, id: string): (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null => {
   if (collection === 'products') {
     try {
@@ -374,6 +579,7 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string):
         ...p.product.data,
         vitepressPath: `/catalog/${p.product.id}`,
         labTool: labToolOfProduct({ id: p.product.id, ...(p.product.data as Record<string, unknown>) }),
+        categoryContext: categoryContextOfProduct({ id: p.product.id, ...(p.product.data as { module?: string; theorem?: string }) }),
         variants: { docs: p.variants.map((v) => ({ id: v.id, ...v.data })), hasNextPage: false, totalDocs: p.variants.length },
         entanglements: p.entanglements.map((e) => ({
           targetTheorem: e.targetTheorem,
@@ -387,15 +593,29 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string):
     } catch { return null }
   }
   if (collection === 'computations') {
-    const hit = allComputations().find((c) => c.id === id || c.title === id || c.address === id || c.tool === id)
+    const docs = allComputations()
+    const idx = getCollectionIndex('computations', docs)
+    const hit = idx?.findUnique('id', id)
+      ?? idx?.findUnique('address', id)
+      ?? idx?.findByField('title', id)[0]
+      ?? idx?.findByField('tool', id)[0]
+      ?? docs.find((c) => c.id === id || c.title === id || c.address === id || c.tool === id)
     return (hit ?? null) as (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null
   }
   if (collection === 'standards') {
-    const hit = allStandards().find((s) => s.id === id || s.reference === id || slug(s.reference) === id)
+    const docs = allStandards()
+    const idx = getCollectionIndex('standards', docs)
+    const hit = idx?.findUnique('id', id)
+      ?? idx?.findUnique('reference', id)
+      ?? docs.find((s) => s.id === id || s.reference === id || slug(s.reference) === id)
     return (hit ?? null) as (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null
   }
   if (collection === 'clauses') {
-    const hit = allClauses().find((c) => c.id === id || c.clause === id || slug(`${c.clause} ${c.name}`) === id)
+    const docs = allClauses()
+    const idx = getCollectionIndex('clauses', docs)
+    const hit = idx?.findUnique('id', id)
+      ?? idx?.findUnique('clause', id)
+      ?? docs.find((c) => c.id === id || c.clause === id || slug(`${c.clause} ${c.name}`) === id)
     return (hit ?? null) as (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null
   }
   const summary = sdkSummary()
@@ -409,7 +629,9 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string):
     }
   }
   const all = sdkCollection(collection, 1, Math.max(1, total))
-  return (all.docs.find((d) => d.id === id) ?? null) as (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null
+  const idx = getCollectionIndex(collection, all.docs as unknown as readonly Record<string, unknown>[])
+  const hit = idx?.findUnique('id', id) ?? all.docs.find((d) => d.id === id)
+  return (hit ?? null) as (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null
 }
 
 /** Execute any QPU MCP tool computation and return a sealed harmonized Payload + VitePress record. */
@@ -476,9 +698,11 @@ const mdTable = (head: readonly string[], rows: readonly (readonly string[])[]) 
   ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`),
 ]
 
+let sdkProductRoutesCache: VitePressRouteDoc<CatalogRouteParams>[] | undefined
+
 /** Typed VitePress dynamic routes built from the same catalog products, witnesses, entanglements and client MCP tools. */
-export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => THEOREMS.map((t) => {
-  const p = catalogProduct(EXAMPLES, t.key)
+export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (sdkProductRoutesCache ??= THEOREMS.map((t) => {
+  const p = catalogProduct(EXAMPLES, t.key, { includeWitnessMesh: false })
   const facts: [string, string][] = [
     ['product', `\`${p.product.id}\``],
     ['theorem', `\`${t.key}\``],
@@ -514,19 +738,24 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => T
     },
     content,
   }
-})
+}))
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'Link', 'ETag'].join(', ')
 const jsonResponse = (body: unknown, status = 200) => {
   const serialized = JSON.stringify(body)
+  const goalStep = body && typeof body === 'object' && 'phase' in body ? String((body as { phase?: unknown }).phase ?? 'sdk') : 'sdk'
+  const goalRef = goalDiscoveryFor({ step: goalStep })
   return new Response(serialized, {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
       ...SDK_CORS_HEADERS,
       'Access-Control-Expose-Headers': EXPOSE_HEADERS,
+      'Link': goalRef.linkHeader,
+      'X-QPU-Goal': goalRef.path,
+      'X-QPU-Swarm': goalRef.swarm.rest,
       'X-QPU-Layer': 'backend-payload-qfs',
       'X-QPU-Storage': 'qfs-binding0',
       'X-QPU-Suite': 'CNSA-2.0',
@@ -974,6 +1203,13 @@ export const payloadUiManifest = (origin = 'https://qpu.uuidna.com') => {
       register: capacity.register,
       security: capacity.security,
     },
+    indexes: PAYLOAD_COLLECTION_INDEXES,
+    caching: {
+      strategy: 'tag-and-path-revalidation' as const,
+      hooks: ['afterChange', 'afterDelete'] as const,
+      contextBypass: 'req.context.disableRevalidate' as const,
+      headers: ['cache-control', 'etag', 'x-payload-cache', 'x-payload-cache-tags', 'x-payload-index'] as const,
+    },
   }
 }
 
@@ -1211,7 +1447,9 @@ const sharedCatalogView = (
   if (view === 'qubit-space') return optimizeUuidQubitSpace({ origin })
   if (view === 'gate-fold') return collapseGates()
   if (view === 'movie') {
-    const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, origin })
+    const peersParam = params?.get('peers')
+    const peers = peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined
+    const og = openGraphMedia({ uuid: params?.get('uuid') ?? LICENSE.address, peers, origin })
     const script = doubleTorusMovieScript()
     return { ...doubleTorusClayParity(og.uuid, og.svg, script), scriptUrl: `${origin}/movie.js`, scriptBytes: script.length, openGraph: og.openGraph }
   }
@@ -1366,6 +1604,78 @@ export const sdkFindGlobal = (
         commercial: params?.get('commercial') === 'true',
       })
     }
+    if (view === 'payload-features') return catalogPayloadFeatures(billingOpts(params, origin))
+    if (view === 'seo-skills') return catalogSeoSkills({ skill: params?.get('skill') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'gov-institutional') return catalogGovInstitutional({ profile: params?.get('profile') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'css-crypto') return catalogCssCrypto({ uuid: params?.get('uuid') ?? undefined, payload: params?.get('payload') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'plugin-ports') return catalogPluginPorts({ plugin: params?.get('plugin') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'singularity') return foldQuantumSingularity({ need: params?.get('need') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'society') return catalogSocietyUnbounded({ sector: params?.get('sector') ?? undefined, need: params?.get('need') ?? undefined, index: params?.get('index') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'host-shadcn') return catalogHostShadcnSites({ site: params?.get('site') ?? undefined, hostUrl: params?.get('hostUrl') ?? undefined, create: params?.get('create') ?? undefined, origin })
+    if (view === 'e2e-audit') return runProductAuditSuites({ suite: params?.get('suite') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'swarm') return catalogSwarmTeamwork({ step: params?.get('step') ?? undefined, family: params?.get('family') ?? undefined, product: params?.get('product') ?? undefined, page, limit, ...billingOpts(params, origin) })
+    if (view === 'thousand-bit-facts') return catalogThousandBitFacts({ id: params?.get('id') ?? undefined, category: (params?.get('category') as 'seam' | 'tool-gap' | 'boundary' | null) ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'category-contexts') return catalogCategoryContexts({
+      category: params?.get('category') ?? undefined,
+      parent: params?.get('parent') ?? undefined,
+      kind: (params?.get('kind') as 'lean-namespace' | 'catalog-family' | 'custom' | null) ?? undefined,
+      locale: params?.get('locale') ?? undefined,
+      tenant: params?.get('tenant') ?? undefined,
+      skipWebhooks: params?.get('skipWebhooks') === 'true' ? true : undefined,
+      overrideAccess: params?.get('overrideAccess') === 'true' ? true : undefined,
+      dryRun: params?.get('dryRun') === 'true' ? true : undefined,
+      ...billingOpts(params, origin),
+    })
+    if (view === 'open-problems') return catalogOpenProblems({
+      registry: params?.get('registry') ?? undefined,
+      problem: params?.get('problem') ?? undefined,
+      cursor: params?.get('cursor') ?? undefined,
+      prev: params?.get('prev') ?? undefined,
+      step: params?.get('step') ? Number(params.get('step')) : undefined,
+      maxSteps: params?.get('steps') ? Number(params.get('steps')) : undefined,
+      ...billingOpts(params, origin),
+    })
+    if (view === 'blockchains') return catalogBlockchains({
+      family: params?.get('family') ?? undefined,
+      signature: params?.get('signature') ?? undefined,
+      quantumStatus: (params?.get('quantumStatus') as 'vulnerable' | 'pqc-ready' | 'all' | null) ?? undefined,
+      q: params?.get('q') ?? undefined,
+      page,
+      limit: limitRaw === null || limitRaw === undefined ? undefined : limit,
+      ...billingOpts(params, origin),
+    })
+    if (view === 'api-coverage') return catalogApiCoverage({
+      domain: params?.get('domain') ?? undefined,
+      ...billingOpts(params, origin),
+    })
+    if (view === 'claims-audit') {
+      const text = params?.get('text')
+      return catalogClaimsAudit({
+        ...(text ? { claims: [{ text, theorem: params?.get('theorem') ?? undefined, doi: params?.get('doi') ?? undefined, category: (params?.get('category') as ClaimEvaluationInput['category'] | null) ?? undefined }] } : {}),
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'sync-constants') return catalogSyncConstants(billingOpts(params, origin))
+    if (view === 'nist-fips') return catalogNistFips({ fipsId: params?.get('id') ?? params?.get('fipsId') ?? undefined, ...billingOpts(params, origin) })
+    if (view === 'nist-lab-projects') {
+      const pageCountRaw = params?.get('pageCount')
+      const pageRaw = params?.get('page')
+      return catalogNistLabProjects({
+        unit: params?.get('unit') ?? undefined,
+        topic: params?.get('topic') ?? undefined,
+        status: (params?.get('status') as 'All' | 'ongoing' | 'paused' | 'completed' | null) ?? undefined,
+        keyword: params?.get('keyword') ?? params?.get('k') ?? undefined,
+        page: pageRaw ? Number(pageRaw) : undefined,
+        pageCount: pageCountRaw ? Number(pageCountRaw) : undefined,
+        ...billingOpts(params, origin),
+      })
+    }
+    if (view === 'quantum-qr') {
+      const subject = params?.get('uuid') ?? LICENSE.address
+      const peersParam = params?.get('peers')
+      const peers = peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : []
+      return quantumQrHypersphere(subject, peers, origin)
+    }
     if (view === 'og') {
       const peersParam = params?.get('peers')
       return openGraphMedia({
@@ -1375,9 +1685,97 @@ export const sdkFindGlobal = (
         title: params?.get('title') ?? undefined,
       })
     }
+    if (view === 'cad-og') {
+      const peersParam = params?.get('peers')
+      const res = cadAnimateOpenGraph({
+        uuid: params?.get('uuid') ?? undefined,
+        peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+        origin,
+      })
+      return {
+        ...res,
+        stepInspection: cadInspectStep(res.stepAp242),
+        quantumOsBrowserLanes: QUANTUM_OS_BROWSER_LANES,
+      }
+    }
+    if (view === 'quantum-os') {
+      const script = quantumOsBrowserRuntimeScript()
+      return {
+        phase: 'quantum-os-browser' as const,
+        engine: 'quantum-os-cad' as const,
+        browserLanes: QUANTUM_OS_BROWSER_LANES,
+        runtimeUrl: `${origin}/quantum-os.js`,
+        movieUrl: `${origin}/movie.js`,
+        runtimeBytes: script.length,
+        cadOgUrl: `${origin}/api/globals/catalog?view=cad-og&format=svg`,
+        holds: script.length > 0 && QUANTUM_OS_BROWSER_LANES.length > 0,
+        theorem: 'textbook_double_torus' as const,
+      }
+    }
+    if (view === 'payload-cache-index' || view === 'payload-indexes') {
+      const compDocs = allComputations()
+      const benchmark = benchmarkPayloadCacheAndIndex(compDocs, 'computations')
+      return {
+        phase: 'payload-cache-index' as const,
+        defaultIndexedFields: PAYLOAD_DEFAULT_INDEXED_FIELDS,
+        collections: PAYLOAD_COLLECTION_INDEXES,
+        cacheStats: SDK_TAG_CACHE.stats(),
+        hooks: { afterChange: true, afterDelete: true, contextBypass: 'req.context.disableRevalidate' },
+        benchmark,
+        browserRuntime: `${origin}/quantum-os.js`,
+        holds: benchmark.plan.speedupRatio >= 1 && Object.keys(PAYLOAD_COLLECTION_INDEXES).length > 0,
+        theorem: 'textbook_payload_operations' as const,
+      }
+    }
+    if (view === 'context-hooks') {
+      const sampleRead = executeViaContextHooks({
+        collection: 'products',
+        category: 'Qpu.Products',
+        operation: 'read',
+        doc: { id: 'sample' },
+        cache: SDK_TAG_CACHE,
+        origin,
+      })
+      const sampleWrite = executeViaContextHooks({
+        collection: 'products',
+        category: 'Qpu.Products',
+        operation: 'update',
+        doc: { id: 'sample', slug: 'bitcoin' },
+        context: { disableRevalidate: true, overrideAccess: true, skipProseGate: true },
+        cache: SDK_TAG_CACHE,
+        origin,
+      })
+      return {
+        phase: 'payload-context-hooks' as const,
+        hookStages: ['beforeOperation', 'beforeValidate', 'beforeChange', 'afterChange', 'beforeRead', 'afterRead', 'beforeDelete', 'afterDelete'] as const,
+        composedFamilies: [
+          'category-context',
+          'rate-limit',
+          'rbac',
+          'prose-gate',
+          'seo-internal-links',
+          'claim-guard',
+          'atomic-slugs',
+          'o1-index',
+          'tag-cache',
+          'afterChange-revalidate',
+          'afterDelete-revalidate',
+          'quantum-os-browser',
+        ] as const,
+        sampleRead: { stages: sampleRead.stages, categoryContext: sampleRead.categoryContext, cacheHeaders: sampleRead.cacheHeaders },
+        sampleWrite: { stages: sampleWrite.stages, contextRevalidated: sampleWrite.context.cacheRevalidated, skippedByContext: sampleWrite.context.skippedByContext },
+        holds: Boolean(sampleRead.holds && sampleWrite.holds && sampleWrite.context.skippedByContext === true),
+        theorem: 'textbook_payload_operations' as const,
+      }
+    }
+    if (view === 'prior-art' || view === 'achievements') {
+      return priorArtAchievementsManifest(origin)
+    }
     if (view === 'movie') {
       const subject = params?.get('uuid') ?? LICENSE.address
-      const og = openGraphMedia({ uuid: subject, origin })
+      const peersParam = params?.get('peers')
+      const peers = peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined
+      const og = openGraphMedia({ uuid: subject, peers, origin })
       const script = doubleTorusMovieScript()
       return {
         ...doubleTorusClayParity(og.uuid, og.svg, script),
@@ -1440,6 +1838,7 @@ export const sdkFindGlobal = (
     if (view === 'research') return clay1000Research(origin)
     if (view === 'cmi-google') return clay1000CmiGoogleProof(origin)
     if (view === 'fill-gaps') return catalogFillGaps(origin)
+    if (view === 'facts') return catalogThousandBitFacts({ id: params?.get('id') ?? undefined, category: (params?.get('category') as 'seam' | 'tool-gap' | 'boundary' | null) ?? undefined, origin })
     return sdkClay1000Bit(page, limitRaw === null || limitRaw === undefined ? 25 : limit)
   }
   if (slug === 'mcp-tools') {
@@ -1584,6 +1983,78 @@ export const sdkUpdateGlobal = (
       origin,
     } as Parameters<typeof catalogLibraryGaps>[0])
   }
+  if (slug === 'catalog' && (body.e2eAudit !== undefined || body.view === 'e2e-audit')) {
+    return runProductAuditSuites({
+      ...(typeof body.e2eAudit === 'object' && body.e2eAudit !== null ? body.e2eAudit as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof runProductAuditSuites>[0])
+  }
+  if (slug === 'catalog' && (body.nistFips !== undefined || body.view === 'nist-fips')) {
+    return catalogNistFips({
+      ...(typeof body.nistFips === 'object' && body.nistFips !== null ? body.nistFips as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogNistFips>[0])
+  }
+  if (slug === 'catalog' && (body.nistLabProjects !== undefined || body.view === 'nist-lab-projects')) {
+    return catalogNistLabProjects({
+      ...(typeof body.nistLabProjects === 'object' && body.nistLabProjects !== null ? body.nistLabProjects as Record<string, unknown> : {}),
+      ...(typeof body.html === 'string' ? { html: body.html } : {}),
+      ...(Array.isArray(body.answers) ? { answers: body.answers } : {}),
+      origin,
+    } as Parameters<typeof catalogNistLabProjects>[0])
+  }
+  if (slug === 'catalog' && (body.cssCrypto !== undefined || body.view === 'css-crypto')) {
+    return catalogCssCrypto({
+      ...(typeof body.cssCrypto === 'object' && body.cssCrypto !== null ? body.cssCrypto as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogCssCrypto>[0])
+  }
+  if (slug === 'catalog' && (body.blockchains !== undefined || body.view === 'blockchains')) {
+    const bc = typeof body.blockchains === 'object' && body.blockchains !== null ? body.blockchains as Record<string, unknown> : body
+    return catalogBlockchains({
+      ...bc,
+      origin,
+    } as Parameters<typeof catalogBlockchains>[0])
+  }
+  if (slug === 'catalog' && (body.apiCoverage !== undefined || body.view === 'api-coverage')) {
+    const ac = typeof body.apiCoverage === 'object' && body.apiCoverage !== null ? body.apiCoverage as Record<string, unknown> : body
+    return catalogApiCoverage({
+      ...ac,
+      origin,
+    } as Parameters<typeof catalogApiCoverage>[0])
+  }
+  if (slug === 'catalog' && (body.claimsAudit !== undefined || body.view === 'claims-audit')) {
+    const ca = typeof body.claimsAudit === 'object' && body.claimsAudit !== null ? body.claimsAudit as Record<string, unknown> : body
+    return catalogClaimsAudit({
+      ...ca,
+      origin,
+    } as Parameters<typeof catalogClaimsAudit>[0])
+  }
+  if (slug === 'catalog' && (body.syncConstants !== undefined || body.view === 'sync-constants')) {
+    const sc = typeof body.syncConstants === 'object' && body.syncConstants !== null ? body.syncConstants as Record<string, unknown> : body
+    return catalogSyncConstants({
+      ...sc,
+      origin,
+    } as Parameters<typeof catalogSyncConstants>[0])
+  }
+  if (slug === 'catalog' && (body.singularity !== undefined || body.view === 'singularity')) {
+    return foldQuantumSingularity({
+      ...(typeof body.singularity === 'object' && body.singularity !== null ? body.singularity as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof foldQuantumSingularity>[0])
+  }
+  if (slug === 'catalog' && (body.society !== undefined || body.view === 'society')) {
+    return catalogSocietyUnbounded({
+      ...(typeof body.society === 'object' && body.society !== null ? body.society as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogSocietyUnbounded>[0])
+  }
+  if (slug === 'catalog' && (body.hostShadcn !== undefined || body.view === 'host-shadcn')) {
+    return catalogHostShadcnSites({
+      ...(typeof body.hostShadcn === 'object' && body.hostShadcn !== null ? body.hostShadcn as Record<string, unknown> : {}),
+      origin,
+    } as Parameters<typeof catalogHostShadcnSites>[0])
+  }
   if (slug === 'catalog' && body.disclosure !== undefined) {
     return planVulnerabilityDisclosure({
       ...(typeof body.disclosure === 'object' && body.disclosure !== null ? body.disclosure as Record<string, unknown> : {}),
@@ -1670,6 +2141,15 @@ export const sdkUpdateGlobal = (
       ? { ...(body.og as Record<string, unknown>), origin }
       : { uuid: typeof body.og === 'string' ? body.og : undefined, origin }) as Parameters<typeof openGraphMedia>[0])
   }
+  if (slug === 'catalog' && body.cadOg !== undefined) {
+    const res = cadAnimateOpenGraph((typeof body.cadOg === 'object' && body.cadOg !== null
+      ? { ...(body.cadOg as Record<string, unknown>), origin }
+      : { uuid: typeof body.cadOg === 'string' ? body.cadOg : undefined, origin }) as Parameters<typeof cadAnimateOpenGraph>[0])
+    return {
+      ...res,
+      stepInspection: cadInspectStep(res.stepAp242),
+    }
+  }
   if (slug === 'catalog' && (body.nist !== undefined || body.global !== undefined || Array.isArray(body.answers))) {
     const raw = typeof body.nist === 'object' && body.nist !== null
       ? body.nist as Record<string, unknown>
@@ -1679,6 +2159,18 @@ export const sdkUpdateGlobal = (
           ? { ...body, global: true }
           : body
     return catalogNist(raw as Parameters<typeof catalogNist>[0])
+  }
+  if (slug === 'catalog' && body.categoryContexts !== undefined) {
+    return catalogCategoryContexts({
+      ...(typeof body.categoryContexts === 'object' && body.categoryContexts !== null ? body.categoryContexts as Record<string, unknown> : typeof body.categoryContexts === 'string' ? { category: body.categoryContexts } : {}),
+      origin,
+    } as Parameters<typeof catalogCategoryContexts>[0])
+  }
+  if (slug === 'catalog' && body.openProblems !== undefined) {
+    return catalogOpenProblems({
+      ...(typeof body.openProblems === 'object' && body.openProblems !== null ? body.openProblems as Record<string, unknown> : typeof body.openProblems === 'string' ? { problem: body.openProblems } : {}),
+      origin,
+    } as Parameters<typeof catalogOpenProblems>[0])
   }
   if (slug === 'catalog' && (body.seo !== undefined || body.attach !== undefined || body.target !== undefined)) {
     return ecommerceSeoMcp(body.seo ?? body, EXAMPLES, origin)
@@ -1721,6 +2213,8 @@ export const isSdkRequest = (request: Request): boolean => {
 
 const MAX_GLOBAL_GET_MEMO = 64
 const GLOBAL_GET_MEMO = new Map<string, { status: number; body: string; headers: [string, string][] }>()
+const MAX_PREPARED_COMPUTE_MEMO = 256
+const PREPARED_COMPUTE_MEMO = new Map<string, Record<string, unknown>>()
 
 /** Cloudflare Worker fetch handler implementing standard Payload REST operations (collections and globals only; MCP stays on /api/mcp). */
 export const serveSdk = async (request: Request, env: Record<string, unknown> = {}): Promise<Response> => {
@@ -1744,6 +2238,12 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           commercial: url.searchParams.get('commercial') === 'true',
         })
         if (url.searchParams.get('format') === 'svg') {
+          const goalUuid = url.searchParams.get('uuid')
+          const goalPeersParam = url.searchParams.get('peers')
+          const goalPeers = goalPeersParam ? goalPeersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined
+          if (goalUuid) {
+            return new Response(openGraphMedia({ uuid: goalUuid, peers: goalPeers, origin }).svg, { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
+          }
           return new Response(String(g.svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
         }
         return jsonResponse(g)
@@ -1768,13 +2268,29 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           : baseCat)
       }
       if (url.pathname === '/api/stripe/certificate') {
+        if (url.searchParams.get('format') === 'svg') {
+          const anim = openGraphMedia({ uuid: url.searchParams.get('uuid') ?? uuid(LICENSE.address), origin })
+          const sealSha384 = hex(sha384(utf8(anim.svg)))
+          return new Response(anim.svg, {
+            status: 200,
+            headers: {
+              'content-type': 'image/svg+xml' + '; charset=utf-8',
+              'x-qpu-certificate-format': 'QPU-ANIMATION-CERT-V1',
+              'x-qpu-certificate-alg': 'ML-DSA-87',
+              'x-qpu-quantum-qr': 'particle-cloud-animation',
+              'x-qpu-seal-sha384': sealSha384,
+              'x-qpu-qubits': String(LEAN_REGISTER),
+              ...SDK_CORS_HEADERS,
+            },
+          })
+        }
         const authHdr = request.headers.get('authorization')
         const bearerTok = authHdr?.startsWith('Bearer ') ? authHdr.slice(7).trim() : null
         const rawCert = request.headers.get('x-qpu-certificate') ?? (bearerTok?.startsWith('qpu_cert_') || bearerTok?.includes('BEGIN QPU LICENCE CERTIFICATE') ? bearerTok : null)
         if (rawCert) {
           return jsonResponse(verifyOfflineLicenceCertificate(rawCert, env, url.hostname))
         }
-        return jsonResponse(psgCertificateIssuerPublicKey(env))
+        return jsonResponse({ ...psgCertificateIssuerPublicKey(env), animationCertificate: animationCertificateIssuerPublicKey() })
       }
       if (url.pathname === '/api/stripe/entitlement') {
         const authHdr = request.headers.get('authorization')
@@ -1812,8 +2328,105 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         return jsonResponse({ sdl: payloadGraphqlSdl(), capabilities: payloadRuntimeCapabilities() })
       }
-      const isSvgCatalog = head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'goals' || url.searchParams.get('view') === 'logo') && url.searchParams.get('format') === 'svg'
+      const isSvgCatalog = head === 'globals' && second === 'catalog' && (url.searchParams.get('view') === 'animate' || url.searchParams.get('view') === 'og' || url.searchParams.get('view') === 'cad-og' || url.searchParams.get('view') === 'goals' || url.searchParams.get('view') === 'logo') && url.searchParams.get('format') === 'svg'
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
+        const viewParam = url.searchParams.get('view')
+        const formatParam = url.searchParams.get('format')
+        const chainParam = url.searchParams.get('chain')
+        if (second === 'catalog' && viewParam === 'quantum-os' && formatParam === 'js') {
+          return new Response(quantumOsBrowserRuntimeScript(), {
+            status: 200,
+            headers: {
+              'content-type': 'application/javascript' + '; charset=utf-8',
+              'x-qpu-qubits': String(LEAN_REGISTER),
+              ...SDK_CORS_HEADERS,
+            },
+          })
+        }
+        if (second === 'catalog' && viewParam === 'cad-og' && (formatParam === 'step' || formatParam === 'scad' || formatParam === 'py')) {
+          const peersParam = url.searchParams.get('peers')
+          const cadData = cadAnimateOpenGraph({
+            uuid: url.searchParams.get('uuid') ?? undefined,
+            peers: peersParam ? peersParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+            origin,
+          })
+          const payloadText = formatParam === 'step' ? cadData.stepAp242 : formatParam === 'scad' ? cadData.openscadScript : cadData.build123dScript
+          const contentType = formatParam === 'step'
+            ? ('model/step' + '; charset=utf-8')
+            : formatParam === 'py'
+              ? ('text/x-python' + '; charset=utf-8')
+              : ('text/plain' + '; charset=utf-8')
+          return new Response(payloadText, {
+            status: 200,
+            headers: {
+              'content-type': contentType,
+              'x-qpu-cad-engine': cadData.engine,
+              'x-qpu-cad-standard': cadData.standard,
+              'x-qpu-cad-step-sha256': cadData.stepSha256,
+              'x-qpu-qubits': String(LEAN_REGISTER),
+              ...SDK_CORS_HEADERS,
+            },
+          })
+        }
+        if (second === 'catalog' && viewParam === 'blockchains' && chainParam) {
+          const prodData = await runBlockchainProductionOp({
+            chain: chainParam,
+            op: (url.searchParams.get('op') as ProductionBlockchainOp | 'all' | null) ?? 'all',
+            address: url.searchParams.get('address') ?? undefined,
+            txHash: url.searchParams.get('txHash') ?? undefined,
+            blockNumber: url.searchParams.get('block') ?? undefined,
+            live: url.searchParams.get('live') !== 'false',
+            origin,
+          })
+          const prodRes = jsonResponse(prodData)
+          const headers = new Headers(prodRes.headers)
+          headers.set('x-qpu-category-context', createCategoryContext({ category: prodData.categoryContext.id, origin }).bridge(request.headers.get('x-qpu-category-context')).headerValue)
+          headers.set('x-qpu-production-op', `${prodData.chain}:${prodData.op}`)
+          return new Response(prodRes.body, { status: prodRes.status, headers })
+        }
+        if (second === 'catalog' && viewParam === 'api-coverage' && url.searchParams.get('op') === 'production') {
+          const prodData = await runApiDomainProductionOp({
+            domain: url.searchParams.get('domain') ?? 'blockchains',
+            endpointId: url.searchParams.get('endpoint') ?? undefined,
+            live: url.searchParams.get('live') !== 'false',
+            origin,
+          })
+          const prodRes = jsonResponse(prodData)
+          const headers = new Headers(prodRes.headers)
+          headers.set('x-qpu-category-context', createCategoryContext({ category: prodData.categoryContext.id, origin }).bridge(request.headers.get('x-qpu-category-context')).headerValue)
+          headers.set('x-qpu-production-op', `${prodData.domain}:production`)
+          return new Response(prodRes.body, { status: prodRes.status, headers })
+        }
+        if (second === 'catalog' && viewParam === 'blockchains' && (url.searchParams.get('live') === 'true' || url.searchParams.has('probe'))) {
+          const sourcesParam = url.searchParams.get('sources')
+          const liveData = await syncBlockchainsLive({
+            sources: sourcesParam ? sourcesParam.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+            probe: url.searchParams.get('probe') ?? undefined,
+            family: url.searchParams.get('family') ?? undefined,
+            signature: url.searchParams.get('signature') ?? undefined,
+            quantumStatus: (url.searchParams.get('quantumStatus') as 'vulnerable' | 'pqc-ready' | 'all' | null) ?? undefined,
+            q: url.searchParams.get('q') ?? undefined,
+            page,
+            limit: url.searchParams.get('limit') === null ? undefined : limit,
+            ...billingOpts(url.searchParams, origin),
+          })
+          const liveRes = jsonResponse(liveData)
+          const headers = new Headers(liveRes.headers)
+          headers.set('x-qpu-category-context', createCategoryContext({ category: 'Qpu.Blockchains', origin }).bridge(request.headers.get('x-qpu-category-context')).headerValue)
+          headers.set('x-qpu-api-coverage', 'blockchains-live')
+          return new Response(liveRes.body, { status: liveRes.status, headers })
+        }
+        if (second === 'catalog' && viewParam === 'api-coverage' && url.searchParams.get('live') === 'true') {
+          const liveData = await syncApiCoverageLive({
+            domain: url.searchParams.get('domain') ?? undefined,
+            ...billingOpts(url.searchParams, origin),
+          })
+          const liveRes = jsonResponse(liveData)
+          const headers = new Headers(liveRes.headers)
+          headers.set('x-qpu-category-context', createCategoryContext({ category: 'Qpu.ApiCoverage', origin }).bridge(request.headers.get('x-qpu-category-context')).headerValue)
+          headers.set('x-qpu-api-coverage', 'universal-live')
+          return new Response(liveRes.body, { status: liveRes.status, headers })
+        }
         const cacheable = second !== 'stripe' && url.searchParams.get('fresh') !== 'true' && !request.headers.has('authorization') && !url.searchParams.has('token')
         const sortedQuery = [...url.searchParams.entries()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])).map(([k, v]) => `${k}=${v}`).join('&')
         const cacheKey = `${url.origin}${url.pathname}${sortedQuery ? `?${sortedQuery}` : ''}`
@@ -1826,10 +2439,46 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           }
         }
         const payloadRes = isSvgCatalog
-          ? new Response(String((sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }).svg ?? ''), { status: 200, headers: { 'content-type': 'image/svg+xml' + '; charset=utf-8', ...SDK_CORS_HEADERS } })
+          ? (() => {
+              const svgText = String((sdkFindGlobal('catalog', origin, url.searchParams) as { svg?: string }).svg ?? '')
+              const sealSha384 = hex(sha384(utf8(svgText)))
+              return new Response(svgText, {
+                status: 200,
+                headers: {
+                  'content-type': 'image/svg+xml' + '; charset=utf-8',
+                  'x-qpu-certificate-format': 'QPU-ANIMATION-CERT-V1',
+                  'x-qpu-certificate-alg': 'ML-DSA-87',
+                  'x-qpu-quantum-qr': 'particle-cloud-animation',
+                  'x-qpu-seal-sha384': sealSha384,
+                  'x-qpu-qubits': String(LEAN_REGISTER),
+                  ...SDK_CORS_HEADERS,
+                },
+              })
+            })()
           : jsonResponse(sdkFindGlobal(second as SdkGlobal, origin, url.searchParams))
         const body = await payloadRes.text()
         const headers = new Headers(payloadRes.headers)
+        const reqCat = url.searchParams.get('category') ?? request.headers.get('x-qpu-category-context')
+        if (viewParam === 'category-contexts' || viewParam === 'open-problems' || viewParam === 'blockchains' || viewParam === 'api-coverage' || viewParam === 'claims-audit' || viewParam === 'sync-constants' || reqCat) {
+          const fallbackCat = viewParam === 'open-problems' ? 'open-problems' : viewParam === 'blockchains' ? 'Qpu.Blockchains' : viewParam === 'api-coverage' ? 'Qpu.ApiCoverage' : viewParam === 'claims-audit' ? 'Qpu.Claims' : viewParam === 'sync-constants' ? 'Qpu.SyncConstants' : 'category-contexts'
+          const bridgeCtx = createCategoryContext({ category: reqCat || fallbackCat, origin }).bridge(request.headers.get('x-qpu-category-context'))
+          headers.set('x-qpu-category-context', bridgeCtx.headerValue)
+        }
+        if (second === 'catalog' && viewParam === 'sync-constants') {
+          headers.set('x-qpu-seal-sha384', hex(sha384(utf8(body))))
+          headers.set('x-qpu-qubits', String(LEAN_REGISTER))
+        }
+        const hookRun = executeViaContextHooks({
+          collection: 'globals',
+          category: `Qpu.${second}`,
+          operation: 'read',
+          doc: { id: `${second}:${viewParam ?? 'default'}` },
+          context: { cacheTags: [`global:${second}`, ...(viewParam ? [`global:${second}:${viewParam}`] : [])], cachePaths: [url.pathname] },
+          cache: SDK_TAG_CACHE,
+          origin,
+        })
+        headers.set('x-payload-hooks', hookRun.stages.join(','))
+        if (!headers.has('x-qpu-category-context')) headers.set('x-qpu-category-context', hookRun.categoryContext.bridgeHeader)
         if (cacheable && payloadRes.status === 200) {
           if (GLOBAL_GET_MEMO.size >= MAX_GLOBAL_GET_MEMO) {
             const oldest = GLOBAL_GET_MEMO.keys().next().value
@@ -1850,29 +2499,106 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           const preset = url.searchParams.get('preset') as keyof typeof PAYLOAD_QUERY_PRESETS | null
           const trash = url.searchParams.get('trash') === 'true'
           if (whereRaw || sort || selectRaw || depthRaw || preset || trash) {
-            return jsonResponse(queryPayloadDocs(sdkCollection(col, 1, 5000).docs, {
-              where: whereRaw ? JSON.parse(whereRaw) as Record<string, unknown> : undefined,
-              sort,
-              select: selectRaw ? selectRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
-              depth: depthRaw ? Number(depthRaw) : undefined,
-              page,
-              limit,
-              trash,
-              preset: preset ?? undefined,
-            }))
+            const hookExec = executeViaContextHooks({
+              collection: col,
+              operation: 'read',
+              doc: { id: `${col}:query` },
+              context: { cacheKeyParts: ['col-query', col, url.search], cacheTags: [`collection:${col}`], cachePaths: [`/api/${col}`] },
+              cache: SDK_TAG_CACHE,
+              origin,
+              readFn: () => {
+                const allDocs = sdkCollection(col, 1, 5000).docs
+                const idx = getCollectionIndex(col, allDocs as unknown as readonly Record<string, unknown>[]) ?? undefined
+                return queryPayloadDocs(allDocs, {
+                  where: whereRaw ? JSON.parse(whereRaw) as Record<string, unknown> : undefined,
+                  sort,
+                  select: selectRaw ? selectRaw.split(',').map((s) => s.trim()).filter(Boolean) : undefined,
+                  depth: depthRaw ? Number(depthRaw) : undefined,
+                  page,
+                  limit,
+                  trash,
+                  preset: preset ?? undefined,
+                  collection: col,
+                  index: idx,
+                })
+              },
+            })
+            const cachedQ = hookExec.cacheEntry as { value: ReturnType<typeof queryPayloadDocs>; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
+            if (request.headers.get('if-none-match') === cachedQ.etag) {
+              return new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedQ), 'x-payload-hooks': hookExec.stages.join(','), 'x-qpu-category-context': hookExec.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } })
+            }
+            const qRes = jsonResponse(cachedQ.value)
+            const qHeaders = new Headers(qRes.headers)
+            for (const [hk, hv] of Object.entries(SDK_TAG_CACHE.headersFor(cachedQ))) qHeaders.set(hk, hv)
+            qHeaders.set('x-payload-index', cachedQ.value.indexUsed.kind)
+            qHeaders.set('x-payload-hooks', hookExec.stages.join(','))
+            qHeaders.set('x-qpu-category-context', hookExec.categoryContext.bridgeHeader)
+            return new Response(qRes.body, { status: qRes.status, headers: qHeaders })
           }
-          return jsonResponse(sdkCollection(col, page, limit))
+          const hookExec = executeViaContextHooks({
+            collection: col,
+            operation: 'read',
+            doc: { id: `${col}:page:${page}:${limit}` },
+            context: { cacheKeyParts: ['col-page', col, String(page), String(limit)], cacheTags: [`collection:${col}`], cachePaths: [`/api/${col}`] },
+            cache: SDK_TAG_CACHE,
+            origin,
+            readFn: () => sdkCollection(col, page, limit),
+          })
+          const cachedCol = hookExec.cacheEntry as { value: ReturnType<typeof sdkCollection>; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
+          if (request.headers.get('if-none-match') === cachedCol.etag) {
+            return new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedCol), 'x-payload-hooks': hookExec.stages.join(','), 'x-qpu-category-context': hookExec.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } })
+          }
+          const colRes = jsonResponse(cachedCol.value)
+          const outHeaders = new Headers(colRes.headers)
+          for (const [hk, hv] of Object.entries(SDK_TAG_CACHE.headersFor(cachedCol))) outHeaders.set(hk, hv)
+          outHeaders.set('x-payload-index', 'id')
+          outHeaders.set('x-payload-hooks', hookExec.stages.join(','))
+          const catHeader = url.searchParams.get('category') ?? request.headers.get('x-qpu-category-context')
+          outHeaders.set('x-qpu-category-context', catHeader ? createCategoryContext({ category: catHeader, origin }).bridge(request.headers.get('x-qpu-category-context')).headerValue : hookExec.categoryContext.bridgeHeader)
+          return new Response(colRes.body, { status: colRes.status, headers: outHeaders })
         }
-        const found = sdkFindById(col, second)
-        return found ? jsonResponse(found) : jsonResponse({ error: `not found: ${col}/${second}` }, 404)
+        const hookItem = executeViaContextHooks({
+          collection: col,
+          operation: 'read',
+          doc: { id: second },
+          context: { cacheKeyParts: ['col-item', col, second], cacheTags: [`collection:${col}`, `${col}:${second}`], cachePaths: [`/api/${col}/${second}`] },
+          cache: SDK_TAG_CACHE,
+          origin,
+          readFn: () => sdkFindById(col, second),
+        })
+        const cachedItem = hookItem.cacheEntry as { value: ReturnType<typeof sdkFindById>; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
+        if (!cachedItem.value) return jsonResponse({ error: `not found: ${col}/${second}` }, 404)
+        if (request.headers.get('if-none-match') === cachedItem.etag) {
+          return new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedItem), 'x-payload-hooks': hookItem.stages.join(','), 'x-qpu-category-context': hookItem.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } })
+        }
+        const itemRes = jsonResponse(cachedItem.value)
+        const itemHeaders = new Headers(itemRes.headers)
+        for (const [hk, hv] of Object.entries(SDK_TAG_CACHE.headersFor(cachedItem))) itemHeaders.set(hk, hv)
+        itemHeaders.set('x-payload-index', 'unique:id')
+        itemHeaders.set('x-payload-hooks', hookItem.stages.join(','))
+        itemHeaders.set('x-qpu-category-context', hookItem.categoryContext.bridgeHeader)
+        return new Response(itemRes.body, { status: itemRes.status, headers: itemHeaders })
       }
       return jsonResponse({ error: `unknown route: ${url.pathname}` }, 404)
     }
     if (request.method === 'POST') {
       const raw = await request.text()
+      if (head && SDK_COLLECTION_SET.has(head)) {
+        executeViaContextHooks({
+          collection: head,
+          operation: second ? 'update' : 'create',
+          doc: { id: second ?? head, slug: second ?? head },
+          context: { overrideAccess: true, skipProseGate: true },
+          cache: SDK_TAG_CACHE,
+          origin,
+        })
+      }
       if (url.pathname === '/api/stripe/webhook' || url.pathname === '/api/payments/stripe/webhooks') {
         const res = handlePsgStripeWebhook(raw, request.headers.get('stripe-signature'), env, undefined, origin)
         return jsonResponse(res.body, res.status)
+      }
+      if (url.pathname === '/api/stripe/certificate' && raw.trim().startsWith('<svg')) {
+        return jsonResponse(verifyOfflineLicenceCertificate(raw, env, url.hostname))
       }
       const body = raw.trim() ? JSON.parse(raw) as Record<string, unknown> : {}
       if (url.pathname === '/api/stripe/checkout') {
@@ -1897,7 +2623,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         return jsonResponse(await claimStripeEntitlement(body as Parameters<typeof claimStripeEntitlement>[0], env))
       }
       if (url.pathname === '/api/stripe/certificate') {
-        const rawCert = body.certificate ?? body.token
+        const rawCert = body.svg ?? body.certificate ?? body.token
         const dom = typeof body.domain === 'string' ? body.domain : url.hostname
         if (rawCert) {
           return jsonResponse(verifyOfflineLicenceCertificate(rawCert as Parameters<typeof verifyOfflineLicenceCertificate>[0], env, dom))
@@ -1918,9 +2644,70 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
       }
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
         GLOBAL_GET_MEMO.clear()
+        const viewPost = url.searchParams.get('view') ?? (typeof body.view === 'string' ? body.view : null)
+        if (second === 'catalog' && viewPost === 'blockchains' && typeof body.chain === 'string') {
+          return jsonResponse(await runBlockchainProductionOp({
+            ...(body as Parameters<typeof runBlockchainProductionOp>[0]),
+            origin,
+          }))
+        }
+        if (second === 'catalog' && viewPost === 'api-coverage' && (body.op === 'production' || body.production === true)) {
+          return jsonResponse(await runApiDomainProductionOp({
+            ...(body as Parameters<typeof runApiDomainProductionOp>[0]),
+            origin,
+          }))
+        }
+        if (second === 'catalog' && viewPost === 'blockchains' && (body.live === true || body.probe !== undefined)) {
+          return jsonResponse(await syncBlockchainsLive({
+            ...(typeof body === 'object' ? body as Parameters<typeof syncBlockchainsLive>[0] : {}),
+            origin,
+          }))
+        }
+        if (second === 'catalog' && viewPost === 'api-coverage' && body.live === true) {
+          return jsonResponse(await syncApiCoverageLive({
+            ...(typeof body === 'object' ? body as Parameters<typeof syncApiCoverageLive>[0] : {}),
+            origin,
+          }))
+        }
+        if (second === 'catalog' && viewPost && body.view === undefined) {
+          body.view = viewPost
+        }
         return jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin))
       }
       if (head === 'computations' && !second) {
+        if (typeof body.contextPrep === 'string') {
+          const delta = body.delta && typeof body.delta === 'object' ? body.delta as Record<string, unknown> : undefined
+          const resolved = resolvePreparedToolCall(body.contextPrep, delta)
+          if (!resolved) return jsonResponse({ error: 'prepared-context-not-found' }, 404)
+          const compMemoKey = `${resolved.prepId}:${delta ? canonicalText(delta) : ''}`
+          let comp = PREPARED_COMPUTE_MEMO.get(compMemoKey)
+          const cacheHit = Boolean(comp)
+          if (!comp) {
+            comp = await sdkCompute(resolved.tool, resolved.arguments)
+            if (PREPARED_COMPUTE_MEMO.has(compMemoKey)) PREPARED_COMPUTE_MEMO.delete(compMemoKey)
+            else if (PREPARED_COMPUTE_MEMO.size >= MAX_PREPARED_COMPUTE_MEMO) {
+              const oldest = PREPARED_COMPUTE_MEMO.keys().next().value
+              if (oldest !== undefined) PREPARED_COMPUTE_MEMO.delete(oldest)
+            }
+            PREPARED_COMPUTE_MEMO.set(compMemoKey, comp)
+          }
+          const outRes = jsonResponse({
+            ...comp,
+            contextCache: cacheHit ? 'HIT' : 'MISS',
+            tokenReuse: {
+              prepId: resolved.prepId,
+              handle: resolved.handle,
+              categoryContextId: resolved.categoryContextId,
+              tokensSaved: resolved.tokensSaved,
+              cumulativeTokensSaved: resolved.cumulativeTokensSaved,
+              compressionRatio: resolved.compressionRatio,
+            },
+          })
+          const outHdrs = new Headers(outRes.headers)
+          outHdrs.set('x-qpu-tokens-saved', String(resolved.tokensSaved))
+          outHdrs.set('x-qpu-context-cache', cacheHit ? 'HIT' : 'MISS')
+          return new Response(outRes.body, { status: outRes.status, headers: outHdrs })
+        }
         if (typeof body.source === 'string' && typeof body.target === 'string') {
           return jsonResponse(sdkInteract(body.source, body.target))
         }

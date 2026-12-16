@@ -203,3 +203,141 @@ export const tokensCss = (vars: ShadcnSystem['cssVars'], selector = ':root') => 
   const block = (sel: string, v: Vars | undefined) => v && Object.keys(v).length ? `${sel} { ${Object.entries(v).map(([k, x]) => `${k.startsWith('--') ? k : `--${k}`}: ${x};`).join(' ')} }\n` : ''
   return block(selector, { ...(vars.theme ?? {}), ...vars.light }) + block(selector === ':root' ? '.dark' : `.dark ${selector}, ${selector}.dark`, vars.dark)
 }
+
+export type HostShadcnSiteSpec = {
+  site: string
+  hostPattern: string
+  config: ShadcnConfig
+  hostTokenMap: Readonly<Record<string, string>>
+}
+
+const HOST_TOKEN_MAP: Readonly<Record<string, string>> = {
+  '--color-background-primary': '--background',
+  '--color-background-secondary': '--secondary',
+  '--color-background-tertiary': '--muted',
+  '--color-border-primary': '--border',
+  '--color-text-primary': '--foreground',
+  '--color-text-secondary': '--muted-foreground',
+  '--border-radius-md': '--radius',
+  '--font-sans': '--font-sans',
+  '--font-mono': '--font-mono',
+}
+
+export const HOST_SHADCN_SITES: readonly HostShadcnSiteSpec[] = [
+  {
+    site: 'antigravity',
+    hostPattern: 'antigravity.google',
+    config: { base: 'radix', style: 'vega', iconLibrary: 'lucide', baseColor: 'zinc', theme: 'indigo', chartColor: 'cyan', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default-translucent', radius: 'medium', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'claude',
+    hostPattern: 'claude.ai',
+    config: { base: 'radix', style: 'sera', iconLibrary: 'lucide', baseColor: 'stone', theme: 'orange', chartColor: 'amber', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'medium', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'cursor',
+    hostPattern: 'cursor.com',
+    config: { base: 'radix', style: 'nova', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'blue', chartColor: 'sky', font: 'geist', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'small', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'vscode',
+    hostPattern: 'code.visualstudio.com',
+    config: { base: 'radix', style: 'lyra', iconLibrary: 'lucide', baseColor: 'zinc', theme: 'blue', chartColor: 'cyan', font: 'jetbrains-mono', fontHeading: 'inherit', menuAccent: 'bold', menuColor: 'inverted', radius: 'small', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'payload-admin',
+    hostPattern: 'payloadcms.com',
+    config: { base: 'radix', style: 'mira', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'neutral', chartColor: 'emerald', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'small', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'qpu-site',
+    hostPattern: 'qpu.uuidna.com',
+    config: { base: 'radix', style: 'nova', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'cyan', chartColor: 'teal', font: 'inter', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'medium', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'psg-site',
+    hostPattern: 'qpu.psg.bg',
+    config: { base: 'radix', style: 'maia', iconLibrary: 'lucide', baseColor: 'slate' === 'slate' ? 'mauve' : 'neutral', theme: 'amber', chartColor: 'orange', font: 'inter', fontHeading: 'inherit', menuAccent: 'bold', menuColor: 'default', radius: 'medium', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+  {
+    site: 'gov-portal',
+    hostPattern: 'nist.gov',
+    config: { base: 'radix', style: 'vega', iconLibrary: 'lucide', baseColor: 'neutral', theme: 'blue', chartColor: 'indigo', font: 'public-sans', fontHeading: 'inherit', menuAccent: 'subtle', menuColor: 'default', radius: 'small', rtl: false },
+    hostTokenMap: HOST_TOKEN_MAP,
+  },
+]
+
+/** Parse any https://ui.shadcn.com/create?... URL into validated ShadcnConfig fields accepted by ShadcnDesign. */
+export const parseCreateUrl = (rawUrl: string, d: ShadcnDesign): Partial<ShadcnConfig> => {
+  const out: Partial<ShadcnConfig> = {}
+  const qAt = rawUrl.indexOf('?')
+  const qs = qAt >= 0 ? rawUrl.slice(qAt + 1) : rawUrl
+  const params = new URLSearchParams(qs)
+  for (const field of SHADCN_FIELDS) {
+    const val = params.get(field)
+    if (!val) continue
+    if (field === 'rtl') {
+      if (val === 'true' || val === 'false') out.rtl = val === 'true'
+      continue
+    }
+    if (d.values[field].includes(val)) (out as Record<string, string>)[field] = val
+  }
+  return out
+}
+
+/** Combinatorially resolve strict shadcn/ui configuration for any host site (Antigravity, Claude, IDE, Portal, or arbitrary hostUrl/createUrl). */
+export const resolveHostShadcnCreate = (
+  d: ShadcnDesign,
+  opts: { site?: string; hostUrl?: string; create?: string; overrides?: Partial<ShadcnConfig>; hostVars?: Record<string, string>; selector?: string } = {},
+) => {
+  const siteKey = typeof opts.site === 'string' ? opts.site.trim().toLowerCase() : ''
+  const hostInput = typeof opts.hostUrl === 'string' ? opts.hostUrl.trim() : ''
+  const matchedSpec = (siteKey ? HOST_SHADCN_SITES.find((s) => s.site === siteKey) : undefined)
+    ?? (hostInput ? HOST_SHADCN_SITES.find((s) => hostInput.toLowerCase().includes(s.hostPattern)) : undefined)
+    ?? (!hostInput && !opts.create ? HOST_SHADCN_SITES[0]! : undefined)
+  const siteAddress = uuid(`host-site:${siteKey || hostInput || matchedSpec?.site || 'antigravity'}`)
+  const baseCfg: ShadcnConfig = matchedSpec ? { ...matchedSpec.config } : configOf(d, siteAddress)
+  const fromCreate = typeof opts.create === 'string' && opts.create.trim() ? parseCreateUrl(opts.create, d) : {}
+  const merged: ShadcnConfig = { ...baseCfg, ...fromCreate, ...(opts.overrides ?? {}) }
+  const allowedThemes = d.themesFor[merged.baseColor] ?? d.themesFor[d.values.baseColor[0]!]!
+  if (!allowedThemes.includes(merged.theme)) merged.theme = allowedThemes[0]!
+  if (!allowedThemes.includes(merged.chartColor)) merged.chartColor = allowedThemes[0]!
+  const system = composeSystem(d, merged)
+  const mappedHostVars: Record<string, string> = {}
+  if (opts.hostVars) {
+    for (const [k, v] of Object.entries(opts.hostVars)) {
+      const target = HOST_TOKEN_MAP[k] ?? k
+      mappedHostVars[target] = String(v)
+      if (target === '--background') mappedHostVars['--card'] = String(v)
+      if (target === '--foreground') mappedHostVars['--card-foreground'] = String(v)
+    }
+  }
+  const selector = opts.selector ?? ':root'
+  const hostCss = Object.keys(mappedHostVars).length
+    ? `${selector} { ${Object.entries(mappedHostVars).map(([k, v]) => `${k}: ${v};`).join(' ')} }\n`
+    : ''
+  const address = configAddress(merged)
+  return {
+    phase: 'host-shadcn-create' as const,
+    site: matchedSpec?.site ?? (siteKey || (hostInput ? new URL(hostInput.includes('://') ? hostInput : `https://${hostInput}`).host : 'antigravity')),
+    address,
+    rank: configRank(d, merged).toString(),
+    space: spaceSize(d).toString(),
+    config: merged,
+    create: createUrl(merged),
+    init: initUrl(merged),
+    style: `${merged.base}-${merged.style}`,
+    dependencies: system.dependencies,
+    cssVars: system.cssVars,
+    mappedHostVars,
+    stylesheet: tokensCss(system.cssVars, selector) + hostCss,
+    holds: Boolean(address && Object.keys(system.cssVars).length > 0),
+  }
+}

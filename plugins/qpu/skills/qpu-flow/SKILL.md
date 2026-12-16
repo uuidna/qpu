@@ -22,7 +22,7 @@ Use the flow toolbox in phases. discover: call once for the request list, fetch 
 | `8a35ede0` | `wave` | The verification wave. | `results`, `answers`, `refresh`, `contracts`, `leads` |
 | `0b29264e` | `readiness` | The unit judges the tree. | `verification`, `discovery`, `present`, `ledger`, `probeKey`, `border`, `unit` |
 | `0f7e0767` | `imagine` | Imagination leads all leads: every lead (or the subset named) matched with the reflection on — hidden factors, angles, mirror queries, cluster, verification requests — every reflection that finds something a new open lead, every untried enum value of every schema a lead, every application family an adaptor to build. | `leads`, `all`, `next`, `game`, `open`, `statements`, `clay`, `catalog`, `llm` |
-| `17648564` | `e2e` | The end-to-end gate as a repetition code. | `standards`, `hosts`, `tools`, `answers` |
+| `17648564` | `e2e` | The end-to-end gate as a repetition code. | `standards`, `audit`, `hosts`, `tools`, `answers` |
 | `923eebf1` | `shard` | A long single task split into short multitasks: the share of a list among n shards (index, count) is every item whose position mod n is the shard's index — the shares cover the list exactly once, proven by the kernel (textbook_shards_cover, textbook_shards_disjoint). | `list`, `index`, `count`, `agents`, `secret`, `usage` |
 
 ## Examples
@@ -75,6 +75,21 @@ The examples are this toolbox's tests, its tools reflected. A failing test names
 | 3.2.4 | quantum, adjective |
 | 3.2.5 | quantum, noun |
 | 3.4.10 | quantum computer |
+
+## SEO & Linked Relations
+
+- Canonical: https://qpu.uuidna.com/api/globals/catalog?view=seo-skills&skill=qpu-flow
+- Internal Quantum QR: `/api/globals/catalog?view=og&format=svg&uuid=5bf527e8-f7b7-8790-8802-08b4a23b4f3d&peers=b78c6a5e-d89b-2256-b88a-64d704c7cc79%2C86596959-125b-35d6-97f4-2fc73b2880a6%2C29e53607-4d5b-7fbc-8f61-7232058d5341%2C657baeed-8530-3227-aaa8-2ea2a3ec1993`
+- Witnessed sibling [qpu-tree](../qpu-tree/SKILL.md) (shared=0, S3=0.857278)
+- Witnessed sibling [qpu-standards](../qpu-standards/SKILL.md) (shared=0, S3=0.989766)
+- Witnessed sibling [qpu-billing](../qpu-billing/SKILL.md) (shared=0, S3=1.144608)
+- Witnessed sibling [qpu-extension](../qpu-extension/SKILL.md) (shared=0, S3=1.561854)
+- Tool `discover`: `/catalog/c0df81c9-8951-888f-8ebd-b83f93e5606c`
+- Tool `wave`: `/catalog/8a35ede0-c9da-15af-87c6-0c1b19fa46f7`
+- Tool `readiness`: `/catalog/0b29264e-4246-4ffc-84fb-10fff271935e`
+- Tool `imagine`: `/catalog/0f7e0767-fa51-7bf6-814e-4cf943303c20`
+- Tool `e2e`: `/catalog/17648564-e9ce-54b1-8ac4-e6cd7d98ad29`
+- Tool `shard`: `/catalog/923eebf1-9b89-3d91-8a19-0ef5fd66869d`
 
 ## Register
 

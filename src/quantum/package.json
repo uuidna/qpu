@@ -32,6 +32,12 @@
     "uuidna"
   ],
   "type": "module",
+  "bin": {
+    "qpu-next": "./uuid/programs/0/d/b/3/5/7/8/9/index.ts"
+  },
+  "scripts": {
+    "next": "node ./uuid/programs/0/d/b/3/5/7/8/9/index.ts next"
+  },
   "exports": {
     ".": "./uuid/programs/4/e/e/2/4/5/e/a/index.ts",
     "./unit": "./uuid/programs/3/2/9/8/5/d/5/6/index.ts",

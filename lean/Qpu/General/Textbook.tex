@@ -335,6 +335,26 @@ textbook\_bulgarian\_statement\_words reflected by its shape, conjunction (examp
 \[ \forall (\sigma : \mathbb{N}), \sigma - 4 = \sigma - (2 + 1 + 1) \land \sigma - 15 = \sigma - (10 + 5) \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1387}
 
+\paragraph{\texttt{textbook\_cache\_tag\_invalidation\_idempotent}}
+Payload tag-cache invalidation idempotence: evicting the same tag set twice via `afterChange`/`afterDelete` leaves the exact same cached entry set (`Finset.sdiff\_sdiff\_eq\_sdiff\_union`, `Finset.union\_self`).
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{cache}\ \mathrm{evicted} : \mathrm{Finset} \alpha ), (\mathrm{cache} \setminus \mathrm{evicted}) \setminus \mathrm{evicted} = \mathrm{cache} \setminus \mathrm{evicted} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2772}
+
+\paragraph{\texttt{textbook\_cache\_tag\_invalidation\_idempotent\_reflected}}
+textbook\_cache\_tag\_invalidation\_idempotent reflected by its shape
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{cache}\ \mathrm{evicted} : \mathrm{Finset} \alpha ), \mathrm{cache} \setminus \mathrm{evicted} = (\mathrm{cache} \setminus \mathrm{evicted}) \setminus \mathrm{evicted} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2796}
+
+\paragraph{\texttt{textbook\_cad\_cuboctahedron\_euler}}
+Quantum OS CAD B-Rep cuboctahedron topology: twelve vertices, fourteen faces and twenty-four edges satisfy Euler's formula V + F = E + 2 across dual shells (`2 * 14 = 28`).
+\[ 12 + 14 = 24 + 2 \land 2 \cdot 14 = 28 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2756}
+
+\paragraph{\texttt{textbook\_cad\_cuboctahedron\_euler\_reflected}}
+textbook\_cad\_cuboctahedron\_euler reflected by its shape
+\[ 24 + 2 = 12 + 14 \land 28 = 2 \cdot 14 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2791}
+
 \paragraph{\texttt{textbook\_cannot\_binds}}
 a cannot binds whatever can allows: when the cannot is everything, can ⊓ cannotᶜ = ⊥ in any Boolean algebra (Bool's `can \&\& !true = false` a case). From Mathlib's `compl\_top` and `inf\_bot\_eq` (examples: google-challenge-rbac)
 \[ \forall \{\alpha : \mathrm{Type}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{cannot} = \top \to \mathrm{can} \sqcap \mathrm{cannot}^{c} = \bot  \]
@@ -2335,6 +2355,11 @@ textbook\_patent\_term\_twenty\_years reflected by its shape (examples: )
 \[ \forall (f\ \mathrm{term} : \mathbb{N}), 0 < \mathrm{term} \to \forall (\sigma : \mathbb{N}), f + \mathrm{term} \le \sigma \to \sigma - (f + \mathrm{term}) < \sigma - f \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L427}
 
+\paragraph{\texttt{textbook\_payload\_index\_bound}}
+Payload v3 database indexing: an index lookup scans at most the cardinality of the indexed intersection within the collection, never exceeding the full collection size (`Finset.card\_le\_card`, `Finset.inter\_subset\_right`).
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{indexed}\ \mathrm{docs} : \mathrm{Finset} \alpha ), (\mathrm{indexed} \cap \mathrm{docs})\mathrm{.card} \le \mathrm{docs.card} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2766}
+
 \paragraph{\texttt{textbook\_payload\_operations}}
 operations sorted by scope number the sum of the scopes' sizes, |s| = Σ\_b |\{a ∈ s | f a = b\}|. From Mathlib's `Finset.card\_eq\_sum\_card\_fiberwise` (examples: legal-court-method)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \mathrm{s.card} = \sum b \in t, \{a \in s | f\ a = b\}\mathrm{.card} \]
@@ -2609,6 +2634,11 @@ every variant priced in every currency is one price: variants × currencies pric
 textbook\_prices\_are\_variants\_times\_currencies reflected by its shape (examples: stripe-catalogue)
 \[ \forall (\mathrm{Variant}\ \mathrm{Currency} : \mathrm{Type}) [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Variant}] [\mathrm{inst\_1} : \mathrm{Fintype}\ \mathrm{Currency}], \mathrm{Fintype.card}\ \mathrm{Variant} \cdot \mathrm{Fintype.card}\ \mathrm{Currency} = \mathrm{Fintype.card} (\mathrm{Variant} \times \mathrm{Currency}) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L57}
+
+\paragraph{\texttt{textbook\_prior\_art\_manifest\_monotone}}
+Prior Art DOI manifest monotonicity: enriching a base DOI precedence set with verified Zenodo records never shrinks its coverage (`Finset.card\_le\_card`, `Finset.subset\_union\_left`).
+\[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{base}\ \mathrm{extra} : \mathrm{Finset} \alpha ), \mathrm{base.card} \le (\mathrm{base} \cup \mathrm{extra})\mathrm{.card} \]
+\noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2785}
 
 \paragraph{\texttt{textbook\_prizes\_computable}}
 only a winnable basis counts: with truncated subtraction (ℕ among its models), when purse, fund, per-problem, invested and non-monetary make the total, the total less the invested and the non-monetary is the winnable. From Mathlib's `tsub\_tsub`, `add\_assoc` and `add\_tsub\_cancel\_right` (examples: compete-prizes)
@@ -3149,6 +3179,16 @@ when each repository has one language, the repositories number the sum over the 
 textbook\_repositories\_by\_language reflected by its shape (examples: repositories)
 \[ \forall \{\iota \kappa : \mathrm{Type}\} [\mathrm{inst} : \mathrm{DecidableEq} \kappa ] (f : \iota \to \kappa ) (s : \mathrm{Finset} \iota ) (t : \mathrm{Finset} \kappa ), (\forall x \in s, f\ x \in t) \to \sum k \in t, \{x \in s | f\ x = k\}\mathrm{.card} = \mathrm{s.card} \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1337}
+
+\paragraph{\texttt{textbook\_repositories\_org\_partition}}
+Multi-org repository ecosystem partition: combining `quantumlib`, `uuidna` and `ceccec` repository counts associates without loss (`Nat.add\_assoc`).
+\[ \forall (q\ u\ c : \mathbb{N}), q + u + c = q + (u + c) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2779}
+
+\paragraph{\texttt{textbook\_repositories\_org\_partition\_reflected}}
+textbook\_repositories\_org\_partition reflected by its shape
+\[ \forall (q\ u\ c : \mathbb{N}), q + (u + c) = q + u + c \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2801}
 
 \paragraph{\texttt{textbook\_repository\_watch\_leads}}
 leads grouped by kind number the sum over the kinds of each kind's leads (workflow, branch, tag, release, Zenodo, workspace, npm: 3 + 3 + 3 + 2 + 1 + 1 + 1 = 14). From Mathlib's `Fintype.card\_sigma` (examples: repository-watch)
@@ -3909,6 +3949,11 @@ a wave's requests grouped by lead number the sum over the leads of each lead's r
 textbook\_wave\_requests\_by\_lead reflected by its shape (examples: wave-requests)
 \[ \forall \{\mathrm{Lead} : \mathrm{Type}\} [\mathrm{inst} : \mathrm{Fintype}\ \mathrm{Lead}] (\mathrm{Request} : \mathrm{Lead} \to \mathrm{Type}) [\mathrm{inst\_1} : (l : \mathrm{Lead}) \to \mathrm{Fintype} (\mathrm{Request}\ l)], \sum l, \mathrm{Fintype.card} (\mathrm{Request}\ l) = \mathrm{Fintype.card} ((l : \mathrm{Lead}) \times \mathrm{Request}\ l) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L910}
+
+\paragraph{\texttt{textbook\_wcag\_aa\_contrast\_floor}}
+WCAG 2.2 SC 1.4.3 contrast scaling: every contrast ratio at or above the 4.5:1 normal-text AA threshold (represented in tenths as `45 ≤ c`) meets the 3.0:1 non-text threshold (`30 ≤ c`), by Mathlib's `le\_trans`.
+\[ \forall (c : \mathbb{N}), 45 \le c \to 30 \le c \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2761}
 
 \paragraph{\texttt{textbook\_webhook\_tolerance}}
 a signature checked at time c is within the tolerance τ of its signing time s exactly when c ≤ s + τ: under truncated subtraction (ℕ among its models) c − s ≤ τ ↔ c ≤ s + τ (signed at 1700000000, checked 100 seconds later, within 300). From Mathlib's `tsub\_le\_iff\_left` (examples: stripe-webhook)

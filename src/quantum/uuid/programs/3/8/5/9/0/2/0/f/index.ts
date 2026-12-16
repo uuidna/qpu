@@ -25,7 +25,7 @@ import { crossVerifiedFormula, developViaHooks, serveViaHooks } from '../../../.
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
 import { processorsForRole, mayUseProcessor, type CryptoProcessorName } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { askPayloadRbac } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
-import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba, sequenceUuid, isUuid, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba, sequenceUuid, isUuid, handleOf, goalDiscoveryFor } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { capabilities } from '../../../../../../../../b/f/6/7/0/2/c/f/index.ts'
 import { listAlpine, portAlpine } from '../../../../../../../../b/f/9/0/a/a/1/b/index.ts'
 import { pageSeed } from '../../../../../../../9/4/0/5/6/c/e/index.ts'
@@ -50,13 +50,15 @@ import { followWave, processPhysics } from '../../../../../../../../9/0/e/0/c/2/
 import '../../../../../../../../index.ts'
 import { driftPrograms } from '../../../../../../../../drift/index.ts'
 import { shadcnPrograms } from '../../../../../../../../shadcn/index.ts'
+import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
+import { resolveHostShadcnCreate } from '../../../../../../../../shadcn/create/index.ts'
 import { GOOGLE_ENDPOINTS } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import manifest from '../../../../../../../../../../../../package.json' with { type: 'json' }
 import { apisDoors, apisCost, apisIndex, apisCoverage, payloadOperations, cloudflareOperations, googleOperations, readingsOf, shadcnOperations, shadcnSurface, zoneReadingsOf, CLOUDFLARE_PRICING, OBSERVE_QUERY, OBSERVE_ZONE_QUERY, type Operation as ApiOperation } from '../../../../../../../../apis/index.ts'
 import { createdThousandExit, decodeIso, DECODE_THEOREMS, entriesCover, ISO_EXIT } from '../../../../../../../../c/3/c/b/1/a/f/c/index.ts'
 import { SOURCES, planSources, next, listSources, type SourceContext, type SourceRequest, type SourceAnswer } from '../../../../../../../../9/f/2/a/6/2/5/d/index.ts'
 import { scientificDomains } from '../../../../../../../../a/7/5/6/2/a/7/7/index.ts'
-import { getScan, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { driveCryptoFromCss, getScan, verifyAnimationStream } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { matchStatement, matchNews, editorial, translateVerdict, listForeignVerdicts, evaluateRouted } from '../../../../../../../../a/b/d/6/b/2/4/4/index.ts'
 import { LOCALES, listNumerals } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { CNOT, CZ, type Channel, Circuit, DensityMatrixSimulator, GridQubit, H, type InsertStrategy, LineQubit, NamedQubit, S, Simulator, seededRandom, SWAP, T, TOFFOLI, X, Y, Z, applied, getExpectation, phasedXZGate, qubitKey, measure, raiseGate, type Gate, type Operation, type Qubit } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
@@ -71,6 +73,7 @@ import { groverCircuit, inverseOperations, phaseEstimationCircuit, qaoaCircuit, 
 import { STATEMENTS, SOFTWARE, type StatementTopic } from '../../../../../../../../a/1/5/4/5/a/7/e/index.ts'
 import { LEADS, leadCounts, combineLeads, listRunnableLeads, listLeadActions, runSession, sitemapLeads, type Lead, type LeadStatus, type CellLead, type SessionInput } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { REPOSITORIES, PAYLOADCMS_MONOREPO_PACKAGES } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
+import { ECOSYSTEM_REPOSITORIES } from '../../../../../../../../sdk/payload/index.ts'
 import { getBreakEven, codePoint, repetitionCycle, channel as qecChannel, textbookLogicalError, type ErrorChannel, type LogicalState, type RepetitionCode } from '../../../../../../../../4/5/c/9/9/3/0/e/index.ts'
 import { BOHR_ANGSTROM, STO3G_H, TUTORIAL_ENERGIES, ansatzCircuit, energyAt, hydrogen, hydrogenHamiltonian, jordanWigner, tutorialChecks, vqeSweep, type Ladder } from '../../../../../../../../f/1/5/e/c/2/5/4/index.ts'
 import { CLIFFORD_CHECK_ARITY, countResources } from '../../../../../../../../5/a/f/8/0/b/7/1/index.ts'
@@ -2219,11 +2222,19 @@ const OWN: Tool[] = [
   tool({
     name: 'repositories',
     description: PROSE.quantumProcessingMcp_description164,
-    inputSchema: { type: 'object', properties: { language: { type: 'string', description: PROSE.quantumProcessingMcp_description165 } } },
+    inputSchema: { type: 'object', properties: { language: { type: 'string', description: PROSE.quantumProcessingMcp_description165 }, org: { enum: ['quantumlib', 'uuidna', 'ceccec', 'all'], description: PROSE.quantumProcessingMcp_description165 }, ecosystem: { enum: ['quantumlib', 'uuidna', 'ceccec', 'all'], description: PROSE.quantumProcessingMcp_description165 } } },
     run: (args) => {
       const language = args.language === undefined ? undefined : String(args.language)
-      const repositories = REPOSITORIES.filter((r) => language === undefined || r.language === language)
-      return { repositories, total: REPOSITORIES.length }
+      const org = args.org ?? args.ecosystem
+      if (org === undefined || org === 'quantumlib') {
+        const repositories = REPOSITORIES.filter((r) => language === undefined || r.language === language)
+        return { repositories, org: 'quantumlib' as const, total: REPOSITORIES.length }
+      }
+      const ghQuantumlib = 'https' + '://github.com/quantumlib/'
+      const quantumlibMapped = REPOSITORIES.map((r) => ({ org: 'quantumlib' as const, name: r.name, fullName: `quantumlib/${r.name}`, url: `${ghQuantumlib}${r.name}`, language: r.language, doi: null as string | null, theorems: 0, description: r.description }))
+      const combined = org === 'all' ? [...ECOSYSTEM_REPOSITORIES, ...quantumlibMapped] : ECOSYSTEM_REPOSITORIES.filter((r) => r.org === org)
+      const repositories = combined.filter((r) => language === undefined || r.language === language)
+      return { repositories, org: String(org), total: combined.length }
     },
     widget: repositoriesWidget,
   }),
@@ -2577,9 +2588,11 @@ const OWN: Tool[] = [
 // is forgotten, so what the process remembers can never be what ends it
 type Held = Uint8Array | string
 const ZLIB = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process?.getBuiltinModule?.('node:zlib') as typeof import('node:zlib') | undefined
+type BalancerMeta = { canonUuid: string; digest: string; bytes: ReturnType<typeof accountBytes>; cleanEnvelope: boolean }
 const BALANCER = new Map<string, Held>()
 const BALANCER_SIZE = new Map<string, number>()
 const BALANCER_COST = new Map<string, number>()
+const BALANCER_META = new Map<string, BalancerMeta>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
 /** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
 export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 6 })) : text }
@@ -2598,9 +2611,15 @@ const remember = (address: string, answer: { structured: unknown; widget: string
   while (BALANCER_BYTES + size > cap) {
     let victim: string | undefined
     for (const k of BALANCER.keys()) {
-      if (!TELEPORTED.has(k) && (BALANCER_COST.get(k) ?? 0) < 500) { victim = k; break }
+      if (!TELEPORTED.has(k) && (BALANCER_COST.get(k) ?? 0) < 150) { victim = k; break }
     }
-    if (!victim && !TELEPORTED.has(address) && costMs < 500) return
+    if (!victim) {
+      const budget = Math.max(costMs, 150)
+      for (const k of BALANCER.keys()) {
+        if ((BALANCER_COST.get(k) ?? 0) < budget) { victim = k; break }
+      }
+    }
+    if (!victim && costMs < 500) return
     const oldest = victim ?? (BALANCER.keys().next().value as string)
     BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0
     BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_COST.delete(oldest); BALANCER_FORGOTTEN += 1
@@ -2612,9 +2631,15 @@ const recall = (address: string) => { const held = BALANCER.get(address); if (he
 const TELEPORTED = new Set<string>(), TELEPORT_USED = new Set<string>()
 let TELEPORT_HITS = 0
 
-export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean } = {}): { address: string; structured: unknown; widget: string }[] => [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, held]) => ({ address, ...unheld(held) }))
+export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean; address?: string } = {}): { address: string; structured: unknown; widget: string }[] => {
+  if (typeof p.address === 'string') {
+    const held = BALANCER.get(p.address)
+    return held === undefined ? [] : [{ address: p.address, ...unheld(held) }]
+  }
+  return [...BALANCER.entries()].filter(([a]) => (!p.onlyNew || !TELEPORTED.has(a)) && (!p.used || TELEPORT_USED.has(a))).map(([address, held]) => ({ address, ...unheld(held) }))
+}
 
-export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[]): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string') continue; TELEPORTED.add(b.address); if (BALANCER.has(b.address)) { BALANCER_COST.set(b.address, Math.max(BALANCER_COST.get(b.address) ?? 0, 1000)); continue } remember(b.address, { structured: b.structured, widget: b.widget }, 1000); n += 1 } return n }
+export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[], costMs = 1000): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string') continue; TELEPORTED.add(b.address); if (BALANCER.has(b.address)) { BALANCER_COST.set(b.address, Math.max(BALANCER_COST.get(b.address) ?? 0, costMs)); continue } remember(b.address, { structured: b.structured, widget: b.widget }, costMs); n += 1 } return n }
 
 const OBSERVED = new Map<string, { calls: number; misses: number; ms: number; bytes: number; servedMs: number }>()
 const NESTED: number[] = []
@@ -3030,8 +3055,10 @@ const textbook = defineTool('tree', {
 const css = defineTool('tree', {
   name: 'css',
   description: PROSE.quantumProcessingMcp_description371,
-  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 } } },
+  inputSchema: { type: 'object', properties: { compare: { description: PROSE.quantumProcessingMcp_description372 }, uuid: { type: 'string', description: PROSE.quantumProcessingMcp_description373 }, uuids: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description374 }, create: { type: 'boolean', description: PROSE.quantumProcessingMcp_description375 }, shadcn: { description: PROSE.quantumProcessingMcp_description376 }, media: { type: 'string', description: PROSE.quantumProcessingMcp_description378 }, crypto: { description: 'CSS/UUID CNSA 2.0/3.0' }, site: { type: 'string', description: 'Host URL (shadcn)' as const }, createUrl: { type: 'string', description: 'https://ui.shadcn.com/create?... URL' } } },
   run: (args) => { const stylesheet = getCss()
+    if (args.crypto !== undefined) return driveCryptoFromCss(args.crypto === true ? {} : args.crypto as never) as never
+    if (typeof args.site === 'string' || typeof args.createUrl === 'string') return resolveHostShadcnCreate(SHADCN_DESIGN, { site: typeof args.site === 'string' ? args.site : undefined, create: typeof args.createUrl === 'string' ? args.createUrl : undefined }) as never
     // the stylesheet measured against the frameworks: the files named for the client to fetch, then the sizes it hands back turned into ratios
     if (args.compare === true) return { phase: 'requests' as const, stylesheet, bytes: new TextEncoder().encode(stylesheet).length, frameworks: CSS_FRAMEWORKS, says: PROSE.quantumProcessingMcp_says379 } as never
     if (isObj(args.compare)) { const c = args.compare as { qpu?: { bytes: number; gzip: number }; answers?: { id: string; status: number; bytes: number; gzip: number }[] }; return { phase: 'compared' as const, ...compareCss(c.qpu ?? { bytes: new TextEncoder().encode(stylesheet).length, gzip: 0 }, c.answers ?? []) } as never }
@@ -3092,13 +3119,13 @@ const dashboard = defineTool('tree', {
     for (const f of next) combos = combos.flatMap((c) => f.values.map((v) => ({ ...c, [f.property]: v })))
     const final = (c: Record<string, unknown>) => enumerable.every((f) => f.property in c)
     const cells = combos.map((c) => { const leaf = final(c); const id = leaf ? uuid(`${args.tool}${JSON.stringify(c)}`) : uuid(`dashboard${JSON.stringify({ tool: args.tool, fixed: c })}`); return { arguments: c, uuid: id, url: `${origin}/${id}`, final: leaf, vars: style(id).vars } })
-    const chip = (text: string, style = '') => `<span style="display:inline-block; padding: 2px 8px; margin: 2px; border-radius: 999px; background: var(--surface-1); font-size: var(--font-size-footnote); ${style}">${text.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!)}</span>`
-    const html = `<div style="display: grid; gap: var(--gap-md);"><div role="heading" aria-level="3">${args.tool}: ${space.toLocaleString('en-US')} combination(s) of ${enumerable.length} facet(s), ${Object.keys(fixed).length} fixed, ${cells.length} cell(s) here${freeRequired.length ? `; ${freeRequired.join(', ')} is yours to type` : ''}</div>` +
-      rows.map((f) => `<div data-facet="${f.property}"><strong>${f.property}</strong> <small>${f.domain}${f.required ? ', required' : ''}${f.property in fixed ? `, fixed to ${JSON.stringify(fixed[f.property])}` : ''}</small><div>${f.values.map((v) => chip(JSON.stringify(v), f.property in fixed && JSON.stringify(fixed[f.property]) === JSON.stringify(v) ? 'outline: 2px solid var(--a432-accent);' : '')).join('')}${f.values.length ? '' : chip('free')}</div></div>`).join('') +
-      `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--gap-sm, 6px);">${cells.map((c) => `<a href="${c.url}" data-block="${c.uuid}" style="${Object.entries(c.vars).map(([k, v]) => `${k}: ${v}`).join('; ')}; display: block; border-left: 3px solid var(--qpu-accent); padding: 4px 8px; border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary); text-decoration: none; font-size: var(--font-size-footnote);" title="${c.uuid}">${c.final ? '▶ ' : '▸ '}${Object.entries(c.arguments).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(' ').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!) || 'no arguments'}</a>`).join('')}</div></div>`
+    const chip = (text: string, selected = false) => `<span data-slot="badge" data-shadcn="badge" data-variant="${selected ? 'default' : 'secondary'}" style="display:inline-flex; align-items: center; padding: 2px 8px; margin: 2px; border-radius: 9999px; border: 1px solid var(--border); background: ${selected ? 'var(--primary)' : 'var(--secondary)'}; color: ${selected ? 'var(--primary-foreground)' : 'var(--secondary-foreground)'}; font-size: 11px; font-weight: 500;">${text.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!)}</span>`
+    const html = `<div data-slot="card" data-shadcn="card" data-create="https://ui.shadcn.com/create" style="background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; gap: 12px;"><div data-slot="card-header" style="display: flex; flex-direction: column; gap: 4px;"><div data-slot="card-title" role="heading" aria-level="3" style="font-size: 14px; font-weight: 600; color: var(--card-foreground);">${args.tool}: ${space.toLocaleString('en-US')} combination(s) of ${enumerable.length} facet(s)</div><p data-slot="card-description" style="font-size: 12px; color: var(--muted-foreground); margin: 0;">${Object.keys(fixed).length} fixed, ${cells.length} cell(s) here${freeRequired.length ? `; ${freeRequired.join(', ')} is yours to type` : ''}</p></div><div data-slot="card-content" style="display: grid; gap: 10px;">` +
+      rows.map((f) => `<div data-facet="${f.property}"><strong>${f.property}</strong> <small style="color: var(--muted-foreground);">${f.domain}${f.required ? ', required' : ''}${f.property in fixed ? `, fixed to ${JSON.stringify(fixed[f.property])}` : ''}</small><div>${f.values.map((v) => chip(JSON.stringify(v), f.property in fixed && JSON.stringify(fixed[f.property]) === JSON.stringify(v))).join('')}${f.values.length ? '' : chip('free')}</div></div>`).join('') +
+      `<div data-slot="card-group" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px;">${cells.map((c) => `<a href="${c.url}" data-block="${c.uuid}" data-slot="card" style="${Object.entries(c.vars).map(([k, v]) => `${k}: ${v}`).join('; ')}; display: block; border: 1px solid var(--border); padding: 6px 8px; border-radius: var(--radius); background: var(--card); color: var(--card-foreground); text-decoration: none; font-size: 12px;" title="${c.uuid}">${c.final ? '▶ ' : '▸ '}${Object.entries(c.arguments).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(' ').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!) || 'no arguments'}</a>`).join('')}</div></div></div>`
     return { tool: args.tool, facets: rows.length, enumerable: enumerable.length, fixed: Object.keys(fixed).length, combinations: space, cells: cells.length, final: cells.filter((c) => c.final).length, space: rows.some((f) => f.space === Infinity) ? 'unbounded' : rows.reduce((n, f) => n * f.space, 1), freeRequired, facetList: rows, cellList: cells.map(({ arguments: a, uuid, url, final: leaf }) => ({ arguments: a, uuid, url, final: leaf })), html }
   },
-  widget: (d: { html?: string; tools?: number; index?: { tool: string; combinations: number; space: unknown; dashboard: string }[] }) => d.html ?? `<div style="display: grid; gap: var(--gap-sm, 6px);"><div role="heading" aria-level="3">${d.tools} tools, each laid out whole</div>${(d.index ?? []).map((i) => `<a href="${i.dashboard}" style="display: block; padding: 4px 8px; background: var(--surface-1); border-radius: var(--radius); color: var(--text-primary); text-decoration: none;">${i.tool}: ${i.combinations} combination(s), space ${i.space}</a>`).join('')}</div>`,
+  widget: (d: { html?: string; tools?: number; index?: { tool: string; combinations: number; space: unknown; dashboard: string }[] }) => d.html ?? `<div data-slot="card" data-shadcn="card" data-create="https://ui.shadcn.com/create" style="background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px;"><div data-slot="card-header"><div data-slot="card-title" role="heading" aria-level="3" style="font-size: 14px; font-weight: 600;">${d.tools} tools, each laid out whole</div><p data-slot="card-description" style="font-size: 12px; color: var(--muted-foreground); margin: 0;">strict shadcn · ui.shadcn.com/create</p></div><div data-slot="card-content" style="display: grid; gap: 6px;">${(d.index ?? []).map((i) => `<a href="${i.dashboard}" data-slot="card" style="display: block; padding: 6px 8px; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius); color: var(--card-foreground); text-decoration: none; font-size: 12px;">${i.tool}: ${i.combinations} combination(s), space ${i.space}</a>`).join('')}</div></div>`,
 })
 
 /** No-cloning unlocks the cloning of toolsets: the quantum state of a computation cannot be copied (QuantumInformation.no_cloning, kernel-checked),
@@ -3477,7 +3504,8 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       const clash = findAmbiguity(found.name, args)
       if (clash !== null) return fail(INVALID_PARAMS, clash, 'ambiguous_arguments')
       const account = accountCoins(found.name, args)
-      const address = uuid(`${found.name}${canonicalText(args)}`)
+      const argsCanon = canonicalText(args)
+      const address = uuid(`${found.name}${argsCanon}`)
       // metrics reads this process as it is now, so its answer is never served from memory and never held there
       const remembered = found.name !== 'metrics'
       const cached = remembered ? recall(address) : undefined
@@ -3502,16 +3530,28 @@ export const handle = (message: Rpc, decided = false): Reply | Promise<Reply> =>
       // the cheapest view (params._meta.view = 'cheapest', the Worker's ?view=cheapest): an LLM reads only the cheapest way to have the answer — its
       // address, the call that recomputes it, an index where the answer has one — and what tampering would cost; the full answer stays in structuredContent
       const view = meta.view
-      const full = JSON.stringify(structured), canon = canonicalText(structured), digest = hex(sha256(utf8(canon)))
+      const cachedMeta = cached ? BALANCER_META.get(address) : undefined
+      const full = JSON.stringify(structured)
+      const canon = cachedMeta ? null : canonicalText(structured)
+      const canonUuid = cachedMeta ? cachedMeta.canonUuid : uuid(canon!)
+      const digest = cachedMeta ? cachedMeta.digest : hex(sha256(utf8(canon!)))
       const cheapest = view === 'cheapest' ? JSON.stringify({ address: rendered.id, sha256: digest, recompute: { tool: found.name, arguments: args }, tamper: { collision: '2^128', secondPreimage: '2^256' }, coins: ALGEBRA_TOOLS.includes(found.name) ? 0 : (CATALOGUE.find((v) => v.product === 'qpu-metered')?.amounts.eur ?? 0) / 1000, unlock: 'If-None-Match: address -> 304', theorem: 'textbook_advantage_unbounded', licence: LICENSE.spdx, commercial: ALGEBRA_TOOLS.includes(found.name) ? 'free under attribution' : 'a licence of the catalogue', tokens: account.tokens }) : null
-      const reply = { content: [{ type: 'text', text: cheapest !== null && cheapest.length < full.length ? cheapest : full }], structuredContent: structured, isError: false, _meta: { proof: callProof(found.name, args, structured, uuid(canon), digest, rendered.id), jsonLd: blockJsonLd({ tool: found.name, id: rendered.id, description: found.description, toolbox: found.toolbox, url: `urn:uuid:${rendered.id}` }), ...(found.toolbox === 'google' ? { quantum: quantumTerm(rendered.id) } : {}), widget: rendered.html, openGraph: { ...rendered.openGraph, ...(prev ? { 'og:see_also': prev } : {}) }, block: rendered.shadcn, theme: rendered.theme, license: LICENSE, fusion: fuseCall(found.name), account, integrity: { address: uuid(canon), sha256: digest, of: 'the canonical text of structuredContent', check: PROSE.quantumProcessingMcp_check430, says: PROSE.quantumProcessingMcp_says431 }, ...(prev ? { prev } : {}) } }
+      const reply = { content: [{ type: 'text', text: cheapest !== null && cheapest.length < full.length ? cheapest : full }], structuredContent: structured, isError: false, _meta: { proof: callProof(found.name, args, structured, canonUuid, digest, rendered.id), jsonLd: blockJsonLd({ tool: found.name, id: rendered.id, description: found.description, toolbox: found.toolbox, url: `urn:uuid:${rendered.id}` }), ...(found.toolbox === 'google' ? { quantum: quantumTerm(rendered.id) } : {}), widget: rendered.html, goal: goalDiscoveryFor({ step: found.name, tool: found.name, address: rendered.id, prev }), openGraph: { ...rendered.openGraph, ...(prev ? { 'og:see_also': prev } : {}) }, block: rendered.shadcn, theme: rendered.theme, license: LICENSE, fusion: fuseCall(found.name), account, integrity: { address: canonUuid, sha256: digest, of: 'the canonical text of structuredContent', check: PROSE.quantumProcessingMcp_check430, says: PROSE.quantumProcessingMcp_says431 }, ...(prev ? { prev } : {}) } }
       // arguments echoed into the envelope (the payload block, the cheapest view) are sealed with the same formula
-      const envelope = sealTokenLeaks(JSON.stringify(reply))
+      const envelope = cachedMeta?.cleanEnvelope && sealTokenLeaks(`${argsCanon}${prev ?? ''}`).found === 0
+        ? { found: 0, redacted: 0, text: '' }
+        : sealTokenLeaks(JSON.stringify(reply))
       // the website gate, the leak proof and the bytes are added once the envelope is sealed
       const body: typeof reply & { _meta: { leaks?: ReturnType<typeof leakProof>; bytes?: ReturnType<typeof accountBytes> } } = envelope.found === 0 ? reply : JSON.parse(envelope.text)
       const foundTokens = carried.found + envelope.found, redactedTokens = carried.redacted + envelope.redacted
       const sent = body.content[0]?.text ?? ''
-      const bytes = accountBytes([canonicalText(args), sent, widget, canon])
+      const bytes = cachedMeta && sent === full
+        ? cachedMeta.bytes
+        : accountBytes([argsCanon, sent, widget, canon ?? canonicalText(structured)])
+      if (remembered && !cachedMeta && sent === full) {
+        if (BALANCER_META.size >= 4096) BALANCER_META.delete(BALANCER_META.keys().next().value as string)
+        BALANCER_META.set(address, { canonUuid, digest, bytes, cleanEnvelope: envelope.found === 0 })
+      }
       body._meta = { ...body._meta, leaks: leakProof(foundTokens, redactedTokens), bytes }
       return ok(body)
       }
