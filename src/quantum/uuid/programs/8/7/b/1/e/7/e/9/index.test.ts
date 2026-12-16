@@ -224,6 +224,14 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
     assert.equal(hit304.status, 304)
     assert.equal(hit304.headers.get('x-qpu-edge-cache'), 'HIT')
     assert.equal(hit304.headers.get('x-qpu-involution'), '304')
+
+    const malformedWalletRes = await worker.fetch(new Request('https://qpu.test/api/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+    }), { ...env(page), QPU_X402_RECIPIENT: '0xWallet' })
+    assert.equal(malformedWalletRes.status, 503)
+    assert.equal(malformedWalletRes.headers.get('x-qpu-qec-outcome'), 'erased')
   } finally {
     if (prevCaches === undefined) delete (globalThis as { caches?: unknown }).caches
     else (globalThis as { caches?: unknown }).caches = prevCaches

@@ -231,4 +231,25 @@ test('serveMcp executes JSON-RPC batches concurrently with Server-Timing and ETa
 
   const notesOnly = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', [{ jsonrpc: '2.0', method: 'notifications/initialized' }], { accept: 'application/json' }), {})
   assert.equal(notesOnly.status, 202)
+
+  // Preserve agents-x402 discovery metadata on paid tools, resource _meta, ID-independent ETag, and invalid empty batch -32600.
+  const paidEnv = { QPU_X402_RECIPIENT: '0x0000000000000000000000000000000000000001' }
+  const paidList = await read(await post({ jsonrpc: '2.0', id: 21, method: 'tools/list', params: {} }, paidEnv, 'qpu.test'))
+  assert.equal(paidList.result.tools[0]._meta['agents-x402/paymentRequired'], true)
+  assert.equal(paidList.result.tools[0]._meta['agents-x402/priceUSD'], callPriceUsd())
+
+  const freeResources = await read(await post({ jsonrpc: '2.0', id: 22, method: 'resources/list', params: {} }, {}, 'qpu.test'))
+  const donationRes = freeResources.result.resources.find((r: { uri: string }) => r.uri === 'donation://qpu')
+  assert.equal(donationRes._meta?.donation?.url, 'https://revolut.me/ceccec')
+
+  const listId1 = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }, { accept: 'application/json' }), {})
+  const listEtag1 = listId1.headers.get('etag')
+  assert.ok(listEtag1)
+  await listId1.text()
+  const listId2Reval = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, { accept: 'application/json', 'if-none-match': listEtag1! }), {})
+  assert.equal(listId2Reval.status, 304)
+
+  const emptyBatch = await serveMcp(rpc('https://qpu.uuidna.com/api/mcp', [], { accept: 'application/json' }), {})
+  assert.equal(emptyBatch.status, 400)
+  assert.equal((await emptyBatch.json() as { error: { code: number } }).error.code, -32600)
 })

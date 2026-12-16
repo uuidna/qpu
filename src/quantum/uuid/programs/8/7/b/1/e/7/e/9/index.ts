@@ -130,19 +130,19 @@ const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext)
   const mcp = await loadMcp()
   const accept = request.headers.get('accept') ?? ''
   if (request.method !== 'POST' || hasAuthMaterial(request) || accept.includes('text/event-stream')) {
-    return secured(await mcp.serveMcp(request, env))
+    return secured(await mcp.serveMcp(request, env, ctx))
   }
   const rawText = await request.text()
   const forwardReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
   const parsed = mcp.parseJsonSafe(rawText)
   if (parsed === undefined || !mcp.isCacheableMcpRpc(parsed)) {
-    return secured(await mcp.serveMcp(forwardReq, env))
+    return secured(await mcp.serveMcp(forwardReq, env, ctx))
   }
   const reqUrl = new URL(request.url)
   const [{ TENANTS }, { canonicalText, uuid }, { VERSION }] = await Promise.all([loadTenants(), loadUuid(), loadVersion()])
   const isFreeTenant = reqUrl.hostname in TENANTS || !env.QPU_X402_RECIPIENT
   if (!isFreeTenant) {
-    return secured(await mcp.serveMcp(forwardReq, env))
+    return secured(await mcp.serveMcp(forwardReq, env, ctx))
   }
   const { normalized, ids, isBatch } = normalizeRpcForCache(parsed)
   const cacheKey = new Request(`${reqUrl.origin}/__mcp_cache/${uuid(canonicalText({ v: VERSION, host: reqUrl.hostname, rpc: normalized }))}`, { method: 'GET' })
@@ -173,7 +173,7 @@ const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext)
       cacheDegraded = true
     }
   }
-  const res = secured(await mcp.serveMcp(forwardReq, env))
+  const res = secured(await mcp.serveMcp(forwardReq, env, ctx))
   if (cacheDegraded) {
     return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
   }
@@ -219,9 +219,15 @@ export default {
         } catch (mcpError) {
           if (fallbackClone) {
             try {
-              const rpc = await fallbackClone.json() as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
-              const reply = (await loadKernel()).handle(rpc)
-              return secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))
+              const [{ TENANTS }, mcp] = await Promise.all([loadTenants(), loadMcp()])
+              mcp.x402Of(env)
+              const reqHost = new URL(request.url).hostname
+              if (reqHost in TENANTS || !env.QPU_X402_RECIPIENT) {
+                const rpc = await fallbackClone.json() as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
+                const rawReply = (await loadKernel()).handle(rpc)
+                const reply = Array.isArray(rawReply) ? await Promise.all(rawReply) : await rawReply
+                return secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))
+              }
             } catch {
               throw mcpError
             }
@@ -299,7 +305,7 @@ export default {
     const { deliverMail } = await loadMail()
     const res = await qec.qecExecute({
       layer: 'email',
-      idempotent: true,
+      idempotent: false,
       primary: () => deliverMail(env.MAILBOX, message),
     })
     if (!res.ok) {

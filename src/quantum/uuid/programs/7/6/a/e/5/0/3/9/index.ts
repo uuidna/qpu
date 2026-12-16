@@ -91,10 +91,12 @@ export const mcpServer = async (env: Env) => {
     const { input: schema, output: outputSchema } = compiledSchemas(t)
     const run = async (args: Args) => { const r: any = await call(args); return (entitlement ? { ...r, _meta: { ...r._meta, entitlement } } : server ? r : { ...r, _meta: { ...r._meta, donation } }) as never }
     // the answer's shape as the tool states it, published and never enforced: the keys are what its worked examples answered, and an answer may carry others
-    if (server) server.paidTool(t.name, t.description, callPriceUsd(), schema.shape, t.annotations ?? {}, async (args: Args) => sealSettlement(await run(args))).update({ _meta: meta, outputSchema })
-    else base.registerTool(t.name, { description: t.description, inputSchema: schema, outputSchema, annotations: t.annotations, _meta: meta }, run)
+    if (server) {
+      const reg = server.paidTool(t.name, t.description, callPriceUsd(), schema.shape, t.annotations ?? {}, async (args: Args) => sealSettlement(await run(args)))
+      reg.update({ _meta: { ...(reg as { _meta?: Record<string, unknown> })._meta, ...meta }, outputSchema })
+    } else base.registerTool(t.name, { description: t.description, inputSchema: schema, outputSchema, annotations: t.annotations, _meta: meta }, run)
   }
-  for (const r of resources) base.registerResource(r.name, r.uri, { description: r.description, mimeType: r.mimeType }, async (uri: URL) => (await kernel('resources/read', { uri: uri.href })).result as never)
+  for (const r of resources) base.registerResource(r.name, r.uri, { description: r.description, mimeType: r.mimeType, ...(r._meta ? { _meta: r._meta } : {}) }, async (uri: URL) => (await kernel('resources/read', { uri: uri.href })).result as never)
   if (!server) base.registerResource('qpu · donation', DONATION_RESOURCE, { description: donation.request, mimeType: 'text/plain', _meta: { donation } }, async (uri: URL) => ({ contents: [{ uri: uri.href, mimeType: 'text/plain', text: donation.request, _meta: { donation } }] }))
   return base
 }
@@ -197,19 +199,51 @@ export const etagMatches = (ifNoneMatch: string | null, etag: string): boolean =
 
 export const parseJsonSafe = (raw: string): unknown => { try { return JSON.parse(raw) } catch { return undefined } }
 
-const stableBatchKey = (items: readonly unknown[]): string => items.map((item) => {
+const stableReplyKey = (item: unknown): string => {
   const addr = (item as { result?: { _meta?: { proof?: { answer?: { address?: unknown } } } } } | null)?.result?._meta?.proof?.answer?.address
   if (typeof addr === 'string' && addr) return addr
-  return canonicalText(item).replace(/"dateModified":"[^"]*"/g, '"dateModified":""')
-}).join('|')
-
-const etagOfMcpBody = (text: string, parsed?: unknown): string => {
-  if (Array.isArray(parsed)) return `"${uuid(stableBatchKey(parsed))}"`
-  const addr = (parsed as { result?: { _meta?: { proof?: { answer?: { address?: unknown } } } } } | undefined)?.result?._meta?.proof?.answer?.address
-  return `"${typeof addr === 'string' && addr ? addr : uuid(text)}"`
+  if (item && typeof item === 'object' && !Array.isArray(item)) {
+    return canonicalText({ ...(item as Record<string, unknown>), id: 0 }).replace(/"dateModified":"[^"]*"/g, '"dateModified":""')
+  }
+  return canonicalText(item)
 }
 
-const MCP_EXPOSE_HEADERS = ['ETag', 'Server-Timing', 'X-QPU-Speedup', 'X-QPU-Batch-Size', 'X-QPU-Edge-Cache', 'X-QPU-Involution', 'Mcp-Session-Id'].join(', ')
+const etagOfMcpBody = (text: string, parsed?: unknown): string => {
+  if (Array.isArray(parsed)) return `"${uuid(parsed.map(stableReplyKey).join('|'))}"`
+  if (parsed && typeof parsed === 'object') {
+    const addr = (parsed as { result?: { _meta?: { proof?: { answer?: { address?: unknown } } } } }).result?._meta?.proof?.answer?.address
+    return `"${typeof addr === 'string' && addr ? addr : uuid(stableReplyKey(parsed))}"`
+  }
+  return `"${uuid(text)}"`
+}
+
+const MCP_EXPOSE_HEADERS = [
+  'ETag', 'Server-Timing', 'X-QPU-Speedup', 'X-QPU-Batch-Size', 'X-QPU-Edge-Cache', 'X-QPU-Involution',
+  'Mcp-Session-Id', 'x-qpu-entitlement-grant', 'x-qpu-entitlement-access', 'x-qpu-entitlement-mode', 'x-qpu-cert-expires',
+].join(', ')
+
+type McpCtx = { waitUntil?: (promise: Promise<unknown>) => void; passThroughOnException?: () => void; props?: unknown }
+const mcpHandlerCache = new Map<string, ReturnType<typeof createMcpHandler>>()
+
+const mcpHandlerFor = (pathname: string, grantedEnv: Env) => {
+  if (grantedEnv.QPU_ENTITLEMENT_GRANT) {
+    return createMcpHandler(() => mcpServer(grantedEnv), { route: pathname, responseMode: 'json', allowedOriginHostnames: '*' })
+  }
+  const key = [
+    pathname,
+    String(grantedEnv.QPU_X402_RECIPIENT ?? ''),
+    String(grantedEnv.QPU_X402_NETWORK ?? ''),
+    String(grantedEnv.QPU_X402_FACILITATOR ?? ''),
+    Boolean(grantedEnv.MAILBOX),
+    Boolean(grantedEnv.PROVER),
+  ].join('|')
+  let cached = mcpHandlerCache.get(key)
+  if (!cached) {
+    cached = createMcpHandler(() => mcpServer(grantedEnv), { route: pathname, responseMode: 'json', allowedOriginHostnames: '*' })
+    mcpHandlerCache.set(key, cached)
+  }
+  return cached
+}
 
 const resolveGrant = (request: Request, env: Env, reqUrl: URL) => {
   const authHeader = request.headers.get('authorization')
@@ -242,10 +276,16 @@ const serveMcpSingle = async (
   grantedEnv: Env,
   entHeaders: Record<string, string> | null,
   plain: boolean,
+  ctx?: McpCtx,
 ): Promise<Response> => {
-  const handler = createMcpHandler(() => mcpServer(grantedEnv), { route: reqUrl.pathname, responseMode: 'json', allowedOriginHostnames: '*' })
+  const handler = mcpHandlerFor(reqUrl.pathname, grantedEnv)
   const headers = new Headers(request.headers); if (plain) headers.set('accept', 'application/json, text/event-stream')
-  const response = await handler(plain ? new Request(request, { headers }) : request, env, { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as Parameters<typeof handler>[2])
+  const execCtx = {
+    waitUntil: (p: Promise<unknown>) => ctx?.waitUntil?.(p),
+    passThroughOnException: () => ctx?.passThroughOnException?.(),
+    props: ctx?.props ?? {},
+  } as unknown as Parameters<typeof handler>[2]
+  const response = await handler(plain ? new Request(request, { headers }) : request, env, execCtx)
   if (!plain || !(response.headers.get('content-type') ?? '').includes('text/event-stream')) {
     if (!entHeaders) return response
     const hdrs = new Headers(response.headers)
@@ -260,7 +300,7 @@ const serveMcpSingle = async (
 }
 
 /** The MCP endpoint at every path of MCP_PATHS: Streamable HTTP through the Agents SDK, with parallel JSON-RPC batching and ETag 304 involution. */
-export const serveMcp = async (request: Request, env: Env = (globalThis as { process?: { env?: Env } }).process?.env ?? {}): Promise<Response> => {
+export const serveMcp = async (request: Request, env: Env = (globalThis as { process?: { env?: Env } }).process?.env ?? {}, ctx?: McpCtx): Promise<Response> => {
   x402Of(env) // a tenant whose wallet is not an address is refused before anything is served
   const reqUrl = new URL(request.url)
   const { grantedEnv, entHeaders } = resolveGrant(request, env, reqUrl)
@@ -269,7 +309,7 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   const plain = request.method === 'POST' && !(request.headers.get('accept') ?? '').includes('text/event-stream')
   if (request.method !== 'POST') {
     const t0 = performance.now()
-    const res = await serveMcpSingle(request, env, reqUrl, grantedEnv, entHeaders, false)
+    const res = await serveMcpSingle(request, env, reqUrl, grantedEnv, entHeaders, false, ctx)
     const hdrs = new Headers(res.headers)
     hdrs.set('server-timing', `qpu;dur=${(performance.now() - t0).toFixed(2)}`)
     hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
@@ -279,7 +319,13 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   const rawText = await request.text()
   const parsed = parseJsonSafe(rawText)
 
-  if (Array.isArray(parsed) && parsed.length > 0) {
+  if (Array.isArray(parsed)) {
+    if (parsed.length === 0) {
+      return Response.json(
+        { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid_batch' } },
+        { status: 400, headers: { 'access-control-expose-headers': MCP_EXPOSE_HEADERS } },
+      )
+    }
     const batchStart = performance.now()
     const baseHeaders = new Headers(request.headers)
     baseHeaders.set('content-type', 'application/json')
@@ -288,7 +334,7 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
     const settled = await Promise.all(parsed.map(async (item) => {
       const t0 = performance.now()
       const subReq = new Request(request.url, { method: 'POST', headers: baseHeaders, body: JSON.stringify(item) })
-      const subRes = await serveMcpSingle(subReq, env, reqUrl, grantedEnv, entHeaders, true)
+      const subRes = await serveMcpSingle(subReq, env, reqUrl, grantedEnv, entHeaders, true, ctx)
       const ms = performance.now() - t0
       const text = subRes.status === 202 ? '' : await subRes.text()
       return { status: subRes.status, text, ms }
@@ -322,12 +368,12 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
 
   const t0 = performance.now()
   const singleReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
-  const response = await serveMcpSingle(singleReq, env, reqUrl, grantedEnv, entHeaders, plain)
+  const response = await serveMcpSingle(singleReq, env, reqUrl, grantedEnv, entHeaders, plain, ctx)
   const durMs = Math.max(0.01, performance.now() - t0)
   const hdrs = new Headers(response.headers)
   hdrs.set('server-timing', `qpu;dur=${durMs.toFixed(2)}`)
   hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
-  if (!plain || response.status !== 200 || !(hdrs.get('content-type') ?? '').includes('application/json')) {
+  if (response.status !== 200 || !(hdrs.get('content-type') ?? '').includes('application/json')) {
     return new Response(response.body, { status: response.status, headers: hdrs })
   }
   const bodyText = await response.text()
