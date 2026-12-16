@@ -1740,7 +1740,9 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes('--color-text-primary'))
   assert.ok(view.html.includes('--color-text-tertiary'))
   assert.ok(view.html.includes('applyHostContext({})'))
-  const script = view.html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? ''
+  const scriptStart = view.html.indexOf('<script>')
+  const scriptEnd = view.html.lastIndexOf('</script>')
+  const script = scriptStart >= 0 && scriptEnd > scriptStart ? view.html.slice(scriptStart + '<script>'.length, scriptEnd) : ''
   assert.ok(script.length > 0)
   assert.doesNotThrow(() => new Function(script))
   const lumaBlock = script.match(/var resolveColor = [\s\S]*?\n  \}\n  var luma = [\s\S]*?\n  \}/)?.[0]
