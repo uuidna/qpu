@@ -3776,17 +3776,19 @@ test('Universal live API coverage spans all global blockchains (7 registries, 14
 
   const mockFetcher: typeof fetch = async (input) => {
     const u = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
-    if (u.includes('chainid.network')) return new Response(JSON.stringify(samplePayloads['chainlist-evm']), { status: 200 })
+    const parsedUrl = new URL(u)
+    const host = parsedUrl.hostname
+    if (host === 'chainid.network' || host.endsWith('.chainid.network')) return new Response(JSON.stringify(samplePayloads['chainlist-evm']), { status: 200 })
     if (u.includes('slip-0044')) return new Response(slipMd, { status: 200 })
-    if (u.includes('coingecko')) return new Response(JSON.stringify(samplePayloads['coingecko-platforms']), { status: 200 })
-    if (u.includes('llama.fi')) return new Response(JSON.stringify(samplePayloads['defillama-chains']), { status: 200 })
-    if (u.includes('cosmos.directory')) return new Response(JSON.stringify(samplePayloads['cosmos-directory']), { status: 200 })
+    if (host === 'api.coingecko.com' || host.endsWith('.coingecko.com')) return new Response(JSON.stringify(samplePayloads['coingecko-platforms']), { status: 200 })
+    if (host === 'api.llama.fi' || host.endsWith('.llama.fi')) return new Response(JSON.stringify(samplePayloads['defillama-chains']), { status: 200 })
+    if (host === 'chains.cosmos.directory' || host.endsWith('.cosmos.directory')) return new Response(JSON.stringify(samplePayloads['cosmos-directory']), { status: 200 })
     if (u.includes('nova-utils')) return new Response(JSON.stringify(samplePayloads['polkadot-substrate']), { status: 200 })
-    if (u.includes('blockchair')) return new Response(JSON.stringify(samplePayloads['blockchair-stats']), { status: 200 })
-    if (u.includes('mempool.space')) return new Response('973500', { status: 200 })
-    if (u.includes('publicnode')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x19689f1' }), { status: 200 })
-    if (u.includes('solana.com')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: 482207460 }), { status: 200 })
-    if (u.includes('sui.io')) return new Response(JSON.stringify({ data: { checkpoint: { sequenceNumber: 356585742 } } }), { status: 200 })
+    if (host === 'api.blockchair.com' || host.endsWith('.blockchair.com')) return new Response(JSON.stringify(samplePayloads['blockchair-stats']), { status: 200 })
+    if (host === 'mempool.space' || host.endsWith('.mempool.space')) return new Response('973500', { status: 200 })
+    if (host.endsWith('.publicnode.com')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: '0x19689f1' }), { status: 200 })
+    if (host === 'api.mainnet-beta.solana.com' || host.endsWith('.solana.com')) return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: 482207460 }), { status: 200 })
+    if (host === 'fullnode.mainnet.sui.io' || host.endsWith('.sui.io')) return new Response(JSON.stringify({ data: { checkpoint: { sequenceNumber: 356585742 } } }), { status: 200 })
     return new Response('{}', { status: 200 })
   }
 

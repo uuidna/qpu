@@ -2156,18 +2156,27 @@ const SLUG_ENTROPY_SUFFIX_RE = /-(?:eur|usd|bgn|gbp|chf|jpy|v\d+)$/
 const SLUG_BANNED_PREFIX_RE = /^(?:blockchain-fix|global-market-leaders|fix-blockchain)-/
 const SLUG_CURRENCY_PAREN_RE = /\((?:eur|usd|bgn|gbp|chf|jpy)\)/i
 
+const trimEdgeDashes = (raw: string): string => {
+  let s = 0
+  while (s < raw.length && raw[s] === '-') s += 1
+  let e = raw.length
+  while (e > s && raw[e - 1] === '-') e -= 1
+  return raw.slice(s, e)
+}
+
 /** Normalize any identifier into a strict atomic standard lowercase slug free of redundant prefixes or currency entropy. */
 export const atomicStandardSlug = (raw: string): string => {
-  let s = raw
-    .replace(SLUG_CURRENCY_PAREN_RE, '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+  let s = trimEdgeDashes(
+    raw
+      .replace(SLUG_CURRENCY_PAREN_RE, '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-'),
+  )
   while (SLUG_BANNED_PREFIX_RE.test(s)) {
     s = s.replace(SLUG_BANNED_PREFIX_RE, '')
   }
-  s = s.replace(SLUG_ENTROPY_SUFFIX_RE, '').replace(/^-+|-+$/g, '')
+  s = trimEdgeDashes(s.replace(SLUG_ENTROPY_SUFFIX_RE, ''))
   return s || 'qpu'
 }
 
@@ -2549,7 +2558,7 @@ export const createClaimGuardHooks = (opts: {
 })
 
 const categorySlugOf = (raw: string): string =>
-  raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu-category'
+  trimEdgeDashes(raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')) || 'qpu-category'
 
 const pascalCategoryOf = (slugName: string): string =>
   slugName.split('-').filter(Boolean).map((p) => p[0]!.toUpperCase() + p.slice(1)).join('') || 'QpuCategory'

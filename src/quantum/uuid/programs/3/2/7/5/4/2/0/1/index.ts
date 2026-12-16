@@ -9986,8 +9986,8 @@ export const executeWorkersAiResearch = async (
   if (canExecuteLive) {
     try {
       raw = await ai!.run(plan.modelId, plan.payload)
-    } catch (err) {
-      aiError = err instanceof Error ? err.message : String(err)
+    } catch {
+      aiError = 'ai-binding-invocation-failed'
     }
   }
   const executionMode = canExecuteLive && aiError === null ? 'live-ai-binding' as const : aiError ? 'ai-binding-error' as const : 'plan-only' as const
@@ -10707,9 +10707,24 @@ export const cadInspectStep = (stepText: string) => {
   const shells = (upper.match(/CLOSED_SHELL\s*\(/g) ?? []).length
   const faces = (upper.match(/ADVANCED_FACE\s*\(/g) ?? []).length
   const pts: [number, number, number][] = []
-  for (const m of stepText.matchAll(/CARTESIAN_POINT\s*\([^,]*,\s*\(\s*([-+\d.eE]+)\s*,\s*([-+\d.eE]+)\s*,\s*([-+\d.eE]+)\s*\)/gi)) {
-    const x = Number(m[1]), y = Number(m[2]), z = Number(m[3])
-    if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) pts.push([x, y, z])
+  let cpPos = 0
+  while (cpPos < upper.length) {
+    const hit = upper.indexOf('CARTESIAN_POINT', cpPos)
+    if (hit < 0) break
+    const open = upper.indexOf('(', hit + 15)
+    if (open < 0) break
+    const comma = upper.indexOf(',', open + 1)
+    if (comma < 0) break
+    const vecOpen = upper.indexOf('(', comma + 1)
+    if (vecOpen < 0) break
+    const vecClose = upper.indexOf(')', vecOpen + 1)
+    if (vecClose < 0) break
+    const coords = stepText.slice(vecOpen + 1, vecClose).split(',')
+    if (coords.length === 3) {
+      const x = Number(coords[0]!.trim()), y = Number(coords[1]!.trim()), z = Number(coords[2]!.trim())
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) pts.push([x, y, z])
+    }
+    cpPos = vecClose + 1
   }
   const minX = pts.length ? Math.min(...pts.map((p) => p[0])) : 0
   const maxX = pts.length ? Math.max(...pts.map((p) => p[0])) : 0
@@ -12178,7 +12193,7 @@ const stripHtmlLinear = (raw: string): string => {
     if (ch === '>') { inside = false; out += ' '; continue }
     if (!inside) out += ch
   }
-  return out.replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+  return out.replace(/&(?:amp|nbsp);/g, (m) => (m === '&amp;' ? '&' : ' ')).replace(/\s+/g, ' ').trim()
 }
 
 /** Linear O(n) ReDoS-safe parser compiling any https://www.nist.gov/laboratories/projects-programs HTML page into sealed Payload products. */
@@ -13002,7 +13017,12 @@ export const catalogCategoryContexts = (opts: {
   let customPrepInvocation: PreparedToolInvocation | null = null
   if (hasCustomRun) {
     const targetName = opts.category?.trim() || 'Qpu.General'
-    const slugMatch = targetName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    const rawSlugMatch = targetName.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    let smStart = 0
+    while (smStart < rawSlugMatch.length && rawSlugMatch[smStart] === '-') smStart += 1
+    let smEnd = rawSlugMatch.length
+    while (smEnd > smStart && rawSlugMatch[smEnd - 1] === '-') smEnd -= 1
+    const slugMatch = rawSlugMatch.slice(smStart, smEnd)
     const matched = base.entries.filter((e) => e.category === targetName || e.slug === slugMatch || e.slug.includes(slugMatch))
     const parentCtx = opts.parent
       ? createCategoryContext({
@@ -13766,8 +13786,14 @@ export type NormalizedBlockchainRecord = {
   sources: string[]
 }
 
-const normChainSlug = (raw: string): string =>
-  raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'chain'
+const normChainSlug = (raw: string): string => {
+  const mapped = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  let s = 0
+  while (s < mapped.length && mapped[s] === '-') s += 1
+  let e = mapped.length
+  while (e > s && mapped[e - 1] === '-') e -= 1
+  return mapped.slice(s, e) || 'chain'
+}
 
 const classifyBlockchainName = (rawName: string, symbol = '', fallback: BlockchainEcosystemFamilyId = 'account-non-evm'): BlockchainEcosystemFamilyId => {
   const n = `${rawName} ${symbol}`.toLowerCase()

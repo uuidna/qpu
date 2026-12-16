@@ -486,8 +486,8 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | copy | value |
 | --- | --- |
-| issued | 2026-12-16T15:29:00.360Z |
-| hardware | bc83129f-d3e5-55ea-ae11-072e72de7495 |
+| issued | 2026-12-16T15:47:26.848Z |
+| hardware | 238c4048-584f-6b8d-9f88-a1f6f9851b05 |
 
 <details>
 <summary>hardware</summary>
@@ -496,24 +496,24 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 
 | receipt | value |
 | --- | --- |
-| uuid | bc83129f-d3e5-55ea-ae11-072e72de7495 |
-| handle | `bc83129f` |
-| sha256 | 3bcdaed8dbf2b7b11f7cee49f210a78530fdc37855690fdbcaed180a9d4bea41 |
+| uuid | 238c4048-584f-6b8d-9f88-a1f6f9851b05 |
+| handle | `238c4048` |
+| sha256 | 000c2be85d44b701adaf1f9c42c4b2bd0e6b3c1dc7a9268b4e63bd14d557b55a |
 
 | hardware | value |
 | --- | --- |
-| issued | 2026-12-16T15:29:00.360Z |
+| issued | 2026-12-16T15:47:26.848Z |
 | registerBytes | 16 |
 | registerQubits | 122 |
 | registersInMemory | 2147483648 |
 | registerQubitsInMemory | 261993005056 |
-| freeMemoryRegisters | 228205568 |
-| freeMemoryQubits | 27841079296 |
-| usedMemoryRegisters | 1919278080 |
-| usedMemoryQubits | 234151925760 |
-| memoryUtilisationPct | 89.37 |
-| processRssRegisters | 33707008 |
-| processRssQubits | 4112254976 |
+| freeMemoryRegisters | 240413696 |
+| freeMemoryQubits | 29330470912 |
+| usedMemoryRegisters | 1907069952 |
+| usedMemoryQubits | 232662534144 |
+| memoryUtilisationPct | 88.8 |
+| processRssRegisters | 36426752 |
+| processRssQubits | 4444063744 |
 | platform | darwin |
 | type | Darwin |
 | release | 27.2.0 |
@@ -525,48 +525,48 @@ Every link the NIST and CERN doors read, each once, with the doors and theorems 
 | cores | 10 |
 | parallelism | 10 |
 | cpuMHz | 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400, 2400 |
-| cpuUserMs | 861924910 |
+| cpuUserMs | 865172410 |
 | cpuNiceMs | 0 |
-| cpuSysMs | 278289700 |
-| cpuIdleMs | 1683386680 |
+| cpuSysMs | 279096080 |
+| cpuIdleMs | 1690345630 |
 | cpuIrqMs | 0 |
 | memoryBytes | 34359738368 |
-| freeMemoryBytes | 3651289088 |
-| load1 | 5.396484375 |
-| load5 | 8.20751953125 |
-| load15 | 9.40478515625 |
-| uptimeS | 283248 |
+| freeMemoryBytes | 3846619136 |
+| load1 | 6.08154296875 |
+| load5 | 5.49072265625 |
+| load15 | 6.28515625 |
+| uptimeS | 284354 |
 | diskBytes | 994662584320 |
-| diskFreeBytes | 727023685632 |
-| diskAvailableBytes | 727023685632 |
+| diskFreeBytes | 726918393856 |
+| diskAvailableBytes | 726918393856 |
 | diskBlockBytes | 4096 |
-| inodes | 7117315820 |
-| inodesFree | 7099840680 |
+| inodes | 7116288288 |
+| inodesFree | 7098812440 |
 | networkInterfaces | 10 |
 | lean | leanprover/lean4:v4.33.0 |
-| rssBytes | 539312128 |
-| heapTotalBytes | 251625472 |
-| heapUsedBytes | 176296480 |
-| externalBytes | 11020789 |
-| arrayBuffersBytes | 4440882 |
-| processUserMicros | 22388406 |
-| processSystemMicros | 397438 |
-| maxRssKb | 530064 |
-| pageFaults | 36688 |
+| rssBytes | 582828032 |
+| heapTotalBytes | 301154304 |
+| heapUsedBytes | 253841088 |
+| externalBytes | 15456671 |
+| arrayBuffersBytes | 8876764 |
+| processUserMicros | 22595894 |
+| processSystemMicros | 353561 |
+| maxRssKb | 570736 |
+| pageFaults | 39052 |
 | fsReads | 0 |
 | fsWrites | 0 |
-| contextSwitches | 17059 |
+| contextSwitches | 18132 |
 | challenges | 574a161f, fb1cd940, d6d7b748, ec54afc7, bbcc2c0f, 7f33b047, 1feb6648, de5ee8e0, a7fa7c75, d8719ba7, 2c88effd, 4d938405, 02f60ed8, 3edf017a |
 | isoHardwareTerms | 3.3.5 physical qubit, 3.3.6 physical qudit, 3.4.8 quantum processor, 3.4.10 quantum computer, 3.4.26 circuit-based quantum computer, 3.4.27 one-way quantum computer, 3.4.28 adiabatic quantum computer |
 | quantumBehaviour | UNVERIFIED |
-| buildMs | 19369 |
-| at | 2026-12-16T15:29:00.360Z |
+| buildMs | 19574 |
+| at | 2026-12-16T15:47:26.848Z |
 | temperatureK | 308.15 |
 | temperatureSensor | spec-bound:apple-ambient-max-35C |
-| systemWatts | 41.298 |
-| processCpuSeconds | 22.785844 |
-| processJoulesEstimate | 94.101 |
-| head | 1b02705a6 |
+| systemWatts | 49.199 |
+| processCpuSeconds | 22.949455 |
+| processJoulesEstimate | 112.909 |
+| head | 74af20e15 |
 
 | hardware.versions | value |
 | --- | --- |
