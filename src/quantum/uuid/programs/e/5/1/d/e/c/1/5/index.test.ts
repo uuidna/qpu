@@ -2464,6 +2464,7 @@ test('QPU prose violation fixer, Payload validation hooks across all 7 collectio
   assert.ok(watchdogWf.includes('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'))
   const deployWf = readFileSync(join(root, '.github/workflows/deploy.yml'), 'utf8')
   assert.ok(deployWf.includes('timeout-minutes: 120') && deployWf.includes('timeout-minutes: 90'))
+  assert.ok(deployWf.includes('BUILDX_BUILDER') && !deployWf.includes('install: true'))
   const factorWf = readFileSync(join(root, '.github/workflows/factor.yml'), 'utf8')
   assert.ok(factorWf.includes('git push origin') && factorWf.includes('ls-remote origin'))
   const researchWf = readFileSync(join(root, '.github/workflows/research.yml'), 'utf8')

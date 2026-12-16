@@ -43,19 +43,22 @@ jobs:
       # (Config.deployed_probes_cover), the runner fetches them, and the door judges every answer, naming what a host said when it is wrong.
       - name: smoke all online capabilities on every tenant host
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"smoke":{}}' --json
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          install: true
+      - id: buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: alpine/Dockerfile
           target: prover
+          platforms: linux/amd64
+          provenance: false
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Wrangler builds the image of the Lean container and deploys it
         timeout-minutes: 90
+        env:
+          BUILDX_BUILDER: ${{ steps.buildx.outputs.name }}
         run: pnpm exec wrangler deploy
       # the gate after the deploy (src/quantum/uuid/programs/f/7/8/4/5/6/e/5/index.ts), asked of the live server the way a client asks: one
       # theorem Lean must accept and one it must reject with its own error, the crypto selftests, and the audit in eight
