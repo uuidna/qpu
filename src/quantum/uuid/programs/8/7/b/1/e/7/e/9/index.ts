@@ -54,11 +54,30 @@ const withQecHeaders = (response: Response, qec: { outcome: string; bits: string
 const hasAuthMaterial = (request: Request): boolean =>
   Boolean(request.headers.get('authorization') || request.headers.get('cookie') || request.headers.get('x-qpu-certificate') || request.headers.get('x-qpu-entitlement'))
 
+const NON_CACHEABLE_API_PREFIXES = [
+  '/api/receipts',
+  '/api/mcp',
+  '/api/stripe/entitlement',
+  '/api/stripe/certificate',
+  '/api/redirects/share',
+  '/api/torus/navigate',
+  '/api/admin',
+  '/api/codemod',
+  '/api/wallets',
+  '/api/enterprise',
+  '/api/search',
+] as const
+
 const isEdgeCacheableGet = (request: Request, path: string): boolean => {
   if (request.method !== 'GET' || hasAuthMaterial(request)) return false
   if (path === '/api/feed') return true
   if (!path.startsWith('/api/')) return false
-  return !['/api/receipts', '/api/mcp', '/api/stripe/entitlement', '/api/stripe/certificate'].includes(path)
+  if (NON_CACHEABLE_API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false
+  if (path === '/api/globals/catalog') {
+    const view = new URL(request.url).searchParams.get('view')
+    if (view === 'admin' || view === 'psg-compliance' || view === 'qos') return false
+  }
+  return true
 }
 
 const CACHE_HEADER = ['public', 'max-age=300', 'stale-while-revalidate=3600'].join(', ')
@@ -227,9 +246,34 @@ export default {
             try {
               const [{ TENANTS }, mcp] = await Promise.all([loadTenants(), loadMcp()])
               mcp.x402Of(env)
-              const reqHost = new URL(request.url).hostname
+              const reqUrl = new URL(request.url)
+              const reqHost = reqUrl.hostname
               if (reqHost in TENANTS || !env.QPU_X402_RECIPIENT) {
-                const rpc = await fallbackClone.json() as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
+                const rawRpc = await fallbackClone.json()
+                const checkOne = async (item: unknown) =>
+                  mcp.gateMcpRpcRequest({
+                    rpc: item,
+                    request,
+                    grantedEnv: reqHost in TENANTS ? { ...env, QPU_X402_RECIPIENT: '' } : env,
+                    host: reqHost,
+                  })
+                let sanitizedRpc: unknown = rawRpc
+                if (Array.isArray(rawRpc)) {
+                  const gated = await Promise.all(rawRpc.map((item) => checkOne(item)))
+                  const denied = gated.find((g) => !g.allowed)
+                  if (denied) {
+                    return secured(Response.json({ jsonrpc: '2.0', id: null, error: { code: -32603, message: denied.reason ?? 'mcp_access_denied' } }, { status: denied.status }))
+                  }
+                  sanitizedRpc = gated.map((g) => g.sanitizedRpc)
+                } else {
+                  const gate = await checkOne(rawRpc)
+                  if (!gate.allowed) {
+                    const rpcId = (rawRpc && typeof rawRpc === 'object' ? (rawRpc as { id?: unknown }).id ?? null : null)
+                    return secured(Response.json({ jsonrpc: '2.0', id: rpcId, error: { code: -32603, message: gate.reason ?? 'mcp_access_denied' } }, { status: gate.status }))
+                  }
+                  sanitizedRpc = gate.sanitizedRpc
+                }
+                const rpc = sanitizedRpc as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
                 const rawReply = (await loadKernel()).handle(rpc)
                 const reply = Array.isArray(rawReply) ? await Promise.all(rawReply) : await rawReply
                 return secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))

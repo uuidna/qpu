@@ -24,6 +24,18 @@ import { canonicalText, goalDiscoveryFor, uuid } from '../../../../../../../../2
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { verifyOfflineLicenceCertificate, verifyProductEntitlement } from '../../../../../../../../sdk/payload/index.ts'
+import { stamp, tick } from '../../../../../../../../clock/index.ts'
+import {
+  buildQpuCollectionConfigs,
+  createRuntimePayloadRequest,
+  executePayloadAccess,
+  resolveAuthoritativeClock,
+  resolveFailClosedRole,
+  roleRank,
+  type RuntimeUser,
+} from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { hardenedSandboxEvaluate } from '../../../../../../../../sdk/payload/plugins/index.ts'
+import { TOKENS_PER_COIN } from '../../../../../../../../sdk/payload/wallets/index.ts'
 
 // The quantum market QPU is measured against, a sourced table: a real call pays the task fee and one shot.
 const USDC = 1_000_000
@@ -82,7 +94,41 @@ export const mcpServer = async (env: Env) => {
   // where the Worker binds the rooms and the Lean prover, their tools are tools like the kernel's, charged the same way
   const rooms = env.MAILBOX as MailboxNamespace | undefined, prover = env.PROVER as ProverNamespace | undefined
   type Args = Record<string, unknown>
-  const all = [...tools.map((t: any) => [t, async (args: Args) => { const a = await kernel('tools/call', { name: t.name, arguments: args }); return a.result ?? refusal(a.error) }] as const), ...(rooms ? MESSAGING_TOOLS.map((t) => [t, (args: Args) => callMessaging(rooms, t.name, args)] as const) : []), ...(prover ? PROVER_TOOLS.map((t) => [t, (args: Args) => callProver(prover, args)] as const) : [])]
+  const gateMcpFnCall = (
+    toolName: string,
+    args: Args,
+    isWrite: boolean,
+    fn: (cleanArgs: Args) => Promise<any>,
+  ) => async () => {
+    const role = entitlement ? 'contributor' : 'guest-reader'
+    const check = sanitizeAndSandboxMcpTool({
+      toolName,
+      rawArgs: args,
+      role,
+      isWrite,
+    })
+    if (check.overrideAttempt || !check.sandbox.allowed || (isWrite && !entitlement)) {
+      return refusal({ message: 'mcp_sandbox_denied', data: { code: 'internal_error', error: 'mcp_sandbox_denied' } })
+    }
+    return fn(check.cleanArgs)
+  }
+  const all = [
+    ...tools.map((t: any) => [t, async (args: Args) => {
+      const role = entitlement ? 'contributor' : 'guest-reader'
+      const check = sanitizeAndSandboxMcpTool({
+        toolName: t.name,
+        rawArgs: args,
+        role,
+      })
+      if (check.overrideAttempt || !check.sandbox.allowed) {
+        return refusal({ message: 'mcp_sandbox_denied', data: { code: 'internal_error', error: 'mcp_sandbox_denied' } })
+      }
+      const a = await kernel('tools/call', { name: t.name, arguments: check.cleanArgs })
+      return a.result ?? refusal(a.error)
+    }] as const),
+    ...(rooms ? MESSAGING_TOOLS.map((t) => [t, (args: Args) => gateMcpFnCall(t.name, args, t.name === 'send', (clean) => callMessaging(rooms, t.name, clean))()] as const) : []),
+    ...(prover ? PROVER_TOOLS.map((t) => [t, (args: Args) => gateMcpFnCall(t.name, args, false, (clean) => callProver(prover, clean))()] as const) : []),
+  ]
   // the contract the kernel derives, on every tool, with both counts named: the kernel's tools and the tools this server serves
   const contract = { ...tools[0]?._meta?.contract, tools: { kernel: tools.length, served: all.length } }
   for (const [t, call] of all) {
@@ -217,9 +263,21 @@ const etagOfMcpBody = (text: string, parsed?: unknown): string => {
   return `"${uuid(text)}"`
 }
 
+const MCP_ALLOW_HEADERS = [
+  'Content-Type',
+  'Authorization',
+  'Mcp-Protocol-Version',
+  'Mcp-Session-Id',
+  'Last-Event-ID',
+  'X-QPU-Certificate',
+  'X-QPU-Entitlement',
+  'X-QPU-Role',
+].join(', ')
+
 const MCP_EXPOSE_HEADERS = [
   'ETag', 'Link', 'X-QPU-Goal', 'X-QPU-Swarm', 'Server-Timing', 'X-QPU-Speedup', 'X-QPU-Batch-Size', 'X-QPU-Edge-Cache', 'X-QPU-Involution',
-  'Mcp-Session-Id', 'x-qpu-entitlement-grant', 'x-qpu-entitlement-access', 'x-qpu-entitlement-mode', 'x-qpu-cert-expires',
+  'Mcp-Protocol-Version', 'Mcp-Session-Id', 'Last-Event-ID', 'x-qpu-entitlement-grant', 'x-qpu-entitlement-access', 'x-qpu-entitlement-mode', 'x-qpu-cert-expires',
+  'x-qpu-wallet-tokens', 'x-qpu-wallet-coins',
 ].join(', ')
 
 type McpCtx = { waitUntil?: (promise: Promise<unknown>) => void; passThroughOnException?: () => void; props?: unknown }
@@ -245,6 +303,129 @@ const mcpHandlerFor = (pathname: string, grantedEnv: Env) => {
   return cached
 }
 
+const MCP_WRITE_TOOLS = new Set(['send', 'land', 'commit', 'push', 'deploy', 'step', 'run'])
+
+const isMcpWriteOrScriptTool = (toolName: string, args: Record<string, unknown>): boolean => {
+  if (MCP_WRITE_TOOLS.has(toolName)) return true
+  if (toolName === 'textbook' && args.scripts !== undefined) return true
+  if (args.write === true || args.apply === true) return true
+  return false
+}
+
+export const sanitizeAndSandboxMcpTool = (opts: {
+  readonly toolName: string
+  readonly rawArgs: Record<string, unknown>
+  readonly role: string
+  readonly isWrite?: boolean
+}) => {
+  const clockCheck = resolveAuthoritativeClock({ clientInput: opts.rawArgs })
+  const cleanArgs = { ...opts.rawArgs }
+  delete cleanArgs.nowMs
+  delete cleanArgs.nowSeconds
+  delete cleanArgs.issuedAt
+  delete cleanArgs.expiresAt
+  const writeTool = opts.isWrite ?? isMcpWriteOrScriptTool(opts.toolName, cleanArgs)
+  const op: 'read' | 'update' = writeTool ? 'update' : 'read'
+  const overrideAttempt = opts.rawArgs.overrideAccess === true || opts.rawArgs.skipProseGate === true
+  const sandbox = hardenedSandboxEvaluate({
+    agentId: `mcp:${opts.toolName}`,
+    operation: op,
+    role: opts.role,
+    overrideAccess: overrideAttempt,
+    path: typeof cleanArgs.path === 'string' ? cleanArgs.path : (typeof cleanArgs.targetPath === 'string' ? cleanArgs.targetPath : undefined),
+    command: typeof cleanArgs.command === 'string' ? cleanArgs.command : undefined,
+    payload: cleanArgs,
+    urls: Array.isArray(cleanArgs.urls) ? cleanArgs.urls.map(String) : undefined,
+    trustedNowMs: clockCheck.nowMs,
+  })
+  return { cleanArgs, clockCheck, writeTool, op, overrideAttempt, sandbox }
+}
+
+export const gateMcpRpcRequest = async (opts: {
+  readonly rpc: unknown
+  readonly request: Request
+  readonly grantedEnv: Env
+  readonly host: string
+}): Promise<{
+  readonly allowed: boolean
+  readonly status: number
+  readonly sanitizedRpc: unknown
+  readonly reason?: string
+}> => {
+  const { rpc, request, grantedEnv } = opts
+  const grant = grantedEnv.QPU_ENTITLEMENT_GRANT as { grantId?: string; fullAccess?: boolean; tier?: string } | undefined
+  const claimedRole = request.headers.get('x-qpu-role')?.trim().toLowerCase() ?? null
+  const authenticated = Boolean(grant)
+  const grantTier = String(grant?.tier ?? '').toLowerCase()
+  const verifiedGrantRole = grant
+    ? (grant.fullAccess === true || grantTier === 'enterprise' || grantTier === 'admin' ? 'admin' : 'contributor')
+    : 'guest-reader'
+  const grantUser: RuntimeUser | null = grant
+    ? { id: grant.grantId ?? 'entitled-holder', role: verifiedGrantRole, collection: 'users' }
+    : null
+  const role = grantUser
+    ? resolveFailClosedRole({
+        userRole: grantUser.role,
+        user: grantUser,
+      })
+    : resolveFailClosedRole({ user: null })
+  const forgedRole = authenticated
+    ? Boolean(claimedRole && roleRank(claimedRole) > roleRank(role))
+    : Boolean(claimedRole && claimedRole !== 'guest-reader' && claimedRole !== 'reader')
+  if (forgedRole) {
+    return { allowed: false, status: 403, sanitizedRpc: rpc, reason: 'forged_role_refused' }
+  }
+  if (!rpc || typeof rpc !== 'object' || Array.isArray(rpc)) {
+    return { allowed: true, status: 200, sanitizedRpc: rpc }
+  }
+  const obj = rpc as Record<string, unknown>
+  if (obj.method !== 'tools/call') {
+    return { allowed: true, status: 200, sanitizedRpc: rpc }
+  }
+  const params = (obj.params && typeof obj.params === 'object' ? obj.params : {}) as Record<string, unknown>
+  const toolName = String(params.name ?? '')
+  const rawArgs = (params.arguments && typeof params.arguments === 'object' ? params.arguments : {}) as Record<string, unknown>
+  const { cleanArgs, clockCheck, op, overrideAttempt, sandbox } = sanitizeAndSandboxMcpTool({
+    toolName,
+    rawArgs,
+    role,
+  })
+  const reqCtx = createRuntimePayloadRequest({
+    user: grantUser,
+    context: { rbacRole: role },
+    operation: op,
+    pathname: '/api/mcp',
+    headers: Object.fromEntries(request.headers.entries()),
+  })
+  const colCfg = buildQpuCollectionConfigs().find((c) => c.slug === 'computations')
+  const accessFn = op === 'read' ? colCfg?.access?.read : colCfg?.access?.update
+  const access = await executePayloadAccess({
+    access: accessFn,
+    req: reqCtx,
+    slug: 'computations',
+    disableErrors: true,
+  })
+  if (overrideAttempt || !sandbox.allowed || access === false) {
+    return {
+      allowed: false,
+      status: 403,
+      sanitizedRpc: rpc,
+      reason: clockCheck.rejectedClientClockOverrides.length ? 'mcp_access_or_sandbox_denied' : 'mcp_access_denied',
+    }
+  }
+  return {
+    allowed: true,
+    status: 200,
+    sanitizedRpc: {
+      ...obj,
+      params: {
+        ...params,
+        arguments: cleanArgs,
+      },
+    },
+  }
+}
+
 const resolveGrant = (request: Request, env: Env, reqUrl: URL) => {
   const authHeader = request.headers.get('authorization')
   const bearerTok = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null
@@ -263,7 +444,7 @@ const resolveGrant = (request: Request, env: Env, reqUrl: URL) => {
         'x-qpu-entitlement-grant': verified.grant.grantId,
         'x-qpu-entitlement-access': verified.fullAccess ? 'full' : 'algebra',
         ...(verifiedMode ? { 'x-qpu-entitlement-mode': verifiedMode } : {}),
-        ...(typeof expiresAtUnix === 'number' ? { 'x-qpu-cert-expires': new Date(expiresAtUnix * 1000).toISOString() } : {}),
+        ...(typeof expiresAtUnix === 'number' ? { 'x-qpu-cert-expires': stamp(expiresAtUnix * 1000) } : {}),
       }
     : null
   return { grantedEnv, entHeaders }
@@ -301,6 +482,17 @@ const serveMcpSingle = async (
 
 /** The MCP endpoint at every path of MCP_PATHS: Streamable HTTP through the Agents SDK, with parallel JSON-RPC batching and ETag 304 involution. */
 export const serveMcp = async (request: Request, env: Env = (globalThis as { process?: { env?: Env } }).process?.env ?? {}, ctx?: McpCtx): Promise<Response> => {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
+        'access-control-allow-headers': MCP_ALLOW_HEADERS,
+        'access-control-expose-headers': MCP_EXPOSE_HEADERS,
+      },
+    })
+  }
   x402Of(env) // a tenant whose wallet is not an address is refused before anything is served
   const reqUrl = new URL(request.url)
   const { grantedEnv, entHeaders } = resolveGrant(request, env, reqUrl)
@@ -308,11 +500,12 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
   // and its one message handed back as the plain JSON-RPC answer
   const plain = request.method === 'POST' && !(request.headers.get('accept') ?? '').includes('text/event-stream')
   if (request.method !== 'POST') {
-    const t0 = performance.now()
+    const t0 = tick()
     const goalRef = goalDiscoveryFor({ step: 'mcp', origin: reqUrl.origin })
     const res = await serveMcpSingle(request, env, reqUrl, grantedEnv, entHeaders, false, ctx)
     const hdrs = new Headers(res.headers)
-    hdrs.set('server-timing', `qpu;dur=${(performance.now() - t0).toFixed(2)}`)
+    hdrs.set('server-timing', `qpu;dur=${(tick() - t0).toFixed(2)}`)
+    hdrs.set('access-control-allow-headers', MCP_ALLOW_HEADERS)
     hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
     hdrs.set('link', goalRef.linkHeader)
     hdrs.set('x-qpu-goal', goalRef.path)
@@ -327,33 +520,46 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
     if (parsed.length === 0) {
       return Response.json(
         { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid_batch' } },
-        { status: 400, headers: { 'access-control-expose-headers': MCP_EXPOSE_HEADERS } },
+        { status: 400, headers: { 'access-control-allow-headers': MCP_ALLOW_HEADERS, 'access-control-expose-headers': MCP_EXPOSE_HEADERS } },
       )
     }
-    const batchStart = performance.now()
+    const batchStart = tick()
     const baseHeaders = new Headers(request.headers)
     baseHeaders.set('content-type', 'application/json')
     baseHeaders.set('accept', 'application/json, text/event-stream')
     baseHeaders.delete('content-length')
     const settled = await Promise.all(parsed.map(async (item) => {
-      const t0 = performance.now()
-      const subReq = new Request(request.url, { method: 'POST', headers: baseHeaders, body: JSON.stringify(item) })
+      const t0 = tick()
+      const gate = await gateMcpRpcRequest({ rpc: item, request, grantedEnv, host: reqUrl.hostname })
+      if (!gate.allowed) {
+        const rpcId = (item && typeof item === 'object' ? (item as { id?: unknown }).id ?? null : null)
+        return {
+          status: gate.status,
+          text: JSON.stringify({ jsonrpc: '2.0', id: rpcId, error: { code: -32603, message: gate.reason ?? 'mcp_access_denied' } }),
+          ms: tick() - t0,
+        }
+      }
+      const subReq = new Request(request.url, { method: 'POST', headers: baseHeaders, body: JSON.stringify(gate.sanitizedRpc) })
       const subRes = await serveMcpSingle(subReq, env, reqUrl, grantedEnv, entHeaders, true, ctx)
-      const ms = performance.now() - t0
+      const ms = tick() - t0
       const text = subRes.status === 202 ? '' : await subRes.text()
       return { status: subRes.status, text, ms }
     }))
-    const wallMs = Math.max(0.01, performance.now() - batchStart)
+    const wallMs = Math.max(0.01, tick() - batchStart)
     const sumMs = settled.reduce((s, r) => s + r.ms, 0)
     const speedup = `${(sumMs / wallMs).toFixed(2)}x`
     const goalRef = goalDiscoveryFor({ step: 'mcp-batch', origin: reqUrl.origin })
+    const tokenCalls = parsed.filter((item) => item && typeof item === 'object' && (item as { method?: unknown }).method === 'tools/call').length
     const hdrs = new Headers({
       'server-timing': `qpu;dur=${wallMs.toFixed(2)}, sum;dur=${sumMs.toFixed(2)}`,
       'x-qpu-batch-size': String(parsed.length),
       'x-qpu-speedup': speedup,
+      'x-qpu-wallet-tokens': String(tokenCalls),
+      'x-qpu-wallet-coins': (tokenCalls / TOKENS_PER_COIN).toFixed(6),
       link: goalRef.linkHeader,
       'x-qpu-goal': goalRef.path,
       'x-qpu-swarm': goalRef.swarm.rest,
+      'access-control-allow-headers': MCP_ALLOW_HEADERS,
       'access-control-expose-headers': MCP_EXPOSE_HEADERS,
     })
     if (entHeaders) for (const [k, v] of Object.entries(entHeaders)) hdrs.set(k, v)
@@ -374,17 +580,32 @@ export const serveMcp = async (request: Request, env: Env = (globalThis as { pro
     return new Response(jsonBody, { status: 200, headers: hdrs })
   }
 
-  const t0 = performance.now()
+  const gate = parsed !== undefined
+    ? await gateMcpRpcRequest({ rpc: parsed, request, grantedEnv, host: reqUrl.hostname })
+    : { allowed: true, status: 200, sanitizedRpc: parsed }
+  if (!gate.allowed) {
+    const rpcId = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as { id?: unknown }).id ?? null : null)
+    return Response.json(
+      { jsonrpc: '2.0', id: rpcId, error: { code: -32603, message: gate.reason ?? 'mcp_access_denied' } },
+      { status: gate.status, headers: { 'access-control-allow-headers': MCP_ALLOW_HEADERS, 'access-control-expose-headers': MCP_EXPOSE_HEADERS } },
+    )
+  }
+  const t0 = tick()
   const rpcName = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed as { method?: unknown }).method === 'tools/call'
     ? String(((parsed as { params?: { name?: unknown } }).params?.name) ?? 'mcp')
     : 'mcp'
   const goalRef = goalDiscoveryFor({ step: rpcName, tool: rpcName, origin: reqUrl.origin })
-  const singleReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
+  const sanitizedBody = parsed !== undefined ? JSON.stringify(gate.sanitizedRpc) : rawText
+  const singleReq = new Request(request.url, { method: 'POST', headers: request.headers, body: sanitizedBody })
   const response = await serveMcpSingle(singleReq, env, reqUrl, grantedEnv, entHeaders, plain, ctx)
-  const durMs = Math.max(0.01, performance.now() - t0)
+  const durMs = Math.max(0.01, tick() - t0)
   const hdrs = new Headers(response.headers)
+  const singleTokens = parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed as { method?: unknown }).method === 'tools/call' ? 1 : 0
   hdrs.set('server-timing', `qpu;dur=${durMs.toFixed(2)}`)
+  hdrs.set('access-control-allow-headers', MCP_ALLOW_HEADERS)
   hdrs.set('access-control-expose-headers', MCP_EXPOSE_HEADERS)
+  hdrs.set('x-qpu-wallet-tokens', String(singleTokens))
+  hdrs.set('x-qpu-wallet-coins', (singleTokens / TOKENS_PER_COIN).toFixed(6))
   hdrs.set('link', goalRef.linkHeader)
   hdrs.set('x-qpu-goal', goalRef.path)
   hdrs.set('x-qpu-swarm', goalRef.swarm.rest)

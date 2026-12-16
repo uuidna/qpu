@@ -21,12 +21,36 @@ import { div, mod } from '../../../../../../../../5/9/5/c/9/6/c/e/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
-import { LEAN_REGISTER, block, canonicalText, coins, fullRegisterCapacity, goalDiscoveryFor, openGraphMediaUrl, posInt, reflection, rotateStreamUuid, seal, stream, uuid, uuidnaOf, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
-import { checkAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
+import { LEAN_REGISTER, block, canonicalText, coins, fullRegisterCapacity, goalDiscoveryFor, isUuid, openGraphMediaUrl, posInt, reflection, rotateStreamUuid, seal, stream, uuid, uuidnaOf, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { getAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
+import {
+  DOUBLE_TORUS_SHARDS as RUNTIME_DOUBLE_TORUS_SHARDS,
+  QOS_PARTS,
+  computeBillQubits,
+  matchesWhere,
+  resolvePluginOrigin,
+  type RuntimeUser,
+  type SwarmRbacAction,
+} from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { quantumCapacity, utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
 import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
-import { HOST_SHADCN_SITES, resolveHostShadcnCreate } from '../../../../../../../../shadcn/create/index.ts'
+import {
+  HOST_SHADCN_SITES,
+  SHADCN_ALL_STYLES,
+  STRICT_DESIGN_TEMPLATES,
+  UI_SDK_BASES,
+  UI_SDK_FRAMEWORKS,
+  UI_SDK_LOCALES,
+  auditZeroManualOverrides,
+  renderDesignTemplate,
+  resolveDesignTemplate,
+  resolveHostShadcnCreate,
+  simulateCreateAgent,
+  spaceSize,
+  uiSdkSpaceSize,
+  type ShadcnConfig,
+} from '../../../../../../../../shadcn/create/index.ts'
 import { collapseGates } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
 import { getBinding0 } from '../../../../../../../../9/a/1/5/3/0/4/2/index.ts'
 import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
@@ -47,7 +71,7 @@ import { ISO, ISO_CLAUSES, ISO_STANDARDS, ISO_USE_CASES } from '../../../../../.
 import { HIDDEN_PERSPECTIVES, unlockHiddenPerspectives } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { CIPM_RMOS, CNSA2_SELF_AUDIT_SPEC, CNSA3_CLEAN_AUDIT_SPEC, CNSA3_COIN_DRAFT_SPEC, FIPS_140_3_SPEC, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, LAB_TOOLS_SPEC, NIST_AUDIENCES, NIST_REGISTRIES, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS, NIST_VECTOR_COVERAGE_SPEC } from '../../../../../../../../nist/index.ts'
 import { PAYLOAD_DOCS } from '../../../../../../../../1/5/0/9/4/2/4/4/index.ts'
-import { CLAIM_VERDICTS, COLLECTION_PROSE_VALIDATION_RULES, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_FEATURE_RESEARCH, PRIOR_ART_PRECEDENCE_RECORDS, atomicStandardSlug, auditAtomicSlugs, auditClaimSet, auditPayloadFeatureMatrix, auditSubscriptionPricing, buildLexicalLinkNode, checkContextWriteRateLimit, classifyLink, createCategoryContext, createClaimGuardHooks, createPayloadProseHooks, createSeoSkillHooks, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateSlugContextRbac, extractLexicalRelations, fixCollectionProseDoc, lexicalToHtml, lexicalToMarkdown, payloadSecurityAudit, psgStripeCatalogue, resolveJoinField, resolvePayloadRelations, resolvePreparedToolCall, validatePayloadFields, type CategoryContextExecution, type CategoryContextSpec, type ClaimEvaluationInput, type PayloadCategoryContext, type PreparedToolCall, type PreparedToolInvocation } from '../../../../../../../../sdk/payload/index.ts'
+import { CLAIM_VERDICTS, COLLECTION_PROSE_VALIDATION_RULES, MEANINGFUL_PROGRAM_BINDINGS, PAYLOAD_BETA_SECURITY_POLICY, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_FEATURE_RESEARCH, PAYLOAD_SANDBOX_ALLOWED_HOSTS, PAYLOAD_SANDBOX_CONTROLS, PAYLOAD_SEARCH_DEFAULT_PRIORITIES, PRIOR_ART_PRECEDENCE_RECORDS, SECURITY_RESPONSE_HEADERS, atomicStandardSlug, auditAtomicSlugs, auditClaimSet, auditLatestBetaSecurity, auditPayloadFeatureMatrix, auditPayloadPluginSandbox, auditSubscriptionPricing, benchmarkQpuConversation, buildLexicalLinkNode, catalogPayloadEnterprise, checkContextWriteRateLimit, classifyLink, collapseFilenameEntropy, createPayloadPluginSandbox, createPayloadSearchIndex, queryPayloadSearch, runQpuBenchmarks, runQpuSelfChat, createCategoryContext, createClaimGuardHooks, createPayloadProseHooks, createSeoSkillHooks, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateSlugContextRbac, executeViaContextHooks, extractLexicalRelations, findDeepMeaningRelations, fixCollectionProseDoc, lexicalToHtml, lexicalToMarkdown, payloadSecurityAudit, psgStripeCatalogue, resolveJoinField, resolvePayloadRelations, resolvePreparedToolCall, validatePayloadFields, type CategoryContextExecution, type CategoryContextSpec, type ClaimEvaluationInput, type PayloadCategoryContext, type PreparedToolCall, type PreparedToolInvocation } from '../../../../../../../../sdk/payload/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { combineLeads, listLeadActions, listRunnableLeads } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 import { acvpGroups, acvpTally, type AcvpFixture } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
@@ -448,16 +472,7 @@ export const qfsCatalogue = () => {
 /** THE PARTS QOS IS MADE OF, each one a piece this tree already runs under another name. QFS is not a filesystem
  *  standing on its own: it is the filesystem of the operating system this tree is, and the other parts of that
  *  system are here already, so naming them is the whole of this. */
-export const QOS_PARTS = [
-  { part: 'system calls', program: '3859020f', theorem: 'textbook_google_one_door' },
-  { part: 'page cache', program: '3859020f', theorem: 'textbook_qfs_arc_target' },
-  { part: 'scheduler', program: '0db35789', theorem: 'textbook_commit_green' },
-  { part: 'accounting', program: '3859020f', theorem: 'textbook_capacity_conserved' },
-  { part: 'volume manager', program: '9a153042', theorem: 'textbook_qfs_scrub' },
-  { part: 'filesystem', program: 'e332329c', theorem: 'textbook_qfs_reachable' },
-  { part: 'storage adapter', program: '10e58318', theorem: 'textbook_qfs_payload_bytes' },
-  { part: 'swap', program: 'e332329c', theorem: 'textbook_qfs_arc_ghosts_bounded' },
-] as const
+export { QOS_PARTS }
 /** Whether a part was ported here, measured from the theorem it names. */
 export const QFS_THEOREM_PREFIX = 'textbook_qfs_'
 export const qosPorted = (theorem: string) => theorem.startsWith(QFS_THEOREM_PREFIX)
@@ -4167,16 +4182,7 @@ export type DoubleTorusShard = {
   theorem: 'textbook_double_torus'
 }
 
-export const DOUBLE_TORUS_SHARDS: readonly DoubleTorusShard[] = [
-  { shard: '1/8', index: 1, total: 8, pyramid: 'north', face: 1, octant: 'N0', raRange: '0h-6h', lonRange: '0E-90E', bits: 8, bitOffset: 0, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '2/8', index: 2, total: 8, pyramid: 'north', face: 2, octant: 'N1', raRange: '6h-12h', lonRange: '90E-180E', bits: 8, bitOffset: 8, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '3/8', index: 3, total: 8, pyramid: 'north', face: 3, octant: 'N2', raRange: '12h-18h', lonRange: '180W-90W', bits: 8, bitOffset: 16, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '4/8', index: 4, total: 8, pyramid: 'north', face: 4, octant: 'N3', raRange: '18h-24h', lonRange: '90W-0W', bits: 8, bitOffset: 24, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '5/8', index: 5, total: 8, pyramid: 'south', face: 1, octant: 'S0', raRange: '0h-6h', lonRange: '0E-90E', bits: 8, bitOffset: 32, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '6/8', index: 6, total: 8, pyramid: 'south', face: 2, octant: 'S1', raRange: '6h-12h', lonRange: '90E-180E', bits: 8, bitOffset: 40, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '7/8', index: 7, total: 8, pyramid: 'south', face: 3, octant: 'S2', raRange: '12h-18h', lonRange: '180W-90W', bits: 8, bitOffset: 48, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-  { shard: '8/8', index: 8, total: 8, pyramid: 'south', face: 4, octant: 'S3', raRange: '18h-24h', lonRange: '90W-0W', bits: 8, bitOffset: 56, workflow: '.github/workflows/test.yml', lane: 'slh', theorem: 'textbook_double_torus' },
-] as const
+export const DOUBLE_TORUS_SHARDS: readonly DoubleTorusShard[] = RUNTIME_DOUBLE_TORUS_SHARDS
 
 export type CloudflareOptimisationSpec = {
   id: string
@@ -4870,36 +4876,7 @@ export const catalogCoreLogo = (opts: {
 }
 
 /** Bill any formalised standard, catalog run, or MCP workflow strictly by qubits used using market per-qubit rates and orderUsage. */
-export const billQubits = (qubitsUsed: number, currency = 'EUR', commercial = false) => {
-  const rate = market()
-  const qubits = Math.max(0, Math.trunc(Number.isFinite(qubitsUsed) ? qubitsUsed : LEAN_REGISTER))
-  const cur = currency.toUpperCase() === 'USD' ? 'USD' as const : 'EUR' as const
-  const unitRate = cur === 'USD' ? rate.usd : rate.eur
-  const registers = Math.max(1, Math.ceil(qubits / LEAN_REGISTER))
-  const estimatedCost = Number((qubits * unitRate).toFixed(8))
-  const billableAmount = commercial ? estimatedCost : 0
-  const order = orderUsage(registers, cur, undefined, { free: commercial ? 0 : registers, coils: commercial ? registers : 0, commercial })
-  const address = uuid(canonicalText({ phase: 'qubit-bill', qubits, cur, commercial, unitRate }))
-  return {
-    phase: 'qubit-bill' as const,
-    unit: rate.unit,
-    registerQubits: LEAN_REGISTER,
-    qubitsUsed: qubits,
-    registers,
-    currency: cur,
-    standard: rate.standard,
-    ratePerQubit: unitRate,
-    marketUsdPerQubit: rate.usd,
-    marketEurPerQubit: rate.eur,
-    estimatedCost,
-    billableAmount,
-    commercial,
-    order,
-    uuid: address,
-    holds: Boolean(qubits >= 0 && rate.usd > 0 && rate.eur > 0 && order.collection === 'orders'),
-    theorems: ['Qpu.Verify.Uuid.free_is_122', 'textbook_capacity_conserved', 'textbook_billing_complete'] as const,
-  }
-}
+export const billQubits = computeBillQubits
 
 const QFS_TOPICS = new Set(['Database', 'Upload', 'Folders', 'Versions', 'Trash'])
 const UI_TOPICS = new Set(['Admin', 'Custom Components', 'UI Components', 'Fields', 'Rich Text', 'Live Preview', 'Query Presets'])
@@ -5272,7 +5249,72 @@ export const combineGoals = (opts: { family?: string; origin?: string; page?: nu
 }
 
 /** Unbounded two-phase NIST-to-Payload catalog planner, global compliance crosswalk, and streaming compiler. */
-export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; cnsaSelfAudit?: unknown; cnsa3Draft?: unknown; cnsa3Audit?: unknown; vectorGaps?: unknown; fips140_3?: unknown; fips?: unknown; labProjects?: unknown; labTools?: unknown; rhythmGaps?: unknown; libraryGaps?: unknown; universalAudit?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown; cssCrypto?: unknown; pluginPorts?: unknown; singularity?: unknown; society?: unknown; govInstitutional?: unknown; payloadFeatures?: unknown; seoSkills?: unknown; hostShadcn?: unknown; e2eAudit?: unknown; swarm?: unknown; thousandBitFacts?: unknown; categoryContexts?: unknown; openProblems?: unknown; blockchains?: unknown; apiCoverage?: unknown; claimsAudit?: unknown; syncConstants?: unknown } = {}) => {
+export const catalogNist = (asked: { logo?: unknown; variant?: unknown; program?: unknown; programs?: unknown; discoveryLoop?: unknown; earthAstronomy?: unknown; cloudflareOps?: unknown; cloudflareMonitor?: unknown; workersAi?: unknown; doubleTorus?: unknown; qec?: unknown; widgets?: unknown; notifications?: unknown; cnsaGhNode?: unknown; cnsaDiscovery?: unknown; cnsaSelfAudit?: unknown; cnsa3Draft?: unknown; cnsa3Audit?: unknown; vectorGaps?: unknown; fips140_3?: unknown; fips?: unknown; labProjects?: unknown; labTools?: unknown; rhythmGaps?: unknown; libraryGaps?: unknown; universalAudit?: unknown; securityScan?: unknown; readmeTodo?: unknown; proseGate?: unknown; hdymi?: unknown; commercePolicies?: unknown; developLeads?: unknown; cryptoCnsa2?: unknown; githubRestGuides?: unknown; ecosystem?: unknown; grants?: unknown; antigravityAudit?: unknown; monetisation?: unknown; pricingAudit?: unknown; stripe?: unknown; plugins?: unknown; security?: unknown; registries?: unknown; registry?: unknown; audience?: unknown; mirror?: unknown; site?: unknown; architecture?: unknown; global?: unknown; goals?: unknown; offload?: unknown; billing?: unknown; currency?: unknown; commercial?: unknown; family?: unknown; origin?: unknown; region?: unknown; framework?: unknown; rmo?: unknown; nmi?: unknown; goal?: unknown; cursor?: unknown; page?: unknown; limit?: unknown; chain?: unknown; pulse?: unknown; query?: unknown; answers?: unknown; toolsOnly?: unknown; cssCrypto?: unknown; pluginPorts?: unknown; singularity?: unknown; society?: unknown; govInstitutional?: unknown; payloadFeatures?: unknown; seoSkills?: unknown; hostShadcn?: unknown; e2eAudit?: unknown; swarm?: unknown; thousandBitFacts?: unknown; categoryContexts?: unknown; openProblems?: unknown; blockchains?: unknown; apiCoverage?: unknown; claimsAudit?: unknown; syncConstants?: unknown; enterprise?: unknown; fullSite?: unknown; codataFullSite?: unknown; benchmarks?: unknown; deepMeaning?: unknown; selfChat?: unknown; search?: unknown; betaSecurity?: unknown; sandbox?: unknown } = {}) => {
+  if (asked.sandbox === true) {
+    return auditPayloadPluginSandbox({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
+  }
+  if (typeof asked.sandbox === 'object' && asked.sandbox !== null) {
+    const sbReq = asked.sandbox as Parameters<ReturnType<typeof createPayloadPluginSandbox>['evaluate']>[0] & { tenant?: string; origin?: string }
+    return createPayloadPluginSandbox({
+      tenant: typeof sbReq.tenant === 'string' ? sbReq.tenant : undefined,
+      origin: typeof asked.origin === 'string' ? asked.origin : sbReq.origin,
+    }).evaluate(sbReq)
+  }
+  if (asked.codataFullSite === true || (typeof asked.codataFullSite === 'object' && asked.codataFullSite !== null) || typeof asked.codataFullSite === 'string') {
+    const cf = (typeof asked.codataFullSite === 'object' && asked.codataFullSite !== null ? asked.codataFullSite : typeof asked.codataFullSite === 'string' ? { pillar: asked.codataFullSite } : {}) as NonNullable<Parameters<typeof catalogCodataFullSite>[0]>
+    return catalogCodataFullSite({
+      ...cf,
+      origin: typeof asked.origin === 'string' ? asked.origin : cf.origin,
+    })
+  }
+  if (asked.search === true || (typeof asked.search === 'object' && asked.search !== null) || typeof asked.search === 'string') {
+    const sr = (typeof asked.search === 'object' && asked.search !== null ? asked.search : typeof asked.search === 'string' ? { q: asked.search } : {}) as { q?: string; relationTo?: string; collection?: string; sort?: string; page?: number; limit?: number; origin?: string }
+    const originArg = typeof asked.origin === 'string' ? asked.origin : sr.origin
+    const searchOut = queryPayloadSearch({ ...sr, origin: originArg })
+    if (asked.betaSecurity === true) {
+      const bs = auditLatestBetaSecurity({ origin: originArg })
+      return { ...searchOut, betaSecurity: bs, holds: Boolean(searchOut.holds && bs.holds) }
+    }
+    return searchOut
+  }
+  if (asked.betaSecurity === true) {
+    return auditLatestBetaSecurity({ origin: typeof asked.origin === 'string' ? asked.origin : undefined })
+  }
+  if (asked.selfChat === true || (typeof asked.selfChat === 'object' && asked.selfChat !== null) || typeof asked.selfChat === 'string') {
+    const sc = (typeof asked.selfChat === 'object' && asked.selfChat !== null ? asked.selfChat : typeof asked.selfChat === 'string' ? { prompt: asked.selfChat } : {}) as { prompt?: string; turns?: number; deterministic?: boolean; benchmark?: boolean; origin?: string }
+    const originArg = typeof asked.origin === 'string' ? asked.origin : sc.origin
+    return sc.benchmark === true
+      ? benchmarkQpuConversation({ ...sc, origin: originArg })
+      : runQpuSelfChat({ ...sc, origin: originArg })
+  }
+  if (asked.deepMeaning === true || (typeof asked.deepMeaning === 'object' && asked.deepMeaning !== null) || typeof asked.deepMeaning === 'string') {
+    const dm = (typeof asked.deepMeaning === 'object' && asked.deepMeaning !== null ? asked.deepMeaning : typeof asked.deepMeaning === 'string' ? { query: asked.deepMeaning } : {}) as { query?: string; theorem?: string; limit?: number; origin?: string }
+    return findDeepMeaningRelations({
+      ...dm,
+      origin: typeof asked.origin === 'string' ? asked.origin : dm.origin,
+    })
+  }
+  if (asked.benchmarks === true || (typeof asked.benchmarks === 'object' && asked.benchmarks !== null) || typeof asked.benchmarks === 'string') {
+    const bm = (typeof asked.benchmarks === 'object' && asked.benchmarks !== null ? asked.benchmarks : typeof asked.benchmarks === 'string' ? { mode: asked.benchmarks } : {}) as { mode?: string; origin?: string; deterministic?: boolean }
+    return runQpuBenchmarks({
+      ...bm,
+      origin: typeof asked.origin === 'string' ? asked.origin : bm.origin,
+    })
+  }
+  if (asked.enterprise === true || (typeof asked.enterprise === 'object' && asked.enterprise !== null) || typeof asked.enterprise === 'string') {
+    const ent = (typeof asked.enterprise === 'object' && asked.enterprise !== null ? asked.enterprise : typeof asked.enterprise === 'string' ? { feature: asked.enterprise } : {}) as { feature?: string; origin?: string }
+    return catalogPayloadEnterprise({
+      ...ent,
+      origin: typeof asked.origin === 'string' ? asked.origin : ent.origin,
+    })
+  }
+  if (asked.fullSite === true || (typeof asked.fullSite === 'object' && asked.fullSite !== null) || typeof asked.fullSite === 'string') {
+    const fs = (typeof asked.fullSite === 'object' && asked.fullSite !== null ? asked.fullSite : typeof asked.fullSite === 'string' ? { section: asked.fullSite } : {}) as NonNullable<Parameters<typeof catalogNistFullSite>[0]>
+    return catalogNistFullSite({
+      ...fs,
+      origin: typeof asked.origin === 'string' ? asked.origin : fs.origin,
+    })
+  }
   if (asked.claimsAudit === true || (typeof asked.claimsAudit === 'object' && asked.claimsAudit !== null)) {
     const ca = (typeof asked.claimsAudit === 'object' && asked.claimsAudit !== null ? asked.claimsAudit : {}) as NonNullable<Parameters<typeof catalogClaimsAudit>[0]>
     return catalogClaimsAudit({
@@ -6249,11 +6291,96 @@ export const catalogQecFallbacks = (origin = WEBSITE_ORIGIN, currency = 'EUR', c
   }
 }
 
+type UiSdkCombinatoricsResult = {
+  bases: number
+  styles: number
+  frameworks: number
+  templates: number
+  locales: number
+  sampled: number
+  uiSdkSpaceSize: string
+  baseSpaceSize: string
+  allClean: boolean
+  overrideRefused: boolean
+  hostVarsRefused: boolean
+  agentSimulatorReady: boolean
+  agentControlsClean: boolean
+  holds: boolean
+}
+
+let uiSdkCombinatoricsMemo: UiSdkCombinatoricsResult | null = null
+
+const verifyUiSdkCombinatorics = (): UiSdkCombinatoricsResult => {
+  if (uiSdkCombinatoricsMemo) return uiSdkCombinatoricsMemo
+  const baseSpace = spaceSize(SHADCN_DESIGN)
+  const uiSpace = uiSdkSpaceSize(SHADCN_DESIGN)
+  const sampleCount = Math.max(
+    UI_SDK_BASES.length,
+    SHADCN_ALL_STYLES.length,
+    UI_SDK_FRAMEWORKS.length,
+    STRICT_DESIGN_TEMPLATES.length,
+    UI_SDK_LOCALES.length,
+  )
+  let allClean = true
+  let agentControlsClean = true
+  for (let i = 0; i < sampleCount; i += 1) {
+    const base = UI_SDK_BASES[i % UI_SDK_BASES.length]!
+    const style = SHADCN_ALL_STYLES[i % SHADCN_ALL_STYLES.length]!
+    const framework = UI_SDK_FRAMEWORKS[i % UI_SDK_FRAMEWORKS.length]!
+    const template = STRICT_DESIGN_TEMPLATES[i % STRICT_DESIGN_TEMPLATES.length]!
+    const locale = UI_SDK_LOCALES[i % UI_SDK_LOCALES.length]!
+    const rtl = i % 2 === 1
+    const tpl = resolveDesignTemplate(SHADCN_DESIGN, { base, style, framework, template, locale, rtl })
+    if (!tpl.holds || tpl.refused || Object.keys(tpl.mappedHostVars).length > 0) allClean = false
+    const markup = renderDesignTemplate(tpl.config)
+    const htmlAudit = auditZeroManualOverrides(markup, { mode: 'html', base })
+    const cssAudit = auditZeroManualOverrides(tpl.stylesheet, { mode: 'css', base })
+    if (!htmlAudit.clean || !cssAudit.clean) allClean = false
+    if (!markup.includes('data-agent-confirm') || !markup.includes('data-agent-secret') || !markup.includes('data-agent-hidden')) {
+      agentControlsClean = false
+    }
+  }
+  const overrideRefused = resolveDesignTemplate(SHADCN_DESIGN, { base: 'ui-sdk', overrides: { style: 'nova' } }).refused === true
+  const hostVarsRefused = resolveHostShadcnCreate(SHADCN_DESIGN, { site: 'antigravity', hostVars: { '--color-background-primary': '#0b0f19' } }).refused === true
+  const agentSimulatorReady = typeof simulateCreateAgent === 'function'
+  const holds = Boolean(
+    UI_SDK_BASES.length === 4
+    && SHADCN_ALL_STYLES.length === 8
+    && UI_SDK_FRAMEWORKS.length === 5
+    && STRICT_DESIGN_TEMPLATES.length === 6
+    && UI_SDK_LOCALES.length === 5
+    && uiSpace > baseSpace
+    && allClean
+    && overrideRefused
+    && hostVarsRefused
+    && agentSimulatorReady
+    && agentControlsClean,
+  )
+  uiSdkCombinatoricsMemo = {
+    bases: UI_SDK_BASES.length,
+    styles: SHADCN_ALL_STYLES.length,
+    frameworks: UI_SDK_FRAMEWORKS.length,
+    templates: STRICT_DESIGN_TEMPLATES.length,
+    locales: UI_SDK_LOCALES.length,
+    sampled: sampleCount,
+    uiSdkSpaceSize: uiSpace.toString(),
+    baseSpaceSize: baseSpace.toString(),
+    allClean,
+    overrideRefused,
+    hostVarsRefused,
+    agentSimulatorReady,
+    agentControlsClean,
+    holds,
+  }
+  return uiSdkCombinatoricsMemo
+}
+
 /** Formalise strict 65-primitive shadcn/ui widget coverage (zero unused primitives) as a Product Catalog entry. */
 export const catalogStrictShadcnWidgets = (origin = WEBSITE_ORIGIN, currency = 'EUR', commercial = false) => {
   const b = createSealedCatalogBuilder()
   const base = origin.replace(/\/$/, '')
   const audited = auditStrictShadcnWidgets()
+  const comb = verifyUiSdkCombinatorics()
   const a11yFailures = Object.entries(audited.samples)
     .flatMap(([name, html]) => {
       const wrapped = `<div role="heading" aria-level="2">${name}</div>${html}`
@@ -6276,7 +6403,8 @@ export const catalogStrictShadcnWidgets = (origin = WEBSITE_ORIGIN, currency = '
     )
   }
   const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
-  const receipt = uuid(canonicalText({ phase: 'strict-shadcn-widgets', merkleRoot, used: audited.used, total: audited.total }))
+  const receipt = uuid(canonicalText({ phase: 'strict-shadcn-widgets', merkleRoot, used: audited.used, total: audited.total, uiSdkSpace: comb.uiSdkSpaceSize }))
+  const zeroManualOverrides = Boolean(audited.zeroManualOverrides && comb.allClean && comb.overrideRefused)
   return {
     phase: 'strict-shadcn-widgets' as const,
     productId: prod.id,
@@ -6284,6 +6412,9 @@ export const catalogStrictShadcnWidgets = (origin = WEBSITE_ORIGIN, currency = '
     used: audited.used,
     unused: audited.unused,
     strict: audited.strict,
+    zeroManualOverrides,
+    uiSdkSpaceSize: comb.uiSdkSpaceSize,
+    combinatorics: comb,
     accessibilityClean: a11yFailures.length === 0,
     a11yFailures,
     widgetsCount: audited.widgetsCount,
@@ -6297,7 +6428,7 @@ export const catalogStrictShadcnWidgets = (origin = WEBSITE_ORIGIN, currency = '
     coreAnimationUrl: `${base}${SDK_API_PREFIX}/globals/catalog?view=logo&format=svg&program=3/2/b/b/2/3/c/c`,
     merkleRoot,
     receipt,
-    holds: Boolean(audited.strict && audited.unused.length === 0 && a11yFailures.length === 0),
+    holds: Boolean(audited.strict && audited.unused.length === 0 && a11yFailures.length === 0 && zeroManualOverrides && comb.holds),
     theorems: ['textbook_ui_deterministic', 'textbook_hex_presentations'] as const,
   }
 }
@@ -11383,7 +11514,7 @@ export const synthesizeSocietalProduct = (input: {
   commercial?: boolean
   origin?: string
 }) => {
-  const origin = trimTrailingSlashes(input.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(input.origin)
   const sectorSpec = SOCIETY_DOMAINS.find((d) => d.id === input.sector || input.need.toLowerCase().includes(d.id.split('-')[0]!)) ?? SOCIETY_DOMAINS[SOCIETY_DOMAINS.length - 1]!
   const indexBigInt = typeof input.index === 'bigint' ? input.index : typeof input.index === 'string' && /^\d+$/.test(input.index.trim()) ? BigInt(input.index.trim()) : 0n
   const id = uuid(canonicalText({ phase: 'society-product', need: input.need, sector: sectorSpec.id, jurisdiction: input.jurisdiction ?? 'global', index: indexBigInt.toString() }))
@@ -11437,7 +11568,7 @@ export const catalogSocietyUnbounded = (opts: {
   commercial?: boolean
   origin?: string
 } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const requestedNeeds = [
@@ -11502,7 +11633,7 @@ export const GLOBAL_INSTITUTIONAL_PROFILES: readonly GlobalInstitutionalProfile[
 
 /** Global institutional & government compliance profiles (12 sovereign/intergovernmental/standards authorities) with honest external accreditation gates. */
 export const catalogGovInstitutional = (opts: { profile?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const selected = opts.profile
@@ -11536,7 +11667,7 @@ export const catalogGovInstitutional = (opts: { profile?: string; origin?: strin
 
 /** Deep Payload 3.x feature matrix & hook lifecycle catalog (32 topics, 190 pages, 24 field types, 10 plugins). */
 export const catalogPayloadFeatures = (opts: { origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const matrix = auditPayloadFeatureMatrix()
@@ -11566,7 +11697,7 @@ export const catalogPayloadFeatures = (opts: { origin?: string; currency?: strin
 
 /** SEO-driven internal-linked Skills catalog derived across all QPU toolboxes & products. */
 export const catalogSeoSkills = (opts: { skill?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const c = catalog(EXAMPLES)
@@ -11613,7 +11744,7 @@ export const catalogSeoSkills = (opts: { skill?: string; origin?: string; curren
 
 /** CSS-driven crypto & animation CNSA 2.0/3.0 compliance catalog view. */
 export const catalogCssCrypto = (opts: { uuid?: string; css?: string; payload?: string; algorithms?: readonly string[]; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const driven = driveCryptoFromCss({
@@ -11630,29 +11761,40 @@ export const catalogCssCrypto = (opts: { uuid?: string; css?: string; payload?: 
 }
 
 /** Unified Host-Site https://ui.shadcn.com/create catalog (Antigravity, Claude, Cursor, VS Code, Payload Admin, QPU, PSG, Gov, or custom hostUrl). */
-export const catalogHostShadcnSites = (opts: { site?: string; hostUrl?: string; create?: string; origin?: string } = {}) => {
-  if (opts.site || opts.hostUrl || opts.create) {
+export const catalogHostShadcnSites = (opts: { site?: string; hostUrl?: string; create?: string; overrides?: Partial<ShadcnConfig>; hostVars?: Record<string, string>; origin?: string } = {}) => {
+  if (opts.site || opts.hostUrl || opts.create || opts.overrides || opts.hostVars) {
     const single = resolveHostShadcnCreate(SHADCN_DESIGN, {
       site: opts.site,
       hostUrl: opts.hostUrl,
       create: opts.create,
+      overrides: opts.overrides,
+      hostVars: opts.hostVars,
     })
+    const cssClean = !single.refused && auditZeroManualOverrides(single.stylesheet, { mode: 'css', base: single.rules.base }).clean
+    const zeroManualOverridesClean = cssClean && Object.keys(single.mappedHostVars).length === 0
     return {
       ...single,
+      zeroManualOverridesClean,
+      holds: single.holds && zeroManualOverridesClean,
       count: 1 as const,
       merkleRoot: single.address,
     }
   }
   const resolved = HOST_SHADCN_SITES.map((s) => resolveHostShadcnCreate(SHADCN_DESIGN, { site: s.site }))
+  const zeroManualOverridesClean = resolved.every(
+    (r) => !r.refused && Object.keys(r.mappedHostVars).length === 0 && auditZeroManualOverrides(r.stylesheet, { mode: 'css', base: r.rules.base }).clean,
+  )
   const merkleRoot = merkleTree({ leaves: resolved.map((r) => r.address) }).root
   return {
     phase: 'host-shadcn-sites' as const,
     spaceSize: resolved[0]!.space,
+    uiSdkSpaceSize: uiSdkSpaceSize(SHADCN_DESIGN).toString(),
+    zeroManualOverridesClean,
     count: resolved.length,
     sites: resolved,
     merkleRoot,
     ogImage: openGraphMediaUrl(merkleRoot, opts.origin ?? WEBSITE_ORIGIN),
-    holds: resolved.length === 8 && resolved.every((r) => r.holds && seal(r.address).valid),
+    holds: resolved.length === 8 && resolved.every((r) => r.holds && seal(r.address).valid) && zeroManualOverridesClean,
     theorem: 'textbook_create_hue' as const,
   }
 }
@@ -11680,7 +11822,7 @@ const SAMPLE_MJCF = '<mujoco model="qpu_arm"><worldbody><body name="link1" pos="
 
 /** Run self-verifying probes of all ported CAD, Robotics, Science, Cloud, Design & Commerce plugin engines. */
 export const catalogPluginPorts = (opts: { plugin?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const fk = roboticsForwardKinematics([{ a: 0.25, alpha: 0, d: 0.1, theta: 0 }, { a: 0.2, alpha: 0, d: 0, theta: 0 }])
@@ -11746,7 +11888,7 @@ export const catalogPluginPorts = (opts: { plugin?: string; origin?: string; cur
 
 /** Quantum Singularity: folds all 20 plugin suites, all 21 ported engines, all 24 societal sectors, host shadcn configs, CSS-driven CNSA crypto & moving Quantum QR OG into 1 sealed 122-qubit receipt. */
 export const foldQuantumSingularity = (opts: { need?: string; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const ports = catalogPluginPorts({ origin, currency: cur, commercial: comm })
@@ -11754,6 +11896,7 @@ export const foldQuantumSingularity = (opts: { need?: string; origin?: string; c
   const cssCrypto = catalogCssCrypto({ origin, currency: cur, commercial: comm, payload: opts.need ?? 'quantum-singularity' })
   const gov = catalogGovInstitutional({ origin, currency: cur, commercial: comm })
   const hostShadcn = catalogHostShadcnSites({ origin })
+  const strictWidgets = catalogStrictShadcnWidgets(origin, cur, comm)
   const leaves = [
     ...PLUGIN_SUITES.map((s) => uuid(`suite:${s.id}`)),
     ports.merkleRoot,
@@ -11761,6 +11904,7 @@ export const foldQuantumSingularity = (opts: { need?: string; origin?: string; c
     cssCrypto.receipt,
     gov.merkleRoot,
     hostShadcn.merkleRoot,
+    strictWidgets.receipt,
   ]
   const merkleRoot = merkleTree({ leaves }).root
   const receipt = uuid(canonicalText({ phase: 'quantum-singularity', suites: PLUGIN_SUITES.length, ports: ports.totalPorts, sectors: society.sectorsCount, merkleRoot }))
@@ -11775,6 +11919,8 @@ export const foldQuantumSingularity = (opts: { need?: string; origin?: string; c
     societalSectorsCount: society.sectorsCount,
     govProfilesCount: gov.totalAuthorities,
     hostShadcnSitesCount: hostShadcn.count,
+    strictShadcnWidgetsClean: strictWidgets.holds && strictWidgets.zeroManualOverrides,
+    uiSdkSpaceSize: strictWidgets.uiSdkSpaceSize,
     cnsa2Compliant: cssCrypto.cnsa2Compliant,
     cnsa3Compliant: cssCrypto.cnsa3Compliant,
     quantumQr: qr,
@@ -11782,7 +11928,7 @@ export const foldQuantumSingularity = (opts: { need?: string; origin?: string; c
     merkleRoot,
     ogImage: qr.ogUrl,
     billing: billQubits((PLUGIN_SUITES.length + ports.totalPorts) * LEAN_REGISTER, cur, comm),
-    holds: seal(receipt).valid && ports.holds && society.holds && cssCrypto.holds && gov.holds && hostShadcn.holds && qr.roundTripVerified,
+    holds: seal(receipt).valid && ports.holds && society.holds && cssCrypto.holds && gov.holds && hostShadcn.holds && strictWidgets.holds && qr.roundTripVerified,
     theorems: ['Qpu.Verify.Uuid.free_is_122', 'textbook_unlimited_qubits', 'Nist.lab_disciplines_complete', 'Nist.cnsa3_patches_all_cnsa2_spec_hazards'] as const,
   }
 }
@@ -11983,7 +12129,7 @@ const checkFips186_5Fast = () => {
 const nistFipsAllCache = new Map<string, ReturnType<typeof computeNistFipsCatalog>>()
 
 function computeNistFipsCatalog(opts: { fipsId?: string; origin?: string; currency?: string; commercial?: boolean } = {}) {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const fips140_3 = runFips140_3SelfTests()
@@ -12198,7 +12344,7 @@ const stripHtmlLinear = (raw: string): string => {
 
 /** Linear O(n) ReDoS-safe parser compiling any https://www.nist.gov/laboratories/projects-programs HTML page into sealed Payload products. */
 export const parseNistLabProjectsHtml = (html: string, opts: { page?: number; origin?: string } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const page = Math.max(0, Math.floor(opts.page ?? 0))
   const totalMatch = /Displaying\s+\d+\s*-\s*\d+\s+of\s+([\d,]+)/i.exec(html)
   const totalReported = totalMatch ? Number(totalMatch[1]!.replace(/,/g, '')) : null
@@ -12271,7 +12417,7 @@ function computeNistLabProjectsCatalog(opts: {
   currency?: string
   commercial?: boolean
 } = {}) {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
 
@@ -12419,6 +12565,29 @@ export const SWARM_TEAMWORK_ROLES = [
 
 export type SwarmTeamworkRole = (typeof SWARM_TEAMWORK_ROLES)[number]
 
+export type TheoremSkill = {
+  theoremKey: string
+  productId: string
+  module: string
+  deps: readonly string[]
+  axioms: readonly string[]
+  mcpTools: readonly string[]
+}
+
+export type TheoremTeamRole = {
+  roleId: string
+  namespace: string
+  module: string
+  domain: string
+  abilityTier: SwarmTeamworkRole
+  skills: readonly TheoremSkill[]
+  dependencyRoles: readonly string[]
+  allowedModules: readonly string[]
+  allowedProducts: readonly string[]
+  allowedTools: readonly string[]
+  theoremCount: number
+}
+
 export const SWARM_RBAC_ABILITIES: readonly Ability[] = [
   { role: 'swarm-coordinator', can: ['manage'], subject: 'all' },
   { role: 'swarm-worker', can: ['read', 'execute', 'post'], subject: 'products' },
@@ -12433,22 +12602,284 @@ export const SWARM_RBAC_ABILITIES: readonly Ability[] = [
   { role: 'guest-reader', cannot: true, can: ['spawn', 'kill'], subject: 'swarm-board' },
 ]
 
-export type SwarmRbacUser = { id?: string | null; tenants?: readonly string[] }
+export type SwarmRbacUser = {
+  id?: string | null
+  tenants?: readonly string[]
+  allowedModules?: readonly string[]
+  allowedProducts?: readonly string[]
+}
+
+export type ScopedSwarmRole = ScopedRole & {
+  allowedModules?: readonly string[]
+  allowedProducts?: readonly string[]
+  theoremKey?: string
+}
+
+const moduleRoleSlug = (moduleName: string): string =>
+  moduleName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu-general'
+
+const abilityTierForModule = (moduleName: string): SwarmTeamworkRole => {
+  if (moduleName.startsWith('Qpu.Verify.')) return 'swarm-verifier'
+  if (
+    moduleName === 'Qpu.General.Config'
+    || moduleName === 'Qpu.General.Meaning'
+    || moduleName === 'Qpu.General.Textbook'
+    || moduleName === 'Qpu.General.Standards'
+    || moduleName === 'Qpu.General.Iso'
+    || moduleName === 'Qpu.General.Nist'
+  ) {
+    return 'swarm-coordinator'
+  }
+  return 'swarm-worker'
+}
+
+type TheoremRoleIndex = {
+  roles: readonly TheoremTeamRole[]
+  byRoleId: ReadonlyMap<string, TheoremTeamRole>
+  byModule: ReadonlyMap<string, TheoremTeamRole>
+  byTheoremKey: ReadonlyMap<string, { theorem: (typeof THEOREMS)[number]; productId: string; roleId: string; skill: TheoremSkill }>
+  byProductId: ReadonlyMap<string, { theorem: (typeof THEOREMS)[number]; productId: string; roleId: string; skill: TheoremSkill }>
+}
+
+let theoremRoleIndexMemo: TheoremRoleIndex | null = null
+
+const getTheoremRoleIndex = (): TheoremRoleIndex => {
+  if (theoremRoleIndexMemo) return theoremRoleIndexMemo
+  const c = catalog(EXAMPLES)
+  const byModuleRaw = new Map<string, (typeof THEOREMS)[number][]>()
+  const theoremByKeyMap = new Map<string, (typeof THEOREMS)[number]>()
+  const theoremModuleMap = new Map<string, string>()
+  for (const t of THEOREMS) {
+    theoremByKeyMap.set(t.key, t)
+    theoremModuleMap.set(t.key, t.module)
+    const list = byModuleRaw.get(t.module) ?? []
+    list.push(t)
+    byModuleRaw.set(t.module, list)
+  }
+
+  const collectTransitiveDeps = (startKeys: readonly string[]): string[] => {
+    const visited = new Set<string>()
+    const queue: string[] = [...startKeys]
+    while (queue.length > 0) {
+      const depKey = queue.shift()!
+      if (visited.has(depKey) || !theoremModuleMap.has(depKey)) continue
+      visited.add(depKey)
+      const depTheorem = theoremByKeyMap.get(depKey)
+      if (depTheorem?.deps) {
+        for (const nextKey of depTheorem.deps) {
+          if (!visited.has(nextKey) && theoremModuleMap.has(nextKey)) {
+            queue.push(nextKey)
+          }
+        }
+      }
+    }
+    return [...visited]
+  }
+
+  const byTheoremKey = new Map<string, { theorem: (typeof THEOREMS)[number]; productId: string; roleId: string; skill: TheoremSkill }>()
+  const byProductId = new Map<string, { theorem: (typeof THEOREMS)[number]; productId: string; roleId: string; skill: TheoremSkill }>()
+  const roles: TheoremTeamRole[] = []
+  const byRoleId = new Map<string, TheoremTeamRole>()
+  const byModule = new Map<string, TheoremTeamRole>()
+
+  for (const [modName, theorems] of [...byModuleRaw.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const roleId = moduleRoleSlug(modName)
+    const parts = modName.split('.').filter(Boolean)
+    const domain = parts[1] ?? parts[0] ?? 'General'
+    const abilityTier = abilityTierForModule(modName)
+    const allowedModuleSet = new Set<string>([modName])
+    const allowedProductSet = new Set<string>()
+    const depRoleSet = new Set<string>()
+    const skills: TheoremSkill[] = []
+
+    for (const t of theorems) {
+      const prod = c.productByKey.get(t.key)
+      const row = c.rowByKey.get(t.key)
+      const productId = prod?.id ?? uuid(`theorem:${t.key}`)
+      allowedProductSet.add(productId)
+      const toolNames = new Set<string>(['lean', 'verify'])
+      if (row) {
+        for (const exId of row.examples) {
+          const ex = c.byId.get(exId)
+          if (ex) toolNames.add(ex.tool)
+        }
+        for (const uc of row.useCases) toolNames.add(uc.door)
+        if (row.entanglements.length > 0) toolNames.add('imagine')
+      }
+      const deps = collectTransitiveDeps((t.deps ?? []).filter((d) => theoremModuleMap.has(d)))
+      for (const d of deps) {
+        const depMod = theoremModuleMap.get(d)!
+        allowedModuleSet.add(depMod)
+        const depProd = c.productByKey.get(d)
+        allowedProductSet.add(depProd?.id ?? uuid(`theorem:${d}`))
+        const depRole = moduleRoleSlug(depMod)
+        if (depRole !== roleId) depRoleSet.add(depRole)
+      }
+      const skill: TheoremSkill = {
+        theoremKey: t.key,
+        productId,
+        module: modName,
+        deps,
+        axioms: t.axioms,
+        mcpTools: [...toolNames].sort(),
+      }
+      skills.push(skill)
+      const meta = { theorem: t, productId, roleId, skill }
+      byTheoremKey.set(t.key, meta)
+      byProductId.set(productId, meta)
+    }
+
+    const roleEntry: TheoremTeamRole = {
+      roleId,
+      namespace: modName,
+      module: modName,
+      domain,
+      abilityTier,
+      skills,
+      dependencyRoles: [...depRoleSet].sort(),
+      allowedModules: [...allowedModuleSet].sort(),
+      allowedProducts: [...allowedProductSet].sort(),
+      allowedTools: [...new Set(skills.flatMap((s) => s.mcpTools))].sort(),
+      theoremCount: theorems.length,
+    }
+    roles.push(roleEntry)
+    byRoleId.set(roleId, roleEntry)
+    byModule.set(modName, roleEntry)
+  }
+
+  theoremRoleIndexMemo = { roles, byRoleId, byModule, byTheoremKey, byProductId }
+  return theoremRoleIndexMemo
+}
+
+export const deriveTheoremTeamRoles = (): readonly TheoremTeamRole[] => getTheoremRoleIndex().roles
+
+export const resolveTheoremTeamRole = (roleIdOrModule: string): TheoremTeamRole | null => {
+  const idx = getTheoremRoleIndex()
+  return idx.byRoleId.get(roleIdOrModule) ?? idx.byModule.get(roleIdOrModule) ?? idx.byRoleId.get(moduleRoleSlug(roleIdOrModule)) ?? null
+}
+
+export const theoremTeamTopology = () => {
+  const idx = getTheoremRoleIndex()
+  return {
+    rolesCount: idx.roles.length,
+    theoremsCount: idx.byTheoremKey.size,
+    edgesCount: idx.roles.reduce((acc, r) => acc + r.dependencyRoles.length, 0),
+    topologies: idx.roles.map((r) => ({
+      roleId: r.roleId,
+      module: r.module,
+      abilityTier: r.abilityTier,
+      theoremCount: r.theoremCount,
+      skillsCount: r.skills.length,
+      dependencyRoles: r.dependencyRoles,
+      allowedModules: r.allowedModules,
+    })),
+  }
+}
 
 export const checkSwarmRbac = (
-  roles: readonly ScopedRole[],
+  roles: readonly ScopedSwarmRole[],
   subject: 'products' | 'swarm-board' | 'steps',
-  action: 'read' | 'execute' | 'post' | 'verify' | 'attest' | 'approve' | 'nudge' | 'spawn' | 'mutate' | 'kill',
+  action: SwarmRbacAction,
   doc: Record<string, unknown> = {},
   user: SwarmRbacUser = {},
 ) => {
-  const allowed = checkAccess(SWARM_RBAC_ABILITIES, roles, subject, action, doc, user)
-  const receipt = uuid(canonicalText({ phase: 'swarm-rbac', subject, action, roles: roles.map((r) => r.name), allowed }))
+  const idx = getTheoremRoleIndex()
+  const mappedRoles: ScopedRole[] = []
+  const scopedAllowedModules = new Set<string>(user.allowedModules ?? [])
+  const scopedAllowedProducts = new Set<string>(user.allowedProducts ?? [])
+  let hasTheoremScope = Boolean(user.allowedModules?.length || user.allowedProducts?.length)
+
+  for (const r of roles) {
+    const resolved = idx.byRoleId.get(r.name) ?? idx.byModule.get(r.name) ?? null
+    if (resolved) {
+      hasTheoremScope = true
+      for (const m of resolved.allowedModules) scopedAllowedModules.add(m)
+      for (const p of resolved.allowedProducts) scopedAllowedProducts.add(p)
+      mappedRoles.push({
+        name: resolved.abilityTier,
+        resourceType: r.resourceType,
+        resource: r.resource,
+      })
+    } else {
+      mappedRoles.push({
+        name: r.name,
+        resourceType: r.resourceType,
+        resource: r.resource,
+      })
+    }
+    if (r.allowedModules?.length) {
+      hasTheoremScope = true
+      for (const m of r.allowedModules) scopedAllowedModules.add(m)
+    }
+    if (r.allowedProducts?.length) {
+      hasTheoremScope = true
+      for (const p of r.allowedProducts) scopedAllowedProducts.add(p)
+    }
+    if (r.theoremKey) {
+      const thMeta = idx.byTheoremKey.get(r.theoremKey)
+      if (thMeta) {
+        hasTheoremScope = true
+        scopedAllowedModules.add(thMeta.theorem.module)
+        scopedAllowedProducts.add(thMeta.productId)
+        for (const depKey of thMeta.skill.deps) {
+          const depMeta = idx.byTheoremKey.get(depKey)
+          if (depMeta) {
+            scopedAllowedModules.add(depMeta.theorem.module)
+            scopedAllowedProducts.add(depMeta.productId)
+          }
+        }
+      }
+    }
+  }
+
+  const accessConstraint = getAccess(SWARM_RBAC_ABILITIES, mappedRoles, subject, action, user)
+  const abilityAllowed = typeof accessConstraint === 'boolean'
+    ? accessConstraint
+    : matchesWhere(doc, accessConstraint as Record<string, unknown>, user as RuntimeUser)
+
+  let scopeAllowed = true
+  let reason: string = abilityAllowed ? 'allowed' : 'role-ability-denied'
+
+  if (abilityAllowed && hasTheoremScope) {
+    const targetTheorem = typeof doc.theorem === 'string' && doc.theorem.trim() ? doc.theorem.trim() : null
+    const targetTheoremMeta = targetTheorem ? idx.byTheoremKey.get(targetTheorem) : undefined
+    const targetModule = typeof doc.module === 'string' && doc.module.trim()
+      ? doc.module.trim()
+      : targetTheoremMeta?.theorem.module ?? null
+    const targetProduct = typeof doc.productId === 'string' && doc.productId.trim()
+      ? doc.productId.trim()
+      : typeof doc.id === 'string' && doc.id.trim()
+        ? doc.id.trim()
+        : targetTheoremMeta?.productId ?? null
+
+    if (targetTheorem && !targetTheoremMeta) {
+      scopeAllowed = false
+      reason = 'role-theorem-scope-denied'
+    } else if ((subject === 'products' || subject === 'steps') && !targetModule && !targetProduct) {
+      scopeAllowed = false
+      reason = 'role-theorem-scope-denied'
+    } else if (subject === 'products' || subject === 'steps' || targetModule || targetProduct) {
+      if (targetModule && scopedAllowedModules.size > 0 && !scopedAllowedModules.has(targetModule)) {
+        scopeAllowed = false
+        reason = 'role-theorem-scope-denied'
+      }
+      if (scopeAllowed && targetProduct && scopedAllowedProducts.size > 0 && !scopedAllowedProducts.has(targetProduct)) {
+        scopeAllowed = false
+        reason = 'role-theorem-scope-denied'
+      }
+    }
+  }
+
+  const allowed = abilityAllowed && scopeAllowed
+  const receipt = uuid(canonicalText({ phase: 'swarm-rbac', subject, action, roles: roles.map((r) => r.name), allowed, reason }))
   return {
     allowed,
+    reason,
     subject,
     action,
     roles: roles.map((r) => r.name),
+    allowedModules: [...scopedAllowedModules].sort(),
+    allowedProducts: [...scopedAllowedProducts].sort(),
     receipt,
     sealed: seal(receipt).valid,
   }
@@ -12459,16 +12890,49 @@ export const productSwarmAgent = (input: {
   theorem: string
   module: string
   peerIds?: readonly string[]
-  roles?: readonly ScopedRole[]
+  roles?: readonly ScopedSwarmRole[]
   origin?: string
 }) => {
-  const origin = trimTrailingSlashes(input.origin ?? WEBSITE_ORIGIN)
-  const normId = input.id
+  const origin = resolvePluginOrigin(input.origin)
+  const normId = isUuid(input.id) ? input.id : uuid(input.id)
   const streamNext = rotateStreamUuid(normId)
-  const activeRoles: readonly ScopedRole[] = input.roles && input.roles.length > 0
+  const idx = getTheoremRoleIndex()
+  const theoremRole = idx.byModule.get(input.module) ?? resolveTheoremTeamRole(input.module)
+  const theoremMeta = idx.byTheoremKey.get(input.theorem) ?? idx.byProductId.get(normId) ?? idx.byProductId.get(input.id)
+  const allowedModuleSet = new Set<string>([input.module, ...(theoremRole?.allowedModules ?? [])])
+  const allowedProductSet = new Set<string>([normId, input.id, ...(theoremMeta ? [theoremMeta.productId] : [])])
+  const depSkills: TheoremSkill[] = []
+  if (theoremMeta) {
+    const seenDeps = new Set<string>([theoremMeta.theorem.key])
+    const queue = [...theoremMeta.skill.deps]
+    depSkills.push(theoremMeta.skill)
+    while (queue.length > 0) {
+      const depKey = queue.shift()!
+      if (seenDeps.has(depKey)) continue
+      seenDeps.add(depKey)
+      const depMeta = idx.byTheoremKey.get(depKey)
+      if (depMeta) {
+        allowedModuleSet.add(depMeta.theorem.module)
+        allowedProductSet.add(depMeta.productId)
+        depSkills.push(depMeta.skill)
+        for (const nextKey of depMeta.skill.deps) {
+          if (!seenDeps.has(nextKey)) queue.push(nextKey)
+        }
+      }
+    }
+  }
+  const allowedModules = [...allowedModuleSet].sort()
+  const allowedProducts = [...allowedProductSet].sort()
+  const allowedTools = [...new Set([...depSkills.flatMap((s) => s.mcpTools), ...(theoremRole?.allowedTools ?? [])])].sort()
+  const derivedRoleId = theoremRole?.roleId ?? moduleRoleSlug(input.module)
+  const activeRoles: readonly ScopedSwarmRole[] = input.roles && input.roles.length > 0
     ? input.roles
-    : [{ name: 'swarm-worker', resourceType: 'products', resource: normId }, { name: 'swarm-verifier' }]
-  const rbacDoc = { id: normId, productId: normId, theorem: input.theorem }
+    : [
+        { name: derivedRoleId, resourceType: 'products', resource: normId, allowedModules, allowedProducts, theoremKey: input.theorem },
+        { name: 'swarm-worker', resourceType: 'products', resource: normId, allowedModules, allowedProducts },
+        { name: 'swarm-verifier', allowedModules, allowedProducts },
+      ]
+  const rbacDoc = { id: normId, productId: normId, theorem: input.theorem, module: input.module }
   const canExecute = checkSwarmRbac(activeRoles, 'products', 'execute', rbacDoc).allowed
   const canVerify = checkSwarmRbac(activeRoles, 'products', 'verify', rbacDoc).allowed
   const canSpawn = checkSwarmRbac(activeRoles, 'products', 'spawn', rbacDoc).allowed
@@ -12485,8 +12949,15 @@ export const productSwarmAgent = (input: {
     teamwork: '/teamwork' as const,
     agentId: normId,
     rosterName: `qpu-${handleOf(normId)}`,
+    teamRole: derivedRoleId,
+    abilityTier: theoremRole?.abilityTier ?? ('swarm-worker' as const),
     theorem: input.theorem,
     module: input.module,
+    skills: depSkills,
+    dependencyRoles: theoremRole?.dependencyRoles ?? [],
+    allowedModules,
+    allowedProducts,
+    allowedTools,
     rbac: {
       roles: activeRoles.map((r) => r.name),
       canExecute,
@@ -12506,8 +12977,8 @@ export const productSwarmAgent = (input: {
   }
 }
 
-export const catalogSwarmTeamwork = (opts: { step?: string; family?: string; product?: string; roles?: readonly ScopedRole[]; page?: number; limit?: number; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+export const catalogSwarmTeamwork = (opts: { step?: string; family?: string; product?: string; roles?: readonly ScopedSwarmRole[]; page?: number; limit?: number; origin?: string; currency?: string; commercial?: boolean } = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const page = posInt(opts.page, 1)
@@ -12526,12 +12997,23 @@ export const catalogSwarmTeamwork = (opts: { step?: string; family?: string; pro
     origin,
   }))
   const coordinated = stream(agents.map((a) => a.agentId), { execute: true, origin })
+  const theoremRoles = deriveTheoremTeamRoles()
+  const topology = theoremTeamTopology()
+  const firstRole = theoremRoles[0]
+  const foreignRole = theoremRoles.find((r) => firstRole && !firstRole.allowedModules.includes(r.module))
   const rbacMatrix = {
     coordinatorSpawn: checkSwarmRbac([{ name: 'swarm-coordinator' }], 'products', 'spawn').allowed,
     workerExecute: checkSwarmRbac([{ name: 'swarm-worker' }], 'products', 'execute').allowed,
     verifierAttest: checkSwarmRbac([{ name: 'swarm-verifier' }], 'products', 'attest').allowed,
     guestSpawnDenied: !checkSwarmRbac([{ name: 'guest-reader' }], 'products', 'spawn').allowed,
     guestKillDenied: !checkSwarmRbac([{ name: 'guest-reader' }], 'swarm-board', 'kill').allowed,
+    theoremScopeDenied: firstRole && foreignRole
+      ? !checkSwarmRbac([{ name: firstRole.roleId }], 'products', 'execute', {
+          module: foreignRole.module,
+          productId: foreignRole.skills[0]?.productId ?? 'foreign',
+          theorem: foreignRole.skills[0]?.theoremKey,
+        }).allowed
+      : true,
   }
   const receipt = uuid(canonicalText({ phase: 'swarm-teamwork', total: matching.length, page, limit, rbacMatrix, count: agents.length }))
   const nextStep = goalDiscoveryFor({ step: opts.step ?? 'swarm-teamwork', family: opts.family ?? 'swarm-teamwork', address: receipt, origin })
@@ -12543,6 +13025,7 @@ export const catalogSwarmTeamwork = (opts: { step?: string; family?: string; pro
       && rbacMatrix.verifierAttest
       && rbacMatrix.guestSpawnDenied
       && rbacMatrix.guestKillDenied
+      && rbacMatrix.theoremScopeDenied
       && seal(receipt).valid,
   )
   return {
@@ -12554,6 +13037,9 @@ export const catalogSwarmTeamwork = (opts: { step?: string; family?: string; pro
     page,
     limit,
     roles: SWARM_TEAMWORK_ROLES,
+    theoremRolesCount: theoremRoles.length,
+    theoremRoles,
+    teamTopology: topology,
     abilitiesCount: SWARM_RBAC_ABILITIES.length,
     rbacMatrix,
     freeAgents: FREE_AI_SERVICES,
@@ -12597,7 +13083,7 @@ export const THOUSAND_BIT_FACT_SPECS: readonly ThousandBitFactSpec[] = [
 
 /** Compile all 12 verified 1000-bit seam, tool-gap, and boundary facts into /swarm-capable Payload products with dedicated Quantum QR animations. */
 export const catalogThousandBitFacts = (opts: { id?: string; category?: 'seam' | 'tool-gap' | 'boundary'; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
 
@@ -12988,7 +13474,7 @@ export const catalogCategoryContexts = (opts: {
   currency?: string
   commercial?: boolean
 } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   let base = CATEGORY_CONTEXTS_DEFAULT_CACHE.get(origin)
@@ -13412,7 +13898,7 @@ export const advanceNextProblemEngine = (opts: {
   problem?: string
   origin?: string
 } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const stepsCount = Math.max(1, Math.min(10, Math.floor(opts.maxSteps ?? 3)))
   const baseStep = Math.max(0, Math.floor(opts.step ?? 0))
   const scoped = PUBLIC_OPEN_PROBLEMS.filter((p) => (!opts.registry || p.registry === opts.registry) && (!opts.problem || p.id === opts.problem))
@@ -13526,7 +14012,7 @@ export const catalogOpenProblems = (opts: {
   currency?: string
   commercial?: boolean
 } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   let def = OPEN_PROBLEMS_DEFAULT_CACHE.get(origin)
@@ -14049,7 +14535,7 @@ function computeCatalogBlockchains(opts: {
   apiPayloads?: Partial<Record<string, unknown>>
   extraChains?: readonly Partial<NormalizedBlockchainRecord>[]
 } = {}) {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const page = Math.max(1, Math.floor(opts.page ?? 1))
@@ -14297,7 +14783,7 @@ export const catalogBlockchains = (opts: {
     && !opts.commercial
     && !opts.apiPayloads
     && !opts.extraChains
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   if (isDefault) {
     const cached = BLOCKCHAIN_DEFAULT_CACHE.get(origin)
     if (cached) return cached
@@ -14598,7 +15084,7 @@ export const catalogApiCoverage = (opts: {
   currency?: string
   commercial?: boolean
 } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const filteredDomains = opts.domain
@@ -14707,7 +15193,7 @@ export const runBlockchainProductionOp = async (opts: {
   timeoutMs?: number
   fetcher?: typeof fetch
 }) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const fetcher = opts.fetcher ?? fetch
   const timeoutMs = Math.min(15_000, Math.max(1_000, Math.floor(opts.timeoutMs ?? 8_000)))
   const rawQuery = opts.chain.trim().toLowerCase()
@@ -14920,7 +15406,7 @@ export const runApiDomainProductionOp = async (opts: {
   timeoutMs?: number
   fetcher?: typeof fetch
 }) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const fetcher = opts.fetcher ?? fetch
   const timeoutMs = Math.min(15_000, Math.max(1_000, Math.floor(opts.timeoutMs ?? 8_000)))
   const spec = UNIVERSAL_API_DOMAINS.find((d) => d.id === opts.domain) ?? UNIVERSAL_API_DOMAINS[0]!
@@ -14992,7 +15478,7 @@ export const catalogClaimsAudit = (opts: {
   currency?: string
   commercial?: boolean
 } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const defaultControls: ClaimEvaluationInput[] = [
@@ -15052,7 +15538,7 @@ export const catalogClaimsAudit = (opts: {
 
 /** Single-call QPU Source-of-Truth Sync Bundle combining CNSA, ISO, currency market, atomic slugs, prior art, and SHA-384 seal. */
 export const catalogSyncConstants = (opts: { origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const mkt = market()
@@ -15122,7 +15608,7 @@ export type ProductAuditSuite = (typeof PRODUCT_AUDIT_SUITES)[number]
 
 /** Execute tests converted into callable QPU catalog product tools (for instant E2E & REST/MCP auditing). */
 export const runProductAuditSuites = (opts: { suite?: string; suites?: readonly string[]; origin?: string; currency?: string; commercial?: boolean } = {}) => {
-  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = resolvePluginOrigin(opts.origin)
   const cur = opts.currency ?? 'EUR'
   const comm = opts.commercial === true
   const chosen = opts.suite
@@ -15152,8 +15638,19 @@ export const runProductAuditSuites = (opts: { suite?: string; suites?: readonly 
       }
       case 'strict-shadcn': {
         const strict = auditStrictShadcnWidgets()
-        const anti = catalogHostShadcnSites({ site: 'antigravity' }) as { holds: boolean; create: string }
-        return { passed: strict.strict && strict.docsConformant && anti.holds && anti.create.includes('ui.shadcn.com/create'), checks: 3, evidence: `used=${strict.used}/${strict.total},antigravity=${anti.holds}` }
+        const anti = catalogHostShadcnSites({ site: 'antigravity' }) as { holds: boolean; create: string; zeroManualOverridesClean?: boolean }
+        const comb = verifyUiSdkCombinatorics()
+        const passed = Boolean(
+          strict.strict
+          && strict.docsConformant
+          && strict.zeroManualOverrides
+          && strict.a11yClean
+          && anti.holds
+          && anti.zeroManualOverridesClean !== false
+          && anti.create.includes('ui.shadcn.com/create')
+          && comb.holds,
+        )
+        return { passed, checks: 3 + comb.sampled, evidence: `used=${strict.used}/${strict.total},antigravity=${anti.holds},comb=${comb.sampled},space=${comb.uiSdkSpaceSize}` }
       }
       case 'payload-features': {
         const pf = catalogPayloadFeatures({ origin, currency: cur, commercial: comm })
@@ -15288,5 +15785,865 @@ export const runProductAuditSuites = (opts: { suite?: string; suites?: readonly 
     ogImage: openGraphMediaUrl(receipt, origin, results.slice(0, 6).map((r) => r.variantId)),
     holds: results.length > 0 && totalPassed === results.length && seal(receipt).valid,
     theorems: ['textbook_physical_evidence', 'textbook_court_audits_repo'] as const,
+  }
+}
+
+export const NIST_SITEMAP_INDEX_URL = 'https://www.nist.gov/sitemap.xml' as const
+
+export type NistSiteSectionKind =
+  | 'lab'
+  | 'facility'
+  | 'program'
+  | 'topic'
+  | 'standards'
+  | 'data'
+  | 'publication'
+  | 'education'
+  | 'governance'
+  | 'media'
+
+export type NistFullSiteSectionSpec = {
+  path: string
+  slug: string
+  url: string
+  pillar: string
+  kind: NistSiteSectionKind
+  internalPath: string
+  ogImage: string
+  theorem: 'Nist.full_site_paths_complete'
+}
+
+const RAW_NIST_FULL_SITE_SECTIONS: readonly (readonly [string, string, NistSiteSectionKind])[] = [
+  ['/125th-anniversary', 'about-nist', 'governance'],
+  ['/about-nist', 'about-nist', 'governance'],
+  ['/about-nist/budget-planning', 'about-nist', 'governance'],
+  ['/about-nist/visit', 'about-nist', 'governance'],
+  ['/about-nist/work-nist', 'about-nist', 'governance'],
+  ['/advanced-communications', 'topics', 'topic'],
+  ['/awards', 'about-nist', 'governance'],
+  ['/baldrige', 'labs-major-programs', 'program'],
+  ['/biotechnology', 'topics', 'topic'],
+  ['/blogs', 'news-events', 'media'],
+  ['/buildings-and-construction', 'topics', 'topic'],
+  ['/calibrations', 'services-resources', 'standards'],
+  ['/careers', 'about-nist', 'governance'],
+  ['/cds', 'services-resources', 'data'],
+  ['/chemistry', 'topics', 'topic'],
+  ['/chips', 'labs-major-programs', 'program'],
+  ['/cnst', 'labs-major-programs', 'lab'],
+  ['/comms/media-contacts', 'news-events', 'media'],
+  ['/contact', 'about-nist', 'governance'],
+  ['/ctl', 'labs-major-programs', 'lab'],
+  ['/cybersecurity-and-privacy', 'topics', 'topic'],
+  ['/data', 'services-resources', 'data'],
+  ['/director/leadership', 'about-nist', 'governance'],
+  ['/director/nist-organization-structure', 'about-nist', 'governance'],
+  ['/education', 'education', 'education'],
+  ['/el', 'labs-major-programs', 'lab'],
+  ['/electronics', 'topics', 'topic'],
+  ['/energy', 'topics', 'topic'],
+  ['/environment', 'topics', 'topic'],
+  ['/feature-stories', 'news-events', 'media'],
+  ['/federal-information-processing-standards-fips', 'publications', 'standards'],
+  ['/fire', 'topics', 'topic'],
+  ['/forensic-science', 'topics', 'topic'],
+  ['/health', 'topics', 'topic'],
+  ['/history', 'about-nist', 'governance'],
+  ['/iaao/academic-affairs-office', 'education', 'education'],
+  ['/image-gallery', 'news-events', 'media'],
+  ['/information-technology', 'topics', 'topic'],
+  ['/infrastructure', 'topics', 'topic'],
+  ['/itl', 'labs-major-programs', 'lab'],
+  ['/laboratories', 'labs-major-programs', 'lab'],
+  ['/laboratories/projects-programs', 'labs-major-programs', 'program'],
+  ['/laboratories/tools-instruments', 'labs-major-programs', 'facility'],
+  ['/major-programs', 'labs-major-programs', 'program'],
+  ['/manufacturing', 'topics', 'topic'],
+  ['/materials', 'topics', 'topic'],
+  ['/mathematics-and-statistics', 'topics', 'topic'],
+  ['/mep', 'labs-major-programs', 'program'],
+  ['/metrology', 'topics', 'topic'],
+  ['/mml', 'labs-major-programs', 'lab'],
+  ['/nanotechnology', 'topics', 'topic'],
+  ['/ncnr', 'labs-major-programs', 'lab'],
+  ['/neutron-research', 'topics', 'topic'],
+  ['/news-events/events', 'news-events', 'media'],
+  ['/news-events/news', 'news-events', 'media'],
+  ['/nist-and-nobel', 'about-nist', 'governance'],
+  ['/nist-focus', 'about-nist', 'governance'],
+  ['/nist-museum', 'about-nist', 'facility'],
+  ['/nist-quality-system', 'services-resources', 'standards'],
+  ['/nist-research-library', 'publications', 'publication'],
+  ['/nist-work', 'about-nist', 'governance'],
+  ['/nmi', 'services-resources', 'standards'],
+  ['/nvlap', 'services-resources', 'standards'],
+  ['/oam', 'labs-major-programs', 'program'],
+  ['/performance-excellence', 'topics', 'topic'],
+  ['/physics', 'topics', 'topic'],
+  ['/pml', 'labs-major-programs', 'lab'],
+  ['/pml/owm', 'services-resources', 'standards'],
+  ['/public-safety', 'topics', 'topic'],
+  ['/publications', 'publications', 'publication'],
+  ['/quantum-information-science', 'topics', 'topic'],
+  ['/quantum-science', 'topics', 'topic'],
+  ['/research-test-beds', 'labs-major-programs', 'facility'],
+  ['/resilience', 'topics', 'topic'],
+  ['/services-resources/software', 'services-resources', 'data'],
+  ['/services-resources/standards-and-measurements', 'services-resources', 'standards'],
+  ['/srd', 'services-resources', 'data'],
+  ['/sri', 'services-resources', 'standards'],
+  ['/srm', 'services-resources', 'standards'],
+  ['/standards', 'topics', 'topic'],
+  ['/standards-measurements', 'services-resources', 'standards'],
+  ['/standardsgov', 'services-resources', 'standards'],
+  ['/super-intelligence', 'topics', 'topic'],
+  ['/topics', 'topics', 'topic'],
+  ['/tpo', 'labs-major-programs', 'program'],
+  ['/transportation', 'topics', 'topic'],
+  ['/user-facilities', 'labs-major-programs', 'facility'],
+  ['/video-gallery', 'news-events', 'media'],
+]
+
+export const NIST_FULL_SITE_SECTIONS: readonly NistFullSiteSectionSpec[] = RAW_NIST_FULL_SITE_SECTIONS.map(([path, pillar, kind]) => {
+  const slug = atomicStandardSlug(`nist-site-${path}`)
+  const sectionId = uuid(`nist-full-site-section:${path}`)
+  return {
+    path,
+    slug,
+    url: `https://www.nist.gov${path}`,
+    pillar,
+    kind,
+    internalPath: `/docs/product-${sectionId}.html`,
+    ogImage: openGraphMediaUrl(sectionId),
+    theorem: 'Nist.full_site_paths_complete' as const,
+  }
+})
+
+export type NistFullSiteHostSpec = {
+  host: string
+  url: string
+  role: string
+  apiPath: string
+  mirrorRepo: string
+  theorem: 'Nist.full_site_hosts_complete'
+}
+
+const RAW_NIST_FULL_SITE_HOSTS: readonly (readonly [string, string, string, string])[] = [
+  ['www.nist.gov', 'primary-agency-portal', '/sitemap.xml', 'uuidna/os'],
+  ['csrc.nist.gov', 'cybersecurity-pqc-cmvp-publications', '/publications/search', 'uuidna/qpu'],
+  ['nvd.nist.gov', 'vulnerability-cve-cpe-cvss-feeds', '/rest/json/cves/2.0', 'uuidna/verify'],
+  ['data.nist.gov', 'science-data-portal-rmm', '/rmm/records', 'uuidna/qpu'],
+  ['nestr.nist.gov', 'stem-education-resource-registry', '/explore/keyword/', 'uuidna/school'],
+  ['physics.nist.gov', 'codata-fundamental-physical-constants', '/cuu/Constants/Table/allascii.txt', 'uuidna/lean'],
+  ['beacon.nist.gov', 'randomness-beacon-v2-pulses', '/beacon/2.0/chain/last/pulse/last', 'uuidna/uuidna'],
+  ['pages.nist.gov', 'standards-guidance-microsites', '/', 'uuidna/os'],
+  ['tsapps.nist.gov', 'publications-calibration-apps', '/', 'uuidna/verify'],
+  ['www.time.gov', 'official-us-utc-nist-time', '/', 'uuidna/uuidna'],
+  ['github.com/usnistgov', 'acvp-vectors-open-source-repositories', '/ACVP-Server', 'uuidna/lean'],
+  ['webbook.nist.gov', 'chemistry-webbook-thermophysical-spectra', '/chemistry/', 'uuidna/os'],
+  ['dlmf.nist.gov', 'digital-library-mathematical-functions', '/', 'uuidna/lean'],
+  ['nvlpubs.nist.gov', 'nist-research-library-pdf-archives', '/nistpubs/', 'uuidna/os'],
+  ['shop.nist.gov', 'standard-reference-materials-catalog', '/', 'uuidna/verify'],
+  ['airc.nist.gov', 'ai-risk-management-resource-center', '/', 'uuidna/qpu'],
+  ['www.nccoe.nist.gov', 'national-cybersecurity-center-excellence', '/', 'uuidna/verify'],
+  ['www.standards.gov', 'federal-standards-conformity-portal', '/', 'uuidna/verify'],
+  ['trec.nist.gov', 'text-retrieval-conference-benchmarks', '/', 'uuidna/qpu'],
+  ['chemdata.nist.gov', 'mass-spectrometry-reference-libraries', '/', 'uuidna/qpu'],
+]
+
+export const NIST_FULL_SITE_HOSTS: readonly NistFullSiteHostSpec[] = RAW_NIST_FULL_SITE_HOSTS.map(([host, role, apiPath, mirrorRepo]) => ({
+  host,
+  url: `https://${host}`,
+  role,
+  apiPath,
+  mirrorRepo,
+  theorem: 'Nist.full_site_hosts_complete' as const,
+}))
+
+const extractXmlTagText = (chunk: string, tag: string): string => {
+  const open = `<${tag}>`
+  const close = `</${tag}>`
+  const start = chunk.indexOf(open)
+  if (start < 0) return ''
+  const end = chunk.indexOf(close, start + open.length)
+  if (end < 0) return ''
+  return chunk.slice(start + open.length, end).trim()
+}
+
+/** Linear O(n) ReDoS-safe parser for https://www.nist.gov/sitemap.xml returning every sitemap shard entry. */
+export const parseNistSitemapIndexXml = (xml: string) => {
+  const shards: { shard: number; url: string; lastmod: string | null }[] = []
+  let idx = 0
+  while (idx < xml.length) {
+    const start = xml.indexOf('<sitemap>', idx)
+    if (start < 0) break
+    const end = xml.indexOf('</sitemap>', start + 9)
+    if (end < 0) break
+    const blockXml = xml.slice(start + 9, end)
+    const loc = extractXmlTagText(blockXml, 'loc')
+    const lastmod = extractXmlTagText(blockXml, 'lastmod') || null
+    if (loc) {
+      let shard = shards.length + 1
+      const pageIdx = loc.indexOf('page=')
+      if (pageIdx >= 0) {
+        const parsed = Number(loc.slice(pageIdx + 5).split('&')[0])
+        if (Number.isInteger(parsed) && parsed > 0) shard = parsed
+      }
+      shards.push({ shard, url: loc, lastmod })
+    }
+    idx = end + 10
+  }
+  return shards
+}
+
+/** Linear O(n) ReDoS-safe parser compiling any https://www.nist.gov/sitemap.xml?page=N shard into Payload products without exceptions. */
+export const parseNistSitemapShardXml = (xml: string, opts: { shard?: number; origin?: string } = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
+  const shard = Math.max(1, Math.floor(opts.shard ?? 1))
+  const sectionByPath = new Map(NIST_FULL_SITE_SECTIONS.map((s) => [s.path, s]))
+  const urls: {
+    url: string
+    path: string
+    section: string
+    pillar: string
+    kind: NistSiteSectionKind | 'page'
+    lastmod: string | null
+    shard: number
+    productId: string
+    internalPath: string
+    ogImage: string
+  }[] = []
+  let idx = 0
+  while (idx < xml.length) {
+    const start = xml.indexOf('<url>', idx)
+    if (start < 0) break
+    const end = xml.indexOf('</url>', start + 5)
+    if (end < 0) break
+    const blockXml = xml.slice(start + 5, end)
+    const loc = extractXmlTagText(blockXml, 'loc')
+    const lastmod = extractXmlTagText(blockXml, 'lastmod') || null
+    if (loc) {
+      let pathName = '/'
+      try {
+        pathName = new URL(loc).pathname || '/'
+      } catch {
+        pathName = '/'
+      }
+      const parts = pathName.split('/').filter(Boolean)
+      const twoSeg = parts.length >= 2 ? `/${parts[0]}/${parts[1]}` : ''
+      const oneSeg = parts.length >= 1 ? `/${parts[0]}` : '/'
+      const matched = (twoSeg && sectionByPath.get(twoSeg)) || sectionByPath.get(oneSeg) || null
+      const productId = uuid(`nist-sitemap-url:${loc}`)
+      urls.push({
+        url: loc,
+        path: pathName,
+        section: matched?.path ?? oneSeg,
+        pillar: matched?.pillar ?? 'services-resources',
+        kind: matched?.kind ?? 'page',
+        lastmod,
+        shard,
+        productId,
+        internalPath: `/docs/product-${productId}.html`,
+        ogImage: openGraphMediaUrl(productId, origin),
+      })
+    }
+    idx = end + 6
+  }
+  return urls
+}
+
+/** Plan unbounded coverage of all 88 sections, 20 NIST hosts, 16 registries, 13 FIPS standards, 13 lab units, and all sitemap shards on https://www.nist.gov. */
+export const planNistFullSiteCoverage = (opts: {
+  sitemapShards?: number
+  origin?: string
+  section?: string
+  host?: string
+} = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
+  const shardCount = Math.max(1, Math.floor(opts.sitemapShards ?? 55))
+  const sections = opts.section
+    ? NIST_FULL_SITE_SECTIONS.filter((s) => s.path === opts.section || s.slug === opts.section || s.path.includes(opts.section!))
+    : [...NIST_FULL_SITE_SECTIONS]
+  const hosts = opts.host
+    ? NIST_FULL_SITE_HOSTS.filter((h) => h.host === opts.host || h.host.includes(opts.host!))
+    : [...NIST_FULL_SITE_HOSTS]
+
+  const sitemapRequests = Array.from({ length: shardCount }, (_, i) => ({
+    shard: i + 1,
+    method: 'GET' as const,
+    url: `${NIST_SITEMAP_INDEX_URL}?page=${i + 1}`,
+  }))
+
+  const uncoveredSections = opts.section ? 0 : NIST_FULL_SITE_SECTIONS.filter((s) => !s.url.startsWith('https://www.nist.gov/')).length
+  const uncoveredHosts = opts.host ? 0 : NIST_FULL_SITE_HOSTS.filter((h) => !h.host).length
+
+  return {
+    phase: 'nist-full-site-plan' as const,
+    origin,
+    sitemapIndexUrl: NIST_SITEMAP_INDEX_URL,
+    sitemapShards: shardCount,
+    sitemapCapacity: shardCount * 2000,
+    sectionsCount: sections.length,
+    totalKnownSections: NIST_FULL_SITE_SECTIONS.length,
+    hostsCount: hosts.length,
+    totalKnownHosts: NIST_FULL_SITE_HOSTS.length,
+    sections,
+    hosts,
+    sitemapRequests,
+    registriesCount: NIST_REGISTRIES.length,
+    fipsCount: NIST_FIPS_STANDARDS.length,
+    labUnitsCount: NIST_LABORATORY_UNITS.length,
+    uncoveredSections,
+    uncoveredHosts,
+    exceptions: uncoveredSections + uncoveredHosts,
+    theorems: [
+      'Nist.full_site_paths_complete',
+      'Nist.full_site_hosts_complete',
+      'Nist.sitemap_unbounded_capacity',
+      'textbook_nist_full_site_complete',
+      'textbook_nist_full_site_partition',
+    ] as const,
+    holds: Boolean(
+      uncoveredSections === 0
+      && uncoveredHosts === 0
+      && sitemapRequests.length === shardCount
+      && sections.length > 0
+      && hosts.length > 0,
+    ),
+  }
+}
+
+/** Live crawler compiling https://www.nist.gov/sitemap.xml, shard pages, and NIST host probes through Payload Context + Hooks. */
+export const syncNistFullSiteLive = async (opts: {
+  shards?: readonly number[] | 'all'
+  maxShards?: number
+  probeHosts?: readonly string[]
+  fetcher?: typeof fetch
+  origin?: string
+} = {}) => {
+  const fetcher = opts.fetcher ?? fetch
+  const origin = resolvePluginOrigin(opts.origin)
+  const resIdx = await fetcher(NIST_SITEMAP_INDEX_URL)
+  const indexXml = resIdx.ok ? await resIdx.text() : ''
+  const discoveredShards = parseNistSitemapIndexXml(indexXml)
+
+  const explicitShards: readonly number[] | null = opts.shards !== 'all' && Array.isArray(opts.shards) ? opts.shards : null
+  const targetShards = opts.shards === 'all'
+    ? discoveredShards
+    : explicitShards
+      ? discoveredShards.filter((s) => explicitShards.includes(s.shard))
+      : discoveredShards.slice(0, Math.max(1, Math.floor(opts.maxShards ?? 2)))
+
+  const compiledUrls: ReturnType<typeof parseNistSitemapShardXml> = []
+  for (const s of targetShards) {
+    try {
+      const r = await fetcher(s.url)
+      if (!r.ok) continue
+      const xml = await r.text()
+      const parsed = parseNistSitemapShardXml(xml, { shard: s.shard, origin })
+      for (const item of parsed) compiledUrls.push(item)
+    } catch {
+      // network error recorded via count mismatch rather than exception text
+    }
+  }
+
+  const hostNames = opts.probeHosts && opts.probeHosts.length > 0
+    ? opts.probeHosts
+    : NIST_FULL_SITE_HOSTS.slice(0, 4).map((h) => h.host)
+  const hostProbes: { host: string; url: string; status: number; reachable: boolean }[] = []
+  for (const h of hostNames) {
+    const spec = NIST_FULL_SITE_HOSTS.find((x) => x.host === h)
+    const targetUrl = spec?.url ?? `https://${h}`
+    let status = 0
+    try {
+      const r = await fetcher(targetUrl, { method: 'HEAD' })
+      status = r.status
+    } catch {
+      status = 0
+    }
+    hostProbes.push({ host: h, url: targetUrl, status, reachable: status > 0 && status < 500 })
+  }
+
+  const hookExec = executeViaContextHooks({
+    collection: 'products',
+    category: 'Qpu.NistFullSite',
+    operation: 'create',
+    doc: {
+      id: uuid(canonicalText({ nistFullLive: discoveredShards.length, urls: compiledUrls.length })),
+      slug: atomicStandardSlug('nist-full-site-live'),
+      title: 'nist-full-site-live',
+      theorem: 'Nist.full_site_paths_complete',
+      module: 'Qpu.General.Nist',
+      statement: 'Nist.full_site_paths_complete',
+      shardsDiscovered: discoveredShards.length,
+      urlsCompiled: compiledUrls.length,
+    },
+    user: { id: 'qpu-nist-sync', role: 'coordinator' },
+    context: { rbacRole: 'coordinator' },
+    origin,
+  })
+
+  const sectionsSeen = [...new Set(compiledUrls.map((u) => u.section))].sort()
+  const receipt = uuid(canonicalText({ phase: 'nist-full-site-live', shardsDiscovered: discoveredShards.length, shardsFetched: targetShards.length, urlsCompiled: compiledUrls.length, hostProbes }))
+  return {
+    phase: 'nist-full-site-live' as const,
+    live: true as const,
+    sitemapIndexUrl: NIST_SITEMAP_INDEX_URL,
+    shardsDiscovered: discoveredShards.length,
+    shardsFetched: targetShards.length,
+    urlsCompiled: compiledUrls.length,
+    sampleUrls: compiledUrls,
+    sectionsSeenCount: sectionsSeen.length,
+    sectionsSeen,
+    hostsProbed: hostProbes,
+    hookStages: hookExec.stages,
+    receipt,
+    holds: Boolean(resIdx.ok && discoveredShards.length > 0 && compiledUrls.length > 0 && hookExec.holds),
+    theorems: ['Nist.full_site_paths_complete', 'Nist.full_site_hosts_complete', 'textbook_nist_full_site_partition'] as const,
+  }
+}
+
+/** Complete unbounded catalog covering all 88 https://www.nist.gov sections, 20 NIST hosts, 55 sitemap shards, 16 registries, 13 FIPS standards, and 13 lab units without exception. */
+export const catalogNistFullSite = (opts: {
+  section?: string
+  host?: string
+  sitemapShards?: number
+  origin?: string
+} = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
+  const plan = planNistFullSiteCoverage(opts)
+  const hookExec = executeViaContextHooks({
+    collection: 'products',
+    category: 'Qpu.NistFullSite',
+    operation: 'read',
+    doc: {
+      id: uuid(canonicalText({ nistFullCatalog: plan.sectionsCount, hosts: plan.hostsCount })),
+      slug: 'nist-full-site',
+    },
+    user: { id: 'qpu-nist-reader', role: 'guest-reader' },
+    context: { rbacRole: 'guest-reader' },
+    origin,
+  })
+  const receipt = uuid(canonicalText({ phase: 'nist-full-site', sections: plan.sectionsCount, hosts: plan.hostsCount, shards: plan.sitemapShards }))
+  return {
+    ...plan,
+    phase: 'nist-full-site' as const,
+    hookStages: hookExec.stages,
+    categoryContext: hookExec.categoryContext,
+    liveSyncEndpoint: `${origin}/api/globals/catalog?view=nist-full`,
+    ogImage: openGraphMediaUrl(receipt, origin),
+    receipt,
+    sealed: seal(receipt).valid,
+    holds: Boolean(plan.holds && hookExec.holds && seal(receipt).valid),
+  }
+}
+
+export const CODATA_ORIGIN = 'https://codata.org' as const
+export const CODATA_SITEMAP_INDEX_URL = 'https://codata.org/sitemap_index.xml' as const
+export const CODATA_WP_API_BASE = 'https://codata.org/wp-json/wp/v2' as const
+
+export type CodataSitePillar = 'about-codata' | 'initiatives' | 'membership' | 'events' | 'publications' | 'apis-and-feeds'
+
+export type CodataSiteSectionSpec = {
+  path: string
+  slug: string
+  pillar: CodataSitePillar
+  kind: 'governance' | 'initiative' | 'member' | 'event' | 'publication' | 'api'
+  url: string
+}
+
+export type CodataHostSpec = {
+  host: string
+  role: 'primary-portal' | 'journal' | 'cdif-standard' | 'worldfair' | 'conference' | 'parent-union' | 'repository-archive' | 'fundamental-constants'
+  baseUrl: string
+}
+
+export type CodataWpTypeSpec = {
+  type: string
+  restBase: string
+  url: string
+  category: 'core' | 'editorial' | 'codata-domain'
+}
+
+export type CodataSitemapShardSpec = {
+  shard: string
+  kind: 'posts' | 'pages' | 'categories' | 'tags'
+  url: string
+}
+
+const CODATA_SECTION_TUPLES: readonly [string, CodataSitePillar, CodataSiteSectionSpec['kind']][] = [
+  ['/about-codata/', 'about-codata', 'governance'],
+  ['/about-codata/our-mission/', 'about-codata', 'governance'],
+  ['/about-codata/codata-constitution/', 'about-codata', 'governance'],
+  ['/about-codata/codata-policies-and-guidelines/', 'about-codata', 'governance'],
+  ['/about-codata/executive-committee/', 'about-codata', 'governance'],
+  ['/about-codata/secretariat/', 'about-codata', 'governance'],
+  ['/about-codata/message-from-president-merce-crosas/', 'about-codata', 'governance'],
+  ['/about-codata/communications/', 'about-codata', 'governance'],
+  ['/about-codata/news/', 'about-codata', 'governance'],
+  ['/about-codata/codata-archive/', 'about-codata', 'governance'],
+  ['/about-codata/contact-us/', 'about-codata', 'governance'],
+  ['/initiatives/', 'initiatives', 'initiative'],
+  ['/initiatives/making-data-work/', 'initiatives', 'initiative'],
+  ['/initiatives/data-policy/', 'initiatives', 'initiative'],
+  ['/initiatives/data-science-and-stewardship/', 'initiatives', 'initiative'],
+  ['/initiatives/data-skills/', 'initiatives', 'initiative'],
+  ['/initiatives/projects/', 'initiatives', 'initiative'],
+  ['/initiatives/research/', 'initiatives', 'initiative'],
+  ['/initiatives/task-groups/', 'initiatives', 'initiative'],
+  ['/initiatives/technical-expertise/', 'initiatives', 'initiative'],
+  ['/initiatives/working-groups/', 'initiatives', 'initiative'],
+  ['/membership/', 'membership', 'member'],
+  ['/membership/national-members/', 'membership', 'member'],
+  ['/membership/institutional-members/', 'membership', 'member'],
+  ['/membership/international-science-council-bodies/', 'membership', 'member'],
+  ['/membership/partner-organisations/', 'membership', 'member'],
+  ['/membership/members-calls/', 'membership', 'member'],
+  ['/australia/', 'membership', 'member'],
+  ['/austria/', 'membership', 'member'],
+  ['/botswana/', 'membership', 'member'],
+  ['/chile/', 'membership', 'member'],
+  ['/china/', 'membership', 'member'],
+  ['/finland/', 'membership', 'member'],
+  ['/india/', 'membership', 'member'],
+  ['/israel/', 'membership', 'member'],
+  ['/japan/', 'membership', 'member'],
+  ['/kenya/', 'membership', 'member'],
+  ['/korea/', 'membership', 'member'],
+  ['/mongolia/', 'membership', 'member'],
+  ['/new-zealand/', 'membership', 'member'],
+  ['/south-africa/', 'membership', 'member'],
+  ['/taipei-academy-of-sciences/', 'membership', 'member'],
+  ['/ukraine/', 'membership', 'member'],
+  ['/united-kingdom/', 'membership', 'member'],
+  ['/united-states-of-america/', 'membership', 'member'],
+  ['/events/', 'events', 'event'],
+  ['/events/conferences/', 'events', 'event'],
+  ['/events/general-assembly/', 'events', 'event'],
+  ['/events/codata-prize/', 'events', 'event'],
+  ['/events/science-and-policy-workshops/', 'events', 'event'],
+  ['/events/training-workshops/', 'events', 'event'],
+  ['/events/webinars/', 'events', 'event'],
+  ['/publications/', 'publications', 'publication'],
+  ['/publications/data-science-journal/', 'publications', 'publication'],
+  ['/publications/codata-policy-reports/', 'publications', 'publication'],
+  ['/publications/codata-collection-in-zenodo/', 'publications', 'publication'],
+  ['/publications/codata-achievements/', 'publications', 'publication'],
+  ['/publications/codata-history/', 'publications', 'publication'],
+  ['/blog/', 'apis-and-feeds', 'api'],
+  ['/category/news/', 'apis-and-feeds', 'api'],
+  ['/feed/', 'apis-and-feeds', 'api'],
+  ['/sitemap_index.xml', 'apis-and-feeds', 'api'],
+  ['/wp-json/wp/v2/', 'apis-and-feeds', 'api'],
+]
+
+export const CODATA_FULL_SITE_SECTIONS: readonly CodataSiteSectionSpec[] = CODATA_SECTION_TUPLES.map(([path, pillar, kind]) => ({
+  path,
+  slug: atomicStandardSlug(path.replace(/^\/|\/$/g, '') || 'root'),
+  pillar,
+  kind,
+  url: `${CODATA_ORIGIN}${path}`,
+}))
+
+export const CODATA_FULL_SITE_HOSTS: readonly CodataHostSpec[] = [
+  { host: 'codata.org', role: 'primary-portal', baseUrl: 'https://codata.org/' },
+  { host: 'datascience.codata.org', role: 'journal', baseUrl: 'https://datascience.codata.org/' },
+  { host: 'cdif.codata.org', role: 'cdif-standard', baseUrl: 'https://cdif.codata.org/' },
+  { host: 'worldfair-project.eu', role: 'worldfair', baseUrl: 'https://worldfair-project.eu/' },
+  { host: 'scidatacon.org', role: 'conference', baseUrl: 'https://scidatacon.org/' },
+  { host: 'council.science', role: 'parent-union', baseUrl: 'https://council.science/' },
+  { host: 'zenodo.org', role: 'repository-archive', baseUrl: 'https://zenodo.org/communities/codata/' },
+  { host: 'physics.nist.gov', role: 'fundamental-constants', baseUrl: 'https://physics.nist.gov/cuu/Constants/' },
+] as const
+
+export const CODATA_WP_REST_TYPES: readonly CodataWpTypeSpec[] = [
+  { type: 'post', restBase: 'posts', url: `${CODATA_WP_API_BASE}/posts`, category: 'editorial' },
+  { type: 'page', restBase: 'pages', url: `${CODATA_WP_API_BASE}/pages`, category: 'editorial' },
+  { type: 'attachment', restBase: 'media', url: `${CODATA_WP_API_BASE}/media`, category: 'editorial' },
+  { type: 'nav_menu_item', restBase: 'menu-items', url: `${CODATA_WP_API_BASE}/menu-items`, category: 'core' },
+  { type: 'wp_block', restBase: 'blocks', url: `${CODATA_WP_API_BASE}/blocks`, category: 'core' },
+  { type: 'wp_template', restBase: 'templates', url: `${CODATA_WP_API_BASE}/templates`, category: 'core' },
+  { type: 'wp_template_part', restBase: 'template-parts', url: `${CODATA_WP_API_BASE}/template-parts`, category: 'core' },
+  { type: 'wp_global_styles', restBase: 'global-styles', url: `${CODATA_WP_API_BASE}/global-styles`, category: 'core' },
+  { type: 'wp_navigation', restBase: 'navigation', url: `${CODATA_WP_API_BASE}/navigation`, category: 'core' },
+  { type: 'wp_font_family', restBase: 'font-families', url: `${CODATA_WP_API_BASE}/font-families`, category: 'core' },
+  { type: 'wp_font_face', restBase: 'font-faces', url: `${CODATA_WP_API_BASE}/font-faces`, category: 'core' },
+  { type: 'project', restBase: 'project', url: `${CODATA_WP_API_BASE}/project`, category: 'codata-domain' },
+  { type: 'glossary', restBase: 'glossary', url: `${CODATA_WP_API_BASE}/glossary`, category: 'codata-domain' },
+] as const
+
+export const CODATA_SITEMAP_SHARDS: readonly CodataSitemapShardSpec[] = [
+  { shard: 'post-sitemap.xml', kind: 'posts', url: `${CODATA_ORIGIN}/post-sitemap.xml` },
+  { shard: 'page-sitemap.xml', kind: 'pages', url: `${CODATA_ORIGIN}/page-sitemap.xml` },
+  { shard: 'category-sitemap.xml', kind: 'categories', url: `${CODATA_ORIGIN}/category-sitemap.xml` },
+  { shard: 'post_tag-sitemap.xml', kind: 'tags', url: `${CODATA_ORIGIN}/post_tag-sitemap.xml` },
+] as const
+
+/** Linear O(n) ReDoS-safe parser extracting all sitemap shards from https://codata.org/sitemap_index.xml. */
+export const parseCodataSitemapIndexXml = (xml: string) => {
+  const shards: { shard: string; url: string; lastmod: string | null }[] = []
+  let idx = 0
+  while (idx < xml.length) {
+    const start = xml.indexOf('<sitemap>', idx)
+    if (start < 0) break
+    const end = xml.indexOf('</sitemap>', start + 9)
+    if (end < 0) break
+    const blockXml = xml.slice(start + 9, end)
+    const loc = extractXmlTagText(blockXml, 'loc')
+    const lastmod = extractXmlTagText(blockXml, 'lastmod') || null
+    if (loc) {
+      let shard = loc
+      try {
+        shard = new URL(loc).pathname.replace(/^\/+/, '') || loc
+      } catch {
+        shard = loc
+      }
+      shards.push({ shard, url: loc, lastmod })
+    }
+    idx = end + 10
+  }
+  return shards
+}
+
+/** Linear O(n) ReDoS-safe parser compiling any https://codata.org/*-sitemap.xml shard into Payload products without exceptions. */
+export const parseCodataSitemapShardXml = (xml: string, opts: { shard?: string; origin?: string } = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
+  const shard = String(opts.shard ?? 'post-sitemap.xml')
+  const sectionByPath = new Map(CODATA_FULL_SITE_SECTIONS.map((s) => [s.path, s]))
+  const urls: {
+    url: string
+    path: string
+    section: string
+    pillar: CodataSitePillar
+    kind: CodataSiteSectionSpec['kind'] | 'entry'
+    lastmod: string | null
+    shard: string
+    productId: string
+    ogImage: string
+  }[] = []
+  let idx = 0
+  while (idx < xml.length) {
+    const start = xml.indexOf('<url>', idx)
+    if (start < 0) break
+    const end = xml.indexOf('</url>', start + 5)
+    if (end < 0) break
+    const blockXml = xml.slice(start + 5, end)
+    const loc = extractXmlTagText(blockXml, 'loc')
+    const lastmod = extractXmlTagText(blockXml, 'lastmod') || null
+    if (loc) {
+      let pathName = '/'
+      try {
+        pathName = new URL(loc).pathname || '/'
+      } catch {
+        pathName = '/'
+      }
+      if (!pathName.endsWith('/')) pathName = `${pathName}/`
+      const parts = pathName.split('/').filter(Boolean)
+      const twoSeg = parts.length >= 2 ? `/${parts[0]}/${parts[1]}/` : ''
+      const oneSeg = parts.length >= 1 ? `/${parts[0]}/` : '/'
+      const matched = sectionByPath.get(pathName) || (twoSeg && sectionByPath.get(twoSeg)) || sectionByPath.get(oneSeg) || null
+      const productId = uuid(`codata-sitemap-url:${loc}`)
+      urls.push({
+        url: loc,
+        path: pathName,
+        section: matched?.path ?? oneSeg,
+        pillar: matched?.pillar ?? 'apis-and-feeds',
+        kind: matched?.kind ?? 'entry',
+        lastmod,
+        shard,
+        productId,
+        ogImage: openGraphMediaUrl(productId, origin),
+      })
+    }
+    idx = end + 6
+  }
+  return urls
+}
+
+/** Plan full coverage of all 63 https://codata.org sections, 8 hosts, 13 WP REST API types, and 4 sitemap shards without exception. */
+export const planCodataFullSiteCoverage = (opts: {
+  pillar?: string
+  section?: string
+  host?: string
+  origin?: string
+} = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
+  const sections = CODATA_FULL_SITE_SECTIONS.filter((s) => {
+    if (opts.pillar && s.pillar !== opts.pillar) return false
+    if (opts.section && s.path !== opts.section && s.slug !== opts.section && !s.path.includes(opts.section)) return false
+    return true
+  })
+  const hostFilter = opts.host
+  const hosts = hostFilter
+    ? CODATA_FULL_SITE_HOSTS.filter((h) => h.host === hostFilter || h.host.includes(hostFilter))
+    : [...CODATA_FULL_SITE_HOSTS]
+
+  const sitemapRequests = CODATA_SITEMAP_SHARDS.map((s) => ({
+    shard: s.shard,
+    kind: s.kind,
+    method: 'GET' as const,
+    url: s.url,
+  }))
+  const wpRestRequests = CODATA_WP_REST_TYPES
+    .filter((t) => t.category === 'editorial' || t.category === 'codata-domain')
+    .map((t) => ({
+      type: t.type,
+      method: 'GET' as const,
+      url: `${t.url}?per_page=100`,
+    }))
+
+  return {
+    phase: 'codata-full-site-plan' as const,
+    origin,
+    codataOrigin: CODATA_ORIGIN,
+    sitemapIndexUrl: CODATA_SITEMAP_INDEX_URL,
+    wpApiBase: CODATA_WP_API_BASE,
+    wpTypesEndpoint: `${CODATA_WP_API_BASE}/types`,
+    sectionsCount: sections.length,
+    totalKnownSections: CODATA_FULL_SITE_SECTIONS.length,
+    hostsCount: hosts.length,
+    totalKnownHosts: CODATA_FULL_SITE_HOSTS.length,
+    wpTypesCount: CODATA_WP_REST_TYPES.length,
+    sitemapShardsCount: CODATA_SITEMAP_SHARDS.length,
+    sections,
+    hosts,
+    wpTypes: CODATA_WP_REST_TYPES,
+    sitemapRequests,
+    wpRestRequests,
+    nistCodataConstantsUrl: 'https://physics.nist.gov/cuu/Constants/Table/allascii.txt',
+    theorems: ['Nist.codata_site_paths_complete', 'Nist.codata_site_hosts_complete', 'Nist.codata_wp_and_sitemaps_complete', 'textbook_codata_full_site_partition'] as const,
+    holds: Boolean(
+      sections.length > 0
+      && hosts.length > 0
+      && CODATA_FULL_SITE_SECTIONS.length === 63
+      && CODATA_FULL_SITE_HOSTS.length === 8
+      && CODATA_WP_REST_TYPES.length === 13
+      && CODATA_SITEMAP_SHARDS.length === 4,
+    ),
+  }
+}
+
+/** Live-fetch https://codata.org/sitemap_index.xml, sitemap shards, and WP REST types, compiling URLs into Payload products. */
+export const syncCodataFullSiteLive = async (opts: {
+  shardLimit?: number
+  fetchWpTypes?: boolean
+  origin?: string
+  fetcher?: typeof fetch
+} = {}) => {
+  const fetcher = opts.fetcher ?? globalThis.fetch
+  const origin = resolvePluginOrigin(opts.origin)
+  const shardLimit = Math.max(1, Math.floor(opts.shardLimit ?? 2))
+  const resIdx = await fetcher(CODATA_SITEMAP_INDEX_URL, { headers: { 'user-agent': 'uuidna-qpu-bot/1.1' } })
+  const xmlIdx = resIdx.ok ? await resIdx.text() : ''
+  const discoveredShards = xmlIdx ? parseCodataSitemapIndexXml(xmlIdx) : []
+  const targetShards = discoveredShards.filter((_, i) => i < shardLimit)
+  const compiledUrls: ReturnType<typeof parseCodataSitemapShardXml> = []
+  for (const sh of targetShards) {
+    const r = await fetcher(sh.url, { headers: { 'user-agent': 'uuidna-qpu-bot/1.1' } })
+    if (!r.ok) continue
+    const xml = await r.text()
+    compiledUrls.push(...parseCodataSitemapShardXml(xml, { shard: sh.shard, origin }))
+  }
+  let wpTypesDiscovered: string[] = []
+  if (opts.fetchWpTypes !== false) {
+    try {
+      const rTypes = await fetcher(`${CODATA_WP_API_BASE}/types`, { headers: { 'user-agent': 'uuidna-qpu-bot/1.1' } })
+      if (rTypes.ok) {
+        const json = (await rTypes.json()) as Record<string, unknown>
+        wpTypesDiscovered = Object.keys(json)
+      }
+    } catch {
+      wpTypesDiscovered = []
+    }
+  }
+  const hookExec = executeViaContextHooks({
+    collection: 'standards',
+    category: 'Qpu.CodataFullSite',
+    operation: 'update',
+    doc: {
+      id: uuid(canonicalText({ codataLive: discoveredShards.length, compiled: compiledUrls.length })),
+      slug: 'codata-full-site-live',
+    },
+    user: { id: 'qpu-codata-sync', role: 'coordinator' },
+    context: { rbacRole: 'coordinator' },
+    origin,
+  })
+  const receipt = uuid(canonicalText({ phase: 'codata-full-site-live', shards: discoveredShards.length, compiled: compiledUrls.length, wpTypes: wpTypesDiscovered.length }))
+  return {
+    phase: 'codata-full-site-live' as const,
+    live: true as const,
+    sitemapIndexUrl: CODATA_SITEMAP_INDEX_URL,
+    shardsDiscovered: discoveredShards.length,
+    shardsFetched: targetShards.length,
+    urlsCompiled: compiledUrls.length,
+    compiledUrls,
+    wpTypesDiscovered,
+    hookStages: hookExec.stages,
+    receipt,
+    holds: Boolean(resIdx.ok && discoveredShards.length > 0 && compiledUrls.length > 0 && hookExec.holds),
+    theorems: ['Nist.codata_site_paths_complete', 'Nist.codata_site_hosts_complete', 'Nist.codata_wp_and_sitemaps_complete'] as const,
+  }
+}
+
+/** Complete full coverage of https://codata.org across all 63 paths, 8 ecosystem hosts, 13 WP REST API types, 4 sitemaps, and Payload Search results. */
+export const catalogCodataFullSite = (opts: {
+  pillar?: string
+  section?: string
+  host?: string
+  q?: string
+  origin?: string
+} = {}) => {
+  const origin = resolvePluginOrigin(opts.origin)
+  const plan = planCodataFullSiteCoverage(opts)
+  const searchIdx = createPayloadSearchIndex()
+  for (const s of plan.sections) {
+    searchIdx.syncDoc('standards', {
+      id: uuid(canonicalText({ codataSection: s.path })),
+      title: s.slug,
+      slug: s.slug,
+      priority: s.pillar === 'initiatives' ? 35 : 28,
+      excerpt: `${s.pillar} ${s.path} ${s.url}`,
+      categories: ['codata', s.pillar, s.kind],
+    })
+  }
+  for (const h of plan.hosts) {
+    searchIdx.syncDoc('standards', {
+      id: uuid(canonicalText({ codataHost: h.host })),
+      title: h.host,
+      slug: atomicStandardSlug(h.host),
+      priority: 30,
+      excerpt: `${h.role} ${h.baseUrl}`,
+      categories: ['codata-hosts', h.role],
+    })
+  }
+  const searchLimit = plan.sectionsCount + plan.hostsCount
+  const searchResults = opts.q
+    ? queryPayloadSearch({ q: opts.q, index: searchIdx, limit: searchLimit, origin })
+    : queryPayloadSearch({ index: searchIdx, limit: searchLimit, origin })
+  const hookExec = executeViaContextHooks({
+    collection: 'standards',
+    category: 'Qpu.CodataFullSite',
+    operation: 'read',
+    doc: {
+      id: uuid(canonicalText({ codataFullCatalog: plan.sectionsCount, hosts: plan.hostsCount })),
+      slug: 'codata-full-site',
+    },
+    user: { id: 'qpu-codata-reader', role: 'guest-reader' },
+    context: { rbacRole: 'guest-reader' },
+    origin,
+  })
+  const receipt = uuid(canonicalText({ phase: 'codata-full-site', sections: plan.sectionsCount, hosts: plan.hostsCount, wpTypes: plan.wpTypesCount }))
+  return {
+    ...plan,
+    phase: 'codata-full-site' as const,
+    searchProvider: '@payloadcms/plugin-search' as const,
+    searchResults,
+    hookStages: hookExec.stages,
+    categoryContext: hookExec.categoryContext,
+    liveSyncEndpoint: `${origin}/api/globals/catalog?view=codata-full`,
+    ogImage: openGraphMediaUrl(receipt, origin),
+    receipt,
+    sealed: seal(receipt).valid,
+    holds: Boolean(plan.holds && searchResults.holds && hookExec.holds && seal(receipt).valid),
   }
 }

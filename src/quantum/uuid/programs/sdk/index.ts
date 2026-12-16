@@ -6,7 +6,7 @@ import { EXAMPLES } from '../9/d/4/f/e/4/4/2/index.ts'
 import { ISO_CLAUSES, ISO_STANDARDS, ISO_VOCABULARY, ISO } from '../b/4/2/5/4/0/d/7/index.ts'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES, handle } from '../3/8/5/9/0/2/0/f/index.ts'
-import { isCacheableMcpRpc } from '../7/6/a/e/5/0/3/9/index.ts'
+import { isCacheableMcpRpc, sanitizeAndSandboxMcpTool } from '../7/6/a/e/5/0/3/9/index.ts'
 import { callEnvelope, listTools } from '../d/e/7/d/b/7/1/6/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { TENANTS } from '../3/a/4/f/9/2/3/c/index.ts'
@@ -19,13 +19,14 @@ import { createOpenapi } from '../0/1/7/0/5/2/4/8/index.ts'
 import { GOOGLE_ENDPOINTS, GOOGLE_MCPS } from '../c/7/b/f/7/4/4/1/index.ts'
 import { PAYLOAD_EXAMPLES, googleDoors, payloadOperations } from '../apis/index.ts'
 import { shadcnSurfaces } from '../shadcn/index.ts'
-import { HOST_SHADCN_SITES, resolveHostShadcnCreate } from '../shadcn/create/index.ts'
+import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
+import { HOST_SHADCN_SITES, auditZeroManualOverrides, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { DOUBLE_TORUS_CLAY_LAYERS, QUANTUM_OS_BROWSER_LANES, animationCertificateIssuerPublicKey, cadAnimateOpenGraph, cssCryptoStyle, doubleTorusClayParity, doubleTorusMovieScript, driveCryptoFromCss, geodesicRad, hypersphereCoordsOf, openGraphMedia, parseCssDeclarations, parseFramesGradientToSamples, quantumOsBrowserRuntimeScript, quantumQrHypersphere, verifyAnimationCertificate, verifyAnimationStream, witnessRelatedProducts } from '../8/9/f/f/0/b/a/3/index.ts'
-import { canonicalText, goalDiscoveryFor, GOAL_STEP_FAMILIES, seal, uuid, LEAN_REGISTER, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, goalDiscoveryFor, GOAL_STEP_FAMILIES, openGraphMediaUrl, seal, uuid, LEAN_REGISTER, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
 import {
   COLLECTION_PROSE_VALIDATION_RULES,
   DEPENDENCY_SECURITY_AUDIT,
@@ -33,6 +34,17 @@ import {
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
   PAYLOAD_BETA_VERSION,
+  PAYLOAD_BETA_SECURITY_POLICY,
+  PAYLOAD_SANDBOX_ALLOWED_HOSTS,
+  PAYLOAD_SANDBOX_CONTROLS,
+  PAYLOAD_SEARCH_DEFAULT_PRIORITIES,
+  SECURITY_RESPONSE_HEADERS,
+  auditLatestBetaSecurity,
+  auditPayloadPluginSandbox,
+  createPayloadPluginSandbox,
+  createPayloadSearchIndex,
+  fetchLatestBetaSecurity,
+  queryPayloadSearch,
   PAYLOAD_COLLECTION_INDEXES,
   PAYLOAD_CONTEXT_CAPABILITIES,
   PAYLOAD_DEFAULT_INDEXED_FIELDS,
@@ -55,6 +67,26 @@ import {
   atomicStandardSlug,
   auditAtomicSlugs,
   auditClaimSet,
+  PAYLOAD_ENTERPRISE_CAPABILITIES,
+  PAYLOAD_ENTERPRISE_FEATURES,
+  PAYLOAD_ENTERPRISE_USE_CASES,
+  PUBLISHING_WORKFLOW_STAGES,
+  advancePublishingWorkflow,
+  applyVisualEditorPatch,
+  assignStaticAbVariant,
+  catalogPayloadEnterprise,
+  createEnterpriseAuditLedger,
+  createEnterpriseAutoEmbedder,
+  evaluateEnterpriseSso,
+  mergeMultiplayerEdit,
+  runEnterpriseAiAssist,
+  MEANINGFUL_PROGRAM_BINDINGS,
+  collapseFilenameEntropy,
+  findDeepMeaningRelations,
+  runQpuBenchmarks,
+  benchmarkQpuConversation,
+  runQpuSelfChat,
+  type PublishingWorkflowStage,
   checkContextWriteRateLimit,
   priorArtAchievementsManifest,
   claimStripeEntitlement,
@@ -115,8 +147,78 @@ import {
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
+  PAYLOAD_TEMPLATE_PRESETS,
+  QOS_PARTS,
+  QPU_HARDWARE_LANES,
+  TOKENS_PER_COIN,
+  auditPsgStrictCompliance,
+  billHardwareComputeLane,
+  computeClayMirrorTag,
+  createQuantumWallet,
+  creditWalletCoins,
+  debitWalletTokens,
+  dispatchHardwareCompute,
+  executeQosSyscall,
+  getWalletBalance,
+  installPayloadTemplate,
+  reconcileWalletLedger,
+  resolveBidirectionalProduct,
+  searchSkipSync,
+  transferWalletCoins,
+  verifyQfsStoreIntegrity,
+  DIALECT_SPEECH_PROFILES,
+  SUPPORTED_PAYLOAD_LOCALES,
+  bindSpeechAndAnimation,
+  evaluateGrantWinReadiness,
+  localizePayloadData,
+  registerGrantDataProvider,
+  resolveRequestLocale,
+  translateFrameworkKey,
+  type QpuHardwareLaneId,
+  type WalletCurrency,
 } from './payload/index.ts'
-import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, FREE_AI_SERVICES, GLOBAL_INSTITUTIONAL_PROFILES, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_AUDIT_SUITES, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SECURITY_THEOREM_DOMAINS, SOCIETY_DOMAINS, SWARM_RBAC_ABILITIES, SWARM_TEAMWORK_ROLES, THOUSAND_BIT_FACT_SPECS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, auditRhythmAnimationGaps, auditUniversal, billQubits, bioPlddtConfidence, buildCommerceCodeJson, cadAnalyzeTouchstone, cadDcdcSizer, cadFeaSanity, cadInspectStep, cadPinAndDiff, cadPlmBomRollup, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogCssCrypto, catalogDevelopAllLeads, catalogDoc, catalogFips140_3Readiness, catalogGitHubNotifications, catalogGitHubRestGuides, catalogGovInstitutional, catalogHostShadcnSites, catalogInstitutionalGrants, catalogInteract, catalogLabTools, catalogLibraryGaps, catalogMcpTools, catalogNist, catalogNistFips, catalogNistHdymi, catalogNistLabProjects, catalogNistVectorGaps, catalogOpenProblems, catalogPayloadFeatures, catalogPluginPorts, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogSeoSkills, catalogSocietyUnbounded, catalogStrictShadcnWidgets, catalogSwarmTeamwork, catalogSyncConstants, catalogTheoremSecurityScan, catalogThousandBitFacts, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, categorizeFips199, categoryContextOfProduct, channelSubscriptions, checkSwarmRbac, chemDescriptors, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, draftCnsa3Coins, edgeWorkersBudget, evaluateFips200, executeWorkersAiResearch, figmaDesignTokensToCss, firebaseRulesStaticAudit, foldQuantumSingularity, followLeadsToConvergence, genomicsVariantClassify, labToolOfProduct, litAuditCitations, manageChannelStreams, mapSecurityFindingToTheorems, msAdductMass, msSpectralCoverage, optimizeUuidQubitSpace, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planNistLabProjectsRequests, planVulnerabilityDisclosure, productSwarmAgent, qfsPayloadStore, roboticsForwardKinematics, roboticsInverseKinematicsDls, roboticsMjcfAudit, roboticsPickPlacePlan, roboticsSafetyGate, routeTokenExpensive, runApiDomainProductionOp, runBlockchainProductionOp, runProductAuditSuites, solvePublicOpenProblem, stripeUnitEconomics, syncApiCoverageLive, syncBlockchainsLive, synthesizeSocietalProduct, verifyFips201Piv, type BlockchainApiRegistrySpec, type BlockchainEcosystemFamilyId, type BlockchainFamilySpec, type FlagshipBlockchainSpec, type NistFipsEntry, type NistLabUnitSpec, type NormalizedBlockchainRecord, type ProductionBlockchainOp, type PublicOpenProblemRegistry, type PublicOpenProblemSpec, type ThousandBitFactSpec, type UniversalApiDomainSpec } from '../3/2/7/5/4/2/0/1/index.ts'
+import {
+  DEFAULT_FAIL_CLOSED_ROLE,
+  WRITE_ROLES_SET,
+  buildQpuCollectionConfigs,
+  buildQpuGlobalConfigs,
+  createQfsInMemoryStore,
+  createRuntimePayloadRequest,
+  executePayloadAccess,
+  isAdminRole,
+  resolveAuthoritativeClock,
+  resolveFailClosedRole,
+  roleRank,
+  type PayloadCollectionSlug,
+  type QfsInMemoryStore,
+  type RuntimeUser,
+} from './payload/runtime/index.ts'
+import {
+  evaluateAdminUiSecurityPosture,
+  resolveAdminWorkspaceProjection,
+} from './payload/admin/index.ts'
+import {
+  hardenedSandboxEvaluate,
+} from './payload/plugins/index.ts'
+import {
+  createAuthorizedRedirectShare,
+  mergeCollabMultiplayerEdit,
+  queryFusedPayloadSearch,
+  resolveAuthorizedRedirectShare,
+  revokeAuthorizedRedirectShare,
+  type RedirectTarget,
+} from './payload/collab/index.ts'
+import {
+  collapseAgentSuperposition,
+  createAgentSuperposition,
+  stepDoubleTorusNavigation,
+  type AgentSuperpositionState,
+  type CollapseAgentSuperpositionInput,
+  type CreateAgentSuperpositionInput,
+  type StepDoubleTorusInput,
+} from './payload/torus/index.ts'
+import { clock, tick } from '../clock/index.ts'
+import { ALLOWED_KERNEL_AXIOMS, ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLOUDFLARE_OPTIMISATIONS, COMMERCE_ISSUES, COMMERCE_POLICIES, COMMERCE_REALTIME_FEEDS, COMMERCE_WORK_PATHWAYS, CRYPTO_MARKET_ECDLP_NETWORKS, CRYPTO_PQC_REWARD_TRACKS, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, FREE_AI_SERVICES, GLOBAL_INSTITUTIONAL_PROFILES, INSTITUTIONAL_GRANT_TRACKS, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_FULL_SITE_HOSTS, NIST_FULL_SITE_SECTIONS, NIST_HDYMI_CATEGORIES, NIST_HDYMI_STORIES, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, NIST_SITEMAP_INDEX_URL, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_AUDIT_SUITES, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SECURITY_THEOREM_DOMAINS, SOCIETY_DOMAINS, SWARM_RBAC_ABILITIES, SWARM_TEAMWORK_ROLES, THOUSAND_BIT_FACT_SPECS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, antigravityActions, auditAntigravityQpuBridge, auditCloudflareTelemetry, auditCnsa2Catalog, auditCnsa3Draft, auditEarthAstronomyDoubleTorus, auditRhythmAnimationGaps, auditUniversal, billQubits, bioPlddtConfidence, buildCommerceCodeJson, cadAnalyzeTouchstone, cadDcdcSizer, cadFeaSanity, cadInspectStep, cadPinAndDiff, cadPlmBomRollup, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogClay1000Bit, catalogClayDuality, catalogCloudflareDoubleTorus, catalogCnsaGhNode, catalogCnsaGlobalDiscovery, catalogCollectionProseGate, catalogCommercePolicies, catalogCoreLogo, catalogCryptoMarketCnsa2, catalogCssCrypto, catalogDevelopAllLeads, catalogDoc, catalogFips140_3Readiness, catalogGitHubNotifications, catalogGitHubRestGuides, catalogGovInstitutional, catalogHostShadcnSites, catalogInstitutionalGrants, catalogInteract, catalogLabTools, catalogLibraryGaps, catalogMcpTools, catalogNist, catalogNistFips, catalogNistFullSite, catalogNistHdymi, catalogNistLabProjects, catalogNistVectorGaps, catalogOpenProblems, catalogPayloadFeatures, catalogPluginPorts, catalogPluginUseCases, catalogProduct, catalogQecFallbacks, catalogReadmeTodo, catalogSeeds, catalogSeoSkills, catalogSocietyUnbounded, catalogStrictShadcnWidgets, catalogSwarmTeamwork, catalogSyncConstants, catalogTheoremSecurityScan, catalogThousandBitFacts, catalogSummary, catalogUpstreamEcosystem, catalogWorkersAiResearch, categorizeFips199, categoryContextOfProduct, channelSubscriptions, checkSwarmRbac, chemDescriptors, classifySecurityTheorem, cnsaVulnerabilityAudit, combineGoals, dispatchFullQuantumCapacity, draftCnsa3Coins, edgeWorkersBudget, evaluateFips200, executeWorkersAiResearch, figmaDesignTokensToCss, firebaseRulesStaticAudit, foldQuantumSingularity, followLeadsToConvergence, genomicsVariantClassify, labToolOfProduct, litAuditCitations, manageChannelStreams, mapSecurityFindingToTheorems, msAdductMass, msSpectralCoverage, optimizeUuidQubitSpace, parseBlockchainApiPayload, parseNistLabProjectsHtml, parseNistSitemapIndexXml, parseNistSitemapShardXml, payloadDocsCatalog, planCommerceIssueCopilotDispatch, planNistFullSiteCoverage, planNistLabProjectsRequests, planVulnerabilityDisclosure, productSwarmAgent, qfsPayloadStore, roboticsForwardKinematics, roboticsInverseKinematicsDls, roboticsMjcfAudit, roboticsPickPlacePlan, roboticsSafetyGate, routeTokenExpensive, runApiDomainProductionOp, runBlockchainProductionOp, runProductAuditSuites, solvePublicOpenProblem, stripeUnitEconomics, syncApiCoverageLive, CODATA_ORIGIN, CODATA_SITEMAP_INDEX_URL, CODATA_WP_API_BASE, CODATA_FULL_SITE_SECTIONS, CODATA_FULL_SITE_HOSTS, CODATA_WP_REST_TYPES, CODATA_SITEMAP_SHARDS, parseCodataSitemapIndexXml, parseCodataSitemapShardXml, planCodataFullSiteCoverage, syncCodataFullSiteLive, catalogCodataFullSite, syncBlockchainsLive, syncNistFullSiteLive, synthesizeSocietalProduct, verifyFips201Piv, type BlockchainApiRegistrySpec, type BlockchainEcosystemFamilyId, type BlockchainFamilySpec, type CodataHostSpec, type CodataSitePillar, type CodataSiteSectionSpec, type CodataSitemapShardSpec, type CodataWpTypeSpec, type FlagshipBlockchainSpec, type NistFipsEntry, type NistFullSiteHostSpec, type NistFullSiteSectionSpec, type NistLabUnitSpec, type NormalizedBlockchainRecord, type ProductionBlockchainOp, type PublicOpenProblemRegistry, type PublicOpenProblemSpec, type ThousandBitFactSpec, type UniversalApiDomainSpec } from '../3/2/7/5/4/2/0/1/index.ts'
 import { collapseGates } from '../f/1/d/1/3/a/e/6/index.ts'
 import { auditPageA11y, qecExecute, qecFallbackReceipt, wcagContrastRatio } from '../5/b/3/0/7/9/e/2/index.ts'
 import {
@@ -198,6 +300,17 @@ export {
   MARKET_PLAYER_SEGMENTS,
   MONETISATION_RAILS,
   PAYLOAD_BETA_VERSION,
+  PAYLOAD_BETA_SECURITY_POLICY,
+  PAYLOAD_SANDBOX_ALLOWED_HOSTS,
+  PAYLOAD_SANDBOX_CONTROLS,
+  PAYLOAD_SEARCH_DEFAULT_PRIORITIES,
+  SECURITY_RESPONSE_HEADERS,
+  auditLatestBetaSecurity,
+  auditPayloadPluginSandbox,
+  createPayloadPluginSandbox,
+  createPayloadSearchIndex,
+  fetchLatestBetaSecurity,
+  queryPayloadSearch,
   PAYLOAD_FEATURE_RESEARCH,
   PAYLOAD_FIELD_TYPES,
   PAYLOAD_QUERY_PRESETS,
@@ -357,6 +470,18 @@ export {
   verifyOfflineLicenceCertificate,
   verifyProductEntitlement,
   verifyStripeWebhookSignature,
+  TOKENS_PER_COIN,
+  auditPsgStrictCompliance,
+  computeClayMirrorTag,
+  createQuantumWallet,
+  creditWalletCoins,
+  debitWalletTokens,
+  getWalletBalance,
+  reconcileWalletLedger,
+  resolveBidirectionalProduct,
+  searchSkipSync,
+  transferWalletCoins,
+  type WalletCurrency,
   PAYLOAD_DEFAULT_INDEXED_FIELDS,
   PAYLOAD_COLLECTION_INDEXES,
   buildPayloadIndex,
@@ -404,6 +529,53 @@ export {
   BLOCKCHAIN_PROTOCOL_ADAPTERS,
   runBlockchainProductionOp,
   runApiDomainProductionOp,
+  PAYLOAD_ENTERPRISE_CAPABILITIES,
+  PAYLOAD_ENTERPRISE_FEATURES,
+  PAYLOAD_ENTERPRISE_USE_CASES,
+  PUBLISHING_WORKFLOW_STAGES,
+  advancePublishingWorkflow,
+  applyVisualEditorPatch,
+  assignStaticAbVariant,
+  catalogPayloadEnterprise,
+  createEnterpriseAuditLedger,
+  createEnterpriseAutoEmbedder,
+  evaluateEnterpriseSso,
+  mergeMultiplayerEdit,
+  runEnterpriseAiAssist,
+  MEANINGFUL_PROGRAM_BINDINGS,
+  collapseFilenameEntropy,
+  findDeepMeaningRelations,
+  runQpuBenchmarks,
+  benchmarkQpuConversation,
+  runQpuSelfChat,
+  NIST_FULL_SITE_HOSTS,
+  NIST_FULL_SITE_SECTIONS,
+  NIST_SITEMAP_INDEX_URL,
+  catalogNistFullSite,
+  parseNistSitemapIndexXml,
+  parseNistSitemapShardXml,
+  planNistFullSiteCoverage,
+  syncNistFullSiteLive,
+  CODATA_ORIGIN,
+  CODATA_SITEMAP_INDEX_URL,
+  CODATA_WP_API_BASE,
+  CODATA_FULL_SITE_SECTIONS,
+  CODATA_FULL_SITE_HOSTS,
+  CODATA_WP_REST_TYPES,
+  CODATA_SITEMAP_SHARDS,
+  parseCodataSitemapIndexXml,
+  parseCodataSitemapShardXml,
+  planCodataFullSiteCoverage,
+  syncCodataFullSiteLive,
+  catalogCodataFullSite,
+  type CodataHostSpec,
+  type CodataSitePillar,
+  type CodataSiteSectionSpec,
+  type CodataSitemapShardSpec,
+  type CodataWpTypeSpec,
+  type PublishingWorkflowStage,
+  type NistFullSiteHostSpec,
+  type NistFullSiteSectionSpec,
 }
 export type {
   CatalogCollection,
@@ -742,7 +914,7 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'Link', 'ETag'].join(', ')
 const jsonResponse = (body: unknown, status = 200) => {
   const serialized = JSON.stringify(body)
   const goalStep = body && typeof body === 'object' && 'phase' in body ? String((body as { phase?: unknown }).phase ?? 'sdk') : 'sdk'
@@ -752,6 +924,7 @@ const jsonResponse = (body: unknown, status = 200) => {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       ...SDK_CORS_HEADERS,
+      ...SECURITY_RESPONSE_HEADERS,
       'Access-Control-Expose-Headers': EXPOSE_HEADERS,
       'Link': goalRef.linkHeader,
       'X-QPU-Goal': goalRef.path,
@@ -1162,7 +1335,7 @@ export const payloadUiManifest = (origin = 'https://qpu.uuidna.com') => {
       apiPrefix: SDK_API_PREFIX,
       mcpEndpoint: `${SDK_API_PREFIX}/mcp`,
       tenants: Object.entries(TENANTS).map(([host, name]) => ({ host, name })),
-      locales: ['en', 'bg', 'de', 'fr', 'ja'] as const,
+      locales: [...SUPPORTED_PAYLOAD_LOCALES],
       themes: ['a432-harmonic', 'obsidian-pqc', 'paper-iso'] as const,
       plugins: [...OFFICIAL_PLUGINS],
       examples: [...PAYLOAD_EXAMPLES],
@@ -1391,15 +1564,51 @@ const sharedCatalogView = (
       ...billingOpts(params, origin),
     })
   }
-  if (view === 'nist-vectors') {
-    return catalogNistVectorGaps({
-      ...billingOpts(params, origin),
+  if (view === 'bidirectional') {
+    return resolveBidirectionalProduct({
+      theoremKey: params?.get('theorem') ?? undefined,
+      productId: params?.get('productId') ?? undefined,
+      moduleName: params?.get('module') ?? undefined,
+      roleId: params?.get('role') ?? undefined,
+      octant: (params?.get('octant') ?? undefined) as NonNullable<Parameters<typeof resolveBidirectionalProduct>[0]>['octant'],
+      shard: params?.get('shard') ?? undefined,
+      plugin: params?.get('plugin') ?? undefined,
+      adminRoute: params?.get('adminRoute') ?? undefined,
+      currency: (params?.get('currency')?.toUpperCase() as WalletCurrency | undefined) ?? undefined,
     })
   }
-  if (view === 'fips-140-3') {
-    return catalogFips140_3Readiness({
-      ...billingOpts(params, origin),
-    })
+  if (view === 'psg-compliance') {
+    return auditPsgStrictCompliance({ origin })
+  }
+  const simpleCatalogViews: Readonly<Record<string, () => Record<string, unknown>>> = {
+    'nist-vectors': () => catalogNistVectorGaps({ ...billingOpts(params, origin) }),
+    'fips-140-3': () => catalogFips140_3Readiness({ ...billingOpts(params, origin) }),
+    'rhythm-gaps': () => auditRhythmAnimationGaps({ ...billingOpts(params, origin) }),
+    'cloudflare-monitor': () => auditCloudflareTelemetry(billingOpts(params, origin)),
+    'discovery-loop': () => followLeadsToConvergence(billingOpts(params, origin)),
+    'payload-runtime': () => payloadRuntimeCapabilities(),
+    'payload-security': () => payloadSecurityAudit(),
+    hardware: () => ({
+      phase: 'qpu-hardware-catalog' as const,
+      lanes: QPU_HARDWARE_LANES,
+      tokensPerCoin: TOKENS_PER_COIN,
+      dispatch: dispatchHardwareCompute({}),
+      holds: QPU_HARDWARE_LANES.length > 0 && TOKENS_PER_COIN > 0,
+    }),
+    qos: () => ({
+      phase: 'qpu-qos-catalog' as const,
+      parts: QOS_PARTS,
+      presets: Object.keys(PAYLOAD_TEMPLATE_PRESETS),
+      syscallCheck: executeQosSyscall({ part: 'filesystem', action: 'verify', store: SDK_QFS_STORE }),
+      qfsIntegrity: verifyQfsStoreIntegrity(SDK_QFS_STORE),
+      holds: Boolean(QOS_PARTS && PAYLOAD_TEMPLATE_PRESETS),
+    }),
+    stripe: () => psgStripeCatalogue(),
+    'gate-fold': () => collapseGates(),
+    'qubit-space': () => optimizeUuidQubitSpace({ origin }),
+  }
+  if (view && view in simpleCatalogViews) {
+    return simpleCatalogViews[view]!()
   }
   if (view === 'lab-tools') {
     return catalogLabTools({
@@ -1474,10 +1683,20 @@ const sharedCatalogView = (
     })
   }
   if (view === 'grants') {
-    return catalogInstitutionalGrants({
-      region: params?.get('region') ?? undefined,
+    const region = params?.get('region') ?? undefined
+    const baseGrants = catalogInstitutionalGrants({
+      region,
       ...billingOpts(params, origin),
     })
+    return {
+      ...baseGrants,
+      winReadiness: evaluateGrantWinReadiness({
+        region,
+        locale: params?.get('locale') ?? undefined,
+        dialect: params?.get('dialect') ?? undefined,
+        origin,
+      }),
+    }
   }
   if (view === 'cnsa-discovery') {
     const tier = params?.get('tier')
@@ -1612,6 +1831,22 @@ export const sdkFindGlobal = (
     if (view === 'singularity') return foldQuantumSingularity({ need: params?.get('need') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'society') return catalogSocietyUnbounded({ sector: params?.get('sector') ?? undefined, need: params?.get('need') ?? undefined, index: params?.get('index') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'host-shadcn') return catalogHostShadcnSites({ site: params?.get('site') ?? undefined, hostUrl: params?.get('hostUrl') ?? undefined, create: params?.get('create') ?? undefined, origin })
+    if (view === 'design-templates') {
+      return resolveDesignTemplatesSync({
+        address: params?.get('address') ?? undefined,
+        rank: params?.get('rank') ?? undefined,
+        site: params?.get('site') ?? undefined,
+        base: params?.get('base') ?? undefined,
+        style: params?.get('style') ?? undefined,
+        framework: params?.get('framework') ?? undefined,
+        template: params?.get('template') ?? undefined,
+        locale: params?.get('locale') ?? undefined,
+        rtl: params?.get('rtl') ?? undefined,
+        selector: params?.get('selector') ?? undefined,
+        overrides: params?.get('overrides') ?? undefined,
+        hostVars: params?.get('hostVars') ?? undefined,
+      })
+    }
     if (view === 'e2e-audit') return runProductAuditSuites({ suite: params?.get('suite') ?? undefined, ...billingOpts(params, origin) })
     if (view === 'swarm') return catalogSwarmTeamwork({ step: params?.get('step') ?? undefined, family: params?.get('family') ?? undefined, product: params?.get('product') ?? undefined, page, limit, ...billingOpts(params, origin) })
     if (view === 'thousand-bit-facts') return catalogThousandBitFacts({ id: params?.get('id') ?? undefined, category: (params?.get('category') as 'seam' | 'tool-gap' | 'boundary' | null) ?? undefined, ...billingOpts(params, origin) })
@@ -1622,7 +1857,7 @@ export const sdkFindGlobal = (
       locale: params?.get('locale') ?? undefined,
       tenant: params?.get('tenant') ?? undefined,
       skipWebhooks: params?.get('skipWebhooks') === 'true' ? true : undefined,
-      overrideAccess: params?.get('overrideAccess') === 'true' ? true : undefined,
+      overrideAccess: undefined,
       dryRun: params?.get('dryRun') === 'true' ? true : undefined,
       ...billingOpts(params, origin),
     })
@@ -1741,7 +1976,7 @@ export const sdkFindGlobal = (
         category: 'Qpu.Products',
         operation: 'update',
         doc: { id: 'sample', slug: 'bitcoin' },
-        context: { disableRevalidate: true, overrideAccess: true, skipProseGate: true },
+        context: { disableRevalidate: true, rbacRole: 'coordinator', actor: 'context-hooks-verifier' },
         cache: SDK_TAG_CACHE,
         origin,
       })
@@ -1761,12 +1996,104 @@ export const sdkFindGlobal = (
           'afterChange-revalidate',
           'afterDelete-revalidate',
           'quantum-os-browser',
+          'enterprise-sso',
+          'enterprise-auto-embedding',
+          'publishing-workflows',
+          'visual-editor',
+          'static-ab-testing',
+          'multi-player-editing',
+          'audit-ledger',
+          'nist-full-site',
         ] as const,
         sampleRead: { stages: sampleRead.stages, categoryContext: sampleRead.categoryContext, cacheHeaders: sampleRead.cacheHeaders },
         sampleWrite: { stages: sampleWrite.stages, contextRevalidated: sampleWrite.context.cacheRevalidated, skippedByContext: sampleWrite.context.skippedByContext },
         holds: Boolean(sampleRead.holds && sampleWrite.holds && sampleWrite.context.skippedByContext === true),
         theorem: 'textbook_payload_operations' as const,
       }
+    }
+    if (view === 'enterprise') {
+      return catalogPayloadEnterprise({ origin, feature: params?.get('feature') ?? undefined })
+    }
+    if (view === 'nist-full' || view === 'nist-site') {
+      return catalogNistFullSite({
+        origin,
+        section: params?.get('section') ?? undefined,
+        host: params?.get('host') ?? undefined,
+      })
+    }
+    if (view === 'codata-full' || view === 'codata-site' || view === 'codata') {
+      return catalogCodataFullSite({
+        origin,
+        pillar: params?.get('pillar') ?? undefined,
+        section: params?.get('section') ?? undefined,
+        host: params?.get('host') ?? undefined,
+        q: params?.get('q') ?? undefined,
+      })
+    }
+    if (view === 'benchmarks' || view === 'filename-entropy') {
+      return runQpuBenchmarks({ origin, mode: params?.get('mode') ?? undefined })
+    }
+    if (view === 'search') {
+      const sortParam = params?.get('sort') ?? undefined
+      const relParam = params?.get('relationTo') ?? params?.get('collection') ?? undefined
+      return queryPayloadSearch({
+        q: params?.get('q') ?? undefined,
+        relationTo: relParam,
+        sort: sortParam,
+        page,
+        limit: limitRaw === null || limitRaw === undefined ? 10 : limit,
+        origin,
+      })
+    }
+    if (view === 'beta-security' || view === 'security-audit') {
+      return auditLatestBetaSecurity({ origin })
+    }
+    if (view === 'sandbox' || view === 'plugin-sandbox') {
+      return auditPayloadPluginSandbox({ origin })
+    }
+    if (view === 'admin') {
+      return resolveAdminWorkspaceProjection({
+        origin,
+        q: params?.get('q') ?? undefined,
+        theoremKey: params?.get('theorem') ?? undefined,
+        moduleName: params?.get('module') ?? undefined,
+        clientInput: params ? Object.fromEntries(params.entries()) : undefined,
+      })
+    }
+    if (view === 'deep-meaning' || view === 'relations') {
+      return findDeepMeaningRelations({
+        origin,
+        query: params?.get('q') ?? undefined,
+        theorem: params?.get('theorem') ?? undefined,
+      })
+    }
+    if (view === 'marketplace' || view === 'plugin-marketplace') {
+      return {
+        phase: 'qpu-marketplace' as const,
+        name: 'qpu' as const,
+        displayName: 'QPU' as const,
+        version: VERSION,
+        logo: openGraphMediaUrl(uuid('qpu:plugin:logo'), origin),
+        mcpUrl: `${origin}/api/mcp`,
+        marketplaces: [
+          { platform: 'antigravity', manifest: 'plugins/qpu/.antigravity-plugin/plugin.json' },
+          { platform: 'claude-code', manifest: '.claude-plugin/marketplace.json' },
+          { platform: 'cursor', manifest: '.cursor-plugin/marketplace.json' },
+          { platform: 'openai-codex', manifest: '.agents/plugins/marketplace.json' },
+          { platform: 'gemini-cli', manifest: 'gemini-extension.json' },
+          { platform: 'vscode-copilot', manifest: '.vscode/mcp.json' },
+          { platform: 'agent-plugins-1.0', manifest: 'plugins/qpu/plugin.json' },
+          { platform: 'mcp-registry', manifest: 'server.json' },
+        ] as const,
+        holds: Boolean(VERSION.length > 0),
+        theorem: 'textbook_skills_complete' as const,
+      }
+    }
+    if (view === 'self-chat' || view === 'chat-benchmark') {
+      const qPrompt = params?.get('q') ?? undefined
+      return view === 'self-chat' && qPrompt
+        ? runQpuSelfChat({ prompt: qPrompt, origin })
+        : benchmarkQpuConversation({ origin, prompt: qPrompt })
     }
     if (view === 'prior-art' || view === 'achievements') {
       return priorArtAchievementsManifest(origin)
@@ -1861,7 +2188,7 @@ export const sdkFindGlobal = (
         ...(isGlobal ? { global: true } : {}),
       }))
       const form = params?.get('form')
-      if (form) return modelTools(form, { product: isGlobal ? 'global' : 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params?.get('defer') === 'true', tools: 'docs' in nist ? nist.docs : undefined }, origin)
+      if (form) return modelTools(form, { product: isGlobal ? 'global' : 'nist', page, limit: limitRaw === null || limitRaw === undefined ? undefined : limit, defer: params?.get('defer') === 'true', tools: 'docs' in nist && Array.isArray(nist.docs) && nist.docs.every((d) => typeof d === 'object' && d !== null && 'name' in d && 'inputSchema' in d) ? (nist.docs as readonly { name: string; description: string; inputSchema: unknown }[]) : undefined }, origin)
       return nist
     }
     if (view === 'seo') {
@@ -2055,6 +2382,23 @@ export const sdkUpdateGlobal = (
       origin,
     } as Parameters<typeof catalogHostShadcnSites>[0])
   }
+  if (slug === 'catalog' && (body.designTemplates !== undefined || body.view === 'design-templates')) {
+    const dt = (typeof body.designTemplates === 'object' && body.designTemplates !== null ? body.designTemplates : body) as Record<string, unknown>
+    return resolveDesignTemplatesSync({
+      address: typeof dt.address === 'string' ? dt.address : undefined,
+      rank: (typeof dt.rank === 'string' || typeof dt.rank === 'number' || typeof dt.rank === 'bigint') ? dt.rank : undefined,
+      site: typeof dt.site === 'string' ? dt.site : undefined,
+      base: typeof dt.base === 'string' ? dt.base : undefined,
+      style: typeof dt.style === 'string' ? dt.style : undefined,
+      framework: typeof dt.framework === 'string' ? dt.framework : undefined,
+      template: typeof dt.template === 'string' ? dt.template : undefined,
+      locale: typeof dt.locale === 'string' ? dt.locale : undefined,
+      rtl: typeof dt.rtl === 'boolean' || typeof dt.rtl === 'string' ? dt.rtl : undefined,
+      selector: typeof dt.selector === 'string' ? dt.selector : undefined,
+      overrides: dt.overrides,
+      hostVars: dt.hostVars,
+    })
+  }
   if (slug === 'catalog' && body.disclosure !== undefined) {
     return planVulnerabilityDisclosure({
       ...(typeof body.disclosure === 'object' && body.disclosure !== null ? body.disclosure as Record<string, unknown> : {}),
@@ -2186,9 +2530,459 @@ export const sdkUpdateGlobal = (
   return sdkFindGlobal(slug, origin)
 }
 
-/** Whether a Cloudflare Worker request targets a standard Payload package REST route (collections or globals, excluding /api/mcp). */
+export {
+  collapseAgentSuperposition,
+  createAgentSuperposition,
+  stepDoubleTorusNavigation,
+} from './payload/torus/index.ts'
+
+const SDK_ENTERPRISE_POST_PATHS: ReadonlySet<string> = new Set([
+  '/api/enterprise/sso',
+  '/api/enterprise/workflow',
+  '/api/enterprise/ab',
+  '/api/enterprise/visual',
+  '/api/enterprise/ai',
+  '/api/enterprise/multiplayer',
+  '/api/enterprise/embed',
+  '/api/enterprise/audit',
+])
+
+const isWorkerdRuntime = (): boolean =>
+  typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
+
+const SDK_QFS_STORE: QfsInMemoryStore = createQfsInMemoryStore()
+const SDK_REDIRECT_SHARE_STORE: QfsInMemoryStore = SDK_QFS_STORE
+const SDK_WALLETS_STORE: QfsInMemoryStore = SDK_QFS_STORE
+registerGrantDataProvider({
+  institutionalTracks: INSTITUTIONAL_GRANT_TRACKS,
+  pqcRewardTracks: CRYPTO_PQC_REWARD_TRACKS,
+  commerceWorkPathways: COMMERCE_WORK_PATHWAYS,
+  realtimeFeeds: COMMERCE_REALTIME_FEEDS,
+})
+const SDK_COLLECTION_CFG_MAP = new Map(buildQpuCollectionConfigs().map((c) => [c.slug, c] as const))
+const SDK_GLOBAL_CFG_MAP = new Map(buildQpuGlobalConfigs().map((g) => [g.slug, g] as const))
+
+const resolveSdkActor = (
+  request: Request,
+  env: Record<string, unknown>,
+  hostname: string,
+): {
+  readonly user: RuntimeUser | null
+  readonly actor: string
+  readonly role: ReturnType<typeof resolveFailClosedRole>
+  readonly authenticated: boolean
+  readonly forgedRoleAttempt: boolean
+} => {
+  const authHdr = request.headers.get('authorization')
+  const bearerTok = authHdr?.startsWith('Bearer ') ? authHdr.slice(7).trim() : null
+  const rawCert =
+    request.headers.get('x-qpu-certificate') ??
+    request.headers.get('x-qpu-entitlement') ??
+    (bearerTok?.startsWith('qpu_') || bearerTok?.includes('BEGIN QPU LICENCE CERTIFICATE')
+      ? bearerTok
+      : null)
+  const claimedRole = request.headers.get('x-qpu-role')?.trim().toLowerCase() ?? null
+  if (rawCert) {
+    const cert = verifyOfflineLicenceCertificate(rawCert, env, hostname)
+    const ent = !cert.valid && rawCert.startsWith('qpu_ent_')
+      ? verifyProductEntitlement(rawCert, env, hostname)
+      : null
+    const verified = cert.valid ? cert : ent?.valid ? ent : null
+    if (verified?.valid) {
+      const grantTier = String(verified.grant?.tier ?? '').toLowerCase()
+      const baseRole = verified.fullAccess === true || grantTier === 'enterprise' || grantTier === 'admin'
+        ? 'admin'
+        : 'contributor'
+      const user: RuntimeUser = {
+        id: verified.grant?.grantId ?? 'verified-license-holder',
+        role: baseRole,
+        tenant: verified.grant?.tenant,
+        collection: 'users',
+      }
+      const role = resolveFailClosedRole({
+        userRole: user.role,
+        user,
+      })
+      const forgedRoleAttempt = Boolean(claimedRole && roleRank(claimedRole) > roleRank(role))
+      return {
+        user,
+        actor: user.id ?? 'verified-license-holder',
+        role,
+        authenticated: true,
+        forgedRoleAttempt,
+      }
+    }
+  }
+  const secretToken = typeof env.QPU_ADMIN_TOKEN === 'string' ? env.QPU_ADMIN_TOKEN : ''
+  if (secretToken && bearerTok && bearerTok === secretToken) {
+    const user: RuntimeUser = { id: 'env-admin', role: 'admin', collection: 'users' }
+    return {
+      user,
+      actor: 'env-admin',
+      role: resolveFailClosedRole({ contextRole: 'admin', userRole: 'admin', user }),
+      authenticated: true,
+      forgedRoleAttempt: false,
+    }
+  }
+  const forgedRoleAttempt = Boolean(
+    claimedRole &&
+    claimedRole !== 'guest-reader' &&
+    claimedRole !== 'reader',
+  )
+  return {
+    user: null,
+    actor: 'guest-reader',
+    role: resolveFailClosedRole({ user: null }),
+    authenticated: false,
+    forgedRoleAttempt,
+  }
+}
+
+const stripUntrustedClockOverrides = (
+  body: Record<string, unknown>,
+  url: URL,
+): {
+  readonly cleanBody: Record<string, unknown>
+  readonly clockReceipt: ReturnType<typeof resolveAuthoritativeClock>
+} => {
+  const queryOverrides: Record<string, unknown> = {}
+  for (const key of ['nowMs', 'nowSeconds', 'issuedAt', 'expiresAt']) {
+    if (url.searchParams.has(key)) queryOverrides[key] = url.searchParams.get(key)
+  }
+  const mergedInput = { ...queryOverrides, ...body }
+  const clockReceipt = resolveAuthoritativeClock({
+    trustedNowMs: clock(),
+    clientInput: mergedInput,
+  })
+  const cleanBody = { ...body }
+  delete cleanBody.nowMs
+  delete cleanBody.nowSeconds
+  delete cleanBody.issuedAt
+  delete cleanBody.expiresAt
+  return { cleanBody, clockReceipt }
+}
+
+const withSdkSecurityHeaders = (
+  res: Response,
+  opts: { readonly role: string; readonly routeTag: string; readonly noStore?: boolean },
+): Response => {
+  const hdrs = new Headers(res.headers)
+  hdrs.set('x-qpu-cnsa-profile', 'CNSA-2.0')
+  hdrs.set('x-qpu-rbac-context', opts.role)
+  hdrs.set('x-qpu-clay-mirror', computeClayMirrorTag(opts.routeTag).tag)
+  if (opts.noStore) hdrs.set('cache-control', 'no-store')
+  return new Response(res.body, { status: res.status, headers: hdrs })
+}
+
+type SdkGateResult =
+  | { readonly allowed: true; readonly sandbox: ReturnType<typeof hardenedSandboxEvaluate>; readonly posture: ReturnType<typeof evaluateAdminUiSecurityPosture> | null }
+  | { readonly allowed: false; readonly response: Response }
+
+const requireSdkGate = async (opts: {
+  readonly request: Request
+  readonly url: URL
+  readonly origin: string
+  readonly actorInfo: ReturnType<typeof resolveSdkActor>
+  readonly clockReceipt: ReturnType<typeof resolveAuthoritativeClock>
+  readonly rawBody: Record<string, unknown>
+  readonly body: Record<string, unknown>
+  readonly agentId: string
+  readonly operation: 'read' | 'create' | 'update' | 'delete'
+  readonly collection?: PayloadCollectionSlug
+  readonly globalSlug?: SdkGlobal
+  readonly requireAuth?: boolean
+  readonly checkAdminPosture?: boolean
+  readonly path?: string
+  readonly previewUrl?: string
+  readonly customPayload?: unknown
+}): Promise<SdkGateResult> => {
+  const { actorInfo, rawBody, body, clockReceipt, url, origin } = opts
+  const overrideAttempt = rawBody.overrideAccess === true || rawBody.skipProseGate === true
+  const strOrUndef = (v: unknown) => (typeof v === 'string' ? v : undefined)
+  const isComputationsRpc = opts.collection === 'computations' && opts.operation === 'read'
+  const isRedirectRouteBody = url.pathname === '/api/redirects/share'
+  const serializedRedirectInput = isRedirectRouteBody ? JSON.stringify({ from: body.from ?? null, to: body.to ?? null }) : ''
+  const redirectRouteSuspicious =
+    serializedRedirectInput.includes('..')
+    || serializedRedirectInput.includes('\\')
+    || /(?:https?:|javascript:|data:|vbscript:|file:|%2e)/i.test(serializedRedirectInput)
+  const actorTenants = [
+    ...(typeof actorInfo.user?.tenant === 'string' && actorInfo.user.tenant.trim() ? [actorInfo.user.tenant.trim()] : []),
+    ...(Array.isArray((actorInfo.user as { tenants?: unknown } | null)?.tenants)
+      ? ((actorInfo.user as { tenants: unknown[] }).tenants)
+          .map((t) => (typeof t === 'string' ? t : t && typeof t === 'object' ? (t as { tenant?: unknown; id?: unknown }).tenant ?? (t as { id?: unknown }).id : undefined))
+          .filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+          .map((t) => t.trim())
+      : []),
+  ]
+  const bodyTenant = strOrUndef(body.tenant)?.trim()
+  const isAdminActor = actorInfo.role === 'admin' || isAdminRole(actorInfo.user)
+  const crossTenantAttempt = Boolean(
+    !isAdminActor
+    && bodyTenant
+    && (!actorInfo.user || actorTenants.length === 0 || !actorTenants.includes(bodyTenant)),
+  )
+  const authoritativeTenant = actorInfo.user?.tenant ?? actorTenants[0] ?? (isAdminActor ? bodyTenant : undefined)
+  const sandbox = hardenedSandboxEvaluate({
+    agentId: opts.agentId,
+    operation: opts.operation,
+    role: actorInfo.role,
+    tenant: authoritativeTenant,
+    targetTenant: strOrUndef(body.targetTenant) ?? (bodyTenant && bodyTenant !== authoritativeTenant ? bodyTenant : undefined),
+    collection: opts.collection ?? opts.globalSlug,
+    overrideAccess: overrideAttempt,
+    path: opts.path ?? strOrUndef(body.path) ?? strOrUndef(body.targetPath),
+    filename: strOrUndef(body.filename),
+    exportPath: strOrUndef(body.exportPath),
+    redirectUrl: strOrUndef(body.redirectUrl),
+    target: isComputationsRpc ? undefined : strOrUndef(body.target),
+    to: isRedirectRouteBody && !redirectRouteSuspicious ? undefined : body.to,
+    slug: strOrUndef(body.slug),
+    files: body.files,
+    links: body.links,
+    command: strOrUndef(body.command),
+    urls: Array.isArray(body.urls) ? body.urls.map(String) : undefined,
+    algorithms: Array.isArray(body.algorithms) ? body.algorithms.map(String) : undefined,
+    claimText: strOrUndef(body.claimText),
+    trustedNowMs: clockReceipt.nowMs,
+    payload:
+      opts.customPayload
+      ?? (isComputationsRpc
+        ? { ...body, target: undefined, targetTheorem: body.target }
+        : isRedirectRouteBody && !redirectRouteSuspicious
+          ? { ...body, from: undefined, to: undefined, redirectSpec: serializedRedirectInput }
+          : body),
+  })
+
+  let posture: ReturnType<typeof evaluateAdminUiSecurityPosture> | null = null
+  if (opts.checkAdminPosture) {
+    posture = evaluateAdminUiSecurityPosture({
+      role: actorInfo.role,
+      user: actorInfo.user,
+      authenticated: actorInfo.authenticated,
+      forgedRoleAttempt: actorInfo.forgedRoleAttempt,
+      operation: opts.operation === 'read' ? 'read' : 'update',
+      collection: opts.collection,
+      overrideAccess: overrideAttempt,
+      path: opts.path ?? strOrUndef(body.path) ?? strOrUndef(body.exportPath),
+      previewUrl: opts.previewUrl ?? strOrUndef(body.previewUrl),
+      payload: opts.customPayload ?? body,
+      clientInput: rawBody,
+      trustedNowMs: clockReceipt.nowMs,
+      origin,
+    })
+  }
+
+  let accessOk = true
+  let accessResult: unknown = true
+  if (opts.collection) {
+    const colCfg = SDK_COLLECTION_CFG_MAP.get(opts.collection)
+    const accessFn = opts.operation === 'read'
+      ? colCfg?.access?.read
+      : opts.operation === 'create'
+        ? colCfg?.access?.create
+        : opts.operation === 'delete'
+          ? colCfg?.access?.delete
+          : colCfg?.access?.update
+    const reqCtx = createRuntimePayloadRequest({
+      user: actorInfo.user,
+      context: { rbacRole: actorInfo.role },
+      operation: opts.operation,
+      pathname: url.pathname,
+      headers: opts.request.headers,
+      data: body,
+    })
+    accessResult = await executePayloadAccess({
+      access: accessFn,
+      req: reqCtx,
+      slug: opts.collection,
+      disableErrors: true,
+    })
+    accessOk = accessResult !== false
+  } else if (opts.globalSlug) {
+    const gCfg = SDK_GLOBAL_CFG_MAP.get(opts.globalSlug)
+    const accessFn = opts.operation === 'read' ? gCfg?.access?.read : gCfg?.access?.update
+    const reqCtx = createRuntimePayloadRequest({
+      user: actorInfo.user,
+      context: { rbacRole: actorInfo.role },
+      operation: opts.operation === 'read' ? 'read' : 'update',
+      pathname: url.pathname,
+      headers: opts.request.headers,
+      data: body,
+    })
+    accessResult = await executePayloadAccess({
+      access: accessFn,
+      req: reqCtx,
+      slug: opts.globalSlug,
+      disableErrors: true,
+    })
+    accessOk = accessResult !== false
+  }
+
+  const authOk = !opts.requireAuth || actorInfo.authenticated
+  const postureOk = !posture || (posture.allowed && (opts.operation === 'read' || posture.canMutate))
+  if (actorInfo.forgedRoleAttempt || overrideAttempt || crossTenantAttempt || !authOk || !sandbox.allowed || !accessOk || !postureOk) {
+    const denied = jsonResponse({
+      error: crossTenantAttempt
+        ? 'cross-tenant-refused'
+        : actorInfo.forgedRoleAttempt
+          ? 'forged-role-refused'
+          : 'access-denied',
+      role: actorInfo.role,
+      operation: opts.operation,
+      ...(opts.collection ? { collection: opts.collection } : {}),
+      ...(opts.globalSlug ? { global: opts.globalSlug } : {}),
+      access: accessResult,
+      sandbox,
+      ...(posture ? { posture } : {}),
+      quantumClock: clockReceipt,
+    }, 403)
+    return {
+      allowed: false,
+      response: withSdkSecurityHeaders(denied, { role: actorInfo.role, routeTag: url.pathname, noStore: true }),
+    }
+  }
+  return { allowed: true, sandbox, posture }
+}
+
+const handleSearchRequest = async (opts: {
+  readonly request: Request
+  readonly env: Record<string, unknown>
+  readonly url: URL
+  readonly origin: string
+  readonly page: number
+  readonly limit: number
+  readonly rawBody?: Record<string, unknown>
+  readonly body?: Record<string, unknown>
+  readonly clockReceipt: ReturnType<typeof resolveAuthoritativeClock>
+  readonly actorInfo: ReturnType<typeof resolveSdkActor>
+}): Promise<Response> => {
+  const { request, url, origin, page, limit, clockReceipt, actorInfo } = opts
+  const body = opts.body ?? {}
+  const rawBody = opts.rawBody ?? {}
+  if (request.method === 'POST' || actorInfo.forgedRoleAttempt || rawBody.overrideAccess === true || rawBody.skipProseGate === true) {
+    const gate = await requireSdkGate({
+      request,
+      url,
+      origin,
+      actorInfo,
+      clockReceipt,
+      rawBody,
+      body,
+      agentId: 'sdk:search',
+      operation: 'read',
+      collection: 'search',
+    })
+    if (!gate.allowed) return gate.response
+  }
+  const searchQ = (typeof body.q === 'string' ? body.q : undefined)
+    ?? url.searchParams.get('q')
+    ?? url.searchParams.get('where[title][like]')
+    ?? url.searchParams.get('where[title][contains]')
+    ?? undefined
+  const searchRel = (typeof body.relationTo === 'string' ? body.relationTo : undefined)
+    ?? url.searchParams.get('relationTo')
+    ?? url.searchParams.get('collection')
+    ?? url.searchParams.get('where[doc.relationTo][equals]')
+    ?? undefined
+  const searchSort = (typeof body.sort === 'string' ? body.sort : undefined) ?? url.searchParams.get('sort') ?? undefined
+  const searchPage = typeof body.page === 'number' && Number.isFinite(body.page) && body.page > 0
+    ? Math.floor(body.page)
+    : (Number.isFinite(page) && page > 0 ? Math.floor(page) : 1)
+  const searchLimit = url.searchParams.get('limit') === null
+    ? (typeof body.limit === 'number' && Number.isFinite(body.limit) && body.limit > 0 ? Math.floor(body.limit) : 10)
+    : (Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : 10)
+  let searchWhere: Record<string, unknown> | undefined
+  if (body.where && typeof body.where === 'object' && !Array.isArray(body.where)) {
+    searchWhere = body.where as Record<string, unknown>
+  } else {
+    const rawWhere = url.searchParams.get('where')
+    if (rawWhere) searchWhere = JSON.parse(rawWhere) as Record<string, unknown>
+  }
+  const rbacContext = {
+    rbacRole: actorInfo.role,
+    ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}),
+  }
+  const tenantKey = actorInfo.user?.tenant ?? 'public'
+  const whereKey = searchWhere ? canonicalText(searchWhere) : ''
+  const hookSearch = executeViaContextHooks({
+    collection: 'search',
+    category: 'Qpu.Search',
+    operation: 'read',
+    doc: { id: `search:${searchQ ?? ''}:${searchRel ?? ''}:${searchPage}:${searchLimit}` },
+    user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
+    context: {
+      ...rbacContext,
+      cacheKeyParts: [
+        'payload-search-rest',
+        actorInfo.role,
+        actorInfo.actor,
+        tenantKey,
+        String(searchQ ?? ''),
+        String(searchRel ?? ''),
+        String(searchSort ?? ''),
+        String(searchPage),
+        String(searchLimit),
+        whereKey,
+      ],
+      cacheTags: ['collection:search'],
+      cachePaths: ['/api/search'],
+    },
+    cache: SDK_TAG_CACHE,
+    origin,
+    readFn: () => {
+      const base = queryPayloadSearch({
+        q: searchQ,
+        relationTo: searchRel,
+        sort: searchSort,
+        page: searchPage,
+        limit: searchLimit,
+        where: searchWhere,
+        user: actorInfo.user,
+        context: rbacContext,
+        origin,
+      })
+      const fused = queryFusedPayloadSearch({
+        q: searchQ ?? '',
+        relationTo: searchRel,
+        sort: searchSort,
+        page: searchPage,
+        limit: searchLimit,
+        where: searchWhere,
+        user: actorInfo.user,
+        context: rbacContext,
+        origin,
+      })
+      return {
+        ...base,
+        fused,
+        quantumClock: clockReceipt,
+      }
+    },
+  })
+  const cachedSearch = hookSearch.cacheEntry as { value: ReturnType<typeof queryPayloadSearch> & { fused?: unknown; quantumClock?: unknown }; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
+  if (request.headers.get('if-none-match') === cachedSearch.etag) {
+    return withSdkSecurityHeaders(
+      new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedSearch), ...SECURITY_RESPONSE_HEADERS, 'x-payload-search-plugin': '@payloadcms/plugin-search', 'x-payload-hooks': hookSearch.stages.join(','), 'x-qpu-category-context': hookSearch.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } }),
+      { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+    )
+  }
+  const sRes = jsonResponse(cachedSearch.value)
+  const sHeaders = new Headers(sRes.headers)
+  for (const [hk, hv] of Object.entries(SDK_TAG_CACHE.headersFor(cachedSearch))) sHeaders.set(hk, hv)
+  sHeaders.set('x-payload-search-plugin', '@payloadcms/plugin-search')
+  sHeaders.set('x-payload-index', cachedSearch.value.indexUsed)
+  sHeaders.set('x-payload-hooks', hookSearch.stages.join(','))
+  sHeaders.set('x-qpu-category-context', hookSearch.categoryContext.bridgeHeader)
+  return withSdkSecurityHeaders(
+    new Response(sRes.body, { status: sRes.status, headers: sHeaders }),
+    { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+  )
+}
+
+/** Whether a Cloudflare Worker request targets a standard Payload package REST route (collections, globals, /api/search, /api/chat, /api/sandbox/evaluate, /api/enterprise/*, /api/redirects/share, /api/codemod, /api/torus/navigate, excluding /api/mcp). */
 export const isSdkRequest = (request: Request): boolean => {
-  const path = new URL(request.url).pathname
+  const path = trimTrailingSlashes(new URL(request.url).pathname) || '/'
   if (path === '/goal') return request.method === 'GET' || request.method === 'OPTIONS'
   if (!path.startsWith(`${SDK_API_PREFIX}/`)) return false
   if (path === '/api/stripe/catalogue' || path === '/api/stripe/pricing-audit' || path === '/api/stripe/monetisation') {
@@ -2200,15 +2994,238 @@ export const isSdkRequest = (request: Request): boolean => {
   if (['/api/stripe/checkout', '/api/stripe/payment-intent', '/api/stripe/payment-link', '/api/stripe/invoice', '/api/stripe/portal', '/api/stripe/usage', '/api/stripe/webhook', '/api/payments/stripe/webhooks', '/api/ai/research'].includes(path)) {
     return request.method === 'POST' || request.method === 'OPTIONS'
   }
+  if (path === '/api/search') {
+    return request.method === 'GET' || request.method === 'POST' || request.method === 'OPTIONS'
+  }
+  if (path === '/api/chat' || path === '/api/sandbox/evaluate' || path === '/api/templates/install' || path === '/api/hardware/dispatch' || SDK_ENTERPRISE_POST_PATHS.has(path)) {
+    return request.method === 'POST' || request.method === 'OPTIONS'
+  }
+  if (path === '/api/redirects/share') {
+    return request.method === 'GET' || request.method === 'POST' || request.method === 'DELETE' || request.method === 'OPTIONS'
+  }
+  if (path === '/api/codemod' || path === '/api/torus/navigate' || path === '/api/wallets' || path === '/api/i18n/speak' || path === '/api/grants' || path === '/api/admin' || path.startsWith('/api/admin/')) {
+    return request.method === 'GET' || request.method === 'POST' || request.method === 'OPTIONS'
+  }
   const parts = trimTrailingSlashes(path.slice(SDK_API_PREFIX.length + 1)).split('/').filter(Boolean)
   if (!parts.length || parts.length > 2) return false
   const [head, second] = parts
   if (head === 'mcp') return false
-  if (head === 'pages') return !second && request.method === 'GET'
-  if (head === 'graphql') return !second && (request.method === 'GET' || request.method === 'POST')
+  if (head === 'pages') return !second && (request.method === 'GET' || request.method === 'OPTIONS')
+  if (head === 'graphql') return !second && (request.method === 'GET' || request.method === 'POST' || request.method === 'OPTIONS')
   if (head === 'globals') return Boolean(second && SDK_GLOBAL_SET.has(second))
   if (!SDK_COLLECTION_SET.has(head!)) return false
   return request.method !== 'POST' || !second
+}
+
+const gateAdminPosture = (
+  actorInfo: ReturnType<typeof resolveSdkActor>,
+  rawBody: Record<string, unknown>,
+  clockReceipt: ReturnType<typeof resolveAuthoritativeClock>,
+  origin: string,
+  opts: {
+    readonly agentId: string
+    readonly operation: 'read' | 'update'
+    readonly collection?: string
+    readonly path?: string
+    readonly previewUrl?: string
+    readonly payload?: unknown
+    readonly clientInput?: Record<string, unknown>
+  },
+) => {
+  const overrideReq = rawBody.overrideAccess === true || rawBody.skipProseGate === true
+  const posture = evaluateAdminUiSecurityPosture({
+    role: actorInfo.role,
+    user: actorInfo.user,
+    authenticated: actorInfo.authenticated,
+    forgedRoleAttempt: actorInfo.forgedRoleAttempt,
+    operation: opts.operation,
+    collection: opts.collection,
+    overrideAccess: overrideReq,
+    path: opts.path,
+    previewUrl: opts.previewUrl,
+    payload: opts.payload,
+    clientInput: opts.clientInput ?? rawBody,
+    trustedNowMs: clockReceipt.nowMs,
+    origin,
+  })
+  const sandbox = hardenedSandboxEvaluate({
+    agentId: opts.agentId,
+    operation: opts.operation,
+    role: actorInfo.role,
+    collection: opts.collection,
+    overrideAccess: overrideReq,
+    path: opts.path,
+    payload: opts.payload,
+  })
+  return { posture, sandbox, allowed: Boolean(posture.allowed && sandbox.allowed && !actorInfo.forgedRoleAttempt) }
+}
+
+const parseOverrideField = (raw: unknown): Record<string, string> | undefined => {
+  if (raw === undefined || raw === null) return undefined
+  if (typeof raw === 'string') {
+    const t = raw.trim()
+    if (!t) return undefined
+    try {
+      const parsed = JSON.parse(t)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+        return parsed as Record<string, string>
+      }
+    } catch { /* non-JSON override token */ }
+    return { _raw: t }
+  }
+  if (typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length > 0) {
+    return raw as Record<string, string>
+  }
+  return { _raw: String(raw) }
+}
+
+const resolveDesignTemplatesSync = (input: {
+  address?: string
+  rank?: string | number | bigint
+  site?: string
+  base?: string
+  style?: string
+  framework?: string
+  template?: string
+  locale?: string
+  rtl?: unknown
+  selector?: string
+  overrides?: unknown
+  hostVars?: unknown
+} = {}) => {
+  const rankRaw = input.rank
+  let rankVal: bigint | undefined
+  let rankInvalid = false
+  if (rankRaw !== undefined && rankRaw !== null && String(rankRaw).trim() !== '') {
+    const rStr = String(rankRaw).trim()
+    if (/^-?\d+$/.test(rStr)) rankVal = BigInt(rStr)
+    else rankInvalid = true
+  }
+  const siteKey = typeof input.site === 'string' && input.site.trim() ? input.site.trim().toLowerCase() : undefined
+  const siteSpec = siteKey ? HOST_SHADCN_SITES.find((s) => s.site === siteKey) : undefined
+  const fallbackAddr = siteKey && !siteSpec && !input.address && rankVal === undefined
+    ? resolveHostShadcnCreate(SHADCN_DESIGN, { site: siteKey }).address
+    : undefined
+  const overrides = parseOverrideField(input.overrides)
+  const hostVars = parseOverrideField(input.hostVars)
+  let rtlInvalid = false
+  let rtlBool: boolean | undefined
+  if (input.rtl !== undefined && input.rtl !== null && input.rtl !== '') {
+    if (typeof input.rtl === 'boolean') rtlBool = input.rtl
+    else if (input.rtl === 'true') rtlBool = true
+    else if (input.rtl === 'false') rtlBool = false
+    else rtlInvalid = true
+  }
+  const tpl = resolveDesignTemplate(SHADCN_DESIGN, {
+    ...(siteSpec ? {
+      iconLibrary: siteSpec.config.iconLibrary,
+      baseColor: siteSpec.config.baseColor,
+      theme: siteSpec.config.theme,
+      chartColor: siteSpec.config.chartColor,
+      font: siteSpec.config.font,
+      fontHeading: siteSpec.config.fontHeading,
+      menuAccent: siteSpec.config.menuAccent,
+      menuColor: siteSpec.config.menuColor,
+      radius: siteSpec.config.radius,
+      rtl: siteSpec.config.rtl,
+      base: siteSpec.config.base,
+      style: siteSpec.config.style,
+    } : {}),
+    ...(fallbackAddr ? { address: fallbackAddr } : {}),
+    ...(input.address ? { address: input.address } : {}),
+    ...(rankVal !== undefined ? { rank: rankVal } : {}),
+    ...(input.base ? { base: input.base } : {}),
+    ...(input.style ? { style: input.style } : {}),
+    ...(input.framework ? { framework: input.framework } : {}),
+    ...(input.template ? { template: input.template } : {}),
+    ...(input.locale ? { locale: input.locale } : {}),
+    ...(rtlBool !== undefined ? { rtl: rtlBool } : {}),
+    ...(input.selector ? { selector: input.selector } : {}),
+    ...(overrides ? { overrides } : {}),
+    ...(hostVars ? { hostVars } : {}),
+  })
+  const violations = [
+    ...(rankInvalid ? ['invalid-rank'] : []),
+    ...(rtlInvalid ? ['invalid-rtl'] : []),
+    ...tpl.violations,
+  ]
+  const refused = rankInvalid || rtlInvalid || tpl.refused
+  const markup = refused ? '' : renderDesignTemplate(tpl.config)
+  const audit = refused ? null : auditZeroManualOverrides(markup, { mode: 'html', base: tpl.config.base })
+  const cssAudit = refused ? null : auditZeroManualOverrides(tpl.stylesheet, { mode: 'css', base: tpl.config.base })
+  return {
+    ...tpl,
+    phase: 'design-templates' as const,
+    site: siteKey ?? null,
+    refused,
+    violations,
+    markup,
+    audit,
+    cssAudit,
+    holds: !refused && Boolean(tpl.holds && audit?.clean && cssAudit?.clean),
+  }
+}
+
+const resolveDesignTemplatesAsync = async (input: Parameters<typeof resolveDesignTemplatesSync>[0] = {}) => {
+  const baseRes = resolveDesignTemplatesSync(input)
+  if (baseRes.refused) {
+    const hasAgent = Boolean(null)
+    return { ...baseRes, agent: null, holds: hasAgent }
+  }
+  const agent = await simulateCreateAgent(baseRes.markup)
+  return {
+    ...baseRes,
+    agent,
+    holds: Boolean(baseRes.holds && agent.holds),
+  }
+}
+
+const resolveAdminWorkspaceForRequest = (
+  actorInfo: ReturnType<typeof resolveSdkActor>,
+  clockReceipt: ReturnType<typeof resolveAuthoritativeClock>,
+  origin: string,
+  opts: {
+    readonly operation?: 'read' | 'update'
+    readonly collection?: string
+    readonly path?: string
+    readonly previewUrl?: string
+    readonly theoremKey?: string
+    readonly moduleName?: string
+    readonly q?: string
+    readonly payload?: unknown
+    readonly overrideAccess?: boolean
+    readonly clientInput: Record<string, unknown>
+  },
+) => {
+  const searchHits = opts.q
+    ? queryFusedPayloadSearch({ q: opts.q, limit: 10, user: actorInfo.user, context: { rbacRole: actorInfo.role } }).docs
+    : undefined
+  const torusState = createAgentSuperposition({
+    theoremKey: opts.theoremKey,
+    moduleName: opts.moduleName,
+    query: opts.q,
+    trustedNowMs: clockReceipt.nowMs,
+  })
+  return resolveAdminWorkspaceProjection({
+    role: actorInfo.role,
+    user: actorInfo.user,
+    authenticated: actorInfo.authenticated,
+    forgedRoleAttempt: actorInfo.forgedRoleAttempt,
+    operation: opts.operation,
+    collection: opts.collection,
+    overrideAccess: opts.overrideAccess,
+    path: opts.path,
+    previewUrl: opts.previewUrl,
+    payload: opts.payload,
+    theoremKey: opts.theoremKey,
+    moduleName: opts.moduleName,
+    q: opts.q,
+    torusState,
+    searchHits,
+    clientInput: opts.clientInput,
+    trustedNowMs: clockReceipt.nowMs,
+    origin,
+  })
 }
 
 const MAX_GLOBAL_GET_MEMO = 64
@@ -2427,6 +3444,41 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           headers.set('x-qpu-api-coverage', 'universal-live')
           return new Response(liveRes.body, { status: liveRes.status, headers })
         }
+        if (second === 'catalog' && viewParam === 'design-templates') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const dtRes = await resolveDesignTemplatesAsync({
+            address: url.searchParams.get('address') ?? undefined,
+            rank: url.searchParams.get('rank') ?? undefined,
+            site: url.searchParams.get('site') ?? undefined,
+            base: url.searchParams.get('base') ?? undefined,
+            style: url.searchParams.get('style') ?? undefined,
+            framework: url.searchParams.get('framework') ?? undefined,
+            template: url.searchParams.get('template') ?? undefined,
+            locale: url.searchParams.get('locale') ?? undefined,
+            rtl: url.searchParams.get('rtl') ?? undefined,
+            selector: url.searchParams.get('selector') ?? undefined,
+            overrides: url.searchParams.get('overrides') ?? undefined,
+            hostVars: url.searchParams.get('hostVars') ?? undefined,
+          })
+          return withSdkSecurityHeaders(
+            jsonResponse(dtRes, dtRes.refused ? 403 : 200),
+            { role: actorInfo.role, routeTag: `${url.pathname}?view=design-templates`, noStore: dtRes.refused },
+          )
+        }
+        if (second === 'catalog' && viewParam === 'admin') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+          const adminProj = resolveAdminWorkspaceForRequest(actorInfo, clockReceipt, origin, {
+            theoremKey: url.searchParams.get('theorem') ?? undefined,
+            moduleName: url.searchParams.get('module') ?? undefined,
+            q: url.searchParams.get('q') ?? undefined,
+            clientInput: Object.fromEntries(url.searchParams.entries()),
+          })
+          return withSdkSecurityHeaders(
+            jsonResponse(adminProj, adminProj.posture.allowed ? 200 : 403),
+            { role: actorInfo.role, routeTag: `${url.pathname}?view=admin`, noStore: true },
+          )
+        }
         const cacheable = second !== 'stripe' && url.searchParams.get('fresh') !== 'true' && !request.headers.has('authorization') && !url.searchParams.has('token')
         const sortedQuery = [...url.searchParams.entries()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])).map(([k, v]) => `${k}=${v}`).join('&')
         const cacheKey = `${url.origin}${url.pathname}${sortedQuery ? `?${sortedQuery}` : ''}`
@@ -2455,7 +3507,23 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
                 },
               })
             })()
-          : jsonResponse(sdkFindGlobal(second as SdkGlobal, origin, url.searchParams))
+          : (() => {
+              const rawGlobal = sdkFindGlobal(second as SdkGlobal, origin, url.searchParams)
+              const hasExplicitLocale = Boolean(url.searchParams.get('locale') || url.searchParams.get('dialect') || request.headers.get('x-qpu-locale') || request.headers.get('x-psg-locale'))
+              if (!hasExplicitLocale) return jsonResponse(rawGlobal)
+              const locInfo = resolveRequestLocale({
+                locale: url.searchParams.get('locale') ?? undefined,
+                dialect: url.searchParams.get('dialect') ?? undefined,
+                headers: request.headers,
+              })
+              const resLoc = jsonResponse({
+                ...rawGlobal,
+                localizedOutput: localizePayloadData(rawGlobal, { to: locInfo.locale, dialect: locInfo.dialect }),
+              })
+              const h = new Headers(resLoc.headers)
+              h.set('content-language', locInfo.dialect)
+              return new Response(resLoc.body, { status: resLoc.status, headers: h })
+            })()
         const body = await payloadRes.text()
         const headers = new Headers(payloadRes.headers)
         const reqCat = url.searchParams.get('category') ?? request.headers.get('x-qpu-category-context')
@@ -2488,6 +3556,237 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         headers.set('x-qpu-isolate-cache', cacheable ? 'MISS' : 'BYPASS')
         return new Response(body, { status: payloadRes.status, headers })
+      }
+      if (url.pathname === '/api/admin/workspace') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        const adminProj = resolveAdminWorkspaceForRequest(actorInfo, clockReceipt, origin, {
+          collection: url.searchParams.get('collection') ?? undefined,
+          previewUrl: url.searchParams.get('previewUrl') ?? undefined,
+          theoremKey: url.searchParams.get('theorem') ?? undefined,
+          moduleName: url.searchParams.get('module') ?? undefined,
+          q: url.searchParams.get('q') ?? undefined,
+          clientInput: Object.fromEntries(url.searchParams.entries()),
+        })
+        const res = jsonResponse(adminProj, adminProj.posture.allowed ? 200 : 403)
+        const headers = new Headers(res.headers)
+        headers.set('x-payload-admin-ui', 'QPU-Studio-4.0.0-beta.14')
+        headers.set('x-payload-rbac-role', actorInfo.role)
+        return withSdkSecurityHeaders(
+          new Response(res.body, { status: res.status, headers }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/wallets') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody: {},
+          body: {},
+          agentId: 'sdk:wallets:get',
+          operation: 'read',
+          collection: 'wallets',
+          requireAuth: true,
+        })
+        if (!gate.allowed) return gate.response
+        const walletId = url.searchParams.get('walletId') ?? undefined
+        if (walletId) {
+          const out = url.searchParams.get('reconcile') === 'true'
+            ? await reconcileWalletLedger({
+                store: SDK_WALLETS_STORE,
+                walletId,
+                user: actorInfo.user,
+                context: { rbacRole: actorInfo.role },
+                origin,
+              })
+            : await getWalletBalance({
+                store: SDK_WALLETS_STORE,
+                walletId,
+                user: actorInfo.user,
+                context: { rbacRole: actorInfo.role },
+                trustedNowMs: clockReceipt.nowMs,
+                clientInput: Object.fromEntries(url.searchParams.entries()),
+                origin,
+              })
+          return withSdkSecurityHeaders(jsonResponse(out), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        const bucket = SDK_WALLETS_STORE.collections.get('wallets')
+        const docs = [...(bucket?.values() ?? [])].filter((w) => isAdminRole(actorInfo.user) || w.owner === actorInfo.actor)
+        return withSdkSecurityHeaders(
+          jsonResponse({ ok: true, collection: 'wallets', totalDocs: docs.length, docs, quantumClock: clockReceipt }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/i18n/speak') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody: {},
+          body: Object.fromEntries(url.searchParams.entries()),
+          agentId: 'sdk:i18n:get',
+          operation: 'read',
+        })
+        if (!gate.allowed) return gate.response
+        const locInfo = resolveRequestLocale({
+          locale: url.searchParams.get('locale') ?? url.searchParams.get('to') ?? undefined,
+          dialect: url.searchParams.get('dialect') ?? undefined,
+          headers: request.headers,
+        })
+        const rawText = url.searchParams.get('text') ?? url.searchParams.get('key') ?? 'welcome'
+        const framework = url.searchParams.get('key') ? translateFrameworkKey(url.searchParams.get('key')!, locInfo.dialect) : null
+        const speechAnim = bindSpeechAndAnimation({
+          text: framework ? framework.text : rawText,
+          from: framework ? locInfo.locale : (url.searchParams.get('from') ?? 'en'),
+          to: locInfo.locale,
+          dialect: locInfo.dialect,
+          octant: url.searchParams.get('octant') ?? undefined,
+        })
+        const out = withSdkSecurityHeaders(
+          jsonResponse({ ...speechAnim, framework, supportedLocales: SUPPORTED_PAYLOAD_LOCALES, dialects: Object.keys(DIALECT_SPEECH_PROFILES), quantumClock: clockReceipt }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+        )
+        const hdrs = new Headers(out.headers)
+        hdrs.set('content-language', locInfo.dialect)
+        return new Response(out.body, { status: out.status, headers: hdrs })
+      }
+      if (url.pathname === '/api/grants') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody: {},
+          body: Object.fromEntries(url.searchParams.entries()),
+          agentId: 'sdk:grants:get',
+          operation: 'read',
+        })
+        if (!gate.allowed) return gate.response
+        const kindParam = url.searchParams.get('kind')
+        const validKind = kindParam === 'institutional' || kindParam === 'pqc-reward' || kindParam === 'federal-nofo' ? kindParam : 'all'
+        const grantsOut = evaluateGrantWinReadiness({
+          region: url.searchParams.get('region') ?? undefined,
+          kind: validKind,
+          locale: url.searchParams.get('locale') ?? undefined,
+          dialect: url.searchParams.get('dialect') ?? undefined,
+          origin,
+        })
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...grantsOut, quantumClock: clockReceipt }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+        )
+      }
+      if (url.pathname === '/api/torus/navigate') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody: {},
+          body: Object.fromEntries(url.searchParams.entries()),
+          agentId: 'sdk:torus:get',
+          operation: 'read',
+        })
+        if (!gate.allowed) return gate.response
+        const theoremKey = url.searchParams.get('theorem') ?? undefined
+        const moduleName = url.searchParams.get('module') ?? undefined
+        const shard = url.searchParams.get('shard') ?? undefined
+        const q = url.searchParams.get('q') ?? undefined
+        const clientEntries = Object.fromEntries(url.searchParams.entries())
+        const state = createAgentSuperposition({
+          theoremKey,
+          moduleName,
+          shard,
+          query: q,
+          trustedNowMs: clockReceipt.nowMs,
+          clientInput: clientEntries,
+        })
+        const out = url.searchParams.get('collapse') === 'true'
+          ? collapseAgentSuperposition(state, { shard, query: q, trustedNowMs: clockReceipt.nowMs, clientInput: clientEntries })
+          : state
+        return withSdkSecurityHeaders(jsonResponse(out), { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated })
+      }
+      if (url.pathname === '/api/redirects/share') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        if (actorInfo.forgedRoleAttempt) {
+          return withSdkSecurityHeaders(jsonResponse({ allowed: false, error: 'forged-role-refused' }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        const shareToken = url.searchParams.get('token') ?? undefined
+        if (!shareToken) {
+          return withSdkSecurityHeaders(jsonResponse({ allowed: false, status: 403, reason: 'missing-share-token' }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        const resolved = await resolveAuthorizedRedirectShare({
+          store: SDK_REDIRECT_SHARE_STORE,
+          shareId: url.searchParams.get('shareId') ?? undefined,
+          from: url.searchParams.get('from') ?? undefined,
+          shareToken,
+          recipientUser: actorInfo.user,
+          recipientContext: { rbacRole: actorInfo.role, ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}) },
+          headers: request.headers,
+          clientInput: Object.fromEntries(url.searchParams.entries()),
+          trustedNowSeconds: Math.floor(clockReceipt.nowMs / 1000),
+        })
+        return withSdkSecurityHeaders(
+          jsonResponse(resolved, resolved.allowed ? 200 : resolved.status),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/codemod') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        const reqCtx = createRuntimePayloadRequest({
+          user: actorInfo.user,
+          context: { rbacRole: actorInfo.role },
+          operation: 'read',
+          pathname: url.pathname,
+          headers: request.headers,
+        })
+        const colCfg = SDK_COLLECTION_CFG_MAP.get('computations')
+        const access = await executePayloadAccess({
+          access: colCfg?.access?.read,
+          req: reqCtx,
+          slug: 'computations',
+          disableErrors: true,
+        })
+        if (access === false || actorInfo.forgedRoleAttempt) {
+          return withSdkSecurityHeaders(
+            jsonResponse({ error: actorInfo.forgedRoleAttempt ? 'forged-role-refused' : 'access-denied', access, quantumClock: clockReceipt }, 403),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+          )
+        }
+        return withSdkSecurityHeaders(
+          jsonResponse({
+            phase: 'payload-codemod-v3-v4',
+            runtime: isWorkerdRuntime() ? 'workerd' : 'node',
+            dryRun: true,
+            applySupported: !isWorkerdRuntime(),
+            quantumClock: clockReceipt,
+            transforms: ['collections-v4', 'plugins-v4', 'imports-v4', 'config-v4'],
+            holds: Boolean(clockReceipt),
+          }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (head === 'search' && !second) {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        return handleSearchRequest({ request, env, url, origin, page, limit, clockReceipt, actorInfo })
       }
       if (head && SDK_COLLECTION_SET.has(head)) {
         const col = head as SdkCollection
@@ -2581,18 +3880,65 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
       }
       return jsonResponse({ error: `unknown route: ${url.pathname}` }, 404)
     }
+    if (request.method === 'DELETE') {
+      if (url.pathname === '/api/redirects/share') {
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const { clockReceipt } = stripUntrustedClockOverrides({}, url)
+        if (actorInfo.forgedRoleAttempt || !actorInfo.authenticated) {
+          return withSdkSecurityHeaders(jsonResponse({ error: 'access-denied', quantumClock: clockReceipt }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        const tokenParam = url.searchParams.get('token') ?? ''
+        const sharesBucket = SDK_REDIRECT_SHARE_STORE.collections.get('redirects')
+        let shareId = url.searchParams.get('shareId') ?? ''
+        if (!shareId && tokenParam && sharesBucket) {
+          if (sharesBucket.has(tokenParam)) {
+            shareId = tokenParam
+          } else {
+            for (const [id, rec] of sharesBucket.entries()) {
+              if (rec && rec.shareToken === tokenParam) {
+                shareId = id
+                break
+              }
+            }
+          }
+        }
+        const redirectsCol = SDK_COLLECTION_CFG_MAP.get('redirects')
+        const accessReq = createRuntimePayloadRequest({
+          user: actorInfo.user,
+          context: { rbacRole: actorInfo.role },
+          operation: 'delete',
+          pathname: url.pathname,
+          headers: request.headers,
+        })
+        const access = await executePayloadAccess({
+          access: redirectsCol?.access?.delete,
+          req: accessReq,
+          slug: 'redirects',
+          disableErrors: true,
+        })
+        const shareDoc = sharesBucket?.get(shareId)
+        const isShareOwner = Boolean(shareDoc && shareDoc.referrerId === actorInfo.user?.id)
+        if (access === false && !isShareOwner) {
+          return withSdkSecurityHeaders(jsonResponse({ error: 'access-denied', access }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        const revoked = await revokeAuthorizedRedirectShare({
+          store: SDK_REDIRECT_SHARE_STORE,
+          shareId,
+          actorUser: actorInfo.user,
+          actorContext: { rbacRole: actorInfo.role },
+          clientInput: Object.fromEntries(url.searchParams.entries()),
+          trustedNowSeconds: Math.floor(clockReceipt.nowMs / 1000),
+          cache: SDK_TAG_CACHE,
+        })
+        return withSdkSecurityHeaders(
+          jsonResponse(revoked, revoked.revoked ? 200 : revoked.status),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      return jsonResponse({ error: `unsupported DELETE: ${url.pathname}` }, 405)
+    }
     if (request.method === 'POST') {
       const raw = await request.text()
-      if (head && SDK_COLLECTION_SET.has(head)) {
-        executeViaContextHooks({
-          collection: head,
-          operation: second ? 'update' : 'create',
-          doc: { id: second ?? head, slug: second ?? head },
-          context: { overrideAccess: true, skipProseGate: true },
-          cache: SDK_TAG_CACHE,
-          origin,
-        })
-      }
       if (url.pathname === '/api/stripe/webhook' || url.pathname === '/api/payments/stripe/webhooks') {
         const res = handlePsgStripeWebhook(raw, request.headers.get('stripe-signature'), env, undefined, origin)
         return jsonResponse(res.body, res.status)
@@ -2600,41 +3946,902 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
       if (url.pathname === '/api/stripe/certificate' && raw.trim().startsWith('<svg')) {
         return jsonResponse(verifyOfflineLicenceCertificate(raw, env, url.hostname))
       }
-      const body = raw.trim() ? JSON.parse(raw) as Record<string, unknown> : {}
-      if (url.pathname === '/api/stripe/checkout') {
-        return jsonResponse(await createPsgStripeCheckout(body as Parameters<typeof createPsgStripeCheckout>[0], env))
+      const rawBody = raw.trim() ? JSON.parse(raw) as Record<string, unknown> : {}
+      const actorInfo = resolveSdkActor(request, env, url.hostname)
+      const { cleanBody: body, clockReceipt } = stripUntrustedClockOverrides(rawBody, url)
+      if (head === 'search' && !second) {
+        return handleSearchRequest({ request, env, url, origin, page, limit, rawBody, body, clockReceipt, actorInfo })
       }
-      if (url.pathname === '/api/stripe/payment-intent') {
-        return jsonResponse(await createPsgStripePaymentIntent(body as Parameters<typeof createPsgStripePaymentIntent>[0], env))
-      }
-      if (url.pathname === '/api/stripe/payment-link') {
-        return jsonResponse(await createPsgStripePaymentLink(body as Parameters<typeof createPsgStripePaymentLink>[0], env))
-      }
-      if (url.pathname === '/api/stripe/invoice') {
-        return jsonResponse(await createPsgStripeInvoice(body as Parameters<typeof createPsgStripeInvoice>[0], env))
-      }
-      if (url.pathname === '/api/stripe/portal') {
-        return jsonResponse(await createPsgStripePortal(body as Parameters<typeof createPsgStripePortal>[0], env))
-      }
-      if (url.pathname === '/api/stripe/usage') {
-        return jsonResponse(await reportPsgStripeQubitUsage(body as Parameters<typeof reportPsgStripeQubitUsage>[0], env))
-      }
-      if (url.pathname === '/api/stripe/entitlement') {
-        return jsonResponse(await claimStripeEntitlement(body as Parameters<typeof claimStripeEntitlement>[0], env))
-      }
-      if (url.pathname === '/api/stripe/certificate') {
-        const rawCert = body.svg ?? body.certificate ?? body.token
-        const dom = typeof body.domain === 'string' ? body.domain : url.hostname
-        if (rawCert) {
-          return jsonResponse(verifyOfflineLicenceCertificate(rawCert as Parameters<typeof verifyOfflineLicenceCertificate>[0], env, dom))
+      if (head && SDK_COLLECTION_SET.has(head)) {
+        const isComputeOnly =
+          head === 'computations' &&
+          !second &&
+          (typeof body.contextPrep === 'string' ||
+            (typeof body.source === 'string' && typeof body.target === 'string') ||
+            typeof body.tool === 'string')
+        const op = isComputeOnly ? 'read' : (second ? 'update' : 'create')
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: `sdk:${head}:${op}`,
+          operation: op,
+          collection: head as PayloadCollectionSlug,
+          requireAuth: !isComputeOnly,
+        })
+        if (!gate.allowed) return gate.response
+        if (!isComputeOnly) {
+          const hookOut = executeViaContextHooks({
+            collection: head,
+            operation: second ? 'update' : 'create',
+            doc: { id: second ?? String(body.id ?? head), slug: second ?? String(body.slug ?? head), ...body },
+            user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
+            context: { rbacRole: actorInfo.role, actor: actorInfo.actor },
+            cache: SDK_TAG_CACHE,
+            origin,
+          })
+          return withSdkSecurityHeaders(
+            jsonResponse({
+              ok: hookOut.holds,
+              collection: head,
+              operation: op,
+              stages: hookOut.stages,
+              quantumClock: clockReceipt,
+            }, second ? 200 : 201),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+          )
         }
-        if (typeof body.sessionId === 'string') {
-          return jsonResponse(await claimStripeEntitlement({ sessionId: body.sessionId, domain: dom }, env))
-        }
-        return jsonResponse({ error: 'certificate-or-session-required' }, 400)
       }
-      if (url.pathname === '/api/ai/research') {
-        return jsonResponse(await executeWorkersAiResearch(body as Parameters<typeof executeWorkersAiResearch>[0], env as Parameters<typeof executeWorkersAiResearch>[1]))
+      if (
+        url.pathname === '/api/stripe/checkout'
+        || url.pathname === '/api/stripe/payment-intent'
+        || url.pathname === '/api/stripe/payment-link'
+        || url.pathname === '/api/stripe/invoice'
+        || url.pathname === '/api/stripe/portal'
+        || url.pathname === '/api/stripe/usage'
+        || url.pathname === '/api/stripe/entitlement'
+        || url.pathname === '/api/stripe/certificate'
+        || url.pathname === '/api/ai/research'
+      ) {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: `sdk:${url.pathname.slice(5).replace(/\//g, ':')}`,
+          operation: 'read',
+          requireAuth: false,
+        })
+        if (!gate.allowed) return gate.response
+        if (url.pathname === '/api/stripe/checkout') {
+          return withSdkSecurityHeaders(jsonResponse(await createPsgStripeCheckout(body as Parameters<typeof createPsgStripeCheckout>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/payment-intent') {
+          return withSdkSecurityHeaders(jsonResponse(await createPsgStripePaymentIntent(body as Parameters<typeof createPsgStripePaymentIntent>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/payment-link') {
+          return withSdkSecurityHeaders(jsonResponse(await createPsgStripePaymentLink(body as Parameters<typeof createPsgStripePaymentLink>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/invoice') {
+          return withSdkSecurityHeaders(jsonResponse(await createPsgStripeInvoice(body as Parameters<typeof createPsgStripeInvoice>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/portal') {
+          return withSdkSecurityHeaders(jsonResponse(await createPsgStripePortal(body as Parameters<typeof createPsgStripePortal>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/usage') {
+          return withSdkSecurityHeaders(jsonResponse(await reportPsgStripeQubitUsage(body as Parameters<typeof reportPsgStripeQubitUsage>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/entitlement') {
+          return withSdkSecurityHeaders(jsonResponse(await claimStripeEntitlement(body as Parameters<typeof claimStripeEntitlement>[0], env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        if (url.pathname === '/api/stripe/certificate') {
+          const rawCert = body.svg ?? body.certificate ?? body.token
+          const dom = typeof body.domain === 'string' ? body.domain : url.hostname
+          if (rawCert) {
+            return withSdkSecurityHeaders(jsonResponse(verifyOfflineLicenceCertificate(rawCert as Parameters<typeof verifyOfflineLicenceCertificate>[0], env, dom)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          }
+          if (typeof body.sessionId === 'string') {
+            return withSdkSecurityHeaders(jsonResponse(await claimStripeEntitlement({ sessionId: body.sessionId, domain: dom }, env)), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+          }
+          return withSdkSecurityHeaders(jsonResponse({ error: 'certificate-or-session-required' }, 400), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        return withSdkSecurityHeaders(jsonResponse(await executeWorkersAiResearch(body as Parameters<typeof executeWorkersAiResearch>[0], env as Parameters<typeof executeWorkersAiResearch>[1])), { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated })
+      }
+      if (url.pathname === '/api/chat') {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:chat',
+          operation: 'read',
+          collection: 'computations',
+        })
+        if (!gate.allowed) return gate.response
+        const {
+          user: _u,
+          context: _c,
+          where: _w,
+          walletId,
+          idempotencyKey,
+          ...safeBody
+        } = body
+        const cb = safeBody as { prompt?: string; turns?: number; deterministic?: boolean; benchmark?: boolean; theoremKey?: string }
+        const torusState = createAgentSuperposition({
+          theoremKey: cb.theoremKey,
+          query: cb.prompt,
+          trustedNowMs: clockReceipt.nowMs,
+          clientInput: rawBody,
+        })
+        const chatOut = cb.benchmark === true
+          ? benchmarkQpuConversation({ ...cb, origin })
+          : runQpuSelfChat({
+              ...cb,
+              user: actorInfo.user,
+              context: { rbacRole: actorInfo.role, ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}) },
+              trustedNowMs: clockReceipt.nowMs,
+              clientInput: rawBody,
+              origin,
+            })
+        let walletDebit: unknown = null
+        if (typeof walletId === 'string' && walletId.trim() && actorInfo.authenticated) {
+          walletDebit = await debitWalletTokens({
+            store: SDK_WALLETS_STORE,
+            walletId: walletId.trim(),
+            tokensAmount: Math.max(1, chatOut.turnsCount),
+            idempotencyKey: typeof idempotencyKey === 'string' && idempotencyKey.trim()
+              ? idempotencyKey.trim()
+              : uuid(canonicalText({ chat: clockReceipt.nowMs, prompt: cb.prompt ?? '', actor: actorInfo.actor })),
+            user: actorInfo.user,
+            context: { rbacRole: actorInfo.role },
+            trustedNowMs: clockReceipt.nowMs,
+            clientInput: rawBody,
+            origin,
+          })
+        }
+        return withSdkSecurityHeaders(
+          jsonResponse({
+            ...chatOut,
+            torus: torusState,
+            walletAccounting: walletDebit ?? {
+              tokensUsed: chatOut.turnsCount,
+              tokensPerCoin: TOKENS_PER_COIN,
+              coinsEquivalent: Number((chatOut.turnsCount / TOKENS_PER_COIN).toFixed(6)),
+            },
+            quantumClock: clockReceipt,
+          }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+        )
+      }
+      if (url.pathname === '/api/wallets') {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:wallets:post',
+          operation: 'update',
+          collection: 'wallets',
+          requireAuth: true,
+        })
+        if (!gate.allowed) return gate.response
+        const action = typeof body.action === 'string' ? body.action.trim().toLowerCase() : 'create'
+        const bodyWalletTenant = typeof body.tenant === 'string' && body.tenant.trim() ? body.tenant.trim() : undefined
+        const walletTenant = actorInfo.user?.tenant ?? ((actorInfo.role === 'admin' || isAdminRole(actorInfo.user)) ? bodyWalletTenant : undefined)
+        const walletCtx = {
+          store: SDK_WALLETS_STORE,
+          user: actorInfo.user,
+          context: { rbacRole: actorInfo.role, ...(walletTenant ? { tenant: walletTenant } : {}) },
+          trustedNowMs: clockReceipt.nowMs,
+          clientInput: rawBody,
+          origin,
+        }
+        const idempKey = typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim()
+          ? body.idempotencyKey.trim()
+          : uuid(canonicalText({ walletOp: action, actor: actorInfo.actor, tick: clockReceipt.nowMs }))
+        let out: Record<string, unknown>
+        if (action === 'credit') {
+          out = await creditWalletCoins({
+            ...walletCtx,
+            walletId: String(body.walletId ?? ''),
+            coinsAmount: Number(body.coinsAmount ?? 0),
+            idempotencyKey: idempKey,
+            commercial: body.commercial === true,
+          })
+        } else if (action === 'debit') {
+          out = await debitWalletTokens({
+            ...walletCtx,
+            walletId: String(body.walletId ?? ''),
+            tokensAmount: Number(body.tokensAmount ?? 0),
+            idempotencyKey: idempKey,
+            commercial: body.commercial === true,
+          })
+        } else if (action === 'transfer') {
+          out = await transferWalletCoins({
+            ...walletCtx,
+            fromWalletId: String(body.fromWalletId ?? ''),
+            toWalletId: String(body.toWalletId ?? ''),
+            coinsAmount: Number(body.coinsAmount ?? 0),
+            idempotencyKey: idempKey,
+            commercial: body.commercial === true,
+          })
+        } else if (action === 'balance') {
+          out = await getWalletBalance({
+            ...walletCtx,
+            walletId: String(body.walletId ?? ''),
+            commercial: body.commercial === true,
+          })
+        } else if (action === 'reconcile') {
+          out = await reconcileWalletLedger({
+            ...walletCtx,
+            walletId: String(body.walletId ?? ''),
+          })
+        } else {
+          out = await createQuantumWallet({
+            ...walletCtx,
+            id: typeof body.id === 'string' ? body.id : undefined,
+            title: typeof body.title === 'string' ? body.title : undefined,
+            owner: typeof body.owner === 'string' ? body.owner : undefined,
+            currency: typeof body.currency === 'string' ? (body.currency.toUpperCase() as WalletCurrency) : undefined,
+            initialCoins: typeof body.initialCoins === 'number' ? body.initialCoins : 0,
+            theoremRole: typeof body.theoremRole === 'string' ? body.theoremRole : undefined,
+            theorem: typeof body.theorem === 'string' ? body.theorem : undefined,
+            module: typeof body.module === 'string' ? body.module : undefined,
+            productId: typeof body.productId === 'string' ? body.productId : undefined,
+            idempotencyKey: idempKey,
+            commercial: body.commercial === true,
+          })
+        }
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...out, quantumClock: clockReceipt }, action === 'create' ? 201 : 200),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/torus/navigate') {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:torus:post',
+          operation: 'read',
+        })
+        if (!gate.allowed) return gate.response
+        const action = typeof body.action === 'string' ? body.action : 'create'
+        const rawState = body.state && typeof body.state === 'object' ? (body.state as Record<string, unknown>) : null
+        if (rawState && rawState.quantumTickMs !== undefined) {
+          const qt = rawState.quantumTickMs
+          if (typeof qt !== 'number' || !Number.isFinite(qt) || qt < 0 || qt > clockReceipt.nowMs + 600_000) {
+            return withSdkSecurityHeaders(
+              jsonResponse({ error: 'invalid-torus-quantum-tick', quantumClock: clockReceipt }, 400),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            )
+          }
+        }
+        if (action === 'step' && rawState) {
+          const stepped = stepDoubleTorusNavigation(rawState as unknown as AgentSuperpositionState, {
+            targetOctant: body.targetOctant as StepDoubleTorusInput['targetOctant'],
+            shard: typeof body.shard === 'string' ? body.shard : undefined,
+            query: typeof body.query === 'string' ? body.query : undefined,
+            phaseStepRad: typeof body.phaseStepRad === 'number' ? body.phaseStepRad : undefined,
+            couplingStrength: typeof body.couplingStrength === 'number' ? body.couplingStrength : undefined,
+            theoremKey: typeof body.theoremKey === 'string' ? body.theoremKey : undefined,
+            trustedNowMs: clockReceipt.nowMs,
+            clientInput: rawBody,
+          })
+          return withSdkSecurityHeaders(jsonResponse(stepped), { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated })
+        }
+        if (action === 'collapse' && rawState) {
+          const collapsed = collapseAgentSuperposition(rawState as unknown as AgentSuperpositionState, {
+            preferOctant: body.preferOctant as CollapseAgentSuperpositionInput['preferOctant'],
+            shard: typeof body.shard === 'string' ? body.shard : undefined,
+            query: typeof body.query === 'string' ? body.query : undefined,
+            trustedNowMs: clockReceipt.nowMs,
+            clientInput: rawBody,
+          })
+          return withSdkSecurityHeaders(jsonResponse(collapsed), { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated })
+        }
+        const created = createAgentSuperposition({
+          agentId: typeof body.agentId === 'string' ? body.agentId : undefined,
+          theoremKey: typeof body.theoremKey === 'string' ? body.theoremKey : undefined,
+          moduleName: typeof body.moduleName === 'string' ? body.moduleName : undefined,
+          weights: body.weights as CreateAgentSuperpositionInput['weights'],
+          shard: typeof body.shard === 'string' ? body.shard : undefined,
+          query: typeof body.query === 'string' ? body.query : undefined,
+          trustedNowMs: clockReceipt.nowMs,
+          clientInput: rawBody,
+        })
+        return withSdkSecurityHeaders(jsonResponse(created), { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated })
+      }
+      if (url.pathname === '/api/templates/install') {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:templates:install',
+          operation: 'create',
+          requireAuth: true,
+          checkAdminPosture: true,
+        })
+        const roleAllowed = ['admin', 'coordinator', 'swarm-coordinator', 'editor'].includes(actorInfo.role)
+        if (!gate.allowed || !roleAllowed) {
+          return gate.allowed
+            ? withSdkSecurityHeaders(jsonResponse({ error: 'template-install-role-denied', role: actorInfo.role, holds: actorInfo.role.length === 0 }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+            : gate.response
+        }
+        const installed = await installPayloadTemplate({
+          template: typeof body.template === 'string' ? body.template : 'psg-cloudflare',
+          customCollections: Array.isArray(body.customCollections) ? body.customCollections.map(String) : undefined,
+          customGlobals: Array.isArray(body.customGlobals) ? body.customGlobals.map(String) : undefined,
+          pluginSelection: Array.isArray(body.pluginSelection)
+            ? body.pluginSelection.map(String)
+            : typeof body.pluginSelection === 'number'
+              ? body.pluginSelection
+              : undefined,
+          tenant: typeof body.tenant === 'string' ? body.tenant : undefined,
+          defaultDepth: typeof body.defaultDepth === 'number' ? body.defaultDepth : undefined,
+          origin,
+          store: SDK_QFS_STORE,
+          role: actorInfo.role,
+          authenticated: actorInfo.authenticated,
+          trustedNowMs: clockReceipt.nowMs,
+          clientInput: rawBody,
+        })
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...installed, config: undefined, mesh: undefined }, installed.installed ? 201 : 403),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/hardware/dispatch') {
+        const walletId = typeof body.walletId === 'string' && body.walletId.trim() ? body.walletId.trim() : undefined
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:hardware:dispatch',
+          operation: 'read',
+          requireAuth: Boolean(walletId),
+        })
+        if (!gate.allowed) return gate.response
+        const dispatched = dispatchHardwareCompute({
+          task: typeof body.task === 'string' ? body.task : undefined,
+          preferredLanes: Array.isArray(body.preferredLanes) ? (body.preferredLanes.map(String) as QpuHardwareLaneId[]) : undefined,
+          availableCapabilities: Array.isArray(body.availableCapabilities) ? (body.availableCapabilities.map(String) as QpuHardwareLaneId[]) : undefined,
+          theoremKey: typeof body.theoremKey === 'string' ? body.theoremKey : undefined,
+          octant: typeof body.octant === 'string' ? (body.octant as NonNullable<Parameters<typeof dispatchHardwareCompute>[0]>['octant']) : undefined,
+          shard: typeof body.shard === 'string' ? body.shard : undefined,
+          units: typeof body.units === 'number' ? body.units : undefined,
+          trustedNowMs: clockReceipt.nowMs,
+          clientInput: rawBody,
+        })
+        let billing: Awaited<ReturnType<typeof billHardwareComputeLane>> | null = null
+        if (walletId) {
+          billing = await billHardwareComputeLane({
+            store: SDK_QFS_STORE,
+            origin,
+            user: actorInfo.user,
+            actorId: actorInfo.actor,
+            walletId,
+            laneId: dispatched.primaryLane,
+            units: typeof body.units === 'number' ? body.units : 1,
+            receiptId: dispatched.receipt,
+          })
+        }
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...dispatched, billing, qfsIntegrity: verifyQfsStoreIntegrity(SDK_QFS_STORE) }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: Boolean(walletId || actorInfo.authenticated) },
+        )
+      }
+      if (url.pathname === '/api/i18n/speak') {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:i18n:post',
+          operation: 'read',
+        })
+        if (!gate.allowed) return gate.response
+        const locInfo = resolveRequestLocale({
+          locale: typeof body.locale === 'string' ? body.locale : (typeof body.to === 'string' ? body.to : undefined),
+          dialect: typeof body.dialect === 'string' ? body.dialect : undefined,
+          headers: request.headers,
+        })
+        const rawText = typeof body.text === 'string' ? body.text : (typeof body.key === 'string' ? body.key : 'welcome')
+        const framework = typeof body.key === 'string' ? translateFrameworkKey(body.key, locInfo.dialect) : null
+        const speechAnim = bindSpeechAndAnimation({
+          text: framework ? framework.text : rawText,
+          from: framework ? locInfo.locale : (typeof body.from === 'string' ? body.from : 'en'),
+          to: locInfo.locale,
+          dialect: locInfo.dialect,
+          octant: typeof body.octant === 'string' ? body.octant : undefined,
+          speedFactor: typeof body.speedFactor === 'number' ? body.speedFactor : undefined,
+        })
+        const localizedDoc = body.data !== undefined ? localizePayloadData(body.data, { from: typeof body.from === 'string' ? body.from : 'en', to: locInfo.locale, dialect: locInfo.dialect }) : null
+        const out = withSdkSecurityHeaders(
+          jsonResponse({ ...speechAnim, framework, localizedDoc, quantumClock: clockReceipt }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+        )
+        const hdrs = new Headers(out.headers)
+        hdrs.set('content-language', locInfo.dialect)
+        return new Response(out.body, { status: out.status, headers: hdrs })
+      }
+      if (url.pathname === '/api/grants') {
+        const mutating = body.persist === true || body.action === 'submit'
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:grants:post',
+          operation: mutating ? 'create' : 'read',
+          requireAuth: mutating,
+        })
+        if (!gate.allowed) return gate.response
+        const kindParam = typeof body.kind === 'string' ? body.kind : undefined
+        const validKind = kindParam === 'institutional' || kindParam === 'pqc-reward' || kindParam === 'federal-nofo' ? kindParam : 'all'
+        const grantsOut = evaluateGrantWinReadiness({
+          region: typeof body.region === 'string' ? body.region : undefined,
+          kind: validKind,
+          locale: typeof body.locale === 'string' ? body.locale : undefined,
+          dialect: typeof body.dialect === 'string' ? body.dialect : undefined,
+          origin,
+        })
+        const syscall = mutating
+          ? executeQosSyscall({
+              part: 'filesystem',
+              action: 'write',
+              role: actorInfo.role,
+              authenticated: actorInfo.authenticated,
+              path: 'sandbox-exports/grants/win-readiness.json',
+              payload: { receipt: grantsOut.receipt, readyCount: grantsOut.readyCount },
+              store: SDK_QFS_STORE,
+              trustedNowMs: clockReceipt.nowMs,
+              clientInput: rawBody,
+            })
+          : null
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...grantsOut, syscall, quantumClock: clockReceipt }, mutating ? 201 : 200),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: mutating || actorInfo.authenticated },
+        )
+      }
+      if (url.pathname === '/api/redirects/share') {
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:redirects:share',
+          operation: 'create',
+          collection: 'redirects',
+          requireAuth: true,
+        })
+        if (!gate.allowed) return gate.response
+        const targetTo: RedirectTarget =
+          body.to && typeof body.to === 'object'
+            ? (body.to as RedirectTarget)
+            : { type: 'custom', url: String(body.to ?? '/') }
+        const share = await createAuthorizedRedirectShare({
+          store: SDK_REDIRECT_SHARE_STORE,
+          from: String(body.from ?? '/'),
+          to: targetTo,
+          referrerUser: actorInfo.user,
+          referrerContext: { rbacRole: actorInfo.role, ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}) },
+          ttlSeconds: typeof body.ttlSeconds === 'number' ? body.ttlSeconds : 3600,
+          headers: request.headers,
+          clientInput: rawBody,
+          trustedNowSeconds: Math.floor(clockReceipt.nowMs / 1000),
+          cache: SDK_TAG_CACHE,
+        })
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...share, quantumClock: clockReceipt }, share.allowed ? 201 : share.status),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/codemod') {
+        const op = body.apply === true ? 'update' : 'read'
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:codemod',
+          operation: op,
+          collection: 'computations',
+          path: typeof body.targetDir === 'string' ? body.targetDir : undefined,
+          requireAuth: op === 'update',
+        })
+        if (!gate.allowed) return gate.response
+        if (isWorkerdRuntime() || body.apply !== true) {
+          return withSdkSecurityHeaders(
+            jsonResponse({
+              phase: 'payload-codemod-v3-v4',
+              runtime: isWorkerdRuntime() ? 'workerd' : 'node',
+              dryRun: true,
+              applySupported: !isWorkerdRuntime(),
+              quantumClock: clockReceipt,
+              transforms: ['collections-v4', 'plugins-v4', 'imports-v4', 'config-v4'],
+              holds: Boolean(clockReceipt),
+            }),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+          )
+        }
+        const codemodSpecifier = ['./payload/codemod', 'index.ts'].join('/')
+        const codemodMod = await import(/* @vite-ignore */ codemodSpecifier) as {
+          runPayloadCodemodPlan?: (opts: Record<string, unknown>) => Promise<Record<string, unknown>> | Record<string, unknown>
+        }
+        if (typeof codemodMod.runPayloadCodemodPlan === 'function') {
+          const planOut = await codemodMod.runPayloadCodemodPlan({
+            ...body,
+            trustedNowMs: clockReceipt.nowMs,
+            clientInput: rawBody,
+          })
+          return withSdkSecurityHeaders(jsonResponse({ ...planOut, quantumClock: clockReceipt }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        return withSdkSecurityHeaders(jsonResponse({ phase: 'payload-codemod-v3-v4', runtime: 'node', holds: Boolean(actorInfo.role) }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+      }
+      if (url.pathname === '/api/admin/workspace') {
+        const op = body.action === 'inspect' || body.action === 'preview' || body.action === 'search' ? 'read' : 'update'
+        const col = typeof body.collection === 'string' ? body.collection : undefined
+        const pth = typeof body.path === 'string' ? body.path : undefined
+        const purl = typeof body.previewUrl === 'string' ? body.previewUrl : undefined
+        const gate = gateAdminPosture(actorInfo, rawBody, clockReceipt, origin, {
+          agentId: 'sdk:admin:workspace',
+          operation: op,
+          collection: col,
+          path: pth,
+          previewUrl: purl,
+          payload: body,
+        })
+        const adminProj = resolveAdminWorkspaceForRequest(actorInfo, clockReceipt, origin, {
+          operation: op,
+          collection: col,
+          path: pth,
+          previewUrl: purl,
+          payload: body,
+          overrideAccess: rawBody.overrideAccess === true,
+          theoremKey: typeof body.theoremKey === 'string' ? body.theoremKey : undefined,
+          moduleName: typeof body.moduleName === 'string' ? body.moduleName : undefined,
+          q: typeof body.q === 'string' ? body.q : undefined,
+          clientInput: rawBody,
+        })
+        if (!gate.allowed || !adminProj.posture.allowed) {
+          return withSdkSecurityHeaders(
+            jsonResponse({ ...adminProj, error: 'admin-workspace-denied', sandbox: gate.sandbox }, 403),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+          )
+        }
+        return withSdkSecurityHeaders(
+          jsonResponse(adminProj, 200),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/enterprise/sso') {
+        const gate = await requireSdkGate({ request, url, origin, actorInfo, clockReceipt, rawBody, body, agentId: 'sdk:enterprise:sso', operation: 'read' })
+        if (!gate.allowed) return gate.response
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...evaluateEnterpriseSso({ ...(body as Parameters<typeof evaluateEnterpriseSso>[0]), origin }), quantumClock: clockReceipt }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/enterprise/workflow') {
+        const col = typeof body.collection === 'string' ? body.collection : 'products'
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:enterprise:workflow',
+          operation: 'update',
+          collection: col as PayloadCollectionSlug,
+          requireAuth: true,
+          checkAdminPosture: true,
+        })
+        if (!gate.allowed) return gate.response
+        return withSdkSecurityHeaders(
+          jsonResponse({
+            ...advancePublishingWorkflow({
+              ...(body as Parameters<typeof advancePublishingWorkflow>[0]),
+              actorId: actorInfo.actor,
+              role: actorInfo.role,
+              user: actorInfo.user,
+              context: { rbacRole: actorInfo.role },
+              skipRateLimit: false,
+              origin,
+            }),
+            posture: gate.posture,
+            quantumClock: clockReceipt,
+          }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/enterprise/ab') {
+        const gate = await requireSdkGate({ request, url, origin, actorInfo, clockReceipt, rawBody, body, agentId: 'sdk:enterprise:ab', operation: 'read' })
+        if (!gate.allowed) return gate.response
+        return withSdkSecurityHeaders(
+          jsonResponse({ ...assignStaticAbVariant(body as Parameters<typeof assignStaticAbVariant>[0]), quantumClock: clockReceipt }),
+          { role: actorInfo.role, routeTag: url.pathname },
+        )
+      }
+      if (url.pathname === '/api/enterprise/visual') {
+        const col = typeof body.collection === 'string' ? body.collection : 'products'
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:enterprise:visual',
+          operation: 'update',
+          collection: col as PayloadCollectionSlug,
+          previewUrl: typeof body.previewUrl === 'string' ? body.previewUrl : undefined,
+          customPayload: body.patches ?? body,
+          requireAuth: true,
+          checkAdminPosture: true,
+        })
+        if (!gate.allowed) return gate.response
+        const safeRole = actorInfo.role === 'admin' || actorInfo.role === 'editor' ? actorInfo.role : 'editor'
+        return withSdkSecurityHeaders(
+          jsonResponse({
+            ...applyVisualEditorPatch({
+              ...(body as Parameters<typeof applyVisualEditorPatch>[0]),
+              role: safeRole,
+              user: actorInfo.user,
+              context: { rbacRole: actorInfo.role, actor: actorInfo.actor },
+              origin,
+            }),
+            posture: gate.posture,
+            quantumClock: clockReceipt,
+          }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/enterprise/ai') {
+        const aiMode = body.mode === 'translate' || body.mode === 'media' || body.mode === 'write' ? body.mode : 'write'
+        const op = aiMode === 'translate' ? 'read' : 'create'
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:enterprise:ai',
+          operation: op,
+          collection: 'media',
+          requireAuth: op !== 'read',
+        })
+        if (!gate.allowed) return gate.response
+        return withSdkSecurityHeaders(
+          jsonResponse({
+            ...runEnterpriseAiAssist({
+              ...(body as Parameters<typeof runEnterpriseAiAssist>[0]),
+              mode: aiMode,
+              user: actorInfo.user,
+              context: { rbacRole: actorInfo.role },
+              origin,
+            }),
+            quantumClock: clockReceipt,
+          }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: op !== 'read' },
+        )
+      }
+      if (url.pathname === '/api/enterprise/multiplayer') {
+        const col = typeof body.collection === 'string' ? body.collection : 'pages'
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:enterprise:multiplayer',
+          operation: 'update',
+          collection: col as PayloadCollectionSlug,
+          requireAuth: true,
+        })
+        if (!gate.allowed) return gate.response
+        try {
+          if (body.lamportClock !== undefined) {
+            const lc = body.lamportClock
+            if (typeof lc !== 'number' || !Number.isFinite(lc) || lc < 0 || lc > clockReceipt.nowMs + 600_000) {
+              return withSdkSecurityHeaders(jsonResponse({ error: 'invalid-lamport-clock', quantumClock: clockReceipt }, 400), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+            }
+          }
+          const {
+            user: _u,
+            context: _c,
+            serverClock: _sc,
+            maxSkew: _ms,
+            trustedNowMs: _tn,
+            proseSanitizer: _ps,
+            ...safeMpBody
+          } = body
+          const merged = mergeCollabMultiplayerEdit({
+            ...(safeMpBody as Parameters<typeof mergeCollabMultiplayerEdit>[0]),
+            user: actorInfo.user,
+            clientInput: rawBody,
+            trustedNowMs: clockReceipt.nowMs,
+            proseSanitizer: (doc, cName) => (
+              cName && cName in COLLECTION_PROSE_VALIDATION_RULES
+                ? fixCollectionProseDoc(cName as SdkCollection, doc).doc
+                : doc
+            ),
+          })
+          return withSdkSecurityHeaders(jsonResponse({ ...merged, quantumClock: clockReceipt }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'invalid-lamport-clock'
+          return withSdkSecurityHeaders(jsonResponse({ error: msg, quantumClock: clockReceipt }, 400), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+      }
+      if (url.pathname === '/api/enterprise/embed') {
+        const docs = Array.isArray(body.docs) ? body.docs as { id: string; collection?: string; text: string }[] : []
+        const isMutation = docs.length > 0
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: 'sdk:enterprise:embed',
+          operation: isMutation ? 'create' : 'read',
+          collection: 'search',
+          requireAuth: isMutation,
+        })
+        if (!gate.allowed) return gate.response
+        const embedder = createEnterpriseAutoEmbedder()
+        const indexed = docs.map((d) => embedder.upsert(d, body.context as Record<string, unknown> | undefined))
+        const search = embedder.search(String(body.query ?? ''), typeof body.topK === 'number' ? body.topK : 5)
+        return withSdkSecurityHeaders(jsonResponse({ phase: 'ai-auto-embedding' as const, indexed, ...search, quantumClock: clockReceipt }), { role: actorInfo.role, routeTag: url.pathname, noStore: isMutation })
+      }
+      if (url.pathname === '/api/enterprise/audit') {
+        const events = Array.isArray(body.events) ? body.events as Parameters<ReturnType<typeof createEnterpriseAuditLedger>['record']>[0][] : []
+        const hasRollback = Boolean(body.rollback && typeof body.rollback === 'object')
+        const isMutation = events.length > 0 || hasRollback
+        if (!hasRollback) {
+          const gate = await requireSdkGate({
+            request,
+            url,
+            origin,
+            actorInfo,
+            clockReceipt,
+            rawBody,
+            body,
+            agentId: 'sdk:enterprise:audit',
+            operation: isMutation ? 'create' : 'read',
+            collection: 'audit-events',
+            requireAuth: isMutation,
+          })
+          if (!gate.allowed) return gate.response
+        }
+        const ledger = createEnterpriseAuditLedger(origin)
+        const recorded = events.map((ev) => ledger.record({ ...ev, trustedNowMs: clockReceipt.nowMs }))
+        let rollbackOut: ReturnType<typeof ledger.rollback> | null = null
+        if (hasRollback) {
+          const rb = body.rollback as Record<string, unknown>
+          const gate = gateAdminPosture(actorInfo, rawBody, clockReceipt, origin, {
+            agentId: 'sdk:enterprise:audit',
+            operation: 'update',
+            collection: typeof rb.collection === 'string' ? rb.collection : 'pages',
+            payload: rb,
+          })
+          const verifiedActor = actorInfo.authenticated ? actorInfo.actor : DEFAULT_FAIL_CLOSED_ROLE
+          if (!gate.allowed || !gate.posture.canMutate || !actorInfo.authenticated) {
+            return withSdkSecurityHeaders(
+              jsonResponse({ error: 'rollback-access-denied', actor: verifiedActor, posture: gate.posture, sandbox: gate.sandbox, quantumClock: clockReceipt }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            )
+          }
+          if (typeof rb.actor === 'string' && rb.actor.trim() && rb.actor.trim() !== verifiedActor) {
+            return withSdkSecurityHeaders(
+              jsonResponse({ error: 'rollback-actor-spoof-refused', actor: verifiedActor, quantumClock: clockReceipt }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            )
+          }
+          rollbackOut = ledger.rollback(
+            String(rb.collection ?? 'pages'),
+            String(rb.docId ?? 'doc'),
+            Number(rb.targetSeq ?? 0),
+            verifiedActor,
+            { role: actorInfo.role, user: actorInfo.user, trustedNowMs: clockReceipt.nowMs },
+          )
+        }
+        return withSdkSecurityHeaders(
+          jsonResponse({
+            phase: 'enterprise-audit-ledger' as const,
+            recordedCount: recorded.length,
+            chain: ledger.verifyChain(),
+            rollback: rollbackOut,
+            quantumClock: clockReceipt,
+            holds: ledger.verifyChain().intact,
+          }),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+        )
+      }
+      if (url.pathname === '/api/sandbox/evaluate') {
+        if (actorInfo.forgedRoleAttempt) {
+          return withSdkSecurityHeaders(jsonResponse({ error: 'forged-role-refused', allowed: false, verdict: 'sandbox-denied', holds: actorInfo.role === '__forged__' }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
+        }
+        const claimedRole = typeof body.role === 'string' ? body.role.trim().toLowerCase() : undefined
+        const restrictedOrReadOnlyRoles = new Set(['agent', 'swarm-worker', 'guest', 'guest-reader', 'viewer', 'reviewer', 'superadmin'])
+        const resolvedRole = actorInfo.authenticated
+          ? actorInfo.role
+          : (claimedRole && restrictedOrReadOnlyRoles.has(claimedRole) ? claimedRole : resolveFailClosedRole({ user: null }))
+        const strOrUndef = (v: unknown) => (typeof v === 'string' ? v : undefined)
+        const decision = hardenedSandboxEvaluate({
+          agentId: String(body.agentId ?? body.id ?? 'agent'),
+          role: resolvedRole,
+          tenant: strOrUndef(body.tenant),
+          targetTenant: strOrUndef(body.targetTenant),
+          collection: strOrUndef(body.collection),
+          operation: (typeof body.operation === 'string' ? body.operation : 'read') as Parameters<typeof hardenedSandboxEvaluate>[0]['operation'],
+          overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+          path: strOrUndef(body.path) ?? strOrUndef(body.targetPath),
+          filename: strOrUndef(body.filename),
+          exportPath: strOrUndef(body.exportPath),
+          redirectUrl: strOrUndef(body.redirectUrl),
+          target: strOrUndef(body.target),
+          to: body.to,
+          slug: strOrUndef(body.slug),
+          files: body.files,
+          links: body.links,
+          command: strOrUndef(body.command),
+          payload: body.payload,
+          urls: Array.isArray(body.urls) ? body.urls.map(String) : undefined,
+          algorithms: Array.isArray(body.algorithms) ? body.algorithms.map(String) : undefined,
+          claimText: strOrUndef(body.claimText),
+          trustedNowMs: clockReceipt.nowMs,
+        })
+        const outRes = jsonResponse({ ...decision, quantumClock: clockReceipt }, decision.allowed ? 200 : 403)
+        const headers = new Headers(outRes.headers)
+        headers.set('x-payload-sandbox', 'default-payload-plugins:10')
+        headers.set('x-payload-sandbox-plugins', OFFICIAL_PLUGINS.join(','))
+        return withSdkSecurityHeaders(new Response(outRes.body, { status: outRes.status, headers }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
       }
       if (head === 'graphql' && !second) {
         return jsonResponse(executePayloadGraphQL(String(body.query ?? ''), {
@@ -2643,36 +4850,127 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }))
       }
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
-        GLOBAL_GET_MEMO.clear()
         const viewPost = url.searchParams.get('view') ?? (typeof body.view === 'string' ? body.view : null)
+        const mutatingAction = (v: unknown) => ['write', 'create', 'update', 'delete', 'put'].includes(String(v ?? '').toLowerCase())
+        const hasMutatingGlobalTrigger =
+          body.mutation === true
+          || body.update !== undefined
+          || body.data !== undefined
+          || rawBody.overrideAccess === true
+          || rawBody.skipProseGate === true
+          || body.rollback !== undefined
+          || body.live === true
+          || body.production === true
+          || body.op === 'production'
+          || mutatingAction(body.action)
+          || (typeof body.qfs === 'object' && body.qfs !== null && mutatingAction((body.qfs as Record<string, unknown>).action))
+        const catalogReadQueryKeys = [
+          'animate', 'billing', 'offload', 'qfs', 'cnsaAudit', 'cnsaSelfAudit', 'cnsa3Draft', 'cnsa3Audit',
+          'nistVectors', 'fips140_3', 'labTools', 'universalAudit', 'rhythmGaps', 'libraryGaps', 'e2eAudit',
+          'nistFips', 'nistLabProjects', 'cssCrypto', 'blockchains', 'apiCoverage', 'claimsAudit', 'syncConstants',
+          'singularity', 'society', 'hostShadcn', 'designTemplates', 'disclosure', 'streams', 'actions', 'antigravityAudit',
+          'cloudflareOps', 'doubleTorus', 'earthAstronomy', 'discoveryLoop', 'payloadDocs', 'payloadRuntime',
+          'pluginAutomation', 'goals', 'og', 'cadOg', 'nist', 'global', 'answers', 'categoryContexts',
+          'openProblems', 'seo', 'attach', 'target',
+        ] as const
+        const isReadOnlyGlobalQuery =
+          !hasMutatingGlobalTrigger && (
+            second === 'pipeline'
+            || (second === 'payload-ui' && (body.roles !== undefined || body.subject !== undefined))
+            || (second === 'google' && (typeof body.api === 'string' || body.action === 'verify-compilation' || typeof body.qubits === 'number'))
+            || (second === 'catalog' && (Boolean(viewPost) || catalogReadQueryKeys.some((k) => body[k] !== undefined)))
+          )
+        const gate = await requireSdkGate({
+          request,
+          url,
+          origin,
+          actorInfo,
+          clockReceipt,
+          rawBody,
+          body,
+          agentId: `sdk:globals:${second}`,
+          operation: isReadOnlyGlobalQuery ? 'read' : 'update',
+          globalSlug: second as SdkGlobal,
+          requireAuth: !isReadOnlyGlobalQuery,
+          ...(isReadOnlyGlobalQuery && second === 'catalog' && (body.apiPayloads !== undefined || body.attach !== undefined)
+            ? {
+                customPayload: {
+                  ...body,
+                  ...(body.apiPayloads !== undefined ? { apiPayloads: undefined, apiPayloadsText: JSON.stringify(body.apiPayloads) } : {}),
+                  ...(body.attach !== undefined ? { attach: undefined, attachText: JSON.stringify(body.attach) } : {}),
+                },
+              }
+            : {}),
+        })
+        if (!gate.allowed) return gate.response
+        GLOBAL_GET_MEMO.clear()
         if (second === 'catalog' && viewPost === 'blockchains' && typeof body.chain === 'string') {
-          return jsonResponse(await runBlockchainProductionOp({
+          return withSdkSecurityHeaders(jsonResponse(await runBlockchainProductionOp({
             ...(body as Parameters<typeof runBlockchainProductionOp>[0]),
             origin,
-          }))
+          })), { role: actorInfo.role, routeTag: url.pathname })
         }
         if (second === 'catalog' && viewPost === 'api-coverage' && (body.op === 'production' || body.production === true)) {
-          return jsonResponse(await runApiDomainProductionOp({
+          return withSdkSecurityHeaders(jsonResponse(await runApiDomainProductionOp({
             ...(body as Parameters<typeof runApiDomainProductionOp>[0]),
             origin,
-          }))
+          })), { role: actorInfo.role, routeTag: url.pathname })
         }
         if (second === 'catalog' && viewPost === 'blockchains' && (body.live === true || body.probe !== undefined)) {
-          return jsonResponse(await syncBlockchainsLive({
+          return withSdkSecurityHeaders(jsonResponse(await syncBlockchainsLive({
             ...(typeof body === 'object' ? body as Parameters<typeof syncBlockchainsLive>[0] : {}),
             origin,
-          }))
+          })), { role: actorInfo.role, routeTag: url.pathname })
         }
         if (second === 'catalog' && viewPost === 'api-coverage' && body.live === true) {
-          return jsonResponse(await syncApiCoverageLive({
+          return withSdkSecurityHeaders(jsonResponse(await syncApiCoverageLive({
             ...(typeof body === 'object' ? body as Parameters<typeof syncApiCoverageLive>[0] : {}),
             origin,
-          }))
+          })), { role: actorInfo.role, routeTag: url.pathname })
+        }
+        if (second === 'catalog' && (viewPost === 'nist-full' || viewPost === 'nist-site') && body.live === true) {
+          return withSdkSecurityHeaders(jsonResponse(await syncNistFullSiteLive({
+            ...(typeof body === 'object' ? body as Parameters<typeof syncNistFullSiteLive>[0] : {}),
+            origin,
+          })), { role: actorInfo.role, routeTag: url.pathname })
+        }
+        if (second === 'catalog' && (viewPost === 'codata-full' || viewPost === 'codata-site' || viewPost === 'codata') && body.live === true) {
+          return withSdkSecurityHeaders(jsonResponse(await syncCodataFullSiteLive({
+            ...(typeof body === 'object' ? body as Parameters<typeof syncCodataFullSiteLive>[0] : {}),
+            origin,
+          })), { role: actorInfo.role, routeTag: url.pathname })
+        }
+        if (second === 'catalog' && (viewPost === 'beta-security' || viewPost === 'security-audit') && body.live === true) {
+          return withSdkSecurityHeaders(jsonResponse(await fetchLatestBetaSecurity({ origin })), { role: actorInfo.role, routeTag: url.pathname })
+        }
+        if (second === 'catalog' && (viewPost === 'design-templates' || body.designTemplates !== undefined)) {
+          const dt = (typeof body.designTemplates === 'object' && body.designTemplates !== null ? body.designTemplates : body) as Record<string, unknown>
+          const dtRes = await resolveDesignTemplatesAsync({
+            address: typeof dt.address === 'string' ? dt.address : (url.searchParams.get('address') ?? undefined),
+            rank: (typeof dt.rank === 'string' || typeof dt.rank === 'number' || typeof dt.rank === 'bigint') ? dt.rank : (url.searchParams.get('rank') ?? undefined),
+            site: typeof dt.site === 'string' ? dt.site : (url.searchParams.get('site') ?? undefined),
+            base: typeof dt.base === 'string' ? dt.base : (url.searchParams.get('base') ?? undefined),
+            style: typeof dt.style === 'string' ? dt.style : (url.searchParams.get('style') ?? undefined),
+            framework: typeof dt.framework === 'string' ? dt.framework : (url.searchParams.get('framework') ?? undefined),
+            template: typeof dt.template === 'string' ? dt.template : (url.searchParams.get('template') ?? undefined),
+            locale: typeof dt.locale === 'string' ? dt.locale : (url.searchParams.get('locale') ?? undefined),
+            rtl: dt.rtl !== undefined ? dt.rtl : (url.searchParams.get('rtl') ?? undefined),
+            selector: typeof dt.selector === 'string' ? dt.selector : (url.searchParams.get('selector') ?? undefined),
+            overrides: dt.overrides ?? (url.searchParams.get('overrides') ?? undefined),
+            hostVars: dt.hostVars ?? (url.searchParams.get('hostVars') ?? undefined),
+          })
+          return withSdkSecurityHeaders(
+            jsonResponse(dtRes, dtRes.refused ? 403 : 200),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: dtRes.refused },
+          )
         }
         if (second === 'catalog' && viewPost && body.view === undefined) {
           body.view = viewPost
         }
-        return jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin))
+        return withSdkSecurityHeaders(
+          jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin)),
+          { role: actorInfo.role, routeTag: url.pathname, noStore: !isReadOnlyGlobalQuery },
+        )
       }
       if (head === 'computations' && !second) {
         if (typeof body.contextPrep === 'string') {
@@ -2713,7 +5011,28 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         if (typeof body.tool === 'string') {
           const args = body.arguments && typeof body.arguments === 'object' ? body.arguments as Record<string, unknown> : {}
-          return jsonResponse(await sdkCompute(body.tool, args))
+          const mcpCheck = sanitizeAndSandboxMcpTool({
+            toolName: body.tool,
+            rawArgs: args,
+            role: actorInfo.role,
+          })
+          const roleAllowed = !mcpCheck.writeTool || (actorInfo.authenticated && WRITE_ROLES_SET.has(actorInfo.role))
+          if (mcpCheck.overrideAttempt || !mcpCheck.sandbox.allowed || !roleAllowed) {
+            return withSdkSecurityHeaders(
+              jsonResponse({
+                error: 'computation-tool-denied',
+                tool: body.tool,
+                role: actorInfo.role,
+                sandbox: mcpCheck.sandbox,
+                quantumClock: clockReceipt,
+              }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            )
+          }
+          return withSdkSecurityHeaders(
+            jsonResponse(await sdkCompute(body.tool, mcpCheck.cleanArgs)),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated || mcpCheck.writeTool },
+          )
         }
       }
       return jsonResponse({ error: `unsupported POST: ${url.pathname}` }, 405)
@@ -2774,7 +5093,7 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
     const results: Record<string, unknown>[] = new Array(calls.length)
     const pending: { index: number; call: McpBatchCall }[] = []
     let cacheHits = 0
-    const batchStart = performance.now()
+    const batchStart = tick()
     for (let i = 0; i < calls.length; i++) {
       const c = calls[i]!
       const params = c.params ?? {}
@@ -2796,11 +5115,11 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
       const groups: { index: number; call: McpBatchCall }[][] = []
       for (let g = 0; g < pending.length; g += perGroup) groups.push(pending.slice(g, g + perGroup))
       await Promise.all(groups.map(async (group) => {
-        const t0 = performance.now()
+        const t0 = tick()
         const payload = group.map((g) => ({ jsonrpc: '2.0', id: g.index + 1, method: g.call.method, params: g.call.params ?? {} }))
         const res = await fetcher(api('/mcp'), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(payload) })
         const raw = await readJson<unknown>(res)
-        sumMs += performance.now() - t0
+        sumMs += tick() - t0
         const arr = Array.isArray(raw) ? raw as Record<string, unknown>[] : [raw as Record<string, unknown>]
         for (let k = 0; k < group.length; k++) {
           const item = group[k]!
@@ -2813,7 +5132,7 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
         }
       }))
     }
-    const wallMs = Math.max(0.01, performance.now() - batchStart)
+    const wallMs = Math.max(0.01, tick() - batchStart)
     return { results, batchSize: calls.length, wallMs, sumMs, speedup: Number((sumMs / wallMs).toFixed(2)), cacheHits }
   }
   return {

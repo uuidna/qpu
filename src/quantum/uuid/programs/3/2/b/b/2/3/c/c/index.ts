@@ -7,7 +7,9 @@ import type { WILLOW } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
 import { QUANTUM_ECHOES } from '../../../../../../../../a/7/e/6/0/d/5/7/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { fullRegisterCapacity } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { SHADCN_COMPONENTS } from '../../../../../../../../shadcn/index.ts'
+import { auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
 /** A markdown table cell is text, never markup or a link: the characters a table, Vue or a link would read are escaped, and a URL to a
  *  local host is never linkable, so no generated page carries a dead link. The one escaper every page writer folds onto. */
 /** A table cell's escapes: every backslash and every bar, so a cell ending in a backslash cannot unescape the bar that follows it. */
@@ -37,128 +39,138 @@ const attrStr = (attrs: Record<string, string> = {}): string => {
   return entries.length ? ` ${entries.map(([k, v]) => `${k}="${escape(v)}"`).join(' ')}` : ''
 }
 
+const customVarsOnly = (raw?: string): string => {
+  if (!raw) return ''
+  return raw
+    .split(';')
+    .map((d) => d.trim())
+    .filter((d) => /^--[a-zA-Z0-9_-]+\s*:/.test(d))
+    .join('; ')
+}
+
 const el = (
   tag: string,
   slot: ShadcnComponent,
-  baseStyle: string,
   extraAttrs: Record<string, string> = {},
 ): ShadcnBuilder => (body: string, attrs: Record<string, string> = {}) => {
-  const style = attrs.style ? `${baseStyle}; ${attrs.style}` : baseStyle
-  const merged = { ...extraAttrs, ...attrs, 'data-slot': slot, 'data-shadcn': slot, ...(style ? { style } : {}) }
+  const customStyle = customVarsOnly(attrs.style)
+  const { style: _ignored, ...restAttrs } = attrs
+  void _ignored
+  const merged = { ...extraAttrs, ...restAttrs, 'data-slot': slot, 'data-shadcn': slot, ...(customStyle ? { style: customStyle } : {}) }
   return tag === 'input'
     ? `<input${attrStr(merged)}>`
     : `<${tag}${attrStr(merged)}>${body}</${tag}>`
 }
 
-const CARD_STYLE = 'background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden;'
-const MUTED_STYLE = 'background: var(--muted); color: var(--muted-foreground); border-radius: var(--radius);'
-const PANEL_STYLE = 'background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 8px; min-width: 0;'
-const CTRL_STYLE = 'display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--secondary); color: var(--secondary-foreground); padding: 1px 6px; font-size: 11px; line-height: 1.3;'
-const BTN_STYLE = 'cursor: pointer; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--primary); color: var(--primary-foreground); padding: 2px 8px; font: inherit; font-size: 11px; font-weight: 500;'
-
 /** All 65 shadcn/ui registry primitives strictly typed and rendered with CSS design tokens: zero unused primitives. */
 export const SHADCN_PRIMITIVES: Record<ShadcnComponent, ShadcnBuilder> = {
-  accordion: el('section', 'accordion', 'display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 4px; min-width: 0;'),
-  alert: el('div', 'alert', `${CARD_STYLE} flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; font-size: 11px; line-height: 1.3;`, { role: 'status' }),
-  'alert-dialog': el('div', 'alert-dialog', `${PANEL_STYLE} font-size: 11px; line-height: 1.3;`, { role: 'region', 'aria-label': 'Verification summary' }),
-  'aspect-ratio': el('div', 'aspect-ratio', 'position: relative; width: 100%; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border);'),
-  attachment: el('span', 'attachment', CTRL_STYLE),
-  avatar: el('span', 'avatar', 'display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; background: var(--accent, var(--surface-1)); color: var(--accent-foreground, var(--text-primary)); font-size: 10px; font-weight: 600;'),
-  badge: el('span', 'badge', 'display: inline-flex; align-items: center; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary, var(--surface-1)); color: var(--secondary-foreground, var(--text-primary)); padding: 0 6px; font-size: 10px; line-height: 1.4; font-weight: 500;', { 'data-variant': 'secondary' }),
-  breadcrumb: el('nav', 'breadcrumb', 'display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11px; line-height: 1.3; color: var(--muted-foreground, var(--text-muted));', { 'aria-label': 'Breadcrumb' }),
-  bubble: el('div', 'bubble', `${CARD_STYLE} padding: 4px 6px; font-size: 11px; line-height: 1.3;`),
-  button: el('button', 'button', BTN_STYLE, { type: 'button' }),
-  'button-group': el('div', 'button-group', 'display: inline-flex; align-items: center; gap: 4px;', { role: 'group' }),
-  calendar: el('div', 'calendar', `${PANEL_STYLE} font-size: 11px; line-height: 1.3;`),
-  card: el('div', 'card', CARD_STYLE),
-  carousel: el('div', 'carousel', 'display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px;', { role: 'region', 'aria-label': 'Variants' }),
-  chart: el('div', 'chart', `${PANEL_STYLE} display: grid; gap: 4px;`),
-  checkbox: el('span', 'checkbox', CTRL_STYLE, { role: 'checkbox', 'aria-checked': 'true' }),
-  'code-block': el('pre', 'code-block', `${MUTED_STYLE} border: 1px solid var(--border); padding: 4px 6px; font-size: 11px; line-height: 1.3; margin: 0; overflow: auto; max-height: 140px;`),
-  collapsible: el('details', 'collapsible', PANEL_STYLE),
-  combobox: el('div', 'combobox', CTRL_STYLE, { role: 'combobox', 'aria-expanded': 'false', 'aria-label': 'Filter options' }),
-  command: el('div', 'command', `${PANEL_STYLE} display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 11px; line-height: 1.3;`),
-  'context-menu': el('div', 'context-menu', 'display: inline-flex; gap: 4px; font-size: 11px; line-height: 1.3; color: var(--muted-foreground, var(--text-muted));'),
-  dialog: el('div', 'dialog', `${PANEL_STYLE} font-size: 11px; line-height: 1.3;`, { role: 'region', 'aria-label': 'Detail frame' }),
-  direction: el('div', 'direction', 'font-family: var(--font-sans); color: var(--foreground, var(--text-primary)); display: grid; gap: 6px; min-width: 0;', { dir: 'ltr' }),
-  drawer: el('div', 'drawer', `${PANEL_STYLE} font-size: 11px; line-height: 1.3;`),
-  'dropdown-menu': el('div', 'dropdown-menu', 'display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 11px; line-height: 1.3;'),
-  empty: el('div', 'empty', `${MUTED_STYLE} padding: 6px; text-align: center; font-size: 11px; border: 1px dashed var(--border);`),
-  field: el('div', 'field', 'display: flex; flex: 1; align-items: center; gap: 4px;'),
-  form: el('form', 'form', 'margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;'),
-  'hover-card': el('div', 'hover-card', `${CARD_STYLE} padding: 4px 6px; font-size: 11px; line-height: 1.3;`),
-  input: el('input', 'input', 'flex: 1; border: 1px solid var(--input, var(--border)); border-radius: var(--radius); background: var(--background, var(--surface-1)); color: var(--foreground, var(--text-primary)); padding: 2px 6px; font: inherit; font-size: 11px;', { 'aria-label': 'Input' }),
-  'input-group': el('div', 'input-group', 'display: flex; flex: 1; align-items: center; gap: 4px;'),
-  'input-otp': el('div', 'input-otp', 'display: inline-flex; gap: 2px; font-family: monospace; font-size: 11px;', { role: 'group', 'aria-label': 'Hexbit register' }),
-  item: el('div', 'item', 'display: grid; gap: 2px; font-size: 11px; line-height: 1.3;'),
-  kbd: el('kbd', 'kbd', 'border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted, var(--surface-1)); padding: 0 4px; font-family: monospace; font-size: 10px;'),
-  label: el('label', 'label', 'font-size: 10px; line-height: 1.2; color: var(--muted-foreground, var(--text-muted)); font-weight: 500;'),
-  marker: el('span', 'marker', 'display: inline-block; width: 6px; height: 6px; border-radius: 9999px; background: var(--primary, var(--fill-accent));'),
-  menubar: el('div', 'menubar', `${PANEL_STYLE} display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; line-height: 1.3;`, { role: 'menubar' }),
-  message: el('article', 'message', 'display: grid; gap: 2px;'),
-  'message-scroller': el('div', 'message-scroller', 'display: grid; gap: 4px; max-height: 140px; overflow-y: auto;'),
-  'native-select': el('select', 'native-select', 'border: 1px solid var(--input, var(--border)); border-radius: var(--radius); background: var(--background, var(--surface-1)); color: var(--foreground, var(--text-primary)); padding: 1px 4px; font: inherit; font-size: 11px;', { 'aria-label': 'View mode', disabled: 'disabled' }),
-  'navigation-menu': el('nav', 'navigation-menu', 'display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 11px; line-height: 1.3;', { 'aria-label': 'Surface navigation' }),
-  pagination: el('nav', 'pagination', 'display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted-foreground, var(--text-muted));', { 'aria-label': 'Pagination' }),
-  popover: el('span', 'popover', CTRL_STYLE),
-  progress: el('div', 'progress', 'height: 4px; background: var(--muted, var(--surface-1)); border-radius: var(--radius); overflow: hidden;', { role: 'progressbar', 'aria-label': 'Progress' }),
-  questionnaire: el('div', 'questionnaire', `${PANEL_STYLE} display: grid; gap: 4px; font-size: 11px; line-height: 1.3;`),
-  'radio-group': el('div', 'radio-group', 'display: inline-flex; flex-wrap: wrap; gap: 4px; font-size: 11px;', { role: 'radiogroup', 'aria-label': 'Parity channel' }),
-  resizable: el('div', 'resizable', 'display: grid; gap: 4px;'),
-  'scroll-area': el('div', 'scroll-area', 'overflow-x: auto; width: 100%; min-width: 0;'),
-  select: el('div', 'select', CTRL_STYLE),
-  separator: el('hr', 'separator', 'border: 0; border-top: 1px solid var(--border); margin: 0;', { 'data-orientation': 'horizontal', role: 'none' }),
-  sheet: el('aside', 'sheet', `${PANEL_STYLE} font-size: 11px; line-height: 1.3;`),
-  sidebar: el('aside', 'sidebar', `${PANEL_STYLE} display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; line-height: 1.3;`),
-  skeleton: el('div', 'skeleton', 'height: 3px; width: 100%; border-radius: var(--radius); background: var(--muted, var(--surface-1));'),
-  slider: el('div', 'slider', 'display: flex; align-items: center; gap: 4px; font-size: 11px;', { role: 'slider', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '50', 'aria-label': 'Scale' }),
-  sonner: el('div', 'sonner', 'font-size: 11px; color: var(--muted-foreground, var(--text-muted));', { role: 'status', 'aria-live': 'polite' }),
-  spinner: el('span', 'spinner', 'display: inline-block; width: 7px; height: 7px; border-radius: 9999px; border: 1.5px solid var(--border); border-top-color: var(--primary, var(--fill-accent));'),
-  switch: el('span', 'switch', CTRL_STYLE, { role: 'switch', 'aria-checked': 'true' }),
-  table: el('table', 'table', 'width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.3;'),
-  tabs: el('div', 'tabs', 'display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 3px; font-size: 11px;', { role: 'tablist' }),
-  textarea: el('div', 'textarea', `${MUTED_STYLE} border: 1px solid var(--input, var(--border)); padding: 4px 6px; font-size: 11px; line-height: 1.3; white-space: pre-wrap; word-break: break-word;`, { role: 'textbox', 'aria-multiline': 'true', 'aria-readonly': 'true', 'aria-label': 'Statement' }),
-  toast: el('div', 'toast', CTRL_STYLE, { role: 'status' }),
-  toggle: el('span', 'toggle', CTRL_STYLE, { role: 'button', 'aria-pressed': 'true' }),
-  'toggle-group': el('div', 'toggle-group', 'display: inline-flex; flex-wrap: wrap; gap: 3px;', { role: 'group' }),
-  tooltip: el('span', 'tooltip', 'font-size: 11px; color: var(--muted-foreground, var(--text-muted));'),
-  trace: el('div', 'trace', `${MUTED_STYLE} padding: 4px 6px; font-family: monospace; font-size: 11px; line-height: 1.3;`),
+  accordion: el('section', 'accordion'),
+  alert: el('div', 'alert', { role: 'status' }),
+  'alert-dialog': el('div', 'alert-dialog', { role: 'region', 'aria-label': 'Verification summary' }),
+  'aspect-ratio': el('div', 'aspect-ratio'),
+  attachment: el('span', 'attachment'),
+  avatar: (body: string, attrs: Record<string, string> = {}) =>
+    el('span', 'avatar')(body.includes('data-slot="avatar-fallback"') ? body : `<span data-slot="avatar-fallback">${body}</span>`, attrs),
+  badge: el('span', 'badge', { 'data-variant': 'secondary' }),
+  breadcrumb: el('nav', 'breadcrumb', { 'aria-label': 'Breadcrumb' }),
+  bubble: el('div', 'bubble'),
+  button: el('button', 'button', { type: 'button' }),
+  'button-group': el('div', 'button-group', { role: 'group' }),
+  calendar: el('div', 'calendar'),
+  card: el('div', 'card'),
+  carousel: el('div', 'carousel', { role: 'region', 'aria-label': 'Variants' }),
+  chart: el('div', 'chart'),
+  checkbox: el('span', 'checkbox', { role: 'checkbox', 'aria-checked': 'true' }),
+  'code-block': el('pre', 'code-block'),
+  collapsible: el('details', 'collapsible'),
+  combobox: el('div', 'combobox', { role: 'combobox', 'aria-expanded': 'false', 'aria-label': 'Filter options' }),
+  command: el('div', 'command'),
+  'context-menu': el('div', 'context-menu'),
+  dialog: el('div', 'dialog', { role: 'region', 'aria-label': 'Detail frame' }),
+  direction: el('div', 'direction', { dir: 'ltr' }),
+  drawer: el('div', 'drawer'),
+  'dropdown-menu': el('div', 'dropdown-menu'),
+  empty: el('div', 'empty'),
+  field: el('div', 'field'),
+  form: el('form', 'form'),
+  'hover-card': el('div', 'hover-card'),
+  input: el('input', 'input', { 'aria-label': 'Input' }),
+  'input-group': el('div', 'input-group'),
+  'input-otp': el('div', 'input-otp', { role: 'group', 'aria-label': 'Hexbit register' }),
+  item: el('div', 'item'),
+  kbd: el('kbd', 'kbd'),
+  label: el('label', 'label'),
+  marker: el('span', 'marker'),
+  menubar: el('div', 'menubar', { role: 'menubar' }),
+  message: el('article', 'message'),
+  'message-scroller': el('div', 'message-scroller'),
+  'native-select': el('select', 'native-select', { 'aria-label': 'View mode', disabled: 'disabled' }),
+  'navigation-menu': el('nav', 'navigation-menu', { 'aria-label': 'Surface navigation' }),
+  pagination: el('nav', 'pagination', { 'aria-label': 'Pagination' }),
+  popover: el('span', 'popover'),
+  progress: el('div', 'progress', { role: 'progressbar', 'aria-label': 'Progress' }),
+  questionnaire: el('div', 'questionnaire'),
+  'radio-group': el('div', 'radio-group', { role: 'radiogroup', 'aria-label': 'Parity channel' }),
+  resizable: el('div', 'resizable'),
+  'scroll-area': el('div', 'scroll-area'),
+  select: el('div', 'select'),
+  separator: el('hr', 'separator', { 'data-orientation': 'horizontal', role: 'none' }),
+  sheet: el('aside', 'sheet'),
+  sidebar: el('aside', 'sidebar'),
+  skeleton: el('div', 'skeleton'),
+  slider: el('div', 'slider', { role: 'slider', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '50', 'aria-label': 'Scale' }),
+  sonner: el('div', 'sonner', { role: 'status', 'aria-live': 'polite' }),
+  spinner: el('span', 'spinner'),
+  switch: el('span', 'switch', { role: 'switch', 'aria-checked': 'true' }),
+  table: el('table', 'table'),
+  tabs: el('div', 'tabs', { role: 'tablist' }),
+  textarea: el('div', 'textarea', { role: 'textbox', 'aria-multiline': 'true', 'aria-readonly': 'true', 'aria-label': 'Statement' }),
+  toast: el('div', 'toast', { role: 'status' }),
+  toggle: el('span', 'toggle', { role: 'button', 'aria-pressed': 'true' }),
+  'toggle-group': el('div', 'toggle-group', { role: 'group' }),
+  tooltip: el('span', 'tooltip'),
+  trace: el('div', 'trace'),
 }
 
 const s = SHADCN_PRIMITIVES
 
-const KPI_VAL_STYLE = 'font-size: 14px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; word-break: break-word; color: var(--card-foreground);'
-const WIDE_VAL_STYLE = 'font-size: 12px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; color: var(--card-foreground);'
-
 const foldDetails = (label: string, body: string): string =>
-  s.collapsible(`<summary data-slot="collapsible-trigger" style="cursor: pointer; list-style: none; user-select: none; font-size: 11px; font-weight: 500; color: var(--muted-foreground);">${escape(label)}</summary><div style="margin-top: 4px; display: grid; gap: 4px;">${body}</div>`)
+  s.collapsible(`<summary data-slot="collapsible-trigger">${escape(label)}</summary><div data-slot="collapsible-content">${body}</div>`)
 
 const cards = (items: [label: string, value: string][]): string =>
   items.length === 0
     ? s.empty('0 items')
-    : `<div data-slot="card-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 6px; min-width: 0;">${items
+    : `<div data-slot="card-group">${items
         .map(([label, value]) => {
           const wide = value.length > 22 || (value.length > 16 && /[_/:-]/.test(value))
-          const valStyle = wide ? WIDE_VAL_STYLE : KPI_VAL_STYLE
-          return s.card(`<div data-slot="card-header" style="display: grid; gap: 1px; min-width: 0;"><div data-slot="card-description" style="font-size: 10px; font-weight: 500; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.label(escape(label))}</div></div><div data-slot="card-content" style="min-width: 0;"><div data-slot="card-title" style="${valStyle}">${escape(value)}</div></div>`, wide ? { style: 'grid-column: 1 / -1;' } : {})
+          return s.card(
+            `<div data-slot="card-header"><div data-slot="card-title">${s.label(escape(label))}</div><div data-slot="card-description">${wide ? 'detail' : 'kpi'}</div></div><div data-slot="card-content" data-density="${wide ? 'wide' : 'kpi'}">${escape(value)}</div>`,
+            wide ? { 'data-span': 'full' } : {},
+          )
         })
         .join('')}</div>`
 
 const bar = (percent: number): string =>
-  s.progress(`<div data-slot="progress-indicator" style="width: ${Math.min(100, Math.max(0, percent)).toFixed(2)}%; height: 100%; background: var(--primary);"></div>`)
+  s.progress(`<div data-slot="progress-indicator" style="--qpu-progress: ${Math.min(100, Math.max(0, percent)).toFixed(2)}%;"></div>`)
 
-const CELL = 'padding: 4px 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.3;'
+const chatMessage = (body: string, id: string): string =>
+  `<div data-slot="message-scroller-item" data-message-id="${escape(id)}">${s.message(`<div data-slot="message-content">${s.bubble(`<div data-slot="bubble-content">${body}</div>`)}</div>`)}</div>`
+const chatThread = (items: readonly { id: string; body: string }[]): string => {
+  const rows = items.length ? items : [{ id: 'empty', body: '0 items' }]
+  return `<div data-slot="message-scroller-provider">${s['message-scroller'](`<div data-slot="message-scroller-viewport"><div data-slot="message-scroller-content">${rows.map((it) => chatMessage(it.body, it.id)).join('')}</div></div>`)}</div>`
+}
+
 // status cells, coloured and moved by the stylesheet
 const STATUS: Record<string, string> = { '✓': 'pass', '✗': 'fail', 'not decided': 'pending', served: 'pass', partial: 'pending', open: 'pending', blocked: 'fail', out_of_scope: 'fail' }
 const mark = (passed: boolean | null): string => (passed === null ? 'not decided' : passed ? '✓' : '✗')
 const renderTable = (head: string[], rows: string[][], raw = false): string => {
-  const thead = `<thead data-slot="table-header" style="position: sticky; top: 0; background: var(--muted); z-index: 1;"><tr data-slot="table-row">${head.map((h) => `<th data-slot="table-head" style="text-align: left; color: var(--muted-foreground); font-size: 10px; font-weight: 500; ${CELL}">${escape(h)}</th>`).join('')}</tr></thead>`
+  const thead = `<thead data-slot="table-header"><tr data-slot="table-row">${head.map((h) => `<th data-slot="table-head">${escape(h)}</th>`).join('')}</tr></thead>`
   const tbody = rows.length === 0
     ? '<tbody data-slot="table-body"></tbody>'
     : `<tbody data-slot="table-body">${rows
-        .map((r) => `<tr data-slot="table-row">${r.map((cellVal) => `<td data-slot="table-cell"${!raw && STATUS[cellVal] ? ` data-status="${STATUS[cellVal]}"` : ''} style="color: var(--foreground); font-size: 11px; ${CELL}">${raw ? cellVal : escape(cellVal)}</td>`).join('')}</tr>`)
+        .map((r) => `<tr data-slot="table-row">${r.map((cellVal) => `<td data-slot="table-cell"${!raw && STATUS[cellVal] ? ` data-status="${STATUS[cellVal]}"` : ''}>${raw ? cellVal : escape(cellVal)}</td>`).join('')}</tr>`)
         .join('')}</tbody>`
-  const inner = `<div data-slot="table-container" style="max-height: 180px; overflow: auto; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);">${s.table(`${thead}${tbody}`)}${rows.length === 0 ? s.empty('0 rows') : ''}</div>`
+  const inner = `<div data-slot="table-container">${s.table(`${thead}${tbody}`)}${rows.length === 0 ? s.empty('0 rows') : ''}</div>`
   return s['scroll-area'](inner)
 }
 const table = (head: string[], rows: string[][]): string => renderTable(head, rows)
@@ -306,7 +318,7 @@ export const statementsWidget = (d: { statements: readonly { topic: string; text
   stack([
     cards([['Statements', String(d.statements.length)]]),
     table(['Topic', 'Statement'], d.statements.map((st) => [st.topic, st.text])),
-    foldDetails('Stream view', s.accordion(s['message-scroller'](d.statements.slice(0, 6).map((st) => s.message(s.bubble(`${s.badge(escape(st.topic))} ${escape(st.text)}`))).join('')))),
+    foldDetails('Stream view', s.accordion(chatThread(d.statements.slice(0, 6).map((st, idx) => ({ id: `st-${idx}`, body: `${s.badge(escape(st.topic))} ${escape(st.text)}` }))))),
   ])
 
 export const entropyWidget = (d: { files: number; lines: number; findings: number; fused: number; reactions: number; gravity: string; vacuum: boolean; byKind: Record<string, { findings: number; leads: number }>; leads: readonly { id: string; kind: string; occurrences: number; source: string; statement: string }[] }): string =>
@@ -382,7 +394,7 @@ export const repositoriesWidget = (d: { repositories: readonly { name: string; d
   stack([
     cards([['Repositories', String(d.total)], ['Shown', String(d.repositories.length)]]),
     table(['Repository', 'Language', 'Description'], d.repositories.map((r) => [r.name, r.language, r.description])),
-    foldDetails('Summary card', s.sheet(`${s.avatar('GH')}${s['hover-card'](`${d.total} tracked`)}`)),
+    foldDetails('Summary card', s.sheet(`<div data-slot="sheet-title">Repositories</div>${s.avatar('GH')}${s['hover-card'](`${d.total} tracked`)}`)),
   ])
 
 /** The audit as cards and a table: the counts, then every check with its evidence. */
@@ -414,7 +426,7 @@ export const auditWidget = (d: { total: number; passed: number; failed: number; 
       ['Leads', String(d.leads)],
     ]),
     table(['Check', 'Result', 'Evidence'], rows),
-    foldDetails('Audit trace', `${s.alert(`${s.toast(`${d.passed}/${d.total} passed`)}${s.sonner(`${d.failed} failed`)}`)}${s['alert-dialog'](`${s.questionnaire(s.item(`${d.tools} tools · ${d.examples} examples`))}${s.checkbox(`leads ${d.leads}`)}`)}${s.trace(rows.map((r) => `${escape(r[0]!)}:${escape(r[2]!)}`).join(' | '))}`),
+    foldDetails('Audit trace', `${s.alert(`${s.toast(`${d.passed}/${d.total} passed`)}${s.sonner(`${d.failed} failed`)}`)}${s['alert-dialog'](`<div data-slot="alert-dialog-title">Summary</div>${s.questionnaire(s.item(`${d.tools} tools · ${d.examples} examples`))}${s.checkbox(`leads ${d.leads}`)}`)}${s.trace(rows.map((r) => `${escape(r[0]!)}:${escape(r[2]!)}`).join(' | '))}`),
   ])
 }
 
@@ -428,7 +440,7 @@ export const matchWidget = (d: { statement: string; verdict: string; evidence: s
       ['Lead', `${d.lead.id} (${d.lead.status})`],
     ]),
     table(['Kind', 'Candidate', 'Score', 'Text'], d.candidates.map((c) => [c.kind, c.id, String(c.score), c.text])),
-    foldDetails('Evidence & reflection', `${s.tabs(`${s['toggle-group'](`${s.toggle(escape(d.verdict))}${s.toggle(escape(d.tool ?? 'match'))}`)}`)}${s.resizable(`${s.drawer(s.textarea(escape(d.statement)))}${s.sidebar(s['navigation-menu'](d.verify.map((v) => s.badge(escape(v.verifier))).join('')))}`)}${s.accordion(s['message-scroller'](d.evidence.map((ev) => s.message(s.bubble(escape(ev)))).join('')))}${table(['Evidence'], d.evidence.map((e) => [e]))}${table(['Cluster', 'Kind', 'Score', 'Text'], d.cluster.map((c) => [c.id, c.kind, String(c.score), c.text]))}${table(['Verifier', 'URL', 'Check'], d.verify.map((v) => [v.verifier, v.url, v.check]))}${table(['n', 'Factors', 'By'], d.reflection.factors.map((f) => [String(f.n), f.factors ?? '—', f.by]))}${table(['x', 'Bound', 'σ_d', 'QFT'], d.reflection.angles.map((a) => [String(a.x), `${a.property} ≤ ${a.d}`, String(a.sigma), a.angle.toFixed(4)]))}${table(['Mirror query'], d.reflection.queries.map((q) => [q]))}${table(['Lead', 'Statement'], d.reflection.leads.map((l) => [l.id, l.statement]))}`),
+    foldDetails('Evidence & reflection', `${s.tabs(`${s['toggle-group'](`${s.toggle(escape(d.verdict))}${s.toggle(escape(d.tool ?? 'match'))}`)}`)}${s.resizable(`${s.drawer(`<div data-slot="drawer-title">Statement</div>${s.textarea(escape(d.statement))}`)}${s.sidebar(s['navigation-menu'](d.verify.map((v) => s.badge(escape(v.verifier))).join('')))}`)}${s.accordion(chatThread(d.evidence.map((ev, idx) => ({ id: `ev-${idx}`, body: escape(ev) }))))}${table(['Evidence'], d.evidence.map((e) => [e]))}${table(['Cluster', 'Kind', 'Score', 'Text'], d.cluster.map((c) => [c.id, c.kind, String(c.score), c.text]))}${table(['Verifier', 'URL', 'Check'], d.verify.map((v) => [v.verifier, v.url, v.check]))}${table(['n', 'Factors', 'By'], d.reflection.factors.map((f) => [String(f.n), f.factors ?? '—', f.by]))}${table(['x', 'Bound', 'σ_d', 'QFT'], d.reflection.angles.map((a) => [String(a.x), `${a.property} ≤ ${a.d}`, String(a.sigma), a.angle.toFixed(4)]))}${table(['Mirror query'], d.reflection.queries.map((q) => [q]))}${table(['Lead', 'Statement'], d.reflection.leads.map((l) => [l.id, l.statement]))}`),
   ])
 
 /** The Clay register: the totals, then every relation with its sides, values and width. */
@@ -454,7 +466,7 @@ export const clayWidget = (d: { phase?: string; products?: readonly unknown[]; t
     ? stack([
         cards([['Solved', `${d.solved ?? 0}/${d.total}`], ['Open', String(d.open?.length ?? 0)], ['Categories', String(d.categories?.length ?? 0)], ['Variants', String(d.variants?.length ?? 0)]]),
         table(['Product', 'Variant', 'Relation'], (d.variants ?? []).map((v) => [v.product, v.variant, v.relation])),
-        foldDetails('Solve status', s.dialog(s['code-block'](`solved ${d.solved ?? 0} / ${d.total ?? 0}`))),
+        foldDetails('Solve status', s.dialog(`<div data-slot="dialog-title">Solve status</div>${s['code-block'](`solved ${d.solved ?? 0} / ${d.total ?? 0}`)}`)),
       ])
     : d.phase === 'chess'
     ? stack([
@@ -480,7 +492,7 @@ export const clayWidget = (d: { phase?: string; products?: readonly unknown[]; t
     : stack([
         cards([['Relations', String(d.total)], ['Holding', String(d.holding)], ['Width', `${d.maxBits}b`]]),
         table(['Relation', 'Holds', 'Bits', 'Sides'], (d.relations ?? []).map((r) => [r.name, mark(r.holds), String(r.bits), r.sides.map((sd) => `${sd.expression} = ${sd.value}`).join(' · ')])),
-        foldDetails('Register bits', s.dialog(`${s.carousel(s.attachment(`${d.holding ?? 0}/${d.total ?? 0}`))}${s.resizable(s['code-block'](`${d.maxBits ?? 0} bits`))}`)),
+        foldDetails('Register bits', s.dialog(`<div data-slot="dialog-title">Register bits</div>${s.carousel(s.attachment(`${d.holding ?? 0}/${d.total ?? 0}`))}${s.resizable(s['code-block'](`${d.maxBits ?? 0} bits`))}`)),
       ])
 
 /** One UUID's cheap checks, each with its evidence. */
@@ -489,7 +501,7 @@ export const ledgerWidget = (d: { total: number; held: number; witnessed: number
   stack([
     cards([['Rows', String(d.total)], ['Held', String(d.held)], ['Witnessed', String(d.witnessed)], ['Underclaimed', String(d.underclaimed)]]),
     table(['Witness', 'Claimed', 'Status', 'Aspects', 'Next'], d.rows.map((r) => [r.witness ?? '', r.claimed ?? '', r.status, r.aspects.map((a) => (a.example ? `${a.theorem} (${a.example})` : a.theorem)).join(', '), r.next?.tool ?? ''])),
-    foldDetails('Cost & trace', `${s.dialog(`${s.popover(escape(d.cost))}${s.attachment(`${d.held}/${d.total} held`)}${s.trace(`witnessed=${d.witnessed}`)}`)}${table(['Cost'], [[d.cost]])}`),
+    foldDetails('Cost & trace', `${s.dialog(`<div data-slot="dialog-title">Cost</div>${s.popover(escape(d.cost))}${s.attachment(`${d.held}/${d.total} held`)}${s.trace(`witnessed=${d.witnessed}`)}`)}${table(['Cost'], [[d.cost]])}`),
   ])
 export const verifyWidget = (d: { phase?: string; mode?: string; verified?: number; total?: number; cracked?: number; periodMs?: number; holds?: boolean; svg?: string; cracks?: readonly { kind?: unknown; uuid?: unknown; frame?: unknown; expected?: unknown; found?: unknown }[]; uuid?: string; valid?: boolean; decided?: number; cost?: string; checks?: readonly { check: string; passed: boolean | null; evidence: string }[] }): string =>
   d.phase === 'animation-verify' && typeof d.svg === 'string'
@@ -501,20 +513,20 @@ export const verifyWidget = (d: { phase?: string; mode?: string; verified?: numb
     : stack([
         cards([['UUID', String(d.uuid ?? '')], ['Valid', mark(d.valid ?? null)], ['Decided', String(d.decided ?? 0)]]),
         table(['Check', 'Result', 'Evidence'], (d.checks ?? []).map((c) => [c.check, mark(c.passed), c.evidence])),
-        foldDetails('Cost & trace', `${s.drawer(`${s['alert-dialog'](`${s.spinner('')}${s.skeleton('')}${s['input-otp'](escape(String(d.uuid ?? '').slice(0, 8)))}`)}${s.trace(`decided=${d.decided ?? 0}`)}${s['radio-group'](s.attachment(String(d.valid ?? 'pending')))}`)}${table(['Cost'], [[String(d.cost ?? '')]])}`),
+        foldDetails('Cost & trace', `${s.drawer(`<div data-slot="drawer-title">Trace</div>${s['alert-dialog'](`<div data-slot="alert-dialog-title">Checks</div>${s.spinner('')}${s.skeleton('')}${s['input-otp'](escape(String(d.uuid ?? '').slice(0, 8)))}`)}${s.trace(`decided=${d.decided ?? 0}`)}${s['radio-group'](s.attachment(String(d.valid ?? 'pending')))}`)}${table(['Cost'], [[String(d.cost ?? '')]])}`),
       ])
 
 /** A flow tool's result: its scalar fields as cards (phase, counts, verdicts), its check table when it is a selftest. */
 // a cell already rendered (a form), beside the escaped text cells: the user's act in the UI is a plain form post, no script
 const tableRaw = (head: string[], rows: string[][]): string => renderTable(head, rows, true)
 // a form posts as Payload's REST reads form data: multipart, the fields as the one _payload JSON field
-const form = (action: string, fields: [name: string, value: string][], label: string): string => s.form(`<input type="hidden" name="_payload" value="${escape(JSON.stringify(Object.fromEntries(fields)))}">${s['button-group'](s.button(escape(label), { type: 'submit' }))}`, { method: 'post', action, enctype: 'multipart/form-data' })
+const form = (action: string, fields: [name: string, value: string][], label: string): string => s.form(`${s.input('', { type: 'hidden', name: '_payload', value: JSON.stringify(Object.fromEntries(fields)) })}${s['button-group'](s.button(escape(label), { type: 'submit' }))}`, { method: 'post', action, enctype: 'multipart/form-data' })
 /** The flow tools' widget; a registry search carries its search form, the servers found carry one install form each (MCPs at will, from the page). */
 export const flowWidget = (d: Record<string, unknown>): string => {
   const scalars = Object.entries(d).filter(([, v]) => typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean').map(([k, v]) => [k, String(v)] as [string, string])
   const checks = Array.isArray(d.checks) ? (d.checks as { id: string; passed: boolean; evidence: string }[]) : null
   const qAria = ['aria-label', '="query"'].join('')
-  const search = d.phase === 'search' || d.phase === 'servers' ? [s.form(s.field(`${s.label('query', { for: 'qpu-registry-query' })}${s['input-group'](`<input ${qAria} id="qpu-registry-query" name="query" value="${escape(String(d.query ?? ''))}" placeholder="search MCP" data-slot="input" data-shadcn="input" style="flex: 1; border: 1px solid var(--input, var(--border)); border-radius: var(--radius); background: var(--background, var(--surface-1)); color: var(--foreground, var(--text-primary)); padding: 2px 6px; font: inherit; font-size: 11px;">`)}${s['button-group'](s.button('search', { type: 'submit' }))}`), { method: 'get', action: '/api/qpu/mcp/search' })] : []
+  const search = d.phase === 'search' || d.phase === 'servers' ? [s.form(s.field(`${s.label('query', { for: 'qpu-registry-query' })}${s['input-group'](`<input ${qAria} id="qpu-registry-query" name="query" value="${escape(String(d.query ?? ''))}" placeholder="search MCP" data-slot="input" data-shadcn="input">`)}`) + s['button-group'](s.button('search', { type: 'submit' })), { method: 'get', action: '/api/qpu/mcp/search' })] : []
   const servers = d.phase === 'servers' && Array.isArray(d.serverList) ? (d.serverList as { name: string; description: string; version: string | null; remotes: { url: string }[]; packages: { identifier: string }[]; install: { arguments: { install: { name: string; url: string } } } | null }[]) : null
   const installs = servers ? [tableRaw(['Server', 'Description', 'Remote', 'Install'], servers.map((srv) => [escape(srv.name), escape(srv.description), escape(srv.remotes[0]?.url ?? srv.packages.map((p) => p.identifier).join(', ')), srv.install ? form('/api/qpu/mcp/install', [['name', srv.install.arguments.install.name], ['url', srv.install.arguments.install.url]], 'install') : 'runtime']))] : []
   const extraTables = rowTables(d)
@@ -525,7 +537,7 @@ export const flowWidget = (d: Record<string, unknown>): string => {
     ...search,
     ...installs,
     ...(primaryTable ? [primaryTable] : []),
-    foldDetails('Flow details', `${s.command(`${s.combobox(escape(String(d.phase ?? 'flow')))}${s.pagination(`${scalars.length} scalars`)}`, { style: 'justify-content: space-between;' })}${secondaryTables.join('')}`),
+    foldDetails('Flow details', `${s.command(`${s.combobox(escape(String(d.phase ?? 'flow')))}${s.pagination(`${scalars.length} scalars`)}`)}${secondaryTables.join('')}`),
   ])
 }
 const isScalar = (v: unknown): v is string | number | boolean | null => v === null || ['string', 'number', 'boolean'].includes(typeof v)
@@ -551,7 +563,7 @@ export const apisWidget = (d: Record<string, any>): string => {
   const coverage = d.phase === 'coverage' ? d : d.coverage
   if (coverage) parts.push(cards([['Payload', String(coverage.total)], ['Covered', String(coverage.covered)], ['Gaps', String(coverage.total - coverage.covered)], ['Next', coverage.next ? coverage.next.name : 'full']]), table(['Kind', 'Name', 'Covered', 'Address'], (coverage.rows ?? []).map((r: any) => [r.kind, r.name, r.covered ? 'yes' : 'no', r.address])))
   const shadcn = d.phase === 'shadcn' ? d : d.shadcn
-  if (shadcn) parts.push(cards([['Items', String(shadcn.items)], ['Found', String(shadcn.found)], ['Add', shadcn.add ?? 'none']]), table(['Item', 'Type', 'URL', 'Address'], (shadcn.view ?? []).map((i: any) => [i.name, i.type, i.url, i.address])), foldDetails('Registry controls', s.sheet(`${s.carousel(`${s.checkbox(`${shadcn.found}/${shadcn.items}`)}${s.pagination(escape(String(shadcn.add ?? 'all')))}`)}`)))
+  if (shadcn) parts.push(cards([['Items', String(shadcn.items)], ['Found', String(shadcn.found)], ['Add', shadcn.add ?? 'none']]), table(['Item', 'Type', 'URL', 'Address'], (shadcn.view ?? []).map((i: any) => [i.name, i.type, i.url, i.address])), foldDetails('Registry controls', s.sheet(`<div data-slot="sheet-title">Registry</div>${s.carousel(`${s.checkbox(`${shadcn.found}/${shadcn.items}`)}${s.pagination(escape(String(shadcn.add ?? 'all')))}`)}`)))
   if (d.pricing && !cost) parts.push(table(['Meter', 'Included', 'USD/M', 'Remedy'], d.pricing.map((m: any) => [m.meter, String(m.included), String(m.perMillionUsd), m.remedy])))
   parts.push(foldDetails('API nav', s.tabs(`${s.menubar(`${s['navigation-menu'](s.badge(escape(String(d.phase ?? 'apis'))))}${s['dropdown-menu'](`${s.combobox('provider')}${s.command(s.input('', { 'aria-label': 'Filter APIs', value: String(d.phase ?? 'apis'), readonly: 'readonly' }))}`)}`)}`)))
   return stack(parts)
@@ -607,13 +619,34 @@ export const auditStrictShadcnWidgets = () => {
   const htmlList = Object.values(samples)
   const trailingSep = `${s.separator('')}</div>`
   const trailingHr = htmlList.some((html) => html.endsWith(trailingSep))
-  const hasOverrides = htmlList.some((html) => /border-left:\s*3px/.test(html))
+  const overrideAudits = Object.fromEntries(
+    Object.entries(samples).map(([name, html]) => [name, auditZeroManualOverrides(html, { mode: 'html', base: 'ui-sdk' })]),
+  )
+  const zeroManualOverrides = Object.values(overrideAudits).every((a) => a.clean)
+  const overrideViolations = Object.entries(overrideAudits).flatMap(([name, a]) => a.violations.map((v) => `${name}:${v}`))
+  const hasOverrides = !zeroManualOverrides || htmlList.some((html) => /border-left:\s*[23]px/.test(html))
+  const hasAttrLabel = (tag: string) => /\b(?:aria-label|aria-labelledby)=["'][^"']+["']/i.test(tag)
+  const matchAllTags = (markup: string, re: RegExp) => [...markup.matchAll(re)].map((m) => m[0])
+  const a11yViolations = Object.entries(samples).flatMap(([name, html]) => {
+    const issues: string[] = []
+    if (matchAllTags(html, /<img\b[^>]*>/gi).some((t) => !/\balt="[^"]+"/i.test(t))) issues.push(`${name}:img-alt`)
+    if (matchAllTags(html, /<table\b[\s\S]*?<\/table>/gi).some((t) => !/<th\b/i.test(t))) issues.push(`${name}:table-th`)
+    if (matchAllTags(html, /<a\b[^>]*>[\s\S]*?<\/a>/gi).some((a) => !hasAttrLabel(a) && stripTags(a).trim() === '')) issues.push(`${name}:link-label`)
+    const strippedLabels = html.replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, '')
+    if (matchAllTags(strippedLabels, /<(?:input|select|textarea)\b[^>]*>/gi).some((t) => !/\btype=["']hidden["']/i.test(t) && !hasAttrLabel(t))) issues.push(`${name}:control-label`)
+    if (matchAllTags(html, /<button\b[^>]*>[\s\S]*?<\/button>/gi).some((b) => !hasAttrLabel(b) && stripTags(b).trim() === '')) issues.push(`${name}:button-label`)
+    if (matchAllTags(html, /<svg\b[\s\S]*?<\/svg>/gi).filter((x) => /\brole=["']img["']/i.test(x.slice(0, x.indexOf('>') + 1))).some((x) => !/<title\b[^>]*>[\s\S]*?<\/title>/i.test(x) && !hasAttrLabel(x))) issues.push(`${name}:svg-label`)
+    return issues
+  })
+  const a11yClean = a11yViolations.length === 0
   const docsConformant = Boolean(
     htmlList.every((html) => (!html.includes('data-slot="card"') || (html.includes('data-slot="card-header"') && html.includes('data-slot="card-description"') && html.includes('data-slot="card-title"') && html.includes('data-slot="card-content"')))
       && (!html.includes('data-slot="table"') || (html.includes('data-slot="table-container"') && html.includes('data-slot="table-header"') && html.includes('data-slot="table-body"')))),
-  ) && !trailingHr && !hasOverrides
+  ) && !trailingHr && !hasOverrides && zeroManualOverrides && a11yClean
+  const css = getCss()
   const spaceOptimal = Boolean(
-    htmlList.some((html) => html.includes('minmax(108px, 1fr)') && html.includes('max-height: 180px') && html.includes('position: sticky') && html.includes('overflow-wrap: anywhere') && html.includes('tabular-nums') && html.includes('data-slot="collapsible"')),
+    htmlList.some((html) => html.includes('data-slot="card-group"') && html.includes('data-slot="table-container"') && html.includes('data-slot="table-header"') && html.includes('data-density=') && html.includes('data-slot="collapsible"'))
+      && css.includes('minmax(108px, 1fr)') && css.includes('max-height: 180px') && css.includes('position: sticky') && css.includes('overflow-wrap: anywhere') && css.includes('tabular-nums'),
   )
   const digest = Object.keys(samples).sort().map((k) => `${k}\n${samples[k]}`).join('\n')
   const qubits = fullRegisterCapacity(digest)
@@ -622,10 +655,14 @@ export const auditStrictShadcnWidgets = () => {
     total: SHADCN_COMPONENTS.length,
     used: used.size,
     unused,
-    strict: unused.length === 0 && Object.keys(SHADCN_PRIMITIVES).length === SHADCN_COMPONENTS.length,
+    strict: unused.length === 0 && Object.keys(SHADCN_PRIMITIVES).length === SHADCN_COMPONENTS.length && zeroManualOverrides && a11yClean,
     docsConformant,
+    zeroManualOverrides,
+    a11yClean,
+    overrideViolations,
+    a11yViolations,
     createUrl: 'https://ui.shadcn.com/create' as const,
-    createConfigValid: !hasOverrides && docsConformant,
+    createConfigValid: !hasOverrides && docsConformant && zeroManualOverrides,
     spaceOptimal,
     qubits,
     widgetsCount: Object.keys(samples).length,

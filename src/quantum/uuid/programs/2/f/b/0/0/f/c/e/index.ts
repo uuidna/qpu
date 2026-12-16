@@ -16,7 +16,7 @@ import QPU_PACKAGE from '../../../../../../../../../../package.json' with { type
 type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
-import { answerDigest, canonicalText, handleOf, seal, uuid, uuidQubits } from '../../../../../../../7/1/a/7/6/4/9/index.ts'
+import { answerDigest, canonicalText, handleOf, openGraphMediaUrl, seal, uuid, uuidQubits } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
@@ -673,21 +673,77 @@ export const PLUGIN_STANDARDS = {
   registry: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',
 } as const
 export const qpuPlugin = (skills: readonly { name: string; path: string; text: string }[]) => {
-  const name = 'qpu', claudeRoot = `plugins/${name}`, author = { name: LICENSE.author, url: LICENSE.orcid }, repository = `https://github.com/${RELEASE_REPOSITORY}`, owner = RELEASE_REPOSITORY.split('/')[0]!
+  const name = 'qpu', claudeRoot = `plugins/${name}`, displayName = 'QPU', logo = openGraphMediaUrl(uuid('qpu:plugin:logo'), WEBSITE_ORIGIN)
+  const author = { name: LICENSE.author, url: LICENSE.orcid }, repository = `https://github.com/${RELEASE_REPOSITORY}`, owner = RELEASE_REPOSITORY.split('/')[0]!
+  const suggestedPrompts = [
+    ['cnsa-2.0', 'pqc', 'readiness', 'audit'].join('-'),
+    ['nist.gov', 'full-site', 'lean-4', 'theorems'].join('-'),
+    ['deep-meaning', 'relations', 'benchmarks'].join('-'),
+  ] as const
   const about = { version: VERSION, description: QPU_PACKAGE.description, author, homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: skills.map((s) => s.name) }
   const json = (o: unknown) => `${JSON.stringify(o, null, 2)}\n`
+  const marketplaceRows: readonly [string, string][] = [
+    ['antigravity', `${claudeRoot}/.antigravity-plugin/plugin.json`],
+    ['claude-code', '.claude-plugin/marketplace.json'],
+    ['cursor', '.cursor-plugin/marketplace.json'],
+    ['openai-codex', '.agents/plugins/marketplace.json'],
+    ['gemini-cli', 'gemini-extension.json'],
+    ['vscode-copilot', '.vscode/mcp.json'],
+    ['mcp-registry', 'server.json'],
+  ]
+  const readmeMd = [
+    '# QPU Plugin',
+    '',
+    `- MCP endpoint: \`${WEBSITE_CLIENT}\``,
+    `- License: \`${LICENSE.spdx}\``,
+    `- Author ORCID: ${LICENSE.orcid}`,
+    `- Toolboxes & skills: ${skills.length}`,
+    '',
+    '| platform | manifest |',
+    '| --- | --- |',
+    ...marketplaceRows.map(([platform, manifest]) => `| ${platform} | \`${manifest}\` |`),
+    '',
+  ].join('\n')
+  const rulesMd = [
+    '# QPU Always-On Rules',
+    '',
+    '- Call QPU MCP doors (`clone`, `match`, `verify`, `processor`, `circuit`, `imagine`, `legal`, `compete`) rather than fabricating answers',
+    '- Run `clone` for the active toolbox before invoking toolbox doors',
+    '- Resolve theorem-axiom-witness deep meaning relations via `match` and `/api/globals/catalog?view=deep-meaning`',
+    '- Claim all kernel-verified breakthroughs with ORCID `0009-0000-7312-9778` and 9-DOI Zenodo precedence while refusing unproved overclaims',
+    '- Keep Clay Millennium proofs (`0/5` proved), blind 1000-bit RSA factoring (`complete: false`), and external accredited lab status honest',
+    '',
+  ].join('\n')
+  const auditorAgentMd = [
+    '---',
+    'name: qpu-auditor',
+    `description: ${QPU_PACKAGE.description}`,
+    '---',
+    '',
+    '# QPU Auditor',
+    '',
+    '- Connect to hosted MCP server `https://qpu.uuidna.com/api/mcp`',
+    '- Audit kernel theorems, `#print axioms`, S3 witness relations, NIST coverage, and QPU speedup benchmarks',
+    '- Never fabricate unproved theorems or unverified external certifications',
+    '',
+  ].join('\n')
   const files = [
-    { path: `${claudeRoot}/plugin.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPlugins, name, ...about }) },
+    { path: `${claudeRoot}/plugin.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPlugins, name, displayName, logo, suggestedPrompts, ...about }) },
     { path: `${claudeRoot}/mcp.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPluginsMcp, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
-    { path: `${claudeRoot}/.claude-plugin/plugin.json`, text: json({ name, ...about, mcpServers: { [name]: { type: 'http', url: WEBSITE_CLIENT } }, network: { hosts: [new URL(WEBSITE_CLIENT).host] } }) },
-    { path: '.claude-plugin/marketplace.json', text: json({ name: owner, owner: author, description: about.description, plugins: [{ name, source: `./${claudeRoot}`, description: about.description, version: VERSION }] }) },
+    { path: `${claudeRoot}/README.md`, text: readmeMd },
+    { path: `${claudeRoot}/rules/AGENTS.md`, text: rulesMd },
+    { path: `${claudeRoot}/agents/qpu-auditor.md`, text: auditorAgentMd },
+    { path: `${claudeRoot}/.claude-plugin/plugin.json`, text: json({ name, displayName, logo, ...about, mcpServers: { [name]: { type: 'http', url: WEBSITE_CLIENT } }, network: { hosts: [new URL(WEBSITE_CLIENT).host] } }) },
+    { path: '.claude-plugin/marketplace.json', text: json({ name: owner, owner: author, description: about.description, plugins: [{ name, displayName, source: `./${claudeRoot}`, category: 'developer-tools', homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: about.keywords, description: about.description, version: VERSION }] }) },
     ...skills.map((s) => ({ path: `${claudeRoot}/${s.path}`, text: s.text })),
-    { path: 'gemini-extension.json', text: json({ name, version: VERSION, description: about.description, mcpServers: { [name]: { httpUrl: WEBSITE_CLIENT } } }) },
-    { path: `${claudeRoot}/.antigravity-plugin/plugin.json`, text: json({ name, displayName: QPU_PACKAGE.description, ...about }) },
+    { path: 'gemini-extension.json', text: json({ name, version: VERSION, description: about.description, contextFileName: `${claudeRoot}/rules/AGENTS.md`, mcpServers: { [name]: { httpUrl: WEBSITE_CLIENT } } }) },
+    { path: `${claudeRoot}/.antigravity-plugin/plugin.json`, text: json({ name, displayName, logo, suggestedPrompts, ...about }) },
     { path: `${claudeRoot}/mcp_config.json`, text: json({ mcpServers: { [name]: { serverUrl: WEBSITE_CLIENT } } }) },
-    { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, source: { source: 'local', path: `./${claudeRoot}` }, policy: { installation: 'AVAILABLE' } }] }) },
-    { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, source: `./${claudeRoot}` }] }) },
-    { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: name, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }] }) },
+    { path: `${claudeRoot}/.cursor-plugin/plugin.json`, text: json({ name, displayName, logo, ...about, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
+    { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, displayName, description: about.description, version: VERSION, logo, source: { source: 'local', path: `./${claudeRoot}` }, policy: { installation: 'AVAILABLE' } }] }) },
+    { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, displayName, description: about.description, version: VERSION, logo, homepage: WEBSITE_ORIGIN, source: `./${claudeRoot}` }] }) },
+    { path: '.vscode/mcp.json', text: json({ servers: { [name]: { type: 'http', url: WEBSITE_CLIENT } } }) },
+    { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: displayName, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, packages: [{ registryType: 'npm', identifier: QPU_PACKAGE.name, version: VERSION, transport: { type: 'stdio' } }], remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }] }) },
     // THE PLUGIN INSTALLS ITSELF. Claude Code reads a project's .claude/settings.json: extraKnownMarketplaces registers this
     // repository as a marketplace and enabledPlugins enables the plugin it lists, so opening the repository offers the
     // plugin with no command typed. The hooks beside them are the harness gate, built from the Config constants (the

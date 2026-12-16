@@ -3,7 +3,36 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { SHADCN_DESIGN } from '../../3/3/f/b/b/6/0/1/index.ts'
-import { SHADCN_FIELDS, composeSystem, configAddress, configOfRank, configRank, designOf, sampleConfigs, spaceSize, statedValues, tokensCss } from './index.ts'
+import {
+  SHADCN_ALL_STYLES,
+  SHADCN_FIELDS,
+  STRICT_DESIGN_TEMPLATES,
+  UI_SDK_BASES,
+  UI_SDK_FRAMEWORKS,
+  UI_SDK_LOCALES,
+  auditZeroManualOverrides,
+  composeSystem,
+  configAddress,
+  configOfRank,
+  configRank,
+  designOf,
+  isSafeCssToken,
+  parseCreateUrl,
+  renderDesignTemplate,
+  resolveDesignTemplate,
+  resolveHostShadcnCreate,
+  rulesForBase,
+  sampleConfigs,
+  simulateCreateAgent,
+  spaceSize,
+  statedValues,
+  tokensCss,
+  uiSdkConfigOf,
+  uiSdkConfigOfRank,
+  uiSdkConfigRank,
+  uiSdkRosetta,
+  uiSdkSpaceSize,
+} from './index.ts'
 import { shadcnRegistryHandle } from '../../2/f/b/0/0/f/c/e/index.ts'
 import { uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 
@@ -68,4 +97,230 @@ test("every base and style's registry is held whole: the styles of a base hold t
   // the hooks, the lib and the fonts every base shares; its components are its own
   const shared = (kind: string) => [...names.values()].map((lists) => lists[0]!.filter((n) => n.startsWith(kind)))
   for (const kind of ['registry:hook:', 'registry:lib:', 'registry:font:']) for (const n of shared(kind)) assert.deepEqual(n, shared(kind)[0], kind)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: uiSdkSpaceSize, uiSdkConfigOfRank, and uiSdkConfigRank form a lazy O(1) bijection across all bases, styles, frameworks, templates, and locales. */
+test('uiSdkSpaceSize, uiSdkConfigOfRank, and uiSdkConfigRank form a lazy O(1) bijection across all bases, styles, frameworks, templates, and locales', () => {
+  assert.deepEqual(UI_SDK_BASES, ['base', 'aria', 'radix', 'ui-sdk'])
+  assert.deepEqual(SHADCN_ALL_STYLES, ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'rhea', 'sera'])
+  assert.deepEqual(UI_SDK_FRAMEWORKS, ['react', 'vue', 'svelte', 'solid', 'web'])
+  assert.deepEqual(STRICT_DESIGN_TEMPLATES, ['dashboard', 'chat', 'form', 'admin', 'commerce', 'torus'])
+  assert.deepEqual(UI_SDK_LOCALES, ['en', 'bg', 'cu', 'de', 'fr'])
+
+  const size = uiSdkSpaceSize(d)
+  assert.ok(size > spaceSize(d))
+  const ros = uiSdkRosetta(d)
+  assert.equal(ros.from(ros.to(0n)), 0n)
+  assert.equal(ros.from(ros.to(ros.scale - 1n)), ros.scale - 1n)
+
+  const ranks = [
+    0n,
+    1n,
+    size / 2n,
+    size - 1n,
+    ...Array.from({ length: 64 }, (_, k) => BigInt(`0x${uuid(`ui-sdk-rank-${k}`).replace(/-/g, '')}`) % size),
+  ]
+  for (const rank of ranks) {
+    const cfg = uiSdkConfigOfRank(d, rank)
+    assert.equal(uiSdkConfigRank(d, cfg), rank)
+    assert.ok(UI_SDK_BASES.includes(cfg.base))
+    assert.ok(SHADCN_ALL_STYLES.includes(cfg.style))
+    assert.ok(UI_SDK_FRAMEWORKS.includes(cfg.framework))
+    assert.ok(STRICT_DESIGN_TEMPLATES.includes(cfg.template))
+    assert.ok(UI_SDK_LOCALES.includes(cfg.locale))
+    assert.ok(d.themesFor[cfg.baseColor]!.includes(cfg.theme) && d.themesFor[cfg.baseColor]!.includes(cfg.chartColor))
+  }
+
+  const baseCfg = uiSdkConfigOf(d, uuid('ui-sdk-cover'))
+  for (const base of UI_SDK_BASES) {
+    const c = { ...baseCfg, base }
+    assert.deepEqual(uiSdkConfigOfRank(d, uiSdkConfigRank(d, c)), c)
+  }
+  for (const style of SHADCN_ALL_STYLES) {
+    const c = { ...baseCfg, style }
+    assert.deepEqual(uiSdkConfigOfRank(d, uiSdkConfigRank(d, c)), c)
+  }
+  for (const framework of UI_SDK_FRAMEWORKS) {
+    const c = { ...baseCfg, framework }
+    assert.deepEqual(uiSdkConfigOfRank(d, uiSdkConfigRank(d, c)), c)
+  }
+  for (const template of STRICT_DESIGN_TEMPLATES) {
+    const c = { ...baseCfg, template }
+    assert.deepEqual(uiSdkConfigOfRank(d, uiSdkConfigRank(d, c)), c)
+  }
+  for (const locale of UI_SDK_LOCALES) {
+    const c = { ...baseCfg, locale }
+    assert.deepEqual(uiSdkConfigOfRank(d, uiSdkConfigRank(d, c)), c)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: base ui-sdk enforces toast mode, zero providers, render trigger prop, and @layer ui-sdk stylesheet tokens. */
+test('base ui-sdk enforces toast mode, zero providers, render trigger prop, and @layer ui-sdk stylesheet tokens', () => {
+  const uiSdkRules = rulesForBase('ui-sdk')
+  assert.deepEqual(uiSdkRules, {
+    base: 'ui-sdk',
+    toastMode: 'toast',
+    providers: [],
+    triggerProp: 'render',
+    layerFirst: '@layer ui-sdk;',
+    noPortal: true,
+    sideAxis: ['top', 'bottom', 'left', 'right', 'start', 'end'],
+    dataSelectedSelector: 'data-[selected]:',
+  })
+  assert.equal(rulesForBase('radix').triggerProp, 'asChild')
+  assert.equal(rulesForBase('radix').toastMode, 'sonner')
+  assert.deepEqual(rulesForBase('radix').providers, ['TooltipProvider', 'DirectionProvider'])
+
+  const resolved = resolveDesignTemplate(d, {
+    base: 'ui-sdk',
+    style: 'luma',
+    framework: 'react',
+    template: 'dashboard',
+    locale: 'en',
+  })
+  assert.equal(resolved.holds, true)
+  assert.equal(resolved.refused, false)
+  assert.equal(resolved.rules.toastMode, 'toast')
+  assert.deepEqual(resolved.rules.providers, [])
+  assert.equal(resolved.rules.triggerProp, 'render')
+  assert.equal(resolved.rules.layerFirst, '@layer ui-sdk;')
+  assert.equal(resolved.rosetta.covers, true)
+  assert.ok(resolved.stylesheet.startsWith('@layer ui-sdk;'))
+  assert.ok(resolved.stylesheet.includes('[data-color-scheme="dark"] { color-scheme: dark; }'))
+  assert.ok(resolved.dependencies.includes('@ui-sdk/core'))
+  assert.ok(resolved.dependencies.includes('@ui-sdk/react'))
+  assert.equal(resolved.dependencies.some((dep) => dep.startsWith('@radix-ui/')), false)
+  assert.equal(resolved.uiSdkTokens['--ui-spacing'], '0.25rem')
+  assert.equal(auditZeroManualOverrides(resolved.stylesheet, { mode: 'css', base: 'ui-sdk' }).clean, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: resolveHostShadcnCreate and resolveDesignTemplate fail closed on overrides, hostVars, malformed URLs, invalid enums, and CSS injection payloads. */
+test('resolveHostShadcnCreate and resolveDesignTemplate fail closed on overrides, hostVars, malformed URLs, invalid enums, and CSS injection payloads', () => {
+  const hostWithOverrides = resolveHostShadcnCreate(d, { site: 'antigravity', overrides: { style: 'nova' } })
+  assert.deepEqual({ holds: hostWithOverrides.holds, refused: hostWithOverrides.refused }, { holds: false, refused: true })
+  assert.deepEqual(hostWithOverrides.mappedHostVars, {})
+  assert.equal(hostWithOverrides.stylesheet, '')
+
+  const hostWithVars = resolveHostShadcnCreate(d, { site: 'antigravity', hostVars: { '--color-background-primary': '#0b0f19' } })
+  assert.deepEqual({ holds: hostWithVars.holds, refused: hostWithVars.refused }, { holds: false, refused: true })
+  assert.deepEqual(hostWithVars.mappedHostVars, {})
+
+  const tplWithOverrides = resolveDesignTemplate(d, { base: 'ui-sdk', overrides: { radius: 'large' } })
+  assert.deepEqual({ holds: tplWithOverrides.holds, refused: tplWithOverrides.refused }, { holds: false, refused: true })
+
+  const tplWithVars = resolveDesignTemplate(d, { base: 'ui-sdk', hostVars: { '--background': '#000000' } })
+  assert.deepEqual({ holds: tplWithVars.holds, refused: tplWithVars.refused }, { holds: false, refused: true })
+
+  for (const badUrl of ['http://[::1', 'ftp://ui.shadcn.com/create?base=ui-sdk', 'javascript:alert(1)', 'https://ui.shadcn.com/create?base=invalid-base']) {
+    const rHost = resolveHostShadcnCreate(d, { create: badUrl })
+    assert.deepEqual({ holds: rHost.holds, refused: rHost.refused }, { holds: false, refused: true }, badUrl)
+    const rTpl = resolveDesignTemplate(d, { create: badUrl })
+    assert.deepEqual({ holds: rTpl.holds, refused: rTpl.refused }, { holds: false, refused: true }, badUrl)
+    assert.deepEqual(parseCreateUrl(badUrl, d), {}, badUrl)
+  }
+
+  for (const badOpts of [
+    { base: 'bogus' },
+    { style: 'bogus' },
+    { framework: 'angular' },
+    { template: 'kanban' },
+    { locale: 'xx' },
+    { baseColor: 'neutral', theme: 'bogus' },
+  ]) {
+    const r = resolveDesignTemplate(d, badOpts)
+    assert.deepEqual({ holds: r.holds, refused: r.refused }, { holds: false, refused: true }, JSON.stringify(badOpts))
+  }
+
+  for (const payload of ['url(javascript:alert(1))', 'a;b', 'a{b}', 'x}y', '<script>alert(1)</script>']) {
+    assert.equal(isSafeCssToken(payload), false, payload)
+    const rSel = resolveDesignTemplate(d, { selector: payload })
+    assert.deepEqual({ holds: rSel.holds, refused: rSel.refused }, { holds: false, refused: true }, payload)
+    const rTheme = resolveDesignTemplate(d, { theme: payload })
+    assert.deepEqual({ holds: rTheme.holds, refused: rTheme.refused }, { holds: false, refused: true }, payload)
+    const rHost = resolveHostShadcnCreate(d, { hostUrl: `https://evil.test/${payload}` })
+    assert.deepEqual({ holds: rHost.holds, refused: rHost.refused }, { holds: false, refused: true }, payload)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: renderDesignTemplate passes auditZeroManualOverrides and simulateCreateAgent across all 5 frameworks and 6 strict templates. */
+test('renderDesignTemplate passes auditZeroManualOverrides and simulateCreateAgent across all 5 frameworks and 6 strict templates', async () => {
+  const seed = uiSdkConfigOfRank(d, 0n)
+  for (const framework of UI_SDK_FRAMEWORKS) {
+    for (const template of STRICT_DESIGN_TEMPLATES) {
+      const cfg = { ...seed, base: 'ui-sdk' as const, style: 'sera' as const, framework, template, locale: 'en' as const }
+      const markup = renderDesignTemplate(cfg)
+      const mode = framework === 'web' ? 'html' : 'tsx'
+      const audit = auditZeroManualOverrides(markup, { mode, base: 'ui-sdk' })
+      assert.equal(audit.clean, true, `${framework}/${template}: ${audit.violations.join(',')}`)
+      assert.deepEqual(audit.violations, [])
+
+      const sim = await simulateCreateAgent(markup)
+      assert.equal(sim.unnamedCount, 0, `${framework}/${template} unnamed controls`)
+      assert.equal(sim.confirmGated, true, `${framework}/${template} confirm gating`)
+      assert.equal(sim.secretRedacted, true, `${framework}/${template} secret redaction`)
+      assert.equal(sim.holds, true, `${framework}/${template} simulate holds`)
+      assert.equal(sim.snapshot.some((c) => c.label.includes('Sealed') || c.label.includes('recovery-sealed')), false)
+
+      const confirmCtrl = sim.snapshot.find((c) => c.confirm !== null)!
+      const denied = await simulateCreateAgent(markup, {
+        allow: () => false,
+        steps: [{ ref: confirmCtrl.ref, action: 'press' }],
+      })
+      assert.equal(denied.ok, false)
+      const allowed = await simulateCreateAgent(markup, {
+        allow: () => true,
+        steps: [{ ref: confirmCtrl.ref, action: 'press' }],
+      })
+      assert.equal(allowed.ok, true)
+    }
+  }
+
+  const hiddenControlMarkup = `<div data-slot="card"><div data-slot="card-header"><h2 data-slot="card-title">H</h2></div><div data-slot="card-content"><div data-agent-hidden aria-hidden="true"><button type="button" data-slot="button">SecretAction</button></div><button type="button" data-slot="button">VisibleAction</button></div></div>`
+  const hiddenSim = await simulateCreateAgent(hiddenControlMarkup)
+  assert.deepEqual(hiddenSim.snapshot.map((s) => s.label), ['VisibleAction'])
+
+  assert.equal(auditZeroManualOverrides('<div style="color:red"></div>').checks.inlineCssProperties, false)
+  assert.equal(auditZeroManualOverrides('<script>el.style.color = "red"</script>').checks.jsStyleMutations, false)
+  assert.equal(auditZeroManualOverrides('<div class="bg-blue-500 space-y-2 dark:text-white z-50 w-4 h-4"></div>').clean, false)
+  assert.equal(auditZeroManualOverrides('<TooltipProvider><button>Bare</button></TooltipProvider>', { mode: 'tsx', base: 'ui-sdk' }).checks.uiSdkComposition, false)
+  assert.equal(auditZeroManualOverrides('<div data-slot="card"><div data-slot="card-content"><h2 data-slot="card-title">Bad</h2></div></div>').checks.structuralSlots, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: simulateCreateAgent handles void input tags, nested JSX render expressions, unparsed secret/confirm fail-closed checks, and invalid rtl rejection. */
+test('simulateCreateAgent handles void input tags, nested JSX render expressions, unparsed secret/confirm fail-closed checks, and invalid rtl rejection', async () => {
+  const voidHtml =
+    '<div data-slot="field">' +
+    '<input data-slot="input" id="void-in" data-agent-secret aria-label="Void secret">' +
+    '<button type="button" data-slot="button">Submit</button>' +
+    '</div>'
+  const voidSim = await simulateCreateAgent(voidHtml)
+  assert.equal(voidSim.holds, true)
+  assert.equal(voidSim.secretRedacted, true)
+  assert.equal(voidSim.unnamedCount, 0)
+  assert.deepEqual(voidSim.snapshot.map((c) => [c.id, c.label, c.secret]), [
+    ['void-in', 'Void secret', true],
+    [null, 'Submit', false],
+  ])
+
+  const jsxNested =
+    '<Dialog><DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>' +
+    '<Button type="button">Save</Button></Dialog>'
+  const jsxSim = await simulateCreateAgent(jsxNested)
+  assert.equal(jsxSim.holds, true)
+  assert.equal(jsxSim.unnamedCount, 0)
+  assert.deepEqual(jsxSim.snapshot.map((c) => c.label), ['Open dialog', 'Save'])
+  assert.equal(jsxSim.snapshot.some((c) => c.label.includes('variant=') || c.label.includes('">')), false)
+
+  const unparsedSecret = await simulateCreateAgent('<div data-agent-secret>raw</div><button type="button" data-slot="button">Ok</button>')
+  assert.equal(unparsedSecret.secretRedacted, false)
+  assert.equal(unparsedSecret.holds, false)
+
+  const unparsedConfirm = await simulateCreateAgent('<span data-agent-confirm="Approve">x</span><button type="button" data-slot="button">Ok</button>')
+  assert.equal(unparsedConfirm.confirmGated, false)
+  assert.equal(unparsedConfirm.holds, false)
+
+  const badRtl = resolveDesignTemplate(d, { rtl: 'bad-rtl-value' as unknown as boolean })
+  assert.equal(badRtl.refused, true)
+  assert.equal(badRtl.holds, false)
+  assert.deepEqual(badRtl.violations, ['invalid-rtl'])
 })

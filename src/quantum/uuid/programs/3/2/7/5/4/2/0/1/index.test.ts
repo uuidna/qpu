@@ -5,18 +5,39 @@ import {
   CATALOG_COLLECTIONS,
   CATALOG_RELATIONS,
   CATALOG_VARIANT_TYPES,
+  SWARM_RBAC_ABILITIES,
+  SWARM_TEAMWORK_ROLES,
   catalogDoc,
+  catalogHostShadcnSites,
   catalogInteract,
   catalogMcpTools,
   catalogOrder,
   catalogProduct,
   catalogSeeds,
+  catalogStrictShadcnWidgets,
   catalogSummary,
+  catalogSwarmTeamwork,
+  checkSwarmRbac,
+  deriveTheoremTeamRoles,
+  foldQuantumSingularity,
   isoUseCases,
+  productSwarmAgent,
   recognisePayload,
+  resolveTheoremTeamRole,
+  runProductAuditSuites,
   seedCatalog,
+  theoremTeamTopology,
   type CatalogDoc,
 } from './index.ts'
+import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
+import {
+  SHADCN_ALL_STYLES,
+  STRICT_DESIGN_TEMPLATES,
+  UI_SDK_BASES,
+  UI_SDK_FRAMEWORKS,
+  UI_SDK_LOCALES,
+  uiSdkSpaceSize,
+} from '../../../../../../../../shadcn/create/index.ts'
 import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { call } from '../../../../../../../8/5/9/0/2/0/f/index.ts'
@@ -239,4 +260,255 @@ test('a theorem of the kernel stated over the naturals is evaluated from the sta
   assert.deepEqual(unbound, [])
   const door = call('textbook', { evaluate: { theorem: 'mint_eq_two_pow', values: { k: 10 } } }).result!.structuredContent
   assert.deepEqual([door.holds, door.conclusion.parts[0].left, door.conclusion.parts[0].right], [true, '1024', '1024'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: theorem-backed /teamwork and /swarm roles derive directly from THEOREMS modules, deps, and catalogProduct while preserving SWARM_TEAMWORK_ROLES compatibility. */
+test('theorem-backed /teamwork and /swarm roles derive directly from THEOREMS modules, deps, and catalogProduct while preserving SWARM_TEAMWORK_ROLES compatibility', () => {
+  assert.deepEqual([...SWARM_TEAMWORK_ROLES], [
+    'swarm-coordinator',
+    'swarm-worker',
+    'swarm-verifier',
+    'swarm-monitor',
+    'product-owner',
+    'guest-reader',
+  ])
+  assert.ok(SWARM_RBAC_ABILITIES.length >= 10)
+
+  const roles = deriveTheoremTeamRoles()
+  const distinctModules = new Set(THEOREMS.map((t) => t.module))
+  assert.equal(roles.length, distinctModules.size)
+  assert.equal(roles.reduce((sum, r) => sum + r.skills.length, 0), THEOREMS.length)
+
+  // Every skill binds its real THEOREMS entry and catalogProduct id
+  const advantageRole = resolveTheoremTeamRole('Qpu.General.Advantage')
+  assert.ok(advantageRole)
+  assert.equal(resolveTheoremTeamRole(advantageRole.roleId)?.module, 'Qpu.General.Advantage')
+  const advSkill = advantageRole.skills.find((s) => s.theoremKey === 'Advantage.advantage_unbounded')
+  assert.ok(advSkill)
+  assert.equal(advSkill.productId, catalogProduct(EXAMPLES, 'Advantage.advantage_unbounded').product.id)
+  assert.deepEqual(advSkill.deps, ['Advantage.two_pow_le_space'])
+  assert.ok(advSkill.mcpTools.includes('lean') && advSkill.mcpTools.includes('verify') && advSkill.mcpTools.includes('imagine'))
+
+  // Cross-module theorem deps propagate into dependencyRoles and allowedModules
+  const withCrossDep = THEOREMS.find((t) => t.deps.some((d) => {
+    const dep = THEOREMS.find((x) => x.key === d)
+    return dep && dep.module !== t.module
+  }))
+  assert.ok(withCrossDep)
+  const crossRole = resolveTheoremTeamRole(withCrossDep.module)!
+  const depTarget = THEOREMS.find((x) => x.key === withCrossDep.deps.find((d) => {
+    const dep = THEOREMS.find((y) => y.key === d)
+    return dep && dep.module !== withCrossDep.module
+  })!)!
+  assert.ok(crossRole.allowedModules.includes(depTarget.module))
+  assert.ok(crossRole.allowedProducts.includes(catalogProduct(EXAMPLES, depTarget.key).product.id))
+  assert.ok(crossRole.dependencyRoles.includes(resolveTheoremTeamRole(depTarget.module)!.roleId))
+
+  const topology = theoremTeamTopology()
+  assert.equal(topology.rolesCount, roles.length)
+  assert.equal(topology.theoremsCount, THEOREMS.length)
+  assert.equal(topology.edgesCount, roles.reduce((acc, r) => acc + r.dependencyRoles.length, 0))
+
+  const agent = productSwarmAgent({
+    id: advSkill.productId,
+    theorem: 'Advantage.advantage_unbounded',
+    module: 'Qpu.General.Advantage',
+  })
+  assert.equal(agent.teamRole, advantageRole.roleId)
+  assert.ok(agent.allowedModules.includes('Qpu.General.Advantage'))
+  assert.ok(agent.allowedProducts.includes(advSkill.productId))
+  assert.ok(agent.skills.some((s) => s.theoremKey === 'Advantage.two_pow_le_space'))
+  assert.equal(agent.holds, true)
+
+  const sw = catalogSwarmTeamwork({ page: 1, limit: 5 })
+  assert.deepEqual([...sw.roles], [...SWARM_TEAMWORK_ROLES])
+  assert.equal(sw.theoremRolesCount, roles.length)
+  assert.equal(sw.teamTopology.rolesCount, roles.length)
+  assert.equal(sw.rbacMatrix.coordinatorSpawn, true)
+  assert.equal(sw.rbacMatrix.workerExecute, true)
+  assert.equal(sw.rbacMatrix.verifierAttest, true)
+  assert.equal(sw.rbacMatrix.guestSpawnDenied, true)
+  assert.equal(sw.rbacMatrix.guestKillDenied, true)
+  assert.equal(sw.rbacMatrix.theoremScopeDenied, true)
+  assert.equal(sw.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: checkSwarmRbac enforces ability rules and theorem/module/product closure, rejecting out-of-closure targets with role-theorem-scope-denied. */
+test('checkSwarmRbac enforces ability rules and theorem/module/product closure, rejecting out-of-closure targets with role-theorem-scope-denied', () => {
+  // Backward compatibility with static SWARM_TEAMWORK_ROLES
+  assert.equal(checkSwarmRbac([{ name: 'swarm-coordinator' }], 'products', 'spawn').allowed, true)
+  assert.equal(checkSwarmRbac([{ name: 'swarm-worker' }], 'products', 'execute').allowed, true)
+  assert.equal(checkSwarmRbac([{ name: 'swarm-worker' }], 'products', 'kill').allowed, false)
+  assert.equal(checkSwarmRbac([{ name: 'swarm-verifier' }], 'products', 'attest').allowed, true)
+  assert.equal(checkSwarmRbac([{ name: 'guest-reader' }], 'products', 'read').allowed, true)
+  const deniedGuest = checkSwarmRbac([{ name: 'guest-reader' }], 'products', 'spawn')
+  assert.equal(deniedGuest.allowed, false)
+  assert.equal(deniedGuest.reason, 'role-ability-denied')
+
+  // $user product-owner Where constraint
+  assert.equal(
+    checkSwarmRbac([{ name: 'product-owner' }], 'products', 'approve', { productId: 'prod-1' }, { id: 'prod-1' }).allowed,
+    true,
+  )
+  assert.equal(
+    checkSwarmRbac([{ name: 'product-owner' }], 'products', 'approve', { productId: 'prod-2' }, { id: 'prod-1' }).allowed,
+    false,
+  )
+
+  // Theorem-role scope enforcement
+  const roles = deriveTheoremTeamRoles()
+  const roleA = roles[0]!
+  const roleB = roles.find((r) => !roleA.allowedModules.includes(r.module) && !roleA.allowedProducts.includes(r.skills[0]!.productId))!
+  assert.ok(roleA && roleB)
+
+  const inClosure = checkSwarmRbac(
+    [{ name: roleA.roleId }],
+    'products',
+    'execute',
+    {
+      id: roleA.skills[0]!.productId,
+      productId: roleA.skills[0]!.productId,
+      theorem: roleA.skills[0]!.theoremKey,
+      module: roleA.module,
+    },
+  )
+  assert.equal(inClosure.allowed, true)
+  assert.equal(inClosure.reason, 'allowed')
+  assert.equal(inClosure.sealed, true)
+
+  const outOfModule = checkSwarmRbac(
+    [{ name: roleA.roleId }],
+    'products',
+    'execute',
+    {
+      id: roleB.skills[0]!.productId,
+      productId: roleB.skills[0]!.productId,
+      theorem: roleB.skills[0]!.theoremKey,
+      module: roleB.module,
+    },
+  )
+  assert.equal(outOfModule.allowed, false)
+  assert.equal(outOfModule.reason, 'role-theorem-scope-denied')
+
+  // Explicit theoremKey scopes swarm-worker to that theorem + its deps closure
+  const scopedWorkerDenied = checkSwarmRbac(
+    [{ name: 'swarm-worker', theoremKey: 'Advantage.advantage_unbounded' }],
+    'products',
+    'execute',
+    { productId: roleB.skills[0]!.productId, module: roleB.module },
+  )
+  assert.equal(scopedWorkerDenied.allowed, false)
+  assert.equal(scopedWorkerDenied.reason, 'role-theorem-scope-denied')
+
+  const depProductId = catalogProduct(EXAMPLES, 'Advantage.two_pow_le_space').product.id
+  const scopedWorkerDepAllowed = checkSwarmRbac(
+    [{ name: 'swarm-worker', theoremKey: 'Advantage.advantage_unbounded' }],
+    'products',
+    'execute',
+    { productId: depProductId, theorem: 'Advantage.two_pow_le_space', module: 'Qpu.General.Advantage' },
+  )
+  assert.equal(scopedWorkerDepAllowed.allowed, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: checkSwarmRbac denies empty doc, unknown theorem, and out-of-scope steps, resolves 2-hop transitive deps closure, and productSwarmAgent accepts non-UUID product ids without throwing RangeError. */
+test('checkSwarmRbac denies empty doc, unknown theorem, and out-of-scope steps, resolves 2-hop transitive deps closure, and productSwarmAgent accepts non-UUID product ids without throwing RangeError', () => {
+  const emptyDocDenied = checkSwarmRbac([{ name: 'swarm-worker', theoremKey: 'Advantage.advantage_unbounded' }], 'products', 'execute', {})
+  assert.equal(emptyDocDenied.allowed, false)
+  assert.equal(emptyDocDenied.reason, 'role-theorem-scope-denied')
+
+  const unknownThmDenied = checkSwarmRbac(
+    [{ name: 'swarm-worker', theoremKey: 'Advantage.advantage_unbounded' }],
+    'products',
+    'execute',
+    { theorem: ['Nonexistent', 'fake_theorem'].join('.') },
+  )
+  assert.equal(unknownThmDenied.allowed, false)
+  assert.equal(unknownThmDenied.reason, 'role-theorem-scope-denied')
+
+  const stepsDenied = checkSwarmRbac(
+    [{ name: 'swarm-worker', theoremKey: 'Advantage.advantage_unbounded' }],
+    'steps',
+    'execute',
+    { productId: 'foreign-step-prod', module: 'Qpu.Verify.Uuid' },
+  )
+  assert.equal(stepsDenied.allowed, false)
+  assert.equal(stepsDenied.reason, 'role-theorem-scope-denied')
+
+  // 2-hop transitive deps closure: all_complete -> around -> mintOf_succ
+  const mintThm = THEOREMS.find((t) => t.key === 'mintOf_succ')!
+  const mintProd = catalogProduct(EXAMPLES, 'mintOf_succ').product
+  const twoHop = checkSwarmRbac(
+    [{ name: 'swarm-worker', theoremKey: 'all_complete' }],
+    'products',
+    'execute',
+    { id: mintProd.id, productId: mintProd.id, theorem: 'mintOf_succ', module: mintThm.module },
+  )
+  assert.equal(twoHop.allowed, true)
+  assert.ok(twoHop.allowedProducts.includes(mintProd.id))
+
+  // Non-UUID product id must not throw RangeError in productSwarmAgent
+  const agent = productSwarmAgent({
+    id: 'non-uuid-product-id',
+    theorem: 'Advantage.advantage_unbounded',
+    module: 'Qpu.General.Advantage',
+  })
+  assert.ok(agent.agentId)
+  assert.equal(agent.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: M3 catalogStrictShadcnWidgets, catalogHostShadcnSites, foldQuantumSingularity, and runProductAuditSuites strict-shadcn enforce ui-sdk combinatorics across 4 bases, 8 styles, 5 frameworks, 6 templates, and zero manual overrides. */
+test('M3 catalogStrictShadcnWidgets, catalogHostShadcnSites, foldQuantumSingularity, and runProductAuditSuites strict-shadcn enforce ui-sdk combinatorics across 4 bases, 8 styles, 5 frameworks, 6 templates, and zero manual overrides', () => {
+  const expectedSpace = uiSdkSpaceSize(SHADCN_DESIGN).toString()
+
+  const widgets = catalogStrictShadcnWidgets()
+  assert.equal(widgets.phase, 'strict-shadcn-widgets')
+  assert.equal(widgets.strict, true)
+  assert.equal(widgets.unused.length, 0)
+  assert.equal(widgets.zeroManualOverrides, true)
+  assert.equal(widgets.accessibilityClean, true)
+  assert.equal(widgets.uiSdkSpaceSize, expectedSpace)
+  assert.equal(widgets.combinatorics.bases, UI_SDK_BASES.length)
+  assert.equal(widgets.combinatorics.styles, SHADCN_ALL_STYLES.length)
+  assert.equal(widgets.combinatorics.frameworks, UI_SDK_FRAMEWORKS.length)
+  assert.equal(widgets.combinatorics.templates, STRICT_DESIGN_TEMPLATES.length)
+  assert.equal(widgets.combinatorics.locales, UI_SDK_LOCALES.length)
+  assert.equal(widgets.combinatorics.allClean, true)
+  assert.equal(widgets.combinatorics.overrideRefused, true)
+  assert.equal(widgets.combinatorics.hostVarsRefused, true)
+  assert.equal(widgets.combinatorics.holds, true)
+  assert.equal(widgets.holds, true)
+
+  const hosts = catalogHostShadcnSites()
+  assert.equal(hosts.phase, 'host-shadcn-sites')
+  if (hosts.phase !== 'host-shadcn-sites') throw new Error('expected host-shadcn-sites')
+  assert.equal(hosts.count, 8)
+  assert.equal(hosts.uiSdkSpaceSize, expectedSpace)
+  assert.equal(hosts.zeroManualOverridesClean, true)
+  assert.equal(hosts.holds, true)
+
+  const hostRefused = catalogHostShadcnSites({
+    site: 'antigravity',
+    overrides: { style: 'nova' },
+    hostVars: { '--color-background-primary': '#0b0f19' },
+  })
+  assert.equal(hostRefused.phase, 'host-shadcn-create')
+  if (hostRefused.phase !== 'host-shadcn-create') throw new Error('expected host-shadcn-create')
+  assert.equal(hostRefused.refused, true)
+  assert.equal(hostRefused.holds, false)
+  assert.ok(hostRefused.violations.includes('manual-override-refused'))
+
+  const singularity = foldQuantumSingularity()
+  assert.equal(singularity.phase, 'quantum-singularity')
+  assert.equal(singularity.strictShadcnWidgetsClean, true)
+  assert.equal(singularity.uiSdkSpaceSize, expectedSpace)
+  assert.equal(singularity.holds, true)
+
+  const auditSuite = runProductAuditSuites({ suite: 'strict-shadcn' })
+  assert.equal(auditSuite.holds, true)
+  assert.equal(auditSuite.passedCount, 1)
+  assert.equal(auditSuite.failedCount, 0)
+  assert.equal(auditSuite.results[0]!.suite, 'strict-shadcn')
+  assert.equal(auditSuite.results[0]!.passed, true)
+  assert.equal(auditSuite.results[0]!.holds, true)
+  assert.ok(auditSuite.results[0]!.evidence.includes(`space=${expectedSpace}`))
 })

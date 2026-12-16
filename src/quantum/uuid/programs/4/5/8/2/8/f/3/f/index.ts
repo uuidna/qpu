@@ -31,6 +31,52 @@ export const PLUGIN_TRINITIES = { content: ['lexical', 'nested-docs', 'seo'], di
 const PLUGIN_CAPABILITIES = [...PLUGIN_TRINITIES.content, ...PLUGIN_TRINITIES.discovery, ...PLUGIN_TRINITIES.platform] as const
 /** Each plugin in or out is 2^9 = 512. Plugins that share a trinity collide, so the combinations that remain are one bit per trinity. */
 export const PLUGIN_SPACE = 1 << PLUGIN_CAPABILITIES.length
+/** Canonical 10-stage Payload plugin automation mesh bit ordering (2^10 = 1024 combinations, bitmask 0..1023). */
+export const PLUGIN_MESH_STAGE_ORDER = [
+  'nested-docs',
+  'redirects',
+  'seo',
+  'form-builder',
+  'import-export',
+  'search',
+  'sentry',
+  'stripe',
+  'multi-tenant',
+  'richtext-lexical',
+] as const
+export type PluginMeshStageId = (typeof PLUGIN_MESH_STAGE_ORDER)[number]
+export const PLUGIN_MESH_SPACE = 1 << PLUGIN_MESH_STAGE_ORDER.length
+export const PLUGIN_MESH_MAX_MASK = PLUGIN_MESH_SPACE - 1
+export const PLUGIN_MESH_PACKAGE_MAP: Readonly<Record<PluginMeshStageId, string>> = {
+  'nested-docs': '@payloadcms/plugin-nested-docs',
+  redirects: '@payloadcms/plugin-redirects',
+  seo: '@payloadcms/plugin-seo',
+  'form-builder': '@payloadcms/plugin-form-builder',
+  'import-export': '@payloadcms/plugin-import-export',
+  search: '@payloadcms/plugin-search',
+  sentry: '@payloadcms/plugin-sentry',
+  stripe: '@payloadcms/plugin-stripe',
+  'multi-tenant': '@payloadcms/plugin-multi-tenant',
+  'richtext-lexical': '@payloadcms/richtext-lexical',
+}
+const PACKAGE_TO_STAGE = Object.fromEntries(Object.entries(PLUGIN_MESH_PACKAGE_MAP).map(([id, pkg]) => [pkg, id as PluginMeshStageId])) as Readonly<Record<string, PluginMeshStageId>>
+export const encodePluginMask = (selection: readonly string[]): number => {
+  let mask = 0
+  for (const raw of selection) {
+    const key = raw.trim()
+    const stageId = (PLUGIN_MESH_STAGE_ORDER as readonly string[]).includes(key) ? (key as PluginMeshStageId) : PACKAGE_TO_STAGE[key]
+    if (!stageId) throw new Error(`unknown-plugin-stage:${raw}`)
+    const bit = PLUGIN_MESH_STAGE_ORDER.indexOf(stageId)
+    mask |= 1 << bit
+  }
+  return mask
+}
+export const decodePluginMask = (mask: number): PluginMeshStageId[] => {
+  if (!Number.isInteger(mask) || mask < 0 || mask > PLUGIN_MESH_MAX_MASK) {
+    throw new Error(`invalid-plugin-mask:${mask}`)
+  }
+  return PLUGIN_MESH_STAGE_ORDER.filter((_, bit) => (mask & (1 << bit)) !== 0)
+}
 const trinityNames = () => Object.keys(PLUGIN_TRINITIES) as (keyof typeof PLUGIN_TRINITIES)[]
 const mergedOf = (index: number) => {
   const names = trinityNames()
@@ -164,7 +210,7 @@ const stripe = defineTool('billing', {
     if (op === 'usecases') return listStripeUseCases(arr(args.paths).map(String))
     if (op === 'ledger') return { op: 'ledger' as const, ...createLedger(arr(args.calls), arr(args.settled), (['eur', 'usd', 'bgn'] as const).find((c) => c === args.currency) ?? 'eur'), ...(args.journal ? { journal: arr(args.journal).map(balance) } : {}), ...(args.mint ? { mint: mintWitnessCoins(arr(args.mint)) } : {}), ...(args.ideas ? { ideas: arr(args.ideas).map(contribution) } : {}), ...(isObj(args.royalty) ? { royalty: royalty(args.royalty.fee, arr(args.royalty.chain), undefined, String(args.royalty.trade ?? 'trade')) } : {}) } as never
     if (op === 'fusion') { const tools = arr(args.tools).map(String); const rows = tools.map((t) => fuseCall(t)); return { op: 'fusion', tools: rows, coins: rows.filter((r) => r.side === 'coin').length, coils: rows.filter((r) => r.side === 'coil').length, algebra: ALGEBRA_TOOLS, enforced: PROSE.quantumProcessingToolboxesBilling_enforced36, theorems: ['textbook_free_or_coil', 'textbook_double_torus'] } }
-    if (op === 'catalogue') { const c = createCatalogue(host, Array.isArray(args.currencies) ? args.currencies.map(String) : ['eur', 'usd', 'bgn']); const combos = combinationVariants(); const most = combos.find((row) => row.most) ?? combos[combos.length - 1]!; return { op, tenant: host, margins: listMargins(isObj(args.costs) ? args.costs as Record<string, number> : {}), products: c.products.length, prices: c.prices.length, variants: CATALOGUE.length, combinations: { product: 'qpu-combination', space: PLUGIN_SPACE, variants: combos.length, trinities: Object.keys(PLUGIN_TRINITIES), sample: most, most, says: proseFill(PROSE.quantumProcessingToolboxesBilling_says37, PLUGIN_SPACE, combos.length) }, secret: c.secret, catalogue: CATALOGUE, forms: c, procedure: proseFill(PROSE.quantumProcessingToolboxesBilling_procedure38, c.secret) } }
+    if (op === 'catalogue') { const c = createCatalogue(host, Array.isArray(args.currencies) ? args.currencies.map(String) : ['eur', 'usd', 'bgn']); const combos = combinationVariants(); const most = combos.find((row) => row.most) ?? combos[combos.length - 1]!; return { op, tenant: host, margins: listMargins(isObj(args.costs) ? args.costs as Record<string, number> : {}), products: c.products.length, prices: c.prices.length, variants: CATALOGUE.length, combinations: { product: 'qpu-combination', space: PLUGIN_SPACE, meshSpace: PLUGIN_MESH_SPACE, meshStages: [...PLUGIN_MESH_STAGE_ORDER], variants: combos.length, trinities: Object.keys(PLUGIN_TRINITIES), sample: most, most, says: proseFill(PROSE.quantumProcessingToolboxesBilling_says37, PLUGIN_SPACE, combos.length) }, secret: c.secret, catalogue: CATALOGUE, forms: c, procedure: proseFill(PROSE.quantumProcessingToolboxesBilling_procedure38, c.secret) } }
     if (op === 'usage') { if (typeof args.subject !== 'string') throw new Error('usage needs subject'); const u = getUsage(entries as never, args.subject, Number(args.from ?? 0), Number(args.to ?? now)); return { op, tenant: host, subject: args.subject, ...u, procedure: PROSE.quantumProcessingToolboxesBilling_procedure39 } }
     if (op === 'settle') { const st = settleTransactions(arr(args.transactions)); return { op, tenant: host, ...st, procedure: PROSE.quantumProcessingToolboxesBilling_procedure40 } }
     throw new Error(proseFill(PROSE.quantumProcessingToolboxesBilling_s41, op))

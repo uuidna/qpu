@@ -122,6 +122,21 @@ The six CIPM Mutual Recognition Arrangement regional metrology organizations.
 \[ \mathrm{Nist.cnsa3ResidualCnsa2Vulns} = 0 \land \mathrm{Nist.cnsa3CoinPatches.length} = 8 \land \mathrm{Nist.cnsa3CoinPatches.length} = \mathrm{Nist.cnsa2ApprovedAlgorithms.length} \land (\mathrm{Nist.cnsa2SpecHazards.all}\ \lambda \ h \mapsto (\mathrm{List.map}\ \mathrm{Prod.snd}\ \mathrm{Nist.cnsa3CoinPatches})\mathrm{.contains}\ h) = \mathrm{true} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L463}
 
+\paragraph{\texttt{Nist.codata\_site\_hosts\_complete}}
+All 8 https://codata.org ecosystem hosts are distinct and complete.
+\[ \mathrm{Nist.codataSiteHosts.length} = 8 \land \mathrm{Nist.codataSiteHosts.Nodup} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L847}
+
+\paragraph{\texttt{Nist.codata\_site\_paths\_complete}}
+All 63 https://codata.org portal paths are distinct and complete.
+\[ \mathrm{Nist.codataSitePaths.length} = 63 \land \mathrm{Nist.codataSitePaths.Nodup} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L843}
+
+\paragraph{\texttt{Nist.codata\_wp\_and\_sitemaps\_complete}}
+All 13 https://codata.org WP REST API types and 4 Yoast sitemap shards are distinct and complete.
+\[ \mathrm{Nist.codataWpTypes.length} = 13 \land \mathrm{Nist.codataSitemapShards.length} = 4 \land \mathrm{Nist.codataWpTypes.Nodup} \land \mathrm{Nist.codataSitemapShards.Nodup} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L851}
+
 \paragraph{\texttt{Nist.compliance\_goals\_count}}
 The four compliance and traceability goals served by the global crosswalk.
 \[ \mathrm{Nist.complianceGoals.length} = 4 \]
@@ -160,6 +175,14 @@ The seven NIST education programs (including NEST-R and Classroom).
 \paragraph{\texttt{Nist.fips140\_3\_security\_areas\_complete}}
 \[ \mathrm{Nist.fips140\_3SecurityAreas.length} = 11 \land \mathrm{Nist.fips140\_3SecurityAreas.Nodup} \land \mathrm{Nist.fips140\_3Roles.length} = 4 \land \mathrm{Nist.fips140\_3Roles.Nodup} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L574}
+
+\paragraph{\texttt{Nist.full\_site\_hosts\_complete}}
+\[ \mathrm{Nist.fullSiteHosts.length} = 20 \land \mathrm{Nist.fullSiteHosts.Nodup} \land \mathrm{Nist.siteHosts.length} \le \mathrm{Nist.fullSiteHosts.length} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L734}
+
+\paragraph{\texttt{Nist.full\_site\_paths\_complete}}
+\[ \mathrm{Nist.fullSitePaths.length} = 88 \land \mathrm{Nist.fullSitePaths.Nodup} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L731}
 
 \paragraph{\texttt{Nist.global\_cyber\_frameworks\_count}}
 The fifteen cybersecurity, AI governance, and privacy frameworks in the global crosswalk.
@@ -232,6 +255,10 @@ The eleven public NIST web and API origin hosts mirrored across uuidna/*.
 Each of the eleven mirrored NIST hosts is covered by the sixteen live registries.
 \[ \mathrm{Nist.siteHosts.length} \le \mathrm{Nist.registries.length} \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L262}
+
+\paragraph{\texttt{Nist.sitemap\_unbounded\_capacity}}
+\[ \mathrm{Nist.sitemapShardCount} = 55 \land \mathrm{Nist.sitemapUrlsPerShard} = 2000 \land \mathrm{Nist.sitemapShardCount} \cdot \mathrm{Nist.sitemapUrlsPerShard} = 110000 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Nist.lean\#L738}
 
 \paragraph{\texttt{Nist.topics\_count}}
 All 27 official topics on https://www.nist.gov/topics.

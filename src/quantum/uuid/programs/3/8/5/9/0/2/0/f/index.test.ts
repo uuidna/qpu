@@ -6,6 +6,8 @@ import { bernsteinVaziraniCircuit, chshCircuit, circuitQasm, deutschJozsaCircuit
 import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
+import { auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
+import { getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 
 const call = (name: string, args: unknown): Reply => {
   const reply = handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })
@@ -191,8 +193,11 @@ test('every tool returns a widget that uses the host tokens and no literal colou
     readWidget(call('echo_benchmark', {})),
     readWidget(call('roadmap', {})),
   ]
+  const css = getCss()
+  assert.ok(css.includes('var(--'), 'shared stylesheet provides semantic var(--...) token rules')
   for (const widget of widgets) {
-    assert.ok(widget.length > 0 && widget.includes('var(--'))
+    assert.ok(widget.length > 0 && widget.includes('data-slot="') && widget.includes('data-shadcn="'))
+    assert.equal(auditZeroManualOverrides(widget, { mode: 'html', base: 'ui-sdk' }).clean, true)
     assert.doesNotMatch(widget, /#[0-9a-f]{3,6}\b/i, 'a widget writes no literal hex colour')
     assert.doesNotMatch(widget, /<(script|style)\b/i, 'a widget carries no script or style block')
   }
@@ -343,8 +348,11 @@ test('every new tool returns a widget that uses only the host tokens', () => {
     readWidget(call('leads', {})),
     readWidget(call('circuit', { operations: [{ gate: 'X', qubits: [{ kind: 'line', x: 0 }] }], noise: [{ name: 'depolarize', p: 0.1 }] })),
   ]
+  const css = getCss()
+  assert.ok(css.includes('var(--'), 'shared stylesheet provides semantic var(--...) token rules')
   for (const widget of widgets) {
-    assert.ok(widget.includes('var(--'))
+    assert.ok(widget.includes('data-slot="') && widget.includes('data-shadcn="'))
+    assert.equal(auditZeroManualOverrides(widget, { mode: 'html', base: 'ui-sdk' }).clean, true)
     assert.doesNotMatch(widget, /style="[^"]*#[0-9a-f]{3,6}\b/i)
     assert.doesNotMatch(widget, /<(script|style)\b/i)
   }
