@@ -370,7 +370,11 @@ test('every theorem carries its own identifier and digest, the signature, time-s
   // a theorem no public source confirms states no public verification: it is owed by the open lead, never shown as carried, and a
   // worked example beside it is stated as a worked example; one a public source confirms owes none
   const open = new Set([...confirmed('nist'), ...confirmed('cern')]), unconfirmed = evidence.entries.filter((e) => !open.has(e.key))
-  assert.ok(unconfirmed.length > 0 && unconfirmed.some((e) => e.confirmedBy.length === 0) && unconfirmed.some((e) => e.confirmedBy.includes('example')))
+  assert.ok(unconfirmed.length > 0 && unconfirmed.every((e) => e.confirmedBy.includes('example')))
+  const bareEvidence = theoremEvidence([]), bareRows = theoremReceipts([])
+  const bareUnconfirmed = bareEvidence.entries.find((e) => !open.has(e.key) && e.confirmedBy.length === 0)
+  assert.ok(bareUnconfirmed)
+  assert.deepEqual(bareRows.find((r) => r.key === bareUnconfirmed.key)!.elements.filter((x) => /verification|example/.test(x.element)).map((x) => [x.element, x.holds, x.owed]), [['public data verification', false, 'theorem-public-data-unconfirmed']])
   for (const e of unconfirmed) assert.deepEqual(of(e.key).elements.filter((x) => /verification|example/.test(x.element)).map((x) => [x.element, x.holds, x.owed]), [...(e.confirmedBy.includes('example') ? [['worked example', true, null]] : []), ['public data verification', false, 'theorem-public-data-unconfirmed']], e.key)
   for (const key of open) assert.ok(!of(key).elements.some((e) => e.element === 'public data verification'), key)
   // under a receipt of another tree nothing is carried by inclusion: the five elements are lacking, and each names no receipt
