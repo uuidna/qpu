@@ -7,7 +7,7 @@
 // via the pure QPU/Google toolbox doors and exposes content-addressed receipts through Payload API.
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { canonicalText, channel, entryText, hexbit, seal, uuid, uuidQubits, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, channel, entryText, hexbit, registerWorkerCacheReleaser, seal, uuid, uuidQubits, LEAN_REGISTER } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { evaluate, recomputeClay } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
@@ -1021,6 +1021,7 @@ const getChallengeSolvers = (): Record<GoogleChallengeId, () => GoogleChallengeR
 })
 
 let cachedAll: GoogleChallengesReport | null = null
+registerWorkerCacheReleaser(() => { cachedAll = null })
 
 export const googleChallenges = (
   opts: { challenge?: string; challenges?: readonly string[] | boolean } = {},

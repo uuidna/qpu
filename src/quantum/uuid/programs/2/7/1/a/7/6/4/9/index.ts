@@ -52,6 +52,17 @@ import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/
 import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
 import { seal as sealAlone, uuid as uuidAlone } from '../../../../../../../../1/6/4/f/0/6/2/1/index.ts'
 import { uuid, stamp, version } from '../../../../../../../../7/b/5/e/2/f/f/f/index.ts'
+export const releaseWorkerCaches = (): number => {
+  let released = 0
+  for (const fn of workerCacheReleasers) {
+    try { fn(); released += 1 } catch { /* ignore */ }
+  }
+  return released
+}
+
+const workerCacheReleasers: (() => void)[] = []
+export const registerWorkerCacheReleaser = (fn: () => void): void => { workerCacheReleasers.push(fn) }
+
 export { uuid, stamp }
 /** An answer's address at the resolution an idempotent tool repeats on every machine: each number that is not an integer read to ten
  *  significant digits, since the last bits of a transcendental function (exp, log) are the platform's, not the tool's. */
@@ -85,6 +96,17 @@ const UUID_PATTERN = new RegExp(`^${UUID_SHAPE}$`)
 export const isUuid = (text: unknown): text is string => typeof text === 'string' && UUID_PATTERN.test(text)
 export { UUID_SHAPE }
 export const fold = (text: string): string => hex(foldFrom(OFFSET, text))
+export const uuidParts = (parts: readonly string[], sep = ''): string => {
+  let state: Limbs = OFFSET
+  for (let i = 0; i < parts.length; i++) {
+    if (i > 0 && sep) state = foldFrom(state, sep)
+    state = foldFrom(state, parts[i]!)
+  }
+  const high = hex(state)
+  const low = hex(foldFrom(state, '\u0000shape'))
+  const variant = '0123456789abcdef'[(parseInt(low.slice(0, 1), 16) % 4) + 8]!
+  return stamp(high.slice(0, 12) + high.slice(15, 16) + high.slice(12, 15) + variant + low.slice(1, 4) + low.slice(4, 16))
+}
 // stamp, version and uuid are the Lean-generated core (address-core.ts), imported above; foldFrom/hex/OFFSET stay for fold.
 const dashed = (h: string): string => `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`
 /** A UUID reassembled from its parts: handle (8 hex), ten program nibbles, tail (12 hex); the variant nibble is 8 and the version is
@@ -141,6 +163,7 @@ export const bounded = <K, V>(space: number = COIN_QUBIT_SPACE) => {
   }
 }
 const qubitRegisters = bounded<number, ReturnType<typeof countQubits>>()
+registerWorkerCacheReleaser(() => { qubitRegisters.clear() })
 /** Bind the physics UUID program. One word — not a hardcoded physics bit. Clears the register cache so organised.zero cannot keep a pre-bind ftl claim. */
 export const bindPhysics = (decide: PhysicsOf) => {
   physicsOf = decide
@@ -660,13 +683,54 @@ export const sequenceUuid = () => {
 }
 
 
-export const canonicalText = (value: unknown): string =>
-  typeof value === 'bigint' ? `"${value}n"`
-    : Array.isArray(value) ? `[${value.map(canonicalText).join(',')}]`
-    : value !== null && typeof value === 'object'
-      ? typeof (value as { toJSON?: unknown }).toJSON === 'function' ? canonicalText((value as { toJSON: () => unknown }).toJSON())
-        : `{${Object.keys(value as object).filter((k) => (value as Record<string, unknown>)[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonicalText((value as Record<string, unknown>)[k])}`).join(',')}}`
-    : typeof value === 'number' && !Number.isFinite(value) ? `"${value}"` : JSON.stringify(value) ?? 'null'
+type CanonAcc = { parts: string[]; chunks: string[] }
+const pushCanon = (acc: CanonAcc, s: string): void => {
+  acc.parts.push(s)
+  if (acc.parts.length >= 256) { acc.chunks.push(acc.parts.join('')); acc.parts.length = 0 }
+}
+const writeCanonical = (value: unknown, acc: CanonAcc): void => {
+  if (typeof value === 'bigint') { pushCanon(acc, `"${value}n"`); return }
+  if (Array.isArray(value)) {
+    pushCanon(acc, '[')
+    for (let i = 0; i < value.length; i++) {
+      if (i > 0) pushCanon(acc, ',')
+      writeCanonical(value[i], acc)
+    }
+    pushCanon(acc, ']')
+    return
+  }
+  if (value !== null && typeof value === 'object') {
+    const toJson = (value as { toJSON?: unknown }).toJSON
+    if (typeof toJson === 'function') { writeCanonical((value as { toJSON: () => unknown }).toJSON(), acc); return }
+    const rec = value as Record<string, unknown>
+    const keys = Object.keys(rec)
+    keys.sort()
+    pushCanon(acc, '{')
+    let first = true
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i]!
+      const v = rec[k]
+      if (v === undefined) continue
+      if (!first) pushCanon(acc, ',')
+      first = false
+      pushCanon(acc, JSON.stringify(k))
+      pushCanon(acc, ':')
+      writeCanonical(v, acc)
+    }
+    pushCanon(acc, '}')
+    return
+  }
+  if (typeof value === 'number' && !Number.isFinite(value)) { pushCanon(acc, `"${value}"`); return }
+  pushCanon(acc, JSON.stringify(value) ?? 'null')
+}
+
+export const canonicalText = (value: unknown): string => {
+  const acc: CanonAcc = { parts: [], chunks: [] }
+  writeCanonical(value, acc)
+  if (acc.parts.length) acc.chunks.push(acc.parts.join(''))
+  if (acc.chunks.length === 0) return ''
+  return acc.chunks.length === 1 ? acc.chunks[0]! : acc.chunks.join('')
+}
 
 /** A docket entry's canonical text (kind, source, body, the ids it links): what the entries hook addresses and every client predicting an address computes. */
 export const entryText = (e: { kind: unknown; from: unknown; body?: unknown; links?: readonly string[] }): string => canonicalText({ kind: e.kind, from: e.from, body: e.body ?? null, ...(e.links?.length ? { links: [...e.links].sort() } : {}) })

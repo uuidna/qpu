@@ -6,7 +6,7 @@ import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { canonicalText, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, registerWorkerCacheReleaser, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { ISO_DIMENSIONS, ISO_OPEN_DATA, ISO_PRODUCERS, PRODUCER_TRINITIES, HIDDEN_PERSPECTIVES, extractIsoFromProducers, extractIsoRefs, unlockHiddenPerspectives, isoResearch, verifyIsoOnline } from '../../../../../../../b/7/1/f/2/4/6/index.ts'
 export { ISO_DIMENSIONS, ISO_OPEN_DATA, ISO_PRODUCERS, PRODUCER_TRINITIES, HIDDEN_PERSPECTIVES, extractIsoFromProducers, extractIsoRefs, unlockHiddenPerspectives, isoResearch, verifyIsoOnline }
 import { hex, sha256, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
@@ -470,7 +470,11 @@ export const verifyIsoQuantumEquivalence = () => {
 
   // Guard 2: Quantum No-Go Theorems (No-Cloning, Holevo, Eastin-Knill, Gottesman-Knill). The register has no width ceiling.
   const wideState = sim.simulate(new Circuit().append(LineQubit.range(21).map((q) => applied(X, q))))
-  const runs21QubitStateVector = wideState.width === 21 && wideState.amplitudes.length === 2 ** 21 && Math.abs(wideState.amplitudes[(1 << 21) - 1]![0]! - 1) < 1e-9
+  const runs21QubitStateVector = wideState.width === 21 && (
+    wideState.basis
+      ? wideState.basis[0] === String((1 << 21) - 1) && Math.abs(wideState.amplitudes[0]![0] - 1) < 1e-9
+      : wideState.amplitudes.length === 2 ** 21 && Math.abs(wideState.amplitudes[(1 << 21) - 1]![0]! - 1) < 1e-9
+  )
   const wideRho = dsim.simulate(new Circuit().append(LineQubit.range(9).map((q) => applied(X, q))))
   const runs9QubitDensityMatrix = Math.abs(wideRho.trace - 1) < 1e-9 && Math.abs((wideRho.probabilities[511] ?? 0) - 1) < 1e-9
   const cliffordOnlyRes = countResources(new Circuit().append([applied(H, q0!), applied(CNOT, q0!, q1!)]))
@@ -777,6 +781,7 @@ const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
  *     and `6` Cloudflare<->GitHub Actions stream frames into `oneUuid` (`fuseCoinsToCoilInfinityInOneUuid`).
  */
 let _dryCleanMintsCoinsCache: ReturnType<typeof computeDryCleanMintsCoins> | null = null
+registerWorkerCacheReleaser(() => { _dryCleanMintsCoinsCache = null })
 
 const computeDryCleanMintsCoins = () => {
   const proseSamples = [

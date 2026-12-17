@@ -6,6 +6,7 @@
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { evaluate } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
 import { TEXTBOOK_INDEX, type TextbookRow } from '../../../../../../../../2/8/8/8/a/c/c/4/index.ts'
+import { registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 type TextbookTheorem = TextbookRow
 // a theorem's attributes (@[novelty]) mark it; its statement starts at the keyword
 export const TEXTBOOK_THEOREMS: readonly TextbookTheorem[] = TEXTBOOK_INDEX.map((t) => ({ ...t, lean: t.lean.replace(/^@\[[^\]]*\]\s*/, '') }))
@@ -98,6 +99,7 @@ const NONLINEAR_CONVERSES: Readonly<Record<string, string>> = {
   textbook_next_waves_ordered: 'fun hc => ⟨hc.1, hc.2.1, hc.2.2⟩',
 }
 let reflections: Reflection[] | undefined
+registerWorkerCacheReleaser(() => { reflections = undefined })
 /** Every textbook theorem reflected by its shape, once: the Lean each one generates, and its converse decided where it is an implication. */
 export const listReflections = () => (reflections ??= TEXTBOOK_THEOREMS.map(reflection))
 /** The reflections measured against the kernel's index: each generated theorem accepted or not, the converses decided, and per theorem the books

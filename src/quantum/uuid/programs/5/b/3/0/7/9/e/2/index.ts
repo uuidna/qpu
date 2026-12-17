@@ -9,7 +9,7 @@ import type { Lead } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
 export type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method: string; params?: unknown }
 import { THEOREMS, THEOREM_KEYS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
-import { uuid, seal, handleOf, canonicalText, answerDigest } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, seal, handleOf, canonicalText, answerDigest, releaseWorkerCaches } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { ISO_ENTROPY, isoEntropyOf } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { clock } from '../../../../../../../../clock/index.ts'
@@ -906,7 +906,9 @@ export const sealJson = (value: unknown) => {
   let raw = ''
   try { raw = JSON.stringify(value) ?? '' } catch { return { ...sealTokenLeaks(''), value } }
   const sealed = sealTokenLeaks(raw)
-  return { ...sealed, value: raw === '' ? value : JSON.parse(sealed.text) as unknown }
+  if (raw === '') return { ...sealed, value }
+  raw = ''; value = null
+  return { ...sealed, value: JSON.parse(sealed.text) as unknown }
 }
 
 type AnswerProof = { rebuild?: { by?: string; because?: string; observed?: object }; recompute?: { method?: string; name?: string; arguments?: unknown }; answer?: { address?: string; handle?: string; sha256?: string }; register?: { qubits?: number; hexbit?: number; parts?: { qubits: number }[] } }
@@ -945,25 +947,38 @@ export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamF
   const checkOnce = (id: string, passed: boolean, evidence: string) => { if (once) check(id, passed, evidence) }
   const call = (name: string, args: unknown) => (auth ? handle(callEnvelope(name, args), false, auth) : handle(callEnvelope(name, args)))
 
-  const init = handle({ jsonrpc: '2.0', id: 0, method: 'initialize' })
-  checkOnce('initialize', 'result' in init && typeof init.result?.serverInfo?.version === 'string' && init.result.serverInfo.name === 'qpu', JSON.stringify(init.result?.serverInfo ?? init.error))
-  checkOnce('license:initialize', 'result' in init && init.result?.serverInfo?.license === 'CC-BY-NC-ND-4.0' && typeof init.result?.instructions === 'string' && init.result.instructions.includes('CC-BY-NC-ND-4.0'), PROSE.quantumProcessingAudit_s76)
-
-  const list = handle(listEnvelope({ full: true }))
-  const tools: ToolSpec[] = 'result' in list ? list.result.tools : []
-  checkOnce('tools/list', tools.length > 0, `${tools.length} tools`)
-  const names = new Set(tools.map((t) => t.name))
-  for (const t of tools) {
-    const schema = t.inputSchema ?? {}
-    const props = Object.keys(schema.properties ?? {})
-    const required = schema.required ?? []
-    const missing = required.filter((r) => !props.includes(r))
-    checkOnce(`schema:${t.name}`, t.description.length > 0 && schema.type === 'object' && missing.length === 0, missing.length ? `required ${missing.join(', ')} not in properties` : `${props.length} properties, ${required.length} required`)
-    const covered = examples.filter((e) => e.tool === t.name)
-    checkOnce(`covered:${t.name}`, covered.length > 0, covered.length ? `${covered.length} example(s)` : 'no example calls this tool')
+  if (once) {
+    const init = handle({ jsonrpc: '2.0', id: 0, method: 'initialize' })
+    checkOnce('initialize', 'result' in init && typeof init.result?.serverInfo?.version === 'string' && init.result.serverInfo.name === 'qpu', JSON.stringify(init.result?.serverInfo ?? init.error))
+    checkOnce('license:initialize', 'result' in init && init.result?.serverInfo?.license === 'CC-BY-NC-ND-4.0' && typeof init.result?.instructions === 'string' && init.result.instructions.includes('CC-BY-NC-ND-4.0'), PROSE.quantumProcessingAudit_s76)
   }
+
+  let toolCount = 0
+  let names = new Set<string>()
+  let toolMeta: { name: string; toolbox?: string }[] = []
+  {
+    const list = handle(listEnvelope(once ? { full: true } : {}))
+    const tools: ToolSpec[] = 'result' in list ? list.result.tools : []
+    toolCount = tools.length
+    checkOnce('tools/list', tools.length > 0, `${tools.length} tools`)
+    names = new Set(tools.map((t) => t.name))
+    if (once) {
+      toolMeta = tools.map((t) => ({ name: t.name, toolbox: (t as { _meta?: { toolbox?: string } })._meta?.toolbox }))
+      for (const t of tools) {
+        const schema = t.inputSchema ?? {}
+        const props = Object.keys(schema.properties ?? {})
+        const required = schema.required ?? []
+        const missing = required.filter((r) => !props.includes(r))
+        checkOnce(`schema:${t.name}`, t.description.length > 0 && schema.type === 'object' && missing.length === 0, missing.length ? `required ${missing.join(', ')} not in properties` : `${props.length} properties, ${required.length} required`)
+        const covered = examples.filter((e) => e.tool === t.name)
+        checkOnce(`covered:${t.name}`, covered.length > 0, covered.length ? `${covered.length} example(s)` : 'no example calls this tool')
+      }
+    }
+  }
+  let workerProcessed = 0
   for (const [index, e] of examples.entries()) {
     if (!mine(index)) continue
+    if (typeof caches !== 'undefined' && ++workerProcessed % 12 === 0) releaseWorkerCaches()
     check(`example-tool:${e.id}`, names.has(e.tool), names.has(e.tool) ? e.tool : `tool ${e.tool} is not served`)
     if (!names.has(e.tool)) continue
     if (e.tool === 'audit') continue // the self example is evaluated by the caller: it would recurse here
@@ -999,7 +1014,7 @@ export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamF
   // falls in, every check is recorded.
   if (toolboxes.length) {
     const named = new Map(toolboxes.flatMap((b) => b.tools.map((t) => [t.name, b.name] as const)))
-    if (once) for (const t of tools) { const meta = (t as { _meta?: { toolbox?: string } })._meta; check(`toolbox:${t.name}`, typeof meta?.toolbox === 'string' && named.get(t.name) === meta.toolbox, meta?.toolbox ? `in ${meta.toolbox}` : 'names no toolbox') }
+    if (once) for (const t of toolMeta) { check(`toolbox:${t.name}`, typeof t.toolbox === 'string' && named.get(t.name) === t.toolbox, t.toolbox ? `in ${t.toolbox}` : 'names no toolbox') }
     for (const [index, b] of toolboxes.entries()) {
       if (!mine(index)) continue
       // the selftest asked of its one door, clone { toolbox }, as the pipeline's selftest steps ask it: an answer this process already holds is
@@ -1007,6 +1022,7 @@ export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamF
       const got = call('clone', { toolbox: b.name }), r = got?.result?.structuredContent as { passed?: boolean; checks?: Check[] } | undefined
       if (!r || typeof r.passed !== 'boolean' || !Array.isArray(r.checks)) { check(`selftest:${b.name}`, false, got?.error?.message ?? 'clone answered no checks'); continue }
       for (const c of r.checks) { check(`selftest:${b.name}:${c.id}`, c.passed, c.evidence); if (c.ms !== undefined) checks.at(-1)!.ms = c.ms } check(`selftest:${b.name}`, r.passed, `${r.checks.filter((c) => c.passed).length} of ${r.checks.length} checks pass`)
+      if (typeof caches !== 'undefined') releaseWorkerCaches()
     }
   }
   const backed = examples.filter((e) => e.theorem)
@@ -1014,30 +1030,32 @@ export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamF
   const declared = (key: string) => THEOREM_KEYS.has(key) || TEXTBOOK_THEOREMS.some((t) => t.key === key)
   for (const e of backed) if (mine(examples.indexOf(e))) check(`theorem-exists:${e.id}`, declared(e.theorem!), THEOREM_KEYS.has(e.theorem!) ? `${e.theorem} is kernel-accepted (${THEOREMS.find((t) => t.key === e.theorem)?.statement})` : TEXTBOOK_THEOREMS.some((t) => t.key === e.theorem) ? proseFill(PROSE.quantumProcessingAudit_s83, e.theorem, TEXTBOOK_THEOREMS.find((t) => t.key === e.theorem)!.says) : proseFill(PROSE.quantumProcessingAudit_s84, e.theorem, THEOREMS.length))
   checkOnce('examples-backed-by-theorems', true, proseFill(PROSE.quantumProcessingAudit_s85, backed.length, examples.length, backed.map((e) => `${e.id}→${e.theorem}`).join(', ') || 'none'))
-  const ids = new Set<string>()
-  const dup = examples.filter((e) => (ids.has(e.id) ? true : (ids.add(e.id), false))).map((e) => e.id)
-  // no version hides anything Lean: the ledger the resource serves is the kernel's whole count
-  const lean = handle({ jsonrpc: '2.0', id: 1, method: 'resources/read', params: { uri: 'lean://qpu/theorems' } }) as { result?: { contents?: { text: string }[] } }
-  const ledger = (() => { try { return JSON.parse(lean.result?.contents?.[0]?.text ?? 'null') as { kernel: number; handWritten: number; generated: number; theorems: unknown[]; textbook: unknown[] } | null } catch { return null } })()
-  checkOnce('lean:served-whole', Boolean(ledger) && ledger!.handWritten + ledger!.generated === ledger!.kernel && ledger!.theorems.length === ledger!.handWritten && ledger!.textbook.length > 0, ledger ? proseFill(PROSE.quantumProcessingAudit_s86, ledger.theorems.length, ledger.generated, ledger.kernel, ledger.textbook.length) : PROSE.quantumProcessingAudit_s87)
-  const ax = linkAxioms(examples, TEXTBOOK_THEOREMS, new Set(THEOREM_KEYS ?? THEOREMS.map((t) => t.key)))
-  checkOnce('textbook:axioms-linked', ax.complete, ax.says)
-  checkOnce('example-ids-unique', dup.length === 0, dup.length ? `duplicates: ${dup.join(', ')}` : `${examples.length} unique ids`)
+  if (once) {
+    const ids = new Set<string>()
+    const dup = examples.filter((e) => (ids.has(e.id) ? true : (ids.add(e.id), false))).map((e) => e.id)
+    // no version hides anything Lean: the ledger the resource serves is the kernel's whole count
+    const lean = handle({ jsonrpc: '2.0', id: 1, method: 'resources/read', params: { uri: 'lean://qpu/theorems' } }) as { result?: { contents?: { text: string }[] } }
+    const ledger = (() => { try { return JSON.parse(lean.result?.contents?.[0]?.text ?? 'null') as { kernel: number; handWritten: number; generated: number; theorems: unknown[]; textbook: unknown[] } | null } catch { return null } })()
+    checkOnce('lean:served-whole', Boolean(ledger) && ledger!.handWritten + ledger!.generated === ledger!.kernel && ledger!.theorems.length === ledger!.handWritten && ledger!.textbook.length > 0, ledger ? proseFill(PROSE.quantumProcessingAudit_s86, ledger.theorems.length, ledger.generated, ledger.kernel, ledger.textbook.length) : PROSE.quantumProcessingAudit_s87)
+    const ax = linkAxioms(examples, TEXTBOOK_THEOREMS, new Set(THEOREM_KEYS ?? THEOREMS.map((t) => t.key)))
+    checkOnce('textbook:axioms-linked', ax.complete, ax.says)
+    checkOnce('example-ids-unique', dup.length === 0, dup.length ? `duplicates: ${dup.join(', ')}` : `${examples.length} unique ids`)
 
-  const servedWithoutTool = leads.filter((l) => l.status === 'served' && !(l.tool && names.has(l.tool)))
-  checkOnce('leads:served-have-tools', servedWithoutTool.length === 0, servedWithoutTool.length ? servedWithoutTool.map((l) => `${l.id}→${l.tool ?? 'none'}`).join(', ') : proseFill(PROSE.quantumProcessingAudit_s88, leads.filter((l) => l.status === 'served').length))
-  const unexplained = leads.filter((l) => l.status !== 'served' && !(l.reason && l.reason.length > 0))
-  checkOnce('leads:others-have-reasons', unexplained.length === 0, unexplained.length ? unexplained.map((l) => l.id).join(', ') : proseFill(PROSE.quantumProcessingAudit_s89, leads.length - leads.filter((l) => l.status === 'served').length))
+    const servedWithoutTool = leads.filter((l) => l.status === 'served' && !(l.tool && names.has(l.tool)))
+    checkOnce('leads:served-have-tools', servedWithoutTool.length === 0, servedWithoutTool.length ? servedWithoutTool.map((l) => `${l.id}→${l.tool ?? 'none'}`).join(', ') : proseFill(PROSE.quantumProcessingAudit_s88, leads.filter((l) => l.status === 'served').length))
+    const unexplained = leads.filter((l) => l.status !== 'served' && !(l.reason && l.reason.length > 0))
+    checkOnce('leads:others-have-reasons', unexplained.length === 0, unexplained.length ? unexplained.map((l) => l.id).join(', ') : proseFill(PROSE.quantumProcessingAudit_s89, leads.length - leads.filter((l) => l.status === 'served').length))
 
-  const unknownTool = call('no-such-tool', {})
-  checkOnce('error:unknown-tool', 'error' in unknownTool && unknownTool.error.code === -32601, JSON.stringify(unknownTool.error ?? unknownTool.result))
-  const unknownMethod = handle({ jsonrpc: '2.0', id: 2, method: 'no/such' })
-  checkOnce('error:unknown-method', 'error' in unknownMethod && unknownMethod.error.code === -32601, JSON.stringify(unknownMethod.error ?? unknownMethod.result))
-  const badArgs = call('processor', { name: 'Mars' })
-  checkOnce('error:invalid-params', 'error' in badArgs && badArgs.error.code === -32602, JSON.stringify(badArgs.error ?? badArgs.result))
+    const unknownTool = call('no-such-tool', {})
+    checkOnce('error:unknown-tool', 'error' in unknownTool && unknownTool.error.code === -32601, JSON.stringify(unknownTool.error ?? unknownTool.result))
+    const unknownMethod = handle({ jsonrpc: '2.0', id: 2, method: 'no/such' })
+    checkOnce('error:unknown-method', 'error' in unknownMethod && unknownMethod.error.code === -32601, JSON.stringify(unknownMethod.error ?? unknownMethod.result))
+    const badArgs = call('processor', { name: 'Mars' })
+    checkOnce('error:invalid-params', 'error' in badArgs && badArgs.error.code === -32602, JSON.stringify(badArgs.error ?? badArgs.result))
+  }
 
   const passed = checks.filter((c) => c.passed).length
-  return { shard: { i: si, n }, integers, decided: { bySeal, byInteger, byText, sealed, theorem: 'textbook_integers_first' }, slowest: [...checks].sort((a, b) => (b.ms ?? 0) - (a.ms ?? 0)).slice(0, 8).map((c) => `${c.id} ${c.ms} ms`), total: checks.length, passed, failed: checks.length - passed, tools: tools.length, examples: examples.length, leads: leads.length, checks }
+  return { shard: { i: si, n }, integers, decided: { bySeal, byInteger, byText, sealed, theorem: 'textbook_integers_first' }, slowest: [...checks].sort((a, b) => (b.ms ?? 0) - (a.ms ?? 0)).slice(0, 8).map((c) => `${c.id} ${c.ms} ms`), total: checks.length, passed, failed: checks.length - passed, tools: toolCount, examples: examples.length, leads: leads.length, checks }
 }
 
 /** A lexical document scanned before it runs, every node walked: blocking a link that is not http(s) or relative, a block naming an unserved tool

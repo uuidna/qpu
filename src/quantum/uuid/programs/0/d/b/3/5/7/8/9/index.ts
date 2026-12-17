@@ -410,29 +410,33 @@ export const runStepChild = async (tool: string, argsJson: string, write: boolea
   // a door that answers with requests has them fetched, eight at a time, then answers again with them: e2e decodes here, every other door is asked with answers
   if (Array.isArray(s?.requestList) && !(args as { answers?: unknown }).answers) {
     // a request may name the variable its service's key is held under (bearer): the runner, the client, sends it when it holds one; the door never sees it
-    type Asked = { url: string; method: string; accept: string; headers?: Record<string, string>; body?: unknown; timeoutMs?: number; bearer?: string }
+    type Asked = { id?: string; kind?: string; url: string; method: string; accept: string; headers?: Record<string, string>; body?: unknown; timeoutMs?: number; bearer?: string }
     // each request is answered in its own space, sealed under its address; local hosts fan out across 16 hexbit lanes
-    // and remote hosts across the 3 trinity lanes of the request's content address (Sigma.hex_trinities_cover)
+    // and remote hosts across the 3 trinity lanes of the request's content address (Sigma.hex_trinities_cover),
+    // except remote deployed gate checks which serialize heavy Worker audits cleanly onto a dedicated worker lane.
     const hostOf = (url: string) => { try { return new URL(url).host } catch { return '' } }
     const isLocal = (host: string) => /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host)
+    const isRemoteDeployed = tool === 'repository' && Boolean((args as { deployed?: unknown }).deployed)
     const e2eMod = tool === 'e2e' ? await import('../../../../../../../../f/4/1/9/b/9/0/e/index.ts') : null
     const fetchAll = async (requests: Asked[], afresh = false) => {
-      const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), throttled = new Map<string, { runs: number; status: number; text: string }>(), lanes = new Map<string, { host: string; list: Asked[] }>()
+      const answers: unknown[] = [], down = new Map<string, { runs: number; text: string }>(), throttled = new Map<string, { runs: number; status: number; text: string }>(), lanes = new Map<string, { host: string; lane: string; list: Asked[] }>()
       for (const q of requests) {
         const host = hostOf(q.url)
         const reqAddr = q.body !== undefined ? uuid(`${q.url}:${JSON.stringify(q.body)}`) : uuid(q.url)
-        const lane = isLocal(host) ? reqAddr[0]! : hexTrinity(parseInt(reqAddr[0]!, 16)).trinity.join()
+        const lane = isRemoteDeployed && !isLocal(host)
+          ? ((q.kind === 'lean-holds' || q.kind === 'lean-fails' || q.id?.startsWith('lean-')) ? 'deployed-lean' : 'deployed-worker')
+          : (isLocal(host) ? reqAddr[0]! : hexTrinity(parseInt(reqAddr[0]!, 16)).trinity.join())
         const key = `${host} ${lane}`
-        ;(lanes.get(key) ?? lanes.set(key, { host, list: [] }).get(key)!).list.push(q)
+        ;(lanes.get(key) ?? lanes.set(key, { host, lane, list: [] }).get(key)!).list.push(q)
       }
-      await Promise.all([...lanes.values()].map(async ({ host, list }) => {
+      await Promise.all([...lanes.values()].map(async ({ host, lane, list }) => {
         let fetchedHere = 0
         for (const q of list) {
           const dead = down.get(host); if (dead && dead.runs >= 3) { answers.push({ ...q, status: 0, ms: 0, text: dead.text }); continue }
           const hit = throttled.get(host); if (hit && hit.runs >= 3) { answers.push({ ...q, status: hit.status, ms: 0, text: hit.text }); continue }
           if (stepBudget > 0 && clock() - stepStart + 45_000 >= stepBudget) { answers.push({ ...q, status: 0, ms: 0, text: 'step budget margin' }); continue }
           const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, ...(held.location ? { location: held.location } : {}), sealed: held.address }); continue }
-          if (fetchedHere++ > 0 && !isLocal(host)) await new Promise((r) => setTimeout(r, 50))
+          if (fetchedHere++ > 0 && !isLocal(host)) await new Promise((r) => setTimeout(r, lane === 'deployed-worker' ? 250 : 50))
           const t0 = tick()
           try {
             const headers: Record<string, string> = { 'user-agent': 'qpu/1.1.1 (uuidna/qpu)', ...(q.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(q.accept ? { accept: q.accept } : {}), ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }

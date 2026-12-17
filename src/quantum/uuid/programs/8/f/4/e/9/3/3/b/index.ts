@@ -303,12 +303,14 @@ export const EXTENSION: Toolbox = {
       check('extension:inward', inward.phase === 'extended' && inward.inward === 1 && inward.doors[0].takes.join() === 'query' && inward.doors[0].required.join() === 'query', `${inward.inward} door, takes ${inward.doors?.[0]?.takes}`)
       const stream = run({ direction: 'in', host: CLOUDFLARE_DOCS_MCP, tools: 'event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: DOCS_FIXTURE } }) + '\n\n' })
       check('extension:stream-list', stream.inward === 1 && stream.doors[0].as === inward.doors[0].as, PROSE.quantumProcessingToolboxesExtension_s69)
-      const out = run({ direction: 'out' })
+      let out = run({ direction: 'out' })
       const own = mine(ctx)
       check('extension:outward', out.outward.tools.length === own.length && own.every((t) => t.inputSchema) && out.one === true && out.merged.server === 'payload-rbac' && out.outward.mcpServers.qpu.first === true && out.outward.mcpServers.qpu.server === 'payload-rbac', proseFill(PROSE.quantumProcessingToolboxesExtension_s70, out.outward.tools.length))
       check('extension:claude-mounts-both-halves', out.outward.claude.mcp_servers.length === 1 && out.outward.claude.mcp_servers[0].url === WEBSITE_CLIENT && out.outward.claude.tools[0].mcp_server_name === out.outward.claude.mcp_servers[0].name && out.outward.claude.tools.some((tool: { name?: string }) => tool.name === 'find_pages') && out.outward.claude.betas.includes('mcp-client-2025-11-20') && !JSON.stringify(out.outward.claude).includes('sk-ant'), PROSE.quantumProcessingToolboxesExtension_s71)
-      const self = run({ direction: 'in', host: QPU_MCP, tools: out.outward.tools })
+      let self = run({ direction: 'in', host: QPU_MCP, tools: out.outward.tools })
+      out = null as never
       check('extension:identity', self.inward === own.length && self.doors.every((d: Door & { as: string }) => own.some((t) => `qpu.uuidna.com:${t.name}` === d.as)), PROSE.quantumProcessingToolboxesExtension_s72)
+      self = null as never
       const served = run({ host: CLOUDFLARE_DOCS_MCP, call: { tool: 'search_cloudflare_documentation', arguments: { query: 'q' } }, answer: STREAM_FIXTURE })
       check('extension:served', served.ok && urlsIn(String(served.result)).some((u) => hostIs(u, 'developers.cloudflare.com')), PROSE.quantumProcessingToolboxesExtension_s73)
       const refused = run({ host: 'https://x/mcp', call: { tool: 't' }, answer: JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'unknown tool' } }) })
@@ -325,9 +327,10 @@ export const EXTENSION: Toolbox = {
       check('extension:quantum-adapter', native.phase === 'native' && native.outbound === 0 && native.slower === false && native.capacity.unlimited === true && native.capacity.ceiling === null && native.adapters.length === 4 && native.receipt.certified === true && native.receipt.standards.length === native.receipt.of && native.connector.url === WEBSITE_CLIENT && native.connector.one === true && native.connector.models.every((row: { url: string }) => row.url === WEBSITE_CLIENT), `${native.adapters?.length} adapters, certified ${native.receipt?.certified}`)
       const joined = run({ connector: { model: 'other' } })
       check('extension:connector', joined.phase === 'connector' && joined.plugin === 'qpuMcpPlugin' && joined.outbound === 0 && joined.one === true && joined.url === WEBSITE_CLIENT && joined.models.map((row: { id: string }) => row.id).join() === 'claude,cursor,gemini,other' && joined.models.every((row: { url: string }) => row.url === WEBSITE_CLIENT) && joined.connectors.length === 1 && joined.connectors[0].plugin === 'qpuMcpPlugin' && joined.connectors[0].api === WEBSITE_CLIENT && joined.connectors[0].combination === 'content/discovery/platform' && joined.connectors[0].adapted.join() === ADAPTED_CONNECTORS.join(), joined.connectors?.[0]?.adapted?.join())
-      const stepped = run({ adapter: { next: true } })
+      let stepped = run({ adapter: { next: true } })
       const again = run({ adapter: { next: stepped.leads[0].address } })
       check('extension:adapter-next', stepped.phase === 'next' && stepped.manual === false && stepped.outbound === 0 && stepped.left === 0 && stepped.open > 0 && stepped.handled === stepped.open + stepped.ideas && stepped.leads.every((row: { kept: boolean; back: boolean; places: number }) => row.kept && row.back && row.places === 10) && stepped.review.holds === true && stepped.review.accepted === stepped.handled && stepped.review.refused === 0 && stepped.messaging.covered === true && stepped.messaging.written === false && stepped.messaging.witnesses === stepped.handled * 14 && stepped.tasks.every((task: { covered: boolean; witnesses: { faces: number } }) => task.covered && task.witnesses.faces === 14) && again.uuid === stepped.leads[0].address && again.manual === false, `${stepped.open} open, ${stepped.messaging?.witnesses} witnesses, left ${stepped.left}`)
+      stepped = null as never
       const layout = run({ adapter: { model: 'cirq-google', call: { processor: 'Bristlecone' } } })
       check('extension:quantum-layout', layout.outbound === 0 && layout.engine === false && layout.layout === 'Bristlecone' && layout.result?.qubits === 72 && layout.result?.chosen === true && layout.result?.role === 'reader' && layout.receipt.certified === true, `${layout.layout} ${layout.result?.qubits} engine ${layout.engine}, read by a reader, chosen by a ${layout.result?.role}`)
       const foxtail = run({ adapter: { model: 'cirq-google', call: { processor: 'Foxtail' } } })

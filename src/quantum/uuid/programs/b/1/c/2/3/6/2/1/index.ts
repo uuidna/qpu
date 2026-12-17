@@ -6,7 +6,7 @@
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { Circuit, CNOT, CZ, DensityMatrixSimulator, getExpectation, H, LineQubit, measure, type Operation, type Qubit, SWAP, Simulator, TOFFOLI, X, Y, Z, ZZ, adjointGate, applied, defineGate, qubitKey, raiseGate, type Gate } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { numpyWeights } from '../../../../../../../../f/c/e/1/4/b/0/0/index.ts'
-import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { registerWorkerCacheReleaser, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { sha256, utf8, hex, rsaModPow as powMod } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { HELD_FACTORS } from '../../../../../../../../4/a/2/2/a/f/5/e/index.ts'
 import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
@@ -1055,6 +1055,12 @@ const ecmSplit = (N: bigint): { factor: bigint; curves: number } | null => {
 
 type FactorList = { factors: bigint[]; left: bigint[]; reached: bigint | null; searched: bigint; verified: boolean }
 const factorMemo = new Map<string, FactorList>()
+registerWorkerCacheReleaser(() => {
+  cachedSmallPrimes = null
+  widePrimes = []
+  wideBound = 0
+  factorMemo.clear()
+})
 
 /** Factorings found once by the search below and kept as certificates: the search is the cost (Lenstra's curves on 2^999 + 1 are tens of
  *  seconds of CPU, more than one request may spend), the check is not. A certificate is never trusted: listFactors takes it only when every

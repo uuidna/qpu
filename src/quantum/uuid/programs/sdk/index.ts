@@ -28,7 +28,7 @@ import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../cl
 import { ecommerceSeoMcp } from '../seo/index.ts'
 import { rbacAudit, rbacCheck } from '../rbac/index.ts'
 import { DOUBLE_TORUS_CLAY_LAYERS, QUANTUM_OS_BROWSER_LANES, animationCertificateIssuerPublicKey, cadAnimateOpenGraph, cssCryptoStyle, doubleTorusClayParity, doubleTorusMovieScript, driveCryptoFromCss, geodesicRad, hypersphereCoordsOf, openGraphMedia, parseCssDeclarations, parseFramesGradientToSamples, quantumOsBrowserRuntimeScript, quantumQrHypersphere, verifyAnimationCertificate, verifyAnimationStream, witnessRelatedProducts } from '../8/9/f/f/0/b/a/3/index.ts'
-import { canonicalText, goalDiscoveryFor, GOAL_STEP_FAMILIES, openGraphMediaUrl, seal, uuid, LEAN_REGISTER, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, goalDiscoveryFor, GOAL_STEP_FAMILIES, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid, LEAN_REGISTER, handleOf, type GoalDiscovery } from '../2/7/1/a/7/6/4/9/index.ts'
 import {
   COLLECTION_PROSE_VALIDATION_RULES,
   DEPENDENCY_SECURITY_AUDIT,
@@ -5480,3 +5480,15 @@ export const createQpuSdk = (baseURL: string, fetcher: typeof fetch = fetch): Pa
     mcpBatch: callMcpBatch,
   }
 }
+
+registerWorkerCacheReleaser(() => {
+  INDEX_CACHE.clear()
+  AUDIT_COLLECTION_PROSE_CACHE.clear()
+  GLOBAL_GET_MEMO.clear()
+  PREPARED_COMPUTE_MEMO.clear()
+  cachedComputations = undefined
+  cachedStandards = undefined
+  cachedClauses = undefined
+  sdkSummaryCache = undefined
+  sdkProductRoutesCache = undefined
+})

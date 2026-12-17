@@ -1,7 +1,7 @@
 // Payload 4.0.0-beta.14 runtime engine implementing all 32 topics (190 pages), recursive dependency audit, and GHSA mitigations.
 import { escapeRegExp } from '../../3/2/b/b/2/3/c/c/index.ts'
 import { trimTrailingSlashes } from '../path/index.ts'
-import { canonicalText, handleOf, LEAN_REGISTER, openGraphMediaUrl, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, handleOf, LEAN_REGISTER, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { CATALOGUE, billCloudflare, combinationVariants, market } from '../../4/5/8/2/8/f/3/f/index.ts'
 import { hex, hmacSha256, sameHex, sha256, sha384, unhex, utf8 } from '../../9/e/8/6/7/0/6/8/index.ts'
 import { ML_DSA_87 } from '../../4/3/a/3/9/a/e/6/index.ts'
@@ -6858,6 +6858,14 @@ const getDefaultPayloadSearchIndex = () => {
   cachedDefaultSearchIndex = seedDefaultFusedIndex(extraDocs)
   return cachedDefaultSearchIndex
 }
+registerWorkerCacheReleaser(() => {
+  cachedDefaultSearchIndex = undefined
+  SEO_HOOKS_CACHE.clear()
+  ROOT_CONTEXT_CSS_CRYPTO_CACHE.clear()
+  CATEGORY_BEFORE_CHANGE_MEMO.clear()
+  CATEGORY_META_CACHE.clear()
+  CERT_ISSUER_KEY_CACHE.clear()
+})
 
 /** Query QPU unified Payload Search results with RBAC + Where filtering across Lean theorems, enterprise capabilities, and canonical bindings. */
 export const queryPayloadSearch = (

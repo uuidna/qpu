@@ -1,5 +1,5 @@
 import { stamp } from '../../../clock/index.ts'
-import { LEAN_REGISTER, canonicalText, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, canonicalText, registerWorkerCacheReleaser, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import type {
   DoubleTorusShard,
   TheoremTeamRole,
@@ -227,6 +227,7 @@ let theoremIndexMemo: {
   byModule: ReadonlyMap<string, (typeof THEOREMS)[number]>
   byProductId: ReadonlyMap<string, (typeof THEOREMS)[number]>
 } | null = null
+registerWorkerCacheReleaser(() => { theoremIndexMemo = null })
 
 const getTheoremIndex = () => {
   if (theoremIndexMemo) return theoremIndexMemo

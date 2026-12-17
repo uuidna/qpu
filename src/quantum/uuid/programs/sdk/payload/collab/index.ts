@@ -1,7 +1,7 @@
 // Worker-safe M4 collaboration layer: fused RBAC search-chat, hardened Lexical AST, CRDT multiplayer, and referrer-authorized redirects.
 import type { Access, AccessResult, CollectionConfig, PayloadRequest, Where } from '../../../../../../../adapters/payload/index.ts'
 import { clock, stamp } from '../../../clock/index.ts'
-import { canonicalText, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, registerWorkerCacheReleaser, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, hmacSha256, sameHex, sha256, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
 import { AUTHOR_CLAIMS, NOVELTIES, THEOREMS, THEOREM_KEYS } from '../../../3/f/0/e/7/a/6/f/index.ts'
 import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
@@ -1444,6 +1444,12 @@ const getDefaultFusedSearchIndex = () => {
   if (!cachedDefaultFusedIndex) cachedDefaultFusedIndex = seedDefaultFusedIndex()
   return cachedDefaultFusedIndex
 }
+registerWorkerCacheReleaser(() => {
+  cachedDefaultFusedIndex = undefined
+  fallbackRolesMemo = null
+  theoremLookupMemo = null
+  cachedCollectionsBySlug = null
+})
 
 export type FusedSearchIndex = ReturnType<typeof createFusedSearchIndex>
 

@@ -1,6 +1,6 @@
 // @payloadcms/plugin-seo attached to @payloadcms/plugin-ecommerce (and any target) as MCP: whatever SEO is attached to IS the toolbox.
 import { CATALOG_COLLECTIONS, catalogSeeds } from '../3/2/7/5/4/2/0/1/index.ts'
-import { canonicalText, openGraphMediaUrl, optimise, seal, uuid, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, openGraphMediaUrl, optimise, registerWorkerCacheReleaser, seal, uuid, handleOf } from '../2/7/1/a/7/6/4/9/index.ts'
 import { driveCryptoFromCss, quantumQrHypersphere, witnessRelatedProducts } from '../8/9/f/f/0/b/a/3/index.ts'
 import { buildLexicalLinkNode, classifyLink, type LexicalNode } from '../sdk/payload/index.ts'
 import { hex, sha256, utf8 } from '../9/e/8/6/7/0/6/8/index.ts'
@@ -452,7 +452,8 @@ const seedItemsForEcommerce = (examples: readonly Example[], col: typeof CATALOG
 }
 
 /** Attach @payloadcms/plugin-seo across every @payloadcms/plugin-ecommerce & QPU collection so each attached target is an MCP toolbox. */
-const ecommerceSeoMemo = new WeakMap<readonly Example[], Map<string, ReturnType<typeof computeEcommerceSeoToolboxes>>>()
+let ecommerceSeoMemo = new WeakMap<readonly Example[], Map<string, ReturnType<typeof computeEcommerceSeoToolboxes>>>()
+registerWorkerCacheReleaser(() => { ecommerceSeoMemo = new WeakMap() })
 
 export const ecommerceSeoToolboxes = (examples: readonly Example[], origin = 'https://qpu.uuidna.com', limit = 12) => {
   const root = trimTrailingSlashes(origin)

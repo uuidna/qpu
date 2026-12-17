@@ -6,7 +6,7 @@
 // textbook_phase_bits), folded with the device's own crypto nonce into a seed the seal tool takes (entropy). Used in the Open Graph
 // image of every block (an animated SVG: a scraper shows one frame, a stream reads the link) and in the shadcn items (the CSS of the stream).
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt, handleOf, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SCAN, KEY, ANGLES, coilColour, cmykOfUuid, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
@@ -3634,6 +3634,15 @@ export const driveCryptoFromCss = (
 }
 
 const pqcUuidMemo = new Map<string, { kemOk: boolean; kemPublicKeyBytes: number; dsaKp: ReturnType<typeof ML_DSA_87.keygen> }>()
+registerWorkerCacheReleaser(() => {
+  pqcUuidMemo.clear()
+  cssCryptoDriveMemo.clear()
+  hypersphereCoordsMemo.clear()
+  witnessProfileMemo.clear()
+  CAD_MODEL_MEMO.clear()
+  verifyAnimationMemo.clear()
+  ANIM_CERT_SIG_MEMO.clear()
+})
 
 function getPqcForUuid(activeUuid: string, mirror: string) {
   const k = `${activeUuid}|${mirror}`
