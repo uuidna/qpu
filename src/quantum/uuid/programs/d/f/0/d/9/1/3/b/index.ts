@@ -30,7 +30,7 @@ import {
 import { energyAt, hydrogen, hydrogenHamiltonian, vqeSweep } from '../../../../../../../../f/1/5/e/c/2/5/4/index.ts'
 import { codePoint } from '../../../../../../../../4/5/c/9/9/3/0/e/index.ts'
 import { WILLOW, isBelowThreshold } from '../../../../../../../../f/7/e/3/6/2/f/6/index.ts'
-import { canonicalText, channel, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, channel, registerWorkerCacheReleaser, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 
 export const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps
 const probAt = (state: { amplitudes: [number, number][] }, i: number) => {
@@ -82,6 +82,7 @@ export const QUANTUM_TERMS: readonly { clause: string; name: string; standard: t
 type QuantumTerm = { clause: string; name: string; holds: boolean; uuid: string; sealed: boolean }
 
 let vocabularyCache: QuantumTerm[] | null = null
+registerWorkerCacheReleaser(() => { vocabularyCache = null })
 
 /** One row per quantum term in ISO/IEC 4879:2024, clauses 3.1 through 3.6. Each row is one sealed UUID. */
 const computeQuantumVocabulary = (): QuantumTerm[] => {

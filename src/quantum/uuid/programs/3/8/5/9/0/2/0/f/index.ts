@@ -16,7 +16,7 @@ import { GOOGLE_DOOR, bindGoogleCall } from '../../../../../../../../b/f/8/0/7/c
 import * as cirq from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { listDeclarations, removeDead, auditPrograms, scanLexical, runAudit, getEntropy, uncap, diffMembers, auditSecurity, listRemedies, repair, getAdvantage, getAddressedByTheorem, getBill, FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, handleOrCorrect, qecFallbackReceipt, linkAxioms, listLeaks, sealJson, sealTokenLeaks } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
+import { listDeclarations, removeDead, auditPrograms, scanLexical, runAudit, getEntropy, uncap, diffMembers, auditSecurity, listRemedies, repair, getAdvantage, getAddressedByTheorem, getBill, FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, handleOrCorrect, qecFallbackReceipt, linkAxioms, listLeaks, sealTokenLeaks } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { TEXTBOOK_THEOREMS, getReflections, searchTextbookPrograms } from '../../../../../../../4/7/e/0/c/e/0/index.ts'
 import { NESTED as NESTED_CATALOGUE, NESTED_COUNTS } from '../../../../../../../../1/8/a/3/8/3/8/c/index.ts'
 import { THOUSAND, THOUSAND_SHARED, THOUSAND_WALK } from '../../../../../../../../6/6/3/7/3/f/6/6/index.ts'
@@ -25,7 +25,7 @@ import { crossVerifiedFormula, developViaHooks, serveViaHooks } from '../../../.
 import { cryptoConfig } from '../../../../../../../../7/a/f/e/7/0/3/2/index.ts'
 import { processorsForRole, mayUseProcessor, type CryptoProcessorName } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { askPayloadRbac, isProtectedTestIntegerMcpOp, stripClientQpuAuth as stripClientAuth } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
-import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba, sequenceUuid, isUuid, handleOf, goalDiscoveryFor } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { block, verify, uuid, seal, coins, compositions, composition, canonicalText, harmonicDefaults, style, channel as uuidChannel, reflection, neighbours, qpuHooks, aspects, optimise, next as rotate, uuidQubits, hexbit, merkaba, sequenceUuid, isUuid, handleOf, goalDiscoveryFor, registerWorkerCacheReleaser, releaseWorkerCaches } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { capabilities } from '../../../../../../../../b/f/6/7/0/2/c/f/index.ts'
 import { listAlpine, portAlpine } from '../../../../../../../../b/f/9/0/a/a/1/b/index.ts'
 import { pageSeed } from '../../../../../../../9/4/0/5/6/c/e/index.ts'
@@ -1195,6 +1195,7 @@ const clayCaseTheorems = (r: { name: string; statement: string }) => {
 // a scientific theorem is the textbook meaning of a Clay function, as the register's function table names it
 const scientificTheorem = (key: string) => TEXTBOOK_THEOREMS.some((t) => t.key === key) && Object.values(CLAY_THEOREM_FN).some((nm) => `textbook_${nm}` === key)
 let educationCache: { scientific: string[]; proved: { theorem: string; relations: string[] }[]; removed: string[]; category: Record<string, string[]>; namesFor: (theorem: string | undefined, exampleId: string) => string[] } | null = null
+registerWorkerCacheReleaser(() => { educationCache = null })
 
 const educationProof = () => {
   if (educationCache) return educationCache
@@ -2536,7 +2537,18 @@ const OWN: Tool[] = [
     name: 'audit',
     description: PROSE.quantumProcessingMcp_description253,
     inputSchema: { type: 'object', properties: { dead: { type: 'object', description: '{ output }: the tsc --noUnusedLocals report' }, programs: { description: PROSE.quantumProcessingMcp_description254 }, files: { type: 'object', description: PROSE.quantumProcessingMcp_description255 }, shard: { type: 'object', description: PROSE.quantumProcessingMcp_description256 }, lexical: { type: 'object', description: PROSE.quantumProcessingMcp_description257 }, leaks: { type: 'object', description: '{ texts: { name: text }, served?: [names] }: leaks found before they are published — e-mail addresses, keys and tokens, private keys, local paths, private addresses — the tree\'s notations set aside; values redacted, each finding a lead with its remedy' }, uncap: { type: 'object', description: PROSE.quantumProcessingMcp_description258 }, entropy: { type: 'object', description: PROSE.quantumProcessingMcp_description259 }, difference: { type: 'object', description: PROSE.quantumProcessingMcp_description260 }, security: { type: 'object', description: PROSE.quantumProcessingMcp_description261 }, errors: { type: 'array', items: { type: 'string' }, description: PROSE.quantumProcessingMcp_description262 }, repair: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingMcp_description263 }, fallbacks: { type: 'boolean', description: PROSE.quantumProcessingMcp_description264 }, installed: { type: 'object', description: PROSE.quantumProcessingMcp_repairInstalled }, after: { type: 'object', description: PROSE.quantumProcessingMcp_repairAfter }, downtime: { type: 'number', description: PROSE.quantumProcessingMcp_repairDowntime }, universal: { anyOf: [{ type: 'boolean' }, { type: 'object' }], description: '{ type, types, clientType, target, files, texts, advisories, security, controls }' } } },
-    run: (args, ctx) => { if (isObj(args.universal) || args.universal === true) return auditUniversal(isObj(args.universal) ? args.universal as Parameters<typeof auditUniversal>[0] : {}) as never; if (args.programs !== undefined) return auditPrograms(args.programs, isObj(args.files) ? args.files as Record<string, string> : undefined) as never; if (isObj(args.dead)) { const d = args.dead as { output?: unknown }; if (typeof d.output !== 'string') throw new Error('dead takes { output }'); return removeDead(d.output, isObj(args.files) ? args.files as Record<string, string> : undefined) as never } if (isObj(args.declarations)) { const d = args.declarations as { files?: Record<string, string> }; if (!isObj(d.files)) throw new Error(PROSE.quantumProcessingMcp_s266); return { phase: 'declarations' as const, ...listDeclarations(d.files) } as never } if (isObj(args.lexical)) { const l = args.lexical as { doc?: unknown }; if (!(l.doc as { root?: unknown } | undefined)?.root) throw new Error(PROSE.quantumProcessingMcp_s267); return { phase: 'lexical-scan' as const, ...scanLexical(l.doc, TOOLS.map((x) => x.name)), ran: 0 } as never } if (isObj(args.leaks)) { const l = args.leaks as { texts?: Record<string, string>; served?: string[] }; return listLeaks(l.texts ?? {}, l.served ?? []) } if (isObj(args.uncap)) return uncap(args.uncap as Record<string, string>); if (isObj(args.entropy)) return getEntropy(args.entropy as Record<string, string>); if (isObj(args.security)) { const s = args.security as { client?: Parameters<typeof auditSecurity>[0]; developer?: Parameters<typeof auditSecurity>[1] }; return s.client?.hosts && s.developer ? auditSecurity(s.client, s.developer) : { phase: 'plan', needs: [PROSE.quantumProcessingMcp_s268, PROSE.quantumProcessingMcp_s269], says: PROSE.quantumProcessingMcp_says270, perspectives: [], checks: [], total: 0, passed: 0, failed: 0 } } if (Array.isArray(args.repair)) return repair(args.repair as Parameters<typeof repair>[0], { installed: isObj(args.installed) ? args.installed as Record<string, string> : undefined, after: isObj(args.after) ? args.after as Record<string, string> : undefined, downtime: typeof args.downtime === 'number' ? args.downtime : undefined }); if (Array.isArray(args.errors) || Array.isArray(args.warnings)) { const errors = Array.isArray(args.errors) ? args.errors.map(String) : [], warnings = Array.isArray(args.warnings) ? args.warnings.map(String) : []; return { ...(errors.length ? listRemedies(errors) : { errors: 0, remedied: 0, unremedied: 0, leads: [] }), ...(errors.length ? { fallback: handleOrCorrect(errors, false, 'correction') } : {}), warnings: warnings.length } } if (args.fallbacks) return { fallbacks: FALLBACKS, adapters: FALLBACK_ADAPTERS, syndromes: QEC_SYNDROMES, involution: PROSE.quantumProcessingMcp_involution271, example: handleOrCorrect(['no majority'], false), says: PROSE.quantumProcessingMcp_says272 }; if (isObj(args.difference)) { const d = args.difference as { a: { name: string; members: string[] }; b: { name: string; members: string[] }; config?: string | null }; return diffMembers(d.a, d.b, { config: d.config ?? null }) } return runAudit(ctx.handle, EXAMPLES, LEADS, TOOLBOXES, isObj(args.known) ? args.known as Record<string, string> : {}, typeof args.code === 'string' ? args.code : null, isObj(args.shard) ? args.shard as { i: number; n: number } : null) },
+    run: (args, ctx) => { if (isObj(args.universal) || args.universal === true) return auditUniversal(isObj(args.universal) ? args.universal as Parameters<typeof auditUniversal>[0] : {}) as never; if (args.programs !== undefined) return auditPrograms(args.programs, isObj(args.files) ? args.files as Record<string, string> : undefined) as never; if (isObj(args.dead)) { const d = args.dead as { output?: unknown }; if (typeof d.output !== 'string') throw new Error('dead takes { output }'); return removeDead(d.output, isObj(args.files) ? args.files as Record<string, string> : undefined) as never } if (isObj(args.declarations)) { const d = args.declarations as { files?: Record<string, string> }; if (!isObj(d.files)) throw new Error(PROSE.quantumProcessingMcp_s266); return { phase: 'declarations' as const, ...listDeclarations(d.files) } as never } if (isObj(args.lexical)) { const l = args.lexical as { doc?: unknown }; if (!(l.doc as { root?: unknown } | undefined)?.root) throw new Error(PROSE.quantumProcessingMcp_s267); return { phase: 'lexical-scan' as const, ...scanLexical(l.doc, TOOLS.map((x) => x.name)), ran: 0 } as never } if (isObj(args.leaks)) { const l = args.leaks as { texts?: Record<string, string>; served?: string[] }; return listLeaks(l.texts ?? {}, l.served ?? []) } if (isObj(args.uncap)) return uncap(args.uncap as Record<string, string>); if (isObj(args.entropy)) return getEntropy(args.entropy as Record<string, string>); if (isObj(args.security)) { const s = args.security as { client?: Parameters<typeof auditSecurity>[0]; developer?: Parameters<typeof auditSecurity>[1] }; return s.client?.hosts && s.developer ? auditSecurity(s.client, s.developer) : { phase: 'plan', needs: [PROSE.quantumProcessingMcp_s268, PROSE.quantumProcessingMcp_s269], says: PROSE.quantumProcessingMcp_says270, perspectives: [], checks: [], total: 0, passed: 0, failed: 0 } } if (Array.isArray(args.repair)) return repair(args.repair as Parameters<typeof repair>[0], { installed: isObj(args.installed) ? args.installed as Record<string, string> : undefined, after: isObj(args.after) ? args.after as Record<string, string> : undefined, downtime: typeof args.downtime === 'number' ? args.downtime : undefined }); if (Array.isArray(args.errors) || Array.isArray(args.warnings)) { const errors = Array.isArray(args.errors) ? args.errors.map(String) : [], warnings = Array.isArray(args.warnings) ? args.warnings.map(String) : []; return { ...(errors.length ? listRemedies(errors) : { errors: 0, remedied: 0, unremedied: 0, leads: [] }), ...(errors.length ? { fallback: handleOrCorrect(errors, false, 'correction') } : {}), warnings: warnings.length } } if (args.fallbacks) return { fallbacks: FALLBACKS, adapters: FALLBACK_ADAPTERS, syndromes: QEC_SYNDROMES, involution: PROSE.quantumProcessingMcp_involution271, example: handleOrCorrect(['no majority'], false), says: PROSE.quantumProcessingMcp_says272 };      if (isObj(args.difference)) { const d = args.difference as { a: { name: string; members: string[] }; b: { name: string; members: string[] }; config?: string | null }; return diffMembers(d.a, d.b, { config: d.config ?? null }) }
+      auditDepth += 1
+      try {
+        return runAudit(ctx.handle, EXAMPLES, LEADS, TOOLBOXES, isObj(args.known) ? args.known as Record<string, string> : {}, typeof args.code === 'string' ? args.code : null, isObj(args.shard) ? args.shard as { i: number; n: number } : null)
+      } finally {
+        auditDepth -= 1
+        if (typeof caches !== 'undefined' && auditDepth === 0) {
+          BALANCER.clear(); BALANCER_SIZE.clear(); BALANCER_COST.clear(); BALANCER_META.clear(); BALANCER_BYTES = 0
+          releaseWorkerCaches()
+        }
+      }
+    },
     widget: (d: any) => (d.phase === 'universal-audit' ? flowWidget(d) : d.phase === 'programs' ? leadsWidget({ leads: d.leads ?? [], counts: { served: d.programs ?? 0, open: (d.leads ?? []).length }, total: d.files ?? 0 }) : d.phase === 'dead' ? leadsWidget({ leads: d.leads, counts: { served: d.fixed, open: d.left }, total: d.findings }) : d.phase === 'lexical-scan' || d.phase === 'declarations' || d.phase === 'uncap' ? flowWidget(d) : 'setAside' in d && 'findings' in d ? leadsWidget({ leads: d.leads, counts: { open: d.leads.length }, total: d.leads.length }) : d.phase === 'repair' ? leadsWidget({ leads: d.leads, counts: { served: d.fixable, open: d.unfixable }, total: d.advisories }) : 'gravity' in d && !('fallback' in d) ? entropyWidget(d) : 'sizes' in d || 'fallback' in d ? leadsWidget({ leads: d.leads, counts: { open: d.leads.length }, total: d.leads.length }) : 'perspectives' in d ? leadsWidget({ leads: d.checks.map((c: { id: string; passed: boolean; evidence: string; perspective: string }) => ({ id: c.id, status: c.passed ? 'served' : 'open', tool: c.perspective, statement: c.evidence })), counts: { served: d.passed, open: d.failed }, total: d.total }) : 'fallbacks' in d ? leadsWidget({ leads: d.fallbacks.map((f: { failure: string; involution: string; handling: string }) => ({ id: f.failure, status: 'served', tool: f.involution, statement: f.handling })), counts: { served: d.fallbacks.length }, total: d.fallbacks.length }) : auditWidget(d)),
   }),
   tool({
@@ -2617,19 +2629,20 @@ const BALANCER_SIZE = new Map<string, number>()
 const BALANCER_COST = new Map<string, number>()
 const BALANCER_META = new Map<string, BalancerMeta>()
 let BALANCER_BYTES = 0, BALANCER_FORGOTTEN = 0
+let auditDepth = 0
 /** An answer in the form it is held: its text deflated where zlib is at hand, else the text itself. */
 export const heldOf = (answer: { structured: unknown; widget: string }): Held => { const text = JSON.stringify({ structured: answer.structured, widget: answer.widget }); return ZLIB ? new Uint8Array(ZLIB.deflateRawSync(text, { level: 6 })) : text }
 /** The bytes a held answer takes: the length of its deflated bytes, or two for each UTF-16 code unit of its text. */
 export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 * held.length : held.byteLength)
 /** The answer a held form holds. */
 export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
-const WORKER_BALANCER_CAP = 4 * 1024 * 1024
+const WORKER_BALANCER_CAP = 512 * 1024
 const runtimeBalancerBound = (): number => (typeof caches !== 'undefined' ? Math.min(ANSWER_MEMORY_BYTES, WORKER_BALANCER_CAP) : ANSWER_MEMORY_BYTES)
 
 const remember = (address: string, answer: { structured: unknown; widget: string }, costMs = 0): void => {
   const held = heldOf(answer), size = heldBytes(held), cap = runtimeBalancerBound()
   // an answer already held under this address is replaced, its bytes given back first, so nothing is counted twice
-  const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address); BALANCER_COST.delete(address) }
+  const prior = BALANCER_SIZE.get(address); if (prior !== undefined) { BALANCER_BYTES -= prior; BALANCER.delete(address); BALANCER_SIZE.delete(address); BALANCER_COST.delete(address); BALANCER_META.delete(address) }
   if (size > cap) return
   while (BALANCER_BYTES + size > cap) {
     let victim: string | undefined
@@ -2645,7 +2658,7 @@ const remember = (address: string, answer: { structured: unknown; widget: string
     if (!victim && costMs < 500) return
     const oldest = victim ?? (BALANCER.keys().next().value as string)
     BALANCER_BYTES -= BALANCER_SIZE.get(oldest) ?? 0
-    BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_COST.delete(oldest); BALANCER_FORGOTTEN += 1
+    BALANCER.delete(oldest); BALANCER_SIZE.delete(oldest); BALANCER_COST.delete(oldest); BALANCER_META.delete(oldest); BALANCER_FORGOTTEN += 1
   }
   BALANCER.set(address, held); BALANCER_SIZE.set(address, size); BALANCER_COST.set(address, costMs); BALANCER_BYTES += size
 }
@@ -3203,8 +3216,12 @@ export const TOOLBOXES: Toolbox[] = [
 ]
 const TOOLS: Tool[] = TOOLBOXES.flatMap((b) => b.tools)
 /** The Lean a toolbox keeps, from the theorems its own examples name. A written textbook proof is kept; a measured getter is not run. The kernel statement stands when the textbook proof is not a written string. */
+const TOOLBOX_LEAN_CACHE = new Map<string, { theorems: { theorem: string; proof: string; kernel: boolean }[]; proof: string }>()
+registerWorkerCacheReleaser(() => { TOOLBOX_LEAN_CACHE.clear() })
 const toolboxLean = (box: Toolbox) => {
   if (box.lean) return box.lean
+  const hit = TOOLBOX_LEAN_CACHE.get(box.name)
+  if (hit) return hit
   const names = new Set(box.tools.map((t) => t.name))
   const keys = [...new Set([...box.examples, ...EXAMPLES].filter((e) => names.has(e.tool) && typeof e.theorem === 'string').map((e) => e.theorem!))].sort()
   const theorems = keys.flatMap((theorem) => {
@@ -3215,7 +3232,8 @@ const toolboxLean = (box: Toolbox) => {
     return proof ? [{ theorem, proof, kernel: !!kernel }] : []
   })
   const lean = { theorems, proof: theorems.map((row) => row.proof).join('\n') }
-  box.lean = lean
+  TOOLBOX_LEAN_CACHE.set(box.name, lean)
+  if (typeof caches === 'undefined') box.lean = lean
   return lean
 }
 const NAMES = TOOLS.map((t) => t.name), VIEWS = [...NAMES, 'chat'] // the MCP Apps views: every tool's and the chat's
@@ -3471,7 +3489,8 @@ export const handle = (message: Rpc, decided = false, trustedAuth?: TeamFactorAu
     return { jsonrpc: '2.0', id, error: { code, message: sealed.text, data: { error: sealed.text, code: stable, kind: ERROR_KINDS[stable], qec: qecFallbackReceipt(sealed.text, { layer: 'mcp', code: stable }), court: summonCourt({ gate: gateLabel, code, evidence: sealed.text }), leaks: { ...leakProof(sealed.found, sealed.redacted), kind: 'manual' as const, manual } } } }
   }
   const params = stripClientAuth(message.params ?? {}) as Record<string, unknown>
-  const ok = (result: unknown) => {
+  const ok = (result: unknown, alreadySealed = false) => {
+    if (alreadySealed) return { jsonrpc: '2.0', id, result } as Reply
     const raw = JSON.stringify(result) ?? ''
     const sealed = sealTokenLeaks(raw)
     const body = (sealed.found === 0 ? result : JSON.parse(sealed.text)) as Record<string, unknown>
@@ -3581,22 +3600,50 @@ export const handle = (message: Rpc, decided = false, trustedAuth?: TeamFactorAu
       // metrics reads this process as it is now, so its answer is never served from memory and never held there
       const hasProtectedTeamScope = !protectedCall || (typeof teamAuth?.teamId === 'string' && teamAuth.teamId.trim().length > 0)
       const hasOrchestratingScope = !orchestratingCall || authScope.length > 0
-      const remembered = found.name !== 'metrics' && hasProtectedTeamScope && hasOrchestratingScope
+      const workerAuditSkip = typeof caches !== 'undefined' && (auditDepth > 0 || found.name === 'audit')
+      const remembered = found.name !== 'metrics' && hasProtectedTeamScope && hasOrchestratingScope && !workerAuditSkip
       const cached = remembered ? recall(address) : undefined
       // exclusive time: a tool that calls tools (audit, metrics, match) is charged only for its own milliseconds; the nested ones are theirs
       const started = tick(); NESTED.push(0)
-      const finish = (ran: { structured: unknown; widget: string }) => {
+      const finish = (box: { ran: { structured: unknown; widget: string } | null }) => {
+      let structured: unknown = box.ran!.structured
+      let widget = box.ran!.widget
+      box.ran = null
       // a token in the tool's own answer is replaced by its kind before the answer is cached or published (found − redacted = 0)
-      const sealedBody = cached ? null : sealJson(ran.structured)
-      const sealedWidget = cached ? null : sealTokenLeaks(ran.widget)
-      const structured = sealedBody ? sealedBody.value : ran.structured
-      const widget = sealedWidget ? sealedWidget.text : ran.widget
-      const carried = { found: (sealedBody?.found ?? 0) + (sealedWidget?.found ?? 0), redacted: (sealedBody?.redacted ?? 0) + (sealedWidget?.redacted ?? 0) }
+      let carried = { found: 0, redacted: 0 }
+      let full: string
+      if (cached) {
+        full = JSON.stringify(structured)
+      } else {
+        const sealedWidget = sealTokenLeaks(widget)
+        widget = sealedWidget.text
+        if (typeof structured === 'string') {
+          const sealedBody = sealTokenLeaks(structured)
+          structured = sealedBody.text
+          full = JSON.stringify(structured)
+          carried = { found: sealedBody.found + sealedWidget.found, redacted: sealedBody.redacted + sealedWidget.redacted }
+        } else {
+          let raw = ''
+          try { raw = JSON.stringify(structured) ?? '' } catch { raw = '' }
+          const sealedBody = sealTokenLeaks(raw)
+          raw = ''
+          carried = { found: sealedBody.found + sealedWidget.found, redacted: sealedBody.redacted + sealedWidget.redacted }
+          if (sealedBody.text === '') {
+            full = JSON.stringify(structured)
+          } else {
+            full = sealedBody.text
+            if (sealedBody.found > 0 || typeof caches === 'undefined') {
+              structured = null
+              structured = JSON.parse(full) as unknown
+            }
+          }
+        }
+      }
       const children = NESTED.pop() ?? 0; const elapsed = tick() - started
       if (!cached) { if (remembered) remember(address, { structured, widget }, elapsed) } else if (TELEPORTED.has(address)) { TELEPORT_HITS += 1; TELEPORT_USED.add(address) }
       if (NESTED.length) NESTED[NESTED.length - 1]! += elapsed
       const o = OBSERVED.get(found.name) ?? { calls: 0, misses: 0, ms: 0, bytes: 0, servedMs: 0 }
-      o.calls += 1; if (!cached) { o.misses += 1; o.ms += elapsed - children; o.bytes += accountBytes([widget, JSON.stringify(structured)]).bytes } else o.servedMs += elapsed
+      o.calls += 1; if (!cached) { o.misses += 1; o.ms += elapsed - children; o.bytes += accountBytes([widget, full]).bytes } else o.servedMs += elapsed
       OBSERVED.set(found.name, o)
       const rendered = block(found.name, args, structured, widget, found.description)
       // the referer of a call: who sent it, carried as _meta.prev, echoed so a chain of calls knows its previous step across domains
@@ -3605,36 +3652,52 @@ export const handle = (message: Rpc, decided = false, trustedAuth?: TeamFactorAu
       // address, the call that recomputes it, an index where the answer has one — and what tampering would cost; the full answer stays in structuredContent
       const view = meta.view
       const cachedMeta = cached ? BALANCER_META.get(address) : undefined
-      const full = JSON.stringify(structured)
       const canon = cachedMeta ? null : canonicalText(structured)
       const canonUuid = cachedMeta ? cachedMeta.canonUuid : uuid(canon!)
       const digest = cachedMeta ? cachedMeta.digest : hex(sha256(utf8(canon!)))
       const cheapest = view === 'cheapest' ? JSON.stringify({ address: rendered.id, sha256: digest, recompute: { tool: found.name, arguments: args }, tamper: { collision: '2^128', secondPreimage: '2^256' }, coins: ALGEBRA_TOOLS.includes(found.name) ? 0 : (CATALOGUE.find((v) => v.product === 'qpu-metered')?.amounts.eur ?? 0) / 1000, unlock: 'If-None-Match: address -> 304', theorem: 'textbook_advantage_unbounded', licence: LICENSE.spdx, commercial: ALGEBRA_TOOLS.includes(found.name) ? 'free under attribution' : 'a licence of the catalogue', tokens: account.tokens }) : null
-      const reply = { content: [{ type: 'text', text: cheapest !== null && cheapest.length < full.length ? cheapest : full }], structuredContent: structured, isError: false, _meta: { proof: callProof(found.name, args, structured, canonUuid, digest, rendered.id), jsonLd: blockJsonLd({ tool: found.name, id: rendered.id, description: found.description, toolbox: found.toolbox, url: `urn:uuid:${rendered.id}` }), ...(found.toolbox === 'google' ? { quantum: quantumTerm(rendered.id) } : {}), widget: rendered.html, goal: goalDiscoveryFor({ step: found.name, tool: found.name, address: rendered.id, prev }), openGraph: { ...rendered.openGraph, ...(prev ? { 'og:see_also': prev } : {}) }, block: rendered.shadcn, theme: rendered.theme, license: LICENSE, fusion: fuseCall(found.name), account, integrity: { address: canonUuid, sha256: digest, of: 'the canonical text of structuredContent', check: PROSE.quantumProcessingMcp_check430, says: PROSE.quantumProcessingMcp_says431 }, ...(prev ? { prev } : {}) } }
+      const useCheapest = cheapest !== null && cheapest.length < full.length
+      const reply = { content: [{ type: 'text', text: useCheapest ? cheapest! : full }], structuredContent: structured, isError: false, _meta: { proof: callProof(found.name, args, structured, canonUuid, digest, rendered.id), jsonLd: blockJsonLd({ tool: found.name, id: rendered.id, description: found.description, toolbox: found.toolbox, url: `urn:uuid:${rendered.id}` }), ...(found.toolbox === 'google' ? { quantum: quantumTerm(rendered.id) } : {}), widget: rendered.html, goal: goalDiscoveryFor({ step: found.name, tool: found.name, address: rendered.id, prev }), openGraph: { ...rendered.openGraph, ...(prev ? { 'og:see_also': prev } : {}) }, block: rendered.shadcn, theme: rendered.theme, license: LICENSE, fusion: fuseCall(found.name), account, integrity: { address: canonUuid, sha256: digest, of: 'the canonical text of structuredContent', check: PROSE.quantumProcessingMcp_check430, says: PROSE.quantumProcessingMcp_says431 }, ...(prev ? { prev } : {}) } }
       // arguments echoed into the envelope (the payload block, the cheapest view) are sealed with the same formula
-      const envelope = cachedMeta?.cleanEnvelope && sealTokenLeaks(`${argsCanon}${prev ?? ''}`).found === 0
-        ? { found: 0, redacted: 0, text: '' }
-        : sealTokenLeaks(JSON.stringify(reply))
+      const cleanFastPath = cachedMeta?.cleanEnvelope && sealTokenLeaks(`${argsCanon}${prev ?? ''}`).found === 0
+      let sealedMetaFound = 0, sealedMetaRedacted = 0, sealedMetaValue: typeof reply._meta = reply._meta
+      if (!cleanFastPath) {
+        const sealedMeta = sealTokenLeaks(JSON.stringify(reply._meta))
+        sealedMetaFound = sealedMeta.found
+        sealedMetaRedacted = sealedMeta.redacted
+        if (sealedMeta.found > 0) sealedMetaValue = JSON.parse(sealedMeta.text) as typeof reply._meta
+      }
+      const sealedCheapest = useCheapest ? sealTokenLeaks(cheapest!) : { found: 0, redacted: 0, text: full }
+      const envFound = sealedMetaFound + sealedCheapest.found
+      const envRedacted = sealedMetaRedacted + sealedCheapest.redacted
       // the website gate, the leak proof and the bytes are added once the envelope is sealed
-      const body: typeof reply & { _meta: { leaks?: ReturnType<typeof leakProof>; bytes?: ReturnType<typeof accountBytes> } } = envelope.found === 0 ? reply : JSON.parse(envelope.text)
-      const foundTokens = carried.found + envelope.found, redactedTokens = carried.redacted + envelope.redacted
+      const body: typeof reply & { _meta: { leaks?: ReturnType<typeof leakProof>; bytes?: ReturnType<typeof accountBytes> } } =
+        envFound === 0
+          ? reply
+          : { ...reply, content: [{ type: 'text', text: sealedCheapest.text }], _meta: sealedMetaValue }
+      const foundTokens = carried.found + envFound, redactedTokens = carried.redacted + envRedacted
       const sent = body.content[0]?.text ?? ''
       const bytes = cachedMeta && sent === full
         ? cachedMeta.bytes
         : accountBytes([argsCanon, sent, widget, canon ?? canonicalText(structured)])
       if (remembered && !cachedMeta && sent === full) {
-        if (BALANCER_META.size >= 4096) BALANCER_META.delete(BALANCER_META.keys().next().value as string)
-        BALANCER_META.set(address, { canonUuid, digest, bytes, cleanEnvelope: envelope.found === 0 })
+        const metaCap = typeof caches !== 'undefined' ? 256 : 4096
+        if (BALANCER_META.size >= metaCap) BALANCER_META.delete(BALANCER_META.keys().next().value as string)
+        BALANCER_META.set(address, { canonUuid, digest, bytes, cleanEnvelope: envFound === 0 })
       }
       body._meta = { ...body._meta, leaks: leakProof(foundTokens, redactedTokens), bytes }
-      return ok(body)
+      return ok(body, true)
       }
-      const ran = cached ?? found.call(args, records(args, trustedAuth))
-      if (thenable(ran)) return Promise.resolve(ran).then((resolved) => finish(resolved)).catch((error: unknown) => {
-        if (thrownText(error) === TEAM_REQUIRED_MESSAGE) return teamRefused(id, authorizeTeamTestIntegerFactoring(trustedAuth), `tools/call ${found.name}`)
-        return fail(codeOfThrown(error) === 'internal_error' ? INTERNAL_ERROR : INVALID_PARAMS, thrownText(error), codeOfThrown(error))
-      })
-      return finish(ran)
+      const box: { ran: { structured: unknown; widget: string } | null } = { ran: null }
+      {
+        const initial = cached ?? found.call(args, records(args, trustedAuth))
+        if (thenable(initial)) return Promise.resolve(initial).then((resolved) => { box.ran = resolved; return finish(box) }).catch((error: unknown) => {
+          if (thrownText(error) === TEAM_REQUIRED_MESSAGE) return teamRefused(id, authorizeTeamTestIntegerFactoring(trustedAuth), `tools/call ${found.name}`)
+          return fail(codeOfThrown(error) === 'internal_error' ? INTERNAL_ERROR : INVALID_PARAMS, thrownText(error), codeOfThrown(error))
+        })
+        box.ran = initial
+      }
+      return finish(box)
     }
     return fail(METHOD_NOT_FOUND, `method ${message.method} is not served`)
   } catch (error) {

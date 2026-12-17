@@ -25,7 +25,7 @@ let routeIndex: { key: string; says: string; lean: string; examples: readonly st
 let routeIdf: Map<string, number> | null = null
 // the examples naming a theorem are read from the examples each call hands in, never from the first caller's: the index is built once from the
 // theorems alone, so a route is a function of the statement and the examples given, whatever was asked before
-const namedBy = new WeakMap<readonly Example[], Map<string, string[]>>()
+let namedBy = new WeakMap<readonly Example[], Map<string, string[]>>()
 const namedOf = (examples: readonly Example[]) => { let named = namedBy.get(examples); if (!named) { named = new Map(); for (const e of examples) if (e.theorem) named.set(e.theorem, [...(named.get(e.theorem) ?? []), e.id]); namedBy.set(examples, named) } return named }
 /** A statement routed strongly: its best theorem shares two words or more, since one word rare among the theorems can be common among the problems. */
 export const routedStrongly = (x: { r: ReturnType<typeof routeStatement> }): boolean => x.r.routed && (x.r.theorems[0]?.shared.length ?? 0) >= 2
@@ -71,7 +71,7 @@ const NEGATION = /\b(?:not|never|false|untrue|wrong|cannot|disprove[sd]?|refute[
 const VERB = /\b(?:is|are|was|were|equals?|has|have|had|makes?|gives?|totals?)\b/.source
 const CLAIM = new RegExp(`(${VERB}\\s*(?:to\\s+|about\\s+|exactly\\s+)?|=\\s*)?(?<![\\w.-])(\\d[\\d,.]*(?:e[-+]?\\d+)?)(%?)(?![.,]?\\w)(?!\\s*[+\\-−*/×·^]\\s*[\\w(])(\\s+(?!${VERB})[a-z]+)?`, 'gi')
 const RELATION = /(?<![\w.])[\d(][\d\s().,+\-*/%^×·−]*?(?:=|≠|≤|≥|<|>)[\d\s().,+\-*/%^×·−]*\d\)*/g
-import { uuid, navigate } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, navigate, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { trimChar } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 
@@ -239,7 +239,8 @@ const isTeamRequiredMatchTarget = (statement: string, call?: { name?: string; ar
   if (statement.includes('algorithm-factor-test-integer')) return true
   return isProtectedTestInteger(statement) || (call !== undefined && isProtectedTestInteger(call))
 }
-const INDEXES = new WeakMap<readonly Lead[], WeakMap<readonly Example[], Inner>>()
+let INDEXES = new WeakMap<readonly Lead[], WeakMap<readonly Example[], Inner>>()
+registerWorkerCacheReleaser(() => { routeIndex = null; routeIdf = null; SHOR.clear(); INDEXES = new WeakMap(); namedBy = new WeakMap() })
 const indexOf = (handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[]): Inner => {
   const byExamples = INDEXES.get(leads) ?? new WeakMap(); INDEXES.set(leads, byExamples)
   const found = byExamples.get(allExamples); if (found) return found

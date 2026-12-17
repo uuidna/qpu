@@ -5,7 +5,7 @@
 
 import js from '@eslint/js'
 import { Linter } from 'eslint/universal'
-import { canonicalText, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, registerWorkerCacheReleaser, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { ESLINT_OPTIONS } from '../../../../../../../../7/7/3/0/8/4/e/5/index.ts'
 
@@ -68,8 +68,10 @@ const rulesSealed = () => {
     plugin: { rules: Object.fromEntries(names.map((name) => { const rule = core.get(name)!; return [name, { ...rule, meta: { ...rule.meta, schema: false } }] })) },
     config: Object.fromEntries(names.map((name) => [`${SEALED}/${name}`, rules[name]!])),
   }
+  cachedCore = null
   return sealedRules
 }
+registerWorkerCacheReleaser(() => { cachedLinter = null; cachedCore = null; sealedRules = null })
 
 /** Magics the OS implements. They stay readonly, even when the scope reuses the name. */
 const MAGICS = ['$data', '$dispatch', '$el', '$focus', '$id', '$nextTick', '$persist', '$refs', '$root', '$store', '$watch', 'Alpine'] as const

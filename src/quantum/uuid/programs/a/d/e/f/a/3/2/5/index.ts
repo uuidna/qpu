@@ -2,7 +2,7 @@
 // monitored, each step sealed by a UUID; the Clay formulas developed node by node and cross-verified against their evaluated sides.
 import { PROSE } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { isObj } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
-import { seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { registerWorkerCacheReleaser, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { AXIOMS, evaluate as clayEvaluate } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
@@ -181,6 +181,7 @@ const axiomNames = AXIOMS.map((a) => a.name)
 const namedIn = (formula: string) => axiomNames.filter((name) => new RegExp(`\\b${name}\\b`).test(formula))
 const clayValue = (formula: string): number | null => { if (formula === AXIOMS[0]!.formula) return AXIOMS[0]!.value; try { return clayEvaluate(formula) } catch { return null } }
 const clayNodes = new Map<string, ClayDevelopment>()
+registerWorkerCacheReleaser(() => { definingRows = null; clayNodes.clear() })
 const developNode = (formula: string, stack: ReadonlySet<string>): ClayDevelopment => {
   const cached = clayNodes.get(formula)
   if (cached) return cached

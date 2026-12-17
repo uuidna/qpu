@@ -6,7 +6,7 @@ import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.
 import { defineTool, isObj, createChecks, unlimited, answerText, type Toolbox } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { hmacSha256, utf8, hex, sameHex, sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { digitalRoot, trinityFor } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
-import { uuid, canonicalText, aspects, compositions, composition, seal, verify, channel, uuidFromParts } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { uuid, uuidParts, canonicalText, aspects, compositions, composition, seal, verify, channel, uuidFromParts } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { LICENSE, PRECEDENCE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { createVerifyRequests, readAnswer } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { flowWidget } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
@@ -258,13 +258,26 @@ export const accountCoins = (tool?: string, args?: Record<string, unknown>) => {
   const coins = 1, coils = side === 'coil' ? 1 : 0, debits = coins + coils, credits = debits
   return { advance: true as const, before: true as const, tool, side, coins, coils, tokens: 0 as const, debits, credits, balanced: debits === credits, hallucination: false as const, theorem: 'textbook_coins_coils_balanced' as const }
 }
+const utf8ByteLength = (text: string): number => {
+  let n = 0
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    if (c < 0x80) n += 1
+    else if (c < 0x800) n += 2
+    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1)
+      if (next >= 0xdc00 && next <= 0xdfff) { n += 4; i += 1 } else n += 3
+    } else n += 3
+  }
+  return n
+}
 /** Eight bits to a byte is the handle (8 hex, the byte count). The program and the params are the rest of the content's own UUID, stamped into that same address. The version and variant nibbles stay the stamp. */
 export const accountBytes = (input: readonly string[] | number) => {
   const texts = typeof input === 'number' ? [String(input)] : input
-  const bytes = typeof input === 'number' ? Math.max(0, Math.floor(input)) : texts.reduce((n, text) => n + utf8(text).length, 0)
+  const bytes = typeof input === 'number' ? Math.max(0, Math.floor(input)) : texts.reduce((n, text) => n + utf8ByteLength(text), 0)
   const bits = bytes * 8
   const handle = handleOfBytes(bytes)
-  const content = channel(uuid(texts.join('\0')))
+  const content = channel(uuidParts(texts, '\0'))
   const address = uuidFromParts(handle, content.program, content.tail)
   const reading = channel(address)
   const holds = reading.handle === handle && reading.sku === handle && BigInt(`0x${reading.handle}`) === (BigInt(bytes) & 0xffffffffn) && reading.program.join() === content.program.join() && reading.tail === content.tail && seal(address).valid && bits === bytes * 8

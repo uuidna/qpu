@@ -6,6 +6,8 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { registerWorkerCacheReleaser, releaseWorkerCaches, uuid, uuidParts } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { accountBytes } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { DEPLOYED_ATTEMPTS, createDeployedRequests, judgeDeployed, type DeployedAnswer, type DeployedRequest } from './index.ts'
 
 const URL_ = 'https://qpu.uuidna.com/api/mcp', toolchain = 'leanprover/lean4:v4.33.0'
@@ -117,4 +119,36 @@ test('unauthenticated live audit shares failing solely on team-required-for-test
     ? { text: sse({ shard: { i: 1, n: 8 }, total: 2135, passed: 2133, failed: 2, checks: [{ id: 'example:match-factor-test-integer', passed: false, evidence: '-32003 team-required-for-test-integer' }, { id: 'example:unrelated', passed: false, evidence: 'broken' }] }) }
     : { text: right(q) }))
   assert.deepEqual([extraFailure.holds, extraFailure.wrong], [false, ['audit-1-of-8']])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker cache releaser resets registered caches and keeps Worker balancer clean during audit shards. */
+test('Worker cache releaser resets registered caches and keeps Worker balancer clean during audit shards', () => {
+  let released = 0
+  registerWorkerCacheReleaser(() => { released += 1 })
+  const count = releaseWorkerCaches()
+  assert.ok(count >= 1)
+  assert.equal(released, 1)
+
+  const hadCaches = 'caches' in globalThis
+  const prevCaches = (globalThis as { caches?: unknown }).caches
+  try {
+    ;(globalThis as { caches?: unknown }).caches = {}
+    const beforeReleased = released
+    const res = call('audit', { shard: { i: 4, n: 8 } })
+    const sc = res.result?.structuredContent as { total?: number; passed?: number; failed?: number } | undefined
+    assert.ok(sc && (sc.total ?? 0) > 0 && sc.failed === 0)
+    assert.ok(released > beforeReleased, 'audit in Worker environment triggers releaseWorkerCaches')
+    const metrics = call('metrics', {}).result?.structuredContent as { balancer?: number; balancerBytes?: number } | undefined
+    assert.ok((metrics?.balancer ?? 99) <= 1, `expected balancer cleared after audit, got ${metrics?.balancer}`)
+    assert.ok((metrics?.balancerBytes ?? 999999) < 4096, `expected balancerBytes near 0, got ${metrics?.balancerBytes}`)
+  } finally {
+    if (hadCaches) (globalThis as { caches?: unknown }).caches = prevCaches
+    else delete (globalThis as { caches?: unknown }).caches
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: uuidParts and accountBytes match join and TextEncoder without allocation overhead. */
+test('uuidParts and accountBytes match join and TextEncoder without allocation overhead', () => {
+  assert.equal(uuidParts(['alpha', 'beta', '🚀'], '\0'), uuid(['alpha', 'beta', '🚀'].join('\0')))
+  assert.equal(accountBytes(['alpha', '🚀']).bytes, new TextEncoder().encode('alpha🚀').length)
 })

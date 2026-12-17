@@ -2,7 +2,7 @@
 // Pure cryptographic surfaces: the proven 1000-bit surface, UUID superpositions, NIST/CERN scenarios, AEAD/Merkle/PBKDF2/X25519, and attest theorem reads. No MCP, no fetch.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { createImpossible, decodeImpossible, testPrimality, listFactors, shorReduction, orderFinding, sqrtBig, pasteInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
-import { dnaToHex, hexToDna, dnaStream, uuid, seal, seal as uuidSeal, canonicalText, stream, neighbours, next, navigate, compositions, composition, compositionIndex, rosetta, harmonicDefaults, uuidQubits, hexbit, organiseQubits, coins, channel, isUuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { dnaToHex, hexToDna, dnaStream, uuid, seal, seal as uuidSeal, canonicalText, stream, neighbours, next, navigate, compositions, composition, compositionIndex, rosetta, harmonicDefaults, uuidQubits, hexbit, organiseQubits, coins, channel, isUuid, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { coins as clayCoins, rays, faces, plane, recomputeClay, AXIOMS } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { CLAY_RELATIONS } from '../../../../../../../../1/f/2/7/c/5/1/c/index.ts'
 import { speakThousand } from '../../../../../../../d/4/0/8/8/7/9/index.ts'
@@ -168,6 +168,7 @@ export const reflect1000Bit = (raw: string = N1000, faceCount: number = faces) =
 }
 
 let _crypto1000BitCache: ReturnType<typeof computeCrypto1000Bit> | null = null
+registerWorkerCacheReleaser(() => { _crypto1000BitCache = null })
 
 const computeCrypto1000Bit = () => {
   // 1. Reflect door: 2 * 7 = 14 reflections on N1000

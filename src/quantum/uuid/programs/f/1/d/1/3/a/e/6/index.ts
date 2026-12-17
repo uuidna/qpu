@@ -15,7 +15,7 @@ import { MACHINE_ACTIONS, MACHINE_RUNNER, LONG_ACTIONS, NEXT_STEPS, nextWaves, p
 import { billCloudflare, pricePenalty, countPenalties, getCapacity, plasma, type CapacityInput, type CloudflareUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { CLAIMS } from '../../../../../../../../7/2/b/f/9/7/c/c/index.ts'
 import { listLiterals, listManualDocs, ERROR_REMEDIES, FALLBACKS, ENTROPY_KINDS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
-import { canonicalText, fullRegisterCapacity, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, fullRegisterCapacity, registerWorkerCacheReleaser, stamp as stampVersion, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { GOOGLE_HOST, QPU_MCP } from '../../../../../../../../c/7/b/f/7/4/4/1/index.ts'
 import { checkAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import { PAYLOADCMS_WORKSPACE_ALIGNMENT } from '../../../../../../../../0/7/e/e/5/a/4/1/index.ts'
@@ -522,6 +522,7 @@ export const theoremLeaves = (): readonly { key: string; address: string; sha256
   return /^[0-9a-f]{32}$/.test(h) ? [{ key: t.key, address: stampVersion(`${h.slice(0, 16)}${(8 | (parseInt(h[16] ?? '0', 16) & 3)).toString(16)}${h.slice(17)}`), sha256: hex(sha256(utf8(canonicalText({ key: t.key, module: t.module, statement: t.statement, axioms: t.axioms, deps: t.deps })))) }] : []
 }))
 let leavesHeld: readonly { key: string; address: string; sha256: string }[] | null = null, rootHeld: string | null = null
+registerWorkerCacheReleaser(() => { leavesHeld = null; rootHeld = null })
 const leafBytes = () => theoremLeaves().map((l) => utf8(l.address))
 /** The text a kernel receipt seals: its kind and the tree it states, so its identifier and digest are recomputed from the tree alone. */
 const kernelText = (tree: unknown) => `kernel;${canonicalText(tree)}`

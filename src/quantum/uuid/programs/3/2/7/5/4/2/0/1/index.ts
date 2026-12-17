@@ -21,7 +21,7 @@ import { div, mod } from '../../../../../../../../5/9/5/c/9/6/c/e/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
-import { LEAN_REGISTER, block, canonicalText, coins, fullRegisterCapacity, goalDiscoveryFor, isUuid, openGraphMediaUrl, posInt, reflection, rotateStreamUuid, seal, stream, uuid, uuidnaOf, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, block, canonicalText, coins, fullRegisterCapacity, goalDiscoveryFor, isUuid, openGraphMediaUrl, posInt, reflection, registerWorkerCacheReleaser, rotateStreamUuid, seal, stream, uuid, uuidnaOf, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { getAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import {
   DOUBLE_TORUS_SHARDS as RUNTIME_DOUBLE_TORUS_SHARDS,
@@ -16762,3 +16762,28 @@ export const catalogCodataFullSite = (opts: {
     holds: Boolean(plan.holds && searchResults.holds && hookExec.holds && seal(receipt).valid),
   }
 }
+
+registerWorkerCacheReleaser(() => {
+  built.delete(EXAMPLES)
+  catalogProductMemo.delete(EXAMPLES)
+  cachedClay1000Primes = undefined
+  cnsaAuditCache = null
+  cnsa2SelfAuditMemo.clear()
+  cnsa3CoinDraftMemo.clear()
+  fipsSelfTestsCache = undefined
+  fipsReadinessCache.clear()
+  labToolsCache.clear()
+  rhythmGapsCache.clear()
+  GOAL_BASE_CACHE.clear()
+  uiSdkCombinatoricsMemo = null
+  COLLECTION_PROSE_GATE_CACHE.clear()
+  THEOREM_SCAN_CACHE.clear()
+  nistFipsAllCache.clear()
+  nistLabProjectsCache.clear()
+  theoremRoleIndexMemo = null
+  CATEGORY_CONTEXT_BASE_CACHE.clear()
+  CATEGORY_CONTEXT_PRODUCT_CACHE.clear()
+  CATEGORY_CONTEXTS_DEFAULT_CACHE.clear()
+  OPEN_PROBLEMS_DEFAULT_CACHE.clear()
+  BLOCKCHAIN_DEFAULT_CACHE.clear()
+})

@@ -677,7 +677,7 @@ type State = { re: Float64Array; im: Float64Array }
 const toComplexState = (from: number | State): State => (typeof from === 'number' ? { re: new Float64Array(from), im: new Float64Array(from) } : { re: new Float64Array(from.re), im: new Float64Array(from.im) })
 
 /** A dense array is the wave while the basis fits in one; past that the same wave is the occupied amplitudes, at any width. */
-const DENSE_WIDTH = 24
+const DENSE_WIDTH = 16
 const bit = (q: number): bigint => 1n << BigInt(q)
 type Amplitude = [number, number]
 type SparseState = Map<bigint, Amplitude>
@@ -828,8 +828,12 @@ export class Simulator {
     // Cirq's order: the first qubit is the most significant bit of an amplitude's index, where the wave keeps it as the least, so each index is read
     // with its bits reversed over the qubits, dense and sparse alike: the index in Cirq's order is the simulator's over the reversed qubits
     // (CirqBridge.cirq_order_eq_reversed), and reversing twice gives every qubit back, so no amplitude is lost or invented (Advantage.fold_unfold)
-    const n = order.length, reversed = (k: bigint) => { let r = 0n; for (let b = 0; b < n; b++) if (k & (1n << BigInt(b))) r |= 1n << BigInt(n - 1 - b); return r }
-    if (wave.kind === 'dense') return { amplitudes: Array.from(wave.state.re, (_, k) => { const j = Number(reversed(BigInt(k))); return [wave.state.re[j]!, wave.state.im[j]!] as [number, number] }), qubits: order, width: order.length }
+    const n = order.length
+    if (wave.kind === 'dense') {
+      const rev = (k: number) => { let r = 0; for (let b = 0; b < n; b++) if (k & (1 << b)) r |= 1 << (n - 1 - b); return r }
+      return { amplitudes: Array.from(wave.state.re, (_, k) => { const j = rev(k); return [wave.state.re[j]!, wave.state.im[j]!] as [number, number] }), qubits: order, width: order.length }
+    }
+    const reversed = (k: bigint) => { let r = 0n; for (let b = 0; b < n; b++) if (k & (1n << BigInt(b))) r |= 1n << BigInt(n - 1 - b); return r }
     const occupied = [...wave.state.entries()].map(([k, a]) => [reversed(k), a] as const).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     return { amplitudes: occupied.map(([, a]) => a), basis: occupied.map(([k]) => k.toString()), qubits: order, width: order.length }
   }
