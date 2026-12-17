@@ -89,3 +89,32 @@ test('the runner fetches the gate\'s requests, asks a cold prover again saying w
   assert.deepEqual([healed.code, /"holds":true/.test(healed.out)], [0, true])
   assert.deepEqual([still.code, /"holds":false/.test(still.out)], [1, true])
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: unauthenticated live audit shares failing solely on team-required-for-test-integer pass the deploy gate while any other failure still fails it. */
+test('unauthenticated live audit shares failing solely on team-required-for-test-integer pass the deploy gate while any other failure still fails it', () => {
+  const requests = createDeployedRequests(URL_, 8)
+  const gatedText = (i: number) => {
+    if (i === 0) return sse({ shard: { i: 0, n: 8 }, total: 2430, passed: 2427, failed: 3, checks: [{ id: 'selftest:google:google:algorithm-factor-test-integer', passed: false, evidence: 'team-required-for-test-integer' }, { id: 'selftest:google:google:algorithm-factor-continues', passed: false, evidence: 'team-required-for-test-integer' }, { id: 'selftest:google', passed: false, evidence: '154 of 156 checks pass' }] })
+    if (i === 1) return sse({ shard: { i: 1, n: 8 }, total: 2135, passed: 2134, failed: 1, checks: [{ id: 'example:match-factor-test-integer', passed: false, evidence: '-32003 team-required-for-test-integer' }] })
+    if (i === 2) return sse({ shard: { i: 2, n: 8 }, total: 2216, passed: 2215, failed: 1, checks: [{ id: 'example:algorithm-factor-continues', passed: false, evidence: '-32003 team-required-for-test-integer' }] })
+    if (i === 3) return sse({ shard: { i: 3, n: 8 }, total: 2111, passed: 2110, failed: 1, checks: [{ id: 'example:algorithm-factor-test-integer', passed: false, evidence: '-32003 team-required-for-test-integer' }] })
+    return right(requests.find((r) => r.id === `audit-${i}-of-8`)!)
+  }
+  const teamGated = judgeDeployed(URL_, 8, answered(requests, (q) => q.kind === 'audit' ? { text: gatedText((q.body.params.arguments.shard as { i: number }).i) } : { text: right(q) }))
+  assert.deepEqual([teamGated.holds, teamGated.right, teamGated.wrong], [true, 11, []])
+
+  const badGoogleCount = judgeDeployed(URL_, 8, answered(requests, (q) => q.id === 'audit-0-of-8'
+    ? { text: sse({ shard: { i: 0, n: 8 }, total: 2430, passed: 2427, failed: 3, checks: [{ id: 'selftest:google:google:algorithm-factor-test-integer', passed: false, evidence: 'team-required-for-test-integer' }, { id: 'selftest:google:google:algorithm-factor-continues', passed: false, evidence: 'team-required-for-test-integer' }, { id: 'selftest:google', passed: false, evidence: '153 of 156 checks pass' }] }) }
+    : { text: right(q) }))
+  assert.deepEqual([badGoogleCount.holds, badGoogleCount.wrong], [false, ['audit-0-of-8']])
+
+  const wrongReason = judgeDeployed(URL_, 8, answered(requests, (q) => q.id === 'audit-3-of-8'
+    ? { text: sse({ shard: { i: 3, n: 8 }, total: 2111, passed: 2110, failed: 1, checks: [{ id: 'example:algorithm-factor-test-integer', passed: false, evidence: 'unexpected-crash' }] }) }
+    : { text: right(q) }))
+  assert.deepEqual([wrongReason.holds, wrongReason.wrong], [false, ['audit-3-of-8']])
+
+  const extraFailure = judgeDeployed(URL_, 8, answered(requests, (q) => q.id === 'audit-1-of-8'
+    ? { text: sse({ shard: { i: 1, n: 8 }, total: 2135, passed: 2133, failed: 2, checks: [{ id: 'example:match-factor-test-integer', passed: false, evidence: '-32003 team-required-for-test-integer' }, { id: 'example:unrelated', passed: false, evidence: 'broken' }] }) }
+    : { text: right(q) }))
+  assert.deepEqual([extraFailure.holds, extraFailure.wrong], [false, ['audit-1-of-8']])
+})
