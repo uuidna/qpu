@@ -625,6 +625,79 @@ test('serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/over
   assert.equal('nowSeconds' in sanitizedArgs, false)
   assert.equal('issuedAt' in sanitizedArgs, false)
   assert.equal('expiresAt' in sanitizedArgs, false)
+
+  // Issue #618 positive: read-only static-analysis audit allows large (>64 KiB) entropy payloads with <script and leaks corpora
+  const largeScriptSource = `export const JsonLd = () => '<script type="application/ld+json">{}</script>' // ${'x'.repeat(70_000)}`
+  const largeAuditGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'audit', arguments: { entropy: { 'src/app/page.tsx': largeScriptSource } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(largeAuditGate.allowed, true)
+  assert.equal(largeAuditGate.status, 200)
+
+  const leaksAuditGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'audit', arguments: { leaks: { texts: { 'package.json': '{"note":"aws_secret_access_key sample"}' } } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(leaksAuditGate.allowed, true)
+  assert.equal(leaksAuditGate.status, 200)
+
+  // Issue #618 negative: overrideAccess, path traversal, apply:true, forged role, and non-audit >64 KiB / <script remain denied
+  const auditOverrideGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'audit', arguments: { overrideAccess: true, entropy: { 'a.ts': 'export const a = 1' } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(auditOverrideGate.allowed, false)
+  assert.equal(auditOverrideGate.status, 403)
+
+  const auditPathGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'audit', arguments: { path: '../../etc/passwd', entropy: { 'a.ts': 'export const a = 1' } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(auditPathGate.allowed, false)
+  assert.equal(auditPathGate.status, 403)
+
+  const auditWriteFlagGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'audit', arguments: { apply: true, entropy: { 'a.ts': largeScriptSource } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(auditWriteFlagGate.allowed, false)
+  assert.equal(auditWriteFlagGate.status, 403)
+
+  const forgedAuditRes = await serveMcp(new Request(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', 'x-qpu-role': 'admin' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'audit', arguments: { entropy: { 'a.ts': 'export const a = 1' } } } }),
+  }), {})
+  assert.equal(forgedAuditRes.status, 403)
+
+  const nonAuditScriptGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'clay', arguments: { note: '<script>alert(1)</script>' } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(nonAuditScriptGate.allowed, false)
+  assert.equal(nonAuditScriptGate.status, 403)
+
+  const nonAuditLargeGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'clay', arguments: { note: 'x'.repeat(70_000) } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(nonAuditLargeGate.allowed, false)
+  assert.equal(nonAuditLargeGate.status, 403)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: isSdkRequest routes /api/admin and /api/admin/workspace, and Admin UI HTTP endpoints enforce fail-closed RBAC, posture checks, and rollback actor/override anti-spoofing. */
