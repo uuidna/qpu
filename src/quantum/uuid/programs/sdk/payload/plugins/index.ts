@@ -1039,6 +1039,7 @@ export const hardenedSandboxEvaluate = (
     allowedHosts?: readonly string[]
     allowedExportPrefixes?: readonly string[]
     maxPayloadBytes?: number
+    readOnlyStaticAnalysis?: boolean
     strictCnsa?: boolean
     origin?: string
     ledger?: ReturnType<typeof createSandboxAuditLedger>
@@ -1056,6 +1057,7 @@ export const hardenedSandboxEvaluate = (
   const agentId = String(req.agentId ?? 'unknown-agent').trim() || 'unknown-agent'
   const role = String(req.role ?? 'guest-reader').trim().toLowerCase()
   const op = String(req.operation ?? 'read').trim().toLowerCase()
+  const isStaticAnalysisCorpus = opts.readOnlyStaticAnalysis === true && op === 'read'
   const violations: string[] = []
   const pushViolation = (v: string) => {
     if (!violations.includes(v)) violations.push(v)
@@ -1114,7 +1116,10 @@ export const hardenedSandboxEvaluate = (
     }
   }
 
-  const pathAudit = inspectSandboxPaths(req, { allowedExportPrefixes, allowedHosts: allowedHostsList })
+  const pathAudit = inspectSandboxPaths(
+    isStaticAnalysisCorpus ? { ...req, payload: undefined } : req,
+    { allowedExportPrefixes, allowedHosts: allowedHostsList },
+  )
   for (const v of pathAudit.violations) pushViolation(v)
 
   const headerScanTargets = [
@@ -1127,7 +1132,7 @@ export const hardenedSandboxEvaluate = (
     req.to,
     req.files,
     req.links,
-    req.payload,
+    ...(isStaticAnalysisCorpus ? [] : [req.payload]),
     req.command,
     req.claimText,
   ]
@@ -1155,8 +1160,10 @@ export const hardenedSandboxEvaluate = (
     pushViolation('payload-size-limit-refused')
   }
 
-  const lowerCombined = `${serializedPayload}\n${String(req.command ?? '')}`.toLowerCase()
-  if (SANDBOX_SECRET_MARKERS.some((marker) => lowerCombined.includes(marker))) {
+  const contentScanTarget = isStaticAnalysisCorpus
+    ? String(req.command ?? '').toLowerCase()
+    : `${serializedPayload}\n${String(req.command ?? '')}`.toLowerCase()
+  if (SANDBOX_SECRET_MARKERS.some((marker) => contentScanTarget.includes(marker))) {
     pushViolation('secret-leak-refused')
   }
 
@@ -1189,8 +1196,8 @@ export const hardenedSandboxEvaluate = (
     }
   }
 
-  const normalizedCombined = normalizeSchemeProbe(lowerCombined)
-  if (XSS_MARKERS.some((marker) => lowerCombined.includes(marker) || normalizedCombined.includes(marker))) {
+  const normalizedCombined = normalizeSchemeProbe(contentScanTarget)
+  if (XSS_MARKERS.some((marker) => contentScanTarget.includes(marker) || normalizedCombined.includes(marker))) {
     pushViolation('xss-injection-refused')
   }
 

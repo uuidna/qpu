@@ -359,6 +359,8 @@ const mcpHandlerFor = (pathname: string, grantedEnv: Env, trustedAuth?: TeamFact
 }
 
 const MCP_WRITE_TOOLS = new Set(['send', 'land', 'commit', 'push', 'deploy', 'step', 'run'])
+const MCP_STATIC_ANALYSIS_TOOLS = new Set(['audit'])
+const MCP_STATIC_ANALYSIS_MAX_BYTES = 16 * 1024 * 1024
 
 const isMcpWriteOrScriptTool = (toolName: string, args: Record<string, unknown>): boolean => {
   if (MCP_WRITE_TOOLS.has(toolName)) return true
@@ -387,23 +389,29 @@ export const sanitizeAndSandboxMcpTool = (opts: {
   delete cleanArgs.__qpuAuth
   const writeTool = opts.isWrite ?? isMcpWriteOrScriptTool(opts.toolName, cleanArgs)
   const op: 'read' | 'update' = writeTool ? 'update' : 'read'
+  const isReadOnlyStaticAnalysis = !writeTool && MCP_STATIC_ANALYSIS_TOOLS.has(opts.toolName)
   const overrideAttempt = opts.rawArgs.overrideAccess === true || opts.rawArgs.skipProseGate === true
   const sandboxUser = opts.user ?? opts.trustedAuth?.user ?? null
-  const sandbox = hardenedSandboxEvaluate({
-    agentId: `mcp:${opts.toolName}`,
-    operation: op,
-    role: opts.role,
-    overrideAccess: overrideAttempt,
-    path: typeof cleanArgs.path === 'string' ? cleanArgs.path : (typeof cleanArgs.targetPath === 'string' ? cleanArgs.targetPath : undefined),
-    command: typeof cleanArgs.command === 'string' ? cleanArgs.command : undefined,
-    payload: cleanArgs,
-    urls: Array.isArray(cleanArgs.urls) ? cleanArgs.urls.map(String) : undefined,
-    user: sandboxUser,
-    authenticated: opts.authenticated ?? opts.trustedAuth?.authenticated ?? Boolean(sandboxUser?.id),
-    teamId: opts.teamId ?? opts.trustedAuth?.requestedTeamId ?? sandboxUser?.teamId ?? null,
-    context: opts.context ?? opts.trustedAuth?.context ?? null,
-    trustedNowMs: clockCheck.nowMs,
-  })
+  const sandbox = hardenedSandboxEvaluate(
+    {
+      agentId: `mcp:${opts.toolName}`,
+      operation: op,
+      role: opts.role,
+      overrideAccess: overrideAttempt,
+      path: typeof cleanArgs.path === 'string' ? cleanArgs.path : (typeof cleanArgs.targetPath === 'string' ? cleanArgs.targetPath : undefined),
+      command: typeof cleanArgs.command === 'string' ? cleanArgs.command : undefined,
+      payload: cleanArgs,
+      urls: Array.isArray(cleanArgs.urls) ? cleanArgs.urls.map(String) : undefined,
+      user: sandboxUser,
+      authenticated: opts.authenticated ?? opts.trustedAuth?.authenticated ?? Boolean(sandboxUser?.id),
+      teamId: opts.teamId ?? opts.trustedAuth?.requestedTeamId ?? sandboxUser?.teamId ?? null,
+      context: opts.context ?? opts.trustedAuth?.context ?? null,
+      trustedNowMs: clockCheck.nowMs,
+    },
+    isReadOnlyStaticAnalysis
+      ? { maxPayloadBytes: MCP_STATIC_ANALYSIS_MAX_BYTES, readOnlyStaticAnalysis: true }
+      : {},
+  )
   return { cleanArgs, clockCheck, writeTool, op, overrideAttempt, sandbox }
 }
 
