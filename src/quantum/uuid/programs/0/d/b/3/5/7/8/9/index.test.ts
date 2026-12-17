@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { EOL, availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { answeredFrom, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, stageWritten, takeGenerated, unlinkedOnDisk, writtenState } from './index.ts'
+import { answeredFrom, assertStepPathContained, chainVerdict, lanesNow, resumeAction, runNext, sealAnswer, sealedAnswer, stagedOf, stageWritten, takeGenerated, unlinkedOnDisk, validateStepChildArtifacts, writtenState } from './index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
@@ -476,5 +476,89 @@ test('a linked worktree falls back to the main repository node_modules in staged
   } finally {
     try { git(repo, 'worktree', 'remove', '--force', wt) } catch { /* ignore */ }
     rmSync(wt, { recursive: true, force: true }); rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: validateStepChildArtifacts and assertStepPathContained block traversal, encoded traversal, backslashes, absolute paths, symlink escapes, and unlisted markdown writes while permitting allowlisted generated paths inside cwd. */
+test('validateStepChildArtifacts and assertStepPathContained block traversal, encoded traversal, backslashes, absolute paths, symlink escapes, and unlisted markdown writes while permitting allowlisted generated paths inside cwd', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qpu-step-contain-'))
+  const outside = mkdtempSync(join(tmpdir(), 'qpu-step-outside-'))
+  try {
+    const insideDir = join(dir, 'sandbox-exports')
+    mkdirSync(insideDir, { recursive: true })
+    writeFileSync(join(outside, 'secret.txt'), 'secret')
+    symlinkSync(outside, join(dir, 'escape-dir'))
+
+    // assertStepPathContained blocks traversal, encoded traversal, backslashes, absolute paths, and symlinked ancestor escapes
+    const badPaths = [
+      '../escape.md',
+      'sandbox-exports/../../escape.md',
+      '%2e%2e/escape.md',
+      'sandbox-exports\\escape.md',
+      '/etc/passwd',
+      'escape-dir/secret.txt',
+      'sandbox-exports/bad\0.md',
+    ]
+    for (const p of badPaths) {
+      assert.throws(() => assertStepPathContained(dir, p), `expected containment failure for ${p}`)
+    }
+
+    const okContained = assertStepPathContained(dir, 'sandbox-exports/report.md')
+    assert.equal(okContained.relPosix, 'sandbox-exports/report.md')
+
+    // validateStepChildArtifacts rejects unlisted .md writes and symlink target escapes
+    const badArtifacts = validateStepChildArtifacts({
+      cwd: dir,
+      outputs: [
+        { path: 'README.md', text: '# Forged' },
+        { path: 'docs/unlisted.md', text: '# Unlisted' },
+        { path: '../outside.md', text: '# Escape' },
+      ],
+      links: [
+        { path: 'sandbox-exports/bad-link', target: '../../outside/secret.txt' },
+        { path: 'sandbox-exports/abs-link', target: '/etc/passwd' },
+        { path: 'sandbox-exports/real-link', target: '../escape-dir/secret.txt' },
+      ],
+    })
+    assert.equal(badArtifacts.ok, false)
+    assert.equal(badArtifacts.acceptedOutputs.length, 0)
+    assert.equal(badArtifacts.acceptedLinks.length, 0)
+    assert.ok(badArtifacts.violations.length >= 6)
+
+    // Allowlisted generated outputs and contained relative links inside cwd succeed
+    mkdirSync(join(dir, 'skills', 'qpu'), { recursive: true })
+    writeFileSync(join(dir, 'skills', 'qpu', 'SKILL.md'), '# Skill')
+    const goodArtifacts = validateStepChildArtifacts({
+      cwd: dir,
+      outputs: [
+        { path: 'sandbox-exports/report.md', text: '# Safe Export' },
+        { path: 'skills/qpu/SKILL.md', text: '# Skill' },
+        { path: 'src/quantum/STATUS.md', text: '# Status' },
+      ],
+      links: [
+        { path: 'skills/qpu/alias-skill', target: 'SKILL.md' },
+      ],
+    })
+    assert.equal(goodArtifacts.ok, true, goodArtifacts.violations.join('; '))
+    assert.equal(goodArtifacts.acceptedOutputs.length, 3)
+    assert.equal(goodArtifacts.acceptedLinks.length, 1)
+
+    // runStepChild --write in a scratch cwd writes allowlisted generated skills inside cwd without escaping
+    const runner = fileURLToPath(new URL('./index.ts', import.meta.url))
+    const stepDir = mkdtempSync(join(tmpdir(), 'qpu-step-run-'))
+    try {
+      mkdirSync(join(stepDir, 'src', 'quantum'), { recursive: true })
+      const r = spawnSync(process.execPath, [runner, 'step', 'textbook', '{"scripts":{"skills":true}}', '--write'], {
+        cwd: stepDir,
+        encoding: 'utf8',
+      })
+      assert.equal(r.status, 0, r.stdout + r.stderr)
+      assert.ok(existsSync(join(stepDir, 'skills', 'qpu', 'SKILL.md')))
+    } finally {
+      rmSync(stepDir, { recursive: true, force: true })
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+    rmSync(outside, { recursive: true, force: true })
   }
 })

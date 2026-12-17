@@ -6,6 +6,10 @@
   "plugins": [
     {
       "name": "qpu",
+      "displayName": "QPU",
+      "description": "An exact quantum processing unit served over MCP",
+      "version": "1.1.1",
+      "logo": "https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg&uuid=38fa8b86-0d8c-7b1e-a082-5d13db3be7dc",
       "source": {
         "source": "local",
         "path": "./plugins/qpu"

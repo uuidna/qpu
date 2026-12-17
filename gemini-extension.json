@@ -2,6 +2,7 @@
   "name": "qpu",
   "version": "1.1.1",
   "description": "An exact quantum processing unit served over MCP",
+  "contextFileName": "plugins/qpu/rules/AGENTS.md",
   "mcpServers": {
     "qpu": {
       "httpUrl": "https://qpu.uuidna.com/api/mcp"

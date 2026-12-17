@@ -5,7 +5,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { orderFinding, shorReduction } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
-import { caller } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { call, caller } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 const factor = (args: Record<string, unknown>): Record<string, unknown> => caller('algorithm')(args)
 
@@ -51,4 +52,7 @@ test('order-finding at RSA scale is bounded, never guessed', () => {
   const o = orderFinding(2n, N, 1n << 16n)
   if (o.found) { assert.equal(o.verified, true); assert.equal(o.least, true) }
   else { assert.equal(o.order, null); assert.match(o.via, /bounded/) }
+  assert.equal(call('algorithm', { name: 'order', N: N.toString(), a: '2' }).error?.message, 'team-required-for-test-integer')
+  const authedOrder = call('algorithm', { name: 'order', N: N.toString(), a: '2' }, createAuthorizedReleaseTeamContext())
+  assert.ok('result' in authedOrder)
 })

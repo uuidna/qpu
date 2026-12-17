@@ -8,7 +8,26 @@
   "plugins": [
     {
       "name": "qpu",
+      "displayName": "QPU",
       "source": "./plugins/qpu",
+      "category": "developer-tools",
+      "homepage": "https://qpu.uuidna.com",
+      "repository": "https://github.com/uuidna/qpu",
+      "license": "CC-BY-NC-ND-4.0",
+      "keywords": [
+        "qpu",
+        "qpu-google",
+        "qpu-tree",
+        "qpu-flow",
+        "qpu-language",
+        "qpu-raid",
+        "qpu-billing",
+        "qpu-legal",
+        "qpu-repository",
+        "qpu-standards",
+        "qpu-extension",
+        "qpu-crypto"
+      ],
       "description": "An exact quantum processing unit served over MCP",
       "version": "1.1.1"
     }

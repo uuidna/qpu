@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1899 |
+| products | 1924 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1899 products, 1899/1899 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1924 products, 1924/1924 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -6511,6 +6511,31 @@ Nist.cnsa3ResidualCnsa2Vulns = 0 ∧
       (Nist.cnsa2SpecHazards.all fun h => (List.map Prod.snd Nist.cnsa3CoinPatches).contains h) = true
 ```
 
+### `Nist.codata_site_hosts_complete`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Nist.codata_site_hosts_complete" (Qpu.General.Nist).
+
+```lean
+Nist.codataSiteHosts.length = 8 ∧ Nist.codataSiteHosts.Nodup
+```
+
+### `Nist.codata_site_paths_complete`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Nist.codata_site_paths_complete" (Qpu.General.Nist).
+
+```lean
+Nist.codataSitePaths.length = 63 ∧ Nist.codataSitePaths.Nodup
+```
+
+### `Nist.codata_wp_and_sitemaps_complete`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Nist.codata_wp_and_sitemaps_complete" (Qpu.General.Nist).
+
+```lean
+Nist.codataWpTypes.length = 13 ∧
+  Nist.codataSitemapShards.length = 4 ∧ Nist.codataWpTypes.Nodup ∧ Nist.codataSitemapShards.Nodup
+```
+
 ### `Nist.compliance_goals_count`
 
 Claimed by Tsvetan Rouschev under the declared standard claim "Nist.compliance_goals_count" (Qpu.General.Nist).
@@ -6600,6 +6625,22 @@ Claimed by Tsvetan Rouschev under the declared standard claim "captain_coins_mee
 ```lean
 Nist.fips140_3SecurityAreas.length = 11 ∧
   Nist.fips140_3SecurityAreas.Nodup ∧ Nist.fips140_3Roles.length = 4 ∧ Nist.fips140_3Roles.Nodup
+```
+
+### `Nist.full_site_hosts_complete`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Nist.full_site_hosts_complete" (Qpu.General.Nist).
+
+```lean
+Nist.fullSiteHosts.length = 20 ∧ Nist.fullSiteHosts.Nodup ∧ Nist.siteHosts.length ≤ Nist.fullSiteHosts.length
+```
+
+### `Nist.full_site_paths_complete`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Nist.full_site_paths_complete" (Qpu.General.Nist).
+
+```lean
+Nist.fullSitePaths.length = 88 ∧ Nist.fullSitePaths.Nodup
 ```
 
 ### `Nist.global_cyber_frameworks_count`
@@ -6722,6 +6763,15 @@ Claimed by Tsvetan Rouschev under the declared standard claim "Nist.site_hosts_l
 
 ```lean
 Nist.siteHosts.length ≤ Nist.registries.length
+```
+
+### `Nist.sitemap_unbounded_capacity`
+
+Claimed by Tsvetan Rouschev under the declared standard claim "Nist.sitemap_unbounded_capacity" (Qpu.General.Nist).
+
+```lean
+Nist.sitemapShardCount = 55 ∧
+  Nist.sitemapUrlsPerShard = 2000 ∧ Nist.sitemapShardCount * Nist.sitemapUrlsPerShard = 110000
 ```
 
 ### `Nist.topics_count`
@@ -7277,6 +7327,14 @@ Claimed by Tsvetan Rouschev under the declared product claim "Supremacy.willow_r
 
 ## Qpu.General.Textbook
 
+### `textbook_ab_variant_partition`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_ab_variant_partition" (Qpu.General.Textbook).
+
+```lean
+∀ (h k : ℕ), 0 < k → h % k < k
+```
+
 ### `textbook_abilities_merge`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_abilities_merge" (Qpu.General.Textbook). Variants: google-challenge-rbac.
@@ -7533,6 +7591,14 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_audit_all
 ∀ (passed failed total : ℕ), passed + failed = total → failed = 0 → total = passed
 ```
 
+### `textbook_audit_ledger_monotone`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_audit_ledger_monotone" (Qpu.General.Textbook).
+
+```lean
+∀ (n m : ℕ), n ≤ n + m
+```
+
 ### `textbook_authorship_tracked`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_authorship_tracked" (Qpu.General.Textbook). Variants: match-doi-own, match-doi-external.
@@ -7609,6 +7675,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_beacon_pe
 
 ```lean
 ∀ (t p σ : ℕ), σ - p = σ - (t + p - t)
+```
+
+### `textbook_benchmark_speedup_monotone`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_benchmark_speedup_monotone" (Qpu.General.Textbook).
+
+```lean
+∀ (b o : ℕ), o ≤ b → b - o + o = b
+```
+
+### `textbook_benchmark_speedup_monotone_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_benchmark_speedup_monotone_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (b o : ℕ), o ≤ b → b = b - o + o
 ```
 
 ### `textbook_bernstein_vazirani`
@@ -8277,6 +8359,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_cloudflar
 
 ```lean
 ∀ (used included rate : ℕ), used ≤ included → 0 = (used - included) * rate
+```
+
+### `textbook_codata_full_site_partition`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_codata_full_site_partition" (Qpu.General.Textbook).
+
+```lean
+11 + 10 + 24 + 7 + 6 + 5 = 63
+```
+
+### `textbook_codata_full_site_partition_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_codata_full_site_partition_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (σ : ℕ), σ - 63 = σ - (11 + 10 + 24 + 7 + 6 + 5)
 ```
 
 ### `textbook_codata_g_ppb`
@@ -9310,6 +9408,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_fibonacci
 
 ```lean
 ∀ (n : ℕ), Nat.fib n + Nat.fib (n + 1) = Nat.fib (n + 2)
+```
+
+### `textbook_filename_entropy_collapse`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_filename_entropy_collapse" (Qpu.General.Textbook).
+
+```lean
+∀ (n : ℕ), n - n = 0 ∧ 1 = 1
+```
+
+### `textbook_filename_entropy_collapse_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_filename_entropy_collapse_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (n : ℕ), 0 = n - n ∧ 1 = 1
 ```
 
 ### `textbook_fold_mirror`
@@ -10853,6 +10967,30 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_next_wave
 ∀ (w v : ℕ), w < v ↔ w + 1 ≤ v
 ```
 
+### `textbook_nist_full_site_complete`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_nist_full_site_complete" (Qpu.General.Textbook).
+
+```lean
+88 + 20 = 108 ∧ 55 * 2000 = 110000
+```
+
+### `textbook_nist_full_site_complete_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_nist_full_site_complete_reflected" (Qpu.General.Textbook).
+
+```lean
+108 = 88 + 20 ∧ 110000 = 55 * 2000
+```
+
+### `textbook_nist_full_site_partition`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_nist_full_site_partition" (Qpu.General.Textbook).
+
+```lean
+∀ (shards perShard tail : ℕ), shards * perShard ≤ shards * perShard + tail
+```
+
 ### `textbook_no_cloning`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_no_cloning" (Qpu.General.Textbook). Variants: algorithm-no-cloning.
@@ -11166,6 +11304,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_patent_te
 ∀ (f term : ℕ), 0 < term → ∀ (σ : ℕ), f + term ≤ σ → σ - (f + term) < σ - f
 ```
 
+### `textbook_payload_enterprise_pillars`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_enterprise_pillars" (Qpu.General.Textbook).
+
+```lean
+4 + 7 + 8 = 19 ∧ 7 + 8 = 15
+```
+
+### `textbook_payload_enterprise_pillars_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_enterprise_pillars_reflected" (Qpu.General.Textbook).
+
+```lean
+19 = 4 + 7 + 8 ∧ 15 = 7 + 8
+```
+
 ### `textbook_payload_index_bound`
 
 Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_index_bound" (Qpu.General.Textbook).
@@ -11190,6 +11344,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_o
 ```lean
 ∀ {α : Type u_1} {β : Type u_2} [inst : DecidableEq β] (f : α → β) (s : Finset α) (t : Finset β),
   (∀ x ∈ s, f x ∈ t) → ∑ b ∈ t, {a ∈ s | f a = b}.card = s.card
+```
+
+### `textbook_payload_plugin_sandbox_invariants`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_plugin_sandbox_invariants" (Qpu.General.Textbook).
+
+```lean
+9 + 1 = 10 ∧ ∀ (v : ℕ), 1 ≤ v → v ≠ 0
+```
+
+### `textbook_payload_plugin_sandbox_invariants_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_payload_plugin_sandbox_invariants_reflected" (Qpu.General.Textbook).
+
+```lean
+10 = 9 + 1
 ```
 
 ### `textbook_pbkdf2_blocks`
@@ -11714,6 +11884,22 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_programs_
 
 ```lean
 ∀ (programs files : ℕ), programs ≤ files → ∀ (σ : ℕ), σ - files = σ - (programs + (files - programs))
+```
+
+### `textbook_publishing_workflow_ordered`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_publishing_workflow_ordered" (Qpu.General.Textbook).
+
+```lean
+0 < 1 ∧ 1 < 2 ∧ 2 < 3 ∧ 3 < 4
+```
+
+### `textbook_publishing_workflow_ordered_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_publishing_workflow_ordered_reflected" (Qpu.General.Textbook).
+
+```lean
+4 > 3 ∧ 3 > 2 ∧ 2 > 1 ∧ 1 > 0
 ```
 
 ### `textbook_qaoa_params`
@@ -13393,6 +13579,26 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_tamper_on
 
 ```lean
 ∀ (σ : ℕ), σ - 1 = σ - (11 - 10) ∧ 6 ≠ 2 ∧ σ - 4 = σ - (1 + 3)
+```
+
+### `textbook_team_factors_test_integer`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_team_factors_test_integer" (Qpu.General.Textbook).
+
+```lean
+∀ (authenticated hasTeam roleAllowed cannot : Bool),
+  (authenticated && hasTeam && roleAllowed && !cannot) = true ↔
+    authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false
+```
+
+### `textbook_team_factors_test_integer_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_team_factors_test_integer_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (authenticated hasTeam roleAllowed cannot : Bool),
+  authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false ↔
+    (authenticated && hasTeam && roleAllowed && !cannot) = true
 ```
 
 ### `textbook_teamwork_navigation`

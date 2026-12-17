@@ -54,11 +54,32 @@ const withQecHeaders = (response: Response, qec: { outcome: string; bits: string
 const hasAuthMaterial = (request: Request): boolean =>
   Boolean(request.headers.get('authorization') || request.headers.get('cookie') || request.headers.get('x-qpu-certificate') || request.headers.get('x-qpu-entitlement'))
 
+const NON_CACHEABLE_API_PREFIXES = [
+  '/api/receipts',
+  '/api/mcp',
+  '/api/computations',
+  '/api/graphql',
+  '/api/stripe/entitlement',
+  '/api/stripe/certificate',
+  '/api/redirects/share',
+  '/api/torus/navigate',
+  '/api/admin',
+  '/api/codemod',
+  '/api/wallets',
+  '/api/enterprise',
+  '/api/search',
+] as const
+
 const isEdgeCacheableGet = (request: Request, path: string): boolean => {
   if (request.method !== 'GET' || hasAuthMaterial(request)) return false
   if (path === '/api/feed') return true
   if (!path.startsWith('/api/')) return false
-  return !['/api/receipts', '/api/mcp', '/api/stripe/entitlement', '/api/stripe/certificate'].includes(path)
+  if (NON_CACHEABLE_API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false
+  if (path === '/api/globals/catalog') {
+    const view = new URL(request.url).searchParams.get('view')
+    if (view === 'admin' || view === 'psg-compliance' || view === 'qos') return false
+  }
+  return true
 }
 
 const CACHE_HEADER = ['public', 'max-age=300', 'stale-while-revalidate=3600'].join(', ')
@@ -140,8 +161,14 @@ const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext)
   const rawText = await request.text()
   const forwardReq = new Request(request.url, { method: 'POST', headers: request.headers, body: rawText })
   const parsed = mcp.parseJsonSafe(rawText)
-  if (parsed === undefined || !mcp.isCacheableMcpRpc(parsed)) {
-    return secured(await mcp.serveMcp(forwardReq, env, ctx))
+  const isProtectedRpc = parsed !== undefined && mcp.isProtectedTestIntegerMcpRpc(parsed)
+  if (parsed === undefined || isProtectedRpc || !mcp.isCacheableMcpRpc(parsed)) {
+    const res = secured(await mcp.serveMcp(forwardReq, env, ctx))
+    if (isProtectedRpc) {
+      res.headers.set('cache-control', 'no-store, private')
+      res.headers.set('vary', 'Authorization, Cookie')
+    }
+    return res
   }
   const reqUrl = new URL(request.url)
   const [{ TENANTS }, { canonicalText, uuid }, { VERSION }, { RECEIPT }, { ui }] = await Promise.all([loadTenants(), loadUuid(), loadVersion(), loadReceipt(), loadUi()])
@@ -183,7 +210,7 @@ const handleMcpEdge = async (request: Request, env: Env, ctx?: ExecutionContext)
   if (cacheDegraded) {
     return withQecHeaders(res, { outcome: 'corrected', bits: '010', mode: 'correction' })
   }
-  if (res.status === 200 && res.headers.has('etag')) {
+  if (res.status === 200 && res.headers.has('etag') && !/no-store|private/i.test(res.headers.get('cache-control') ?? '')) {
     res.headers.set('x-qpu-edge-cache', 'MISS')
     if (cache) {
       try {
@@ -216,7 +243,7 @@ export default {
       }
       const accept = request.headers.get('accept') ?? ''
       if (request.method === 'GET' && (path === '/api/receipts' || path === '/api/feed')) {
-        return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request))
+        return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request, env))
       }
       if (path === '/api/mcp' || (MCP_PATHS.includes(path) && (!['GET', 'HEAD'].includes(request.method) || (accept.includes('text/event-stream') && !accept.includes('text/html'))))) {
         const fallbackClone = request.method === 'POST' ? request.clone() : null
@@ -227,12 +254,45 @@ export default {
             try {
               const [{ TENANTS }, mcp] = await Promise.all([loadTenants(), loadMcp()])
               mcp.x402Of(env)
-              const reqHost = new URL(request.url).hostname
+              const reqUrl = new URL(request.url)
+              const reqHost = reqUrl.hostname
               if (reqHost in TENANTS || !env.QPU_X402_RECIPIENT) {
-                const rpc = await fallbackClone.json() as Parameters<Awaited<ReturnType<typeof loadKernel>>['handle']>[0]
-                const rawReply = (await loadKernel()).handle(rpc)
+                const rawRpc = await fallbackClone.json()
+                const { grantedEnv, trustedAuth } = mcp.resolveGrant(request, env, reqUrl)
+                const checkOne = async (item: unknown) =>
+                  mcp.gateMcpRpcRequest({
+                    rpc: item,
+                    request,
+                    grantedEnv,
+                    host: reqHost,
+                    trustedAuth,
+                  })
+                let sanitizedRpc: unknown = rawRpc
+                if (Array.isArray(rawRpc)) {
+                  const gated = await Promise.all(rawRpc.map((item) => checkOne(item)))
+                  const denied = gated.find((g) => !g.allowed)
+                  if (denied) {
+                    return secured(mcp.mcpGateDeniedResponse(denied, null))
+                  }
+                  sanitizedRpc = gated.map((g) => g.sanitizedRpc)
+                } else {
+                  const gate = await checkOne(rawRpc)
+                  if (!gate.allowed) {
+                    const rpcId = (rawRpc && typeof rawRpc === 'object' ? (rawRpc as { id?: unknown }).id ?? null : null)
+                    return secured(mcp.mcpGateDeniedResponse(gate, rpcId))
+                  }
+                  sanitizedRpc = gate.sanitizedRpc
+                }
+                const kernelModLoaded = await loadKernel()
+                const rpc = sanitizedRpc as Parameters<typeof kernelModLoaded.handle>[0]
+                const rawReply = (kernelModLoaded.handle as (m: unknown, decided?: boolean, auth?: typeof trustedAuth) => unknown)(rpc, false, trustedAuth)
                 const reply = Array.isArray(rawReply) ? await Promise.all(rawReply) : await rawReply
-                return secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))
+                const res = secured(withQecHeaders(Response.json(reply, { status: 200 }), { outcome: 'corrected', bits: '100', mode: 'correction' }))
+                if (mcp.isProtectedTestIntegerMcpRpc(rawRpc)) {
+                  res.headers.set('cache-control', 'no-store, private')
+                  res.headers.set('vary', 'Authorization, Cookie')
+                }
+                return res
               }
             } catch {
               throw mcpError
@@ -258,6 +318,7 @@ export default {
                 {
                   name: 'stale-edge-cache',
                   run: async () => {
+                    if (!isEdgeCacheableGet(request, path)) throw sdkError
                     const cache = edgeCacheStore()
                     const hit = cache ? await cache.match(new Request(request.url, { method: 'GET' })) : undefined
                     if (!hit) throw sdkError

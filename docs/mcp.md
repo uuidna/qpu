@@ -131,16 +131,16 @@ Every page and topic from `https://payloadcms.com/docs/` (`PAYLOAD_DOCS` synced 
 <!-- lean-sync:start -->
 | metric | value |
 | --- | --- |
-| theorems | 1899 |
-| catalogue | 1899/1899 |
+| theorems | 1924 |
+| catalogue | 1924/1924 |
 | cnsa2SelfAudit | 16/16 (6:vuln · 6:spec · 0:impl · 16:theorems) |
 | cnsa2Disclosure | action-required (6:findings · 18/18:agencies · 12h) |
 | cnsa3CoinDraft | 8/8 (6/6:patched · 256b · 122q · 6:theorems) |
 | cnsa3Audit | 8/8 · 0:vuln · disclosure:clear |
 | nistVectors | 50:pins · 12/12:hashes · 5:hmac · 8:crossMode |
 | fips140_3 | 11/11 ISO 19790 areas · 16 CAST/KAT · 6 PCT · SP 800-90A/B DRBG & RCT/APT · SP 800-208 NV counter · labReady=true · cmvpValidated=false (Nist.fips140_3_security_areas_complete) |
-| labTools | 12/12 lab disciplines · 20 Antigravity suites · 2164 products mapped · allProductsServeLabTools=true (Nist.lab_disciplines_complete) |
-| libraryGaps | 553:mathlib · 41:open · 41/41:kernel · 0:uncovered · 492:own |
+| labTools | 12/12 lab disciplines · 20 Antigravity suites · 2189 products mapped · allProductsServeLabTools=true (Nist.lab_disciplines_complete) |
+| libraryGaps | 560:mathlib · 41:open · 41/41:kernel · 0:uncovered · 492:own |
 | standards | 6:groups · 86:clauses |
 | streams | 33 |
 <!-- lean-sync:end -->

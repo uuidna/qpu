@@ -9,6 +9,8 @@ import { hexTrinity } from './index.ts'
 import { numerology } from '../../../../../../../../9/d/1/0/1/4/3/9/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
+import { attributionHtml } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
+import { UI_SDK_BASES, SHADCN_ALL_STYLES, auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: uuid is deterministic, RFC-shaped, and the seal it mints holds (version decided, variant 8..b). */
 test('uuid is deterministic, RFC-shaped, and the seal it mints holds (version decided, variant 8..b)', () => {
@@ -397,4 +399,67 @@ test('fullRegisterCapacity measures real Shannon information bound to uuid(carri
   assert.equal(full.used, 122)
   assert.equal(full.left, 0)
   assert.equal(full.full, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: block and attributionHtml emit zero inline CSS property style declarations and keep only custom properties on block, hero, and amp elements. */
+test('block and attributionHtml emit zero inline CSS property style declarations and keep only custom properties on block, hero, and amp elements', () => {
+  const attr = attributionHtml()
+  assert.equal(/\bstyle="/i.test(attr), false)
+  assert.ok(attr.includes('data-slot="card-footer"') && attr.includes('data-license='))
+  assert.equal(auditZeroManualOverrides(attr, { mode: 'html', base: 'ui-sdk' }).clean, true)
+
+  const b = block('verify', { a: 1 }, { ok: true }, '<span data-slot="badge">ok</span>', 'verify block')
+  const audit = auditZeroManualOverrides(b.html, { mode: 'html', base: 'ui-sdk' })
+  assert.equal(audit.clean, true, JSON.stringify(audit.violations))
+  assert.equal(audit.checks.inlineCssProperties, true)
+  assert.equal(audit.checks.structuralSlots, true)
+
+  for (const cls of ['qpu-block', 'qpu-hero', 'qpu-amp'] as const) {
+    const matches = [...b.html.matchAll(new RegExp(`<[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*\\bstyle="([^"]*)"`, 'g'))]
+    assert.ok(matches.length > 0, `${cls} carries custom-property style`)
+    for (const m of matches) {
+      const decls = m[1]!.split(';').map((d) => d.trim()).filter(Boolean)
+      assert.ok(decls.length > 0, `${cls} non-empty style`)
+      for (const decl of decls) {
+        const pattern = cls === 'qpu-block' ? /^--(?:qpu|ui|block)-[a-z0-9-]+\s*:/i : /^--qpu-[a-z0-9-]+\s*:/i
+        assert.match(decl, pattern, `${cls} custom prop only: ${decl}`)
+      }
+    }
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: shadcnCreatePreset combinatorially spans UI_SDK_BASES, all 8 SHADCN_ALL_STYLES, rtl booleans, and --ui-* CSS variables through block presets. */
+test('shadcnCreatePreset combinatorially spans UI_SDK_BASES, all 8 SHADCN_ALL_STYLES, rtl booleans, and --ui-* CSS variables through block presets', () => {
+  const bases = new Set<string>()
+  const styles = new Set<string>()
+  const rtls = new Set<string>()
+  const expectedUiVars = [
+    '--ui-background', '--ui-foreground', '--ui-muted', '--ui-muted-foreground',
+    '--ui-border', '--ui-input', '--ui-primary', '--ui-primary-foreground',
+    '--ui-destructive', '--ui-ring', '--ui-ring-border', '--ui-radius',
+    '--ui-spacing', '--ui-font-sans', '--ui-font-mono',
+  ] as const
+
+  for (let i = 0; i < 32; i++) {
+    const b = block(`probe-${i}`, {}, null, '<span data-slot="badge">ok</span>', 'probe')
+    const base = /data-qpu-base="([^"]+)"/.exec(b.html)?.[1]
+    const styleName = /data-qpu-style="([^"]+)"/.exec(b.html)?.[1]
+    const rtl = /data-qpu-rtl="([^"]+)"/.exec(b.html)?.[1]
+    assert.ok(base && styleName && rtl)
+    bases.add(base)
+    styles.add(styleName)
+    rtls.add(rtl)
+    const createUrl = b.shadcn.meta.preset.createUrl ?? ''
+    assert.ok(createUrl.includes(`base=${encodeURIComponent(base)}`))
+    assert.ok(createUrl.includes(`style=${encodeURIComponent(styleName)}`))
+    assert.ok(createUrl.includes(`rtl=${encodeURIComponent(rtl)}`))
+    for (const v of expectedUiVars) assert.ok(b.html.includes(`${v}:`), `${v} emitted on block`)
+    assert.equal(auditZeroManualOverrides(b.html, { mode: 'html', base: 'ui-sdk' }).clean, true)
+  }
+
+  for (const base of UI_SDK_BASES) assert.ok(bases.has(base), `missing base ${base}`)
+  assert.ok(bases.has('ui-sdk'))
+  for (const s of SHADCN_ALL_STYLES) assert.ok(styles.has(s), `missing style ${s}`)
+  for (const s of ['luma', 'rhea', 'sera'] as const) assert.ok(styles.has(s), `missing extended style ${s}`)
+  assert.ok(rtls.has('true') && rtls.has('false'))
 })

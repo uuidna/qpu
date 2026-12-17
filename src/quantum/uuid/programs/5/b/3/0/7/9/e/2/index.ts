@@ -19,6 +19,7 @@ import { escapeRegExp, stripTags } from '../../../../../../../../3/2/b/b/2/3/c/c
 import { sha256 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
+import type { TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 export type Check = { id: string; passed: boolean; evidence: string; /** milliseconds since the previous check: where the audit's time goes */ ms?: number }
 type Audit = { /** the share this run replayed: index mod n = i (n = 1 is the whole audit) */ shard: { i: number; n: number }; /** example key → the integers its confirmed pass folded to: the next run decides by them */ integers: Record<string, string>; /** how many examples the integers decided and how many the text confirmed */ decided: { bySeal: number; byInteger: number; byText: number; sealed: boolean; theorem: string }; /** the eight slowest checks, with their milliseconds: where the audit's time goes */ slowest: string[]; total: number; passed: number; failed: number; tools: number; examples: number; leads: number; checks: Check[] }
@@ -926,7 +927,7 @@ export const answerProofFault = (tool: string, args: unknown, r: { structuredCon
   return null
 }
 
-export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null): Audit => {
+export const runAudit = (handle: (m: Rpc, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => any, examples: readonly Example[], leads: readonly Lead[], toolboxes: readonly { name: string; tools: { name: string }[] }[] = [], known: Readonly<Record<string, string>> = {}, code: string | null = null, shard: { i: number; n: number } | null = null, auth?: TeamFactorAuthInput): Audit => {
   // split by the shard theorems: an example is replayed by the shard its index falls in (index mod n, textbook_shards_cover and
   // textbook_shards_disjoint), and so is each toolbox's selftest, the heaviest of the checks, so every share's work shrinks as n grows
   // and a share fits where the whole does not; the light checks made once for the whole surface run in shard 0
@@ -942,7 +943,7 @@ export const runAudit = (handle: (m: Rpc) => any, examples: readonly Example[], 
   const checks: Check[] = []
   const check = timedCheck(checks, clock)
   const checkOnce = (id: string, passed: boolean, evidence: string) => { if (once) check(id, passed, evidence) }
-  const call = (name: string, args: unknown) => handle(callEnvelope(name, args))
+  const call = (name: string, args: unknown) => (auth ? handle(callEnvelope(name, args), false, auth) : handle(callEnvelope(name, args)))
 
   const init = handle({ jsonrpc: '2.0', id: 0, method: 'initialize' })
   checkOnce('initialize', 'result' in init && typeof init.result?.serverInfo?.version === 'string' && init.result.serverInfo.name === 'qpu', JSON.stringify(init.result?.serverInfo ?? init.error))

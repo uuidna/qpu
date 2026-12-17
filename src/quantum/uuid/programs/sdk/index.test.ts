@@ -9,9 +9,11 @@ import {
   SDK_COLLECTIONS,
   SDK_GLOBALS,
   WORKER_ROUTES,
+  advancePublishingWorkflow,
   createQpuSdk,
   isSdkRequest,
   modelTools,
+  payloadUiManifest,
   sdkCollection,
   sdkCompute,
   sdkFindById,
@@ -21,10 +23,16 @@ import {
   sdkSummary,
   serveSdk,
 } from './index.ts'
-import { isMcp, serveMcp } from '../7/6/a/e/5/0/3/9/index.ts'
+import { createQuantumWallet, issueProductEntitlement, SUPPORTED_PAYLOAD_LOCALES } from './payload/index.ts'
+import { ALL_PAYLOAD_COLLECTION_SLUGS, DEFAULT_FAIL_CLOSED_ROLE, issueInternalKernelToken, PLUGIN_COLLECTIONS } from './payload/runtime/index.ts'
+import { TEST_INTEGER_DECIMAL } from '../b/1/c/2/3/6/2/1/index.ts'
+import { quantumOsBrowserRuntimeScript } from '../8/9/f/f/0/b/a/3/index.ts'
+import { auditZeroManualOverrides } from '../shadcn/create/index.ts'
+import { checkAccessibility } from '../5/b/3/0/7/9/e/2/index.ts'
+import { isMcp, gateMcpRpcRequest, serveMcp } from '../7/6/a/e/5/0/3/9/index.ts'
 import { quantumOs, quantumPivot } from '../e/7/a/6/d/5/2/2/index.ts'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES } from '../3/8/5/9/0/2/0/f/index.ts'
 import { ISO_CLAUSES, ISO_STANDARDS } from '../b/4/2/5/4/0/d/7/index.ts'
@@ -384,4 +392,967 @@ test('createQpuSdk accelerates repeated and batched MCP calls via 304 ETag invol
   assert.equal(customAudit.counts.controls, 1)
   assert.equal(customAudit.counts.failedControls, 0)
   assert.equal(customAudit.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: isSdkRequest routes all M5 /api/* endpoints and serveSdk enforces fail-closed collection RBAC, redirect sharing revocation, multiplayer anti-forgery, double-torus navigation, and quantum-clock anti-bypass. */
+test('isSdkRequest routes all M5 /api/* endpoints and serveSdk enforces fail-closed collection RBAC, redirect sharing revocation, multiplayer anti-forgery, double-torus navigation, and quantum-clock anti-bypass', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const adminTok = 'qpu-test-admin-token-0123456789abcdef'
+  const adminEnv = { QPU_ADMIN_TOKEN: adminTok }
+
+  // 1. isSdkRequest routing for all M5 endpoints
+  const sdkRoutes: readonly { method: string; path: string; expected: boolean }[] = [
+    { method: 'GET', path: '/api/search?q=fips', expected: true },
+    { method: 'POST', path: '/api/search', expected: true },
+    { method: 'POST', path: '/api/chat', expected: true },
+    { method: 'POST', path: '/api/sandbox/evaluate', expected: true },
+    { method: 'POST', path: '/api/enterprise/multiplayer', expected: true },
+    { method: 'GET', path: '/api/redirects/share?from=%2Fgo%2Fx', expected: true },
+    { method: 'POST', path: '/api/redirects/share', expected: true },
+    { method: 'DELETE', path: '/api/redirects/share?shareId=x', expected: true },
+    { method: 'GET', path: '/api/codemod', expected: true },
+    { method: 'POST', path: '/api/codemod', expected: true },
+    { method: 'GET', path: '/api/torus/navigate', expected: true },
+    { method: 'POST', path: '/api/torus/navigate', expected: true },
+    { method: 'GET', path: '/api/globals/catalog', expected: true },
+    { method: 'POST', path: '/api/mcp', expected: false },
+  ]
+  for (const r of sdkRoutes) {
+    assert.equal(isSdkRequest(new Request(`${origin}${r.path}`, { method: r.method })), r.expected, `${r.method} ${r.path}`)
+  }
+
+  // 2. POST /api/<collection> fails closed on unauthenticated, untrusted overrideAccess, and disallowed .md writes
+  const unauthColPost = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id: 'p-unauth', title: 'Unauth', theorem: 'Advantage.advantage_unbounded', module: 'Qpu.General.Advantage', statement: 'x' }),
+  }))
+  assert.equal(unauthColPost.status, 403)
+
+  const overrideColPost = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ id: 'p-ovr', title: 'Ovr', overrideAccess: true, skipProseGate: true }),
+  }), adminEnv)
+  assert.equal(overrideColPost.status, 403)
+
+  const mdWriteColPost = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ id: 'p-md', title: 'Md', files: [{ path: '.agents/skills/qpu/SKILL.md' }] }),
+  }), adminEnv)
+  assert.equal(mdWriteColPost.status, 403)
+
+  const okColPost = await serveSdk(new Request(`${origin}/api/computations`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      id: 'comp-safe',
+      slug: 'comp-safe',
+      tool: 'clay',
+      arguments: {},
+      nowMs: 1,
+      nowSeconds: 1,
+    }),
+  }))
+  assert.equal(okColPost.status, 200)
+
+  const okAuthProduct = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({
+      id: 'prod-auth-ok',
+      slug: 'prod-auth-ok',
+      title: 'Authenticated Product',
+      theorem: 'Advantage.advantage_unbounded',
+      module: 'Qpu.General.Advantage',
+      statement: 'Advantage statement',
+      nowMs: 1,
+      issuedAt: 2,
+    }),
+  }), adminEnv)
+  assert.equal(okAuthProduct.status, 201)
+  const okAuthJson = await okAuthProduct.json() as { quantumClock: { rejectedClientClockOverrides: string[]; nowMs: number } }
+  assert.deepEqual(okAuthJson.quantumClock.rejectedClientClockOverrides, ['nowMs', 'issuedAt'])
+  assert.ok(okAuthJson.quantumClock.nowMs > 1_700_000_000_000)
+
+  // 3. /api/redirects/share RBAC, spoofed Referer ignored, clock anti-bypass, and immediate 403 after DELETE revocation
+  const unauthRedirect = await serveSdk(new Request(`${origin}/api/redirects/share`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', referer: 'https://qpu.uuidna.com/admin' },
+    body: JSON.stringify({ from: '/go/unauth', to: { type: 'custom', url: '/catalog/fips-203' } }),
+  }))
+  assert.equal(unauthRedirect.status, 403)
+
+  const createdRedirect = await serveSdk(new Request(`${origin}/api/redirects/share`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}`, referer: 'https://spoofed.example/admin' },
+    body: JSON.stringify({
+      from: '/go/m5-share',
+      to: { type: 'custom', url: '/catalog/fips-203' },
+      ttlSeconds: 300,
+      issuedAt: 1,
+      expiresAt: 9_999_999_999,
+    }),
+  }), adminEnv)
+  assert.equal(createdRedirect.status, 201)
+  const shareJson = await createdRedirect.json() as {
+    allowed: boolean
+    shareId: string
+    shareToken: string
+    rejectedClockOverrides: string[]
+  }
+  assert.equal(shareJson.allowed, true)
+  assert.deepEqual(shareJson.rejectedClockOverrides, ['issuedAt', 'expiresAt'])
+
+  const resolvedShare = await serveSdk(new Request(`${origin}/api/redirects/share?shareId=${encodeURIComponent(shareJson.shareId)}&token=${encodeURIComponent(shareJson.shareToken)}`, {
+    headers: { referer: 'https://spoofed.example/fake' },
+  }))
+  assert.equal(resolvedShare.status, 200)
+  const resolvedJson = await resolvedShare.json() as { allowed: boolean; ignoredRefererHeader: string }
+  assert.equal(resolvedJson.allowed, true)
+  assert.equal(resolvedJson.ignoredRefererHeader, 'https://spoofed.example/fake')
+
+  const revokeDenied = await serveSdk(new Request(`${origin}/api/redirects/share?shareId=${encodeURIComponent(shareJson.shareId)}`, {
+    method: 'DELETE',
+  }))
+  assert.equal(revokeDenied.status, 403)
+
+  const revokedOk = await serveSdk(new Request(`${origin}/api/redirects/share?shareId=${encodeURIComponent(shareJson.shareId)}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${adminTok}` },
+  }), adminEnv)
+  assert.equal(revokedOk.status, 200)
+
+  const afterRevoke = await serveSdk(new Request(`${origin}/api/redirects/share?shareId=${encodeURIComponent(shareJson.shareId)}&token=${encodeURIComponent(shareJson.shareToken)}`))
+  assert.equal(afterRevoke.status, 403)
+  assert.equal(((await afterRevoke.json()) as { reason: string }).reason, 'share-revoked')
+
+  // 4. /api/enterprise/multiplayer anti-forgery (overrideAccess, negative/skew lamportClock, actor spoofing, clock overrides)
+  const mpOverride = await serveSdk(new Request(`${origin}/api/enterprise/multiplayer`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ docId: 'd1', base: {}, overrideAccess: true }),
+  }))
+  assert.equal(mpOverride.status, 403)
+
+  const mpBadClock = await serveSdk(new Request(`${origin}/api/enterprise/multiplayer`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ docId: 'd1', base: {}, lamportClock: -5 }),
+  }), adminEnv)
+  assert.equal(mpBadClock.status, 400)
+
+  const mpSpoof = await serveSdk(new Request(`${origin}/api/enterprise/multiplayer`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({
+      docId: 'd-spoof',
+      base: { id: 'd-spoof', title: 'orig' },
+      locks: { locked: 'env-admin' },
+      edits: [{ actor: 'evil-impersonator', field: 'title', value: 'hacked', lamportClock: 1 }],
+      nowMs: 1,
+      nowSeconds: 1,
+    }),
+  }), adminEnv)
+  assert.equal(mpSpoof.status, 200)
+  const mpSpoofJson = await mpSpoof.json() as { allowed: boolean; reason: string; quantumClock: { rejectedClientClockOverrides: string[] } }
+  assert.equal(mpSpoofJson.allowed, false)
+  assert.equal(mpSpoofJson.reason, 'actor-spoofing-denied')
+  assert.deepEqual(mpSpoofJson.quantumClock.rejectedClientClockOverrides, ['nowMs', 'nowSeconds'])
+
+  // 5. /api/torus/navigate normalized 8-octant superposition & step/collapse
+  const torusGet = await serveSdk(new Request(`${origin}/api/torus/navigate?theorem=Advantage.advantage_unbounded&nowMs=1&nowSeconds=1`))
+  assert.equal(torusGet.status, 200)
+  const torusState = await torusGet.json() as { amplitudes: unknown[]; normResidual: number; rejectedClientClockOverrides: string[] }
+  assert.equal(torusState.amplitudes.length, 8)
+  assert.ok(torusState.normResidual <= 1e-12)
+  assert.deepEqual(torusState.rejectedClientClockOverrides, ['nowMs', 'nowSeconds'])
+
+  const torusStep = await serveSdk(new Request(`${origin}/api/torus/navigate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'step', state: torusState, targetOctant: 'S2', issuedAt: 1 }),
+  }))
+  assert.equal(torusStep.status, 200)
+  const steppedState = await torusStep.json() as { step: number; normResidual: number; rejectedClientClockOverrides: string[] }
+  assert.equal(steppedState.step, 1)
+  assert.ok(steppedState.normResidual <= 1e-12)
+  assert.ok(steppedState.rejectedClientClockOverrides.includes('issuedAt'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/override guards, and client clock parameter stripping on /api/mcp. */
+test('serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/override guards, and client clock parameter stripping on /api/mcp', async () => {
+  const url = 'https://qpu.uuidna.com/api/mcp'
+
+  // Forged role header rejected at /api/mcp
+  const forgedRoleRes = await serveMcp(new Request(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', 'x-qpu-role': 'admin' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'clay', arguments: {} } }),
+  }), {})
+  assert.equal(forgedRoleRes.status, 403)
+
+  // Unauthenticated write tool ('step') rejected at /api/mcp
+  const unauthWriteRes = await serveMcp(new Request(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'step', arguments: { path: '../../etc/passwd' } } }),
+  }), {})
+  assert.equal(unauthWriteRes.status, 403)
+
+  // overrideAccess: true inside MCP tools/call arguments rejected
+  const overrideGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'clay', arguments: { overrideAccess: true } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(overrideGate.allowed, false)
+  assert.equal(overrideGate.status, 403)
+
+  // Safe read-only call succeeds and strips untrusted client clock overrides
+  const cleanGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'clay', arguments: { nowMs: 1, nowSeconds: 1, issuedAt: 1, expiresAt: 2 } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(cleanGate.allowed, true)
+  assert.equal(cleanGate.status, 200)
+  const sanitizedArgs = ((cleanGate.sanitizedRpc as { params: { arguments: Record<string, unknown> } }).params.arguments)
+  assert.equal('nowMs' in sanitizedArgs, false)
+  assert.equal('nowSeconds' in sanitizedArgs, false)
+  assert.equal('issuedAt' in sanitizedArgs, false)
+  assert.equal('expiresAt' in sanitizedArgs, false)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: isSdkRequest routes /api/admin and /api/admin/workspace, and Admin UI HTTP endpoints enforce fail-closed RBAC, posture checks, and rollback actor/override anti-spoofing. */
+test('isSdkRequest routes /api/admin and /api/admin/workspace, and Admin UI HTTP endpoints enforce fail-closed RBAC, posture checks, and rollback actor/override anti-spoofing', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const adminTok = 'm6-admin-token-001'
+  const adminEnv = { QPU_ADMIN_TOKEN: adminTok, QPU_ADMIN_ACTOR: 'env-admin' }
+
+  // 1. isSdkRequest matches /api/admin and /api/admin/workspace
+  assert.equal(isSdkRequest(new Request(`${origin}/api/admin`, { method: 'GET' })), true)
+  assert.equal(isSdkRequest(new Request(`${origin}/api/admin/workspace`, { method: 'GET' })), true)
+  assert.equal(isSdkRequest(new Request(`${origin}/api/admin/workspace`, { method: 'POST' })), true)
+
+  // 2. GET /api/globals/catalog?view=admin returns read-only guest workspace projection with clock overrides stripped
+  const catalogAdminRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=admin&nowMs=1&expiresAt=9999999999`))
+  assert.equal(catalogAdminRes.status, 200)
+  const catalogAdmin = await catalogAdminRes.json() as {
+    phase: string
+    posture: { role: string; canMutate: boolean; restrictedCollectionsHidden: boolean }
+    clock: { rejectedClientClockOverrides: string[] }
+  }
+  assert.equal(catalogAdmin.phase, 'payload-admin-workspace')
+  assert.equal(catalogAdmin.posture.role, 'guest-reader')
+  assert.equal(catalogAdmin.posture.canMutate, false)
+  assert.equal(catalogAdmin.posture.restrictedCollectionsHidden, true)
+  assert.deepEqual(catalogAdmin.clock.rejectedClientClockOverrides, ['nowMs', 'expiresAt'])
+
+  // 3. GET /api/admin/workspace fails closed on restricted collections and unsafe previewUrl
+  const guestWorkspaceRes = await serveSdk(new Request(`${origin}/api/admin/workspace?collection=products`))
+  assert.equal(guestWorkspaceRes.status, 200)
+  assert.equal(guestWorkspaceRes.headers.get('x-payload-rbac-role'), 'guest-reader')
+  assert.equal(guestWorkspaceRes.headers.get('x-payload-admin-ui'), 'QPU-Studio-4.0.0-beta.14')
+
+  const guestRestrictedRes = await serveSdk(new Request(`${origin}/api/admin/workspace?collection=audit-events`))
+  assert.equal(guestRestrictedRes.status, 403)
+
+  const badPreviewRes = await serveSdk(new Request(`${origin}/api/admin/workspace?previewUrl=https://evil.example/steal`, {
+    headers: { authorization: `Bearer ${adminTok}` },
+  }), adminEnv)
+  assert.equal(badPreviewRes.status, 403)
+
+  // 4. POST /api/admin/workspace enforces RBAC + posture on JSON body (overrideAccess, path traversal, .md write)
+  const postOverrideRes = await serveSdk(new Request(`${origin}/api/admin/workspace`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'update', collection: 'pages', overrideAccess: true }),
+  }), adminEnv)
+  assert.equal(postOverrideRes.status, 403)
+
+  const postMdRes = await serveSdk(new Request(`${origin}/api/admin/workspace`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'update', collection: 'pages', path: 'docs/pwn.md' }),
+  }), adminEnv)
+  assert.equal(postMdRes.status, 403)
+
+  const postCleanRes = await serveSdk(new Request(`${origin}/api/admin/workspace`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'inspect', collection: 'products', previewUrl: `${origin}/catalog/fips-203` }),
+  }), adminEnv)
+  assert.equal(postCleanRes.status, 200)
+
+  // 5. POST /api/enterprise/audit rollback denies unauthenticated / actor-spoofed / missing-actor requests (never 'admin')
+  const unauthRollback = await serveSdk(new Request(`${origin}/api/enterprise/audit`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      events: [{ collection: 'pages', docId: 'p1', actor: 'guest-reader', after: { title: 'a' } }],
+      rollback: { collection: 'pages', docId: 'p1', targetSeq: 0 },
+    }),
+  }))
+  assert.equal(unauthRollback.status, 403)
+  const unauthRollbackJson = await unauthRollback.json() as { error: string; actor: string }
+  assert.equal(unauthRollbackJson.error, 'rollback-access-denied')
+  assert.equal(unauthRollbackJson.actor, 'guest-reader')
+
+  const spoofRollback = await serveSdk(new Request(`${origin}/api/enterprise/audit`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({
+      events: [{ collection: 'pages', docId: 'p1', actor: 'env-admin', after: { title: 'a' } }],
+      rollback: { collection: 'pages', docId: 'p1', targetSeq: 0, actor: 'forged-admin' },
+    }),
+  }), adminEnv)
+  assert.equal(spoofRollback.status, 403)
+  const spoofRollbackJson = await spoofRollback.json() as { error: string }
+  assert.equal(spoofRollbackJson.error, 'rollback-actor-spoof-refused')
+
+  // 6. /api/enterprise/visual and /api/enterprise/workflow reject unauthenticated, XSS, .md, and open-redirect payloads
+  const visualGuest = await serveSdk(new Request(`${origin}/api/enterprise/visual`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ collection: 'products', patches: [{ field: 'title', value: 'ok' }] }),
+  }))
+  assert.equal(visualGuest.status, 403)
+
+  const visualXss = await serveSdk(new Request(`${origin}/api/enterprise/visual`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ collection: 'pages', previewUrl: 'javascript:alert(1)', patches: [{ field: 'html', value: '<script>1</script>' }] }),
+  }), adminEnv)
+  assert.equal(visualXss.status, 403)
+
+  const workflowGuest = await serveSdk(new Request(`${origin}/api/enterprise/workflow`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ collection: 'pages', docId: 'p1', action: 'publish' }),
+  }))
+  assert.equal(workflowGuest.status, 403)
+
+  const workflowMd = await serveSdk(new Request(`${origin}/api/enterprise/workflow`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ collection: 'pages', docId: 'p1', action: 'publish', exportPath: 'README.md' }),
+  }), adminEnv)
+  assert.equal(workflowMd.status, 403)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: serveSdk and serveMcp cover wallets, template install, hardware dispatch, i18n speech/animation, grants, qos/bidirectional/psg-compliance views, codemod apply, role escalation denial, Mcp-Protocol-Version CORS, and Cache-Control no-store. */
+test('serveSdk and serveMcp cover wallets, template install, hardware dispatch, i18n speech/animation, grants, qos/bidirectional/psg-compliance views, codemod apply, role escalation denial, Mcp-Protocol-Version CORS, and Cache-Control no-store', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const adminTok = 'sdk-pass6-admin-token-01'
+  const adminEnv = { QPU_ADMIN_TOKEN: adminTok, QPU_ADMIN_ACTOR: 'pass6-admin' }
+
+  // 1. Route recognition for new endpoints
+  for (const [method, path] of [
+    ['GET', '/api/wallets'],
+    ['POST', '/api/wallets'],
+    ['POST', '/api/templates/install'],
+    ['POST', '/api/hardware/dispatch'],
+    ['GET', '/api/i18n/speak'],
+    ['POST', '/api/i18n/speak'],
+    ['GET', '/api/grants'],
+    ['POST', '/api/grants'],
+  ] as const) {
+    assert.equal(isSdkRequest(new Request(`${origin}${path}`, { method })), true, `${method} ${path} should match isSdkRequest`)
+  }
+
+  // 2. x-qpu-role header escalation rejected with 403 and Cache-Control: no-store
+  const escRes = await serveSdk(new Request(`${origin}/api/wallets`, {
+    method: 'GET',
+    headers: { 'x-qpu-role': 'admin' },
+  }))
+  assert.equal(escRes.status, 403)
+  assert.equal(escRes.headers.get('cache-control'), 'no-store')
+
+  // 3. Unauthenticated /api/wallets & POST /api/globals/catalog denied (403, no-store)
+  const unauthWallets = await serveSdk(new Request(`${origin}/api/wallets`, { method: 'GET' }))
+  assert.equal(unauthWallets.status, 403)
+  assert.equal(unauthWallets.headers.get('cache-control'), 'no-store')
+
+  const unauthGlobalMut = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ mutation: true, data: { title: 'hijack' } }),
+  }))
+  assert.equal(unauthGlobalMut.status, 403)
+  assert.equal(unauthGlobalMut.headers.get('cache-control'), 'no-store')
+
+  // 4. Authenticated /api/wallets create -> credit -> debit -> reconcile
+  const wCreate = await serveSdk(new Request(`${origin}/api/wallets`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'create', id: 'w-http-1', initialCoins: 4, idempotencyKey: 'http-init-1', nowMs: 1 }),
+  }), adminEnv)
+  assert.equal(wCreate.status, 201)
+  assert.equal(wCreate.headers.get('cache-control'), 'no-store')
+  const wCreatedJson = await wCreate.json() as { ok: boolean; wallet: { coinBalance: number; tokenBalance: number }; rejectedClientClockOverrides: string[] }
+  assert.equal(wCreatedJson.ok, true)
+  assert.equal(wCreatedJson.wallet.coinBalance, 4)
+  assert.deepEqual(wCreatedJson.rejectedClientClockOverrides, ['nowMs'])
+
+  const wCredit = await serveSdk(new Request(`${origin}/api/wallets`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'credit', walletId: 'w-http-1', coinsAmount: 1, idempotencyKey: 'http-cred-1' }),
+  }), adminEnv)
+  assert.equal(wCredit.status, 200)
+  assert.equal(((await wCredit.json()) as { wallet: { coinBalance: number } }).wallet.coinBalance, 5)
+
+  const wDebit = await serveSdk(new Request(`${origin}/api/wallets`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'debit', walletId: 'w-http-1', tokensAmount: 122, idempotencyKey: 'http-deb-1' }),
+  }), adminEnv)
+  assert.equal(wDebit.status, 200)
+  assert.equal(((await wDebit.json()) as { wallet: { coinBalance: number } }).wallet.coinBalance, 4)
+
+  const wReconcile = await serveSdk(new Request(`${origin}/api/wallets?walletId=w-http-1&reconcile=true`, {
+    method: 'GET',
+    headers: { authorization: `Bearer ${adminTok}` },
+  }), adminEnv)
+  assert.equal(wReconcile.status, 200)
+  assert.equal(wReconcile.headers.get('cache-control'), 'no-store')
+  assert.equal(((await wReconcile.json()) as { valid: boolean }).valid, true)
+
+  // 5. /api/templates/install enforces auth & role, installs psg-cloudflare preset into QFS
+  const unauthTemplate = await serveSdk(new Request(`${origin}/api/templates/install`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ template: 'psg-cloudflare' }),
+  }))
+  assert.equal(unauthTemplate.status, 403)
+
+  const authTemplate = await serveSdk(new Request(`${origin}/api/templates/install`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ template: 'psg-cloudflare' }),
+  }), adminEnv)
+  assert.equal(authTemplate.status, 201)
+  const tplJson = await authTemplate.json() as { installed: boolean; qfsBacked: boolean; holds: boolean; qfsIntegrity: { holds: boolean } }
+  assert.equal(tplJson.installed, true)
+  assert.equal(tplJson.qfsBacked, true)
+  assert.equal(tplJson.holds, true)
+  assert.equal(tplJson.qfsIntegrity.holds, true)
+
+  // 6. /api/hardware/dispatch (public dispatch + auth gate when walletId provided)
+  const hwPublic = await serveSdk(new Request(`${origin}/api/hardware/dispatch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ task: 'double-torus-probe', units: 1 }),
+  }))
+  assert.equal(hwPublic.status, 200)
+  const hwJson = await hwPublic.json() as { cpuOnly: boolean; activeLanesCount: number; holds: boolean }
+  assert.equal(hwJson.cpuOnly, false)
+  assert.equal(hwJson.activeLanesCount, 6)
+  assert.equal(hwJson.holds, true)
+
+  const hwUnauthWallet = await serveSdk(new Request(`${origin}/api/hardware/dispatch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ task: 'billed-probe', walletId: 'w-http-1' }),
+  }))
+  assert.equal(hwUnauthWallet.status, 403)
+
+  // 7. /api/i18n/speak & /api/grants
+  const speakRes = await serveSdk(new Request(`${origin}/api/i18n/speak?dialect=bg-BG-shopski&text=Quantum+verified`))
+  assert.equal(speakRes.status, 200)
+  assert.equal(speakRes.headers.get('content-language'), 'bg-BG-shopski')
+  const speakJson = await speakRes.json() as { dialect: string; animation: { keyframes: unknown[] }; holds: boolean }
+  assert.equal(speakJson.dialect, 'bg-BG-shopski')
+  assert.equal(speakJson.animation.keyframes.length, 4)
+  assert.equal(speakJson.holds, true)
+
+  const speakPostXss = await serveSdk(new Request(`${origin}/api/i18n/speak`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ dialect: 'cu-Glag', text: '<script>xss</script>' }),
+  }))
+  assert.equal(speakPostXss.status, 403)
+
+  const speakPostRes = await serveSdk(new Request(`${origin}/api/i18n/speak`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ dialect: 'cu-Glag', text: '</emphasis> & "quote"', data: { title: 'Quantum product' } }),
+  }))
+  assert.equal(speakPostRes.status, 200)
+  const speakPostJson = await speakPostRes.json() as { speech: { ssml: string }; localizedDoc: { locale: string } }
+  assert.equal(speakPostJson.speech.ssml.includes('&lt;/emphasis&gt;'), true)
+  assert.equal(speakPostJson.localizedDoc.locale, 'cu')
+
+  const grantsRead = await serveSdk(new Request(`${origin}/api/grants?region=EU`))
+  assert.equal(grantsRead.status, 200)
+  const grantsUnauthPersist = await serveSdk(new Request(`${origin}/api/grants`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ persist: true, region: 'EU' }),
+  }))
+  assert.equal(grantsUnauthPersist.status, 403)
+
+  // 8. Catalog views: qos, hardware, bidirectional, psg-compliance, grants
+  for (const view of ['qos', 'hardware', 'bidirectional', 'psg-compliance', 'grants'] as const) {
+    const vRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=${view}`))
+    assert.equal(vRes.status, 200, `?view=${view} should return 200`)
+    const vJson = await vRes.json() as Record<string, unknown>
+    assert.ok(vJson, `?view=${view} payload present`)
+  }
+
+  // 9. POST /api/codemod (unauthenticated apply refused 403; authenticated apply invokes runPayloadCodemodPlan)
+  const unauthCodemod = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ apply: true }),
+  }))
+  assert.equal(unauthCodemod.status, 403)
+
+  const authCodemod = await serveSdk(new Request(`${origin}/api/codemod`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ apply: true, nowMs: 1 }),
+  }), adminEnv)
+  assert.equal(authCodemod.status, 200)
+  assert.equal(authCodemod.headers.get('cache-control'), 'no-store')
+  const cmJson = await authCodemod.json() as { holds: boolean; rejectedClockOverrides: string[] }
+  assert.equal(cmJson.holds, true)
+  assert.deepEqual(cmJson.rejectedClockOverrides, ['nowMs'])
+
+  // 10. Mcp-Protocol-Version CORS header exposed by serveMcp
+  const mcpOptions = await serveMcp(new Request(`${origin}/api/mcp`, { method: 'OPTIONS' }), {})
+  assert.equal(mcpOptions.status, 204)
+  assert.ok(mcpOptions.headers.get('access-control-allow-headers')?.includes('Mcp-Protocol-Version'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Batch A and B security hardening enforces token-only DELETE redirect revocation, verified-token workflow skipRateLimit, gated POST /api/computations/stripe/ai, no-store on codemod/admin, and fail-closed QuantumOS VM controls. */
+test('Batch A and B security hardening enforces token-only DELETE redirect revocation, verified-token workflow skipRateLimit, gated POST /api/computations/stripe/ai, no-store on codemod/admin, and fail-closed QuantumOS VM controls', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const adminTok = 'batch-ab-admin-tok-01'
+  const adminEnv = { QPU_ADMIN_TOKEN: adminTok, QPU_ADMIN_ACTOR: 'batch-ab-admin' }
+
+  // 1. DELETE /api/redirects/share?token=... (without shareId) revokes share and causes immediate 403 on GET
+  const createdShare = await serveSdk(new Request(`${origin}/api/redirects/share`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ from: '/go/token-only-del', to: { type: 'custom', url: '/catalog/fips-203' }, ttlSeconds: 300 }),
+  }), adminEnv)
+  assert.equal(createdShare.status, 201)
+  const shareRec = await createdShare.json() as { shareId: string; shareToken: string }
+
+  const beforeGet = await serveSdk(new Request(`${origin}/api/redirects/share?shareId=${encodeURIComponent(shareRec.shareId)}&token=${encodeURIComponent(shareRec.shareToken)}`, {
+    headers: { authorization: `Bearer ${adminTok}` },
+  }), adminEnv)
+  assert.equal(beforeGet.status, 200)
+
+  const tokenOnlyDelete = await serveSdk(new Request(`${origin}/api/redirects/share?token=${encodeURIComponent(shareRec.shareToken)}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${adminTok}` },
+  }), adminEnv)
+  assert.equal(tokenOnlyDelete.status, 200)
+  const delJson = await tokenOnlyDelete.json() as { revoked: boolean; invalidatedTags: string[] }
+  assert.equal(delJson.revoked, true)
+  assert.ok(delJson.invalidatedTags.includes(`redirects:${shareRec.shareId}`))
+
+  const afterTokenDelete = await serveSdk(new Request(`${origin}/api/redirects/share?shareId=${encodeURIComponent(shareRec.shareId)}&token=${encodeURIComponent(shareRec.shareToken)}`, {
+    headers: { authorization: `Bearer ${adminTok}` },
+  }), adminEnv)
+  assert.equal(afterTokenDelete.status, 403)
+  assert.equal(((await afterTokenDelete.json()) as { reason: string }).reason, 'share-revoked')
+
+  // 2. advancePublishingWorkflow fails closed without role/token, honors skipRateLimit ONLY with verified kernel token
+  const wfNoRole = advancePublishingWorkflow({
+    docId: 'wf-1',
+    from: 'draft',
+    to: 'in-review',
+    authorId: 'a1',
+    actorId: 'a1',
+  })
+  assert.equal(wfNoRole.role, DEFAULT_FAIL_CLOSED_ROLE)
+  assert.equal(wfNoRole.accepted, false)
+  assert.equal(wfNoRole.reason, 'workflow-role-denied')
+
+  const wfUnauthAdmin = advancePublishingWorkflow({
+    docId: 'd',
+    from: 'draft',
+    to: 'in-review',
+    authorId: 'a',
+    actorId: 'b',
+    role: 'admin',
+    context: { rbacRole: 'admin' },
+    skipRateLimit: true,
+  })
+  assert.equal(wfUnauthAdmin.accepted, false)
+  assert.equal(wfUnauthAdmin.role, 'guest-reader')
+  assert.equal(wfUnauthAdmin.reason, 'workflow-role-denied')
+
+  assert.throws(
+    () => advancePublishingWorkflow({
+      docId: 'wf-2',
+      from: 'draft',
+      to: 'in-review',
+      authorId: 'a1',
+      actorId: 'a1',
+      role: 'editor',
+      user: { id: 'a1', role: 'editor' },
+      skipRateLimit: true,
+      context: { overrideAccess: true, systemKernelToken: 'a'.repeat(96) },
+    }),
+    /payload-sandbox-denied:privilege-escalation-refused/,
+  )
+  const wfNoTokenSkip = advancePublishingWorkflow({
+    docId: 'wf-2b',
+    from: 'draft',
+    to: 'in-review',
+    authorId: 'a1',
+    actorId: 'a1',
+    role: 'editor',
+    user: { id: 'a1', role: 'editor' },
+    skipRateLimit: true,
+  })
+  assert.equal(wfNoTokenSkip.accepted, true)
+
+  const wfVerifiedSkip = advancePublishingWorkflow({
+    docId: 'wf-3',
+    from: 'draft',
+    to: 'in-review',
+    authorId: 'a1',
+    actorId: 'a1',
+    role: 'editor',
+    user: { id: 'a1', role: 'editor' },
+    skipRateLimit: true,
+    context: { overrideAccess: true, systemKernelToken: issueInternalKernelToken() },
+  })
+  assert.equal(wfVerifiedSkip.accepted, true)
+
+  // 3. Unauthenticated POST /api/computations rejects mutating/privileged body.tool; stripe/checkout & ai/research enforce requireSdkGate
+  const compMutDenied = await serveSdk(new Request(`${origin}/api/computations`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ tool: 'step', arguments: { step: 'test' } }),
+  }))
+  assert.equal(compMutDenied.status, 403)
+  assert.equal(((await compMutDenied.json()) as { error: string }).error, 'computation-tool-denied')
+
+  const stripeForged = await serveSdk(new Request(`${origin}/api/stripe/checkout`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-qpu-role': 'admin' },
+    body: JSON.stringify({ product: 'qpu-domain', overrideAccess: true }),
+  }))
+  assert.equal(stripeForged.status, 403)
+
+  const aiXssDenied = await serveSdk(new Request(`${origin}/api/ai/research`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ query: '<script>alert(1)</script>' }),
+  }))
+  assert.equal(aiXssDenied.status, 403)
+
+  // 4. GET /api/codemod and POST /api/admin/workspace include Cache-Control: no-store
+  const getCodemod = await serveSdk(new Request(`${origin}/api/codemod`, { method: 'GET' }))
+  assert.equal(getCodemod.status, 200)
+  assert.equal(getCodemod.headers.get('cache-control'), 'no-store')
+
+  const postAdminWs = await serveSdk(new Request(`${origin}/api/admin/workspace`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${adminTok}` },
+    body: JSON.stringify({ action: 'inspect', collection: 'products' }),
+  }), adminEnv)
+  assert.equal(postAdminWs.status, 200)
+  assert.equal(postAdminWs.headers.get('cache-control'), 'no-store')
+
+  // 5. QuantumOS VM runtime security controls
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g: Record<string, unknown> = {}
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g) as {
+    templates: { install: (spec: Record<string, unknown>) => { installed: boolean; holds: boolean; syscall?: { role: string } } }
+    sandbox: { evaluate: (req: Record<string, unknown>) => { allowed: boolean; violations: string[] } }
+    qos: { syscall: (part: string, req: Record<string, unknown>) => { ok: boolean } }
+    wallets: { create: (id: string, coins: number, opts?: Record<string, unknown>) => { ok: boolean; reason?: string } }
+    admin: {
+      fieldSecurity: { canEdit: (role: string, col: string, field: string) => boolean }
+      auditPosture: (req: Record<string, unknown>) => { canMutate: boolean }
+    }
+  }
+
+  const vmUnauthTpl = qos.templates.install({ template: 'psg-cloudflare' })
+  assert.equal(vmUnauthTpl.installed, false)
+  assert.equal(vmUnauthTpl.holds, false)
+  assert.equal(vmUnauthTpl.syscall?.role, 'guest-reader')
+
+  assert.equal(qos.templates.install({ template: 'constructor', role: 'admin', authenticated: true }).installed, false)
+  assert.equal(qos.templates.install({ template: 'starter', role: 'admin', authenticated: true, customCollections: ['__proto__'] }).installed, false)
+
+  const vmPlainTokenBypass = qos.sandbox.evaluate({
+    agentId: 'a-vm',
+    role: 'guest-reader',
+    operation: 'create',
+    path: 'README.md',
+    systemTokenVerified: true,
+  })
+  assert.equal(vmPlainTokenBypass.allowed, false)
+
+  assert.equal(qos.sandbox.evaluate({
+    role: 'admin',
+    authenticated: false,
+    operation: 'write',
+    systemTokenVerified: true,
+    path: 'sandbox-exports/test.json',
+  }).allowed, false)
+
+  assert.equal(qos.qos.syscall('filesystem', {
+    action: 'write',
+    role: 'admin',
+    authenticated: false,
+    systemTokenVerified: true,
+    path: 'sandbox-exports/test.json',
+    payload: { a: 1 },
+  }).ok, false)
+
+  const vmWalletUnauth = qos.wallets.create('w-vm-1', 1, { role: 'editor', authenticated: false })
+  assert.equal(vmWalletUnauth.ok, false)
+  assert.equal(vmWalletUnauth.reason, 'unauthorized-wallet-create')
+
+  const vmCanEditSwarmWorker = qos.admin.fieldSecurity.canEdit('swarm-worker', 'products', 'title')
+  const vmPostureSwarmWorker = qos.admin.auditPosture({ role: 'swarm-worker', authenticated: true, operation: 'update', collection: 'products' })
+  assert.equal(vmCanEditSwarmWorker, false)
+  assert.equal(vmCanEditSwarmWorker, vmPostureSwarmWorker.canMutate)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: M3 SDK locales, /api/globals/catalog?view=design-templates, QuantumOS.design VM execution, and scripts/site.ts output enforce combinatorial templates, zero manual overrides, fail-closed 403 refusal, and accessibility. */
+test('M3 SDK locales, /api/globals/catalog?view=design-templates, QuantumOS.design VM execution, and scripts/site.ts output enforce combinatorial templates, zero manual overrides, fail-closed 403 refusal, and accessibility', async () => {
+  const origin = 'https://qpu.uuidna.com'
+
+  // 1. payloadUiManifest().admin.locales matches SUPPORTED_PAYLOAD_LOCALES
+  const manifest = payloadUiManifest(origin)
+  assert.deepEqual(manifest.admin.locales, [...SUPPORTED_PAYLOAD_LOCALES])
+  assert.deepEqual(manifest.admin.locales, ['en', 'bg', 'cu', 'de', 'fr'])
+
+  // 2. GET & POST /api/globals/catalog?view=design-templates resolve combinatorially and fail closed on overrides/hostVars
+  const getTpl = await serveSdk(new Request(`${origin}/api/globals/catalog?view=design-templates&base=ui-sdk&style=luma&framework=svelte&template=chat&locale=cu&site=qpu-site`))
+  assert.equal(getTpl.status, 200)
+  const getJson = await getTpl.json() as {
+    phase: string
+    refused: boolean
+    holds: boolean
+    config: { base: string; style: string; framework: string; template: string; locale: string }
+    audit: { clean: boolean }
+    cssAudit: { clean: boolean }
+    agent: { holds: boolean; unnamedCount: number; confirmGated: boolean; secretRedacted: boolean }
+  }
+  assert.equal(getJson.phase, 'design-templates')
+  assert.equal(getJson.refused, false)
+  assert.equal(getJson.holds, true)
+  assert.equal(getJson.config.base, 'ui-sdk')
+  assert.equal(getJson.config.style, 'luma')
+  assert.equal(getJson.config.framework, 'svelte')
+  assert.equal(getJson.config.template, 'chat')
+  assert.equal(getJson.config.locale, 'cu')
+  assert.equal(getJson.audit.clean, true)
+  assert.equal(getJson.cssAudit.clean, true)
+  assert.equal(getJson.agent.holds, true)
+  assert.equal(getJson.agent.unnamedCount, 0)
+
+  const postTpl = await serveSdk(new Request(`${origin}/api/globals/catalog`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      view: 'design-templates',
+      rank: '42',
+      base: 'ui-sdk',
+      style: 'rhea',
+      framework: 'web',
+      template: 'torus',
+      locale: 'de',
+    }),
+  }))
+  assert.equal(postTpl.status, 200)
+  const postJson = await postTpl.json() as { refused: boolean; holds: boolean; config: { style: string; framework: string; template: string; locale: string }; audit: { clean: boolean } }
+  assert.equal(postJson.refused, false)
+  assert.equal(postJson.holds, true)
+  assert.equal(postJson.config.style, 'rhea')
+  assert.equal(postJson.config.framework, 'web')
+  assert.equal(postJson.config.template, 'torus')
+  assert.equal(postJson.config.locale, 'de')
+  assert.equal(postJson.audit.clean, true)
+
+  for (const badReq of [
+    new Request(`${origin}/api/globals/catalog?view=design-templates&overrides=${encodeURIComponent('{"style":"nova"}')}`),
+    new Request(`${origin}/api/globals/catalog?view=design-templates&hostVars=${encodeURIComponent('{"--ui-background":"#000"}')}`),
+    new Request(`${origin}/api/globals/catalog`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ view: 'design-templates', overrides: { style: 'nova' } }),
+    }),
+    new Request(`${origin}/api/globals/catalog`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ view: 'design-templates', hostVars: { '--ui-primary': '#fff' } }),
+    }),
+  ]) {
+    const badRes = await serveSdk(badReq)
+    assert.equal(badRes.status, 403)
+    assert.equal(badRes.headers.get('cache-control'), 'no-store')
+    const badBody = await badRes.json() as { refused: boolean; holds: boolean; violations: string[] }
+    assert.equal(badBody.refused, true)
+    assert.equal(badBody.holds, false)
+    assert.ok(badBody.violations.includes('manual-override-refused'))
+  }
+
+  // 3. QuantumOS.design in VM resolves spaceSize, configOfRank, resolveTemplate, renderTemplate, auditZeroManualOverrides, agentSnapshot, and refuses overrides/hostVars
+  const runtimeScript = quantumOsBrowserRuntimeScript()
+  const vmObj: Record<string, unknown> = {}
+  const vmQos = new Function('globalThis', `${runtimeScript}; return globalThis.QuantumOS;`)(vmObj) as {
+    design: {
+      spaceSize: () => bigint
+      configOfRank: (rank: bigint | number) => Record<string, unknown>
+      configRank: (cfg: Record<string, unknown>) => bigint
+      resolveTemplate: (opts?: Record<string, unknown>) => {
+        holds: boolean
+        refused: boolean
+        violations: string[]
+        stylesheet: string
+        config: Record<string, unknown>
+        rosetta?: { covers: boolean }
+      }
+      renderTemplate: (cfg: Record<string, unknown>) => string
+      auditZeroManualOverrides: (src: string, opts?: Record<string, unknown>) => { clean: boolean; violations: string[] }
+      agentSnapshot: (markup: string) => { ok: boolean; unnamedCount: number; confirmCount: number; secretCount: number; holds: boolean }
+    }
+  }
+  assert.ok(vmQos.design.spaceSize() > 1_000_000_000_000n)
+  const vmCfg = vmQos.design.configOfRank(123456n)
+  assert.equal(vmQos.design.configRank(vmCfg), 123456n)
+  const vmResolved = vmQos.design.resolveTemplate({
+    base: 'ui-sdk',
+    style: 'sera',
+    framework: 'web',
+    template: 'chat',
+    locale: 'fr',
+    rtl: true,
+  })
+  assert.equal(vmResolved.holds, true)
+  assert.equal(vmResolved.refused, false)
+  assert.equal(vmResolved.rosetta?.covers, true)
+  assert.equal(vmQos.design.auditZeroManualOverrides(vmResolved.stylesheet, { mode: 'css', base: 'ui-sdk' }).clean, true)
+  const vmMarkup = vmQos.design.renderTemplate(vmResolved.config)
+  assert.equal(vmQos.design.auditZeroManualOverrides(vmMarkup, { mode: 'html', base: 'ui-sdk' }).clean, true)
+  const vmSnap = vmQos.design.agentSnapshot(vmMarkup)
+  assert.equal(vmSnap.ok, true)
+  assert.equal(vmSnap.unnamedCount, 0)
+  assert.ok(vmSnap.confirmCount >= 1)
+  assert.ok(vmSnap.secretCount >= 1)
+  assert.equal(vmSnap.holds, true)
+
+  for (const vmBad of [
+    vmQos.design.resolveTemplate({ base: 'ui-sdk', overrides: { style: 'nova' } }),
+    vmQos.design.resolveTemplate({ base: 'ui-sdk', hostVars: { '--ui-background': '#000' } }),
+  ]) {
+    assert.equal(vmBad.refused, true)
+    assert.equal(vmBad.holds, false)
+    assert.ok(vmBad.violations.includes('manual-override-refused'))
+  }
+
+  // 4. scripts/site.ts template & built docs/dist/*.html pass auditZeroManualOverrides + checkAccessibility
+  const siteSrc = readFileSync('scripts/site.ts', 'utf8')
+  assert.equal(siteSrc.includes('@layer ui-sdk;'), true)
+  assert.equal(siteSrc.includes('data-agent-secret'), true)
+  assert.equal(siteSrc.includes('data-agent-confirm'), true)
+  assert.equal(siteSrc.includes('--bg:#0b0f19'), false)
+  assert.equal(siteSrc.includes('#02040a'), false)
+  assert.equal(siteSrc.includes('z-index:2'), false)
+  for (const htmlPath of ['docs/dist/index.html', 'docs/dist/studio.html', 'docs/dist/admin.html', 'docs/dist/payload.html', 'docs/dist/agencies.html', 'docs/dist/mcp.html', 'docs/dist/releases.html']) {
+    if (!existsSync(htmlPath)) continue
+    const html = readFileSync(htmlPath, 'utf8')
+    const overrideAudit = auditZeroManualOverrides(html, { mode: 'mcp-app' })
+    assert.equal(overrideAudit.clean, true, `${htmlPath}: ${overrideAudit.violations.join(',')}`)
+    assert.deepEqual(checkAccessibility(html), [], htmlPath)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: M3 Gate 1/2 repairs reject invalid rtl query param on design-templates, deny cross-tenant spoofing across requireSdkGate and wallets, and confirm zero stale top-level docs/dist HTML failures under ui-sdk mode. */
+test('M3 Gate 1/2 repairs reject invalid rtl query param on design-templates, deny cross-tenant spoofing across requireSdkGate and wallets, and confirm zero stale top-level docs/dist HTML failures under ui-sdk mode', async () => {
+  const origin = 'https://qpu.uuidna.com'
+
+  // 1. GET /api/globals/catalog?view=design-templates&rtl=bad returns HTTP 403 with refused: true and 'invalid-rtl'
+  const badRtlRes = await serveSdk(new Request(`${origin}/api/globals/catalog?view=design-templates&rtl=bad`))
+  assert.equal(badRtlRes.status, 403)
+  assert.equal(badRtlRes.headers.get('cache-control'), 'no-store')
+  const badRtlJson = await badRtlRes.json() as { refused: boolean; holds: boolean; violations: string[] }
+  assert.equal(badRtlJson.refused, true)
+  assert.equal(badRtlJson.holds, false)
+  assert.ok(badRtlJson.violations.includes('invalid-rtl'))
+
+  // 2. requireSdkGate and POST /api/wallets deny client body.tenant cross-tenant spoofing for mismatched-tenant & tenantless non-admin actors
+  const entEnv = { PAYLOAD_SECRET: 'm3-test-ent-secret-01' }
+  const contribEnt = issueProductEntitlement({
+    subject: 'u-contrib-a',
+    product: 'qpu-a432',
+    tenant: 'tenant-a',
+    domains: ['qpu.uuidna.com'],
+  }, entEnv)
+  assert.equal(contribEnt.signed, true)
+
+  const walletCrossRes = await serveSdk(new Request(`${origin}/api/wallets`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-qpu-entitlement': contribEnt.token! },
+    body: JSON.stringify({ action: 'create', id: 'w-cross-spoof', initialCoins: 1, tenant: 'tenant-evil' }),
+  }), entEnv)
+  assert.equal(walletCrossRes.status, 403)
+  assert.equal(walletCrossRes.headers.get('cache-control'), 'no-store')
+  assert.equal(((await walletCrossRes.json()) as { error: string }).error, 'cross-tenant-refused')
+
+  const productCrossRes = await serveSdk(new Request(`${origin}/api/products`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-qpu-entitlement': contribEnt.token! },
+    body: JSON.stringify({ id: 'p-cross-spoof', title: 'Cross', tenant: 'tenant-evil' }),
+  }), entEnv)
+  assert.equal(productCrossRes.status, 403)
+  assert.equal(((await productCrossRes.json()) as { error: string }).error, 'cross-tenant-refused')
+
+  await assert.rejects(
+    () => createQuantumWallet({
+      user: { id: 'u-tenantless', role: 'contributor' },
+      context: { rbacRole: 'contributor', tenant: 'tenant-evil' },
+      origin,
+    }),
+    /wallet-tenant-mismatch/,
+  )
+  await assert.rejects(
+    () => createQuantumWallet({
+      user: { id: 'u-mismatch', role: 'contributor', tenant: 'tenant-a' },
+      context: { rbacRole: 'contributor', tenant: 'tenant-b' },
+      origin,
+    }),
+    /wallet-tenant-mismatch/,
+  )
+
+  // 3. All top-level docs/dist/*.html pages pass auditZeroManualOverrides with mode: 'mcp-app' and base: 'ui-sdk'
+  if (existsSync('docs/dist')) {
+    const htmlFiles = readdirSync('docs/dist').filter((f) => f.endsWith('.html'))
+    assert.ok(htmlFiles.length > 0)
+    const failing = htmlFiles
+      .map((f) => ({ f, audit: auditZeroManualOverrides(readFileSync(`docs/dist/${f}`, 'utf8'), { mode: 'mcp-app', base: 'ui-sdk' }) }))
+      .filter((entry) => !entry.audit.clean)
+    assert.deepEqual(failing, [])
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: SDK exports 12 plugin collections (including teams) and 19 total Payload collection slugs, denying unauthenticated sdkCompute for TEST_INTEGER_DECIMAL while allowing an active team actor. */
+test('SDK exports 12 plugin collections (including teams) and 19 total Payload collection slugs, denying unauthenticated sdkCompute for TEST_INTEGER_DECIMAL while allowing an active team actor', async () => {
+  assert.equal(PLUGIN_COLLECTIONS.length, 12)
+  assert.ok(PLUGIN_COLLECTIONS.includes('teams'))
+  assert.equal(ALL_PAYLOAD_COLLECTION_SLUGS.length, 19)
+  await assert.rejects(() => sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }), /team-required-for-test-integer/)
+  const ok = await sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }, {
+    user: { id: 'u-sdk-team', role: 'editor', teamId: 'team-sdk', teams: [{ id: 'team-sdk', role: 'swarm-worker', status: 'active' }] },
+    authenticated: true,
+    requestedTeamId: 'team-sdk',
+  }) as { result?: { factors?: string[]; left?: string[] } }
+  assert.equal([...(ok.result?.factors ?? []), ...(ok.result?.left ?? [])].reduce((a, b) => a * BigInt(b), 1n), BigInt(TEST_INTEGER_DECIMAL))
 })

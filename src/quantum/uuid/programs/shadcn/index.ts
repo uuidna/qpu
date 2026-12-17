@@ -33,7 +33,7 @@ export const SHADCN_SURFACES = [
   { id: 'charts' as const, url: 'https://ui.shadcn.com/charts' as const, registryUrl: 'https://ui.shadcn.com/r/styles/new-york-v4/registry.json' as const, itemType: 'chart-block' as const, families: SHADCN_CHART_FAMILIES },
   { id: 'directory' as const, url: 'https://ui.shadcn.com/docs/directory' as const, registryUrl: 'https://ui.shadcn.com/r/registries.json' as const, itemType: 'registry:directory' as const, families: ['@shadcn', '@magicui', '@aceternity', '@originui', '@reui', '@kibo'] as const },
   { id: 'typeset' as const, url: 'https://ui.shadcn.com/typeset' as const, registryUrl: 'https://ui.shadcn.com/r/index.json' as const, itemType: 'typography' as const, families: SHADCN_TYPESET_TOKENS.variables },
-  { id: 'create' as const, url: 'https://ui.shadcn.com/create' as const, registryUrl: 'https://ui.shadcn.com/init' as const, itemType: 'registry:theme' as const, families: ['vega', 'nova', 'maia', 'lyra', 'mira'] as const },
+  { id: 'create' as const, url: 'https://ui.shadcn.com/create' as const, registryUrl: 'https://ui.shadcn.com/init' as const, itemType: 'registry:theme' as const, families: ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'rhea', 'sera'] as const, bases: ['base', 'aria', 'radix', 'ui-sdk'] as const },
 ] as const
 
 export const shadcnSurfaces = (address?: string) => {
@@ -106,7 +106,7 @@ const paint = (address: string, content: string, name: string) => {
   })
   const caught = uuid(content) !== movedTail(address)
   const verified = color === `#${ch.handle}` && ch.handle.length === 8 && written === ch.tail && ch.params.length === 3 && ch.program.length === 10 && ch.validation.holds && uuid(content) === address && seal(address).valid && caught
-  const css = proseFill(PROSE.quantumUuidProgramsShadcnIndex_s1, color)
+  const css = `--qpu-hex: ${color}`
   const slots = parts.map((part) => `<span data-shadcn="${part.name}" data-trigram="${part.trigram}" data-nibble="${part.nibble}"></span>`).join('')
   const html = `<div data-create="${SHADCN_MCP.create}" data-component="${name}" data-built="${root}" data-handle="${ch.handle}" data-tail="${ch.tail}" data-verified="${verified}" style="${css}">${slots}</div>`
   return {

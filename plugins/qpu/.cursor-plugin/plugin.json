@@ -1,0 +1,34 @@
+{
+  "name": "qpu",
+  "displayName": "QPU",
+  "logo": "https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg&uuid=38fa8b86-0d8c-7b1e-a082-5d13db3be7dc",
+  "version": "1.1.1",
+  "description": "An exact quantum processing unit served over MCP",
+  "author": {
+    "name": "Tsvetan Rouschev",
+    "url": "https://orcid.org/0009-0000-7312-9778"
+  },
+  "homepage": "https://qpu.uuidna.com",
+  "repository": "https://github.com/uuidna/qpu",
+  "license": "CC-BY-NC-ND-4.0",
+  "keywords": [
+    "qpu",
+    "qpu-google",
+    "qpu-tree",
+    "qpu-flow",
+    "qpu-language",
+    "qpu-raid",
+    "qpu-billing",
+    "qpu-legal",
+    "qpu-repository",
+    "qpu-standards",
+    "qpu-extension",
+    "qpu-crypto"
+  ],
+  "mcpServers": {
+    "qpu": {
+      "type": "streamable-http",
+      "url": "https://qpu.uuidna.com/api/mcp"
+    }
+  }
+}
