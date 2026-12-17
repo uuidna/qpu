@@ -11,7 +11,11 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { TEXTBOOK_KEYS, TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { closedOf, evaluate, evaluateTheorem, getStatement, numbers, sides } from '../../../../../../../../2/4/6/5/f/6/3/f/index.ts'
-import { listFactors, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { TEST_INTEGER_DECIMAL, factorTestIntegerForTeam, isProtectedTestInteger, listFactors, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import type { TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
+
+const authorizeMatchTeamFactor = (trustedAuth?: TeamFactorAuthInput): boolean =>
+  factorTestIntegerForTeam({ integer: TEST_INTEGER_DECIMAL, method: 'rho', reflections: 0n, auth: trustedAuth }).allowed
 
 /** A prompt routed to the kernel-accepted theorems by the weight of the words it shares with them (a word weighs ln(theorems / theorems using
  *  it), so a common word routes nowhere); each theorem's examples are its routes, and a prompt that reaches none is a lead (textbook_route_or_lead). */
@@ -225,9 +229,18 @@ const META_TOOLBOXES = new Set(['flow', 'legal', 'repository', 'billing', 'stand
 
 /** Shor's factoring of a small N on the simulator is deterministic: once per process; a matcher's index is built once. */
 const SHOR = new Map<number, any>()
-type Inner = { match: (statement: string) => Match; judge: (statement: string, m: Match, route?: ReturnType<typeof routeStatement>) => Match }
+type MatchHandle = (m: Rpc, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => any
+type Inner = { match: (statement: string, trustedAuth?: TeamFactorAuthInput, callHandle?: MatchHandle) => Match; judge: (statement: string, m: Match, route?: ReturnType<typeof routeStatement>, trustedAuth?: TeamFactorAuthInput) => Match }
+
+const isTeamRequiredMatchTarget = (statement: string, call?: { name?: string; arguments?: Record<string, unknown> }, exampleId?: string): boolean => {
+  if (call?.name === 'fold') return false
+  if (exampleId === 'algorithm-factor-test-integer') return true
+  if (call?.name === 'textbook' && call.arguments?.reuse === 'algorithm-factor-test-integer') return true
+  if (statement.includes('algorithm-factor-test-integer')) return true
+  return isProtectedTestInteger(statement) || (call !== undefined && isProtectedTestInteger(call))
+}
 const INDEXES = new WeakMap<readonly Lead[], WeakMap<readonly Example[], Inner>>()
-const indexOf = (handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[]): Inner => {
+const indexOf = (handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[]): Inner => {
   const byExamples = INDEXES.get(leads) ?? new WeakMap(); INDEXES.set(leads, byExamples)
   const found = byExamples.get(allExamples); if (found) return found
   const built = createInnerMatcher(handle, allExamples, leads); byExamples.set(allExamples, built); return built
@@ -263,10 +276,13 @@ export const getPattern = (statement: string): { pattern: Pattern; call: { name:
 }
 
 /** One tools/call through the handler the matcher was given. */
-const toolsCall = (handle: (m: Rpc) => any, params: unknown) => handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params })
-export const createMatcher = (handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[]): ((statement: string, locale?: string) => Match) => {
+const toolsCall = (handle: MatchHandle, params: unknown, trustedAuth?: TeamFactorAuthInput) =>
+  trustedAuth !== undefined
+    ? handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params }, false, trustedAuth)
+    : handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params })
+export const createMatcher = (handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[], defaultTrustedAuth?: TeamFactorAuthInput): ((statement: string, locale?: string, trustedAuth?: TeamFactorAuthInput) => Match) => {
   const { match: inner, judge } = indexOf(handle, allExamples, leads)
-  return (given: string, locale?: string): Match => {
+  return (given: string, locale?: string, trustedAuth: TeamFactorAuthInput | undefined = defaultTrustedAuth): Match => {
     const num = listNumerals(given)
     const tr = locale && locale !== 'en' ? translate(num.text, locale, 'en') : null
     const text = tr ? tr.text : num.text
@@ -275,20 +291,25 @@ export const createMatcher = (handle: (m: Rpc) => any, allExamples: readonly Exa
     const route = numbers(text).length ? routeStatement(text, allExamples) : undefined
     const m = { ...judge(text, (() => {
       if (recognised && recognised.call.name !== 'leads') {
-        const reply = toolsCall(handle, recognised.call)
-        const base = inner(text)
+        if (isTeamRequiredMatchTarget(text, recognised.call) && !authorizeMatchTeamFactor(trustedAuth)) {
+          const base = inner(text, trustedAuth, handle)
+          return { ...base, verdict: 'impossible' as const, tool: recognised.call.name, call: recognised.call, result: undefined, example: undefined, sealed: recognised.sealed, evidence: ['team-required-for-test-integer', ...base.evidence], pattern: recognised.pattern.name, lead: { ...base.lead, status: 'open' as const, tool: recognised.call.name, reason: 'team-required-for-test-integer' } }
+        }
+        const reply = toolsCall(handle, recognised.call, trustedAuth)
+        const base = inner(text, trustedAuth, handle)
         if ('result' in reply) return { ...base, verdict: 'served' as const, tool: recognised.call.name, call: recognised.call, result: reply.result.structuredContent, example: undefined, sealed: recognised.sealed, evidence: [`pattern ${recognised.pattern.name}: ${recognised.pattern.shows}; ${recognised.call.name} answered`, ...base.evidence], pattern: recognised.pattern.name, lead: { ...base.lead, status: 'served' as const, tool: recognised.call.name } }
-        return { ...base, sealed: recognised.sealed, evidence: [`pattern ${recognised.pattern.name}: ${recognised.call.name} refused: ${reply.error.message}`, ...base.evidence], pattern: recognised.pattern.name }
+        const refusedByTeam = reply.error?.message === 'team-required-for-test-integer'
+        return { ...base, ...(refusedByTeam ? { verdict: 'impossible' as const, tool: recognised.call.name, call: recognised.call, result: undefined, lead: { ...base.lead, status: 'open' as const, tool: recognised.call.name, reason: 'team-required-for-test-integer' } } : {}), sealed: recognised.sealed, evidence: [`pattern ${recognised.pattern.name}: ${recognised.call.name} refused: ${reply.error.message}`, ...base.evidence], pattern: recognised.pattern.name }
       }
-      const base = inner(text)
+      const base = inner(text, trustedAuth, handle)
       return recognised ? { ...base, pattern: recognised.pattern.name, sealed: recognised.sealed } : base
-    })(), route), route }
+    })(), route, trustedAuth), route }
     if (!num.numerals.length && !tr) return m
     return { ...m, read: { given, numerals: num.numerals, locale, untranslated: tr?.untranslated ?? [], verdictIn: tr ? translate(m.verdict, 'en', locale!).text : undefined } }
   }
 }
 
-const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[]): Inner => {
+const createInnerMatcher = (handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[]): Inner => {
   const list = handle(listEnvelope({ full: true }))
   const allTools: ToolSpec[] = 'result' in list ? list.result.tools : []
   const tools = allTools.filter((t) => !META.has(t.name) && !META_TOOLBOXES.has((t as { _meta?: { toolbox?: string } })._meta?.toolbox ?? ''))
@@ -319,7 +340,9 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     return { property, phrase, text: /\d+(?:\.\d+)?/.exec(phrase)![0], bounded, exceeded: tools.flatMap((t) => { const p = t.inputSchema.properties?.[property]; return p && typeof p.maximum === 'number' && (value > p.maximum || (typeof p.minimum === 'number' && value < p.minimum)) ? [proseFill(PROSE.quantumProcessingMatch_s13, t.name, property, p.minimum ?? '…', p.maximum, phrase, p.description ? ` (${p.description})` : '')] : [] }) }
   })
 
-  const match = (statement: string): Match => {
+  const match = (statement: string, trustedAuth?: TeamFactorAuthInput, callHandle: MatchHandle = handle): Match => {
+  const teamAuth = () => ({ allowed: authorizeMatchTeamFactor(trustedAuth) })
+  const statementProtected = (isProtectedTestInteger(statement) || statement.includes('algorithm-factor-test-integer')) && getPattern(statement)?.call.name !== 'fold'
   const q = tokens(statement), substantive = q.filter((t) => !BRAND.has(t))
   // the textbook first: a statement naming a kernel-accepted theorem is served by it before any tool is called; named means every word of its
   // key is in the statement and the key has two words (sigma reflect) or the statement is the bare word (Willow's qubits stay with the processor)
@@ -364,11 +387,14 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   const matchedLeads = candidates.filter((c) => c.kind === 'lead').map((c) => leads.find((l) => l.id === c.id)!).filter((l) => l.source && l.source !== 'statement')
 
   // the hidden factors and angles in the reflection, each a lead
-  const integers = [...new Set((statement.match(/\b\d+\b/g) ?? []).map(Number).filter((n) => n >= 2))]
+  const rawIntegers = [...new Set(statement.match(/\b\d+\b/g) ?? [])]
+  const integers = [...new Set(rawIntegers.map(Number).filter((n) => n >= 2))]
   const factors: Reflection['factors'] = integers.map((n) => {
+    const tokenProtected = statementProtected || isProtectedTestInteger(n) || rawIntegers.some((raw) => isProtectedTestInteger(raw) && Number(raw) === n)
+    if (tokenProtected && !teamAuth().allowed) return { n, by: 'team-required-for-test-integer' }
     const width = BigInt(n).toString(2).length
     if (width <= 8 && n >= 3) {
-      const reply = SHOR.get(n) ?? (() => { const r = toolsCall(handle, { name: 'algorithm', arguments: { name: 'shor', N: n, a: 7 } }); SHOR.set(n, r); return r })()
+      const reply = SHOR.get(n) ?? (() => { const r = toolsCall(callHandle, { name: 'algorithm', arguments: { name: 'shor', N: n, a: 7 } }, trustedAuth); SHOR.set(n, r); return r })()
       if ('result' in reply) {
         const rows: unknown[][] = reply.result.structuredContent?.summary ?? []
         const f = rows.find((r) => r[0] === 'Factors')?.[1] as string | undefined
@@ -405,7 +431,17 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   const verify: VerifyRequest[] = [...new Map([...matchedLeads, ...reflectionLeads].flatMap((l) => extractFacts(l).flatMap(createVerifyRequests)).map((r) => [r.url + JSON.stringify(r.body), r])).values()]
   const possibilities = navigate(uuid(statement), { execute: true })
   const reflection: Reflection = { factors, angles, queries, found, leads: reflectionLeads }, around = { candidates, cluster, verify, reflection, possibilities }, asLead = { id: slug(statement), source: 'statement', statement }
-  const replay = (c: Candidate) => { const example = c.kind === 'example' ? examples.find((e) => e.id === c.id)! : examples.find((e) => e.tool === c.id), tool = c.kind === 'example' ? example!.tool : c.id, call = { name: tool, arguments: example?.arguments ?? {} }; return { example, tool, call, reply: toolsCall(handle, call) } }
+  const replay = (c: Candidate) => {
+    const example = c.kind === 'example' ? examples.find((e) => e.id === c.id)! : examples.find((e) => e.tool === c.id), tool = c.kind === 'example' ? example!.tool : c.id, call = { name: tool, arguments: example?.arguments ?? {} }
+    if (isTeamRequiredMatchTarget(statement, call, example?.id) && !teamAuth().allowed) {
+      return { example, tool, call, reply: { error: { code: -32003, message: 'team-required-for-test-integer' } } }
+    }
+    return { example, tool, call, reply: toolsCall(callHandle, call, trustedAuth) }
+  }
+
+  if (statementProtected && !teamAuth().allowed && (!top || (top.kind !== 'example' && top.kind !== 'tool'))) {
+    return { statement, verdict: 'impossible', evidence: ['team-required-for-test-integer'], tool: 'algorithm', call: { name: 'algorithm', arguments: { name: 'factor' } }, ...around, lead: { ...asLead, status: 'open', tool: 'algorithm', reason: 'team-required-for-test-integer' } }
+  }
 
   if ((!top || top.hits < 2) && found.length > 0) {
     // the reflection serves as an example does: its replay as documented and its share of the statement's words are its witnesses
@@ -442,7 +478,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
   /** One statement decided through its witnesses: its bounds against the door that answers, its arithmetic recomputed, the answer (the
    *  kernel's theorem, or the call made now and its example replayed), each value it claims against the answer's and its routed theorem's, its
    *  polarity, and the words a named theorem does not state. A number naming the answer is an input, never a claim. */
-  const judge = (statement: string, m: Match, route?: ReturnType<typeof routeStatement>): Match => {
+  const judge = (statement: string, m: Match, route?: ReturnType<typeof routeStatement>, trustedAuth?: TeamFactorAuthInput): Match => {
     const w: Witnesses = { present: [], missing: [], contradicted: [] }, put = (ok: boolean | null, why: string) => void w[ok === null ? 'missing' : ok ? 'present' : 'contradicted'].push(why)
     const negated = statement.search(NEGATION) >= 0, plain = statement.replace(NEGATION, () => ' '), served = m.verdict === 'served', proven = served && !!m.theorem && !m.call
     const computed = route?.theorems[0] ? evaluateRouted(route.theorems[0].theorem, statement) : null, example = examples.find((e) => e.id === m.example), theorem = THEOREMS.find((t) => t.key === m.theorem), door = allTools.find((t) => t.name === m.call?.name)
@@ -457,7 +493,7 @@ const createInnerMatcher = (handle: (m: Rpc) => any, allExamples: readonly Examp
     for (const b of held) if (answeredFor(b) !== null) put(false, proseFill(PROSE.quantumProcessingMatch_answeredFor, b.phrase, m.call?.name ?? 'made', answeredFor(b), b.property, b.text)); else if (!b.exceeded.length || has(inputs, b.text)) put(true, `${b.phrase}: within ${b.exceeded.length ? `the call ${m.call!.name} answered` : b.bounded ? 'every schema bound' : `the call ${m.call?.name ?? 'answered'} answered`}`); else for (const e of b.exceeded) put(false, e)
     for (const r of relations) { try { const e = evaluate(r.replace(/[×·]/g, () => '*').replace(/−/g, () => '-'), {}); if (typeof e.value === 'boolean') put(e.value !== negated, `${r}: recomputed ${e.parts.map((x) => `${x.left} ${x.op} ${x.right}`).join(', ')}`) } catch { /* no arithmetic the evaluator reads */ } }
     // a primality claim is recomputed, never taken from a door that answered about the number (91 is prime: 91 = 7 × 13)
-    for (const p of plain.matchAll(/\b(\d+)\s+is\s+(?:an?\s+)?(prime|composite)\b/gi)) { const r = testPrimality(BigInt(p[1]!)); put((r.prime === (p[2]!.toLowerCase() === 'prime')) !== negated, `${p[1]} is ${p[2]}: recomputed, ${p[1]} is ${r.prime ? 'prime' : 'composite'}${r.certain ? '' : ' (probable)'}`) }
+    for (const p of plain.matchAll(/\b(\d+)\s+is\s+(?:an?\s+)?(prime|composite)\b/gi)) { if (isProtectedTestInteger(p[1]) && !authorizeMatchTeamFactor(trustedAuth)) { put(false, 'team-required-for-test-integer'); continue } const r = testPrimality(BigInt(p[1]!)); put((r.prime === (p[2]!.toLowerCase() === 'prime')) !== negated, `${p[1]} is ${p[2]}: recomputed, ${p[1]} is ${r.prime ? 'prime' : 'composite'}${r.certain ? '' : ' (probable)'}`) }
     if (served) put(true, proven ? `the kernel accepts ${m.theorem}` : `${m.tool} answered the call now${example ? `; example ${example.id} replays as documented` : ''}`)
     const courted = served || m.verdict === 'impossible' ? [] : m.evidence.filter((e) => !w.contradicted.includes(e))
     if (!served) for (const e of m.evidence) if (!w.contradicted.includes(e)) put(m.verdict === 'impossible' ? false : null, e)
@@ -516,18 +552,18 @@ const incomplete = (m: Match): Match => {
   if (m.verdict !== 'served' || !r || typeof r !== 'object' || r.complete !== false) return m
   return { ...m, verdict: 'unknown', evidence: [...m.evidence, proseFill(PROSE.quantumProcessingMatch_incomplete, String(r.searched ?? 0))], lead: r.continue?.lead ?? m.lead }
 }
-export const matchStatement = (statement: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string): Match => { const m = incomplete(createMatcher(handle, allExamples, leads)(statement, locale)); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
+export const matchStatement = (statement: string, handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[], locale?: string, trustedAuth?: TeamFactorAuthInput): Match => { const m = incomplete(createMatcher(handle, allExamples, leads, trustedAuth)(statement, locale, trustedAuth)); const route = m.route ?? routeStatement(statement, allExamples); return { ...m, route, ...(m.verdict === 'unknown' && route.routed ? { evidence: [...m.evidence, `routed by the theorems: ${route.theorems.map((t) => `${t.theorem} (${t.shared.join(', ')})`).join('; ')}`] } : {}) } }
 /** The news as problems: every item's title matched, so a served item carries its solution, an impossible one its proof and an unknown one a
  *  lead; the three make the items (textbook_news_problems). The client fetches the news; the match is pure. */
-export const matchNews = (items: readonly { title: string; source?: string; url?: string }[], handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string) => {
-  const problems = items.map((it) => { const m = matchStatement(String(it.title ?? ''), handle, allExamples, leads, locale); return { source: it.source ?? null, url: it.url ?? null, problem: String(it.title ?? ''), verdict: m.verdict, solution: m.verdict === 'served' ? (m.call ?? null) : null, result: m.verdict === 'served' ? ((m as { result?: unknown }).result ?? null) : null, lead: m.verdict === 'served' ? null : (m.lead ?? { id: slug(String(it.title ?? '')), statement: String(it.title ?? ''), status: 'open' as const }) } })
+export const matchNews = (items: readonly { title: string; source?: string; url?: string }[], handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[], locale?: string, trustedAuth?: TeamFactorAuthInput) => {
+  const problems = items.map((it) => { const m = matchStatement(String(it.title ?? ''), handle, allExamples, leads, locale, trustedAuth); return { source: it.source ?? null, url: it.url ?? null, problem: String(it.title ?? ''), verdict: m.verdict, solution: m.verdict === 'served' ? (m.call ?? null) : null, result: m.verdict === 'served' ? ((m as { result?: unknown }).result ?? null) : null, lead: m.verdict === 'served' ? null : (m.lead ?? { id: slug(String(it.title ?? '')), statement: String(it.title ?? ''), status: 'open' as const }) } })
   const by = (v: Verdict) => problems.filter((p) => p.verdict === v).length
   return { phase: 'news' as const, items: items.length, served: by('served'), impossible: by('impossible'), unknown: by('unknown'), problems, leads: problems.filter((p) => p.lead).map((p) => p.lead), theorems: ['textbook_news_problems'], says: proseFill(PROSE.quantumProcessingMatch_says25, items.length, by('served'), by('impossible'), by('unknown')) }
 }
 /** The day's news solved (matchNews) into a tenant's blog: each served problem a draft post (Payload publishing, the tenant's editor publishes
  *  it) bodied by its solution, the unknowns the backlog; the posts and the backlog make the items (textbook_editorial_posts). Pure. */
-export const editorial = (items: readonly { title: string; source?: string; url?: string }[], tenant: string, handle: (m: Rpc) => any, allExamples: readonly Example[], leads: readonly Lead[], locale?: string) => {
-  const news = matchNews(items, handle, allExamples, leads, locale)
+export const editorial = (items: readonly { title: string; source?: string; url?: string }[], tenant: string, handle: MatchHandle, allExamples: readonly Example[], leads: readonly Lead[], locale?: string, trustedAuth?: TeamFactorAuthInput) => {
+  const news = matchNews(items, handle, allExamples, leads, locale, trustedAuth)
   // the post body: a blogMarkdown block holding the served call and its result
   const body = (p: { problem: string; source: string | null; solution: { name: string } | null; result: unknown }) => `## ${p.problem}\n\nSolved by \`${p.solution?.name ?? 'the surface'}\`${p.source ? ` — from ${p.source}` : ''}.\n\n\`\`\`json\n${JSON.stringify(p.result ?? p.solution ?? {}, null, 2)}\n\`\`\``
   const drafts = news.problems.filter((p) => p.verdict === 'served').map((p) => ({ collection: 'posts', tenant, _status: 'draft' as const, title: p.problem, slug: slug(p.problem), source: p.source, url: p.url, content: [{ blockType: 'blogMarkdown', blogMarkdownFields: { markdown: body(p) } }], solution: p.solution, result: p.result, address: uuid(`post\n${tenant}\n${p.problem}`), monetisation: proseFill(PROSE.quantumProcessingMatch_monetisation26, tenant) }))

@@ -26,9 +26,13 @@ import { getAccess, type Ability, type ScopedRole } from '../../../../../../../.
 import {
   DOUBLE_TORUS_SHARDS as RUNTIME_DOUBLE_TORUS_SHARDS,
   QOS_PARTS,
+  SWARM_TEAM_FACTOR_ABILITIES,
   computeBillQubits,
+  extractUserTenants,
   matchesWhere,
+  registerSwarmTeamFactorAccessChecker,
   resolvePluginOrigin,
+  swarmTeamMembershipRequiredResult,
   type RuntimeUser,
   type SwarmRbacAction,
 } from '../../../../../../../../sdk/payload/runtime/index.ts'
@@ -12600,6 +12604,7 @@ export const SWARM_RBAC_ABILITIES: readonly Ability[] = [
   { role: 'guest-reader', can: ['read'], subject: 'products' },
   { role: 'guest-reader', cannot: true, can: ['spawn', 'mutate', 'kill'], subject: 'products' },
   { role: 'guest-reader', cannot: true, can: ['spawn', 'kill'], subject: 'swarm-board' },
+  ...SWARM_TEAM_FACTOR_ABILITIES,
 ]
 
 export type SwarmRbacUser = {
@@ -12884,6 +12889,116 @@ export const checkSwarmRbac = (
     sealed: seal(receipt).valid,
   }
 }
+
+export type SwarmTeamFactorAccessInput = {
+  readonly user?: (SwarmRbacUser | RuntimeUser) & { role?: string | null; roles?: readonly string[]; teamRole?: string | null; teamId?: string | null } | null
+  readonly teamId?: string | null
+  readonly teamRole?: string | null
+  readonly roles?: readonly (ScopedSwarmRole | string)[]
+  readonly theorem?: string | null
+}
+
+export type SwarmTeamFactorAccessResult = {
+  readonly allowed: boolean
+  readonly reason: 'allowed' | 'team-membership-required' | 'team-role-ability-denied'
+  readonly teamId: string | null
+  readonly teamRole: string | null
+  readonly productId: string | null
+  readonly theorem: 'textbook_factors_divide'
+  readonly rbac: ReturnType<typeof checkSwarmRbac> | null
+  readonly receipt: string
+}
+
+const mapTeamRoleToSwarmTier = (raw: string, idx: TheoremRoleIndex): string => {
+  const lower = raw.trim().toLowerCase()
+  if (lower === 'guest' || lower === 'guest-reader' || lower === 'anonymous' || lower === 'public') return 'guest-reader'
+  if ((SWARM_TEAMWORK_ROLES as readonly string[]).includes(lower)) return lower
+  if (idx.byRoleId.has(raw) || idx.byModule.has(raw)) return raw
+  if (lower === 'admin' || lower === 'coordinator') return 'swarm-coordinator'
+  if (lower === 'editor' || lower === 'partner' || lower === 'member' || lower === 'mcp-writer') return 'swarm-worker'
+  return lower
+}
+
+export const checkSwarmTeamFactorAccess = (input: SwarmTeamFactorAccessInput): SwarmTeamFactorAccessResult => {
+  const activeTeamId = typeof input.teamId === 'string' && input.teamId.trim()
+    ? input.teamId.trim()
+    : (typeof input.user?.teamId === 'string' && input.user.teamId.trim() ? input.user.teamId.trim() : null)
+  if (!activeTeamId) {
+    return swarmTeamMembershipRequiredResult() as SwarmTeamFactorAccessResult
+  }
+
+  const idx = getTheoremRoleIndex()
+  const rawList: ScopedSwarmRole[] = []
+  if (Array.isArray(input.roles)) {
+    for (const r of input.roles) {
+      if (typeof r === 'string' && r.trim()) rawList.push({ name: mapTeamRoleToSwarmTier(r, idx) })
+      else if (r && typeof r === 'object' && typeof r.name === 'string' && r.name.trim()) {
+        rawList.push({ ...r, name: mapTeamRoleToSwarmTier(r.name, idx) })
+      }
+    }
+  }
+  const extraStrings = [
+    input.teamRole,
+    input.user?.teamRole,
+    input.user?.role,
+    ...(input.user?.roles ?? []),
+  ]
+  for (const s of extraStrings) {
+    if (typeof s === 'string' && s.trim()) {
+      const mapped = mapTeamRoleToSwarmTier(s, idx)
+      if (!rawList.some((r) => r.name === mapped)) rawList.push({ name: mapped })
+    }
+  }
+  const scopedRoles: ScopedSwarmRole[] = rawList.length > 0 ? rawList : [{ name: 'guest-reader' }]
+
+  const targetTheoremKey = typeof input.theorem === 'string' && input.theorem.trim() ? input.theorem.trim() : 'textbook_factors_divide'
+  const meta = idx.byTheoremKey.get(targetTheoremKey) ?? idx.byTheoremKey.get('textbook_factors_divide')
+  const productId = meta?.productId ?? uuid('theorem:textbook_factors_divide')
+  const userId = typeof input.user?.id === 'string' && input.user.id.trim() ? input.user.id.trim() : null
+  const doc: Record<string, unknown> = {
+    id: productId,
+    productId,
+    theorem: meta?.theorem.key ?? 'textbook_factors_divide',
+    module: meta?.theorem.module ?? 'Qpu.Processing.QuantumAlgorithm',
+    teamId: activeTeamId,
+    ...(userId ? { ownerId: userId } : {}),
+  }
+
+  const rbacUser: SwarmRbacUser = input.user
+    ? {
+        id: input.user.id ?? null,
+        tenants: extractUserTenants(input.user as RuntimeUser),
+        allowedModules: input.user.allowedModules,
+        allowedProducts: input.user.allowedProducts,
+      }
+    : {}
+  const rbac = checkSwarmRbac(scopedRoles, 'products', 'factor-test-integer', doc, rbacUser)
+  const hasGuest = scopedRoles.some((r) => r.name === 'guest-reader')
+  const allowed = rbac.allowed && !hasGuest
+  const reason: SwarmTeamFactorAccessResult['reason'] = allowed ? 'allowed' : 'team-role-ability-denied'
+  const primaryRole = scopedRoles[0]?.name ?? null
+  const receipt = uuid(canonicalText({ phase: 'swarm-team-factor', activeTeamId, productId, roles: scopedRoles.map((r) => r.name), allowed, reason }))
+  return {
+    allowed,
+    reason,
+    teamId: activeTeamId,
+    teamRole: primaryRole,
+    productId,
+    theorem: 'textbook_factors_divide',
+    rbac,
+    receipt,
+  }
+}
+
+registerSwarmTeamFactorAccessChecker((checkerInput) =>
+  checkSwarmTeamFactorAccess({
+    user: checkerInput.user,
+    teamId: checkerInput.teamId,
+    teamRole: checkerInput.teamRole,
+    roles: checkerInput.roles,
+    theorem: checkerInput.theorem,
+  }),
+)
 
 export const productSwarmAgent = (input: {
   id: string

@@ -9,6 +9,8 @@ import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { theoremEvidence, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { TEST_INTEGER_DECIMAL } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -117,7 +119,12 @@ test('a release waits until the 1000-bit integer is factored through the QPU and
   assert.ok(r.problems.filter((p) => p.stated).every((p) => p.program !== null && p.program.faces === 14 && p.program.exact && p.program.witnesses.length === 14))
   assert.deepEqual([r.problems.some((p) => p.proved), r.problems.some((p) => p.verified)], [false, false])
   assert.deepEqual([r.factored, r.solved, r.holds], [false, false, false])
-  assert.equal(call('repository', { releasable: true }).result?.structuredContent?.holds, false)
+  const anonReleasable = call('repository', { releasable: true })
+  assert.equal((anonReleasable.error as { code?: number; message?: string } | undefined)?.code, -32003)
+  assert.equal(anonReleasable.error?.message, 'team-required-for-test-integer')
+  const authReleasable = call('repository', { releasable: true }, createAuthorizedReleaseTeamContext())
+  assert.equal(authReleasable.result?.structuredContent?.phase, 'releasable')
+  assert.equal(authReleasable.result?.structuredContent?.holds, false)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: a Clay rule the compete door judges satisfied counts as met, so a problem can be verified by Clay's rules. */
@@ -407,4 +414,16 @@ test('workflow gates collapse against shared theorem and standard clusters at fu
   const viaDoor = call('repository', { collapse: {} }).result?.structuredContent as ReturnType<typeof collapseGates>
   assert.equal(viaDoor.foldAddress, folded.foldAddress)
   assert.equal(viaDoor.holds, true)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: releaseConditions exercises the protected 1000-bit test integer under authorized release-team context while unauthenticated callers are refused. */
+test('releaseConditions exercises the protected 1000-bit test integer under authorized release-team context while unauthenticated callers are refused', () => {
+  const denied = call('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL })
+  assert.equal(denied.error?.message, 'team-required-for-test-integer')
+  const rel = releaseConditions({
+    examples: EXAMPLES,
+    call: (name, args = {}, auth) => call(name, args, auth ?? createAuthorizedReleaseTeamContext()).result?.structuredContent,
+  })
+  assert.equal(rel.examples.holds, true)
+  assert.equal(rel.bits, BigInt(TEST_INTEGER_DECIMAL).toString(2).length)
 })

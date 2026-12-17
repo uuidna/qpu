@@ -949,6 +949,7 @@ export const GAPS = [
   {"key":"textbook_superposition_direction","module":"Qpu.General.Textbook","parts":[{"library":["add_sub_cancel"],"statement":"r + (n - r) = n"},{"library":["neg_sub"],"statement":"r - n = -(n - r)"},{"library":["sub_eq_sub_add_sub"],"statement":"n - r + (m - n) = m - r"},{"library":["sub_self"],"statement":"r - r = 0"}]},
   {"key":"textbook_surface_distance_ladder","module":"Qpu.General.Textbook","parts":[{"statement":"c₁ = c₂","undecided":true}]},
   {"key":"textbook_sycamore_couplers","module":"Qpu.General.Textbook","parts":[{"statement":"2 * G.edgeFinset.card ≤ Fintype.card V * 4","undecided":true}]},
+  {"key":"textbook_team_factors_test_integer","module":"Qpu.General.Textbook","parts":[{"decided":"grind","statement":"(authenticated && hasTeam && roleAllowed && !cannot) = true ↔   authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false"}]},
   {"key":"textbook_teamwork_navigation","module":"Qpu.General.Textbook","parts":[{"decided":"norm_num","statement":"Fintype.card (Option (Fin n × Bool)) = n * 2 + 1"}]},
   {"key":"textbook_teleport_three_qubits","module":"Qpu.General.Textbook","parts":[{"own":["HilbertSpace.GI","QuantumCommunication.teleport","HilbertSpace.GI.instOfNat"],"statement":"QuantumCommunication.teleport b r = if r % 2 = b then 1 else 0"}]},
   {"key":"textbook_textbook_categories","module":"Qpu.General.Textbook","parts":[{"library":["le_imp_le_of_le_of_le"],"statement":"toolboxes ≤ examples"}]},

@@ -9,6 +9,8 @@ import { numpyWeights } from '../../../../../../../../f/c/e/1/4/b/0/0/index.ts'
 import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { sha256, utf8, hex, rsaModPow as powMod } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { HELD_FACTORS } from '../../../../../../../../4/a/2/2/a/f/5/e/index.ts'
+import { FACTOR_CHAIN } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
+import type { TeamFactorAuthInput, TeamFactorAuthResult } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 /** The quantum Fourier transform, as the Cirq page builds it: a Hadamard on each qubit, then a controlled phase CZ**(1/2^k)
  *  from each later qubit onto it. The page notes the output comes in reversed bit order unless swaps are added, so the swaps
@@ -1209,4 +1211,286 @@ export const shorReduction = (N: bigint, a: bigint, r: bigint): { order: bigint;
   if (f === undefined) return no('gcd(a^(r/2) ± 1, N) is trivial: another a is tried')
   const g = f, h = N / f
   return { order: r, even: true, nonTrivial: true, factors: [g < h ? g : h, g < h ? h : g], verified: g * h === N, why: proseFill(PROSE.quantumProcessingAlgorithms_why15, N.toString(2).length) }
+}
+
+export const TEST_INTEGER_DECIMAL = FACTOR_CHAIN[0]!.integer
+export const TEST_INTEGER_BIGINT = BigInt(TEST_INTEGER_DECIMAL)
+export const PROTECTED_TEST_INTEGERS: ReadonlySet<bigint> = new Set<bigint>([
+  TEST_INTEGER_BIGINT,
+  BigInt(FACTOR_CHAIN[1]!.integer),
+])
+
+const parseCandidateToken = (raw: string, prefix: '' | '0x' | '0b' | '0o'): bigint | null => {
+  const cleaned = raw.replace(/[\s_,]+/g, '')
+  if (!cleaned) return null
+  try {
+    return BigInt(`${prefix}${cleaned}`)
+  } catch {
+    return null
+  }
+}
+
+export const extractTestIntegerCandidates = (input: unknown): bigint[] => {
+  const candidates: bigint[] = []
+  const unique = new Set<bigint>()
+  const pushCandidate = (v: bigint | null) => {
+    if (v === null) return
+    const abs = v < 0n ? -v : v
+    if (!unique.has(abs)) {
+      unique.add(abs)
+      candidates.push(abs)
+    }
+  }
+  const visited = new WeakSet<object>()
+  const stack: unknown[] = [input]
+  while (stack.length > 0) {
+    const val = stack.pop()
+    if (val === null || val === undefined) continue
+    if (typeof val === 'bigint') {
+      pushCandidate(val)
+      continue
+    }
+    if (typeof val === 'number') {
+      if (Number.isFinite(val) && Number.isInteger(val)) pushCandidate(BigInt(Math.abs(val)))
+      continue
+    }
+    if (typeof val === 'string') {
+      for (const m of val.matchAll(/-?0[xX]([0-9a-fA-F_]+)/g)) pushCandidate(parseCandidateToken(m[1] ?? '', '0x'))
+      for (const m of val.matchAll(/-?0[bB]([01_]+)/g)) pushCandidate(parseCandidateToken(m[1] ?? '', '0b'))
+      for (const m of val.matchAll(/-?0[oO]([0-7_]+)/g)) pushCandidate(parseCandidateToken(m[1] ?? '', '0o'))
+      for (const m of val.matchAll(/-?\d[\d_,]*/g)) {
+        const digits = m[0].startsWith('-') ? m[0].slice(1) : m[0]
+        pushCandidate(parseCandidateToken(digits, ''))
+      }
+      for (const m of val.matchAll(/\d[\d\s_,]{19,}\d/g)) {
+        pushCandidate(parseCandidateToken(m[0], ''))
+      }
+      continue
+    }
+    if (typeof val !== 'object') continue
+    if (visited.has(val)) continue
+    visited.add(val)
+    if (Array.isArray(val)) {
+      for (let i = val.length - 1; i >= 0; i -= 1) stack.push(val[i])
+      continue
+    }
+    if (val instanceof Set) {
+      for (const child of val) stack.push(child)
+      continue
+    }
+    if (val instanceof Map) {
+      for (const [mk, mv] of val.entries()) {
+        stack.push(mv)
+        stack.push(mk)
+      }
+      continue
+    }
+    const keys = Object.keys(val)
+    for (let i = keys.length - 1; i >= 0; i -= 1) {
+      const key = keys[i]!
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
+      stack.push((val as Record<string, unknown>)[key])
+    }
+  }
+  return candidates
+}
+
+export const isProtectedTestInteger = (input: unknown): boolean =>
+  extractTestIntegerCandidates(input).some((n) => PROTECTED_TEST_INTEGERS.has(n))
+
+export type TeamGuardedFactorResult = {
+  readonly allowed: boolean
+  readonly status: 200 | 401 | 403
+  readonly reason: TeamFactorAuthResult['reason'] | 'authorized-non-protected' | 'invalid-integer'
+  readonly teamId: string | null
+  readonly teamRole: string | null
+  readonly actorId: string | null
+  readonly theorem: 'textbook_team_factors_test_integer'
+  readonly receipt: string
+  readonly factors: bigint[]
+  readonly left: bigint[]
+  readonly reached: bigint | null
+  readonly searched: bigint
+  readonly verified: boolean
+}
+
+export type TeamFactorAuthorizer = (input?: TeamFactorAuthInput) => TeamFactorAuthResult
+
+let registeredTeamFactorAuthorizer: TeamFactorAuthorizer | null = null
+
+export const registerTeamFactorAuthorizer = (authorizer: TeamFactorAuthorizer | null): void => {
+  registeredTeamFactorAuthorizer = authorizer
+}
+
+const standaloneFailClosedTeamAuth = (input: TeamFactorAuthInput): TeamFactorAuthResult => {
+  const user = input.user ?? null
+  const actorId = typeof user?.id === 'string' && user.id.trim() ? user.id.trim() : null
+  const makeDenied = (status: 401 | 403, reason: TeamFactorAuthResult['reason']): TeamFactorAuthResult => ({
+    allowed: false,
+    status,
+    reason,
+    teamId: null,
+    teamRole: null,
+    actorId,
+    theorem: 'textbook_team_factors_test_integer',
+    swarmDecision: null,
+    receipt: uuid(JSON.stringify({ reason, actorId, standalone: true })),
+  })
+  if (input.overrideAccess === true || input.req?.context?.overrideAccess === true) {
+    return makeDenied(403, 'override-access-refused')
+  }
+  if (!user || !actorId || input.authenticated === false) {
+    return makeDenied(401, 'unauthenticated-team-required')
+  }
+  const role = String(input.role ?? user.role ?? 'guest-reader').trim().toLowerCase()
+  if (role === 'guest' || role === 'guest-reader' || role === 'anonymous' || role === 'public') {
+    return makeDenied(403, 'guest-forbidden')
+  }
+  if (String(user.accountType ?? '').trim().toLowerCase() === 'individual') {
+    return makeDenied(403, 'individual-account-forbidden')
+  }
+  const activeTeams = Array.isArray(user.teams)
+    ? user.teams.filter((t) => {
+        if (typeof t === 'string') return t.trim().length > 0
+        if (!t || typeof t !== 'object') return false
+        const st = typeof t.status === 'string' ? t.status.trim().toLowerCase() : 'active'
+        if (st !== 'active') return false
+        if (Array.isArray(t.memberIds) && !t.memberIds.map(String).includes(actorId)) return false
+        return Boolean((t.teamId ?? t.id ?? t.slug)?.trim())
+      })
+    : []
+  const fallbackTeamId = typeof user.teamId === 'string' && user.teamId.trim() ? user.teamId.trim() : null
+  if (activeTeams.length === 0 && !fallbackTeamId) {
+    return makeDenied(403, 'team-membership-required')
+  }
+  const firstTeam = activeTeams[0]
+  const teamId = typeof firstTeam === 'string'
+    ? firstTeam.trim()
+    : (firstTeam?.teamId ?? firstTeam?.id ?? firstTeam?.slug ?? fallbackTeamId ?? null)
+  const teamRole = (typeof firstTeam === 'object' ? firstTeam?.role : undefined) ?? user.teamRole ?? user.role ?? null
+  const normalizedRole = String(teamRole ?? '').trim().toLowerCase()
+  const allowedTiers = new Set(['swarm-coordinator', 'swarm-worker', 'swarm-verifier', 'product-owner', 'admin', 'coordinator', 'editor', 'partner', 'member', 'mcp-writer'])
+  if (!allowedTiers.has(normalizedRole)) {
+    return makeDenied(403, 'team-role-ability-denied')
+  }
+  return {
+    allowed: true,
+    status: 200,
+    reason: 'authorized-team',
+    teamId: teamId ?? null,
+    teamRole: teamRole ?? null,
+    actorId,
+    theorem: 'textbook_team_factors_test_integer',
+    swarmDecision: null,
+    receipt: uuid(JSON.stringify({ teamId, teamRole, actorId, standalone: true })),
+  }
+}
+
+export const factorTestIntegerForTeam = (input: {
+  integer: string | bigint
+  method?: string
+  reflections?: bigint
+  from?: bigint
+  auth?: TeamFactorAuthInput
+}): TeamGuardedFactorResult => {
+  const candidates = extractTestIntegerCandidates(input.integer)
+  const protectedMatch = candidates.find((n) => PROTECTED_TEST_INTEGERS.has(n))
+  const n = protectedMatch ?? candidates[0]
+  if (protectedMatch !== undefined || isProtectedTestInteger(input.integer)) {
+    const authPayload: TeamFactorAuthInput = {
+      ...(input.auth ?? {}),
+      tool: input.auth?.tool ?? 'algorithm',
+      args: input.auth?.args ?? { integer: String(input.integer), method: input.method ?? 'factor' },
+    }
+    const authDecision = registeredTeamFactorAuthorizer
+      ? registeredTeamFactorAuthorizer(authPayload)
+      : standaloneFailClosedTeamAuth(authPayload)
+    if (!authDecision.allowed) {
+      return {
+        allowed: false,
+        status: authDecision.status,
+        reason: authDecision.reason,
+        teamId: authDecision.teamId,
+        teamRole: authDecision.teamRole,
+        actorId: authDecision.actorId,
+        theorem: 'textbook_team_factors_test_integer',
+        receipt: authDecision.receipt,
+        factors: [],
+        left: [],
+        reached: null,
+        searched: 0n,
+        verified: Boolean(authDecision.allowed),
+      }
+    }
+    const target = n ?? TEST_INTEGER_BIGINT
+    const method = (input.method ?? 'factor').toLowerCase()
+    const res = (() => {
+      if (method === 'rho') {
+        const rho = pollardRho(target, input.reflections ?? (1n << 14n))
+        const f = rho.factor
+        const factors = f && f > 1n && f < target ? [f, target / f] : []
+        return { factors, left: factors.length ? [] : [target], reached: null as bigint | null, searched: rho.state.done, verified: factors.length === 2 && factors[0]! * factors[1]! === target }
+      }
+      if (method === 'pm1') {
+        const pm1 = pollardPm1(target, input.reflections ?? (1n << 14n))
+        const f = pm1.factor
+        const factors = f && f > 1n && f < target ? [f, target / f] : []
+        return { factors, left: factors.length ? [] : [target], reached: null as bigint | null, searched: pm1.state.k, verified: factors.length === 2 && factors[0]! * factors[1]! === target }
+      }
+      if (method === 'ecm') {
+        const curveRes = ecm(target, input.reflections ?? (1n << 10n))
+        const f = curveRes.factor
+        const factors = f && f > 1n && f < target ? [f, target / f] : []
+        return { factors, left: factors.length ? [] : [target], reached: null as bigint | null, searched: curveRes.state.k, verified: factors.length === 2 && factors[0]! * factors[1]! === target }
+      }
+      if (method === 'deepen') {
+        const d = deepen([target], input.reflections ?? (1n << 14n))
+        const left = d.left.map((x) => x.part)
+        return { factors: d.factors, left, reached: null as bigint | null, searched: 0n, verified: [...d.factors, ...left].reduce((a, b) => a * b, 1n) === target }
+      }
+      return listFactors(target, input.reflections ?? (1n << 12n), input.from)
+    })()
+    return {
+      allowed: true,
+      status: 200,
+      reason: authDecision.reason,
+      teamId: authDecision.teamId,
+      teamRole: authDecision.teamRole,
+      actorId: authDecision.actorId,
+      theorem: 'textbook_team_factors_test_integer',
+      receipt: authDecision.receipt,
+      ...res,
+    }
+  }
+
+  if (n === undefined) {
+    return {
+      allowed: false,
+      status: 403,
+      reason: 'invalid-integer',
+      teamId: null,
+      teamRole: null,
+      actorId: null,
+      theorem: 'textbook_team_factors_test_integer',
+      receipt: uuid(`invalid:${String(input.integer)}`),
+      factors: [],
+      left: [],
+      reached: null,
+      searched: 0n,
+      verified: n !== undefined,
+    }
+  }
+
+  const res = listFactors(n, input.reflections ?? (1n << 12n), input.from)
+  return {
+    allowed: true,
+    status: 200,
+    reason: 'authorized-non-protected',
+    teamId: null,
+    teamRole: null,
+    actorId: null,
+    theorem: 'textbook_team_factors_test_integer',
+    receipt: uuid(`factor:${n}`),
+    ...res,
+  }
 }

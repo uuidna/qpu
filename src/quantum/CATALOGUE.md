@@ -13,13 +13,13 @@
 | licence | CC-BY-NC-ND-4.0 |
 | conceptDoi | 10.5281/zenodo.22700098 |
 | language | en |
-| products | 1922 |
+| products | 1924 |
 | standards | 40 (39 witnessed) |
 | vocabulary | ISO/IEC 4879:2024 (86/86) |
 
 Author: Tsvetan Rouschev (ORCID 0009-0000-7312-9778). Licence: CC BY-NC-ND 4.0. Concept DOI: 10.5281/zenodo.22700098.
 
-Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1922 products, 1922/1922 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
+Every theorem the Lean kernel accepted is a product of this catalogue, and every product is claimed uniformly under a declared claim context: 1924 products, 1924/1924 under a declared claim context (0 without context), with 1115 variants (the examples a theorem names). 0 name(s) cited by a sentence await a theorem, and the author's 7 claims in the author's own words are listed at the end with their theorems.
 
 The catalogue covers 40 standards, 39 with a theorem that states a fact the standard fixes, and each of the 86 terms of ISO/IEC 4879:2024, every one with a theorem.
 
@@ -13579,6 +13579,26 @@ Claimed by Tsvetan Rouschev under the declared product claim "textbook_tamper_on
 
 ```lean
 ∀ (σ : ℕ), σ - 1 = σ - (11 - 10) ∧ 6 ≠ 2 ∧ σ - 4 = σ - (1 + 3)
+```
+
+### `textbook_team_factors_test_integer`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_team_factors_test_integer" (Qpu.General.Textbook).
+
+```lean
+∀ (authenticated hasTeam roleAllowed cannot : Bool),
+  (authenticated && hasTeam && roleAllowed && !cannot) = true ↔
+    authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false
+```
+
+### `textbook_team_factors_test_integer_reflected`
+
+Claimed by Tsvetan Rouschev under the declared product claim "textbook_team_factors_test_integer_reflected" (Qpu.General.Textbook).
+
+```lean
+∀ (authenticated hasTeam roleAllowed cannot : Bool),
+  authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false ↔
+    (authenticated && hasTeam && roleAllowed && !cannot) = true
 ```
 
 ### `textbook_teamwork_navigation`

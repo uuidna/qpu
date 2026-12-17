@@ -21,7 +21,7 @@ import { clock, stamp, tick } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { hardenedSandboxEvaluate, inspectSandboxPaths } from '../../../../../../../../sdk/payload/plugins/index.ts'
-import { issueInternalKernelToken } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { createAuthorizedReleaseTeamContext, issueInternalKernelToken, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 export type MachineProgress = { progress: number; total?: number; message: string }
 type Run = { status: number | null; stdout: string; stderr: string; ms: number; timedOut: boolean }
@@ -396,13 +396,15 @@ export const validateStepChildArtifacts = (opts: {
 
 export const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
   const stepStart = clock(), stepBudget = Number(process.env.QPU_STEP_BUDGET_MS) || 0
-  const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+  const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: (name: string, args: unknown, trustedAuth?: TeamFactorAuthInput) => ReturnType<Call>; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+  const releaseAuth = createAuthorizedReleaseTeamContext()
+  const callTrusted: Call = (name, a) => call(name, a, releaseAuth)
   const memory = memoryOf(cwd)
   balancerLoad(memory.read())
-  const args = await resolveArgs(JSON.parse(argsJson), cwd, call)
+  const args = await resolveArgs(JSON.parse(argsJson), cwd, callTrusted)
   // e2e asks each host once before it replays a single example: a host that does not answer tools/list as JSON-RPC is named
   if (tool === 'e2e') for (const url of new Set((args as { hosts?: string[] }).hosts ?? [])) { const answers = () => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: PROSE.quantumProcessingMachineRun_accept1 }, body: '{"jsonrpc":"2.0","id":0,"method":"tools/list"}', signal: within(20000) }).then((r) => /json|event-stream/.test(r.headers.get('content-type') ?? ''), () => false); const ok = (await answers()) || (await serveLocally(url, cwd, answers)); if (!ok) { console.log(JSON.stringify({ error: proseFill(PROSE.quantumProcessingMachineRun_error2, url) })); process.exitCode = 1; return } }
-  const r = call(tool, args)
+  const r = callTrusted(tool, args)
   if (r.error) { console.log(JSON.stringify({ error: r.error.message })); process.exitCode = 1; return }
   let s = r.result?.structuredContent ?? null
   // a door that answers with requests has them fetched, eight at a time, then answers again with them: e2e decodes here, every other door is asked with answers
@@ -459,13 +461,13 @@ export const runStepChild = async (tool: string, argsJson: string, write: boolea
     else {
       // a door that answers the answers with requests again says why (retry), is waited for, and is asked once more with what it kept and the new answers
       for (let attempt = 1; ; attempt++) {
-        const again = call(tool, { ...(args as object), answers, attempt }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return }
+        const again = callTrusted(tool, { ...(args as object), answers, attempt }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return }
         s = again.result?.structuredContent ?? null
         // a door learning in stages names the stage it asks for: its rounds are planned, not retries, and run to the larger cap
         if (!Array.isArray(s?.requestList) || !Array.isArray(s?.retry) || attempt >= (typeof s?.stage === 'string' ? STAGED_ROUNDS : 8)) break
         const waitMs = typeof s.waitMs === 'number' ? s.waitMs : 0
         if (typeof s?.stage !== 'string' && stepBudget > 0 && clock() - stepStart + waitMs + 30_000 >= stepBudget) {
-          const final = call(tool, { ...(args as object), answers, attempt: 8 }); if (!final.error) s = final.result?.structuredContent ?? s; break
+          const final = callTrusted(tool, { ...(args as object), answers, attempt: 8 }); if (!final.error) s = final.result?.structuredContent ?? s; break
         }
         for (const r of s.retry as { says?: string }[]) console.log(`retry ${r.says ?? JSON.stringify(r)}`)
         await new Promise((done) => setTimeout(done, waitMs))
@@ -497,7 +499,7 @@ export const runStepChild = async (tool: string, argsJson: string, write: boolea
         return existsSync(contained.resolvedAbs) ? [[p, readFileSync(contained.resolvedAbs, 'utf8')]] : []
       }),
     )
-    const again = call(tool, { ...(args as object), files }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return } s = again.result?.structuredContent ?? null
+    const again = callTrusted(tool, { ...(args as object), files }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return } s = again.result?.structuredContent ?? null
   }
   const wrote: string[] = []
   // a generator writes the path and text it answers, or every file of its files list, and makes every link of its links list (a relative symlink)
@@ -978,15 +980,16 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     facts.staged = await stagedOf(git, LITERAL_ROOTS)
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
-    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
+    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
+    const releaseAuth = createAuthorizedReleaseTeamContext()
     const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), memory = memoryOf(cwd), slow = new Set<string>()
     kernel.balancerLoad(memory.read(), 100)
-    const tools = ((await kernel.handle(listEnvelope(undefined, 0))) as { result: { tools: { name: string }[] } }).result.tools
+    const tools = ((await kernel.handle(listEnvelope(undefined, 0), false, releaseAuth)) as { result: { tools: { name: string }[] } }).result.tools
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)], pinned = new Map<string, Block>()
     const time = async (capture: boolean) => {
       let slowest = 0
       for (const [tool, args] of asked) {
-        const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0
+        const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0), false, releaseAuth); const ms = performance.now() - t0
         if (capture && ms >= 150) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({ address: a })[0]; if (b) pinned.set(a, b) }
         slowest = Math.max(slowest, ms)
       }

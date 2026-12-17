@@ -38,6 +38,8 @@ import {
 } from '../i18n/index.ts'
 import { trimTrailingSlashes } from '../../path/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, type SdkCollection, type SdkGlobal } from '../../schema/index.ts'
+import { isProtectedTestInteger, registerTeamFactorAuthorizer } from '../../../b/1/c/2/3/6/2/1/index.ts'
+import { getAccess, type Ability } from '../../../c/3/d/1/3/3/a/8/index.ts'
 import {
   QPU_PAYLOAD_ROUTES,
   buildCollectionAdminConfig,
@@ -55,6 +57,7 @@ export const DEFAULT_FAIL_CLOSED_ROLE = 'guest-reader' as const
 
 export const PLUGIN_COLLECTIONS = [
   'tenants',
+  'teams',
   'pages',
   'search',
   'redirects',
@@ -80,7 +83,18 @@ export const UNSAFE_OBJECT_KEYS: ReadonlySet<string> = new Set(['__proto__', 'co
 export const isUnsafeObjectKey = (key: string): boolean =>
   UNSAFE_OBJECT_KEYS.has(key) || Object.prototype.hasOwnProperty.call(Object.prototype, key)
 
-export type SwarmRbacAction = 'read' | 'execute' | 'post' | 'verify' | 'attest' | 'approve' | 'nudge' | 'spawn' | 'mutate' | 'kill'
+export type SwarmRbacAction =
+  | 'read'
+  | 'execute'
+  | 'post'
+  | 'verify'
+  | 'attest'
+  | 'approve'
+  | 'nudge'
+  | 'spawn'
+  | 'mutate'
+  | 'kill'
+  | 'factor-test-integer'
 
 export const QOS_PARTS = [
   { part: 'system calls', program: '3859020f', theorem: 'textbook_google_one_door' },
@@ -200,17 +214,102 @@ export const roleRank = (role: string): number => {
 export const resolvePluginOrigin = (origin?: string | null): string =>
   trimTrailingSlashes(typeof origin === 'string' && origin.trim() ? origin.trim() : WEBSITE_ORIGIN)
 
+export type TeamMembershipRecord = {
+  readonly id?: string
+  readonly teamId?: string
+  readonly slug?: string
+  readonly name?: string
+  readonly role?: string
+  readonly status?: 'active' | 'suspended' | 'inactive' | string
+  readonly tenant?: string | null
+  readonly memberIds?: readonly string[]
+  readonly allowedModules?: readonly string[]
+  readonly allowedProducts?: readonly string[]
+}
+
 export type RuntimeUser = {
   id?: string | null
   role?: string | null
   roles?: readonly string[]
   tenant?: string | null
   tenants?: readonly (string | { tenant?: string | { id?: string } | null; id?: string | null })[]
+  teamId?: string | null
+  teams?: readonly (string | TeamMembershipRecord)[]
   teamRole?: string | null
+  accountType?: 'team' | 'individual' | string | null
   allowedModules?: readonly string[]
   allowedProducts?: readonly string[]
   allowedTools?: readonly string[]
 } & Record<string, unknown>
+
+export type TeamFactorAuthInput = {
+  readonly user?: RuntimeUser | null
+  readonly req?: Partial<PayloadRequest> | null
+  readonly context?: Record<string, unknown> | null
+  readonly requestedTeamId?: string | null
+  readonly role?: string | null
+  readonly authenticated?: boolean
+  readonly overrideAccess?: boolean
+  readonly systemKernelToken?: string | null
+  readonly theorem?: string | null
+  readonly tool?: string | null
+  readonly args?: unknown
+}
+
+export type SwarmTeamFactorAccessCheckerInput = {
+  readonly user?: RuntimeUser | null
+  readonly teamId?: string | null
+  readonly teamRole?: string | null
+  readonly roles?: readonly string[]
+  readonly theorem?: string | null
+}
+
+export type SwarmTeamFactorAccessCheckerResult = {
+  readonly allowed: boolean
+  readonly reason: string
+  readonly teamId: string | null
+  readonly teamRole: string | null
+  readonly productId: string | null
+  readonly theorem: string
+  readonly rbac: {
+    readonly allowed: boolean
+    readonly reason: string
+    readonly receipt: string
+    readonly [key: string]: unknown
+  } | null
+  readonly receipt: string
+}
+
+export type SwarmTeamFactorAccessChecker = (
+  input: SwarmTeamFactorAccessCheckerInput,
+) => SwarmTeamFactorAccessCheckerResult
+
+export type TeamFactorAuthResult = {
+  readonly allowed: boolean
+  readonly status: 200 | 401 | 403
+  readonly reason:
+    | 'authorized-team'
+    | 'authorized-release-kernel-team'
+    | 'unauthenticated-team-required'
+    | 'guest-forbidden'
+    | 'individual-account-forbidden'
+    | 'team-membership-required'
+    | 'inactive-team-forbidden'
+    | 'cross-team-refused'
+    | 'override-access-refused'
+    | 'team-role-ability-denied'
+  readonly teamId: string | null
+  readonly teamRole: string | null
+  readonly actorId: string | null
+  readonly theorem: 'textbook_team_factors_test_integer'
+  readonly swarmDecision?: {
+    readonly allowed: boolean
+    readonly reason: string
+    readonly receipt: string
+    readonly [key: string]: unknown
+  } | null
+  readonly receipt: string
+}
 
 export type AuthoritativeClockResolution = {
   nowMs: number
@@ -222,7 +321,20 @@ export type AuthoritativeClockResolution = {
 
 const MAX_RUNTIME_RATE_LIMITS = 1024
 const RUNTIME_RATE_LIMITS = new Map<string, { count: number; resetAtMs: number; lastClockMs: number }>()
-const PROCESS_KERNEL_TOKEN = hex(sha384(utf8(canonicalText({ kernelBoot: LICENSE.address, origin: WEBSITE_ORIGIN, tick: 'qpu-kernel-token' }))))
+
+const resolveInitialKernelToken = (): string => {
+  const envToken = typeof process !== 'undefined' ? process.env?.QPU_KERNEL_SECRET : undefined
+  if (typeof envToken === 'string' && envToken.trim().length >= 32) {
+    return envToken.trim()
+  }
+  const globalSecret = (globalThis as Record<string, unknown>).__QPU_KERNEL_SECRET__
+  if (typeof globalSecret === 'string' && globalSecret.trim().length >= 32) {
+    return globalSecret.trim()
+  }
+  return hex(crypto.getRandomValues(new Uint8Array(48)))
+}
+
+const PROCESS_KERNEL_TOKEN = resolveInitialKernelToken()
 
 export const issueInternalKernelToken = (): string => PROCESS_KERNEL_TOKEN
 
@@ -239,25 +351,51 @@ export const resolveFailClosedRole = (args?: {
   contextRole?: unknown
   userRole?: unknown
   user?: RuntimeUser | null
+  systemKernelToken?: unknown
 }): string => {
   const norm = (v: unknown): string | null =>
     typeof v === 'string' && v.trim().length > 0 ? v.trim().toLowerCase() : null
   const ctxRole = norm(args?.contextRole)
   const usrRole = norm(args?.userRole) ?? norm(args?.user?.role) ?? norm(args?.user?.roles?.[0])
+  const hasUser = Boolean(args?.user && typeof args.user.id === 'string' && args.user.id.trim().length > 0)
+  const verifiedKernel = isVerifiedSystemKernelToken(args?.systemKernelToken)
   if (usrRole && ctxRole) {
     return roleRank(ctxRole) < roleRank(usrRole) ? ctxRole : usrRole
   }
-  return ctxRole ?? usrRole ?? DEFAULT_FAIL_CLOSED_ROLE
+  if (usrRole) return usrRole
+  if (ctxRole && (hasUser || verifiedKernel)) return ctxRole
+  return DEFAULT_FAIL_CLOSED_ROLE
 }
 
 export const isAdminRole = (user?: RuntimeUser | null, req?: PayloadRequest): boolean =>
-  ADMIN_ROLES_SET.has(resolveFailClosedRole({ contextRole: req?.context?.rbacRole, userRole: user?.role, user }))
+  ADMIN_ROLES_SET.has(
+    resolveFailClosedRole({
+      contextRole: req?.context?.rbacRole,
+      userRole: user?.role,
+      user,
+      systemKernelToken: req?.context?.systemKernelToken,
+    }),
+  )
 
 export const isWriteRole = (user?: RuntimeUser | null, req?: PayloadRequest): boolean =>
-  WRITE_ROLES_SET.has(resolveFailClosedRole({ contextRole: req?.context?.rbacRole, userRole: user?.role, user }))
+  WRITE_ROLES_SET.has(
+    resolveFailClosedRole({
+      contextRole: req?.context?.rbacRole,
+      userRole: user?.role,
+      user,
+      systemKernelToken: req?.context?.systemKernelToken,
+    }),
+  )
 
 export const isPrivilegedRole = (user?: RuntimeUser | null, req?: PayloadRequest): boolean =>
-  roleRank(resolveFailClosedRole({ contextRole: req?.context?.rbacRole, userRole: user?.role, user })) >= 2
+  roleRank(
+    resolveFailClosedRole({
+      contextRole: req?.context?.rbacRole,
+      userRole: user?.role,
+      user,
+      systemKernelToken: req?.context?.systemKernelToken,
+    }),
+  ) >= 2
 
 export const resolveOverrideAccess = (args?: {
   overrideAccess?: unknown
@@ -268,6 +406,503 @@ export const resolveOverrideAccess = (args?: {
   const token = args?.trustedSystemToken ?? args?.context?.systemKernelToken
   return isVerifiedSystemKernelToken(token)
 }
+
+const GUEST_ROLES_SET: ReadonlySet<string> = new Set(['guest', 'guest-reader', 'anonymous', 'public'])
+const TEAM_COORDINATOR_ROLES: ReadonlySet<string> = new Set(['admin', 'coordinator', 'swarm-coordinator'])
+const TEAM_MEMBER_ROLES: ReadonlySet<string> = new Set(['editor', 'partner', 'member', 'mcp-writer'])
+const SWARM_EXPLICIT_TIERS: ReadonlySet<string> = new Set([
+  'swarm-coordinator',
+  'swarm-worker',
+  'swarm-verifier',
+  'swarm-monitor',
+  'product-owner',
+  'guest-reader',
+])
+
+export const SWARM_TEAM_FACTOR_ABILITIES: readonly Ability[] = [
+  { role: 'swarm-coordinator', can: ['factor-test-integer'], subject: 'products' },
+  { role: 'swarm-worker', can: ['factor-test-integer'], subject: 'products' },
+  { role: 'swarm-verifier', can: ['factor-test-integer'], subject: 'products' },
+  { role: 'product-owner', can: ['factor-test-integer'], subject: 'products', where: { or: [{ teamId: { exists: true } }, { ownerId: { equals: '$user' } }, { productId: { equals: '$user' } }] } },
+  { role: 'guest-reader', cannot: true, can: ['factor-test-integer'], subject: 'products' },
+]
+
+export const swarmTeamMembershipRequiredResult = (): SwarmTeamFactorAccessCheckerResult & { reason: 'team-membership-required' } => ({
+  allowed: false,
+  reason: 'team-membership-required',
+  teamId: null,
+  teamRole: null,
+  productId: null,
+  theorem: 'textbook_factors_divide',
+  rbac: null,
+  receipt: uuid(canonicalText({ phase: 'swarm-team-factor', allowed: false, reason: 'team-membership-required' })),
+})
+
+let registeredSwarmTeamFactorChecker: SwarmTeamFactorAccessChecker | null = null
+
+export const registerSwarmTeamFactorAccessChecker = (checker: SwarmTeamFactorAccessChecker | null): void => {
+  registeredSwarmTeamFactorChecker = checker
+}
+
+const isProtectedTestIntegerComputation = (docOrData: unknown, id?: string | number): boolean => {
+  if (id === 'algorithm-factor-test-integer') return true
+  if (docOrData && typeof docOrData === 'object' && !Array.isArray(docOrData)) {
+    const rec = docOrData as Record<string, unknown>
+    if (rec.id === 'algorithm-factor-test-integer') return true
+  }
+  return isProtectedTestInteger(docOrData)
+}
+
+const cleanNonEmptyString = (val: unknown): string | null =>
+  typeof val === 'string' && val.trim().length > 0 ? val.trim() : null
+
+const cleanLowerString = (val: unknown): string | null => {
+  const s = cleanNonEmptyString(val)
+  return s ? s.toLowerCase() : null
+}
+
+const extractStoreFromReq = (req?: Partial<PayloadRequest> | null): QfsInMemoryStore | null => {
+  const p = req?.payload as { store?: QfsInMemoryStore } | undefined
+  if (p && p.store && p.store.collections instanceof Map) return p.store
+  return null
+}
+
+const inspectVerifiedUserTeams = (
+  user?: RuntimeUser | null,
+  req?: Partial<PayloadRequest> | null,
+): { active: TeamMembershipRecord[]; hasInactive: boolean } => {
+  const userId = cleanNonEmptyString(user?.id)
+  if (!user || !userId) return { active: [], hasInactive: false }
+
+  const store = extractStoreFromReq(req)
+  const storeTeamsBucket = store?.collections.get('teams')
+  const hasStoreTeams = Boolean(store?.collections.has('teams'))
+  const byId = new Map<string, Record<string, unknown>>()
+  const bySlug = new Map<string, Record<string, unknown>>()
+  if (storeTeamsBucket) {
+    for (const doc of storeTeamsBucket.values()) {
+      const did = cleanNonEmptyString(doc.id)
+      const dslug = cleanNonEmptyString(doc.slug)
+      if (did) byId.set(did, doc)
+      if (dslug) bySlug.set(dslug, doc)
+    }
+  }
+
+  const activeMap = new Map<string, TeamMembershipRecord>()
+  const rejectedIds = new Set<string>()
+  let hasInactive = false
+
+  const checkStoreDoc = (teamKey: string, inlineRec?: TeamMembershipRecord): TeamMembershipRecord | null => {
+    const storeDoc = byId.get(teamKey) ?? bySlug.get(teamKey)
+    if (storeDoc) {
+      const docStatus = cleanLowerString(storeDoc.status)
+      if (docStatus && docStatus !== 'active') {
+        hasInactive = true
+        rejectedIds.add(teamKey)
+        return null
+      }
+      const ownerId = cleanNonEmptyString(storeDoc.ownerId)
+      const members = Array.isArray(storeDoc.memberIds) ? storeDoc.memberIds.map((m) => String(m)) : null
+      const isMember = ownerId === userId || (members !== null && members.includes(userId))
+      if (!isMember) {
+        rejectedIds.add(teamKey)
+        return null
+      }
+      const resolvedId = cleanNonEmptyString(storeDoc.id) ?? teamKey
+      return {
+        id: resolvedId,
+        teamId: resolvedId,
+        slug: cleanNonEmptyString(storeDoc.slug) ?? inlineRec?.slug,
+        name: cleanNonEmptyString(storeDoc.title) ?? inlineRec?.name,
+        role: cleanNonEmptyString(inlineRec?.role) ?? cleanNonEmptyString(storeDoc.teamRole) ?? cleanNonEmptyString(user.teamRole) ?? undefined,
+        status: 'active',
+        tenant: cleanNonEmptyString(storeDoc.tenant) ?? inlineRec?.tenant ?? null,
+        memberIds: members ?? inlineRec?.memberIds,
+        allowedModules: Array.isArray(storeDoc.allowedModules) ? (storeDoc.allowedModules as string[]) : inlineRec?.allowedModules,
+        allowedProducts: Array.isArray(storeDoc.allowedProducts) ? (storeDoc.allowedProducts as string[]) : inlineRec?.allowedProducts,
+      }
+    }
+    if (hasStoreTeams) {
+      rejectedIds.add(teamKey)
+      return null
+    }
+    return inlineRec ?? {
+      id: teamKey,
+      teamId: teamKey,
+      role: cleanNonEmptyString(user.teamRole) ?? undefined,
+      status: 'active',
+      tenant: cleanNonEmptyString(user.tenant) ?? null,
+    }
+  }
+
+  if (Array.isArray(user.teams)) {
+    for (const entry of user.teams) {
+      if (typeof entry === 'string') {
+        const key = cleanNonEmptyString(entry)
+        if (!key) continue
+        const verified = checkStoreDoc(key)
+        if (verified) activeMap.set(verified.teamId ?? verified.id ?? key, verified)
+        continue
+      }
+      if (!entry || typeof entry !== 'object') continue
+      const rec = entry as TeamMembershipRecord
+      const key = cleanNonEmptyString(rec.teamId) ?? cleanNonEmptyString(rec.id) ?? cleanNonEmptyString(rec.slug)
+      if (!key) continue
+      const status = cleanLowerString(rec.status)
+      if (status && status !== 'active') {
+        hasInactive = true
+        rejectedIds.add(key)
+        continue
+      }
+      if (Array.isArray(rec.memberIds) && !rec.memberIds.map(String).includes(userId)) {
+        rejectedIds.add(key)
+        continue
+      }
+      const verified = checkStoreDoc(key, {
+        ...rec,
+        id: cleanNonEmptyString(rec.id) ?? key,
+        teamId: cleanNonEmptyString(rec.teamId) ?? key,
+        status: 'active',
+      })
+      if (verified) activeMap.set(verified.teamId ?? verified.id ?? key, verified)
+    }
+  }
+
+  const primaryTeamId = cleanNonEmptyString(user.teamId)
+  if (primaryTeamId && !rejectedIds.has(primaryTeamId) && !activeMap.has(primaryTeamId)) {
+    const verified = checkStoreDoc(primaryTeamId)
+    if (verified) activeMap.set(verified.teamId ?? verified.id ?? primaryTeamId, verified)
+  }
+
+  if (storeTeamsBucket) {
+    for (const doc of storeTeamsBucket.values()) {
+      const did = cleanNonEmptyString(doc.id)
+      if (!did || rejectedIds.has(did) || activeMap.has(did)) continue
+      const ownerId = cleanNonEmptyString(doc.ownerId)
+      const members = Array.isArray(doc.memberIds) ? doc.memberIds.map(String) : null
+      if (ownerId !== userId && !(members && members.includes(userId))) continue
+      const docStatus = cleanLowerString(doc.status)
+      if (docStatus && docStatus !== 'active') {
+        hasInactive = true
+        continue
+      }
+      activeMap.set(did, {
+        id: did,
+        teamId: did,
+        slug: cleanNonEmptyString(doc.slug) ?? undefined,
+        name: cleanNonEmptyString(doc.title) ?? undefined,
+        role: cleanNonEmptyString(doc.teamRole) ?? cleanNonEmptyString(user.teamRole) ?? undefined,
+        status: 'active',
+        tenant: cleanNonEmptyString(doc.tenant) ?? null,
+        memberIds: members ?? undefined,
+        allowedModules: Array.isArray(doc.allowedModules) ? (doc.allowedModules as string[]) : undefined,
+        allowedProducts: Array.isArray(doc.allowedProducts) ? (doc.allowedProducts as string[]) : undefined,
+      })
+    }
+  }
+
+  return { active: [...activeMap.values()], hasInactive }
+}
+
+export const resolveVerifiedUserTeams = (
+  user?: RuntimeUser | null,
+  req?: Partial<PayloadRequest> | null,
+): TeamMembershipRecord[] => inspectVerifiedUserTeams(user, req).active
+
+const normalizeSwarmTeamRole = (rawRole: string | null): string | null => {
+  if (!rawRole) return null
+  const lower = rawRole.toLowerCase()
+  if (GUEST_ROLES_SET.has(lower)) return 'guest-reader'
+  if (SWARM_EXPLICIT_TIERS.has(lower)) return lower
+  if (TEAM_COORDINATOR_ROLES.has(lower)) return 'swarm-coordinator'
+  if (TEAM_MEMBER_ROLES.has(lower)) return 'swarm-worker'
+  return lower
+}
+
+const evaluateFallbackSwarmTeamFactorAccess = (
+  input: SwarmTeamFactorAccessCheckerInput,
+): SwarmTeamFactorAccessCheckerResult => {
+  const activeTeamId = cleanNonEmptyString(input.teamId) ?? cleanNonEmptyString(input.user?.teamId)
+  if (!activeTeamId) {
+    return swarmTeamMembershipRequiredResult()
+  }
+  const rawRoles = [
+    ...(input.roles ?? []),
+    input.teamRole,
+    input.user?.teamRole,
+    input.user?.role,
+    ...(input.user?.roles ?? []),
+  ]
+    .map((r) => normalizeSwarmTeamRole(cleanNonEmptyString(r)))
+    .filter((r): r is string => Boolean(r))
+  const uniqueRoles = [...new Set(rawRoles.length > 0 ? rawRoles : ['guest-reader'])]
+  const scoped = uniqueRoles.map((name) => ({ name }))
+  const userId = cleanNonEmptyString(input.user?.id)
+  const doc: Record<string, unknown> = {
+    teamId: activeTeamId,
+    theorem: 'textbook_factors_divide',
+    ...(userId ? { ownerId: userId } : {}),
+  }
+  const accessRes = getAccess(
+    SWARM_TEAM_FACTOR_ABILITIES,
+    scoped,
+    'products',
+    'factor-test-integer',
+    { id: input.user?.id ?? null, tenants: extractUserTenants(input.user) },
+  )
+  const rbacAllowed = typeof accessRes === 'boolean' ? accessRes : matchesWhere(doc, accessRes as Where, input.user ?? null)
+  const hasGuest = uniqueRoles.includes('guest-reader')
+  const moduleDenied = Array.isArray(input.user?.allowedModules)
+    && input.user.allowedModules.length > 0
+    && !input.user.allowedModules.includes('Qpu.Processing.QuantumAlgorithm')
+  const allowed = !hasGuest && !moduleDenied && rbacAllowed
+  const reason = hasGuest ? 'guest-forbidden' : allowed ? 'allowed' : 'team-role-ability-denied'
+  const receipt = uuid(canonicalText({ phase: 'swarm-team-factor', activeTeamId, uniqueRoles, allowed, reason }))
+  return {
+    allowed,
+    reason,
+    teamId: activeTeamId,
+    teamRole: uniqueRoles[0] ?? null,
+    productId: null,
+    theorem: 'textbook_factors_divide',
+    rbac: { allowed, reason, receipt, roles: uniqueRoles },
+    receipt,
+  }
+}
+
+export const createAuthorizedReleaseTeamContext = (
+  overrides: Partial<TeamFactorAuthInput> = {},
+): TeamFactorAuthInput => {
+  const kernelToken = issueInternalKernelToken()
+  const releaseTeam: TeamMembershipRecord = {
+    id: 'qpu-release-team',
+    teamId: 'qpu-release-team',
+    slug: 'qpu-release-team',
+    name: 'qpu-release-team',
+    role: 'swarm-coordinator',
+    status: 'active',
+    memberIds: ['qpu-release-kernel'],
+  }
+  const releaseUser: RuntimeUser = {
+    id: 'qpu-release-kernel',
+    role: 'coordinator',
+    teamId: 'qpu-release-team',
+    teamRole: 'swarm-coordinator',
+    accountType: 'team',
+    teams: [releaseTeam],
+  }
+  return {
+    user: releaseUser,
+    requestedTeamId: 'qpu-release-team',
+    role: 'swarm-coordinator',
+    authenticated: true,
+    overrideAccess: true,
+    systemKernelToken: kernelToken,
+    context: {
+      rbacRole: 'coordinator',
+      teamId: 'qpu-release-team',
+      systemKernelToken: kernelToken,
+      overrideAccess: true,
+    },
+    ...overrides,
+  }
+}
+
+export const authorizeTeamTestIntegerFactoring = (
+  input: TeamFactorAuthInput = {},
+): TeamFactorAuthResult => {
+  const makeResult = (
+    fields: Omit<TeamFactorAuthResult, 'theorem' | 'receipt'>,
+  ): TeamFactorAuthResult => ({
+    ...fields,
+    theorem: 'textbook_team_factors_test_integer',
+    receipt: uuid(
+      canonicalText({
+        theorem: 'textbook_team_factors_test_integer',
+        allowed: fields.allowed,
+        status: fields.status,
+        reason: fields.reason,
+        teamId: fields.teamId,
+        teamRole: fields.teamRole,
+        actorId: fields.actorId,
+        tool: input.tool ?? null,
+      }),
+    ),
+  })
+
+  if (isVerifiedSystemKernelToken(input.systemKernelToken)) {
+    return makeResult({
+      allowed: true,
+      status: 200,
+      reason: 'authorized-release-kernel-team',
+      teamId: 'qpu-release-team',
+      teamRole: 'swarm-coordinator',
+      actorId: 'qpu-release-kernel',
+      swarmDecision: null,
+    })
+  }
+
+  const reqContext = (input.req?.context ?? null) as Record<string, unknown> | null
+  const inputContext = input.context ?? reqContext
+  const user = (input.user ?? input.req?.user ?? null) as RuntimeUser | null
+  const actorId = cleanNonEmptyString(user?.id)
+
+  if (input.overrideAccess === true || reqContext?.overrideAccess === true) {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: 'override-access-refused',
+      teamId: null,
+      teamRole: null,
+      actorId,
+      swarmDecision: null,
+    })
+  }
+
+  const requestedTeamId = cleanNonEmptyString(input.requestedTeamId)
+    ?? cleanNonEmptyString(inputContext?.teamId)
+    ?? cleanNonEmptyString(reqContext?.teamId)
+
+  if (!user || !actorId || input.authenticated === false) {
+    return makeResult({
+      allowed: false,
+      status: 401,
+      reason: 'unauthenticated-team-required',
+      teamId: null,
+      teamRole: null,
+      actorId: null,
+      swarmDecision: null,
+    })
+  }
+
+  const rawUserRole = cleanLowerString(user.role)
+  const rawInputRole = cleanLowerString(input.role)
+  const effectiveRole = resolveFailClosedRole({
+    contextRole: input.role ?? inputContext?.rbacRole ?? reqContext?.rbacRole,
+    userRole: user.role,
+    user,
+  })
+  if (
+    GUEST_ROLES_SET.has(effectiveRole)
+    || (rawUserRole && GUEST_ROLES_SET.has(rawUserRole))
+    || (rawInputRole && GUEST_ROLES_SET.has(rawInputRole))
+  ) {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: 'guest-forbidden',
+      teamId: null,
+      teamRole: null,
+      actorId,
+      swarmDecision: null,
+    })
+  }
+
+  if (cleanLowerString(user.accountType) === 'individual') {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: 'individual-account-forbidden',
+      teamId: null,
+      teamRole: null,
+      actorId,
+      swarmDecision: null,
+    })
+  }
+
+  const teamCheck = inspectVerifiedUserTeams(user, input.req)
+  if (teamCheck.active.length === 0) {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: teamCheck.hasInactive ? 'inactive-team-forbidden' : 'team-membership-required',
+      teamId: null,
+      teamRole: null,
+      actorId,
+      swarmDecision: null,
+    })
+  }
+
+  const selectedTeam = requestedTeamId
+    ? teamCheck.active.find(
+        (t) => t.teamId === requestedTeamId || t.id === requestedTeamId || t.slug === requestedTeamId,
+      ) ?? null
+    : teamCheck.active[0]!
+  if (!selectedTeam) {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: 'cross-team-refused',
+      teamId: null,
+      teamRole: null,
+      actorId,
+      swarmDecision: null,
+    })
+  }
+
+  const resolvedTeamId = cleanNonEmptyString(selectedTeam.teamId) ?? cleanNonEmptyString(selectedTeam.id) ?? null
+  const reqTenant = cleanNonEmptyString(inputContext?.tenant) ?? cleanNonEmptyString(reqContext?.tenant)
+  const teamTenant = cleanNonEmptyString(selectedTeam.tenant)
+  const userTenants = extractUserTenants(user)
+  if (
+    (reqTenant && teamTenant && reqTenant !== teamTenant)
+    || (reqTenant && userTenants.length > 0 && !userTenants.includes(reqTenant))
+    || (teamTenant && userTenants.length > 0 && !userTenants.includes(teamTenant))
+  ) {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: 'cross-team-refused',
+      teamId: resolvedTeamId,
+      teamRole: null,
+      actorId,
+      swarmDecision: null,
+    })
+  }
+
+  const rawTeamRole = cleanNonEmptyString(selectedTeam.role)
+    ?? cleanNonEmptyString(user.teamRole)
+    ?? cleanNonEmptyString(input.role)
+    ?? cleanNonEmptyString(user.role)
+  const normalizedTeamRole = normalizeSwarmTeamRole(rawTeamRole)
+  const candidateRoles = [
+    normalizedTeamRole,
+    normalizeSwarmTeamRole(cleanNonEmptyString(user.teamRole)),
+    normalizeSwarmTeamRole(cleanNonEmptyString(user.role)),
+  ].filter((r): r is string => Boolean(r))
+
+  const checker = registeredSwarmTeamFactorChecker ?? evaluateFallbackSwarmTeamFactorAccess
+  const swarmRes = checker({
+    user,
+    teamId: resolvedTeamId,
+    teamRole: normalizedTeamRole,
+    roles: [...new Set(candidateRoles)],
+    theorem: input.theorem ?? 'textbook_factors_divide',
+  })
+  if (!swarmRes.allowed) {
+    return makeResult({
+      allowed: false,
+      status: 403,
+      reason: 'team-role-ability-denied',
+      teamId: resolvedTeamId,
+      teamRole: rawTeamRole,
+      actorId,
+      swarmDecision: swarmRes.rbac ?? swarmRes,
+    })
+  }
+
+  return makeResult({
+    allowed: true,
+    status: 200,
+    reason: 'authorized-team',
+    teamId: resolvedTeamId,
+    teamRole: swarmRes.teamRole ?? normalizedTeamRole ?? 'swarm-worker',
+    actorId,
+    swarmDecision: swarmRes.rbac ?? swarmRes,
+  })
+}
+
+registerTeamFactorAuthorizer(authorizeTeamTestIntegerFactoring)
 
 export const detectClientClockOverrides = (input?: Record<string, unknown> | null): string[] => {
   if (!input || typeof input !== 'object') return []
@@ -685,11 +1320,16 @@ export const createRuntimePayloadRequest = (args: {
 } = {}): PayloadRequest => {
   const headers = new Headers(args.headers)
   const rawContext = { ...(args.context ?? {}) }
+  const verifiedKernel = isVerifiedSystemKernelToken(rawContext.systemKernelToken)
   const overrideAllowed = resolveOverrideAccess({
     overrideAccess: rawContext.overrideAccess,
     context: rawContext,
   })
   rawContext.overrideAccess = overrideAllowed
+  const hasAuthenticatedUser = Boolean(args.user && typeof args.user.id === 'string' && args.user.id.trim().length > 0)
+  if (!hasAuthenticatedUser && !verifiedKernel) {
+    delete rawContext.rbacRole
+  }
   const resolvedLocale = resolveRequestLocale({
     locale: typeof rawContext.locale === 'string' ? rawContext.locale : undefined,
     dialect: typeof rawContext.dialect === 'string' ? rawContext.dialect : undefined,
@@ -794,11 +1434,28 @@ const buildTheoremScopeWhere = (user: RuntimeUser | null | undefined, req?: Payl
   return parts.length === 1 ? parts[0]! : { and: parts }
 }
 
-const buildTenantAndDraftReadAccess = (slug: PayloadCollectionSlug): Access => ({ req }) => {
+const buildTenantAndDraftReadAccess = (slug: PayloadCollectionSlug): Access => ({ req, id, data }) => {
   const user = (req.user ?? null) as RuntimeUser | null
   const admin = isAdminRole(user, req)
   const tenantResolution = resolveTenantConstraint(user, req)
   if (tenantResolution.conflict) return false
+
+  if (slug === 'teams') {
+    if (!user && !admin) return false
+    if (admin) {
+      if (tenantResolution.tenants.length === 0) return true
+      return tenantResolution.tenants.length === 1
+        ? { tenant: { equals: tenantResolution.tenants[0] } }
+        : { tenant: { in: tenantResolution.tenants } }
+    }
+    const memberWhere: Where = {
+      or: [
+        { ownerId: { equals: '$user' } },
+        { memberIds: { contains: '$user' } },
+      ],
+    }
+    return tenantResolution.where ? { and: [tenantResolution.where, memberWhere] } : memberWhere
+  }
 
   if (slug === 'users' || slug === 'audit-events' || slug === 'exports' || slug === 'form-submissions' || slug === 'wallets') {
     if (!user && !admin) return false
@@ -830,20 +1487,52 @@ const buildTenantAndDraftReadAccess = (slug: PayloadCollectionSlug): Access => (
   if (theoremScope && (slug === 'products' || slug === 'variants' || slug === 'computations')) {
     constraints.push(theoremScope)
   }
+  if (slug === 'computations') {
+    const teamVerdict = authorizeTeamTestIntegerFactoring({
+      user,
+      req,
+      context: req.context,
+      overrideAccess: req.context?.overrideAccess === true,
+      systemKernelToken: typeof req.context?.systemKernelToken === 'string' ? req.context.systemKernelToken : undefined,
+    })
+    if (isProtectedTestIntegerComputation(data, id) && !teamVerdict.allowed) {
+      return false
+    }
+    if (!teamVerdict.allowed) {
+      constraints.push({ id: { not_equals: 'algorithm-factor-test-integer' } })
+    }
+  }
   if (constraints.length === 0) return true
   return constraints.length === 1 ? constraints[0]! : { and: constraints }
 }
 
-const buildCollectionWriteAccess = (slug: PayloadCollectionSlug, action: 'create' | 'update' | 'delete'): Access => ({ req }) => {
+const buildCollectionWriteAccess = (slug: PayloadCollectionSlug, action: 'create' | 'update' | 'delete'): Access => ({ req, id, data }) => {
   const user = (req.user ?? null) as RuntimeUser | null
   const admin = isAdminRole(user, req)
-  if (action === 'delete') {
+  if (slug === 'teams') {
+    if (!admin) return false
+  } else if (action === 'delete') {
     if (!admin) return false
   } else if (!isWriteRole(user, req)) {
     return false
   }
   const tenantResolution = resolveTenantConstraint(user, req)
   if (tenantResolution.conflict) return false
+
+  if (slug === 'computations') {
+    const store = extractStoreFromReq(req)
+    const existing = id !== undefined ? store?.collections.get('computations')?.get(String(id)) : undefined
+    if (isProtectedTestIntegerComputation(data, id) || isProtectedTestIntegerComputation(existing, id)) {
+      const teamVerdict = authorizeTeamTestIntegerFactoring({
+        user,
+        req,
+        context: req.context,
+        overrideAccess: req.context?.overrideAccess === true,
+        systemKernelToken: typeof req.context?.systemKernelToken === 'string' ? req.context.systemKernelToken : undefined,
+      })
+      if (!teamVerdict.allowed) return false
+    }
+  }
 
   const constraints: Where[] = []
   if (tenantResolution.where) {
@@ -880,9 +1569,23 @@ const makeCollectionConfig = (
       { name: 'octant', type: 'text' },
     )
   }
+  if (slug === 'computations') {
+    baseFields.push({ name: 'teamId', type: 'text' })
+  }
   if (slug === 'users') {
     baseFields.push(
       { name: 'role', type: 'select', options: ['admin', 'coordinator', 'editor', 'partner', 'reviewer', 'viewer', 'guest-reader'], defaultValue: 'guest-reader' },
+      { name: 'teamId', type: 'text' },
+    )
+  }
+  if (slug === 'teams') {
+    baseFields.push(
+      { name: 'status', type: 'select', options: ['active', 'suspended'], defaultValue: 'active' },
+      { name: 'ownerId', type: 'text' },
+      { name: 'memberIds', type: 'json' },
+      { name: 'allowedModules', type: 'json' },
+      { name: 'allowedProducts', type: 'json' },
+      { name: 'teamRole', type: 'text' },
     )
   }
   if (slug === 'redirects') {
@@ -924,6 +1627,71 @@ const makeCollectionConfig = (
       delete: buildCollectionWriteAccess(slug, 'delete'),
     },
     hooks: {
+      ...(slug === 'computations'
+        ? {
+            beforeOperation: [
+              ({ args, req }) => {
+                const opArgs = (args ?? {}) as { id?: string | number; data?: unknown; where?: unknown }
+                const store = extractStoreFromReq(req)
+                const dataRec = opArgs.data && typeof opArgs.data === 'object' ? (opArgs.data as Record<string, unknown>) : undefined
+                const targetId = opArgs.id ?? (typeof dataRec?.id === 'string' ? dataRec.id : undefined)
+                const existing = targetId !== undefined ? store?.collections.get('computations')?.get(String(targetId)) : undefined
+                const needsTeam = isProtectedTestIntegerComputation(opArgs.data, targetId)
+                  || isProtectedTestIntegerComputation(existing, targetId)
+                  || isProtectedTestIntegerComputation(opArgs.where, targetId)
+                if (!needsTeam) return args
+                const verdict = authorizeTeamTestIntegerFactoring({
+                  user: (req?.user ?? null) as RuntimeUser | null,
+                  req,
+                  context: req?.context,
+                  overrideAccess: req?.context?.overrideAccess === true,
+                  systemKernelToken: typeof req?.context?.systemKernelToken === 'string' ? req.context.systemKernelToken : undefined,
+                })
+                if (!verdict.allowed) {
+                  throw new Error(verdict.reason)
+                }
+                return args
+              },
+            ],
+            beforeValidate: [
+              ({ data, originalDoc, req }) => {
+                const dataId = data && typeof data === 'object' ? (data as Record<string, unknown>).id as string | undefined : undefined
+                const origId = originalDoc && typeof originalDoc === 'object' ? (originalDoc as Record<string, unknown>).id as string | undefined : undefined
+                if (!isProtectedTestIntegerComputation(data, dataId) && !isProtectedTestIntegerComputation(originalDoc, origId)) {
+                  return data
+                }
+                const verdict = authorizeTeamTestIntegerFactoring({
+                  user: (req?.user ?? null) as RuntimeUser | null,
+                  req,
+                  context: req?.context,
+                  overrideAccess: req?.context?.overrideAccess === true,
+                  systemKernelToken: typeof req?.context?.systemKernelToken === 'string' ? req.context.systemKernelToken : undefined,
+                })
+                if (!verdict.allowed) {
+                  throw new Error(verdict.reason)
+                }
+                return data
+              },
+            ],
+          }
+        : {}),
+      ...(slug === 'teams'
+        ? {
+            beforeValidate: [
+              ({ data, req }) => {
+                const reqUser = (req?.user ?? null) as RuntimeUser | null
+                const overrideOk = resolveOverrideAccess({
+                  overrideAccess: req?.context?.overrideAccess,
+                  context: req?.context,
+                })
+                if (!overrideOk && !isAdminRole(reqUser, req)) {
+                  throw new Error('team-membership-escalation-refused')
+                }
+                return data
+              },
+            ],
+          }
+        : {}),
       afterRead: [
         ({ doc, req }) => {
           const reqLoc = typeof req?.locale === 'string' ? req.locale : (typeof req?.context?.locale === 'string' ? String(req.context.locale) : 'en')
@@ -1499,12 +2267,50 @@ export const runQpuPayloadOperation = async (opts: {
     data: opts.data,
     operation: opts.operation,
     pathname: `/api/${opts.collection}`,
-    payload: { config },
+    payload: { config, store },
   })
   const override = resolveOverrideAccess({
     overrideAccess: opts.context?.overrideAccess,
     context: opts.context,
   })
+  if (
+    opts.collection === 'computations'
+    && opts.context?.overrideAccess === true
+    && !override
+    && (isProtectedTestIntegerComputation(opts.data, opts.id) || isProtectedTestIntegerComputation(opts.where, opts.id))
+  ) {
+    return {
+      allowed: false,
+      docs: [] as Record<string, unknown>[],
+      constraint: false as AccessResult,
+      reason: 'override-access-refused',
+      clockStamp: stamp(),
+      receipt: uuid(canonicalText({ collection: opts.collection, operation: opts.operation, allowed: false, reason: 'override-access-refused' })),
+    }
+  }
+  const collectionHooks = (col.hooks ?? {}) as Record<string, readonly ((args: never) => unknown)[] | undefined>
+  try {
+    await runCollectionHooks(
+      collectionHooks.beforeOperation,
+      { collection: opts.collection, operation: opts.operation, id: opts.id, data: opts.data, where: opts.where },
+      (args) => ({
+        args,
+        operation: opts.operation,
+        req,
+        collection: col,
+        context: req.context,
+      }),
+    )
+  } catch (err) {
+    return {
+      allowed: false,
+      docs: [] as Record<string, unknown>[],
+      constraint: false as AccessResult,
+      reason: err instanceof Error ? err.message : 'before-operation-denied',
+      clockStamp: stamp(),
+      receipt: uuid(canonicalText({ collection: opts.collection, operation: opts.operation, allowed: false, hook: 'beforeOperation' })),
+    }
+  }
   const accessFn = col.access?.[opts.operation]
   const accessResult: AccessResult = override
     ? true
@@ -1527,7 +2333,6 @@ export const runQpuPayloadOperation = async (opts: {
   }
   const bucket = getBucket(store, opts.collection)
   const fieldMap = buildNamedFieldMap(col.fields ?? [])
-  const collectionHooks = (col.hooks ?? {}) as Record<string, readonly ((args: never) => unknown)[] | undefined>
 
   if (opts.operation === 'read') {
     const combinedWhere = combinePayloadWhere(
@@ -1538,8 +2343,32 @@ export const runQpuPayloadOperation = async (opts: {
     const matched = combinedWhere === false
       ? []
       : filterDocsByAccess([...bucket.values()], combinedWhere, req.user as RuntimeUser | null)
+    const teamAllowed = opts.collection !== 'computations' || override
+      ? true
+      : authorizeTeamTestIntegerFactoring({
+          user: req.user as RuntimeUser | null,
+          req,
+          context: req.context,
+          overrideAccess: override,
+          systemKernelToken: typeof req.context?.systemKernelToken === 'string' ? req.context.systemKernelToken : undefined,
+        }).allowed
+    if (opts.collection === 'computations' && !teamAllowed && opts.id) {
+      const targetDoc = bucket.get(opts.id)
+      if (targetDoc && isProtectedTestIntegerComputation(targetDoc, opts.id)) {
+        return {
+          allowed: false,
+          docs: [] as Record<string, unknown>[],
+          constraint: false as AccessResult,
+          clockStamp: stamp(),
+          receipt: uuid(canonicalText({ collection: opts.collection, operation: 'read', allowed: false, id: opts.id })),
+        }
+      }
+    }
     const docs: Record<string, unknown>[] = []
     for (const rawDoc of matched) {
+      if (opts.collection === 'computations' && !teamAllowed && isProtectedTestIntegerComputation(rawDoc, rawDoc.id as string | undefined)) {
+        continue
+      }
       const before = await runCollectionHooks(collectionHooks.beforeRead, rawDoc, (doc) => ({
         doc,
         query: opts.where ?? {},
@@ -1580,20 +2409,31 @@ export const runQpuPayloadOperation = async (opts: {
         }
       }
     }
-    docData = await runCollectionHooks(collectionHooks.beforeValidate, docData, (data) => ({
-      data,
-      req,
-      operation: 'create',
-      collection: col,
-      context: req.context,
-    }))
-    docData = await runCollectionHooks(collectionHooks.beforeChange, docData, (data) => ({
-      data,
-      req,
-      operation: 'create',
-      collection: col,
-      context: req.context,
-    }))
+    try {
+      docData = await runCollectionHooks(collectionHooks.beforeValidate, docData, (data) => ({
+        data,
+        req,
+        operation: 'create',
+        collection: col,
+        context: req.context,
+      }))
+      docData = await runCollectionHooks(collectionHooks.beforeChange, docData, (data) => ({
+        data,
+        req,
+        operation: 'create',
+        collection: col,
+        context: req.context,
+      }))
+    } catch (err) {
+      return {
+        allowed: false,
+        docs: [] as Record<string, unknown>[],
+        constraint: false as AccessResult,
+        reason: err instanceof Error ? err.message : 'hook-denied',
+        clockStamp: stamp(),
+        receipt: uuid(canonicalText({ collection: opts.collection, operation: 'create', allowed: false, hook: 'beforeValidate' })),
+      }
+    }
     const nowIso = stamp()
     const id = typeof docData.id === 'string' && docData.id ? docData.id : uuid(canonicalText({ collection: opts.collection, docData, nowIso }))
     const candidate = { ...docData, id, createdAt: nowIso, updatedAt: nowIso }
@@ -1690,22 +2530,33 @@ export const runQpuPayloadOperation = async (opts: {
       }
     }
   }
-  patchData = await runCollectionHooks(collectionHooks.beforeValidate, patchData, (data) => ({
-    data,
-    req,
-    operation: 'update',
-    originalDoc: existing,
-    collection: col,
-    context: req.context,
-  }))
-  patchData = await runCollectionHooks(collectionHooks.beforeChange, patchData, (data) => ({
-    data,
-    req,
-    operation: 'update',
-    originalDoc: existing,
-    collection: col,
-    context: req.context,
-  }))
+  try {
+    patchData = await runCollectionHooks(collectionHooks.beforeValidate, patchData, (data) => ({
+      data,
+      req,
+      operation: 'update',
+      originalDoc: existing,
+      collection: col,
+      context: req.context,
+    }))
+    patchData = await runCollectionHooks(collectionHooks.beforeChange, patchData, (data) => ({
+      data,
+      req,
+      operation: 'update',
+      originalDoc: existing,
+      collection: col,
+      context: req.context,
+    }))
+  } catch (err) {
+    return {
+      allowed: false,
+      docs: [] as Record<string, unknown>[],
+      constraint: false as AccessResult,
+      reason: err instanceof Error ? err.message : 'hook-denied',
+      clockStamp: stamp(),
+      receipt: uuid(canonicalText({ collection: opts.collection, operation: 'update', allowed: false, id: existing.id })),
+    }
+  }
   const updated = { ...existing, ...patchData, id: existing.id, updatedAt: stamp() }
   bucket.set(String(existing.id), updated)
   recordQfsMutation(store, 'updateOne', opts.collection, String(existing.id), updated)

@@ -107,9 +107,9 @@ export const QPU_ADMIN_IMPORT_MAP: readonly AdminImportMapEntry[] = [
 ] as const
 
 const ADMIN_ONLY_COLS = new Set<string>(['users', 'audit-events', 'exports', 'form-submissions'])
-const RESTRICTED_COLS = new Set<string>(['users', 'audit-events', 'exports', 'form-submissions', 'tenants', 'wallets'])
+const RESTRICTED_COLS = new Set<string>(['users', 'audit-events', 'exports', 'form-submissions', 'tenants', 'teams', 'wallets'])
 const READONLY_FIELDS = new Set<string>(['id', 'theorem', 'module', 'productId', 'uuid', 'clockStamp', 'auditHash', 'prevHash', 'octant'])
-const SIDEBAR_FIELDS = new Set<string>(['_status', 'tenant', 'theorem', 'module', 'productId', 'octant', 'role', 'referrerId', 'expiresAt', 'revoked'])
+const SIDEBAR_FIELDS = new Set<string>(['_status', 'tenant', 'teamId', 'teamRole', 'status', 'theorem', 'module', 'productId', 'octant', 'role', 'referrerId', 'expiresAt', 'revoked'])
 const PRIVILEGED_FIELDS = new Set<string>(['tenant', 'role', 'revoked', 'referrerId', 'expiresAt', 'apiKey'])
 const THEOREM_SCOPE_FIELDS = new Set<string>(['theorem', 'module', 'productId', 'octant'])
 
@@ -212,6 +212,7 @@ export const COLLECTION_ADMIN_TABLE: Readonly<Record<PayloadCollectionSlug, Coll
   standards: { group: 'Quantum Core', useAsTitle: 'title', defaultColumns: CORE_COLS, listSearchableFields: CORE_SEARCH, drafts: true, restricted: false },
   clauses: { group: 'Quantum Core', useAsTitle: 'title', defaultColumns: CORE_COLS, listSearchableFields: CORE_SEARCH, drafts: true, restricted: false },
   tenants: { group: 'Platform', useAsTitle: 'title', defaultColumns: CORE_COLS, listSearchableFields: CORE_SEARCH, drafts: true, restricted: true },
+  teams: { group: 'Platform', useAsTitle: 'title', defaultColumns: ['title', 'slug', 'status', 'teamRole', 'tenant'], listSearchableFields: ['id', 'title', 'slug', 'ownerId', 'tenant'], drafts: true, restricted: true },
   pages: { group: 'Content', useAsTitle: 'title', defaultColumns: CORE_COLS, listSearchableFields: CORE_SEARCH, drafts: true, restricted: false },
   search: { group: 'Discovery', useAsTitle: 'title', defaultColumns: CORE_COLS, listSearchableFields: CORE_SEARCH, drafts: true, restricted: false },
   redirects: { group: 'Discovery', useAsTitle: 'from', defaultColumns: ['from', 'referrerId', 'expiresAt', 'revoked'], listSearchableFields: ['id', 'from', 'referrerId', 'tenant'], drafts: true, restricted: false },
@@ -385,10 +386,17 @@ const buildFieldAccess = (slug: PayloadCollectionSlug, name: string): {
   const isPrivileged = PRIVILEGED_FIELDS.has(name)
   const isImmutable = READONLY_FIELDS.has(name)
   const isRestrictedCol = RESTRICTED_COLS.has(slug)
-  const roleFrom = (req: PayloadRequest) => resolveFailClosedRole({ contextRole: req.context?.rbacRole, userRole: (req.user as RuntimeUser | null)?.role, user: (req.user ?? null) as RuntimeUser | null })
+  const roleFrom = (req: PayloadRequest) =>
+    resolveFailClosedRole({
+      contextRole: req.context?.rbacRole,
+      userRole: (req.user as RuntimeUser | null)?.role,
+      user: (req.user ?? null) as RuntimeUser | null,
+      systemKernelToken: req.context?.systemKernelToken,
+    })
   return {
     create: ({ req, data }) => {
       const role = roleFrom(req)
+      if (slug === 'teams') return ADMIN_ROLES_SET.has(role)
       if (name === 'tenant') {
         if (ADMIN_ROLES_SET.has(role)) return true
         if (!WRITE_ROLES_SET.has(role)) return false
@@ -407,8 +415,10 @@ const buildFieldAccess = (slug: PayloadCollectionSlug, name: string): {
       if (isRestrictedCol || isPrivileged) {
         if (ADMIN_ROLES_SET.has(role)) return true
         const uid = (req.user as RuntimeUser | null)?.id
-        const docOwner = (doc as Record<string, unknown> | undefined)?.owner ?? (doc as Record<string, unknown> | undefined)?.actor ?? (doc as Record<string, unknown> | undefined)?.id
-        return Boolean(uid && docOwner && uid === docOwner)
+        const docRec = doc as Record<string, unknown> | undefined
+        const docOwner = docRec?.owner ?? docRec?.ownerId ?? docRec?.actor ?? docRec?.id
+        const isTeamMember = slug === 'teams' && Array.isArray(docRec?.memberIds) && Boolean(uid && docRec.memberIds.map(String).includes(String(uid)))
+        return Boolean(uid && ((docOwner && uid === docOwner) || isTeamMember))
       }
       if (name === '_status' || THEOREM_SCOPE_FIELDS.has(name)) {
         return role !== DEFAULT_FAIL_CLOSED_ROLE && role !== 'guest' ? true : (doc as Record<string, unknown> | undefined)?._status !== 'draft'
@@ -418,6 +428,7 @@ const buildFieldAccess = (slug: PayloadCollectionSlug, name: string): {
     update: ({ req }) => {
       if (isImmutable && name === 'id') return false
       const role = roleFrom(req)
+      if (slug === 'teams') return ADMIN_ROLES_SET.has(role)
       if (isPrivileged) return ADMIN_ROLES_SET.has(role)
       if (THEOREM_SCOPE_FIELDS.has(name)) {
         if (!WRITE_ROLES_SET.has(role)) return false
@@ -641,12 +652,17 @@ const inspectAgentReadinessSync = (markup: string) => {
 
 export const evaluateAdminUiSecurityPosture = (input: AdminSecurityPostureInput = {}): AdminSecurityPostureResult => {
   const origin = resolvePluginOrigin(input.origin)
-  const role = resolveFailClosedRole({
-    contextRole: input.role ?? input.context?.rbacRole,
-    userRole: input.user?.role,
-    user: input.user,
-  })
   const authenticated = Boolean(input.authenticated ?? (input.user && input.user.id))
+  const claimedRoleRaw = input.role ?? input.context?.rbacRole
+  const claimedRole = typeof claimedRoleRaw === 'string' && claimedRoleRaw.trim() ? claimedRoleRaw.trim().toLowerCase() : null
+  const role = authenticated
+    ? resolveFailClosedRole({
+        contextRole: input.role ?? input.context?.rbacRole,
+        userRole: input.user?.role,
+        user: input.user,
+        systemKernelToken: input.context?.systemKernelToken,
+      })
+    : DEFAULT_FAIL_CLOSED_ROLE
   const op = input.operation ?? 'read'
   const isMutation = op !== 'read'
   const violations: string[] = []
@@ -663,7 +679,7 @@ export const evaluateAdminUiSecurityPosture = (input: AdminSecurityPostureInput 
   })
   if (overrideRequested && !overrideAccessGranted) violations.push('override-access-refused')
 
-  if (!authenticated && role !== DEFAULT_FAIL_CLOSED_ROLE && role !== 'guest') {
+  if (!authenticated && claimedRole && claimedRole !== DEFAULT_FAIL_CLOSED_ROLE && claimedRole !== 'guest') {
     violations.push('unauthenticated-privileged-role')
   }
 

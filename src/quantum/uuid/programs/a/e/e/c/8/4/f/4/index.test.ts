@@ -7,9 +7,10 @@ import { uuidQubits } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { RECEIPT_DEVICE, RECEIPT_TEXT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { receiptBody } from '../../../../../../../../c/6/6/e/6/f/2/6/index.ts'
-import { teleportProof } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { teleportProof, isProtectedTestInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { readJson } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 
 const statement = (key: string) => THEOREMS.find((t) => t.key === key)!.statement
@@ -38,7 +39,18 @@ test('every copy of the one text states that capacity in its abstract', () => {
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the computer the abstract defines is every worked example of the quantum doors, each named by a theorem the kernel holds and holding now. */
 test('the computer the abstract defines is every worked example of the quantum doors, each named by a theorem the kernel holds and holding now', () => {
   assert.ok(computer.length > 0)
-  for (const e of computer) { assert.ok(THEOREMS.some((t) => t.key === e.theorem), `${e.id}: ${e.theorem}`); assert.equal(e.expect(call(e.tool, e.arguments).result?.structuredContent), null, e.id) }
+  const releaseAuth = createAuthorizedReleaseTeamContext()
+  for (const e of computer) {
+    assert.ok(THEOREMS.some((t) => t.key === e.theorem), `${e.id}: ${e.theorem}`)
+    if (isProtectedTestInteger(e.arguments)) {
+      const denied = call(e.tool, e.arguments) as { error?: { code?: number; message?: string } }
+      assert.equal(denied.error?.code, -32003, e.id)
+      assert.equal(denied.error?.message, 'team-required-for-test-integer', e.id)
+      assert.equal(e.expect(call(e.tool, e.arguments, releaseAuth).result?.structuredContent), null, e.id)
+    } else {
+      assert.equal(e.expect(call(e.tool, e.arguments).result?.structuredContent), null, e.id)
+    }
+  }
   const listed = `${computer.length} worked examples across ${doors.length} doors`
   for (const [where, text] of copies) { assert.ok(text.includes(listed), where); for (const e of computer) assert.ok(text.includes(e.id), `${where}: ${e.id}`) }
   const made = EXAMPLES.filter((e) => e.made)

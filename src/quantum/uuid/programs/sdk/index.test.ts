@@ -24,7 +24,8 @@ import {
   serveSdk,
 } from './index.ts'
 import { createQuantumWallet, issueProductEntitlement, SUPPORTED_PAYLOAD_LOCALES } from './payload/index.ts'
-import { DEFAULT_FAIL_CLOSED_ROLE, issueInternalKernelToken } from './payload/runtime/index.ts'
+import { ALL_PAYLOAD_COLLECTION_SLUGS, DEFAULT_FAIL_CLOSED_ROLE, issueInternalKernelToken, PLUGIN_COLLECTIONS } from './payload/runtime/index.ts'
+import { TEST_INTEGER_DECIMAL } from '../b/1/c/2/3/6/2/1/index.ts'
 import { quantumOsBrowserRuntimeScript } from '../8/9/f/f/0/b/a/3/index.ts'
 import { auditZeroManualOverrides } from '../shadcn/create/index.ts'
 import { checkAccessibility } from '../5/b/3/0/7/9/e/2/index.ts'
@@ -1340,4 +1341,18 @@ test('M3 Gate 1/2 repairs reject invalid rtl query param on design-templates, de
       .filter((entry) => !entry.audit.clean)
     assert.deepEqual(failing, [])
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: SDK exports 12 plugin collections (including teams) and 19 total Payload collection slugs, denying unauthenticated sdkCompute for TEST_INTEGER_DECIMAL while allowing an active team actor. */
+test('SDK exports 12 plugin collections (including teams) and 19 total Payload collection slugs, denying unauthenticated sdkCompute for TEST_INTEGER_DECIMAL while allowing an active team actor', async () => {
+  assert.equal(PLUGIN_COLLECTIONS.length, 12)
+  assert.ok(PLUGIN_COLLECTIONS.includes('teams'))
+  assert.equal(ALL_PAYLOAD_COLLECTION_SLUGS.length, 19)
+  await assert.rejects(() => sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }), /team-required-for-test-integer/)
+  const ok = await sdkCompute('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL }, {
+    user: { id: 'u-sdk-team', role: 'editor', teamId: 'team-sdk', teams: [{ id: 'team-sdk', role: 'swarm-worker', status: 'active' }] },
+    authenticated: true,
+    requestedTeamId: 'team-sdk',
+  }) as { result?: { factors?: string[]; left?: string[] } }
+  assert.equal([...(ok.result?.factors ?? []), ...(ok.result?.left ?? [])].reduce((a, b) => a * BigInt(b), 1n), BigInt(TEST_INTEGER_DECIMAL))
 })

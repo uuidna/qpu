@@ -15,6 +15,8 @@ import { GQAI_WITNESS_MATRIX } from '../../gqai/index.ts'
 import { recomputeClayPravets } from '../index.ts'
 import { trimTrailingSlashes } from '../../sdk/path/index.ts'
 import { ISO } from '../../b/4/2/5/4/0/d/7/index.ts'
+import { clayProblemsStatus } from '../../f/1/d/1/3/a/e/6/index.ts'
+import type { TeamFactorAuthInput } from '../../sdk/payload/runtime/index.ts'
 
 const MASK16 = 0xffffn
 const RADIX16 = 0x10000n
@@ -232,7 +234,7 @@ export const clay1000Research = (origin = 'https://qpu.uuidna.com') => {
 }
 
 /** 1000-bit double-torus product variant options for CMI and Google Quantum AI. */
-export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com') => {
+export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com', trustedAuth?: TeamFactorAuthInput) => {
   const root = trimTrailingSlashes(origin)
   const research = clay1000Research(root)
   const cat1000 = catalogClay1000Bit(1, 5)
@@ -248,7 +250,12 @@ export const clay1000CmiGoogleProof = (origin = 'https://qpu.uuidna.com') => {
     address: string
     sealed: boolean
   }
-  const releasable = call('repository', { releasable: true }).result!.structuredContent as {
+  const repoCall = call('repository', { releasable: true }, trustedAuth)
+  const competeData = call('compete', {}).result?.structuredContent as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined
+  const repoOk = !('error' in repoCall) && Boolean(repoCall.result?.structuredContent)
+  const releasable = (repoOk && repoCall.result?.structuredContent
+    ? repoCall.result.structuredContent
+    : { holds: repoOk, problems: clayProblemsStatus(THEOREMS, competeData).problems }) as {
     holds: boolean
     factor?: { holds?: boolean }
     problems?: readonly { id: string; stated: boolean; proved: boolean; verified?: boolean; proof: string | null }[]

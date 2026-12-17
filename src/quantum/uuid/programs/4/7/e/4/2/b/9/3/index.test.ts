@@ -4,8 +4,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { caller } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
+import { call, caller } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 const algo = caller('algorithm')
 const factor = (args: Record<string, unknown>): Record<string, unknown> => algo({ name: 'factor', ...args })
@@ -46,7 +47,8 @@ test('an integer with neither a witness nor an order is not decoded by the hybri
   // the committed RSA-class test integer: whatever the classical pass returns is judged, not presumed. Every factor it claims is prime and the
   // claimed factors and the parts left multiply back to N; a part left names the calls that carry it on. A pass that splits N passes
   const N = '7778374705630928901426385188295261064472293439767584450564762904780095317247810822721038446598127186814085438745846911396600071001374809981225413367649417301928427872874705586838153932355802114527488924178998304307438276447053410282371888984822745504021147881223973035161036008037727897669611699130903'
-  const d = factor({ integer: N, reflections: '2048' }) as { complete: boolean; factors: string[]; left: string[]; next?: unknown[]; continue?: unknown }
+  assert.throws(() => factor({ integer: N, reflections: '2048' }), /team-required-for-test-integer/)
+  const d = call('algorithm', { name: 'factor', integer: N, reflections: '2048' }, createAuthorizedReleaseTeamContext()).result?.structuredContent as { complete: boolean; factors: string[]; left: string[]; next?: unknown[]; continue?: unknown }
   assert.equal([...d.factors, ...d.left].reduce((x, y) => x * BigInt(y), 1n), BigInt(N))
   for (const p of d.factors) assert.equal(BigInt(N) % BigInt(p), 0n)
   if (!d.complete) assert.ok((d.next?.length ?? 0) > 0 || d.continue, 'a part left names how to carry it on')

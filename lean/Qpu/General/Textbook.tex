@@ -3775,6 +3775,16 @@ textbook\_tamper\_one\_nibble reflected by its shape, conjunction (examples: ver
 \[ \forall (\sigma : \mathbb{N}), \sigma - 1 = \sigma - (11 - 10) \land 6 \ne 2 \land \sigma - 4 = \sigma - (1 + 3) \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1375}
 
+\paragraph{\texttt{textbook\_team\_factors\_test\_integer}}
+only an authenticated team member whose team role allows factoring the test integer and has no cannot rule may factor the test integer
+\[ \forall (\mathrm{authenticated}\ \mathrm{hasTeam}\ \mathrm{roleAllowed}\ \mathrm{cannot} : \mathrm{Bool}), (\mathrm{authenticated} \land \mathrm{hasTeam} \land \mathrm{roleAllowed} \land \neg \mathrm{cannot}) = \mathrm{true} \leftrightarrow \mathrm{authenticated} = \mathrm{true} \land \mathrm{hasTeam} = \mathrm{true} \land \mathrm{roleAllowed} = \mathrm{true} \land \mathrm{cannot} = \mathrm{false} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2897}
+
+\paragraph{\texttt{textbook\_team\_factors\_test\_integer\_reflected}}
+textbook\_team\_factors\_test\_integer reflected by its shape
+\[ \forall (\mathrm{authenticated}\ \mathrm{hasTeam}\ \mathrm{roleAllowed}\ \mathrm{cannot} : \mathrm{Bool}), \mathrm{authenticated} = \mathrm{true} \land \mathrm{hasTeam} = \mathrm{true} \land \mathrm{roleAllowed} = \mathrm{true} \land \mathrm{cannot} = \mathrm{false} \leftrightarrow (\mathrm{authenticated} \land \mathrm{hasTeam} \land \mathrm{roleAllowed} \land \neg \mathrm{cannot}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2910}
+
 \paragraph{\texttt{textbook\_teamwork\_navigation}}
 on n axes, two steps each, an actor has n · 2 neighbours, and with itself n · 2 + 1 (three axes: 6 and 7). From Mathlib's `Fintype.card\_option`, `Fintype.card\_prod`, `Fintype.card\_fin` and `Fintype.card\_bool` (examples: fold-navigate)
 \[ \forall (n : \mathbb{N}), \mathrm{Fintype.card} (\mathrm{Option} (\mathrm{Fin}\ n \times \mathrm{Bool})) = n \cdot 2 + 1 \]

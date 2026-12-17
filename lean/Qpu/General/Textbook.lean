@@ -2892,3 +2892,22 @@ example := @textbook_payload_plugin_sandbox_invariants
 @[reflection] theorem textbook_payload_plugin_sandbox_invariants_reflected :
     10 = 9 + 1 :=
   textbook_payload_plugin_sandbox_invariants.1.symm
+
+/-- only an authenticated team member whose team role allows factoring the test integer and has no cannot rule may factor the test integer -/
+theorem textbook_team_factors_test_integer (authenticated hasTeam roleAllowed cannot : Bool) :
+    (authenticated && hasTeam && roleAllowed && !cannot) = true ↔
+    authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false := by
+  revert authenticated hasTeam roleAllowed cannot
+  decide
+example := @textbook_team_factors_test_integer
+example : (true && true && true && !false) = true := by decide
+example : (true && false && true && !false) = false := by decide
+example : (true && true && false && !false) = false := by decide
+example : (true && true && true && !true) = false := by decide
+example : (false && true && true && !false) = false := by decide
+
+/-- textbook_team_factors_test_integer reflected by its shape -/
+@[reflection] theorem textbook_team_factors_test_integer_reflected (authenticated hasTeam roleAllowed cannot : Bool) :
+    (authenticated = true ∧ hasTeam = true ∧ roleAllowed = true ∧ cannot = false) ↔
+    (authenticated && hasTeam && roleAllowed && !cannot) = true :=
+  (textbook_team_factors_test_integer authenticated hasTeam roleAllowed cannot).symm

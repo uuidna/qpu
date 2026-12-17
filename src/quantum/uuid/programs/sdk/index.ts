@@ -7,6 +7,8 @@ import { ISO_CLAUSES, ISO_STANDARDS, ISO_VOCABULARY, ISO } from '../b/4/2/5/4/0/
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES, handle } from '../3/8/5/9/0/2/0/f/index.ts'
 import { isCacheableMcpRpc, sanitizeAndSandboxMcpTool } from '../7/6/a/e/5/0/3/9/index.ts'
+import { isProtectedTestInteger } from '../b/1/c/2/3/6/2/1/index.ts'
+import { isProtectedTestIntegerMcpOp } from '../c/b/4/8/a/7/f/4/index.ts'
 import { callEnvelope, listTools } from '../d/e/7/d/b/7/1/6/index.ts'
 import { LICENSE } from '../a/f/3/d/e/a/5/f/index.ts'
 import { TENANTS } from '../3/a/4/f/9/2/3/c/index.ts'
@@ -180,6 +182,7 @@ import {
 import {
   DEFAULT_FAIL_CLOSED_ROLE,
   WRITE_ROLES_SET,
+  authorizeTeamTestIntegerFactoring,
   buildQpuCollectionConfigs,
   buildQpuGlobalConfigs,
   createQfsInMemoryStore,
@@ -192,6 +195,8 @@ import {
   type PayloadCollectionSlug,
   type QfsInMemoryStore,
   type RuntimeUser,
+  type TeamFactorAuthInput,
+  type TeamMembershipRecord,
 } from './payload/runtime/index.ts'
 import {
   evaluateAdminUiSecurityPosture,
@@ -715,7 +720,22 @@ function computeSdkSummary() {
 }
 
 /** Find one page of any Lean-configured SDK collection in Payload REST shape. */
-export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, limit = 100): PayloadPaginated<SdkDocMap[C]> => {
+const DEFAULT_FAIL_CLOSED_AUTH: TeamFactorAuthInput = { user: null, role: 'guest-reader', authenticated: false }
+
+const constantTimeEqual = (a: string, b: string): boolean => {
+  const len = Math.max(a.length, b.length)
+  let diff = a.length ^ b.length
+  for (let i = 0; i < len; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0)
+  return diff === 0 && a.length > 0
+}
+
+const isProtectedTestIntegerComputationDoc = (doc: Record<string, unknown> | null | undefined): boolean =>
+  Boolean(doc && (doc.id === 'algorithm-factor-test-integer' || doc.title === 'algorithm-factor-test-integer' || isProtectedTestInteger(doc.arguments ?? doc)))
+
+const targetsProtectedTestIntegerToolCall = (toolName: string, args: Record<string, unknown>): boolean =>
+  (toolName === 'repository' && args.releasable === true) || isProtectedTestIntegerMcpOp({ toolName, args })
+
+export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, limit = 100, trustedAuth: TeamFactorAuthInput = DEFAULT_FAIL_CLOSED_AUTH): PayloadPaginated<SdkDocMap[C]> => {
   if ((CATALOG_COLLECTIONS as readonly string[]).includes(collection)) {
     const { phase: _p, collection: _c, ...found } = catalogSeeds(EXAMPLES, collection, page, limit)
     if (collection === 'products') {
@@ -724,7 +744,11 @@ export const sdkCollection = <C extends SdkCollection>(collection: C, page = 1, 
     }
     return found as unknown as PayloadPaginated<SdkDocMap[C]>
   }
-  if (collection === 'computations') return paginate(allComputations(), page, limit) as unknown as PayloadPaginated<SdkDocMap[C]>
+  if (collection === 'computations') {
+    const teamAllowed = authorizeTeamTestIntegerFactoring(trustedAuth).allowed
+    const docs = teamAllowed ? allComputations() : allComputations().filter((d) => !isProtectedTestIntegerComputationDoc(d as unknown as Record<string, unknown>))
+    return paginate(docs, page, limit) as unknown as PayloadPaginated<SdkDocMap[C]>
+  }
   if (collection === 'standards') return paginate(allStandards(), page, limit) as unknown as PayloadPaginated<SdkDocMap[C]>
   if (collection === 'clauses') return paginate(allClauses(), page, limit) as unknown as PayloadPaginated<SdkDocMap[C]>
   throw new Error(`collection: ${SDK_COLLECTIONS.join(', ')}`)
@@ -742,7 +766,7 @@ const getCollectionIndex = (col: SdkCollection, docs: readonly Record<string, un
 }
 
 /** Find one document by sealed UUID (or theorem key / slug / clause) in Payload REST shape using O(1) Payload indexes. */
-export const sdkFindById = <C extends SdkCollection>(collection: C, id: string): (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null => {
+export const sdkFindById = <C extends SdkCollection>(collection: C, id: string, trustedAuth: TeamFactorAuthInput = DEFAULT_FAIL_CLOSED_AUTH): (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null => {
   if (collection === 'products') {
     try {
       const p = catalogProduct(EXAMPLES, id)
@@ -772,6 +796,9 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string):
       ?? idx?.findByField('title', id)[0]
       ?? idx?.findByField('tool', id)[0]
       ?? docs.find((c) => c.id === id || c.title === id || c.address === id || c.tool === id)
+    if (hit && isProtectedTestIntegerComputationDoc(hit as unknown as Record<string, unknown>) && !authorizeTeamTestIntegerFactoring(trustedAuth).allowed) {
+      return null
+    }
     return (hit ?? null) as (PayloadRecord<SdkDocMap[C]> & Record<string, unknown>) | null
   }
   if (collection === 'standards') {
@@ -807,22 +834,32 @@ export const sdkFindById = <C extends SdkCollection>(collection: C, id: string):
 }
 
 /** Execute any QPU MCP tool computation and return a sealed harmonized Payload + VitePress record. */
-export const sdkCompute = async (tool: string, args: Record<string, unknown> = {}): Promise<PayloadRecord<ComputationData>> => {
-  const reply = await Promise.resolve(handle(callEnvelope(tool, args))) as { result?: { structuredContent?: unknown }; error?: { message: string } }
+export const sdkCompute = async (
+  tool: string,
+  args: Record<string, unknown> = {},
+  trustedAuth: TeamFactorAuthInput = DEFAULT_FAIL_CLOSED_AUTH,
+): Promise<PayloadRecord<ComputationData>> => {
+  const cleanArgs = { ...args }
+  delete cleanArgs.__qpuAuth
+  if (targetsProtectedTestIntegerToolCall(tool, cleanArgs)) {
+    const verdict = authorizeTeamTestIntegerFactoring({ ...trustedAuth, tool, args: cleanArgs })
+    if (!verdict.allowed) throw new Error('team-required-for-test-integer')
+  }
+  const reply = await Promise.resolve(handle(callEnvelope(tool, cleanArgs), false, trustedAuth)) as { result?: { structuredContent?: unknown }; error?: { message: string } }
   if (reply.error) throw new Error(reply.error.message)
   const toolbox = toolboxOfTool.get(tool) ?? 'flow'
-  const address = uuid(`${tool}${canonicalText(args)}`)
+  const address = uuid(`${tool}${canonicalText(cleanArgs)}`)
   const data: ComputationData = {
     title: `${tool}:${handleOf(address)}`,
     tool,
     toolbox,
     address,
-    arguments: args,
+    arguments: cleanArgs,
     result: reply.result?.structuredContent,
     licence: LICENSE.spdx,
     standard: SDK_VOCABULARY,
     vitepressPath: `/mcp/${slug(toolbox)}`,
-    mcpTool: { name: tool, arguments: args },
+    mcpTool: { name: tool, arguments: cleanArgs },
   }
   const gated = runPayloadHooks(createPayloadProseHooks('computations'), { doc: { ...data }, operation: 'create' })
   const doc = catalogDoc('computations', gated.doc as ComputationData)
@@ -1976,7 +2013,8 @@ export const sdkFindGlobal = (
         category: 'Qpu.Products',
         operation: 'update',
         doc: { id: 'sample', slug: 'bitcoin' },
-        context: { disableRevalidate: true, rbacRole: 'coordinator', actor: 'context-hooks-verifier' },
+        user: { id: 'catalog-context-hooks', role: 'coordinator', tenant: 'qpu-default' },
+        context: { disableRevalidate: true, rbacRole: 'coordinator', actor: 'context-hooks-verifier', tenant: 'qpu-default' },
         cache: SDK_TAG_CACHE,
         origin,
       })
@@ -2226,6 +2264,7 @@ export const sdkUpdateGlobal = (
   slug: SdkGlobal,
   body: Record<string, unknown> = {},
   origin = 'https://qpu.uuidna.com',
+  trustedAuth: TeamFactorAuthInput = DEFAULT_FAIL_CLOSED_AUTH,
 ): Record<string, unknown> => {
   if (slug === 'catalog' && body.animate !== undefined) {
     return verifyAnimationStream({
@@ -2460,14 +2499,17 @@ export const sdkUpdateGlobal = (
       return { html: lexicalToHtml(ast), markdown: lexicalToMarkdown(ast), plaintext: lexicalToPlaintext(ast) }
     }
     if (typeof rt.graphql === 'string') {
+      if ((rt.graphql.includes('algorithm-factor-test-integer') || isProtectedTestInteger(rt.graphql)) && !authorizeTeamTestIntegerFactoring(trustedAuth).allowed) {
+        return { data: null, errors: [{ message: 'team-required-for-test-integer' }] }
+      }
       return executePayloadGraphQL(rt.graphql, {
-        collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),
+        collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l, trustedAuth),
         global: (g) => sdkFindGlobal(g as SdkGlobal, origin),
       })
     }
     if (rt.query) {
       const col = rt.collection ?? 'products'
-      return queryPayloadDocs(sdkCollection(col, 1, 5000).docs, rt.query as Parameters<typeof queryPayloadDocs>[1])
+      return queryPayloadDocs(sdkCollection(col, 1, 5000, trustedAuth).docs, rt.query as Parameters<typeof queryPayloadDocs>[1])
     }
     return payloadRuntimeCapabilities()
   }
@@ -2562,6 +2604,13 @@ registerGrantDataProvider({
 const SDK_COLLECTION_CFG_MAP = new Map(buildQpuCollectionConfigs().map((c) => [c.slug, c] as const))
 const SDK_GLOBAL_CFG_MAP = new Map(buildQpuGlobalConfigs().map((g) => [g.slug, g] as const))
 
+const withNoStorePrivate = (res: Response): Response => {
+  const hdrs = new Headers(res.headers)
+  hdrs.set('cache-control', 'no-store, private')
+  hdrs.set('vary', 'Authorization, Cookie')
+  return new Response(res.body, { status: res.status, headers: hdrs })
+}
+
 const resolveSdkActor = (
   request: Request,
   env: Record<string, unknown>,
@@ -2572,6 +2621,7 @@ const resolveSdkActor = (
   readonly role: ReturnType<typeof resolveFailClosedRole>
   readonly authenticated: boolean
   readonly forgedRoleAttempt: boolean
+  readonly trustedAuth: TeamFactorAuthInput
 } => {
   const authHdr = request.headers.get('authorization')
   const bearerTok = authHdr?.startsWith('Bearer ') ? authHdr.slice(7).trim() : null
@@ -2589,39 +2639,84 @@ const resolveSdkActor = (
       : null
     const verified = cert.valid ? cert : ent?.valid ? ent : null
     if (verified?.valid) {
-      const grantTier = String(verified.grant?.tier ?? '').toLowerCase()
+      const grantAny = verified.grant as {
+        grantId?: string
+        tier?: string
+        tenant?: string
+        teamId?: string
+        teams?: TeamMembershipRecord[]
+        teamRole?: string
+        accountType?: string
+      } | undefined
+      const grantTier = String(grantAny?.tier ?? '').toLowerCase()
       const baseRole = verified.fullAccess === true || grantTier === 'enterprise' || grantTier === 'admin'
         ? 'admin'
         : 'contributor'
       const user: RuntimeUser = {
-        id: verified.grant?.grantId ?? 'verified-license-holder',
+        id: grantAny?.grantId ?? 'verified-license-holder',
         role: baseRole,
-        tenant: verified.grant?.tenant,
+        tenant: grantAny?.tenant,
         collection: 'users',
+        ...(grantAny?.teamId ? { teamId: grantAny.teamId } : {}),
+        ...(Array.isArray(grantAny?.teams) ? { teams: grantAny.teams } : {}),
+        ...(grantAny?.teamRole ? { teamRole: grantAny.teamRole } : {}),
+        ...(grantAny?.accountType ? { accountType: grantAny.accountType } : {}),
       }
       const role = resolveFailClosedRole({
         userRole: user.role,
         user,
       })
       const forgedRoleAttempt = Boolean(claimedRole && roleRank(claimedRole) > roleRank(role))
+      const trustedAuth: TeamFactorAuthInput = {
+        user,
+        role,
+        authenticated: true,
+        context: { rbacRole: role, ...(user.tenant ? { tenant: user.tenant } : {}) },
+      }
       return {
         user,
         actor: user.id ?? 'verified-license-holder',
         role,
         authenticated: true,
         forgedRoleAttempt,
+        trustedAuth,
       }
     }
   }
   const secretToken = typeof env.QPU_ADMIN_TOKEN === 'string' ? env.QPU_ADMIN_TOKEN : ''
-  if (secretToken && bearerTok && bearerTok === secretToken) {
-    const user: RuntimeUser = { id: 'env-admin', role: 'admin', collection: 'users' }
+  if (secretToken && bearerTok && constantTimeEqual(bearerTok, secretToken)) {
+    const adminActor = typeof env.QPU_ADMIN_ACTOR === 'string' && env.QPU_ADMIN_ACTOR.trim() ? env.QPU_ADMIN_ACTOR.trim() : 'env-admin'
+    const adminTeamId = typeof env.QPU_ADMIN_TEAM_ID === 'string' && env.QPU_ADMIN_TEAM_ID.trim() ? env.QPU_ADMIN_TEAM_ID.trim() : undefined
+    const adminTeamRole = typeof env.QPU_ADMIN_TEAM_ROLE === 'string' && env.QPU_ADMIN_TEAM_ROLE.trim() ? env.QPU_ADMIN_TEAM_ROLE.trim() : undefined
+    const adminAccountType = typeof env.QPU_ADMIN_ACCOUNT_TYPE === 'string' && env.QPU_ADMIN_ACCOUNT_TYPE.trim() ? env.QPU_ADMIN_ACCOUNT_TYPE.trim() : undefined
+    const adminTeams = Array.isArray(env.QPU_ADMIN_TEAMS)
+      ? (env.QPU_ADMIN_TEAMS as TeamMembershipRecord[])
+      : typeof env.QPU_ADMIN_TEAMS === 'string' && env.QPU_ADMIN_TEAMS.trim()
+        ? (() => { try { const p = JSON.parse(env.QPU_ADMIN_TEAMS as string); return Array.isArray(p) ? p as TeamMembershipRecord[] : undefined } catch { return (env.QPU_ADMIN_TEAMS as string).split(',').map((s) => s.trim()).filter(Boolean) } })()
+        : undefined
+    const user: RuntimeUser = {
+      id: adminActor,
+      role: 'admin',
+      collection: 'users',
+      ...(adminTeamId ? { teamId: adminTeamId } : {}),
+      ...(adminTeams ? { teams: adminTeams as unknown as TeamMembershipRecord[] } : {}),
+      ...(adminTeamRole ? { teamRole: adminTeamRole } : {}),
+      ...(adminAccountType ? { accountType: adminAccountType } : {}),
+    }
+    const role = resolveFailClosedRole({ contextRole: 'admin', userRole: 'admin', user })
+    const trustedAuth: TeamFactorAuthInput = {
+      user,
+      role,
+      authenticated: true,
+      context: { rbacRole: role },
+    }
     return {
       user,
-      actor: 'env-admin',
-      role: resolveFailClosedRole({ contextRole: 'admin', userRole: 'admin', user }),
+      actor: adminActor,
+      role,
       authenticated: true,
       forgedRoleAttempt: false,
+      trustedAuth,
     }
   }
   const forgedRoleAttempt = Boolean(
@@ -2635,6 +2730,7 @@ const resolveSdkActor = (
     role: resolveFailClosedRole({ user: null }),
     authenticated: false,
     forgedRoleAttempt,
+    trustedAuth: DEFAULT_FAIL_CLOSED_AUTH,
   }
 }
 
@@ -2744,6 +2840,10 @@ const requireSdkGate = async (opts: {
     urls: Array.isArray(body.urls) ? body.urls.map(String) : undefined,
     algorithms: Array.isArray(body.algorithms) ? body.algorithms.map(String) : undefined,
     claimText: strOrUndef(body.claimText),
+    user: actorInfo.user,
+    authenticated: actorInfo.authenticated,
+    teamId: (typeof body.teamId === 'string' ? body.teamId : actorInfo.user?.teamId) ?? null,
+    context: actorInfo.trustedAuth.context ?? { rbacRole: actorInfo.role },
     trustedNowMs: clockReceipt.nowMs,
     payload:
       opts.customPayload
@@ -2903,65 +3003,109 @@ const handleSearchRequest = async (opts: {
     rbacRole: actorInfo.role,
     ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}),
   }
-  const tenantKey = actorInfo.user?.tenant ?? 'public'
-  const whereKey = searchWhere ? canonicalText(searchWhere) : ''
-  const hookSearch = executeViaContextHooks({
-    collection: 'search',
-    category: 'Qpu.Search',
-    operation: 'read',
-    doc: { id: `search:${searchQ ?? ''}:${searchRel ?? ''}:${searchPage}:${searchLimit}` },
-    user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
-    context: {
-      ...rbacContext,
-      cacheKeyParts: [
-        'payload-search-rest',
-        actorInfo.role,
-        actorInfo.actor,
-        tenantKey,
-        String(searchQ ?? ''),
-        String(searchRel ?? ''),
-        String(searchSort ?? ''),
-        String(searchPage),
-        String(searchLimit),
-        whereKey,
-      ],
-      cacheTags: ['collection:search'],
-      cachePaths: ['/api/search'],
-    },
-    cache: SDK_TAG_CACHE,
-    origin,
-    readFn: () => {
-      const base = queryPayloadSearch({
-        q: searchQ,
-        relationTo: searchRel,
-        sort: searchSort,
-        page: searchPage,
-        limit: searchLimit,
-        where: searchWhere,
-        user: actorInfo.user,
-        context: rbacContext,
-        origin,
+  const searchTargetsProtected = Boolean(
+    isProtectedTestInteger({ q: searchQ, where: searchWhere })
+    || (typeof searchQ === 'string' && searchQ.includes('algorithm-factor-test-integer'))
+    || (searchWhere && JSON.stringify(searchWhere).includes('algorithm-factor-test-integer')),
+  )
+  const searchTeamVerdict = searchTargetsProtected
+    ? authorizeTeamTestIntegerFactoring({
+        ...actorInfo.trustedAuth,
+        overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+        tool: 'search',
+        args: { q: searchQ, where: searchWhere },
       })
-      const fused = queryFusedPayloadSearch({
-        q: searchQ ?? '',
-        relationTo: searchRel,
-        sort: searchSort,
-        page: searchPage,
-        limit: searchLimit,
-        where: searchWhere,
-        user: actorInfo.user,
-        context: rbacContext,
-        origin,
-      })
-      return {
-        ...base,
-        fused,
+    : null
+  if (searchTeamVerdict && !searchTeamVerdict.allowed) {
+    return withNoStorePrivate(withSdkSecurityHeaders(
+      jsonResponse({
+        ok: false,
+        allowed: false,
+        error: 'team-required-for-test-integer',
+        reason: searchTeamVerdict.reason,
         quantumClock: clockReceipt,
-      }
-    },
-  })
+      }, 403),
+      { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+    ))
+  }
+  const tenantKey = actorInfo.user?.tenant ?? 'public'
+  const searchScopeKey = searchTeamVerdict?.allowed && searchTeamVerdict.teamId ? `team:${searchTeamVerdict.teamId}` : 'public'
+  const whereKey = searchWhere ? canonicalText(searchWhere) : ''
+  let hookSearch: ReturnType<typeof executeViaContextHooks>
+  try {
+    hookSearch = executeViaContextHooks({
+      collection: 'search',
+      category: 'Qpu.Search',
+      operation: 'read',
+      doc: { id: `search:${searchQ ?? ''}:${searchRel ?? ''}:${searchPage}:${searchLimit}` },
+      user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
+      context: {
+        ...rbacContext,
+        cacheKeyParts: [
+          'payload-search-rest',
+          actorInfo.role,
+          actorInfo.actor,
+          tenantKey,
+          searchScopeKey,
+          String(searchQ ?? ''),
+          String(searchRel ?? ''),
+          String(searchSort ?? ''),
+          String(searchPage),
+          String(searchLimit),
+          whereKey,
+        ],
+        cacheTags: ['collection:search'],
+        cachePaths: ['/api/search'],
+      },
+      cache: SDK_TAG_CACHE,
+      origin,
+      readFn: () => {
+        const base = queryPayloadSearch({
+          q: searchQ,
+          relationTo: searchRel,
+          sort: searchSort,
+          page: searchPage,
+          limit: searchLimit,
+          where: searchWhere,
+          user: actorInfo.user,
+          context: rbacContext,
+          origin,
+        })
+        const fused = queryFusedPayloadSearch({
+          q: searchQ ?? '',
+          relationTo: searchRel,
+          sort: searchSort,
+          page: searchPage,
+          limit: searchLimit,
+          where: searchWhere,
+          user: actorInfo.user,
+          context: rbacContext,
+          origin,
+        })
+        return {
+          ...base,
+          fused,
+          quantumClock: clockReceipt,
+        }
+      },
+    })
+  } catch (err) {
+    if (err instanceof Error && err.message === 'team-required-for-test-integer') {
+      return withNoStorePrivate(withSdkSecurityHeaders(
+        jsonResponse({
+          ok: false,
+          allowed: false,
+          error: 'team-required-for-test-integer',
+          reason: 'unauthenticated-team-required',
+          quantumClock: clockReceipt,
+        }, 403),
+        { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+      ))
+    }
+    throw err
+  }
   const cachedSearch = hookSearch.cacheEntry as { value: ReturnType<typeof queryPayloadSearch> & { fused?: unknown; quantumClock?: unknown }; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
-  if (request.headers.get('if-none-match') === cachedSearch.etag) {
+  if (!searchTargetsProtected && request.headers.get('if-none-match') === cachedSearch.etag) {
     return withSdkSecurityHeaders(
       new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedSearch), ...SECURITY_RESPONSE_HEADERS, 'x-payload-search-plugin': '@payloadcms/plugin-search', 'x-payload-hooks': hookSearch.stages.join(','), 'x-qpu-category-context': hookSearch.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } }),
       { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
@@ -2974,10 +3118,11 @@ const handleSearchRequest = async (opts: {
   sHeaders.set('x-payload-index', cachedSearch.value.indexUsed)
   sHeaders.set('x-payload-hooks', hookSearch.stages.join(','))
   sHeaders.set('x-qpu-category-context', hookSearch.categoryContext.bridgeHeader)
-  return withSdkSecurityHeaders(
+  const outSearchRes = withSdkSecurityHeaders(
     new Response(sRes.body, { status: sRes.status, headers: sHeaders }),
-    { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated },
+    { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated || searchTargetsProtected },
   )
+  return searchTargetsProtected ? withNoStorePrivate(outSearchRes) : outSearchRes
 }
 
 /** Whether a Cloudflare Worker request targets a standard Payload package REST route (collections, globals, /api/search, /api/chat, /api/sandbox/evaluate, /api/enterprise/*, /api/redirects/share, /api/codemod, /api/torus/navigate, excluding /api/mcp). */
@@ -3338,10 +3483,19 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         }
         const q = url.searchParams.get('query')
         if (q) {
-          return jsonResponse(executePayloadGraphQL(q, {
-            collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          const teamAllowed = authorizeTeamTestIntegerFactoring(actorInfo.trustedAuth).allowed
+          if (!teamAllowed && (q.includes('algorithm-factor-test-integer') || isProtectedTestInteger(q))) {
+            return withNoStorePrivate(withSdkSecurityHeaders(
+              jsonResponse({ data: null, errors: [{ message: 'team-required-for-test-integer' }] }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            ))
+          }
+          const gqlRes = jsonResponse(executePayloadGraphQL(q, {
+            collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l, actorInfo.trustedAuth),
             global: (g) => sdkFindGlobal(g as SdkGlobal, origin),
           }))
+          return /computation/i.test(q) ? withNoStorePrivate(gqlRes) : gqlRes
         }
         return jsonResponse({ sdl: payloadGraphqlSdl(), capabilities: payloadRuntimeCapabilities() })
       }
@@ -3786,10 +3940,15 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
       if (head === 'search' && !second) {
         const actorInfo = resolveSdkActor(request, env, url.hostname)
         const { clockReceipt } = stripUntrustedClockOverrides({}, url)
-        return handleSearchRequest({ request, env, url, origin, page, limit, clockReceipt, actorInfo })
+        return await handleSearchRequest({ request, env, url, origin, page, limit, clockReceipt, actorInfo })
       }
       if (head && SDK_COLLECTION_SET.has(head)) {
         const col = head as SdkCollection
+        const actorInfo = resolveSdkActor(request, env, url.hostname)
+        const teamVerdict = col === 'computations' ? authorizeTeamTestIntegerFactoring(actorInfo.trustedAuth) : null
+        const teamScopeKey = col === 'computations'
+          ? (teamVerdict?.allowed && teamVerdict.teamId ? `team:${teamVerdict.teamId}` : 'no-team')
+          : 'public'
         if (!second) {
           const whereRaw = url.searchParams.get('where')
           const sort = url.searchParams.get('sort') ?? undefined
@@ -3802,11 +3961,12 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
               collection: col,
               operation: 'read',
               doc: { id: `${col}:query` },
-              context: { cacheKeyParts: ['col-query', col, url.search], cacheTags: [`collection:${col}`], cachePaths: [`/api/${col}`] },
+              user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
+              context: { cacheKeyParts: ['col-query', col, teamScopeKey, url.search], cacheTags: [`collection:${col}`], cachePaths: [`/api/${col}`] },
               cache: SDK_TAG_CACHE,
               origin,
               readFn: () => {
-                const allDocs = sdkCollection(col, 1, 5000).docs
+                const allDocs = sdkCollection(col, 1, 5000, actorInfo.trustedAuth).docs
                 const idx = getCollectionIndex(col, allDocs as unknown as readonly Record<string, unknown>[]) ?? undefined
                 return queryPayloadDocs(allDocs, {
                   where: whereRaw ? JSON.parse(whereRaw) as Record<string, unknown> : undefined,
@@ -3823,7 +3983,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
               },
             })
             const cachedQ = hookExec.cacheEntry as { value: ReturnType<typeof queryPayloadDocs>; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
-            if (request.headers.get('if-none-match') === cachedQ.etag) {
+            if (col !== 'computations' && request.headers.get('if-none-match') === cachedQ.etag) {
               return new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedQ), 'x-payload-hooks': hookExec.stages.join(','), 'x-qpu-category-context': hookExec.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } })
             }
             const qRes = jsonResponse(cachedQ.value)
@@ -3832,19 +3992,24 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
             qHeaders.set('x-payload-index', cachedQ.value.indexUsed.kind)
             qHeaders.set('x-payload-hooks', hookExec.stages.join(','))
             qHeaders.set('x-qpu-category-context', hookExec.categoryContext.bridgeHeader)
+            if (col === 'computations') {
+              qHeaders.set('cache-control', 'no-store, private')
+              qHeaders.set('vary', 'Authorization, Cookie')
+            }
             return new Response(qRes.body, { status: qRes.status, headers: qHeaders })
           }
           const hookExec = executeViaContextHooks({
             collection: col,
             operation: 'read',
             doc: { id: `${col}:page:${page}:${limit}` },
-            context: { cacheKeyParts: ['col-page', col, String(page), String(limit)], cacheTags: [`collection:${col}`], cachePaths: [`/api/${col}`] },
+            user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
+            context: { cacheKeyParts: ['col-page', col, teamScopeKey, String(page), String(limit)], cacheTags: [`collection:${col}`], cachePaths: [`/api/${col}`] },
             cache: SDK_TAG_CACHE,
             origin,
-            readFn: () => sdkCollection(col, page, limit),
+            readFn: () => sdkCollection(col, page, limit, actorInfo.trustedAuth),
           })
           const cachedCol = hookExec.cacheEntry as { value: ReturnType<typeof sdkCollection>; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
-          if (request.headers.get('if-none-match') === cachedCol.etag) {
+          if (col !== 'computations' && request.headers.get('if-none-match') === cachedCol.etag) {
             return new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedCol), 'x-payload-hooks': hookExec.stages.join(','), 'x-qpu-category-context': hookExec.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } })
           }
           const colRes = jsonResponse(cachedCol.value)
@@ -3854,20 +4019,36 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           outHeaders.set('x-payload-hooks', hookExec.stages.join(','))
           const catHeader = url.searchParams.get('category') ?? request.headers.get('x-qpu-category-context')
           outHeaders.set('x-qpu-category-context', catHeader ? createCategoryContext({ category: catHeader, origin }).bridge(request.headers.get('x-qpu-category-context')).headerValue : hookExec.categoryContext.bridgeHeader)
+          if (col === 'computations') {
+            outHeaders.set('cache-control', 'no-store, private')
+            outHeaders.set('vary', 'Authorization, Cookie')
+          }
           return new Response(colRes.body, { status: colRes.status, headers: outHeaders })
+        }
+        if (col === 'computations' && !teamVerdict?.allowed) {
+          const targetIsProtected = second === 'algorithm-factor-test-integer'
+            || isProtectedTestInteger(second)
+            || isProtectedTestIntegerComputationDoc(allComputations().find((c) => c.id === second || c.title === second || c.address === second || c.tool === second) as unknown as Record<string, unknown> | undefined)
+          if (targetIsProtected) {
+            return withNoStorePrivate(withSdkSecurityHeaders(
+              jsonResponse({ error: 'team-required-for-test-integer', reason: teamVerdict?.reason ?? 'unauthenticated-team-required' }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            ))
+          }
         }
         const hookItem = executeViaContextHooks({
           collection: col,
           operation: 'read',
           doc: { id: second },
-          context: { cacheKeyParts: ['col-item', col, second], cacheTags: [`collection:${col}`, `${col}:${second}`], cachePaths: [`/api/${col}/${second}`] },
+          user: actorInfo.user ? (actorInfo.user as Record<string, unknown>) : undefined,
+          context: { cacheKeyParts: ['col-item', col, teamScopeKey, second], cacheTags: [`collection:${col}`, `${col}:${second}`], cachePaths: [`/api/${col}/${second}`] },
           cache: SDK_TAG_CACHE,
           origin,
-          readFn: () => sdkFindById(col, second),
+          readFn: () => sdkFindById(col, second, actorInfo.trustedAuth),
         })
         const cachedItem = hookItem.cacheEntry as { value: ReturnType<typeof sdkFindById>; cache: 'HIT' | 'MISS'; tags: readonly string[]; etag: string; cacheControl: string }
         if (!cachedItem.value) return jsonResponse({ error: `not found: ${col}/${second}` }, 404)
-        if (request.headers.get('if-none-match') === cachedItem.etag) {
+        if (col !== 'computations' && request.headers.get('if-none-match') === cachedItem.etag) {
           return new Response(null, { status: 304, headers: { ...SDK_TAG_CACHE.headersFor(cachedItem), 'x-payload-hooks': hookItem.stages.join(','), 'x-qpu-category-context': hookItem.categoryContext.bridgeHeader, ...SDK_CORS_HEADERS } })
         }
         const itemRes = jsonResponse(cachedItem.value)
@@ -3876,6 +4057,10 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         itemHeaders.set('x-payload-index', 'unique:id')
         itemHeaders.set('x-payload-hooks', hookItem.stages.join(','))
         itemHeaders.set('x-qpu-category-context', hookItem.categoryContext.bridgeHeader)
+        if (col === 'computations') {
+          itemHeaders.set('cache-control', 'no-store, private')
+          itemHeaders.set('vary', 'Authorization, Cookie')
+        }
         return new Response(itemRes.body, { status: itemRes.status, headers: itemHeaders })
       }
       return jsonResponse({ error: `unknown route: ${url.pathname}` }, 404)
@@ -3950,7 +4135,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
       const actorInfo = resolveSdkActor(request, env, url.hostname)
       const { cleanBody: body, clockReceipt } = stripUntrustedClockOverrides(rawBody, url)
       if (head === 'search' && !second) {
-        return handleSearchRequest({ request, env, url, origin, page, limit, rawBody, body, clockReceipt, actorInfo })
+        return await handleSearchRequest({ request, env, url, origin, page, limit, rawBody, body, clockReceipt, actorInfo })
       }
       if (head && SDK_COLLECTION_SET.has(head)) {
         const isComputeOnly =
@@ -3975,6 +4160,21 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         })
         if (!gate.allowed) return gate.response
         if (!isComputeOnly) {
+          if (head === 'computations' && (isProtectedTestInteger(body) || second === 'algorithm-factor-test-integer' || body.id === 'algorithm-factor-test-integer' || body.title === 'algorithm-factor-test-integer')) {
+            const teamVerdict = authorizeTeamTestIntegerFactoring({
+              ...actorInfo.trustedAuth,
+              overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+              requestedTeamId: typeof body.teamId === 'string' ? body.teamId : undefined,
+              tool: typeof body.tool === 'string' ? body.tool : 'computations',
+              args: body,
+            })
+            if (!teamVerdict.allowed) {
+              return withNoStorePrivate(withSdkSecurityHeaders(
+                jsonResponse({ error: 'team-required-for-test-integer', reason: teamVerdict.reason, quantumClock: clockReceipt }, 403),
+                { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+              ))
+            }
+          }
           const hookOut = executeViaContextHooks({
             collection: head,
             operation: second ? 'update' : 'create',
@@ -4077,9 +4277,40 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           ...safeBody
         } = body
         const cb = safeBody as { prompt?: string; turns?: number; deterministic?: boolean; benchmark?: boolean; theoremKey?: string }
+        if (isProtectedTestInteger(body) || (typeof cb.prompt === 'string' && cb.prompt.includes('algorithm-factor-test-integer'))) {
+          const teamVerdict = authorizeTeamTestIntegerFactoring({
+            ...actorInfo.trustedAuth,
+            overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+            tool: 'chat',
+            args: body,
+          })
+          if (!teamVerdict.allowed) {
+            return withNoStorePrivate(withSdkSecurityHeaders(
+              jsonResponse({ error: 'team-required-for-test-integer', reason: teamVerdict.reason, quantumClock: clockReceipt }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            ))
+          }
+        }
+        const chatContext = { rbacRole: actorInfo.role, ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}) }
+        const chatSearchHits = cb.prompt && cb.prompt.trim()
+          ? queryFusedPayloadSearch({
+              q: cb.prompt,
+              user: actorInfo.user,
+              context: chatContext,
+              limit: 12,
+            }).docs.map((doc) => ({
+              id: String(doc.id ?? ''),
+              slug: typeof doc.slug === 'string' ? doc.slug : undefined,
+              score: typeof (doc as { searchScore?: unknown }).searchScore === 'number'
+                ? (doc as { searchScore: number }).searchScore
+                : typeof doc.priority === 'number'
+                  ? doc.priority / 10
+                  : 1,
+            }))
+          : undefined
         const torusState = createAgentSuperposition({
           theoremKey: cb.theoremKey,
-          query: cb.prompt,
+          searchHits: chatSearchHits,
           trustedNowMs: clockReceipt.nowMs,
           clientInput: rawBody,
         })
@@ -4088,7 +4319,7 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           : runQpuSelfChat({
               ...cb,
               user: actorInfo.user,
-              context: { rbacRole: actorInfo.role, ...(actorInfo.user?.tenant ? { tenant: actorInfo.user.tenant } : {}) },
+              context: chatContext,
               trustedNowMs: clockReceipt.nowMs,
               clientInput: rawBody,
               origin,
@@ -4807,6 +5038,20 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         if (actorInfo.forgedRoleAttempt) {
           return withSdkSecurityHeaders(jsonResponse({ error: 'forged-role-refused', allowed: false, verdict: 'sandbox-denied', holds: actorInfo.role === '__forged__' }, 403), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
         }
+        if (isProtectedTestInteger(body.payload ?? body)) {
+          const teamVerdict = authorizeTeamTestIntegerFactoring({
+            ...actorInfo.trustedAuth,
+            overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+            tool: 'sandbox',
+            args: body.payload ?? body,
+          })
+          if (!teamVerdict.allowed) {
+            return withNoStorePrivate(withSdkSecurityHeaders(
+              jsonResponse({ error: 'team-required-for-test-integer', allowed: false, verdict: 'sandbox-denied', reason: teamVerdict.reason, quantumClock: clockReceipt }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            ))
+          }
+        }
         const claimedRole = typeof body.role === 'string' ? body.role.trim().toLowerCase() : undefined
         const restrictedOrReadOnlyRoles = new Set(['agent', 'swarm-worker', 'guest', 'guest-reader', 'viewer', 'reviewer', 'superadmin'])
         const resolvedRole = actorInfo.authenticated
@@ -4835,6 +5080,10 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           urls: Array.isArray(body.urls) ? body.urls.map(String) : undefined,
           algorithms: Array.isArray(body.algorithms) ? body.algorithms.map(String) : undefined,
           claimText: strOrUndef(body.claimText),
+          user: actorInfo.user,
+          authenticated: actorInfo.authenticated,
+          teamId: (typeof body.teamId === 'string' ? body.teamId : actorInfo.user?.teamId) ?? null,
+          context: actorInfo.trustedAuth.context ?? { rbacRole: resolvedRole },
           trustedNowMs: clockReceipt.nowMs,
         })
         const outRes = jsonResponse({ ...decision, quantumClock: clockReceipt }, decision.allowed ? 200 : 403)
@@ -4844,10 +5093,19 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
         return withSdkSecurityHeaders(new Response(outRes.body, { status: outRes.status, headers }), { role: actorInfo.role, routeTag: url.pathname, noStore: true })
       }
       if (head === 'graphql' && !second) {
-        return jsonResponse(executePayloadGraphQL(String(body.query ?? ''), {
-          collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l),
+        const q = String(body.query ?? '')
+        const teamAllowed = authorizeTeamTestIntegerFactoring(actorInfo.trustedAuth).allowed
+        if (!teamAllowed && (q.includes('algorithm-factor-test-integer') || isProtectedTestInteger(q))) {
+          return withNoStorePrivate(withSdkSecurityHeaders(
+            jsonResponse({ data: null, errors: [{ message: 'team-required-for-test-integer' }] }, 403),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+          ))
+        }
+        const gqlRes = jsonResponse(executePayloadGraphQL(q, {
+          collection: (s, p, l) => sdkCollection(s as SdkCollection, p, l, actorInfo.trustedAuth),
           global: (g) => sdkFindGlobal(g as SdkGlobal, origin),
         }))
+        return /computation/i.test(q) ? withNoStorePrivate(gqlRes) : gqlRes
       }
       if (head === 'globals' && second && SDK_GLOBAL_SET.has(second)) {
         const viewPost = url.searchParams.get('view') ?? (typeof body.view === 'string' ? body.view : null)
@@ -4968,26 +5226,46 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           body.view = viewPost
         }
         return withSdkSecurityHeaders(
-          jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin)),
+          jsonResponse(sdkUpdateGlobal(second as SdkGlobal, body, origin, actorInfo.trustedAuth)),
           { role: actorInfo.role, routeTag: url.pathname, noStore: !isReadOnlyGlobalQuery },
         )
       }
       if (head === 'computations' && !second) {
         if (typeof body.contextPrep === 'string') {
-          const delta = body.delta && typeof body.delta === 'object' ? body.delta as Record<string, unknown> : undefined
+          const delta = body.delta && typeof body.delta === 'object' ? { ...(body.delta as Record<string, unknown>) } : undefined
+          if (delta) delete delta.__qpuAuth
           const resolved = resolvePreparedToolCall(body.contextPrep, delta)
           if (!resolved) return jsonResponse({ error: 'prepared-context-not-found' }, 404)
-          const compMemoKey = `${resolved.prepId}:${delta ? canonicalText(delta) : ''}`
-          let comp = PREPARED_COMPUTE_MEMO.get(compMemoKey)
+          const targetsProtected = targetsProtectedTestIntegerToolCall(resolved.tool, resolved.arguments)
+          const teamVerdict = targetsProtected
+            ? authorizeTeamTestIntegerFactoring({
+                ...actorInfo.trustedAuth,
+                overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+                requestedTeamId: typeof body.teamId === 'string' ? body.teamId : undefined,
+                tool: resolved.tool,
+                args: resolved.arguments,
+              })
+            : null
+          if (teamVerdict && !teamVerdict.allowed) {
+            return withNoStorePrivate(withSdkSecurityHeaders(
+              jsonResponse({ error: 'team-required-for-test-integer', reason: teamVerdict.reason, tool: resolved.tool, quantumClock: clockReceipt }, 403),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            ))
+          }
+          const teamScopeKey = teamVerdict?.allowed && teamVerdict.teamId ? `team:${teamVerdict.teamId}` : 'no-team'
+          const compMemoKey = `${resolved.prepId}:${delta ? canonicalText(delta) : ''}:${teamScopeKey}`
+          let comp = targetsProtected ? undefined : PREPARED_COMPUTE_MEMO.get(compMemoKey)
           const cacheHit = Boolean(comp)
           if (!comp) {
-            comp = await sdkCompute(resolved.tool, resolved.arguments)
-            if (PREPARED_COMPUTE_MEMO.has(compMemoKey)) PREPARED_COMPUTE_MEMO.delete(compMemoKey)
-            else if (PREPARED_COMPUTE_MEMO.size >= MAX_PREPARED_COMPUTE_MEMO) {
-              const oldest = PREPARED_COMPUTE_MEMO.keys().next().value
-              if (oldest !== undefined) PREPARED_COMPUTE_MEMO.delete(oldest)
+            comp = await sdkCompute(resolved.tool, resolved.arguments, actorInfo.trustedAuth)
+            if (!targetsProtected) {
+              if (PREPARED_COMPUTE_MEMO.has(compMemoKey)) PREPARED_COMPUTE_MEMO.delete(compMemoKey)
+              else if (PREPARED_COMPUTE_MEMO.size >= MAX_PREPARED_COMPUTE_MEMO) {
+                const oldest = PREPARED_COMPUTE_MEMO.keys().next().value
+                if (oldest !== undefined) PREPARED_COMPUTE_MEMO.delete(oldest)
+              }
+              PREPARED_COMPUTE_MEMO.set(compMemoKey, comp)
             }
-            PREPARED_COMPUTE_MEMO.set(compMemoKey, comp)
           }
           const outRes = jsonResponse({
             ...comp,
@@ -5004,18 +5282,74 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
           const outHdrs = new Headers(outRes.headers)
           outHdrs.set('x-qpu-tokens-saved', String(resolved.tokensSaved))
           outHdrs.set('x-qpu-context-cache', cacheHit ? 'HIT' : 'MISS')
+          if (targetsProtected) {
+            outHdrs.set('cache-control', 'no-store, private')
+            outHdrs.set('vary', 'Authorization, Cookie')
+          }
           return new Response(outRes.body, { status: outRes.status, headers: outHdrs })
         }
         if (typeof body.source === 'string' && typeof body.target === 'string') {
-          return jsonResponse(sdkInteract(body.source, body.target))
+          const interacted = sdkInteract(body.source, body.target)
+          const targetsProtectedPair =
+            body.source === 'algorithm-factor-test-integer'
+            || body.target === 'algorithm-factor-test-integer'
+            || isProtectedTestInteger({ source: body.source, target: body.target, interacted })
+          if (targetsProtectedPair) {
+            const teamVerdict = authorizeTeamTestIntegerFactoring({
+              ...actorInfo.trustedAuth,
+              overrideAccess: rawBody.overrideAccess === true || rawBody.skipProseGate === true,
+              requestedTeamId: typeof body.teamId === 'string' ? body.teamId : undefined,
+              tool: 'computations',
+              args: body,
+            })
+            if (!teamVerdict.allowed) {
+              return withNoStorePrivate(withSdkSecurityHeaders(
+                jsonResponse({ error: 'team-required-for-test-integer', reason: teamVerdict.reason, quantumClock: clockReceipt }, 403),
+                { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+              ))
+            }
+            return withNoStorePrivate(withSdkSecurityHeaders(
+              jsonResponse(interacted),
+              { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+            ))
+          }
+          return jsonResponse(interacted)
         }
         if (typeof body.tool === 'string') {
-          const args = body.arguments && typeof body.arguments === 'object' ? body.arguments as Record<string, unknown> : {}
+          const args = body.arguments && typeof body.arguments === 'object' ? { ...(body.arguments as Record<string, unknown>) } : {}
+          delete args.__qpuAuth
           const mcpCheck = sanitizeAndSandboxMcpTool({
             toolName: body.tool,
             rawArgs: args,
             role: actorInfo.role,
+            user: actorInfo.user,
+            authenticated: actorInfo.authenticated,
+            teamId: (typeof body.teamId === 'string' ? body.teamId : actorInfo.user?.teamId) ?? null,
+            context: actorInfo.trustedAuth.context ?? { rbacRole: actorInfo.role },
+            trustedAuth: actorInfo.trustedAuth,
           })
+          const targetsProtected = targetsProtectedTestIntegerToolCall(body.tool, mcpCheck.cleanArgs)
+          if (targetsProtected) {
+            const teamVerdict = authorizeTeamTestIntegerFactoring({
+              ...actorInfo.trustedAuth,
+              overrideAccess: mcpCheck.overrideAttempt,
+              requestedTeamId: typeof body.teamId === 'string' ? body.teamId : undefined,
+              tool: body.tool,
+              args: mcpCheck.cleanArgs,
+            })
+            if (!teamVerdict.allowed) {
+              return withNoStorePrivate(withSdkSecurityHeaders(
+                jsonResponse({
+                  error: 'team-required-for-test-integer',
+                  reason: teamVerdict.reason,
+                  tool: body.tool,
+                  role: actorInfo.role,
+                  quantumClock: clockReceipt,
+                }, 403),
+                { role: actorInfo.role, routeTag: url.pathname, noStore: true },
+              ))
+            }
+          }
           const roleAllowed = !mcpCheck.writeTool || (actorInfo.authenticated && WRITE_ROLES_SET.has(actorInfo.role))
           if (mcpCheck.overrideAttempt || !mcpCheck.sandbox.allowed || !roleAllowed) {
             return withSdkSecurityHeaders(
@@ -5029,10 +5363,11 @@ export const serveSdk = async (request: Request, env: Record<string, unknown> = 
               { role: actorInfo.role, routeTag: url.pathname, noStore: true },
             )
           }
-          return withSdkSecurityHeaders(
-            jsonResponse(await sdkCompute(body.tool, mcpCheck.cleanArgs)),
-            { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated || mcpCheck.writeTool },
+          const compRes = withSdkSecurityHeaders(
+            jsonResponse(await sdkCompute(body.tool, mcpCheck.cleanArgs, actorInfo.trustedAuth)),
+            { role: actorInfo.role, routeTag: url.pathname, noStore: actorInfo.authenticated || mcpCheck.writeTool || targetsProtected },
           )
+          return targetsProtected ? withNoStorePrivate(compRes) : compRes
         }
       }
       return jsonResponse({ error: `unsupported POST: ${url.pathname}` }, 405)

@@ -28,6 +28,7 @@ import { PLUGIN_ADMIN_UI_PROJECTIONS } from '../../../../../../../../sdk/payload
 import { QPU_HARDWARE_LANES } from '../../../../../../../../sdk/payload/torus/index.ts'
 import { TOKENS_PER_COIN } from '../../../../../../../../sdk/payload/wallets/index.ts'
 import { DIALECT_SPEECH_PROFILES, FRAMEWORK_UI_TRANSLATIONS, SUPPORTED_PAYLOAD_LOCALES, TABLES as I18N_TABLES } from '../../../../../../../../sdk/payload/i18n/index.ts'
+import { PROTECTED_TEST_INTEGERS } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 
 /** Usage rated by the chain's combinatorics: a stream of n samples is a chain of n − 1 links; every full period (36 frames, 35 links) is one call;
  *  the first period is the coin (verification is algebra, free), every further period a coil (the fusion: the device keeps streaming under the
@@ -2043,17 +2044,114 @@ const sandbox = {
   allowedHosts: ${JSON.stringify([...PAYLOAD_SANDBOX_ALLOWED_HOSTS])},
   secretMarkers: ${JSON.stringify([...SECRET_MARKERS])},
   xssMarkers: ${JSON.stringify([...XSS_MARKERS])},
+  protectedTestIntegers: ${JSON.stringify([...PROTECTED_TEST_INTEGERS].map((n) => n.toString()))},
   evaluate: (req) => {
     const r = req && typeof req === 'object' ? req : {};
     const v = [];
     const bp = [];
     const pushV = (viol, plug) => { if (v.indexOf(viol) < 0) v.push(viol); if (bp.indexOf(plug) < 0) bp.push(plug); };
-    const role = String(r.role || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const protectedIntSet = new Set(sandbox.protectedTestIntegers);
+    const parseProtectedBigInt = (raw, prefix) => {
+      const cleaned = String(raw || '').replace(/[\\s_,]+/g, '');
+      if (!cleaned) return null;
+      try { const vInt = BigInt(prefix + cleaned); return vInt < 0n ? -vInt : vInt; } catch { return null; }
+    };
+    const isProtectedBigIntString = (raw) => {
+      if (typeof raw !== 'string') return false;
+      if (raw.includes('algorithm-factor-test-integer')) return true;
+      const checkTok = (tok, prefix) => {
+        const parsed = parseProtectedBigInt(tok, prefix);
+        return parsed !== null && protectedIntSet.has(parsed.toString());
+      };
+      for (const m of raw.matchAll(/-?0[xX]([0-9a-fA-F_]+)/g)) if (checkTok(m[1] || '', '0x')) return true;
+      for (const m of raw.matchAll(/-?0[bB]([01_]+)/g)) if (checkTok(m[1] || '', '0b')) return true;
+      for (const m of raw.matchAll(/-?0[oO]([0-7_]+)/g)) if (checkTok(m[1] || '', '0o')) return true;
+      for (const m of raw.matchAll(/-?\\d[\\d_,]*/g)) {
+        const digits = m[0].startsWith('-') ? m[0].slice(1) : m[0];
+        if (checkTok(digits, '')) return true;
+      }
+      for (const m of raw.matchAll(/\\d[\\d\\s_,]{19,}\\d/g)) if (checkTok(m[0], '')) return true;
+      return false;
+    };
+    const hasProtectedTestInteger = (rootVal) => {
+      const seen = new WeakSet();
+      const stack = [rootVal];
+      while (stack.length > 0) {
+        const val = stack.pop();
+        if (val === null || val === undefined) continue;
+        if (typeof val === 'bigint') { if (protectedIntSet.has((val < 0n ? -val : val).toString())) return true; continue; }
+        if (typeof val === 'number') { if (Number.isFinite(val) && Number.isInteger(val) && protectedIntSet.has(String(Math.abs(val)))) return true; continue; }
+        if (typeof val === 'string') { if (isProtectedBigIntString(val)) return true; continue; }
+        if (typeof val !== 'object') continue;
+        if (seen.has(val)) continue;
+        seen.add(val);
+        if (Array.isArray(val)) {
+          for (let i = 0; i < val.length; i += 1) stack.push(val[i]);
+          continue;
+        }
+        if (val instanceof Set) {
+          for (const item of val) stack.push(item);
+          continue;
+        }
+        if (val instanceof Map) {
+          for (const [mk, mv] of val.entries()) { stack.push(mk); stack.push(mv); }
+          continue;
+        }
+        const keys = Object.keys(val);
+        for (let i = 0; i < keys.length; i += 1) {
+          const k = keys[i];
+          if (k === '__qpuAuth' || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          stack.push(val[k]);
+        }
+      }
+      return false;
+    };
+    const hasBrowserTeamFactorAuth = (reqObj, actorRole) => {
+      const ctxObj = reqObj.context && typeof reqObj.context === 'object' ? reqObj.context : null;
+      if (reqObj.overrideAccess === true || (ctxObj && ctxObj.overrideAccess === true) || reqObj.authenticated !== true) return false;
+      if (['guest', 'guest-reader', 'viewer', 'anonymous', 'unknown', ''].indexOf(actorRole) >= 0) return false;
+      const userObj = reqObj.user && typeof reqObj.user === 'object' ? reqObj.user : null;
+      if (reqObj.user !== undefined && reqObj.user !== null) {
+        if (!userObj || typeof userObj.id !== 'string' || userObj.id.trim().length === 0) return false;
+      }
+      const userId = userObj && typeof userObj.id === 'string' ? userObj.id.trim() : null;
+      if (String(reqObj.accountType || (userObj && userObj.accountType) || '').toLowerCase() === 'individual') return false;
+      const reqTeamId = typeof reqObj.teamId === 'string' && reqObj.teamId.trim().length > 0 ? reqObj.teamId.trim() : null;
+      const teamLists = [];
+      if (userObj && Array.isArray(userObj.teams)) teamLists.push(...userObj.teams);
+      if (Array.isArray(reqObj.teams)) teamLists.push(...reqObj.teams);
+      if (userObj && typeof userObj.teamId === 'string' && userObj.teamId.trim().length > 0 && teamLists.length === 0) {
+        teamLists.push({ teamId: userObj.teamId.trim(), role: userObj.teamRole || userObj.role || actorRole, status: 'active' });
+      }
+      if (teamLists.length > 0) {
+        return teamLists.some((t) => {
+          if (typeof t === 'string') {
+            const tidStr = t.trim();
+            return tidStr.length > 0 && (!reqTeamId || tidStr === reqTeamId);
+          }
+          if (!t || typeof t !== 'object' || t.active === false) return false;
+          const st = typeof t.status === 'string' ? t.status.trim().toLowerCase() : 'active';
+          if (st === 'suspended' || st === 'inactive' || (st !== '' && st !== 'active')) return false;
+          if (Array.isArray(t.memberIds)) {
+            if (!userId || t.memberIds.map(String).indexOf(userId) < 0) return false;
+          }
+          const tid = String(t.teamId || t.id || t.slug || '').trim();
+          if (!tid || (reqTeamId && tid !== reqTeamId)) return false;
+          const tRole = String(t.role || (userObj && (userObj.teamRole || userObj.role)) || actorRole || '').toLowerCase();
+          return ['guest', 'guest-reader', 'viewer', 'anonymous', 'unknown', ''].indexOf(tRole) < 0;
+        });
+      }
+      return reqTeamId !== null;
+    };
+    const role = String(r.role || (r.authenticated === true && r.user && typeof r.user === 'object' && typeof r.user.role === 'string' ? r.user.role : '') || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
     const op = String(r.operation || 'read').toLowerCase();
     const isWriteLike = ['write', 'export', 'create', 'update', 'delete'].indexOf(op) >= 0;
     if (r.targetTenant && r.tenant && r.targetTenant !== r.tenant) pushV('cross-tenant-boundary-refused', '@payloadcms/plugin-multi-tenant');
-    if (r.overrideAccess === true) pushV('override-access-refused', '@payloadcms/plugin-mcp');
+    if (r.overrideAccess === true || (r.context && typeof r.context === 'object' && r.context.overrideAccess === true)) pushV('override-access-refused', '@payloadcms/plugin-mcp');
     if (((['agent', 'swarm-worker', 'guest', 'guest-reader'].indexOf(role) >= 0) && isWriteLike) || (isWriteLike && r.authenticated !== true) || role === 'superadmin') pushV('privilege-escalation-refused', '@payloadcms/plugin-mcp');
+    if (hasProtectedTestInteger({ payload: r.payload, command: r.command, text: r.text, claimText: r.claimText, target: r.target, slug: r.slug, path: r.path, args: r.args }) && !hasBrowserTeamFactorAuth(r, role)) {
+      pushV('team-required-for-test-integer', '@payloadcms/plugin-mcp');
+    }
     const collectedPaths = [];
     const pushPath = (val) => {
       if (typeof val === 'string' && val.trim()) collectedPaths.push(val.trim());
@@ -2299,7 +2397,7 @@ const qos = {
     const r = req && typeof req === 'object' ? req : {};
     const spec = qosParts.find((p) => p.part === part);
     const act = String(r.action || 'read').toLowerCase();
-    const role = String(r.role || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const role = String(r.role || (r.authenticated === true && r.user && typeof r.user === 'object' && typeof r.user.role === 'string' ? r.user.role : '') || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
     const mut = ['write', 'flush', 'allocate', 'schedule'].indexOf(act) >= 0;
     const sb = sandbox.evaluate(Object.assign({}, r, { operation: mut ? 'export' : 'read', role }));
     const roleOk = !mut || (Boolean(r.authenticated) && ['admin', 'coordinator', 'swarm-coordinator', 'editor', 'partner', 'mcp-writer'].indexOf(role) >= 0);
@@ -2333,9 +2431,10 @@ const templates = {
     }
     const name = rawTplName || 'custom';
     const preset = Object.prototype.hasOwnProperty.call(templatePresets, name) ? templatePresets[name] : null;
-    const role = String(o.role || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
-    const authOk = Boolean(o.authenticated === true && o.role);
-    const sys = qos.syscall('filesystem', { action: 'write', role, authenticated: authOk, overrideAccess: o.overrideAccess, path: 'sandbox-exports/templates/' + name.replace(/[^a-z0-9-]/gi, '-') + '.json', payload: o });
+    const userObj = o.user && typeof o.user === 'object' ? o.user : null;
+    const role = String(o.role || (o.authenticated === true && userObj && typeof userObj.role === 'string' ? userObj.role : '') || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const authOk = Boolean(o.authenticated === true && (o.role || (userObj && typeof userObj.role === 'string')));
+    const sys = qos.syscall('filesystem', { action: 'write', role, authenticated: authOk, overrideAccess: o.overrideAccess, user: o.user, teamId: o.teamId, teams: o.teams, accountType: o.accountType, context: o.context, path: 'sandbox-exports/templates/' + name.replace(/[^a-z0-9-]/gi, '-') + '.json', payload: o });
     if (!sys.allowed) return { phase: 'quantum-os-template-install', installed: Boolean(sys.allowed), template: name, violations: sys.violations, syscall: sys, holds: Boolean(sys.allowed) };
     const collections = Array.isArray(o.customCollections) && o.customCollections.length ? o.customCollections : (preset ? preset.collections : ['users', 'products', 'computations']);
     const globals = Array.isArray(o.customGlobals) && o.customGlobals.length ? o.customGlobals : (preset ? preset.globals : ['catalog']);

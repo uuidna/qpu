@@ -50,8 +50,8 @@ import { SDK_COLLECTIONS, SDK_GLOBALS } from '../../schema/index.ts'
 import { clock, seconds, stamp } from '../../../clock/index.ts'
 import type { Payload } from '../../../../../../../adapters/payload/index.ts'
 
-/** ISO/IEC/IEEE 29119-3 test case. Identifier: buildQpuPayloadConfig constructs a real Payload 4.0.0-beta.14 SanitizedConfig in Node preserving 7 SDK_COLLECTIONS, 11 PLUGIN_COLLECTIONS including wallets, defaultDepth 2, localization, and passwordHashIterations 100000. */
-test('buildQpuPayloadConfig constructs a real Payload 4.0.0-beta.14 SanitizedConfig in Node preserving 7 SDK_COLLECTIONS, 11 PLUGIN_COLLECTIONS including wallets, defaultDepth 2, localization, and passwordHashIterations 100000', async () => {
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: buildQpuPayloadConfig constructs a real Payload 4.0.0-beta.14 SanitizedConfig in Node preserving 7 SDK_COLLECTIONS, 12 PLUGIN_COLLECTIONS including teams and wallets, defaultDepth 2, localization, and passwordHashIterations 100000. */
+test('buildQpuPayloadConfig constructs a real Payload 4.0.0-beta.14 SanitizedConfig in Node preserving 7 SDK_COLLECTIONS, 12 PLUGIN_COLLECTIONS including teams and wallets, defaultDepth 2, localization, and passwordHashIterations 100000', async () => {
   assert.deepEqual([...SDK_COLLECTIONS], [
     'variantTypes',
     'variantOptions',
@@ -62,17 +62,18 @@ test('buildQpuPayloadConfig constructs a real Payload 4.0.0-beta.14 SanitizedCon
     'clauses',
   ])
   assert.equal(SDK_COLLECTIONS.length, 7)
-  assert.equal(PLUGIN_COLLECTIONS.length, 11)
+  assert.equal(PLUGIN_COLLECTIONS.length, 12)
+  assert.ok(PLUGIN_COLLECTIONS.includes('teams'))
   assert.ok(PLUGIN_COLLECTIONS.includes('wallets'))
-  assert.equal(ALL_PAYLOAD_COLLECTION_SLUGS.length, 18)
+  assert.equal(ALL_PAYLOAD_COLLECTION_SLUGS.length, 19)
 
   const state = getQpuPayloadRuntimeState()
   assert.equal(state.payloadVersion, PAYLOAD_RUNTIME_VERSION)
   assert.equal(state.passwordHashIterations, 100000)
   assert.equal(state.failClosedRole, 'guest-reader')
   assert.equal(state.sdkCollectionsCount, 7)
-  assert.equal(state.pluginCollectionsCount, 11)
-  assert.equal(state.totalCollectionsCount, 18)
+  assert.equal(state.pluginCollectionsCount, 12)
+  assert.equal(state.totalCollectionsCount, 19)
   assert.equal(state.globalsCount, SDK_GLOBALS.length)
   assert.equal(state.sealed, true)
 

@@ -33,6 +33,8 @@ import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index
 import { gateProseLinks } from '../../../../../../../../2/f/7/1/0/4/b/e/index.ts'
 import { checkContext } from '../../../../../../../../1/3/2/6/0/0/3/e/index.ts'
 import { gateVerified, theoremEvidence, verifiedByBoth, verifyingDoors } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
+import { authorizeTeamTestIntegerFactoring, createAuthorizedReleaseTeamContext, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { factorTestIntegerForTeam } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { clayProofs, LEAN_AXIOMS } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import { programReceipt } from '../../../../../../../../c/b/3/6/b/7/5/a/index.ts'
 import { ISO, ISO_STANDARDS } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
@@ -299,11 +301,11 @@ const quantumlibExamples = (call: (name: string, args: Record<string, unknown>) 
   const disagreed = rows.filter((r) => !r.agrees).map((r) => r.id)
   return { source: 'quantumlib' as const, total: rows.length, agreed: rows.length - disagreed.length, disagreed, rows, holds: rows.length > 0 && disagreed.length === 0 }
 }
-export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any; theorems?: typeof THEOREMS }) => {
-  const theorems = ctx.theorems ?? THEOREMS
-  const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
-  const f = ctx.call('algorithm', { name: 'factor', integer }) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
-  const clay = (ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined)?.competitions?.find((c) => c.id === 'clay-millennium')
+export const clayProblemsStatus = (
+  theorems: typeof THEOREMS = THEOREMS,
+  competeData?: { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] },
+) => {
+  const clay = competeData?.competitions?.find((c) => c.id === 'clay-millennium')
   // the compete door judges a rule satisfied, pending, closed or open (judgeCompetitions): satisfied is met
   const rules = (clay?.rules ?? []).map((r) => ({ rule: r.rule, status: r.status ?? null, met: r.status === 'satisfied' }))
   const verified = rules.length > 0 && rules.every((r) => r.met)
@@ -314,6 +316,32 @@ export const releaseConditions = (ctx: { examples: readonly { id: string; argume
     const proof = proofs.find((x) => x.id === p.id)?.proof ?? null
     return { id: p.id, statement: p.statement, module: p.module, lead: p.lead ?? null, interface: p.interface === true, program: p.content ? formalisation(p.content) : null, stated: p.statement !== null, proof, proved: proof !== null, verified, holds: proof !== null && verified }
   })
+  return { rules, verified, problems }
+}
+export const releaseConditions = (ctx: { examples: readonly { id: string; arguments: unknown }[]; call: (name: string, args?: Record<string, unknown>, auth?: TeamFactorAuthInput) => any; theorems?: typeof THEOREMS; auth?: TeamFactorAuthInput; trustedAuth?: TeamFactorAuthInput }) => {
+  const theorems = ctx.theorems ?? THEOREMS
+  const hasExplicitAuth = 'auth' in ctx || 'trustedAuth' in ctx
+  const releaseAuth = hasExplicitAuth ? (ctx.auth ?? ctx.trustedAuth) : createAuthorizedReleaseTeamContext()
+  if (hasExplicitAuth && !authorizeTeamTestIntegerFactoring({ ...(releaseAuth ?? {}), tool: 'repository', args: { releasable: true } }).allowed) {
+    throw new Error('team-required-for-test-integer')
+  }
+  const integer = String((ctx.examples.find((e) => e.id === 'algorithm-factor-test-integer')?.arguments as { integer?: unknown } | undefined)?.integer ?? '')
+  const rawFactor = ctx.call('algorithm', { name: 'factor', integer }, releaseAuth) as { complete?: boolean; bits?: number; factors?: unknown[]; left?: unknown[] } | undefined
+  const f = rawFactor && typeof rawFactor.complete === 'boolean'
+    ? rawFactor
+    : integer
+      ? (() => {
+          const guarded = factorTestIntegerForTeam({ integer, auth: releaseAuth })
+          return {
+            complete: guarded.allowed && guarded.verified && guarded.left.length === 0,
+            bits: BigInt(integer).toString(2).length,
+            factors: guarded.factors,
+            left: guarded.left,
+          }
+        })()
+      : rawFactor
+  const competeData = ctx.call('compete', {}) as { competitions?: { id: string; rules?: { rule: string; status?: string }[] }[] } | undefined
+  const { rules, problems } = clayProblemsStatus(theorems, competeData)
   const count = (k: 'stated' | 'proved' | 'verified') => problems.filter((p) => p[k]).length
   // the release also waits for a theorem verified by both NIST and CERN in the fetched verdicts: a commit needs each theorem verified by its
   // own source, a release needs the two sources to meet on one
@@ -846,7 +874,14 @@ const repository = defineTool('repository', {
   inputSchema: { type: 'object', properties: { releasable: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_releasableArg }, release: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description108 }, deployed: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_deployed }, smoke: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_smoke },stable: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_stable }, collapse: { type: 'object' }, status: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description109 }, plasma: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description110 }, penalties: { type: 'array', items: { type: 'object' }, description: PROSE.quantumProcessingToolboxesRepository_description111 }, steps: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description112 }, docs: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description113 }, capacity: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description114 }, e2e: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description115 }, penalty: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description116 }, via: { type: 'string', enum: ['rest', 'mcp'], description: PROSE.quantumProcessingToolboxesRepository_description117 }, local: { type: 'object', description: '{ remote, head, branch, version, worktrees, branches, tags, conceptDoi }' }, contracts: { type: 'object' }, answers: { type: 'array', items: { type: 'object' } }, machine: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description118 }, workflow: { type: 'string', enum: [...WORKFLOWS], description: PROSE.quantumProcessingToolboxesRepository_description119 }, offline: { type: 'boolean', description: PROSE.quantumProcessingToolboxesRepository_description120 }, facts: { type: 'object', description: PROSE.quantumProcessingToolboxesRepository_description121 } } },
   run: (args, ctx) => {
     if (emptyCall(args)) return unlimited() as never
-    if (args.releasable === true) return releaseConditions(ctx) as never
+    if (args.releasable === true) {
+      const callerAuth = (ctx as { trustedAuth?: TeamFactorAuthInput; auth?: TeamFactorAuthInput }).trustedAuth
+        ?? (ctx as { auth?: TeamFactorAuthInput }).auth
+      if (!authorizeTeamTestIntegerFactoring({ ...(callerAuth ?? {}), tool: 'repository', args }).allowed) {
+        throw new Error('team-required-for-test-integer')
+      }
+      return releaseConditions({ ...ctx, auth: callerAuth }) as never
+    }
     if (args.collapse === true || isObj(args.collapse)) {
       const wf = isObj(args.collapse) ? (args.collapse as { workflow?: WorkflowName }).workflow : undefined
       return collapseGates(wf && WORKFLOWS.includes(wf) ? wf : undefined)

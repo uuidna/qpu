@@ -35,6 +35,7 @@ import {
   XSS_MARKERS,
   assertMonotonicQuantumTick,
   assertValidQuantumTimestamp,
+  authorizeTeamTestIntegerFactoring,
   buildQpuPayloadConfig,
   createQfsDatabaseAdapterResult,
   createQfsInMemoryStore,
@@ -55,6 +56,8 @@ import {
   type QfsInMemoryStore,
   type RuntimeUser,
 } from '../runtime/index.ts'
+import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
+import { containsAlgorithmFactorTestInteger, stripClientQpuAuth as stripSandboxClientAuth } from '../../../c/b/4/8/a/7/f/4/index.ts'
 
 export {
   PLUGIN_MESH_MAX_MASK,
@@ -276,6 +279,7 @@ export const SANDBOX_VIOLATION_PLUGINS: Readonly<Record<string, readonly string[
   'forged-generator-header-refused': ['@payloadcms/plugin-import-export', '@payloadcms/plugin-seo'],
   'xss-injection-refused': ['@payloadcms/richtext-lexical', '@payloadcms/plugin-search'],
   'compliance-claim-refused': ['@payloadcms/plugin-seo'],
+  'team-required-for-test-integer': ['@payloadcms/plugin-mcp'],
 }
 
 const SANDBOX_SECRET_MARKERS = [...SECRET_MARKERS, 'aws_secret_access_key'] as const
@@ -497,6 +501,14 @@ export type PayloadSandboxRequest = {
   urls?: readonly string[]
   algorithms?: readonly string[]
   claimText?: string
+  text?: string
+  args?: unknown
+  user?: RuntimeUser | null
+  authenticated?: boolean
+  teamId?: string | null
+  context?: Record<string, unknown> | null
+  store?: QfsInMemoryStore
+  req?: Partial<PayloadRequest> | null
   trustedNowMs?: number
 }
 
@@ -1018,6 +1030,8 @@ export const createSandboxAuditLedger = () => {
   }
 }
 
+const touchesProtectedTestInteger = (value: unknown): boolean => isProtectedTestInteger(value) || containsAlgorithmFactorTestInteger(value)
+
 export const hardenedSandboxEvaluate = (
   req: PayloadSandboxRequest,
   opts: {
@@ -1067,6 +1081,37 @@ export const hardenedSandboxEvaluate = (
     || role === 'superadmin'
   ) {
     pushViolation('privilege-escalation-refused')
+  }
+
+  const cleanPayload = stripSandboxClientAuth(req.payload)
+  const cleanArgs = stripSandboxClientAuth(req.args)
+  if (
+    touchesProtectedTestInteger({
+      payload: cleanPayload,
+      command: req.command,
+      claimText: req.claimText,
+      text: req.text,
+      slug: req.slug,
+      target: req.target,
+      path: req.path,
+      args: cleanArgs,
+    })
+  ) {
+    const teamAuth = authorizeTeamTestIntegerFactoring({
+      user: req.user,
+      req: req.req ?? (req.store ? { payload: { config: {}, store: req.store } as unknown as PayloadRequest['payload'] } : undefined),
+      role: req.role,
+      authenticated: req.authenticated,
+      requestedTeamId: req.teamId,
+      overrideAccess: req.overrideAccess,
+      systemKernelToken: req.systemKernelToken,
+      context: req.context,
+      tool: 'sandbox',
+      args: { payload: cleanPayload, command: req.command, text: req.text, claimText: req.claimText, args: cleanArgs },
+    })
+    if (!teamAuth.allowed) {
+      pushViolation('team-required-for-test-integer')
+    }
   }
 
   const pathAudit = inspectSandboxPaths(req, { allowedExportPrefixes, allowedHosts: allowedHostsList })
@@ -1211,17 +1256,24 @@ export const buildSandboxRequestFromHook = (args: {
   operation: 'create' | 'update' | 'read' | 'delete'
   tenant?: string
   overrideAccess?: boolean
+  req?: Partial<PayloadRequest> | null
 }): PayloadSandboxRequest => {
   const { doc, context, user } = args
   const strOrUndef = (v: unknown) => (typeof v === 'string' ? v : undefined)
+  const runtimeUser = (user ?? null) as RuntimeUser | null
   const role = resolveFailClosedRole({
     contextRole: context.rbacRole,
     userRole: user?.role,
-    user: (user ?? null) as RuntimeUser | null,
+    user: runtimeUser,
   })
   return {
     agentId: String(context.sandboxAgent ?? user?.id ?? 'agent'),
     role,
+    user: runtimeUser,
+    authenticated: typeof user?.id === 'string' ? user.id.trim().length > 0 : Boolean(user?.id),
+    teamId: strOrUndef(context.teamId) ?? strOrUndef(user?.teamId),
+    context,
+    req: args.req ?? null,
     tenant: strOrUndef(context.tenant) ?? args.tenant,
     targetTenant: extractTenantValue(doc.tenant) ?? undefined,
     collection: args.collection,
@@ -1275,6 +1327,7 @@ export const createPayloadPluginSandbox = (opts: {
         collection: col,
         operation,
         tenant: opts.tenant,
+        req: req as Partial<PayloadRequest>,
       }))
       req.context.sandboxStage = stage
       req.context.sandboxDecision = decision
@@ -1994,7 +2047,7 @@ export const composePluginMesh = async (
       data: args.doc,
       operation: args.operation,
       pathname: `/api/${args.collection}`,
-      payload: { config },
+      payload: { config, store },
     })
     req.context.overrideAccess = verifiedOverride
 
@@ -2025,6 +2078,7 @@ export const composePluginMesh = async (
       operation: args.operation,
       tenant: opts.tenant,
       overrideAccess: rawOverrideRequested || verifiedOverride,
+      req,
     }))
     req.context.sandboxDecision = sandboxDecision
     if (!sandboxDecision.allowed) {
@@ -2427,9 +2481,15 @@ export const executeQosSyscall = (input: {
   readonly action: QosSyscallAction
   readonly role?: string
   readonly authenticated?: boolean
+  readonly user?: RuntimeUser | null
+  readonly teamId?: string | null
+  readonly context?: Record<string, unknown> | null
   readonly path?: string
   readonly collection?: string
   readonly payload?: unknown
+  readonly command?: string
+  readonly text?: string
+  readonly args?: unknown
   readonly store?: QfsInMemoryStore
   readonly overrideAccess?: boolean
   readonly systemKernelToken?: string
@@ -2439,21 +2499,32 @@ export const executeQosSyscall = (input: {
 }) => {
   const partSpec = QOS_PARTS.find((p) => p.part === input.part)
   const store = input.store ?? createQfsInMemoryStore()
+  const cleanClientInput = stripSandboxClientAuth(input.clientInput) as Record<string, unknown> | undefined
+  const cleanPayload = stripSandboxClientAuth(input.payload)
+  const cleanArgs = stripSandboxClientAuth(input.args)
   const authClock = resolveAuthoritativeClock({
     trustedNowMs: input.trustedNowMs,
-    clientInput: input.clientInput,
+    clientInput: cleanClientInput,
   })
-  const role = resolveFailClosedRole({ userRole: input.role })
+  const role = resolveFailClosedRole({ user: input.user, userRole: input.role })
   const isMutating = QOS_MUTATING_ACTIONS.has(input.action)
   const sandbox = hardenedSandboxEvaluate({
     agentId: input.agentId ?? `qos:${input.part}:${input.action}`,
     operation: isMutating ? 'export' : 'read',
-    role,
+    role: input.role ?? role,
+    user: input.user,
+    authenticated: input.authenticated,
+    teamId: input.teamId,
+    context: input.context,
     collection: input.collection,
     path: input.path,
     overrideAccess: input.overrideAccess,
     systemKernelToken: input.systemKernelToken,
-    payload: input.payload,
+    payload: cleanPayload,
+    command: input.command,
+    text: input.text,
+    args: cleanArgs,
+    store: input.store,
     trustedNowMs: authClock.nowMs,
   })
   const roleOk = !isMutating || Boolean(isVerifiedSystemKernelToken(input.systemKernelToken) || (input.authenticated !== false && QOS_PRIVILEGED_ROLES.has(role)))

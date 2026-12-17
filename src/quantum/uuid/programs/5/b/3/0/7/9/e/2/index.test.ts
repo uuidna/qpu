@@ -4,13 +4,15 @@ import { handle, call } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { listEnvelope } from '../../../../../../../../d/e/7/d/b/7/1/6/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ANSWERS } from '../../../../../../../../f/e/e/2/8/4/4/7/index.ts'
-import { answerProofFault } from './index.ts'
+import { TEST_INTEGER_DECIMAL } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { answerProofFault, runAudit } from './index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: the MCP surface audits itself through tools/call and every check passes. */
 test('the MCP surface audits itself through tools/call and every check passes', () => {
   // one audit run: it replays every example and checks each against its documented expectation and, for an idempotent tool, against the
   // answer outputs:gen sealed in its own process, so no other test replays them again
-  const known = Object.fromEntries(Object.entries(ANSWERS).map(([id, d]) => [`answer:${id}`, d])), r = call('audit', { known })
+  const known = Object.fromEntries(Object.entries(ANSWERS).map(([id, d]) => [`answer:${id}`, d])), r = call('audit', { known }, createAuthorizedReleaseTeamContext())
   assert.ok('result' in r)
   const a = (r.result as { structuredContent: { total: number; failed: number; checks: { id: string; passed: boolean; evidence: string }[] } }).structuredContent
   const failing = a.checks.filter((c) => !c.passed).map((c) => `${c.id}: ${c.evidence}`)
@@ -63,4 +65,19 @@ test('auditSecurity normalises mixed-case RFC 9110 headers, tolerates partial in
     'updateGlobal failed with SQLITE_BUSY',
   ])
   assert.equal(remedies.remedied, 4, JSON.stringify(remedies))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: runAudit denies the protected 1000-bit test integer when called unauthenticated and passes it under an authorized release-team context. */
+test('runAudit denies the protected 1000-bit test integer when called unauthenticated and passes it under an authorized release-team context', () => {
+  const testIntExample = EXAMPLES.find((e) => e.id === 'algorithm-factor-test-integer')!
+  assert.ok(testIntExample)
+  const deniedAudit = runAudit((m, d, a) => handle(m, d, a), [testIntExample], [])
+  const deniedCheck = deniedAudit.checks.find((c) => c.id === `example:${testIntExample.id}`)
+  assert.equal(deniedCheck?.passed, false)
+  assert.match(deniedCheck?.evidence ?? '', /team-required-for-test-integer/)
+
+  const releaseAudit = runAudit((m, d, a) => handle(m, d, a), [testIntExample], [], [], {}, null, null, createAuthorizedReleaseTeamContext())
+  assert.equal(releaseAudit.checks.find((c) => c.id === `example:${testIntExample.id}`)?.passed, true)
+  const directDenied = call('algorithm', { name: 'factor', integer: TEST_INTEGER_DECIMAL })
+  assert.equal(directDenied.error?.message, 'team-required-for-test-integer')
 })

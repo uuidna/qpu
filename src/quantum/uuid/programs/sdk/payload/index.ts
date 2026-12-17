@@ -30,10 +30,12 @@ import {
   WRITE_ROLES_SET,
   assertMonotonicQuantumTick,
   assertValidQuantumTimestamp,
+  authorizeTeamTestIntegerFactoring,
   buildQpuCollectionConfigs,
   buildQpuGlobalConfigs,
   buildQpuPayloadConfig,
   combinePayloadWhere,
+  createAuthorizedReleaseTeamContext,
   createQfsDatabaseAdapterResult,
   createQfsInMemoryStore,
   createRuntimePayloadRequest,
@@ -48,11 +50,13 @@ import {
   isVerifiedSystemKernelToken,
   matchesWhere,
   registerQfsBinding0,
+  registerSwarmTeamFactorAccessChecker,
   resolveAuthoritativeClock,
   resolveFailClosedRole,
   resolveOverrideAccess,
   resolveRuntimeAuthClock,
   resolveRuntimeSecret,
+  resolveVerifiedUserTeams,
   resolveWherePlaceholders,
   roleRank,
   runQpuPayloadOperation,
@@ -67,6 +71,13 @@ import {
   type QfsInMemoryStore,
   type RuntimeUser,
   type SlidingWindowEntry,
+  type SwarmRbacAction,
+  type SwarmTeamFactorAccessChecker,
+  type SwarmTeamFactorAccessCheckerInput,
+  type SwarmTeamFactorAccessCheckerResult,
+  type TeamFactorAuthInput,
+  type TeamFactorAuthResult,
+  type TeamMembershipRecord,
 } from './runtime/index.ts'
 import {
   ALL_MESH_PLUGINS,
@@ -289,6 +300,7 @@ export {
   assertSafeWriteBoundary,
   assertValidQuantumTimestamp,
   auditSandboxWriteBoundaries,
+  authorizeTeamTestIntegerFactoring,
   buildLexicalEditorState,
   buildLexicalLinkNode,
   buildQpuCollectionConfigs,
@@ -299,6 +311,7 @@ export {
   combinePayloadWhere,
   composePluginMesh,
   createAuthorizedRedirectShare,
+  createAuthorizedReleaseTeamContext,
   createFusedSearchIndex,
   createPayloadSearchIndex,
   createPayloadTagCache,
@@ -380,8 +393,10 @@ export {
   installPayloadTemplate,
   reconcileWalletLedger,
   registerQfsBinding0,
+  registerSwarmTeamFactorAccessChecker,
   registerTorusRoleProvider,
   registerWalletRoleProvider,
+  resolveVerifiedUserTeams,
   verifyQfsStoreIntegrity,
   DIALECT_SPEECH_PROFILES,
   FRAMEWORK_UI_TRANSLATIONS,
@@ -475,6 +490,13 @@ export type {
   DialectSpeechProfileId,
   SupportedPayloadLocale,
   StepDoubleTorusInput,
+  SwarmRbacAction,
+  SwarmTeamFactorAccessChecker,
+  SwarmTeamFactorAccessCheckerInput,
+  SwarmTeamFactorAccessCheckerResult,
+  TeamFactorAuthInput,
+  TeamFactorAuthResult,
+  TeamMembershipRecord,
   TorusDirectionRank,
   TorusRoleProvider,
   WalletCurrency,
@@ -2269,7 +2291,11 @@ export const evaluateSlugContextRbac = (
   slug: string,
   opts: SlugContextRbacOptions = {},
 ): SlugContextRbacResult => {
-  const cleanRole = resolveFailClosedRole({ contextRole: role, user: opts.user })
+  const cleanRole = resolveFailClosedRole({
+    contextRole: role,
+    userRole: opts.user ? opts.user.role : role,
+    user: opts.user,
+  })
   const decodedSlugInfo = decodePathIteratively(String(slug ?? ''))
   if (
     decodedSlugInfo.malformed
@@ -4675,6 +4701,10 @@ export type OfflineLicenceCertificatePayload = {
   notAfterIso: string
   expirySource: 'stripe-subscription-period' | 'plan-interval-fallback'
   licence: string
+  teamId?: string | null
+  teams?: readonly (string | TeamMembershipRecord)[]
+  teamRole?: string | null
+  accountType?: 'team' | 'individual' | string | null
 }
 
 type CertIssuerKeyPair = {
@@ -4807,6 +4837,10 @@ export const issueOfflineLicenceCertificate = (
     expiresAt?: number
     expirySource?: 'stripe-subscription-period' | 'plan-interval-fallback'
     paid?: boolean
+    teamId?: string | null
+    teams?: readonly (string | TeamMembershipRecord)[]
+    teamRole?: string | null
+    accountType?: 'team' | 'individual' | string | null
   },
   env?: Record<string, unknown>,
 ) => {
@@ -4864,6 +4898,10 @@ export const issueOfflineLicenceCertificate = (
     notAfterIso: stamp(notAfterUnix * 1000),
     expirySource: params.expirySource ?? 'plan-interval-fallback',
     licence: LICENSE.address,
+    ...(params.teamId ? { teamId: params.teamId } : {}),
+    ...(params.teams?.length ? { teams: params.teams } : {}),
+    ...(params.teamRole ? { teamRole: params.teamRole } : {}),
+    ...(params.accountType ? { accountType: params.accountType } : {}),
   }
   if (!keys) {
     const animMedia = openGraphMedia({ uuid: serial, origin: WEBSITE_ORIGIN })
@@ -5042,6 +5080,10 @@ const verifyTokenOfflineCertificate = (
     limits: payload.limits,
     issuedAt: payload.notBeforeUnix,
     expiresAt: payload.notAfterUnix,
+    ...(payload.teamId ? { teamId: payload.teamId } : {}),
+    ...(payload.teams?.length ? { teams: payload.teams } : {}),
+    ...(payload.teamRole ? { teamRole: payload.teamRole } : {}),
+    ...(payload.accountType ? { accountType: payload.accountType } : {}),
   }
   return {
     valid: Boolean(sigOk && now >= payload.notBeforeUnix && now <= payload.notAfterUnix),
@@ -5108,6 +5150,10 @@ export const issueProductEntitlement = (
     issuedAt?: number
     expiresAt?: number
     paid?: boolean
+    teamId?: string | null
+    teams?: readonly (string | TeamMembershipRecord)[]
+    teamRole?: string | null
+    accountType?: 'team' | 'individual' | string | null
   },
   env?: Record<string, unknown>,
 ) => {
@@ -5145,6 +5191,10 @@ export const issueProductEntitlement = (
     },
     issuedAt,
     expiresAt,
+    ...(params.teamId ? { teamId: params.teamId } : {}),
+    ...(params.teams?.length ? { teams: params.teams } : {}),
+    ...(params.teamRole ? { teamRole: params.teamRole } : {}),
+    ...(params.accountType ? { accountType: params.accountType } : {}),
   }
   const secret = entitlementSecretOf(env)
   if (!secret) {
@@ -6484,8 +6534,9 @@ export const createEnterpriseAuditLedger = (origin = WEBSITE_ORIGIN) => {
     const target = entries.find((e) => e.collection === collection && e.docId === docId && e.seq === targetSeq)
     const cleanRole = resolveFailClosedRole({
       contextRole: opts?.role ?? opts?.context?.rbacRole,
-      userRole: opts?.user?.role,
+      userRole: opts?.user?.role ?? (opts?.user === undefined && opts?.role ? opts.role : undefined),
       user: opts?.user ?? null,
+      systemKernelToken: opts?.context?.systemKernelToken,
     })
     const cleanActor = typeof actor === 'string' && actor.trim() ? actor.trim() : (opts?.user?.id ?? DEFAULT_FAIL_CLOSED_ROLE)
     const privilegedRollback = ADMIN_ROLES_SET.has(cleanRole)
@@ -7222,7 +7273,7 @@ export const runQpuSelfChat = (opts: {
     operation: WRITE_ROLES_SET.has(chatRole) ? 'create' : 'read',
     doc: {
       id: chatDocId,
-      slug: atomicStandardSlug(`self-chat-${prompt}`),
+      slug: atomicStandardSlug(`self-chat-${chatDocId}`),
       title: 'qpu-self-chat',
       tool: 'imagine',
       toolbox: 'flow',

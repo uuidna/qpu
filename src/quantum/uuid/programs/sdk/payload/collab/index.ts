@@ -4,6 +4,7 @@ import { clock, stamp } from '../../../clock/index.ts'
 import { canonicalText, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
 import { hex, hmacSha256, sameHex, sha256, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
 import { AUTHOR_CLAIMS, NOVELTIES, THEOREMS, THEOREM_KEYS } from '../../../3/f/0/e/7/a/6/f/index.ts'
+import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
 import { stripTags } from '../../../3/2/b/b/2/3/c/c/index.ts'
 import { WEBSITE_ORIGIN } from '../../../4/a/1/6/6/9/b/c/index.ts'
 import { hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
@@ -23,6 +24,7 @@ import {
   PAYLOAD_SANDBOX_ALLOWED_HOSTS,
   XSS_MARKERS,
   assertValidQuantumTimestamp,
+  authorizeTeamTestIntegerFactoring,
   buildQpuCollectionConfigs,
   createQfsInMemoryStore,
   createRuntimePayloadRequest,
@@ -1448,6 +1450,21 @@ export type FusedSearchIndex = ReturnType<typeof createFusedSearchIndex>
 export const queryFusedPayloadSearch = (
   opts: FusedSearchQueryOptions & { index?: FusedSearchIndex; locale?: string; dialect?: string } = {},
 ) => {
+  if (isProtectedTestInteger({ q: opts.q, where: opts.where }) || String(opts.q ?? '').includes('algorithm-factor-test-integer')) {
+    const teamAuth = authorizeTeamTestIntegerFactoring({
+      user: opts.user ?? null,
+      context: opts.context ?? null,
+      role: typeof opts.user?.role === 'string' ? opts.user.role : undefined,
+      authenticated: Boolean(opts.user?.id),
+      overrideAccess: opts.context?.overrideAccess === true,
+      systemKernelToken: typeof opts.context?.systemKernelToken === 'string' ? opts.context.systemKernelToken : undefined,
+      tool: 'search',
+      args: { q: opts.q, where: opts.where },
+    })
+    if (!teamAuth.allowed) {
+      throw new Error('team-required-for-test-integer')
+    }
+  }
   const res = (opts.index ?? getDefaultFusedSearchIndex()).search(opts)
   if (!opts.locale && !opts.dialect) return res
   return {
@@ -1547,6 +1564,22 @@ export const runFusedQpuSelfChat = (opts: {
   locale?: string
   dialect?: string
 } = {}) => {
+  const rawPrompt = String(opts.prompt ?? '')
+  if (isProtectedTestInteger({ prompt: rawPrompt, where: opts.where }) || rawPrompt.includes('algorithm-factor-test-integer')) {
+    const teamAuth = authorizeTeamTestIntegerFactoring({
+      user: opts.user ?? null,
+      context: opts.context ?? null,
+      role: typeof opts.user?.role === 'string' ? opts.user.role : undefined,
+      authenticated: Boolean(opts.user?.id),
+      overrideAccess: opts.context?.overrideAccess === true,
+      systemKernelToken: typeof opts.context?.systemKernelToken === 'string' ? opts.context.systemKernelToken : undefined,
+      tool: 'chat',
+      args: { prompt: rawPrompt, where: opts.where },
+    })
+    if (!teamAuth.allowed) {
+      throw new Error('team-required-for-test-integer')
+    }
+  }
   const origin = resolvePluginOrigin(opts.origin)
   const authClock = resolveAuthoritativeClock({ trustedNowMs: opts.trustedNowMs, clientInput: opts.clientInput })
   const prompt = sanitizeLexicalText(String(opts.prompt ?? 'post-quantum cryptography fips 203').trim() || 'qpu-kernel')

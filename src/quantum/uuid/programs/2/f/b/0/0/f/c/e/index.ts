@@ -27,7 +27,8 @@ import { utilisationOf } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
 import { TOOLBOXES } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { AUTHOR_CLAIMS, GENERATED_LEMMAS, KERNEL_THEOREMS, NOVELTIES, THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { receiptOf } from '../../../../../../../../index.ts'
-import { listFactors, pollardPm1, pollardRho, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { isProtectedTestInteger, listFactors, pollardPm1, pollardRho, testPrimality } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { authorizeTeamTestIntegerFactoring, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { FACTOR_CHAIN, type ChainCase } from '../../../../../../../../8/9/c/8/3/2/5/c/index.ts'
 import { LEAD_ROWS } from '../../../../../../../../f/3/5/3/8/2/1/2/index.ts'
 import { gateProseLinks, nextUnlinked } from '../../../../../../7/1/0/4/b/e/index.ts'
@@ -279,10 +280,14 @@ type LeadRow = Record<string, unknown>
  *  p − 1 from their states, by a fixed budget each, with what the run did per method (steps, milliseconds, rate) kept beside the state. Nothing
  *  restarts and nothing is searched twice; a factor found is kept only when it divides. Seeded from the worked examples left incomplete. */
 export const CHAIN_BUDGET = { sigma: 1n << 21n, rho: 1n << 22n, pm1: 1n << 16n } as const
-export const factorChain = (examples: readonly { id: string; arguments?: unknown }[], held: readonly ChainCase[] = FACTOR_CHAIN, budget = CHAIN_BUDGET) => {
+export const factorChain = (examples: readonly { id: string; arguments?: unknown }[], held: readonly ChainCase[] = FACTOR_CHAIN, budget = CHAIN_BUDGET, auth?: TeamFactorAuthInput) => {
   const seeds = examples.flatMap((e) => { const a = e.arguments as { name?: unknown; integer?: unknown } | undefined; return a?.name === 'factor' && typeof a.integer === 'string' && /^[0-9]{60,}$/.test(a.integer) && !testPrimality(BigInt(a.integer)).prime ? [a.integer] : [] })
   const known = new Map(held.map((c) => [c.integer, c]))
   for (const n of seeds) if (!known.has(n)) known.set(n, { integer: n, bits: BigInt(n).toString(2).length, from: null, rho: { x: '2', y: '2', c: '1', q: '1', done: '0' }, pm1: { k: '1', a: '2' }, factors: [], runs: 0, total: { sigma: '0', rho: '0', pm1: '0' }, last: null })
+  const protectedCases = [...known.values()].filter((c) => isProtectedTestInteger(c.integer))
+  if (protectedCases.length > 0 && !authorizeTeamTestIntegerFactoring({ ...(auth ?? {}), tool: 'textbook', args: { scripts: { factorChain: true }, integer: protectedCases[0]!.integer } }).allowed) {
+    throw new Error('team-required-for-test-integer')
+  }
   const timed = <T,>(f: () => T) => { const t = performance.now(); const r = f(); return { r, ms: Math.max(1, Math.round(performance.now() - t)) } }
   const rate = (steps: bigint, ms: number) => Math.round(Number(steps) / (ms / 1000))
   const cases = [...known.values()].map((c): ChainCase => {
@@ -511,12 +516,18 @@ const SCRIPT_INVOKE = {
   stdio: { tool: 'mcpServer (serveStdio)', via: 'scripts/stdio.ts', npm: 'MCP stdio transport' },
 } as const
 
-type StatusContext = { examples: readonly { id: string; tool?: string; arguments?: unknown }[]; call: (name: string, args?: Record<string, unknown>) => any }
+type StatusContext = { examples: readonly { id: string; tool?: string; arguments?: unknown }[]; call: (name: string, args?: Record<string, unknown>, auth?: TeamFactorAuthInput) => any; auth?: TeamFactorAuthInput }
 /** The tree's status, every value read from its own doors: the Google challenges, the Clay register, the factoring examples
  *  and the claims no theorem proves. A regression answers holds false, so the generator step turns the gate red. */
 const status = (ctx: StatusContext) => {
   const g = ctx.call('google', { challenges: true }), c = ctx.call('clay', {}), yes = (b: unknown) => (b === true ? '✓' : '✗'), code = (t: unknown) => `\`${t}\``
-  const factored = ['algorithm-factor-1000-bit', 'algorithm-factor-test-integer'].map((id) => { const e = ctx.examples.find((x) => x.id === id)!; return { id, s: ctx.call(e.tool!, e.arguments as Record<string, unknown>) } })
+  const factored = ['algorithm-factor-1000-bit', 'algorithm-factor-test-integer'].map((id) => {
+    const e = ctx.examples.find((x) => x.id === id)!
+    if ((id === 'algorithm-factor-test-integer' || isProtectedTestInteger(e.arguments)) && !authorizeTeamTestIntegerFactoring({ ...(ctx.auth ?? {}), tool: e.tool, args: e.arguments as Record<string, unknown> }).allowed) {
+      throw new Error('team-required-for-test-integer')
+    }
+    return { id, s: ctx.call(e.tool!, e.arguments as Record<string, unknown>, ctx.auth) }
+  })
   const table = (columns: string, body: unknown[][]) => { const head = columns.split(' · '); return [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...body.map((r) => `| ${r.join(' | ')} |`), ''] }
   const text = [PROSE.quantumProcessingScriptDoors_status39, '', '# Status', '',
     `## ${proseFill(PROSE.quantumProcessingScriptDoors_google40, g.holding, g.total, g.allHold, g.sealed)}`, '', ...table(PROSE.quantumProcessingScriptDoors_columns45, g.challenges.map((x: Record<string, unknown>) => [x.title, yes(x.holds), yes(x.kernelAccepted), yes(x.sealed), code(x.theorem)])),
@@ -564,8 +575,12 @@ const shadcnTables = (answers: readonly { url: string; status?: number; text?: s
 
 /** factors-index.ts: the complete prime list of each integer a factoring example names, factored once and held, so a later process checks
  *  the product and each prime in milliseconds where the curves took seconds; listFactors factors afresh any row that no longer checks. */
-const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown }[]) => {
+const factorsIndex = (examples: readonly { theorem?: string; arguments?: unknown }[], auth?: TeamFactorAuthInput) => {
   const integers = examples.filter((e) => e.theorem === 'textbook_factors_divide').flatMap((e) => Object.values(e.arguments ?? {}).filter((v): v is string => typeof v === 'string' && /^\d+$/.test(v)))
+  const protectedInt = integers.find((v) => isProtectedTestInteger(v))
+  if (protectedInt && !authorizeTeamTestIntegerFactoring({ ...(auth ?? {}), tool: 'textbook', args: { scripts: { factors: true }, integer: protectedInt } }).allowed) {
+    throw new Error('team-required-for-test-integer')
+  }
   const rows = Object.fromEntries(integers.map((v) => [v, listFactors(BigInt(v), 1n << 12n)] as const).filter(([, f]) => f.left.length === 0).map(([v, f]) => [v, { factors: f.factors.map(String), reached: f.reached === null ? null : `${f.reached}`, searched: `${f.searched}` }]))
   const path = 'src/quantum/uuid/programs/4/a/2/2/a/f/5/e/index.ts'
   const text = `// GENERATED by textbook { scripts: { factors: true } } from the integers the factoring examples name. Do not edit: listFactors takes a row only while its product is the integer and each factor is prime.\nexport const HELD_FACTORS: Readonly<Record<string, { factors: readonly string[]; reached: string | null; searched: string }>> = ${JSON.stringify(rows, null, 2)}\n`
@@ -583,7 +598,10 @@ const outputs = (ctx: StatusContext) => {
   for (const e of ctx.examples) {
     // a tool or argument named for Object's own properties is no record of its own: writing it would write onto every object
     if (!e.tool || e.tool === '__proto__' || e.tool === 'constructor' || e.tool === 'prototype') continue
-    const s = ctx.call(e.tool, e.arguments as Record<string, unknown>) as unknown
+    if ((e.id === 'algorithm-factor-test-integer' || isProtectedTestInteger(e.arguments)) && !authorizeTeamTestIntegerFactoring({ ...(ctx.auth ?? {}), tool: e.tool, args: e.arguments as Record<string, unknown> }).allowed) {
+      throw new Error('team-required-for-test-integer')
+    }
+    const s = ctx.call(e.tool, e.arguments as Record<string, unknown>, ctx.auth) as unknown
     // the one replay: an idempotent tool's answer sealed by its address, so the audit's process compares its own answer with it
     if (!(e.tool in NOT_IDEMPOTENT)) answers[e.id] = answerDigest(s)
     if (s !== null && typeof s === 'object' && !Array.isArray(s)) { const row = (seen[e.tool] ??= { examples: 0, keys: {} }); row.examples += 1; for (const [k, v] of Object.entries(s)) if (v !== undefined) (row.keys[k] ??= new Set()).add(jsonKind(v)) }
@@ -811,7 +829,8 @@ export type ScriptsArgs = { /** Payload's documentation index, read online into 
 }
 
 /** payload { scripts } — one fused door for relocated script work. */
-export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: string; shows?: string; tool?: string; arguments?: unknown }[]; call?: StatusContext['call'] }) => {
+export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: string; shows?: string; tool?: string; arguments?: unknown }[]; call?: StatusContext['call']; auth?: TeamFactorAuthInput; trustedAuth?: TeamFactorAuthInput }) => {
+  const auth = ctx?.auth ?? ctx?.trustedAuth
   if (args.catalog) return scriptsCatalog()
   if (args.clay && typeof args.clay.lean === 'string') return clayStatements(args.clay.lean)
   if (args.textbookLean === true) return textbookLean()
@@ -828,11 +847,11 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
     if (!pages) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, 'no page'))
     return { phase: 'scripts-payload-docs' as const, path: PAYLOAD_DOCS_FILE, text: payloadDocsText(docs), pages, parts: docs.parts.length }
   }
-  if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call })
-  if (args.factors === true && ctx?.examples) return factorsIndex(ctx.examples)
+  if (args.status === true && ctx?.call && ctx.examples) return status({ examples: ctx.examples, call: ctx.call, auth })
+  if (args.factors === true && ctx?.examples) return factorsIndex(ctx.examples, auth)
   if (args.eslintOptions === true) return eslintOptions()
   if (args.shadcn === true) return shadcnTables(Array.isArray(args.answers) ? args.answers as unknown as { url: string; status?: number; text?: string }[] : [])
-  if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call })
+  if (args.outputs === true && ctx?.call && ctx.examples) return outputs({ examples: ctx.examples, call: ctx.call, auth })
   if (args.programReceipts) return programReceipts(args.programReceipts.list, args.files)
   if (args.clayContent) return clayContent(args.files)
   if (args.proseLinks !== undefined && args.proseLinks !== false) { const names = nextUnlinked(PROSE_UNLINKED, typeof args.proseLinks === 'object' && args.proseLinks.seed === true), gate = gateProseLinks(names); return { phase: 'scripts-prose-links' as const, path: 'src/quantum/uuid/programs/3/7/2/f/3/1/1/5/index.ts', text: [PROSE.quantumProcessingScriptDoors_unlinkedHead, `export const PROSE_UNLINKED: readonly string[] = ${JSON.stringify(names)}`, ''].join('\n'), sentences: gate.sentences, linked: gate.linked, listed: names.length, entering: gate.entering.length, holds: gate.holds } }
@@ -843,7 +862,7 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
   // the references the author's records lean on, verified against OpenAlex: each lead decided from its sealed answers, in its own row
   if (args.references) { const r = runReferences(args.answers, args.attempt ?? 0), decided = (r as { decided?: readonly LeadRow[] }).decided; return Array.isArray(decided) ? { ...r, decided: decided.length, files: [decideLeads(decided)] } : r }
   if (args.kernelBindings === true) return kernelBindingsIndex()
-  if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples)
+  if (args.factorChain === true && ctx?.examples) return factorChain(ctx.examples, FACTOR_CHAIN, CHAIN_BUDGET, auth)
   if (args.theoremsIndex && typeof args.theoremsIndex === 'object') return theoremsIndex()
   if (args.leadsIndex && Array.isArray(args.leadsIndex.rows)) return leadsIndex(args.leadsIndex.rows)
   // new leads merged into the record this build holds, so one call of the runner deposits a lead; a lead already recorded is kept as it is,
