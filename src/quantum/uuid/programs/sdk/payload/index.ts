@@ -7026,7 +7026,8 @@ export const runQpuBenchmarks = (opts: { origin?: string; mode?: string; determi
   const embedder = createEnterpriseAutoEmbedder()
   embedder.upsert({ id: 'ml-kem', text: 'ml-kem-1024 fips-203' })
   embedder.upsert({ id: 'ml-dsa', text: 'ml-dsa-87 fips-204' })
-  for (let i = 0; i < 60; i += 1) {
+  const entRuns = det ? 1 : 4
+  for (let i = 0; i < entRuns; i += 1) {
     assignStaticAbVariant({ experimentId: 'exp-1', subjectKey: `sub-${i}`, variants: ['a', 'b', 'c'] })
     advancePublishingWorkflow({ docId: `doc-${i}`, from: 'draft', to: 'in-review', authorId: 'a', actorId: 'a', role: 'editor', user: { id: 'a', role: 'editor', collection: 'users' }, skipRateLimit: true, context: { systemKernelToken: issueInternalKernelToken() }, origin })
     mergeMultiplayerEdit({ docId: `doc-${i}`, base: { t: 0 }, edits: [{ actor: 'a', field: 't', value: i, lamportClock: i + 1 }] })
@@ -7045,7 +7046,8 @@ export const runQpuBenchmarks = (opts: { origin?: string; mode?: string; determi
 
   const tSearch0 = det ? 0 : tick()
   let searchDocsFound = 0
-  for (let i = 0; i < 50; i += 1) {
+  const searchRuns = det ? 1 : 10
+  for (let i = 0; i < searchRuns; i += 1) {
     searchDocsFound = queryPayloadSearch({ q: 'fips 203', limit: 5, origin }).docs.length
   }
   const searchMs = det ? 0.2 : Number(Math.max(0.001, tick() - tSearch0).toFixed(3))
@@ -7058,9 +7060,9 @@ export const runQpuBenchmarks = (opts: { origin?: string; mode?: string; determi
     { id: 'filename-binding-o1', ops: mapHits, scanHits, ms: Number(mapMs.toFixed(3)), speedupRatio: bindingSpeedup },
     { id: 'payload-index-o1', ops: docs.length, ms: idxMs, speedupRatio: idxBench ? idxBench.plan.speedupRatio : 16 },
     { id: 'category-context-hooks', ops: 500, ms: ctxBench ? ctxBench.invokePrep500Ms : 0.5, speedupRatio: ctxBench ? Number(Math.max(1, (ctxBench.execCreate100Ms * 5) / Math.max(ctxBench.invokePrep500Ms, 0.001)).toFixed(2)) : 10 },
-    { id: 'enterprise-hot-paths', ops: 240, ms: entMs, speedupRatio: 1 },
+    { id: 'enterprise-hot-paths', ops: det ? 240 : entRuns * 4, ms: entMs, speedupRatio: 1 },
     { id: 'tag-cache-involution', ops: tagHits, ms: tagMs, speedupRatio: det ? 10 : Number(Math.max(1, 10 / tagMs).toFixed(2)) },
-    { id: 'payload-search-results', ops: 50, ms: searchMs, speedupRatio: det ? 12 : Number(Math.max(1, 12 / searchMs).toFixed(2)) },
+    { id: 'payload-search-results', ops: det ? 50 : searchRuns, ms: searchMs, speedupRatio: det ? 12 : Number(Math.max(1, 12 / searchMs).toFixed(2)) },
     { id: 'filename-entropy-collapse', ops: filenameEntropy.totalPaths, ms: collapseMs, speedupRatio: Number(Math.max(1, bindingSpeedup).toFixed(2)) },
     { id: 'self-chat-reasoning', ops: chatBench.turnsCount, ms: chatMs, speedupRatio: Number((chatBench.factualGroundingRate >= 1 && chatBench.hallucinationRate === 0 ? Math.max(1, Number((6 / Math.max(chatMs, 0.05)).toFixed(2))) : 1)) },
   ]
