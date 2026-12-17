@@ -12621,7 +12621,7 @@ export type ScopedSwarmRole = ScopedRole & {
 }
 
 const moduleRoleSlug = (moduleName: string): string =>
-  moduleName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu-general'
+  moduleName.trim().toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join('-') || 'qpu-general'
 
 const abilityTierForModule = (moduleName: string): SwarmTeamworkRole => {
   if (moduleName.startsWith('Qpu.Verify.')) return 'swarm-verifier'
