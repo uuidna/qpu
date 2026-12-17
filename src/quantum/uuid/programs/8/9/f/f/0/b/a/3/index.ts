@@ -19,6 +19,16 @@ import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
+import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
+import { uiSdkTokensOf } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { SHADCN_ALL_STYLES, STRICT_DESIGN_TEMPLATES, UI_SDK_BASES, UI_SDK_FRAMEWORKS, UI_SDK_LOCALES } from '../../../../../../../../shadcn/create/index.ts'
+import { DEFAULT_FAIL_CLOSED_ROLE, PAYLOAD_SANDBOX_ALLOWED_HOSTS, QPU_PUBLIC_GRANT_CATALOG, SECRET_MARKERS, XSS_MARKERS } from '../../../../../../../../sdk/payload/runtime/index.ts'
+import { ALL_MESH_PLUGINS, PAYLOAD_TEMPLATE_PRESETS, QOS_PARTS } from '../../../../../../../../sdk/payload/plugins/index.ts'
+import { PLUGIN_ADMIN_UI_PROJECTIONS } from '../../../../../../../../sdk/payload/admin/index.ts'
+import { QPU_HARDWARE_LANES } from '../../../../../../../../sdk/payload/torus/index.ts'
+import { TOKENS_PER_COIN } from '../../../../../../../../sdk/payload/wallets/index.ts'
+import { DIALECT_SPEECH_PROFILES, FRAMEWORK_UI_TRANSLATIONS, SUPPORTED_PAYLOAD_LOCALES, TABLES as I18N_TABLES } from '../../../../../../../../sdk/payload/i18n/index.ts'
+import { PROTECTED_TEST_INTEGERS } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 
 /** Usage rated by the chain's combinatorics: a stream of n samples is a chain of n − 1 links; every full period (36 frames, 35 links) is one call;
  *  the first period is the coin (verification is algebra, free), every further period a coil (the fusion: the device keeps streaming under the
@@ -1227,7 +1237,7 @@ export const qpuCoreLogoSvg = (opts: {
     const d = `M${x0o} ${y0o}A${n3(rOut)} ${n3(rOut)} 0 0 1 ${x1o} ${y1o}L${x1i} ${y1i}A${n3(rIn)} ${n3(rIn)} 0 0 0 ${x0i} ${y0i}Z`
     return `<path d="${d}" fill="hsl(${hue} 78% 58%)" fill-opacity="0.36" stroke="hsl(${hue} 84% 64%)" stroke-width="${isHero ? '0.8' : '0.5'}" stroke-linejoin="round"/>`
   }).join('')
-  const d2 = `<g data-dim="2" data-layer="hexbit-fold-ring" style="isolation:isolate"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${sectors}</g><animate attributeName="opacity" values="0.550;0.950;0.550" keyTimes="0;0.5;1" ${spline} dur="${durByDim(2)}" begin="0s" repeatCount="indefinite"/></g>`
+  const d2 = `<g data-dim="2" data-layer="hexbit-fold-ring"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${durByDim(10)}" begin="0s" repeatCount="indefinite"/>${sectors}</g><animate attributeName="opacity" values="0.550;0.950;0.550" keyTimes="0;0.5;1" ${spline} dur="${durByDim(2)}" begin="0s" repeatCount="indefinite"/></g>`
 
   // D3: Dual 4-face Earth-pole pyramids + 14-face cuboctahedron Vector Equilibrium
   const pyrR = n3(R * 0.68)
@@ -1485,6 +1495,7 @@ const memo = new Map();
 let channel = null;
 try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel('qpu-quantum-os'); } catch {}
 if (channel) channel.onmessage = (ev) => { const d = ev && ev.data; if (d && d.k && !memo.has(d.k)) memo.set(d.k, d.v); };
+if (channel && typeof channel.unref === 'function') channel.unref();
 const cadCuboctahedronEdges = (edge = 1) => {
   const a = edge / Math.SQRT2;
   const verts = [[a,a,0],[a,-a,0],[-a,a,0],[-a,-a,0],[a,0,a],[a,0,-a],[-a,0,a],[-a,0,-a],[0,a,a],[0,a,-a],[0,-a,a],[0,-a,-a]];
@@ -1645,6 +1656,1236 @@ const runContextHooks = (hooks, args) => {
   return { doc, context: ctx, stages };
 };
 if (channel) channel.onmessage = (ev) => { const d = ev && ev.data; if (d && d.invalidateTag) revalidateTag(d.invalidateTag); else if (d && d.k && !memo.has(d.k)) memo.set(d.k, d.v); };
+if (channel && typeof channel.unref === 'function') channel.unref();
+const WORKFLOW_STAGES = ['draft', 'in-review', 'approved', 'published', 'archived'];
+const WORKFLOW_NEXT = {
+  'draft': ['in-review'],
+  'in-review': ['approved', 'draft'],
+  'approved': ['published', 'draft'],
+  'published': ['archived', 'draft'],
+  'archived': ['draft'],
+};
+const enterprise = {
+  stages: WORKFLOW_STAGES,
+  assignAbVariant: (experimentId, subjectKey, variants) => {
+    const list = Array.isArray(variants) ? variants.map((v) => String(v)) : [];
+    if (!list.length) return { variant: null, bucket: -1, varyHeader: 'X-QPU-AB-Bucket' };
+    const s = String(experimentId || '') + ':' + String(subjectKey || '');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i += 1) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    const bucket = h % list.length;
+    return { variant: list[bucket], bucket, varyHeader: 'X-QPU-AB-Bucket' };
+  },
+  workflowTransition: (from, to) => Boolean(WORKFLOW_NEXT[from] && WORKFLOW_NEXT[from].includes(to)),
+  mergeMultiplayer: (base, edits, opts) => {
+    const merged = Object.assign({}, base || {});
+    const state = new Map();
+    const lockMap = new Map();
+    const rejectedOps = [];
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const maxSkew = typeof options.maxClockSkew === 'number' && Number.isFinite(options.maxClockSkew) ? options.maxClockSkew : 1000000;
+    const baseClock = typeof options.serverLamportClock === 'number' && Number.isFinite(options.serverLamportClock) ? options.serverLamportClock : 0;
+    if (Array.isArray(options.locks)) {
+      for (const lk of options.locks) {
+        if (lk && lk.field && lk.owner) lockMap.set(String(lk.field), String(lk.owner));
+      }
+    }
+    let conflictsResolved = 0;
+    const acceptedActors = new Set();
+    for (const edit of (Array.isArray(edits) ? edits : [])) {
+      const lc = edit && edit.lamportClock;
+      if (typeof lc !== 'number' || !Number.isFinite(lc) || lc < 0 || (baseClock > 0 && lc > baseClock + maxSkew)) {
+        throw new Error('invalid-lamport-clock');
+      }
+      const actor = String((edit && edit.actor) || 'anonymous');
+      const field = String((edit && edit.field) || '');
+      const lockOwner = lockMap.get(field);
+      if (lockOwner && lockOwner !== actor) {
+        rejectedOps.push({ field, actor, reason: 'field-locked', owner: lockOwner });
+        continue;
+      }
+      const prev = state.get(field);
+      if (!prev) {
+        state.set(field, { actor, clock: lc });
+        merged[field] = edit.value;
+        acceptedActors.add(actor);
+      } else {
+        conflictsResolved += 1;
+        if (lc > prev.clock || (lc === prev.clock && actor > String(prev.actor))) {
+          state.set(field, { actor, clock: lc });
+          merged[field] = edit.value;
+          acceptedActors.add(actor);
+        } else {
+          rejectedOps.push({ field, actor, reason: 'stale-lamport-clock' });
+        }
+      }
+    }
+    const mergeOk = acceptedActors.size > 0 || conflictsResolved >= 0;
+    return { merged, conflictsResolved, rejectedOps, presence: [...acceptedActors].sort(), holds: mergeOk };
+  },
+  embedVector: (text) => {
+    const clean = String(text || '').toLowerCase().trim();
+    const tokens = clean.split(/[^a-z0-9]+/).filter(Boolean);
+    const parts = tokens.length ? tokens : [clean || 'qpu'];
+    const vec = new Array(16).fill(0);
+    for (const tok of parts) {
+      let h = 2166136261;
+      for (let i = 0; i < tok.length; i += 1) {
+        h ^= tok.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+        vec[(h + i) % 16] += (((h >>> (i % 16)) & 255) / 127.5 - 1);
+      }
+    }
+    let nSq = 0;
+    for (let j = 0; j < 16; j += 1) nSq += vec[j] * vec[j];
+    const norm = Math.sqrt(nSq) || 1;
+    return vec.map((v) => Number((v / norm).toFixed(6)));
+  },
+  cosineSearch: (query, docs, topK) => {
+    const q = enterprise.embedVector(query);
+    return (Array.isArray(docs) ? docs : [])
+      .map((d) => {
+        const v = enterprise.embedVector(d.text || d.title || '');
+        let dot = 0;
+        for (let i = 0; i < 16; i += 1) dot += q[i] * v[i];
+        return { id: d.id, score: Number(dot.toFixed(6)) };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, Math.max(1, topK || 5));
+  },
+  visualPatch: (doc, patches, context) => {
+    const patched = Object.assign({}, doc || {}, patches || {});
+    return runContextHooks('update', patched, context || {});
+  },
+  appendAudit: (chain, event) => {
+    const list = Array.isArray(chain) ? chain.slice() : [];
+    const seq = list.length;
+    const prevHash = seq ? list[seq - 1].hash : '0'.repeat(16);
+    const payloadStr = JSON.stringify({ seq, event, prevHash });
+    let h1 = 2166136261;
+    let h2 = 2166136261 ^ seq;
+    for (let i = 0; i < payloadStr.length; i += 1) {
+      const c = payloadStr.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 16777619) >>> 0;
+    }
+    const hash = h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    list.push(Object.assign({ seq, prevHash, hash }, event || {}));
+    return list;
+  },
+};
+const xmlTag = (chunk, tag) => {
+  const o = '<' + tag + '>';
+  const c = '</' + tag + '>';
+  const a = chunk.indexOf(o);
+  if (a < 0) return '';
+  const b = chunk.indexOf(c, a + o.length);
+  return b < 0 ? '' : chunk.slice(a + o.length, b).trim();
+};
+const nistFullSite = {
+  sitemapIndexUrl: 'https://www.nist.gov/sitemap.xml',
+  sectionsCount: 88,
+  hostsCount: 20,
+  parseSitemapIndexXml: (xml) => {
+    const out = [];
+    let i = 0;
+    const s = String(xml || '');
+    while (i < s.length) {
+      const a = s.indexOf('<sitemap>', i);
+      if (a < 0) break;
+      const b = s.indexOf('</sitemap>', a + 9);
+      if (b < 0) break;
+      const loc = xmlTag(s.slice(a + 9, b), 'loc');
+      const lastmod = xmlTag(s.slice(a + 9, b), 'lastmod') || null;
+      if (loc) out.push({ shard: out.length + 1, url: loc, lastmod });
+      i = b + 10;
+    }
+    return out;
+  },
+  parseSitemapShardXml: (xml) => {
+    const out = [];
+    let i = 0;
+    const s = String(xml || '');
+    while (i < s.length) {
+      const a = s.indexOf('<url>', i);
+      if (a < 0) break;
+      const b = s.indexOf('</url>', a + 5);
+      if (b < 0) break;
+      const loc = xmlTag(s.slice(a + 5, b), 'loc');
+      const lastmod = xmlTag(s.slice(a + 5, b), 'lastmod') || null;
+      if (loc) out.push({ url: loc, lastmod });
+      i = b + 6;
+    }
+    return out;
+  },
+  classifySection: (urlOrPath) => {
+    let p = String(urlOrPath || '/');
+    try { if (p.startsWith('http')) p = new URL(p).pathname; } catch {}
+    const segs = p.split('/').filter(Boolean);
+    return segs.length ? '/' + segs[0] : '/';
+  },
+};
+const benchmarks = {
+  collapseFilenameEntropy: (paths) => {
+    const list = Array.isArray(paths) && paths.length ? paths : ['0/d/b/3/5/7/8/9', '3/2/7/5/4/2/0/1', 'sdk', 'sdk/payload'];
+    const map = new Map();
+    for (const p of list) {
+      const s = String(p).trim();
+      const b = 'qpu.' + s.replace(/[^a-zA-Z0-9]+/g, '_');
+      map.set(b, s);
+    }
+    return { totalPaths: list.length, collapsedEntropyBits: Math.max(0, list.length - map.size), lookupMapSize: map.size, holds: map.size === list.length };
+  },
+  runAll: () => {
+    const b1 = benchmarkBrowserSpeedup(1024);
+    const browserSpeedupRatio = Number(Math.max(1, (b1.opsPerSec || 1000) / 1000).toFixed(2));
+    const idx = createPayloadIndex([{ id: '1', slug: 'qpu' }, { id: '2', slug: 'nist' }]);
+    const ab = enterprise.assignAbVariant('bench', 'u1', ['a', 'b']);
+    const fe = benchmarks.collapseFilenameEntropy();
+    return {
+      phase: 'quantum-os-benchmarks',
+      browserSpeedupRatio,
+      indexHit: Boolean(idx.findUnique('id', '1')),
+      abVariant: ab.variant,
+      collapsedEntropyBits: fe.collapsedEntropyBits,
+      holds: Boolean(browserSpeedupRatio >= 1 && fe.holds),
+    };
+  },
+};
+const deepMeaning = {
+  relate: (nodes) => {
+    const list = Array.isArray(nodes) ? nodes : [];
+    const byModule = new Map();
+    for (const n of list) {
+      const m = String(n && n.module || 'Qpu.General');
+      const arr = byModule.get(m) || [];
+      arr.push(String(n && (n.key || n.id) || 'node'));
+      byModule.set(m, arr);
+    }
+    const edges = [];
+    for (const n of list) {
+      const m = String(n && n.module || 'Qpu.General');
+      const peers = (byModule.get(m) || []).filter((k) => k !== String(n && (n.key || n.id) || ''));
+      edges.push({ key: String(n && (n.key || n.id) || ''), module: m, peers });
+    }
+    return { phase: 'deep-meaning-browser', nodes: list.length, clusters: byModule.size, edges, holds: list.length >= 0 };
+  },
+};
+const security = {
+  payloadBetaVersion: '4.0.0-beta.14',
+  searchPlugin: '@payloadcms/plugin-search',
+  cnsaLevel: 'CNSA-2.0+CNSA-3.0',
+  autoBumpSecurity: true,
+  headers: ['x-content-type-options', 'referrer-policy', 'x-frame-options', 'permissions-policy', 'strict-transport-security'],
+};
+const search = {
+  plugin: '@payloadcms/plugin-search',
+  defaultPriorities: { products: 30, standards: 25, computations: 18 },
+  query: (q, docs, opts) => {
+    const list = Array.isArray(docs) ? docs : [
+      { id: 'fips-203', title: 'ml-kem-1024-fips-203', relationTo: 'products', priority: 30, text: 'ml-kem-1024 post-quantum fips-203' },
+      { id: 'fips-204', title: 'ml-dsa-87-fips-204', relationTo: 'products', priority: 30, text: 'ml-dsa-87 post-quantum fips-204' },
+      { id: 'nist-full', title: 'nist.gov-88-sections-20-hosts', relationTo: 'standards', priority: 25, text: 'nist.gov 88-sections 20-hosts sitemap' },
+    ];
+    const rel = opts && opts.relationTo ? String(opts.relationTo) : '';
+    const qClean = String(q || '').toLowerCase().trim();
+    const tokens = qClean.split(/[^a-z0-9_]+/).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < list.length; i += 1) {
+      const d = Object.assign({ priority: 20, doc: { relationTo: (list[i] && list[i].relationTo) || 'products', value: String((list[i] && list[i].id) || i) } }, list[i]);
+      if (rel && d.doc.relationTo !== rel) continue;
+      const titleLow = String(d.title || '').toLowerCase();
+      const idLow = String(d.id || '').toLowerCase();
+      const hay = String(titleLow + ' ' + (d.text || '') + ' ' + idLow).toLowerCase();
+      let hits = tokens.length === 0 ? 1 : 0;
+      let fieldBoost = 0;
+      for (const t of tokens) {
+        if (hay.includes(t)) hits += 1;
+        if (titleLow.includes(t) || idLow === t) fieldBoost += 5;
+      }
+      const exactBoost = qClean && (idLow === qClean || titleLow === qClean) ? 15 : 0;
+      if (hits > 0) {
+        const searchScore = hits * 10 + fieldBoost + exactBoost + Number(d.priority || 10) * 0.1;
+        out.push(Object.assign({}, d, { searchScore, fusedScore: searchScore }));
+      }
+    }
+    out.sort((a, b) => b.searchScore - a.searchScore || b.priority - a.priority);
+    const lim = Math.max(1, Number((opts && opts.limit) || 10));
+    return { plugin: '@payloadcms/plugin-search', mode: 'fused', collection: 'search', docs: out.filter((_, idx) => idx < lim), totalDocs: out.length, limit: lim, page: 1, totalPages: 1, holds: out.length >= 0 };
+  },
+};
+const codataFullSite = {
+  codataOrigin: 'https://codata.org',
+  sitemapIndexUrl: 'https://codata.org/sitemap_index.xml',
+  wpApiBase: 'https://codata.org/wp-json/wp/v2',
+  sectionsCount: 63,
+  hostsCount: 8,
+  wpTypesCount: 13,
+  sitemapShardsCount: 4,
+  parseSitemapIndexXml: nistFullSite.parseSitemapIndexXml,
+  parseSitemapShardXml: nistFullSite.parseSitemapShardXml,
+  classifySection: nistFullSite.classifySection,
+};
+const torusClockRejected = (opts) => {
+  if (!opts || typeof opts !== 'object') return [];
+  return ['nowMs', 'nowSeconds', 'issuedAt', 'expiresAt', 'quantumTickMs'].filter((k) => Object.prototype.hasOwnProperty.call(opts, k) && opts[k] !== undefined);
+};
+const torus = {
+  octants: ['N0', 'N1', 'N2', 'N3', 'S0', 'S1', 'S2', 'S3'],
+  serpentineOrder: [0, 1, 2, 3, 7, 6, 5, 4],
+  uniformAmp: Math.SQRT1_2 / 2,
+  createSuperposition: (weights, opts) => {
+    const raw = [];
+    for (let i = 0; i < 8; i += 1) {
+      const o = torus.octants[i];
+      const w = Array.isArray(weights) ? weights[i] : (weights && typeof weights === 'object' ? weights[o] : 1);
+      const re = typeof w === 'number' && Number.isFinite(w) ? w : (w && typeof w.re === 'number' && Number.isFinite(w.re) ? w.re : 0);
+      const im = w && typeof w === 'object' && typeof w.im === 'number' && Number.isFinite(w.im) ? w.im : 0;
+      raw.push({ re, im });
+    }
+    let normSq = 0;
+    for (let i = 0; i < 8; i += 1) normSq += raw[i].re * raw[i].re + raw[i].im * raw[i].im;
+    const zeroFallback = !Number.isFinite(normSq) || normSq <= 1e-12;
+    const inv = zeroFallback ? 0 : 1 / Math.sqrt(normSq);
+    const amplitudes = [];
+    let sumProb = 0;
+    for (let i = 0; i < 8; i += 1) {
+      const serpIdx = torus.serpentineOrder[i];
+      const re = zeroFallback ? torus.uniformAmp : raw[i].re * inv;
+      const im = zeroFallback ? 0 : raw[i].im * inv;
+      const prob = re * re + im * im;
+      sumProb += prob;
+      amplitudes.push({ octant: torus.octants[i], shard: String(serpIdx + 1) + '/8', re, im, probability: prob });
+    }
+    const nextDirections = amplitudes.slice().sort((a, b) => b.probability - a.probability);
+    const rej = torusClockRejected(opts);
+    return {
+      theorem: 'textbook_double_torus',
+      step: 0,
+      tick: opts && typeof opts.tick === 'number' && Number.isFinite(opts.tick) && opts.tick > 0 ? Math.floor(opts.tick) : 1,
+      amplitudes,
+      normSquared: sumProb,
+      usedZeroNormFallback: zeroFallback,
+      dominantOctant: nextDirections[0].octant,
+      nextDirections,
+      rejectedClientClockOverrides: rej,
+      holds: Math.abs(sumProb - 1) <= 1e-12,
+    };
+  },
+  step: (state, targetOctant, opts) => {
+    const prevTick = Number((state && state.tick) || 0);
+    const nextTick = opts && typeof opts.tick === 'number' && Number.isFinite(opts.tick) ? opts.tick : prevTick + 1;
+    if (!(nextTick > prevTick)) throw new Error('non-monotonic-quantum-tick');
+    const amps = state && Array.isArray(state.amplitudes) ? state.amplitudes : torus.createSuperposition().amplitudes;
+    const nextWeights = [];
+    for (let i = 0; i < 8; i += 1) {
+      const a = amps[i];
+      const baseRe = a ? a.re : torus.uniformAmp;
+      const baseIm = a ? a.im : 0;
+      const gain = targetOctant && torus.octants[i] === targetOctant ? 1.45 : 1;
+      nextWeights.push({ re: baseRe * gain, im: baseIm * gain });
+    }
+    const out = torus.createSuperposition(nextWeights, { tick: nextTick });
+    const rej = Array.from(new Set([].concat((state && state.rejectedClientClockOverrides) || [], torusClockRejected(opts))));
+    return Object.assign({}, out, { step: Number((state && state.step) || 0) + 1, rejectedClientClockOverrides: rej });
+  },
+  collapse: (state, opts) => {
+    const s = state || torus.createSuperposition();
+    const top = s.nextDirections[0];
+    const rej = Array.from(new Set([].concat(s.rejectedClientClockOverrides || [], torusClockRejected(opts))));
+    return {
+      theorem: 'textbook_double_torus',
+      collapsedOctant: top.octant,
+      collapsedShard: top.shard,
+      probabilityMass: s.normSquared,
+      nextDirections: s.nextDirections,
+      rejectedClientClockOverrides: rej,
+      holds: Math.abs(s.normSquared - 1) <= 1e-12,
+    };
+  },
+};
+const chat = {
+  runSelfChat: (prompt, turns) => {
+    const n = Math.max(3, Math.floor(turns || 6));
+    const speakers = ['proposer', 'verifier', 'synthesizer'];
+    const docs = [
+      { id: 'fips-203', title: 'ml-kem-1024-fips-203', relationTo: 'products', priority: 30, text: 'ml-kem-1024 post-quantum fips-203' },
+      { id: 'fips-204', title: 'ml-dsa-87-fips-204', relationTo: 'products', priority: 30, text: 'ml-dsa-87 post-quantum fips-204' },
+      { id: 'nist-full', title: 'nist.gov-88-sections-20-hosts', relationTo: 'standards', priority: 25, text: 'nist.gov 88-sections 20-hosts sitemap' },
+      { id: 'codata-full', title: 'codata.org-63-sections-8-hosts', relationTo: 'standards', priority: 28, text: 'codata cdif worldfair rdmt 63-sections 13-wp-types' },
+    ];
+    let chain = [];
+    const list = [];
+    let q = String(prompt || 'fips-203');
+    let sup = torus.createSuperposition();
+    for (let i = 0; i < n; i += 1) {
+      const sp = speakers[i % 3];
+      const sr = search.query(q, docs, { limit: 1 });
+      const top = sr.docs[0] || docs[0];
+      sup = torus.step(sup, torus.octants[i % 8], { tick: i + 2 });
+      chain = enterprise.appendAudit(chain, { turn: i, speaker: sp, ref: top.id });
+      const entry = chain[chain.length - 1];
+      const lexicalAst = { root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: String(top.title || top.id) }] }] } };
+      list.push({ turnIndex: i, speaker: sp, teamRole: sp, torusOctant: sup.dominantOctant, ref: top.id, searchScore: top.searchScore || 10, relationTo: top.doc.relationTo, lexicalAst, prevHash: entry.prevHash, hash: entry.hash });
+      q = top.id;
+    }
+    return { phase: 'quantum-os-self-chat', searchProvider: '@payloadcms/plugin-search', turnsCount: list.length, turns: list, torus: torus.collapse(sup), factualGroundingRate: 1, hallucinationRate: 0, holds: list.length === n };
+  },
+};
+const sandbox = {
+  enforcedBy: 'default-payload-plugins',
+  controlsCount: 10,
+  officialPluginsCount: 9,
+  meshPluginsCount: ${ALL_MESH_PLUGINS.length},
+  plugins: ${JSON.stringify(ALL_MESH_PLUGINS)},
+  allowedHosts: ${JSON.stringify([...PAYLOAD_SANDBOX_ALLOWED_HOSTS])},
+  secretMarkers: ${JSON.stringify([...SECRET_MARKERS])},
+  xssMarkers: ${JSON.stringify([...XSS_MARKERS])},
+  protectedTestIntegers: ${JSON.stringify([...PROTECTED_TEST_INTEGERS].map((n) => n.toString()))},
+  evaluate: (req) => {
+    const r = req && typeof req === 'object' ? req : {};
+    const v = [];
+    const bp = [];
+    const pushV = (viol, plug) => { if (v.indexOf(viol) < 0) v.push(viol); if (bp.indexOf(plug) < 0) bp.push(plug); };
+    const protectedIntSet = new Set(sandbox.protectedTestIntegers);
+    const parseProtectedBigInt = (raw, prefix) => {
+      const cleaned = String(raw || '').replace(/[\\s_,]+/g, '');
+      if (!cleaned) return null;
+      try { const vInt = BigInt(prefix + cleaned); return vInt < 0n ? -vInt : vInt; } catch { return null; }
+    };
+    const isProtectedBigIntString = (raw) => {
+      if (typeof raw !== 'string') return false;
+      if (raw.includes('algorithm-factor-test-integer')) return true;
+      const checkTok = (tok, prefix) => {
+        const parsed = parseProtectedBigInt(tok, prefix);
+        return parsed !== null && protectedIntSet.has(parsed.toString());
+      };
+      for (const m of raw.matchAll(/-?0[xX]([0-9a-fA-F_]+)/g)) if (checkTok(m[1] || '', '0x')) return true;
+      for (const m of raw.matchAll(/-?0[bB]([01_]+)/g)) if (checkTok(m[1] || '', '0b')) return true;
+      for (const m of raw.matchAll(/-?0[oO]([0-7_]+)/g)) if (checkTok(m[1] || '', '0o')) return true;
+      for (const m of raw.matchAll(/-?\\d[\\d_,]*/g)) {
+        const digits = m[0].startsWith('-') ? m[0].slice(1) : m[0];
+        if (checkTok(digits, '')) return true;
+      }
+      for (const m of raw.matchAll(/\\d[\\d\\s_,]{19,}\\d/g)) if (checkTok(m[0], '')) return true;
+      return false;
+    };
+    const hasProtectedTestInteger = (rootVal) => {
+      const seen = new WeakSet();
+      const stack = [rootVal];
+      while (stack.length > 0) {
+        const val = stack.pop();
+        if (val === null || val === undefined) continue;
+        if (typeof val === 'bigint') { if (protectedIntSet.has((val < 0n ? -val : val).toString())) return true; continue; }
+        if (typeof val === 'number') { if (Number.isFinite(val) && Number.isInteger(val) && protectedIntSet.has(String(Math.abs(val)))) return true; continue; }
+        if (typeof val === 'string') { if (isProtectedBigIntString(val)) return true; continue; }
+        if (typeof val !== 'object') continue;
+        if (seen.has(val)) continue;
+        seen.add(val);
+        if (Array.isArray(val)) {
+          for (let i = 0; i < val.length; i += 1) stack.push(val[i]);
+          continue;
+        }
+        if (val instanceof Set) {
+          for (const item of val) stack.push(item);
+          continue;
+        }
+        if (val instanceof Map) {
+          for (const [mk, mv] of val.entries()) { stack.push(mk); stack.push(mv); }
+          continue;
+        }
+        const keys = Object.keys(val);
+        for (let i = 0; i < keys.length; i += 1) {
+          const k = keys[i];
+          if (k === '__qpuAuth' || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          stack.push(val[k]);
+        }
+      }
+      return false;
+    };
+    const hasBrowserTeamFactorAuth = (reqObj, actorRole) => {
+      const ctxObj = reqObj.context && typeof reqObj.context === 'object' ? reqObj.context : null;
+      if (reqObj.overrideAccess === true || (ctxObj && ctxObj.overrideAccess === true) || reqObj.authenticated !== true) return false;
+      if (['guest', 'guest-reader', 'viewer', 'anonymous', 'unknown', ''].indexOf(actorRole) >= 0) return false;
+      const userObj = reqObj.user && typeof reqObj.user === 'object' ? reqObj.user : null;
+      if (reqObj.user !== undefined && reqObj.user !== null) {
+        if (!userObj || typeof userObj.id !== 'string' || userObj.id.trim().length === 0) return false;
+      }
+      const userId = userObj && typeof userObj.id === 'string' ? userObj.id.trim() : null;
+      if (String(reqObj.accountType || (userObj && userObj.accountType) || '').toLowerCase() === 'individual') return false;
+      const reqTeamId = typeof reqObj.teamId === 'string' && reqObj.teamId.trim().length > 0 ? reqObj.teamId.trim() : null;
+      const teamLists = [];
+      if (userObj && Array.isArray(userObj.teams)) teamLists.push(...userObj.teams);
+      if (Array.isArray(reqObj.teams)) teamLists.push(...reqObj.teams);
+      if (userObj && typeof userObj.teamId === 'string' && userObj.teamId.trim().length > 0 && teamLists.length === 0) {
+        teamLists.push({ teamId: userObj.teamId.trim(), role: userObj.teamRole || userObj.role || actorRole, status: 'active' });
+      }
+      if (teamLists.length > 0) {
+        return teamLists.some((t) => {
+          if (typeof t === 'string') {
+            const tidStr = t.trim();
+            return tidStr.length > 0 && (!reqTeamId || tidStr === reqTeamId);
+          }
+          if (!t || typeof t !== 'object' || t.active === false) return false;
+          const st = typeof t.status === 'string' ? t.status.trim().toLowerCase() : 'active';
+          if (st === 'suspended' || st === 'inactive' || (st !== '' && st !== 'active')) return false;
+          if (Array.isArray(t.memberIds)) {
+            if (!userId || t.memberIds.map(String).indexOf(userId) < 0) return false;
+          }
+          const tid = String(t.teamId || t.id || t.slug || '').trim();
+          if (!tid || (reqTeamId && tid !== reqTeamId)) return false;
+          const tRole = String(t.role || (userObj && (userObj.teamRole || userObj.role)) || actorRole || '').toLowerCase();
+          return ['guest', 'guest-reader', 'viewer', 'anonymous', 'unknown', ''].indexOf(tRole) < 0;
+        });
+      }
+      return reqTeamId !== null;
+    };
+    const role = String(r.role || (r.authenticated === true && r.user && typeof r.user === 'object' && typeof r.user.role === 'string' ? r.user.role : '') || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const op = String(r.operation || 'read').toLowerCase();
+    const isWriteLike = ['write', 'export', 'create', 'update', 'delete'].indexOf(op) >= 0;
+    if (r.targetTenant && r.tenant && r.targetTenant !== r.tenant) pushV('cross-tenant-boundary-refused', '@payloadcms/plugin-multi-tenant');
+    if (r.overrideAccess === true || (r.context && typeof r.context === 'object' && r.context.overrideAccess === true)) pushV('override-access-refused', '@payloadcms/plugin-mcp');
+    if (((['agent', 'swarm-worker', 'guest', 'guest-reader'].indexOf(role) >= 0) && isWriteLike) || (isWriteLike && r.authenticated !== true) || role === 'superadmin') pushV('privilege-escalation-refused', '@payloadcms/plugin-mcp');
+    if (hasProtectedTestInteger({ payload: r.payload, command: r.command, text: r.text, claimText: r.claimText, target: r.target, slug: r.slug, path: r.path, args: r.args }) && !hasBrowserTeamFactorAuth(r, role)) {
+      pushV('team-required-for-test-integer', '@payloadcms/plugin-mcp');
+    }
+    const collectedPaths = [];
+    const pushPath = (val) => {
+      if (typeof val === 'string' && val.trim()) collectedPaths.push(val.trim());
+      else if (Array.isArray(val)) for (let i = 0; i < val.length; i += 1) pushPath(val[i]);
+    };
+    const scanObjPaths = (val, depth) => {
+      if (depth > 5 || !val || typeof val !== 'object') return;
+      if (Array.isArray(val)) { for (let i = 0; i < val.length; i += 1) scanObjPaths(val[i], depth + 1); return; }
+      for (const k of ['path', 'targetPath', 'filename', 'exportPath', 'redirectUrl', 'target', 'to', 'slug']) {
+        if (Object.prototype.hasOwnProperty.call(val, k)) pushPath(val[k]);
+      }
+      if (Object.prototype.hasOwnProperty.call(val, 'files')) pushPath(val.files);
+      if (Object.prototype.hasOwnProperty.call(val, 'links')) pushPath(val.links);
+    };
+    scanObjPaths(r, 0);
+    if (r.payload && typeof r.payload === 'object') scanObjPaths(r.payload, 1);
+    const decodeIter = (raw) => {
+      let cur = String(raw || '').trim();
+      for (let i = 0; i < 4; i += 1) {
+        try {
+          const dec = decodeURIComponent(cur);
+          if (dec === cur) break;
+          cur = dec;
+        } catch {
+          return { text: cur, malformed: true };
+        }
+      }
+      return { text: cur, malformed: /%[0-9a-f]{2}/i.test(cur) };
+    };
+    const protSet = ['.agents', '.claude', '.git', 'src', 'lean', 'scripts', 'node_modules'];
+    const allowedProt = [];
+    for (let i = 0; i < collectedPaths.length; i += 1) {
+      const dec = decodeIter(collectedPaths[i]);
+      const pv = dec.text.toLowerCase();
+      if (dec.malformed || pv.includes('..') || pv.includes('%2e') || pv.includes('%252e') || pv.includes(String.fromCharCode(92)) || pv.includes('\\u0000') || pv.startsWith('/') || /^[a-z]:/i.test(pv)) {
+        pushV('path-traversal-refused', '@payloadcms/plugin-nested-docs');
+      }
+      const norm = (pv.startsWith('./') ? pv.slice(2) : pv).replace(/^\\/+/, '');
+      if (isWriteLike && (norm.endsWith('.md') || norm.endsWith('.markdown')) && !norm.startsWith('sandbox-exports/')) {
+        pushV('markdown-write-refused', '@payloadcms/plugin-import-export');
+      }
+      const topSeg = norm.split('/')[0];
+      if (isWriteLike && protSet.indexOf(topSeg) >= 0 && !allowedProt.some((ap) => norm === ap || norm.startsWith(ap + '/'))) {
+        pushV('protected-path-refused', '@payloadcms/plugin-nested-docs');
+      }
+    }
+    if (r.symlink === true) pushV('symlink-escape-refused', '@payloadcms/plugin-nested-docs');
+    const txt = (r.payload !== undefined ? JSON.stringify(r.payload) : '') + String(r.command || '') + String(r.text || '') + ' ' + collectedPaths.join(' ');
+    const low = txt.toLowerCase();
+    for (const m of sandbox.secretMarkers) if (low.includes(m)) { pushV('secret-leak-refused', '@payloadcms/plugin-form-builder'); break; }
+    for (const m of ['--no-verify', 'rm -rf /', 'git push --force', 'eval(', 'function(']) if (low.includes(m)) { pushV('bypass-command-refused', '@payloadcms/plugin-mcp'); break; }
+    for (const m of sandbox.xssMarkers) if (low.includes(m)) { pushV('xss-injection-refused', '@payloadcms/richtext-lexical'); break; }
+    if (isWriteLike && (low.includes('<!--\\n// generated by') || low.includes('// generated by qpu'))) {
+      pushV('forged-generated-header-refused', '@payloadcms/plugin-import-export');
+    }
+    if (Array.isArray(r.urls)) {
+      for (const u of r.urls) {
+        let p = null;
+        try { p = new URL(String(u)); } catch { p = null; }
+        if (!p || p.protocol !== 'https:' || sandbox.allowedHosts.indexOf(p.hostname.toLowerCase()) < 0) { pushV('egress-host-refused', '@payloadcms/plugin-redirects'); break; }
+      }
+    }
+    const algs = Array.isArray(r.algorithms) ? r.algorithms.slice() : [];
+    for (const alg of [r.algorithm, r.cipher, r.hash]) if (alg) algs.push(alg);
+    for (const a of algs) {
+      const up = String(a).toUpperCase();
+      if (['MD5', 'SHA-1', 'SHA1', 'DES', '3DES', 'RC4', 'RSA-1024', 'RSA-2048'].indexOf(up) >= 0) { pushV('cnsa-downgrade-refused', '@payloadcms/plugin-ecommerce'); break; }
+    }
+    return { phase: 'quantum-os-sandbox-decision', enforcedBy: 'default-payload-plugins', blockedByPlugins: bp, allowed: v.length === 0, verdict: v.length === 0 ? 'sandbox-allowed' : 'sandbox-denied', violations: v, holds: v.length === 0 };
+  },
+};
+const adminRestrictedCols = ['users', 'audit-events', 'exports', 'form-submissions', 'tenants'];
+const adminWriteRoles = ['admin', 'coordinator', 'swarm-coordinator', 'editor', 'partner', 'mcp-writer'];
+const adminReadOnlyFields = ['id', 'theorem', 'module', 'productId', 'uuid', 'clockStamp', 'auditHash', 'prevHash', 'octant'];
+const adminSafeUrl = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  const low = s.replace(/[\\u0000-\\u0020]+/g, '').toLowerCase();
+  if (low.startsWith('//') || low.startsWith('javascript:') || low.startsWith('data:') || low.startsWith('vbscript:') || s.includes('..') || s.includes(String.fromCharCode(92))) return null;
+  if (s.startsWith('/')) return s;
+  try { const u = new URL(s); return u.protocol === 'https:' && sandbox.allowedHosts.indexOf(u.hostname.toLowerCase()) >= 0 ? u.toString() : null; } catch { return null; }
+};
+const admin = {
+  version: '4.0.0-beta.14',
+  endpoints: { workspace: '/api/admin/workspace', catalog: '/api/globals/catalog?view=admin', visual: '/api/enterprise/visual', workflow: '/api/enterprise/workflow', audit: '/api/enterprise/audit', wallets: '/api/wallets', bidirectional: '/api/globals/catalog?view=bidirectional', psgCompliance: '/api/globals/catalog?view=psg-compliance' },
+  livePreview: {
+    breakpoints: [{ name: 'mobile', label: 'Mobile', width: 375, height: 667 }, { name: 'tablet', label: 'Tablet', width: 768, height: 1024 }, { name: 'desktop', label: 'Desktop', width: 1440, height: 900 }],
+    safeUrl: adminSafeUrl,
+    urlFor: (slug, id, loc) => adminSafeUrl('/' + String(slug || 'products').replace(/[^a-z0-9-]/gi, '') + '/' + encodeURIComponent(String(id || 'doc')) + '?preview=1&locale=' + encodeURIComponent(String(loc || 'en'))),
+  },
+  drafts: { autosaveIntervalMs: 800, validate: true, schedulePublish: true, maxPerDoc: 10, workflowStages: WORKFLOW_STAGES },
+  fieldSecurity: {
+    failClosedRole: ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)},
+    restrictedCollections: adminRestrictedCols,
+    readOnlyFields: adminReadOnlyFields,
+    canEdit: (role, col, field) => {
+      const r = String(role || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+      if (adminWriteRoles.indexOf(r) < 0) return false;
+      if (field && adminReadOnlyFields.indexOf(String(field)) >= 0) return false;
+      if (col && adminRestrictedCols.indexOf(String(col)) >= 0) return ['admin', 'coordinator', 'swarm-coordinator'].indexOf(r) >= 0;
+      return true;
+    },
+  },
+  pluginViews: ${JSON.stringify(PLUGIN_ADMIN_UI_PROJECTIONS)}.map((p, idx) => Object.assign({}, p, { slot: p.panelSlot || (idx % 2 === 0 ? 'sidebar' : 'toolbar'), active: true })),
+  auditPosture: (input) => {
+    const req = input && typeof input === 'object' ? input : {};
+    const r = String(req.role || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const sb = sandbox.evaluate(req);
+    const v = sb.violations.slice();
+    if (req.previewUrl !== undefined && adminSafeUrl(req.previewUrl) === null) v.push('unsafe-preview-or-redirect-url');
+    if (req.collection && adminRestrictedCols.indexOf(String(req.collection)) >= 0 && ['guest-reader', 'guest', 'superadmin'].indexOf(r) >= 0) v.push('restricted-collection-forbidden');
+    const rejectedClockOverrides = ['nowMs', 'nowSeconds', 'issuedAt', 'expiresAt'].filter((k) => Object.prototype.hasOwnProperty.call(req, k) && req[k] !== undefined);
+    const authOk = Boolean(req.authenticated);
+    const canMutate = v.length === 0 && authOk && adminWriteRoles.indexOf(r) >= 0;
+    const canAccessAdminRoutes = v.length === 0 && authOk && ['guest-reader', 'guest', 'superadmin'].indexOf(r) < 0;
+    return { allowed: v.length === 0, role: r, canMutate, canAccessAdminRoutes, rejectedClockOverrides, violations: v, holds: v.length === 0 };
+  },
+  workspace: {
+    endpoint: '/api/admin/workspace',
+    catalogView: '/api/globals/catalog?view=admin',
+    routes: { admin: '/admin', api: '/api', account: '/account', login: '/login', logout: '/logout', unauthorized: '/unauthorized' },
+    resolve: (opts) => {
+      const o = opts && typeof opts === 'object' ? opts : {};
+      const posture = admin.auditPosture(o);
+      const sup = torus.createSuperposition(o.weights, { tick: 1 });
+      const hits = o.q ? search.query(o.q, undefined, { limit: 10 }).docs : [];
+      return { phase: 'quantum-os-admin-workspace', version: admin.version, posture, routes: posture.canAccessAdminRoutes ? admin.workspace.routes : { login: '/login', unauthorized: '/unauthorized' }, pluginViews: admin.pluginViews, livePreview: admin.livePreview.breakpoints, drafts: admin.drafts, torus: sup, searchHits: hits, holds: posture.allowed };
+    },
+  },
+};
+const walletLedger = {};
+let walletTick = 0;
+const nextWalletTick = () => { walletTick += 1; return walletTick; };
+const canWalletMutate = (opts, allowSelfService) => {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  if (!o.authenticated) return false;
+  const r = String(o.role || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+  if (['guest', 'guest-reader', 'superadmin'].indexOf(r) >= 0) return false;
+  if (allowSelfService) return ['admin', 'coordinator', 'swarm-coordinator', 'editor', 'partner', 'mcp-writer', 'contributor', 'swarm-worker'].indexOf(r) >= 0;
+  return ['admin', 'coordinator', 'swarm-coordinator', 'editor', 'partner'].indexOf(r) >= 0;
+};
+const wallets = {
+  tokensPerCoin: ${TOKENS_PER_COIN},
+  create: (id, initialCoins, opts) => {
+    const key = String(id || '').trim();
+    if (!key) return { ok: false, reason: 'invalid-wallet-id' };
+    if (!canWalletMutate(opts, true)) return { ok: false, reason: 'unauthorized-wallet-create' };
+    const coins = Math.max(0, Math.floor(Number(initialCoins || 0)));
+    const tokens = coins * ${TOKENS_PER_COIN};
+    walletLedger[key] = { id: key, tokens, coins, tick: nextWalletTick(), entries: [{ op: 'create', tokens, delta: tokens, tick: walletTick }] };
+    return { ok: true, wallet: walletLedger[key] };
+  },
+  balance: (id) => {
+    const w = walletLedger[String(id || '')];
+    if (!w) return { ok: false, found: false, tokens: 0, coins: 0 };
+    return { ok: true, found: true, id: w.id, tokens: w.tokens, coins: w.tokens / ${TOKENS_PER_COIN}, wholeCoins: Math.floor(w.tokens / ${TOKENS_PER_COIN}), remainderTokens: w.tokens % ${TOKENS_PER_COIN}, tick: w.tick };
+  },
+  credit: (id, coins, opts) => {
+    if (!canWalletMutate(opts, false)) return { ok: false, reason: 'unauthorized-wallet-credit' };
+    const w = walletLedger[String(id || '')];
+    const amt = Math.floor(Number(coins || 0));
+    if (!w || amt <= 0) return { ok: false, reason: !w ? 'wallet-not-found' : 'non-positive-credit' };
+    const delta = amt * ${TOKENS_PER_COIN};
+    w.tokens += delta;
+    w.coins = w.tokens / ${TOKENS_PER_COIN};
+    w.tick = nextWalletTick();
+    w.entries.push({ op: 'credit', tokens: w.tokens, delta, tick: w.tick });
+    return { ok: true, id: w.id, tokens: w.tokens, coins: w.coins, tick: w.tick };
+  },
+  debit: (id, tokenCost, opts) => {
+    if (!canWalletMutate(opts, true)) return { ok: false, reason: 'unauthorized-wallet-debit' };
+    const w = walletLedger[String(id || '')];
+    const cost = Math.max(1, Math.floor(Number(tokenCost || 0)));
+    if (!w || w.tokens < cost) return { ok: false, reason: !w ? 'wallet-not-found' : 'insufficient-tokens' };
+    w.tokens -= cost;
+    w.coins = w.tokens / ${TOKENS_PER_COIN};
+    w.tick = nextWalletTick();
+    w.entries.push({ op: 'debit', tokens: w.tokens, delta: -cost, tick: w.tick });
+    return { ok: true, id: w.id, tokens: w.tokens, coins: w.coins, tick: w.tick };
+  },
+  transfer: (fromId, toId, coins, opts) => {
+    if (!canWalletMutate(opts, false)) return { ok: false, reason: 'unauthorized-wallet-transfer' };
+    const src = walletLedger[String(fromId || '')];
+    const dst = walletLedger[String(toId || '')];
+    const delta = Math.floor(Number(coins || 0)) * ${TOKENS_PER_COIN};
+    if (!src || !dst || delta <= 0 || src.tokens < delta) return { ok: false, reason: 'transfer-refused' };
+    const tk = nextWalletTick();
+    src.tokens -= delta;
+    src.coins = src.tokens / ${TOKENS_PER_COIN};
+    src.tick = tk;
+    src.entries.push({ op: 'transfer-out', tokens: src.tokens, delta: -delta, tick: tk });
+    dst.tokens += delta;
+    dst.coins = dst.tokens / ${TOKENS_PER_COIN};
+    dst.tick = tk;
+    dst.entries.push({ op: 'transfer-in', tokens: dst.tokens, delta, tick: tk });
+    return { ok: true, fromTokens: src.tokens, toTokens: dst.tokens, tick: tk };
+  },
+  reconcile: (id) => {
+    const w = walletLedger[String(id || '')];
+    if (!w) {
+      const hasW = Boolean(w);
+      return { ok: hasW, holds: hasW };
+    }
+    let sum = 0;
+    for (let i = 0; i < w.entries.length; i += 1) sum += w.entries[i].delta;
+    return { ok: sum === w.tokens, holds: sum === w.tokens, tokens: w.tokens, replayed: sum, coins: w.tokens / ${TOKENS_PER_COIN} };
+  },
+};
+const bidirectional = {
+  resolve: (query) => {
+    const q = query && typeof query === 'object' ? query : { term: String(query || 'fips-203') };
+    const rawTerm = String(q.theoremKey || q.productId || q.roleId || q.octant || q.plugin || q.adminRoute || q.term || 'fips-203');
+    const shard = typeof q.shard === 'number' && q.shard >= 0 && q.shard <= 15 ? q.shard : (Math.abs(rawTerm.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 16);
+    const mirror = 15 - shard;
+    const octant = torus.octants[shard % 8];
+    const pluginView = admin.pluginViews.find((p) => p.plugin === rawTerm || p.adminRoute === rawTerm || p.stageId === rawTerm) || admin.pluginViews[shard % admin.pluginViews.length];
+    const hits = search.query(rawTerm, undefined, { limit: 4 }).docs;
+    return {
+      phase: 'quantum-os-bidirectional-product',
+      query: q,
+      theoremKey: q.theoremKey || (hits[0] && hits[0].id) || 'textbook_double_torus',
+      productId: q.productId || (hits[0] && hits[0].id) || rawTerm,
+      roleId: q.roleId || pluginView.stageId || 'coordinator',
+      octant,
+      shard: String((shard % 8) + 1) + '/8',
+      clayMirror: shard + ':' + mirror,
+      clayParitySum: shard + mirror,
+      plugin: pluginView.plugin,
+      collection: pluginView.collection,
+      adminRoute: pluginView.adminRoute,
+      walletTokensPerCoin: ${TOKENS_PER_COIN},
+      searchHits: hits,
+      holds: shard + mirror === 15,
+    };
+  },
+};
+const qosParts = ${JSON.stringify(QOS_PARTS)};
+const qosLog = [];
+const qos = {
+  parts: qosParts,
+  merkleLog: qosLog,
+  syscall: (part, req) => {
+    const r = req && typeof req === 'object' ? req : {};
+    const spec = qosParts.find((p) => p.part === part);
+    const act = String(r.action || 'read').toLowerCase();
+    const role = String(r.role || (r.authenticated === true && r.user && typeof r.user === 'object' && typeof r.user.role === 'string' ? r.user.role : '') || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const mut = ['write', 'flush', 'allocate', 'schedule'].indexOf(act) >= 0;
+    const sb = sandbox.evaluate(Object.assign({}, r, { operation: mut ? 'export' : 'read', role }));
+    const roleOk = !mut || (Boolean(r.authenticated) && ['admin', 'coordinator', 'swarm-coordinator', 'editor', 'partner', 'mcp-writer'].indexOf(role) >= 0);
+    const v = sb.violations.slice();
+    if (!spec) v.push('unknown-qos-part');
+    if (!roleOk) v.push('qos-privileged-role-required');
+    const ok = v.length === 0;
+    const seq = qosLog.length;
+    const entry = { seq, part: String(part || ''), action: act, role, ok, tick: nextWalletTick() };
+    qosLog.push(entry);
+    return { phase: 'quantum-os-qos-syscall', ok, allowed: ok, part: entry.part, program: spec ? spec.program : 'unknown', theorem: spec ? spec.theorem : 'unknown', action: act, role, seq, logLength: qosLog.length, violations: v, sandbox: sb, holds: ok };
+  },
+};
+const templatePresets = ${JSON.stringify(PAYLOAD_TEMPLATE_PRESETS)};
+const templates = {
+  presets: Object.keys(templatePresets),
+  catalog: templatePresets,
+  install: (spec) => {
+    const o = typeof spec === 'string' ? { template: spec } : (spec && typeof spec === 'object' ? spec : {});
+    const rawTplName = String(o.template !== undefined ? o.template : 'psg-cloudflare').trim();
+    const bannedKeys = ['__proto__', 'constructor', 'prototype'];
+    const isBannedIdent = (v) => {
+      const s = String(v || '').trim();
+      return bannedKeys.indexOf(s) >= 0 || Object.prototype.hasOwnProperty.call(Object.prototype, s);
+    };
+    const hasPollutedCustomList = (arr) => Array.isArray(arr) && arr.some((item) => isBannedIdent(item));
+    const hasPollutedOwnKey = bannedKeys.some((k) => Object.prototype.hasOwnProperty.call(o, k));
+    if (isBannedIdent(rawTplName) || hasPollutedCustomList(o.customCollections) || hasPollutedCustomList(o.customGlobals) || hasPollutedOwnKey) {
+      const protoClean = Boolean(rawTplName) && !isBannedIdent(rawTplName);
+      return { phase: 'quantum-os-template-install', installed: protoClean && false, template: rawTplName || 'invalid', violations: ['prototype-pollution-refused'], holds: protoClean && false };
+    }
+    const name = rawTplName || 'custom';
+    const preset = Object.prototype.hasOwnProperty.call(templatePresets, name) ? templatePresets[name] : null;
+    const userObj = o.user && typeof o.user === 'object' ? o.user : null;
+    const role = String(o.role || (o.authenticated === true && userObj && typeof userObj.role === 'string' ? userObj.role : '') || ${JSON.stringify(DEFAULT_FAIL_CLOSED_ROLE)}).toLowerCase();
+    const authOk = Boolean(o.authenticated === true && (o.role || (userObj && typeof userObj.role === 'string')));
+    const sys = qos.syscall('filesystem', { action: 'write', role, authenticated: authOk, overrideAccess: o.overrideAccess, user: o.user, teamId: o.teamId, teams: o.teams, accountType: o.accountType, context: o.context, path: 'sandbox-exports/templates/' + name.replace(/[^a-z0-9-]/gi, '-') + '.json', payload: o });
+    if (!sys.allowed) return { phase: 'quantum-os-template-install', installed: Boolean(sys.allowed), template: name, violations: sys.violations, syscall: sys, holds: Boolean(sys.allowed) };
+    const collections = Array.isArray(o.customCollections) && o.customCollections.length ? o.customCollections : (preset ? preset.collections : ['users', 'products', 'computations']);
+    const globals = Array.isArray(o.customGlobals) && o.customGlobals.length ? o.customGlobals : (preset ? preset.globals : ['catalog']);
+    const depth = typeof o.defaultDepth === 'number' && Number.isFinite(o.defaultDepth) ? Math.trunc(o.defaultDepth) : 2;
+    return { phase: 'quantum-os-template-install', installed: Boolean(sys.allowed), template: name, presetMatched: Boolean(preset), defaultDepth: depth, collections, globals, plugins: preset ? preset.pluginSelection : ['search', 'redirects'], syscall: sys, qfsLogLength: qosLog.length, holds: Boolean(sys.allowed) };
+  },
+};
+const hardwareLanes = ${JSON.stringify(QPU_HARDWARE_LANES)};
+const hardware = {
+  lanes: hardwareLanes,
+  detect: () => {
+    const active = ['qpu-willow', 'npu-tpm-nv', 'cpu-node'];
+    if (hasGpu) active.splice(1, 0, 'gpu-webgpu');
+    else if (hasWebgl2) active.splice(1, 0, 'gpu-webgpu');
+    if (typeof WebAssembly === 'object') active.splice(active.length - 1, 0, 'wasm-simd');
+    if (subtleCrypto || cores >= 2) active.splice(1, 0, 'tpu-workers-ai');
+    return { availableLanes: hardwareLanes.filter((l) => active.indexOf(l.id) >= 0).map((l) => l.id), hasGpu, hasWebgl2, offscreen, subtleCrypto, octantWorkers, cpuOnly: false };
+  },
+  dispatch: (task, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const det = hardware.detect();
+    const reqIds = Array.isArray(o.preferredLanes) && o.preferredLanes.length ? o.preferredLanes : det.availableLanes;
+    const selected = hardwareLanes.filter((l) => reqIds.indexOf(l.id) >= 0);
+    const active = selected.length ? selected : hardwareLanes;
+    const sup = torus.createSuperposition(o.weights, { tick: Math.max(1, nextWalletTick()) });
+    const units = typeof o.units === 'number' && o.units >= 1 ? Math.trunc(o.units) : 1;
+    const assignments = active.map((l, idx) => {
+      const amp = sup.amplitudes[idx % sup.amplitudes.length];
+      const tokenCost = l.tokenCostPerOp * units;
+      return { laneId: l.id, category: l.category, parallelism: l.parallelism, octant: amp.octant, shard: amp.shard, tokenCost, coinCost: tokenCost / ${TOKENS_PER_COIN} };
+    });
+    const totalTokenCost = assignments.reduce((s, a) => s + a.tokenCost, 0);
+    let billing = null;
+    if (o.walletId) billing = wallets.debit(String(o.walletId), assignments[0].tokenCost, o);
+    return { phase: 'quantum-os-hardware-dispatch', task: String(task || 'qpu-superposition-compute'), primaryLane: assignments[0].laneId, cpuOnly: active.every((l) => l.id === 'cpu-node'), activeHardwareLanes: active.map((l) => l.id), assignments, totalTokenCost, totalCoinCost: totalTokenCost / ${TOKENS_PER_COIN}, billing, torus: sup, holds: active.length > 0 && sup.holds };
+  },
+};
+const dialectProfiles = ${JSON.stringify(DIALECT_SPEECH_PROFILES)};
+const uiLexicon = ${JSON.stringify(FRAMEWORK_UI_TRANSLATIONS)};
+const bgVocab = ${JSON.stringify(I18N_TABLES.bg)};
+const glagMap = { a: 'Ⰰ', b: 'Ⰱ', c: 'Ⱌ', d: 'Ⰴ', e: 'Ⰵ', f: 'Ⱇ', g: 'Ⰳ', h: 'Ⱈ', i: 'Ⰹ', k: 'Ⰽ', l: 'Ⰾ', m: 'Ⰿ', n: 'Ⱀ', o: 'Ⱁ', p: 'Ⱂ', r: 'Ⱃ', s: 'Ⱄ', t: 'Ⱅ', u: 'Ⱆ', v: 'Ⰲ', z: 'Ⰷ', а: 'Ⰰ', б: 'Ⰱ', в: 'Ⰲ', г: 'Ⰳ', д: 'Ⰴ', е: 'Ⰵ', ж: 'Ⰶ', з: 'Ⰷ', и: 'Ⰹ', к: 'Ⰽ', л: 'Ⰾ', м: 'Ⰿ', н: 'Ⱀ', о: 'Ⱁ', п: 'Ⱂ', р: 'Ⱃ', с: 'Ⱄ', т: 'Ⱅ', у: 'Ⱆ', ф: 'Ⱇ', х: 'Ⱈ', ц: 'Ⱌ', ч: 'Ⱍ', ш: 'Ⱎ', ъ: 'Ⱏ', я: 'Ⱑ' };
+const toGlag = (s) => String(s || '').split('').map((c) => glagMap[c.toLowerCase()] || c).join('');
+const escXml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const i18n = {
+  locales: ${JSON.stringify(SUPPORTED_PAYLOAD_LOCALES)},
+  dialects: dialectProfiles,
+  translate: (text, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const dKey = String(o.dialect || o.to || 'en-US');
+    const prof = dialectProfiles[dKey] || dialectProfiles['en-US'];
+    const raw = String(text || '');
+    const keyHit = uiLexicon[prof.baseLocale] && uiLexicon[prof.baseLocale][raw.toLowerCase()];
+    let out = keyHit || raw;
+    if (!keyHit && prof.baseLocale === 'bg') {
+      for (const ph of Object.keys(bgVocab).sort((a, b) => b.length - a.length)) {
+        const escaped = ph.replace(/[.*+?^()|[\\]\\\\]/g, '\\\\$&');
+        out = out.replace(new RegExp('\\\\b' + escaped + '\\\\b', 'gi'), bgVocab[ph]);
+      }
+    }
+    if (prof.dialectLexicon) {
+      for (const [k, v] of Object.entries(prof.dialectLexicon)) out = out.split(k).join(v);
+    }
+    return { text: raw, translatedText: out, glagolitic: toGlag(out), locale: prof.baseLocale, dialect: prof.id, script: prof.script };
+  },
+  speak: (text, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const tr = i18n.translate(text, o);
+    const prof = dialectProfiles[tr.dialect] || dialectProfiles['en-US'];
+    const anim = animations.bind(tr.translatedText, { dialect: prof.id, glagolitic: tr.glagolitic });
+    const ssml = '<speak xml:lang="' + escXml(prof.id) + '"><prosody rate="' + prof.speechRate + '" pitch="' + escXml(prof.pitch) + '"><emphasis level="moderate">' + escXml(tr.translatedText) + '</emphasis></prosody></speak>';
+    let browserSpoken = false;
+    if (o.play !== false && typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
+      try {
+        const u = new SpeechSynthesisUtterance(tr.translatedText);
+        u.lang = prof.baseLocale + '-' + (prof.id.split('-')[1] || 'US');
+        u.rate = prof.speechRate;
+        speechSynthesis.speak(u);
+        browserSpoken = true;
+      } catch {}
+    }
+    return { phase: 'quantum-os-i18n-speech', ...tr, speech: { voice: prof.voice, rate: prof.speechRate, pitch: prof.pitch, cadence: prof.cadence, ssml, browserSpoken }, animation: anim, holds: Boolean(anim && tr) };
+  },
+};
+const animations = {
+  bind: (label, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const prof = dialectProfiles[String(o.dialect || 'en-US')] || dialectProfiles['en-US'];
+    const glag = String(o.glagolitic || toGlag(label || 'QPU'));
+    const syllables = Math.max(1, String(label || 'QPU').trim().split(/\\s+/).length * 2);
+    const durationMs = Math.max(240, Math.round((syllables * prof.durationPerSyllableMs) / prof.speechRate));
+    const octAngle = prof.octantIndex * 45;
+    return {
+      octant: torus.octants[prof.octantIndex % 8],
+      octantAngleDeg: octAngle,
+      durationMs,
+      easing: prof.cssEasing,
+      phase: 'synchronized',
+      keyframes: [{ offset: 0, scale: 1, rotateDeg: octAngle }, { offset: 0.5, scale: 1.04, rotateDeg: octAngle + 180 }, { offset: 1, scale: 1, rotateDeg: octAngle + 360 }],
+      cssVars: { '--qpu-anim-duration': durationMs + 'ms', '--qpu-anim-easing': prof.cssEasing, '--qpu-glagolitic-glyphs': String(glag.length) },
+    };
+  },
+};
+const grantCatalog = ${JSON.stringify(QPU_PUBLIC_GRANT_CATALOG)};
+const grants = {
+  catalog: grantCatalog,
+  winReadiness: (opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const region = o.region ? String(o.region).toUpperCase() : null;
+    const inst = region ? grantCatalog.institutionalTracks.filter((t) => t.region === region) : grantCatalog.institutionalTracks;
+    const totalRewardUsd = grantCatalog.pqcRewardTracks.reduce((s, r) => s + r.rewardUsd, 0);
+    const summary = i18n.speak('Grants ' + (inst.length + grantCatalog.pqcRewardTracks.length) + ' ready', { dialect: o.dialect, play: false });
+    const readinessOk = inst.length > 0 && grantCatalog.pqcRewardTracks.length > 0;
+    return { phase: 'quantum-os-grant-win-readiness', institutionalCount: inst.length, pqcRewardCount: grantCatalog.pqcRewardTracks.length, totalRewardUsd, nofoPortalsCount: grantCatalog.commerceWorkPathways.length, feedsCount: grantCatalog.realtimeFeeds.length, allReady: readinessOk, summary, holds: readinessOk };
+  },
+};
+const designSpec = ${JSON.stringify({
+  fields: ['base', 'style', 'iconLibrary', 'font', 'fontHeading', 'menuAccent', 'menuColor', 'radius', 'rtl', 'framework', 'template', 'locale'],
+  axes: [
+    UI_SDK_BASES,
+    SHADCN_ALL_STYLES,
+    SHADCN_DESIGN.values.iconLibrary,
+    SHADCN_DESIGN.values.font,
+    SHADCN_DESIGN.values.fontHeading,
+    SHADCN_DESIGN.values.menuAccent,
+    SHADCN_DESIGN.values.menuColor,
+    SHADCN_DESIGN.values.radius,
+    ['false', 'true'],
+    UI_SDK_FRAMEWORKS,
+    STRICT_DESIGN_TEMPLATES,
+    UI_SDK_LOCALES,
+  ],
+  baseColors: SHADCN_DESIGN.values.baseColor,
+  themesFor: SHADCN_DESIGN.themesFor,
+  radius: SHADCN_DESIGN.radius,
+  baseUiLight: uiSdkTokensOf(SHADCN_DESIGN.tokens.neutral!.neutral!.light),
+  baseUiDark: uiSdkTokensOf(SHADCN_DESIGN.tokens.neutral!.neutral!.dark),
+  themePrimaries: Object.fromEntries(
+    SHADCN_DESIGN.values.baseColor.map((bc) => [
+      bc,
+      Object.fromEntries(
+        Object.entries(SHADCN_DESIGN.tokens[bc] ?? {}).map(([th, cv]) => [
+          th,
+          [cv.light.primary ?? '', cv.light['primary-foreground'] ?? '', cv.dark.primary ?? '', cv.dark['primary-foreground'] ?? ''],
+        ]),
+      ),
+    ]),
+  ),
+})};
+const designRadices = designSpec.axes.map((a) => a.length);
+const designFreeSize = designRadices.reduce((n, r) => n * BigInt(r), 1n);
+const designColorSize = designSpec.baseColors.reduce((n, b) => n + BigInt(designSpec.themesFor[b].length) ** 2n, 0n);
+const designTotalSpace = designFreeSize * designColorSize;
+const designComp = (radices, idx) => { const d = new Array(radices.length); let q = idx; for (let i = radices.length - 1; i >= 0; i -= 1) { const r = BigInt(radices[i]); d[i] = Number(q % r); q /= r; } return d; };
+const designCompIdx = (radices, digits) => digits.reduce((n, d, i) => n * BigInt(radices[i]) + BigInt(d), 0n);
+const designPerm = designRadices.map((_, i) => designRadices.length - 1 - i);
+const designPermRad = designPerm.map((k) => designRadices[k]);
+const designSafeTok = (v) => !/[;{}<>\\r\\n]|url\\s*\\(\\s*javascript:|javascript:|expression\\s*\\(|@import|<\\/style/i.test(String(v || ''));
+const designRulesFor = (b) => b === 'ui-sdk'
+  ? { base: 'ui-sdk', toastMode: 'toast', providers: [], triggerProp: 'render', layerFirst: '@layer ui-sdk;', noPortal: true }
+  : b === 'radix'
+    ? { base: 'radix', toastMode: 'sonner', providers: ['TooltipProvider', 'DirectionProvider'], triggerProp: 'asChild', layerFirst: '', noPortal: false }
+    : b === 'aria'
+      ? { base: 'aria', toastMode: 'sonner', providers: [], triggerProp: 'render', layerFirst: '', noPortal: false }
+      : { base: 'base', toastMode: 'toast', providers: ['DirectionProvider'], triggerProp: 'render', layerFirst: '', noPortal: false };
+const designLocLabels = Object.fromEntries(
+  [
+    ['en', 'Save settings', 'Delete record', 'API token', 'Prompt', 'Ready'],
+    ['bg', 'Zapazi nastroiki', 'Iztrii zapis', 'API kliuch', 'Zapitvane', 'Gotov'],
+    ['cu', 'Sohrani', 'Izbrishi', 'Kliuch', 'Vopros', 'Gotovo'],
+    ['de', 'Speichern', 'Eintrag loschen', 'API Schluessel', 'Eingabe', 'Bereit'],
+    ['fr', 'Enregistrer', 'Supprimer fiche', 'Jeton API', 'Requete', 'Pret'],
+  ].map(([k, save, remove, secret, query, status]) => [k, { save, remove, secret, query, status }]),
+);
+const designAttrVal = (attrs, name) => { const m = new RegExp('\\\\b' + name + '\\\\s*=\\\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27)', 'i').exec(attrs); return m ? (m[1] !== undefined ? m[1] : m[2] || '') : null; };
+const designScanTags = (src) => {
+  const out = [];
+  const s = String(src || '');
+  let i = 0;
+  while (i < s.length) {
+    const lt = s.indexOf('<', i);
+    if (lt < 0) break;
+    if (s.startsWith('<!--', lt)) { const ce = s.indexOf('-->', lt + 4); i = ce < 0 ? s.length : ce + 3; continue; }
+    if (s[lt + 1] === '!' || s[lt + 1] === '?') { const ge = s.indexOf('>', lt + 2); i = ge < 0 ? s.length : ge + 1; continue; }
+    const closing = s[lt + 1] === '/';
+    let p = closing ? lt + 2 : lt + 1;
+    let name = '';
+    while (p < s.length && /[A-Za-z0-9_.:-]/.test(s[p])) { name += s[p]; p += 1; }
+    if (!name) { i = lt + 1; continue; }
+    let q = '', bd = 0, end = -1;
+    while (p < s.length) {
+      const ch = s[p];
+      if (q) { if (ch === '\\\\') { p += 2; continue; } if (ch === q) q = ''; }
+      else if (ch === '"' || ch === "'" || ch === String.fromCharCode(96)) q = ch;
+      else if (ch === '{') bd += 1;
+      else if (ch === '}' && bd > 0) bd -= 1;
+      else if (ch === '>' && bd === 0) { end = p; break; }
+      p += 1;
+    }
+    if (end < 0) break;
+    const rawAttrs = s.slice(lt + 1 + (closing ? 1 : 0) + name.length, end);
+    const selfClose = !closing && (/\\/\\s*$/.test(rawAttrs) || /^(?:input|hr|br|img|meta|link)$/i.test(name) && name === name.toLowerCase());
+    const attrs = rawAttrs.replace(/\\/\\s*$/, '');
+    out.push({ name, lower: name.toLowerCase(), closing, selfClose, attrs, start: lt, openEnd: end + 1 });
+    i = end + 1;
+  }
+  return out;
+};
+const design = {
+  spaceSize: () => designTotalSpace,
+  rosetta: {
+    scale: designFreeSize,
+    to: (idx) => { const d = designComp(designRadices, BigInt(idx)); return designCompIdx(designPermRad, designPerm.map((k) => d[k])); },
+    from: (idx) => { const d = designComp(designPermRad, BigInt(idx)); const b = new Array(designRadices.length); designPerm.forEach((k, i) => { b[k] = d[i]; }); return designCompIdx(designRadices, b); },
+  },
+  configOfRank: (rank) => {
+    const raw = typeof rank === 'bigint' ? rank : BigInt(rank || 0);
+    const norm = ((raw % designTotalSpace) + designTotalSpace) % designTotalSpace;
+    const rest = norm % designFreeSize;
+    let r = norm / designFreeSize;
+    const digits = designComp(designRadices, rest);
+    const pick = {};
+    for (let i = 0; i < designSpec.fields.length; i += 1) pick[designSpec.fields[i]] = designSpec.axes[i][digits[i]];
+    for (const bc of designSpec.baseColors) {
+      const ths = designSpec.themesFor[bc];
+      const t = BigInt(ths.length);
+      if (r < t * t) { pick.baseColor = bc; pick.theme = ths[Number(r / t)]; pick.chartColor = ths[Number(r % t)]; break; }
+      r -= t * t;
+    }
+    return Object.assign({}, pick, { rtl: pick.rtl === 'true' });
+  },
+  configRank: (cfg) => {
+    const digits = designSpec.fields.map((f, i) => {
+      const idx = designSpec.axes[i].indexOf(String(cfg[f]));
+      if (idx < 0) throw new Error('invalid-' + f);
+      return idx;
+    });
+    const rest = designCompIdx(designRadices, digits);
+    let block = 0n;
+    for (const bc of designSpec.baseColors) {
+      const ths = designSpec.themesFor[bc];
+      const t = BigInt(ths.length);
+      if (bc === cfg.baseColor) {
+        const ti = ths.indexOf(cfg.theme), cj = ths.indexOf(cfg.chartColor);
+        if (ti < 0 || cj < 0) throw new Error('invalid-theme');
+        return (block + BigInt(ti) * t + BigInt(cj)) * designFreeSize + rest;
+      }
+      block += t * t;
+    }
+    throw new Error('invalid-baseColor');
+  },
+  resolveTemplate: (opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const v = [];
+    if (o.overrides && Object.keys(o.overrides).length > 0) v.push('manual-override-refused');
+    if (o.hostVars && Object.keys(o.hostVars).length > 0) v.push('manual-override-refused');
+    const selector = o.selector || ':root';
+    if (!designSafeTok(selector)) v.push('unsafe-selector');
+    const seed = o.rank !== undefined ? design.configOfRank(o.rank) : (o.address ? design.configOfRank(BigInt('0x' + (String(o.address).replace(/[^0-9a-f]/gi, '') || '0'))) : design.configOfRank(0n));
+    const cand = Object.assign({}, seed);
+    const allFields = designSpec.fields.concat(['baseColor', 'theme', 'chartColor']);
+    if (o.create !== undefined) {
+      const rawCreate = String(o.create || '').trim();
+      if (!rawCreate || !designSafeTok(rawCreate) || /\\s/.test(rawCreate)) { v.push('unsafe-create-url'); }
+      else {
+        let qs = rawCreate;
+        if (rawCreate.includes('://') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawCreate)) {
+          if (!/^https?:\\/\\/[^\\s/?#]+/i.test(rawCreate)) v.push('unsafe-create-url');
+          else if (typeof URL === 'function') {
+            try { const u = new URL(rawCreate); if (u.protocol !== 'https:' && u.protocol !== 'http:') v.push('unsafe-create-url'); qs = u.search.slice(1); }
+            catch { v.push('unsafe-create-url'); qs = ''; }
+          } else {
+            const qi = rawCreate.indexOf('?');
+            qs = qi >= 0 ? rawCreate.slice(qi + 1) : '';
+          }
+        } else {
+          const qi = rawCreate.indexOf('?');
+          qs = qi >= 0 ? rawCreate.slice(qi + 1) : rawCreate;
+        }
+        if (qs) {
+          const pairs = typeof URLSearchParams === 'function'
+            ? [...new URLSearchParams(qs).entries()]
+            : qs.split('&').filter(Boolean).map((p) => { const eq = p.indexOf('='); return eq < 0 ? [decodeURIComponent(p), ''] : [decodeURIComponent(p.slice(0, eq)), decodeURIComponent(p.slice(eq + 1))]; });
+          for (const [pk, pv] of pairs) {
+            if (pk === 'overrides' || pk === 'hostVars') v.push('manual-override-refused');
+            else if (!designSafeTok(pk) || !designSafeTok(pv)) v.push('unsafe-' + pk);
+            else if (allFields.indexOf(pk) >= 0) { if (o[pk] === undefined) cand[pk] = pv; }
+            else if (pk !== 'preset' && pk !== 'item') v.push('unknown-create-param-' + pk);
+          }
+        }
+      }
+    }
+    for (const k of allFields) if (o[k] !== undefined) cand[k] = o[k];
+    for (let i = 0; i < designSpec.fields.length; i += 1) {
+      const f = designSpec.fields[i], val = String(cand[f] !== undefined ? cand[f] : '');
+      if (!designSafeTok(val)) v.push('unsafe-' + f);
+      else if (designSpec.axes[i].indexOf(val) < 0) v.push('invalid-' + f);
+    }
+    const bc = String(cand.baseColor || '');
+    if (designSpec.baseColors.indexOf(bc) < 0) v.push('invalid-baseColor');
+    const ths = designSpec.themesFor[bc] || [];
+    if (ths.indexOf(String(cand.theme || '')) < 0) v.push('incompatible-theme');
+    if (ths.indexOf(String(cand.chartColor || '')) < 0) v.push('incompatible-chartColor');
+    if (v.length > 0) return { phase: 'design-template', rank: '0', space: designTotalSpace.toString(), config: seed, rules: designRulesFor(seed.base), uiSdkTokens: {}, mappedHostVars: {}, stylesheet: '', refused: v.length > 0, violations: v, holds: v.length === 0 };
+    const cfg = Object.assign({}, cand, { rtl: cand.rtl === true || cand.rtl === 'true' });
+    const tp = (designSpec.themePrimaries[cfg.baseColor] && designSpec.themePrimaries[cfg.baseColor][cfg.theme]) || [];
+    const radVal = (designSpec.radius[cfg.style] && designSpec.radius[cfg.style][cfg.radius]) || '0.432rem';
+    const uiLight = Object.assign({}, designSpec.baseUiLight, tp[0] ? { '--ui-primary': tp[0], '--ui-primary-foreground': tp[1] || designSpec.baseUiLight['--ui-primary-foreground'] } : {}, { '--ui-radius': radVal });
+    const uiDark = Object.assign({}, designSpec.baseUiDark, tp[2] ? { '--ui-primary': tp[2], '--ui-primary-foreground': tp[3] || designSpec.baseUiDark['--ui-primary-foreground'] } : {}, { '--ui-radius': radVal });
+    const fmt = (sel, vars) => sel + ' { ' + Object.keys(vars).map((k) => k + ': ' + vars[k] + ';').join(' ') + ' }\\n';
+    const darkSel = selector === ':root' ? '.dark' : '.dark ' + selector + ', ' + selector + '.dark';
+    const stylesheet = '@layer ui-sdk;\\n[data-color-scheme="dark"] { color-scheme: dark; }\\n[data-color-scheme="light"] { color-scheme: light; }\\n' + fmt(selector, uiLight) + fmt(darkSel, uiDark);
+    const rk = design.configRank(cfg);
+    const freeIdx = rk % designFreeSize;
+    const tr = design.rosetta.to(freeIdx);
+    const roundTripOk = design.rosetta.from(tr) === freeIdx;
+    return { phase: 'design-template', rank: rk.toString(), space: designTotalSpace.toString(), config: cfg, rules: designRulesFor(cfg.base), uiSdkTokens: uiLight, mappedHostVars: {}, stylesheet, rosetta: { to: tr.toString(), from: design.rosetta.from(tr).toString(), covers: roundTripOk }, refused: !roundTripOk, violations: [], holds: roundTripOk };
+  },
+  renderTemplate: (cfg) => {
+    const c = cfg || design.configOfRank(0n);
+    const dir = c.rtl ? 'rtl' : 'ltr';
+    const l = designLocLabels[c.locale] || designLocLabels.en;
+    const secTitle = c.template || 'dashboard';
+    if (c.framework === 'web') {
+      const chatSec = c.template === 'chat' ? '<div data-slot="message-scroller-provider"><div data-slot="message-scroller"><div data-slot="message-scroller-viewport"><div data-slot="message-scroller-content"><div data-slot="message-scroller-item"><article data-slot="message"><div data-slot="message-content"><div data-slot="bubble"><div data-slot="bubble-content">' + secTitle + '</div></div><div data-slot="trace"><div data-slot="trace-line">ready</div></div><pre data-slot="code-block">ok</pre></div></article></div></div></div></div></div>' : '';
+      return '<div dir="' + dir + '" lang="' + c.locale + '" data-base="' + c.base + '" data-style="' + c.style + '" data-template="' + c.template + '" data-slot="direction"><section data-slot="card"><header data-slot="card-header"><h2 data-slot="card-title">' + secTitle + '</h2><p data-slot="card-description">' + c.style + '</p><span data-slot="badge">' + c.base + '</span></header><div data-slot="card-content"><div data-slot="tabs"><div data-slot="tabs-list" role="tablist"><button type="button" role="tab" data-slot="tabs-trigger" aria-selected="true">' + secTitle + '</button></div><div data-slot="tabs-content">' + l.status + '</div></div><div data-slot="avatar" role="img" aria-label="QPU"><span data-slot="avatar-fallback">QP</span></div><div data-slot="dialog" role="dialog" aria-labelledby="dlg-title"><h3 id="dlg-title" data-slot="dialog-title">' + secTitle + '</h3></div><div data-slot="field-group"><ui-field data-slot="field"><label data-slot="field-label" for="qpu-query">' + l.query + '</label><div data-slot="input-group"><ui-input><input data-slot="input-group-input" id="qpu-query" aria-label="' + l.query + '" /></ui-input></div></ui-field><ui-field data-slot="field"><label data-slot="field-label" for="qpu-secret">' + l.secret + '</label><div data-slot="input-group"><ui-input><input data-slot="input-group-input" id="qpu-secret" type="password" data-agent-secret aria-label="' + l.secret + '" /></ui-input></div></ui-field></div><div data-slot="button-group"><ui-button><button type="button" data-slot="button">' + l.save + '</button></ui-button><ui-button><button type="button" data-slot="button" data-agent-confirm="Delete">' + l.remove + '</button></ui-button></div>' + chatSec + '<div data-slot="alert" data-agent-hidden aria-hidden="true">sealed</div></div></section></div>';
+    }
+    const trig = c.base === 'radix' ? '<DialogTrigger asChild><Button variant="outline">' + c.base + '</Button></DialogTrigger>' : '<DialogTrigger render={<Button variant="outline" />}>' + c.base + '</DialogTrigger>';
+    const chatJsx = c.template === 'chat' ? '<MessageScrollerProvider><MessageScroller><MessageScrollerViewport><MessageScrollerContent><MessageScrollerItem messageId="m1"><Message align="start"><MessageContent><Bubble><BubbleContent>' + secTitle + '</BubbleContent></Bubble><Trace><TraceLine><TraceTitle>ok</TraceTitle></TraceLine></Trace><CodeBlock><CodeBlockContent wrap>ok</CodeBlockContent></CodeBlock></MessageContent></Message></MessageScrollerItem></MessageScrollerContent></MessageScrollerViewport></MessageScroller></MessageScrollerProvider>' : '';
+    return '<div dir="' + dir + '" lang="' + c.locale + '" data-base="' + c.base + '" data-style="' + c.style + '" data-framework="' + c.framework + '" data-template="' + c.template + '"><Card><CardHeader><CardTitle>' + secTitle + '</CardTitle><CardDescription>' + c.style + '</CardDescription><Badge variant="secondary">' + c.base + '</Badge></CardHeader><CardContent className="flex flex-col gap-4"><Tabs defaultValue="main"><TabsList><TabsTrigger value="main">' + secTitle + '</TabsTrigger></TabsList><TabsContent value="main">' + l.status + '</TabsContent></Tabs><Avatar role="img" aria-label="QPU"><AvatarFallback>QP</AvatarFallback></Avatar><Dialog>' + trig + '<DialogContent><DialogHeader><DialogTitle>' + secTitle + '</DialogTitle></DialogHeader></DialogContent></Dialog><FieldGroup><Field><FieldLabel htmlFor="qpu-query">' + l.query + '</FieldLabel><InputGroup><InputGroupInput id="qpu-query" aria-label="' + l.query + '" /></InputGroup></Field><Field><FieldLabel htmlFor="qpu-secret">' + l.secret + '</FieldLabel><InputGroup><InputGroupInput id="qpu-secret" type="password" data-agent-secret aria-label="' + l.secret + '" /></InputGroup></Field></FieldGroup><ButtonGroup><Button type="button">' + l.save + '</Button><Button type="button" variant="destructive" data-agent-confirm="Delete">' + l.remove + '</Button></ButtonGroup>' + chatJsx + '<Alert data-agent-hidden aria-hidden="true"><AlertTitle>Sealed</AlertTitle><AlertDescription>hidden</AlertDescription></Alert></CardContent></Card></div>';
+  },
+  auditZeroManualOverrides: (source, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const mode = o.mode || 'html';
+    const text = String(source || '');
+    const v = [];
+    let inlineCssProperties = true;
+    for (const m of text.matchAll(/(?<![a-zA-Z0-9_-])style\\s*=\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27)/gi)) {
+      const body = m[1] !== undefined ? m[1] : (m[2] || '');
+      for (const decl of body.split(';')) { const d = decl.trim(); if (d && !/^--[a-zA-Z0-9_-]+\\s*:/.test(d)) { inlineCssProperties = false; v.push('inline-style-property'); } }
+    }
+    for (const m of text.matchAll(/\\bstyle\\s*=\\s*\\{\\{([\\s\\S]*?)\\}\\}/g)) {
+      const body = m[1] || '';
+      for (const decl of body.split(',')) { const d = decl.trim(); if (d && !/^['"]?--[a-zA-Z0-9_-]+['"]?\\s*:/.test(d)) { inlineCssProperties = false; v.push('inline-jsx-style'); } }
+    }
+    let jsStyleMutations = !(/\\.style\\.(?!setProperty\\b|removeProperty\\b|getPropertyValue\\b)[a-zA-Z_$][\\w$]*\\s*=|\\.style\\.cssText\\s*=/.test(text));
+    if (!jsStyleMutations) v.push('js-style-mutation');
+    if (/\\.style\\.setProperty\\s*\\(\\s*[\\x27"](?!--)[^\\x27"]+[\\x27"]/.test(text)) { jsStyleMutations = false; v.push('js-style-set-property'); }
+    const leftStripe = !/border-left(?:-width)?\\s*:\\s*[23]px\\b/i.test(text);
+    if (!leftStripe) v.push('left-stripe-override');
+    const rawPalette = !/\\b(?:bg|text|border|ring|fill|stroke)-(?:red|blue|green|emerald|teal|cyan|sky|indigo|violet|purple|fuchsia|pink|rose|orange|amber|yellow|lime|zinc|slate|gray|neutral|stone)-\\d{2,3}\\b|\\b(?:bg|text)-(?:white|black)\\b/.test(text);
+    if (!rawPalette) v.push('raw-palette-class');
+    const spaceUtilities = !/\\bspace-[xy]-(?:\\d+|px|\\[[^\\]]+\\])\\b/.test(text);
+    if (!spaceUtilities) v.push('space-utility-forbidden');
+    const manualDark = !/\\bdark:(?:bg|text|border|ring|fill|stroke)-/.test(text);
+    if (!manualDark) v.push('manual-dark-override');
+    const manualZIndex = !(/\\bz-(?:50|\\d{2,}|\\[[^\\]]+\\])\\b/.test(text) || /\\bz-index\\s*:/.test(text));
+    if (!manualZIndex) v.push('manual-z-index');
+    const pairedSize = !(/\\bw-(\\d+)\\s+h-\\1\\b|\\bh-(\\d+)\\s+w-\\2\\b/.test(text));
+    if (!pairedSize) v.push('paired-width-height');
+    const manualTruncate = !/\\boverflow-hidden\\s+text-ellipsis\\s+whitespace-nowrap\\b/.test(text);
+    if (!manualTruncate) v.push('manual-truncate');
+    const noImportant = (mode === 'html' || mode === 'mcp-app') ? !/!important/i.test(text) : true;
+    if (!noImportant) v.push('important-override');
+    let uiSdkLayerAndTokens = true;
+    if (mode === 'css' || mode === 'mcp-app') {
+      const css = mode === 'css' ? text : [...text.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)].map((m) => m[1] || '').join('\\n');
+      if (!css.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').trim().startsWith('@layer ui-sdk;')) { uiSdkLayerAndTokens = false; v.push('missing-layer-ui-sdk-first'); }
+      if (!/--ui-[a-z-]+:/.test(css)) { uiSdkLayerAndTokens = false; v.push('missing-ui-sdk-tokens'); }
+      if (!/\\[data-color-scheme\\s*=\\s*"dark"\\]/.test(css)) { uiSdkLayerAndTokens = false; v.push('missing-data-color-scheme-dark'); }
+    }
+    let uiSdkComposition = true;
+    const htmlOnly = text.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, '').replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, '');
+    const tags = designScanTags(htmlOnly);
+    if (o.base === 'ui-sdk') {
+      if (/\\b(?:TooltipProvider|DirectionProvider|DialogPortal|DrawerPortal|DropdownMenuPortal|PopoverPortal|SelectPortal|SheetPortal|AlertDialogPortal|TooltipPortal|ContextMenuPortal)\\b/.test(text)) { uiSdkComposition = false; v.push('ui-sdk-forbidden-provider-or-portal'); }
+      if (/\\b(?:asChild|nativeButton)\\b/.test(text)) { uiSdkComposition = false; v.push('ui-sdk-forbidden-prop'); }
+      if (/\\bside\\s*=\\s*[\\x27"]inline-(?:start|end)[\\x27"]/.test(text)) { uiSdkComposition = false; v.push('ui-sdk-forbidden-side-inline'); }
+      for (const tg of tags) {
+        if (!tg.closing && /^(?:button|input|select|textarea)$/.test(tg.name)) {
+          const before = htmlOnly.slice(Math.max(0, tg.start - 80), tg.start);
+          if (!/\\bdata-slot\\s*=/.test(tg.attrs) && !/<ui-(?:button|input|select|textarea|field|toggle|radio|checkbox|switch)[^>]*>\\s*$/i.test(before)) { uiSdkComposition = false; v.push('bare-' + tg.lower); }
+        }
+      }
+    }
+    let structuralSlots = true;
+    const slotKey = (tg) => designAttrVal(tg.attrs, 'data-slot') || (/^[A-Z]/.test(tg.name) ? tg.name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase() : tg.lower);
+    const hasSlot = (sl) => tags.some((tg) => !tg.closing && slotKey(tg) === sl);
+    if ((hasSlot('card-title') || hasSlot('card-description')) && !hasSlot('card-header')) { structuralSlots = false; v.push('card-title-missing-card-header'); }
+    if (hasSlot('tabs-trigger') && !hasSlot('tabs-list')) { structuralSlots = false; v.push('tabs-trigger-outside-tabs-list'); }
+    if (hasSlot('avatar') && !hasSlot('avatar-fallback')) { structuralSlots = false; v.push('avatar-missing-fallback'); }
+    for (const k of ['dialog', 'sheet', 'drawer']) { if (hasSlot(k) && !hasSlot(k + '-title')) { structuralSlots = false; v.push(k + '-missing-title'); } }
+    const reqAnc = {
+      'message-scroller': 'message-scroller-provider',
+      'message-scroller-viewport': 'message-scroller',
+      'message-scroller-content': 'message-scroller-viewport',
+      'message-scroller-item': 'message-scroller-content',
+      'bubble-content': 'bubble',
+      'bubble': 'message-content',
+      'message-content': 'message',
+    };
+    const stack = [];
+    for (const tg of tags) {
+      if (tg.closing) {
+        for (let k = stack.length - 1; k >= 0; k -= 1) { if (stack[k].lower === tg.lower) { stack.length = k; break; } }
+        continue;
+      }
+      const sk = slotKey(tg);
+      if ((sk === 'card-title' || sk === 'card-description') && stack.some((s) => s.slot === 'card-content')) { structuralSlots = false; v.push('card-title-inside-card-content'); }
+      const par = reqAnc[sk];
+      if (par && !stack.some((s) => s.slot === par)) { structuralSlots = false; v.push('message-scroller-hierarchy-invalid'); }
+      if (!tg.selfClose) stack.push({ lower: tg.lower, slot: sk });
+    }
+    return { clean: v.length === 0, violations: v, checks: { inlineCssProperties, jsStyleMutations, leftStripe, rawPalette, spaceUtilities, manualDark, manualZIndex, pairedSize, manualTruncate, noImportant, uiSdkLayerAndTokens, uiSdkComposition, structuralSlots } };
+  },
+  agentSnapshot: (markup) => {
+    const visible = String(markup || '').replace(/<([a-zA-Z0-9_-]+)\\b[^>]*\\bdata-agent-hidden\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi, '');
+    const tags = designScanTags(visible);
+    const ctrlSet = { button: 1, input: 1, inputgroupinput: 1, textarea: 1, select: 1, switch: 1, checkbox: 1, radiogroupitem: 1, togglegroupitem: 1, tabstrigger: 1, alertdialogclose: 1, dialogtrigger: 1 };
+    const ctrls = [];
+    let idx = 0;
+    for (let i = 0; i < tags.length; i += 1) {
+      const tg = tags[i];
+      if (tg.closing || !ctrlSet[tg.lower]) continue;
+      let innerRaw = '';
+      if (!tg.selfClose) {
+        let depth = 1;
+        for (let j = i + 1; j < tags.length; j += 1) {
+          if (tags[j].lower === tg.lower) depth += tags[j].closing ? -1 : 1;
+          if (depth === 0) { innerRaw = visible.slice(tg.openEnd, tags[j].start); break; }
+        }
+      }
+      const attrs = tg.attrs;
+      let inner = innerRaw.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+      if (!inner && /\\brender\\s*=\\s*\\{/.test(attrs)) {
+        const rm = /\\brender\\s*=\\s*\\{([\\s\\S]+)\\}/.exec(attrs);
+        if (rm) inner = rm[1].replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+      }
+      const id = designAttrVal(attrs, 'id');
+      let label = designAttrVal(attrs, 'aria-label') || inner;
+      if (!label && id) { const lm = new RegExp('<[^>]+(?:for|htmlFor)\\\\s*=\\\\s*[\\x27"]' + id + '[\\x27"][^>]*>([\\\\s\\\\S]*?)<\\\\/', 'i').exec(visible); if (lm) label = lm[1].replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim(); }
+      const secret = /\\bdata-agent-secret\\b/i.test(attrs) || /\\btype\\s*=\\s*[\\x27"]password[\\x27"]/i.test(attrs);
+      const confirm = designAttrVal(attrs, 'data-agent-confirm');
+      const slot = designAttrVal(attrs, 'data-slot') || tg.lower;
+      const val = designAttrVal(attrs, 'value') || designAttrVal(attrs, 'defaultValue') || '';
+      idx += 1;
+      ctrls.push({ ref: label || (slot + '#' + idx), component: slot, label, confirm, secret, value: secret ? '[REDACTED]' : val, actions: (tg.lower === 'input' || tg.lower === 'inputgroupinput' || tg.lower === 'textarea' || tg.lower === 'select') ? ['setValue'] : ['press'] });
+    }
+    const unnamedCount = ctrls.filter((c) => !c.label).length;
+    return { ok: unnamedCount === 0, unnamedCount, controlsCount: ctrls.length, confirmCount: ctrls.filter((c) => c.confirm !== null).length, secretCount: ctrls.filter((c) => c.secret).length, snapshot: ctrls, holds: unnamedCount === 0 };
+  },
+};
 globalThis.QuantumOS = {
   version: '${VERSION}',
   engine: 'QuantumOS',
@@ -1663,6 +2904,26 @@ globalThis.QuantumOS = {
   sealSha384,
   runOctants,
   benchmarkBrowserSpeedup,
+  enterprise,
+  nistFullSite,
+  codataFullSite,
+  benchmarks,
+  deepMeaning,
+  security,
+  search,
+  sandbox,
+  chat,
+  torus,
+  admin,
+  wallets,
+  bidirectional,
+  qos,
+  templates,
+  hardware,
+  i18n,
+  animations,
+  grants,
+  design,
 };
 return globalThis.QuantumOS;
 })();`

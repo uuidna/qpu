@@ -9,6 +9,8 @@ import { block, fold, uuid, seal, verify, channel, tailReadings, reflection, can
 import { TREE_FACTS } from '../../../../../../../../d/e/5/c/7/c/2/a/index.ts'
 import { KEY, createTheme, getCss, cmykOfUuid, accentOfUuid, hue, HARMONICS } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { translate, LOCALES } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
+import { shadcnPrograms, shadcnSurfaces } from '../../../../../../../../shadcn/index.ts'
+import { SHADCN_ALL_STYLES, UI_SDK_BASES, auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
 
 const match = (statement: string) => matchStatement(statement, handle, EXAMPLES, LEADS)
 
@@ -276,4 +278,37 @@ test('createTheme light primary, ring, and sidebar tokens meet WCAG 2.2 contrast
     const t = createTheme(360 + angle)
     assert.ok(t.wcag.passesAaText && t.wcag.passesNonText, `hue ${angle}: ${JSON.stringify(t.wcag)}`)
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: shadcnSurfaces exposes all 8 styles and ui-sdk base, and shadcnPrograms emits --qpu-hex custom property only without inline color or border-left overrides. */
+test('shadcnSurfaces exposes all 8 styles and ui-sdk base, and shadcnPrograms emits --qpu-hex custom property only without inline color or border-left overrides', () => {
+  const surfaces = shadcnSurfaces()
+  assert.equal(surfaces.holds, true)
+  const createSurface = surfaces.surfaces.find((s) => s.id === 'create')!
+  assert.ok(createSurface)
+  assert.deepEqual(createSurface.families, SHADCN_ALL_STYLES)
+  assert.deepEqual((createSurface as { bases?: readonly string[] }).bases, UI_SDK_BASES)
+
+  const prog = shadcnPrograms('20')
+  assert.equal(prog.holds, true)
+  assert.equal(prog.components, 65)
+  assert.ok(prog.opened)
+  assert.ok(prog.opened.css.includes(`--qpu-hex: ${prog.opened.color}`))
+  for (const row of prog.rows) {
+    assert.equal(row.css, `--qpu-hex: ${row.color}`)
+    assert.equal(row.css.includes('color:'), false)
+    assert.equal(row.css.includes('border-left:'), false)
+    assert.equal(row.html.includes('color:'), false)
+    assert.equal(row.html.includes('border-left:'), false)
+    assert.equal(auditZeroManualOverrides(row.html, { mode: 'html' }).checks.inlineCssProperties, true)
+  }
+
+  const theme = createTheme(432, 'https://qpu.uuidna.com', ['card'], { base: 'ui-sdk', style: 'luma', framework: 'react', rtl: true })
+  const globalsCss = theme.item.files.find((f) => f.path === 'app/globals.css')!.content
+  assert.ok(globalsCss.startsWith('@layer ui-sdk;'))
+  assert.ok(globalsCss.includes('[data-color-scheme="dark"] { color-scheme: dark; }'))
+  assert.ok(globalsCss.includes('--ui-background:'))
+  assert.equal(Object.keys(theme.settings).length, 10)
+  assert.equal(getCss().startsWith('@layer ui-sdk;'), true)
+  assert.equal(/border-left(?:-width)?\s*:\s*[23]px/i.test(getCss()), false)
 })

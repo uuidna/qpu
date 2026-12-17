@@ -8,7 +8,7 @@ import { NIST_UUIDNA_MIRRORS } from '../src/quantum/uuid/programs/nist/index.ts'
 import { ISO, ISO_CLAUSES, ISO_GROUPS } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { LEAN_REGISTER, openGraphMediaUrl, stamp, style, uuid } from '../src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts'
 import { doubleTorusMovieScript, openGraphMedia, quantumOsBrowserRuntimeScript } from '../src/quantum/uuid/programs/8/9/f/f/0/b/a/3/index.ts'
-import { rgbOfHsl } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
+import { createTheme, rgbOfHsl, uiSdkTokensOf } from '../src/quantum/uuid/programs/7/2/1/a/a/e/7/d/index.ts'
 import { WEBSITE_ORIGIN } from '../src/quantum/uuid/programs/4/a/1/6/6/9/b/c/index.ts'
 import { LICENSE, PRECEDENCE } from '../src/quantum/uuid/programs/a/f/3/d/e/a/5/f/index.ts'
 import { PROSE, proseFill } from '../src/quantum/uuid/programs/5/9/e/4/9/1/a/4/index.ts'
@@ -320,30 +320,50 @@ const SOFTWARE = {
   citation: PRECEDENCE.filter((r) => !r.title.startsWith(NAME)).map((r) => ({ [`${AT}type`]: 'ScholarlyArticle', name: r.title, author: AUTHOR, datePublished: String(r.year), ...doi(r.doi) })),
 }
 
+const siteTheme = createTheme().item.cssVars
+const uiDarkVars = uiSdkTokensOf(siteTheme.dark)
+const uiLightVars = uiSdkTokensOf(siteTheme.light)
+const cssVarsBlock = (vars: Readonly<Record<string, string>>, prefix = '') =>
+  Object.entries(vars).map(([k, v]) => `${prefix}${k}:${v};`).join('')
+
 const STYLESHEET = `<style>
-:root{--bg:#0b0f19;--fg:#f1f5f9;--muted:#94a3b8;--card:rgba(17,24,39,0.78);--border:rgba(51,65,85,0.72);--accent:#38bdf8;--accent-fg:#082f49}
+@layer ui-sdk;
+:root{${cssVarsBlock(siteTheme.dark, '--')}${cssVarsBlock(uiDarkVars)}}
+[data-color-scheme="dark"]{color-scheme:dark;}
+[data-color-scheme="light"]{color-scheme:light;${cssVarsBlock(siteTheme.light, '--')}${cssVarsBlock(uiLightVars)}}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.55;position:relative;min-height:100vh}
-.qpu-bg-movie{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.qpu-hdr,.qpu-main,.qpu-ftr{position:relative;z-index:2}
-a{color:var(--accent)}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.qpu-hdr{border-bottom:1px solid var(--border);background:var(--card);backdrop-filter:blur(8px);padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.qpu-nav{display:flex;flex-wrap:wrap;gap:6px}
-.qpu-nav a{text-decoration:none;padding:4px 8px;border-radius:6px;border:1px solid var(--border);min-height:28px;font-size:13px;display:inline-flex;align-items:center}
+body{margin:0;font-family:var(--ui-font-sans);background:var(--ui-background);color:var(--ui-foreground);line-height:1.55;position:relative;min-height:100vh}
+.qpu-bg-movie{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.qpu-hdr,.qpu-main,.qpu-ftr{position:relative}
+a{color:var(--ui-primary)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ui-ring);outline-offset:2px}
+.qpu-hdr,[data-slot="menubar"]{border-bottom:1px solid var(--ui-border);background:var(--ui-muted);backdrop-filter:blur(8px);padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.qpu-nav,[data-slot="navigation-menu"]{display:flex;flex-wrap:wrap;gap:6px}
+.qpu-nav a,[data-slot="navigation-menu"] a{text-decoration:none;padding:4px 8px;border-radius:var(--ui-radius);border:1px solid var(--ui-border);min-height:28px;font-size:13px;display:inline-flex;align-items:center}
+.qpu-brand-img{vertical-align:middle;margin-right:8px;border-radius:var(--ui-radius)}
+.qpu-qr-fig{margin:8px 0}
+.qpu-qr-img{width:100%;max-width:420px;border-radius:var(--ui-radius);background:var(--ui-background);border:1px solid var(--ui-border)}
+.qpu-og-img{width:100%;max-width:720px;border-radius:var(--ui-radius);border:1px solid var(--ui-border)}
+.qpu-toolbar,[data-slot="field-group"]{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[data-slot="field"]{display:inline-flex;align-items:center;gap:6px}
+[data-slot="field-label"]{font-size:12px;color:var(--ui-muted-foreground)}
 .qpu-main{max-width:1280px;margin:0 auto;padding:12px 16px}
-.qpu-card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
-.qpu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px}
-.qpu-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.qpu-btn{background:#1e293b;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:5px 8px;min-height:30px;cursor:pointer;font-size:13px}
-.qpu-btn[aria-selected="true"],.qpu-btn[aria-pressed="true"],.qpu-btn--accent{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
-.qpu-input,.qpu-select{background:#0f172a;color:var(--fg);border:1px solid #334155;border-radius:6px;padding:5px 8px;min-height:30px;font-size:13px}
+.qpu-card,[data-slot="card"]{background:var(--ui-muted);backdrop-filter:blur(8px);border:1px solid var(--ui-border);border-radius:var(--ui-radius);padding:12px;margin-bottom:10px}
+[data-slot="card-header"]{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+[data-slot="card-title"]{margin:0;font-size:15px;font-weight:600;color:var(--ui-foreground)}
+[data-slot="card-description"]{margin:0;font-size:12px;color:var(--ui-muted-foreground)}
+[data-slot="card-content"]{display:flex;flex-direction:column;gap:8px}
+.qpu-grid,[data-slot="card-group"]{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px}
+.qpu-tabs,[data-slot="tabs-list"]{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qpu-btn,[data-slot="button"],[data-slot="tabs-trigger"]{background:var(--ui-muted);color:var(--ui-foreground);border:1px solid var(--ui-border);border-radius:var(--ui-radius);padding:5px 8px;min-height:30px;cursor:pointer;font-size:13px}
+.qpu-btn[aria-selected="true"],.qpu-btn[aria-pressed="true"],.qpu-btn--accent,[data-slot="tabs-trigger"][aria-selected="true"]{background:var(--ui-primary);color:var(--ui-primary-foreground);border-color:var(--ui-primary);font-weight:600}
+.qpu-input,.qpu-select,[data-slot="input-group-input"],[data-slot="native-select"]{background:var(--ui-background);color:var(--ui-foreground);border:1px solid var(--ui-input);border-radius:var(--ui-radius);padding:5px 8px;min-height:30px;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
-th,td{border:1px solid var(--border);padding:5px 8px;text-align:left;vertical-align:top}
-th{background:#0f172a}
-code,pre{background:#0f172a;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+th,td{border:1px solid var(--ui-border);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--ui-muted)}
+code,pre{background:var(--ui-muted);padding:2px 5px;border-radius:var(--ui-radius);font-family:var(--ui-font-mono)}
 pre{padding:12px;overflow:auto}
-.qpu-ftr{border-top:1px solid var(--border);padding:16px 20px;color:var(--muted);font-size:13px;text-align:center}
+.qpu-ftr{border-top:1px solid var(--ui-border);padding:16px 20px;color:var(--ui-muted-foreground);font-size:13px;text-align:center}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms;animation-iteration-count:1;transition-duration:0.01ms}}
 </style>`
 
@@ -370,7 +390,7 @@ const renderPage = (rel: string, title: string, description: string, bodyHtml: s
   const ogImg = openGraphMediaUrl(pageUuid, HOST, peers)
   const ld = { [`${AT}context`]: 'https://schema.org', [`${AT}graph`]: [SOFTWARE, { [`${AT}type`]: rel === 'index.html' ? 'WebPage' : 'TechArticle', [`${AT}id`]: cleanUrl, url: cleanUrl, name: title, description, image: ogImg, author: AUTHOR }] }
   const html = [
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
+    `<!DOCTYPE html><html lang="en" data-color-scheme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     `<title>${esc(title)}</title><meta name="description" content="${esc(description)}">`,
     `<meta name="theme-color" content="${themeHexOf(pageUuid)}"><meta name="robots" content="index, follow, max-image-preview:large">`,
     `<link rel="icon" href="${esc(ogImg)}" type="image/svg+xml"><link rel="canonical" href="${esc(cleanUrl)}">`,
@@ -382,7 +402,7 @@ const renderPage = (rel: string, title: string, description: string, bodyHtml: s
     `<script defer src="/movie.js"></script>`,
     `</head><body>`,
     `<canvas id="qpu-bg-movie" class="qpu-bg-movie" data-uuid="${esc(pageUuid)}" data-clay-parity="6+1=7" data-cnsa-compliant="true" aria-hidden="true"></canvas>`,
-    `<header class="qpu-hdr"><a href="/"><img src="${esc(ogImg)}" alt="${esc(title)} Quantum QR" width="28" height="28" style="vertical-align:middle;margin-right:8px;border-radius:4px" /><strong>${esc(NAME)}</strong></a><nav class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
+    `<header data-slot="menubar" class="qpu-hdr"><a href="/"><img class="qpu-brand-img" src="${esc(ogImg)}" alt="${esc(title)} Quantum QR" width="28" height="28" /><strong>${esc(NAME)}</strong></a><nav data-slot="navigation-menu" class="qpu-nav" aria-label="Primary">${NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav></header>`,
     `<main id="main" class="qpu-main">${bodyHtml}</main>`,
     `<footer class="qpu-ftr"><p>${esc(NAME)} · ${esc(RELEASE_TAG)} · ${esc(LICENSE.spdx)} · ${esc(ISO.iso4879)} · <a href="${esc(REPOSITORY)}">GitHub</a> · <a href="${esc(RELEASE_URL)}">Release ${esc(RELEASE_TAG)}</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="/releases">Releases</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://qpu.psg.bg">psg.bg</a> · <a href="${esc(LICENSE.donation)}">Donate (Open Problems)</a></p></footer>`,
     `</body></html>\n`,
@@ -444,22 +464,25 @@ for (const pub of ['advantage.css', 'configs.json', 'manifest.webmanifest', 'rec
 
 const quantumQrFigure = (id: string, label: string, peers: readonly string[] = []) => {
   const src = openGraphMediaUrl(id, HOST, peers)
-  return `<figure style="margin:8px 0"><a href="${esc(src)}" aria-label="${esc(label)} Quantum QR animation certificate"><img src="${esc(src)}" alt="${esc(label)} Quantum QR animation certificate" style="width:100%;max-width:420px;border-radius:16px;background:#02040a;border:1px solid var(--border)" loading="lazy" /></a></figure>`
+  return `<figure class="qpu-qr-fig"><a href="${esc(src)}" aria-label="${esc(label)} Quantum QR animation certificate"><img class="qpu-qr-img" src="${esc(src)}" alt="${esc(label)} Quantum QR animation certificate" loading="lazy" /></a></figure>`
 }
 const evidenceBar = (id: string, leanProofUrl: string, includeReceipt: boolean) =>
   `<p>Evidence: <a href="${esc(leanProofUrl)}">Lean Proof (${esc(RELEASE_TAG)})</a>${includeReceipt ? ` · <a href="/${esc(id)}">Receipt Page</a>` : ''} · <a href="/api/products/${esc(id)}">REST Product JSON</a> · <a href="/api/globals/catalog?view=og&amp;format=svg&amp;uuid=${esc(id)}">Quantum QR Animation</a> · <a href="/api/mcp">MCP Endpoint</a> · <a href="${esc(DOI_URL)}">Zenodo DOI</a> · <a href="${esc(NPM_PACKAGE_URL)}">npm @uuidna/qpu</a></p>`
 
+const cardBlock = (tag: 'section' | 'article', titleHtml: string, bodyHtml: string, descHtml?: string) =>
+  `<${tag} data-slot="card" class="qpu-card"><div data-slot="card-header">${titleHtml}${descHtml ? `<p data-slot="card-description">${descHtml}</p>` : ''}</div><div data-slot="card-content">${bodyHtml}</div></${tag}>`
+
 // 2. Home page
 const homeUuid = uuid('page:/')
 renderPage('index.html', homeTitle, homeDescription, [
-  `<section class="qpu-card"><h1>${esc(NAME)}</h1><p>${esc(homeDescription)}</p>${quantumQrFigure(homeUuid, NAME)}</section>`,
-  `<section class="qpu-grid">`,
-  `<article class="qpu-card"><h2>${receiptsCount}</h2><p>Lean 4 receipts</p><p><a href="/receipts">Browse receipts</a></p></article>`,
-  `<article class="qpu-card"><h2>${payloadDocs.pagesCount}</h2><p>Payload 3.x leads</p><p><a href="/payload">Open leads</a></p></article>`,
-  `<article class="qpu-card"><h2>${streams.totalChannels}</h2><p>Subscribed streams</p><p><a href="/agencies">Agency matrix</a></p></article>`,
-  `<article class="qpu-card"><h2>${goals.totalFamilies}</h2><p>Goal families</p><p><a href="/studio">Open Studio</a></p></article>`,
+  cardBlock('section', `<h1 data-slot="card-title">${esc(NAME)}</h1>`, quantumQrFigure(homeUuid, NAME), esc(homeDescription)),
+  `<section data-slot="card-group" class="qpu-grid">`,
+  cardBlock('article', `<h2 data-slot="card-title">${receiptsCount}</h2>`, `<p><a href="/receipts">Browse receipts</a></p>`, 'Lean 4 receipts'),
+  cardBlock('article', `<h2 data-slot="card-title">${payloadDocs.pagesCount}</h2>`, `<p><a href="/payload">Open leads</a></p>`, 'Payload 4.x leads'),
+  cardBlock('article', `<h2 data-slot="card-title">${streams.totalChannels}</h2>`, `<p><a href="/agencies">Agency matrix</a></p>`, 'Subscribed streams'),
+  cardBlock('article', `<h2 data-slot="card-title">${goals.totalFamilies}</h2>`, `<p><a href="/studio">Open Studio</a></p>`, 'Goal families'),
   `</section>`,
-  `<section class="qpu-card"><h2>7-scale Quantum OS Pivot</h2><table><thead><tr><th scope="col">Scale</th><th scope="col">Entity</th><th scope="col">Count</th><th scope="col">Surface</th><th scope="col">Endpoint</th></tr></thead><tbody>${pivot.rows.map((r) => `<tr><td>${esc(r.scale)}</td><td>${esc(r.entity)}</td><td>${esc(r.count)}</td><td><code>${esc(r.surface)}</code></td><td><code>${esc(r.endpoint)}</code></td></tr>`).join('')}</tbody></table></section>`,
+  cardBlock('section', `<h2 data-slot="card-title">7-scale Quantum OS Pivot</h2>`, `<table><thead><tr><th scope="col">Scale</th><th scope="col">Entity</th><th scope="col">Count</th><th scope="col">Surface</th><th scope="col">Endpoint</th></tr></thead><tbody>${pivot.rows.map((r) => `<tr><td>${esc(r.scale)}</td><td>${esc(r.entity)}</td><td>${esc(r.count)}</td><td><code>${esc(r.surface)}</code></td><td><code>${esc(r.endpoint)}</code></td></tr>`).join('')}</tbody></table>`),
 ].join('\n'), homeUuid)
 
 // 3. Interactive Payload Admin & Quantum Studio (/admin & /studio)
@@ -492,28 +515,29 @@ const studioSeed = {
 }
 
 const adminHtml = [
-  `<section class="qpu-card"><h1>Payload QFS Admin &amp; Standards Studio</h1>`,
-  `<p>Zero-DB QFS Binding-0 backend · CNSA 2.0 (${cnsa.passedProbes}/${cnsa.totalProbes}) · ${runtimeCaps.topicsImplemented}/${runtimeCaps.topicsTotal} topics (${payloadDocs.pagesCount} pages)</p>`,
-  `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">`,
-  `<select id="qpu-region" class="qpu-select" aria-label="Filter standards by region"><option value="all">all</option>${nistArch.taxonomy.globalRegions.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select>`,
-  `<select id="qpu-goal" class="qpu-select" aria-label="Filter standards by compliance goal"><option value="all">all</option>${nistArch.taxonomy.complianceGoals.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select>`,
-  `<input id="qpu-search" type="search" class="qpu-input" aria-label="Search formalised standards" placeholder="Filter" />`,
-  `<input id="qpu-backend" type="url" class="qpu-input" aria-label="Backend origin URL" placeholder="Same origin" />`,
-  `<button id="qpu-bill-btn" type="button" class="qpu-btn qpu-btn--accent">Bill Qubits via MCP</button>`,
-  `</div></section>`,
-  `<div class="qpu-tabs" role="tablist" aria-label="Payload Admin Sections">`,
-  `<button type="button" role="tab" aria-selected="true" class="qpu-btn" data-tab="frameworks">Frameworks (${crosswalk.frameworks.length})</button>`,
-  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-tab="payload-docs">Payload Docs (${payloadDocs.pagesCount})</button>`,
-  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-tab="cnsa">QFS &amp; CNSA 2.0 (${cnsa.passedProbes}/${cnsa.totalProbes})</button>`,
-  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-tab="actions">Actions &amp; CAD (${agy.total}/${agy.totalCadTools})</button>`,
-  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-tab="collections">Collections &amp; GraphQL (${SDK_COLLECTIONS.length})</button>`,
+  `<section data-slot="card" class="qpu-card"><div data-slot="card-header"><h1 data-slot="card-title">Payload QFS Admin &amp; Standards Studio</h1>`,
+  `<p data-slot="card-description">Zero-DB QFS Binding-0 backend · CNSA 2.0 (${cnsa.passedProbes}/${cnsa.totalProbes}) · ${runtimeCaps.topicsImplemented}/${runtimeCaps.topicsTotal} topics (${payloadDocs.pagesCount} pages)</p></div>`,
+  `<div data-slot="card-content"><div data-slot="field-group" class="qpu-toolbar">`,
+  `<div data-slot="field"><label data-slot="field-label" for="qpu-region">Region</label><select id="qpu-region" class="qpu-select" data-slot="native-select" aria-label="Filter standards by region"><option value="all">all</option>${nistArch.taxonomy.globalRegions.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select></div>`,
+  `<div data-slot="field"><label data-slot="field-label" for="qpu-goal">Goal</label><select id="qpu-goal" class="qpu-select" data-slot="native-select" aria-label="Filter standards by compliance goal"><option value="all">all</option>${nistArch.taxonomy.complianceGoals.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></div>`,
+  `<div data-slot="field"><label data-slot="field-label" for="qpu-search">Search</label><div data-slot="input-group"><input id="qpu-search" type="search" class="qpu-input" data-slot="input-group-input" aria-label="Search formalised standards" placeholder="Filter" /></div></div>`,
+  `<div data-slot="field"><label data-slot="field-label" for="qpu-backend">Backend</label><div data-slot="input-group"><input id="qpu-backend" type="url" class="qpu-input" data-slot="input-group-input" aria-label="Backend origin URL" placeholder="Same origin" /></div></div>`,
+  `<div data-slot="field"><label data-slot="field-label" for="qpu-token">Token</label><div data-slot="input-group"><input id="qpu-token" type="password" class="qpu-input" data-slot="input-group-input" data-agent-secret aria-label="Admin Bearer Token" placeholder="Token" /></div></div>`,
+  `<div data-slot="button-group"><button id="qpu-bill-btn" type="button" class="qpu-btn qpu-btn--accent" data-slot="button" data-agent-confirm="Bill MCP qubits">Bill Qubits via MCP</button></div>`,
+  `</div></div></section>`,
+  `<div data-slot="tabs"><div class="qpu-tabs" data-slot="tabs-list" role="tablist" aria-label="Payload Admin Sections">`,
+  `<button type="button" role="tab" aria-selected="true" class="qpu-btn" data-slot="tabs-trigger" data-tab="frameworks">Frameworks (${crosswalk.frameworks.length})</button>`,
+  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-slot="tabs-trigger" data-tab="payload-docs">Payload Docs (${payloadDocs.pagesCount})</button>`,
+  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-slot="tabs-trigger" data-tab="cnsa">QFS &amp; CNSA 2.0 (${cnsa.passedProbes}/${cnsa.totalProbes})</button>`,
+  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-slot="tabs-trigger" data-tab="actions">Actions &amp; CAD (${agy.total}/${agy.totalCadTools})</button>`,
+  `<button type="button" role="tab" aria-selected="false" class="qpu-btn" data-slot="tabs-trigger" data-tab="collections">Collections &amp; GraphQL (${SDK_COLLECTIONS.length})</button>`,
+  `</div></div>`,
+  `<div id="qpu-panel" data-slot="card" class="qpu-card">`,
+  `<div data-slot="card-header"><h2 data-slot="card-title">${cnsa.disclosure.institutionsCount} Official Agencies · ${streams.totalChannels} Channels (${esc(streams.mailbox)})</h2></div>`,
+  `<div data-slot="card-content"><table><thead><tr><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Pages</th><th scope="col">Surface</th><th scope="col">Implemented By</th></tr></thead>`,
+  `<tbody>${payloadDocs.products.map((p) => { const rt = runtimeCaps.topics.find((t) => t.topic === p.topic); return `<tr><td>${esc(p.part)}</td><td>${esc(p.topic)}</td><td>${p.pageCount}</td><td><code>${esc(p.surface)}</code></td><td><code>${esc(rt?.implementedBy ?? 'serveSdk')}</code></td></tr>` }).join('')}</tbody></table></div>`,
   `</div>`,
-  `<div id="qpu-panel" class="qpu-card">`,
-  `<h2>${cnsa.disclosure.institutionsCount} Official Agencies · ${streams.totalChannels} Channels (${esc(streams.mailbox)})</h2>`,
-  `<table><thead><tr><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Pages</th><th scope="col">Surface</th><th scope="col">Implemented By</th></tr></thead>`,
-  `<tbody>${payloadDocs.products.map((p) => { const rt = runtimeCaps.topics.find((t) => t.topic === p.topic); return `<tr><td>${esc(p.part)}</td><td>${esc(p.topic)}</td><td>${p.pageCount}</td><td><code>${esc(p.surface)}</code></td><td><code>${esc(rt?.implementedBy ?? 'serveSdk')}</code></td></tr>` }).join('')}</tbody></table>`,
-  `</div>`,
-  `<div class="qpu-card"><h2>Open Graph Cluster SVG</h2><img src="${esc(goals.goal.ogImage)}" alt="Open Graph UUID witness cluster SVG" style="width:100%;max-width:720px;border-radius:8px;border:1px solid var(--border)" /></div>`,
+  `<div data-slot="card" class="qpu-card"><div data-slot="card-header"><h2 data-slot="card-title">Open Graph Cluster SVG</h2></div><div data-slot="card-content"><img class="qpu-og-img" src="${esc(goals.goal.ogImage)}" alt="Open Graph UUID witness cluster SVG" /></div></div>`,
   `<pre id="qpu-out" aria-live="polite">${esc(JSON.stringify({ phase: runtimeCaps.phase, topicsImplemented: runtimeCaps.topicsImplemented, pagesImplemented: runtimeCaps.pagesImplemented, cnsa: cnsa.passedProbes, streams: streams.totalChannels }, null, 2))}</pre>`,
   `<script id="qpu-payload-seed" type="application/json">${JSON.stringify(studioSeed).replace(/</g, '\\u003c')}</script>`,
   `<script>
@@ -547,24 +571,13 @@ renderPage('agencies.html', ['Agencies', 'CNSA 2.0', 'NIST', 'CIPM MRA', 'QFS'].
 renderPage('mcp.html', 'MCP · REST', 'MCP · REST · GraphQL', mdToHtml(readFileSync(join(out, 'mcp.md'), 'utf8')), uuid('page:/mcp'), ['mcp/index.html'])
 
 const payloadHtml = [
-  `<section class="qpu-card"><h1>Payload ${esc(payloadSec.payloadBetaVersion)} (${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal})</h1>`,
-  `<p>Zero-DB: <code>${esc(qfs.buildWithoutDb.strategy)}</code> · Fields: <code>${runtimeCaps.fieldTypesCount}</code> · Plugins: <code>${runtimeCaps.officialPluginsCount}</code> · GHSAs mitigated: <code>${payloadSec.mitigatedCount}/${payloadSec.advisoriesCount}</code> · Recursive pkgs: <code>${payloadSec.recursiveProdPackages}/${payloadSec.distinctGithubRepos}</code></p></section>`,
-  `<section class="qpu-card"><h2>Gratitude &amp; Open Problems</h2><p><a href="${esc(payloadSec.gratitude.donationUrl)}">${esc(payloadSec.gratitude.donationUrl)}</a> · ${payloadSec.gratitude.openProblems.map((p) => `<code>${esc(p)}</code>`).join(' · ')} · PRs: <code>${payloadSec.upstreamPrsSubmitted}</code></p></section>`,
-  `<section class="qpu-card"><h2>Recursive Dependency Security Audit</h2>`,
-  `<table><thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Depth</th><th scope="col">Status</th><th scope="col">Contribution</th></tr></thead>`,
-  `<tbody>${payloadSec.dependencies.map((d) => `<tr><td><code>${esc(d.pkg)}</code></td><td><code>${esc(d.version)}</code></td><td>${d.depth}</td><td><code>${esc(d.status)}</code></td><td><a href="${esc(d.url)}">${esc(d.repo)}${d.upstreamPr ? `#${d.upstreamPr}` : ''}</a></td></tr>`).join('')}</tbody></table></section>`,
-  `<section class="qpu-card"><h2>GitHub Surfaces (${payloadSec.githubSurfaces.length})</h2>`,
-  `<table><thead><tr><th scope="col">Surface</th><th scope="col">Path</th><th scope="col">Status</th></tr></thead>`,
-  `<tbody>${payloadSec.githubSurfaces.map((s) => `<tr><td><a href="${esc(s.url)}">${esc(s.id)}</a></td><td><code>${esc(s.path)}</code></td><td><code>${esc(s.status)}</code></td></tr>`).join('')}</tbody></table></section>`,
-  `<section class="qpu-card"><h2>Mitigated Payload GHSAs (${payloadSec.mitigatedCount}/${payloadSec.advisoriesCount})</h2>`,
-  `<table><thead><tr><th scope="col">Advisory</th><th scope="col">Severity</th><th scope="col">Scope</th><th scope="col">QPU Mitigation</th></tr></thead>`,
-  `<tbody>${payloadSec.advisories.map((a) => `<tr><td><code>${esc(a.ghsa)}</code></td><td><code>${esc(a.severity)}</code></td><td><code>${esc(a.summarySlug)}</code></td><td><code>${esc(a.qpuMitigation)}</code></td></tr>`).join('')}</tbody></table></section>`,
-  `<section class="qpu-card"><h2>32 Implemented Payload Topics (190 Pages)</h2>`,
-  `<table><thead><tr><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Pages</th><th scope="col">Implementation</th></tr></thead>`,
-  `<tbody>${runtimeCaps.topics.map((t) => `<tr><td>${esc(t.part)}</td><td>${esc(t.topic)}</td><td>${t.pages}</td><td><code>${esc(t.implementedBy)}</code></td></tr>`).join('')}</tbody></table></section>`,
-  `<section class="qpu-card"><h2>All 190 Leads</h2>`,
-  `<table><thead><tr><th scope="col">Title</th><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Surface</th></tr></thead>`,
-  `<tbody>${payloadDocs.leads.map((l) => `<tr><td><a href="${esc(l.url)}">${esc(l.title)}</a></td><td>${esc(l.part)}</td><td>${esc(l.topic)}</td><td><code>${esc(l.surface)}</code></td></tr>`).join('')}</tbody></table></section>`,
+  cardBlock('section', `<h1 data-slot="card-title">Payload ${esc(payloadSec.payloadBetaVersion)} (${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal})</h1>`, `<p>Zero-DB: <code>${esc(qfs.buildWithoutDb.strategy)}</code> · Fields: <code>${runtimeCaps.fieldTypesCount}</code> · Plugins: <code>${runtimeCaps.officialPluginsCount}</code> · GHSAs mitigated: <code>${payloadSec.mitigatedCount}/${payloadSec.advisoriesCount}</code> · Recursive pkgs: <code>${payloadSec.recursiveProdPackages}/${payloadSec.distinctGithubRepos}</code></p>`),
+  cardBlock('section', `<h2 data-slot="card-title">Gratitude &amp; Open Problems</h2>`, `<p><a href="${esc(payloadSec.gratitude.donationUrl)}">${esc(payloadSec.gratitude.donationUrl)}</a> · ${payloadSec.gratitude.openProblems.map((p) => `<code>${esc(p)}</code>`).join(' · ')} · PRs: <code>${payloadSec.upstreamPrsSubmitted}</code></p>`),
+  cardBlock('section', `<h2 data-slot="card-title">Recursive Dependency Security Audit</h2>`, `<table><thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Depth</th><th scope="col">Status</th><th scope="col">Contribution</th></tr></thead><tbody>${payloadSec.dependencies.map((d) => `<tr><td><code>${esc(d.pkg)}</code></td><td><code>${esc(d.version)}</code></td><td>${d.depth}</td><td><code>${esc(d.status)}</code></td><td><a href="${esc(d.url)}">${esc(d.repo)}${d.upstreamPr ? `#${d.upstreamPr}` : ''}</a></td></tr>`).join('')}</tbody></table>`),
+  cardBlock('section', `<h2 data-slot="card-title">GitHub Surfaces (${payloadSec.githubSurfaces.length})</h2>`, `<table><thead><tr><th scope="col">Surface</th><th scope="col">Path</th><th scope="col">Status</th></tr></thead><tbody>${payloadSec.githubSurfaces.map((s) => `<tr><td><a href="${esc(s.url)}">${esc(s.id)}</a></td><td><code>${esc(s.path)}</code></td><td><code>${esc(s.status)}</code></td></tr>`).join('')}</tbody></table>`),
+  cardBlock('section', `<h2 data-slot="card-title">Mitigated Payload GHSAs (${payloadSec.mitigatedCount}/${payloadSec.advisoriesCount})</h2>`, `<table><thead><tr><th scope="col">Advisory</th><th scope="col">Severity</th><th scope="col">Scope</th><th scope="col">QPU Mitigation</th></tr></thead><tbody>${payloadSec.advisories.map((a) => `<tr><td><code>${esc(a.ghsa)}</code></td><td><code>${esc(a.severity)}</code></td><td><code>${esc(a.summarySlug)}</code></td><td><code>${esc(a.qpuMitigation)}</code></td></tr>`).join('')}</tbody></table>`),
+  cardBlock('section', `<h2 data-slot="card-title">32 Implemented Payload Topics (190 Pages)</h2>`, `<table><thead><tr><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Pages</th><th scope="col">Implementation</th></tr></thead><tbody>${runtimeCaps.topics.map((t) => `<tr><td>${esc(t.part)}</td><td>${esc(t.topic)}</td><td>${t.pages}</td><td><code>${esc(t.implementedBy)}</code></td></tr>`).join('')}</tbody></table>`),
+  cardBlock('section', `<h2 data-slot="card-title">All 190 Leads</h2>`, `<table><thead><tr><th scope="col">Title</th><th scope="col">Part</th><th scope="col">Topic</th><th scope="col">Surface</th></tr></thead><tbody>${payloadDocs.leads.map((l) => `<tr><td><a href="${esc(l.url)}">${esc(l.title)}</a></td><td>${esc(l.part)}</td><td>${esc(l.topic)}</td><td><code>${esc(l.surface)}</code></td></tr>`).join('')}</tbody></table>`),
 ].join('\n')
 renderPage('payload.html', `Payload ${payloadSec.payloadBetaVersion}`, `Payload ${payloadSec.payloadBetaVersion} · ${runtimeCaps.pagesImplemented}/${runtimeCaps.pagesTotal}`, payloadHtml, uuid('page:/payload'), ['payload/index.html'])
 
@@ -585,51 +598,28 @@ for (const t of THEOREMS) {
     seenReceiptIds.add(id)
     receiptIds.push(id)
     const leanProofUrl = proofUrlFor(t.key, t.module)
-    renderPage(`${id}.html`, t.key, t.module, [
-      `<article class="qpu-card"><h1>${esc(t.key)}</h1><p><code>${esc(id)}</code> · <code>${esc(t.module)}</code></p>${quantumQrFigure(id, t.key)}<pre>${esc(t.statement)}</pre>`,
-      evidenceBar(id, leanProofUrl, false),
-      `</article>`,
-    ].join('\n'), id)
+    renderPage(`${id}.html`, t.key, t.module, cardBlock('article', `<h1 data-slot="card-title">${esc(t.key)}</h1>`, `${quantumQrFigure(id, t.key)}<pre>${esc(t.statement)}</pre>${evidenceBar(id, leanProofUrl, false)}`, `<code>${esc(id)}</code> · <code>${esc(t.module)}</code>`), id)
   }
 }
-renderPage('receipts.html', 'Receipts', `${receiptIds.length} Lean 4 kernel receipts`, `<section class="qpu-card"><h1>Receipts (${receiptIds.length})</h1><ul>${receiptIds.map((id) => `<li><a href="/${id}"><code>${id}</code></a></li>`).join('')}</ul></section>`, uuid('page:/receipts'), ['receipts/index.html'])
+renderPage('receipts.html', 'Receipts', `${receiptIds.length} Lean 4 kernel receipts`, cardBlock('section', `<h1 data-slot="card-title">Receipts (${receiptIds.length})</h1>`, `<ul>${receiptIds.map((id) => `<li><a href="/${id}"><code>${id}</code></a></li>`).join('')}</ul>`), uuid('page:/receipts'), ['receipts/index.html'])
 
 const theoremByKey = new Map(THEOREMS.map((t) => [t.key, t]))
 const productRoutes = sdkProductRoutes()
 for (const r of productRoutes) {
   const t = theoremByKey.get(r.params.theorem)
   const leanProofUrl = t ? proofUrlFor(t.key, t.module) : `${REPOSITORY}/tree/${RELEASE_TAG}/lean`
-  renderPage(`catalog/${r.params.product}.html`, r.params.theorem, r.params.statement, [
-    `<article class="qpu-card">${quantumQrFigure(r.params.product, r.params.theorem)}${mdToHtml(r.content)}`,
-    `<hr />${evidenceBar(r.params.product, leanProofUrl, true)}</article>`,
-  ].join('\n'), r.params.product)
+  renderPage(`catalog/${r.params.product}.html`, r.params.theorem, r.params.statement, cardBlock('article', `<h1 data-slot="card-title">${esc(r.params.theorem)}</h1>`, `${quantumQrFigure(r.params.product, r.params.theorem)}${mdToHtml(r.content)}<hr data-slot="separator" />${evidenceBar(r.params.product, leanProofUrl, true)}`, esc(r.params.statement)), r.params.product)
 }
-renderPage('catalog/index.html', 'Products Catalog', `${productRoutes.length} theorem products`, `<section class="qpu-card"><h1>Catalog (${productRoutes.length})</h1><ul>${productRoutes.map((r) => `<li><a href="/catalog/${r.params.product}">${esc(r.params.theorem)}</a></li>`).join('')}</ul></section>`, uuid('page:/catalog/'))
+renderPage('catalog/index.html', 'Products Catalog', `${productRoutes.length} theorem products`, cardBlock('section', `<h1 data-slot="card-title">Catalog (${productRoutes.length})</h1>`, `<ul>${productRoutes.map((r) => `<li><a href="/catalog/${r.params.product}">${esc(r.params.theorem)}</a></li>`).join('')}</ul>`), uuid('page:/catalog/'))
 
 const cfTorus = catalogCloudflareDoubleTorus({ origin: HOST })
 const eaTorus = auditEarthAstronomyDoubleTorus({ origin: HOST })
 const discLoop = followLeadsToConvergence({ origin: HOST })
 const releasesUuid = uuid('page:/releases')
 const releasesHtml = [
-  `<section class="qpu-card"><h1>@uuidna/qpu ${esc(RELEASE_TAG)}</h1>`,
-  `<p>Workflow chain: <code>land.yml</code> -&gt; <code>deploy.yml</code> (Cloudflare Workers + Live Server Gate) -&gt; <code>release.yml</code> (GitHub Release + OIDC npm provenance + Zenodo DOI).</p>`,
-  quantumQrFigure(releasesUuid, `${NAME} ${RELEASE_TAG}`),
-  `<table><thead><tr><th scope="col">Artefact</th><th scope="col">Link</th></tr></thead><tbody>`,
-  `<tr><td>GitHub Release (${esc(RELEASE_TAG)})</td><td><a href="${esc(RELEASE_URL)}">${esc(RELEASE_URL)}</a></td></tr>`,
-  `<tr><td>Lean 4 Kernel Tree</td><td><a href="${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean">${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean</a></td></tr>`,
-  `<tr><td>Zenodo Concept DOI</td><td><a href="${esc(DOI_URL)}">${esc(DOI_URL)}</a></td></tr>`,
-  `<tr><td>npm Registry</td><td><a href="${esc(NPM_PACKAGE_URL)}">${esc(NPM_PACKAGE_URL)}</a></td></tr>`,
-  `<tr><td>Zenodo Metadata (.zenodo.json)</td><td><a href="${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/.zenodo.json">${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/.zenodo.json</a></td></tr>`,
-  `<tr><td>Citation (CITATION.cff)</td><td><a href="${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/CITATION.cff">${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/CITATION.cff</a></td></tr>`,
-  `<tr><td>Live MCP &amp; Server Card</td><td><a href="/api/mcp">/api/mcp</a> · <a href="/api/mcp/server-card">/api/mcp/server-card</a></td></tr>`,
-  `</tbody></table></section>`,
-  `<section class="qpu-card"><h2>Dual-Pyramid, Discovery Loop &amp; Entropy Recycling</h2>`,
-  `<p>64-bit Double Torus: <code>${cfTorus.geometry.shards}</code> shards (${cfTorus.geometry.totalBits} bits) · Cloudflare opts: <code>10</code> · Domains discovered: <code>${discLoop.domainsDiscovered.length}</code> · Discoveries: <code>${discLoop.discoveries.length}</code> · Recycled edges: <code>${discLoop.entropyRecycling.recycledCount}</code> (${discLoop.entropyRecycling.qubitsReclaimed} qubits reclaimed) · Improvements: <code>${discLoop.qpuImprovements.length}</code> · Hidden perspectives: <code>${discLoop.hiddenPerspectives.unlocked.length}/6</code></p></section>`,
-  `<section class="qpu-card"><h2>uuidna/* Mirrors &amp; External Evidence (${NIST_UUIDNA_MIRRORS.length + EARTH_ASTRONOMY_REGISTRIES.length})</h2>`,
-  `<table><thead><tr><th scope="col">Registry / Repo</th><th scope="col">Authority / Role</th><th scope="col">External URL</th></tr></thead><tbody>`,
-  ...NIST_UUIDNA_MIRRORS.map((m) => `<tr><td><code>${esc(m.repo)}</code></td><td>${esc(m.role)}</td><td><a href="${esc(m.url)}">${esc(m.url)}</a></td></tr>`),
-  ...EARTH_ASTRONOMY_REGISTRIES.map((r) => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(r.authority)}</td><td><a href="${esc(r.url)}">${esc(r.url)}</a></td></tr>`),
-  `</tbody></table></section>`,
+  cardBlock('section', `<h1 data-slot="card-title">@uuidna/qpu ${esc(RELEASE_TAG)}</h1>`, `<p>Workflow chain: <code>land.yml</code> -&gt; <code>deploy.yml</code> (Cloudflare Workers + Live Server Gate) -&gt; <code>release.yml</code> (GitHub Release + OIDC npm provenance + Zenodo DOI).</p>${quantumQrFigure(releasesUuid, `${NAME} ${RELEASE_TAG}`)}<table><thead><tr><th scope="col">Artefact</th><th scope="col">Link</th></tr></thead><tbody><tr><td>GitHub Release (${esc(RELEASE_TAG)})</td><td><a href="${esc(RELEASE_URL)}">${esc(RELEASE_URL)}</a></td></tr><tr><td>Lean 4 Kernel Tree</td><td><a href="${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean">${esc(REPOSITORY)}/tree/${esc(RELEASE_TAG)}/lean</a></td></tr><tr><td>Zenodo Concept DOI</td><td><a href="${esc(DOI_URL)}">${esc(DOI_URL)}</a></td></tr><tr><td>npm Registry</td><td><a href="${esc(NPM_PACKAGE_URL)}">${esc(NPM_PACKAGE_URL)}</a></td></tr><tr><td>Zenodo Metadata (.zenodo.json)</td><td><a href="${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/.zenodo.json">${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/.zenodo.json</a></td></tr><tr><td>Citation (CITATION.cff)</td><td><a href="${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/CITATION.cff">${esc(REPOSITORY)}/blob/${esc(RELEASE_TAG)}/CITATION.cff</a></td></tr><tr><td>Live MCP &amp; Server Card</td><td><a href="/api/mcp">/api/mcp</a> · <a href="/api/mcp/server-card">/api/mcp/server-card</a></td></tr></tbody></table>`),
+  cardBlock('section', `<h2 data-slot="card-title">Dual-Pyramid, Discovery Loop &amp; Entropy Recycling</h2>`, `<p>64-bit Double Torus: <code>${cfTorus.geometry.shards}</code> shards (${cfTorus.geometry.totalBits} bits) · Cloudflare opts: <code>10</code> · Domains discovered: <code>${discLoop.domainsDiscovered.length}</code> · Discoveries: <code>${discLoop.discoveries.length}</code> · Recycled edges: <code>${discLoop.entropyRecycling.recycledCount}</code> (${discLoop.entropyRecycling.qubitsReclaimed} qubits reclaimed) · Improvements: <code>${discLoop.qpuImprovements.length}</code> · Hidden perspectives: <code>${discLoop.hiddenPerspectives.unlocked.length}/6</code></p>`),
+  cardBlock('section', `<h2 data-slot="card-title">uuidna/* Mirrors &amp; External Evidence (${NIST_UUIDNA_MIRRORS.length + EARTH_ASTRONOMY_REGISTRIES.length})</h2>`, `<table><thead><tr><th scope="col">Registry / Repo</th><th scope="col">Authority / Role</th><th scope="col">External URL</th></tr></thead><tbody>${NIST_UUIDNA_MIRRORS.map((m) => `<tr><td><code>${esc(m.repo)}</code></td><td>${esc(m.role)}</td><td><a href="${esc(m.url)}">${esc(m.url)}</a></td></tr>`).join('')}${EARTH_ASTRONOMY_REGISTRIES.map((r) => `<tr><td><code>${esc(r.id)}</code></td><td>${esc(r.authority)}</td><td><a href="${esc(r.url)}">${esc(r.url)}</a></td></tr>`).join('')}</tbody></table>`),
 ].join('\n')
 renderPage('releases.html', `Releases · ${RELEASE_TAG}`, [NAME, RELEASE_TAG, 'Zenodo', 'npm'].join(' · '), releasesHtml, releasesUuid, ['releases/index.html'])
 
@@ -639,8 +629,8 @@ if (existsSync(patentsDir)) {
   for (const f of files) {
     const slug = f.replace(/\.md$/, '')
     const md = readFileSync(join(patentsDir, f), 'utf8')
-    if (slug === 'index') renderPage('patents/index.html', 'Draft Applications', 'Lean patent draft applications', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid('page:/patents/'))
-    else renderPage(`patents/${slug}.html`, slug, 'Patent draft application', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid(`page:/patents/${slug}`))
+    if (slug === 'index') renderPage('patents/index.html', 'Draft Applications', 'Lean patent draft applications', cardBlock('article', `<h1 data-slot="card-title">Draft Applications</h1>`, mdToHtml(md)), uuid('page:/patents/'))
+    else renderPage(`patents/${slug}.html`, slug, 'Patent draft application', cardBlock('article', `<h1 data-slot="card-title">${esc(slug)}</h1>`, mdToHtml(md)), uuid(`page:/patents/${slug}`))
   }
 }
 
@@ -650,8 +640,8 @@ if (existsSync(proseDir)) {
   for (const f of files) {
     const slug = f.replace(/\.md$/, '')
     const md = readFileSync(join(proseDir, f), 'utf8')
-    if (slug === 'index') renderPage('prose/index.html', 'Prose', 'Formalized prose index', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid('page:/prose/'))
-    else renderPage(`prose/${slug}.html`, slug, 'Formalized prose module', `<article class="qpu-card">${mdToHtml(md)}</article>`, uuid(`page:/prose/${slug}`))
+    if (slug === 'index') renderPage('prose/index.html', 'Prose', 'Formalized prose index', cardBlock('article', `<h1 data-slot="card-title">Prose</h1>`, mdToHtml(md)), uuid('page:/prose/'))
+    else renderPage(`prose/${slug}.html`, slug, 'Formalized prose module', cardBlock('article', `<h1 data-slot="card-title">${esc(slug)}</h1>`, mdToHtml(md)), uuid(`page:/prose/${slug}`))
   }
 }
 
@@ -731,7 +721,7 @@ outFile('llms.txt', [
   `- [Admin](${HOST}/admin): Payload QFS Admin`,
   `- [Studio](${HOST}/studio): Payload QFS Studio`,
   `- [Agencies](${HOST}/agencies): CNSA 2.0, QFS, CVD, streams`,
-  `- [Payload](${HOST}/payload): All 190 Payload 3.x docs leads`,
+  `- [Payload](${HOST}/payload): All 190 Payload 4.x docs leads`,
   `- [Releases](${HOST}/releases): ${RELEASE_TAG}, Zenodo DOI, npm provenance, external evidence`,
   `- [GraphQL](${HOST}/api/graphql): Payload GraphQL API`,
   '',

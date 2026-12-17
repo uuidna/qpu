@@ -71,19 +71,36 @@ const CLAY_SEEDS = [1n, 2n, 3n], ROUTES = ['witness', 'σ-reflection'] as const,
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: every combination of Clay 1000-bit case, route and referrer completes with exactly the mint's primes. */
 test("every combination of Clay 1000-bit case, route and referrer completes with exactly the mint's primes", async () => {
   const { call } = await import('../3/8/5/9/0/2/0/f/index.ts')
-  const { seededTrapdoor } = await import('../b/1/c/2/3/6/2/1/index.ts')
+  const { isProtectedTestInteger, seededTrapdoor } = await import('../b/1/c/2/3/6/2/1/index.ts')
+  const { createAuthorizedReleaseTeamContext } = await import('../sdk/payload/runtime/index.ts')
+  const releaseAuth = createAuthorizedReleaseTeamContext()
   const broken: string[] = []
   let runs = 0
   for (const seed of CLAY_SEEDS) {
     const c = seededTrapdoor(1000, seed)
+    const needsTeam = isProtectedTestInteger(c.N)
+    const callAuth = needsTeam ? releaseAuth : undefined
     for (const route of ROUTES) for (const referrer of REFERRERS) {
       const args = { name: 'factor', integer: c.N.toString(), ...(route === 'witness' ? { witness: c.witness.toString() } : { from: (c.witness - 1n).toString(), reflections: '4' }), ...(referrer ? { referrer } : {}) }
-      const s = call('algorithm', args).result?.structuredContent as { complete?: boolean; verified?: boolean; factors?: string[]; next?: unknown }
+      if (needsTeam) {
+        const denied = call('algorithm', args)
+        if ((denied.error as { code?: number; message?: string } | undefined)?.code !== -32003 || denied.error?.message !== 'team-required-for-test-integer') {
+          broken.push(`seed ${seed}, ${route}, referrer ${referrer ?? 'none'}: expected team-required denial, got ${JSON.stringify(denied.error ?? denied.result)}`)
+        }
+      }
+      const s = call('algorithm', args, callAuth).result?.structuredContent as { complete?: boolean; verified?: boolean; factors?: string[]; next?: unknown }
       runs++
       const primes = [...(s?.factors ?? [])].sort().join()
       if (s?.complete !== true || s.verified !== true || primes !== [c.p, c.q].map(String).sort().join()) broken.push(`seed ${seed}, ${route}, referrer ${referrer ?? 'none'}: complete ${s?.complete}, verified ${s?.verified}, factors ${s?.factors?.length ?? 0}; carry on with ${JSON.stringify(s?.next ?? args)}`)
     }
-    const m = call('match', { statement: `factor ${c.N} with witness ${c.witness}` }).result?.structuredContent as { verdict?: string; result?: { complete?: boolean; verified?: boolean } }
+    const stmt = `factor ${c.N} with witness ${c.witness}`
+    if (needsTeam) {
+      const deniedMatch = call('match', { statement: stmt })
+      if ((deniedMatch.error as { code?: number; message?: string } | undefined)?.code !== -32003 || deniedMatch.error?.message !== 'team-required-for-test-integer') {
+        broken.push(`seed ${seed}, match: expected team-required denial, got ${JSON.stringify(deniedMatch.error ?? deniedMatch.result)}`)
+      }
+    }
+    const m = call('match', { statement: stmt }, callAuth).result?.structuredContent as { verdict?: string; result?: { complete?: boolean; verified?: boolean } }
     runs++
     if (m?.verdict !== 'served' || m.result?.complete !== true || m.result?.verified !== true) broken.push(`seed ${seed}, match: verdict ${m?.verdict}, complete ${m?.result?.complete}`)
   }

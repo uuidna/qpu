@@ -73,13 +73,174 @@ export const castRays = (uuids: readonly string[]) => {
 /** The angles: from the 60-degree angle six streams meet at a point and none collides, while the four 90-degree gateways stay covered; the two
  *  poles as pyramids base to base are the octahedron, whose eight 60-degree faces and four equatorial gateways Euler closes (6 − 12 + 8 = 2). */
 export const ANGLES = TABLES.ANGLES
+
+const UNSAFE_CSS_TOKEN = /[;{}<>\r\n]|javascript:|expression\s*\(|@import|<\/style/i
+const cleanCssVal = (v: string): string => {
+  const s = String(v).trim()
+  if (UNSAFE_CSS_TOKEN.test(s)) throw new Error('unsafe-css-token')
+  return s
+}
+
+const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace' as const
+
+/** Project shadcn CSS variables into UI SDK `--ui-*` tokens. */
+export const uiSdkTokensOf = (vars: Readonly<Record<string, string>>): Record<string, string> => {
+  const get = (name: string, fallback: string): string => {
+    const raw = vars[`--${name}`] ?? vars[name] ?? vars[`--ui-${name}`] ?? fallback
+    return cleanCssVal(raw)
+  }
+  const ring = get('ring', 'oklch(0.708 0 0)')
+  return {
+    '--ui-background': get('background', 'oklch(1 0 0)'),
+    '--ui-foreground': get('foreground', 'oklch(0.145 0 0)'),
+    '--ui-muted': get('muted', 'oklch(0.97 0 0)'),
+    '--ui-muted-foreground': get('muted-foreground', 'oklch(0.495 0 0)'),
+    '--ui-border': get('border', 'oklch(0.922 0 0)'),
+    '--ui-input': get('input', 'oklch(0.922 0 0)'),
+    '--ui-primary': get('primary', 'oklch(0.205 0 0)'),
+    '--ui-primary-foreground': get('primary-foreground', 'oklch(0.985 0 0)'),
+    '--ui-destructive': get('destructive', 'oklch(0.577 0.245 27.325)'),
+    '--ui-ring': ring,
+    '--ui-ring-border': get('ring-border', ring),
+    '--ui-radius': get('radius', '0.432rem'),
+    '--ui-spacing': cleanCssVal(vars['--ui-spacing'] ?? '0.25rem'),
+    '--ui-font-sans': get('font-sans', PROSE.quantumProcessingUnitTheme_s38),
+    '--ui-font-mono': get('font-mono', MONO_FONT),
+  }
+}
+
+const UI_SDK_ROOT_TOKENS = [
+  '--ui-background: var(--background, oklch(1 0 0));',
+  '--ui-foreground: var(--foreground, oklch(0.145 0 0));',
+  '--ui-muted: var(--muted, oklch(0.97 0 0));',
+  '--ui-muted-foreground: var(--muted-foreground, oklch(0.495 0 0));',
+  '--ui-border: var(--border, oklch(0.922 0 0));',
+  '--ui-input: var(--input, oklch(0.922 0 0));',
+  '--ui-primary: var(--primary, var(--a432-accent));',
+  '--ui-primary-foreground: var(--primary-foreground, oklch(0.985 0 0));',
+  '--ui-destructive: var(--destructive, oklch(0.577 0.245 27.325));',
+  '--ui-ring: var(--ring, var(--a432-accent));',
+  '--ui-ring-border: var(--ring, var(--a432-accent));',
+  '--ui-radius: var(--radius, 0.432rem);',
+  '--ui-spacing: 0.25rem;',
+  `--ui-font-sans: var(--font-sans, ${PROSE.quantumProcessingUnitTheme_s38});`,
+  `--ui-font-mono: var(--font-mono, ${MONO_FONT});`,
+] as const
+
+const cssRule = (sel: string, body: string): string => `${sel} { ${body} }`
+
+const SHARED_SLOT_RULES = [
+  '[data-color-scheme="dark"] { color-scheme: dark; }',
+  '[data-color-scheme="light"] { color-scheme: light; }',
+  '[dir="rtl"] { direction: rtl; }',
+  cssRule('.qpu-block', 'border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; background: var(--card, var(--ui-background)); color: var(--card-foreground, var(--ui-foreground)); content-visibility: auto; contain-intrinsic-size: auto 240px;'),
+  cssRule('.qpu-block [data-status]', '--qpu-status: var(--a432-3); border: 1px solid var(--qpu-status); border-radius: var(--radius, var(--ui-radius)); padding: 2px 6px; font-weight: 500;'),
+  cssRule('.qpu-block [data-status="pass"]' as const, '--qpu-status: var(--a432-1);'),
+  cssRule('.qpu-block [data-status="pending"]' as const, '--qpu-status: var(--a432-2);'),
+  cssRule('.qpu-block [data-status="fail"]' as const, '--qpu-status: var(--a432-5);'),
+  cssRule('.qpu-hero', 'display: flex; gap: 2px; height: 2px; border-radius: var(--radius, var(--ui-radius)); overflow: hidden; opacity: 0.35;'),
+  cssRule('.qpu-amp', 'flex: 1 1 0; background: var(--muted-foreground, var(--ui-muted-foreground));'),
+  '[data-span="full"] { grid-column: 1 / -1; }',
+  '[data-density="wide"] { font-size: 12px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; font-variant-numeric: tabular-nums; color: var(--card-foreground, var(--ui-foreground)); }',
+  '[data-density="kpi"] { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; word-break: break-word; color: var(--card-foreground, var(--ui-foreground)); }',
+  '[data-slot="card-group"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 6px; min-width: 0; }',
+  '[data-slot="card"] { background: var(--card, var(--ui-background)); color: var(--card-foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; }',
+  '[data-slot="card-header"] { display: flex; flex-direction: column; gap: 2px; min-width: 0; }',
+  '[data-slot="card-title"] { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: var(--card-foreground, var(--ui-foreground)); margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }',
+  '[data-slot="card-description"] { font-size: 11px; line-height: 1.3; color: var(--muted-foreground, var(--ui-muted-foreground)); margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }',
+  '[data-slot="card-content"] { display: flex; flex-direction: column; gap: 6px; min-width: 0; }',
+  '[data-slot="card-footer"] { display: flex; align-items: center; gap: 6px; min-width: 0; }',
+  '[data-slot="card-footer"][data-license] { font-size: 10px; color: var(--muted-foreground, var(--ui-muted-foreground)); border-top: 1px solid var(--border, var(--ui-border)); padding-top: 4px; margin: 0; line-height: 1.25; }',
+  '[data-slot="card-footer"][data-license] a { color: inherit; text-decoration: none; }',
+  '[data-slot="table-container"] { max-height: 180px; overflow: auto; width: 100%; border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); background: var(--card, var(--ui-background)); }',
+  '[data-slot="table"] { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="table-header"] { position: sticky; top: 0; background: var(--muted, var(--ui-muted)); }',
+  '[data-slot="table-head"] { text-align: left; color: var(--muted-foreground, var(--ui-muted-foreground)); font-size: 10px; font-weight: 500; padding: 4px 8px; border-bottom: 1px solid var(--border, var(--ui-border)); line-height: 1.3; }',
+  '[data-slot="table-cell"] { color: var(--foreground, var(--ui-foreground)); font-size: 11px; padding: 4px 8px; border-bottom: 1px solid var(--border, var(--ui-border)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.3; }',
+  '[data-slot="table-row"]:hover { background: var(--muted, var(--ui-muted)); }',
+  '[data-slot="collapsible"] { background: var(--muted, var(--ui-muted)); color: var(--foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 8px; min-width: 0; margin: 0; }',
+  '[data-slot="collapsible-trigger"] { cursor: pointer; list-style: none; user-select: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--muted-foreground, var(--ui-muted-foreground)); }',
+  '[data-slot="collapsible-content"] { margin-top: 4px; display: grid; gap: 4px; }',
+  '[data-slot="badge"] { display: inline-flex; align-items: center; border-radius: 9999px; border: 1px solid var(--border, var(--ui-border)); background: var(--secondary, var(--ui-muted)); color: var(--secondary-foreground, var(--ui-foreground)); padding: 0 6px; font-size: 10px; line-height: 1.4; font-weight: 500; text-decoration: none; white-space: nowrap; }',
+  '[data-slot="badge"][data-variant="outline"] { background: transparent; color: var(--muted-foreground, var(--ui-muted-foreground)); }',
+  '[data-slot="button"] { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px; border: 1px solid var(--primary, var(--ui-primary)); border-radius: var(--radius, var(--ui-radius)); background: var(--primary, var(--ui-primary)); color: var(--primary-foreground, var(--ui-primary-foreground)); padding: 2px 8px; font: inherit; font-size: 11px; font-weight: 500; }',
+  '[data-slot="button"][data-variant="outline"] { background: var(--secondary, var(--ui-muted)); color: var(--secondary-foreground, var(--ui-foreground)); border-color: var(--border, var(--ui-border)); }',
+  '[data-slot="button-group"] { display: inline-flex; align-items: center; gap: 4px; }',
+  '[data-slot="alert"] { background: var(--card, var(--ui-background)); color: var(--card-foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="alert-dialog"], [data-slot="dialog"], [data-slot="sheet"], [data-slot="drawer"], [data-slot="calendar"], [data-slot="command"], [data-slot="questionnaire"], [data-slot="sidebar"] { background: var(--muted, var(--ui-muted)); color: var(--foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 8px; min-width: 0; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="alert-dialog-title"] { font-size: 12px; font-weight: 600; margin: 0; color: var(--foreground, var(--ui-foreground)); }',
+  '[data-slot="empty"] { background: var(--muted, var(--ui-muted)); color: var(--muted-foreground, var(--ui-muted-foreground)); border-radius: var(--radius, var(--ui-radius)); padding: 6px; text-align: center; font-size: 11px; border: 1px dashed var(--border, var(--ui-border)); }',
+  '[data-slot="separator"] { border: 0; border-top: 1px solid var(--border, var(--ui-border)); margin: 0; }',
+  '[data-slot="skeleton"] { height: 3px; width: 100%; border-radius: var(--radius, var(--ui-radius)); background: var(--muted, var(--ui-muted)); }',
+  '[data-slot="spinner"] { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; border: 1.5px solid var(--border, var(--ui-border)); border-top-color: var(--primary, var(--ui-primary)); }',
+  '[data-slot="progress"] { height: 4px; background: var(--muted, var(--ui-muted)); border-radius: var(--radius, var(--ui-radius)); overflow: hidden; }',
+  '[data-slot="progress-indicator"] { width: var(--qpu-progress, 0%); height: 100%; background: var(--primary, var(--ui-primary)); }',
+  '[data-slot="avatar"] { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; background: var(--accent, var(--ui-muted)); color: var(--accent-foreground, var(--ui-foreground)); font-size: 10px; font-weight: 600; overflow: hidden; }',
+  '[data-slot="avatar-fallback"] { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }',
+  '[data-slot="tabs"] { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }',
+  '[data-slot="tabs-list"] { display: inline-flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border, var(--ui-border)); padding-bottom: 3px; }',
+  '[data-slot="tabs-trigger"] { cursor: pointer; padding: 2px 6px; border-radius: var(--radius, var(--ui-radius)); border: 1px solid transparent; background: transparent; color: var(--muted-foreground, var(--ui-muted-foreground)); font: inherit; font-size: 11px; }',
+  '[data-slot="tabs-trigger"][data-selected], [data-slot="tabs-trigger"][aria-selected="true"] { border-color: var(--border, var(--ui-border)); background: var(--background, var(--ui-background)); color: var(--foreground, var(--ui-foreground)); font-weight: 600; }',
+  '[data-slot="field-group"] { display: flex; flex-direction: column; gap: 6px; min-width: 0; }',
+  '[data-slot="field"] { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }',
+  '[data-slot="field-label"], [data-slot="label"] { font-size: 10px; line-height: 1.2; color: var(--muted-foreground, var(--ui-muted-foreground)); font-weight: 500; }',
+  '[data-slot="input-group"] { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; }',
+  '[data-slot="input"], [data-slot="input-group-input"], [data-slot="native-select"] { flex: 1; min-width: 0; border: 1px solid var(--input, var(--ui-input)); border-radius: var(--radius, var(--ui-radius)); background: var(--background, var(--ui-background)); color: var(--foreground, var(--ui-foreground)); padding: 2px 6px; font: inherit; font-size: 11px; }',
+  '[data-slot="textarea"] { background: var(--muted, var(--ui-muted)); color: var(--foreground, var(--ui-foreground)); border: 1px solid var(--input, var(--ui-input)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 6px; font-size: 11px; line-height: 1.3; white-space: pre-wrap; word-break: break-word; }',
+  '[data-slot="menubar"] { background: var(--muted, var(--ui-muted)); color: var(--foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="navigation-menu"], [data-slot="dropdown-menu"], [data-slot="breadcrumb"] { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="pagination"] { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted-foreground, var(--ui-muted-foreground)); }',
+  '[data-slot="scroll-area"] { overflow-x: auto; width: 100%; min-width: 0; }',
+  '[data-slot="accordion"], [data-slot="resizable"], [data-slot="chart"], [data-slot="item"] { display: grid; gap: 4px; min-width: 0; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="carousel"] { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }',
+  '[data-slot="form"] { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }',
+  '[data-slot="direction"] { font-family: var(--font-sans, var(--ui-font-sans)); color: var(--foreground, var(--ui-foreground)); display: grid; gap: 6px; min-width: 0; }',
+  '[data-slot="aspect-ratio"] { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius, var(--ui-radius)); border: 1px solid var(--border, var(--ui-border)); }',
+  '[data-slot="input-otp"] { display: inline-flex; gap: 2px; font-family: var(--font-mono, var(--ui-font-mono)); font-size: 11px; }',
+  '[data-slot="kbd"] { border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); background: var(--muted, var(--ui-muted)); padding: 0 4px; font-family: var(--font-mono, var(--ui-font-mono)); font-size: 10px; }',
+  '[data-slot="checkbox"], [data-slot="combobox"], [data-slot="popover"], [data-slot="select"], [data-slot="switch"], [data-slot="toast"], [data-slot="toggle"], [data-slot="attachment"], [data-slot="radio-group-item"] { display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); background: var(--secondary, var(--ui-muted)); color: var(--secondary-foreground, var(--ui-foreground)); padding: 1px 6px; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="radio-group"], [data-slot="toggle-group"] { display: inline-flex; flex-wrap: wrap; gap: 4px; font-size: 11px; }',
+  '[data-slot="hover-card"] { background: var(--card, var(--ui-background)); color: var(--card-foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 6px; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="context-menu"], [data-slot="sonner"], [data-slot="tooltip"] { font-size: 11px; line-height: 1.3; color: var(--muted-foreground, var(--ui-muted-foreground)); }',
+  '[data-slot="slider"] { display: flex; align-items: center; gap: 4px; font-size: 11px; }',
+  '[data-slot="marker"] { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted-foreground, var(--ui-muted-foreground)); }',
+  '[data-slot="message-scroller-provider"] { display: flex; flex-direction: column; min-width: 0; }',
+  '[data-slot="message-scroller"] { display: flex; flex-direction: column; gap: 4px; min-width: 0; }',
+  '[data-slot="message-scroller-viewport"] { max-height: 200px; overflow-y: auto; min-width: 0; }',
+  '[data-slot="message-scroller-content"] { display: flex; flex-direction: column; gap: 6px; min-width: 0; }',
+  '[data-slot="message-scroller-item"] { display: block; min-width: 0; }',
+  '[data-slot="message"] { display: grid; gap: 2px; min-width: 0; }',
+  '[data-slot="message-content"] { display: flex; flex-direction: column; gap: 4px; min-width: 0; }',
+  '[data-slot="bubble"] { background: var(--card, var(--ui-background)); color: var(--card-foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 6px; font-size: 11px; line-height: 1.3; }',
+  '[data-slot="bubble-content"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }',
+  '[data-slot="trace"], [data-slot="trace-collapsible"] { display: grid; gap: 2px; background: var(--muted, var(--ui-muted)); color: var(--muted-foreground, var(--ui-muted-foreground)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 6px; font-family: var(--font-mono, var(--ui-font-mono)); font-size: 11px; line-height: 1.3; }',
+  '[data-slot="trace-line"] { display: flex; align-items: center; gap: 4px; }',
+  '[data-slot="code-block"] { background: var(--muted, var(--ui-muted)); color: var(--foreground, var(--ui-foreground)); border: 1px solid var(--border, var(--ui-border)); border-radius: var(--radius, var(--ui-radius)); padding: 4px 6px; font-family: var(--font-mono, var(--ui-font-mono)); font-size: 11px; line-height: 1.3; margin: 0; overflow: auto; max-height: 140px; }',
+] as const
+
 export const getCss = (key: number = KEY): string => {
   const accent = PROSE.quantumProcessingUnitTheme_s12, period = `var(--qpu-period, ${key * SCAN.vortex}ms)`
-  const lines = [`:root {`, `  --a432-key: ${key};`, `  --a432-hue: ${hue(key)};`, ...HARMONICS.map((h, i) => `  --a432-${i + 1}: hsl(${hue(h)} 62% ${44 + i * 8}%);`), `  --a432-accent: hsl(${hue(key)} 62% 44%);`, `  --qpu-coin: hsl(${hue(key)} 62% 44%);`, `  --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%);`, `  --qpu-coil-cmyk: ${(() => { const c = coilColour(key).coil.cmyk; return `${c.c} ${c.m} ${c.y} ${c.k}` })()};`, `}`,
-    proseFill(PROSE.quantumProcessingUnitTheme_s13, accent, accent),
+  const lines = [
+    '@layer ui-sdk;',
+    `:root {`,
+    `  --a432-key: ${key};`,
+    `  --a432-hue: ${hue(key)};`,
+    ...HARMONICS.map((h, i) => `  --a432-${i + 1}: hsl(${hue(h)} 62% ${44 + i * 8}%);`),
+    `  --a432-accent: hsl(${hue(key)} 62% 44%);`,
+    `  --qpu-coin: hsl(${hue(key)} 62% 44%);`,
+    `  --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%);`,
+    `  --qpu-coil-cmyk: ${(() => { const c = coilColour(key).coil.cmyk; return `${c.c} ${c.m} ${c.y} ${c.k}` })()};`,
+    ...UI_SDK_ROOT_TOKENS.map((t) => `  ${t}`),
+    `}`,
+    ...SHARED_SLOT_RULES,
     proseFill(PROSE.quantumProcessingUnitTheme_s14, accent, accent),
-    PROSE.quantumProcessingUnitTheme_s15,
-    proseFill(PROSE.quantumProcessingUnitTheme_s16, period, period, period, accent),
+    cssRule('@media (prefers-reduced-motion: no-preference)' as const, [
+      cssRule('.qpu-block::before', `animation: qpu-vortex ${period} linear infinite;`),
+      cssRule('@keyframes qpu-vortex', cssRule('to', 'filter: hue-rotate(360deg);')),
+      cssRule('.qpu-block :is([data-status="pending"], [data-status="fail"])' as const, `animation: qpu-status ${period} ease-in-out infinite alternate;`),
+      cssRule('.qpu-block [data-status="fail"]' as const, `animation-duration: calc(${period} / 2);`),
+      cssRule('@keyframes qpu-status', cssRule('to', `border-color: ${accent}; outline-color: ${accent};`)),
+    ].join(' ')),
     proseFill(PROSE.quantumProcessingUnitTheme_s17, accent),
     PROSE.quantumProcessingUnitTheme_s18,
     PROSE.quantumProcessingUnitTheme_s19,
@@ -140,14 +301,20 @@ const cssContrast = (fgSpec: string, bgSpec: string): number => {
  *  the five chart colours the five harmonics' hues, the radius the key in rem over a thousand — and the project it initialises as one registry
  *  item (registry:item, as shadcn's own init answers): app/globals.css with the shadcn variables in light and dark plus the a432 stylesheet,
  *  components.json naming this registry, the QPU items as registry dependencies. npx shadcn init <this item's url> is the create command. */
-export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com', registryItems: readonly string[] = []) => {
+export type CreateThemeOptions = { base?: string; style?: string; framework?: string; rtl?: boolean }
+
+export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com', registryItems: readonly string[] = [], opts: CreateThemeOptions = {}) => {
   const angle = hue(key), hues = HARMONICS.map(hue)
   const radius = `${(key / 1000).toFixed(3)}rem`
+  const base = opts.base ?? 'ui-sdk'
+  const styleName = opts.style ?? 'nova'
+  const framework = opts.framework ?? 'react'
+  const rtl = opts.rtl === true
   const lightPrimaryL = 28, lightFgL = 98
   const primaryVsForeground = Number(wcagContrastRatio([angle, 62, lightPrimaryL], [angle, 62, lightFgL]).toFixed(2))
   const ringVsBackground = Number(wcagContrastRatio([angle, 62, lightPrimaryL], [0, 0, 100]).toFixed(2))
   const settings = {
-    style: 'nova', baseColor: 'neutral', theme: `a432: hsl(${angle} 62% ${lightPrimaryL}%)`, chartColor: `the harmonics: hsl(${hues.join(' | ')} 62% 50%)`, heading: 'Inter', font: 'Inter', iconLibrary: 'lucide', radius, menu: 'default', menuAccent: 'subtle',
+    style: styleName, baseColor: 'neutral', theme: `a432: hsl(${angle} 62% ${lightPrimaryL}%)`, chartColor: `the harmonics: hsl(${hues.join(' | ')} 62% 50%)`, heading: 'Inter', font: 'Inter', iconLibrary: 'lucide', radius, menu: 'default', menuAccent: 'subtle',
   }
   const light: Record<string, string> = {
     background: 'oklch(1 0 0)', foreground: 'oklch(0.145 0 0)', card: 'oklch(1 0 0)', 'card-foreground': 'oklch(0.145 0 0)', popover: 'oklch(1 0 0)', 'popover-foreground': 'oklch(0.145 0 0)',
@@ -182,17 +349,47 @@ export const createTheme = (key: number = KEY, origin = 'https://qpu.uuidna.com'
     allPairsPassAa: minPairContrast >= 4.5,
     pairs,
   }
-  const block = (sel: string, vars: Record<string, string>) => `${sel} {\n${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n}`
+  const block = (sel: string, vars: Record<string, string>) => {
+    const uiVars = uiSdkTokensOf(vars)
+    const lines = [
+      ...Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`),
+      ...Object.entries(uiVars).map(([k, v]) => `  ${k}: ${v};`),
+    ]
+    return `${sel} {\n${lines.join('\n')}\n}`
+  }
   const themeInline = [PROSE.quantumProcessingUnitTheme_s31, PROSE.quantumProcessingUnitTheme_s32, PROSE.quantumProcessingUnitTheme_s33, ...Object.keys(light).filter((k) => k !== 'radius').map((k) => `--color-${k}: var(--${k})`), '--radius-sm: calc(var(--radius) * 0.6)', '--radius-md: calc(var(--radius) * 0.8)', '--radius-lg: var(--radius)', '--radius-xl: calc(var(--radius) * 1.4)', '--radius-2xl: calc(var(--radius) * 1.8)']
-  const globalsCss = [`@import "tailwindcss";`, `@import "tw-animate-css";`, `@import "shadcn/tailwind.css";`, ``, `@custom-variant dark (&:is(.dark *));`, ``, `@theme inline {\n${themeInline.map((l) => `  ${l};`).join('\n')}\n}`, ``, proseFill(PROSE.quantumProcessingUnitTheme_s34, angle, key, HARMONICS.join(', '), radius, key), block(':root', light), ``, block('.dark', dark), ``, PROSE.quantumProcessingUnitTheme_s35, ``, PROSE.quantumProcessingUnitTheme_s36, getCss(key)].join('\n')
-  const componentsJson = { $schema: 'https://ui.shadcn.com/schema.json', style: 'base-nova', rsc: true, tsx: true, tailwind: { config: '', css: 'app/globals.css', baseColor: 'neutral', cssVariables: true, prefix: '' }, iconLibrary: 'lucide', aliases: { components: '@/components', utils: '@/lib/utils', ui: '@/components/ui', lib: '@/lib', hooks: '@/hooks' }, registries: { '@qpu': `${origin}/r/{name}.json` } }
+  const globalsCss = [
+    `@layer ui-sdk;`,
+    `@import "tailwindcss";`,
+    `@import "tw-animate-css";`,
+    `@import "shadcn/tailwind.css";`,
+    ``,
+    `@custom-variant dark (&:is(.dark *));`,
+    ``,
+    `@theme inline {\n${themeInline.map((l) => `  ${l};`).join('\n')}\n}`,
+    ``,
+    proseFill(PROSE.quantumProcessingUnitTheme_s34, angle, key, HARMONICS.join(', '), radius, key),
+    block(':root', light),
+    ``,
+    block('.dark', dark),
+    ``,
+    `[data-color-scheme="dark"] { color-scheme: dark; }`,
+    `[dir="rtl"] { direction: rtl; }`,
+    `[data-slot="field"] { @apply *:not-[:where([popover])]:w-full; }`,
+    ``,
+    PROSE.quantumProcessingUnitTheme_s35,
+    ``,
+    PROSE.quantumProcessingUnitTheme_s36,
+    getCss(key),
+  ].join('\n')
+  const componentsJson = { $schema: 'https://ui.shadcn.com/schema.json', style: `${base}-${styleName}`, rsc: true, tsx: true, tailwind: { config: '', css: 'app/globals.css', baseColor: 'neutral', cssVariables: true, prefix: '' }, iconLibrary: 'lucide', aliases: { components: '@/components', utils: '@/lib/utils', ui: '@/components/ui', lib: '@/lib', hooks: '@/hooks' }, registries: { '@qpu': `${origin}/r/{name}.json` } }
   const item = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json', name: 'qpu-create', type: 'registry:item', title: 'QPU create (a432)', description: proseFill(PROSE.quantumProcessingUnitTheme_description37, angle, radius),
     dependencies: ['lucide-react', 'next-themes', 'class-variance-authority', 'tw-animate-css'],
     registryDependencies: registryItems.map((n) => `${origin}/r/${n}.json`),
     cssVars: { theme: { 'font-sans': PROSE.quantumProcessingUnitTheme_s38, radius }, light, dark },
     files: [{ path: 'app/globals.css', type: 'registry:file', target: 'app/globals.css', content: globalsCss }, { path: 'components.json', type: 'registry:file', target: 'components.json', content: JSON.stringify(componentsJson, null, 2) }],
-    meta: { create: settings, wcag, key, hue: angle, harmonics: HARMONICS, theorem: 'textbook_create_hue' },
+    meta: { create: settings, wcag, key, hue: angle, harmonics: HARMONICS, theorem: 'textbook_create_hue', uiSdk: { base, style: styleName, framework, rtl } },
   }
   return {
     settings, wcag, key, hue: angle, chartHues: hues, radius, theorem: 'textbook_create_hue', item,

@@ -2,10 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { handle, ledgerCheck, replayExample, type Reply } from './index.ts'
-import { bernsteinVaziraniCircuit, chshCircuit, circuitQasm, deutschJozsaCircuit, groverCircuit, phaseEstimationCircuit, shorCircuit, shorCost, simonCircuit, teleportationCircuit, trotterCircuit, xebCircuit } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { bernsteinVaziraniCircuit, chshCircuit, circuitQasm, deutschJozsaCircuit, groverCircuit, phaseEstimationCircuit, shorCircuit, shorCost, simonCircuit, teleportationCircuit, TEST_INTEGER_DECIMAL, trotterCircuit, xebCircuit } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { createAuthorizedReleaseTeamContext } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { Circuit, Simulator } from '../../../../../../../../9/3/0/a/3/9/2/7/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { LEADS, listCleanupSubjects } from '../../../../../../../../7/b/0/4/c/3/6/8/index.ts'
+import { auditZeroManualOverrides } from '../../../../../../../../shadcn/create/index.ts'
+import { getCss } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 
 const call = (name: string, args: unknown): Reply => {
   const reply = handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })
@@ -191,8 +194,11 @@ test('every tool returns a widget that uses the host tokens and no literal colou
     readWidget(call('echo_benchmark', {})),
     readWidget(call('roadmap', {})),
   ]
+  const css = getCss()
+  assert.ok(css.includes('var(--'), 'shared stylesheet provides semantic var(--...) token rules')
   for (const widget of widgets) {
-    assert.ok(widget.length > 0 && widget.includes('var(--'))
+    assert.ok(widget.length > 0 && widget.includes('data-slot="') && widget.includes('data-shadcn="'))
+    assert.equal(auditZeroManualOverrides(widget, { mode: 'html', base: 'ui-sdk' }).clean, true)
     assert.doesNotMatch(widget, /#[0-9a-f]{3,6}\b/i, 'a widget writes no literal hex colour')
     assert.doesNotMatch(widget, /<(script|style)\b/i, 'a widget carries no script or style block')
   }
@@ -343,8 +349,11 @@ test('every new tool returns a widget that uses only the host tokens', () => {
     readWidget(call('leads', {})),
     readWidget(call('circuit', { operations: [{ gate: 'X', qubits: [{ kind: 'line', x: 0 }] }], noise: [{ name: 'depolarize', p: 0.1 }] })),
   ]
+  const css = getCss()
+  assert.ok(css.includes('var(--'), 'shared stylesheet provides semantic var(--...) token rules')
   for (const widget of widgets) {
-    assert.ok(widget.includes('var(--'))
+    assert.ok(widget.includes('data-slot="') && widget.includes('data-shadcn="'))
+    assert.equal(auditZeroManualOverrides(widget, { mode: 'html', base: 'ui-sdk' }).clean, true)
     assert.doesNotMatch(widget, /style="[^"]*#[0-9a-f]{3,6}\b/i)
     assert.doesNotMatch(widget, /<(script|style)\b/i)
   }
@@ -929,4 +938,18 @@ test('a circuit in kickmix text is read on the circuit door as kickmix\'s own do
   const t = new Map(THEOREMS.map((theorem) => [theorem.key, theorem])).get('KickmixBridge.counts_sum')
   assert.ok(t, 'KickmixBridge.counts_sum')
   assert.deepEqual(t.axioms.filter((a: string) => !['propext', 'Classical.choice', 'Quot.sound'].includes(a)), [])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: handle rejects unauthenticated 1000-bit test-integer factoring with -32003 team-required-for-test-integer and allows it with an authorized release-team context. */
+test('handle rejects unauthenticated 1000-bit test-integer factoring with -32003 team-required-for-test-integer and allows it with an authorized release-team context', () => {
+  const req = { jsonrpc: '2.0' as const, id: 1, method: 'tools/call', params: { name: 'algorithm', arguments: { name: 'factor', integer: TEST_INTEGER_DECIMAL } } }
+  const denied = handle(req) as { error?: { code: number; message: string } }
+  assert.equal(denied.error?.code, -32003)
+  assert.equal(denied.error?.message, 'team-required-for-test-integer')
+
+  const allowed = handle(req, false, createAuthorizedReleaseTeamContext()) as { result?: { structuredContent?: { factors?: string[]; left?: string[]; next?: unknown[] } } }
+  const out = allowed.result?.structuredContent
+  assert.ok(out)
+  assert.equal([...(out.factors ?? []), ...(out.left ?? [])].reduce((a, b) => a * BigInt(b), 1n), BigInt(TEST_INTEGER_DECIMAL))
+  assert.ok(Array.isArray(out.next) && out.next.length >= 6)
 })

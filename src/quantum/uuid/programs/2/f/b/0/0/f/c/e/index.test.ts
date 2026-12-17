@@ -53,6 +53,23 @@ test('one source writes the plugin of every harness, each naming the hosted MCP 
   assert.deepEqual(read(`${claudeRoot}/mcp_config.json`).mcpServers.qpu, { serverUrl: WEBSITE_CLIENT })
   assert.deepEqual(registry.remotes, [{ type: 'streamable-http', url: WEBSITE_CLIENT }])
   for (const m of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json', '.agents/plugins/marketplace.json']) assert.deepEqual(read(m).plugins.map((p: { name: string }) => p.name), ['qpu'], m)
+  assert.equal(portable.displayName, 'QPU')
+  assert.ok(String(portable.logo).includes('/api/globals/catalog?view=og&format=svg&uuid='))
+  assert.equal(portable.suggestedPrompts.length, 3)
+  assert.equal(agy.displayName, 'QPU')
+  assert.equal(agy.logo, portable.logo)
+  assert.equal(agy.suggestedPrompts.length, 3)
+  assert.equal(existsSync(join(root, `${claudeRoot}/assets/logo.svg`)), false)
+  const rulesText = text(`${claudeRoot}/rules/AGENTS.md`)
+  assert.ok(!rulesText.startsWith('---') && rulesText.includes('deep-meaning'))
+  assert.ok(text(`${claudeRoot}/agents/qpu-auditor.md`).includes('name: qpu-auditor'))
+  assert.ok(text(`${claudeRoot}/README.md`).includes('QPU Plugin'))
+  const cursorPlugin = read(`${claudeRoot}/.cursor-plugin/plugin.json`)
+  assert.equal(cursorPlugin.mcpServers.qpu.url, WEBSITE_CLIENT)
+  const vscodeMcp = read('.vscode/mcp.json')
+  assert.deepEqual(vscodeMcp.servers.qpu, { type: 'http', url: WEBSITE_CLIENT })
+  assert.equal(registry.packages[0].registryType, 'npm')
+  assert.equal(registry.packages[0].version, VERSION)
   // the plugin installs itself: the project settings register this repository's marketplace and enable the plugin it lists
   const settings = read('.claude/settings.json'), market = read('.claude-plugin/marketplace.json')
   assert.deepEqual(Object.keys(settings.extraKnownMarketplaces), [market.name])
@@ -134,11 +151,14 @@ test('the skills are a Payload ecommerce catalog in the plugin\'s own collection
 test('the factor chain carries every incomplete factoring on from where the last run stopped, timed per method, and seeds no prime', async () => {
   const { factorChain } = await import('./index.ts')
   const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
+  const { createAuthorizedReleaseTeamContext } = await import('../../../../../../../../sdk/payload/runtime/index.ts')
   const small = { sigma: 1n << 10n, rho: 1n << 10n, pm1: 1n << 8n }
+  assert.throws(() => factorChain(EXAMPLES, [], small), /team-required-for-test-integer/)
+  const releaseAuth = createAuthorizedReleaseTeamContext()
   const read = (text: string) => JSON.parse(text.split('\n')[2]!.slice(text.split('\n')[2]!.indexOf('= ') + 2)) as { integer: string; bits: number; from: string | null; rho: { done: string }; pm1: { k: string }; runs: number; last: { rho: { perS: number } } }[]
-  const one = read(factorChain(EXAMPLES, [], small).text)
+  const one = read(factorChain(EXAMPLES, [], small, releaseAuth).text)
   assert.ok(one.length >= 2 && one.every((c) => c.bits >= 1000 && c.runs === 1 && c.last.rho.perS > 0))
-  const two = read(factorChain(EXAMPLES, one as never, small).text)
+  const two = read(factorChain(EXAMPLES, one as never, small, releaseAuth).text)
   for (const c of two) { const was = one.find((x) => x.integer === c.integer)!; assert.equal(c.runs, 2); assert.equal(BigInt(c.rho.done), BigInt(was.rho.done) + small.rho); assert.ok(BigInt(c.pm1.k) > BigInt(was.pm1.k)) }
 })
 

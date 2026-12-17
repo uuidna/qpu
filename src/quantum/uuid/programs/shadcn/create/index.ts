@@ -5,7 +5,8 @@
 // of its values, so the tokens a case wears are the ones shadcn would answer for it (verify_beats_recompute_by_magnitudes). The
 // components of every base and style are shadcn's registry items, held whole; the site copies the ones a case needs, as the CLI does.
 import { PROSE, proseFill } from '../../5/9/e/4/9/1/a/4/index.ts'
-import { canonicalText, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, composition, compositionIndex, compositions, rosetta, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
+import { uiSdkTokensOf } from '../../7/2/1/a/a/e/7/d/index.ts'
 
 export const SHADCN_ORIGIN = 'https://ui.shadcn.com'
 /** The fields /init reads, in the order its schema checks them: the first refused one is the one it names. */
@@ -13,6 +14,33 @@ export const SHADCN_FIELDS = ['base', 'style', 'iconLibrary', 'baseColor', 'them
 export type ShadcnField = (typeof SHADCN_FIELDS)[number]
 /** One create configuration: a value for every field. */
 export type ShadcnConfig = Record<Exclude<ShadcnField, 'rtl'>, string> & { rtl: boolean }
+export const UI_SDK_BASES = ['base', 'aria', 'radix', 'ui-sdk'] as const
+export type UiSdkBase = (typeof UI_SDK_BASES)[number]
+export const UI_SDK_FRAMEWORKS = ['react', 'vue', 'svelte', 'solid', 'web'] as const
+export type UiSdkFramework = (typeof UI_SDK_FRAMEWORKS)[number]
+export const STRICT_DESIGN_TEMPLATES = ['dashboard', 'chat', 'form', 'admin', 'commerce', 'torus'] as const
+export type StrictDesignTemplate = (typeof STRICT_DESIGN_TEMPLATES)[number]
+export const SHADCN_ALL_STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'rhea', 'sera'] as const
+export type ShadcnAllStyle = (typeof SHADCN_ALL_STYLES)[number]
+export const UI_SDK_LOCALES = ['en', 'bg', 'cu', 'de', 'fr'] as const
+export type UiSdkLocale = (typeof UI_SDK_LOCALES)[number]
+export type UiSdkDesignConfig = ShadcnConfig & {
+  base: UiSdkBase
+  style: ShadcnAllStyle
+  framework: UiSdkFramework
+  template: StrictDesignTemplate
+  locale: UiSdkLocale
+}
+export type UiSdkBaseRules = {
+  base: UiSdkBase
+  toastMode: 'toast' | 'sonner'
+  providers: readonly string[]
+  triggerProp: 'render' | 'asChild'
+  layerFirst: string
+  noPortal: boolean
+  sideAxis: readonly ('top' | 'bottom' | 'left' | 'right' | 'start' | 'end' | 'inline-start' | 'inline-end')[]
+  dataSelectedSelector: 'data-[selected]:' | 'data-selected:'
+}
 type Vars = Record<string, string>
 /** What /init answers for one configuration. */
 export type ShadcnSystem = { name: string; dependencies: string[]; registryDependencies: string[]; cssVars: { theme?: Vars; light: Vars; dark: Vars }; css: Record<string, unknown>; config: Record<string, unknown> }
@@ -274,22 +302,195 @@ export const HOST_SHADCN_SITES: readonly HostShadcnSiteSpec[] = [
   },
 ]
 
-/** Parse any https://ui.shadcn.com/create?... URL into validated ShadcnConfig fields accepted by ShadcnDesign. */
-export const parseCreateUrl = (rawUrl: string, d: ShadcnDesign): Partial<ShadcnConfig> => {
-  const out: Partial<ShadcnConfig> = {}
+const UNSAFE_CSS_VALUE = /[;{}<>\r\n]|url\s*\(\s*javascript:|javascript:|expression\s*\(|@import|<\/style/i
+export const isSafeCssToken = (value: string): boolean => !UNSAFE_CSS_VALUE.test(value)
+
+export const rulesForBase = (base: UiSdkBase): UiSdkBaseRules =>
+  base === 'ui-sdk'
+    ? { base, toastMode: 'toast', providers: [], triggerProp: 'render', layerFirst: '@layer ui-sdk;', noPortal: true, sideAxis: ['top', 'bottom', 'left', 'right', 'start', 'end'], dataSelectedSelector: 'data-[selected]:' }
+    : base === 'radix'
+      ? { base, toastMode: 'sonner', providers: ['TooltipProvider', 'DirectionProvider'], triggerProp: 'asChild', layerFirst: '', noPortal: false, sideAxis: ['top', 'bottom', 'left', 'right'], dataSelectedSelector: 'data-selected:' }
+      : base === 'aria'
+        ? { base, toastMode: 'sonner', providers: [], triggerProp: 'render', layerFirst: '', noPortal: false, sideAxis: ['top', 'bottom', 'left', 'right'], dataSelectedSelector: 'data-selected:' }
+        : { base, toastMode: 'toast', providers: ['DirectionProvider'], triggerProp: 'render', layerFirst: '', noPortal: false, sideAxis: ['top', 'bottom', 'left', 'right', 'inline-start', 'inline-end'], dataSelectedSelector: 'data-selected:' }
+
+const EXTENDED_FREE_FIELDS = ['base', 'style', 'iconLibrary', 'font', 'fontHeading', 'menuAccent', 'menuColor', 'radius', 'rtl', 'framework', 'template', 'locale'] as const
+
+const designAxes = (d: ShadcnDesign) => {
+  const lists: readonly (readonly string[])[] = [
+    UI_SDK_BASES,
+    SHADCN_ALL_STYLES,
+    d.values.iconLibrary,
+    d.values.font,
+    d.values.fontHeading,
+    d.values.menuAccent,
+    d.values.menuColor,
+    d.values.radius,
+    ['false', 'true'],
+    UI_SDK_FRAMEWORKS,
+    STRICT_DESIGN_TEMPLATES,
+    UI_SDK_LOCALES,
+  ]
+  const radices = lists.map((l) => l.length)
+  const freeSize = compositions(radices)
+  const colorSize = d.values.baseColor.reduce((n, b) => n + BigInt(d.themesFor[b]!.length) ** 2n, 0n)
+  return { lists, radices, freeSize, colorSize }
+}
+
+/** Lazy O(1) mixed-radix size of the full shadcn × ui-sdk combinatorial space. */
+export const uiSdkSpaceSize = (d: ShadcnDesign): bigint => {
+  const { freeSize, colorSize } = designAxes(d)
+  return freeSize * colorSize
+}
+
+/** Lazy O(1) rosetta transpose bijection over the free combinatorial axes. */
+export const uiSdkRosetta = (d: ShadcnDesign) => rosetta(designAxes(d).radices)
+
+/** Decode one BigInt rank in O(axes) arithmetic without materializing the space. */
+export const uiSdkConfigOfRank = (d: ShadcnDesign, rank: bigint): UiSdkDesignConfig => {
+  const { lists, radices, freeSize, colorSize } = designAxes(d)
+  const size = freeSize * colorSize
+  const norm = ((rank % size) + size) % size
+  const rest = norm % freeSize
+  let r = norm / freeSize
+  const digits = composition(radices, rest)
+  const pick: Record<string, string> = {}
+  EXTENDED_FREE_FIELDS.forEach((field, i) => {
+    pick[field] = lists[i]![digits[i]!]!
+  })
+  for (const baseColor of d.values.baseColor) {
+    const themes = d.themesFor[baseColor]!, t = BigInt(themes.length)
+    if (r < t * t) {
+      pick.baseColor = baseColor
+      pick.theme = themes[Number(r / t)]!
+      pick.chartColor = themes[Number(r % t)]!
+      break
+    }
+    r -= t * t
+  }
+  return { ...(pick as Omit<UiSdkDesignConfig, 'rtl'>), rtl: pick.rtl === 'true' }
+}
+
+/** Encode one configuration to its exact BigInt rank (exact inverse of uiSdkConfigOfRank). */
+export const uiSdkConfigRank = (d: ShadcnDesign, c: UiSdkDesignConfig): bigint => {
+  const { lists, radices, freeSize } = designAxes(d)
+  const digits = EXTENDED_FREE_FIELDS.map((field, i) => {
+    const val = String((c as Record<string, unknown>)[field])
+    const idx = lists[i]!.indexOf(val)
+    if (idx < 0) throw new Error(`invalid-${field}`)
+    return idx
+  })
+  const rest = compositionIndex(radices, digits)
+  let block = 0n
+  for (const baseColor of d.values.baseColor) {
+    const themes = d.themesFor[baseColor]!, t = BigInt(themes.length)
+    if (baseColor === c.baseColor) {
+      const i = themes.indexOf(c.theme), j = themes.indexOf(c.chartColor)
+      if (i < 0 || j < 0) throw new Error(`invalid-theme-${baseColor}`)
+      return (block + BigInt(i) * t + BigInt(j)) * freeSize + rest
+    }
+    block += t * t
+  }
+  throw new Error('invalid-baseColor')
+}
+
+/** Map any 128-bit UUID or hex address to a single combinatorial configuration in O(1). */
+export const uiSdkConfigOf = (d: ShadcnDesign, address: string): UiSdkDesignConfig =>
+  uiSdkConfigOfRank(d, BigInt(`0x${address.replace(/[^0-9a-f]/gi, '') || '0'}`))
+
+const validateCreateParams = (
+  rawUrl: string,
+  d: ShadcnDesign,
+): { valid: boolean; config: Partial<UiSdkDesignConfig>; violations: string[] } => {
+  const violations: string[] = []
+  if (!isSafeCssToken(rawUrl)) violations.push('unsafe-create-url')
+  if (rawUrl.includes('://')) {
+    try {
+      const parsed = new URL(rawUrl)
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') violations.push('invalid-create-protocol')
+    } catch {
+      violations.push('malformed-create-url')
+    }
+  }
   const qAt = rawUrl.indexOf('?')
   const qs = qAt >= 0 ? rawUrl.slice(qAt + 1) : rawUrl
   const params = new URLSearchParams(qs)
+  const out: Partial<UiSdkDesignConfig> = {}
+  const checkEnum = (key: string, val: string, allowed: readonly string[]) => {
+    if (!isSafeCssToken(val)) { violations.push(`unsafe-param-${key}`); return false }
+    if (!allowed.includes(val)) { violations.push(`invalid-param-${key}`); return false }
+    return true
+  }
   for (const field of SHADCN_FIELDS) {
     const val = params.get(field)
-    if (!val) continue
+    if (val === null) continue
     if (field === 'rtl') {
       if (val === 'true' || val === 'false') out.rtl = val === 'true'
+      else violations.push('invalid-param-rtl')
       continue
     }
-    if (d.values[field].includes(val)) (out as Record<string, string>)[field] = val
+    const allowed = field === 'base' ? UI_SDK_BASES : field === 'style' ? SHADCN_ALL_STYLES : d.values[field]
+    if (checkEnum(field, val, allowed)) (out as Record<string, string>)[field] = val
+  }
+  const fw = params.get('framework')
+  if (fw !== null && checkEnum('framework', fw, UI_SDK_FRAMEWORKS)) out.framework = fw as UiSdkFramework
+  const tpl = params.get('template')
+  if (tpl !== null && checkEnum('template', tpl, STRICT_DESIGN_TEMPLATES)) out.template = tpl as StrictDesignTemplate
+  const loc = params.get('locale')
+  if (loc !== null && checkEnum('locale', loc, UI_SDK_LOCALES)) out.locale = loc as UiSdkLocale
+  if (out.baseColor && out.theme && !(d.themesFor[out.baseColor] ?? []).includes(out.theme)) violations.push('incompatible-theme')
+  if (out.baseColor && out.chartColor && !(d.themesFor[out.baseColor] ?? []).includes(out.chartColor)) violations.push('incompatible-chartColor')
+  return { valid: violations.length === 0, config: out, violations }
+}
+
+/** Parse any https://ui.shadcn.com/create?... URL into validated ShadcnConfig fields accepted by ShadcnDesign. */
+export const parseCreateUrl = (rawUrl: string, d: ShadcnDesign): Partial<ShadcnConfig> => {
+  const checked = validateCreateParams(rawUrl, d)
+  if (!checked.valid) return {}
+  const out: Partial<ShadcnConfig> = {}
+  for (const field of SHADCN_FIELDS) {
+    const val = (checked.config as Record<string, unknown>)[field]
+    if (val === undefined) continue
+    if (field === 'rtl') out.rtl = Boolean(val)
+    else (out as Record<string, string>)[field] = String(val)
   }
   return out
+}
+
+const composeSystemExtended = (d: ShadcnDesign, c: ShadcnConfig): Pick<ShadcnSystem, 'cssVars' | 'dependencies'> => {
+  const proxyBase = (d.values.base.includes(c.base) ? c.base : d.values.base[0]!)
+  const sys = composeSystem(d, { ...c, base: proxyBase })
+  if (c.base !== 'ui-sdk') return sys
+  const deps = new Set(sys.dependencies.filter((dep) => !dep.startsWith('@base-ui/') && !dep.startsWith('@radix-ui/') && !dep.startsWith('react-aria')))
+  deps.add('@ui-sdk/core')
+  return { cssVars: sys.cssVars, dependencies: [...deps].sort() }
+}
+
+const sanitizeCssVars = (cssVars: ShadcnSystem['cssVars']): string[] => {
+  const bad: string[] = []
+  for (const group of [cssVars.theme, cssVars.light, cssVars.dark]) {
+    if (!group) continue
+    for (const [k, v] of Object.entries(group)) {
+      if (!isSafeCssToken(k) || !isSafeCssToken(v)) bad.push(`unsafe-token-${k}`)
+    }
+  }
+  return bad
+}
+
+const buildUiSdkLayerStylesheet = (cssVars: ShadcnSystem['cssVars'], selector = ':root'): string => {
+  const lightUi = uiSdkTokensOf({ ...(cssVars.theme ?? {}), ...cssVars.light })
+  const darkUi = uiSdkTokensOf({ ...(cssVars.theme ?? {}), ...cssVars.dark })
+  const uiBlock = (sel: string, vars: Record<string, string>) =>
+    `${sel} { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(' ')} }\n`
+  const darkSel = selector === ':root' ? '.dark' : `.dark ${selector}, ${selector}.dark`
+  return [
+    '@layer ui-sdk;\n',
+    '[data-color-scheme="dark"] { color-scheme: dark; }\n',
+    '[data-color-scheme="light"] { color-scheme: light; }\n',
+    tokensCss(cssVars, selector),
+    uiBlock(selector, lightUi),
+    uiBlock(darkSel, darkUi),
+  ].join('')
 }
 
 /** Combinatorially resolve strict shadcn/ui configuration for any host site (Antigravity, Claude, IDE, Portal, or arbitrary hostUrl/createUrl). */
@@ -297,47 +498,711 @@ export const resolveHostShadcnCreate = (
   d: ShadcnDesign,
   opts: { site?: string; hostUrl?: string; create?: string; overrides?: Partial<ShadcnConfig>; hostVars?: Record<string, string>; selector?: string } = {},
 ) => {
+  const violations: string[] = []
+  if (opts.overrides && Object.keys(opts.overrides).length > 0) violations.push('manual-override-refused')
+  if (opts.hostVars && Object.keys(opts.hostVars).length > 0) violations.push('manual-override-refused')
   const siteKey = typeof opts.site === 'string' ? opts.site.trim().toLowerCase() : ''
   const hostInput = typeof opts.hostUrl === 'string' ? opts.hostUrl.trim() : ''
+  if (hostInput && !isSafeCssToken(hostInput)) violations.push('unsafe-host-url')
+  const selector = opts.selector ?? ':root'
+  if (!isSafeCssToken(selector)) violations.push('unsafe-selector')
   const matchedSpec = (siteKey ? HOST_SHADCN_SITES.find((s) => s.site === siteKey) : undefined)
     ?? (hostInput ? HOST_SHADCN_SITES.find((s) => hostInput.toLowerCase().includes(s.hostPattern)) : undefined)
     ?? (!hostInput && !opts.create ? HOST_SHADCN_SITES[0]! : undefined)
+  let siteLabel = matchedSpec?.site ?? siteKey
+  if (!siteLabel && hostInput) {
+    try { siteLabel = new URL(hostInput.includes('://') ? hostInput : `https://${hostInput}`).host }
+    catch { violations.push('invalid-host-url'); siteLabel = 'invalid' }
+  }
+  if (!siteLabel) siteLabel = 'antigravity'
   const siteAddress = uuid(`host-site:${siteKey || hostInput || matchedSpec?.site || 'antigravity'}`)
   const baseCfg: ShadcnConfig = matchedSpec ? { ...matchedSpec.config } : configOf(d, siteAddress)
-  const fromCreate = typeof opts.create === 'string' && opts.create.trim() ? parseCreateUrl(opts.create, d) : {}
-  const merged: ShadcnConfig = { ...baseCfg, ...fromCreate, ...(opts.overrides ?? {}) }
+  const hasCreate = typeof opts.create === 'string' && opts.create.trim().length > 0
+  const createCheck = hasCreate ? validateCreateParams(opts.create as string, d) : { valid: !hasCreate, config: {}, violations: [] as string[] }
+  if (!createCheck.valid) violations.push(...createCheck.violations)
+  const merged: ShadcnConfig = { ...baseCfg, ...(createCheck.config as Partial<ShadcnConfig>) }
   const allowedThemes = d.themesFor[merged.baseColor] ?? d.themesFor[d.values.baseColor[0]!]!
   if (!allowedThemes.includes(merged.theme)) merged.theme = allowedThemes[0]!
   if (!allowedThemes.includes(merged.chartColor)) merged.chartColor = allowedThemes[0]!
-  const system = composeSystem(d, merged)
-  const mappedHostVars: Record<string, string> = {}
-  if (opts.hostVars) {
-    for (const [k, v] of Object.entries(opts.hostVars)) {
-      const target = HOST_TOKEN_MAP[k] ?? k
-      mappedHostVars[target] = String(v)
-      if (target === '--background') mappedHostVars['--card'] = String(v)
-      if (target === '--foreground') mappedHostVars['--card-foreground'] = String(v)
-    }
-  }
-  const selector = opts.selector ?? ':root'
-  const hostCss = Object.keys(mappedHostVars).length
-    ? `${selector} { ${Object.entries(mappedHostVars).map(([k, v]) => `${k}: ${v};`).join(' ')} }\n`
-    : ''
+  const system = composeSystemExtended(d, merged)
+  violations.push(...sanitizeCssVars(system.cssVars))
   const address = configAddress(merged)
+  const refused = violations.length > 0
+  const baseTyped: UiSdkBase = (UI_SDK_BASES as readonly string[]).includes(merged.base) ? (merged.base as UiSdkBase) : 'radix'
+  const rules = rulesForBase(baseTyped)
+  const uiSdkTokens = refused ? {} : uiSdkTokensOf({ ...(system.cssVars.theme ?? {}), ...system.cssVars.light })
+  const fullCfg: UiSdkDesignConfig = {
+    ...merged,
+    base: baseTyped,
+    style: (SHADCN_ALL_STYLES as readonly string[]).includes(merged.style) ? (merged.style as ShadcnAllStyle) : 'nova',
+    framework: 'react',
+    template: 'dashboard',
+    locale: 'en',
+  }
+  const rank = (d.values.base.includes(merged.base) ? configRank(d, merged) : uiSdkConfigRank(d, fullCfg)).toString()
   return {
     phase: 'host-shadcn-create' as const,
-    site: matchedSpec?.site ?? (siteKey || (hostInput ? new URL(hostInput.includes('://') ? hostInput : `https://${hostInput}`).host : 'antigravity')),
+    site: siteLabel,
     address,
-    rank: configRank(d, merged).toString(),
+    rank,
     space: spaceSize(d).toString(),
     config: merged,
+    rules,
     create: createUrl(merged),
     init: initUrl(merged),
     style: `${merged.base}-${merged.style}`,
-    dependencies: system.dependencies,
+    dependencies: refused ? [] : system.dependencies,
     cssVars: system.cssVars,
-    mappedHostVars,
-    stylesheet: tokensCss(system.cssVars, selector) + hostCss,
-    holds: Boolean(address && Object.keys(system.cssVars).length > 0),
+    uiSdkTokens,
+    mappedHostVars: {} as Record<string, string>,
+    stylesheet: refused ? '' : buildUiSdkLayerStylesheet(system.cssVars, selector),
+    refused,
+    violations,
+    holds: !refused && Boolean(address && Object.keys(system.cssVars).length > 0),
+  }
+}
+
+export type ResolveDesignTemplateOptions = {
+  rank?: bigint
+  address?: string
+  create?: string
+  base?: UiSdkBase | string
+  style?: ShadcnAllStyle | string
+  iconLibrary?: string
+  baseColor?: string
+  theme?: string
+  chartColor?: string
+  font?: string
+  fontHeading?: string
+  menuAccent?: string
+  menuColor?: string
+  radius?: string
+  rtl?: boolean
+  framework?: UiSdkFramework | string
+  template?: StrictDesignTemplate | string
+  locale?: UiSdkLocale | string
+  selector?: string
+  overrides?: Partial<UiSdkDesignConfig>
+  hostVars?: Record<string, string>
+}
+
+/** Combinatorially resolve a full shadcn × ui-sdk design template with zero manual overrides. */
+export const resolveDesignTemplate = (d: ShadcnDesign, opts: ResolveDesignTemplateOptions = {}) => {
+  const violations: string[] = []
+  if (opts.overrides && Object.keys(opts.overrides).length > 0) violations.push('manual-override-refused')
+  if (opts.hostVars && Object.keys(opts.hostVars).length > 0) violations.push('manual-override-refused')
+  const selector = opts.selector ?? ':root'
+  if (!isSafeCssToken(selector)) violations.push('unsafe-selector')
+
+  const seedCfg = opts.rank !== undefined
+    ? uiSdkConfigOfRank(d, opts.rank)
+    : opts.address
+      ? uiSdkConfigOf(d, opts.address)
+      : uiSdkConfigOfRank(d, 0n)
+
+  const hasCreate = typeof opts.create === 'string' && opts.create.trim().length > 0
+  const createCheck = hasCreate
+    ? validateCreateParams(opts.create as string, d)
+    : { valid: !hasCreate, config: {}, violations: [] as string[] }
+  if (!createCheck.valid) violations.push(...createCheck.violations)
+
+  const candidate: Record<string, unknown> = { ...seedCfg, ...createCheck.config }
+  for (const key of ['base', 'style', 'iconLibrary', 'baseColor', 'theme', 'chartColor', 'font', 'fontHeading', 'menuAccent', 'menuColor', 'radius', 'rtl', 'framework', 'template', 'locale'] as const) {
+    if (opts[key] !== undefined) candidate[key] = opts[key]
+  }
+  const checkEnum = (field: string, allowed: readonly string[]) => {
+    const val = String(candidate[field] ?? '')
+    if (!isSafeCssToken(val)) violations.push(`unsafe-${field}`)
+    else if (!allowed.includes(val)) violations.push(`invalid-${field}`)
+  }
+  checkEnum('base', UI_SDK_BASES)
+  checkEnum('style', SHADCN_ALL_STYLES)
+  checkEnum('framework', UI_SDK_FRAMEWORKS)
+  checkEnum('template', STRICT_DESIGN_TEMPLATES)
+  checkEnum('locale', UI_SDK_LOCALES)
+  for (const f of SHADCN_FIELDS) {
+    if (f === 'base' || f === 'style') continue
+    if (f === 'rtl') {
+      const r = candidate.rtl
+      if (typeof r === 'string') {
+        if (!isSafeCssToken(r)) violations.push('unsafe-rtl')
+        else if (r === 'true') candidate.rtl = true
+        else if (r === 'false') candidate.rtl = false
+        else violations.push('invalid-rtl')
+      } else if (typeof r !== 'boolean') {
+        violations.push('invalid-rtl')
+      }
+      continue
+    }
+    checkEnum(f, d.values[f])
+  }
+  const baseColor = String(candidate.baseColor ?? d.values.baseColor[0]!)
+  const allowedThemes = d.themesFor[baseColor] ?? []
+  if (!allowedThemes.includes(String(candidate.theme))) violations.push('incompatible-theme')
+  if (!allowedThemes.includes(String(candidate.chartColor))) violations.push('incompatible-chartColor')
+
+  const refused = violations.length > 0
+  if (refused) {
+    return {
+      phase: 'design-template' as const,
+      address: uuid('refused-design-template'),
+      rank: '0',
+      space: uiSdkSpaceSize(d).toString(),
+      config: seedCfg,
+      rules: rulesForBase(seedCfg.base),
+      dependencies: [] as string[],
+      cssVars: { light: {}, dark: {} } as ShadcnSystem['cssVars'],
+      uiSdkTokens: {} as Record<string, string>,
+      mappedHostVars: {} as Record<string, string>,
+      stylesheet: '',
+      rosetta: { to: '0', from: '0', covers: false },
+      refused: violations.length > 0,
+      violations,
+      holds: violations.length === 0,
+    }
+  }
+
+  const cfg = candidate as UiSdkDesignConfig
+  const rules = rulesForBase(cfg.base)
+  const system = composeSystemExtended(d, cfg)
+  const tokenBad = sanitizeCssVars(system.cssVars)
+  if (tokenBad.length > 0) {
+    return {
+      phase: 'design-template' as const,
+      address: uuid('unsafe-design-tokens'),
+      rank: '0',
+      space: uiSdkSpaceSize(d).toString(),
+      config: cfg,
+      rules,
+      dependencies: [] as string[],
+      cssVars: { light: {}, dark: {} } as ShadcnSystem['cssVars'],
+      uiSdkTokens: {} as Record<string, string>,
+      mappedHostVars: {} as Record<string, string>,
+      stylesheet: '',
+      rosetta: { to: '0', from: '0', covers: false },
+      refused: tokenBad.length > 0,
+      violations: tokenBad,
+      holds: tokenBad.length === 0,
+    }
+  }
+
+  const deps = cfg.base === 'ui-sdk'
+    ? [...new Set([...system.dependencies, `@ui-sdk/${cfg.framework}`])].sort()
+    : system.dependencies
+  const rank = uiSdkConfigRank(d, cfg)
+  const space = uiSdkSpaceSize(d)
+  const ros = uiSdkRosetta(d)
+  const freeIndex = rank % designAxes(d).freeSize
+  const transposed = ros.to(freeIndex)
+  const back = ros.from(transposed)
+  const address = uuid(`ui-sdk-design:${canonicalText(cfg)}`)
+  const uiSdkTokens = uiSdkTokensOf({ ...(system.cssVars.theme ?? {}), ...system.cssVars.light })
+  const stylesheet = buildUiSdkLayerStylesheet(system.cssVars, selector)
+  return {
+    phase: 'design-template' as const,
+    address,
+    rank: rank.toString(),
+    space: space.toString(),
+    config: cfg,
+    rules,
+    dependencies: deps,
+    cssVars: system.cssVars,
+    uiSdkTokens,
+    mappedHostVars: {} as Record<string, string>,
+    stylesheet,
+    rosetta: { to: transposed.toString(), from: back.toString(), covers: back === freeIndex },
+    refused: tokenBad.length > 0 || violations.length > 0,
+    violations: [] as string[],
+    holds: tokenBad.length === 0 && violations.length === 0,
+  }
+}
+
+export type ZeroManualOverridesAudit = {
+  clean: boolean
+  violations: string[]
+  checks: {
+    inlineCssProperties: boolean
+    jsStyleMutations: boolean
+    leftStripe: boolean
+    rawPalette: boolean
+    spaceUtilities: boolean
+    manualDark: boolean
+    manualZIndex: boolean
+    pairedSize: boolean
+    manualTruncate: boolean
+    noImportant: boolean
+    uiSdkLayerAndTokens: boolean
+    uiSdkComposition: boolean
+    structuralSlots: boolean
+  }
+}
+
+const isCustomPropertyDecl = (decl: string): boolean => {
+  const trimmed = decl.trim()
+  return trimmed.length === 0 || /^--[a-zA-Z0-9_-]+\s*:/.test(trimmed)
+}
+
+/** Audit HTML, CSS, TSX, or MCP App output for zero manual overrides and strict shadcn × ui-sdk rules. */
+export const auditZeroManualOverrides = (
+  source: string,
+  opts: { mode?: 'html' | 'css' | 'tsx' | 'mcp-app'; base?: UiSdkBase } = {},
+): ZeroManualOverridesAudit => {
+  const mode = opts.mode ?? 'html'
+  const violations: string[] = []
+  const text = String(source ?? '')
+
+  // 1. Inline CSS property declarations in style="..." (only --* custom properties allowed; exclude data-style="...")
+  let inlineCssProperties = true
+  for (const m of text.matchAll(/(?<![a-zA-Z0-9_-])style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const body = m[1] ?? m[2] ?? ''
+    for (const decl of body.split(';')) {
+      if (!isCustomPropertyDecl(decl)) {
+        inlineCssProperties = false
+        violations.push(`inline-style-property:${decl.trim().split(':')[0]?.trim() || 'decl'}`)
+      }
+    }
+  }
+  for (const m of text.matchAll(/\bstyle\s*=\s*\{\{([^}]*)\}\}/g)) {
+    const body = m[1] ?? ''
+    const keys = [...body.matchAll(/(['"]?[a-zA-Z0-9_-]+['"]?)\s*:/g)].map((k) => k[1]!.replace(/^['"]|['"]$/g, ''))
+    if (keys.some((k) => !k.startsWith('--'))) {
+      inlineCssProperties = false
+      violations.push('inline-style-object')
+    }
+  }
+
+  // 2. JS .style.<prop> = ... / .style.cssText = ... / .style.setProperty('non-custom', ...)
+  let jsStyleMutations = true
+  if (/\.style\.(?!setProperty\b|removeProperty\b|getPropertyValue\b)[a-zA-Z_$][\w$]*\s*=|\.style\.cssText\s*=/.test(text)) {
+    jsStyleMutations = false
+    violations.push('js-style-mutation')
+  }
+  for (const m of text.matchAll(/\.style\.setProperty\(\s*['"]([^'"]+)['"]/g)) {
+    if (!m[1]!.startsWith('--')) {
+      jsStyleMutations = false
+      violations.push(`js-style-setProperty:${m[1]}`)
+    }
+  }
+
+  // 3. One-edge border-left stripe overrides
+  const leftStripe = !/border-left(?:-width)?\s*:\s*[23]px\b/i.test(text)
+  if (!leftStripe) violations.push('left-stripe-override')
+
+  // 4. Raw Tailwind palette classes, space-x/y, dark: overrides, z-index, w-N h-N, manual truncate
+  const rawPaletteRe = /\b(?:bg|text|border|ring|fill|stroke)-(?:red|blue|green|emerald|teal|cyan|sky|indigo|violet|purple|fuchsia|pink|rose|orange|amber|yellow|lime|zinc|slate|gray|neutral|stone)-\d{2,3}\b|\b(?:bg|text)-(?:white|black)\b/
+  const rawPalette = !rawPaletteRe.test(text)
+  if (!rawPalette) violations.push('raw-palette-class')
+
+  const spaceUtilities = !/\bspace-[xy]-(?:\d+|px|\[[^\]]+\])\b/.test(text)
+  if (!spaceUtilities) violations.push('space-utility-forbidden')
+
+  const manualDark = !/\bdark:(?:bg|text|border|ring|fill|stroke)-/.test(text)
+  if (!manualDark) violations.push('manual-dark-override')
+
+  const manualZIndex = !(/\bz-(?:50|\d{2,}|\[[^\]]+\])\b/.test(text) || /\bz-index\s*:/.test(text))
+  if (!manualZIndex) violations.push('manual-z-index')
+
+  const pairedSize = !(/\bw-(\d+)\s+h-\1\b|\bh-(\d+)\s+w-\2\b/.test(text))
+  if (!pairedSize) violations.push('paired-width-height')
+
+  const manualTruncate = !/\boverflow-hidden\s+text-ellipsis\s+whitespace-nowrap\b/.test(text)
+  if (!manualTruncate) violations.push('manual-truncate')
+
+  // 5. No !important in HTML / MCP App / widget output
+  const noImportant = (mode === 'html' || mode === 'mcp-app') ? !/!important/i.test(text) : true
+  if (!noImportant) violations.push('important-override')
+
+  // 6. Stylesheet checks (@layer ui-sdk; first + --ui-* + [data-color-scheme="dark"])
+  let uiSdkLayerAndTokens = true
+  if (mode === 'css' || mode === 'mcp-app') {
+    const cssText = mode === 'css'
+      ? text
+      : ([...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1] ?? '').join('\n'))
+    const stripped = cssText.replace(/\/\*[\s\S]*?\*\//g, '').trim()
+    if (!stripped.startsWith('@layer ui-sdk;')) {
+      uiSdkLayerAndTokens = false
+      violations.push('missing-layer-ui-sdk-first')
+    }
+    if (!/--ui-[a-z-]+:/.test(cssText)) {
+      uiSdkLayerAndTokens = false
+      violations.push('missing-ui-sdk-tokens')
+    }
+    if (!/\[data-color-scheme\s*=\s*"dark"\]/.test(cssText)) {
+      uiSdkLayerAndTokens = false
+      violations.push('missing-data-color-scheme-dark')
+    }
+  }
+
+  // 7. UI SDK specific composition rules
+  let uiSdkComposition = true
+  if (opts.base === 'ui-sdk') {
+    if (/\b(?:TooltipProvider|DirectionProvider|DialogPortal|DrawerPortal|DropdownMenuPortal|PopoverPortal|SelectPortal|SheetPortal|AlertDialogPortal|TooltipPortal|ContextMenuPortal)\b/.test(text)) {
+      uiSdkComposition = false
+      violations.push('ui-sdk-forbidden-provider-or-portal')
+    }
+    if (/\b(?:asChild|nativeButton)\b/.test(text)) {
+      uiSdkComposition = false
+      violations.push('ui-sdk-forbidden-prop')
+    }
+    if (/\bside\s*=\s*['"]inline-(?:start|end)['"]/.test(text)) {
+      uiSdkComposition = false
+      violations.push('ui-sdk-forbidden-side-inline')
+    }
+    // Check bare lowercase <button>, <input>, <select>, <textarea> outside slotted primitives / ui-* wrappers
+    const htmlWithoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    for (const m of htmlWithoutScripts.matchAll(/<(button|input|select|textarea)\b([^>]*)>/g)) {
+      const attrs = m[2] ?? ''
+      const idx = m.index ?? 0
+      const before = htmlWithoutScripts.slice(Math.max(0, idx - 80), idx)
+      const hasSlot = /\bdata-slot\s*=/.test(attrs)
+      const wrappedByUi = /<ui-(?:button|input|select|textarea|field|toggle|radio|checkbox|switch)[^>]*>\s*$/i.test(before)
+      if (!hasSlot && !wrappedByUi) {
+        uiSdkComposition = false
+        violations.push(`bare-${m[1]!.toLowerCase()}`)
+      }
+    }
+  }
+
+  // 8. Structural slot hierarchy checks
+  let structuralSlots = true
+  const withoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+  const hasCardTitle = /data-slot="card-title"|<CardTitle\b/.test(withoutScripts)
+  const hasCardHeader = /data-slot="card-header"|<CardHeader\b/.test(withoutScripts)
+  if (hasCardTitle && !hasCardHeader) {
+    structuralSlots = false
+    violations.push('card-title-missing-card-header')
+  }
+  const cardContentBlocks = [...withoutScripts.matchAll(/<div[^>]*data-slot="card-content"[^>]*>([\s\S]*?)<\/div>|<CardContent\b[^>]*>([\s\S]*?)<\/CardContent>/gi)]
+  for (const blk of cardContentBlocks) {
+    const inner = blk[1] ?? blk[2] ?? ''
+    if (/data-slot="card-(?:title|description)"|<Card(?:Title|Description)\b/.test(inner)) {
+      structuralSlots = false
+      violations.push('card-title-inside-card-content')
+    }
+  }
+  if (/data-slot="tabs-trigger"|<TabsTrigger\b/.test(withoutScripts) && !/data-slot="tabs-list"|<TabsList\b/.test(withoutScripts)) {
+    structuralSlots = false
+    violations.push('tabs-trigger-outside-tabs-list')
+  }
+  if (/data-slot="avatar"|<Avatar\b/.test(withoutScripts) && !/data-slot="avatar-fallback"|<AvatarFallback\b/.test(withoutScripts)) {
+    structuralSlots = false
+    violations.push('avatar-missing-fallback')
+  }
+  for (const kind of ['dialog', 'sheet', 'drawer'] as const) {
+    const jsx = kind[0]!.toUpperCase() + kind.slice(1)
+    if (new RegExp(`data-slot="${kind}"|<${jsx}\\b`).test(withoutScripts) && !new RegExp(`data-slot="${kind}-title"|<${jsx}Title\\b`).test(withoutScripts)) {
+      structuralSlots = false
+      violations.push(`${kind}-missing-title`)
+    }
+  }
+  if (/data-slot="message-scroller"|<MessageScroller\b/.test(withoutScripts)) {
+    const required = [
+      ['message-scroller-provider', 'MessageScrollerProvider'],
+      ['message-scroller', 'MessageScroller'],
+      ['message-scroller-viewport', 'MessageScrollerViewport'],
+      ['message-scroller-content', 'MessageScrollerContent'],
+      ['message-scroller-item', 'MessageScrollerItem'],
+      ['message', 'Message'],
+      ['message-content', 'MessageContent'],
+      ['bubble', 'Bubble'],
+      ['bubble-content', 'BubbleContent'],
+    ] as const
+    let lastPos = -1
+    for (const [slotName, jsxName] of required) {
+      const m = new RegExp(`data-slot="${slotName}"|<${jsxName}\\b`).exec(withoutScripts)
+      if (!m || m.index < lastPos) {
+        structuralSlots = false
+        violations.push(`chat-hierarchy-${slotName}`)
+        break
+      }
+      lastPos = m.index
+    }
+  }
+
+  return {
+    clean: violations.length === 0,
+    violations,
+    checks: {
+      inlineCssProperties,
+      jsStyleMutations,
+      leftStripe,
+      rawPalette,
+      spaceUtilities,
+      manualDark,
+      manualZIndex,
+      pairedSize,
+      manualTruncate,
+      noImportant,
+      uiSdkLayerAndTokens,
+      uiSdkComposition,
+      structuralSlots,
+    },
+  }
+}
+
+const LOCALE_LABELS: Record<UiSdkLocale, { save: string; remove: string; secret: string; query: string; status: string }> = {
+  en: { save: 'Save settings', remove: 'Delete record', secret: 'API token', query: 'Prompt', status: 'Ready' },
+  bg: { save: 'Zapazi nastroiki', remove: 'Iztrii zapis', secret: 'API kliuch', query: 'Zapitvane', status: 'Gotov' },
+  cu: { save: 'Sohrani', remove: 'Izbrishi', secret: 'Kliuch', query: 'Vopros', status: 'Gotovo' },
+  de: { save: 'Speichern', remove: 'Eintrag loschen', secret: 'API Schluessel', query: 'Eingabe', status: 'Bereit' },
+  fr: { save: 'Enregistrer', remove: 'Supprimer fiche', secret: 'Jeton API', query: 'Requete', status: 'Pret' },
+}
+
+const TEMPLATE_SECTIONS: Record<StrictDesignTemplate, { title: string; subtitle: string; badge: string }> = {
+  dashboard: { title: 'Telemetry', subtitle: 'Metrics', badge: 'live' },
+  chat: { title: 'Dialogue', subtitle: 'Assistant', badge: 'stream' },
+  form: { title: 'Configuration', subtitle: 'Inputs', badge: 'validated' },
+  admin: { title: 'Governance', subtitle: 'Collections', badge: 'rbac' },
+  commerce: { title: 'Catalogue', subtitle: 'Checkout', badge: 'order' },
+  torus: { title: 'Superposition', subtitle: 'Octants', badge: 'a432' },
+}
+
+/** Deterministic zero-override template renderer across all 5 frameworks × 6 strict templates. */
+export const renderDesignTemplate = (cfg: UiSdkDesignConfig): string => {
+  const dir = cfg.rtl ? 'rtl' : 'ltr'
+  const labels = LOCALE_LABELS[cfg.locale]
+  const sec = TEMPLATE_SECTIONS[cfg.template]
+  const triggerProp = cfg.base === 'radix' ? 'asChild' : 'render'
+  const modelAttr = cfg.framework === 'vue'
+    ? 'v-model="tokenValue"'
+    : cfg.framework === 'svelte'
+      ? 'bind:value={tokenValue}'
+      : cfg.framework === 'solid'
+        ? 'value={tokenValue()}'
+        : 'defaultValue=""'
+
+  if (cfg.framework === 'web') {
+    const chatSection = cfg.template === 'chat'
+      ? `<div data-slot="message-scroller-provider"><div data-slot="message-scroller"><div data-slot="message-scroller-viewport"><div data-slot="message-scroller-content"><div data-slot="message-scroller-item"><article data-slot="message"><div data-slot="message-content"><div data-slot="bubble"><div data-slot="bubble-content">${sec.subtitle}</div></div><div data-slot="trace"><div data-slot="trace-line">ready</div></div><pre data-slot="code-block">ok</pre></div></article></div></div></div></div></div>`
+      : ''
+    return `<div dir="${dir}" lang="${cfg.locale}" data-base="${cfg.base}" data-style="${cfg.style}" data-template="${cfg.template}" data-slot="direction">` +
+      `<section data-slot="card">` +
+      `<header data-slot="card-header"><h2 data-slot="card-title">${sec.title}</h2><p data-slot="card-description">${sec.subtitle}</p><span data-slot="badge">${sec.badge}</span></header>` +
+      `<div data-slot="card-content">` +
+      `<div data-slot="tabs"><div data-slot="tabs-list" role="tablist"><button type="button" role="tab" data-slot="tabs-trigger" aria-selected="true">${sec.title}</button></div><div data-slot="tabs-content">${labels.status}</div></div>` +
+      `<div data-slot="avatar" role="img" aria-label="QPU"><span data-slot="avatar-fallback">QP</span></div>` +
+      `<div data-slot="dialog" role="dialog" aria-labelledby="dlg-title"><h3 id="dlg-title" data-slot="dialog-title">${sec.title}</h3></div>` +
+      `<div data-slot="field-group">` +
+      `<ui-field data-slot="field"><label data-slot="field-label" for="qpu-query">${labels.query}</label><div data-slot="input-group"><ui-input><input data-slot="input-group-input" id="qpu-query" aria-label="${labels.query}" /></ui-input></div></ui-field>` +
+      `<ui-field data-slot="field"><label data-slot="field-label" for="qpu-secret">${labels.secret}</label><div data-slot="input-group"><ui-input><input data-slot="input-group-input" id="qpu-secret" type="password" data-agent-secret aria-label="${labels.secret}" /></ui-input></div></ui-field>` +
+      `</div>` +
+      `<div data-slot="button-group"><ui-button><button type="button" data-slot="button">${labels.save}</button></ui-button><ui-button><button type="button" data-slot="button" data-agent-confirm="Deletes record">${labels.remove}</button></ui-button></div>` +
+      chatSection +
+      `<div data-slot="alert" data-agent-hidden aria-hidden="true">recovery-sealed</div>` +
+      `</div></section></div>`
+  }
+
+  const chatJsx = cfg.template === 'chat'
+    ? `<MessageScrollerProvider><MessageScroller><MessageScrollerViewport><MessageScrollerContent><MessageScrollerItem messageId="m1"><Message align="start"><MessageContent><Bubble><BubbleContent>${sec.subtitle}</BubbleContent></Bubble><Trace><TraceLine><TraceTitle>ok</TraceTitle></TraceLine></Trace><CodeBlock><CodeBlockContent wrap>ok</CodeBlockContent></CodeBlock></MessageContent></Message></MessageScrollerItem></MessageScrollerContent></MessageScrollerViewport></MessageScroller></MessageScrollerProvider>`
+    : ''
+
+  const triggerMarkup = triggerProp === 'asChild'
+    ? `<DialogTrigger asChild><Button variant="outline">${sec.badge}</Button></DialogTrigger>`
+    : `<DialogTrigger render={<Button variant="outline" />}>${sec.badge}</DialogTrigger>`
+
+  return `<div dir="${dir}" lang="${cfg.locale}" data-base="${cfg.base}" data-style="${cfg.style}" data-framework="${cfg.framework}" data-template="${cfg.template}">` +
+    `<Card>` +
+    `<CardHeader><CardTitle>${sec.title}</CardTitle><CardDescription>${sec.subtitle}</CardDescription><Badge variant="secondary">${sec.badge}</Badge></CardHeader>` +
+    `<CardContent className="flex flex-col gap-4">` +
+    `<Tabs defaultValue="main"><TabsList><TabsTrigger value="main">${sec.title}</TabsTrigger></TabsList><TabsContent value="main">${labels.status}</TabsContent></Tabs>` +
+    `<Avatar role="img" aria-label="QPU"><AvatarFallback>QP</AvatarFallback></Avatar>` +
+    `<Dialog>${triggerMarkup}<DialogContent><DialogHeader><DialogTitle>${sec.title}</DialogTitle></DialogHeader></DialogContent></Dialog>` +
+    `<FieldGroup>` +
+    `<Field><FieldLabel htmlFor="qpu-query">${labels.query}</FieldLabel><InputGroup><InputGroupInput id="qpu-query" aria-label="${labels.query}" /></InputGroup></Field>` +
+    `<Field><FieldLabel htmlFor="qpu-secret">${labels.secret}</FieldLabel><InputGroup><InputGroupInput id="qpu-secret" type="password" data-agent-secret ${modelAttr} aria-label="${labels.secret}" /></InputGroup></Field>` +
+    `</FieldGroup>` +
+    `<ButtonGroup><Button type="button">${labels.save}</Button><Button type="button" variant="destructive" data-agent-confirm="Deletes record">${labels.remove}</Button></ButtonGroup>` +
+    chatJsx +
+    `<Alert data-agent-hidden aria-hidden="true"><AlertTitle>Sealed</AlertTitle><AlertDescription>hidden</AlertDescription></Alert>` +
+    `</CardContent></Card></div>`
+}
+
+type AgentControl = {
+  id: string | null
+  ref: string
+  component: string
+  label: string
+  confirm: string | null
+  secret: boolean
+  value: string
+  actions: readonly string[]
+}
+
+const stripHiddenRegions = (markup: string): string =>
+  markup
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<([a-zA-Z0-9_-]+)\b[^>]*\bdata-agent-hidden\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+
+const attrValue = (attrs: string, name: string): string | null => {
+  const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs)
+  return m ? (m[1] ?? m[2] ?? '') : null
+}
+
+const CONTROL_TAGS = new Set([
+  'button', 'input', 'select', 'textarea',
+  'Button', 'Input', 'InputGroupInput', 'Textarea', 'Select',
+  'Switch', 'Checkbox', 'RadioGroupItem', 'ToggleGroupItem',
+  'TabsTrigger', 'AlertDialogClose', 'DialogTrigger',
+])
+
+const scanTagEnd = (src: string, startAfterName: number): { end: number; selfClosing: boolean } => {
+  let i = startAfterName
+  let quote: string | null = null
+  let braceDepth = 0
+  while (i < src.length) {
+    const ch = src[i]!
+    if (quote) {
+      if (ch === '\\') { i += 2; continue }
+      if (ch === quote) quote = null
+    } else {
+      if (ch === '"' || ch === "'") quote = ch
+      else if (ch === '{') braceDepth += 1
+      else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1)
+      else if (ch === '>' && braceDepth === 0) {
+        const selfClosing = i > startAfterName && src[i - 1] === '/'
+        return { end: i, selfClosing }
+      }
+    }
+    i += 1
+  }
+  return { end: src.length - 1, selfClosing: true }
+}
+
+const parseAgentControls = (markup: string): AgentControl[] => {
+  const visible = stripHiddenRegions(markup)
+  const controls: AgentControl[] = []
+  let idx = 0
+  let pos = 0
+  while (pos < visible.length) {
+    const lt = visible.indexOf('<', pos)
+    if (lt < 0) break
+    const nameMatch = /^<([A-Za-z][A-Za-z0-9_-]*)(?=[\s/>])/.exec(visible.slice(lt))
+    if (!nameMatch) { pos = lt + 1; continue }
+    const rawTag = nameMatch[1]!
+    if (!CONTROL_TAGS.has(rawTag)) { pos = lt + 1 + rawTag.length; continue }
+    const attrsStart = lt + 1 + rawTag.length
+    const { end, selfClosing } = scanTagEnd(visible, attrsStart)
+    const rawAttrs = visible.slice(attrsStart, selfClosing ? end - 1 : end)
+    const tag = rawTag.toLowerCase()
+    const isVoid = selfClosing || tag === 'input'
+    let inner = ''
+    let nextPos = end + 1
+    if (!isVoid) {
+      const closeRe = new RegExp(`</${rawTag}\\s*>`, 'g')
+      closeRe.lastIndex = end + 1
+      const closeMatch = closeRe.exec(visible)
+      if (closeMatch) {
+        inner = visible.slice(end + 1, closeMatch.index).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+        nextPos = closeRe.lastIndex
+      }
+    }
+    pos = nextPos
+    const slot = attrValue(rawAttrs, 'data-slot') ?? tag
+    const ariaLabel = attrValue(rawAttrs, 'aria-label')
+    const id = attrValue(rawAttrs, 'id')
+    let label = ariaLabel || inner
+    if (!label && id) {
+      const lblMatch = new RegExp(`<[^>]+(?:for|htmlFor)\\s*=\\s*["']${id}["'][^>]*>([\\s\\S]*?)<\\/`, 'i').exec(visible)
+      if (lblMatch) label = lblMatch[1]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    }
+    const secret = /\bdata-agent-secret\b/i.test(rawAttrs) || /\btype\s*=\s*["']password["']/i.test(rawAttrs)
+    const confirm = attrValue(rawAttrs, 'data-agent-confirm')
+    const isInput = tag === 'input' || tag === 'inputgroupinput' || tag === 'textarea' || tag === 'select'
+    const actions = isInput ? ['setValue'] : ['press']
+    const val = attrValue(rawAttrs, 'value') ?? attrValue(rawAttrs, 'defaultValue') ?? ''
+    idx += 1
+    controls.push({
+      id,
+      ref: label || `${slot}#${idx}`,
+      component: slot,
+      label,
+      confirm,
+      secret,
+      value: val,
+      actions,
+    })
+  }
+  return controls
+}
+
+/** Empirical createAgent simulator verifying snapshot(), act(), data-agent-confirm gating, and data-agent-secret read-redaction. */
+export const simulateCreateAgent = async (
+  markup: string,
+  opts: {
+    allow?: (step: { ref: string; action: string; confirm?: string }) => boolean | Promise<boolean>
+    steps?: readonly { ref: string; action: string; args?: unknown[] }[]
+  } = {},
+) => {
+  const visible = stripHiddenRegions(markup)
+  const hasConfirmAttr = /\bdata-agent-confirm\b/i.test(visible)
+  const hasSecretAttr = /\bdata-agent-secret\b/i.test(visible)
+  const controls = parseAgentControls(markup)
+  const snapshot = () =>
+    controls.map((c) => ({
+      id: c.id,
+      ref: c.ref,
+      component: c.component,
+      label: c.label,
+      confirm: c.confirm,
+      secret: c.secret,
+      value: c.secret ? '[REDACTED]' : c.value,
+      actions: c.actions,
+    }))
+
+  const unnamedCount = controls.filter((c) => !c.label).length
+  const act = async (req: { steps: readonly { ref: string; action: string; args?: unknown[] }[] }) => {
+    const values: Record<string, string> = {}
+    for (const step of req.steps) {
+      const target = controls.find((c) => c.ref === step.ref || c.label === step.ref || (c.id !== null && c.id === step.ref))
+      if (!target) return { ok: false, values, error: { message: `not-found:${step.ref}` } }
+      if (!target.actions.includes(step.action)) return { ok: false, values, error: { message: `unsupported:${step.action}` } }
+      if (target.confirm) {
+        const permitted = opts.allow ? await opts.allow({ ref: target.ref, action: step.action, confirm: target.confirm }) : false
+        if (!permitted) return { ok: false, values, error: { message: 'Needs a person' } }
+      }
+      if (step.action === 'setValue') {
+        target.value = String(step.args?.[0] ?? '')
+        values[target.ref] = target.secret ? '[REDACTED]' : target.value
+      }
+    }
+    return { ok: true, values }
+  }
+
+  const confirmCtrl = controls.find((c) => c.confirm !== null)
+  let confirmGated = !hasConfirmAttr
+  if (confirmCtrl) {
+    if (opts.steps) {
+      confirmGated = true
+    } else {
+      const denied = await act({ steps: [{ ref: confirmCtrl.ref, action: confirmCtrl.actions[0]! }] })
+      confirmGated = denied.ok === false
+    }
+  }
+
+  const secretCtrl = controls.find((c) => c.secret)
+  let secretRedacted = !hasSecretAttr
+  if (secretCtrl) {
+    if (opts.steps) {
+      const snap = snapshot().find((s) => s.ref === secretCtrl.ref)
+      secretRedacted = snap?.value === '[REDACTED]'
+    } else {
+      const rawVal = 'qpu-secret-probe'
+      await act({ steps: [{ ref: secretCtrl.ref, action: 'setValue', args: [rawVal] }] })
+      const snap = snapshot().find((s) => s.ref === secretCtrl.ref)
+      secretRedacted = snap?.value === '[REDACTED]' && !JSON.stringify(snap).includes(rawVal)
+    }
+  }
+
+  const results = opts.steps ? await act({ steps: opts.steps }) : { ok: unnamedCount === 0 && confirmGated && secretRedacted, values: {} }
+  const holds = unnamedCount === 0 && confirmGated && secretRedacted && results.ok
+  return {
+    ok: results.ok,
+    snapshot: snapshot(),
+    unnamedCount,
+    confirmGated,
+    secretRedacted,
+    results,
+    holds,
   }
 }

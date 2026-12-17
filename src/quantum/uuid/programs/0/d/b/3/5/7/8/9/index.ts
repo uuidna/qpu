@@ -17,9 +17,11 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
-import { clock, stamp } from '../../../../../../../../clock/index.ts'
+import { clock, stamp, tick } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
+import { hardenedSandboxEvaluate, inspectSandboxPaths } from '../../../../../../../../sdk/payload/plugins/index.ts'
+import { createAuthorizedReleaseTeamContext, issueInternalKernelToken, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 export type MachineProgress = { progress: number; total?: number; message: string }
 type Run = { status: number | null; stdout: string; stderr: string; ms: number; timedOut: boolean }
@@ -112,7 +114,7 @@ export const sealAnswer = (cwd: string, q: { method: string; url: string; body?:
   if (q.method !== 'GET' || !((a.status >= 200 && a.status < 300) || a.status === 404 || a.status === 410)) return
   const { address, file } = answerAt(cwd, q), maxAge = Number(/max-age=(\d+)/.exec(cacheControl ?? '')?.[1] ?? 86_400)
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, JSON.stringify({ address, sha256: createHash('sha256').update(a.text).digest('hex'), status: a.status, text: a.text, etag: a.etag, ...(a.location ? { location: a.location } : {}), until: new Date(Date.parse(stamp()) + maxAge * 1000).toISOString() } satisfies SealedAnswer))
+  writeFileSync(file, JSON.stringify({ address, sha256: createHash('sha256').update(a.text).digest('hex'), status: a.status, text: a.text, etag: a.etag, ...(a.location ? { location: a.location } : {}), until: stamp(clock() + maxAge * 1000) } satisfies SealedAnswer))
 }
 
 const memoryOf = (cwd: string) => {
@@ -171,15 +173,238 @@ const STAGED_ROUNDS = 256
 /** The characters of a child's stream kept whole (2^26), and of its head kept once the whole is past it (2^20): the rest of it is its newest tail. */
 const SPAWN_KEPT = 2 ** 26
 const SPAWN_HEAD = 2 ** 20
-const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
+export const STEP_CHILD_ALLOWED_PREFIXES: readonly string[] = [
+  'skills/',
+  'plugins/qpu/',
+  '.claude-plugin/',
+  '.agents/',
+  '.cursor-plugin/',
+  '.vscode/',
+  '.claude/',
+  '.disclosure/',
+  'src/quantum/',
+  'lean/',
+  'docs/public/receipts/',
+  'sandbox-exports/',
+] as const
+
+export const STEP_CHILD_ALLOWED_EXACT_FILES: ReadonlySet<string> = new Set([
+  'gemini-extension.json',
+  'server.json',
+  '.mcp.json',
+  'src/quantum/STATUS.md',
+])
+
+export const STEP_CHILD_ALLOWED_MD_PREFIXES: readonly string[] = [
+  'skills/',
+  'plugins/qpu/',
+  '.disclosure/',
+  'sandbox-exports/',
+] as const
+
+const normalizeStepRelPath = (raw: string): string => raw.replace(/\\/g, '/').replace(/^\.\//, '')
+
+const assertRealpathAncestorsContained = (cwdReal: string, candidateAbs: string, label: string): void => {
+  let selfStat: ReturnType<typeof lstatSync> | null = null
+  try {
+    selfStat = lstatSync(candidateAbs)
+  } catch {
+    selfStat = null
+  }
+  if (selfStat) {
+    if (selfStat.isSymbolicLink()) {
+      const rawTarget = readlinkSync(candidateAbs)
+      if (isAbsolute(rawTarget) || rawTarget.startsWith('/')) {
+        const realSelfTarget = existsSync(rawTarget) ? realpathSync(rawTarget) : resolve(rawTarget)
+        if (realSelfTarget !== cwdReal && !realSelfTarget.startsWith(`${cwdReal}${sep}`)) {
+          throw new Error(`step_child_symlink_escape:${label}`)
+        }
+      } else {
+        const resolvedSelfTarget = resolve(dirname(candidateAbs), rawTarget)
+        if (resolvedSelfTarget !== cwdReal && !resolvedSelfTarget.startsWith(`${cwdReal}${sep}`)) {
+          throw new Error(`step_child_symlink_escape:${label}`)
+        }
+        assertRealpathAncestorsContained(cwdReal, resolvedSelfTarget, label)
+      }
+    }
+    if (existsSync(candidateAbs)) {
+      const realSelf = realpathSync(candidateAbs)
+      if (realSelf !== cwdReal && !realSelf.startsWith(`${cwdReal}${sep}`)) {
+        throw new Error(`step_child_symlink_escape:${label}`)
+      }
+    }
+  }
+  let cursor = dirname(candidateAbs)
+  while (cursor.length >= cwdReal.length) {
+    let cursorStat: ReturnType<typeof lstatSync> | null = null
+    try {
+      cursorStat = lstatSync(cursor)
+    } catch {
+      cursorStat = null
+    }
+    if (cursorStat) {
+      if (!existsSync(cursor)) {
+        throw new Error(`step_child_symlink_ancestor_escape:${label}`)
+      }
+      const resolvedAncestor = realpathSync(cursor)
+      if (resolvedAncestor !== cwdReal && !resolvedAncestor.startsWith(`${cwdReal}${sep}`)) {
+        throw new Error(`step_child_symlink_ancestor_escape:${label}`)
+      }
+      break
+    }
+    const parent = dirname(cursor)
+    if (parent === cursor) break
+    cursor = parent
+  }
+}
+
+export const assertStepPathContained = (cwd: string, rawPath: string): { readonly cwdReal: string; readonly resolvedAbs: string; readonly relPosix: string } => {
+  if (!rawPath || typeof rawPath !== 'string') throw new Error('step_child_empty_path')
+  if (rawPath.includes('\0') || rawPath.includes('\\')) throw new Error(`step_child_invalid_chars:${rawPath}`)
+  if (/%2e%2e/i.test(rawPath)) throw new Error(`step_child_encoded_traversal:${rawPath}`)
+  if (isAbsolute(rawPath) || rawPath.startsWith('/')) throw new Error(`step_child_absolute_path:${rawPath}`)
+  const relPosix = normalizeStepRelPath(rawPath)
+  const segments = relPosix.split('/').filter(Boolean)
+  if (!segments.length || segments.some((seg) => seg === '..' || seg === '.')) {
+    throw new Error(`step_child_traversal:${rawPath}`)
+  }
+  const cwdReal = realpathSync(cwd)
+  const resolvedAbs = resolve(cwdReal, relPosix)
+  if (!resolvedAbs.startsWith(`${cwdReal}${sep}`)) {
+    throw new Error(`step_child_escape:${rawPath}`)
+  }
+  assertRealpathAncestorsContained(cwdReal, resolvedAbs, rawPath)
+  return { cwdReal, resolvedAbs, relPosix }
+}
+
+const isAllowedStepOutputPath = (relPosix: string): boolean => {
+  if (STEP_CHILD_ALLOWED_EXACT_FILES.has(relPosix)) return true
+  if (relPosix.toLowerCase().endsWith('.md')) {
+    return STEP_CHILD_ALLOWED_MD_PREFIXES.some((prefix) => relPosix.startsWith(prefix))
+  }
+  return STEP_CHILD_ALLOWED_PREFIXES.some((prefix) => relPosix.startsWith(prefix))
+}
+
+export interface StepChildValidationResult {
+  readonly ok: boolean
+  readonly cwdReal: string
+  readonly acceptedOutputs: readonly { readonly path: string; readonly text: string; readonly resolvedAbs: string }[]
+  readonly acceptedLinks: readonly { readonly path: string; readonly target: string; readonly resolvedAbs: string }[]
+  readonly violations: readonly string[]
+}
+
+export const validateStepChildArtifacts = (opts: {
+  readonly cwd: string
+  readonly outputs: readonly { readonly path: string; readonly text: string }[]
+  readonly links: readonly { readonly path: string; readonly target: string }[]
+  readonly trustedInternalKernel?: boolean
+}): StepChildValidationResult => {
+  const cwdReal = realpathSync(opts.cwd)
+  const violations: string[] = []
+  const acceptedOutputs: { path: string; text: string; resolvedAbs: string }[] = []
+  const acceptedLinks: { path: string; target: string; resolvedAbs: string }[] = []
+  const allowedPrefixes = [
+    ...STEP_CHILD_ALLOWED_PREFIXES,
+    ...STEP_CHILD_ALLOWED_EXACT_FILES,
+  ]
+  const pathInspectOpts = {
+    allowedExportPrefixes: allowedPrefixes,
+    allowedProtectedPrefixes: allowedPrefixes,
+  }
+
+  for (const o of opts.outputs) {
+    try {
+      const contained = assertStepPathContained(cwdReal, o.path)
+      if (!isAllowedStepOutputPath(contained.relPosix)) {
+        violations.push(`disallowed_output_prefix:${contained.relPosix}`)
+        continue
+      }
+      const pathCheck = inspectSandboxPaths(
+        { operation: 'export', path: contained.relPosix },
+        pathInspectOpts,
+      )
+      if (!pathCheck.allowed) {
+        violations.push(`sandbox_denied:${contained.relPosix}:${pathCheck.violations.join(',')}`)
+        continue
+      }
+      const sandboxCheck = hardenedSandboxEvaluate(
+        {
+          agentId: `step-child:${contained.relPosix}`,
+          operation: 'export',
+          role: 'coordinator',
+          payload: opts.trustedInternalKernel
+            ? { bytes: o.text.length }
+            : { text: o.text },
+          ...(opts.trustedInternalKernel ? { systemKernelToken: issueInternalKernelToken() } : {}),
+        },
+        {
+          allowedExportPrefixes: allowedPrefixes,
+          maxPayloadBytes: opts.trustedInternalKernel
+            ? Math.max(65536, Buffer.byteLength(o.text, 'utf8') + 1024)
+            : 65536,
+        },
+      )
+      if (!sandboxCheck.allowed) {
+        violations.push(`sandbox_denied:${contained.relPosix}:${sandboxCheck.violations.join(',')}`)
+        continue
+      }
+      acceptedOutputs.push({ path: o.path, text: o.text, resolvedAbs: contained.resolvedAbs })
+    } catch (err) {
+      violations.push(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  for (const l of opts.links) {
+    try {
+      const linkContained = assertStepPathContained(cwdReal, l.path)
+      if (!l.target || typeof l.target !== 'string' || l.target.includes('\0') || l.target.includes('\\') || isAbsolute(l.target) || l.target.startsWith('/') || /%2e%2e/i.test(l.target)) {
+        violations.push(`invalid_symlink_target:${l.path}->${l.target}`)
+        continue
+      }
+      const linkTargetAbs = resolve(dirname(linkContained.resolvedAbs), l.target)
+      if (linkTargetAbs !== cwdReal && !linkTargetAbs.startsWith(`${cwdReal}${sep}`)) {
+        violations.push(`symlink_target_escape:${l.path}->${l.target}`)
+        continue
+      }
+      assertRealpathAncestorsContained(cwdReal, linkTargetAbs, `${l.path}->${l.target}`)
+      if (existsSync(linkTargetAbs)) {
+        const realTarget = realpathSync(linkTargetAbs)
+        if (realTarget !== cwdReal && !realTarget.startsWith(`${cwdReal}${sep}`)) {
+          violations.push(`symlink_realpath_escape:${l.path}->${l.target}`)
+          continue
+        }
+      }
+      const relTarget = relative(cwdReal, linkTargetAbs).replace(/\\/g, '/')
+      if (!isAllowedStepOutputPath(linkContained.relPosix) || !isAllowedStepOutputPath(relTarget)) {
+        violations.push(`disallowed_symlink_scope:${linkContained.relPosix}->${relTarget}`)
+        continue
+      }
+      acceptedLinks.push({ path: l.path, target: l.target, resolvedAbs: linkContained.resolvedAbs })
+    } catch (err) {
+      violations.push(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  return {
+    ok: violations.length === 0,
+    cwdReal,
+    acceptedOutputs,
+    acceptedLinks,
+    violations,
+  }
+}
+
+export const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
   const stepStart = clock(), stepBudget = Number(process.env.QPU_STEP_BUDGET_MS) || 0
-  const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+  const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: (name: string, args: unknown, trustedAuth?: TeamFactorAuthInput) => ReturnType<Call>; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+  const releaseAuth = createAuthorizedReleaseTeamContext()
+  const callTrusted: Call = (name, a) => call(name, a, releaseAuth)
   const memory = memoryOf(cwd)
   balancerLoad(memory.read())
-  const args = await resolveArgs(JSON.parse(argsJson), cwd, call)
+  const args = await resolveArgs(JSON.parse(argsJson), cwd, callTrusted)
   // e2e asks each host once before it replays a single example: a host that does not answer tools/list as JSON-RPC is named
   if (tool === 'e2e') for (const url of new Set((args as { hosts?: string[] }).hosts ?? [])) { const answers = () => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', accept: PROSE.quantumProcessingMachineRun_accept1 }, body: '{"jsonrpc":"2.0","id":0,"method":"tools/list"}', signal: within(20000) }).then((r) => /json|event-stream/.test(r.headers.get('content-type') ?? ''), () => false); const ok = (await answers()) || (await serveLocally(url, cwd, answers)); if (!ok) { console.log(JSON.stringify({ error: proseFill(PROSE.quantumProcessingMachineRun_error2, url) })); process.exitCode = 1; return } }
-  const r = call(tool, args)
+  const r = callTrusted(tool, args)
   if (r.error) { console.log(JSON.stringify({ error: r.error.message })); process.exitCode = 1; return }
   let s = r.result?.structuredContent ?? null
   // a door that answers with requests has them fetched, eight at a time, then answers again with them: e2e decodes here, every other door is asked with answers
@@ -208,7 +433,7 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
           if (stepBudget > 0 && clock() - stepStart + 45_000 >= stepBudget) { answers.push({ ...q, status: 0, ms: 0, text: 'step budget margin' }); continue }
           const held = afresh ? null : sealedAnswer(cwd, { ...q, method: q.method ?? 'GET' }); if (held) { answers.push({ ...q, status: held.status, ms: 0, text: held.text, etag: held.etag, ...(held.location ? { location: held.location } : {}), sealed: held.address }); continue }
           if (fetchedHere++ > 0 && !isLocal(host)) await new Promise((r) => setTimeout(r, 50))
-          const t0 = performance.now()
+          const t0 = tick()
           try {
             const headers: Record<string, string> = { 'user-agent': 'qpu/1.1.1 (uuidna/qpu)', ...(q.body !== undefined ? { 'content-type': 'application/json' } : {}), ...(q.accept ? { accept: q.accept } : {}), ...q.headers, ...(q.bearer && process.env[q.bearer] ? { authorization: `Bearer ${process.env[q.bearer]}` } : {}) }
             const res = await fetch(q.url, { method: q.method, headers, body: q.body === undefined ? undefined : JSON.stringify(q.body), signal: within(q.timeoutMs ?? 20000) })
@@ -224,8 +449,8 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
             down.delete(host)
             if (res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0')) throttled.set(host, { runs: (throttled.get(host)?.runs ?? 0) + 1, status: res.status, text: answer.text })
             else { throttled.delete(host); sealAnswer(cwd, { ...q, method: q.method ?? 'GET' }, answer, res.headers.get('cache-control')) }
-            answers.push({ ...q, ...answer, ms: performance.now() - t0 })
-          } catch (e) { const text = String(e); down.set(host, { runs: (down.get(host)?.runs ?? 0) + 1, text }); answers.push({ ...q, status: 0, ms: performance.now() - t0, text }) }
+            answers.push({ ...q, ...answer, ms: tick() - t0 })
+          } catch (e) { const text = String(e); down.set(host, { runs: (down.get(host)?.runs ?? 0) + 1, text }); answers.push({ ...q, status: 0, ms: tick() - t0, text }) }
         }
       }))
       return answers
@@ -236,13 +461,13 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
     else {
       // a door that answers the answers with requests again says why (retry), is waited for, and is asked once more with what it kept and the new answers
       for (let attempt = 1; ; attempt++) {
-        const again = call(tool, { ...(args as object), answers, attempt }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return }
+        const again = callTrusted(tool, { ...(args as object), answers, attempt }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return }
         s = again.result?.structuredContent ?? null
         // a door learning in stages names the stage it asks for: its rounds are planned, not retries, and run to the larger cap
         if (!Array.isArray(s?.requestList) || !Array.isArray(s?.retry) || attempt >= (typeof s?.stage === 'string' ? STAGED_ROUNDS : 8)) break
         const waitMs = typeof s.waitMs === 'number' ? s.waitMs : 0
         if (typeof s?.stage !== 'string' && stepBudget > 0 && clock() - stepStart + waitMs + 30_000 >= stepBudget) {
-          const final = call(tool, { ...(args as object), answers, attempt: 8 }); if (!final.error) s = final.result?.structuredContent ?? s; break
+          const final = callTrusted(tool, { ...(args as object), answers, attempt: 8 }); if (!final.error) s = final.result?.structuredContent ?? s; break
         }
         for (const r of s.retry as { says?: string }[]) console.log(`retry ${r.says ?? JSON.stringify(r)}`)
         await new Promise((done) => setTimeout(done, waitMs))
@@ -255,20 +480,71 @@ const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd:
 
   // a door that names its readList answers again with those files
   if (Array.isArray(s?.readList) && !(args as { files?: unknown }).files) {
-    const files = Object.fromEntries((s.readList as string[]).filter((p) => existsSync(join(cwd, p))).map((p) => [p, readFileSync(join(cwd, p), 'utf8')]))
-    const again = call(tool, { ...(args as object), files }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return } s = again.result?.structuredContent ?? null
+    const cwdReal = realpathSync(cwd)
+    const files = Object.fromEntries(
+      (s.readList as string[]).flatMap((p) => {
+        const rel = normalizeStepRelPath(p)
+        if (rel.startsWith('.lake/')) {
+          if (!p || p.includes('\0') || p.includes('\\') || /%2e%2e/i.test(p) || isAbsolute(p) || p.startsWith('/')) {
+            throw new Error(`step_child_invalid_read:${p}`)
+          }
+          const segs = rel.split('/').filter(Boolean)
+          if (!segs.length || segs.some((seg) => seg === '..' || seg === '.')) {
+            throw new Error(`step_child_traversal:${p}`)
+          }
+          const abs = resolve(cwdReal, rel)
+          return abs.startsWith(`${cwdReal}${sep}.lake${sep}`) && existsSync(abs) ? [[p, readFileSync(abs, 'utf8')]] : []
+        }
+        const contained = assertStepPathContained(cwd, p)
+        return existsSync(contained.resolvedAbs) ? [[p, readFileSync(contained.resolvedAbs, 'utf8')]] : []
+      }),
+    )
+    const again = callTrusted(tool, { ...(args as object), files }); if (again.error) { console.log(JSON.stringify({ error: again.error.message })); process.exitCode = 1; return } s = again.result?.structuredContent ?? null
   }
   const wrote: string[] = []
   // a generator writes the path and text it answers, or every file of its files list, and makes every link of its links list (a relative symlink)
   const outputs = [...(s && typeof s.path === 'string' && typeof s.text === 'string' ? [{ path: s.path, text: s.text }] : []), ...(Array.isArray(s?.files) ? s.files : [])] as { path: string; text: string }[]
-  if (write) for (const o of outputs) if (typeof o.path === 'string' && typeof o.text === 'string') { const f = join(cwd, o.path); mkdirSync(dirname(f), { recursive: true }); if (!existsSync(f) || readFileSync(f, 'utf8') !== o.text) { writeFileSync(f, o.text); wrote.push(o.path) } }
-  if (write) for (const l of (Array.isArray(s?.links) ? s.links : []) as { path: string; target: string }[]) { const p = join(cwd, l.path); mkdirSync(dirname(p), { recursive: true }); let current: string | null = null; try { current = readlinkSync(p) } catch { current = null }; if (current !== l.target) { if (current !== null) unlinkSync(p); if (!existsSync(p)) { symlinkSync(l.target, p); wrote.push(l.path) } } }
+  const links = (Array.isArray(s?.links) ? s.links : []) as { path: string; target: string }[]
+  const validatedWrites = write
+    ? validateStepChildArtifacts({ cwd, outputs, links, trustedInternalKernel: true })
+    : { ok: true, cwdReal: realpathSync(cwd), acceptedOutputs: [], acceptedLinks: [], violations: [] }
+  if (write && !validatedWrites.ok) {
+    console.log(JSON.stringify({ error: 'step_child_sandbox_violation', violations: validatedWrites.violations }))
+    process.exitCode = 1
+    return
+  }
+  if (write) for (const o of validatedWrites.acceptedOutputs) { const f = o.resolvedAbs; assertRealpathAncestorsContained(validatedWrites.cwdReal, f, o.path); mkdirSync(dirname(f), { recursive: true }); if (!existsSync(f) || readFileSync(f, 'utf8') !== o.text) { writeFileSync(f, o.text); wrote.push(o.path) } }
+  if (write) for (const l of validatedWrites.acceptedLinks) {
+    const p = l.resolvedAbs
+    assertRealpathAncestorsContained(validatedWrites.cwdReal, p, l.path)
+    mkdirSync(dirname(p), { recursive: true })
+    assertRealpathAncestorsContained(validatedWrites.cwdReal, p, l.path)
+    if (lstatSync(dirname(p)).isSymbolicLink()) {
+      throw new Error(`step_child_symlink_parent_escape:${l.path}`)
+    }
+    let current: string | null = null
+    try {
+      const st = lstatSync(p)
+      if (!st.isSymbolicLink()) throw new Error(`step_child_non_symlink_collision:${l.path}`)
+      current = readlinkSync(p)
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith('step_child_')) throw err
+      current = null
+    }
+    if (current !== l.target) {
+      if (current !== null) unlinkSync(p)
+      assertRealpathAncestorsContained(validatedWrites.cwdReal, p, l.path)
+      if (!existsSync(p)) { symlinkSync(l.target, p); wrote.push(l.path) }
+    }
+  }
   memory.write(balancerSnapshot({ onlyNew: true }))
   // a pipeline cleans after itself: under a root it owns, a file whose first line carries its mark and that it no longer answers is removed
   const answeredPaths = new Set(outputs.map((o) => o.path)), cleaned: string[] = []
   if (write && s && typeof s.mark === 'string' && s.mark) for (const root of (Array.isArray(s.owns) ? s.owns : []) as string[]) {
-    if (typeof root !== 'string' || root.startsWith('/') || root.split('/').includes('..') || !existsSync(join(cwd, root))) continue
-    for (const name of readdirSync(join(cwd, root))) { const p = `${root}/${name}`, at = join(cwd, p); if (!answeredPaths.has(p) && lstatSync(at).isFile() && readFileSync(at, 'utf8').split('\n', 1)[0]!.includes(s.mark)) { unlinkSync(at); cleaned.push(p) } }
+    let rootContained: { readonly cwdReal: string; readonly resolvedAbs: string; readonly relPosix: string }
+    try { rootContained = assertStepPathContained(cwd, root) } catch { continue }
+    if (!existsSync(rootContained.resolvedAbs) || lstatSync(rootContained.resolvedAbs).isSymbolicLink()) continue
+    for (const name of readdirSync(rootContained.resolvedAbs)) { const p = `${root}/${name}`, at = resolve(rootContained.resolvedAbs, name); if (!at.startsWith(`${rootContained.cwdReal}${sep}`)) continue; if (!answeredPaths.has(p) && lstatSync(at).isFile() && readFileSync(at, 'utf8').split('\n', 1)[0]!.includes(s.mark)) { unlinkSync(at); cleaned.push(p) } }
   }
   if (cleaned.length) console.log(`removed ${cleaned.join(', ')}`)
   const brief = s && typeof s === 'object' ? Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== 'text' && (typeof v !== 'object' || v === null))) : s
@@ -704,15 +980,16 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     facts.staged = await stagedOf(git, LITERAL_ROOTS)
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
-    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
+    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
+    const releaseAuth = createAuthorizedReleaseTeamContext()
     const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), memory = memoryOf(cwd), slow = new Set<string>()
     kernel.balancerLoad(memory.read(), 100)
-    const tools = ((await kernel.handle(listEnvelope(undefined, 0))) as { result: { tools: { name: string }[] } }).result.tools
+    const tools = ((await kernel.handle(listEnvelope(undefined, 0), false, releaseAuth)) as { result: { tools: { name: string }[] } }).result.tools
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)], pinned = new Map<string, Block>()
     const time = async (capture: boolean) => {
       let slowest = 0
       for (const [tool, args] of asked) {
-        const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0)); const ms = performance.now() - t0
+        const t0 = performance.now(); await kernel.handle(callEnvelope(tool, args, 0), false, releaseAuth); const ms = performance.now() - t0
         if (capture && ms >= 150) { const a = uuid(`${tool}${canonicalText(args)}`); slow.add(a); const b = kernel.balancerSnapshot({ address: a })[0]; if (b) pinned.set(a, b) }
         slowest = Math.max(slowest, ms)
       }

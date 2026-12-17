@@ -10,6 +10,9 @@ import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { sha256, utf8, hex, type AcvpPin } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { PROVER_CORES, PROVER_INSTANCES } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { isProtectedTestInteger } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
+import { containsAlgorithmFactorTestInteger as containsProtectedFactorReference } from '../../../../../../../../c/b/4/8/a/7/f/4/index.ts'
+import { authorizeTeamTestIntegerFactoring, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
 
 /** The prover's shape, stated once: the seconds Lean takes when the caller names none (a caller may name any), the instances the checks
  *  spread over and the cores of each (wrangler.jsonc max_instances: Config.proverInstances and Config.proverCores, every standard-4 instance of four cores and 12 GiB, the 3 GiB
@@ -116,21 +119,37 @@ export const attestationOf = (source: string, verdict: { ok?: unknown; messages?
  *  A receipt is issued for a verdict alone: accepted (ok true), or rejected (ok false with at least one error message Lean wrote). It is the
  *  address of { source, ok, messages, toolchain }, so the same source under the same toolchain has the same receipt. The time limit passing,
  *  the prover failing or being out of reach are not verdicts: each is answered by its code, with no ok and no receipt. */
-export const callProver = async (prover: ProverNamespace, args: Record<string, unknown>) => {
+export const callProver = async (prover: ProverNamespace, args: Record<string, unknown>, trustedAuth?: TeamFactorAuthInput) => {
+  const { __qpuAuth: _dropped, ...cleanArgs } = args
   const unreachable = (e: unknown) => noVerdict('prover_unavailable', proseFill(PROSE.quantumNetProver_unavailable, String(e instanceof Error ? e.message : e)))
-  if (args.gaps === true) {
+  const protectedPayload = isProtectedTestInteger(cleanArgs) || containsProtectedFactorReference(cleanArgs)
+  const verifiedTeamAuth = protectedPayload ? authorizeTeamTestIntegerFactoring({ ...trustedAuth, tool: 'lean', args: cleanArgs }) : null
+  if (protectedPayload && !verifiedTeamAuth?.allowed) {
+    return answer(refusalOf('refused', 'team-required-for-test-integer', { status: verifiedTeamAuth!.status, reason: verifiedTeamAuth!.reason, theorem: verifiedTeamAuth!.theorem, receipt: verifiedTeamAuth!.receipt }), true)
+  }
+  if (cleanArgs.gaps === true) {
     try {
       const r = await prover.getByName('lean').fetch(new Request('http://prover/gaps', { method: 'POST' }))
       return answer(await r.json() as Record<string, unknown>, !r.ok)
     } catch (e) { return unreachable(e) }
   }
-  if (typeof args.source !== 'string' || args.source.length === 0) return answer(refusalOf('invalid_params', PROSE.quantumNetProver_source), true)
-  const seconds = Number.isInteger(args.seconds) && (args.seconds as number) > 0 ? args.seconds as number : PROVER_LIMITS.seconds
+  if (typeof cleanArgs.source !== 'string' || cleanArgs.source.length === 0) return answer(refusalOf('invalid_params', PROSE.quantumNetProver_source), true)
+  const seconds = Number.isInteger(cleanArgs.seconds) && (cleanArgs.seconds as number) > 0 ? cleanArgs.seconds as number : PROVER_LIMITS.seconds
   let status: number, text: string
   try {
     // a wave names the instance packOf chose; a source alone meets the instance its address names
-    const instance = Number.isInteger(args.instance) && (args.instance as number) >= 0 && (args.instance as number) < PROVER_LIMITS.instances ? `lean-${args.instance}` : proverOf(args.source)
-    const r = await prover.getByName(instance).fetch(new Request('http://prover/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: args.source, seconds }) }))
+    const instance = Number.isInteger(cleanArgs.instance) && (cleanArgs.instance as number) >= 0 && (cleanArgs.instance as number) < PROVER_LIMITS.instances ? `lean-${cleanArgs.instance}` : proverOf(cleanArgs.source)
+    const forwardBody: Record<string, unknown> = { source: cleanArgs.source, seconds }
+    if (verifiedTeamAuth?.allowed) {
+      forwardBody.teamAuth = {
+        teamId: verifiedTeamAuth.teamId,
+        teamRole: verifiedTeamAuth.teamRole,
+        actorId: verifiedTeamAuth.actorId,
+        theorem: verifiedTeamAuth.theorem,
+        receipt: verifiedTeamAuth.receipt,
+      }
+    }
+    const r = await prover.getByName(instance).fetch(new Request('http://prover/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(forwardBody) }))
     status = r.status; text = await r.text()
   } catch (e) { return unreachable(e) }
   let v: Checked
@@ -139,6 +158,6 @@ export const callProver = async (prover: ProverNamespace, args: Record<string, u
   const accepted = status === 200 && v.ok === true && v.timedOut !== true && !hasError(v.messages), rejected = status === 200 && v.ok === false && v.timedOut !== true && hasError(v.messages)
   if (status === 200 && v.ok === false && v.timedOut === true) return noVerdict('time_limit', proseFill(PROSE.quantumNetProver_timeLimit, seconds), { timedOut: true, ms: v.ms, messages: v.messages, toolchain: v.toolchain })
   if (!accepted && !rejected) return noVerdict('prover_failed', proseFill(PROSE.quantumNetProver_failed, typeof v.exit === 'number' ? v.exit : `unknown, HTTP ${status}`), { status, exit: v.exit ?? null, signal: v.signal ?? null, stderr: typeof v.stderr === 'string' ? v.stderr : text, toolchain: v.toolchain })
-  const receipt = receiptOf('lean', { source: args.source, ok: v.ok, messages: v.messages, toolchain: v.toolchain })
-  return answer({ ok: accepted, verdict: accepted ? 'accepted' : 'rejected', timedOut: false, ms: v.ms, messages: v.messages, toolchain: v.toolchain, receipt, attestation: attestationOf(args.source, v, { toolchain: args.toolchain }, receipt) }, !accepted)
+  const receipt = receiptOf('lean', { source: cleanArgs.source, ok: v.ok, messages: v.messages, toolchain: v.toolchain })
+  return answer({ ok: accepted, verdict: accepted ? 'accepted' : 'rejected', timedOut: false, ms: v.ms, messages: v.messages, toolchain: v.toolchain, receipt, attestation: attestationOf(cleanArgs.source, v, { toolchain: cleanArgs.toolchain }, receipt) }, !accepted)
 }

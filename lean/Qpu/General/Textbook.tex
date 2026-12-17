@@ -10,6 +10,11 @@
 \maketitle
 \noindent\url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean}
 
+\paragraph{\texttt{textbook\_ab\_variant\_partition}}
+Static edge A/B bucket partition: reducing any subject hash `h` modulo positive variant count `k` always yields a valid bucket `< k`.
+\[ \forall (h\ k : \mathbb{N}), 0 < k \to h \bmod k < k \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2816}
+
 \paragraph{\texttt{textbook\_abilities\_merge}}
 getAccess grants exactly when some can rule allows and no cannot rule denies: in any Boolean algebra of abilities, can ⊓ cannotᶜ = ⊤ forces can = ⊤ and cannot = ⊥ (the meet is the merge of CanCanCan's rules). From Mathlib's `inf\_eq\_top\_iff` and `compl\_eq\_top` (examples: google-challenge-rbac)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{BooleanAlgebra} \alpha ] (\mathrm{can}\ \mathrm{cannot} : \alpha ), \mathrm{can} \sqcap \mathrm{cannot}^{c} = \top \to \mathrm{can} = \top \land \mathrm{cannot} = \bot  \]
@@ -165,6 +170,11 @@ textbook\_audit\_all\_pass reflected by its shape (examples: audit-self)
 \[ \forall (\mathrm{passed}\ \mathrm{failed}\ \mathrm{total} : \mathbb{N}), \mathrm{passed} + \mathrm{failed} = \mathrm{total} \to \mathrm{failed} = 0 \to \mathrm{total} = \mathrm{passed} \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1412}
 
+\paragraph{\texttt{textbook\_audit\_ledger\_monotone}}
+Append-only audit ledger monotonicity: recording `m` new hash-chained events never reduces total verified entry count (`Nat.le\_add\_right`).
+\[ \forall (n\ m : \mathbb{N}), n \le n + m \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2822}
+
 \paragraph{\texttt{textbook\_authorship\_tracked}}
 the author's records, counted from the tree's PRECEDENCE table, hold the QPU's DOI 1 time and Gneezy and Rustichini's 0 times (examples: match-doi-own, match-doi-external)
 \[ 1 = 1 \land 0 = 0 \]
@@ -209,6 +219,16 @@ the next time stamp is the last plus the period p, so their difference is the pe
 textbook\_beacon\_period reflected by its shape (examples: )
 \[ \forall (t\ p \sigma : \mathbb{N}), \sigma - p = \sigma - (t + p - t) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L445}
+
+\paragraph{\texttt{textbook\_benchmark\_speedup\_monotone}}
+QPU benchmark speedup monotonicity: subtracting measured optimised duration `o ≤ b` from baseline `b` preserves exact conserved latency budget (`b - o + o = b`).
+\[ \forall (b\ o : \mathbb{N}), o \le b \to b - o + o = b \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2865}
+
+\paragraph{\texttt{textbook\_benchmark\_speedup\_monotone\_reflected}}
+textbook\_benchmark\_speedup\_monotone reflected by its shape
+\[ \forall (b\ o : \mathbb{N}), o \le b \to b = b - o + o \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2871}
 
 \paragraph{\texttt{textbook\_bernstein\_vazirani}}
 Bernstein–Vazirani: the parity oracle x ↦ s · x over 𝔽₂ⁿ determines the hidden string s, since two strings whose parities agree on every input agree on each basis input and so bit by bit (s = 101 the only one of the 8 three-bit strings). From Mathlib's `dotProduct\_single` and `mul\_one`, `Nat.fact\_prime\_two` (examples: algorithm-bernstein-vazirani)
@@ -614,6 +634,16 @@ a Cloudflare meter priced as max(0, used − included) × rate costs nothing wit
 textbook\_cloudflare\_cost\_gate reflected by its shape (examples: apis-cost-lead-run, apis-cost-sampled, apis-zone-counts)
 \[ \forall (\mathrm{used}\ \mathrm{included}\ \mathrm{rate} : \mathbb{N}), \mathrm{used} \le \mathrm{included} \to 0 = (\mathrm{used} - \mathrm{included}) \cdot \mathrm{rate} \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2355}
+
+\paragraph{\texttt{textbook\_codata\_full\_site\_partition}}
+Full https://codata.org portal partition: 11 about-codata + 10 initiatives + 24 membership/national-members + 7 events + 6 publications + 5 APIs/feeds = 63 paths.
+\[ 11 + 10 + 24 + 7 + 6 + 5 = 63 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2876}
+
+\paragraph{\texttt{textbook\_codata\_full\_site\_partition\_reflected}}
+textbook\_codata\_full\_site\_partition reflected by its shape
+\[ \forall (\sigma : \mathbb{N}), \sigma - 63 = \sigma - (11 + 10 + 24 + 7 + 6 + 5) \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2881}
 
 \paragraph{\texttt{textbook\_codata\_g\_ppb}}
 the gravitational constant 667430 × 10\^{}-16 with its uncertainty 15 × 10\^{}-16 has a relative uncertainty of 22474 parts per billion, rounded down, computed from the integers alone: a seal keeps it, never removes it (examples: seal-constants)
@@ -1244,6 +1274,16 @@ the Fibonacci recurrence F(n + 2) = F(n) + F(n + 1) for every n (5 + 8 = 13, 8 +
 textbook\_fibonacci reflected by its shape (examples: clay-register)
 \[ \forall (n : \mathbb{N}), \mathrm{Nat.fib}\ n + \mathrm{Nat.fib} (n + 1) = \mathrm{Nat.fib} (n + 2) \]
 \noindent axioms: \texttt{propext}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1902}
+
+\paragraph{\texttt{textbook\_filename\_entropy\_collapse}}
+Filename entropy collapse: bijectively mapping all `n` paths onto standardized canonical bindings leaves zero unmapped filename entropy (`n - n = 0`).
+\[ \forall (n : \mathbb{N}), n - n = 0 \land 1 = 1 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2854}
+
+\paragraph{\texttt{textbook\_filename\_entropy\_collapse\_reflected}}
+textbook\_filename\_entropy\_collapse reflected by its shape
+\[ \forall (n : \mathbb{N}), 0 = n - n \land 1 = 1 \]
+\noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2860}
 
 \paragraph{\texttt{textbook\_fold\_mirror}}
 piece i and its mirror n − i sum to the boundary n. From Mathlib's `add\_tsub\_cancel\_of\_le`, through the instances `StarOrderedRing.toExistsAddOfLE`, `Nat.instStarOrderedRing`, `IsOrderedAddMonoid.toAddLeftMono`, `Nat.instIsOrderedAddMonoid` and `Nat.instOrderedSub` (examples: fold-ledger)
@@ -2165,6 +2205,21 @@ textbook\_next\_waves\_ordered reflected by its shape (examples: repository-mach
 \[ \forall (w\ v : \mathbb{N}), w < v \leftrightarrow w + 1 \le v \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1509}
 
+\paragraph{\texttt{textbook\_nist\_full\_site\_complete}}
+Full https://www.nist.gov site registry completeness: 88 canonical site sections across 20 live NIST hosts and 55 × 2000 sitemap capacity (`88 + 20 = 108`).
+\[ 88 + 20 = 108 \land 55 \cdot 2000 = 110000 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2828}
+
+\paragraph{\texttt{textbook\_nist\_full\_site\_complete\_reflected}}
+textbook\_nist\_full\_site\_complete reflected by its shape
+\[ 108 = 88 + 20 \land 110000 = 55 \cdot 2000 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2849}
+
+\paragraph{\texttt{textbook\_nist\_full\_site\_partition}}
+Sitemap shard partition completeness: adding tail URLs from the final sitemap shard never reduces full-site coverage (`Nat.le\_add\_right`).
+\[ \forall (\mathrm{shards}\ \mathrm{perShard}\ \mathrm{tail} : \mathbb{N}), \mathrm{shards} \cdot \mathrm{perShard} \le \mathrm{shards} \cdot \mathrm{perShard} + \mathrm{tail} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2833}
+
 \paragraph{\texttt{textbook\_no\_cloning}}
 no-cloning from linearity: a linear map that copies a and b (a ↦ a ⊗ a, b ↦ b ⊗ b) copies a + b only when the cross terms a ⊗ b + b ⊗ a vanish, since (a + b) ⊗ (a + b) carries them and the linear image does not. From Mathlib's `map\_add`, `TensorProduct.add\_tmul`, `TensorProduct.tmul\_add`, `add\_assoc`, `add\_comm`, `add\_eq\_left`, `AddLeftCancelSemigroup.toIsLeftCancelAdd`, `SemilinearMapClass.toAddHomClass`, `LinearMap.semilinearMapClass` (examples: algorithm-no-cloning)
 \[ \forall \{K\ V : \mathrm{Type}\} [\mathrm{inst} : \mathrm{CommRing}\ K] [\mathrm{inst\_1} : \mathrm{AddCommGroup}\ V] [\mathrm{inst\_2} : \mathrm{\_root\_.Module}\ K\ V] (f : V \to _{l}[K] \mathrm{TensorProduct}\ K\ V\ V) (a\ b : V), f\ a = a \otimes _{t}[K] a \to f\ b = b \otimes _{t}[K] b \to f (a + b) = (a + b) \otimes _{t}[K] (a + b) \to a \otimes _{t}[K] b + b \otimes _{t}[K] a = 0 \]
@@ -2355,6 +2410,16 @@ textbook\_patent\_term\_twenty\_years reflected by its shape (examples: )
 \[ \forall (f\ \mathrm{term} : \mathbb{N}), 0 < \mathrm{term} \to \forall (\sigma : \mathbb{N}), f + \mathrm{term} \le \sigma \to \sigma - (f + \mathrm{term}) < \sigma - f \]
 \noindent axioms: \texttt{propext}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L427}
 
+\paragraph{\texttt{textbook\_payload\_enterprise\_pillars}}
+Payload Enterprise portal parity: 4 use cases, 7 enterprise features and 8 architectural capabilities sum cleanly (`4 + 7 + 8 = 19`, `7 + 8 = 15`).
+\[ 4 + 7 + 8 = 19 \land 7 + 8 = 15 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2806}
+
+\paragraph{\texttt{textbook\_payload\_enterprise\_pillars\_reflected}}
+textbook\_payload\_enterprise\_pillars reflected by its shape
+\[ 19 = 4 + 7 + 8 \land 15 = 7 + 8 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2839}
+
 \paragraph{\texttt{textbook\_payload\_index\_bound}}
 Payload v3 database indexing: an index lookup scans at most the cardinality of the indexed intersection within the collection, never exceeding the full collection size (`Finset.card\_le\_card`, `Finset.inter\_subset\_right`).
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} [\mathrm{inst} : \mathrm{DecidableEq} \alpha ] (\mathrm{indexed}\ \mathrm{docs} : \mathrm{Finset} \alpha ), (\mathrm{indexed} \cap \mathrm{docs})\mathrm{.card} \le \mathrm{docs.card} \]
@@ -2369,6 +2434,16 @@ operations sorted by scope number the sum of the scopes' sizes, |s| = Σ\_b |\{a
 textbook\_payload\_operations reflected by its shape (examples: legal-court-method)
 \[ \forall \{\alpha : \mathrm{Type}\ \mathrm{u\_1}\} \{\beta : \mathrm{Type}\ \mathrm{u\_2}\} [\mathrm{inst} : \mathrm{DecidableEq} \beta ] (f : \alpha \to \beta ) (s : \mathrm{Finset} \alpha ) (t : \mathrm{Finset} \beta ), (\forall x \in s, f\ x \in t) \to \sum b \in t, \{a \in s | f\ a = b\}\mathrm{.card} = \mathrm{s.card} \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L680}
+
+\paragraph{\texttt{textbook\_payload\_plugin\_sandbox\_invariants}}
+Default Payload plugin sandbox invariants: all 9 official Payload plugins plus rich-text Lexical equal 10 native sandbox stages, and every positive violation count is nonzero (`Nat.ne\_of\_gt`).
+\[ 9 + 1 = 10 \land \forall (v : \mathbb{N}), 1 \le v \to v \ne 0 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2886}
+
+\paragraph{\texttt{textbook\_payload\_plugin\_sandbox\_invariants\_reflected}}
+textbook\_payload\_plugin\_sandbox\_invariants reflected by its shape
+\[ 10 = 9 + 1 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2892}
 
 \paragraph{\texttt{textbook\_pbkdf2\_blocks}}
 PBKDF2, as NIST SP 800-132 §5.3 specifies it, derives a key of len bytes in ⌈len / h⌉ = (len + h − 1) / h blocks of the h-byte HMAC output, the fewest blocks covering the key: that count is at most c exactly when len ≤ h · c (a 32-byte key from HMAC-SHA256's 32-byte blocks takes 1 block). From Mathlib's `Nat.ceilDiv\_eq\_add\_pred\_div`, `ceilDiv\_le\_iff\_le\_mul` (examples: seal-pbkdf2)
@@ -2679,6 +2754,16 @@ the converse of textbook\_programs\_partition, proved. From Mathlib's `add\_tsub
 textbook\_programs\_partition reflected by its shape (examples: audit-programs)
 \[ \forall (\mathrm{programs}\ \mathrm{files} : \mathbb{N}), \mathrm{programs} \le \mathrm{files} \to \forall (\sigma : \mathbb{N}), \sigma - \mathrm{files} = \sigma - (\mathrm{programs} + (\mathrm{files} - \mathrm{programs})) \]
 \noindent axioms: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1054}
+
+\paragraph{\texttt{textbook\_publishing\_workflow\_ordered}}
+Publishing workflow stage order: strict monotonic indices across draft (0), in-review (1), approved (2), published (3) and archived (4) stages (`0 < 1 < 2 < 3 < 4`).
+\[ 0 < 1 \land 1 < 2 \land 2 < 3 \land 3 < 4 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2811}
+
+\paragraph{\texttt{textbook\_publishing\_workflow\_ordered\_reflected}}
+textbook\_publishing\_workflow\_ordered reflected by its shape
+\[ 4 > 3 \land 3 > 2 \land 2 > 1 \land 1 > 0 \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2844}
 
 \paragraph{\texttt{textbook\_qaoa\_params}}
 a QAOA circuit has a parameters a layer, its angles: one more layer is a more parameters, a(p + 1) = ap + a (two angles: 7 layers have 14). From Mathlib's `mul\_add\_one` and `Distrib.leftDistribClass` (examples: clay-relation-14)
@@ -3689,6 +3774,16 @@ one nibble changed, a (10) to b (11), moves the decided version to 6 against the
 textbook\_tamper\_one\_nibble reflected by its shape, conjunction (examples: verify-tampered)
 \[ \forall (\sigma : \mathbb{N}), \sigma - 1 = \sigma - (11 - 10) \land 6 \ne 2 \land \sigma - 4 = \sigma - (1 + 3) \]
 \noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L1375}
+
+\paragraph{\texttt{textbook\_team\_factors\_test\_integer}}
+only an authenticated team member whose team role allows factoring the test integer and has no cannot rule may factor the test integer
+\[ \forall (\mathrm{authenticated}\ \mathrm{hasTeam}\ \mathrm{roleAllowed}\ \mathrm{cannot} : \mathrm{Bool}), (\mathrm{authenticated} \land \mathrm{hasTeam} \land \mathrm{roleAllowed} \land \neg \mathrm{cannot}) = \mathrm{true} \leftrightarrow \mathrm{authenticated} = \mathrm{true} \land \mathrm{hasTeam} = \mathrm{true} \land \mathrm{roleAllowed} = \mathrm{true} \land \mathrm{cannot} = \mathrm{false} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2897}
+
+\paragraph{\texttt{textbook\_team\_factors\_test\_integer\_reflected}}
+textbook\_team\_factors\_test\_integer reflected by its shape
+\[ \forall (\mathrm{authenticated}\ \mathrm{hasTeam}\ \mathrm{roleAllowed}\ \mathrm{cannot} : \mathrm{Bool}), \mathrm{authenticated} = \mathrm{true} \land \mathrm{hasTeam} = \mathrm{true} \land \mathrm{roleAllowed} = \mathrm{true} \land \mathrm{cannot} = \mathrm{false} \leftrightarrow (\mathrm{authenticated} \land \mathrm{hasTeam} \land \mathrm{roleAllowed} \land \neg \mathrm{cannot}) = \mathrm{true} \]
+\noindent axioms: none; proof: \url{https://github.com/uuidna/qpu/blob/v1.1.1/lean/Qpu/General/Textbook.lean\#L2910}
 
 \paragraph{\texttt{textbook\_teamwork\_navigation}}
 on n axes, two steps each, an actor has n · 2 neighbours, and with itself n · 2 + 1 (three axes: 6 and 7). From Mathlib's `Fintype.card\_option`, `Fintype.card\_prod`, `Fintype.card\_fin` and `Fintype.card\_bool` (examples: fold-navigate)

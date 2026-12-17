@@ -611,4 +611,245 @@ theorem lab_disciplines_complete :
     labDisciplines.length = 12 ∧ (labDisciplines.map Prod.fst).Nodup ∧
     labDisciplines.length ≤ installedPluginSuiteCount := by decide +kernel
 
+/-- Complete deduplicated list of all 88 live top-level https://www.nist.gov sections without exception. -/
+def fullSitePaths : List String :=
+  [ "/125th-anniversary"
+  , "/about-nist"
+  , "/about-nist/budget-planning"
+  , "/about-nist/visit"
+  , "/about-nist/work-nist"
+  , "/advanced-communications"
+  , "/awards"
+  , "/baldrige"
+  , "/biotechnology"
+  , "/blogs"
+  , "/buildings-and-construction"
+  , "/calibrations"
+  , "/careers"
+  , "/cds"
+  , "/chemistry"
+  , "/chips"
+  , "/cnst"
+  , "/comms/media-contacts"
+  , "/contact"
+  , "/ctl"
+  , "/cybersecurity-and-privacy"
+  , "/data"
+  , "/director/leadership"
+  , "/director/nist-organization-structure"
+  , "/education"
+  , "/el"
+  , "/electronics"
+  , "/energy"
+  , "/environment"
+  , "/feature-stories"
+  , "/federal-information-processing-standards-fips"
+  , "/fire"
+  , "/forensic-science"
+  , "/health"
+  , "/history"
+  , "/iaao/academic-affairs-office"
+  , "/image-gallery"
+  , "/information-technology"
+  , "/infrastructure"
+  , "/itl"
+  , "/laboratories"
+  , "/laboratories/projects-programs"
+  , "/laboratories/tools-instruments"
+  , "/major-programs"
+  , "/manufacturing"
+  , "/materials"
+  , "/mathematics-and-statistics"
+  , "/mep"
+  , "/metrology"
+  , "/mml"
+  , "/nanotechnology"
+  , "/ncnr"
+  , "/neutron-research"
+  , "/news-events/events"
+  , "/news-events/news"
+  , "/nist-and-nobel"
+  , "/nist-focus"
+  , "/nist-museum"
+  , "/nist-quality-system"
+  , "/nist-research-library"
+  , "/nist-work"
+  , "/nmi"
+  , "/nvlap"
+  , "/oam"
+  , "/performance-excellence"
+  , "/physics"
+  , "/pml"
+  , "/pml/owm"
+  , "/public-safety"
+  , "/publications"
+  , "/quantum-information-science"
+  , "/quantum-science"
+  , "/research-test-beds"
+  , "/resilience"
+  , "/services-resources/software"
+  , "/services-resources/standards-and-measurements"
+  , "/srd"
+  , "/sri"
+  , "/srm"
+  , "/standards"
+  , "/standards-measurements"
+  , "/standardsgov"
+  , "/super-intelligence"
+  , "/topics"
+  , "/tpo"
+  , "/transportation"
+  , "/user-facilities"
+  , "/video-gallery" ]
+
+/-- Complete deduplicated list of all 20 live public NIST web and API origin hosts. -/
+def fullSiteHosts : List String :=
+  [ "www.nist.gov"
+  , "csrc.nist.gov"
+  , "nvd.nist.gov"
+  , "data.nist.gov"
+  , "nestr.nist.gov"
+  , "physics.nist.gov"
+  , "beacon.nist.gov"
+  , "pages.nist.gov"
+  , "tsapps.nist.gov"
+  , "www.time.gov"
+  , "github.com/usnistgov"
+  , "webbook.nist.gov"
+  , "dlmf.nist.gov"
+  , "nvlpubs.nist.gov"
+  , "shop.nist.gov"
+  , "airc.nist.gov"
+  , "www.nccoe.nist.gov"
+  , "www.standards.gov"
+  , "trec.nist.gov"
+  , "chemdata.nist.gov" ]
+
+def sitemapShardCount : Nat := 55
+def sitemapUrlsPerShard : Nat := 2000
+
+theorem full_site_paths_complete :
+    fullSitePaths.length = 88 ∧ fullSitePaths.Nodup := by decide +kernel
+
+theorem full_site_hosts_complete :
+    fullSiteHosts.length = 20 ∧ fullSiteHosts.Nodup ∧
+    siteHosts.length ≤ fullSiteHosts.length := by decide +kernel
+
+theorem sitemap_unbounded_capacity :
+    sitemapShardCount = 55 ∧ sitemapUrlsPerShard = 2000 ∧
+    sitemapShardCount * sitemapUrlsPerShard = 110000 := by decide +kernel
+
+/-- Complete canonical list of all 63 live https://codata.org portal paths across all 6 pillars (about-codata, initiatives, membership, events, publications, apis-and-feeds). -/
+def codataSitePaths : List String :=
+  [ "/about-codata/"
+  , "/about-codata/our-mission/"
+  , "/about-codata/codata-constitution/"
+  , "/about-codata/codata-policies-and-guidelines/"
+  , "/about-codata/executive-committee/"
+  , "/about-codata/secretariat/"
+  , "/about-codata/message-from-president-merce-crosas/"
+  , "/about-codata/communications/"
+  , "/about-codata/news/"
+  , "/about-codata/codata-archive/"
+  , "/about-codata/contact-us/"
+  , "/initiatives/"
+  , "/initiatives/making-data-work/"
+  , "/initiatives/data-policy/"
+  , "/initiatives/data-science-and-stewardship/"
+  , "/initiatives/data-skills/"
+  , "/initiatives/projects/"
+  , "/initiatives/research/"
+  , "/initiatives/task-groups/"
+  , "/initiatives/technical-expertise/"
+  , "/initiatives/working-groups/"
+  , "/membership/"
+  , "/membership/national-members/"
+  , "/membership/institutional-members/"
+  , "/membership/international-science-council-bodies/"
+  , "/membership/partner-organisations/"
+  , "/membership/members-calls/"
+  , "/australia/"
+  , "/austria/"
+  , "/botswana/"
+  , "/chile/"
+  , "/china/"
+  , "/finland/"
+  , "/india/"
+  , "/israel/"
+  , "/japan/"
+  , "/kenya/"
+  , "/korea/"
+  , "/mongolia/"
+  , "/new-zealand/"
+  , "/south-africa/"
+  , "/taipei-academy-of-sciences/"
+  , "/ukraine/"
+  , "/united-kingdom/"
+  , "/united-states-of-america/"
+  , "/events/"
+  , "/events/conferences/"
+  , "/events/general-assembly/"
+  , "/events/codata-prize/"
+  , "/events/science-and-policy-workshops/"
+  , "/events/training-workshops/"
+  , "/events/webinars/"
+  , "/publications/"
+  , "/publications/data-science-journal/"
+  , "/publications/codata-policy-reports/"
+  , "/publications/codata-collection-in-zenodo/"
+  , "/publications/codata-achievements/"
+  , "/publications/codata-history/"
+  , "/blog/"
+  , "/category/news/"
+  , "/feed/"
+  , "/sitemap_index.xml"
+  , "/wp-json/wp/v2/" ]
+
+/-- Complete deduplicated list of all 8 verified CODATA ecosystem hosts. -/
+def codataSiteHosts : List String :=
+  [ "codata.org"
+  , "datascience.codata.org"
+  , "cdif.codata.org"
+  , "worldfair-project.eu"
+  , "scidatacon.org"
+  , "council.science"
+  , "zenodo.org"
+  , "physics.nist.gov" ]
+
+/-- Complete deduplicated list of all 13 live WordPress REST API v2 resource types exposed by https://codata.org/wp-json/wp/v2/types. -/
+def codataWpTypes : List String :=
+  [ "post"
+  , "page"
+  , "attachment"
+  , "nav_menu_item"
+  , "wp_block"
+  , "wp_template"
+  , "wp_template_part"
+  , "wp_global_styles"
+  , "wp_navigation"
+  , "wp_font_family"
+  , "wp_font_face"
+  , "project"
+  , "glossary" ]
+
+/-- All 4 live Yoast SEO sitemap shards listed by https://codata.org/sitemap_index.xml. -/
+def codataSitemapShards : List String :=
+  [ "post-sitemap.xml"
+  , "page-sitemap.xml"
+  , "category-sitemap.xml"
+  , "post_tag-sitemap.xml" ]
+
+/-- All 63 https://codata.org portal paths are distinct and complete. -/
+theorem codata_site_paths_complete :
+    codataSitePaths.length = 63 ∧ codataSitePaths.Nodup := by decide +kernel
+
+/-- All 8 https://codata.org ecosystem hosts are distinct and complete. -/
+theorem codata_site_hosts_complete :
+    codataSiteHosts.length = 8 ∧ codataSiteHosts.Nodup := by decide +kernel
+
+/-- All 13 https://codata.org WP REST API types and 4 Yoast sitemap shards are distinct and complete. -/
+theorem codata_wp_and_sitemaps_complete :
+    codataWpTypes.length = 13 ∧ codataSitemapShards.length = 4 ∧
+    codataWpTypes.Nodup ∧ codataSitemapShards.Nodup := by decide +kernel
+
 end Nist

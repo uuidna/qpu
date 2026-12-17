@@ -46,7 +46,8 @@ export const posInt = (n: unknown, fallback: number): number =>
 type OpenGraph = { 'og:title': string; 'og:description': string; 'og:type': 'website'; 'og:url': string; 'og:site_name': string; 'og:image': string; 'og:image:secure_url': string; 'og:image:type': 'image/svg+xml'; 'og:image:width': '1200'; 'og:image:height': '630'; 'article:author': string; license: string }
 type RegistryItem = { $schema: 'https://ui.shadcn.com/schema/registry-item.json'; create: 'https://ui.shadcn.com/create'; name: string; type: 'registry:block'; title: string; description: string; registryDependencies: string[]; author: string; license: string; files: { path: string; type: 'registry:block'; content: string }[]; meta: { tool: string; arguments: Record<string, unknown>; id: string; tests: BlockTests; preset: { style: string; baseColor: string; themeHue: number; font: string; iconLibrary: string; radius: string; menuColor: string; menuAccent: string; createUrl?: string } } }
 import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
-import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { KEY, HARMONICS, ANGLES, accentOfUuid, cmykOfUuid, coilColour, hue, programHues, getFramesGradient, GLAGOLITIC_OF, getCss, castRays, uiSdkTokensOf } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
 import { speakHex, toGlagolitic } from '../../../../../../../../e/d/4/0/8/8/7/9/index.ts'
 import { divide } from '../../../../../../../../0/6/6/1/2/b/b/3/index.ts'
 import { seal as sealAlone, uuid as uuidAlone } from '../../../../../../../../1/6/4/f/0/6/2/1/index.ts'
@@ -853,25 +854,26 @@ export const block = (tool: string, args: Record<string, unknown>, structured: u
   const tests = blockTests(tool, args, id)
   const ch = channel(id)
   const span = ch.combination.radix - 1
-  const hero = `<header class="qpu-hero" aria-hidden="true" style="--qpu-amps:${ch.program.length}; display: flex; gap: 2px; height: 2px; border-radius: var(--radius); overflow: hidden; opacity: 0.35;">${ch.program.map((digit, at) => `<span class="qpu-amp" style="flex: 1 1 0; background: var(--muted-foreground); --qpu-amp:${digit / span};--qpu-amp-to:${(span - digit) / span};--qpu-amp-at:${at}"></span>`).join('')}</header>`
+  const hero = `<header class="qpu-hero" aria-hidden="true" style="--qpu-amps:${ch.program.length};">${ch.program.map((digit, at) => `<span class="qpu-amp" style="--qpu-amp:${digit / span};--qpu-amp-to:${(span - digit) / span};--qpu-amp-at:${at}"></span>`).join('')}</header>`
   // the page of a call is its address, which its arguments already decide: carrying them in the URL repeated them in every link
   const page = `qpu://tools/${tool}/${id}`
   const laid = presentation(id)
-  const type = `<details data-slot="collapsible" data-shadcn="collapsible" style="margin: 0;"><summary data-slot="collapsible-trigger" style="cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; color: var(--muted-foreground); user-select: none;"><span>${laid.parts.length} parts</span><span data-slot="badge" data-shadcn="badge" data-variant="outline" style="font-size: 10px; padding: 0 5px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted-foreground); font-family: monospace;">${id.slice(0, 8)}</span></summary><nav class="qpu-type" data-slot="navigation-menu" aria-label="${tool}" style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px;">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}" data-slot="badge" style="display: inline-flex; align-items: center; padding: 0 5px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.3; text-decoration: none; white-space: nowrap;">${escape(part.item)}</a>`).join(' ')}</nav></details>`
-  // Strict shadcn CardHeader + CardTitle + clamped CardDescription with accessible heading semantics.
+  const type = `<details data-slot="collapsible" data-shadcn="collapsible"><summary data-slot="collapsible-trigger"><span>${laid.parts.length} parts</span><span data-slot="badge" data-shadcn="badge" data-variant="outline">${id.slice(0, 8)}</span></summary><nav class="qpu-type" data-slot="navigation-menu" aria-label="${tool}">${laid.parts.map((part) => `<a class="qpu-type" href="${page}#${part.at}" data-item="${part.item}" data-variant="${part.variant}" data-slot="badge">${escape(part.item)}</a>`).join(' ')}</nav></details>`
+  // Strict shadcn CardHeader + CardTitle + CardDescription with accessible heading semantics and zero manual CSS overrides.
   const goalRef = goalDiscoveryFor({ step: tool, tool, address: id })
-  const goalBadge = `<a data-slot="badge" data-shadcn="badge" data-variant="outline" href="${escape(goalRef.path)}" style="display: inline-flex; align-items: center; padding: 0 5px; border-radius: 9999px; border: 1px solid var(--border); color: var(--muted-foreground); font-size: 10px; line-height: 1.3; font-weight: 500; text-decoration: none; white-space: nowrap;">/goal</a>`
-  const heading = `<div data-slot="card-header" style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;"><div role="heading" aria-level="2" data-slot="card-title" style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: var(--card-foreground); margin: 0;">${escape(tool)}</div><span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;">${type}${goalBadge}</span></div><p data-slot="card-description" style="font-size: 11px; line-height: 1.3; color: var(--muted-foreground); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">${escape(description)}</p></div>`
-  // Strict shadcn Card wrapper (zero non-shadcn left-border or colour overrides).
+  const goalBadge = `<a data-slot="badge" data-shadcn="badge" data-variant="outline" href="${escape(goalRef.path)}">/goal</a>`
+  const heading = `<header data-slot="card-header"><div><div role="heading" aria-level="2" data-slot="card-title">${escape(tool)}</div><span data-slot="button-group">${type}${goalBadge}</span></div><p data-slot="card-description">${escape(description)}</p></header>`
+  // Strict shadcn Card wrapper (zero inline CSS property declarations; custom properties only).
   const styled = style(id)
   const preset = shadcnCreatePreset({ uuid: id, key: KEY })
   const create = preset.url
-  const createCss = Object.entries(preset.cssVars).map(([name, value]) => `${name}: ${value}`).join('; ')
+  const createCss = Object.entries(preset.cssVars).filter(([name]) => !name.startsWith('--ui-')).map(([name, value]) => `${name}: ${value}`).join('; ')
+  const uiSdkVars = Object.entries(preset.uiSdkTokens).map(([name, value]) => `${name}: ${value}`).join('; ')
   const hexColor = `#${ch.handle}`
   const cold = uuidQubits(4).organised.zero
   const fromUuid = `--qpu-hex: ${hexColor}`
-  const contentWrap = `<div data-slot="card-content" style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">${html}</div>`
-  const wrapped = `<div data-block="${id}" data-goal="${escape(goalRef.path)}" data-slot="card" data-shadcn="card" data-create="${create}" data-create-config="${escape(preset.createUrl)}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden;">${hero + heading + contentWrap + attributionHtml()}</div>`
+  const contentWrap = `<section data-slot="card-content">${html}</section>`
+  const wrapped = `<div data-block="${id}" data-goal="${escape(goalRef.path)}" data-slot="card" data-shadcn="card" data-create="${create}" data-create-config="${escape(preset.createUrl)}" data-qpu-hex="${hexColor}" data-qpu-temperature="${cold.temperatureK}" data-qpu-left="${measureOf(html, countQubits(4).effective).left}" data-qpu-landauer="${cold.landauer}" data-qpu-walked="${cold.walked}" data-qpu-base="${preset.base}" data-qpu-style="${preset.style}" data-qpu-base-color="${preset.baseColor}" data-qpu-font="${preset.font}" data-qpu-icon-library="${preset.iconLibrary}" data-qpu-menu-color="${preset.menuColor}" data-qpu-menu-accent="${preset.menuAccent}" data-qpu-rtl="${String(preset.rtl)}" class="qpu-block" data-vortex="${styled.vars['--qpu-vortex']}" style="${styled.css}; ${createCss}; ${fromUuid}; ${uiSdkVars}">${hero + heading + contentWrap + attributionHtml()}</div>`
   return {
     id,
     html: wrapped,
@@ -1209,79 +1211,121 @@ type ShadcnCreatePresetParams = {
   uuid?: string
   key?: number
   combination?: number
-  style?: 'vega' | 'nova' | 'maia' | 'lyra' | 'mira'
-  baseColor?: 'neutral' | 'stone' | 'zinc' | 'gray'
+  base?: 'base' | 'aria' | 'radix' | 'ui-sdk' | (string & {})
+  style?: 'vega' | 'nova' | 'maia' | 'lyra' | 'mira' | 'luma' | 'sera' | 'rhea' | (string & {})
+  baseColor?: string
+  theme?: string
   themeHue?: number
-  font?: 'geist' | 'inter' | 'figtree' | 'jetbrains-mono'
-  iconLibrary?: 'lucide' | 'tabler'
+  font?: string
+  fontHeading?: string
+  iconLibrary?: string
   radius?: string
-  menuColor?: 'default' | 'inverted'
-  menuAccent?: 'subtle' | 'bold'
+  menuColor?: string
+  menuAccent?: 'subtle' | 'bold' | (string & {})
+  rtl?: boolean
 }
 
-const SHADCN_CREATE_STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira'] as const
-const SHADCN_CREATE_BASE_COLORS = ['neutral', 'stone', 'zinc', 'gray'] as const
-const SHADCN_CREATE_FONTS = ['geist', 'inter', 'figtree', 'jetbrains-mono'] as const
-const SHADCN_CREATE_ICONS = ['lucide', 'tabler'] as const
-const SHADCN_CREATE_MENU_COLORS = ['default', 'inverted'] as const
-const SHADCN_CREATE_MENU_ACCENTS = ['subtle', 'bold'] as const
+const PRESET_UI_SDK_BASES = ['base', 'aria', 'radix', 'ui-sdk'] as const
+const PRESET_AXES = [
+  PRESET_UI_SDK_BASES,
+  SHADCN_DESIGN.values.style,
+  SHADCN_DESIGN.values.baseColor,
+  SHADCN_DESIGN.values.font,
+  SHADCN_DESIGN.values.fontHeading,
+  SHADCN_DESIGN.values.iconLibrary,
+  SHADCN_DESIGN.values.menuColor,
+  SHADCN_DESIGN.values.menuAccent,
+  SHADCN_DESIGN.values.radius,
+  ['false', 'true'] as const,
+] as const
 
 /**
- * Exact integer-derived `https://ui.shadcn.com/create` preset (`shadcnCreatePreset(params)`):
- * Derives `style`, `baseColor`, `themeHue`, `font`, `iconLibrary`, `radius`, `menuColor`, and `menuAccent`
- * from `params` (query params or `channel(uuid)` nibbles + `cmykOfUuid`) using exact integer arithmetic only
- * (zero `Math.*`, zero hardcoded hex hacks).
+ * Combinatorial `https://ui.shadcn.com/create` × `ui-sdk` preset (`shadcnCreatePreset(params)`):
+ * Projects any UUID / combination rank through `rosetta` over `SHADCN_DESIGN` + `UI_SDK_BASES`
+ * (all 8 styles, all baseColors, fonts, iconLibraries, menuColors, menuAccents, radii, rtl)
+ * and computes `--ui-*` tokens from the resolved design tokens.
  */
 const shadcnCreatePreset = (params: ShadcnCreatePresetParams = {}) => {
   const key = params.key ?? KEY
   const squareFaces = 6
   const baseHue = key % 360
   const rawUuid = params.uuid && seal(params.uuid).valid ? params.uuid : uuid(`shadcn-create:${key}:${params.uuid ?? 'a432'}:${params.combination ?? 0}`)
-  const ch = channel(rawUuid)
-  const n0 = ch.program[0] ?? 0
-  const n1 = ch.program[1] ?? 0
-  const n2 = ch.program[2] ?? 0
-  const n3 = ch.program[3] ?? 0
-  const n4 = ch.program[4] ?? 0
-  const n5 = ch.program[5] ?? 0
-  const styled = params.style ?? SHADCN_CREATE_STYLES[n0 % SHADCN_CREATE_STYLES.length]!
-  const baseColor = params.baseColor ?? SHADCN_CREATE_BASE_COLORS[n1 % SHADCN_CREATE_BASE_COLORS.length]!
+  const radices = PRESET_AXES.map((axis) => axis.length)
+  const space = compositions(radices)
+  const ros = rosetta(radices)
+  const seed = params.combination !== undefined ? BigInt(params.combination) : BigInt(`0x${rawUuid.replace(/-/g, '')}`)
+  const rank = ((seed % space) + space) % space
+  const digits = composition(radices, ros.to(rank))
+  const pick = <T extends string>(provided: string | undefined, axis: readonly T[], digitIdx: number): T =>
+    provided && (axis as readonly string[]).includes(provided) ? (provided as T) : axis[digits[digitIdx]!]!
+
+  const base = pick(params.base, PRESET_UI_SDK_BASES, 0)
+  const styled = pick(params.style, SHADCN_DESIGN.values.style, 1)
+  const baseColor = pick(params.baseColor, SHADCN_DESIGN.values.baseColor, 2)
+  const font = pick(params.font, SHADCN_DESIGN.values.font, 3)
+  const fontHeading = pick(params.fontHeading, SHADCN_DESIGN.values.fontHeading, 4)
+  const iconLibrary = pick(params.iconLibrary, SHADCN_DESIGN.values.iconLibrary, 5)
+  const menuColor = pick(params.menuColor, SHADCN_DESIGN.values.menuColor, 6)
+  const menuAccent = pick(params.menuAccent, SHADCN_DESIGN.values.menuAccent, 7)
+  const radiusName = pick(params.radius, SHADCN_DESIGN.values.radius, 8)
+  const rtl = params.rtl !== undefined ? Boolean(params.rtl) : PRESET_AXES[9][digits[9]!] === 'true'
+
+  const acceptedThemes = SHADCN_DESIGN.themesFor[baseColor] ?? SHADCN_DESIGN.values.theme
+  const themeName = params.theme && acceptedThemes.includes(params.theme) ? params.theme : acceptedThemes[Number(rank % BigInt(acceptedThemes.length))]!
+  const chartColor = acceptedThemes[Number((rank / BigInt(acceptedThemes.length)) % BigInt(acceptedThemes.length))]!
   const themeHue = params.themeHue ?? baseHue
-  const font = params.font ?? SHADCN_CREATE_FONTS[n2 % SHADCN_CREATE_FONTS.length]!
-  const iconLibrary = params.iconLibrary ?? SHADCN_CREATE_ICONS[n3 % SHADCN_CREATE_ICONS.length]!
-  const menuColor = params.menuColor ?? SHADCN_CREATE_MENU_COLORS[n4 % SHADCN_CREATE_MENU_COLORS.length]!
-  const menuAccent = params.menuAccent ?? SHADCN_CREATE_MENU_ACCENTS[n5 % SHADCN_CREATE_MENU_ACCENTS.length]!
   const referrer = (1 << 10) - 24
-  const radius = params.radius ?? `calc(${key}rem / ${referrer})`
-  const combination = params.combination ?? ((n0 * 32 + n1 * 2 + (n2 % 2)) % 512)
-  const createUrl = `https://ui.shadcn.com/create?base=radix&style=${encodeURIComponent(styled)}&iconLibrary=${encodeURIComponent(iconLibrary)}&baseColor=${encodeURIComponent(baseColor)}&theme=${encodeURIComponent(String(themeHue))}&chartColor=${encodeURIComponent(String(themeHue))}&font=${encodeURIComponent(font)}&fontHeading=${encodeURIComponent(font)}&menuAccent=${encodeURIComponent(menuAccent)}&menuColor=${encodeURIComponent(menuColor)}&radius=${encodeURIComponent(radius)}&rtl=false`
+  const radius = params.radius && !SHADCN_DESIGN.values.radius.includes(params.radius)
+    ? params.radius
+    : (SHADCN_DESIGN.radius[styled]?.[radiusName] || `calc(${key}rem / ${referrer})`)
+  const combination = Number(rank % 4096n)
+
+  const systemVars = SHADCN_DESIGN.tokens[baseColor]?.[themeName]
+  const uiSdkTokens = uiSdkTokensOf({
+    ...(systemVars?.theme ?? {}),
+    ...(systemVars?.light ?? {}),
+    radius,
+  })
+
+  const createUrl = `https://ui.shadcn.com/create?base=${encodeURIComponent(base)}&style=${encodeURIComponent(styled)}&iconLibrary=${encodeURIComponent(iconLibrary)}&baseColor=${encodeURIComponent(baseColor)}&theme=${encodeURIComponent(themeName)}&chartColor=${encodeURIComponent(chartColor)}&font=${encodeURIComponent(font)}&fontHeading=${encodeURIComponent(fontHeading)}&menuAccent=${encodeURIComponent(menuAccent)}&menuColor=${encodeURIComponent(menuColor)}&radius=${encodeURIComponent(radiusName)}&rtl=${encodeURIComponent(String(rtl))}`
   return {
     url: 'https://ui.shadcn.com/create' as const,
     createUrl,
-    base: 'radix' as const,
-    rtl: false as const,
+    base,
+    rtl,
     uuid: rawUuid,
     key,
     squareFaces,
     combination,
+    rank: rank.toString(),
+    space: space.toString(),
     style: styled,
     baseColor,
+    theme: themeName,
+    chartColor,
     themeHue,
     font,
+    fontHeading,
     iconLibrary,
+    radiusName,
     radius,
     menuColor,
     menuAccent,
+    uiSdkTokens,
     cssVars: {
+      '--qpu-create-base': `'${base}'`,
       '--qpu-create-style': `'${styled}'`,
       '--qpu-create-base-color': `'${baseColor}'`,
+      '--qpu-create-theme': `'${themeName}'`,
       '--qpu-create-theme-hue': String(themeHue),
       '--qpu-create-font': `'${font}'`,
       '--qpu-create-icon-library': `'${iconLibrary}'`,
       '--qpu-create-radius': radius,
       '--qpu-create-menu-color': `'${menuColor}'`,
       '--qpu-create-menu-accent': `'${menuAccent}'`,
+      '--qpu-create-rtl': String(rtl),
       '--qpu-combination': String(combination),
+      ...uiSdkTokens,
     } as const,
   }
 }

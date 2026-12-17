@@ -1,6 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "qpu",
+  "displayName": "QPU",
+  "logo": "https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg&uuid=38fa8b86-0d8c-7b1e-a082-5d13db3be7dc",
+  "suggestedPrompts": [
+    "cnsa-2.0-pqc-readiness-audit",
+    "nist.gov-full-site-lean-4-theorems",
+    "deep-meaning-relations-benchmarks"
+  ],
   "version": "1.1.1",
   "description": "An exact quantum processing unit served over MCP",
   "author": {

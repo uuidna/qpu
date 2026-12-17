@@ -34,6 +34,7 @@ import { ISO } from '../src/quantum/uuid/programs/b/4/2/5/4/0/d/7/index.ts'
 import { deviceJsonLd, isProperties, isRows, receiptBody, receiptJsonLd, receiptText, type Json } from '../src/quantum/uuid/programs/c/6/6/e/6/f/2/6/index.ts'
 import { verifyingDoors } from '../src/quantum/uuid/programs/e/5/1/d/e/c/1/5/index.ts'
 import { releaseConditions, theoremLeaves } from '../src/quantum/uuid/programs/f/1/d/1/3/a/e/6/index.ts'
+import { createAuthorizedReleaseTeamContext, type TeamFactorAuthInput } from '../src/quantum/uuid/programs/sdk/payload/runtime/index.ts'
 import { isoTermsOf, physicalEvidence } from '../src/quantum/uuid/programs/d/f/0/d/9/1/3/b/index.ts'
 import { ISO_4217_COIN, ISO_80000_UNITS, isoDocument, isoUnit, type IsoBlock } from '../src/quantum/uuid/programs/0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../src/quantum/uuid/programs/0/8/7/0/6/d/2/8/index.ts'
@@ -42,7 +43,8 @@ import { quantumPivot } from '../src/quantum/uuid/programs/e/7/a/6/d/5/2/2/index
 export const pkg = readJson<{ name: string; version: string; description: string }>('src/quantum/package.json')!
 const SITE = 'https://qpu.uuidna.com', MCP = `${SITE}/api/mcp`, REPO = `https://github.com/${RELEASE_REPOSITORY}`, TAG = `v${pkg.version}`
 const sourceOf = (module: string) => `${REPO}/blob/${TAG}/lean/${module.replace(/\./g, '/')}.lean`
-const answered = async (name: string, args: object) => ((await handle(callEnvelope(name, args, 0))) as { result?: { structuredContent?: Record<string, any> } }).result?.structuredContent ?? {}
+const releaseAuth = createAuthorizedReleaseTeamContext()
+const answered = async (name: string, args: object) => ((await (handle as (m: unknown, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => Promise<unknown>)(callEnvelope(name, args, 0), false, releaseAuth)) as { result?: { structuredContent?: Record<string, any> } }).result?.structuredContent ?? {}
 const asked = (tool: string, args: object) => `${tool} ${JSON.stringify(args)}`
 
 // the two doors as plans (their probes), and the theorems NIST or CERN verified in the verdicts the build fetched and sealed: the text is not
@@ -159,7 +161,7 @@ const programs = Number(/= (\d+)$/.exec(kernelOf.get('Qpu.Verify.Uuid.program_ca
 const teleport = teleportProof()
 // the computer the abstract defines: every worked example of the quantum doors, replayed on this build, each named by the theorem that makes it true
 const COMPUTER = ['algorithm', 'circuit', 'processor', 'quantum-error-correction', 'echo']
-const computer = EXAMPLES.filter((e) => COMPUTER.includes(e.tool)).map((e) => ({ e, verdict: e.expect(call(e.tool, e.arguments).result?.structuredContent) }))
+const computer = EXAMPLES.filter((e) => COMPUTER.includes(e.tool)).map((e) => ({ e, verdict: e.expect((call as (n: string, a: unknown, t?: TeamFactorAuthInput) => ReturnType<typeof call>)(e.tool, e.arguments, releaseAuth).result?.structuredContent) }))
 const failing = computer.filter((c) => c.verdict !== null).map((c) => c.e.id)
 if (failing.length || computer.some((c) => !c.e.theorem)) throw new Error(`computer: ${failing.join(', ')}`)
 if (digits * width - version - variant !== qubits || !teleport.holds) throw new Error(`capacity ${qubits}; teleport holds ${teleport.holds}`)
@@ -215,8 +217,8 @@ const payloadKey = BINDINGS.find((row) => row.provider === 'payload-mcp')!.names
 const receiptOfText = { uuid: mergedItem!.address, sha256: mergedItem!.sha256 }
 // what was verified, read only from the QPU's sealed answers: each figure from a door's answer on this build, beside the receipt that
 // answer is sealed under (its UUID, the address of its canonical text), so every value is checked with verify { uuid, content }
-const sealedAnswer = async (name: string, args: object) => {
-  const r = (await handle(callEnvelope(name, args, 0))) as { result?: { structuredContent?: Record<string, any>; _meta?: { proof?: { answer?: { address?: string } } } } }
+const sealedAnswer = async (name: string, args: object, trustedAuth?: TeamFactorAuthInput) => {
+  const r = (await (handle as (m: unknown, decided?: boolean, auth?: TeamFactorAuthInput) => Promise<unknown>)(callEnvelope(name, args, 0), false, trustedAuth)) as { result?: { structuredContent?: Record<string, any>; _meta?: { proof?: { answer?: { address?: string } } } } }
   return { s: r.result?.structuredContent ?? {}, receipt: code(String(r.result?._meta?.proof?.answer?.address ?? '')) }
 }
 // a door whose answer also reports the moment (load, timings, counters) is read by the part that does not move, addressed by its own
@@ -236,7 +238,7 @@ const hadamard = EXAMPLES.find((e) => e.id === 'circuit-hadamard-amplitudes')!
 const superposition = await sealedAnswer(hadamard.tool, hadamard.arguments as object)
 const amplitudes = ((superposition.s.amplitudes ?? []) as { re: number; im: number }[]).map((a, i) => `${a.re.toFixed(4)}${a.im ? ` ${a.im < 0 ? '−' : '+'} ${Math.abs(a.im).toFixed(4)}i` : ''} |${i}⟩`).join(' + ')
 const testInteger = (EXAMPLES.find((e) => e.id === 'algorithm-factor-test-integer')!.arguments as { integer: string }).integer
-const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger })
+const factored = await sealedAnswer('algorithm', { name: 'factor', integer: testInteger }, releaseAuth)
 const thousandBitEx = EXAMPLES.find((e) => e.id === 'algorithm-factor-1000-bit')!
 const factoredCyclotomic = await sealedAnswer(thousandBitEx.tool, thousandBitEx.arguments as object)
 // the thousand-bit register through the clay door: every qubit count whose superposition lies below its bound walked and claimed, and every
@@ -301,7 +303,7 @@ export const claimed = CLAIMS.filter((c) => c.precedence?.holds === true).sort((
 // where QPU stands, computed at this build from the doors themselves: the witness door for the quantum computer of clause 3.4.10, the
 // release gate for the Clay problems and for what NIST and CERN both verify; every copy states it once, and nothing restates it by hand
 const standing = await (async () => {
-  const w = await answered('verify', { witnesses: true }), r = releaseConditions({ examples: EXAMPLES, call: (name, args) => call(name, args ?? {}).result?.structuredContent })
+  const w = await answered('verify', { witnesses: true }), r = releaseConditions({ examples: EXAMPLES, call: (name, args, auth) => (call as (n: string, a: unknown, t?: TeamFactorAuthInput) => ReturnType<typeof call>)(name, args ?? {}, auth ?? releaseAuth).result?.structuredContent, auth: releaseAuth })
   const problems = (r.problems ?? []) as { stated: boolean; proved: boolean; verified: boolean }[]
   // the state of clause 3.4.10 exactly as the witness door words it: the one text restates nothing of its own
   const computer = String(w.state)
@@ -311,7 +313,7 @@ const qfsSnap = qfsPayloadStore({ origin: SITE })
 const cnsaSnap = cnsaVulnerabilityAudit({ origin: SITE })
 const cnsaSelfSnap = auditCnsa2Catalog({ origin: SITE })
 const fillGapsSnap = catalogFillGaps(SITE)
-const cmiGoogleSnap = clay1000CmiGoogleProof(SITE)
+const cmiGoogleSnap = clay1000CmiGoogleProof(SITE, releaseAuth)
 const streamsSnap = channelSubscriptions({ origin: SITE })
 const globalSnap = catalogNist({ global: true }) as Extract<ReturnType<typeof catalogNist>, { phase: 'global-crosswalk' }>
 const goalsSnap = combineGoals({ origin: SITE })

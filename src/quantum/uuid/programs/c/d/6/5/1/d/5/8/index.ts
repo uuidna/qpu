@@ -16,20 +16,26 @@ export const ui = (tool: string, key: number = KEY): { uri: string; name: string
   const html = `<!doctype html>
 <html lang="en" data-create="https://ui.shadcn.com/create"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>qpu · ${tool}</title>
 <style>
-:root { color-scheme: light dark; --a432-key: ${key}; --a432-accent: ${accent}; --qpu-coin: ${accent}; --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%); --chart-1: hsl(12 76% 61%); --chart-2: hsl(173 58% 39%); --chart-3: hsl(197 37% 24%); --chart-4: hsl(43 74% 66%); --chart-5: hsl(27 87% 67%); ${UI_TOKENS.map(([t, h, d]) => `${t}: var(${h}, ${d});`).join(' ')} --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; --background: var(--color-background-primary); --foreground: var(--color-text-primary); --card: var(--color-background-primary); --card-foreground: var(--color-text-primary); --popover: var(--color-background-primary); --popover-foreground: var(--color-text-primary); --primary: var(--color-text-primary); --primary-foreground: var(--color-background-primary); --secondary: var(--color-background-secondary); --secondary-foreground: var(--color-text-primary); --muted: var(--color-background-tertiary); --muted-foreground: var(--color-text-secondary); --accent: var(--color-background-secondary); --accent-foreground: var(--color-text-primary); --destructive: #ef4444; --destructive-foreground: #fafafa; --border: var(--color-border-primary); --input: var(--color-border-primary); --ring: var(--color-text-secondary); --radius: 0.5rem; }
+@layer ui-sdk;
+:root { color-scheme: light dark; --a432-key: ${key}; --a432-accent: ${accent}; --qpu-coin: ${accent}; --qpu-coil: hsl(${hue(key) + key / 9} 62% 44%); --chart-1: hsl(12 76% 61%); --chart-2: hsl(173 58% 39%); --chart-3: hsl(197 37% 24%); --chart-4: hsl(43 74% 66%); --chart-5: hsl(27 87% 67%); ${UI_TOKENS.map(([t, h, d]) => `${t}: var(${h}, ${d});`).join(' ')} --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; --background: var(--color-background-primary); --foreground: var(--color-text-primary); --card: var(--color-background-primary); --card-foreground: var(--color-text-primary); --popover: var(--color-background-primary); --popover-foreground: var(--color-text-primary); --primary: var(--color-text-primary); --primary-foreground: var(--color-background-primary); --secondary: var(--color-background-secondary); --secondary-foreground: var(--color-text-primary); --muted: var(--color-background-tertiary); --muted-foreground: var(--color-text-secondary); --accent: var(--color-background-secondary); --accent-foreground: var(--color-text-primary); --destructive: #ef4444; --destructive-foreground: #fafafa; --border: var(--color-border-primary); --input: var(--color-border-primary); --ring: var(--color-text-secondary); --radius: 0.5rem; --ui-background: var(--background); --ui-foreground: var(--foreground); --ui-muted: var(--muted); --ui-muted-foreground: var(--muted-foreground); --ui-border: var(--border); --ui-input: var(--input); --ui-primary: var(--primary); --ui-primary-foreground: var(--primary-foreground); --ui-destructive: var(--destructive); --ui-ring: var(--ring); --ui-ring-border: var(--ring); --ui-radius: var(--radius); --ui-spacing: 0.25rem; --ui-font-sans: var(--font-sans, ui-sans-serif, system-ui, sans-serif); --ui-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --color-background-primary: #09090b; --color-background-secondary: #18181b; --color-background-tertiary: #27272a; --color-border-primary: #27272a; --color-text-primary: #fafafa; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; --destructive: #7f1d1d; --destructive-foreground: #fafafa; --chart-1: hsl(220 70% 50%); --chart-2: hsl(160 60% 45%); --chart-3: hsl(30 80% 55%); --chart-4: hsl(280 65% 60%); --chart-5: hsl(340 75% 55%); }
+  :root:not([data-theme="light"]):not([data-color-scheme="light"]) { --color-background-primary: #09090b; --color-background-secondary: #18181b; --color-background-tertiary: #27272a; --color-border-primary: #27272a; --color-text-primary: #fafafa; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; --destructive: #7f1d1d; --destructive-foreground: #fafafa; --chart-1: hsl(220 70% 50%); --chart-2: hsl(160 60% 45%); --chart-3: hsl(30 80% 55%); --chart-4: hsl(280 65% 60%); --chart-5: hsl(340 75% 55%); }
 }
-:root[data-theme="dark"] { --color-background-primary: #09090b; --color-background-secondary: #18181b; --color-background-tertiary: #27272a; --color-border-primary: #27272a; --color-text-primary: #fafafa; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; --destructive: #7f1d1d; --destructive-foreground: #fafafa; --chart-1: hsl(220 70% 50%); --chart-2: hsl(160 60% 45%); --chart-3: hsl(30 80% 55%); --chart-4: hsl(280 65% 60%); --chart-5: hsl(340 75% 55%); }
-:root[data-theme="light"] { --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; }
+[data-color-scheme="dark"] { color-scheme: dark; }
+[data-color-scheme="light"] { color-scheme: light; }
+:root[data-theme="dark"], :root[data-color-scheme="dark"] { --color-background-primary: #09090b; --color-background-secondary: #18181b; --color-background-tertiary: #27272a; --color-border-primary: #27272a; --color-text-primary: #fafafa; --color-text-secondary: #d4d4d8; --color-text-tertiary: #a1a1aa; --destructive: #7f1d1d; --destructive-foreground: #fafafa; --chart-1: hsl(220 70% 50%); --chart-2: hsl(160 60% 45%); --chart-3: hsl(30 80% 55%); --chart-4: hsl(280 65% 60%); --chart-5: hsl(340 75% 55%); }
+:root[data-theme="light"], :root[data-color-scheme="light"] { --color-background-primary: #ffffff; --color-background-secondary: #f4f4f5; --color-background-tertiary: #f4f4f5; --color-border-primary: #e4e4e7; --color-text-primary: #09090b; --color-text-secondary: #52525b; --color-text-tertiary: #71717a; }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; padding: 0; font-family: var(--ui-font-sans); color: var(--ui-foreground); background: var(--ui-background); -webkit-font-smoothing: antialiased; }
 body { padding: 2px; font-size: 12px; line-height: 1.35; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.qpu-probe { color: var(--qpu-probe); }
 a, a:link, a:visited { color: inherit; text-decoration: none; }
 a:hover { text-decoration: underline; }
 .qpu-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; padding: 2px 6px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); font-size: 11px; color: var(--muted-foreground); }
 .qpu-title { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--foreground); }
 .qpu-pill { padding: 0 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; font-weight: 500; }
+#goalBtn { cursor: pointer; }
 .qpu-pill[data-state="ok"] { border-color: var(--border); color: var(--foreground); }
 .qpu-pill[data-state="error"] { border-color: var(--destructive); color: var(--destructive-foreground); background: var(--destructive); }
 details.qpu-auth, details.qpu-raw { font-size: 11px; color: var(--muted-foreground); }
@@ -41,14 +47,22 @@ details.qpu-auth[open] { width: 100%; margin-top: 4px; }
 .qpu-view .qpu-block > .qpu-hero:empty { display: none; }
 .qpu-view .qpu-block h1, .qpu-view .qpu-block h2, .qpu-view .qpu-block h3 { color: var(--card-foreground); margin: 0; font-size: 13px; line-height: 1.25; font-weight: 600; }
 .qpu-view .qpu-block p { color: var(--muted-foreground); margin: 0; font-size: 11px; line-height: 1.35; }
+.qpu-block > [role="heading"]:not([data-slot]) { color: var(--muted-foreground); font-size: 11px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.qpu-block details[data-slot="collapsible"] { margin: 0; }
+.qpu-block summary[data-slot="collapsible-trigger"] { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; color: var(--muted-foreground); }
 .qpu-view nav.qpu-type { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
 .qpu-view a.qpu-type, .qpu-view .qpu-block a.qpu-type, .qpu-view nav.qpu-type a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .qpu-view .qpu-block nav a { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 9999px; border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); font-size: 10px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .qpu-view .qpu-block [role="heading"], .qpu-view .qpu-block [data-slot="card-title"], .qpu-view .qpu-block [data-slot="card-description"] { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .qpu-view .qpu-block [role="heading"] { color: var(--card-foreground); }
+[data-slot="card-title"], .qpu-kv span { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; word-break: break-word; }
 [data-slot="card"], [data-slot="card-title"], [data-slot="card-description"], [data-slot="card-content"] { min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 [data-shadcn] { box-sizing: border-box; }
 [data-slot="table-row"]:hover { background: var(--muted); }
+[data-slot="message-scroller-provider"], [data-slot="message-scroller"], [data-slot="message-scroller-content"], [data-slot="message-content"] { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+[data-slot="message-scroller-viewport"] { max-height: 260px; overflow-y: auto; min-width: 0; }
+[data-slot="bubble"] { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 8px; }
+[data-slot="trace"] { font-family: var(--ui-font-mono); font-size: 10px; color: var(--muted-foreground); }
 .qpu-args { color: var(--muted-foreground); font-size: 11px; margin-bottom: 4px; white-space: pre-wrap; word-break: break-word; }
 .qpu-args:empty { display: none; }
 .qpu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 4px; margin-bottom: 4px; }
@@ -59,7 +73,7 @@ details.qpu-auth[open] { width: 100%; margin-top: 4px; }
 .qpu-verify div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .qpu-ask, #view label { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
 .qpu-ask input { flex: 1; min-width: 0; min-height: 24px; font: inherit; padding: 2px 6px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); }
-.qpu-verify button, .qpu-ask button { min-height: 24px; font: inherit; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); cursor: pointer; }
+.qpu-verify button, .qpu-ask button, [data-slot="radio-group-item"] { min-height: 24px; font: inherit; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-foreground); cursor: pointer; }
 .qpu-verify button:first-child, .qpu-ask button { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 .qpu-verify span { font-size: 11px; color: var(--muted-foreground); }
 :focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 2px; }
@@ -67,10 +81,10 @@ details.qpu-auth[open] { width: 100%; margin-top: 4px; }
 pre { background: var(--muted); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; overflow: auto; max-height: 160px; margin: 4px 0 0; font-size: 11px; white-space: pre-wrap; word-break: break-word; }
 </style></head>
 <body>
-<div data-slot="menubar" data-shadcn="menubar" class="qpu-bar"><span class="qpu-title"><span>qpu · ${tool}</span><span id="status" data-slot="badge" data-shadcn="badge" data-variant="secondary" class="qpu-pill" data-state="init">init</span><button id="goalBtn" data-slot="badge" data-shadcn="badge" data-variant="outline" data-goal="/goal" class="qpu-pill" type="button" style="cursor:pointer;">/goal</button></span><details class="qpu-auth" data-slot="collapsible" data-shadcn="collapsible"><summary data-slot="collapsible-trigger">Auth</summary><div data-slot="field" data-shadcn="field" class="qpu-ask"><span data-slot="input-group" data-shadcn="input-group"><input data-slot="input" data-shadcn="input" id="k" type="password" autocomplete="off" spellcheck="false" aria-label="token"></span><button data-slot="button" data-shadcn="button" id="ok" type="button">Accept</button><span id="tok"></span></div></details></div>
-${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask"><input data-slot="input" data-shadcn="input" id="s" aria-label="problem"><button data-slot="button" data-shadcn="button" id="go" type="button">Ask</button></div>' : ''}
+<div data-slot="menubar" data-shadcn="menubar" class="qpu-bar"><span class="qpu-title"><span>qpu · ${tool}</span><span id="status" data-slot="badge" data-shadcn="badge" data-variant="secondary" class="qpu-pill" data-state="init">init</span><button id="goalBtn" data-slot="badge" data-shadcn="badge" data-variant="outline" data-goal="/goal" class="qpu-pill" type="button">/goal</button></span><details class="qpu-auth" data-slot="collapsible" data-shadcn="collapsible"><summary data-slot="collapsible-trigger">Auth</summary><div data-slot="field-group" data-shadcn="field"><div data-slot="field" data-shadcn="field" class="qpu-ask"><label data-slot="field-label" data-shadcn="label" for="k" class="sr-only">Token</label><span data-slot="input-group" data-shadcn="input-group"><input data-slot="input-group-input" data-shadcn="input" data-agent-secret id="k" type="password" autocomplete="off" spellcheck="false" aria-label="token"></span><button data-slot="button" data-shadcn="button" id="ok" type="button">Accept</button><span id="tok"></span></div></div></details></div>
+${tool === 'chat' ? '<div data-slot="field-group" data-shadcn="field"><div data-slot="field" data-shadcn="field" class="qpu-ask"><label data-slot="field-label" data-shadcn="label" for="s" class="sr-only">Problem</label><span data-slot="input-group" data-shadcn="input-group"><input data-slot="input-group-input" data-shadcn="input" id="s" aria-label="problem"></span><button data-slot="button" data-shadcn="button" id="go" type="button">Ask</button></div></div>' : ''}
 <div id="args" data-slot="sonner" data-shadcn="sonner" class="qpu-args" role="status" aria-live="polite"></div>
-<div id="view" data-slot="${tool === 'chat' ? 'message-scroller' : 'card-group'}" data-shadcn="${tool === 'chat' ? 'message-scroller' : 'card'}" class="qpu-view" data-tool="${tool}">${tool === 'chat' ? '<div data-slot="message" data-shadcn="message"><div data-slot="bubble" data-shadcn="bubble"></div></div>' : `<span data-slot="spinner" data-shadcn="spinner"></span> ${PROSE.quantumProcessingMcpApps_s1}<div data-slot="skeleton" data-shadcn="skeleton"></div>`}</div>
+${tool === 'chat' ? '<div data-slot="message-scroller-provider"><div id="view" data-slot="message-scroller" data-shadcn="message-scroller" class="qpu-view" data-tool="chat"><div data-slot="message-scroller-viewport"><div data-slot="message-scroller-content"><div data-slot="message-scroller-item"><article data-slot="message" data-shadcn="message"><div data-slot="message-content"><div data-slot="bubble" data-shadcn="bubble"><div data-slot="bubble-content"></div></div><div data-slot="trace" data-shadcn="trace"><div data-slot="trace-line">ready</div></div><pre data-slot="code-block" data-shadcn="code-block"></pre></div></article></div></div></div></div></div>' : `<div id="view" data-slot="card-group" data-shadcn="card" class="qpu-view" data-tool="${tool}"><span data-slot="spinner" data-shadcn="spinner"></span> ${PROSE.quantumProcessingMcpApps_s1}<div data-slot="skeleton" data-shadcn="skeleton"></div></div>`}
 <script>
 (function () {
   var seq = 0, view = document.getElementById('view'), args = document.getElementById('args'), statusEl = document.getElementById('status'), pending = {}
@@ -82,7 +96,8 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
     if (!raw || typeof document === 'undefined' || !document.body) return raw || ''
     if (/^(#|rgb|color\\(srgb)/i.test(raw)) return raw
     var el = document.createElement('span')
-    el.style.color = raw
+    el.className = 'qpu-probe'
+    el.style.setProperty('--qpu-probe', raw)
     document.body.appendChild(el)
     var c = getComputedStyle(el).color
     el.remove()
@@ -107,13 +122,13 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
     if (ctx.styles && ctx.styles.variables) {
       var vars = ctx.styles.variables
       var hostMap = {
-        '--color-background-primary': ['--background', '--card', '--popover'],
+        '--color-background-primary': ['--background', '--card', '--popover', '--ui-background'],
         '--color-background-secondary': ['--secondary'],
-        '--color-background-tertiary': ['--muted'],
-        '--color-border-primary': ['--border', '--input'],
-        '--color-text-primary': ['--foreground', '--card-foreground', '--popover-foreground'],
-        '--color-text-secondary': ['--muted-foreground', '--ring'],
-        '--border-radius-md': ['--radius'],
+        '--color-background-tertiary': ['--muted', '--ui-muted'],
+        '--color-border-primary': ['--border', '--input', '--ui-border', '--ui-input'],
+        '--color-text-primary': ['--foreground', '--card-foreground', '--popover-foreground', '--ui-foreground'],
+        '--color-text-secondary': ['--muted-foreground', '--ring', '--ui-muted-foreground', '--ui-ring', '--ui-ring-border'],
+        '--border-radius-md': ['--radius', '--ui-radius'],
       }
       for (var vk in vars) {
         var val = String(vars[vk])
@@ -122,20 +137,21 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
         if (aliases) for (var ai = 0; ai < aliases.length; ai++) rs.setProperty(aliases[ai], val)
       }
     }
-    if (ctx.theme === 'dark' || ctx.theme === 'light') { root.dataset.theme = ctx.theme; rs.colorScheme = ctx.theme }
+    if (ctx.theme === 'dark' || ctx.theme === 'light') { root.dataset.theme = ctx.theme; root.dataset.colorScheme = ctx.theme }
     else {
       var bgRaw = gcs.getPropertyValue('--color-background-primary').trim() || getComputedStyle(document.body).backgroundColor
       var bgLum = luma(bgRaw), sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
       if ((bgLum >= 0 && bgLum < 0.35) || (bgLum < 0 && sysDark)) {
         root.dataset.theme = 'dark'
-        rs.colorScheme = 'dark'
+        root.dataset.colorScheme = 'dark'
       }
     }
-    if (root.dataset.theme === 'dark') {
+    if (root.dataset.theme === 'dark' || root.dataset.colorScheme === 'dark') {
       var priLum = luma(gcs.getPropertyValue('--color-text-primary').trim())
       if (priLum < 0 || priLum < 0.7) {
         rs.setProperty('--color-text-primary', '#fafafa')
         rs.setProperty('--foreground', '#fafafa')
+        rs.setProperty('--ui-foreground', '#fafafa')
         rs.setProperty('--card-foreground', '#fafafa')
         rs.setProperty('--text-primary', '#fafafa')
       }
@@ -143,6 +159,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
       if (secLum < 0 || secLum < 0.55) {
         rs.setProperty('--color-text-secondary', '#d4d4d8')
         rs.setProperty('--muted-foreground', '#d4d4d8')
+        rs.setProperty('--ui-muted-foreground', '#d4d4d8')
         rs.setProperty('--text-secondary', '#d4d4d8')
       }
       var terLum = luma(gcs.getPropertyValue('--color-text-tertiary').trim())
@@ -155,6 +172,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
       if (priLight > 0.45) {
         rs.setProperty('--color-text-primary', '#09090b')
         rs.setProperty('--foreground', '#09090b')
+        rs.setProperty('--ui-foreground', '#09090b')
         rs.setProperty('--card-foreground', '#09090b')
         rs.setProperty('--text-primary', '#09090b')
       }
@@ -162,6 +180,7 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
       if (secLight > 0.65) {
         rs.setProperty('--color-text-secondary', '#52525b')
         rs.setProperty('--muted-foreground', '#52525b')
+        rs.setProperty('--ui-muted-foreground', '#52525b')
         rs.setProperty('--text-secondary', '#52525b')
       }
       var terLight = luma(gcs.getPropertyValue('--color-text-tertiary').trim())
@@ -209,8 +228,6 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
       for (var bi = 0; bi < blks.length; bi++) {
         var blk = blks[bi]
         ;['--surface-1', '--surface-2', '--text-primary', '--text-secondary', '--text-muted', '--fill-accent', '--border', '--radius', '--font-sans', '--qpu-surface', '--qpu-ink', 'border-left', 'padding-left'].forEach(function (p) { blk.style.removeProperty(p) })
-        var lh = blk.querySelector(':scope > [role="heading"]')
-        if (lh && !lh.getAttribute('data-slot')) { lh.style.color = 'var(--muted-foreground)'; lh.style.fontSize = '11px'; lh.style.lineHeight = '1.3'; lh.style.display = '-webkit-box'; lh.style.webkitLineClamp = '1'; lh.style.webkitBoxOrient = 'vertical'; lh.style.overflow = 'hidden' }
       }
       var navs = target.querySelectorAll('.qpu-block nav.qpu-type')
       for (var ni = 0; ni < navs.length; ni++) {
@@ -223,25 +240,34 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
         }
         if (nav.closest && nav.closest('details')) continue
         var det = document.createElement('details'), sum = document.createElement('summary')
-        det.setAttribute('data-slot', 'collapsible'); det.setAttribute('data-shadcn', 'collapsible'); det.style.margin = '0'
-        sum.setAttribute('data-slot', 'collapsible-trigger'); sum.style.cssText = 'cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--muted-foreground);'
+        det.setAttribute('data-slot', 'collapsible'); det.setAttribute('data-shadcn', 'collapsible')
+        sum.setAttribute('data-slot', 'collapsible-trigger')
         sum.textContent = navLinks.length + ' parts'
         nav.parentNode.insertBefore(det, nav); det.appendChild(sum); det.appendChild(nav)
-      }
-      var nowrapEls = target.querySelectorAll('[data-slot="card-title"], .qpu-kv span')
-      for (var wi = 0; wi < nowrapEls.length; wi++) {
-        nowrapEls[wi].style.whiteSpace = 'normal'
-        nowrapEls[wi].style.textOverflow = 'clip'
-        nowrapEls[wi].style.overflowWrap = 'anywhere'
-        nowrapEls[wi].style.wordBreak = 'break-word'
       }
     } else {
       var rawJson = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 1)
       var grid = summaryHtml(payload)
-      target.innerHTML = grid ? grid + '<details class="qpu-raw"><summary>JSON (' + (rawJson ? rawJson.length : 0) + ' chars)</summary><pre>' + esc(rawJson) + '</pre></details>' : '<pre>' + esc(rawJson) + '</pre>'
+      target.innerHTML = grid ? grid + '<details data-slot="collapsible" data-shadcn="collapsible" class="qpu-raw"><summary data-slot="collapsible-trigger">JSON (' + (rawJson ? rawJson.length : 0) + ' chars)</summary><pre data-slot="code-block" data-shadcn="code-block">' + esc(rawJson) + '</pre></details>' : '<pre data-slot="code-block" data-shadcn="code-block">' + esc(rawJson) + '</pre>'
     }
     var sc = r && r.structuredContent, v = sc && (sc.verify || (sc.decision && sc.decision.verify))
-    if (v && v.length) { var box = document.createElement('div'); box.className = 'qpu-verify'; v.forEach(function (x) { var row = document.createElement('div'), b = document.createElement('button'), out = document.createElement('span'); b.textContent = 'Verify ' + x.theorem; b.onclick = function () { var id = ++seq; pending[id] = function (m) { var a = m.result && m.result.structuredContent; out.textContent = a ? (a.accepted ? ' accepted: ' : ' unaccepted: ') + (a.statement || a.theorem) : ' ' + JSON.stringify(m.error || m.result) }; out.textContent = ' asking'; send({ id: id, method: 'tools/call', params: x.call }) }; row.appendChild(b); if (x.online) { var s = document.createElement('button'); s.textContent = 'Lean source'; s.onclick = function () { send({ id: ++seq, method: 'ui/open-link', params: { url: x.online } }) }; row.appendChild(s) } row.appendChild(out); box.appendChild(row) }); target.appendChild(box) }
+    if (v && v.length) {
+      var box = document.createElement('div'); box.className = 'qpu-verify'
+      v.forEach(function (x) {
+        var row = document.createElement('div'), b = document.createElement('button'), out = document.createElement('span')
+        b.type = 'button'; b.setAttribute('data-slot', 'button'); b.setAttribute('data-shadcn', 'button'); b.setAttribute('data-agent-confirm', 'Verifies ' + x.theorem); b.textContent = 'Verify ' + x.theorem
+        b.onclick = function () { var id = ++seq; pending[id] = function (m) { var a = m.result && m.result.structuredContent; out.textContent = a ? (a.accepted ? ' accepted: ' : ' unaccepted: ') + (a.statement || a.theorem) : ' ' + JSON.stringify(m.error || m.result) }; out.textContent = ' asking'; send({ id: id, method: 'tools/call', params: x.call }) }
+        row.appendChild(b)
+        if (x.online) {
+          var sl = document.createElement('button')
+          sl.type = 'button'; sl.setAttribute('data-slot', 'button'); sl.setAttribute('data-shadcn', 'button'); sl.setAttribute('data-variant', 'outline'); sl.textContent = 'Lean source'
+          sl.onclick = function () { send({ id: ++seq, method: 'ui/open-link', params: { url: x.online } }) }
+          row.appendChild(sl)
+        }
+        row.appendChild(out); box.appendChild(row)
+      })
+      target.appendChild(box)
+    }
     size()
   }
   window.addEventListener('message', function (e) {
@@ -258,7 +284,33 @@ ${tool === 'chat' ? '<div data-slot="field" data-shadcn="field" class="qpu-ask">
     if (m.method === 'ui/notifications/tool-result' && m.params) render(m.params)
     if (m.method === 'ui/notifications/tool-cancelled') { setStatus('error', 'cancelled'); view.textContent = 'cancelled'; size() }
   })
-  var ask = function (s, choice) { var id = ++seq, el = view.insertBefore(document.createElement('div'), view.firstChild); pending[id] = function (m) { var r = m.result || { structuredContent: m.error }, q = r.structuredContent && r.structuredContent.question; render(r, el); if (q) el.append(q.asks), q.options.forEach(function (o) { var l = el.appendChild(document.createElement('label')); l.innerHTML = '<input type=radio name=q' + id + '>'; l.append(o); l.onchange = function () { ask(s, o) } }) }; send({ id: id, method: 'tools/call', params: { name: 'match', arguments: { statement: s, chat: { choice: choice } } } }) }
+  var ask = function (s, choice) {
+    var id = ++seq
+    var host = view.querySelector('[data-slot="message-scroller-content"]') || view
+    var item = document.createElement('div'); item.setAttribute('data-slot', 'message-scroller-item')
+    var msg = document.createElement('article'); msg.setAttribute('data-slot', 'message'); msg.setAttribute('data-shadcn', 'message')
+    var mc = document.createElement('div'); mc.setAttribute('data-slot', 'message-content')
+    var bub = document.createElement('div'); bub.setAttribute('data-slot', 'bubble'); bub.setAttribute('data-shadcn', 'bubble')
+    var bc = document.createElement('div'); bc.setAttribute('data-slot', 'bubble-content')
+    bub.appendChild(bc); mc.appendChild(bub); msg.appendChild(mc); item.appendChild(msg)
+    host.insertBefore(item, host.firstChild)
+    pending[id] = function (m) {
+      var r = m.result || { structuredContent: m.error }, q = r.structuredContent && r.structuredContent.question
+      render(r, bc)
+      if (q) {
+        var grp = document.createElement('div'); grp.setAttribute('data-slot', 'radio-group'); grp.setAttribute('data-shadcn', 'radio-group'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', String(q.asks || 'Choice'))
+        mc.append(q.asks)
+        q.options.forEach(function (o) {
+          var opt = document.createElement('button')
+          opt.type = 'button'; opt.setAttribute('role', 'radio'); opt.setAttribute('data-slot', 'radio-group-item'); opt.setAttribute('data-shadcn', 'radio-group'); opt.setAttribute('aria-checked', 'false'); opt.setAttribute('aria-label', String(o)); opt.textContent = String(o)
+          opt.onclick = function () { ask(s, o) }
+          grp.appendChild(opt)
+        })
+        mc.appendChild(grp)
+      }
+    }
+    send({ id: id, method: 'tools/call', params: { name: 'match', arguments: { statement: s, chat: { choice: choice } } } })
+  }
   var s = document.getElementById('s'), go = function () { if (s.value) ask(s.value); s.value = '' }; if (s) { s.onkeydown = function (e) { if (e.key === 'Enter') go() }; document.getElementById('go').onclick = go }
   var k = document.getElementById('k'), ok = document.getElementById('ok'), tok = document.getElementById('tok')
   var accept = function () {

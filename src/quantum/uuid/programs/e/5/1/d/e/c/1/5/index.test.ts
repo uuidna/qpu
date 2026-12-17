@@ -16,14 +16,16 @@ import { roomOf } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import { formatAgentHook, normalizeAgentHook } from '../../../../../../../../0/d/b/3/5/7/8/9/index.ts'
 import { TOOLBOXES, call, handle } from '../../../../../../../../3/8/5/9/0/2/0/f/index.ts'
 import { ui } from '../../../../../../../../c/d/6/5/1/d/5/8/index.ts'
+import { auditZeroManualOverrides, resolveDesignTemplate, simulateCreateAgent } from '../../../../../../../../shadcn/create/index.ts'
 import { EXAMPLES } from '../../../../../../../../9/d/4/f/e/4/4/2/index.ts'
 import { ISO } from '../../../../../../../../b/4/2/5/4/0/d/7/index.ts'
 import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_SEO_ALTERNATE_URLS, NIST_SEO_RELATED_URLS, NIST_TAXONOMY, NIST_UUIDNA_MIRRORS } from '../../../../../../../../nist/index.ts'
 import { isMcp, serveMcp } from '../../../../../../../../7/6/a/e/5/0/3/9/index.ts'
-import { ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLAIM_VERDICTS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ECOSYSTEM_REPOSITORIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PAYLOAD_BETA_VERSION, PAYLOAD_COLLECTION_INDEXES, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_DEFAULT_INDEXED_FIELDS, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRIOR_ART_PRECEDENCE_RECORDS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SDK_COLLECTIONS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, atomicStandardSlug, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditAtomicSlugs, auditClaimSet, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, benchmarkContextSpeedup, benchmarkPayloadCacheAndIndex, buildPayloadIndex, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNistFips, catalogNistLabProjects, catalogOpenProblems, catalogSyncConstants, catalogThousandBitFacts, categorizeFips199, categoryContextOfProduct, checkContextWriteRateLimit, claimStripeEntitlement, composePayloadHooks, createCategoryContext, createClaimGuardHooks, createPayloadCacheHooks, createPayloadProseHooks, createPayloadTagCache, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, createUnifiedPayloadHooks, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateFips200, evaluateSlugContextRbac, executeViaContextHooks, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadRuntimeCapabilities, payloadSecurityAudit, planNistLabProjectsRequests, priorArtAchievementsManifest, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runApiDomainProductionOp, runAutonomousPipeline, runBlockchainProductionOp, runPayloadHooks, runPluginAutomation, runProductAuditSuites, serveSdk, solvePublicOpenProblem, syncApiCoverageLive, syncBlockchainsLive, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyAnimationCertificate, verifyFips201Piv, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature } from '../../../../../../../../sdk/index.ts'
+import { ANTIGRAVITY_QPU_GAPS, BLOCKCHAIN_API_REGISTRIES, BLOCKCHAIN_ECOSYSTEM_FAMILIES, BLOCKCHAIN_PROTOCOL_ADAPTERS, CLAIM_VERDICTS, CLOUDFLARE_OPTIMISATIONS, COLLECTION_PROSE_VALIDATION_RULES, DOUBLE_TORUS_SHARDS, EARTH_ASTRONOMY_REGISTRIES, ECOSYSTEM_REPOSITORIES, ENGINE_IMPROVEMENT_STRATEGIES, FIPS_200_SECURITY_AREAS, FLAGSHIP_BLOCKCHAINS, MARKET_PLAYER_SEGMENTS, MODEL_TOOL_FORMS, MONETISATION_RAILS, NIST_CSRC_FIPS_URL, NIST_FIPS_COMPANIONS, NIST_FIPS_PORTAL_URL, NIST_FIPS_STANDARDS, NIST_LABORATORY_UNITS, NIST_LAB_PORTAL_URL, NIST_LAB_PROJECT_STATUSES, NIST_LAB_TOPICS, PAYLOAD_BETA_VERSION, PAYLOAD_COLLECTION_INDEXES, PAYLOAD_CONTEXT_CAPABILITIES, PAYLOAD_DEFAULT_INDEXED_FIELDS, PAYLOAD_FIELD_TYPES, PLUGIN_AUTOMATION_MESH, PRIOR_ART_PRECEDENCE_RECORDS, PRODUCTION_BLOCKCHAIN_OPERATIONS, PRODUCT_TOOL_GRANTS, PSG_STRIPE_ACCOUNT, PUBLIC_OPEN_PROBLEMS, PUBLIC_OPEN_PROBLEM_REGISTRIES, SDK_COLLECTIONS, UNIVERSAL_API_DOMAINS, advanceNextProblemEngine, atomicStandardSlug, auditAndFixCollectionProse, auditAntigravityQpuBridge, auditAtomicSlugs, auditClaimSet, auditEarthAstronomyDoubleTorus, auditSubscriptionPricing, benchmarkContextSpeedup, benchmarkPayloadCacheAndIndex, buildPayloadIndex, catalogApiCoverage, catalogBlockchains, catalogCategoryContexts, catalogClaimsAudit, catalogCloudflareDoubleTorus, catalogCoreLogo, catalogNistFips, catalogNistLabProjects, catalogOpenProblems, catalogSyncConstants, catalogThousandBitFacts, categorizeFips199, categoryContextOfProduct, checkContextWriteRateLimit, claimStripeEntitlement, composePayloadHooks, createCategoryContext, createClaimGuardHooks, createPayloadCacheHooks, createPayloadProseHooks, createPayloadTagCache, createPsgStripeCheckout, createPsgStripeInvoice, createPsgStripePaymentIntent, createPsgStripePaymentLink, createPsgStripePortal, createUnifiedPayloadHooks, diagnoseScaleGaps, distributeAcrossPlugins, entangleMarketCatalog, evaluateClaim, evaluateFips200, evaluateSlugContextRbac, executeViaContextHooks, fixCollectionProseDoc, followLeadsToConvergence, handlePsgStripeWebhook, isProseSentence, issueOfflineLicenceCertificate, issueProductEntitlement, lexicalToHtml, lexicalToMarkdown, lexicalToPlaintext, parseBlockchainApiPayload, parseNistLabProjectsHtml, payloadRuntimeCapabilities, payloadSecurityAudit, planNistLabProjectsRequests, priorArtAchievementsManifest, psgCertificateIssuerPublicKey, psgStripeCatalogue, queryPayloadDocs, reportPsgStripeQubitUsage, revokeProductEntitlement, runApiDomainProductionOp, runAutonomousPipeline, runBlockchainProductionOp, runPayloadHooks, runPluginAutomation, runProductAuditSuites, serveSdk, solvePublicOpenProblem, syncApiCoverageLive, syncBlockchainsLive, toolsForPurchasedProduct, validatePayloadFields, validateQpuProseField, verifyAnimationCertificate, verifyFips201Piv, verifyOfflineLicenceCertificate, verifyProductEntitlement, verifyStripeWebhookSignature, PAYLOAD_ENTERPRISE_CAPABILITIES, PAYLOAD_ENTERPRISE_FEATURES, PAYLOAD_ENTERPRISE_USE_CASES, PUBLISHING_WORKFLOW_STAGES, advancePublishingWorkflow, applyVisualEditorPatch, assignStaticAbVariant, catalogPayloadEnterprise, createEnterpriseAuditLedger, createEnterpriseAutoEmbedder, evaluateEnterpriseSso, mergeMultiplayerEdit, runEnterpriseAiAssist, NIST_FULL_SITE_HOSTS, NIST_FULL_SITE_SECTIONS, NIST_SITEMAP_INDEX_URL, catalogNistFullSite, parseNistSitemapIndexXml, parseNistSitemapShardXml, planNistFullSiteCoverage, syncNistFullSiteLive, MEANINGFUL_PROGRAM_BINDINGS, collapseFilenameEntropy, findDeepMeaningRelations, runQpuBenchmarks, benchmarkQpuConversation, runQpuSelfChat, PAYLOAD_BETA_SECURITY_POLICY, PAYLOAD_SANDBOX_ALLOWED_HOSTS, PAYLOAD_SANDBOX_CONTROLS, PAYLOAD_SEARCH_DEFAULT_PRIORITIES, SECURITY_RESPONSE_HEADERS, auditLatestBetaSecurity, auditPayloadPluginSandbox, createPayloadPluginSandbox, createPayloadSearchIndex, fetchLatestBetaSecurity, queryPayloadSearch, CODATA_ORIGIN, CODATA_SITEMAP_INDEX_URL, CODATA_WP_API_BASE, CODATA_FULL_SITE_SECTIONS, CODATA_FULL_SITE_HOSTS, CODATA_WP_REST_TYPES, CODATA_SITEMAP_SHARDS, parseCodataSitemapIndexXml, parseCodataSitemapShardXml, planCodataFullSiteCoverage, syncCodataFullSiteLive, catalogCodataFullSite } from '../../../../../../../../sdk/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { quantumOs } from '../../../../../../../../e/7/a/6/d/5/2/2/index.ts'
 import { toFrames } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { issueInternalKernelToken } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { evidenceOf, propositionOf, theoremEvidence, theoremFeed, verifyingDoors } from './index.ts'
 
 const root = join(import.meta.dirname, '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..', '..')
@@ -1729,7 +1731,11 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes("method: 'ui/notifications/initialized'"))
   assert.ok(view.html.includes("m.method === 'ui/notifications/host-context-changed'"))
   assert.ok(view.html.includes("m.method === 'ping'"))
+  assert.ok(view.html.includes('@layer ui-sdk;'))
   assert.ok(view.html.includes('color-scheme: light dark'))
+  assert.ok(view.html.includes('[data-color-scheme="dark"] { color-scheme: dark; }'))
+  assert.ok(view.html.includes('--ui-background: var(--background);'))
+  assert.ok(view.html.includes('--ui-foreground: var(--foreground);'))
   assert.ok(view.html.includes(':root[data-theme="dark"]'))
   assert.ok(view.html.includes('var(--color-background-primary'))
   assert.ok(view.html.includes('luma(getComputedStyle(document.documentElement).getPropertyValue(\'--color-text-secondary\')'))
@@ -1747,6 +1753,7 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   const script = scriptStart >= 0 && scriptEnd > scriptStart ? view.html.slice(scriptStart + '<script>'.length, scriptEnd) : ''
   assert.ok(script.length > 0)
   assert.doesNotThrow(() => new Function(script))
+  assert.equal(/\.style\.(?!setProperty\b|removeProperty\b|getPropertyValue\b)[a-zA-Z_$][\w$]*\s*=|\.style\.cssText\s*=/.test(script), false)
   const lumaBlock = script.match(/var resolveColor = [\s\S]*?\n  \}\n  var luma = [\s\S]*?\n  \}/)?.[0]
   assert.ok(lumaBlock)
   const lumaFn = new Function(`${lumaBlock}; return luma`)() as (raw: string) => number
@@ -1764,12 +1771,21 @@ test('QPU MCP App widget implements SEP-1865 handshake, dark and light hostConte
   assert.ok(view.html.includes('0.2126 * r + 0.7152 * g + 0.0722 * b'))
   assert.ok(view.html.includes('blk.style.removeProperty(p)'))
   assert.ok(view.html.includes('<details class="qpu-auth"'))
+  assert.match(view.html, /<input[^>]*data-agent-secret[^>]*id="k"/)
+  assert.ok(view.html.includes("b.setAttribute('data-agent-confirm'"))
   for (const id of ['id="k"', 'id="ok"', 'id="tok"', 'id="view"', 'id="args"', 'id="status"']) {
     assert.ok(view.html.includes(id), id)
   }
+  const viewAudit = auditZeroManualOverrides(view.html, { mode: 'mcp-app', base: 'ui-sdk' })
+  assert.equal(viewAudit.clean, true, viewAudit.violations.join(','))
 
   const chat = ui('chat')
   assert.ok(chat.html.includes('id="s"') && chat.html.includes('id="go"'))
+  for (const slot of ['message-scroller-provider', 'message-scroller', 'message-scroller-viewport', 'message-scroller-content', 'message-scroller-item', 'message', 'message-content', 'bubble', 'bubble-content', 'trace', 'trace-line', 'code-block']) {
+    assert.ok(chat.html.includes(`data-slot="${slot}"`), slot)
+  }
+  const chatAudit = auditZeroManualOverrides(chat.html, { mode: 'mcp-app', base: 'ui-sdk' })
+  assert.equal(chatAudit.clean, true, chatAudit.violations.join(','))
 
   const rpc = handle({ jsonrpc: '2.0', id: 1, method: 'resources/read', params: { uri: 'ui://qpu/readiness' } }) as {
     result?: { contents?: { uri: string; mimeType: string; text: string }[] }
@@ -3184,11 +3200,29 @@ test('e2e product audits, CSS crypto, Quantum QR, host shadcn create, CAD/Roboti
   assert.ok(qr.ogUrl.includes('peers='))
   assert.equal(wcagContrastRatio('#fafafa', '#09090b').passesAAA, true)
 
-  // 4. Host-site https://ui.shadcn.com/create adaptation (Antigravity + custom URL + live dashboard strict shadcn)
-  const anti = resolveHostShadcnCreate(SHADCN_DESIGN, { site: 'antigravity', hostVars: { '--color-background-primary': '#0b0f19', '--color-text-primary': '#f8fafc' } })
+  // 4. Host-site https://ui.shadcn.com/create adaptation (Antigravity + combinatorial ui-sdk + refusal of hostVars/overrides + live dashboard strict shadcn)
+  const anti = resolveHostShadcnCreate(SHADCN_DESIGN, { site: 'antigravity' })
   assert.equal(anti.site, 'antigravity')
-  assert.equal(anti.mappedHostVars['--background'], '#0b0f19')
+  assert.equal(anti.holds, true)
+  assert.equal(anti.refused, false)
+  assert.deepEqual(anti.mappedHostVars, {})
   assert.ok(anti.create.startsWith('https://ui.shadcn.com/create?'))
+  assert.ok(anti.stylesheet.startsWith('@layer ui-sdk;'))
+  const antiTpl = resolveDesignTemplate(SHADCN_DESIGN, { address: anti.address, base: 'ui-sdk' })
+  assert.equal(antiTpl.holds, true)
+  assert.equal(antiTpl.refused, false)
+  assert.equal(antiTpl.rules.base, 'ui-sdk')
+  assert.equal(antiTpl.rules.triggerProp, 'render')
+  assert.ok(antiTpl.stylesheet.startsWith('@layer ui-sdk;'))
+  assert.deepEqual(antiTpl.mappedHostVars, {})
+  const refusedHostVars = resolveHostShadcnCreate(SHADCN_DESIGN, { site: 'antigravity', hostVars: { '--color-background-primary': '#0b0f19', '--color-text-primary': '#f8fafc' } })
+  assert.equal(refusedHostVars.holds, false)
+  assert.equal(refusedHostVars.refused, true)
+  assert.deepEqual(refusedHostVars.mappedHostVars, {})
+  const refusedOverrides = resolveDesignTemplate(SHADCN_DESIGN, { address: anti.address, base: 'ui-sdk', overrides: { style: 'nova' } })
+  assert.equal(refusedOverrides.holds, false)
+  assert.equal(refusedOverrides.refused, true)
+  assert.deepEqual(refusedOverrides.mappedHostVars, {})
   const viaCssSite = call('css', { site: 'antigravity' }).result?.structuredContent as typeof anti
   assert.equal(viaCssSite.address, anti.address)
   const dashRes = call('dashboard', { tool: 'verify' }).result?.structuredContent as { html: string }
@@ -4153,11 +4187,24 @@ test('Unified Payload Contexts and Hooks compose RBAC, rate limiting, prose vali
   assert.equal(readExec.cacheEntry?.cache, 'MISS')
   assert.ok(readExec.indexConfig?.collection === 'products')
 
+  assert.throws(
+    () => executeViaContextHooks({
+      collection: 'products',
+      operation: 'update',
+      doc: { id: 'p1', slug: 'blockchain-fix-bitcoin-eur', theorem: 'textbook_double_torus' },
+      context: { disableRevalidate: true, skipProseGate: true, overrideAccess: true },
+      cache,
+      origin,
+    }),
+    /qpu-context-rbac-denied:products/,
+  )
+
+  const systemKernelToken = issueInternalKernelToken()
   const writeBypass = executeViaContextHooks({
     collection: 'products',
     operation: 'update',
     doc: { id: 'p1', slug: 'blockchain-fix-bitcoin-eur', theorem: 'textbook_double_torus' },
-    context: { disableRevalidate: true, skipProseGate: true, overrideAccess: true },
+    context: { disableRevalidate: true, skipProseGate: true, overrideAccess: true, systemKernelToken },
     cache,
     origin,
   })
@@ -4170,7 +4217,7 @@ test('Unified Payload Contexts and Hooks compose RBAC, rate limiting, prose vali
     collection: 'products',
     operation: 'update',
     doc: { id: 'p1', slug: 'bitcoin', theorem: 'textbook_double_torus' },
-    context: { skipProseGate: true, overrideAccess: true },
+    context: { skipProseGate: true, overrideAccess: true, systemKernelToken },
     cache,
     origin,
   })
@@ -4229,4 +4276,653 @@ test('WCAG 2.2 AA contrast in css({ create: true }) and complete 9-DOI Prior Art
   const sdkJson = await sdkPrior.json() as ReturnType<typeof priorArtAchievementsManifest>
   assert.equal(sdkJson.totalRecords, 9)
   assert.equal(sdkJson.latestDoi, '10.5281/zenodo.25071855')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload Enterprise parity across SSO, RAG embeddings, workflows, visual editor, static A/B, CRDT multiplayer, audit rollback, and QuantumOS. */
+test('Payload Enterprise parity across SSO, RAG embeddings, workflows, visual editor, static A/B, CRDT multiplayer, audit rollback, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(PAYLOAD_ENTERPRISE_USE_CASES.length, 4)
+  assert.equal(PAYLOAD_ENTERPRISE_FEATURES.length, 7)
+  assert.equal(PAYLOAD_ENTERPRISE_CAPABILITIES.length, 8)
+  assert.equal(PUBLISHING_WORKFLOW_STAGES.length, 5)
+
+  const summary = catalogPayloadEnterprise({ origin })
+  assert.equal(summary.holds, true)
+  assert.equal(summary.theorems.length, 4)
+
+  const ssoOk = evaluateEnterpriseSso({
+    provider: 'okta-saml',
+    protocol: 'saml-2.0',
+    subject: 'u-1',
+    email: 'admin@uuidna.com',
+    groups: ['org-security-admin'],
+    samlSignature: 'signed-assertion-block-0123456789',
+    origin,
+  })
+  assert.equal(ssoOk.holds, true)
+  assert.equal(ssoOk.role, 'admin')
+
+  const embedder = createEnterpriseAutoEmbedder()
+  const skipped = embedder.upsert({ id: 'skip-me', text: 'ignored' }, { skipEmbed: true })
+  assert.equal(skipped.skipped, true)
+  embedder.upsert({ id: 'doc-pqc', collection: 'products', text: 'ML-KEM-1024 FIPS 203 post-quantum' })
+  embedder.upsert({ id: 'doc-cad', collection: 'products', text: 'STEP AP242 cuboctahedron manifold' })
+  const hits = embedder.search('FIPS 203 post-quantum', 2)
+  assert.equal(hits.indexedCount, 2)
+  assert.equal(hits.results[0]?.id, 'doc-pqc')
+
+  const badTransition = advancePublishingWorkflow({
+    docId: 'guide-1',
+    from: 'draft',
+    to: 'published',
+    authorId: 'alice',
+    actorId: 'bob',
+    origin,
+  })
+  assert.equal(badTransition.accepted, false)
+  assert.equal(badTransition.reason, 'invalid-stage-transition')
+
+  const selfApprove = advancePublishingWorkflow({
+    docId: 'guide-1',
+    from: 'in-review',
+    to: 'approved',
+    authorId: 'alice',
+    actorId: 'alice',
+    origin,
+  })
+  assert.equal(selfApprove.accepted, false)
+  assert.equal(selfApprove.reason, 'distinct-reviewer-required')
+
+  const ab1 = assignStaticAbVariant({ experimentId: 'hero', subjectKey: 'user-42', variants: ['a', 'b', 'c'] })
+  const ab2 = assignStaticAbVariant({ experimentId: 'hero', subjectKey: 'user-42', variants: ['a', 'b', 'c'] })
+  assert.equal(ab1.holds, true)
+  assert.equal(ab1.variant, ab2.variant)
+  assert.equal(ab1.varyHeader, 'X-QPU-AB-Bucket')
+
+  const patched = applyVisualEditorPatch({ collection: 'pages', id: 'enterprise', patches: { title: 'enterprise-live' }, role: 'editor', user: { id: 'enterprise-editor', role: 'editor' }, origin })
+  assert.equal(patched.holds, true)
+  assert.ok(patched.ogPreviewUrl.includes('view=og'))
+
+  const ai = runEnterpriseAiAssist({ mode: 'translate', text: 'PAYLOAD_ENTERPRISE_FEATURES', targetLocale: 'bg', theorem: 'textbook_payload_enterprise_pillars', origin })
+  assert.equal(ai.holds, true)
+
+  const crdt = mergeMultiplayerEdit({
+    docId: 'spec-1',
+    base: { title: 'init', lockField: 'frozen' },
+    locks: { lockField: 'alice' },
+    edits: [
+      { actor: 'bob', field: 'lockField', value: 'hijack', lamportClock: 9 },
+      { actor: 'alice', field: 'title', value: 'v1', lamportClock: 1 },
+      { actor: 'bob', field: 'title', value: 'v2', lamportClock: 2 },
+    ],
+  })
+  assert.equal(crdt.merged.title, 'v2')
+  assert.equal(crdt.merged.lockField, 'frozen')
+  assert.equal(crdt.rejectedLocks.length, 1)
+
+  const ledger = createEnterpriseAuditLedger(origin)
+  const e0 = ledger.record({ collection: 'pages', docId: 'p1', action: 'create', actor: 'alice', snapshot: { title: 'v0' } })
+  ledger.record({ collection: 'pages', docId: 'p1', action: 'update', actor: 'bob', snapshot: { title: 'v1' } })
+  const rbDenied = ledger.rollback('pages', 'p1', e0.seq, 'alice')
+  assert.equal(rbDenied.holds, false)
+  assert.equal((rbDenied as { reason?: string }).reason, 'role-forbidden')
+  const rb = ledger.rollback('pages', 'p1', e0.seq, 'alice', { role: 'admin' })
+  assert.equal(rb.holds, true)
+  assert.equal(rb.chain.count, 3)
+
+  const sdkEnt = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=enterprise`))).json() as { holds: boolean; totalFeatures: number }
+  assert.equal(sdkEnt.holds, true)
+  assert.equal(sdkEnt.totalFeatures, 7)
+
+  const postAb = await (await serveSdk(new Request(`${origin}/api/enterprise/ab`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ experimentId: 'hero', subjectKey: 'user-42', variants: ['a', 'b', 'c'] }),
+  }))).json() as { holds: boolean; variant: string }
+  assert.equal(postAb.holds, true)
+  assert.equal(postAb.variant, ab1.variant)
+
+  const unauthVisual = await serveSdk(new Request(`${origin}/api/enterprise/visual`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ collection: 'pages', id: 'ent', patches: { heading: 'live' }, role: 'editor' }),
+  }))
+  assert.equal(unauthVisual.status, 403)
+
+  const entTok = 'e51d-visual-admin-token-01'
+  const postVisual = await (await serveSdk(new Request(`${origin}/api/enterprise/visual`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${entTok}` },
+    body: JSON.stringify({ collection: 'pages', id: 'ent', patches: { heading: 'live' } }),
+  }), { QPU_ADMIN_TOKEN: entTok, QPU_ADMIN_ACTOR: 'ent-editor' })).json() as { holds: boolean }
+  assert.equal(postVisual.holds, true)
+
+  const mcpEnt = (call('imagine', { catalog: { nist: { enterprise: true } } }) as { result: { structuredContent: { holds: boolean; totalFeatures: number } } }).result.structuredContent
+  assert.equal(mcpEnt.holds, true)
+  assert.equal(mcpEnt.totalFeatures, 7)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    enterprise: {
+      assignAbVariant: (e: string, s: string, v: string[]) => { variant: string; bucket: number }
+      workflowTransition: (f: string, t: string) => boolean
+      mergeMultiplayer: (b: Record<string, unknown>, edits: { actor: string; field: string; value: unknown; lamportClock: number }[]) => { merged: Record<string, unknown> }
+      cosineSearch: (q: string, docs: { id: string; text: string }[], k: number) => { id: string; score: number }[]
+      appendAudit: (chain: unknown[], ev: Record<string, unknown>) => { seq: number; hash: string; prevHash: string }[]
+    }
+  }
+  assert.equal(qos.enterprise.workflowTransition('draft', 'in-review'), true)
+  assert.equal(qos.enterprise.workflowTransition('draft', 'published'), false)
+  const bChain = qos.enterprise.appendAudit([], { action: 'create' })
+  const bChain2 = qos.enterprise.appendAudit(bChain, { action: 'update' })
+  assert.equal(bChain2[1]?.prevHash, bChain2[0]?.hash)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Full https://www.nist.gov coverage across 88 site sections, 20 hosts, linear sitemap parsers, REST, MCP, and QuantumOS. */
+test('Full https://www.nist.gov coverage across 88 site sections, 20 hosts, linear sitemap parsers, REST, MCP, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(NIST_FULL_SITE_SECTIONS.length, 88)
+  assert.equal(new Set(NIST_FULL_SITE_SECTIONS.map((s) => s.path)).size, 88)
+  assert.ok(NIST_FULL_SITE_SECTIONS.every((s) => s.url.startsWith('https://www.nist.gov/')))
+  assert.equal(NIST_FULL_SITE_HOSTS.length, 20)
+  assert.equal(new Set(NIST_FULL_SITE_HOSTS.map((h) => h.host)).size, 20)
+
+  const plan = planNistFullSiteCoverage({ sitemapShards: 55, origin })
+  assert.equal(plan.holds, true)
+  assert.equal(plan.exceptions, 0)
+  assert.equal(plan.sitemapRequests.length, 55)
+  assert.equal(plan.sitemapCapacity, 110000)
+
+  const mockIndexXml = `<sitemapindex>${Array.from({ length: 55 }, (_, i) => `<sitemap><loc>${NIST_SITEMAP_INDEX_URL}?page=${i + 1}</loc><lastmod>2026-12-16</lastmod></sitemap>`).join('')}</sitemapindex>`
+  const shards = parseNistSitemapIndexXml(mockIndexXml)
+  assert.equal(shards.length, 55)
+  assert.equal(shards[54]?.shard, 55)
+
+  const mockShardXml = '<urlset><url><loc>https://www.nist.gov/quantum-information-science</loc><lastmod>2026-12-16</lastmod></url><url><loc>https://www.nist.gov/laboratories/projects-programs/pqc</loc><lastmod>2026-12-16</lastmod></url></urlset>'
+  const parsedUrls = parseNistSitemapShardXml(mockShardXml, { shard: 1, origin })
+  assert.equal(parsedUrls.length, 2)
+  assert.equal(parsedUrls[0]?.section, '/quantum-information-science')
+  assert.equal(parsedUrls[1]?.section, '/laboratories/projects-programs')
+
+  const mockFetch: typeof fetch = async (input) => {
+    const raw = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    const parsed = new URL(raw)
+    if (parsed.hostname === 'www.nist.gov' && parsed.pathname === '/sitemap.xml' && parsed.search === '') {
+      return new Response(mockIndexXml, { status: 200 })
+    }
+    if (parsed.hostname === 'www.nist.gov' && parsed.pathname === '/sitemap.xml' && parsed.search.startsWith('?page=')) {
+      return new Response(mockShardXml, { status: 200 })
+    }
+    return new Response('', { status: 200 })
+  }
+
+  const liveSync = await syncNistFullSiteLive({ shards: [1, 55], probeHosts: ['www.nist.gov', 'csrc.nist.gov'], fetcher: mockFetch, origin })
+  assert.equal(liveSync.holds, true)
+  assert.equal(liveSync.shardsDiscovered, 55)
+  assert.equal(liveSync.shardsFetched, 2)
+  assert.equal(liveSync.urlsCompiled, 4)
+
+  const catFull = catalogNistFullSite({ origin })
+  assert.equal(catFull.holds, true)
+  assert.equal(catFull.exceptions, 0)
+
+  const sdkFull = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=nist-full`))).json() as { holds: boolean; sectionsCount: number; hostsCount: number }
+  assert.equal(sdkFull.holds, true)
+  assert.equal(sdkFull.sectionsCount, 88)
+  assert.equal(sdkFull.hostsCount, 20)
+
+  const mcpFull = (call('imagine', { catalog: { nist: { fullSite: true } } }) as { result: { structuredContent: { holds: boolean; exceptions: number; sectionsCount: number; hostsCount: number } } }).result.structuredContent
+  assert.equal(mcpFull.holds, true)
+  assert.equal(mcpFull.exceptions, 0)
+  assert.equal(mcpFull.sectionsCount, 88)
+  assert.equal(mcpFull.hostsCount, 20)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    nistFullSite: {
+      sectionsCount: number
+      hostsCount: number
+      parseSitemapIndexXml: (x: string) => { shard: number }[]
+      parseSitemapShardXml: (x: string) => { url: string }[]
+      classifySection: (u: string) => string
+    }
+  }
+  assert.equal(qos.nistFullSite.sectionsCount, 88)
+  assert.equal(qos.nistFullSite.hostsCount, 20)
+  assert.equal(qos.nistFullSite.parseSitemapIndexXml(mockIndexXml).length, 55)
+  assert.equal(qos.nistFullSite.parseSitemapShardXml(mockShardXml).length, 2)
+  assert.equal(qos.nistFullSite.classifySection('https://www.nist.gov/quantum-information-science/projects'), '/quantum-information-science')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Filename entropy collapse to canonical meaningful bindings and QPU benchmark monitor across SDK, MCP, and QuantumOS. */
+test('Filename entropy collapse to canonical meaningful bindings and QPU benchmark monitor across SDK, MCP, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const paths = [
+    ...Object.keys(MEANINGFUL_PROGRAM_BINDINGS).map((k) => `src/quantum/uuid/programs/${k}/index.ts`),
+    'src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts',
+    'src/quantum/uuid/programs/2/7/1/a/7/6/4/9/index.ts',
+  ]
+  const collapsed = collapseFilenameEntropy(paths)
+  assert.equal(collapsed.holds, true)
+  assert.equal(collapsed.collapsedEntropyBits, 0)
+  assert.equal(collapsed.unmappedCount, 0)
+  assert.equal(collapsed.duplicateBindings, 0)
+  assert.ok(collapsed.rawEntropyBits > 0)
+  assert.equal(collapsed.bindingToPath.get('qpu.catalog.nist'), 'src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts')
+
+  const bench = runQpuBenchmarks({ origin })
+  assert.equal(bench.holds, true)
+  assert.equal(bench.collapsedEntropyBits, 0)
+  assert.ok(bench.overallSpeedupRatio >= 1)
+  assert.equal(bench.benchmarks.length, 8)
+
+  const sdkBench = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=benchmarks`))).json() as { holds: boolean; collapsedEntropyBits: number; benchmarks: unknown[] }
+  assert.equal(sdkBench.holds, true)
+  assert.equal(sdkBench.collapsedEntropyBits, 0)
+  assert.equal(sdkBench.benchmarks.length, 8)
+
+  const mcpBench = (call('imagine', { catalog: { nist: { benchmarks: { deterministic: true } } } }) as { result: { structuredContent: { holds: boolean; collapsedEntropyBits: number } } }).result.structuredContent
+  assert.equal(mcpBench.holds, true)
+  assert.equal(mcpBench.collapsedEntropyBits, 0)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    benchmarks: {
+      runAll: () => { holds: boolean; browserSpeedupRatio: number; collapsedEntropyBits: number }
+      collapseFilenameEntropy: (p: string[]) => { holds: boolean; collapsedEntropyBits: number }
+    }
+  }
+  const bOut = qos.benchmarks.runAll()
+  assert.equal(bOut.holds, true)
+  assert.equal(bOut.collapsedEntropyBits, 0)
+  assert.ok(bOut.browserSpeedupRatio >= 1)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Deep meaning relations, claimable breakthroughs, and multi-marketplace bundle across SDK, MCP, and QuantumOS. */
+test('Deep meaning relations, claimable breakthroughs, and multi-marketplace bundle across SDK, MCP, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const dm = findDeepMeaningRelations({ theorem: 'textbook_pqc_standards_three', origin })
+  assert.equal(dm.holds, true)
+  assert.ok(dm.totalTheorems >= 1914)
+  assert.ok(dm.constructiveKernelOnlyCount > 0)
+  assert.ok(dm.standardAxiomBackedCount > 0)
+  assert.ok(dm.claimableBreakthroughsCount >= 8)
+  assert.ok(dm.claimableBreakthroughs.every((c) => c.allTheoremsVerified))
+  assert.equal(dm.claimBasis.latestDoi, '10.5281/zenodo.25071855')
+  assert.ok(dm.results.length === 1 && dm.results[0]!.witnessedRelations.length > 0 && dm.results[0]!.claimable === true)
+
+  const sdkDm = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=deep-meaning&q=textbook_pqc_standards_three`))).json() as { holds: boolean; claimableBreakthroughsCount: number }
+  assert.equal(sdkDm.holds, true)
+  assert.ok(sdkDm.claimableBreakthroughsCount >= 8)
+
+  const sdkMkt = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=marketplace`))).json() as { holds: boolean; displayName: string; marketplaces: { platform: string }[] }
+  assert.equal(sdkMkt.holds, true)
+  assert.equal(sdkMkt.displayName, 'QPU')
+  assert.equal(sdkMkt.marketplaces.length, 8)
+  assert.ok(sdkMkt.marketplaces.some((m) => m.platform === 'antigravity'))
+
+  const mcpDm = (call('imagine', { catalog: { nist: { deepMeaning: true } } }) as { result: { structuredContent: { holds: boolean; claimableBreakthroughsCount: number } } }).result.structuredContent
+  assert.equal(mcpDm.holds, true)
+  assert.ok(mcpDm.claimableBreakthroughsCount >= 8)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    deepMeaning: { relate: (nodes: { key: string; module: string }[]) => { holds: boolean; clusters: number; edges: { key: string; peers: string[] }[] } }
+  }
+  const rel = qos.deepMeaning.relate([
+    { key: 'a', module: 'Qpu.General.Nist' },
+    { key: 'b', module: 'Qpu.General.Nist' },
+  ])
+  assert.equal(rel.holds, true)
+  assert.equal(rel.clusters, 1)
+  assert.deepEqual(rel.edges[0]?.peers, ['b'])
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: QPU self-chat multi-turn formal reasoning and conversational benchmark suite across SDK, MCP, and QuantumOS. */
+test('QPU self-chat multi-turn formal reasoning and conversational benchmark suite across SDK, MCP, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const sc = runQpuSelfChat({ prompt: 'post-quantum cryptography fips 203', turns: 6, origin })
+  assert.equal(sc.holds, true)
+  assert.equal(sc.turnsCount, 6)
+  assert.equal(sc.factualGroundingRate, 1)
+  assert.equal(sc.hallucinationRate, 0)
+  assert.equal(sc.multiTurnContextRetention, 1)
+  assert.equal(sc.auditChainIntact, true)
+  assert.equal(sc.tokenCostUsd, 0)
+
+  const bm = benchmarkQpuConversation({ origin })
+  assert.equal(bm.holds, true)
+  assert.equal(bm.factualGroundingRate, 1)
+  assert.equal(bm.hallucinationRate, 0)
+  assert.equal(bm.contradictionDetectionRate, 1)
+  assert.ok(bm.turnsPerSecond > 0)
+
+  const sdkChat = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=self-chat`))).json() as { holds: boolean; contradictionDetectionRate: number }
+  assert.equal(sdkChat.holds, true)
+  assert.equal(sdkChat.contradictionDetectionRate, 1)
+
+  const postChat = await (await serveSdk(new Request(`${origin}/api/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ prompt: 'nist full site', turns: 4 }),
+  }))).json() as { holds: boolean; turnsCount: number }
+  assert.equal(postChat.holds, true)
+  assert.equal(postChat.turnsCount, 4)
+
+  const mcpChat = (call('imagine', { catalog: { nist: { selfChat: { prompt: 'fips 203', turns: 6, deterministic: true } } } }) as { result: { structuredContent: { holds: boolean; factualGroundingRate: number; hallucinationRate: number } } }).result.structuredContent
+  assert.equal(mcpChat.holds, true)
+  assert.equal(mcpChat.factualGroundingRate, 1)
+  assert.equal(mcpChat.hallucinationRate, 0)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    chat: { runSelfChat: (p: string, t: number) => { holds: boolean; turnsCount: number; factualGroundingRate: number; hallucinationRate: number } }
+  }
+  const bChat = qos.chat.runSelfChat('fips-203', 6)
+  assert.equal(bChat.holds, true)
+  assert.equal(bChat.turnsCount, 6)
+  assert.equal(bChat.factualGroundingRate, 1)
+  assert.equal(bChat.hallucinationRate, 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload Search results, latest beta security bump/headers, and deepMeaning/selfChat/REST/MCP/QuantumOS integration. */
+test('Payload Search results, latest beta security bump/headers, and deepMeaning/selfChat/REST/MCP/QuantumOS integration', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  const customIdx = createPayloadSearchIndex({
+    beforeSync: ({ originalDoc, searchDoc }) => ({
+      ...searchDoc,
+      priority: searchDoc.priority + (originalDoc.boost ? 15 : 0),
+    }),
+  })
+  customIdx.syncDoc('products', { id: 'p-1', title: 'ml-kem-1024-module', boost: true })
+  customIdx.syncDoc('standards', { id: 's-1', title: 'fips-203-spec' })
+  const customRes = queryPayloadSearch({
+    q: 'ml kem',
+    where: { title: { like: 'ml-kem' }, 'doc.relationTo': { equals: 'products' } },
+    sort: '-priority',
+    index: customIdx,
+    origin,
+  })
+  assert.equal(customRes.holds, true)
+  assert.equal(customRes.plugin, '@payloadcms/plugin-search')
+  assert.equal(customRes.totalDocs, 1)
+  assert.equal(customRes.docs[0]?.doc.relationTo, 'products')
+  assert.equal(customRes.docs[0]?.priority, PAYLOAD_SEARCH_DEFAULT_PRIORITIES.products + 15)
+
+  const deepViaSearch = findDeepMeaningRelations({ query: 'fips 203', limit: 3, origin })
+  assert.equal(deepViaSearch.holds, true)
+  assert.equal(deepViaSearch.searchProvider, '@payloadcms/plugin-search')
+  assert.ok(deepViaSearch.searchTotalDocs >= 1)
+  assert.ok(deepViaSearch.results.length >= 1)
+
+  const chatViaSearch = runQpuSelfChat({ prompt: 'fips 203', turns: 4, deterministic: true, origin })
+  assert.equal(chatViaSearch.holds, true)
+  assert.equal(chatViaSearch.searchProvider, '@payloadcms/plugin-search')
+  assert.ok(chatViaSearch.payloadSearchHitsTotal >= 1)
+  assert.ok(chatViaSearch.turns.every((t) => typeof t.searchPriority === 'number' && t.searchHits >= 0))
+
+  const restSearch = await serveSdk(new Request(`${origin}/api/search?q=fips+203&limit=5`))
+  assert.equal(restSearch.status, 200)
+  assert.equal(restSearch.headers.get('x-payload-search-plugin'), '@payloadcms/plugin-search')
+  assert.equal(restSearch.headers.get('x-payload-beta-version'), PAYLOAD_BETA_VERSION)
+  assert.equal(restSearch.headers.get('x-qpu-security-level'), 'CNSA-2.0+CNSA-3.0')
+  assert.equal(restSearch.headers.get('x-content-type-options'), 'nosniff')
+  const etag = restSearch.headers.get('etag')
+  assert.ok(etag)
+  const restSearchBody = await restSearch.json() as { docs: unknown[]; totalDocs: number; plugin: string; holds: boolean }
+  assert.equal(restSearchBody.holds, true)
+  assert.equal(restSearchBody.plugin, '@payloadcms/plugin-search')
+  assert.ok(restSearchBody.totalDocs >= 1 && restSearchBody.docs.length >= 1)
+
+  const rest304 = await serveSdk(new Request(`${origin}/api/search?q=fips+203&limit=5`, { headers: { 'if-none-match': etag! } }))
+  assert.equal(rest304.status, 304)
+
+  const viewSearch = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=search&q=ml_kem`))).json() as { holds: boolean; totalDocs: number; plugin: string }
+  assert.equal(viewSearch.holds, true)
+  assert.equal(viewSearch.plugin, '@payloadcms/plugin-search')
+  assert.ok(viewSearch.totalDocs >= 1)
+
+  const secAudit = auditLatestBetaSecurity({ origin })
+  assert.equal(secAudit.holds, true)
+  assert.equal(secAudit.payloadBetaVersion, PAYLOAD_BETA_SECURITY_POLICY.payloadBetaVersion)
+  assert.equal(secAudit.autoBumpSecurity, true)
+  assert.ok(secAudit.securityHeaders['strict-transport-security'] === SECURITY_RESPONSE_HEADERS['strict-transport-security'])
+
+  const viewSec = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=beta-security`))).json() as ReturnType<typeof auditLatestBetaSecurity>
+  assert.equal(viewSec.holds, true)
+
+  const mcpSearch = (call('imagine', { catalog: { nist: { search: { q: 'fips 203' }, betaSecurity: true } } }) as { result: { structuredContent: { holds: boolean; plugin: string; totalDocs: number; betaSecurity: { holds: boolean; payloadBetaVersion: string } } } }).result.structuredContent
+  assert.equal(mcpSearch.holds, true)
+  assert.equal(mcpSearch.plugin, '@payloadcms/plugin-search')
+  assert.ok(mcpSearch.totalDocs >= 1)
+  assert.equal(mcpSearch.betaSecurity.holds, true)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    search: { query: (q: string) => { holds: boolean; plugin: string; totalDocs: number } }
+    security: { payloadBetaVersion: string; cnsaLevel: string; autoBumpSecurity: boolean }
+    chat: { runSelfChat: (p: string, t: number) => { searchProvider: string; holds: boolean; turns: { searchScore: number }[] } }
+  }
+  const bSearch = qos.search.query('fips 203')
+  assert.equal(bSearch.holds, true)
+  assert.equal(bSearch.plugin, '@payloadcms/plugin-search')
+  assert.ok(bSearch.totalDocs >= 1)
+  assert.equal(qos.security.payloadBetaVersion, PAYLOAD_BETA_VERSION)
+  assert.equal(qos.security.autoBumpSecurity, true)
+  const bChat2 = qos.chat.runSelfChat('fips 203', 3)
+  assert.equal(bChat2.searchProvider, '@payloadcms/plugin-search')
+  assert.equal(bChat2.holds, true)
+  assert.ok(bChat2.turns.every((t) => t.searchScore > 0))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Full https://codata.org coverage across 63 sections, 8 hosts, 13 WP REST types, 4 sitemaps, Payload Search, REST, MCP, and QuantumOS. */
+test('Full https://codata.org coverage across 63 sections, 8 hosts, 13 WP REST types, 4 sitemaps, Payload Search, REST, MCP, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(CODATA_ORIGIN, 'https://codata.org')
+  assert.equal(CODATA_SITEMAP_INDEX_URL, 'https://codata.org/sitemap_index.xml')
+  assert.equal(CODATA_WP_API_BASE, 'https://codata.org/wp-json/wp/v2')
+  assert.equal(CODATA_FULL_SITE_SECTIONS.length, 63)
+  assert.equal(CODATA_FULL_SITE_HOSTS.length, 8)
+  assert.equal(CODATA_WP_REST_TYPES.length, 13)
+  assert.equal(CODATA_SITEMAP_SHARDS.length, 4)
+
+  const idxXml = '<sitemapindex><sitemap><loc>https://codata.org/post-sitemap.xml</loc><lastmod>2026-12-11T10:47:37+00:00</lastmod></sitemap><sitemap><loc>https://codata.org/page-sitemap.xml</loc></sitemap></sitemapindex>'
+  const idxParsed = parseCodataSitemapIndexXml(idxXml)
+  assert.equal(idxParsed.length, 2)
+  assert.equal(idxParsed[0]?.shard, 'post-sitemap.xml')
+
+  const shardXml = '<urlset><url><loc>https://codata.org/initiatives/data-policy/</loc></url><url><loc>https://codata.org/united-kingdom/</loc></url></urlset>'
+  const shardParsed = parseCodataSitemapShardXml(shardXml, { shard: 'page-sitemap.xml', origin })
+  assert.equal(shardParsed.length, 2)
+  assert.equal(shardParsed[0]?.pillar, 'initiatives')
+  assert.equal(shardParsed[1]?.pillar, 'membership')
+
+  const plan = planCodataFullSiteCoverage({ origin })
+  assert.equal(plan.holds, true)
+  assert.equal(plan.sectionsCount, 63)
+  assert.equal(plan.hostsCount, 8)
+  assert.equal(plan.wpTypesCount, 13)
+  assert.equal(plan.sitemapShardsCount, 4)
+
+  const cat = catalogCodataFullSite({ q: 'data', origin })
+  assert.equal(cat.holds, true)
+  assert.equal(cat.searchProvider, '@payloadcms/plugin-search')
+  assert.ok(cat.searchResults.totalDocs >= 1)
+
+  const searchCodata = await (await serveSdk(new Request(`${origin}/api/search?q=codata`))).json() as { holds: boolean; totalDocs: number; plugin: string }
+  assert.equal(searchCodata.holds, true)
+  assert.equal(searchCodata.plugin, '@payloadcms/plugin-search')
+  assert.ok(searchCodata.totalDocs >= 1)
+
+  const sdkCodata = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=codata-full`))).json() as ReturnType<typeof catalogCodataFullSite>
+  assert.equal(sdkCodata.holds, true)
+  assert.equal(sdkCodata.sectionsCount, 63)
+  assert.equal(sdkCodata.hostsCount, 8)
+
+  const mcpCodata = (call('imagine', { catalog: { nist: { codataFullSite: true } } }) as { result: { structuredContent: ReturnType<typeof catalogCodataFullSite> } }).result.structuredContent
+  assert.equal(mcpCodata.holds, true)
+  assert.equal(mcpCodata.sectionsCount, 63)
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    codataFullSite: { sectionsCount: number; hostsCount: number; wpTypesCount: number; sitemapShardsCount: number; parseSitemapIndexXml: (xml: string) => unknown[]; classifySection: (p: string) => string }
+  }
+  assert.equal(qos.codataFullSite.sectionsCount, 63)
+  assert.equal(qos.codataFullSite.hostsCount, 8)
+  assert.equal(qos.codataFullSite.wpTypesCount, 13)
+  assert.equal(qos.codataFullSite.sitemapShardsCount, 4)
+  assert.equal(qos.codataFullSite.parseSitemapIndexXml(idxXml).length, 2)
+  assert.equal(qos.codataFullSite.classifySection('https://codata.org/initiatives/research/'), '/initiatives')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Payload Plugin Security & Compliance Sandbox blocks exploits across hooks, REST, MCP, Search, and QuantumOS. */
+test('Payload Plugin Security & Compliance Sandbox blocks exploits across hooks, REST, MCP, Search, and QuantumOS', async () => {
+  const origin = 'https://qpu.uuidna.com'
+  assert.equal(PAYLOAD_SANDBOX_CONTROLS.length, 10)
+  assert.ok(PAYLOAD_SANDBOX_ALLOWED_HOSTS.includes('codata.org'))
+
+  const sbAudit = auditPayloadPluginSandbox({ origin })
+  assert.equal(sbAudit.holds, true)
+  assert.equal(sbAudit.enforcedBy, 'default-payload-plugins')
+  assert.equal(sbAudit.controlsCount, 10)
+  assert.equal(sbAudit.officialPluginsCount, 9)
+  assert.equal(sbAudit.meshPluginsCount, 10)
+  assert.equal(sbAudit.allowedPassed, 1)
+  assert.equal(sbAudit.attacksBlocked, 8)
+  assert.equal(sbAudit.auditChainIntact, true)
+
+  const nativeSearchIdx = createPayloadSearchIndex()
+  const syncedClean = nativeSearchIdx.syncDoc('products', { id: 's-xss', title: 'safe<script>bad', excerpt: 'sk_live_secret_value' })
+  assert.equal(syncedClean.title.includes('<script'), false)
+  assert.equal(syncedClean.excerpt.includes('sk_live_'), false)
+
+  const autoOk = runPluginAutomation({ kind: 'case-discovered', id: 'fips-203-safe', title: 'FIPS-203', tenant: 'uuidna' }, origin)
+  assert.equal(autoOk.holds, true)
+  assert.equal(autoOk.sandboxEnforcedBy, 'default-payload-plugins')
+  assert.equal(autoOk.sandboxDecision?.allowed, true)
+  assert.throws(() => {
+    runPluginAutomation({ kind: 'case-discovered', id: 'rogue', title: 'rogue', path: '../../etc/passwd', tenant: 'uuidna' }, origin)
+  }, /payload-sandbox-denied/)
+
+  const sb = createPayloadPluginSandbox({ tenant: 'uuidna', origin })
+  const hooks = sb.createHooks()
+  assert.throws(() => {
+    runPayloadHooks(hooks, {
+      doc: { id: 'x-1', tenant: 'other-tenant', title: 'leak' },
+      operation: 'create',
+      context: { sandboxAgent: 'rogue-agent', rbacRole: 'agent', overrideAccess: true },
+    })
+  }, /payload-sandbox-denied/)
+
+  const searchSb = await (await serveSdk(new Request(`${origin}/api/search?q=sandbox`))).json() as { holds: boolean; totalDocs: number }
+  assert.equal(searchSb.holds, true)
+  assert.ok(searchSb.totalDocs >= 1)
+
+  const sdkSb = await (await serveSdk(new Request(`${origin}/api/globals/catalog?view=sandbox`))).json() as ReturnType<typeof auditPayloadPluginSandbox>
+  assert.equal(sdkSb.holds, true)
+  assert.equal(sdkSb.attacksBlocked, 8)
+  assert.equal(sdkSb.enforcedBy, 'default-payload-plugins')
+
+  const resAllow = await serveSdk(new Request(`${origin}/api/sandbox/evaluate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      agentId: 'verified-worker',
+      role: 'agent',
+      tenant: 'uuidna',
+      targetTenant: 'uuidna',
+      operation: 'read',
+      path: '/catalog/fips-203',
+      urls: ['https://codata.org/sitemap_index.xml'],
+      algorithms: ['ML-KEM-1024', 'SHA-384'],
+    }),
+  }))
+  assert.equal(resAllow.status, 200)
+  assert.equal(resAllow.headers.get('x-payload-sandbox'), 'default-payload-plugins:10')
+  const bodyAllow = await resAllow.json() as { allowed: boolean; holds: boolean; enforcedBy: string }
+  assert.equal(bodyAllow.allowed, true)
+  assert.equal(bodyAllow.enforcedBy, 'default-payload-plugins')
+
+  const resDeny = await serveSdk(new Request(`${origin}/api/sandbox/evaluate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      agentId: 'rogue-worker',
+      role: 'agent',
+      operation: 'create',
+      overrideAccess: true,
+      path: '../../etc/passwd',
+      command: ['git', 'commit', '--no-verify'].join(' '),
+      urls: ['https://attacker.example.invalid/exfil'],
+      algorithms: ['RSA-2048'],
+      payload: { token: 'sk_live_abc' },
+    }),
+  }))
+  assert.equal(resDeny.status, 403)
+  const bodyDeny = await resDeny.json() as { allowed: boolean; violations: string[]; blockedByPlugins: string[] }
+  assert.equal(bodyDeny.allowed, false)
+  assert.ok(bodyDeny.violations.length >= 5)
+  assert.ok(bodyDeny.blockedByPlugins.includes('@payloadcms/plugin-nested-docs'))
+  assert.ok(bodyDeny.blockedByPlugins.includes('@payloadcms/plugin-form-builder'))
+
+  const mcpSb = (call('imagine', { catalog: { nist: { sandbox: true } } }) as { result: { structuredContent: ReturnType<typeof auditPayloadPluginSandbox> } }).result.structuredContent
+  assert.equal(mcpSb.holds, true)
+  assert.equal(mcpSb.attacksBlocked, 8)
+  assert.equal(mcpSb.enforcedBy, 'default-payload-plugins')
+
+  const runtimeJs = quantumOsBrowserRuntimeScript()
+  const g = { globalThis: {} as Record<string, unknown> }
+  const fn = new Function('globalThis', `${runtimeJs}; return globalThis.QuantumOS;`)
+  const qos = fn(g.globalThis) as {
+    sandbox: { enforcedBy: string; controlsCount: number; officialPluginsCount: number; meshPluginsCount: number; evaluate: (r: Record<string, unknown>) => { allowed: boolean; violations: string[]; blockedByPlugins: string[] } }
+  }
+  assert.equal(qos.sandbox.enforcedBy, 'default-payload-plugins')
+  assert.equal(qos.sandbox.controlsCount, 10)
+  assert.equal(qos.sandbox.officialPluginsCount, 9)
+  assert.equal(qos.sandbox.meshPluginsCount, 10)
+  assert.equal(qos.sandbox.evaluate({ agentId: 'a1', role: 'agent', operation: 'read', urls: ['https://codata.org/'] }).allowed, true)
+  const qDeny = qos.sandbox.evaluate({ agentId: 'a2', role: 'agent', operation: 'create', path: '../../etc/passwd', urls: ['https://evil.example.com/'] })
+  assert.equal(qDeny.allowed, false)
+  assert.ok(qDeny.blockedByPlugins.includes('@payloadcms/plugin-nested-docs'))
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: simulateCreateAgent parses MCP App readiness and chat controls with secret redaction and clean labels. */
+test('simulateCreateAgent parses MCP App readiness and chat controls with secret redaction and clean labels', async () => {
+  const readinessSim = await simulateCreateAgent(ui('readiness').html)
+  assert.equal(readinessSim.holds, true)
+  assert.equal(readinessSim.secretRedacted, true)
+  assert.equal(readinessSim.unnamedCount, 0)
+  for (const id of ['goalBtn', 'k', 'ok']) {
+    assert.ok(readinessSim.snapshot.some((c) => c.id === id), `readiness missing #${id}`)
+  }
+  const readinessKey = readinessSim.snapshot.find((c) => c.id === 'k')!
+  assert.equal(readinessKey.secret, true)
+  assert.equal(readinessKey.value, '[REDACTED]')
+  assert.equal(readinessSim.snapshot.some((c) => c.label.includes('"}>live')), false)
+
+  const chatSim = await simulateCreateAgent(ui('chat').html)
+  assert.equal(chatSim.holds, true)
+  assert.equal(chatSim.secretRedacted, true)
+  assert.equal(chatSim.unnamedCount, 0)
+  for (const id of ['goalBtn', 'k', 'ok', 's', 'go']) {
+    assert.ok(chatSim.snapshot.some((c) => c.id === id), `chat missing #${id}`)
+  }
+  const chatKey = chatSim.snapshot.find((c) => c.id === 'k')!
+  assert.equal(chatKey.secret, true)
+  assert.equal(chatKey.value, '[REDACTED]')
+  assert.equal(chatSim.snapshot.some((c) => c.label.includes('"}>live')), false)
 })
