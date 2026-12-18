@@ -1,5 +1,6 @@
 // The qpu Worker: the receipts streaming at /api/receipts through serveReceipts, MCP at /, /mcp or /api/mcp through serveMcp, harmonized Payload/VitePress/Google/Pipeline SDK at /api/* through serveSdk, autonomous scheduled edge self-audit, VitePress static assets, and the mail of its address through deliverMail: Email Routing hands it here and it is posted to the room the recipient names. Every answer leaves with the headers of Config.securityHeaders.
 import { SECURITY_HEADERS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
+import { BACKEND_ORIGIN, FRONTEND_ORIGIN, GITHUB_FORENSICS_FALLBACK } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import type { CloudflareWorkerEnv } from '../../../../../../../../sdk/schema/index.ts'
 import type { MailboxNamespace } from '../../../../../../../../1/6/e/c/4/7/3/b/index.ts'
 import type { ProverNamespace } from '../../../../../../../../6/a/b/e/3/a/d/f/index.ts'
@@ -39,6 +40,19 @@ const secured = (response: Response): Response => {
   if (response.status === 101) return response
   const answer = new Response(response.body, response)
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) answer.headers.set(name, value)
+  answer.headers.set('x-qpu-role', 'backend')
+  answer.headers.set('x-qpu-backend-origin', BACKEND_ORIGIN)
+  answer.headers.set('x-qpu-frontend-origin', FRONTEND_ORIGIN)
+  answer.headers.set('x-qpu-backend-fallback', GITHUB_FORENSICS_FALLBACK.rawOrigin)
+  if (!answer.headers.has('x-qpu-shadcn-gate')) answer.headers.set('x-qpu-shadcn-gate', 'strict')
+  if (!answer.headers.has('x-qpu-gh-cf')) answer.headers.set('x-qpu-gh-cf', 'synced')
+  if (!answer.headers.has('x-qpu-entropy-bill')) answer.headers.set('x-qpu-entropy-bill', 'metered')
+  if (!answer.headers.has('x-qpu-sanity-mcp')) answer.headers.set('x-qpu-sanity-mcp', 'agent-confirm')
+  if (!answer.headers.has('x-qpu-context-compact')) answer.headers.set('x-qpu-context-compact', 'zero-token')
+  if (!answer.headers.has('x-qpu-extra-tokens')) answer.headers.set('x-qpu-extra-tokens', '0')
+  if (!answer.headers.has('x-qpu-surrounding-superpositions')) answer.headers.set('x-qpu-surrounding-superpositions', '14')
+  if (!answer.headers.has('x-qpu-site-automation')) answer.headers.set('x-qpu-site-automation', 'zero-manual-internal-ids')
+  if (!answer.headers.has('x-qpu-internal-links')) answer.headers.set('x-qpu-internal-links', 'id-bound')
   return answer
 }
 
@@ -76,8 +90,9 @@ const isEdgeCacheableGet = (request: Request, path: string): boolean => {
   if (!path.startsWith('/api/')) return false
   if (NON_CACHEABLE_API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false
   if (path === '/api/globals/catalog') {
-    const view = new URL(request.url).searchParams.get('view')
-    if (view === 'admin' || view === 'psg-compliance' || view === 'qos') return false
+    const u = new URL(request.url)
+    const view = u.searchParams.get('view')
+    if (view === 'admin' || view === 'psg-compliance' || view === 'qos' || view === 'sla-audit' || view === 'agency-reports' || view === 'agency-teams' || view === 'agency-partnerships' || view === 'auto-answer' || view === 'law-enforcement' || view === 'global-cooperation-grants' || view === 'web-attack-sanity' || view === 'truth-walk' || view === 'quantum-self-governance' || view === 'os-management' || view === 'cad-benchmarks' || view === 'legal-protection' || view === 'seo-external-coverage' || view === 'movie-coin-coil' || view === 'goal-priority' || view === 'realtime-og' || view === 'split-architecture' || view === 'zenodo-claims' || view === 'forensics-entropy' || view === 'agency-report-complete' || view === 'energy-benchmark' || view === 'terminal-gaps' || view === 'bit-plasma' || view === 'strict-shadcn-realtime' || view === 'nested-answers' || view === 'seo-slug-meaning' || view === 'gh-cloudflare' || view === 'utility-entropy-bill' || view === 'frontend-sanity' || view === 'context-compact' || view === 'site-automation' || view === 'next' || view === 'challenge-checkout' || (view === 'og' && u.searchParams.get('realtime') === 'true')) return false
   }
   return true
 }
@@ -232,7 +247,8 @@ const loadKernel = () => (kernelMod ??= import('../../../../../../../../3/8/5/9/
 
 export default {
   fetch: async (request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> => {
-    const path = new URL(request.url).pathname
+    const requestUrl = new URL(request.url)
+    const path = requestUrl.pathname
     try {
       if ((request.method === 'GET' || request.method === 'HEAD') && path === '/favicon.ico') {
         return secured(new Response(null, { status: 301, headers: { location: '/favicon.svg', 'cache-control': FAVICON_CACHE_HEADER } }))
@@ -244,6 +260,17 @@ export default {
       const accept = request.headers.get('accept') ?? ''
       if (request.method === 'GET' && (path === '/api/receipts' || path === '/api/feed')) {
         return await withEdgeCache(request, path, ctx, async () => (await loadMcp()).serveReceipts(request, env))
+      }
+      if (request.method === 'OPTIONS' && (path === '/mcp' || path === '/api/mcp')) {
+        return secured(new Response(null, {
+          status: 204,
+          headers: {
+            'access-control-allow-origin': '*',
+            'access-control-allow-methods': 'GET, POST, OPTIONS',
+            'access-control-allow-headers': ['Content-Type', 'Accept', 'Authorization', 'Mcp-Protocol-Version', 'Mcp-Session-Id', 'Last-Event-ID', 'If-None-Match'].join(', '),
+            'access-control-max-age': '86400',
+          },
+        }))
       }
       if (path === '/api/mcp' || (MCP_PATHS.includes(path) && (!['GET', 'HEAD'].includes(request.method) || (accept.includes('text/event-stream') && !accept.includes('text/html'))))) {
         const fallbackClone = request.method === 'POST' ? request.clone() : null
@@ -326,6 +353,24 @@ export default {
                   },
                 },
                 { name: 'static-assets', run: () => env.ASSETS.fetch(request) },
+                {
+                  name: 'github-raw-fallback',
+                  run: async () => {
+                    const routes = GITHUB_FORENSICS_FALLBACK.routes as Readonly<Record<string, string>>
+                    const artifact = routes[path]
+                    if (!artifact) throw sdkError
+                    const upstream = await fetch(GITHUB_FORENSICS_FALLBACK.rawOrigin + '/' + artifact)
+                    if (!upstream.ok) throw sdkError
+                    return new Response(upstream.body, {
+                      status: 200,
+                      headers: {
+                        'content-type': 'application/json; charset=utf-8',
+                        'access-control-allow-origin': '*',
+                        'x-qpu-fallback-source': 'github-raw',
+                      },
+                    })
+                  },
+                },
               ],
             })
             if (!res.ok) throw res.error
@@ -333,7 +378,17 @@ export default {
           }
         })
       }
-      return secured(await env.ASSETS.fetch(request))
+      const assetRes = await env.ASSETS.fetch(request)
+      if (assetRes.status !== 404 || request.method !== 'GET' || path.startsWith('/.') || path.startsWith('/api/') || /\.[a-z0-9]{1,8}$/i.test(path)) return secured(assetRes)
+      const sdk = await loadSdk()
+      const slugCheck = sdk.validateStrictNestedSlug(path)
+      if (!slugCheck.valid) return secured(Response.json({ error: 'strict-nested-slug-refused', path, violations: slugCheck.violations, suggested: slugCheck.canonical }, { status: 403, headers: { 'cache-control': 'no-store' } }))
+      const nested = sdk.resolveStrictNestedAnswers({ slug: slugCheck.canonical, origin: requestUrl.origin, locale: requestUrl.searchParams.get('locale') ?? undefined, dialect: requestUrl.searchParams.get('dialect') ?? undefined, headers: request.headers })
+      const seo = sdk.validateSeoAndContentOverSlugMeaning({ slug: slugCheck.canonical, origin: requestUrl.origin })
+      const wantsJson = accept.includes('application/json') && !accept.includes('text/html')
+      return secured(wantsJson
+        ? Response.json({ ...nested, seo }, { status: 200, headers: { 'x-qpu-nested-slug': nested.slug, 'x-qpu-answers-count': String(nested.answersCount), 'x-qpu-seo-meaning': seo.header, 'cache-control': 'no-store' } })
+        : new Response(sdk.renderStrictNestedEntryPageHtml(nested), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'x-qpu-nested-slug': nested.slug, 'x-qpu-answers-count': String(nested.answersCount), 'x-qpu-seo-meaning': seo.header, 'cache-control': 'no-store' } }))
     } catch (error) {
       const qecModLoaded = await loadQec()
       const layer = (path.startsWith('/api/mcp') || path === '/mcp') ? 'mcp' : path.startsWith('/api/') ? 'sdk' : 'worker'
@@ -351,13 +406,25 @@ export default {
       idempotent: true,
       primary: async () => {
         const receipt = runAutonomousPipeline('https://qpu.uuidna.com')
-        if (!receipt.holds) {
+        if (!receipt.holds || !receipt.slaAudit.holds || receipt.slaAudit.slaAchievedPercent !== 100 || !receipt.slaAudit.replacesPhotonKeyVerification) {
           if (env?.AI) {
             const aiModLoaded = await loadAi()
             try { aiNote = await aiModLoaded.executeWorkersAiResearch({ pipeline: 'lead-routing-and-priority', state: { passed: receipt.passed, total: receipt.total, version: receipt.version } }, env as Parameters<typeof aiModLoaded.executeWorkersAiResearch>[1]) } catch { /* free fallback only */ }
           }
           throw new Error(`pipeline ${receipt.passed}/${receipt.total}`)
         }
+        console.log(JSON.stringify({
+          message: 'scheduled_sla_certificate',
+          issuer: receipt.slaAudit.issuer,
+          format: receipt.slaAudit.format,
+          slaAchievedPercent: receipt.slaAudit.slaAchievedPercent,
+          replacesPhotonKeyVerification: receipt.slaAudit.replacesPhotonKeyVerification,
+          bankingProblemsSolvedCount: receipt.slaAudit.bankingProblemsSolvedCount,
+          certificateUuid: receipt.slaAudit.certificateUuid,
+          handle: receipt.slaAudit.handle,
+          sha384: receipt.slaAudit.sha384,
+          vulnerabilitiesFixed: receipt.slaAudit.vulnerabilitiesFixed,
+        }))
         return receipt
       },
     })

@@ -444,7 +444,7 @@ const OS_ROOT_PREFIXES = [
   '/library/',
 ] as const
 
-const SAFE_VIRTUAL_ROUTE_PREFIXES = ['/catalog/', '/api/', '/legacy/', '/pages/'] as const
+const SAFE_VIRTUAL_ROUTE_PREFIXES = ['/catalog/', '/api/', '/legacy/', '/pages/', '/agencies/', '/forensics/', '/receipts/', '/partnerships/'] as const
 
 export type CandidateSandboxPath = {
   field: string

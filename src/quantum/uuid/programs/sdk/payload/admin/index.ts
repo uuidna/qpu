@@ -29,6 +29,7 @@ import {
 } from '../i18n/index.ts'
 import { SHADCN_DESIGN } from '../../../3/3/f/b/b/6/0/1/index.ts'
 import {
+  PAYLOAD_UI_SHADCN_BOUNDARY,
   auditZeroManualOverrides,
   renderDesignTemplate,
   resolveDesignTemplate,
@@ -301,6 +302,7 @@ export const buildQpuAdminConfig = (origin?: string): NonNullable<Config['admin'
     routes: { ...QPU_PAYLOAD_ROUTES, ...QPU_ADMIN_ROUTES },
     importMapEntries: QPU_ADMIN_IMPORT_MAP,
     pluginProjections: PLUGIN_ADMIN_UI_PROJECTIONS,
+    shadcnExtension: PAYLOAD_UI_SHADCN_BOUNDARY,
     versionsPolicy: {
       drafts: {
         autosave: { interval: ADMIN_AUTOSAVE_INTERVAL_MS },

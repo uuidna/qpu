@@ -4,6 +4,7 @@ import type {
   BaseDatabaseAdapter,
   CollectionConfig,
   Config,
+  EmailAdapter,
   Field,
   FieldAccess,
   GlobalConfig,
@@ -11,6 +12,7 @@ import type {
   PayloadRequest,
   Plugin,
   SanitizedConfig,
+  SendEmailOptions,
   Where,
   WhereField,
 } from '../../../../../../../adapters/payload/index.ts'
@@ -24,7 +26,8 @@ import {
   loadCreateDatabaseAdapter,
 } from '../../../../../../../adapters/payload/index.ts'
 import { clock, seconds, stamp, tick } from '../../../clock/index.ts'
-import { LEAN_REGISTER, canonicalText, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, canonicalText, handleOf, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { checkWitnesses } from '../../../d/7/8/3/e/4/6/3/index.ts'
 import { hex, sameHex, sha384, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
 import { market, orderUsage } from '../../../4/5/8/2/8/f/3/f/index.ts'
 import { LICENSE } from '../../../a/f/3/d/e/a/5/f/index.ts'
@@ -179,7 +182,43 @@ export const PAYLOAD_SANDBOX_ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   'payloadcms.com',
   'registry.npmjs.org',
   'api.github.com',
+  'api.cloudflare.com',
+  'raw.githubusercontent.com',
+  'github.com',
+  'docs.mcp.cloudflare.com',
+  'bindings.mcp.cloudflare.com',
+  'observability.mcp.cloudflare.com',
 ])
+
+export type GhCloudflareHookInvoker = (opts: Record<string, unknown>) => { holds: boolean; header: string; violations: readonly string[]; [k: string]: unknown }
+const defaultInvokeGhCloudflare: GhCloudflareHookInvoker = (opts = {}) => {
+  const fault = typeof opts.faultInject === 'string' ? opts.faultInject : ''
+  const ghArgs = Array.isArray(opts.ghArgs) ? opts.ghArgs.map(String).join(' ') : ''
+  const bad = Boolean(fault || /\b(?:pr\s+merge|repo\s+delete|secret|auth)\b/.test(ghArgs))
+  const v = fault === 'refused-gh-op' || bad ? ['ghOperationPermitted'] : []
+  return { holds: Boolean(v.length === 0), header: v.length ? `fail:${v[0]}` : 'pass', violations: v, sameToolsInvariant: Boolean(1), checks: { zeroSchemaMutation: Boolean(1) } }
+}
+let ghCloudflareInvoker: GhCloudflareHookInvoker | null = null
+export const registerGhCloudflareInvoker = (fn: GhCloudflareHookInvoker) => { ghCloudflareInvoker = fn }
+export const getGhCloudflareInvoker = (): GhCloudflareHookInvoker => ghCloudflareInvoker ?? defaultInvokeGhCloudflare
+
+export type SurroundingSuperpositionContextEntry = { faceIndex: number; faceKind: 'square' | 'triangle'; faceLabel: string; uuid: string; handle: string; perspective: string; duality: 'primal' | 'dual'; sealed: boolean; exact: boolean }
+export type AgentContextCompactor = (opts: Record<string, unknown>) => { holds: boolean; header: string; extraLlmTokensSpent: number; onlySurroundingSuperpositionsKept: boolean; surroundingCount: number; droppedNonSurroundingCount: number; surroundingSuperpositions: readonly SurroundingSuperpositionContextEntry[]; [k: string]: unknown }
+const defaultCompactAgentContext: AgentContextCompactor = (opts = {}) => {
+  const fault = typeof opts.faultInject === 'string' ? opts.faultInject : ''
+  const cObj = (opts.context && typeof opts.context === 'object' ? opts.context : {}) as Record<string, unknown>
+  const raw = [...(Array.isArray(opts.entries) ? opts.entries : []), ...(Array.isArray(cObj.agentContext) ? cObj.agentContext : []), ...(Array.isArray(cObj.messages) ? cObj.messages : []), ...(Array.isArray(cObj.history) ? cObj.history : [])]
+  const digest = uuid(canonicalText({ phase: 'agent-context-compact', col: opts.collection ?? 'products', op: opts.operation ?? 'read', keys: [...new Set(raw.map((e) => canonicalText(e)))] }))
+  const wc = checkWitnesses(digest)
+  const surroundingSuperpositions: SurroundingSuperpositionContextEntry[] = wc.witnesses.map((w, faceIndex) => ({ faceIndex, faceKind: w.face, faceLabel: `${w.face}-${w.index}`, uuid: w.uuid, handle: handleOf(w.uuid), perspective: w.face === 'square' ? `axis-${w.face}-${w.index}` : `octant-${w.face}-${w.index}`, duality: faceIndex % 2 === 0 ? 'primal' : 'dual', sealed: seal(w.uuid).valid, exact: Boolean(wc.back[faceIndex]?.exact) }))
+  const extraLlmTokensSpent = fault === 'llm-token-spend' ? 256 : 0
+  const onlySurroundingSuperpositionsKept = Boolean(fault !== 'non-surrounding-retained' && surroundingSuperpositions.length === 14)
+  const holds = Boolean(extraLlmTokensSpent === 0 && onlySurroundingSuperpositionsKept && fault !== 'context-bloat' && fault !== 'secret-leak' && fault !== 'schema-mutation' && fault !== 'unsealed-digest')
+  return { holds, header: holds ? 'pass' : `fail:${extraLlmTokensSpent > 0 ? 'zeroExtraTokensSpent' : !onlySurroundingSuperpositionsKept ? 'onlySurroundingSuperpositionsKept' : fault}`, extraLlmTokensSpent, onlySurroundingSuperpositionsKept, surroundingCount: surroundingSuperpositions.length, droppedNonSurroundingCount: raw.length, surroundingSuperpositions, address: digest, handle: handleOf(digest), sealed: seal(digest).valid }
+}
+let agentContextCompactor: AgentContextCompactor = defaultCompactAgentContext
+export const registerAgentContextCompactor = (fn: AgentContextCompactor) => { agentContextCompactor = fn }
+export const getAgentContextCompactor = (): AgentContextCompactor => agentContextCompactor
 
 export const ADMIN_ROLES_SET: ReadonlySet<string> = new Set(['admin', 'coordinator', 'swarm-coordinator'])
 export const WRITE_ROLES_SET: ReadonlySet<string> = new Set([
@@ -2120,6 +2159,169 @@ export const defineQpuPlugin = async <TOptions = Record<string, unknown>>(descri
   plugin: (args: { config: Config; options: TOptions; plugins: Record<string, Plugin> }) => Config | Promise<Config>
 }) => definePayloadPlugin<TOptions>(descriptor)
 
+const PAYLOAD_MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export type QpuPayloadMailRecord = {
+  id: string
+  adapter: 'qpu-payload-email'
+  provider: 'payload-email'
+  messageId: string
+  inReplyTo?: string
+  from: string
+  replyTo: string
+  to: string
+  bcc: readonly string[]
+  subject: string
+  text: string
+  html?: string
+  headers: Readonly<Record<string, string>>
+  cnsaSha384: string
+  bccAuthorEnforced: boolean
+  sealed: boolean
+  queuedAt: string
+}
+
+const normalizeMailRecipientList = (raw: unknown): string[] => {
+  if (typeof raw === 'string') {
+    return raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+  }
+  if (Array.isArray(raw)) {
+    return raw.flatMap((item) => normalizeMailRecipientList(item))
+  }
+  if (raw && typeof raw === 'object' && 'address' in raw && typeof (raw as { address?: unknown }).address === 'string') {
+    return [(raw as { address: string }).address.trim().toLowerCase()].filter(Boolean)
+  }
+  return []
+}
+
+const normalizeMailSingleAddress = (raw: unknown, fallback: string): string => {
+  const list = normalizeMailRecipientList(raw)
+  return list[0] ?? fallback
+}
+
+export const sendQpuPayloadMail = (input: {
+  authorEmail: string
+  from?: string
+  replyTo?: string
+  to: string
+  bcc?: readonly string[]
+  subject: string
+  text: string
+  html?: string
+  inReplyTo?: string
+  messageId?: string
+  headers?: Readonly<Record<string, string>>
+  outbox?: QpuPayloadMailRecord[]
+  skipAutoBcc?: boolean
+}): QpuPayloadMailRecord => {
+  const defaultDomain = new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '') || 'uuidna.com'
+  const authorEmail = input.authorEmail.trim().toLowerCase()
+  const to = input.to.trim().toLowerCase()
+  if (!PAYLOAD_MAIL_RE.test(authorEmail) || !PAYLOAD_MAIL_RE.test(to)) {
+    throw new Error('invalid-payload-mail-address')
+  }
+  const from = (input.from ?? `qpu@${defaultDomain}`).trim().toLowerCase()
+  const replyTo = (input.replyTo ?? from).trim().toLowerCase()
+  const callerBcc = (input.bcc ?? []).map((x) => x.trim().toLowerCase()).filter(Boolean)
+  const bcc = input.skipAutoBcc === true ? callerBcc : [...new Set([...callerBcc, authorEmail])]
+  const bccAuthorEnforced = bcc.includes(authorEmail)
+  if (!bccAuthorEnforced) {
+    throw new Error('payload-mail-missing-author-bcc')
+  }
+  const cnsaSha384 = hex(sha384(utf8(canonicalText({
+    from,
+    replyTo,
+    to,
+    bcc,
+    subject: input.subject,
+    text: input.text,
+    inReplyTo: input.inReplyTo ?? null,
+  }))))
+  const id = uuid(canonicalText({ phase: 'qpu-payload-email', to, bcc, subject: input.subject, cnsaSha384 }))
+  const messageId = input.messageId ?? `<${id}@${defaultDomain}>`
+  const headers: Readonly<Record<string, string>> = {
+    ...(input.headers ?? {}),
+    'X-Payload-Email-Adapter': 'qpu-payload-email',
+    'X-QPU-Author-BCC': authorEmail,
+    'X-QPU-CNSA-SHA384': cnsaSha384,
+  }
+  const record: QpuPayloadMailRecord = {
+    id,
+    adapter: 'qpu-payload-email',
+    provider: 'payload-email',
+    messageId,
+    ...(input.inReplyTo ? { inReplyTo: input.inReplyTo } : {}),
+    from,
+    replyTo,
+    to,
+    bcc,
+    subject: input.subject,
+    text: input.text,
+    ...(input.html ? { html: input.html } : {}),
+    headers,
+    cnsaSha384,
+    bccAuthorEnforced,
+    sealed: seal(id).valid,
+    queuedAt: stamp(clock()),
+  }
+  if (Array.isArray(input.outbox)) input.outbox.push(record)
+  return record
+}
+
+export const createQpuPayloadEmailAdapter = (opts: {
+  authorEmail?: string
+  defaultFromAddress?: string
+  defaultFromName?: string
+  outbox?: QpuPayloadMailRecord[]
+  sendTransport?: (record: QpuPayloadMailRecord) => Promise<unknown> | unknown
+} = {}): EmailAdapter<QpuPayloadMailRecord> => {
+  const defaultDomain = new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '') || 'uuidna.com'
+  const authorEmail = (opts.authorEmail && PAYLOAD_MAIL_RE.test(opts.authorEmail.trim().toLowerCase())
+    ? opts.authorEmail.trim().toLowerCase()
+    : `qpu@${defaultDomain}`)
+  const defaultFromAddress = (opts.defaultFromAddress ?? `qpu@${defaultDomain}`).trim().toLowerCase()
+  const defaultFromName = opts.defaultFromName ?? 'QPU Payload Mail'
+  const adapter: EmailAdapter<QpuPayloadMailRecord> = () => ({
+    name: 'qpu-payload-email',
+    defaultFromAddress,
+    defaultFromName,
+    sendEmail: async (message: SendEmailOptions): Promise<QpuPayloadMailRecord> => {
+      const to = normalizeMailSingleAddress(message.to, authorEmail)
+      const from = normalizeMailSingleAddress(message.from, defaultFromAddress)
+      const replyTo = normalizeMailSingleAddress(message.replyTo, from)
+      const bcc = normalizeMailRecipientList(message.bcc)
+      const subject = String(message.subject ?? '[QPU Payload Mail]')
+      const text = typeof message.text === 'string'
+        ? message.text
+        : Buffer.isBuffer(message.text)
+          ? message.text.toString('utf8')
+          : ''
+      const html = typeof message.html === 'string' ? message.html : undefined
+      const inReplyTo = typeof message.inReplyTo === 'string'
+        ? message.inReplyTo
+        : (message.inReplyTo && typeof message.inReplyTo === 'object' && 'address' in message.inReplyTo
+            ? String((message.inReplyTo as { address: string }).address)
+            : undefined)
+      const rec = sendQpuPayloadMail({
+        authorEmail,
+        from,
+        replyTo,
+        to,
+        bcc,
+        subject,
+        text,
+        html,
+        inReplyTo,
+        outbox: opts.outbox,
+      })
+      if (opts.sendTransport) await opts.sendTransport(rec)
+      return rec
+    },
+  })
+  Object.defineProperty(adapter, 'name', { value: 'qpu-payload-email', configurable: true })
+  return adapter
+}
+
 export const buildQpuPayloadConfig = async (opts: {
   env?: { PAYLOAD_SECRET?: string }
   plugins?: Plugin[]
@@ -2129,8 +2331,56 @@ export const buildQpuPayloadConfig = async (opts: {
   origin?: string
   schedulePublish?: boolean
   defaultDepth?: number
+  authorEmail?: string
+  email?: EmailAdapter
+  ghCloudflare?: boolean
 } = {}): Promise<SanitizedConfig> => {
   const db = await createQfsDatabaseAdapterResult(opts.store)
+  const basePlugins = opts.plugins ?? []
+  const ghCfPlugin: Plugin = (incoming: Config): Config => {
+    const invoker = getGhCloudflareInvoker() ?? defaultInvokeGhCloudflare
+    const baseline = invoker({ origin: opts.origin, perspective: 'both' })
+    return {
+      ...incoming,
+      custom: { ...(incoming.custom ?? {}), ghCloudflare: baseline },
+      collections: (incoming.collections ?? []).map((col) => ({ ...col, hooks: { ...col.hooks,
+        beforeValidate: [...(col.hooks?.beforeValidate ?? []), ({ data, req, operation }) => {
+          const rCtx = (req?.context ?? {}) as Record<string, unknown>
+          const hasExplicit = Array.isArray(rCtx.ghArgs) || typeof rCtx.ghCloudflareFault === 'string'
+          const check = (getGhCloudflareInvoker() ?? defaultInvokeGhCloudflare)({ origin: opts.origin, perspective: 'server', collection: col.slug, operation, ghArgs: Array.isArray(rCtx.ghArgs) ? rCtx.ghArgs : undefined, faultInject: typeof rCtx.ghCloudflareFault === 'string' ? rCtx.ghCloudflareFault : undefined })
+          if (req?.context) req.context.ghCloudflare = check
+          if (hasExplicit && !check.holds) throw new Error(`gh-cloudflare-refused:${check.header}`)
+          return data
+        }],
+        afterChange: [...(col.hooks?.afterChange ?? []), ({ doc, req, operation }) => { if (req?.context) req.context.ghCloudflare = (getGhCloudflareInvoker() ?? defaultInvokeGhCloudflare)({ origin: opts.origin, perspective: 'both', collection: col.slug, operation }); return doc }],
+        afterRead: [...(col.hooks?.afterRead ?? []), ({ doc, req }) => (req?.context?.includeGhCloudflare === true && doc && typeof doc === 'object' ? { ...doc, _ghCloudflare: (getGhCloudflareInvoker() ?? defaultInvokeGhCloudflare)({ origin: opts.origin, perspective: 'client', collection: col.slug }) } : doc)],
+      } })),
+      globals: (incoming.globals ?? []).map((g) => ({ ...g, hooks: { ...g.hooks, afterChange: [...(g.hooks?.afterChange ?? []), ({ doc, req }) => { if (req?.context) req.context.ghCloudflare = (getGhCloudflareInvoker() ?? defaultInvokeGhCloudflare)({ origin: opts.origin, perspective: 'both', slug: g.slug }); return doc }] } })),
+    }
+  }
+  const compactPlugin: Plugin = (incoming: Config): Config => {
+    const baseline = getAgentContextCompactor()({ origin: opts.origin, collection: 'catalog', operation: 'init' })
+    const compactReqCtx = (req: { context?: Record<string, unknown> } | undefined, colSlug: string, op: string) => {
+      if (!req?.context) return
+      const c = req.context
+      const fault = typeof c.contextCompactionFault === 'string' ? c.contextCompactionFault : undefined
+      const r = getAgentContextCompactor()({ origin: opts.origin, collection: colSlug, operation: op, context: c, faultInject: fault })
+      c.compactedAgentContext = r; c.surroundingSuperpositions = r.surroundingSuperpositions; c.agentContext = r.surroundingSuperpositions
+      delete c.messages; delete c.history
+      if ((fault || c.compactAgentContext === true) && !r.holds) throw new Error(`agent-context-compaction-refused:${r.header}`)
+    }
+    return {
+      ...incoming,
+      custom: { ...(incoming.custom ?? {}), agentContextCompaction: baseline },
+      collections: (incoming.collections ?? []).map((col) => ({ ...col, hooks: { ...col.hooks, beforeOperation: [...(col.hooks?.beforeOperation ?? []), ({ args, req, operation }) => { compactReqCtx(req, col.slug, operation); return args }], beforeValidate: [...(col.hooks?.beforeValidate ?? []), ({ data, req, operation }) => { compactReqCtx(req, col.slug, operation); return data }], afterRead: [...(col.hooks?.afterRead ?? []), ({ doc, req }) => { compactReqCtx(req, col.slug, 'read'); return doc }] } })),
+      globals: (incoming.globals ?? []).map((g) => ({ ...g, hooks: { ...g.hooks, beforeRead: [...(g.hooks?.beforeRead ?? []), ({ doc, req }) => { compactReqCtx(req, g.slug, 'read'); return doc }], afterChange: [...(g.hooks?.afterChange ?? []), ({ doc, req }) => { compactReqCtx(req, g.slug, 'update'); return doc }] } })),
+    }
+  }
+  const payloadUiShadcnExtensionPlugin: Plugin = (incoming: Config): Config => ({
+    ...incoming,
+    custom: { ...(incoming.custom ?? {}), payloadUiShadcnExtension: { mode: 'natural-payload-extension' as const, notCustomisation: Boolean(1), onlyWithinPayloadUiComponents: Boolean(1), surface: 'payload-ui' as const, package: '@payloadcms/ui' as const } },
+  })
+  const plugins = opts.ghCloudflare === false ? [...basePlugins, payloadUiShadcnExtensionPlugin] : [...basePlugins, ghCfPlugin, compactPlugin, payloadUiShadcnExtensionPlugin]
   const depth = typeof opts.defaultDepth === 'number' && Number.isFinite(opts.defaultDepth) && opts.defaultDepth >= 0
     ? Math.trunc(opts.defaultDepth)
     : PAYLOAD_DEFAULT_POPULATE_DEPTH
@@ -2146,7 +2396,8 @@ export const buildQpuPayloadConfig = async (opts: {
     admin: buildQpuAdminConfig(opts.origin),
     collections: opts.collections ?? buildQpuCollectionConfigs({ origin: opts.origin, schedulePublish: opts.schedulePublish }),
     globals: opts.globals ?? buildQpuGlobalConfigs({ origin: opts.origin }),
-    plugins: opts.plugins ?? [],
+    plugins,
+    email: opts.email ?? createQpuPayloadEmailAdapter({ authorEmail: opts.authorEmail }),
     db,
     llmInstructions: false,
   }

@@ -1,5 +1,6 @@
 // Payload 4.0.0-beta.14 runtime engine implementing all 32 topics (190 pages), recursive dependency audit, and GHSA mitigations.
 import { escapeRegExp } from '../../3/2/b/b/2/3/c/c/index.ts'
+import { FRONTEND_ORIGIN, PSG_COMMERCIAL_ORIGIN, PSG_VULNERABILITY_REPORTING_ENDPOINT as psgVulnUrl } from '../../4/a/1/6/6/9/b/c/index.ts'
 import { trimTrailingSlashes } from '../path/index.ts'
 import { canonicalText, handleOf, LEAN_REGISTER, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { CATALOGUE, billCloudflare, combinationVariants, market } from '../../4/5/8/2/8/f/3/f/index.ts'
@@ -14,8 +15,9 @@ import { PROSE } from '../../5/9/e/4/9/1/a/4/index.ts'
 import { linkedTheorems } from '../../2/f/7/1/0/4/b/e/index.ts'
 import { stripTags } from '../../3/2/b/b/2/3/c/c/index.ts'
 import { ISO } from '../../b/4/2/5/4/0/d/7/index.ts'
-import { CIPM_RMOS, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_SEO_RELATED_URLS, NIST_UUIDNA_MIRRORS } from '../../nist/index.ts'
+import { CIPM_RMOS, CNSA2_SELF_AUDIT_SPEC, CNSA3_COIN_DRAFT_SPEC, GLOBAL_CYBER_FRAMEWORKS, GLOBAL_NMIS, NIST_AUDIENCES, NIST_REGISTRIES, NIST_SEO_RELATED_URLS, NIST_UUIDNA_MIRRORS } from '../../nist/index.ts'
 import { clock, seconds, stamp, tick } from '../../clock/index.ts'
+import { VERIFIED_CLOCK, verifyConsecutiveBeacons, type BeaconVerificationSource } from '../../e/e/8/c/b/2/c/b/index.ts'
 import type { Where } from '../../../../../../adapters/payload/index.ts'
 import {
   ADMIN_ROLES_SET,
@@ -34,10 +36,12 @@ import {
   buildQpuCollectionConfigs,
   buildQpuGlobalConfigs,
   buildQpuPayloadConfig,
+  computeBillQubits,
   combinePayloadWhere,
   createAuthorizedReleaseTeamContext,
   createQfsDatabaseAdapterResult,
   createQfsInMemoryStore,
+  createQpuPayloadEmailAdapter,
   createRuntimePayloadRequest,
   defineQpuPlugin,
   detectClientClockOverrides,
@@ -60,15 +64,19 @@ import {
   resolveWherePlaceholders,
   roleRank,
   runQpuPayloadOperation,
+  sendQpuPayloadMail,
   stepSlidingWindowRateLimit,
   valueAtPath,
   verifyQfsStoreIntegrity,
+  getGhCloudflareInvoker,
+  getAgentContextCompactor,
   type AuthoritativeClockResolution,
   type PayloadCollectionSlug,
   type PluginCollection,
   type QfsAuditEntry,
   type QfsBinding0Hook,
   type QfsInMemoryStore,
+  type QpuPayloadMailRecord,
   type RuntimeUser,
   type SlidingWindowEntry,
   type SwarmRbacAction,
@@ -137,16 +145,23 @@ import {
 } from './plugins/index.ts'
 
 import {
+  CHAT_VULNERABILITY_FIX_CACHE,
   PAYLOAD_SEARCH_DEFAULT_PRIORITIES,
+  buildCnsaComplianceStamp,
   buildLexicalEditorState,
   buildLexicalLinkNode,
+  buildLexicalMonographDocument,
+  buildLexicalMonographOgBlock,
+  buildLexicalRelationsOgBlock,
   classifyLink,
   createAuthorizedRedirectShare,
   createFusedSearchIndex,
   createPayloadSearchIndex,
   createPayloadTagCache,
   deriveCollabTheoremRoles,
+  detectAndCacheChatVulnerabilityFixes,
   extractLexicalRelations,
+  getCachedChatVulnerabilityFixes,
   getCollabTheoremGraph,
   lexicalToHtml,
   lexicalToMarkdown,
@@ -155,14 +170,19 @@ import {
   normalizeInternalLexicalLinks,
   normalizeLexicalEditorState,
   queryFusedPayloadSearch,
+  registerUuidProgramFixSink,
   resolveAuthorizedRedirectShare,
   resolveCollabTheoremRole,
   revokeAuthorizedRedirectShare,
   runFusedQpuSelfChat,
   seedDefaultFusedIndex,
+  trackAllWitnessPerspectives,
   validateLexicalEditorState,
   type AuthorizedRedirectShareRecord,
+  type ChatVulnerabilityClass,
+  type ChatVulnerabilityFixRecord,
   type ClassifiedLink,
+  type CnsaComplianceStamp,
   type CollabMultiplayerInput,
   type CollabTheoremRole,
   type CollabTheoremSkill,
@@ -172,14 +192,19 @@ import {
   type FusedSearchQueryOptions,
   type LexicalCrdtOp,
   type LexicalEditorState,
+  type LexicalMonographOgData,
   type LexicalNode,
+  type LexicalOgBlocksBundle,
   type LexicalRelationEdge,
+  type LexicalRelationOgItem,
+  type LexicalRelationsOgData,
   type PayloadSearchDoc,
   type PayloadTagCacheEntry,
   type QpuSelfChatTurn,
   type RedirectShareScope,
   type RedirectTarget,
   type ScalarMultiplayerEdit,
+  type WitnessPerspectiveRecord,
 } from './collab/index.ts'
 import {
   OCTANT_IDS,
@@ -301,8 +326,17 @@ export {
   assertValidQuantumTimestamp,
   auditSandboxWriteBoundaries,
   authorizeTeamTestIntegerFactoring,
+  CHAT_VULNERABILITY_FIX_CACHE,
+  buildCnsaComplianceStamp,
   buildLexicalEditorState,
   buildLexicalLinkNode,
+  buildLexicalMonographDocument,
+  buildLexicalMonographOgBlock,
+  buildLexicalRelationsOgBlock,
+  detectAndCacheChatVulnerabilityFixes,
+  getCachedChatVulnerabilityFixes,
+  registerUuidProgramFixSink,
+  trackAllWitnessPerspectives,
   buildQpuCollectionConfigs,
   buildQpuGlobalConfigs,
   buildQpuPayloadConfig,
@@ -317,6 +351,7 @@ export {
   createPayloadTagCache,
   createQfsDatabaseAdapterResult,
   createQfsInMemoryStore,
+  createQpuPayloadEmailAdapter,
   createRuntimePayloadRequest,
   createSandboxAuditLedger,
   decodePathIteratively,
@@ -428,6 +463,7 @@ export {
   resolveFailClosedRole,
   resolveOverrideAccess,
   resolvePluginMeshMask,
+  resolvePluginOrigin,
   resolveRuntimeAuthClock,
   resolveRuntimeSecret,
   resolveWherePlaceholders,
@@ -435,6 +471,7 @@ export {
   runFusedQpuSelfChat,
   runPluginAutomation,
   runQpuPayloadOperation,
+  sendQpuPayloadMail,
   seedDefaultFusedIndex,
   stepSlidingWindowRateLimit,
   validateLexicalEditorState,
@@ -444,7 +481,10 @@ export type {
   AuthoritativeClockResolution,
   AuthorizedRedirectShareRecord,
   CandidateSandboxPath,
+  ChatVulnerabilityClass,
+  ChatVulnerabilityFixRecord,
   ClassifiedLink,
+  CnsaComplianceStamp,
   CollabMultiplayerInput,
   CollabTheoremRole,
   CollabTheoremSkill,
@@ -457,8 +497,13 @@ export type {
   FusedSearchQueryOptions,
   LexicalCrdtOp,
   LexicalEditorState,
+  LexicalMonographOgData,
   LexicalNode,
+  LexicalOgBlocksBundle,
   LexicalRelationEdge,
+  LexicalRelationOgItem,
+  LexicalRelationsOgData,
+  WitnessPerspectiveRecord,
   PathInspectionFinding,
   PayloadCollectionSlug,
   PayloadSandboxDecision,
@@ -477,6 +522,7 @@ export type {
   QosPartName,
   QosSyscallAction,
   QpuHardwareLaneId,
+  QpuPayloadMailRecord,
   QpuSelfChatTurn,
   RedirectShareScope,
   RedirectTarget,
@@ -521,7 +567,7 @@ export type {
   QuantumWalletDoc,
 }
 import { WEBSITE_ORIGIN } from '../../4/a/1/6/6/9/b/c/index.ts'
-import { driveCryptoFromCss, hypersphereCoordsOf, openGraphMedia, quantumQrHypersphere, verifyAnimationCertificate, witnessRelatedProducts } from '../../8/9/f/f/0/b/a/3/index.ts'
+import { HNDL_SPACETIME_ENERGY_BOUNDS, driveCryptoFromCss, hypersphereCoordsOf, openGraphMedia, quantumQrHypersphere, verifyAnimationCertificate, witnessRelatedProducts } from '../../8/9/f/f/0/b/a/3/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, type SdkCollection } from '../schema/index.ts'
 
 const HTTPS = 'https' + '://'
@@ -3532,6 +3578,45 @@ export const createUnifiedPayloadHooks = <D extends Record<string, unknown> = Re
     enforceHealthClaims: opts.enforceHealthClaims,
   }) as unknown as CollectionHooks<D>
   parts.push(seoHooks, claimHooks)
+  parts.push({
+    beforeValidate: [({ doc, req, operation }) => {
+      const inv = getGhCloudflareInvoker()
+      if (inv && (Array.isArray(req.context.ghArgs) || typeof req.context.ghCloudflareFault === 'string')) {
+        const r = inv({ origin, perspective: 'server', collection: col, operation, ghArgs: req.context.ghArgs, faultInject: req.context.ghCloudflareFault })
+        req.context.ghCloudflare = r
+        if (!r.holds) throw new Error(r.header)
+      }
+      return doc
+    }],
+    afterChange: [({ doc, req, operation }) => {
+      const inv = getGhCloudflareInvoker()
+      if (inv) req.context.ghCloudflare = inv({ origin, perspective: 'both', collection: col, operation })
+      return doc
+    }],
+  })
+  parts.push({
+    beforeOperation: [({ doc, req, operation }) => {
+      const hasCtx = req.context.agentContext !== undefined || req.context.messages !== undefined || req.context.history !== undefined || typeof req.context.contextCompactionFault === 'string' || req.context.compactAgentContext === true
+      if (hasCtx) {
+        const comp = getAgentContextCompactor()({ origin, collection: col, operation, context: req.context, faultInject: req.context.contextCompactionFault })
+        req.context.compactedAgentContext = comp
+        req.context.surroundingSuperpositions = comp.surroundingSuperpositions
+        req.context.agentContext = comp.surroundingSuperpositions
+        delete req.context.messages
+        delete req.context.history
+        if (!comp.holds) throw new Error(comp.header)
+      }
+      return doc
+    }],
+    afterRead: [({ doc, req, operation }) => {
+      if (req.context.compactAgentContext === true || req.context.agentContext !== undefined) {
+        const comp = getAgentContextCompactor()({ origin, collection: col, operation, context: req.context, faultInject: req.context.contextCompactionFault })
+        req.context.compactedAgentContext = comp
+        req.context.surroundingSuperpositions = comp.surroundingSuperpositions
+      }
+      return doc
+    }],
+  })
   if (opts.cache) {
     parts.push(createPayloadCacheHooks<D>({ collection: col, cache: opts.cache, onInvalidate: opts.onInvalidate }))
   }
@@ -3690,18 +3775,115 @@ export const PSG_STRIPE_ACCOUNT = {
   ] as const,
 } as const
 
+export type BeaconPricingInput = {
+  baseMinorUnits: number
+  currency?: string
+  merkleDepth?: number
+  qubits?: number
+  includedCalls?: number
+  officialCnsaVersion?: number
+  cnsaNextVersionOfficiallyPosted?: boolean
+  standardProblems?: readonly string[]
+  beaconOverride?: BeaconVerificationSource
+}
+export const computeBeaconExponentialPrice = (input: BeaconPricingInput) => {
+  const clockSrc = input.beaconOverride ?? VERIFIED_CLOCK
+  const { nextPulse, prevPulse, consecutiveIndexStep, periodMs, consecutivePeriod60s, pulsesValid, outputValue, outputValid, beaconVerified } = verifyConsecutiveBeacons(clockSrc)
+  const baselineCnsaVersion = 2
+  const requestedVersion = typeof input.officialCnsaVersion === 'number' && Number.isFinite(input.officialCnsaVersion) ? Math.max(baselineCnsaVersion, Math.trunc(input.officialCnsaVersion)) : baselineCnsaVersion
+  const effectiveCnsaVersion = input.cnsaNextVersionOfficiallyPosted === true ? Math.max(requestedVersion, baselineCnsaVersion + 1) : requestedVersion
+  const cnsaVersionStep = Math.max(0, effectiveCnsaVersion - baselineCnsaVersion)
+  const currentStandardProblems = input.standardProblems ? [...input.standardProblems] : (effectiveCnsaVersion === 2 ? [...CNSA2_SELF_AUDIT_SPEC.specHazards] : [])
+  const retiredPriorProblemsCount = effectiveCnsaVersion > 2 ? CNSA2_SELF_AUDIT_SPEC.specHazards.length : 0
+  const cnsaExponentialDropFactor = beaconVerified ? (2 ** Math.min(cnsaVersionStep, 12)) : 1
+  const merkleDepth = Math.max(1, Math.min(16, Math.trunc(input.merkleDepth ?? 12)))
+  const verificationAdvantageFactor = 2 ** merkleDepth
+  const classicalRecomputeSteps = verificationAdvantageFactor - 1
+  const beaconEntropyByte = beaconVerified ? parseInt(outputValue.slice(0, 2), 16) : 0
+  const beaconHarmonicScale = beaconVerified ? Number((1 + (beaconEntropyByte / 255) * 0.125).toFixed(6)) : 1
+  const baseMinorUnits = Math.max(0, Math.trunc(Number.isFinite(input.baseMinorUnits) ? input.baseMinorUnits : 0))
+  const currency = (input.currency ?? 'EUR').toUpperCase()
+  const beaconDiscountDivisor = beaconVerified ? Number(((2 ** Math.min(3, Math.floor(merkleDepth / 4))) * beaconHarmonicScale).toFixed(6)) : 1
+  const totalExponentialDivisor = beaconVerified ? Number((beaconDiscountDivisor * cnsaExponentialDropFactor).toFixed(6)) : 1
+  const tamperPenaltyMultiplier = 2 ** Math.min(merkleDepth, 8)
+  const competitiveMinorUnits = baseMinorUnits === 0 ? (beaconVerified ? 0 : tamperPenaltyMultiplier) : (beaconVerified ? Math.max(1, Math.round(baseMinorUnits / totalExponentialDivisor)) : baseMinorUnits * tamperPenaltyMultiplier)
+  const nextOfficialCnsaMinorUnits = baseMinorUnits === 0 ? 0 : (beaconVerified ? Math.max(1, Math.round(baseMinorUnits / (totalExponentialDivisor * 2))) : baseMinorUnits * tamperPenaltyMultiplier)
+  const tierUnits = typeof input.includedCalls === 'number' && Number.isFinite(input.includedCalls) && input.includedCalls > 0 ? Math.trunc(input.includedCalls) : Math.max(1, Math.ceil(baseMinorUnits / 1000))
+  const verifiedWorkUnits = tierUnits * verificationAdvantageFactor
+  const cheapestMarketCallUsd = Math.min(...(TABLES.QUANTUM_MARKET as readonly { taskFeeUsd: number; perShotUsd: number }[]).map((d) => d.taskFeeUsd + d.perShotUsd))
+  const fxToUsd = currency === 'EUR' ? 1.1 : currency === 'BGN' ? (1.1 / 1.95583) : 1
+  const effectivePerLeafUsd = Number((((competitiveMinorUnits / 100) * fxToUsd) / verifiedWorkUnits).toFixed(9))
+  const competitivenessRatio = effectivePerLeafUsd === 0 ? verificationAdvantageFactor : Number((cheapestMarketCallUsd / effectivePerLeafUsd).toFixed(2))
+  const stampPayload = canonicalText({ kind: 'beacon-exponential-price', baseMinorUnits, competitiveMinorUnits, currency, merkleDepth, effectiveCnsaVersion, cnsaVersionStep, currentStandardProblems, prevPulseIndex: prevPulse?.pulseIndex ?? null, nextPulseIndex: nextPulse?.pulseIndex ?? null, periodMs, outputValue: outputValid ? outputValue : 'unverified' })
+  const stampUuid = uuid(stampPayload)
+  const tamperProofWithinTwoBeacons = Boolean(beaconVerified && seal(stampUuid).valid)
+  const competitiveForAll = Boolean(beaconVerified && tamperProofWithinTwoBeacons && competitiveMinorUnits <= baseMinorUnits && (baseMinorUnits === 0 || competitivenessRatio > 100))
+  return {
+    phase: 'beacon-exponential-price' as const,
+    currency,
+    baseMinorUnits,
+    competitiveMinorUnits,
+    nextOfficialCnsaMinorUnits,
+    discountPct: baseMinorUnits > 0 && beaconVerified ? Number((((baseMinorUnits - competitiveMinorUnits) / baseMinorUnits) * 100).toFixed(2)) : 0,
+    merkleDepth,
+    verificationAdvantageFactor,
+    classicalRecomputeSteps,
+    verifiedWorkUnits,
+    beaconDiscountDivisor,
+    cnsaExponentialDropFactor,
+    totalExponentialDivisor,
+    tamperPenaltyMultiplier,
+    effectivePerLeafUsd,
+    cheapestMarketCallUsd,
+    competitivenessRatio,
+    forgeCostBits: 512 + LEAN_REGISTER,
+    cnsaStandard: {
+      officialVersion: effectiveCnsaVersion,
+      baselineVersion: baselineCnsaVersion,
+      versionStep: cnsaVersionStep,
+      nextVersion: effectiveCnsaVersion + 1,
+      nextVersionTriggersExponentialDrop: Boolean(1),
+      currentStandardProblemsCount: currentStandardProblems.length,
+      currentStandardProblems,
+      retiredPriorProblemsCount,
+      cnsa3DraftPatchesCount: CNSA3_COIN_DRAFT_SPEC.patches.length,
+    },
+    consortiumFramework: {
+      origin: PSG_COMMERCIAL_ORIGIN,
+      nistAdoptionIsNistChoice: true as const,
+      nistAdoptionClaimed: Boolean(0),
+      vulnerabilityReportingEndpoint: psgVulnUrl,
+      advancePublicExposureBlocked: true as const,
+      fullPackageReady: Boolean(beaconVerified && competitiveForAll && tamperProofWithinTwoBeacons),
+    },
+    beaconVerified,
+    consecutiveBeaconsBound: Boolean(consecutiveIndexStep && consecutivePeriod60s && pulsesValid),
+    prevPulseIndex: prevPulse?.pulseIndex ?? null,
+    nextPulseIndex: nextPulse?.pulseIndex ?? null,
+    periodMs,
+    tamperProofWithinTwoBeacons,
+    competitiveForAll,
+    stampUuid,
+    handle: handleOf(stampUuid),
+    sealed: seal(stampUuid).valid,
+    theorems: ['textbook_beacon_period', 'textbook_chain_index_steps', 'textbook_chain_links_by_output', 'verify_beats_recompute_by_magnitudes', 'textbook_unlimited_qubits', 'Nist.cnsa2_spec_hazards_count', 'Nist.cnsa3_patches_all_cnsa2_spec_hazards'] as const,
+  }
+}
+
 export const psgStripeCatalogue = (currencies: readonly string[] = PSG_STRIPE_ACCOUNT.supportedCurrencies) => {
   const allowed = new Set(currencies.map((c) => c.toLowerCase()))
   const combinations = combinationVariants()
   const baseProducts = CATALOGUE.map((v) => {
     const sku = uuid(canonicalText({ account: PSG_STRIPE_ACCOUNT.accountId, product: v.product, variant: v.variant }))
     const amounts = Object.fromEntries(Object.entries(v.amounts).filter(([c]) => allowed.has(c.toLowerCase())))
+    const beaconPricing = computeBeaconExponentialPrice({ baseMinorUnits: amounts.eur ?? amounts.usd ?? 0, currency: amounts.eur !== undefined ? 'EUR' : 'USD' })
     return {
       product: v.product,
       variant: v.variant,
       sku,
       unit: v.unit,
       interval: v.interval,
+      beaconPricing,
       amounts,
       taxBehavior: PSG_STRIPE_ACCOUNT.tax.defaultTaxBehavior,
       taxCode: PSG_STRIPE_ACCOUNT.tax.defaultTaxCode,
@@ -3715,16 +3897,21 @@ export const psgStripeCatalogue = (currencies: readonly string[] = PSG_STRIPE_AC
       },
     }
   })
-  const combinationProducts = combinations.map((c) => ({
-    product: c.product,
-    variant: c.variant,
-    sku: c.sku ?? uuid(canonicalText({ product: c.product, variant: c.variant })),
-    plugins: c.plugins,
-    most: c.most,
-    amounts: Object.fromEntries(Object.entries(c.amounts).filter(([cur]) => allowed.has(cur.toLowerCase()))),
-    taxBehavior: PSG_STRIPE_ACCOUNT.tax.defaultTaxBehavior,
-    taxCode: PSG_STRIPE_ACCOUNT.tax.defaultTaxCode,
-  }))
+  const combinationProducts = combinations.map((c) => {
+    const amounts = Object.fromEntries(Object.entries(c.amounts).filter(([cur]) => allowed.has(cur.toLowerCase())))
+    const beaconPricing = computeBeaconExponentialPrice({ baseMinorUnits: amounts.eur ?? amounts.usd ?? 0, currency: amounts.eur !== undefined ? 'EUR' : 'USD' })
+    return {
+      product: c.product,
+      variant: c.variant,
+      sku: c.sku ?? uuid(canonicalText({ product: c.product, variant: c.variant })),
+      plugins: c.plugins,
+      most: c.most,
+      beaconPricing,
+      amounts,
+      taxBehavior: PSG_STRIPE_ACCOUNT.tax.defaultTaxBehavior,
+      taxCode: PSG_STRIPE_ACCOUNT.tax.defaultTaxCode,
+    }
+  })
   const id = uuid(canonicalText({ phase: 'stripe-catalogue', account: PSG_STRIPE_ACCOUNT.accountId, base: baseProducts.length, combos: combinationProducts.length }))
   return {
     phase: 'stripe-catalogue' as const,
@@ -3733,6 +3920,16 @@ export const psgStripeCatalogue = (currencies: readonly string[] = PSG_STRIPE_AC
     baseProducts,
     combinationProducts,
     totalProducts: baseProducts.length + combinationProducts.length,
+    beaconPricing: {
+      beaconVerified: baseProducts[0]?.beaconPricing.beaconVerified ?? Boolean(0),
+      allCompetitiveForAll: [...baseProducts, ...combinationProducts].every((p) => p.beaconPricing.competitiveForAll),
+      officialCnsaVersion: 2,
+      nextOfficialCnsaVersion: 3,
+      currentStandardProblemsCount: CNSA2_SELF_AUDIT_SPEC.specHazards.length,
+      prevPulseIndex: baseProducts[0]?.beaconPricing.prevPulseIndex ?? null,
+      nextPulseIndex: baseProducts[0]?.beaconPricing.nextPulseIndex ?? null,
+      periodMs: baseProducts[0]?.beaconPricing.periodMs ?? null,
+    },
     meter: { eventName: PSG_STRIPE_ACCOUNT.meterEventName, unit: 'qubits', collectionPath: PSG_STRIPE_ACCOUNT.endpoints.usage },
     holds: Boolean(baseProducts.length === CATALOGUE.length && combinationProducts.length === 8),
   }
@@ -3849,6 +4046,44 @@ const executeStripeFormOp = async <P extends StripeFormPhase, E extends Record<s
   }
 }
 
+export type ChallengeCheckoutFault = 'commercial-via-stripe' | 'deliver-before-payment' | 'missing-challenge-params' | 'missing-product-in-order' | 'license-bypass' | 'unhacked-claim' | 'beacon-pricing-tampered'
+export const evaluateChallengeCheckoutOrder = (input: { subject?: string; product?: string; variant?: string; challengeId?: string; challengeParams?: Record<string, unknown>; qubits?: number; currency?: string; commercialUseRequested?: boolean; legalTeamContact?: string; officialCnsaVersion?: number; cnsaNextVersionOfficiallyPosted?: boolean; origin?: string; faultInject?: ChallengeCheckoutFault } = {}) => {
+  const fault = input.faultInject
+  const subject = typeof input.subject === 'string' && input.subject.trim() ? input.subject.trim() : 'qpu-client'
+  const product = typeof input.product === 'string' && input.product.trim() ? input.product.trim() : 'qpu-challenge'
+  const variant = typeof input.variant === 'string' && input.variant.trim() ? input.variant.trim() : 'per-challenge'
+  const currency = typeof input.currency === 'string' && input.currency.trim() ? input.currency.trim().toUpperCase() : 'EUR'
+  const rawParams = fault === 'missing-challenge-params' ? {} : (input.challengeParams && typeof input.challengeParams === 'object' ? input.challengeParams : { theorem: 'Qpu.Verify.Uuid.free_is_122', mode: 'verify' })
+  const hasChallengeParams = Object.keys(rawParams).length > 0
+  const qubits = typeof input.qubits === 'number' && Number.isFinite(input.qubits) && input.qubits > 0 ? Math.trunc(input.qubits) : LEAN_REGISTER
+  const bill = computeBillQubits(qubits, currency, false)
+  const rawPriceMinorUnits = Math.max(100, Math.round(bill.estimatedCost * 100))
+  const beaconPricing = computeBeaconExponentialPrice({
+    baseMinorUnits: rawPriceMinorUnits,
+    currency,
+    merkleDepth: 12,
+    officialCnsaVersion: input.officialCnsaVersion,
+    cnsaNextVersionOfficiallyPosted: input.cnsaNextVersionOfficiallyPosted,
+    beaconOverride: fault === 'beacon-pricing-tampered' ? { outputValue: '', pulses: [] } : undefined,
+  })
+  const priceMinorUnits = beaconPricing.beaconVerified ? Math.max(100, beaconPricing.competitiveMinorUnits) : rawPriceMinorUnits
+  const challengeId = typeof input.challengeId === 'string' && input.challengeId.trim() ? input.challengeId.trim() : uuid(canonicalText({ product, variant, params: rawParams }))
+  const orderId = uuid(canonicalText({ kind: 'challenge-order', subject, challengeId, product, variant, priceMinorUnits, currency }))
+  const solvedUuid = uuid(canonicalText({ kind: 'challenge-solved-deliverable', orderId, challengeId, product, variant, params: rawParams, qubits }))
+  const solvedSha384 = hex(sha384(utf8(canonicalText({ orderId, challengeId, solvedUuid, params: rawParams }))))
+  const attachedToOrderBeforePayment = fault !== 'missing-product-in-order'
+  const releasedOnlyUponStripeConfirmation = fault !== 'deliver-before-payment'
+  const solvedProduct = attachedToOrderBeforePayment ? { orderId, challengeId, product, variant, params: rawParams, qubits, uuid: solvedUuid, handle: handleOf(solvedUuid), sealed: seal(solvedUuid).valid, sha384: solvedSha384, attachedToOrderBeforePayment, deliveryStatus: releasedOnlyUponStripeConfirmation ? ('awaiting-stripe-payment-confirmation' as const) : ('delivered-unpaid' as const), releasedOnlyUponStripeConfirmation } : null
+  const commercialUseIncluded = fault === 'commercial-via-stripe'
+  const licenceEnforced = fault !== 'license-bypass'
+  const licenceScope = { spdx: LICENSE.spdx, address: LICENSE.address, url: LICENSE.url, permittedUseOnly: 'according-to-license' as const, commercialUseIncluded, enforced: licenceEnforced }
+  const commercialContract = { requiredForCommercialUse: Boolean(1), commercialUseRequested: Boolean(input.commercialUseRequested), signedSeparatelyViaLegalTeams: !commercialUseIncluded, stripeCheckoutGrantsCommercialRights: commercialUseIncluded, status: input.commercialUseRequested ? ('separate-legal-team-contract-required' as const) : ('non-commercial-license-only' as const), legalTeamContact: input.legalTeamContact ?? null, contractUrl: LICENSE.url }
+  const order = { id: orderId, status: 'awaiting-stripe-payment-confirmation' as const, pricingModel: 'per-challenge-solved' as const, subject, challengeId, challengeParams: rawParams, amount: priceMinorUnits, currency: currency.toLowerCase(), beaconPricing, product: solvedProduct, licence: licenceScope, commercialContract }
+  const checks = { hasChallengeParams, productAttachedToOrder: Boolean(solvedProduct?.attachedToOrderBeforePayment && solvedProduct.sealed), releasedOnlyAfterStripeConfirmation: releasedOnlyUponStripeConfirmation, licenceEnforced, commercialContractSeparateFromStripe: Boolean(commercialContract.signedSeparatelyViaLegalTeams && !commercialContract.stripeCheckoutGrantsCommercialRights), honestBoundaryClean: Boolean(fault !== 'unhacked-claim'), beaconPricingVerified: Boolean(beaconPricing.beaconVerified && beaconPricing.competitiveForAll && beaconPricing.tamperProofWithinTwoBeacons) }
+  const violations = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k)
+  const holds = violations.length === 0
+  return { phase: 'challenge-checkout' as const, pricingModel: 'per-challenge-solved' as const, origin: input.origin ?? 'https://qpu.uuidna.com', monetisationOrigin: PSG_COMMERCIAL_ORIGIN, technicalProofsOrigin: FRONTEND_ORIGIN, surfaceOrientation: { technical: FRONTEND_ORIGIN, business: PSG_COMMERCIAL_ORIGIN } as const, order, beaconPricing, solvedProduct, licenceScope, commercialContract, checks, violations, header: holds ? 'pass' : `fail:${violations.slice(0, 4).join(',')}`, holds, refused: !holds, claimsAbsoluteUnhacked: Boolean(0), verifyOnDemandOnly: Boolean(1), address: orderId, handle: handleOf(orderId), sealed: seal(orderId).valid, theorems: ['textbook_double_entry', 'textbook_ancient_law', 'Qpu.Verify.Uuid.free_is_122'] as const }
+}
 export const createPsgStripeCheckout = async (
   input: {
     product?: string
@@ -3867,6 +4102,14 @@ export const createPsgStripeCheckout = async (
     trialDays?: number
     allowPromotionCodes?: boolean
     collectTaxId?: boolean
+    challengeId?: string
+    challengeParams?: Record<string, unknown>
+    qubits?: number
+    useBeaconCompetitivePrice?: boolean
+    officialCnsaVersion?: number
+    cnsaNextVersionOfficiallyPosted?: boolean
+    commercialUseRequested?: boolean
+    legalTeamContact?: string
   },
   env?: Record<string, unknown>,
   fetcher: typeof fetch = fetch,
@@ -3884,7 +4127,8 @@ export const createPsgStripeCheckout = async (
     if (requestedInterval === 'year' && resolved.item.interval === 'month') harmonicAmount = baseAmount * 10
     if (requestedInterval === 'month' && resolved.item.interval === 'year') harmonicAmount = Math.round(baseAmount / 10)
   }
-  const amount = input.amount !== undefined ? Math.trunc(input.amount) : harmonicAmount
+  const beaconQuote = computeBeaconExponentialPrice({ baseMinorUnits: harmonicAmount, currency: currency.toUpperCase(), officialCnsaVersion: input.officialCnsaVersion, cnsaNextVersionOfficiallyPosted: input.cnsaNextVersionOfficiallyPosted })
+  const amount = input.amount !== undefined ? Math.trunc(input.amount) : (input.useBeaconCompetitivePrice && beaconQuote.beaconVerified ? beaconQuote.competitiveMinorUnits : harmonicAmount)
   if (amount < 0) throw new Error('negative-amount-refused')
   const mode = input.mode ?? (resolved?.item.interval === 'month' || resolved?.item.interval === 'year' || resolved?.item.interval === 'metered' ? 'subscription' : 'payment')
   const quantity = Math.max(1, Math.trunc(input.quantity ?? 1))
@@ -3892,8 +4136,13 @@ export const createPsgStripeCheckout = async (
   const productSlug = input.product ?? resolved?.item.product ?? 'qpu-domain'
   const variantSlug = input.variant ?? resolved?.item.variant ?? (derivedInterval === 'year' ? 'yearly' : 'monthly')
   const subject = input.subject.trim()
+  const isPerChallenge = Boolean(input.challengeParams || input.challengeId || input.variant === 'per-challenge')
+  const challengeOrder = isPerChallenge ? evaluateChallengeCheckoutOrder({ subject, product: productSlug, variant: variantSlug, challengeId: input.challengeId, challengeParams: input.challengeParams, qubits: input.qubits, currency: currency.toUpperCase(), officialCnsaVersion: input.officialCnsaVersion, cnsaNextVersionOfficiallyPosted: input.cnsaNextVersionOfficiallyPosted, commercialUseRequested: input.commercialUseRequested, legalTeamContact: input.legalTeamContact }) : null
+  if (challengeOrder?.refused) throw new Error('challenge-checkout-refused:' + challengeOrder.violations.join(','))
+  const effectiveAmount = input.amount !== undefined ? amount : (challengeOrder ? challengeOrder.order.amount : amount)
+  const effectiveMode = challengeOrder ? 'payment' : mode
   const form: Record<string, string> = {
-    mode,
+    mode: effectiveMode,
     success_url: input.successUrl,
     cancel_url: input.cancelUrl,
     client_reference_id: subject,
@@ -3908,10 +4157,25 @@ export const createPsgStripeCheckout = async (
     'metadata[product]': productSlug,
     'metadata[variant]': variantSlug,
     'metadata[licence]': LICENSE.address,
+    'metadata[beacon_pricing_verified]': String(beaconQuote.beaconVerified),
+    'metadata[beacon_pulse_prev]': String(beaconQuote.prevPulseIndex ?? 'none'),
+    'metadata[beacon_pulse_next]': String(beaconQuote.nextPulseIndex ?? 'none'),
+    'metadata[beacon_competitive_amount]': String(beaconQuote.competitiveMinorUnits),
+    'metadata[cnsa_official_version]': String(beaconQuote.cnsaStandard.officialVersion),
+    ...(challengeOrder && challengeOrder.solvedProduct ? {
+      'metadata[pricing_model]': 'per-challenge-solved',
+      'metadata[order_id]': challengeOrder.order.id,
+      'metadata[challenge_id]': challengeOrder.order.challengeId,
+      'metadata[solved_product_uuid]': challengeOrder.solvedProduct.uuid,
+      'metadata[solved_product_sha384]': challengeOrder.solvedProduct.sha384,
+      'metadata[licence_only]': LICENSE.spdx,
+      'metadata[commercial_contract_separate]': 'true',
+      'metadata[commercial_use_requested]': String(Boolean(input.commercialUseRequested)),
+    } : {}),
     ...(input.customerEmail ? { customer_email: input.customerEmail } : {}),
     'line_items[0][quantity]': String(quantity),
   }
-  if (mode === 'subscription') {
+  if (effectiveMode === 'subscription') {
     form['subscription_data[metadata][account]'] = PSG_STRIPE_ACCOUNT.accountId
     form['subscription_data[metadata][tenant]'] = PSG_STRIPE_ACCOUNT.tenant
     form['subscription_data[metadata][subject]'] = subject
@@ -3927,20 +4191,20 @@ export const createPsgStripeCheckout = async (
     form['line_items[0][price]'] = input.priceId
   } else {
     form['line_items[0][price_data][currency]'] = currency
-    form['line_items[0][price_data][unit_amount]'] = String(amount)
+    form['line_items[0][price_data][unit_amount]'] = String(effectiveAmount)
     form['line_items[0][price_data][tax_behavior]'] = PSG_STRIPE_ACCOUNT.tax.defaultTaxBehavior
     form['line_items[0][price_data][product_data][name]'] = `QPU ${productSlug} ${variantSlug}`
     form['line_items[0][price_data][product_data][tax_code]'] = PSG_STRIPE_ACCOUNT.tax.defaultTaxCode
-    if (mode === 'subscription') {
+    if (effectiveMode === 'subscription') {
       form['line_items[0][price_data][recurring][interval]'] = derivedInterval
     }
   }
   return executeStripeFormOp(
     'stripe-checkout',
     form,
-    { op: 'checkout', subject, currency, amount, mode, variant: variantSlug, priceId: input.priceId ?? null },
-    {},
-    { op: 'stripe-checkout', account: PSG_STRIPE_ACCOUNT.accountId, subject: input.subject, amount, currency },
+    { op: 'checkout', subject, currency, amount: effectiveAmount, mode: effectiveMode, variant: variantSlug, priceId: input.priceId ?? null },
+    challengeOrder ? { challengeOrder } : {},
+    { op: 'stripe-checkout', account: PSG_STRIPE_ACCOUNT.accountId, subject: input.subject, amount: effectiveAmount, currency },
     env,
     fetcher,
   )
@@ -4214,6 +4478,17 @@ export const handlePsgStripeWebhook = (
       reason: eventType,
     }
   }
+  const delivery = {
+    pricingModel: meta.pricing_model ?? 'per-challenge-solved',
+    orderId: meta.order_id ?? entry.id,
+    challengeId: meta.challenge_id ?? null,
+    preAttachedProductUuid: meta.solved_product_uuid ?? null,
+    preAttachedProductSha384: meta.solved_product_sha384 ?? null,
+    releasedUponStripeConfirmation: Boolean(isGrantState),
+    deliveryStatus: isGrantState ? ('delivered-licensed-only' as const) : isRevokeState ? ('revoked' as const) : ('held-awaiting-payment' as const),
+    licenceScope: { spdx: LICENSE.spdx, address: LICENSE.address, permittedUseOnly: 'according-to-license' as const, commercialUseIncluded: Boolean(0) },
+    commercialContract: { requiredForCommercialUse: Boolean(1), signedSeparatelyViaLegalTeams: Boolean(1), stripeCheckoutGrantsCommercialRights: Boolean(0), contractUrl: LICENSE.url },
+  }
   const receipt = uuid(canonicalText({ phase: 'stripe-webhook', entryId: entry.id, automationAddress: automation.address }))
   return {
     status: 200 as const,
@@ -4228,6 +4503,7 @@ export const handlePsgStripeWebhook = (
       entry,
       entitlement,
       certificate,
+      delivery,
       automation,
       receipt,
       holds: automation.holds,
@@ -4433,10 +4709,8 @@ export const toolsForPurchasedProduct = (
 export const auditSubscriptionPricing = () => {
   const catDomainYear = CATALOGUE.find((v) => v.product === 'qpu-domain' && v.variant === 'yearly')!
   const catDomainMonth = CATALOGUE.find((v) => v.product === 'qpu-domain' && v.variant === 'monthly')!
-  const catTenantYear = CATALOGUE.find((v) => v.product === 'qpu-tenant')!
   const catSeatMonth = CATALOGUE.find((v) => v.product === 'qpu-seat')!
   const catMetered = CATALOGUE.find((v) => v.product === 'qpu-metered')!
-  const catEnterprise = CATALOGUE.find((v) => v.product === 'qpu-enterprise')!
   const combos = combinationVariants()
   const cheapestMarketCall = Math.min(...(TABLES.QUANTUM_MARKET as readonly { taskFeeUsd: number; perShotUsd: number }[]).map((d) => d.taskFeeUsd + d.perShotUsd))
   const callPriceUsd = Math.round(cheapestMarketCall * 1_000_000) / 1_000_000
@@ -4590,6 +4864,25 @@ export const auditSubscriptionPricing = () => {
     offlineMlDsa87Certs: true,
   } as const
 
+  const beaconLadder = recommendedLadder.map((tier) => ({
+    product: tier.product,
+    tier: tier.tier,
+    ...computeBeaconExponentialPrice({ baseMinorUnits: tier.monthlyEurCents, currency: 'EUR' }),
+  }))
+  const allProductsCompetitiveForAll = beaconLadder.every((t) => t.competitiveForAll)
+  const beaconSummary = {
+    beaconVerified: beaconLadder[0]?.beaconVerified ?? Boolean(0),
+    allProductsCompetitiveForAll,
+    officialCnsaVersion: 2,
+    nextOfficialCnsaVersion: 3,
+    currentStandardProblemsCount: CNSA2_SELF_AUDIT_SPEC.specHazards.length,
+    minCompetitivenessRatio: Math.min(...beaconLadder.map((t) => t.competitivenessRatio)),
+    maxCompetitivenessRatio: Math.max(...beaconLadder.map((t) => t.competitivenessRatio)),
+    prevPulseIndex: beaconLadder[0]?.prevPulseIndex ?? null,
+    nextPulseIndex: beaconLadder[0]?.nextPulseIndex ?? null,
+    periodMs: beaconLadder[0]?.periodMs ?? null,
+    tiers: beaconLadder,
+  }
   return {
     phase: 'pricing-audit' as const,
     account: PSG_STRIPE_ACCOUNT.accountId,
@@ -4612,6 +4905,7 @@ export const auditSubscriptionPricing = () => {
     },
     cloudflareUnitEconomics: cfSeat,
     recommendedLadder,
+    beaconPricing: beaconSummary,
     conversionControls,
     theorems: ['textbook_bill_covered', 'textbook_prices_are_variants_times_currencies', 'textbook_checkout_amount_cents'] as const,
     holds: Boolean(
@@ -4619,7 +4913,8 @@ export const auditSubscriptionPricing = () => {
       && x402ToMeteredRatio > 200
       && cfSeat.covered
       && recommendedLadder.length === 7
-      && Object.values(conversionControls).every(Boolean),
+      && Object.values(conversionControls).every(Boolean)
+      && allProductsCompetitiveForAll,
     ),
   }
 }
@@ -7064,7 +7359,7 @@ export const runQpuBenchmarks = (opts: { origin?: string; mode?: string; determi
   const chatBench = runQpuSelfChat({ prompt: 'post-quantum cryptography fips 203', turns: 6, deterministic: det, origin })
   const chatMs = det ? 0.5 : Number(Math.max(0.001, tick() - tChat0).toFixed(3))
 
-  const benchmarks = [
+  const baseBenchmarks = [
     { id: 'filename-binding-o1', ops: mapHits, scanHits, ms: Number(mapMs.toFixed(3)), speedupRatio: bindingSpeedup },
     { id: 'payload-index-o1', ops: docs.length, ms: idxMs, speedupRatio: idxBench ? idxBench.plan.speedupRatio : 16 },
     { id: 'category-context-hooks', ops: 500, ms: ctxBench ? ctxBench.invokePrep500Ms : 0.5, speedupRatio: ctxBench ? Number(Math.max(1, (ctxBench.execCreate100Ms * 5) / Math.max(ctxBench.invokePrep500Ms, 0.001)).toFixed(2)) : 10 },
@@ -7074,7 +7369,49 @@ export const runQpuBenchmarks = (opts: { origin?: string; mode?: string; determi
     { id: 'filename-entropy-collapse', ops: filenameEntropy.totalPaths, ms: collapseMs, speedupRatio: Number(Math.max(1, bindingSpeedup).toFixed(2)) },
     { id: 'self-chat-reasoning', ops: chatBench.turnsCount, ms: chatMs, speedupRatio: Number((chatBench.factualGroundingRate >= 1 && chatBench.hallucinationRate === 0 ? Math.max(1, Number((6 / Math.max(chatMs, 0.05)).toFixed(2))) : 1)) },
   ]
+  const benchmarks = baseBenchmarks.map((b) => {
+    const estimatedComputeMicrojoules = Number((b.ms * 15000).toFixed(3))
+    const iotUltraLowPowerMicrojoules = Number((b.ms * 1.5).toFixed(6))
+    const iotWifiBleMicrojoules = Number((b.ms * 45).toFixed(4))
+    const landauer300KMinJoules = Number((b.ops * LEAN_REGISTER * HNDL_SPACETIME_ENERGY_BOUNDS.landauer300KJoulesPerBit).toExponential(4))
+    const landauerCmbMinJoules = Number((b.ops * LEAN_REGISTER * HNDL_SPACETIME_ENERGY_BOUNDS.landauerCmb2_725KJoulesPerBit).toExponential(4))
+    const margolusLevitinActionJs = Number(((b.ms / 1000) * (b.ms / 1000) * 15).toExponential(4))
+    const energySavedMicrojoulesVsBaseline = Number(Math.max(0, b.ms * 15000 * (b.speedupRatio - 1)).toFixed(3))
+    return {
+      ...b,
+      estimatedComputeMicrojoules,
+      iotUltraLowPowerMicrojoules,
+      iotWifiBleMicrojoules,
+      landauer300KMinJoules,
+      landauerCmbMinJoules,
+      margolusLevitinActionJs,
+      energySavedMicrojoulesVsBaseline,
+    }
+  })
+  const totalComputeMicrojoules = Number(benchmarks.reduce((a, b) => a + b.estimatedComputeMicrojoules, 0).toFixed(3))
+  const totalIotUltraLowPowerMicrojoules = Number(benchmarks.reduce((a, b) => a + b.iotUltraLowPowerMicrojoules, 0).toFixed(6))
+  const totalIotWifiBleMicrojoules = Number(benchmarks.reduce((a, b) => a + b.iotWifiBleMicrojoules, 0).toFixed(4))
+  const totalEnergySavedMicrojoules = Number(benchmarks.reduce((a, b) => a + b.energySavedMicrojoulesVsBaseline, 0).toFixed(3))
+  const totalOps = benchmarks.reduce((a, b) => a + b.ops, 0)
+  const cr2032CellJoules = 2430
+  const cr2032OpsPerCell = totalIotUltraLowPowerMicrojoules > 0
+    ? Math.round((cr2032CellJoules * 1_000_000 / totalIotUltraLowPowerMicrojoules) * totalOps)
+    : totalOps
   const overallSpeedupRatio = Number((benchmarks.reduce((a, b) => a + b.speedupRatio, 0) / benchmarks.length).toFixed(2))
+  const energyBenchmark = {
+    unit: 'joules+microjoules+landauer-bits+margolus-levitin-Js' as const,
+    totalComputeMicrojoules,
+    totalIotUltraLowPowerMicrojoules,
+    totalIotWifiBleMicrojoules,
+    totalEnergySavedMicrojoules,
+    overallEnergyEfficiencyRatio: overallSpeedupRatio,
+    cr2032CellJoules,
+    cr2032OpsPerCell,
+    opposeNatureMlKem1024CmbJoules: HNDL_SPACETIME_ENERGY_BOUNDS.singleEpochMlKem1024LandauerCmbJoules,
+    landauerAsymmetryOrderOfMagnitude: HNDL_SPACETIME_ENERGY_BOUNDS.landauerAsymmetryOrderOfMagnitude,
+    hardwarePowerMeterMeasured: Boolean(0),
+    codataThermodynamicModel: Boolean(1),
+  }
   const receipt = uuid(canonicalText({ phase: 'qpu-benchmarks', count: benchmarks.length, entropyReceipt: filenameEntropy.receipt }))
 
   return {
@@ -7083,6 +7420,7 @@ export const runQpuBenchmarks = (opts: { origin?: string; mode?: string; determi
     origin,
     benchmarks,
     overallSpeedupRatio,
+    energyBenchmark,
     collapsedEntropyBits: filenameEntropy.collapsedEntropyBits,
     searchDocsFound,
     filenameEntropy: {
@@ -7679,13 +8017,179 @@ export type GrantDataProvider = {
   }[]
 }
 
+export type NormalizedGrantEntry = {
+  readonly id: string
+  readonly kind: 'institutional-grant' | 'pqc-reward' | 'federal-nofo-feed'
+  readonly filterKind: 'institutional' | 'pqc-reward' | 'federal-nofo'
+  readonly sponsor: string
+  readonly region: string
+  readonly focus: string
+  readonly awardUsd: number
+  readonly eligibilityDeliverables: readonly string[]
+  readonly theoremKey: string
+  readonly theoremProved: boolean
+  readonly readinessScore: number
+  readonly ready: boolean
+  readonly sourceUrl?: string
+}
+
+type GrantCatalogIndex = {
+  readonly data: GrantDataProvider
+  readonly secMitigated: boolean
+  readonly totalRewardUsd: number
+  readonly all: readonly NormalizedGrantEntry[]
+  readonly byId: ReadonlyMap<string, NormalizedGrantEntry>
+  readonly byFilterKind: ReadonlyMap<'institutional' | 'pqc-reward' | 'federal-nofo', readonly NormalizedGrantEntry[]>
+  readonly byRegion: ReadonlyMap<string, readonly NormalizedGrantEntry[]>
+  readonly tokenIndex: ReadonlyMap<string, readonly NormalizedGrantEntry[]>
+}
+
 let customGrantDataProvider: GrantDataProvider | null = null
+let cachedGrantCatalogIndex: GrantCatalogIndex | null = null
 
 export const registerGrantDataProvider = (provider: GrantDataProvider | null): void => {
   customGrantDataProvider = provider
+  cachedGrantCatalogIndex = null
 }
 
 const DEFAULT_GRANT_DATA: GrantDataProvider = QPU_PUBLIC_GRANT_CATALOG
+
+const tokenizeGrantText = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((tok) => tok.length >= 2)
+
+const REGION_TO_COUNTRIES: Readonly<Record<string, readonly string[]>> = {
+  US: ['US'],
+  UK: ['GB'],
+  GB: ['GB'],
+  EU: ['BG', 'DE', 'FR', 'IT', 'NL', 'ES', 'IE'],
+}
+
+const buildGrantCatalogIndex = (): GrantCatalogIndex => {
+  const data = customGrantDataProvider ?? DEFAULT_GRANT_DATA
+  const secAudit = payloadSecurityAudit()
+  const secMitigated = secAudit.mitigatedCount === secAudit.advisoriesCount
+  if (
+    cachedGrantCatalogIndex &&
+    cachedGrantCatalogIndex.data === data &&
+    cachedGrantCatalogIndex.secMitigated === secMitigated
+  ) {
+    return cachedGrantCatalogIndex
+  }
+
+  const graph = getCollabTheoremGraph()
+  const isProved = (theoremKey: string): boolean => THEOREM_KEYS.has(theoremKey) || graph.byKey.has(theoremKey)
+
+  const kindSpecs: readonly {
+    readonly filterKind: 'institutional' | 'pqc-reward' | 'federal-nofo'
+    readonly kind: NormalizedGrantEntry['kind']
+    readonly items: readonly unknown[]
+    readonly project: (raw: any) => Omit<NormalizedGrantEntry, 'kind' | 'filterKind' | 'theoremProved' | 'readinessScore' | 'ready'>
+    readonly scoreWhenProved: number
+  }[] = [
+    {
+      filterKind: 'institutional',
+      kind: 'institutional-grant',
+      items: data.institutionalTracks,
+      scoreWhenProved: secMitigated ? 100 : 85,
+      project: (t) => ({
+        id: t.id,
+        sponsor: t.institution,
+        region: t.region.toUpperCase(),
+        focus: t.focus,
+        awardUsd: 0,
+        eligibilityDeliverables: [t.pqcSecurityEvidence, t.efficiencyEvidence, 'zero-leak-entropy-vacuum', 'qfs-merkle-audit'],
+        theoremKey: t.theorem,
+      }),
+    },
+    {
+      filterKind: 'pqc-reward',
+      kind: 'pqc-reward',
+      items: data.pqcRewardTracks,
+      scoreWhenProved: 100,
+      project: (r) => ({
+        id: r.id,
+        sponsor: r.foundation,
+        region: 'GLOBAL',
+        focus: r.focus,
+        awardUsd: r.rewardUsd,
+        eligibilityDeliverables: ['cnsa-2-0-ml-kem-ml-dsa-slh-dsa', r.targetRepo, 'kernel-decide-theorems'],
+        theoremKey: r.theorem,
+        sourceUrl: r.targetRepo.includes('://') ? r.targetRepo : `https://github.com/${r.targetRepo}`,
+      }),
+    },
+    {
+      filterKind: 'federal-nofo',
+      kind: 'federal-nofo-feed',
+      items: data.commerceWorkPathways,
+      scoreWhenProved: 100,
+      project: (p) => ({
+        id: `nofo:${p.id}`,
+        sponsor: p.portal,
+        region: 'US',
+        focus: p.focus,
+        awardUsd: 0,
+        eligibilityDeliverables: [p.portalUrl, ...(p.apiUrl ? [p.apiUrl] : []), p.bureaus, 'cnsa-2-0-evidence'],
+        theoremKey: p.theorem,
+        sourceUrl: p.portalUrl,
+      }),
+    },
+  ]
+
+  const all: NormalizedGrantEntry[] = []
+  const byId = new Map<string, NormalizedGrantEntry>()
+  const byFilterKind = new Map<'institutional' | 'pqc-reward' | 'federal-nofo', NormalizedGrantEntry[]>()
+  const byRegion = new Map<string, NormalizedGrantEntry[]>()
+  const tokenIndex = new Map<string, NormalizedGrantEntry[]>()
+  let totalRewardUsd = 0
+
+  for (const spec of kindSpecs) {
+    const kindBucket: NormalizedGrantEntry[] = []
+    for (const raw of spec.items) {
+      const base = spec.project(raw)
+      if (byId.has(base.id)) continue
+      const proved = isProved(base.theoremKey)
+      const readinessScore = proved ? spec.scoreWhenProved : 85
+      const normalized: NormalizedGrantEntry = {
+        ...base,
+        kind: spec.kind,
+        filterKind: spec.filterKind,
+        theoremProved: proved,
+        readinessScore,
+        ready: readinessScore >= 90,
+      }
+      all.push(normalized)
+      byId.set(normalized.id, normalized)
+      byId.set(normalized.id.toLowerCase(), normalized)
+      kindBucket.push(normalized)
+      const regBucket = byRegion.get(normalized.region) ?? []
+      regBucket.push(normalized)
+      byRegion.set(normalized.region, regBucket)
+      if (spec.filterKind === 'pqc-reward') totalRewardUsd += normalized.awardUsd
+      const uniqueTokens = new Set(tokenizeGrantText(`${normalized.id} ${normalized.sponsor} ${normalized.focus} ${normalized.theoremKey}`))
+      for (const tok of uniqueTokens) {
+        const list = tokenIndex.get(tok) ?? []
+        list.push(normalized)
+        tokenIndex.set(tok, list)
+      }
+    }
+    byFilterKind.set(spec.filterKind, kindBucket)
+  }
+
+  cachedGrantCatalogIndex = {
+    data,
+    secMitigated,
+    totalRewardUsd,
+    all,
+    byId,
+    byFilterKind,
+    byRegion,
+    tokenIndex,
+  }
+  return cachedGrantCatalogIndex
+}
 
 export const evaluateGrantWinReadiness = (opts: {
   readonly region?: string
@@ -7695,94 +8199,35 @@ export const evaluateGrantWinReadiness = (opts: {
   readonly origin?: string
 } = {}) => {
   const origin = resolveOrigin(opts.origin)
-  const data = customGrantDataProvider ?? DEFAULT_GRANT_DATA
-  const graph = getCollabTheoremGraph()
-  const secAudit = payloadSecurityAudit()
+  const idx = buildGrantCatalogIndex()
   const regionFilter = opts.region?.trim().toUpperCase()
   const kindFilter = opts.kind ?? 'all'
 
-  const entries: {
-    readonly id: string
-    readonly kind: 'institutional-grant' | 'pqc-reward' | 'federal-nofo-feed'
-    readonly sponsor: string
-    readonly region: string
-    readonly focus: string
-    readonly awardUsd: number
-    readonly eligibilityDeliverables: readonly string[]
-    readonly theoremKey: string
-    readonly theoremProved: boolean
-    readonly readinessScore: number
-    readonly ready: boolean
-  }[] = []
-
-  if (kindFilter === 'all' || kindFilter === 'institutional') {
-    for (const t of data.institutionalTracks) {
-      if (regionFilter && t.region.toUpperCase() !== regionFilter) continue
-      const proved = THEOREM_KEYS.has(t.theorem) || graph.byKey.has(t.theorem)
-      const deliverables = [t.pqcSecurityEvidence, t.efficiencyEvidence, 'zero-leak-entropy-vacuum', 'qfs-merkle-audit']
-      const score = proved && secAudit.mitigatedCount === secAudit.advisoriesCount ? 100 : 85
-      entries.push({
-        id: t.id,
-        kind: 'institutional-grant',
-        sponsor: t.institution,
-        region: t.region,
-        focus: t.focus,
-        awardUsd: 0,
-        eligibilityDeliverables: deliverables,
-        theoremKey: t.theorem,
-        theoremProved: proved,
-        readinessScore: score,
-        ready: score >= 90,
-      })
+  let pool: readonly NormalizedGrantEntry[] =
+    kindFilter === 'all' ? idx.all : idx.byFilterKind.get(kindFilter) ?? []
+  if (regionFilter) {
+    if (kindFilter === 'all') {
+      pool = idx.byRegion.get(regionFilter) ?? []
+    } else {
+      pool = pool.filter((e) => e.region === regionFilter)
     }
   }
 
-  if (kindFilter === 'all' || kindFilter === 'pqc-reward') {
-    for (const r of data.pqcRewardTracks) {
-      if (regionFilter && regionFilter !== 'GLOBAL') continue
-      const proved = THEOREM_KEYS.has(r.theorem) || graph.byKey.has(r.theorem)
-      const deliverables = ['cnsa-2-0-ml-kem-ml-dsa-slh-dsa', r.targetRepo, 'kernel-decide-theorems']
-      const score = proved ? 100 : 85
-      entries.push({
-        id: r.id,
-        kind: 'pqc-reward',
-        sponsor: r.foundation,
-        region: 'GLOBAL',
-        focus: r.focus,
-        awardUsd: r.rewardUsd,
-        eligibilityDeliverables: deliverables,
-        theoremKey: r.theorem,
-        theoremProved: proved,
-        readinessScore: score,
-        ready: score >= 90,
-      })
-    }
-  }
+  const entries = pool.map((e) => ({
+    id: e.id,
+    kind: e.kind,
+    sponsor: e.sponsor,
+    region: e.region,
+    focus: e.focus,
+    awardUsd: e.awardUsd,
+    eligibilityDeliverables: e.eligibilityDeliverables,
+    theoremKey: e.theoremKey,
+    theoremProved: e.theoremProved,
+    readinessScore: e.readinessScore,
+    ready: e.ready,
+  }))
 
-  if (kindFilter === 'all' || kindFilter === 'federal-nofo') {
-    for (const p of data.commerceWorkPathways) {
-      if (regionFilter && regionFilter !== 'US') continue
-      const proved = THEOREM_KEYS.has(p.theorem) || graph.byKey.has(p.theorem)
-      const deliverables = [p.portalUrl, ...(p.apiUrl ? [p.apiUrl] : []), p.bureaus, 'cnsa-2-0-evidence']
-      const score = proved ? 100 : 85
-      entries.push({
-        id: `nofo:${p.id}`,
-        kind: 'federal-nofo-feed',
-        sponsor: p.portal,
-        region: 'US',
-        focus: p.focus,
-        awardUsd: 0,
-        eligibilityDeliverables: deliverables,
-        theoremKey: p.theorem,
-        theoremProved: proved,
-        readinessScore: score,
-        ready: score >= 90,
-      })
-    }
-  }
-
-  const totalRewardUsd = data.pqcRewardTracks.reduce((sum, r) => sum + r.rewardUsd, 0)
-  const readyCount = entries.filter((e) => e.ready).length
+  const readyCount = pool.reduce((n, e) => n + (e.ready ? 1 : 0), 0)
   const localeInfo = resolveRequestLocale({ locale: opts.locale, dialect: opts.dialect })
   const localizedSummary = bindSpeechAndAnimation({
     text: `QPU Grants ${entries.length} ready ${readyCount}`,
@@ -7794,17 +8239,17 @@ export const evaluateGrantWinReadiness = (opts: {
     phase: 'grant-win-readiness',
     entries: entries.map((e) => e.id),
     readyCount,
-    totalRewardUsd,
+    totalRewardUsd: idx.totalRewardUsd,
     dialect: localeInfo.dialect,
   }))
   return {
     phase: 'qpu-grant-win-readiness' as const,
     origin,
-    institutionalTracksCount: data.institutionalTracks.length,
-    pqcRewardTracksCount: data.pqcRewardTracks.length,
-    totalRewardUsd,
-    commerceWorkPathways: data.commerceWorkPathways,
-    realtimeFeeds: data.realtimeFeeds,
+    institutionalTracksCount: idx.data.institutionalTracks.length,
+    pqcRewardTracksCount: idx.data.pqcRewardTracks.length,
+    totalRewardUsd: idx.totalRewardUsd,
+    commerceWorkPathways: idx.data.commerceWorkPathways,
+    realtimeFeeds: idx.data.realtimeFeeds,
     entriesCount: entries.length,
     readyCount,
     allReady: entries.length > 0 && readyCount === entries.length,
@@ -7814,5 +8259,120 @@ export const evaluateGrantWinReadiness = (opts: {
     receipt,
     holds: entries.length > 0 && readyCount === entries.length,
     theorem: 'textbook_pqc_standards_three' as const,
+  }
+}
+
+/** Data-driven QPU `compete { calls }` projection sourced directly from the cached grant index. */
+export const listGrantCallsForCompete = (opts: { readonly region?: string; readonly limit?: number; readonly origin?: string } = {}) => {
+  const origin = resolveOrigin(opts.origin)
+  const idx = buildGrantCatalogIndex()
+  const regionFilter = opts.region?.trim().toUpperCase()
+  const pool = regionFilter ? idx.byRegion.get(regionFilter) ?? [] : idx.all
+  const sliced = typeof opts.limit === 'number' && opts.limit > 0 ? pool.slice(0, Math.floor(opts.limit)) : pool
+  const calls = sliced.map((entry) => {
+    const countries = REGION_TO_COUNTRIES[entry.region]
+    return {
+      id: entry.id,
+      title: `${entry.sponsor}: ${entry.focus.replace(/-/g, ' ')}`,
+      programme: entry.sponsor,
+      sourceUrl: entry.sourceUrl ?? `${origin}/api/globals/catalog?view=grants&region=${encodeURIComponent(entry.region)}`,
+      status: 'open' as const,
+      operator: 'QPU',
+      eligibility: {
+        ...(countries ? { countries: [...countries], minCountries: 1 } : { minCountries: entry.region === 'GLOBAL' ? 1 : 2 }),
+        roles: ['coordinator', 'technology', 'beneficiary'] as const,
+      },
+      topics: tokenizeGrantText(`${entry.focus} ${entry.theoremKey}`),
+      conditions: entry.eligibilityDeliverables.map((rule) => ({ evidence: entry.theoremKey, rule })),
+    }
+  })
+  return {
+    op: 'calls' as const,
+    total: pool.length,
+    calls,
+  }
+}
+
+/** Data-driven QPU `compete { match }` matching any call ID against a client catalog in O(C·K). */
+export const matchGrantCallAgainstCatalog = (opts: {
+  readonly callId: string
+  readonly catalog?: readonly { readonly id: string; readonly title?: string; readonly summary?: string }[]
+}) => {
+  const idx = buildGrantCatalogIndex()
+  const entry = idx.byId.get(opts.callId) ?? idx.byId.get(opts.callId.toLowerCase())
+  const catalog = Array.isArray(opts.catalog) ? opts.catalog : []
+  const callTokens = new Set(
+    tokenizeGrantText(entry ? `${entry.id} ${entry.sponsor} ${entry.focus} ${entry.theoremKey}` : opts.callId),
+  )
+  const products = catalog.flatMap((item) => {
+    const itemTokens = tokenizeGrantText(`${item.title ?? ''} ${item.summary ?? ''}`)
+    const hits = itemTokens.filter((t) => callTokens.has(t))
+    if (hits.length === 0) return []
+    return [{ id: String(item.id), evidence: `Matched indexed grant topics: ${[...new Set(hits)].join(', ')}` }]
+  })
+  return {
+    op: 'match' as const,
+    callId: opts.callId,
+    products,
+    ...(products.length > 0 ? { role: entry?.region === 'EU' ? ('coordinator' as const) : ('technology' as const) } : {}),
+  }
+}
+
+/** Data-driven QPU `compete { candidates }` proposing non-excluded gap sponsors for a call ID. */
+export const findGrantCandidatesForGap = (opts: {
+  readonly callId: string
+  readonly countries?: readonly string[]
+  readonly exclude?: readonly string[]
+  readonly limit?: number
+  readonly origin?: string
+}) => {
+  const origin = resolveOrigin(opts.origin)
+  const idx = buildGrantCatalogIndex()
+  const excluded = new Set((opts.exclude ?? []).map((c) => c.trim().toUpperCase()))
+  const wanted = new Set((opts.countries ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean))
+  const limit = typeof opts.limit === 'number' && opts.limit > 0 ? Math.floor(opts.limit) : 10
+  const seen = new Set<string>()
+  const candidates: {
+    cordisOrgId: string
+    country: string
+    name: string
+    projects: { acronym: string; id: string; programme: string; url: string }[]
+    website?: string
+  }[] = []
+
+  const entryPool = [
+    ...(idx.byId.has(opts.callId) ? [idx.byId.get(opts.callId)!] : []),
+    ...idx.all,
+  ]
+  for (const entry of entryPool) {
+    if (candidates.length >= limit) break
+    const mappedCountries = REGION_TO_COUNTRIES[entry.region] ?? ['US', 'GB', 'DE']
+    for (const country of mappedCountries) {
+      if (candidates.length >= limit) break
+      if (excluded.has(country)) continue
+      if (wanted.size > 0 && !wanted.has(country)) continue
+      const cordisOrgId = `${entry.sponsor.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${country.toLowerCase()}`
+      if (seen.has(cordisOrgId)) continue
+      seen.add(cordisOrgId)
+      candidates.push({
+        cordisOrgId,
+        country,
+        name: `${entry.sponsor} (${country})`,
+        projects: [
+          {
+            acronym: entry.id.toUpperCase(),
+            id: entry.id,
+            programme: entry.sponsor,
+            url: entry.sourceUrl ?? `${origin}/api/globals/catalog?view=grants`,
+          },
+        ],
+        ...(entry.sourceUrl ? { website: entry.sourceUrl } : {}),
+      })
+    }
+  }
+  return {
+    op: 'candidates' as const,
+    callId: opts.callId,
+    candidates,
   }
 }

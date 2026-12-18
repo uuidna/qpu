@@ -324,3 +324,41 @@ test('simulateCreateAgent handles void input tags, nested JSX render expressions
   assert.equal(badRtl.holds, false)
   assert.deepEqual(badRtl.violations, ['invalid-rtl'])
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: natural host-behavior brand identity derives from request host and signals without hardcoded templates. */
+test('natural host-behavior brand identity derives from request host and signals without hardcoded templates', async () => {
+  const { HOST_SHADCN_SITES, deriveNaturalHostBrand, observeHostBehavior } = await import('./index.ts')
+  for (const s of HOST_SHADCN_SITES) {
+    assert.equal('config' in s, false, `unexpected hardcoded config on ${s.site}`)
+  }
+
+  const rtlLight = deriveNaturalHostBrand(d, {
+    headers: {
+      'x-forwarded-host': 'ar.uuidna.com',
+      'accept-language': 'ar-SA,ar;q=0.9',
+      'sec-ch-prefers-color-scheme': 'light',
+      'sec-ch-prefers-reduced-motion': 'reduce',
+    },
+  })
+  const ltrDark = deriveNaturalHostBrand(d, {
+    headers: {
+      host: 'qpu.psg.bg',
+      'accept-language': 'bg-BG,bg;q=0.9',
+      'sec-ch-prefers-color-scheme': 'dark',
+    },
+  })
+  assert.equal(rtlLight.hardcodedTemplateUsed, false)
+  assert.equal(rtlLight.source, 'natural-host-behavior')
+  assert.equal(rtlLight.behavior.hostname, 'ar.uuidna.com')
+  assert.equal(rtlLight.behavior.rtl, true)
+  assert.equal(rtlLight.config.rtl, true)
+  assert.equal(rtlLight.behavior.colorScheme, 'light')
+  assert.equal(rtlLight.behavior.reducedMotion, true)
+  assert.equal(ltrDark.behavior.hostname, 'qpu.psg.bg')
+  assert.equal(ltrDark.config.rtl, false)
+  assert.notEqual(rtlLight.hostAddress, ltrDark.hostAddress)
+  assert.notEqual(rtlLight.handle, ltrDark.handle)
+
+  const obs = observeHostBehavior({ hostUrl: 'https://antigravity.google/app?lang=en' })
+  assert.equal(obs.hostname, 'antigravity.google')
+})
