@@ -4046,6 +4046,38 @@ const executeStripeFormOp = async <P extends StripeFormPhase, E extends Record<s
   }
 }
 
+/** Computes remaining free capacity across the 122-qubit ISO/IEC 9834-8 UUID inventory space. */
+export const computeQubitFreeInventoryCapacity = (input: {
+  programUuid?: string | null
+  allocatedStates?: number
+  licensedDomain?: string | null
+  licensedPurpose?: string | null
+} = {}) => {
+  const totalQubits = LEAN_REGISTER
+  const totalStatesBigInt = 1n << BigInt(totalQubits)
+  const allocatedStates = typeof input.allocatedStates === 'number' && Number.isFinite(input.allocatedStates) && input.allocatedStates >= 0 ? Math.floor(input.allocatedStates) : 1
+  const allocatedBig = BigInt(allocatedStates)
+  const freeStatesLeft = (allocatedBig >= totalStatesBigInt ? 0n : totalStatesBigInt - allocatedBig).toString()
+  const usedQubitPlanes = allocatedStates <= 0 ? 0 : allocatedStates === 1 ? 1 : Math.ceil(Math.log2(allocatedStates))
+  const freeQubitPlanesLeft = Math.max(0, totalQubits - usedQubitPlanes)
+  const programUuid = typeof input.programUuid === 'string' && input.programUuid.trim() ? input.programUuid.trim() : null
+  const hexOnly = programUuid ? programUuid.toLowerCase().replaceAll('-', '') : ''
+  const shard = /^[0-9a-f]{32}$/.test(hexOnly) ? Number.parseInt(hexOnly[31]!, 16) : null
+  return {
+    totalQubits,
+    totalStates: totalStatesBigInt.toString(),
+    allocatedStates,
+    freeStatesLeft,
+    usedQubitPlanes,
+    freeQubitPlanesLeft,
+    isoStandard: ISO.iso9834_8,
+    programUuid,
+    shard,
+    licensedDomain: typeof input.licensedDomain === 'string' && input.licensedDomain.trim() ? input.licensedDomain.trim() : null,
+    licensedPurpose: typeof input.licensedPurpose === 'string' && input.licensedPurpose.trim() ? input.licensedPurpose.trim() : null,
+  }
+}
+
 export type ChallengeCheckoutFault = 'commercial-via-stripe' | 'deliver-before-payment' | 'missing-challenge-params' | 'missing-product-in-order' | 'license-bypass' | 'unhacked-claim' | 'beacon-pricing-tampered'
 export const evaluateChallengeCheckoutOrder = (input: { subject?: string; product?: string; variant?: string; challengeId?: string; challengeParams?: Record<string, unknown>; qubits?: number; currency?: string; commercialUseRequested?: boolean; legalTeamContact?: string; officialCnsaVersion?: number; cnsaNextVersionOfficiallyPosted?: boolean; origin?: string; faultInject?: ChallengeCheckoutFault } = {}) => {
   const fault = input.faultInject
@@ -4078,11 +4110,14 @@ export const evaluateChallengeCheckoutOrder = (input: { subject?: string; produc
   const licenceEnforced = fault !== 'license-bypass'
   const licenceScope = { spdx: LICENSE.spdx, address: LICENSE.address, url: LICENSE.url, permittedUseOnly: 'according-to-license' as const, commercialUseIncluded, enforced: licenceEnforced }
   const commercialContract = { requiredForCommercialUse: Boolean(1), commercialUseRequested: Boolean(input.commercialUseRequested), signedSeparatelyViaLegalTeams: !commercialUseIncluded, stripeCheckoutGrantsCommercialRights: commercialUseIncluded, status: input.commercialUseRequested ? ('separate-legal-team-contract-required' as const) : ('non-commercial-license-only' as const), legalTeamContact: input.legalTeamContact ?? null, contractUrl: LICENSE.url }
-  const order = { id: orderId, status: 'awaiting-stripe-payment-confirmation' as const, pricingModel: 'per-challenge-solved' as const, subject, challengeId, challengeParams: rawParams, amount: priceMinorUnits, currency: currency.toLowerCase(), beaconPricing, product: solvedProduct, licence: licenceScope, commercialContract }
+  let originHostname = 'qpu.uuidna.com'
+  try { originHostname = new URL(input.origin ?? 'https://qpu.uuidna.com').hostname || originHostname } catch {}
+  const qubitInventoryCapacity = computeQubitFreeInventoryCapacity({ programUuid: solvedUuid, allocatedStates: 1, licensedDomain: originHostname, licensedPurpose: `${product}:${variant}` })
+  const order = { id: orderId, status: 'awaiting-stripe-payment-confirmation' as const, pricingModel: 'per-challenge-solved' as const, subject, challengeId, challengeParams: rawParams, amount: priceMinorUnits, currency: currency.toLowerCase(), beaconPricing, product: solvedProduct, licence: licenceScope, commercialContract, qubitInventoryCapacity }
   const checks = { hasChallengeParams, productAttachedToOrder: Boolean(solvedProduct?.attachedToOrderBeforePayment && solvedProduct.sealed), releasedOnlyAfterStripeConfirmation: releasedOnlyUponStripeConfirmation, licenceEnforced, commercialContractSeparateFromStripe: Boolean(commercialContract.signedSeparatelyViaLegalTeams && !commercialContract.stripeCheckoutGrantsCommercialRights), honestBoundaryClean: Boolean(fault !== 'unhacked-claim'), beaconPricingVerified: Boolean(beaconPricing.beaconVerified && beaconPricing.competitiveForAll && beaconPricing.tamperProofWithinTwoBeacons) }
   const violations = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k)
   const holds = violations.length === 0
-  return { phase: 'challenge-checkout' as const, pricingModel: 'per-challenge-solved' as const, origin: input.origin ?? 'https://qpu.uuidna.com', monetisationOrigin: PSG_COMMERCIAL_ORIGIN, technicalProofsOrigin: FRONTEND_ORIGIN, surfaceOrientation: { technical: FRONTEND_ORIGIN, business: PSG_COMMERCIAL_ORIGIN } as const, order, beaconPricing, solvedProduct, licenceScope, commercialContract, checks, violations, header: holds ? 'pass' : `fail:${violations.slice(0, 4).join(',')}`, holds, refused: !holds, claimsAbsoluteUnhacked: Boolean(0), verifyOnDemandOnly: Boolean(1), address: orderId, handle: handleOf(orderId), sealed: seal(orderId).valid, theorems: ['textbook_double_entry', 'textbook_ancient_law', 'Qpu.Verify.Uuid.free_is_122'] as const }
+  return { phase: 'challenge-checkout' as const, pricingModel: 'per-challenge-solved' as const, origin: input.origin ?? 'https://qpu.uuidna.com', monetisationOrigin: PSG_COMMERCIAL_ORIGIN, technicalProofsOrigin: FRONTEND_ORIGIN, surfaceOrientation: { technical: FRONTEND_ORIGIN, business: PSG_COMMERCIAL_ORIGIN } as const, order, beaconPricing, solvedProduct, licenceScope, commercialContract, qubitInventoryCapacity, checks, violations, header: holds ? 'pass' : `fail:${violations.slice(0, 4).join(',')}`, holds, refused: !holds, claimsAbsoluteUnhacked: Boolean(0), verifyOnDemandOnly: Boolean(1), address: orderId, handle: handleOf(orderId), sealed: seal(orderId).valid, theorems: ['textbook_double_entry', 'textbook_ancient_law', 'Qpu.Verify.Uuid.free_is_122'] as const }
 }
 export const createPsgStripeCheckout = async (
   input: {

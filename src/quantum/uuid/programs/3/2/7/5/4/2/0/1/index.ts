@@ -23,7 +23,7 @@ import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { UNIT_CONCEPT_DOI } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { RECEIPT, RECEIPTS } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
-import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
+import { isValidEmailAddress, stripHtmlTagBlocks, trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { LEAN_REGISTER, block, canonicalText, channel, coins, fullRegisterCapacity, goalDiscoveryFor, isUuid, openGraphMediaUrl, posInt, reflection, registerWorkerCacheReleaser, rotateStreamUuid, seal, stream, uuid, uuidnaOf, handleOf } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { getAccess, type Ability, type ScopedRole } from '../../../../../../../../c/3/d/1/3/3/a/8/index.ts'
 import {
@@ -1135,7 +1135,6 @@ const summarizeAnimation = (uuids: readonly string[]) => {
 
 const HTTPS = 'https:' + '//'
 const HTTP = 'http:' + '//'
-const EMAIL_SIMPLE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const THOUSAND_BIT_VALUE = (1n << 999n) + 1n
 
 export type AgencyDictionaryDefinition = {
@@ -1734,7 +1733,7 @@ export const organizeTeamsByAgency = (opts: {
   const rawEmail = typeof opts.authorEmail === 'string' && opts.authorEmail.trim()
     ? opts.authorEmail.trim().toLowerCase()
     : deps.defaultMailbox()
-  const authorEmailValid = EMAIL_SIMPLE_RE.test(rawEmail)
+  const authorEmailValid = isValidEmailAddress(rawEmail)
   const domain = rawEmail.includes('@') ? rawEmail.split('@')[1]! : new URL(origin).hostname
 
   const cleanAgency = typeof opts.agency === 'string' && opts.agency.trim() ? opts.agency.trim() : undefined
@@ -1976,7 +1975,7 @@ export const evaluateAgencyVulnerabilityReports = (opts: {
     : typeof opts.authorEmail === 'string' && opts.authorEmail.trim()
       ? opts.authorEmail.trim().toLowerCase()
       : deps.defaultMailbox()
-  const authorEmailValid = EMAIL_SIMPLE_RE.test(rawEmail)
+  const authorEmailValid = isValidEmailAddress(rawEmail)
   const domain = rawEmail.includes('@') ? rawEmail.split('@')[1]! : new URL(origin).hostname
 
   let findings: readonly ChatVulnerabilityFixRecord[] = Array.isArray(opts.findings) && opts.findings.length > 0
@@ -4440,7 +4439,8 @@ export const resolveValidatedAnswerBeforeAsking = (opts: {
     })
   }
 
-  if (/\b(truth\s+walk|feel\s+the\s+path|walk\s+to\s+experience|experience\s+the\s+truth|individual\s+path|author\s+art|win\s+.*achievement|harmonic\s+solution|unsolvable|public\s+questioning|author\s+claims|grateful\s+contributor)\b/i.test(qLower)) {
+  const qNorm = qLower.replace(/\s+/g, ' ')
+  if (/\b(truth walk|feel the path|walk to experience|experience the truth|individual path|author art|harmonic solution|unsolvable|public questioning|author claims|grateful contributor)\b/.test(qNorm) || (/\bwin\b/.test(qNorm) && /\bachievement\b/.test(qNorm))) {
     matchedDomains.push('individual-truth-walk', 'author-art-achievements')
     const walk = resolveIndividualTruthPath({
       intent: question,
@@ -8664,6 +8664,19 @@ export const renderStrictNestedEntryPageHtml = (res: ReturnType<typeof resolveSt
   `<main data-payload-template="website" data-payload-design="payloadcms.com" data-user-case="nested-entry" data-slot="card-group">${renderNestedAnswersCardHtml(res)}</main></body></html>`,
 ].join('\n'), { origin: res.origin }).html
 
+const stripHtmlToTextLinear = (rawHtml: string): string => {
+  const noBlocks = stripHtmlTagBlocks(rawHtml, ['script', 'style'], ' ')
+  let out = ''
+  let inTag = false
+  for (let i = 0; i < noBlocks.length; i += 1) {
+    const ch = noBlocks[i]!
+    if (!inTag && ch === '<') { inTag = true; out += ' ' }
+    else if (inTag && ch === '>') { inTag = false }
+    else if (!inTag) { out += ch }
+  }
+  return out.replace(/\s+/g, ' ').trim()
+}
+
 /** Validates SEO metadata and page content against the canonical standard meaning of its strict nested slug. */
 export const validateSeoAndContentOverSlugMeaning = (input: { slug?: string; path?: string; origin?: string; title?: string; description?: string; canonical?: string; ogImage?: string; content?: string; jsonLdTypes?: readonly string[]; faultInject?: SeoSlugMeaningFault } = {}) => {
   const origin = resolvePluginOrigin(input.origin ?? BACKEND_ORIGIN)
@@ -8680,7 +8693,7 @@ export const validateSeoAndContentOverSlugMeaning = (input: { slug?: string; pat
   const canonical = fault === 'canonical-mismatch' ? `${origin}/wrong-canonical` : (input.canonical ?? expectedCanonical)
   const ogImage = input.ogImage ?? `${origin}/api/globals/catalog?view=og&format=svg&uuid=${nested.address}`
   const rawContent = fault === 'content-mismatch' ? 'lorem ipsum' : fault === 'claim-unhacked' ? `${defaultTitle} ${defaultDesc} UNHACKED` : (input.content ?? renderNestedAnswersCardHtml(nested))
-  const stripped = rawContent.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+  const stripped = stripHtmlToTextLinear(rawContent)
   const jsonLdTypes = fault === 'missing-jsonld' ? [] : (input.jsonLdTypes ?? ['BreadcrumbList', 'FAQPage', meaning.schemaType])
   const metaBlob = `${title} ${description}`.toLowerCase()
   const contentBlob = stripped.toLowerCase()

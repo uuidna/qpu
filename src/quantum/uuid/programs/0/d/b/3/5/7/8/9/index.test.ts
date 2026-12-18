@@ -567,7 +567,9 @@ test('validateStepChildArtifacts and assertStepPathContained block traversal, en
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: lanesNow swap clamp and reap filter — swap pressure clamps lanesNow to 1 and classifyReapCandidate protects ancestors and desktop apps. */
 test('lanesNow swap clamp and reap filter', () => {
   assert.ok(swapUsageBytes() >= 0)
-  assert.equal(lanesNow(0, 512 * 1024 * 1024), 1)
+  assert.equal(lanesNow(0, 512 * 1024 * 1024, 256 * 1024 * 1024), 1)
+  assert.equal(lanesNow(0, 0, 1), 1)
+  assert.ok(lanesNow(0, 512 * 1024 * 1024, 16 * 1024 * 1024 * 1024) >= Math.min(2, availableParallelism()))
   const cwd = '/repo/qpu'
   const protectedPids = new Set([100])
   assert.equal(classifyReapCandidate({ pid: 200, ppid: 1, rssKb: 400000, etime: '02:30', comm: 'node', args: 'node /repo/qpu/scripts/site.ts' }, { protectedPids, cwd, minRssMb: 256, minAgeSec: 60 }).match, true)

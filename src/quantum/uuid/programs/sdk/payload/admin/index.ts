@@ -604,8 +604,37 @@ const scanBalancedMarkupTags = (src: string) => {
 }
 
 const inspectAgentReadinessSync = (markup: string) => {
-  const hiddenMatches = markup.match(/<([a-zA-Z0-9_-]+)\b[^>]*\bdata-agent-hidden\b[^>]*>[\s\S]*?<\/\1>/gi) ?? []
-  const visible = markup.replace(/<([a-zA-Z0-9_-]+)\b[^>]*\bdata-agent-hidden\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+  const allTags = scanBalancedMarkupTags(markup)
+  const hiddenRanges: Array<readonly [number, number]> = []
+  let hiddenRegionsCount = 0
+  for (let i = 0; i < allTags.length; i += 1) {
+    const tg = allTags[i]!
+    if (tg.closing || !/\bdata-agent-hidden\b/i.test(tg.attrs)) continue
+    hiddenRegionsCount += 1
+    let closeEnd = tg.openEnd
+    let nextIdx = i
+    if (!tg.selfClose) {
+      let depth = 1
+      for (let j = i + 1; j < allTags.length; j += 1) {
+        if (allTags[j]!.lower === tg.lower) depth += allTags[j]!.closing ? -1 : 1
+        if (depth === 0) {
+          closeEnd = allTags[j]!.openEnd
+          nextIdx = j
+          break
+        }
+      }
+      if (depth > 0) closeEnd = markup.length
+    }
+    hiddenRanges.push([tg.start, closeEnd])
+    if (nextIdx > i) i = nextIdx
+  }
+  let visible = ''
+  let cursor = 0
+  for (const [start, end] of hiddenRanges) {
+    if (start > cursor) visible += markup.slice(cursor, start)
+    if (end > cursor) cursor = end
+  }
+  visible += markup.slice(cursor)
   const tags = scanBalancedMarkupTags(visible)
   let controlsCount = 0
   let unnamedCount = 0
@@ -648,7 +677,7 @@ const inspectAgentReadinessSync = (markup: string) => {
     secretRedacted: secretCount > 0,
     confirmCount,
     secretCount,
-    hiddenRegionsCount: hiddenMatches.length,
+    hiddenRegionsCount,
   }
 }
 

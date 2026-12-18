@@ -39,7 +39,7 @@ import {
   resolveRequestLocale,
   translateFrameworkKey,
 } from '../i18n/index.ts'
-import { trimTrailingSlashes } from '../../path/index.ts'
+import { isValidEmailAddress, trimTrailingSlashes } from '../../path/index.ts'
 import { SDK_COLLECTIONS, SDK_GLOBALS, type SdkCollection, type SdkGlobal } from '../../schema/index.ts'
 import { isProtectedTestInteger, registerTeamFactorAuthorizer } from '../../../b/1/c/2/3/6/2/1/index.ts'
 import { getAccess, type Ability } from '../../../c/3/d/1/3/3/a/8/index.ts'
@@ -2159,8 +2159,6 @@ export const defineQpuPlugin = async <TOptions = Record<string, unknown>>(descri
   plugin: (args: { config: Config; options: TOptions; plugins: Record<string, Plugin> }) => Config | Promise<Config>
 }) => definePayloadPlugin<TOptions>(descriptor)
 
-const PAYLOAD_MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 export type QpuPayloadMailRecord = {
   id: string
   adapter: 'qpu-payload-email'
@@ -2217,7 +2215,7 @@ export const sendQpuPayloadMail = (input: {
   const defaultDomain = new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '') || 'uuidna.com'
   const authorEmail = input.authorEmail.trim().toLowerCase()
   const to = input.to.trim().toLowerCase()
-  if (!PAYLOAD_MAIL_RE.test(authorEmail) || !PAYLOAD_MAIL_RE.test(to)) {
+  if (!isValidEmailAddress(authorEmail) || !isValidEmailAddress(to)) {
     throw new Error('invalid-payload-mail-address')
   }
   const from = (input.from ?? `qpu@${defaultDomain}`).trim().toLowerCase()
@@ -2276,7 +2274,7 @@ export const createQpuPayloadEmailAdapter = (opts: {
   sendTransport?: (record: QpuPayloadMailRecord) => Promise<unknown> | unknown
 } = {}): EmailAdapter<QpuPayloadMailRecord> => {
   const defaultDomain = new URL(WEBSITE_ORIGIN).hostname.replace(/^qpu\./, '') || 'uuidna.com'
-  const authorEmail = (opts.authorEmail && PAYLOAD_MAIL_RE.test(opts.authorEmail.trim().toLowerCase())
+  const authorEmail = (opts.authorEmail && isValidEmailAddress(opts.authorEmail.trim().toLowerCase())
     ? opts.authorEmail.trim().toLowerCase()
     : `qpu@${defaultDomain}`)
   const defaultFromAddress = (opts.defaultFromAddress ?? `qpu@${defaultDomain}`).trim().toLowerCase()

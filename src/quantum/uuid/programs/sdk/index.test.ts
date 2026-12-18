@@ -56,6 +56,11 @@ import {
   renderPayloadWebsiteBlock,
   benchmarkExternalSourcesCoverage,
   analyzeNextObservability,
+  computeQubitFreeInventoryCapacity,
+  evaluateMaximumSpeedupSeal,
+  isPrivateOrLoopbackHost,
+  lexicalToMarkdown,
+  validateAnalyticsEngineSql,
 } from './index.ts'
 import {
   createQuantumWallet,
@@ -69,6 +74,7 @@ import {
   SUPPORTED_PAYLOAD_LOCALES,
 } from './payload/index.ts'
 import { INSTITUTIONAL_GRANT_TRACKS, CRYPTO_PQC_REWARD_TRACKS, COMMERCE_WORK_PATHWAYS, COMMERCE_REALTIME_FEEDS } from '../3/2/7/5/4/2/0/1/index.ts'
+import { resolveAdminWorkspaceProjection } from './payload/admin/index.ts'
 import { ALL_PAYLOAD_COLLECTION_SLUGS, DEFAULT_FAIL_CLOSED_ROLE, issueInternalKernelToken, PLUGIN_COLLECTIONS } from './payload/runtime/index.ts'
 import { TEST_INTEGER_DECIMAL } from '../b/1/c/2/3/6/2/1/index.ts'
 import { quantumOsBrowserRuntimeScript, representCodeAsStrictCad, auditAndPurgeCodebaseCad } from '../8/9/f/f/0/b/a/3/index.ts'
@@ -81,7 +87,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { THEOREMS } from '../3/f/0/e/7/a/6/f/index.ts'
 import { TOOLBOXES } from '../3/8/5/9/0/2/0/f/index.ts'
-import { ISO_CLAUSES, ISO_STANDARDS } from '../b/4/2/5/4/0/d/7/index.ts'
+import { ISO, ISO_CLAUSES, ISO_STANDARDS } from '../b/4/2/5/4/0/d/7/index.ts'
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: Lean generates the SDK collections, variant types and Cloudflare Worker routes as one consistent contract. */
 test('Lean generates the SDK collections, variant types and Cloudflare Worker routes as one consistent contract', () => {
@@ -671,6 +677,79 @@ test('serveMcp and gateMcpRpcRequest enforce fail-closed RBAC, sandbox path/over
   assert.equal('nowSeconds' in sanitizedArgs, false)
   assert.equal('issuedAt' in sanitizedArgs, false)
   assert.equal('expiresAt' in sanitizedArgs, false)
+
+  // Issue #618 positive: read-only static-analysis audit allows large (>64 KiB) entropy payloads with <script and leaks corpora
+  const largeScriptSource = `export const JsonLd = () => '<script type="application/ld+json">{}</script>' // ${'x'.repeat(70_000)}`
+  const largeAuditGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'audit', arguments: { entropy: { 'src/app/page.tsx': largeScriptSource } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(largeAuditGate.allowed, true)
+  assert.equal(largeAuditGate.status, 200)
+
+  const leaksAuditGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'audit', arguments: { leaks: { texts: { 'package.json': '{"note":"aws_secret_access_key sample"}' } } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(leaksAuditGate.allowed, true)
+  assert.equal(leaksAuditGate.status, 200)
+
+  // Issue #618 negative: overrideAccess, path traversal, apply:true, forged role, and non-audit >64 KiB / <script remain denied
+  const auditOverrideGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'audit', arguments: { overrideAccess: true, entropy: { 'a.ts': 'export const a = 1' } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(auditOverrideGate.allowed, false)
+  assert.equal(auditOverrideGate.status, 403)
+
+  const auditPathGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'audit', arguments: { path: '../../etc/passwd', entropy: { 'a.ts': 'export const a = 1' } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(auditPathGate.allowed, false)
+  assert.equal(auditPathGate.status, 403)
+
+  const auditWriteFlagGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'audit', arguments: { apply: true, entropy: { 'a.ts': largeScriptSource } } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(auditWriteFlagGate.allowed, false)
+  assert.equal(auditWriteFlagGate.status, 403)
+
+  const forgedAuditRes = await serveMcp(new Request(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json', 'x-qpu-role': 'admin' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'audit', arguments: { entropy: { 'a.ts': 'export const a = 1' } } } }),
+  }), {})
+  assert.equal(forgedAuditRes.status, 403)
+
+  const nonAuditScriptGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'clay', arguments: { note: '<script>alert(1)</script>' } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(nonAuditScriptGate.allowed, false)
+  assert.equal(nonAuditScriptGate.status, 403)
+
+  const nonAuditLargeGate = await gateMcpRpcRequest({
+    rpc: { jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'clay', arguments: { note: 'x'.repeat(70_000) } } },
+    request: new Request(url, { method: 'POST' }),
+    grantedEnv: {},
+    host: 'qpu.uuidna.com',
+  })
+  assert.equal(nonAuditLargeGate.allowed, false)
+  assert.equal(nonAuditLargeGate.status, 403)
 })
 
 /** ISO/IEC/IEEE 29119-3 test case. Identifier: isSdkRequest routes /api/admin and /api/admin/workspace, and Admin UI HTTP endpoints enforce fail-closed RBAC, posture checks, and rollback actor/override anti-spoofing. */
@@ -2301,4 +2380,100 @@ test('DRY grant index handles 500+ synthetic tracks in O(1)/O(N) and powers comp
       realtimeFeeds: COMMERCE_REALTIME_FEEDS,
     })
   }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: psg.bg session learnings and CodeQL sanitizers pass positive and negative duality. */
+test('psg.bg session learnings and CodeQL sanitizers pass positive and negative duality', async () => {
+  for (const blocked of ['169.254.169.254', '100.64.0.1', '127.0.0.1', '10.0.0.1', '172.16.0.1', '192.168.1.1', '0.0.0.0', '[::1]', 'fc00::1', 'fe80::1', 'metadata.internal', 'host.local', 'sub.localhost']) {
+    assert.equal(isPrivateOrLoopbackHost(blocked), true, `Expected private/loopback host blocked: ${blocked}`)
+  }
+  for (const allowed of ['qpu.psg.bg', 'psg.bg', 'codata.org', 'www.nist.gov', 'home.cern']) {
+    assert.equal(isPrivateOrLoopbackHost(allowed), false, `Expected public host allowed: ${allowed}`)
+  }
+
+  const sqlOk = validateAnalyticsEngineSql("SELECT AVG(double3) FROM qpu_observability_events WHERE blob1 = 'http' AND double3 > 1")
+  assert.equal(sqlOk.valid, true)
+  assert.equal(sqlOk.dataset, 'qpu_observability_events')
+  for (const badSql of [
+    'DROP TABLE qpu_observability_events',
+    "SELECT * FROM qpu_observability_events WHERE blob1 = 'http'; SELECT 1",
+    'SELECT * FROM qpu_observability_events -- comment',
+    'SELECT * FROM unknown_dataset',
+    'SELECT AVG(double3) FROM qpu_observability_events WHERE double3 > 1',
+  ]) {
+    assert.equal(validateAnalyticsEngineSql(badSql).valid, false, `Expected SQL rejected: ${badSql}`)
+  }
+
+  const obsLowReq = analyzeNextObservability({ requests: 10, errors4xx: 0, cacheHitRatio: 0.1, threatsBlocked: 0 })
+  assert.equal(obsLowReq.improvements.some((i) => i.kind === 'edge-cache-hit'), false)
+
+  const obsRich = analyzeNextObservability({
+    requests: 100,
+    errors4xx: 8,
+    errors5xx: 0,
+    threatsBlocked: 15,
+    cacheHitRatio: 0.25,
+    slowRoutes: [{ route: '/api/heavy', avgMs: 920 }],
+    concurrentRuns: [{ wallMs: 25, sequentialSumMs: 100 }, { wallMs: 30, sequentialSumMs: 90 }],
+  })
+  assert.equal(obsRich.health, 'degraded')
+  assert.ok(obsRich.improvements.some((i) => i.kind === 'routing-4xx'))
+  assert.ok(obsRich.improvements.some((i) => i.kind === 'slow-route' && i.target === '/api/heavy'))
+  assert.ok(obsRich.improvements.some((i) => i.kind === 'edge-cache-hit'))
+  assert.ok(obsRich.improvements.some((i) => i.kind === 'threat-spike'))
+  assert.ok(obsRich.speedupTelemetry.avgSpeedup > 1)
+  assert.equal(obsRich.slimObservability.errors4xx, 8)
+  assert.equal(obsRich.slimObservability.threatsBlocked, 15)
+
+  const nextObsRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=next&requests=100&errors4xx=10&threatsBlocked=12'))
+  assert.equal(nextObsRes.status, 200)
+  const nextObsBody = await nextObsRes.json() as { observability: ReturnType<typeof analyzeNextObservability> }
+  assert.ok(nextObsBody.observability.improvements.some((i) => i.kind === 'routing-4xx'))
+  assert.ok(nextObsBody.observability.improvements.some((i) => i.kind === 'threat-spike'))
+
+  const cap = computeQubitFreeInventoryCapacity({ programUuid: '0d1e2f3a-4b5c-4d6e-8f0a-1b2c3d4e5f6a', allocatedStates: 1 })
+  assert.equal(cap.totalQubits, 122)
+  assert.equal(cap.isoStandard, ISO.iso9834_8)
+  assert.equal(cap.freeQubitPlanesLeft, 121)
+  assert.equal(cap.shard, 10)
+  const checkout = evaluateChallengeCheckoutOrder({ product: 'qpu-cnsa', variant: 'per-challenge' })
+  assert.equal(checkout.qubitInventoryCapacity.totalQubits, 122)
+  assert.equal(checkout.qubitInventoryCapacity.freeQubitPlanesLeft, 121)
+  assert.equal(checkout.qubitInventoryCapacity.isoStandard, ISO.iso9834_8)
+
+  const nestedHtml = '@layer ui-sdk; :root { --ui-bg: #000; } [data-color-scheme="dark"] { color-scheme: dark; } <scr<script>ipt>alert(1)</script ><button>Bare</button>'
+  const auditNested = auditZeroManualOverrides(nestedHtml, { mode: 'tsx', base: 'ui-sdk' })
+  assert.ok(auditNested.violations.includes('bare-button'))
+  const manyDashes = 'style={{ ' + '-'.repeat(1000) + ': 1 }}'
+  assert.equal(typeof auditZeroManualOverrides(manyDashes).clean, 'boolean')
+
+  const adminProj = resolveAdminWorkspaceProjection({ origin: 'https://qpu.uuidna.com' })
+  assert.ok(adminProj.agentReady.hiddenRegionsCount >= 1)
+
+  const mdEsc = lexicalToMarkdown({
+    root: {
+      type: 'root',
+      children: [{ type: 'paragraph', children: [{ type: 'text', text: 'a\\', format: 16 }] }],
+    },
+  })
+  assert.ok(mdEsc.includes('\\\\'))
+
+  const primalSeal = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200 })
+  assert.equal(primalSeal.maximumSpeedupAchieved, true)
+  assert.equal(primalSeal.uuidSpaceComplete, true)
+  assert.equal(primalSeal.canSealUuidSpace, true)
+  assert.equal(primalSeal.sealed, true)
+  const dualSeal = evaluateMaximumSpeedupSeal({ lanes: 1, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 8000 })
+  assert.equal(dualSeal.maximumSpeedupAchieved, false)
+  assert.equal(dualSeal.uuidSpaceComplete, false)
+  assert.equal(dualSeal.canSealUuidSpace, false)
+  assert.equal(dualSeal.sealed, false)
+  assert.equal(dualSeal.reason, 'uuid-space-incomplete-suboptimal-speedup')
+  const dualObs = analyzeNextObservability({ requests: 100, lanes: 1, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 8000 })
+  assert.equal(dualObs.sealed, false)
+  assert.ok(dualObs.improvements.some((i) => i.kind === 'suboptimal-speedup' && i.priority === 'critical'))
+  const primalNextRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=next&lanes=8&cores=8&stepCount=16&sumMs=8000&wallMs=1200'))
+  assert.equal(primalNextRes.headers.get('x-qpu-uuid-space-sealed'), 'true')
+  const dualNextRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=next&lanes=1&cores=8&stepCount=16&sumMs=8000&wallMs=8000'))
+  assert.equal(dualNextRes.headers.get('x-qpu-uuid-space-sealed'), 'false')
 })

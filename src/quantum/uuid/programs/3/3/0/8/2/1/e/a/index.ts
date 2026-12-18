@@ -10,6 +10,7 @@ import { LEAN_REGISTER, uuid, canonicalText, entryText, goalDiscoveryFor, handle
 import { checkWitnesses, superpositionWalk } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { listLeaks, LEAK_PATTERNS } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { summonCourt } from '../../../../../../../../1/4/e/7/5/1/4/a/index.ts'
 import type { WorkflowFacts } from '../../../../../../../../f/1/d/1/3/a/e/6/index.ts'
@@ -214,11 +215,20 @@ export type NextObservabilityInput = {
   readonly runs?: number
   readonly history?: readonly NextStepHistorySample[]
   readonly requests?: number
+  readonly errors4xx?: number
   readonly errors5xx?: number
   readonly p95LatencyMs?: number
+  readonly threatsBlocked?: number
+  readonly slowRoutes?: readonly { readonly route: string; readonly avgMs: number }[]
   readonly window?: string
   readonly cacheHitRatio?: number
   readonly speedupHistory?: readonly number[]
+  readonly concurrentRuns?: readonly { readonly wallMs: number; readonly sequentialSumMs: number }[]
+  readonly lanes?: number
+  readonly cores?: number
+  readonly stepCount?: number
+  readonly sumMs?: number
+  readonly wallMs?: number
 }
 
 export type PresentObservation = {
@@ -260,11 +270,84 @@ export type NextStepAnalytics = {
 export type NextImprovement = {
   readonly id: string
   readonly priority: 'critical' | 'high' | 'medium'
-  readonly kind: 'slo-error-budget' | 'flaky-step' | 'bottleneck-budget' | 'cache-miss-drift' | 'latency-regression'
+  readonly kind: 'slo-error-budget' | 'flaky-step' | 'bottleneck-budget' | 'cache-miss-drift' | 'latency-regression' | 'routing-4xx' | 'slow-route' | 'edge-cache-hit' | 'threat-spike' | 'suboptimal-speedup'
   readonly target: string
   readonly metric: string
   readonly action: string
   readonly theorem: string
+}
+
+const SQL_FORBIDDEN_KW_RE = /\b(?:INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|EXEC|UNION|INTO)\b/i
+const SQL_FROM_RE = /\bFROM\s+(?:"([^"]+)"|`([^`]+)`|([A-Za-z_][A-Za-z0-9_]*))/i
+
+/** Validate read-only Cloudflare Analytics Engine SQL against allowlisted datasets and HTTP speedup scoping. */
+export const validateAnalyticsEngineSql = (
+  sql: string,
+  allowedDatasets: readonly string[] = ['qpu_observability_events', 'psg_observability_events'],
+): { valid: boolean; reason: string | null; dataset: string | null } => {
+  const raw = String(sql ?? '').trim()
+  let reason: string | null = null
+  let dataset: string | null = null
+  if (!raw || raw.length > 4096) reason = 'invalid-length'
+  else if (raw.includes(';') || raw.includes('--') || raw.includes('/*')) reason = 'forbidden-delimiter-or-comment'
+  else if (!/^SELECT\b/i.test(raw)) reason = 'select-only-required'
+  else if (SQL_FORBIDDEN_KW_RE.test(raw)) reason = 'forbidden-sql-keyword'
+  if (reason === null) {
+    const m = SQL_FROM_RE.exec(raw)
+    dataset = m ? (m[1] ?? m[2] ?? m[3] ?? null) : null
+    if (!dataset || !allowedDatasets.includes(dataset)) reason = 'dataset-not-allowlisted'
+    else if (/\b(?:speedup|double3)\b/i.test(raw) && !/\bblob1\s*=\s*'http'/i.test(raw)) reason = 'missing-http-speedup-scope'
+  }
+  return { valid: Boolean(reason === null), reason, dataset }
+}
+
+/** Enforce maximum speedup invariant: when multi-lane parallelism is available, suboptimal speedup leaves the UUID space incomplete and unsealable. */
+export const evaluateMaximumSpeedupSeal = (input: {
+  lanes?: number
+  cores?: number
+  stepCount?: number
+  sumMs?: number
+  wallMs?: number
+  concurrentRuns?: readonly { readonly wallMs: number; readonly sequentialSumMs: number }[]
+  speedupHistory?: readonly number[]
+} = {}) => {
+  const cores = typeof input.cores === 'number' && Number.isFinite(input.cores) && input.cores >= 1 ? Math.trunc(input.cores) : 1
+  const stepCount = typeof input.stepCount === 'number' && Number.isFinite(input.stepCount) && input.stepCount >= 0 ? Math.trunc(input.stepCount) : 0
+  const maxAchievableLanes = stepCount > 0 ? Math.max(1, Math.min(cores, stepCount)) : Math.max(1, cores)
+  const lanes = typeof input.lanes === 'number' && Number.isFinite(input.lanes) && input.lanes >= 1 ? Math.trunc(input.lanes) : maxAchievableLanes
+  const laneUtilization = Math.round((Math.min(lanes, maxAchievableLanes) / maxAchievableLanes) * 1000) / 1000
+  const validRuns = (input.concurrentRuns ?? []).filter((r) => Number.isFinite(r.wallMs) && r.wallMs > 0 && Number.isFinite(r.sequentialSumMs) && r.sequentialSumMs > 0)
+  const hist = (input.speedupHistory ?? []).filter((n) => Number.isFinite(n) && n > 0)
+  const rawSpeedup =
+    typeof input.wallMs === 'number' && Number.isFinite(input.wallMs) && input.wallMs > 0 && typeof input.sumMs === 'number' && Number.isFinite(input.sumMs) && input.sumMs > 0
+      ? input.sumMs / input.wallMs
+      : validRuns.length > 0
+        ? validRuns.reduce((a, r) => a + r.sequentialSumMs / r.wallMs, 0) / validRuns.length
+        : hist.length > 0
+          ? hist[hist.length - 1]!
+          : lanes
+  const empiricalSpeedup = Math.round(Math.max(1, rawSpeedup) * 100) / 100
+  const multiLaneRequired = maxAchievableLanes > 1 && (stepCount >= 2 || (typeof input.lanes === 'number' && typeof input.cores === 'number'))
+  const maximumSpeedupAchieved = Boolean(!multiLaneRequired || (lanes >= 2 && laneUtilization >= 0.5 && empiricalSpeedup > 1))
+  const uuidSpaceComplete = maximumSpeedupAchieved
+  const canSealUuidSpace = maximumSpeedupAchieved
+  const reason = maximumSpeedupAchieved ? null : 'uuid-space-incomplete-suboptimal-speedup'
+  const address = uuid(canonicalText({ phase: 'max-speedup-uuid-seal', lanes, cores, maxAchievableLanes, laneUtilization, empiricalSpeedup, uuidSpaceComplete }))
+  return {
+    lanes,
+    cores,
+    maxAchievableLanes,
+    laneUtilization,
+    empiricalSpeedup,
+    maximumSpeedupAchieved,
+    uuidSpaceComplete,
+    canSealUuidSpace,
+    reason,
+    address,
+    handle: handleOf(address),
+    sealed: Boolean(canSealUuidSpace && seal(address).valid),
+    theorem: 'Supremacy.lanes_le_cores' as const,
+  }
 }
 
 /** Compute closed-loop observability, forecast analytics, LPT wave priority, and concrete improvements across next steps. */
@@ -320,13 +403,63 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
   const cacheHitRatio = typeof input?.cacheHitRatio === 'number' && Number.isFinite(input.cacheHitRatio) ? Math.max(0, Math.min(1, input.cacheHitRatio)) : (totalSamples > 0 ? Math.round((totalCacheHits / totalSamples) * 1000) / 1000 : 1)
   const speedupForecast = forecastTimes((input?.speedupHistory ?? []).filter((n) => Number.isFinite(n) && n > 0))
   const requests = typeof input?.requests === 'number' && Number.isFinite(input.requests) && input.requests >= 0 ? Math.trunc(input.requests) : 0
+  const errors4xx = typeof input?.errors4xx === 'number' && Number.isFinite(input.errors4xx) && input.errors4xx >= 0 ? Math.trunc(input.errors4xx) : 0
   const errors5xx = typeof input?.errors5xx === 'number' && Number.isFinite(input.errors5xx) && input.errors5xx >= 0 ? Math.trunc(input.errors5xx) : 0
+  const threatsBlocked = typeof input?.threatsBlocked === 'number' && Number.isFinite(input.threatsBlocked) && input.threatsBlocked >= 0 ? Math.trunc(input.threatsBlocked) : 0
   const p95LatencyMs = typeof input?.p95LatencyMs === 'number' && Number.isFinite(input.p95LatencyMs) && input.p95LatencyMs >= 0 ? Math.round(input.p95LatencyMs) : null
   const window = typeof input?.window === 'string' && input.window.trim() ? input.window.trim() : '24h'
+  const rate4xxPct = requests > 0 ? Math.round((errors4xx / requests) * 1000) / 10 : 0
   const errorRatePerThousand = requests > 0 ? Math.round(((errors5xx * 1000) / requests) * 1000) / 1000 : errors5xx
   const sloHolds = Boolean(requests <= 0 ? errors5xx === 0 : errors5xx * 1000 <= requests)
-  const edgeSlo = { requests, errors5xx, p95LatencyMs, window, errorRatePerThousand, holds: sloHolds, theorem: 'textbook_observed_errors' as const }
+  const edgeSlo = { requests, errors4xx, rate4xxPct, errors5xx, threatsBlocked, p95LatencyMs, window, errorRatePerThousand, holds: sloHolds, theorem: 'textbook_observed_errors' as const }
   if (!sloHolds) improvements.unshift({ id: 'edge-slo-error-budget', priority: 'critical', kind: 'slo-error-budget', target: 'edge-worker', metric: `${errors5xx}/${requests} errors in ${window}`, action: 'halt-release-isolate-5xx', theorem: 'textbook_observed_errors' })
+  if (requests > 0 && rate4xxPct >= 5) improvements.push({ id: 'edge-4xx-routing', priority: 'high', kind: 'routing-4xx', target: 'edge-worker', metric: `4xx=${rate4xxPct}%`, action: 'audit-4xx-routes', theorem: 'textbook_observed_errors' })
+  const slowestRoute = (input?.slowRoutes ?? []).find((r) => typeof r?.route === 'string' && Number.isFinite(r.avgMs) && r.avgMs >= 800)
+  if (slowestRoute) improvements.push({ id: 'edge-slow-route', priority: 'high', kind: 'slow-route', target: slowestRoute.route, metric: `avgMs=${Math.round(slowestRoute.avgMs)}`, action: `cache-slow-route:${slowestRoute.route}`, theorem: 'textbook_eta_from_receipts' })
+  if (requests >= 20 && cacheHitRatio < 0.5) improvements.push({ id: 'edge-low-cache-hit', priority: 'medium', kind: 'edge-cache-hit', target: 'edge-worker', metric: `cacheHitRatio=${cacheHitRatio}`, action: 'tune-edge-cache-control', theorem: 'textbook_step_cache_sound' })
+  if (threatsBlocked >= 10) improvements.push({ id: 'edge-threat-spike', priority: 'high', kind: 'threat-spike', target: 'edge-worker', metric: `threatsBlocked=${threatsBlocked}`, action: 'review-clay-waf-limits', theorem: 'textbook_observed_errors' })
+  const validRuns = (input?.concurrentRuns ?? []).filter((r) => Number.isFinite(r.wallMs) && r.wallMs > 0 && Number.isFinite(r.sequentialSumMs) && r.sequentialSumMs > 0)
+  const speedups = validRuns.length > 0 ? validRuns.map((r) => Math.max(1, r.sequentialSumMs / r.wallMs)) : (input?.speedupHistory ?? []).filter((n) => Number.isFinite(n) && n > 0)
+  const speedupTelemetry = {
+    samples: speedups.length,
+    avgSpeedup: speedups.length > 0 ? Math.round((speedups.reduce((a, b) => a + b, 0) / speedups.length) * 100) / 100 : 1,
+    maxSpeedup: speedups.length > 0 ? Math.round(Math.max(...speedups) * 100) / 100 : 1,
+    avgWallMs: validRuns.length > 0 ? Math.round((validRuns.reduce((a, r) => a + r.wallMs, 0) / validRuns.length) * 10) / 10 : null,
+    avgSequentialMs: validRuns.length > 0 ? Math.round((validRuns.reduce((a, r) => a + r.sequentialSumMs, 0) / validRuns.length) * 10) / 10 : null,
+  }
+  const speedupSeal = evaluateMaximumSpeedupSeal({
+    lanes: input?.lanes,
+    cores: input?.cores,
+    stepCount: input?.stepCount,
+    sumMs: input?.sumMs,
+    wallMs: input?.wallMs,
+    concurrentRuns: input?.concurrentRuns,
+    speedupHistory: input?.speedupHistory,
+  })
+  if (!speedupSeal.maximumSpeedupAchieved) {
+    improvements.unshift({
+      id: 'speedup-incomplete-uuid-space',
+      priority: 'critical',
+      kind: 'suboptimal-speedup',
+      target: 'next-scheduler',
+      metric: `speedup=${speedupSeal.empiricalSpeedup}x lanes=${speedupSeal.lanes}/${speedupSeal.cores}`,
+      action: 'maximize-lanes-seal-uuid-space',
+      theorem: 'Supremacy.lanes_le_cores',
+    })
+  }
+  const health: 'idle' | 'healthy' | 'degraded' | 'critical' =
+    requests === 0 && totalSamples === 0 ? 'idle' : improvements.some((i) => i.priority === 'critical') ? 'critical' : improvements.length > 0 ? 'degraded' : 'healthy'
+  const slimObservability = {
+    health,
+    requests,
+    errors4xx,
+    errors5xx,
+    threatsBlocked,
+    cacheHitRatio,
+    avgSpeedup: speedupTelemetry.avgSpeedup,
+    uuidSpaceComplete: speedupSeal.uuidSpaceComplete,
+    topImprovement: improvements[0]?.action ?? null,
+  }
   const priorityByStep: Record<string, number> = {}
   for (const name of allNames) {
     const a = byStep[name]
@@ -335,14 +468,16 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
   }
   const lptOrder = [...selectedSteps].sort((a, b) => a.wave - b.wave || (priorityByStep[b.name] ?? b.budgetMs) - (priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name)).map((s) => s.name)
   const address = uuid(canonicalText({ phase: 'next-observability-analytics', runsObserved, totalSamples, cacheHitRatio, edgeSlo, lptOrder, improvements }))
-  return { runsObserved, totalSamples, cacheHitRatio, speedupForecast, edgeSlo, byStep, priorityByStep, lptOrder, improvements, address, handle: handleOf(address), sealed: seal(address).valid, sloHolds, lptScheduled: Boolean(lptOrder.length > 0), theorems: ['textbook_observed_errors', 'textbook_eta_from_receipts', 'textbook_next_waves_ordered', 'Qpu.Verify.Uuid.free_is_122'] as const }
+  const uuidSpaceComplete = speedupSeal.uuidSpaceComplete
+  const canSealUuidSpace = speedupSeal.canSealUuidSpace
+  return { runsObserved, totalSamples, cacheHitRatio, speedupForecast, speedupTelemetry, speedupSeal, uuidSpaceComplete, canSealUuidSpace, health, slimObservability, edgeSlo, byStep, priorityByStep, lptOrder, improvements, address, handle: handleOf(address), sealed: Boolean(seal(address).valid && canSealUuidSpace), sloHolds, lptScheduled: Boolean(lptOrder.length > 0), theorems: ['textbook_observed_errors', 'textbook_eta_from_receipts', 'textbook_next_waves_ordered', 'Supremacy.lanes_le_cores', 'Qpu.Verify.Uuid.free_is_122'] as const }
 }
 
 const NEXT_VARIANT_TYPES = ['example', 'witness', 'entanglement', 'duality', 'useCase'] as const
 const THOUSAND_BIT_NEXT = (1n << 999n) + 1n
 const deriveNextClosedLoop = (args: { obs: PresentObservation; obsUuid: string; allChanged: readonly string[]; redSteps: readonly string[]; selectedSteps: readonly NextStep[]; first: NextStep | null }) => {
   const { obs, obsUuid, allChanged, redSteps, selectedSteps, first } = args
-  const origin = typeof obs.origin === 'string' && obs.origin.trim() ? obs.origin.trim().replace(/\/+$/, '') : 'https://qpu.uuidna.com'
+  const origin = typeof obs.origin === 'string' && obs.origin.trim() ? (trimTrailingSlashes(obs.origin.trim()) || 'https://qpu.uuidna.com') : 'https://qpu.uuidna.com'
   const referrer = typeof obs.referrer === 'string' ? obs.referrer.trim() : ''
   const productName = typeof obs.product === 'string' && obs.product.trim() ? obs.product.trim() : (first?.name ?? 'next')
   const duality: 'primal' | 'dual' = obs.duality === 'dual' ? 'dual' : 'primal'

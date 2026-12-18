@@ -636,7 +636,7 @@ export type ExternalUxAnchorSpec = {
 const normalizeInternalRoute = (p: string): string => {
   const trimmed = p.trim()
   const prefixed = trimmed.startsWith('/') ? trimmed : `/${trimmed}`
-  const clean = prefixed.replace(/\/+$/, '')
+  const clean = trimTrailingSlashes(prefixed)
   return clean || '/'
 }
 

@@ -587,9 +587,11 @@ export const swapUsageBytes = (): number => {
     return Math.max(0, (tot - free) * 1024)
   } catch { return 0 }
 }
-export const lanesNow = (load = loadavg()[0]!, swapBytes = swapUsageBytes()) => {
-  if (swapBytes > 268435456 || reclaimable() < totalmem() * 0.25) return 1
-  return Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem()), availableParallelism() - Math.floor(load)))
+export const lanesNow = (load = loadavg()[0]!, swapBytes = swapUsageBytes(), availBytes = reclaimable()) => {
+  const cores = availableParallelism()
+  const mem = totalmem()
+  if (availBytes < mem * 0.15 || swapBytes > availBytes) return 1
+  return Math.max(1, Math.min(cores, Math.ceil((cores * availBytes) / mem), cores - Math.floor(load)))
 }
 
 const REAP_WORKERS = new Set(['node', 'lake', 'lean', 'leanc', 'esbuild', 'tsx', 'tsc', 'wrangler', 'workerd', 'vite', 'vitest', 'npm', 'pnpm', 'clang', 'clang++'])
@@ -639,12 +641,12 @@ const runReap = async (rest: readonly string[], cwd: string): Promise<number> =>
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
  *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; run?: string; goal?: GoalDiscovery }
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; uuidSpaceComplete?: boolean; sealed?: boolean; run?: string; goal?: GoalDiscovery }
 /** next: slim present-observed waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; full?: boolean; slim?: boolean; observeOnly?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
   const wall0 = clock()
-  const lanes = lanesNow()
+  let lanes = lanesNow()
   // a step receipt is addressed by the step and the content of everything the step reads, so one kept in any checkout of this repository
   // answers in every other: a fresh worktree holds none of its own and asks the common checkout before it runs a step a second time, and
   // reads it where it lies rather than keeping a copy of an answer that already has an address
@@ -898,7 +900,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
     return ok
   }
-  const pool = async <T,>(items: readonly T[], fn: (x: T) => Promise<boolean>, n: number) => { const out: boolean[] = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]!) } })); return out }
+  let execWallMs = 0, maxWaveWidth = 0
+  const pool = async <T,>(items: readonly T[], fn: (x: T) => Promise<boolean>, n: number) => { if (items.length > maxWaveWidth) maxWaveWidth = items.length; const t = clock(); const out: boolean[] = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]!) } })); execWallMs += Math.max(1, clock() - t); return out }
   const failed: NextStep[] = []
   // the version of every path: the tick of the read that found its content address changed. A step is behind only when a path it reads
   // changed after it ran; what a wave of measuring steps alone wrote is entropy, new on every run, and puts no step behind, so a pass in
@@ -909,7 +912,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = keyed(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
   const runWave = async (inWave: readonly NextStep[], attempt: number) => {
     await read(); index(); stampChanges()
-    const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), lanes)
+    const waveLanes = lanesNow()
+    if (waveLanes > lanes) lanes = waveLanes
+    const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), waveLanes)
     if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
     return results
   }
@@ -918,7 +923,11 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const inWave = lptWave(steps.filter((s) => s.wave === wave)), results = await runWave(inWave, 1)
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
-  for (const s of failed) { say(`↻ retry ${s.name}`); await run(s, 2) }
+  if (failed.length) {
+    const retryLanes = lanesNow()
+    if (retryLanes > lanes) lanes = retryLanes
+    await pool(lptWave(failed), (s) => { say(`↻ retry ${s.name}`); return run(s, 2) }, retryLanes)
+  }
   // settle: a step that read what a later wave wrote ran on a tree that no longer stands, so every such step runs again, wave by wave, until
   // a pass leaves what each non-entropy read as it found it (a fixed point, at most three passes); a step's own measured outputs stay in entropy
   for (let pass = 1; pass <= 3; pass++) {
@@ -930,22 +939,34 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
+  receipt.lanes = lanes
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
-  receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0); receipt.speedup = receipt.wallMs ? Number((receipt.sumMs / receipt.wallMs).toFixed(2)) : null
+  receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0)
+  const effectiveWallMs = execWallMs || receipt.wallMs; receipt.speedup = effectiveWallMs ? Number((receipt.sumMs / effectiveWallMs).toFixed(2)) : null
   const runHistory: NextStepHistorySample[] = last.map((st) => ({ name: st.name, status: st.status, ms: st.ms, cpuS: st.cpuS, cached: st.cached, attempt: st.attempt }))
   receipt.observability = analyzeNextObservability({
     ...obsHistory.observability,
     runs: (obsHistory.observability.runs ?? 0) + 1,
     history: [...(obsHistory.observability.history ?? []), ...runHistory],
     speedupHistory: [...(obsHistory.observability.speedupHistory ?? []), ...(receipt.speedup ? [receipt.speedup] : [])],
+    lanes,
+    cores: availableParallelism(),
+    stepCount: maxWaveWidth || last.length,
+    sumMs: receipt.sumMs,
+    wallMs: effectiveWallMs,
   }, steps)
+  receipt.uuidSpaceComplete = receipt.observability.uuidSpaceComplete
+  receipt.sealed = receipt.observability.sealed
+  if (!receipt.sealed) say(`✗ uuid-space-incomplete:${receipt.observability.speedupSeal.reason ?? 'suboptimal-speedup'}`)
   if (PROSE.quantumProcessingMachineRun_analytics) say(proseFill(PROSE.quantumProcessingMachineRun_analytics, last.length, Math.round(receipt.observability.cacheHitRatio * 100), receipt.speedup ?? 1, receipt.observability.improvements.length, receipt.observability.handle))
   say(proseFill(PROSE.quantumProcessingMachineRun_s3, receipt.green, receipt.red, receipt.skipped, (receipt.wallMs / 1000).toFixed(1), receipt.lanes, receipt.speedup))
   emitStep(skin.hudSummary({ speedup: receipt.speedup ?? 1, cached: cachedCount, green: receipt.green, savedMs: cumSavedMs, tty }))
   // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
   // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
-  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs'); receipt.run = uuid(text); receipt.goal = goalDiscoveryFor({ step: 'next', address: receipt.run })
-  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run}.json`), text)
+  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs')
+  receipt.run = receipt.sealed ? uuid(text) : undefined
+  receipt.goal = receipt.run ? goalDiscoveryFor({ step: 'next', address: receipt.run }) : undefined
+  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run ?? 'incomplete-suboptimal-speedup'}.json`), text)
   console.log(`RECEIPT ${JSON.stringify(receipt)}`)
   return receipt
 }
@@ -1737,7 +1758,7 @@ if (isCliEntry) {
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
   // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
   else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''), agy = rest.includes('--antigravity'); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd(), agy) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify(formatAgentHook(agy, 'PreToolUse', 'deny', e instanceof Error ? e.message : String(e)))); process.exitCode = 0 } }
-  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators'), full: rest.includes('--full'), slim: rest.includes('--slim') ? true : undefined, observeOnly: rest.includes('--observe') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped, slim: r.slim ?? false }; process.exitCode = r.red ? 1 : 0 }
+  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators'), full: rest.includes('--full'), slim: rest.includes('--slim') ? true : undefined, observeOnly: rest.includes('--observe') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped, slim: r.slim ?? false, lanes: r.lanes, speedup: r.speedup, uuidSpaceComplete: r.uuidSpaceComplete ?? false, sealed: r.sealed ?? false }; process.exitCode = r.red || r.sealed === false ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())

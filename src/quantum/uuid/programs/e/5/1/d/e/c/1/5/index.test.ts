@@ -4846,7 +4846,7 @@ test('Full https://codata.org coverage across 63 sections, 8 hosts, 13 WP REST t
 test('Payload Plugin Security & Compliance Sandbox blocks exploits across hooks, REST, MCP, Search, and QuantumOS', async () => {
   const origin = 'https://qpu.uuidna.com'
   assert.equal(PAYLOAD_SANDBOX_CONTROLS.length, 10)
-  assert.ok(PAYLOAD_SANDBOX_ALLOWED_HOSTS.includes('codata.org'))
+  assert.ok(PAYLOAD_SANDBOX_ALLOWED_HOSTS.some((host) => host === 'codata.org'))
 
   const sbAudit = auditPayloadPluginSandbox({ origin })
   assert.equal(sbAudit.holds, true)

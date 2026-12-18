@@ -7,6 +7,7 @@
 import { PROSE, proseFill } from '../../5/9/e/4/9/1/a/4/index.ts'
 import { canonicalText, composition, compositionIndex, compositions, handleOf, openGraphMediaUrl, rosetta, seal, uuid } from '../../2/7/1/a/7/6/4/9/index.ts'
 import { uiSdkTokensOf } from '../../7/2/1/a/a/e/7/d/index.ts'
+import { stripHtmlTagBlocks } from '../../sdk/path/index.ts'
 
 export const SHADCN_ORIGIN = 'https://ui.shadcn.com'
 /** The fields /init reads, in the order its schema checks them: the first refused one is the one it names. */
@@ -920,6 +921,38 @@ const isCustomPropertyDecl = (decl: string): boolean => {
   return trimmed.length === 0 || /^--[a-zA-Z0-9_-]+\s*:/.test(trimmed)
 }
 
+const stripCssComments = (css: string): string => {
+  let out = ''
+  let i = 0
+  while (i < css.length) {
+    const start = css.indexOf('/*', i)
+    if (start < 0) { out += css.slice(i); break }
+    out += css.slice(i, start)
+    const end = css.indexOf('*/', start + 2)
+    if (end < 0) break
+    i = end + 2
+  }
+  return out
+}
+
+const hasUiSdkCustomProperty = (css: string): boolean => {
+  let idx = 0
+  while (idx < css.length) {
+    const hit = css.indexOf('--ui-', idx)
+    if (hit < 0) return false
+    let j = hit + 5
+    let count = 0
+    while (j < css.length) {
+      const ch = css[j]!
+      if ((ch >= 'a' && ch <= 'z') || ch === '-') { count += 1; j += 1 }
+      else break
+    }
+    if (count > 0 && css.charCodeAt(j) === 58) return true
+    idx = hit + 5
+  }
+  return false
+}
+
 /** Audit HTML, CSS, TSX, or MCP App output for zero manual overrides and strict shadcn × ui-sdk rules. */
 export const auditZeroManualOverrides = (
   source: string,
@@ -942,7 +975,16 @@ export const auditZeroManualOverrides = (
   }
   for (const m of text.matchAll(/\bstyle\s*=\s*\{\{([^}]*)\}\}/g)) {
     const body = m[1] ?? ''
-    const keys = [...body.matchAll(/(['"]?[a-zA-Z0-9_-]+['"]?)\s*:/g)].map((k) => k[1]!.replace(/^['"]|['"]$/g, ''))
+    const keys: string[] = []
+    for (const part of body.split(',')) {
+      const colon = part.indexOf(':')
+      if (colon < 0) continue
+      let rawKey = part.slice(0, colon).trim()
+      if ((rawKey.startsWith('"') && rawKey.endsWith('"')) || (rawKey.startsWith("'") && rawKey.endsWith("'"))) {
+        rawKey = rawKey.slice(1, -1)
+      }
+      if (/^[a-zA-Z0-9_-]+$/.test(rawKey)) keys.push(rawKey)
+    }
     if (keys.some((k) => !k.startsWith('--'))) {
       inlineCssProperties = false
       violations.push('inline-style-object')
@@ -996,12 +1038,12 @@ export const auditZeroManualOverrides = (
     const cssText = mode === 'css'
       ? text
       : ([...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1] ?? '').join('\n'))
-    const stripped = cssText.replace(/\/\*[\s\S]*?\*\//g, '').trim()
+    const stripped = stripCssComments(cssText).trim()
     if (!stripped.startsWith('@layer ui-sdk;')) {
       uiSdkLayerAndTokens = false
       violations.push('missing-layer-ui-sdk-first')
     }
-    if (!/--ui-[a-z-]+:/.test(cssText)) {
+    if (!hasUiSdkCustomProperty(cssText)) {
       uiSdkLayerAndTokens = false
       violations.push('missing-ui-sdk-tokens')
     }
@@ -1027,7 +1069,7 @@ export const auditZeroManualOverrides = (
       violations.push('ui-sdk-forbidden-side-inline')
     }
     // Check bare lowercase <button>, <input>, <select>, <textarea> outside slotted primitives / ui-* wrappers
-    const htmlWithoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    const htmlWithoutScripts = stripHtmlTagBlocks(text, ['script', 'style'])
     for (const m of htmlWithoutScripts.matchAll(/<(button|input|select|textarea)\b([^>]*)>/g)) {
       const attrs = m[2] ?? ''
       const idx = m.index ?? 0
@@ -1043,7 +1085,7 @@ export const auditZeroManualOverrides = (
 
   // 8. Structural slot hierarchy checks
   let structuralSlots = true
-  const withoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+  const withoutScripts = stripHtmlTagBlocks(text, ['script', 'style'])
   const hasCardTitle = /data-slot="card-title"|<CardTitle\b/.test(withoutScripts)
   const hasCardHeader = /data-slot="card-header"|<CardHeader\b/.test(withoutScripts)
   if (hasCardTitle && !hasCardHeader) {
@@ -1214,11 +1256,6 @@ type AgentControl = {
   actions: readonly string[]
 }
 
-const stripHiddenRegions = (markup: string): string =>
-  markup
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<([a-zA-Z0-9_-]+)\b[^>]*\bdata-agent-hidden\b[^>]*>[\s\S]*?<\/\1>/gi, '')
 
 const attrValue = (attrs: string, name: string): string | null => {
   const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(attrs)
@@ -1253,6 +1290,45 @@ const scanTagEnd = (src: string, startAfterName: number): { end: number; selfClo
     i += 1
   }
   return { end: src.length - 1, selfClosing: true }
+}
+
+const stripHiddenRegions = (markup: string): string => {
+  const base = stripHtmlTagBlocks(markup, ['script', 'style'])
+  let out = ''
+  let pos = 0
+  while (pos < base.length) {
+    const lt = base.indexOf('<', pos)
+    if (lt < 0) { out += base.slice(pos); break }
+    if (base[lt + 1] === '/') { out += base.slice(pos, lt + 2); pos = lt + 2; continue }
+    const m = /^<([A-Za-z0-9_-]+)(?=[\s/>])/.exec(base.slice(lt))
+    if (!m) { out += base.slice(pos, lt + 1); pos = lt + 1; continue }
+    const tagName = m[1]!
+    const { end, selfClosing } = scanTagEnd(base, lt + 1 + tagName.length)
+    const rawAttrs = base.slice(lt + 1 + tagName.length, selfClosing ? end - 1 : end)
+    if (!/\bdata-agent-hidden\b/i.test(rawAttrs)) {
+      out += base.slice(pos, lt + 1)
+      pos = lt + 1
+      continue
+    }
+    out += base.slice(pos, lt)
+    if (selfClosing) { pos = end + 1; continue }
+    let depth = 1
+    let scan = end + 1
+    const openRe = new RegExp(`^</?${tagName}(?=[\\s/>])`, 'i')
+    while (scan < base.length && depth > 0) {
+      const nlt = base.indexOf('<', scan)
+      if (nlt < 0) { scan = base.length; break }
+      const nm = openRe.exec(base.slice(nlt))
+      if (!nm) { scan = nlt + 1; continue }
+      const isClose = base[nlt + 1] === '/'
+      const tEnd = isClose ? base.indexOf('>', nlt + 2 + tagName.length) : scanTagEnd(base, nlt + 1 + tagName.length).end
+      const tSelf = !isClose && tEnd > nlt && base[tEnd - 1] === '/'
+      if (!tSelf) depth += isClose ? -1 : 1
+      scan = tEnd >= 0 ? tEnd + 1 : base.length
+    }
+    pos = scan
+  }
+  return out
 }
 
 const parseAgentControls = (markup: string): AgentControl[] => {

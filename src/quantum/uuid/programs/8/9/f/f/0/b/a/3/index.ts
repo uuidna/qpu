@@ -22,6 +22,7 @@ import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
 import { uiSdkTokensOf } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { SHADCN_ALL_STYLES, STRICT_DESIGN_TEMPLATES, UI_SDK_BASES, UI_SDK_FRAMEWORKS, UI_SDK_LOCALES } from '../../../../../../../../shadcn/create/index.ts'
 import { DEFAULT_FAIL_CLOSED_ROLE, PAYLOAD_SANDBOX_ALLOWED_HOSTS, QPU_PUBLIC_GRANT_CATALOG, SECRET_MARKERS, XSS_MARKERS } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { ALL_MESH_PLUGINS, PAYLOAD_TEMPLATE_PRESETS, QOS_PARTS } from '../../../../../../../../sdk/payload/plugins/index.ts'
@@ -154,7 +155,7 @@ export const DOUBLE_TORUS_GOAL_CHAIN = DOUBLE_TORUS_CLAY_LAYERS.map((l, idx) => 
 
 /** Resolve the always-known next /goal on the 7-layer Double-Torus ring and its goal -> next -> land -> deploy -> release pipeline. */
 export const nextDoubleTorusGoal = (current?: string | number, origin = WEBSITE_ORIGIN) => {
-  const cleanOrigin = origin.replace(/\/+$/, '') || WEBSITE_ORIGIN
+  const cleanOrigin = trimTrailingSlashes(origin) || WEBSITE_ORIGIN
   const idx = typeof current === 'number'
     ? ((current - 1) % DOUBLE_TORUS_GOAL_CHAIN.length + DOUBLE_TORUS_GOAL_CHAIN.length) % DOUBLE_TORUS_GOAL_CHAIN.length
     : typeof current === 'string' && current.trim()
@@ -5128,7 +5129,7 @@ export const evaluateRealtimeOgPresence = (opts: {
   sampleEvents?: readonly { behaviour: RealtimeBehaviourKind; nowMs?: number; ephemeralPulse?: string }[]
   faultInject?: RealtimeOgPrivacyFault
 } = {}): RealtimeOgAuditResult => {
-  const origin = trimTrailingSlashesUrl(opts.origin ?? WEBSITE_ORIGIN)
+  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
   const defaultSubject = seal(LICENSE.address).valid ? LICENSE.address : uuid(LICENSE.address)
   const subject = opts.uuid && seal(opts.uuid).valid ? opts.uuid.toLowerCase() : defaultSubject
   const defaultNowMs = VERIFIED_CLOCK.instant ? Date.parse(VERIFIED_CLOCK.instant) : 1767225600000
@@ -5242,8 +5243,6 @@ export const evaluateRealtimeOgPresence = (opts: {
     ],
   }
 }
-
-const trimTrailingSlashesUrl = (s: string): string => s.replace(/\/+$/, '')
 
 const pqcUuidMemo = new Map<string, { kemOk: boolean; kemPublicKeyBytes: number; dsaKp: ReturnType<typeof ML_DSA_87.keygen> }>()
 registerWorkerCacheReleaser(() => {

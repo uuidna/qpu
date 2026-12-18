@@ -293,6 +293,7 @@ const esc = (s: string) => s
   .replace(/</g, '&lt;')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;')
 
 const numbers = (css: string) => css.match(/[\d.]+/g)!.map(Number)
 const hexOf = (rgb: readonly number[]) => `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`

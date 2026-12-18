@@ -12,12 +12,14 @@ import { WEBSITE_ORIGIN } from '../../../4/a/1/6/6/9/b/c/index.ts'
 import { hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import type { TheoremSkill, TheoremTeamRole } from '../../../3/2/7/5/4/2/0/1/index.ts'
 import { bindSpeechAndAnimation, localizePayloadData } from '../i18n/index.ts'
+import { trimEdgeChar, trimLeadingChar, trimTrailingSlashes } from '../../path/index.ts'
 import {
   PAYLOAD_PLUGIN_BETA_VERSION,
   PLUGIN_AUTOMATION_MESH,
   SANDBOX_CLAIM_PATTERNS,
   createSandboxAuditLedger,
   decodePathIteratively,
+  isPrivateOrLoopbackHost,
   sanitizeSandboxSearchText,
 } from '../plugins/index.ts'
 import {
@@ -789,6 +791,7 @@ const escMdLabel = (s: string): string => s
   .replace(/>/g, '&gt;')
 
 const escMdUrl = (s: string): string => s
+  .replace(/\\/g, '%5C')
   .replace(/\(/g, '%28')
   .replace(/\)/g, '%29')
   .replace(/\s+/g, '%20')
@@ -892,7 +895,7 @@ export const classifyLink = (
   if (/^https:\/\//i.test(s)) {
     try {
       const parsed = new URL(s)
-      if (!parsed.hostname) return { linkType: 'internal', external: false, href: '/', blocked: true }
+      if (!parsed.hostname || isPrivateOrLoopbackHost(parsed.hostname)) return { linkType: 'internal', external: false, href: '/', blocked: true }
       return { linkType: 'custom', external: true, href: s, rel: 'noopener noreferrer' }
     } catch {
       return { linkType: 'internal', external: false, href: '/', blocked: true }
@@ -907,7 +910,7 @@ export const classifyLink = (
     return { linkType: 'internal', external: false, href: '/', blocked: true }
   }
 
-  return { linkType: 'internal', external: false, href: `/${s.replace(/^\/+/, '')}` }
+  return { linkType: 'internal', external: false, href: `/${trimLeadingChar(s, '/')}` }
 }
 
 const VALID_LEXICAL_TYPES = new Set([
@@ -1419,7 +1422,7 @@ const renderInlineMd = (node: LexicalNode): string => {
   if (node.type === 'text') {
     let out = sanitizeLexicalText(node.text ?? '')
     const fmt = typeof node.format === 'number' ? node.format : 0
-    if (fmt & 16) out = `\`${out.replace(/`/g, '\\`')}\``
+    if (fmt & 16) out = `\`${out.replace(/\\/g, '\\\\').replace(/`/g, '\\`')}\``
     if (fmt & 4) out = `~~${out}~~`
     if (fmt & 2) out = `*${out}*`
     if (fmt & 1) out = `**${out}**`
@@ -1556,7 +1559,7 @@ export const registerCollabRoleProvider = (provider: RoleProvider): void => {
 }
 
 const slugModule = (modName: string): string =>
-  modName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu-general'
+  trimEdgeChar(modName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-') || 'qpu-general'
 
 let fallbackRolesMemo: { roles: TheoremTeamRole[]; byKey: Map<string, TheoremTeamRole> } | null = null
 const getFallbackRoles = () => {
@@ -1719,7 +1722,7 @@ const searchTokensOf = (text: string): string[] => {
 }
 
 const atomicSlugSimple = (raw: string): string =>
-  raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu'
+  trimEdgeChar(raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-') || 'qpu'
 
 let cachedCollectionsBySlug: Map<string, CollectionConfig> | null = null
 const getCollectionConfigBySlug = (slug: string): CollectionConfig | undefined => {
@@ -3063,9 +3066,9 @@ const isUnsafeRedirectPath = (rawPath: string): boolean => {
   const { decoded, malformed } = decodePathIteratively(rawPath)
   const cleanDec = decoded.trim()
   if (malformed || /[\u0000-\u001f\u007f]/.test(decoded) || hasTraversalOrControl(rawPath)) return true
-  const lower = (cleanDec.toLowerCase().split(/[?#]/)[0] ?? '').trim().replace(/\/+$/, '')
+  const lower = trimTrailingSlashes((cleanDec.toLowerCase().split(/[?#]/)[0] ?? '').trim())
   if (REDIRECT_OS_ROOTS.some((p) => lower.startsWith(p))) return true
-  const parts = lower.replace(/^\/+/, '').split('/').filter(Boolean).map((p) => p.trim())
+  const parts = trimLeadingChar(lower, '/').split('/').filter(Boolean).map((p) => p.trim())
   if (parts.some((p) => REDIRECT_PROTECTED_SEGMENTS.has(p))) return true
   const last = parts[parts.length - 1] ?? ''
   if (/\.(?:md|mdx|mdown|markdown)$/i.test(last)) return true
