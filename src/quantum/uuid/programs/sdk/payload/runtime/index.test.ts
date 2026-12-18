@@ -644,3 +644,28 @@ test('M4 Gate 1-2 runtime repairs deny tenantless cross-tenant scoping and rejec
   assert.throws(() => assertValidQuantumTimestamp(8.64e15 + 1), /invalid-quantum-clock/)
   assert.equal(assertValidQuantumTimestamp(8.64e15), 8.64e15)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: buildQpuPayloadConfig wires createGhCloudflarePayloadPlugin preserving 19 collections and isomorphic hooks. */
+test('buildQpuPayloadConfig wires createGhCloudflarePayloadPlugin preserving 19 collections and isomorphic hooks', async () => {
+  const store = createQfsInMemoryStore()
+  const config = await buildQpuPayloadConfig({ store })
+  assert.equal(config.collections.filter((c) => !c.slug.startsWith('payload-')).length, 19)
+  assert.equal(config.globals.length, SDK_GLOBALS.length)
+  assert.equal(config.defaultDepth, 2)
+  assert.equal(config.auth.passwordHashIterations, 100000)
+  const customMeta = config.custom as Record<string, { sameToolsInvariant?: boolean; checks?: { zeroSchemaMutation?: boolean }; extraLlmTokensSpent?: number; onlySurroundingSuperpositionsKept?: boolean; surroundingCount?: number }>
+  assert.equal(customMeta.ghCloudflare?.sameToolsInvariant, true)
+  assert.equal(customMeta.ghCloudflare?.checks?.zeroSchemaMutation, true)
+  assert.equal(customMeta.agentContextCompaction?.extraLlmTokensSpent, 0)
+  assert.equal(customMeta.agentContextCompaction?.onlySurroundingSuperpositionsKept, true)
+  assert.equal(customMeta.agentContextCompaction?.surroundingCount, 14)
+  const hooks = createUnifiedPayloadHooks({ collection: 'products' })
+  const tok = issueInternalKernelToken(), adm = { id: 'admin-gh-cf', role: 'admin', collection: 'users' }
+  const context: Record<string, unknown> = { rbacRole: 'admin', systemKernelToken: tok, tenant: 'qpu.uuidna.com', agentContext: ['verbose-raw-note'], messages: ['stale-msg'], history: ['old-history'] }
+  const ok = runPayloadHooks(hooks, { operation: 'create', user: adm, doc: { id: 'p-gh-cf', slug: 'p-gh-cf', title: 'clay_wings', theorem: 'clay_wings', module: 'Qpu.General.Clay', statement: '∀ x : Nat, x = x', tenant: 'qpu.uuidna.com' }, context })
+  assert.equal((ok.context as Record<string, { holds?: boolean }>).ghCloudflare?.holds, true)
+  assert.ok(Array.isArray(ok.context.agentContext) && ok.context.agentContext.length === 14 && !('messages' in ok.context) && !('history' in ok.context))
+  assert.throws(() => runPayloadHooks(hooks, { operation: 'create', user: adm, doc: { id: 'p-gh-fail', slug: 'p-gh-fail', title: 'clay_wings', theorem: 'clay_wings', module: 'Qpu.General.Clay', statement: '∀ x : Nat, x = x', tenant: 'qpu.uuidna.com' }, context: { rbacRole: 'admin', tenant: 'qpu.uuidna.com', ghCloudflareFault: 'refused-gh-op' } }), /fail:ghOperationPermitted/)
+  assert.throws(() => runPayloadHooks(hooks, { operation: 'create', user: adm, doc: { id: 'p-cc-fail-1', slug: 'p-cc-fail-1', title: 'clay_wings', theorem: 'clay_wings', module: 'Qpu.General.Clay', statement: '∀ x : Nat, x = x', tenant: 'qpu.uuidna.com' }, context: { rbacRole: 'admin', tenant: 'qpu.uuidna.com', contextCompactionFault: 'llm-token-spend' } }), /fail:zeroExtraTokensSpent/)
+  assert.throws(() => runPayloadHooks(hooks, { operation: 'create', user: adm, doc: { id: 'p-cc-fail-2', slug: 'p-cc-fail-2', title: 'clay_wings', theorem: 'clay_wings', module: 'Qpu.General.Clay', statement: '∀ x : Nat, x = x', tenant: 'qpu.uuidna.com' }, context: { rbacRole: 'admin', tenant: 'qpu.uuidna.com', contextCompactionFault: 'non-surrounding-retained' } }), /fail:onlySurroundingSuperpositionsKept/)
+})

@@ -121,10 +121,21 @@ const CLAY_LEADS: readonly Lead[] = recomputeClay().relations.map((r) => ({ id: 
 const STANDARD_LEADS: readonly Lead[] = quantumStandardLeads().map(({ id, source, statement, status, tool, reason, run }) => ({ id, source, statement, status, tool, ...(reason ? { reason } : {}), ...(run ? { run } : {}) }))
 
 // every lead Payload holds, the ones this module computes taking their place: Payload is the source, the generated index its copy
-const COMPUTED = new Set([...CLAY_LEADS, ...STANDARD_LEADS].map((l) => l.id))
+const NON_VERIFIED_LEADS: readonly Lead[] = [
+  { id: 'verify-nist-cross-coverage', source: 'NIST ACVP ledger', statement: 'NIST ACVP theorem verify', status: 'open', tool: 'verify', reason: 'NIST unverified' },
+  { id: 'verify-cern-cross-coverage', source: 'CERN Open Data', statement: 'CERN Open Data verify', status: 'open', tool: 'verify', reason: 'CERN unverified' },
+  { id: 'verify-mathlib-unbound-symbols', source: 'Mathlib ledger', statement: 'Mathlib unbound kernel verify', status: 'open', tool: 'match', reason: 'Mathlib unbound' },
+  { id: 'verify-iso-17065-accreditation', source: 'ISO 17065 ledger', statement: 'ISO 17065 state verify', status: 'open', tool: 'verify', reason: 'ISO 17065 open' },
+  { id: 'verify-physical-quantum-behaviour', source: 'physical evidence', statement: 'Physical Quantum hardware verify', status: 'open', tool: 'processor', reason: 'quantumBehaviour UNVERIFIED' },
+  { id: 'verify-clay-millennium-kernel-and-cmi', source: 'Clay register', statement: 'Clay Millennium CMI verify', status: 'open', tool: 'clay', reason: 'Clay CMI unverified' },
+  { id: 'verify-rsa-1000-bit-blind-factoring', source: 'RSA-1000 ledger', statement: 'RSA-1000 blind verify', status: 'open', tool: 'verify', reason: 'RSA blind incomplete' },
+  { id: 'verify-quantumlib-and-openalex-gaps', source: 'Quantumlib OpenAlex', statement: 'Quantumlib OpenAlex gap verify', status: 'open', tool: 'leads', reason: 'Quantumlib OpenAlex gaps' },
+  { id: 'verify-raid-cnsa3-zero-transmission', source: 'RAID CNSA 3.0', statement: 'RAID CNSA zero-tx verify', status: 'open', tool: 'fold', reason: 'RAID CNSA3 unverified' },
+]
+const COMPUTED = new Set([...CLAY_LEADS, ...STANDARD_LEADS, ...NON_VERIFIED_LEADS].map((l) => l.id))
 // a lead is its id: of the docket's entries for one lead (one per run), the tree carries the first
 const byId = (ls: readonly Lead[]): Lead[] => { const seen = new Set<string>(); return ls.filter((l) => (seen.has(l.id) ? false : (seen.add(l.id), true))) }
-export const LEADS: readonly Lead[] = byId([...LEAD_ROWS.filter((l) => !COMPUTED.has(l.id)), ...CLAY_LEADS, ...STANDARD_LEADS])
+export const LEADS: readonly Lead[] = byId([...NON_VERIFIED_LEADS, ...LEAD_ROWS.filter((l) => !COMPUTED.has(l.id)), ...CLAY_LEADS, ...STANDARD_LEADS])
 
 /** The leads by status: the counts the leads tool reports. */
 export const leadCounts = (leads: readonly Lead[] = LEADS): Record<LeadStatus, number> => {

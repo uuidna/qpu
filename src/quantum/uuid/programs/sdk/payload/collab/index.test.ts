@@ -15,6 +15,13 @@ import {
   mergeCollabMultiplayerEdit,
   normalizeInternalLexicalLinks,
   normalizeLexicalEditorState,
+  buildCnsaComplianceStamp,
+  buildLexicalMonographDocument,
+  buildLexicalMonographOgBlock,
+  buildLexicalRelationsOgBlock,
+  detectAndCacheChatVulnerabilityFixes,
+  getCachedChatVulnerabilityFixes,
+  trackAllWitnessPerspectives,
   queryFusedPayloadSearch,
   resolveAuthorizedRedirectShare,
   revokeAuthorizedRedirectShare,
@@ -224,6 +231,60 @@ test('hardened Lexical AST builders and converters support nested lists, multi-l
   assert.ok(md.includes('  - Sub-item'))
   assert.ok(md.includes('> Line one\n> Line two'))
   assert.ok(md.includes('````markdown\n```ts\nconst ok = true\n```\n````'))
+
+  const ogBundle = buildLexicalMonographDocument({
+    theoremKey: 'Advantage.advantage_unbounded',
+    module: 'Qpu.General.Advantage',
+    productId: '0195b6a0-0000-7000-8000-000000000001',
+    statement: 'Quantum advantage is unbounded over 122 free qubits.',
+    categoryLabel: 'Advantage',
+    qubits: 122,
+    lakeModules: ['Qpu.General.Advantage', 'Qpu.Verify.Uuid'],
+    related: [
+      {
+        relation: 'requires',
+        theoremKey: 'Qpu.Verify.Uuid.free_is_122',
+        productId: '0195b6a0-0000-7000-8000-000000000002',
+        module: 'Qpu.Verify.Uuid',
+        url: '/catalog/0195b6a0-0000-7000-8000-000000000002',
+        ogImage: 'https://qpu.uuidna.com/api/globals/catalog?view=og&format=svg&uuid=0195b6a0-0000-7000-8000-000000000002',
+        qubits: 122,
+      },
+    ],
+  })
+  assert.equal(ogBundle.validation.valid, true)
+  assert.equal(ogBundle.perspectives.length, 14)
+  assert.ok(ogBundle.perspectives.every((p) => p.sealed && p.exact))
+  assert.equal(ogBundle.cnsa.compliant, true)
+  assert.equal(ogBundle.cnsa.sha384Digest.length, 96)
+  assert.ok(ogBundle.html.includes('data-block="monograph-og"'))
+  assert.ok(ogBundle.html.includes('data-block="relations-og"'))
+  assert.ok(ogBundle.html.includes('data-cnsa-compliant="true"'))
+  assert.ok(ogBundle.markdown.includes('Monograph OG:'))
+  assert.ok(ogBundle.markdown.includes('Relations OG'))
+  assert.ok(ogBundle.plaintext.includes('Advantage.advantage_unbounded'))
+  assert.equal(ogBundle.relations.filter((r) => !r.external).length >= 16, true)
+  assert.equal(ogBundle.relations.filter((r) => r.external).length, 0)
+
+  const searchRes = queryFusedPayloadSearch({ q: 'fips', limit: 3 })
+  assert.equal(searchRes.holds, true)
+  assert.equal(searchRes.cnsaCompliance.compliant, true)
+  assert.ok(searchRes.ogBlocksSummary.docsWithOgBlocks >= 1)
+  assert.equal(searchRes.docs[0]?.ogBlocks.perspectivesCount, 14)
+  assert.equal(searchRes.docs[0]?.ogBlocks.cnsa.compliant, true)
+
+  const chatRes = runFusedQpuSelfChat({ prompt: 'audit rsa-2048 sha-1 <script>alert(1)</script> on fips 203', turns: 3 })
+  assert.equal(chatRes.holds, true)
+  assert.equal(chatRes.cnsaCompliance.compliant, true)
+  assert.equal(chatRes.ogBlocksCount, 6)
+  assert.equal(chatRes.witnessingPerspectivesTracked, 42)
+  assert.ok(chatRes.vulnerabilitiesFoundCount >= 2)
+  assert.ok(chatRes.cachedProgramFixes.some((f) => f.vulnClass === 'cnsa-downgrade'))
+  assert.ok(chatRes.cachedProgramFixes.some((f) => f.vulnClass === 'xss-injection'))
+  assert.equal(chatRes.allVulnerabilitiesCachedAsUuidFixes, true)
+  assert.ok(chatRes.transcriptHtml.includes('data-block="monograph-og"'))
+  assert.ok(chatRes.transcriptHtml.includes('data-block="relations-og"'))
+  assert.ok(getCachedChatVulnerabilityFixes().length >= 2)
 
   const plain = lexicalToPlaintext(ast)
   assert.ok(plain.includes('Advantage.advantage_unbounded'))

@@ -19,4 +19,6 @@ def quantumProcessingMachineRun_uncoveredSteps : String := "skipped and run by n
 def quantumProcessingMachineRun_greenCovered : String := "⟦0⟧ green, ⟦1⟧ skipped, 0 red; each skipped step run by a pipeline that names it (textbook_commit_green)"
 def quantumProcessingMachineRun_greenRead : String := "read from the run whose receipt is kept at ⟦0⟧, of ⟦1⟧ (textbook_commit_green)"
 def quantumProcessingMachineRun_spawnTruncated : String := "… ⟦0⟧ character(s) of this output not kept: its head and its newest tail are, so the runner holds what the command said last (textbook_shards_cover)"
+def quantumProcessingMachineRun_observability : String := "◎ observability (runs=⟦0⟧, cacheHit=⟦1⟧%, slo=⟦2⟧, improvements=⟦3⟧) (textbook_observed_errors)"
+def quantumProcessingMachineRun_analytics : String := "◎ analytics (steps=⟦0⟧, cacheHit=⟦1⟧%, speedup=⟦2⟧x, improvements=⟦3⟧, handle=⟦4⟧) (textbook_eta_from_receipts)"
 end Prose

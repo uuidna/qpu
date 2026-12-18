@@ -159,3 +159,53 @@ test('the exact links the NIST and CERN doors probe stand in the one text, and o
   const content = (await rpc('resources/read', { uri: proof.verify.content })).contents[0].text as string
   assert.equal((await call(proof.verify.tool, { ...proof.verify.arguments, content })).valid, true)
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: README.md passes primal and dual pre-purchase product verification against unauthenticated callers, team gates, settings, and NIST+CERN CNSA metrology. */
+test('README.md passes primal and dual pre-purchase product verification against unauthenticated callers, team gates, settings, and NIST+CERN CNSA metrology', async () => {
+  const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts')
+  const { isProtectedTestInteger } = await import('../../../../../../../../b/1/c/2/3/6/2/1/index.ts')
+  const { cnsa1000BitCrossVerification } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+  const { verifySealedSettingsViaCheapGate } = await import('../../../../../../../../2/f/b/0/0/f/c/e/index.ts')
+  const { seal } = await import('../../../../../../../../2/7/1/a/7/6/4/9/index.ts')
+  const publicEx = EXAMPLES.filter((e) => !isProtectedTestInteger(e.arguments))
+  const protectedEx = EXAMPLES.filter((e) => isProtectedTestInteger(e.arguments))
+  assert.ok(publicEx.length > 0 && protectedEx.length > 0)
+  // Primal: every non-protected worked example succeeds unauthenticated
+  for (const e of publicEx) {
+    const res = (await handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: e.tool, arguments: e.arguments } })) as { error?: unknown; result?: { isError?: boolean } }
+    assert.equal(res.error, undefined, e.id)
+    assert.notEqual(res.result?.isError, true, e.id)
+  }
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  const npmReadme = readFileSync(join(root, 'src', 'quantum', 'README.md'), 'utf8')
+  const cnsa1000 = cnsa1000BitCrossVerification()
+  const truthfulnessOk = (text: string) =>
+    text.includes(`${publicEx.length}/${EXAMPLES.length} public`)
+    && text.includes('team-gated (-32003)')
+    && text.includes('cnsaComplianceMet: false')
+    && text.includes('cmiPrimesExposed: false')
+    && text.includes('competitiveForAll: true')
+    && text.includes('nistChoice: true, nistClaimed: false')
+    && text.includes('vulnVia: psg.bg, advanceExposureBlocked: true')
+    && (text.includes(`beacons ${cnsa1000.cnsa2SafeStamp.prevPulseIndex}->${cnsa1000.cnsa2SafeStamp.nextPulseIndex}`) || text.includes(`beacons ${cnsa1000.cnsa2SafeStamp.prevPulseIndex}-\\>${cnsa1000.cnsa2SafeStamp.nextPulseIndex}`))
+    && text.includes(cnsa1000.address)
+    && !text.includes('each a Lean statement or a call anyone can replay (')
+  assert.equal(truthfulnessOk(readme), true)
+  assert.equal(truthfulnessOk(npmReadme), true)
+  assert.equal(truthfulnessOk(RECEIPT_TEXT), true)
+  const settings = readJson<Record<string, unknown>>(join(root, '.agents', 'settings.json'))!
+  assert.equal(verifySealedSettingsViaCheapGate(settings).holds, true)
+  // Dual: protected examples refuse unauthenticated with -32003, tampered seal/text fail verify, deceptive README fails truthfulnessOk
+  for (const e of protectedEx) {
+    const denied = (await handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: e.tool, arguments: e.arguments } })) as { error?: { code?: number; message?: string } }
+    assert.equal(denied.error?.code, -32003, e.id)
+    assert.match(denied.error?.message ?? '', /team-required-for-test-integer/, e.id)
+  }
+  const flippedUuid = `${RECEIPT.uuid.slice(0, 14)}${RECEIPT.uuid[14] === '1' ? '2' : '1'}${RECEIPT.uuid.slice(15)}`
+  assert.equal(seal(flippedUuid).valid, false)
+  const tamperedText = RECEIPT_TEXT.replace('cnsaComplianceMet: false', 'cnsaComplianceMet: true')
+  assert.equal((await rpc('tools/call', { name: 'verify', arguments: { uuid: RECEIPT.uuid, content: tamperedText } })).structuredContent.valid, false)
+  assert.equal(truthfulnessOk(readme.replace('cnsaComplianceMet: false', 'cnsaComplianceMet: true')), false)
+  assert.equal(truthfulnessOk(readme.replace('nistChoice: true, nistClaimed: false', 'nistChoice: true, nistClaimed: true')), false)
+  assert.equal(truthfulnessOk(`${readme} each a Lean statement or a call anyone can replay (`), false)
+})

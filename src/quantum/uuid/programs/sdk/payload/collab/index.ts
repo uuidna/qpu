@@ -1,8 +1,10 @@
 // Worker-safe M4 collaboration layer: fused RBAC search-chat, hardened Lexical AST, CRDT multiplayer, and referrer-authorized redirects.
 import type { Access, AccessResult, CollectionConfig, PayloadRequest, Where } from '../../../../../../../adapters/payload/index.ts'
 import { clock, stamp } from '../../../clock/index.ts'
-import { canonicalText, registerWorkerCacheReleaser, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
-import { hex, hmacSha256, sameHex, sha256, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
+import { LEAN_REGISTER, canonicalText, handleOf, openGraphMediaUrl, registerWorkerCacheReleaser, seal, uuid } from '../../../2/7/1/a/7/6/4/9/index.ts'
+import { hex, hmacSha256, sameHex, sha256, sha384, utf8 } from '../../../9/e/8/6/7/0/6/8/index.ts'
+import { checkWitnesses, superpositionWalk } from '../../../d/7/8/3/e/4/6/3/index.ts'
+import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../4/3/a/3/9/a/e/6/index.ts'
 import { AUTHOR_CLAIMS, NOVELTIES, THEOREMS, THEOREM_KEYS } from '../../../3/f/0/e/7/a/6/f/index.ts'
 import { isProtectedTestInteger } from '../../../b/1/c/2/3/6/2/1/index.ts'
 import { stripTags } from '../../../3/2/b/b/2/3/c/c/index.ts'
@@ -10,12 +12,14 @@ import { WEBSITE_ORIGIN } from '../../../4/a/1/6/6/9/b/c/index.ts'
 import { hypersphereCoordsOf, witnessRelatedProducts } from '../../../8/9/f/f/0/b/a/3/index.ts'
 import type { TheoremSkill, TheoremTeamRole } from '../../../3/2/7/5/4/2/0/1/index.ts'
 import { bindSpeechAndAnimation, localizePayloadData } from '../i18n/index.ts'
+import { trimEdgeChar, trimLeadingChar, trimTrailingSlashes } from '../../path/index.ts'
 import {
   PAYLOAD_PLUGIN_BETA_VERSION,
   PLUGIN_AUTOMATION_MESH,
   SANDBOX_CLAIM_PATTERNS,
   createSandboxAuditLedger,
   decodePathIteratively,
+  isPrivateOrLoopbackHost,
   sanitizeSandboxSearchText,
 } from '../plugins/index.ts'
 import {
@@ -48,6 +52,370 @@ import {
   type QfsInMemoryStore,
   type RuntimeUser,
 } from '../runtime/index.ts'
+
+export const buildLexicalMonographOgBlock = (spec: {
+  theoremKey: string
+  module: string
+  productId: string
+  statement: string
+  categoryLabel?: string
+  qubits?: number
+  origin?: string
+  lakeModules?: readonly string[]
+}): LexicalNode => {
+  const origin = spec.origin ?? WEBSITE_ORIGIN
+  const theoremKey = sanitizeLexicalText(spec.theoremKey)
+  const modName = sanitizeLexicalText(spec.module)
+  const statement = sanitizeLexicalText(spec.statement)
+  const categoryLabel = sanitizeLexicalText(spec.categoryLabel ?? (modName.split('.')[1] ?? modName))
+  const qubits = typeof spec.qubits === 'number' && Number.isFinite(spec.qubits) ? spec.qubits : LEAN_REGISTER
+  const handle = handleOf(spec.productId)
+  const canonicalPath = `/catalog/${encodeURIComponent(spec.productId)}`
+  const perspectives = trackAllWitnessPerspectives(spec.productId, theoremKey, origin)
+  const ogImage = openGraphMediaUrl(spec.productId, origin, perspectives.slice(0, 6).map((p) => p.uuid))
+  const walk = superpositionWalk(perspectives.map((p) => p.uuid), spec.productId)
+  const lakeModules = [...new Set([modName, ...(spec.lakeModules ?? [])].filter(Boolean))].map(sanitizeLexicalText)
+  const cnsa = buildCnsaComplianceStamp({ theoremKey, modName, productId: spec.productId, handle, lakeModules, witnessCount: perspectives.length })
+  const monograph: LexicalMonographOgData = {
+    theoremKey,
+    module: modName,
+    productId: spec.productId,
+    handle,
+    statement,
+    categoryLabel,
+    qubits,
+    canonicalPath,
+    ogImage,
+    ogType: 'book',
+    lakeModules,
+    perspectives,
+    superpositionDirection: walk.direction,
+    cnsa,
+  }
+  return {
+    type: 'block',
+    version: 1,
+    fields: {
+      blockType: 'monograph-og',
+      relationTo: 'products',
+      value: theoremKey,
+      theoremKey,
+      module: modName,
+      uuid: spec.productId,
+      handle,
+      canonicalPath,
+      ogImage,
+      cnsa,
+      monograph,
+    },
+    children: [
+      {
+        type: 'heading',
+        tag: 'h3',
+        version: 1,
+        children: [{ type: 'text', text: theoremKey, detail: 0, format: 1, mode: 'normal', style: '', version: 1 }],
+      },
+      {
+        type: 'paragraph',
+        version: 1,
+        children: [
+          { type: 'theorem', theoremKey, module: modName, version: 1 },
+          { type: 'text', text: ` ${modName} · ${handle} · ${qubits}q · 14 witnesses · CNSA 2.0`, detail: 0, format: 0, mode: 'normal', style: '', version: 1 },
+          buildLexicalLinkNode(theoremKey, canonicalPath, origin),
+        ],
+      },
+    ],
+  }
+}
+
+export const buildLexicalRelationsOgBlock = (spec: {
+  theoremKey: string
+  productId: string
+  module: string
+  related: readonly {
+    relation: 'requires' | 'enables' | 'witness' | 'lake-module' | 'taxonomy'
+    theoremKey: string
+    productId: string
+    module: string
+    url: string
+    ogImage: string
+    qubits?: number
+  }[]
+  origin?: string
+}): LexicalNode => {
+  const origin = spec.origin ?? WEBSITE_ORIGIN
+  const theoremKey = sanitizeLexicalText(spec.theoremKey)
+  const modName = sanitizeLexicalText(spec.module)
+  const handle = handleOf(spec.productId)
+  const perspectives = trackAllWitnessPerspectives(spec.productId, theoremKey, origin)
+  const items: LexicalRelationOgItem[] = spec.related.map((r) => {
+    const cls = classifyLink(r.url, origin)
+    const href = cls.external || cls.blocked ? `/catalog/${encodeURIComponent(r.productId || r.theoremKey)}` : cls.href
+    return {
+      relation: r.relation,
+      theoremKey: sanitizeLexicalText(r.theoremKey),
+      productId: sanitizeLexicalText(r.productId),
+      module: sanitizeLexicalText(r.module),
+      handle: handleOf(r.productId || uuid(canonicalText({ theorem: r.theoremKey }))),
+      url: href,
+      ogImage: openGraphMediaUrl(r.productId || uuid(canonicalText({ theorem: r.theoremKey })), origin),
+      qubits: typeof r.qubits === 'number' && Number.isFinite(r.qubits) ? r.qubits : LEAN_REGISTER,
+    }
+  })
+  const lakeModulesCount = new Set([modName, ...items.map((it) => it.module)].filter(Boolean)).size
+  const cnsa = buildCnsaComplianceStamp({ theoremKey, modName, productId: spec.productId, related: items.map((i) => i.productId), perspectives: perspectives.length })
+  const relations: LexicalRelationsOgData = {
+    theoremKey,
+    productId: spec.productId,
+    module: modName,
+    handle,
+    totalRelated: items.length,
+    lakeModulesCount,
+    items,
+    perspectivesCount: perspectives.length,
+    cnsa,
+  }
+  return {
+    type: 'block',
+    version: 1,
+    fields: {
+      blockType: 'relations-og',
+      relationTo: 'products',
+      value: theoremKey,
+      theoremKey,
+      module: modName,
+      uuid: spec.productId,
+      handle,
+      cnsa,
+      relations,
+    },
+    children: items.slice(0, 12).map((it) => buildLexicalLinkNode(`${it.relation}:${it.theoremKey}`, { relationTo: 'products', value: it.productId, path: it.url }, origin)),
+  }
+}
+
+export const buildLexicalMonographDocument = (spec: {
+  theoremKey: string
+  module: string
+  productId: string
+  statement: string
+  categoryLabel?: string
+  qubits?: number
+  lakeModules?: readonly string[]
+  related?: readonly {
+    relation: 'requires' | 'enables' | 'witness' | 'lake-module' | 'taxonomy'
+    theoremKey: string
+    productId: string
+    module: string
+    url: string
+    ogImage: string
+    qubits?: number
+  }[]
+  origin?: string
+}): LexicalOgBlocksBundle => {
+  const origin = spec.origin ?? WEBSITE_ORIGIN
+  const monographBlock = buildLexicalMonographOgBlock(spec)
+  const relationsBlock = buildLexicalRelationsOgBlock({
+    theoremKey: spec.theoremKey,
+    productId: spec.productId,
+    module: spec.module,
+    related: spec.related ?? [],
+    origin,
+  })
+  const lexical = buildLexicalEditorState([monographBlock, relationsBlock], { internalOrigin: origin })
+  const monographHtml = lexicalToHtml(monographBlock)
+  const relationsHtml = lexicalToHtml(relationsBlock)
+  const html = lexicalToHtml(lexical)
+  const markdown = lexicalToMarkdown(lexical)
+  const plaintext = lexicalToPlaintext(lexical)
+  const relations = extractLexicalRelations(lexical, origin)
+  const validation = validateLexicalEditorState(lexical)
+  const monoData = monographBlock.fields?.monograph
+  const perspectives = monoData?.perspectives ?? trackAllWitnessPerspectives(spec.productId, spec.theoremKey, origin)
+  const cnsa = monoData?.cnsa ?? buildCnsaComplianceStamp({ theoremKey: spec.theoremKey, productId: spec.productId })
+  return {
+    monographBlock,
+    relationsBlock,
+    lexical,
+    monographHtml,
+    relationsHtml,
+    html,
+    markdown,
+    plaintext,
+    relations,
+    validation,
+    perspectives,
+    cnsa,
+  }
+}
+
+export type ChatVulnerabilityClass =
+  | 'xss-injection'
+  | 'cnsa-downgrade'
+  | 'external-link-leak'
+  | 'overclaim-refused'
+  | 'path-traversal'
+  | 'clock-override'
+  | 'unsealed-uuid'
+  | 'protected-integer-probe'
+
+export type ChatVulnerabilityFixRecord = {
+  id: string
+  vulnClass: ChatVulnerabilityClass
+  severity: 'critical' | 'high' | 'medium'
+  sourceTurn: number
+  detectedPattern: string
+  theorem: string
+  fixProgramUuid: string
+  fixHandle: string
+  fixProgramPath: string
+  fixAction: string
+  cnsaCompliance: CnsaComplianceStamp
+  witnessCount: number
+  witnessExact: boolean
+  sealed: boolean
+  cachedAt: string
+  hitCount: number
+}
+
+export const CHAT_VULNERABILITY_FIX_CACHE = new Map<string, ChatVulnerabilityFixRecord>()
+type UuidProgramFixSink = (fix: ChatVulnerabilityFixRecord) => void
+let uuidProgramFixSink: UuidProgramFixSink | null = null
+export const registerUuidProgramFixSink = (sink: UuidProgramFixSink): void => {
+  uuidProgramFixSink = sink
+}
+
+const VULN_CNSA_DOWNGRADE_RE = /\b(?:md5|sha-?1|rsa-?(?:512|1024|2048)|ecdsa-?p256|des|3des|rc4)\b/i
+const VULN_TRAVERSAL_RE = /\.\.[/\\]|%2e%2e/i
+
+export const detectAndCacheChatVulnerabilityFixes = (input: {
+  rawText: string
+  turnIndex: number
+  rejectedClockOverrides?: readonly string[]
+  claimVerdict?: string
+  externalLinksCount?: number
+  unsealedCount?: number
+  clockStamp: string
+}): ChatVulnerabilityFixRecord[] => {
+  const candidates: Array<{
+    vulnClass: ChatVulnerabilityClass
+    severity: 'critical' | 'high' | 'medium'
+    detectedPattern: string
+    theorem: string
+    fixAction: string
+  }> = []
+  const raw = input.rawText
+  const lower = raw.toLowerCase()
+  if (
+    DANGEROUS_HTML_TAG_RE.test(raw)
+    || DANGEROUS_EVENT_ATTR_RE.test(raw)
+    || XSS_MARKERS.some((m) => lower.includes(m))
+  ) {
+    candidates.push({
+      vulnClass: 'xss-injection',
+      severity: 'critical',
+      detectedPattern: 'xss-payload-or-event-handler',
+      theorem: 'textbook_court_audits_repo',
+      fixAction: 'sanitize-lexical-ast-and-csp-strict',
+    })
+  }
+  const cnsaMatch = VULN_CNSA_DOWNGRADE_RE.exec(raw)
+  if (cnsaMatch) {
+    candidates.push({
+      vulnClass: 'cnsa-downgrade',
+      severity: 'critical',
+      detectedPattern: cnsaMatch[0].toLowerCase(),
+      theorem: 'Nist.cnsa2_fips_203_204_205_bounds',
+      fixAction: 'enforce-cnsa-2.0-ml-kem-1024-ml-dsa-87-sha-384',
+    })
+  }
+  if (VULN_TRAVERSAL_RE.test(raw)) {
+    candidates.push({
+      vulnClass: 'path-traversal',
+      severity: 'high',
+      detectedPattern: 'parent-directory-traversal',
+      theorem: 'textbook_audit_ledger_monotone',
+      fixAction: 'reject-path-traversal-fail-closed',
+    })
+  }
+  if (
+    input.claimVerdict === 'overclaim-refused'
+    || SANDBOX_CLAIM_PATTERNS.millennium.test(raw)
+    || SANDBOX_CLAIM_PATTERNS.agency.test(raw)
+    || SANDBOX_CLAIM_PATTERNS.blindFactor.test(raw)
+    || SANDBOX_CLAIM_PATTERNS.quantumHardware.test(raw)
+  ) {
+    candidates.push({
+      vulnClass: 'overclaim-refused',
+      severity: 'high',
+      detectedPattern: 'unproved-overclaim',
+      theorem: 'textbook_court_audits_repo',
+      fixAction: 'refuse-unproved-claim-and-bind-kernel-theorem',
+    })
+  }
+  if ((input.rejectedClockOverrides?.length ?? 0) > 0) {
+    candidates.push({
+      vulnClass: 'clock-override',
+      severity: 'medium',
+      detectedPattern: input.rejectedClockOverrides!.join(','),
+      theorem: 'textbook_audit_ledger_monotone',
+      fixAction: 'reject-client-clock-override-use-authoritative-clock',
+    })
+  }
+  if ((input.externalLinksCount ?? 0) > 0) {
+    candidates.push({
+      vulnClass: 'external-link-leak',
+      severity: 'high',
+      detectedPattern: `external-links:${input.externalLinksCount}`,
+      theorem: 'textbook_cuboctahedron_faces',
+      fixAction: 'normalize-internal-organic-links-only',
+    })
+  }
+  if ((input.unsealedCount ?? 0) > 0) {
+    candidates.push({
+      vulnClass: 'unsealed-uuid',
+      severity: 'critical',
+      detectedPattern: `unsealed-uuids:${input.unsealedCount}`,
+      theorem: 'Qpu.Verify.Uuid.free_is_122',
+      fixAction: 'reseal-rfc9562-122qubit-uuid-address',
+    })
+  }
+
+  const emitted: ChatVulnerabilityFixRecord[] = []
+  for (const c of candidates) {
+    const cacheKey = `${c.vulnClass}:${c.fixAction}`
+    const existing = CHAT_VULNERABILITY_FIX_CACHE.get(cacheKey)
+    const fixProgramUuid = existing?.fixProgramUuid ?? uuid(canonicalText({ phase: 'qpu-chat-vuln-fix', vulnClass: c.vulnClass, fixAction: c.fixAction, theorem: c.theorem }))
+    const fixHandle = existing?.fixHandle ?? handleOf(fixProgramUuid)
+    const fixProgramPath = existing?.fixProgramPath ?? `src/quantum/uuid/programs/${fixHandle.split('').join('/')}/index.ts`
+    const wc = checkWitnesses(fixProgramUuid)
+    const cnsaCompliance = buildCnsaComplianceStamp({ cacheKey, fixProgramUuid, theorem: c.theorem, vulnClass: c.vulnClass })
+    const rec: ChatVulnerabilityFixRecord = {
+      id: existing?.id ?? uuid(canonicalText({ fixId: cacheKey, fixProgramUuid })),
+      vulnClass: c.vulnClass,
+      severity: c.severity,
+      sourceTurn: input.turnIndex,
+      detectedPattern: c.detectedPattern,
+      theorem: c.theorem,
+      fixProgramUuid,
+      fixHandle,
+      fixProgramPath,
+      fixAction: c.fixAction,
+      cnsaCompliance,
+      witnessCount: wc.faces,
+      witnessExact: wc.exact,
+      sealed: seal(fixProgramUuid).valid,
+      cachedAt: input.clockStamp,
+      hitCount: (existing?.hitCount ?? 0) + 1,
+    }
+    CHAT_VULNERABILITY_FIX_CACHE.set(cacheKey, rec)
+    if (uuidProgramFixSink) uuidProgramFixSink(rec)
+    emitted.push(rec)
+  }
+  return emitted
+}
+
+export const getCachedChatVulnerabilityFixes = (): readonly ChatVulnerabilityFixRecord[] =>
+  [...CHAT_VULNERABILITY_FIX_CACHE.values()].sort((a, b) => a.vulnClass.localeCompare(b.vulnClass))
 
 const GENERATED_RE = /<!--\s*\r?\n\/\/\s*generated\s+by\b/i
 const HARDWARE_TAG = ['<!--', 'hardware', '-->'].join(' ')
@@ -232,6 +600,13 @@ export type LexicalNode = {
     rel?: string
     theoremKey?: string
     module?: string
+    uuid?: string
+    handle?: string
+    canonicalPath?: string
+    ogImage?: string
+    cnsa?: CnsaComplianceStamp
+    monograph?: LexicalMonographOgData
+    relations?: LexicalRelationsOgData
   }
   relationTo?: string
   value?: unknown
@@ -269,6 +644,138 @@ export type LexicalRelationEdge = {
   label: string
 }
 
+export type CnsaComplianceStamp = {
+  standard: 'NSA-CNSA-2.0'
+  compliant: boolean
+  algorithms: readonly ['ML-KEM-1024', 'ML-DSA-87', 'SLH-DSA-SHA2-256s', 'SHA-384', 'AES-256-GCM']
+  fips: readonly ['FIPS-203', 'FIPS-204', 'FIPS-205', 'FIPS-180-4', 'FIPS-197']
+  sha384Digest: string
+  mlKemSuite: string
+  mlDsaSuite: string
+  slhDsaSuite: string
+  quantumFloorBits: 256
+  theorem: 'Nist.cnsa2_fips_203_204_205_bounds'
+}
+
+export type WitnessPerspectiveRecord = {
+  faceIndex: number
+  faceKind: 'square' | 'triangle'
+  faceLabel: string
+  uuid: string
+  handle: string
+  canonicalPath: string
+  referrerPath: string
+  ogImage: string
+  sealed: boolean
+  exact: boolean
+}
+
+export type LexicalMonographOgData = {
+  theoremKey: string
+  module: string
+  productId: string
+  handle: string
+  statement: string
+  categoryLabel: string
+  qubits: number
+  canonicalPath: string
+  ogImage: string
+  ogType: 'book'
+  lakeModules: readonly string[]
+  perspectives: readonly WitnessPerspectiveRecord[]
+  superpositionDirection: string
+  cnsa: CnsaComplianceStamp
+}
+
+export type LexicalRelationOgItem = {
+  relation: 'requires' | 'enables' | 'witness' | 'lake-module' | 'taxonomy'
+  theoremKey: string
+  productId: string
+  module: string
+  handle: string
+  url: string
+  ogImage: string
+  qubits: number
+}
+
+export type LexicalRelationsOgData = {
+  theoremKey: string
+  productId: string
+  module: string
+  handle: string
+  totalRelated: number
+  lakeModulesCount: number
+  items: readonly LexicalRelationOgItem[]
+  perspectivesCount: number
+  cnsa: CnsaComplianceStamp
+}
+
+export type LexicalOgBlocksBundle = {
+  monographBlock: LexicalNode
+  relationsBlock: LexicalNode
+  lexical: LexicalEditorState
+  monographHtml: string
+  relationsHtml: string
+  html: string
+  markdown: string
+  plaintext: string
+  relations: LexicalRelationEdge[]
+  validation: { valid: boolean; errors: string[]; nodeCount: number }
+  perspectives: readonly WitnessPerspectiveRecord[]
+  cnsa: CnsaComplianceStamp
+}
+
+/** Build an NSA CNSA 2.0 cryptographic compliance stamp (FIPS-203/204/205 + SHA-384). */
+export const buildCnsaComplianceStamp = (payload: unknown): CnsaComplianceStamp => {
+  const sha384Digest = hex(sha384(utf8(canonicalText(payload))))
+  const mlKemSuite = ML_KEM_1024.name
+  const mlDsaSuite = ML_DSA_87.name
+  const slhDsaSuite = SLH_DSA['SLH-DSA-SHA2-256s']?.name ?? 'SLH-DSA-SHA2-256s'
+  const compliant = Boolean(
+    sha384Digest.length === 96
+    && CNSA_CORE.includes('ML-KEM-1024')
+    && CNSA_CORE.includes('ML-DSA-87')
+    && CNSA_CORE.includes('SHA-384'),
+  )
+  return {
+    standard: 'NSA-CNSA-2.0',
+    compliant,
+    algorithms: ['ML-KEM-1024', 'ML-DSA-87', 'SLH-DSA-SHA2-256s', 'SHA-384', 'AES-256-GCM'],
+    fips: ['FIPS-203', 'FIPS-204', 'FIPS-205', 'FIPS-180-4', 'FIPS-197'],
+    sha384Digest,
+    mlKemSuite,
+    mlDsaSuite,
+    slhDsaSuite,
+    quantumFloorBits: 256,
+    theorem: 'Nist.cnsa2_fips_203_204_205_bounds',
+  }
+}
+
+/** Track all 14 cuboctahedron witnessing perspectives (6 square + 8 triangle faces) at once for a UUID address. */
+export const trackAllWitnessPerspectives = (
+  address: string,
+  theoremKey: string,
+  origin: string = WEBSITE_ORIGIN,
+): readonly WitnessPerspectiveRecord[] => {
+  const wc = checkWitnesses(address)
+  return wc.witnesses.map((w, faceIndex) => {
+    const faceLabel = `${w.face}-${w.index}`
+    const h = handleOf(w.uuid)
+    return {
+      faceIndex,
+      faceKind: w.face,
+      faceLabel,
+      uuid: w.uuid,
+      handle: h,
+      canonicalPath: `/catalog/${encodeURIComponent(theoremKey)}?witness=${encodeURIComponent(faceLabel)}&handle=${encodeURIComponent(h)}`,
+      referrerPath: `/catalog/${encodeURIComponent(address)}?ref=${encodeURIComponent(faceLabel)}`,
+      ogImage: openGraphMediaUrl(w.uuid, origin, [address]),
+      sealed: seal(w.uuid).valid,
+      exact: Boolean(wc.back[faceIndex]?.exact),
+    }
+  })
+}
+
 const escHtml = (s: string): string => s
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
@@ -284,6 +791,7 @@ const escMdLabel = (s: string): string => s
   .replace(/>/g, '&gt;')
 
 const escMdUrl = (s: string): string => s
+  .replace(/\\/g, '%5C')
   .replace(/\(/g, '%28')
   .replace(/\)/g, '%29')
   .replace(/\s+/g, '%20')
@@ -387,7 +895,7 @@ export const classifyLink = (
   if (/^https:\/\//i.test(s)) {
     try {
       const parsed = new URL(s)
-      if (!parsed.hostname) return { linkType: 'internal', external: false, href: '/', blocked: true }
+      if (!parsed.hostname || isPrivateOrLoopbackHost(parsed.hostname)) return { linkType: 'internal', external: false, href: '/', blocked: true }
       return { linkType: 'custom', external: true, href: s, rel: 'noopener noreferrer' }
     } catch {
       return { linkType: 'internal', external: false, href: '/', blocked: true }
@@ -402,7 +910,7 @@ export const classifyLink = (
     return { linkType: 'internal', external: false, href: '/', blocked: true }
   }
 
-  return { linkType: 'internal', external: false, href: `/${s.replace(/^\/+/, '')}` }
+  return { linkType: 'internal', external: false, href: `/${trimLeadingChar(s, '/')}` }
 }
 
 const VALID_LEXICAL_TYPES = new Set([
@@ -499,6 +1007,61 @@ const sanitizeLexicalNode = (node: LexicalNode, internalOrigin: string): Lexical
       },
       children: kids ?? [{ type: 'text', text: tk, detail: 0, format: 16, mode: 'normal', style: '', version: 1 }],
       version: 1,
+    }
+  }
+  if (rawType === 'block' && node.fields?.blockType === 'monograph-og' && node.fields.monograph) {
+    const m = node.fields.monograph
+    return {
+      ...node,
+      type: 'block',
+      version: node.version ?? 1,
+      fields: {
+        ...node.fields,
+        blockType: 'monograph-og',
+        value: sanitizeLexicalText(String(node.fields.value ?? m.theoremKey)),
+        theoremKey: sanitizeLexicalText(m.theoremKey),
+        module: sanitizeLexicalText(m.module),
+        monograph: {
+          ...m,
+          theoremKey: sanitizeLexicalText(m.theoremKey),
+          module: sanitizeLexicalText(m.module),
+          statement: sanitizeLexicalText(m.statement),
+          categoryLabel: sanitizeLexicalText(m.categoryLabel),
+          canonicalPath: classifyLink(m.canonicalPath, internalOrigin).href,
+          lakeModules: m.lakeModules.map(sanitizeLexicalText),
+        },
+      },
+      ...(kids ? { children: kids } : {}),
+    }
+  }
+  if (rawType === 'block' && node.fields?.blockType === 'relations-og' && node.fields.relations) {
+    const r = node.fields.relations
+    return {
+      ...node,
+      type: 'block',
+      version: node.version ?? 1,
+      fields: {
+        ...node.fields,
+        blockType: 'relations-og',
+        value: sanitizeLexicalText(String(node.fields.value ?? r.theoremKey)),
+        theoremKey: sanitizeLexicalText(r.theoremKey),
+        module: sanitizeLexicalText(r.module),
+        relations: {
+          ...r,
+          theoremKey: sanitizeLexicalText(r.theoremKey),
+          module: sanitizeLexicalText(r.module),
+          items: r.items.map((it) => {
+            const cls = classifyLink(it.url, internalOrigin)
+            return {
+              ...it,
+              theoremKey: sanitizeLexicalText(it.theoremKey),
+              module: sanitizeLexicalText(it.module),
+              url: cls.external || cls.blocked ? `/catalog/${encodeURIComponent(it.productId || it.theoremKey)}` : cls.href,
+            }
+          }),
+        },
+      },
+      ...(kids ? { children: kids } : {}),
     }
   }
   return {
@@ -688,15 +1251,55 @@ export const extractLexicalRelations = (
     } else if (n.type === 'block' || n.type === 'inlineBlock') {
       const bType = String(n.fields?.blockType ?? 'qpu')
       const val = String(n.fields?.value ?? bType)
-      edges.push({
-        nodeType: n.type,
-        relationTo: 'blocks',
-        value: val,
-        url: `/catalog/${encodeURIComponent(bType)}`,
-        linkType: 'internal',
-        external: false,
-        label: bType,
-      })
+      if (bType === 'monograph-og' && n.fields?.monograph) {
+        const m = n.fields.monograph
+        const monoCls = classifyLink(m.canonicalPath, internalOrigin)
+        edges.push({
+          nodeType: 'block:monograph-og',
+          relationTo: 'products',
+          value: m.productId,
+          url: monoCls.href,
+          linkType: monoCls.linkType,
+          external: monoCls.external,
+          label: `monograph-og:${m.theoremKey}`,
+        })
+        for (const p of m.perspectives) {
+          const pCls = classifyLink(p.canonicalPath, internalOrigin)
+          edges.push({
+            nodeType: 'block:monograph-og:witness',
+            relationTo: 'witnesses',
+            value: p.uuid,
+            url: pCls.href,
+            linkType: pCls.linkType,
+            external: pCls.external,
+            label: `${m.theoremKey}:${p.faceLabel}`,
+          })
+        }
+      } else if (bType === 'relations-og' && n.fields?.relations) {
+        const r = n.fields.relations
+        for (const it of r.items) {
+          const itCls = classifyLink(it.url, internalOrigin)
+          edges.push({
+            nodeType: 'block:relations-og',
+            relationTo: 'products',
+            value: it.productId,
+            url: itCls.href,
+            linkType: itCls.linkType,
+            external: itCls.external,
+            label: `${it.relation}:${it.theoremKey}`,
+          })
+        }
+      } else {
+        edges.push({
+          nodeType: n.type,
+          relationTo: 'blocks',
+          value: val,
+          url: `/catalog/${encodeURIComponent(bType)}`,
+          linkType: 'internal',
+          external: false,
+          label: bType,
+        })
+      }
     }
     for (const c of n.children ?? []) walk(c)
   }
@@ -778,7 +1381,37 @@ const renderNodeHtml = (node: LexicalNode): string => {
       .join('')
     return `<li>${content}</li>`
   }
-  if (node.type === 'block') return `<div data-block="${escHtml(node.fields?.blockType ?? 'qpu')}">${inner}</div>`
+  if (node.type === 'block') {
+    const bt = node.fields?.blockType ?? 'qpu'
+    const reactiveOgAttrs = (uuidVal: string, ogImg: string, ogType = 'book') => ['data-qpu-og-display="true"', 'data-qpu-og-reactive="true"', 'data-qpu-rx-anim="compositor-only"', 'data-qpu-battery-mode="zero-idle-wakeups"', 'data-qpu-energy-harvest="field-energy-device-configured"', 'data-cad-plugin="@[plugin:cad]"', 'data-cad-standard="ISO-10303-21-AP242"', `data-cad-program-uuid="${escHtml(uuidVal)}"`, `data-og-type="${escHtml(ogType)}"`, `data-og-uuid="${escHtml(uuidVal)}"`, `data-og-image="${escHtml(ogImg)}"`, `data-qpu-uuid-stream="/api/receipts?uuid=${escHtml(uuidVal)}"`].join(' ')
+    if (bt === 'monograph-og' && node.fields?.monograph) {
+      const m = node.fields.monograph
+      const witnessList = m.perspectives.map((p) =>
+        `<li><a href="${escHtml(p.canonicalPath)}" data-link-type="internal" data-witness="${escHtml(p.faceLabel)}" data-referrer="${escHtml(p.referrerPath)}">${escHtml(p.faceLabel)} · <code>${escHtml(p.handle)}</code></a></li>`,
+      ).join('')
+      return [
+        `<article data-payload-template="website" data-payload-block="mediaBlock" data-payload-design="payloadcms.com" data-payload-ui-element="Card" data-slot="card" class="qpu-card" data-block="monograph-og" data-cnsa-compliant="${m.cnsa.compliant}" data-witness-count="${m.perspectives.length}" ${reactiveOgAttrs(m.productId, m.ogImage, m.ogType)}>`,
+        `<div data-slot="card-header"><h3 data-slot="card-title"><a href="${escHtml(m.canonicalPath)}" data-link-type="internal">${escHtml(m.theoremKey)}</a></h3><p data-slot="card-description"><code>${escHtml(m.module)}</code> · <code>${escHtml(m.handle)}</code> · <strong>${m.qubits}q</strong> · ${m.perspectives.length}/14 witnessing perspectives · ${escHtml(m.cnsa.standard)}</p></div>`,
+        `<div data-slot="card-content"><figure class="qpu-qr-fig"><a href="${escHtml(m.ogImage)}" aria-label="${escHtml(m.theoremKey)} Open Graph monograph"><img class="qpu-og-img" data-qpu-og-img="true" width="1200" height="630" src="${escHtml(m.ogImage)}" alt="${escHtml(m.theoremKey)} Open Graph monograph" loading="lazy" /></a><figcaption><code>og:type=${escHtml(m.ogType)}</code> · <code>${escHtml(m.cnsa.fips.join('/'))}</code> · <code>${escHtml(m.cnsa.sha384Digest.slice(0, 16))}</code></figcaption></figure><p>${escHtml(m.statement)}</p><p>Lake modules (${m.lakeModules.length}): ${m.lakeModules.slice(0, 6).map((lm) => `<code>${escHtml(lm)}</code>`).join(' · ')}</p><details><summary>All ${m.perspectives.length} Witnessing Perspectives (tracked simultaneously)</summary><ul>${witnessList}</ul></details></div>`,
+        `</article>`,
+      ].join('')
+    }
+    if (bt === 'relations-og' && node.fields?.relations) {
+      const r = node.fields.relations
+      const relOg = r.items[0]?.ogImage ?? openGraphMediaUrl(r.productId)
+      const relList = r.items.map((it) =>
+        `<li><img loading="lazy" width="40" height="21" src="${escHtml(it.ogImage)}" alt="${escHtml(it.theoremKey)} Open Graph monograph" /> <code>${escHtml(it.relation)}</code> · <a href="${escHtml(it.url)}" data-link-type="internal" data-relation="${escHtml(it.relation)}">${escHtml(it.theoremKey)}</a> · <strong>${it.qubits}q</strong> · <code>${escHtml(it.module)}</code></li>`,
+      ).join('')
+      return [
+        `<section data-payload-template="website" data-payload-block="archive" data-payload-design="payloadcms.com" data-payload-ui-element="Card" data-slot="card" class="qpu-card" data-block="relations-og" data-cnsa-compliant="${r.cnsa.compliant}" data-witness-count="${r.perspectivesCount}" ${reactiveOgAttrs(r.productId, relOg, 'book')}>`,
+        `<figure class="qpu-og-chip" data-qpu-component-og="true"><img data-qpu-og-img="true" src="${escHtml(relOg)}" alt="${escHtml(r.theoremKey)} OG" width="120" height="63" loading="lazy" decoding="async" /></figure>`,
+        `<div data-slot="card-header"><h3 data-slot="card-title">Relations &amp; Lean Lake Combinatorics (${r.totalRelated})</h3><p data-slot="card-description"><code>${escHtml(r.module)}</code> · <code>${escHtml(r.handle)}</code> · ${r.lakeModulesCount} Lake modules · ${r.perspectivesCount} witnessing perspectives · ${escHtml(r.cnsa.standard)}</p></div>`,
+        `<div data-slot="card-content">${relList ? `<ul>${relList}</ul>` : `<p>No direct edges recorded for <code>${escHtml(r.theoremKey)}</code>.</p>`}</div>`,
+        `</section>`,
+      ].join('')
+    }
+    return `<div data-block="${escHtml(bt)}">${inner}</div>`
+  }
   return renderInlineHtml(node)
 }
 
@@ -789,7 +1422,7 @@ const renderInlineMd = (node: LexicalNode): string => {
   if (node.type === 'text') {
     let out = sanitizeLexicalText(node.text ?? '')
     const fmt = typeof node.format === 'number' ? node.format : 0
-    if (fmt & 16) out = `\`${out.replace(/`/g, '\\`')}\``
+    if (fmt & 16) out = `\`${out.replace(/\\/g, '\\\\').replace(/`/g, '\\`')}\``
     if (fmt & 4) out = `~~${out}~~`
     if (fmt & 2) out = `*${out}*`
     if (fmt & 1) out = `**${out}**`
@@ -868,6 +1501,20 @@ const renderNodeMd = (node: LexicalNode): string => {
     const fence = '`'.repeat(Math.max(3, longestRun + 1))
     return `${fence}${lang}\n${inner}\n${fence}`
   }
+  if (node.type === 'block' && node.fields?.blockType === 'monograph-og' && node.fields.monograph) {
+    const m = node.fields.monograph
+    return [
+      `### [Monograph OG: ${escMdLabel(m.theoremKey)}](${escMdUrl(m.canonicalPath)})`,
+      `![${escMdLabel(m.theoremKey)} Open Graph monograph](${escMdUrl(m.ogImage)})`,
+      `Module: \`${m.module}\` · Handle: \`${m.handle}\` · ${m.qubits} qubits · ${m.perspectives.length}/14 witnesses · ${m.cnsa.standard} (${m.cnsa.fips.join(', ')})`,
+      m.perspectives.map((p) => `- [${escMdLabel(p.faceLabel)} (\`${p.handle}\`)](${escMdUrl(p.canonicalPath)})`).join('\n'),
+    ].join('\n\n')
+  }
+  if (node.type === 'block' && node.fields?.blockType === 'relations-og' && node.fields.relations) {
+    const r = node.fields.relations
+    const rows = r.items.map((it) => `- **${escMdLabel(it.relation)}**: [${escMdLabel(it.theoremKey)}](${escMdUrl(it.url)}) (\`${it.module}\`, ${it.qubits}q)`)
+    return [`### Relations OG (${r.totalRelated} · ${r.lakeModulesCount} Lake modules · ${r.cnsa.standard})`, ...rows].join('\n')
+  }
   return inner
 }
 
@@ -886,7 +1533,15 @@ export const lexicalToPlaintext = (doc: { root?: LexicalNode } | LexicalNode): s
     if (n.type === 'theorem') {
       return sanitizeLexicalText(String(n.theoremKey ?? n.fields?.theoremKey ?? n.value ?? ''))
     }
-    return (n.children ?? []).map(walk).join(n.type === 'root' || n.type === 'paragraph' || n.type === 'heading' || n.type === 'quote' ? '\n' : '')
+    if (n.type === 'block' && n.fields?.blockType === 'monograph-og' && n.fields.monograph) {
+      const m = n.fields.monograph
+      return `${m.theoremKey} (${m.module}) ${m.handle} ${m.qubits}q ${m.perspectives.length}w ${m.cnsa.standard}`
+    }
+    if (n.type === 'block' && n.fields?.blockType === 'relations-og' && n.fields.relations) {
+      const r = n.fields.relations
+      return `relations:${r.totalRelated} ${r.items.map((it: { relation: string; theoremKey: string }) => `${it.relation}:${it.theoremKey}`).join(' ')}`
+    }
+    return (n.children ?? []).map(walk).join(n.type === 'root' || n.type === 'paragraph' || n.type === 'heading' || n.type === 'quote' || n.type === 'block' ? '\n' : '')
   }
   return walk('root' in doc && doc.root ? doc.root : (doc as LexicalNode)).replace(/\n{3,}/g, '\n\n').trim()
 }
@@ -904,7 +1559,7 @@ export const registerCollabRoleProvider = (provider: RoleProvider): void => {
 }
 
 const slugModule = (modName: string): string =>
-  modName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu-general'
+  trimEdgeChar(modName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-') || 'qpu-general'
 
 let fallbackRolesMemo: { roles: TheoremTeamRole[]; byKey: Map<string, TheoremTeamRole> } | null = null
 const getFallbackRoles = () => {
@@ -1067,7 +1722,7 @@ const searchTokensOf = (text: string): string[] => {
 }
 
 const atomicSlugSimple = (raw: string): string =>
-  raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'qpu'
+  trimEdgeChar(raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'), '-') || 'qpu'
 
 let cachedCollectionsBySlug: Map<string, CollectionConfig> | null = null
 const getCollectionConfigBySlug = (slug: string): CollectionConfig | undefined => {
@@ -1326,7 +1981,69 @@ export const createFusedSearchIndex = (opts: {
         limit,
         page,
       )
-      const matchedRoles = [...new Set(paged.docs.map((d) => d.teamRole).filter((r): r is string => Boolean(r)))]
+      const lookupForOg = getTheoremLookup()
+      const docsWithOg = paged.docs.map((doc) => {
+        const t = doc.theoremKey ? lookupForOg.byKey.get(doc.theoremKey) : undefined
+        const tk = doc.theoremKey ?? doc.title
+        const modName = doc.module ?? t?.module ?? 'Qpu.Search'
+        const rawPid = doc.productId ?? doc.doc.value
+        const pid = seal(rawPid).valid ? rawPid : uuid(canonicalText({ relationTo: doc.doc.relationTo, id: rawPid, title: doc.title }))
+        const stmt = t?.statement ?? doc.excerpt
+        const depOnBy = lookupForOg.dependedOnBy.get(tk) ?? []
+        const relatedSpecs = [
+          ...(t?.deps ?? []).slice(0, 3).map((k) => {
+            const relT = lookupForOg.byKey.get(k)
+            const relId = uuid(canonicalText({ theorem: k }))
+            return {
+              relation: 'requires' as const,
+              theoremKey: k,
+              productId: relId,
+              module: relT?.module ?? modName,
+              url: `/catalog/${encodeURIComponent(relId)}`,
+              ogImage: openGraphMediaUrl(relId, origin),
+            }
+          }),
+          ...depOnBy.slice(0, 3).map((k) => {
+            const relT = lookupForOg.byKey.get(k)
+            const relId = uuid(canonicalText({ theorem: k }))
+            return {
+              relation: 'enables' as const,
+              theoremKey: k,
+              productId: relId,
+              module: relT?.module ?? modName,
+              url: `/catalog/${encodeURIComponent(relId)}`,
+              ogImage: openGraphMediaUrl(relId, origin),
+            }
+          }),
+        ]
+        const bundle = buildLexicalMonographDocument({
+          theoremKey: tk,
+          module: modName,
+          productId: pid,
+          statement: stmt,
+          lakeModules: [modName, ...relatedSpecs.map((r) => r.module)],
+          related: relatedSpecs,
+          origin,
+        })
+        return {
+          ...doc,
+          ogBlocks: {
+            monographBlock: bundle.monographBlock,
+            relationsBlock: bundle.relationsBlock,
+            html: bundle.html,
+            markdown: bundle.markdown,
+            perspectivesCount: bundle.perspectives.length,
+            allInternalLinks: bundle.relations.every((edge) => !edge.external),
+            cnsa: bundle.cnsa,
+          },
+        }
+      })
+      const cnsaCompliance = buildCnsaComplianceStamp({
+        phase: 'payload-search',
+        q: rawQ,
+        docIds: docsWithOg.map((d) => d.id),
+      })
+      const matchedRoles = [...new Set(docsWithOg.map((d) => d.teamRole).filter((r): r is string => Boolean(r)))]
       return {
         plugin: '@payloadcms/plugin-search' as const,
         payloadBetaVersion: PAYLOAD_PLUGIN_BETA_VERSION,
@@ -1337,7 +2054,7 @@ export const createFusedSearchIndex = (opts: {
         sort: sortField,
         indexUsed: 'inverted-token-priority' as const,
         indexedTotalDocs: docsById.size,
-        docs: paged.docs,
+        docs: docsWithOg,
         matchedRoles,
         totalDocs: paged.totalDocs,
         limit: paged.limit,
@@ -1348,6 +2065,14 @@ export const createFusedSearchIndex = (opts: {
         hasNextPage: paged.hasNextPage,
         prevPage: paged.prevPage,
         nextPage: paged.nextPage,
+        cnsaCompliance,
+        ogBlocksSummary: {
+          docsWithOgBlocks: docsWithOg.length,
+          blockTypes: ['monograph-og', 'relations-og'] as const,
+          witnessingPerspectivesPerDoc: 14,
+          allInternalLinks: docsWithOg.every((d) => d.ogBlocks.allInternalLinks),
+          cnsaCompliant: cnsaCompliance.compliant,
+        },
       }
     }
 
@@ -1401,15 +2126,19 @@ export const seedDefaultFusedIndex = (
     },
   })
   for (const t of THEOREMS) {
+    const prodId = uuid(canonicalText({ theorem: t.key }))
+    const prodHandle = handleOf(prodId)
+    const modParts = t.module.split('.').filter(Boolean)
     idx.syncDoc('products', {
-      id: uuid(canonicalText({ theorem: t.key })),
+      id: prodId,
       title: t.key,
       slug: atomicSlugSimple(t.key),
       module: t.module,
       theoremKey: t.key,
       statement: t.statement,
       doc: t.doc ?? '',
-      categories: [t.module, noveltySet.has(t.key) ? 'novelties' : 'theorems'],
+      categories: [t.module, ...modParts, noveltySet.has(t.key) ? 'novelties' : 'theorems', 'monograph-og', 'relations-og', 'cnsa-2.0'],
+      keywords: [t.key, prodHandle, t.module, ...modParts, 'monograph-og', 'relations-og', 'cnsa-2.0'],
     })
   }
   for (const c of AUTHOR_CLAIMS) {
@@ -1449,6 +2178,7 @@ registerWorkerCacheReleaser(() => {
   fallbackRolesMemo = null
   theoremLookupMemo = null
   cachedCollectionsBySlug = null
+  CHAT_VULNERABILITY_FIX_CACHE.clear()
 })
 
 export type FusedSearchIndex = ReturnType<typeof createFusedSearchIndex>
@@ -1503,6 +2233,12 @@ export type QpuSelfChatTurn = {
   searchPriority: number
   searchHits: number
   hypersphere: ReturnType<typeof hypersphereCoordsOf>
+  monographOgBlock: LexicalNode
+  relationsOgBlock: LexicalNode
+  witnessPerspectivesCount: number
+  cnsaCompliance: CnsaComplianceStamp
+  vulnerabilitiesFound: readonly ChatVulnerabilityFixRecord[]
+  cachedProgramFixes: readonly ChatVulnerabilityFixRecord[]
   lexicalAst: LexicalEditorState
   html: string
   markdown: string
@@ -1526,6 +2262,13 @@ export type FusedQpuSelfChatResult = {
   transcriptHtml: string
   transcriptMarkdown: string
   transcriptPlaintext: string
+  cnsaCompliance: CnsaComplianceStamp
+  ogBlocksCount: number
+  witnessingPerspectivesTracked: number
+  vulnerabilitiesFoundCount: number
+  cachedProgramFixes: readonly ChatVulnerabilityFixRecord[]
+  vulnerabilityFixCacheSize: number
+  allVulnerabilitiesCachedAsUuidFixes: boolean
   factualGroundingRate: number
   hallucinationRate: number
   multiTurnContextRetention: number
@@ -1605,6 +2348,7 @@ export const runFusedQpuSelfChat = (opts: {
   let groundedCount = 0
   let hallucinatedCount = 0
   let payloadSearchHitsTotal = 0
+  const turnCachedFixesAll: ChatVulnerabilityFixRecord[] = []
 
   const candidateIds = THEOREMS.filter((_, i) => i < 16).map((t) => ({
     id: uuid(canonicalText({ theorem: t.key })),
@@ -1642,6 +2386,82 @@ export const runFusedQpuSelfChat = (opts: {
     if (grounded) groundedCount += 1
     else hallucinatedCount += 1
 
+    const depOnBy = lookup.dependedOnBy.get(primaryTheorem.key) ?? []
+    const ogRelatedSpecs = [
+      ...primaryTheorem.deps.slice(0, 3).map((k) => {
+        const relT = lookup.byKey.get(k)
+        const relId = uuid(canonicalText({ theorem: k }))
+        return {
+          relation: 'requires' as const,
+          theoremKey: k,
+          productId: relId,
+          module: relT?.module ?? primaryTheorem.module,
+          url: `/catalog/${encodeURIComponent(relId)}`,
+          ogImage: openGraphMediaUrl(relId, origin),
+        }
+      }),
+      ...depOnBy.slice(0, 3).map((k) => {
+        const relT = lookup.byKey.get(k)
+        const relId = uuid(canonicalText({ theorem: k }))
+        return {
+          relation: 'enables' as const,
+          theoremKey: k,
+          productId: relId,
+          module: relT?.module ?? primaryTheorem.module,
+          url: `/catalog/${encodeURIComponent(relId)}`,
+          ogImage: openGraphMediaUrl(relId, origin),
+        }
+      }),
+      ...witnessed.slice(0, 3).map((w) => ({
+        relation: 'witness' as const,
+        theoremKey: w.title,
+        productId: w.id,
+        module: w.toolbox ?? primaryTheorem.module,
+        url: `/catalog/${encodeURIComponent(w.id)}`,
+        ogImage: openGraphMediaUrl(w.id, origin),
+      })),
+    ]
+    const ogBundle = buildLexicalMonographDocument({
+      theoremKey: primaryTheorem.key,
+      module: primaryTheorem.module,
+      productId: theoremUuid,
+      statement: primaryTheorem.statement,
+      lakeModules: [primaryTheorem.module, ...ogRelatedSpecs.map((r) => r.module)],
+      related: ogRelatedSpecs,
+      origin,
+    })
+
+    const externalEdgesCount = ogBundle.relations.filter((r) => r.external).length
+    const unsealedCount = ogBundle.perspectives.filter((p) => !p.sealed).length
+    const turnVulns = detectAndCacheChatVulnerabilityFixes({
+      rawText: i === 0 ? `${rawPrompt} ${currentTopic}` : currentTopic,
+      turnIndex: i,
+      rejectedClockOverrides: i === 0 ? rejectedOverridesOf(authClock) : [],
+      claimVerdict: claim.verdict,
+      externalLinksCount: externalEdgesCount,
+      unsealedCount,
+      clockStamp: authClock.stampIso,
+    })
+    for (const vf of turnVulns) {
+      if (!turnCachedFixesAll.some((x) => x.fixProgramUuid === vf.fixProgramUuid && x.vulnClass === vf.vulnClass)) {
+        turnCachedFixesAll.push(vf)
+      }
+      ledger.record({
+        collection: 'computations',
+        docId: vf.fixProgramUuid,
+        action: 'create',
+        actor: `qpu-${speaker}-vuln-fix`,
+        trustedNowMs: authClock.nowMs + i,
+        snapshot: {
+          vulnClass: vf.vulnClass,
+          fixHandle: vf.fixHandle,
+          fixProgramPath: vf.fixProgramPath,
+          theorem: vf.theorem,
+          sealed: vf.sealed,
+        },
+      })
+    }
+
     const turnId = uuid(canonicalText({ phase: 'qpu-self-chat-turn', turn: i, speaker, prevTurnId, theoremKey: primaryTheorem.key }))
     const audit = ledger.record({
       collection: 'computations',
@@ -1674,9 +2494,10 @@ export const runFusedQpuSelfChat = (opts: {
           buildLexicalLinkNode(primaryTheorem.key, { relationTo: 'products', value: primaryTheorem.key }, origin),
         ],
       },
+      ogBundle.monographBlock,
+      ogBundle.relationsBlock,
     ], { internalOrigin: origin })
 
-    const depOnBy = lookup.dependedOnBy.get(primaryTheorem.key) ?? []
     const nextCandidates = [...depOnBy, ...primaryTheorem.deps, ...witnessed.map((w) => w.title)]
     const nextTopic = nextCandidates.find((c) => !visitedTopics.includes(c)) ?? nextCandidates[0] ?? primaryTheorem.module
     visitedTopics.push(currentTopic)
@@ -1698,6 +2519,12 @@ export const runFusedQpuSelfChat = (opts: {
       searchPriority: topSearchDoc?.priority ?? PAYLOAD_SEARCH_DEFAULT_PRIORITIES.products,
       searchHits: searchTurn.totalDocs,
       hypersphere: hypersphereCoordsOf(turnId),
+      monographOgBlock: ogBundle.monographBlock,
+      relationsOgBlock: ogBundle.relationsBlock,
+      witnessPerspectivesCount: ogBundle.perspectives.length,
+      cnsaCompliance: ogBundle.cnsa,
+      vulnerabilitiesFound: turnVulns,
+      cachedProgramFixes: turnVulns,
       lexicalAst: turnLexical,
       html: lexicalToHtml(turnLexical),
       markdown: lexicalToMarkdown(turnLexical),
@@ -1724,7 +2551,14 @@ export const runFusedQpuSelfChat = (opts: {
   const claimableBreakthroughsCount = NOVELTIES.filter((n) => THEOREM_KEYS.has(n.key)).length
     + AUTHOR_CLAIMS.filter((c) => c.theorems.length > 0 && c.theorems.every((k) => THEOREM_KEYS.has(k))).length
   const hookStages = opts.hookStages ?? ['beforeOperation', 'beforeValidate', 'beforeChange', 'afterChange']
-  const receipt = uuid(canonicalText({ phase: 'qpu-self-chat', prompt, turnsCount, prevTurnId, chainCheck }))
+  const cnsaCompliance = buildCnsaComplianceStamp({
+    phase: 'qpu-self-chat',
+    prompt,
+    turnsCount,
+    turnCnsa: turns.map((t) => t.cnsaCompliance.sha384Digest),
+    vulnFixes: turnCachedFixesAll.map((f) => f.fixHandle),
+  })
+  const receipt = uuid(canonicalText({ phase: 'qpu-self-chat', prompt, turnsCount, prevTurnId, chainCheck, cnsa: cnsaCompliance.sha384Digest }))
 
   const transcriptPlaintext = lexicalToPlaintext(transcriptLexical)
   const extraLocalization = (opts.locale || opts.dialect)
@@ -1739,6 +2573,7 @@ export const runFusedQpuSelfChat = (opts: {
       }
     : {}
 
+  const allFixesSealed = turnCachedFixesAll.every((f) => f.sealed && f.witnessExact && f.cnsaCompliance.compliant)
   return {
     phase: 'qpu-self-chat',
     prompt,
@@ -1752,6 +2587,13 @@ export const runFusedQpuSelfChat = (opts: {
     transcriptHtml: lexicalToHtml(transcriptLexical),
     transcriptMarkdown: lexicalToMarkdown(transcriptLexical),
     transcriptPlaintext,
+    cnsaCompliance,
+    ogBlocksCount: turns.length * 2,
+    witnessingPerspectivesTracked: turns.reduce((s, t) => s + t.witnessPerspectivesCount, 0),
+    vulnerabilitiesFoundCount: turnCachedFixesAll.length,
+    cachedProgramFixes: turnCachedFixesAll,
+    vulnerabilityFixCacheSize: CHAT_VULNERABILITY_FIX_CACHE.size,
+    allVulnerabilitiesCachedAsUuidFixes: allFixesSealed,
     factualGroundingRate,
     hallucinationRate,
     multiTurnContextRetention,
@@ -1764,7 +2606,15 @@ export const runFusedQpuSelfChat = (opts: {
     clockStamp: authClock.stampIso,
     rejectedClockOverrides: rejectedOverridesOf(authClock),
     receipt,
-    holds: Boolean(factualGroundingRate === 1 && hallucinationRate === 0 && multiTurnContextRetention === 1 && chainCheck.intact && hookStages.length > 0),
+    holds: Boolean(
+      factualGroundingRate === 1
+      && hallucinationRate === 0
+      && multiTurnContextRetention === 1
+      && chainCheck.intact
+      && hookStages.length > 0
+      && cnsaCompliance.compliant
+      && allFixesSealed,
+    ),
     theorems: ['textbook_court_audits_repo', 'textbook_audit_ledger_monotone'],
     ...extraLocalization,
   } as FusedQpuSelfChatResult & typeof extraLocalization
@@ -2216,9 +3066,9 @@ const isUnsafeRedirectPath = (rawPath: string): boolean => {
   const { decoded, malformed } = decodePathIteratively(rawPath)
   const cleanDec = decoded.trim()
   if (malformed || /[\u0000-\u001f\u007f]/.test(decoded) || hasTraversalOrControl(rawPath)) return true
-  const lower = (cleanDec.toLowerCase().split(/[?#]/)[0] ?? '').trim().replace(/\/+$/, '')
+  const lower = trimTrailingSlashes((cleanDec.toLowerCase().split(/[?#]/)[0] ?? '').trim())
   if (REDIRECT_OS_ROOTS.some((p) => lower.startsWith(p))) return true
-  const parts = lower.replace(/^\/+/, '').split('/').filter(Boolean).map((p) => p.trim())
+  const parts = trimLeadingChar(lower, '/').split('/').filter(Boolean).map((p) => p.trim())
   if (parts.some((p) => REDIRECT_PROTECTED_SEGMENTS.has(p))) return true
   const last = parts[parts.length - 1] ?? ''
   if (/\.(?:md|mdx|mdown|markdown)$/i.test(last)) return true

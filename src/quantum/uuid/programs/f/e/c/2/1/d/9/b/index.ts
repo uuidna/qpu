@@ -218,8 +218,52 @@ const imagine = defineTool('flow', {
     if (args.game === true) return imagineNilGame() as never
     if (args.catalog === true) return catalogSummary(ctx.examples) as never
     if (isObj(args.catalog)) {
-      const a = args.catalog as { product?: unknown; seeds?: unknown; page?: unknown; limit?: unknown; order?: unknown; interact?: unknown; tools?: unknown; seo?: unknown; nist?: unknown }
+      const a = args.catalog as { product?: unknown; seeds?: unknown; page?: unknown; limit?: unknown; order?: unknown; interact?: unknown; tools?: unknown; seo?: unknown; nist?: unknown; positiveNegative?: unknown; dualityChallenge?: unknown; saneInsane?: unknown; standardsDuality?: unknown; humanSpeaker?: unknown; modernWebGuidance?: unknown; everydayFrontend?: unknown; movieHarmonics?: unknown; storefront?: unknown; monographContext?: unknown; harmonicAudit?: unknown; a432A440?: unknown; cadOgSanity?: unknown; healInsane?: unknown; achievements?: unknown; programPatterns?: unknown; harmonicPrompts?: unknown; leanDecideGate?: unknown; hostBrand?: unknown; organicSeo?: unknown; agencyReports?: unknown; agencyTeams?: unknown; agencyPartnerships?: unknown; slaAudit?: unknown; autoAnswer?: unknown; lawEnforcement?: unknown; globalCooperationGrants?: unknown; webAttackSanity?: unknown; truthWalk?: unknown; quantumSelfGovernance?: unknown; osManagement?: unknown; cadBenchmarks?: unknown; legalProtection?: unknown; seoExternalCoverage?: unknown; movieCoinCoil?: unknown; goalPriority?: unknown; realtimeOg?: unknown; ghCloudflare?: unknown; utilityEntropyBill?: unknown; frontendSanity?: unknown; contextCompact?: unknown; siteAutomation?: unknown; next?: unknown; challengeCheckout?: unknown }
       if (a.seo !== undefined) return ecommerceSeoMcp(a.seo, ctx.examples) as never
+      if (a.storefront !== undefined) return catalogNist({ storefront: a.storefront }) as never
+      if (a.monographContext !== undefined) return catalogNist({ monographContext: a.monographContext }) as never
+      if (a.harmonicAudit !== undefined) return catalogNist({ harmonicAudit: a.harmonicAudit }) as never
+      if (a.a432A440 !== undefined) return catalogNist({ a432A440: a.a432A440 }) as never
+      if (a.cadOgSanity !== undefined) return catalogNist({ cadOgSanity: a.cadOgSanity }) as never
+      if (a.healInsane !== undefined) return catalogNist({ healInsane: a.healInsane }) as never
+      if (a.achievements !== undefined) return catalogNist({ achievements: a.achievements }) as never
+      if (a.programPatterns !== undefined) return catalogNist({ programPatterns: a.programPatterns }) as never
+      if (a.harmonicPrompts !== undefined) return catalogNist({ harmonicPrompts: a.harmonicPrompts }) as never
+      if (a.leanDecideGate !== undefined) return catalogNist({ leanDecideGate: a.leanDecideGate }) as never
+      if (a.hostBrand !== undefined) return catalogNist({ hostBrand: a.hostBrand }) as never
+      if (a.organicSeo !== undefined) return catalogNist({ organicSeo: a.organicSeo }) as never
+      if (a.agencyReports !== undefined) return catalogNist({ agencyReports: a.agencyReports }) as never
+      if (a.agencyTeams !== undefined) return catalogNist({ agencyTeams: a.agencyTeams }) as never
+      if (a.agencyPartnerships !== undefined) return catalogNist({ agencyPartnerships: a.agencyPartnerships }) as never
+      if (a.slaAudit !== undefined) return catalogNist({ slaAudit: a.slaAudit }) as never
+      if (a.autoAnswer !== undefined) return catalogNist({ autoAnswer: a.autoAnswer }) as never
+      if (a.lawEnforcement !== undefined) return catalogNist({ lawEnforcement: a.lawEnforcement }) as never
+      if (a.globalCooperationGrants !== undefined) return catalogNist({ globalCooperationGrants: a.globalCooperationGrants }) as never
+      if (a.webAttackSanity !== undefined) return catalogNist({ webAttackSanity: a.webAttackSanity }) as never
+      if (a.truthWalk !== undefined) return catalogNist({ truthWalk: a.truthWalk }) as never
+      if (a.quantumSelfGovernance !== undefined) return catalogNist({ quantumSelfGovernance: a.quantumSelfGovernance }) as never
+      if (a.osManagement !== undefined) return catalogNist({ osManagement: a.osManagement }) as never
+      if (a.cadBenchmarks !== undefined) return catalogNist({ cadBenchmarks: a.cadBenchmarks }) as never
+      if (a.legalProtection !== undefined) return catalogNist({ legalProtection: a.legalProtection }) as never
+      if (a.seoExternalCoverage !== undefined) return catalogNist({ seoExternalCoverage: a.seoExternalCoverage }) as never
+      if (a.movieCoinCoil !== undefined) return catalogNist({ movieCoinCoil: a.movieCoinCoil }) as never
+      if (a.goalPriority !== undefined) return catalogNist({ goalPriority: a.goalPriority }) as never
+      if (a.realtimeOg !== undefined) return catalogNist({ realtimeOg: a.realtimeOg }) as never
+      if (a.ghCloudflare !== undefined) return catalogNist({ ghCloudflare: a.ghCloudflare }) as never
+      if (a.utilityEntropyBill !== undefined) return catalogNist({ utilityEntropyBill: a.utilityEntropyBill }) as never
+      if (a.frontendSanity !== undefined) return catalogNist({ frontendSanity: a.frontendSanity }) as never
+      if (a.contextCompact !== undefined) return catalogNist({ contextCompact: a.contextCompact }) as never
+      if (a.siteAutomation !== undefined) return catalogNist({ siteAutomation: a.siteAutomation }) as never
+      if (a.next !== undefined) return catalogNist({ next: a.next }) as never
+      if (a.challengeCheckout !== undefined) return catalogNist({ challengeCheckout: a.challengeCheckout }) as never
+      if (a.movieHarmonics !== undefined) return catalogNist({ movieHarmonics: a.movieHarmonics }) as never
+      if (a.everydayFrontend !== undefined) return catalogNist({ everydayFrontend: a.everydayFrontend }) as never
+      if (a.modernWebGuidance !== undefined) return catalogNist({ modernWebGuidance: a.modernWebGuidance }) as never
+      if (a.humanSpeaker !== undefined) return catalogNist({ humanSpeaker: a.humanSpeaker }) as never
+      if (a.standardsDuality !== undefined) return catalogNist({ standardsDuality: a.standardsDuality }) as never
+      if (a.saneInsane !== undefined) return catalogNist({ saneInsane: a.saneInsane }) as never
+      if (a.positiveNegative !== undefined) return catalogNist({ positiveNegative: a.positiveNegative }) as never
+      if (a.dualityChallenge !== undefined) return catalogNist({ dualityChallenge: a.dualityChallenge }) as never
       if (a.nist !== undefined) return catalogNist(isObj(a.nist) ? a.nist : undefined) as never
       if (isObj(a.interact)) return catalogInteract(ctx.examples, a.interact) as never
       if (a.tools !== undefined) return catalogMcpTools(ctx.examples, typeof a.tools === 'string' ? a.tools : undefined, a.page === undefined ? undefined : Number(a.page), a.limit === undefined ? undefined : Number(a.limit)) as never
