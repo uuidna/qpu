@@ -2637,7 +2637,8 @@ export const heldBytes = (held: Held): number => (typeof held === 'string' ? 2 *
 /** The answer a held form holds. */
 export const unheld = (held: Held) => JSON.parse(typeof held === 'string' ? held : ZLIB!.inflateRawSync(held).toString('utf8')) as { structured: unknown; widget: string }
 const WORKER_BALANCER_CAP = 512 * 1024
-const runtimeBalancerBound = (): number => (typeof caches !== 'undefined' ? Math.min(ANSWER_MEMORY_BYTES, WORKER_BALANCER_CAP) : ANSWER_MEMORY_BYTES)
+let BALANCER_RAM_BOUND: number | null = null
+const runtimeBalancerBound = (): number => (typeof caches !== 'undefined' ? Math.min(ANSWER_MEMORY_BYTES, WORKER_BALANCER_CAP) : (BALANCER_RAM_BOUND ?? ANSWER_MEMORY_BYTES))
 
 const remember = (address: string, answer: { structured: unknown; widget: string }, costMs = 0): void => {
   const held = heldOf(answer), size = heldBytes(held), cap = runtimeBalancerBound()
@@ -2676,6 +2677,13 @@ export const balancerSnapshot = (p: { onlyNew?: boolean; used?: boolean; address
 }
 
 export const balancerLoad = (blocks: readonly { address: string; structured: unknown; widget: string }[], costMs = 1000): number => { let n = 0; for (const b of blocks) { if (typeof b.address !== 'string') continue; TELEPORTED.add(b.address); if (BALANCER.has(b.address)) { BALANCER_COST.set(b.address, Math.max(BALANCER_COST.get(b.address) ?? 0, costMs)); continue } remember(b.address, { structured: b.structured, widget: b.widget }, costMs); n += 1 } return n }
+export const configureBalancerRamBudget = (availableRamBytes: number | null): number => {
+  if (typeof caches !== 'undefined') return runtimeBalancerBound()
+  if (availableRamBytes === null || !Number.isFinite(availableRamBytes) || availableRamBytes <= 0) { BALANCER_RAM_BOUND = null; return ANSWER_MEMORY_BYTES }
+  BALANCER_RAM_BOUND = Math.max(ANSWER_MEMORY_BYTES, Math.min(Math.floor(availableRamBytes * 0.5), 4 * 1024 * 1024 * 1024))
+  return BALANCER_RAM_BOUND
+}
+export const balancerRamStatus = () => ({ entries: BALANCER.size, bytes: BALANCER_BYTES, boundBytes: runtimeBalancerBound(), forgotten: BALANCER_FORGOTTEN, teleportHits: TELEPORT_HITS })
 
 const OBSERVED = new Map<string, { calls: number; misses: number; ms: number; bytes: number; servedMs: number }>()
 const NESTED: number[] = []

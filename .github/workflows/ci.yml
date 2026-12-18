@@ -169,8 +169,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: No sentence is typed in TypeScript
         run: lake run prose
-      - name: Run QPU next command (offline fast)
-        run: pnpm run next -- --offline --fast
+      - name: Run QPU next command
+        run: pnpm run next
       - name: Seeds and Lean write the pages, VitePress builds them
         run: lake run site
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -195,6 +195,7 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts reap --confirm
       - run: node --test "src/quantum/**/*_test.ts" "src/quantum/**/*.test.ts"
       # the end-to-end decode every pull request runs, not only the machine that pushed: the runner serves the Worker on the port itself
       - run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step e2e '{"hosts":["http://localhost:3000/api/mcp"]}'
@@ -300,3 +301,46 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test:vectors
+  # from external-coverage: benchmark external sources coverage identically to local coverage, enforce parity + energy schema, and reap swap-bound workers.
+  external-coverage:
+    concurrency:
+      group: ci-external-coverage-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Reap stale workers & inspect swap
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts reap --confirm
+      - name: Benchmark local vs external sources coverage (parity + live probes)
+        run: |
+          node --input-type=module -e '
+            import { appendFileSync } from "node:fs";
+            import { benchmarkExternalSourcesCoverage } from "./src/quantum/uuid/programs/3/2/7/5/4/2/0/1/index.ts";
+            const r = await benchmarkExternalSourcesCoverage({ deterministic: false, live: true, timeoutMs: 8000 });
+            console.log(JSON.stringify({ phase: r.phase, coveragePercent: r.coveragePercent, overallSpeedupRatio: r.overallSpeedupRatio, parity: r.parity, counts: r.counts, energyBenchmark: r.energyBenchmark, liveProbes: { probesOk: r.liveProbes?.probesOk, probesTotal: r.liveProbes?.probesTotal, liveCoveragePercent: r.liveProbes?.liveCoveragePercent, avgLatencyMs: r.liveProbes?.avgLatencyMs }, receipt: r.receipt, holds: r.holds }, null, 2));
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+                "### External vs Local Coverage Benchmark Parity",
+                "| metric | local | external |",
+                "| --- | --- | --- |",
+                `| coverage % | ${r.parity.localCoveragePercent}% | ${r.parity.externalCoveragePercent}% |`,
+                `| speedup | ${r.parity.localOverallSpeedupRatio}x | ${r.parity.externalOverallSpeedupRatio}x |`,
+                `| energy uJ | - | ${r.energyBenchmark.totalComputeMicrojoules} |`,
+                `| live probes | - | ${r.liveProbes?.probesOk ?? 0}/${r.liveProbes?.probesTotal ?? 0} (${r.liveProbes?.liveCoveragePercent ?? 0}%) |`,
+                `| receipt | - | ` + "`" + r.receipt + "`" + ` |`,
+                "",
+              ].join("\n"));
+            }
+            if (!r.holds || !r.parity.schemaMatch || !r.parity.sameEnergyModel || r.coveragePercent !== 100) process.exit(1);
+          '
+      - name: Run external coverage & SDK parity tests
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts fix src/quantum/uuid/programs/sdk/index.test.ts src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.test.ts

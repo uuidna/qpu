@@ -244,3 +244,152 @@ test('Worker QEC fallback recovers on cache failure and seals internal erasures 
     else (globalThis as { caches?: unknown }).caches = prevCaches
   }
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker exposes split/fallback headers, OPTIONS /api/mcp CORS, and non-cacheable forensic views. */
+test('Worker exposes split/fallback headers, OPTIONS /api/mcp CORS, and non-cacheable forensic views', async () => {
+  const feedRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/feed'), env(page))
+  carries(feedRes, 'split-feed')
+  assert.equal(feedRes.headers.get('x-qpu-role'), 'backend')
+  assert.equal(feedRes.headers.get('x-qpu-backend-origin'), 'https://qpu.uuidna.com')
+  assert.equal(feedRes.headers.get('x-qpu-frontend-origin'), 'https://qpu.psg.bg')
+  assert.equal(feedRes.headers.get('x-qpu-backend-fallback'), 'https://raw.githubusercontent.com/uuidna/qpu/main')
+
+  const optRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/mcp', { method: 'OPTIONS' }), env(page))
+  carries(optRes, 'mcp-options')
+  assert.equal(optRes.status, 204)
+  assert.ok((optRes.headers.get('access-control-allow-headers') ?? '').includes('Mcp-Protocol-Version'))
+
+  for (const view of ['forensics-entropy', 'bit-plasma'] as const) {
+    const r = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=' + view), env(page))
+    carries(r, view)
+    assert.equal(r.status, 200, view)
+    assert.equal(r.headers.get('cache-control'), 'no-store', view)
+  }
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker sets x-qpu-shadcn-gate strict header and enforces realtime 403 rejection on strict-shadcn-realtime faults. */
+test('Worker sets x-qpu-shadcn-gate strict header and enforces realtime 403 rejection on strict-shadcn-realtime faults', async () => {
+  const feedRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/feed'), env(page))
+  carries(feedRes, 'shadcn-default')
+  assert.equal(feedRes.headers.get('x-qpu-shadcn-gate'), 'strict')
+  const okRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=strict-shadcn-realtime'), env(page))
+  carries(okRes, 'shadcn-pass')
+  assert.equal(okRes.status, 200)
+  assert.equal(okRes.headers.get('x-qpu-shadcn-gate'), 'pass')
+  assert.equal(okRes.headers.get('cache-control'), 'no-store')
+  const badRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=strict-shadcn-realtime&fault=raw-palette'), env(page))
+  assert.equal(badRes.status, 403)
+  assert.ok((badRes.headers.get('x-qpu-shadcn-gate') ?? '').startsWith('fail:'))
+  assert.equal(badRes.headers.get('cache-control'), 'no-store')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker deep strict nested slug entry resolves full answers with strict shadcn and SEO meaning headers and rejects non-strict slugs. */
+test('Worker deep strict nested slug entry resolves full answers with strict shadcn and SEO meaning headers and rejects non-strict slugs', async () => {
+  const miss = () => new Response('not found', { status: 404 })
+  const htmlRes = await worker.fetch(new Request('https://qpu.uuidna.com/agencies/eu/cert-eu', { headers: { accept: 'text/html' } }), env(miss))
+  carries(htmlRes, 'nested-entry-html')
+  assert.equal(htmlRes.status, 200)
+  assert.ok((htmlRes.headers.get('content-type') ?? '').includes('text/html'))
+  assert.equal(htmlRes.headers.get('x-qpu-nested-slug'), '/agencies/eu/cert-eu')
+  assert.ok(Number(htmlRes.headers.get('x-qpu-answers-count') ?? '0') >= 6)
+  assert.equal(htmlRes.headers.get('x-qpu-seo-meaning'), 'pass')
+  assert.equal(htmlRes.headers.get('x-qpu-shadcn-gate'), 'strict')
+  const html = await htmlRes.text()
+  assert.ok(html.includes('data-qpu-nested-answers="true"') && html.includes('Formula:') && html.includes('Axioms:'))
+  assert.ok(html.includes('data-qpu-self-reader="true"') && html.includes('data-qpu-dialect-select="true"') && html.includes('data-qpu-tts-play="true"') && html.includes('data-qpu-stt-listen="true"'))
+  assert.ok(html.includes('data-link-type="internal"') && html.includes('data-internal-id=') && !/<a\b[^>]*\bhref=["']https?:\/\//i.test(html))
+  const bgHtmlRes = await worker.fetch(new Request('https://qpu.uuidna.com/agencies/eu/cert-eu', { headers: { accept: 'text/html', 'accept-language': 'bg-BG,bg;q=0.9' } }), env(miss))
+  const bgHtml = await bgHtmlRes.text()
+  assert.ok(bgHtml.includes('data-qpu-dialect="bg-BG"'))
+  const jsonRes = await worker.fetch(new Request('https://qpu.uuidna.com/agencies/eu/cert-eu', { headers: { accept: 'application/json' } }), env(miss))
+  carries(jsonRes, 'nested-entry-json')
+  assert.equal(jsonRes.status, 200)
+  assert.ok((jsonRes.headers.get('content-type') ?? '').includes('application/json'))
+  const payload = await jsonRes.json() as { holds: boolean; answers: unknown[]; seo: { holds: boolean; score: number } }
+  assert.equal(payload.holds, true)
+  assert.ok(payload.answers.length >= 6 && payload.seo.holds && payload.seo.score === 100)
+  const badSlug = await worker.fetch(new Request('https://qpu.uuidna.com/Agencies/BadSlug', { headers: { accept: 'text/html' } }), env(miss))
+  carries(badSlug, 'nested-entry-bad-slug')
+  assert.equal(badSlug.status, 403)
+  assert.equal((await badSlug.json() as { suggested: string }).suggested, '/agencies/bad-slug')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker serves isomorphic gh-cloudflare, utility-entropy-bill, and frontend-sanity views with strict headers. */
+test('Worker serves isomorphic gh-cloudflare, utility-entropy-bill, and frontend-sanity views with strict headers', async () => {
+  const ghRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=gh-cloudflare&perspective=both'), env(page))
+  carries(ghRes, 'gh-cf-both')
+  assert.equal(ghRes.status, 200)
+  assert.equal(ghRes.headers.get('x-qpu-gh-cf'), 'pass')
+  assert.equal(ghRes.headers.get('x-qpu-entropy-bill'), 'pass')
+  assert.equal(ghRes.headers.get('cache-control'), 'no-store')
+  const ghJson = await ghRes.json() as { serverPerspective: { envBindings: string[] }; holds: boolean }
+  assert.equal(ghJson.holds, true)
+  assert.ok(ghJson.serverPerspective.envBindings.includes('ASSETS'))
+
+  const sanityRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=frontend-sanity&question=how%20does%201000bit%20plasma%20billing%20work'), env(page))
+  carries(sanityRes, 'frontend-sanity')
+  assert.equal(sanityRes.status, 200)
+  assert.equal(sanityRes.headers.get('x-qpu-sanity-mcp'), 'pass')
+  assert.equal(sanityRes.headers.get('cache-control'), 'no-store')
+  const ccRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=context-compact'), env(page))
+  carries(ccRes, 'context-compact')
+  assert.equal(ccRes.status, 200)
+  assert.equal(ccRes.headers.get('x-qpu-context-compact'), 'pass')
+  assert.equal(ccRes.headers.get('x-qpu-extra-tokens'), '0')
+  assert.equal(ccRes.headers.get('x-qpu-surrounding-superpositions'), '14')
+  assert.equal(ccRes.headers.get('cache-control'), 'no-store')
+  const saRes = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=site-automation'), env(page))
+  carries(saRes, 'site-automation')
+  assert.equal(saRes.status, 200)
+  assert.equal(saRes.headers.get('x-qpu-site-automation'), 'pass')
+  assert.equal(saRes.headers.get('cache-control'), 'no-store')
+})
+
+const parseMcpRpc = async <T>(res: Response): Promise<T> => {
+  const ct = res.headers.get('content-type') ?? ''
+  if (!ct.includes('text/event-stream')) return await res.json() as T
+  const raw = await res.text()
+  const frames = raw.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).filter(Boolean)
+  return JSON.parse(frames.at(-1) ?? '{}') as T
+}
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker live POST /mcp imagine dispatches frontendSanity answer and unanswered catalogGap lead. */
+test('Worker live POST /mcp imagine dispatches frontendSanity answer and unanswered catalogGap lead', async () => {
+  const okRpc = await worker.fetch(new Request('https://qpu.uuidna.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { frontendSanity: { question: 'what is the 1000bit plasma utility bill' } } } } }) }), env(page))
+  assert.equal(okRpc.status, 200)
+  const okData = await parseMcpRpc<{ result: { structuredContent?: { holds?: boolean; questionAnswered?: boolean }; content?: Array<{ text: string }> } }>(okRpc)
+  const okParsed = okData.result.structuredContent ?? JSON.parse(okData.result.content?.[0]?.text ?? '{}')
+  assert.equal(okParsed.holds, true)
+  assert.equal(okParsed.questionAnswered, true)
+  const gapRpc = await worker.fetch(new Request('https://qpu.uuidna.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { frontendSanity: { question: 'zz-unanswered-quantum-gap-query', faultInject: 'unanswered-question' } } } } }) }), env(page))
+  assert.equal(gapRpc.status, 200)
+  const gapData = await parseMcpRpc<{ result: { structuredContent?: { unansweredIsCatalogGap?: boolean; catalogGap?: { recorded: boolean; severity: string } | null }; content?: Array<{ text: string }> } }>(gapRpc)
+  const gapParsed = gapData.result.structuredContent ?? JSON.parse(gapData.result.content?.[0]?.text ?? '{}')
+  assert.equal(gapParsed.unansweredIsCatalogGap, true)
+  assert.ok(gapParsed.catalogGap?.recorded === true && gapParsed.catalogGap?.severity === 'at-least-catalog-gap')
+  const ccRpc = await worker.fetch(new Request('https://qpu.uuidna.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { contextCompact: { entries: ['dup-entry', 'dup-entry', 'unique-entry'] } } } } }) }), env(page))
+  assert.equal(ccRpc.status, 200)
+  const ccData = await parseMcpRpc<{ result: { structuredContent?: { holds?: boolean; extraLlmTokensSpent?: number; onlySurroundingSuperpositionsKept?: boolean; surroundingCount?: number }; content?: Array<{ text: string }> } }>(ccRpc)
+  const ccParsed = ccData.result.structuredContent ?? JSON.parse(ccData.result.content?.[0]?.text ?? '{}')
+  assert.ok(ccParsed.holds === true && ccParsed.extraLlmTokensSpent === 0 && ccParsed.onlySurroundingSuperpositionsKept === true && ccParsed.surroundingCount === 14)
+  const saRpc = await worker.fetch(new Request('https://qpu.uuidna.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { siteAutomation: true } } } }) }), env(page))
+  assert.equal(saRpc.status, 200)
+  const saData = await parseMcpRpc<{ result: { structuredContent?: { holds?: boolean; zeroManualContentLogic?: boolean; internalIdLinksOnly?: boolean; rawExternalAnchorCount?: number }; content?: Array<{ text: string }> } }>(saRpc)
+  const saParsed = saData.result.structuredContent ?? JSON.parse(saData.result.content?.[0]?.text ?? '{}')
+  assert.ok(saParsed.holds === true && saParsed.zeroManualContentLogic === true && saParsed.internalIdLinksOnly === true && saParsed.rawExternalAnchorCount === 0)
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Worker POST /mcp imagine next and Payload UI shadcn boundary enforcement. */
+test('Worker POST /mcp imagine next and Payload UI shadcn boundary enforcement', async () => {
+  const nxRpc = await worker.fetch(new Request('https://qpu.uuidna.com/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'imagine', arguments: { catalog: { next: { referrer: 'https://qpu.psg.bg/storefront', duality: 'primal', faceIndex: 0, factorStep: 0 } } } } }) }), env(page))
+  assert.equal(nxRpc.status, 200)
+  const nxData = await parseMcpRpc<{ result: { structuredContent?: { holds?: boolean; nextParamsDefineProgramsAndVariants?: boolean; nextPrimeFactors?: { verified?: boolean; blindRsaComplete?: boolean }; generatedNextParams?: { advancesChain?: boolean; faceIndex?: number; duality?: string } }; content?: Array<{ text: string }> } }>(nxRpc)
+  const nxParsed = nxData.result.structuredContent ?? JSON.parse(nxData.result.content?.[0]?.text ?? '{}')
+  assert.ok(nxParsed.holds === true && nxParsed.nextParamsDefineProgramsAndVariants === true && nxParsed.nextPrimeFactors?.verified === true && nxParsed.nextPrimeFactors?.blindRsaComplete === false)
+  assert.ok(nxParsed.generatedNextParams?.advancesChain === true && nxParsed.generatedNextParams?.faceIndex === 1 && nxParsed.generatedNextParams?.duality === 'dual')
+  const nxGet = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=next&referrer=https%3A%2F%2Fqpu.psg.bg%2Fstorefront'), env(page))
+  assert.equal(nxGet.status, 200)
+  assert.equal(nxGet.headers.get('cache-control'), 'no-store')
+  const outShadcn = await worker.fetch(new Request('https://qpu.uuidna.com/api/globals/catalog?view=strict-shadcn-realtime&fault=shadcn-outside-payload-ui'), env(page))
+  assert.equal(outShadcn.status, 403)
+})

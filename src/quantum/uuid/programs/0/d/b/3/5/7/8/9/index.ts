@@ -16,9 +16,10 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, coveredBy, forecastTimes, redact, type NextStep } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
+import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, materializeProductUuidRamSpace, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp, tick } from '../../../../../../../../clock/index.ts'
-import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, seal, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import unreal from "../../../../../../../../5/3/9/1/9/c/9/f/index.ts"
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { hardenedSandboxEvaluate, inspectSandboxPaths } from '../../../../../../../../sdk/payload/plugins/index.ts'
 import { createAuthorizedReleaseTeamContext, issueInternalKernelToken, type TeamFactorAuthInput } from '../../../../../../../../sdk/payload/runtime/index.ts'
@@ -396,10 +397,11 @@ export const validateStepChildArtifacts = (opts: {
 
 export const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
   const stepStart = clock(), stepBudget = Number(process.env.QPU_STEP_BUDGET_MS) || 0
-  const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: (name: string, args: unknown, trustedAuth?: TeamFactorAuthInput) => ReturnType<Call>; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+  const { call, balancerLoad, balancerSnapshot, configureBalancerRamBudget } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: (name: string, args: unknown, trustedAuth?: TeamFactorAuthInput) => ReturnType<Call>; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[]; configureBalancerRamBudget: (availableRamBytes: number | null) => number }
   const releaseAuth = createAuthorizedReleaseTeamContext()
   const callTrusted: Call = (name, a) => call(name, a, releaseAuth)
   const memory = memoryOf(cwd)
+  const availRam = reclaimable(); configureBalancerRamBudget(swapUsageBytes() <= availRam ? availRam : null)
   balancerLoad(memory.read())
   const args = await resolveArgs(JSON.parse(argsJson), cwd, callTrusted)
   // e2e asks each host once before it replays a single example: a host that does not answer tools/list as JSON-RPC is named
@@ -571,25 +573,178 @@ const reclaimable = () => {
 }
 /** The runner's lanes: the cores scaled by the share of memory a new lane can have, and no more than the cores the load leaves idle, so a run
  *  never adds lanes to a machine its load already fills (Supremacy.lanes_pos, lanes_le_cores). */
-export const lanesNow = (load = loadavg()[0]!) => Math.max(1, Math.min(availableParallelism(), Math.ceil((availableParallelism() * reclaimable()) / totalmem()), availableParallelism() - Math.floor(load)))
+export const swapUsageBytes = (): number => {
+  try {
+    if (process.platform === 'darwin') {
+      const out = execFileSync('sysctl', ['vm.swapusage'], { encoding: 'utf8' })
+      const m = /used\s*=\s*([0-9.]+)\s*([KMGTP]?)/i.exec(out)
+      if (!m) return 0
+      const mul = { K: 1024, M: 1048576, G: 1073741824, T: 1099511627776, P: 1125899906842624 }[(m[2] ?? 'M').toUpperCase()] ?? 1048576
+      return Math.round(Number(m[1]) * mul)
+    }
+    const info = readFileSync('/proc/meminfo', 'utf8')
+    const tot = Number(/SwapTotal:\s+(\d+)/.exec(info)?.[1] ?? 0)
+    const free = Number(/SwapFree:\s+(\d+)/.exec(info)?.[1] ?? 0)
+    return Math.max(0, (tot - free) * 1024)
+  } catch { return 0 }
+}
+export const lanesNow = (load = loadavg()[0]!, swapBytes = swapUsageBytes(), availBytes = reclaimable()) => {
+  const cores = availableParallelism()
+  const mem = totalmem()
+  if (availBytes < mem * 0.15 || swapBytes > availBytes) return 1
+  return Math.max(1, Math.min(cores, Math.ceil((cores * availBytes) / mem), cores - Math.floor(load)))
+}
+
+const REAP_WORKERS = new Set(['node', 'lake', 'lean', 'leanc', 'esbuild', 'tsx', 'tsc', 'wrangler', 'workerd', 'vite', 'vitest', 'npm', 'pnpm', 'clang', 'clang++'])
+const REAP_SCOPE_RE = /(qpu|--test|\.qpu\/|scripts\/site\.ts|\blean\/|\btsx\b|\bvitest\b|\besbuild\b|\bwrangler\b|\bworkerd\b)/
+const parseElapsedSec = (etime: string): number => {
+  const [dPart, tPart] = etime.includes('-') ? etime.split('-') : ['0', etime]
+  const nums = (tPart ?? '0').split(':').map(Number)
+  const [h, m, s] = nums.length === 3 ? nums : nums.length === 2 ? [0, nums[0]!, nums[1]!] : [0, 0, nums[0] ?? 0]
+  return (Number(dPart) * 86400) + ((h ?? 0) * 3600) + ((m ?? 0) * 60) + (s ?? 0)
+}
+export const classifyReapCandidate = (proc: { pid: number; ppid: number; rssKb: number; etime: string; comm: string; args: string }, o: { protectedPids: ReadonlySet<number>; cwd: string; minRssMb: number; minAgeSec: number }) => {
+  const exe = basename(proc.comm.trim()).toLowerCase()
+  const rssMb = Number((proc.rssKb / 1024).toFixed(1))
+  const ageSec = parseElapsedSec(proc.etime)
+  const inScope = proc.args.includes(o.cwd) || REAP_SCOPE_RE.test(proc.args)
+  const blocked = proc.pid <= 1 || o.protectedPids.has(proc.pid) || /(antigravity|electron|language_server|windowserver)/i.test(proc.args + proc.comm)
+  const match = !blocked && REAP_WORKERS.has(exe) && inScope && (rssMb >= o.minRssMb || (ageSec >= o.minAgeSec && rssMb >= 64))
+  return { match, pid: proc.pid, ppid: proc.ppid, rssMb, ageSec, comm: exe }
+}
+const runReap = async (rest: readonly string[], cwd: string): Promise<number> => {
+  const flagNum = (k: string, def: number) => { const i = rest.indexOf(k); return i >= 0 && Number(rest[i + 1]) > 0 ? Number(rest[i + 1]) : def }
+  const confirm = rest.includes('--confirm'), minRssMb = flagNum('--min-rss-mb', 256), minAgeSec = flagNum('--min-age-s', 60)
+  const protectedPids = new Set<number>([0, 1, process.pid, process.ppid])
+  let walk = process.ppid
+  for (let i = 0; i < 16 && walk > 1; i++) { try { walk = Number(execFileSync('ps', ['-o', 'ppid=', '-p', String(walk)], { encoding: 'utf8' }).trim()); if (walk > 1) protectedPids.add(walk) } catch { break } }
+  const commCol = process.platform === 'darwin' ? 'ucomm=' : 'comm='
+  const rows = execFileSync('ps', ['-axo', `pid=,ppid=,rss=,etime=,${commCol},args=`], { encoding: 'utf8' }).split('\n')
+  const workers: Array<{ pid: number; rssMb: number; ageSec: number; comm: string }> = []
+  const candidates = rows.flatMap((line) => {
+    const m = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s*(.*)$/.exec(line)
+    if (!m) return []
+    const c = classifyReapCandidate({ pid: Number(m[1]), ppid: Number(m[2]), rssKb: Number(m[3]), etime: m[4]!, comm: m[5]!, args: m[6] ?? '' }, { protectedPids, cwd, minRssMb, minAgeSec })
+    if (REAP_WORKERS.has(c.comm) && !protectedPids.has(c.pid) && c.rssMb >= 32) workers.push({ pid: c.pid, rssMb: c.rssMb, ageSec: c.ageSec, comm: c.comm })
+    return c.match ? [c] : []
+  })
+  workers.sort((a, b) => b.rssMb - a.rssMb)
+  const toMb = (b: number) => Number((b / 1048576).toFixed(1)), swapBeforeMb = toMb(swapUsageBytes()), reclaimableBeforeMb = toMb(reclaimable())
+  if (!confirm) { console.log(JSON.stringify({ phase: 'reap', dryRun: true, swapBeforeMb, reclaimableBeforeMb, lanes: lanesNow(), candidateCount: candidates.length, candidates, workers: workers.slice(0, 10), killedCount: 0, killed: [] })); return 0 }
+  const killed: typeof candidates = []
+  for (const c of candidates) { try { process.kill(c.pid, 'SIGTERM'); killed.push(c) } catch {} }
+  if (killed.length) await new Promise((r) => setTimeout(r, 400))
+  for (const c of killed) { try { process.kill(c.pid, 0); process.kill(c.pid, 'SIGKILL') } catch {} }
+  const reclaimedRssMb = Number(killed.reduce((s, c) => s + c.rssMb, 0).toFixed(1))
+  console.log(JSON.stringify({ phase: 'reap', dryRun: false, swapBeforeMb, swapAfterMb: toMb(swapUsageBytes()), reclaimableBeforeMb, reclaimableAfterMb: toMb(reclaimable()), reclaimedRssMb, lanes: lanesNow(), killedCount: killed.length, killed, workers: workers.slice(0, 10) }))
+  return 0
+}
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
  *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; run?: string; goal?: GoalDiscovery }
-/** next: the waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
-export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; uuidSpaceComplete?: boolean; ramSpace?: ReturnType<typeof materializeProductUuidRamSpace>['summary']; sealed?: boolean; run?: string; goal?: GoalDiscovery }
+/** next: slim present-observed waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
+export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; full?: boolean; slim?: boolean; observeOnly?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
   const wall0 = clock()
-  const lanes = lanesNow()
+  let lanes = lanesNow()
+  const availRam0 = reclaimable(), totRam0 = totalmem(), swapRam0 = swapUsageBytes()
+  const { configureBalancerRamBudget } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  configureBalancerRamBudget(availRam0)
+  const initialRamSpace = materializeProductUuidRamSpace({ availableRamBytes: availRam0, totalRamBytes: totRam0, swapBytes: swapRam0, nonProductEntries: 0 })
   // a step receipt is addressed by the step and the content of everything the step reads, so one kept in any checkout of this repository
   // answers in every other: a fresh worktree holds none of its own and asks the common checkout before it runs a step a second time, and
   // reads it where it lies rather than keeping a copy of an answer that already has an address
   const common = dirname((await spawnRun('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: o.cwd })).stdout.trim())
   const head = (await spawnRun('git', ['rev-parse', '--short', 'HEAD'], { cwd: o.cwd })).stdout.trim()
+  const lines = async (...a: string[]) => (await spawnRun('git', a, { cwd: o.cwd })).stdout.split('\n').filter(Boolean)
+  const changedFiles = await lines('diff', '--name-only')
+  const stagedFiles = await lines('diff', '--cached', '--name-only')
+  const untrackedFiles = await lines('ls-files', '-o', '--exclude-standard')
+  const readObservabilityHistory = (): { redSteps: string[]; observability: NextObservabilityInput } => {
+    const runsDir = join(common, '.qpu', 'runs')
+    if (!existsSync(runsDir)) return { redSteps: [], observability: { runs: 0, history: [], speedupHistory: [] } }
+    try {
+      const files = readdirSync(runsDir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => ({ f, mt: statSync(join(runsDir, f)).mtimeMs }))
+        .sort((a, b) => b.mt - a.mt)
+      const parsed = files.slice(0, 14).map((entry) => readJson<Partial<Receipt>>(join(runsDir, entry.f))).filter((r): r is Partial<Receipt> => Boolean(r))
+      const latest = parsed[0]
+      const baseNames = new Set(NEXT_STEPS.map((n) => n.name))
+      const redSteps = latest
+        ? [...new Set((latest.steps ?? [])
+            .filter((st) => st.status === 'red')
+            .map((st) => st.name.split(':')[0]!)
+            .filter((name) => baseNames.has(name)))]
+        : []
+      const history: NextStepHistorySample[] = []
+      const speedupHistory: number[] = []
+      for (const r of [...parsed].reverse()) {
+        if (typeof r.speedup === 'number' && Number.isFinite(r.speedup) && r.speedup > 0) speedupHistory.push(r.speedup)
+        for (const st of r.steps ?? []) {
+          if (typeof st.name === 'string' && typeof st.ms === 'number' && Number.isFinite(st.ms)) {
+            history.push({ name: st.name, status: st.status, ms: st.ms, cpuS: st.cpuS ?? null, cached: st.cached, attempt: st.attempt })
+          }
+        }
+      }
+      return { redSteps, observability: { runs: files.length, history, speedupHistory } }
+    } catch {
+      return { redSteps: [], observability: { runs: 0, history: [], speedupHistory: [] } }
+    }
+  }
+  const obsHistory = readObservabilityHistory()
+  const observation = observePresentNext({
+    head,
+    changedFiles,
+    stagedFiles,
+    untrackedFiles,
+    redSteps: o.only || o.full || o.generators || o.slim === false ? [] : obsHistory.redSteps,
+    observability: { ...obsHistory.observability, lanes, cores: availableParallelism(), stepCount: 1, ...initialRamSpace.summary },
+    offline: o.offline,
+    fast: o.fast,
+    full: o.full || o.generators || o.slim === false,
+    only: o.only,
+  })
+  say(`◉ present (${observation.reason}, changed=${observation.present.changedCount}) → ${observation.selectedNames.join(', ') || 'none'}`)
+  const obsSummary = observation.observability
+  if (PROSE.quantumProcessingMachineRun_observability) say(proseFill(PROSE.quantumProcessingMachineRun_observability, obsSummary.runsObserved, Math.round(obsSummary.cacheHitRatio * 100), obsSummary.sloHolds ? 'pass' : 'fail', obsSummary.improvements.length))
+  for (const imp of obsSummary.improvements.filter((x) => x.priority === 'critical' || x.priority === 'high')) say(`  ↳ improve [${imp.priority}] ${imp.target} (${imp.kind}): ${imp.action}`)
+  if (o.observeOnly === true) {
+    const receipt: Receipt = {
+      date: stamp(),
+      head,
+      runner: MACHINE_RUNNER,
+      offline: o.offline === true,
+      fast: o.fast === true,
+      slim: observation.slim,
+      observed: observation,
+      observability: observation.observability,
+      lanes,
+      steps: [],
+      green: 0,
+      red: 0,
+      skipped: observation.skippedByObservationCount,
+      wallMs: clock() - wall0,
+      sumMs: 0,
+      speedup: null,
+      uuidSpaceComplete: observation.observability.uuidSpaceComplete,
+      ramSpace: initialRamSpace.summary,
+      sealed: observation.observability.sealed,
+    }
+    const runs = join(common, '.qpu', 'runs')
+    receipt.run = receipt.sealed ? uuid(JSON.stringify(receipt)) : undefined
+    receipt.goal = receipt.run ? observation.goal : undefined
+    mkdirSync(runs, { recursive: true })
+    writeFileSync(join(runs, `${receipt.run ?? 'incomplete-observe'}.json`), JSON.stringify(receipt))
+    console.log(`RECEIPT ${JSON.stringify(receipt)}`)
+    return receipt
+  }
   // the wildcard step expanded from tools/list: clone asked once for each toolbox the list names, the one door of a toolbox's selftest
   const expand = async (): Promise<NextStep[]> => {
     const out: NextStep[] = []
-    for (const s of NEXT_STEPS.filter((n) => !o.only || o.only.includes(n.name))) {
+    const allowed = new Set(observation.selectedNames)
+    for (const s of NEXT_STEPS.filter((n) => (!o.only || o.only.includes(n.name)) && (!observation.slim || allowed.has(n.name)))) {
       if (s.arguments?.toolbox !== '*') { out.push(s); continue }
       const { handle } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { handle: (m: unknown) => { result?: { tools?: { _meta?: { toolbox?: string } }[] } } }
       const boxes = new Set((handle(listEnvelope()).result?.tools ?? []).map((t) => t._meta?.toolbox).filter((b): b is string => typeof b === 'string'))
@@ -600,8 +755,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   // a step is a UUID program addressed by itself over what it reads, read as each wave starts: a test file the files its source names (each
   // relative or root-relative string literal that is a file or a directory of the tree, a template literal by the directory before its first
   // substitution, walked through every script it reaches) and the package files; tsc the TypeScript and JSON files; lake the Lean tree; any
-  // other step the whole tree. A green answer that asks nothing of the world is kept under that address and read again in 0 seconds
-  const lines = async (...a: string[]) => (await spawnRun('git', a, { cwd: o.cwd })).stdout.split('\n').filter(Boolean)
+  // other step the minimal declared inputs. A green answer that asks nothing of the world is kept under that address and read again in 0 seconds
   // a record the commit's own stage step writes is its content above the hardware mark: the telemetry below it (the issued stamp, the device read
   // then) differs at every run and decides no step
   const { HOOK_STAGED } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
@@ -647,9 +801,22 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const readsOf = (s: NextStep): ((p: string) => boolean) => {
     const entry = entryOf.get(s.name)
     if (entry) { const set = closure(entry); return (p) => set.has(p) }
-    if (s.cmd === 'lake') return (p) => /\.lean$|^lake/.test(p)
+    if (s.cmd === 'lake') return (p) => /\.lean$|^lake|^scripts\/proseCheck\.ts$/.test(p)
+    if (s.name === 'clay:gen') return (p) => p === 'lean/Qpu/General/Clay.lean'
+    if (s.name === "blueprint:gen" || s.name === "tex:gen" || s.name === "theorems:index") return (p) => /\.lean$|^lake/.test(p)
+    if (s.name === "docs:gen") return (p) => /^lean\/Qpu\/General\/Textbook\.lean$|^src\/quantum\/uuid\/programs\/(?:3\/f\/0\/e\/7\/a\/6\/f|2\/f\/b\/0\/0\/f\/c\/e)\/index\.ts$/.test(p)
+    if (s.name === "factors:gen") return (p) => /^src\/quantum\/uuid\/programs\/(?:9\/d\/4\/f\/e\/4\/4\/2|b\/1\/c\/2\/3\/6\/2\/1|2\/f\/b\/0\/0\/f\/c\/e|sdk\/payload\/runtime)\/index\.ts$/.test(p)
+    if (s.name === "clay:content") return (p) => /^lean\/Qpu\/General\/Millennium\.lean$|^src\/quantum\/uuid\/programs\/(?:3\/f\/0\/e\/7\/a\/6\/f|1\/2\/a\/4\/3\/2\/a\/8|2\/f\/b\/0\/0\/f\/c\/e)\/index\.ts$/.test(p)
+    if (s.name === "prose:links") return (p) => /^lean\/Qpu\/General\/Prose|^src\/quantum\/uuid\/programs\/(?:3\/7\/2\/f\/3\/1\/1\/5|5\/9\/e\/4\/9\/1\/a\/4|3\/f\/0\/e\/7\/a\/6\/f|2\/f\/b\/0\/0\/f\/c\/e)\//.test(p)
+    if (s.name === "kernel:gen") return (p) => /^src\/quantum\/uuid\/programs\/(?:3\/f\/0\/e\/7\/a\/6\/f|2\/f\/b\/0\/0\/f\/c\/e)\//.test(p)
+    if (s.name === 'doi:gen') return (p) => /^scripts\/(doiRecord|oneText)\.ts$|^package\.json$|^README\.md$|^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|9\/d\/4\/f\/e\/4\/4\/2|3\/f\/0\/e\/7\/a\/6\/f|e\/5\/1\/d\/e\/c\/1\/5|2\/f\/b\/0\/0\/f\/c\/e|f\/e\/e\/2\/8\/4\/4\/7)\//.test(p)
+    if (s.name === 'site:gen') return (p) => /^scripts\/(site|oneText)\.ts$|^src\/quantum\/uuid\/programs\/(3\/2\/7\/5\/4\/2\/0\/1|8\/9\/f\/f\/0\/b\/a\/3|sdk|shadcn\/create)\//.test(p)
+    if (s.name === 'skills:gen' || s.name === 'payload:skill') return (p) => /^(skills|src\/quantum\/uuid\/programs\/1\/5\/0\/9\/4\/2\/4\/4)\//.test(p)
+    if (s.name === 'eslint:gen') return (p) => /^eslint\.config|^package\.json$/.test(p)
     // the compiler reads the TypeScript and JSON files, run as a step of its own or by the door that reads its report
     if ((s.cmd === 'npx' && s.args?.[0] === 'tsc') || /"\$run":\{"cmd":"npx","args":\["tsc"/.test(JSON.stringify(s.arguments ?? {}))) return (p) => /\.[cm]?tsx?$|\.json$/.test(p) || PACKAGE.test(p)
+    if (s.name === "receipts:gen") return (p) => /^src\/quantum\/uuid\/programs\//.test(p)
+    if (s.name === "outputs:gen" || s.name === "status:gen" || s.name === "leads" || s.name === "textbook" || s.name === "chat" || s.name === "metrics" || s.name === "chain:gen" || s.name.startsWith("selftest:")) return (p) => /^src\/quantum\/uuid\/programs\/|^package\.json$/.test(p)
     return () => true
   }
   // the records the stage step writes are read by a generator, which keeps its whole address, and by a test whose own text names them; by no other step
@@ -669,16 +836,63 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     return files.map((f) => { entryOf.set(`${s.name}:${f}`, f); return { ...s, name: `${s.name}:${f}`, cmd: process.execPath, args: ['--test', f] } })
   }
   await read(); index()
-  const steps = (await expand()).filter((s) => !o.generators || s.via === 'generator' || s.name === 'lean').flatMap(perFile)
+  const rawSteps = (await expand()).filter((s) => !o.generators || s.via === 'generator' || s.name === 'lean').flatMap(perFile)
+  const changedNow = new Set([...changedFiles, ...stagedFiles, ...untrackedFiles])
+  const steps = observation.slim && changedNow.size > 0
+    ? (() => {
+        const nonTest = rawSteps.filter((s) => !s.name.startsWith('test:'))
+        const testSteps = rawSteps.filter((s) => s.name.startsWith('test:'))
+        const impactedTests = testSteps.filter((s) => {
+          const entry = entryOf.get(s.name)
+          if (!entry) return true
+          if (changedNow.has(entry)) return true
+          for (const p of closure(entry)) if (changedNow.has(p)) return true
+          return false
+        })
+        const keptTests = impactedTests.length > 0
+          ? impactedTests
+          : testSteps.filter((s) => s.name.endsWith('e/5/1/d/e/c/1/5/index.test.ts'))
+        return [...nonTest, ...(keptTests.length > 0 ? keptTests : testSteps.slice(0, 1))]
+      })()
+    : rawSteps
   const flows = join(o.cwd, '.github/workflows'), workflows: Record<string, string> = existsSync(flows) ? Object.fromEntries(readdirSync(flows).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(join(flows, f), 'utf8')])) : {}
-  const receipt: Receipt = { date: stamp(), head, runner: MACHINE_RUNNER, offline: o.offline === true, fast: o.fast === true, lanes, steps: [], green: 0, red: 0, skipped: 0, wallMs: 0, sumMs: 0, speedup: null }
+  const receipt: Receipt = { date: stamp(), head, runner: MACHINE_RUNNER, offline: o.offline === true, fast: o.fast === true, slim: observation.slim, observed: observation, lanes, steps: [], green: 0, red: 0, skipped: 0, wallMs: 0, sumMs: 0, speedup: null }
+  const tty = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR
+  const skin = unreal.selectSkin(process.env.QPU_TERMINAL_SKIN)
+  const banner = skin.hudBanner(head, steps.length, tty); if (banner) console.log(banner)
+  let doneCount = 0, cachedCount = 0, cumSumMs = 0, cumSavedMs = 0
+  const ramStepReceipts = new Map<string, { had: Record<string, unknown>; bytes: number }>()
+  const emitStep = (line: { plain: string; rendered: string }) => { const clr = skin.hudClear(tty); if (clr) process.stdout.write(clr); console.log(line.rendered); o.onLine?.(line.plain) }
   const run = async (s: NextStep, attempt: number): Promise<boolean> => {
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
     // a skipped step is not done: the run names the workflow that runs it, or records it as a gap the green rule refuses
     if (skip) { const covered = coveredBy(s, workflows); receipt.steps.push({ name: s.name, status: 'skipped', ms: 0, via: s.via, tail: skip, attempt, covered, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) }); say(`· ${s.name}: ${skip} → ${covered.length ? covered.join(', ') : PROSE.quantumProcessingMachineRun_uncovered}`); return true }
-    const t0 = clock(), at = kept(s), from = existsSync(at) ? at : shared(at)
+    const t0 = clock(), at = kept(s), from = existsSync(at) ? at : shared(at), receiptId = basename(at, ".json")
+    const priorStats = observation.observability.byStep[s.name] ?? observation.observability.byStep[s.name.split(':')[0]!]
+    const stepAnalytics = (msNow: number) => priorStats ? { samples: priorStats.samples, forecastMs: priorStats.forecastMs, deltaMs: priorStats.samples > 0 ? Math.round(msNow - priorStats.forecastMs) : null, cacheHitRate: priorStats.cacheHitRate, trend: priorStats.trend } : undefined
     ranAt.set(s.name, tick)
-    if (existsSync(from)) { const had = (() => { try { return readJson<any>(from) } catch { return null } })(); if (had) { receipt.steps.push({ ...had, attempt, goal: had.goal ?? goalDiscoveryFor({ step: s.name, tool: s.tool }) }); say(`✓ ${s.name} (${from === at ? 'receipt' : 'common receipt'} ${basename(from, '.json')})`); return true } }
+    if (existsSync(from) && seal(receiptId).valid) {
+      const ramHit = ramStepReceipts.get(receiptId)
+      const had = ramHit ? ramHit.had : (() => { try { return readJson<any>(from) } catch { return null } })()
+      if (!ramHit && had) ramStepReceipts.set(receiptId, { had, bytes: JSON.stringify(had).length })
+      if (had && had.status === "green" && (!had.receipt || had.receipt === receiptId)) {
+        const hadMs = Number(had.ms ?? 0), sp = Math.max(1, (cumSumMs + hadMs) / Math.max(1, clock() - wall0))
+        doneCount++; cachedCount++; cumSumMs += hadMs; cumSavedMs += hadMs
+        receipt.steps.push({ ...had, receipt: receiptId, cached: true, attempt, analytics: stepAnalytics(hadMs), goal: had.goal ?? goalDiscoveryFor({ step: s.name, tool: s.tool }) })
+        emitStep(skin.hudStepLine({ name: s.name, ok: true, cached: true, common: from !== at, ms: hadMs, receipt: receiptId, speedup: sp, savedMs: hadMs, frame: doneCount, tty })); return true
+      }
+    }
+    const liveHud = skin.hudLive({ step: s.name, done: doneCount, total: steps.length, speedup: Math.max(1, cumSumMs / Math.max(1, clock() - wall0)), savedMs: cumSavedMs, tty }); if (liveHud) process.stdout.write(liveHud)
+    if (s.name === 'lean') {
+      const { gateLeanDecideViaHarmonicTests } = await import('../../../../../../../../3/2/7/5/4/2/0/1/index.ts')
+      const gate = gateLeanDecideViaHarmonicTests({})
+      if (!gate.admittedToLeanDecide) {
+        const msg = `lean-decide-harmonic-gate:${gate.violations.join(',')}`
+        receipt.steps.push({ name: s.name, status: 'red', ms: clock() - t0, cpuS: null, via: s.via, tail: msg, attempt, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
+        say(`✗ ${s.name} (${msg})`)
+        return false
+      }
+    }
     // each step measured by the system's own accounting of its process: POSIX time reports the CPU seconds the step's process spent, user
     // and system, so every step's receipt carries its own heat's measure; where no such clock exists the step runs unmeasured
     const [cmd, args] = s.via === 'process' ? [s.cmd!, s.args!] : [process.execPath, [SELF, 'step', s.tool!, JSON.stringify(s.arguments ?? {}), ...(s.via === 'generator' ? ['--write'] : [])]]
@@ -688,13 +902,17 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const out = `${r.stdout}${r.stderr ? `\n${r.stderr}` : ''}`, ok = r.status === 0 && !r.timedOut
     const failing = [...new Set(out.split('\n').filter((l) => /^(✖|✗|not ok) |error TS\d+|^\s*AssertionError|^error:/.test(l)))]
     const tail = redact((failing.length ? failing.join('\n') + '\n' : '') + (r.timedOut ? `⏱ killed at its budget of ${s.budgetMs / 1000} s\n` : '') + out.trim().split('\n').slice(-8).join('\n'), o.cwd, homedir())
-    receipt.steps.push({ name: s.name, status: ok ? 'green' : 'red', ms: clock() - t0, cpuS, via: s.via, tail, attempt, goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
-    if (ok && s.needs !== 'online') { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: 'green', ms: clock() - t0, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, device: await readDevice(o.cwd) })) }
-    say(`${ok ? '✓' : r.timedOut ? '⏱' : '✗'} ${s.name} (${((clock() - t0) / 1000).toFixed(1)} s)`)
+    const elapsed = clock() - t0, stepReceipt = ok && seal(receiptId).valid ? receiptId : null
+    doneCount++; cumSumMs += elapsed
+    const sp = Math.max(1, cumSumMs / Math.max(1, clock() - wall0))
+    receipt.steps.push({ name: s.name, status: ok ? "green" : "red", ms: elapsed, cpuS, via: s.via, tail, attempt, receipt: stepReceipt, cached: false, analytics: stepAnalytics(elapsed), goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
+    if (ok && s.needs !== "online" && stepReceipt) { const stepDoc = { name: s.name, status: "green", ms: elapsed, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, receipt: stepReceipt, device: await readDevice(o.cwd) }, stepText = JSON.stringify(stepDoc); mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, stepText); ramStepReceipts.set(stepReceipt, { had: stepDoc, bytes: Buffer.byteLength(stepText, "utf8") }) }
+    emitStep(skin.hudStepLine({ name: s.name, ok, timedOut: r.timedOut, cached: false, ms: elapsed, receipt: stepReceipt, speedup: sp, savedMs: 0, frame: doneCount, tty }))
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
     return ok
   }
-  const pool = async <T,>(items: readonly T[], fn: (x: T) => Promise<boolean>, n: number) => { const out: boolean[] = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]!) } })); return out }
+  let execWallMs = 0, maxWaveWidth = 0
+  const pool = async <T,>(items: readonly T[], fn: (x: T) => Promise<boolean>, n: number) => { if (items.length > maxWaveWidth) maxWaveWidth = items.length; const t = clock(); const out: boolean[] = new Array(items.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]!) } })); execWallMs += Math.max(1, clock() - t); return out }
   const failed: NextStep[] = []
   // the version of every path: the tick of the read that found its content address changed. A step is behind only when a path it reads
   // changed after it ran; what a wave of measuring steps alone wrote is entropy, new on every run, and puts no step behind, so a pass in
@@ -705,15 +923,22 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const behind = (s: NextStep) => { const since = ranAt.get(s.name)!, want = keyed(s); for (const [p, t] of changedAt) if (t > since && !entropy.has(p) && want(p)) return true; return false }
   const runWave = async (inWave: readonly NextStep[], attempt: number) => {
     await read(); index(); stampChanges()
-    const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), lanes)
+    const waveLanes = lanesNow()
+    if (waveLanes > lanes) lanes = waveLanes
+    const measuring = inWave.length > 0 && inWave.every((s) => s.measures), results = await pool(inWave, (s) => run(s, attempt), waveLanes)
     if (measuring) { await read(); stampChanges(); for (const [p, t] of changedAt) if (t === tick) entropy.add(p) }
     return results
   }
+  const lptWave = (list: readonly NextStep[]) => [...list].sort((a, b) => (observation.observability.priorityByStep[b.name] ?? b.budgetMs) - (observation.observability.priorityByStep[a.name] ?? a.budgetMs) || a.name.localeCompare(b.name))
   for (const wave of [...new Set(steps.map((s) => s.wave))].sort((a, b) => a - b)) {
-    const inWave = steps.filter((s) => s.wave === wave), results = await runWave(inWave, 1)
+    const inWave = lptWave(steps.filter((s) => s.wave === wave)), results = await runWave(inWave, 1)
     for (const [i, ok] of results.entries()) if (!ok) failed.push(inWave[i]!)
   }
-  for (const s of failed) { say(`↻ retry ${s.name}`); await run(s, 2) }
+  if (failed.length) {
+    const retryLanes = lanesNow()
+    if (retryLanes > lanes) lanes = retryLanes
+    await pool(lptWave(failed), (s) => { say(`↻ retry ${s.name}`); return run(s, 2) }, retryLanes)
+  }
   // settle: a step that read what a later wave wrote ran on a tree that no longer stands, so every such step runs again, wave by wave, until
   // a pass leaves what each non-entropy read as it found it (a fixed point, at most three passes); a step's own measured outputs stay in entropy
   for (let pass = 1; pass <= 3; pass++) {
@@ -721,17 +946,42 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const stale = steps.filter((s) => ranAt.has(s.name) && behind(s))
     if (!stale.length) break
     say(proseFill(PROSE.quantumProcessingMachineRun_settle, pass, stale.length))
-    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) await runWave(stale.filter((s) => s.wave === wave), 2 + pass)
+    for (const wave of [...new Set(stale.map((s) => s.wave))].sort((a, b) => a - b)) await runWave(lptWave(stale.filter((s) => s.wave === wave)), 2 + pass)
   }
   // the last attempt of each step decides
   const last = Object.values(Object.fromEntries(receipt.steps.map((s) => [s.name, s])))
+  receipt.lanes = lanes
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
-  receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0); receipt.speedup = receipt.wallMs ? Number((receipt.sumMs / receipt.wallMs).toFixed(2)) : null
+  receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0)
+  const effectiveWallMs = execWallMs || receipt.wallMs; receipt.speedup = effectiveWallMs ? Number((receipt.sumMs / effectiveWallMs).toFixed(2)) : null
+  const availRam = reclaimable(), totRam = totalmem(), swapRam = swapUsageBytes()
+  const ramSpace = materializeProductUuidRamSpace({ availableRamBytes: availRam, totalRamBytes: totRam, swapBytes: swapRam, productReceipts: [...ramStepReceipts.entries()].map(([id, v]) => ({ id, uuid: id, bytes: v.bytes })), nonProductEntries: 0 })
+  const runHistory: NextStepHistorySample[] = last.map((st) => ({ name: st.name, status: st.status, ms: st.ms, cpuS: st.cpuS, cached: st.cached, attempt: st.attempt }))
+  receipt.observability = analyzeNextObservability({
+    ...obsHistory.observability,
+    runs: (obsHistory.observability.runs ?? 0) + 1,
+    history: [...(obsHistory.observability.history ?? []), ...runHistory],
+    speedupHistory: [...(obsHistory.observability.speedupHistory ?? []), ...(receipt.speedup ? [receipt.speedup] : [])],
+    lanes,
+    cores: availableParallelism(),
+    stepCount: maxWaveWidth || last.length,
+    sumMs: receipt.sumMs,
+    wallMs: effectiveWallMs,
+    ...ramSpace.summary,
+  }, steps)
+  receipt.uuidSpaceComplete = receipt.observability.uuidSpaceComplete
+  receipt.ramSpace = ramSpace.summary
+  receipt.sealed = receipt.observability.sealed
+  if (!receipt.sealed) say(`✗ uuid-space-incomplete:${receipt.observability.speedupSeal.reason ?? 'suboptimal-speedup'}`)
+  if (PROSE.quantumProcessingMachineRun_analytics) say(proseFill(PROSE.quantumProcessingMachineRun_analytics, last.length, Math.round(receipt.observability.cacheHitRatio * 100), receipt.speedup ?? 1, receipt.observability.improvements.length, receipt.observability.handle))
   say(proseFill(PROSE.quantumProcessingMachineRun_s3, receipt.green, receipt.red, receipt.skipped, (receipt.wallMs / 1000).toFixed(1), receipt.lanes, receipt.speedup))
+  emitStep(skin.hudSummary({ speedup: receipt.speedup ?? 1, cached: cachedCount, green: receipt.green, savedMs: cumSavedMs, tty }))
   // the run's receipt is kept beside the step receipts, in the store the tree and its copies share, under the address of its text, so a
   // gate's verdict outlives the console it was printed to: verify { uuid, content } reads it again
-  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs'); receipt.run = uuid(text); receipt.goal = goalDiscoveryFor({ step: 'next', address: receipt.run })
-  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run}.json`), text)
+  const text = JSON.stringify(receipt), runs = join(common, '.qpu', 'runs')
+  receipt.run = receipt.sealed ? uuid(text) : undefined
+  receipt.goal = receipt.run ? goalDiscoveryFor({ step: 'next', address: receipt.run }) : undefined
+  mkdirSync(runs, { recursive: true }); writeFileSync(join(runs, `${receipt.run ?? 'incomplete-suboptimal-speedup'}.json`), text)
   console.log(`RECEIPT ${JSON.stringify(receipt)}`)
   return receipt
 }
@@ -746,7 +996,16 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
   // rule refuses, so a commit asked here could never be measured. A caller holding its own facts keeps them (the MCP door supplies them)
   const { LITERAL_ROOTS } = await import('../../../../../../../../5/b/3/0/7/9/e/2/index.ts')
   const gitAt = async (...a: string[]) => (await spawnRun('git', a, { cwd, env: indexEnv(cwd) })).stdout.trim()
-  const facts = o.facts ?? (args.action === 'commit' ? { staged: await stagedOf(gitAt, LITERAL_ROOTS) } : {})
+  if (args.action === 'patch' && typeof args.patch === 'string') {
+    const { auditStagedShadcnDiff } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
+    const sd = auditStagedShadcnDiff(args.patch)
+    if (!sd.holds) {
+      const denied: Plan = { allowed: Boolean(0), action: 'patch', command: { cmd: 'git', args: ['apply'] }, refused: sd.evidence, decision: { says: sd.evidence } }
+      return { plan: denied, answer: { ...denied, violations: sd.violations } }
+    }
+  }
+  const commitFacts = async () => ({ staged: await stagedOf(gitAt, LITERAL_ROOTS), ...(typeof args.message === 'string' ? { message: args.message } : {}) })
+  const facts = o.facts ?? (args.action === 'commit' ? await commitFacts() : {})
   let plan = repository({ machine: { plan: { ...args, facts } } }) as Plan
   // a commit refused only by rules over what the generators write is repaired by them: the door runs them once, offline and fast, stages
   // exactly the files that run changed, and plans the commit again; a rule with no repair, or one still violated, refuses as before. A rule
@@ -766,7 +1025,7 @@ export const runMachine = async (args: Record<string, unknown>, cwd: string, onP
       const wrote = [...(await changed())].filter(([p, text]) => before.get(p) !== text).map(([p]) => p)
       if (wrote.length) await spawnRun('git', ['add', '--', ...wrote], { cwd })
       // the repair staged what it wrote, so the facts are read again: the second plan judges what is staged now, not what was staged before it
-      plan = repository({ machine: { plan: { ...args, facts: o.facts ?? (args.action === 'commit' ? { staged: await stagedOf(gitAt, LITERAL_ROOTS) } : {}) } } }) as Plan
+      plan = repository({ machine: { plan: { ...args, facts: o.facts ?? (args.action === 'commit' ? await commitFacts() : {}) } } }) as Plan
     }
   }
   if (!plan.allowed) return { plan, answer: plan }
@@ -984,9 +1243,10 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     facts.staged = await stagedOf(git, LITERAL_ROOTS)
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
-    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
+    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[]; configureBalancerRamBudget: (availableRamBytes: number | null) => number }
     const releaseAuth = createAuthorizedReleaseTeamContext()
     const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), memory = memoryOf(cwd), slow = new Set<string>()
+    const availRam = reclaimable(); kernel.configureBalancerRamBudget(swapUsageBytes() <= availRam ? availRam : null)
     kernel.balancerLoad(memory.read(), 100)
     const tools = ((await kernel.handle(listEnvelope(undefined, 0), false, releaseAuth)) as { result: { tools: { name: string }[] } }).result.tools
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)], pinned = new Map<string, Block>()
@@ -1154,18 +1414,27 @@ export const formatAgentHook = (
 
 const runAgentHook = async (name: string, cwd: string, antigravityFlag = false) => {
   if (name === 'session-start') return resumeChain(cwd, antigravityFlag)
-  const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
   const asked = JSON.parse(readFileSync(0, 'utf8') || '{}') as Record<string, unknown>
   const hook = normalizeAgentHook(asked, antigravityFlag)
   const git = async (at: string, ...a: string[]) => (await spawnRun('git', a, { cwd: at })).stdout.trim()
-  const file = hook.filePath === undefined ? null : resolve(cwd, hook.filePath)
-  // where a write lands: in this tree, in another repository (its own court decides there), or outside every repository
+  const rawTop = await git(cwd, 'rev-parse', '--show-toplevel')
+  const treeRoot = realpathSync(rawTop || cwd)
   const held = (dir: string): string => (existsSync(dir) || dir === dirname(dir) ? dir : held(dirname(dir)))
-  const writes = file === null ? null : file.startsWith(cwd + sep) ? 'tree' : (await git(held(dirname(file)), 'rev-parse', '--show-toplevel')) ? 'repository' : 'outside'
+  const rawFile = hook.filePath === undefined ? null : resolve(cwd, hook.filePath)
+  const file = rawFile === null ? null : (() => { const d = held(dirname(rawFile)); return join(realpathSync(d), relative(d, rawFile)) })()
+  // where a write lands: in this tree (normalized to repo top-level via realpathSync), in another repository, or outside every repository
+  const writes: 'tree' | 'repository' | 'outside' | null = file === null ? null : (file === treeRoot || file.startsWith(treeRoot + sep)) ? 'tree' : (await git(held(dirname(file)), 'rev-parse', '--show-toplevel')) ? 'repository' : 'outside'
   const size = (p: string): number => { try { const s = statSync(p); return s.isDirectory() ? readdirSync(p).reduce((n, f) => n + size(join(p, f)), 0) : s.size } catch { return 0 } }
   const facts = { tool: { name: hook.toolName, writes, ...(typeof hook.command === 'string' ? { command: hook.command } : {}) }, landed: { ms: clock() - 1000 * Number(await git(cwd, 'log', '-1', '--format=%ct')), bytes: hook.transcript ? size(hook.transcript) + size(hook.transcript.replace(/\.jsonl$/, '')) : 0 } }
-  const r = call('repository', { workflow: name, facts }); if (r.error) throw new Error(r.error.message)
-  const d = r.result!.structuredContent.decision as { allowed: boolean; violated: string[]; unknown: string[]; rules: { rule: string; holds: boolean | null; evidence: string }[] }
+  let d: { allowed: boolean; violated: string[]; unknown: string[]; rules: { rule: string; holds: boolean | null; evidence: string }[] }
+  if (name === 'pre-tool') {
+    const { decidePreToolWorkflow } = await import('../../../../../../../../f/1/d/1/3/a/e/6/index.ts')
+    d = decidePreToolWorkflow(facts)
+  } else {
+    const { call } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: Call }
+    const r = call('repository', { workflow: name, facts }); if (r.error) throw new Error(r.error.message)
+    d = r.result!.structuredContent.decision as typeof d
+  }
   const decision: 'allow' | 'ask' | 'deny' = d.allowed ? 'allow' : d.unknown.length === 0 && d.violated.every((rule) => (AGENT_CONFIRM_RULES as readonly string[]).includes(rule)) ? 'ask' : 'deny'
   const reason = d.allowed ? '' : d.rules.filter((x) => x.holds !== true).map((x) => `${x.rule}: ${x.evidence}`).join('; ')
   const out = formatAgentHook(hook.isAntigravity, hook.eventName, decision, reason)
@@ -1445,7 +1714,14 @@ const runFix = async (files: readonly string[], cwd: string) => {
   const first = await spawnRun(process.execPath, ['--test', ...tests], { cwd, budgetMs: 1_800_000 })
   if (first.status === 0) { console.log('green: nothing to fix'); return 0 }
   const fixes = fixesIn(`${first.stdout}\n${first.stderr}`)
-  if (!fixes.length) { console.log(PROSE.quantumProcessingMachineRun_fixNone); return 1 }
+  if (!fixes.length) {
+    const raw = `${first.stdout}\n${first.stderr}`.split('\n')
+    const failLines = raw.filter((l) => /not ok|AssertionError|Error:|✖|actual:|expected:|SyntaxError|TypeError/.test(l))
+    const tail = (failLines.length ? failLines.slice(0, 19) : raw.slice(-19)).join('\n')
+    if (tail) console.log(redact(tail, cwd, homedir()))
+    console.log(PROSE.quantumProcessingMachineRun_fixNone)
+    return 1
+  }
   for (const f of fixes) { const r = await spawnRun(process.execPath, [SELF, 'step', f.tool, JSON.stringify(f.arguments), '--write'], { cwd, budgetMs: 600_000 }); console.log(`fix ${f.tool} ${JSON.stringify(f.arguments)}: ${r.status === 0 ? 'applied' : `failed (${(r.stderr || r.stdout).trim().split('\n').at(-1) ?? ''})`}`) }
   const again = await spawnRun(process.execPath, ['--test', ...tests], { cwd, budgetMs: 1_800_000 })
   console.log(again.status === 0 ? `green after ${fixes.length} fix(es)` : proseFill(PROSE.quantumProcessingMachineRun_fixStill, fixes.length))
@@ -1498,13 +1774,14 @@ if (isCliEntry) {
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
   // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
   else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''), agy = rest.includes('--antigravity'); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd(), agy) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify(formatAgentHook(agy, 'PreToolUse', 'deny', e instanceof Error ? e.message : String(e)))); process.exitCode = 0 } }
-  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped }; process.exitCode = r.red ? 1 : 0 }
+  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators'), full: rest.includes('--full'), slim: rest.includes('--slim') ? true : undefined, observeOnly: rest.includes('--observe') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped, slim: r.slim ?? false, lanes: r.lanes, speedup: r.speedup, uuidSpaceComplete: r.uuidSpaceComplete ?? false, ramProducts: r.ramSpace ? `${r.ramSpace.catalogProductsResident}/${r.ramSpace.catalogProductsTotal}` : null, ramResidentComplete: r.ramSpace?.ramResidentComplete ?? false, sealed: r.sealed ?? false }; process.exitCode = r.red || r.sealed === false ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())
   else if (action === 'ratchet') process.exitCode = await runRatchet(process.cwd())
   else if (action === 'retire') process.exitCode = await runRetire(rest, process.cwd())
   else if (action === 'catchup') process.exitCode = await runCatchup(rest, process.cwd())
+  else if (action === 'reap') process.exitCode = await runReap(rest, process.cwd())
   else if (action === 'intake') process.exitCode = await runIntake(rest.length ? rest : (process.env.QPU_SCRATCH ?? '').split(':').filter(Boolean), process.cwd())
   // any allowed action, its parameters as the MCP door takes them: --files names the paths up to the next flag, --patch the file holding the unified diff
   else if (action) { const at = rest.indexOf('--files'), tail = at >= 0 ? rest.slice(at + 1) : [], end = tail.findIndex((a) => a.startsWith('-')), files = at >= 0 ? (end < 0 ? tail : tail.slice(0, end)) : undefined; const r = await runMachine({ action, confirm: rest.includes('--confirm'), message: rest.includes('-m') ? rest[rest.indexOf('-m') + 1] : undefined, branch: rest.includes('--branch') ? rest[rest.indexOf('--branch') + 1] : undefined, ...(files ? { files } : {}), ...(rest.includes('--patch') ? { patch: await readPatch(rest[rest.indexOf('--patch') + 1]!) } : {}) }, process.cwd()); console.log(JSON.stringify(r.answer)); const held = r.answer as { record?: { entry?: { id?: string } }; stash?: string }; exitExtra = { record: held.record?.entry?.id ?? null, stash: held.stash ?? null }; process.exitCode = (r as { record?: { ok: boolean } }).record?.ok === false ? 1 : 0 }

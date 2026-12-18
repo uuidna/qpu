@@ -30,3 +30,5 @@ jobs:
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step repository '{"deployed":{}}' --json
       - name: Scan recursive npm dependencies and emit QPU security audit receipt
         run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"nist":{"security":true}}}' --json
+      - name: Run 1000-bit-gated cron vulnerability audit and emit 100% SLA certificate
+        run: node src/quantum/uuid/programs/0/d/b/3/5/7/8/9/index.ts step imagine '{"catalog":{"slaAudit":{"mode":"cron"}}}' --json

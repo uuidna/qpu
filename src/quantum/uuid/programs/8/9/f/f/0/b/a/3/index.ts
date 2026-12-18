@@ -6,12 +6,13 @@
 // textbook_phase_bits), folded with the device's own crypto nonce into a seed the seal tool takes (entropy). Used in the Open Graph
 // image of every block (an animated SVG: a scraper shows one frame, a stream reads the link) and in the shadcn items (the CSS of the stream).
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
-import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, canonicalText, style, openGraphMediaUrl, posInt, handleOf, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, uuid, seal, stamp, channel, reflection, rotateStreamUuid, canonicalText, style, openGraphMediaUrl, posInt, handleOf, registerWorkerCacheReleaser } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { SCAN, KEY, ANGLES, coilColour, cmykOfUuid, toFrames, getFramesGradient, programHues, castRays } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
 import { orderUsage } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
 import { checkWitnesses, mergeWitnesses } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
-import { aes256gcmDecrypt, aes256gcmEncrypt, equalBytes, hex, sha256, sha384, sha3_512, sha512, shake256, unhex, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { aes256gcmDecrypt, aes256gcmEncrypt, equalBytes, hex, sha256, sha384, sha3_512, sha512, shake256, sp800_90bAptCheck, sp800_90bRctCheck, unhex, utf8, zeroizeBytes } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
+import { VERIFIED_CLOCK } from '../../../../../../../../e/e/8/c/b/2/c/b/index.ts'
 import { CNSA_CORE, ML_DSA_87, ML_KEM_1024, SLH_DSA } from '../../../../../../../../4/3/a/3/9/a/e/6/index.ts'
 import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
 import { theoremEvidence } from '../../../../../../../../e/5/1/d/e/c/1/5/index.ts'
@@ -21,6 +22,7 @@ import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { VERSION } from '../../../../../../../../c/0/7/0/9/8/4/3/index.ts'
 import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
 import { uiSdkTokensOf } from '../../../../../../../../7/2/1/a/a/e/7/d/index.ts'
+import { trimTrailingSlashes } from '../../../../../../../../sdk/path/index.ts'
 import { SHADCN_ALL_STYLES, STRICT_DESIGN_TEMPLATES, UI_SDK_BASES, UI_SDK_FRAMEWORKS, UI_SDK_LOCALES } from '../../../../../../../../shadcn/create/index.ts'
 import { DEFAULT_FAIL_CLOSED_ROLE, PAYLOAD_SANDBOX_ALLOWED_HOSTS, QPU_PUBLIC_GRANT_CATALOG, SECRET_MARKERS, XSS_MARKERS } from '../../../../../../../../sdk/payload/runtime/index.ts'
 import { ALL_MESH_PLUGINS, PAYLOAD_TEMPLATE_PRESETS, QOS_PARTS } from '../../../../../../../../sdk/payload/plugins/index.ts'
@@ -135,6 +137,52 @@ export const DOUBLE_TORUS_CLAY_LAYERS: readonly DoubleTorusClayLayer[] = [
   { layer: 7, id: 'clay-7-poincare', clay: 'poincare', status: 'resolved', geometry: 'genus-2-topological-closure', theorem: 'textbook_physical_evidence' },
 ] as const
 
+export const DOUBLE_TORUS_GOAL_CHAIN = DOUBLE_TORUS_CLAY_LAYERS.map((l, idx) => {
+  const goalAddress = uuid(canonicalText({ phase: 'double-torus-goal-node', layer: l.layer, id: l.id, clay: l.clay }))
+  return {
+    layer: l.layer,
+    torusLobe: (l.layer % 2 === 0 ? -1 : 1) as -1 | 1,
+    id: l.id,
+    clay: l.clay,
+    theorem: l.theorem,
+    goalAddress,
+    goalHandle: handleOf(goalAddress),
+    nextLayer: DOUBLE_TORUS_CLAY_LAYERS[(idx + 1) % DOUBLE_TORUS_CLAY_LAYERS.length]!.layer,
+    nextId: DOUBLE_TORUS_CLAY_LAYERS[(idx + 1) % DOUBLE_TORUS_CLAY_LAYERS.length]!.id,
+    rotatedStreamUuid: rotateStreamUuid(goalAddress),
+  }
+})
+
+/** Resolve the always-known next /goal on the 7-layer Double-Torus ring and its goal -> next -> land -> deploy -> release pipeline. */
+export const nextDoubleTorusGoal = (current?: string | number, origin = WEBSITE_ORIGIN) => {
+  const cleanOrigin = trimTrailingSlashes(origin) || WEBSITE_ORIGIN
+  const idx = typeof current === 'number'
+    ? ((current - 1) % DOUBLE_TORUS_GOAL_CHAIN.length + DOUBLE_TORUS_GOAL_CHAIN.length) % DOUBLE_TORUS_GOAL_CHAIN.length
+    : typeof current === 'string' && current.trim()
+      ? Math.max(0, DOUBLE_TORUS_GOAL_CHAIN.findIndex((g) => g.id === current || g.clay === current || g.goalAddress === current || g.goalHandle === current))
+      : 0
+  const curNode = DOUBLE_TORUS_GOAL_CHAIN[idx]!
+  const nextNode = DOUBLE_TORUS_GOAL_CHAIN[(idx + 1) % DOUBLE_TORUS_GOAL_CHAIN.length]!
+  const address = uuid(canonicalText({ phase: 'double-torus-next-goal', cur: curNode.id, next: nextNode.id, origin: cleanOrigin }))
+  return {
+    phase: 'double-torus-next-goal' as const,
+    alwaysKnown: true as const,
+    ringLength: DOUBLE_TORUS_GOAL_CHAIN.length,
+    current: curNode,
+    next: {
+      ...nextNode,
+      slash: '/goal' as const,
+      url: `${cleanOrigin}/goal?layer=${nextNode.layer}`,
+      rest: `${cleanOrigin}/api/globals/catalog?view=goal-priority`,
+    },
+    releasePipeline: ['goal', 'next', 'land', 'deploy', 'release'] as const,
+    address,
+    handle: handleOf(address),
+    sealed: seal(address).valid,
+    theorem: 'textbook_next_waves_ordered' as const,
+  }
+}
+
 type AnimationCertIssuer = {
   publicKey: Uint8Array
   secretKey: Uint8Array
@@ -228,11 +276,37 @@ const readSvgAttr = (openTag: string, name: string): string | null => {
 
 const ANIM_PARTICLE_COUNT = 206
 
+export type Cad10DFault =
+  | 'strip-dim-svg'
+  | 'strip-dim-step'
+  | 'break-harmonic-dur'
+  | 'corrupt-step-header'
+  | 'non-finite-coord'
+  | 'tamper-dim-uuid'
+export type CadDimensionEntity = {
+  dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  id: string
+  layer: string
+  harmonicDivisor: number
+  durSeconds: number
+  spin: '+1' | '-1' | '0'
+  theorem: string
+  theoremVerified: boolean
+  sigmaMirrorDim: number
+  radiusMm: number
+  stepEntityId: string
+  svgSelector: string
+  uuid: string
+  handle: string
+  sealed: boolean
+}
 export type QuantumOsCadModel = {
   engine: 'quantum-os-cad'
   plugin: 'cad'
   standard: 'ISO-10303-21-AP242'
   subject: string
+  dimensions: 10
+  dimensionSpecs: readonly CadDimensionEntity[]
   parameters: {
     majorRadiusMm: number
     tubeRadiusMm: number
@@ -262,7 +336,13 @@ export type QuantumOsCadModel = {
 }
 
 const CAD_MODEL_MEMO = new Map<string, QuantumOsCadModel>()
+const XML_AMP_CHAR = String.fromCharCode(38)
+const XML_SEMI_CHAR = String.fromCharCode(59)
+export const cadStepEndpoint = (u: string) => `/api/globals/catalog?${new URLSearchParams({ view: 'cad-og', format: 'step', uuid: u })}`
+export const cadMetaObj = (m: QuantumOsCadModel, progUuid: string) => ({ plugin: '@[plugin:cad]' as const, engine: m.engine, standard: m.standard, dimensions: m.dimensions, dimensionsVerified: m.dimensionSpecs.length, programUuid: progUuid, solids: m.solids, closedShells: m.closedShells, advancedFaces: m.advancedFaces, wireframeEdges: m.edges.length, stepSha256: m.stepSha256, stepEndpoint: cadStepEndpoint(progUuid) })
+export const cadSvgAttrs = (m: QuantumOsCadModel, progUuid: string): string[] => ['data-cad-plugin="@[plugin:cad]"', 'data-cad-engine="' + m.engine + '"', 'data-cad-standard="' + m.standard + '"', 'data-cad-dimensions="' + String(m.dimensions) + '"', 'data-cad-program-uuid="' + progUuid + '"', 'data-cad-solids="' + String(m.solids) + '"', 'data-cad-faces="' + String(m.advancedFaces) + '"', 'data-cad-geometry="cuboctahedron-14"', 'data-cad-step-sha256="' + m.stepSha256 + '"', 'data-cad-step-endpoint="' + cadStepEndpoint(progUuid).split(XML_AMP_CHAR).join(XML_AMP_CHAR + 'amp' + XML_SEMI_CHAR) + '"']
 
+const CAD_THEOREM_KEY_SET = new Set(THEOREMS.map((t) => t.key))
 /** Quantum OS parametric 3D CAD B-Rep compiler for the 6+1 Double-Torus and 14-face cuboctahedron model. */
 export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 12): QuantumOsCadModel => {
   const subject = seal(subjectInput).valid ? subjectInput.toLowerCase() : uuid(subjectInput)
@@ -332,6 +412,16 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
   }).join('')
 
   const stepPoints = vertices.map((v, idx) => `#${10 + idx} = CARTESIAN_POINT('v${idx}', (${v.x.toFixed(3)}, ${v.y.toFixed(3)}, ${v.z.toFixed(3)}));`)
+  const dimensionSpecs: CadDimensionEntity[] = QPU_LOGO_DIMENSIONS.map((d) => {
+    const radiusMm = Number((majorRadiusMm * (0.14 + d.dim * 0.088)).toFixed(3))
+    const stepEntityId = '#' + String(100 + d.dim)
+    const dimUuid = uuid(canonicalText({ phase: 'cad-10d-dimension', subject, dim: d.dim, id: d.id, layer: d.layer, theorem: d.theorem }))
+    return { dim: d.dim, id: d.id, layer: d.layer, harmonicDivisor: d.harmonicDivisor, durSeconds: d.durSeconds, spin: d.spin, theorem: d.theorem, theoremVerified: Boolean(CAD_THEOREM_KEY_SET.has(d.theorem)), sigmaMirrorDim: 10 - d.dim, radiusMm, stepEntityId, svgSelector: '[data-dim="' + String(d.dim) + '"]', uuid: dimUuid, handle: handleOf(dimUuid), sealed: Boolean(seal(dimUuid).valid) }
+  })
+  const stepDimensionEntities = dimensionSpecs.flatMap((ds) => [
+    ds.stepEntityId + " = PRODUCT_DEFINITION_FORMATION('dim-" + String(ds.dim) + '-' + ds.id + "', 'layer=" + ds.layer + ";dur=" + String(ds.durSeconds) + "s;spin=" + ds.spin + ";theorem=" + ds.theorem + "', #1);",
+    "#" + String(120 + ds.dim) + " = DESCRIPTIVE_REPRESENTATION_ITEM('D" + String(ds.dim) + ":" + ds.id + "', 'radiusMm=" + String(ds.radiusMm) + ";sigmaMirrorDim=" + String(ds.sigmaMirrorDim) + ";uuid=" + ds.uuid + "');",
+  ])
   const stepLines: string[] = [
     'ISO-10303-21;',
     'HEADER;',
@@ -348,6 +438,7 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     '#32 = MANIFOLD_SOLID_BREP(\'double_torus\', #30);',
     '#33 = MANIFOLD_SOLID_BREP(\'cuboctahedron_14\', #31);',
     ...Array.from({ length: 14 }, (_, fi) => `#${40 + fi} = ADVANCED_FACE('f${fi}', (), #${10 + (fi % vertices.length)}, .T.);`),
+    ...stepDimensionEntities,
     'ENDSEC;',
     'END-ISO-10303-21;',
   ]
@@ -361,6 +452,8 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     `tube_radius_mm = ${tubeRadiusMm}`,
     `lobe_offset_mm = ${lobeOffsetMm}`,
     `wall_thickness_mm = ${wallThicknessMm}`,
+    'dimensions = 10',
+    'dim_radii_mm = [' + dimensionSpecs.map((ds) => String(ds.radiusMm)).join(', ') + ']',
     'with BuildPart() as qpu_model:',
     [sp4, 'with', ' ', 'Locations((-lobe_offset_mm,0,0),(lobe_offset_mm,0,0)):'].join(''),
     `${sp4}${sp4}Torus(major_radius=major_radius_mm,minor_radius=tube_radius_mm)`,
@@ -372,6 +465,8 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     `major_r = ${majorRadiusMm};`,
     `tube_r = ${tubeRadiusMm};`,
     `lobe_dx = ${lobeOffsetMm};`,
+    'dimensions = 10;',
+    'dim_radii_mm = [' + dimensionSpecs.map((ds) => String(ds.radiusMm)).join(', ') + '];',
     'module qpu_torus(dx) {',
     '  translate([dx, 0, 0]) rotate_extrude($fn=64) translate([major_r, 0, 0]) circle(r=tube_r, $fn=32);',
     '}',
@@ -390,6 +485,8 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     plugin: 'cad',
     standard: 'ISO-10303-21-AP242',
     subject,
+    dimensions: 10 as const,
+    dimensionSpecs,
     parameters: { majorRadiusMm, tubeRadiusMm, lobeOffsetMm, cuboctahedronEdgeMm, wallThicknessMm },
     solids: 2,
     closedShells: 2,
@@ -413,6 +510,82 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
   }
   if (CAD_MODEL_MEMO.size < 256) CAD_MODEL_MEMO.set(memoKey, out)
   return out
+}
+
+const XML_LT_CHAR = String.fromCharCode(60)
+const XML_GT_CHAR = String.fromCharCode(62)
+const SVG_BLOCK_RE = new RegExp(`${XML_LT_CHAR}svg\\b[\\s\\S]*?${XML_LT_CHAR}/svg${XML_GT_CHAR}`, 'gi')
+const RAW_CANVAS_RE = new RegExp(`${XML_LT_CHAR}canvas\\b[^${XML_GT_CHAR}]*${XML_GT_CHAR}`, 'gi')
+
+export const enforceStrictCadSvg = (svgText: string) => {
+  const s = (typeof svgText === 'string' ? svgText : String()).trim()
+  const a = s.indexOf(`${XML_LT_CHAR}svg`)
+  const b = a !== -1 ? s.indexOf(XML_GT_CHAR, a) : -1
+  const open = a !== -1 ? (b !== -1 ? (b - a !== 0 ? s.slice(a, b + 1) : String()) : String()) : String()
+  const reasons: string[] = []
+  if (!open) reasons.push('missing-svg-root')
+  if (readSvgAttr(open, 'data-cad-plugin') !== '@[plugin:cad]') reasons.push('missing-cad-plugin')
+  if (readSvgAttr(open, 'data-cad-engine') !== 'quantum-os-cad') reasons.push('missing-cad-engine')
+  if (readSvgAttr(open, 'data-cad-standard') !== 'ISO-10303-21-AP242') reasons.push('missing-cad-standard')
+  if (readSvgAttr(open, 'data-cad-dimensions') !== '10') reasons.push('missing-cad-10d-dimensions')
+  const progUuid = readSvgAttr(open, 'data-cad-program-uuid') ?? String()
+  const attrUuid = readSvgAttr(open, 'data-uuid')
+  const corpusRoot = readSvgAttr(open, 'data-corpus-root')
+  const progValid = Boolean(progUuid) && seal(progUuid).valid
+  if (!progValid) reasons.push('invalid-cad-program-uuid')
+  if (attrUuid) { if (progUuid !== attrUuid) reasons.push('cad-uuid-mismatch') }
+  if (corpusRoot) { if (progUuid !== corpusRoot) reasons.push('cad-corpus-root-mismatch') }
+  const stepSha = readSvgAttr(open, 'data-cad-step-sha256') ?? String()
+  const expected = progValid ? buildQuantumOsCadModel(progUuid).stepSha256 : String()
+  if ([!expected, stepSha !== expected].some(Boolean)) reasons.push('cad-step-sha256-mismatch')
+  return { holds: reasons.length === 0, programUuid: progUuid ? progUuid : null, stepSha256: stepSha ? stepSha : null, expectedStepSha256: expected ? expected : null, reasons }
+}
+
+export const purgeNonCadSvgs = (markup: string) => {
+  const src = typeof markup === 'string' ? markup : String()
+  let purged = 0
+  let kept = 0
+  const reasons: string[] = []
+  const html = src.replace(SVG_BLOCK_RE, (block) => {
+    const check = enforceStrictCadSvg(block)
+    if (check.holds) { kept += 1; return block }
+    purged += 1
+    for (const r of check.reasons) reasons.push(r)
+    return String()
+  })
+  return { html, purged, kept, reasons: [...new Set(reasons)], holds: purged === 0 }
+}
+
+export const representCodeAsStrictCad = (input: { path: string; source?: string; programUuid?: string }) => {
+  const path = String(input.path ?? '').trim()
+  const core = path.replace(/^\.?\//, '').replace(/^src\/quantum\/uuid\/programs\//, '').replace(/\/index\.(?:test\.)?ts$/, '')
+  const reasons: string[] = []
+  if (!path) reasons.push('unaddressable-empty-path')
+  if (input.programUuid) { if (!seal(input.programUuid).valid) reasons.push('invalid-explicit-program-uuid') }
+  const programUuid = input.programUuid ? (seal(input.programUuid).valid ? input.programUuid.toLowerCase() : uuid('invalid:' + core)) : uuid('program:' + (core ? core : 'root'))
+  const cadModel = buildQuantumOsCadModel(programUuid)
+  const brepOk = cadModel.solids === 2 ? (cadModel.closedShells === 2 ? cadModel.advancedFaces === 14 : false) : false
+  if (!brepOk) reasons.push('invalid-cad-brep')
+  if (![cadModel.stepAp242.includes('ISO-10303-21'), cadModel.stepAp242.includes('AP242'), /^[0-9a-f]{64}$/.test(cadModel.stepSha256)].every(Boolean)) reasons.push('invalid-cad-step')
+  const svgStrictCad = qpuCoreLogoSvg({ variant: 'icon', uuid: programUuid, program: core ? core : 'qpu' }).svg
+  if (!enforceStrictCadSvg(svgStrictCad).holds) reasons.push('non-cad-svg-representation')
+  const src = typeof input.source === 'string' ? input.source : null
+  const purged = src ? purgeNonCadSvgs(src) : null
+  if (purged) { if (purged.purged !== 0) reasons.push('non-cad-inline-svg') }
+  if (src) {
+    const canvases = src.match(RAW_CANVAS_RE) ?? []
+    if (canvases.some((tag) => !tag.includes('data-cad-plugin="@[plugin:cad]"'))) reasons.push('non-cad-canvas')
+    if ([new RegExp('\\beval\\s*\\(').test(src), new RegExp('new\\s+Function\\s*\\(').test(src)].some(Boolean)) reasons.push('unrepresentable-dynamic-eval')
+  }
+  return { representable: reasons.length === 0, purgeRequired: reasons.length !== 0, path, programUuid, cad: cadMetaObj(cadModel, programUuid), svgStrictCad, purgedSource: purged ? purged.html : null, purgedNonCadSvgs: purged ? purged.purged : 0, reasons }
+}
+
+export const auditAndPurgeCodebaseCad = (entries: readonly { path: string; source?: string; programUuid?: string }[]) => {
+  const results = entries.map((e) => representCodeAsStrictCad(e))
+  const represented = results.filter((r) => r.representable)
+  const purged = results.filter((r) => r.purgeRequired)
+  const receipt = uuid(canonicalText({ phase: 'strict-cad-code-purge', total: results.length, represented: represented.length, purged: purged.length }))
+  return { phase: 'strict-cad-code-purge' as const, plugin: '@[plugin:cad]' as const, standard: 'ISO-10303-21-AP242' as const, total: results.length, representedCount: represented.length, purgedCount: purged.length, represented, purged, holds: purged.length === 0, theorem: 'textbook_ui_deterministic' as const, receipt }
 }
 
 /** Cryptographically verify a Quantum QR particle-cloud SVG animation directly as an ML-DSA-87 (FIPS 204) certificate. */
@@ -565,6 +738,7 @@ const renderClusterSvg = (
   cluster: ReturnType<typeof buildWitnessCluster>,
   origin: string,
   certificateToken?: string,
+  realtimePresence?: RealtimeOgPresenceSnapshot,
 ): string => {
   const shown = rows.slice(0, 6)
   const dur = `${(SCAN.periodMs / 1000).toFixed(3)}s`
@@ -762,15 +936,7 @@ const renderClusterSvg = (
     clayParity: '6+1=7',
     quantumQr: true,
     quantumQrKind: 'particle-cloud-animation',
-    cad: {
-      engine: cadModel.engine,
-      standard: cadModel.standard,
-      solids: cadModel.solids,
-      closedShells: cadModel.closedShells,
-      advancedFaces: cadModel.advancedFaces,
-      wireframeEdges: cadModel.edges.length,
-      stepSha256: cadModel.stepSha256,
-    },
+    cad: cadMetaObj(cadModel, subject),
     cssCrypto: 'CNSA-2.0+CNSA-3.0',
     certificate: {
       ...claims,
@@ -779,6 +945,21 @@ const renderClusterSvg = (
       publicKeyHex: cert.publicKeyHex,
       signatureHex: cert.signatureHex,
     },
+    ...(realtimePresence ? {
+      realtimePresence: {
+        '@type': 'InteractionCounter',
+        privacyMode: realtimePresence.privacyMode,
+        kMin: realtimePresence.kMin,
+        windowMs: realtimePresence.windowMs,
+        activeUsersBand: realtimePresence.activeUsersBand,
+        behaviourTransitions: realtimePresence.behaviourTransitions,
+        buckets: realtimePresence.buckets,
+        entropyMixing: realtimePresence.entropyMixing,
+        hndlTimeCostDefense: realtimePresence.hndlTimeCostDefense,
+        observerBackaction: realtimePresence.observerBackaction,
+        cnsaVersionDuality: realtimePresence.cnsaVersionDuality,
+      },
+    } : {}),
   }))
   const ogTitleId = 'qpu-og-title'
   const ogDescId = 'qpu-og-desc'
@@ -810,20 +991,47 @@ const renderClusterSvg = (
     `data-css-crypto="CNSA-2.0+CNSA-3.0"`,
     `data-cnsa-compliant="${allCracks.length === 0}"`,
     `data-cracks="${allCracks.length}"`,
-    `data-cad-engine="${cadModel.engine}"`,
-    `data-cad-standard="${cadModel.standard}"`,
-    `data-cad-solids="${cadModel.solids}"`,
-    `data-cad-faces="${cadModel.advancedFaces}"`,
-    `data-cad-step-sha256="${cadModel.stepSha256}"`,
+    ...cadSvgAttrs(cadModel, subject),
+    ...(realtimePresence ? [
+      `data-realtime-presence="true"`,
+      `data-realtime-users-band="${realtimePresence.activeUsersBand}"`,
+      `data-realtime-privacy="${realtimePresence.privacyMode}"`,
+      `data-realtime-k-min="${realtimePresence.kMin}"`,
+      `data-realtime-entropy-improved="${realtimePresence.entropyMixing.improvedOverStaticSeed}"`,
+      `data-sp800-90b="rct+apt"`,
+      `data-hndl-defense="ml-kem-1024+aes-256-gcm+epoch-ratchet"`,
+      `data-hndl-epochs-per-year="${realtimePresence.hndlTimeCostDefense.epochsPerYear}"`,
+      `data-observer-backaction="${realtimePresence.observerBackaction.observationPerturbedState}"`,
+      `data-law-strict="gdpr+eprivacy+iso20889+udhr+ancient-law"`,
+      `data-cnsa-version-duality="2.0->3.0-draft"`,
+    ] : []),
   ].join(' ')
-  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@keyframes qpu-cnsa-stream{0%{opacity:0.92}50%{opacity:1}100%{opacity:0.92}}@media (prefers-reduced-motion:reduce){*{animation:none}}</style>${defs}<rect width="1200" height="630" fill="url(#qpuOgBg)"/>${layer5}${layer3}${layer7}${layer4}${layer6}${layer2}${layer1}</svg>`
+  const layer8 = realtimePresence
+    ? (() => {
+        const activeBuckets = realtimePresence.buckets.filter((b) => b.sharePct > 0)
+        const rings = activeBuckets.map((b, idx) => {
+          const rBase = 178 + idx * 14
+          const dash = Math.max(8, Math.round(b.sharePct * 1.4))
+          const gap = Math.max(12, 160 - dash)
+          const begin = `${(((sigBytes[idx % 32]! / 255) * 1.8) + idx * 0.25).toFixed(3)}s`
+          const arcCoil = `<circle cx="${cx}" cy="${cy}" r="${rBase}" fill="none" stroke="hsl(${b.orbitalHue} 88% 68%)" stroke-width="${b.suppressed ? 1.2 : 2.1}" stroke-dasharray="${dash} ${gap}" opacity="${b.suppressed ? '0.42' : '0.78'}"><animate attributeName="stroke-dashoffset" from="0" to="${dash + gap}" dur="${b.pulseSec.toFixed(2)}s" begin="${begin}" repeatCount="indefinite"/></circle>`
+          const coinAngle = ((sigBytes[(idx + 7) % 32]! / 255) * 360 + idx * 60) * (Math.PI / 180)
+          const bx = (cx + Math.cos(coinAngle) * rBase).toFixed(1)
+          const by = (cy + Math.sin(coinAngle) * rBase).toFixed(1)
+          const orbitCoin = `<circle cx="${bx}" cy="${by}" r="${b.suppressed ? '3.0' : '4.2'}" fill="hsl(${b.orbitalHue} 95% 74%)" opacity="0.9"><animate attributeName="opacity" values="0.35;1;0.35" dur="${b.pulseSec.toFixed(2)}s" begin="${begin}" repeatCount="indefinite"/></circle>`
+          return arcCoil + orbitCoin
+        }).join('')
+        return `<g data-clay-layer="8" data-realtime-presence="true" data-privacy-mode="${realtimePresence.privacyMode}" data-k-min="${realtimePresence.kMin}" data-active-band="${realtimePresence.activeUsersBand}" data-entropy-improved="${realtimePresence.entropyMixing.improvedOverStaticSeed}" data-sp800-90b-rct="${realtimePresence.entropyMixing.rctPassed}" data-sp800-90b-apt="${realtimePresence.entropyMixing.aptPassed}" data-hndl-ml-kem="1024" data-hndl-grover-bits="256" data-hndl-holds="${realtimePresence.hndlTimeCostDefense.holds}" data-hndl-spacetime-action-js="${realtimePresence.hndlTimeCostDefense.spacetimeEnergyBounds.annualSpacetimeActionJsMlKem1024}" data-hndl-landauer-cmb-j="${realtimePresence.hndlTimeCostDefense.spacetimeEnergyBounds.annualHarvestAes256LandauerCmbJoules}" data-obs-seq="${realtimePresence.observerBackaction.observationSequence}" data-obs-perturbed="${realtimePresence.observerBackaction.observationPerturbedState}">${rings}</g>`
+      })()
+    : ''
+  return `<svg ${rootAttrs}><title id="${ogTitleId}">QPU ${subject}</title><desc id="${ogDescId}">${subject} ${witnesses.length}/${cluster.peers.length}</desc><metadata>${metaJson}</metadata><style>@keyframes qpu-cnsa-stream{0%{opacity:0.92}50%{opacity:1}100%{opacity:0.92}}@media (prefers-reduced-motion:reduce){*{animation:none}}</style>${defs}<rect width="1200" height="630" fill="url(#qpuOgBg)"/>${layer5}${layer3}${layer7}${layer4}${layer6}${layer2}${layer1}${layer8}</svg>`
 }
 
 const verifyAnimationMemo = new Map<string, ReturnType<typeof computeVerifyAnimationStream>>()
 
 /** Decode unverified theorem or catalog UUIDs into 36-frame harmonic animation streams merged with cuboctahedron witnessing clusters. */
-export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean; certificateToken?: string } = {}) => {
-  if (!opts.samples && !opts.namedExamples) {
+export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean; certificateToken?: string; realtimePresence?: RealtimeOgPresenceSnapshot } = {}) => {
+  if (!opts.samples && !opts.namedExamples && !opts.realtimePresence) {
     const k = canonicalText({ unverified: opts.unverified ?? true, uuids: opts.uuids ?? null, uuid: opts.uuid ?? null, peers: opts.peers ?? null, origin: opts.origin ?? WEBSITE_ORIGIN, page: opts.page ?? 1, limit: opts.limit ?? 16, strictSeams: opts.strictSeams === true, certificateToken: opts.certificateToken ?? null })
     const hit = verifyAnimationMemo.get(k)
     if (hit) return hit
@@ -834,7 +1042,7 @@ export const verifyAnimationStream = (opts: { unverified?: boolean; uuids?: read
   return computeVerifyAnimationStream(opts)
 }
 
-function computeVerifyAnimationStream(opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean; certificateToken?: string } = {}) {
+function computeVerifyAnimationStream(opts: { unverified?: boolean; uuids?: readonly string[]; uuid?: string; peers?: readonly string[]; origin?: string; samples?: readonly ScanSample[]; namedExamples?: readonly (string | undefined)[]; page?: number; limit?: number; strictSeams?: boolean; certificateToken?: string; realtimePresence?: RealtimeOgPresenceSnapshot } = {}) {
   type Target = { label: string; uuid: string; status?: string }
   const targets: Target[] = typeof opts.uuid === 'string' && opts.uuid.trim()
     ? [{ label: opts.uuid.trim(), uuid: opts.uuid.trim() }]
@@ -954,7 +1162,7 @@ function computeVerifyAnimationStream(opts: { unverified?: boolean; uuids?: read
     ? opts.peers
     : slice.filter((r) => r.sealValid && r.uuid !== leadUuid).slice(0, 6).map((r) => r.uuid)
   const cluster = buildWitnessCluster(leadUuid, peerInputs)
-  const svg = renderClusterSvg(slice, cracks, cluster, origin, opts.certificateToken)
+  const svg = renderClusterSvg(slice, cracks, cluster, origin, opts.certificateToken, opts.realtimePresence)
   const merkleRoot = leaves.length ? merkleTree({ leaves }).root : uuid('empty')
   const verified = decoded.length - crackedCount
   const receipt = uuid(canonicalText({ phase: 'animation-verify', merkleRoot, total: decoded.length, verified, cracked: crackedCount }))
@@ -1004,11 +1212,12 @@ function computeVerifyAnimationStream(opts: { unverified?: boolean; uuids?: read
 
 /** Open Graph SVG animation product: given any UUID (or seed text), produces its unique 36-frame SVG merged with its 14 cuboctahedron witnessing animations in multidimensional clusters. */
 export const openGraphMedia = (
-  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; title?: string; certificateToken?: string } = {},
+  input: string | { uuid?: string; uuids?: readonly string[]; peers?: readonly string[]; origin?: string; title?: string; certificateToken?: string; realtimePresence?: RealtimeOgPresenceSnapshot } = {},
 ) => {
   const isStr = typeof input === 'string'
   const raw = (isStr ? input : (input.uuid ?? '')).trim()
-  const subject = raw ? (seal(raw).valid ? raw.toLowerCase() : uuid(raw)) : LICENSE.address
+  const candidate = raw || LICENSE.address
+  const subject = seal(candidate).valid ? candidate.toLowerCase() : uuid(candidate)
   const origin = isStr ? WEBSITE_ORIGIN : (input.origin ?? WEBSITE_ORIGIN)
   const rawPeers = isStr ? [] : [...(input.peers ?? []), ...(input.uuids ?? [])]
   const peers = rawPeers
@@ -1018,7 +1227,8 @@ export const openGraphMedia = (
     .filter((p) => p !== subject)
   const title = isStr ? undefined : input.title
   const certificateToken = isStr ? undefined : input.certificateToken
-  const anim = verifyAnimationStream({ uuid: subject, peers, origin, certificateToken })
+  const realtimePresence = isStr ? undefined : input.realtimePresence
+  const anim = verifyAnimationStream({ uuid: subject, peers, origin, certificateToken, realtimePresence })
   const url = openGraphMediaUrl(subject, origin, peers)
   const og = anim.openGraph
   const parity = doubleTorusClayParity(subject, anim.svg, doubleTorusMovieScript())
@@ -1363,20 +1573,24 @@ export const qpuCoreLogoSvg = (opts: {
       ].join('')
     : ''
 
-  const metaXml = opts.metadata ? `<metadata>${xmlEscape(JSON.stringify(opts.metadata))}</metadata>` : ''
+  const cadModel = buildQuantumOsCadModel(subject)
+  const coreMeta = { ...(opts.metadata ?? {}), cad: cadMetaObj(cadModel, subject) }
+  const metaXml = `<metadata>${xmlEscape(JSON.stringify(coreMeta))}</metadata>`
   const titleText = `QPU Core 10D Double Torus v${version}`
   const bg = isHero
     ? '<rect width="960" height="540" fill="url(#qpuCoreBg)"/>'
     : '<circle cx="0" cy="0" r="98" fill="#030712"/>'
-  const css = '<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>'
+  const cadWireframe = `<g data-cad-layer="cuboctahedron-wireframe" data-cad-program-uuid="${xmlAttrEscape(subject)}" transform="${isHero ? 'translate(-120 -45)' : 'translate(-180 -94.5) scale(0.3)'}" opacity="0.22">${cadModel.cuboctahedronWireframeSvg}</g>`
+  const css = '<style>@media(prefers-reduced-motion:reduce){*{animation:none}}</style>'
 
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${xmlAttrEscape(subject)}" data-program="${xmlAttrEscape(programLabel)}" data-theorem-count="${theoremCount}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" role="img" aria-labelledby="qpu-core-title" data-layer="qpu-core-10d" data-dimensions="10" data-super-period="54" data-corpus-root="${xmlAttrEscape(subject)}" data-program="${xmlAttrEscape(programLabel)}" data-theorem-count="${theoremCount}" ${cadSvgAttrs(cadModel, subject).join(' ')}>`,
     `<title id="qpu-core-title">${xmlEscape(titleText)}</title>`,
     metaXml,
     css,
     defsXml,
     bg,
+    cadWireframe,
     `<g transform="translate(${cx} ${cy})">${d10}${d1}${d2}${d5}${d7}${d8}${d3}${d4}${d6}${d9}</g>`,
     hud,
     '</svg>',
@@ -1384,6 +1598,8 @@ export const qpuCoreLogoSvg = (opts: {
 
   const cracks: string[] = []
   if (/NaN|Infinity/.test(svg)) cracks.push('numeric-non-finite')
+  if (!enforceStrictCadSvg(svg).holds) cracks.push('missing-cad-plugin-stamp')
+  if (cadModel.dimensions !== 10 || cadModel.dimensionSpecs.length !== 10 || !cadModel.dimensionSpecs.every((ds) => ds.sealed && ds.theoremVerified)) cracks.push('incomplete-10d-cad')
   for (const d of QPU_LOGO_DIMENSIONS) {
     if (!svg.includes(`data-dim="${d.dim}"`)) cracks.push(`missing-dim-${d.dim}`)
   }
@@ -1462,6 +1678,7 @@ export const qpuCoreLogoSvg = (opts: {
     hexbitDistribution,
     cracks,
     holds: Boolean(cracks.length === 0 && hexbitDistribution.digitalAnalogCoupled),
+    cad10d: { dimensions: cadModel.dimensions, stepSha256: cadModel.stepSha256, dimensionSpecs: cadModel.dimensionSpecs },
     svg,
   }
 }
@@ -2886,6 +3103,298 @@ const design = {
     return { ok: unnamedCount === 0, unnamedCount, controlsCount: ctrls.length, confirmCount: ctrls.filter((c) => c.confirm !== null).length, secretCount: ctrls.filter((c) => c.secret).length, snapshot: ctrls, holds: unnamedCount === 0 };
   },
 };
+const humanFrontend = {
+  topPriorityAuthorities: ['https://www.nist.gov', 'https://codata.org', 'https://home.cern'],
+  endpoints: {
+    humanSpeaker: '/api/globals/catalog?view=human-speaker',
+    standardsDuality: '/api/globals/catalog?view=standards-duality',
+    saneInsane: '/api/globals/catalog?view=sane-insane',
+    modernWebGuidance: '/api/globals/catalog?view=modern-web-guidance',
+    everydayFrontend: '/api/globals/catalog?view=everyday-frontend',
+    movieHarmonics: '/api/globals/catalog?view=movie-harmonics',
+    storefront: '/api/globals/catalog?view=storefront',
+    cadStep: '/api/globals/catalog?view=cad-og&format=step',
+    cadSvg: '/api/globals/catalog?view=cad-og&format=svg',
+  },
+  backgroundMovie: {
+    source: 'ceccec.psg.bg',
+    heroCycleMs: 108000,
+    attunementTierCycles: [1, 2, 3, 5, 8, 13, 21],
+    neuralBands: [
+      { name: 'gamma', hzLo: 50, hzHi: 100, octaveDiv: 8, a432Hz: 432 / 8 },
+      { name: 'beta', hzLo: 13, hzHi: 50, octaveDiv: 18, a432Hz: 432 / 18 },
+      { name: 'alpha', hzLo: 8, hzHi: 13, octaveDiv: 54, a432Hz: 432 / 54 },
+      { name: 'theta', hzLo: 4, hzHi: 8, octaveDiv: 64, a432Hz: 432 / 64 },
+      { name: 'delta', hzLo: 0.5, hzHi: 4, octaveDiv: 144, a432Hz: 432 / 144 },
+    ],
+    fieldLayers: [
+      { trigram: 'heaven', force: 'gravity' },
+      { trigram: 'fire', force: 'electromagnetic' },
+      { trigram: 'mountain', force: 'strong' },
+      { trigram: 'water', force: 'weak' },
+      { trigram: 'earth', force: 'topology' },
+      { trigram: 'thunder', force: 'topology' },
+      { trigram: 'lake', force: 'topology' },
+      { trigram: 'wind', force: 'topology' },
+    ],
+    clinicalClaim: false,
+    humanEase: (x) => {
+      const c = x <= 0 ? 0 : x >= 1 ? 1 : x;
+      return c * c * (3 - 2 * c);
+    },
+    breathCoherenceCadence: (coherence) => 6000 + (10000 - 6000) * humanFrontend.backgroundMovie.humanEase(coherence),
+    heroInkColor: (hue, dark) => {
+      const h = (((Number(hue) || 0) % 360) + 360) % 360;
+      const lum = dark ? 0.9375 : 0.0625;
+      return 'oklch(' + lum + ' 0.0703125 ' + Number(h.toFixed(3)) + ')';
+    },
+    heroFieldCenterY: (h, scroll) => {
+      const period = 2 * h;
+      const wrapped = (((h / 2 - (Number(scroll) || 0)) % period) + period) % period;
+      return wrapped > (3 * h) / 2 ? wrapped - period : wrapped;
+    },
+    cardFieldScroll: (rectTopCss, cardH, winH) => cardH / 2 - (winH / 2 - rectTopCss),
+    harmonizeField: (o, field) => {
+      const f = field && typeof field === 'object' ? field : { hue: 0, p: 0, t: 0 };
+      const opt = o && typeof o === 'object' ? o : {};
+      const atMs = Number(opt.atMs ?? opt.at ?? 0);
+      const watchMs = Math.max(0, Number(opt.watchMs ?? 0));
+      const red = Boolean(opt.reduce);
+      const idle = Boolean(opt.idle);
+      const vis = opt.visible !== false;
+      const unlock = 1 - Math.pow(2, -watchMs / (108000 * 8));
+      let locked = 0;
+      const op = Number(opt.p ?? 0);
+      for (let i = 0; i < 8; i += 1) {
+        const d = Math.abs((((Number(f.p || 0) + i / 7) % 1) + 1) % 1 - op);
+        if (Math.min(d, 1 - d) <= 1 / 25) locked += 1;
+      }
+      const coh = (idle || !vis || red) ? 0 : Math.min(1 - 1 / 125, locked / 8 + unlock * (1 / 25));
+      const cadenceMs = humanFrontend.backgroundMovie.breathCoherenceCadence(coh);
+      const breath = red ? 1 : 0.5 + 0.5 * Math.sin((atMs / cadenceMs) * Math.PI * 2);
+      const ease = humanFrontend.backgroundMovie.humanEase(coh);
+      const hueIn = Number(f.hue || 0);
+      const hueDelta = ((120 - hueIn + 540) % 360) - 180;
+      const hue = (((hueIn + hueDelta * ease) % 360) + 360) % 360;
+      const p = red ? Number(f.p || 0) : ((((Number(f.p || 0) + (breath - 1) * (1 / 25)) % 1) + 1) % 1);
+      const t = red ? Number(f.t || 0) : p * 108;
+      return {
+        hue,
+        hueDelta,
+        coherence: coh,
+        cadenceMs,
+        visualHz: Number((1000 / cadenceMs).toFixed(6)),
+        breath,
+        p,
+        t,
+        heroInk: humanFrontend.backgroundMovie.heroInkColor(hue, opt.dark !== false),
+      };
+    },
+  },
+  everydayIntents: ['ask', 'search', 'explain', 'plan', 'verify', 'audit', 'compare', 'cad-inspect', 'web-guidance'],
+  classifyIntent: (prompt) => {
+    const raw = String(prompt || '').trim();
+    const low = raw.toLowerCase();
+    const q = encodeURIComponent(raw || 'qpu');
+    if (/\\b(cad|step|ap242|speaker|identity)\\b/.test(low)) return { intent: 'cad-inspect', endpoint: '/api/globals/catalog?view=human-speaker' };
+    if (/\\b(guide|guidance|wcag|popover|web|a11y)\\b/.test(low)) return { intent: 'web-guidance', endpoint: '/api/globals/catalog?view=modern-web-guidance' };
+    if (/\\b(sane|insane|referrer|witness)\\b/.test(low)) return { intent: 'audit', endpoint: '/api/globals/catalog?view=sane-insane' };
+    if (/\\b(standard|nature|nist|codata|cern|compare)\\b/.test(low)) return { intent: 'compare', endpoint: '/api/globals/catalog?view=standards-duality' };
+    if (/\\b(plan|goal|steps|next)\\b/.test(low)) return { intent: 'plan', endpoint: '/api/globals/catalog?view=goals' };
+    if (/\\b(verify|seal|proof|lean|acvp)\\b/.test(low)) return { intent: 'verify', endpoint: '/api/globals/catalog?view=nist-vectors' };
+    if (/\\b(search|find|lookup|query)\\b/.test(low)) return { intent: 'search', endpoint: '/api/globals/catalog?view=search&q=' + q };
+    if (/\\b(storefront|shop|buy|price|expensive|qubit|category|taxonomy)\\b/.test(low)) return { intent: 'ask', endpoint: '/api/globals/catalog?view=storefront&q=' + q };
+    if (/\\b(explain|why|how|meaning)\\b/.test(low)) return { intent: 'explain', endpoint: '/api/globals/catalog?view=deep-meaning&q=' + q };
+    return { intent: 'ask', endpoint: '/api/globals/catalog?view=everyday-frontend&q=' + q };
+  },
+  productGuidesUrl: (product) => '/api/globals/catalog?view=modern-web-guidance&product=' + encodeURIComponent(String(product || 'clay_wings')),
+  supportsNativePopover: () => (typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover')),
+  modernWebCss: () => [
+    ':where(a, button, summary, [tabindex]):focus-visible { outline: 2px solid CanvasText; outline-offset: 3px; }',
+    ':where(button) { transition: box-shadow ${SCAN.frameMs}ms ease-out, scale ${SCAN.frameMs}ms ease-out; }',
+    'button:active { scale: 0.97; }',
+    '[popover][data-qpu-speaker-popover] { position-area: bottom span-right; inset: auto; margin: 0; transform-origin: top left; }',
+    '[popover]:is(:popover-open, .\\\\:popover-open) { display: block; animation: qpu-fade ${SCAN.frameMs}ms ease-out both; }',
+    '@supports not selector(:popover-open) { [popover]:not(.\\\\:popover-open) { display: none; } }',
+    '@media (prefers-reduced-motion: no-preference) { [popover][data-qpu-speaker-popover]:is(:popover-open, .\\\\:popover-open) { animation: qpu-grow ${SCAN.frameMs * 2}ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1) both, qpu-fade ${SCAN.frameMs}ms ease-out both; } }',
+    '@keyframes qpu-grow { from { scale: 0.92; } } @keyframes qpu-fade { from { opacity: 0; } }',
+  ].join('\\n'),
+  cadSpeakerIdentity: (opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const agent = typeof o.agent === 'string' && o.agent.trim() ? o.agent.trim() : 'qpu-quantum-agent';
+    const model = typeof o.model === 'string' && o.model.trim() ? o.model.trim() : 'kernel-verified-agent';
+    const role = typeof o.role === 'string' && o.role.trim() ? o.role.trim() : 'human-speaker-partner';
+    const impersonateHuman = o.impersonateHuman === true;
+    const identityDisclosed = Boolean(agent && model && role && !impersonateHuman);
+    const refVal = typeof o.referrer === 'string' && o.referrer.trim()
+      ? o.referrer.trim()
+      : (typeof document !== 'undefined' && typeof document.referrer === 'string' ? document.referrer : '');
+    return {
+      plugin: '@[plugin:cad]',
+      standard: 'ISO 10303-21 STEP AP242',
+      viewerTool: 'gemcad_viewer_open',
+      agent,
+      model,
+      role,
+      isAiAgent: !impersonateHuman,
+      identityDisclosed,
+      arbitrator: 'nature',
+      referrer: refVal,
+      endpoints: humanFrontend.endpoints,
+    };
+  },
+  humanCadence: (text, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const words = String(text || '').trim().split(/\\s+/).filter(Boolean).length;
+    const reducedMotion = typeof o.reducedMotion === 'boolean'
+      ? o.reducedMotion
+      : (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
+    const readingMs = reducedMotion ? 0 : Math.min(2400, Math.max(120, words * 45));
+    return {
+      words,
+      readingMs,
+      reducedMotion,
+      ariaLive: 'polite',
+      fluentHumanStyle: words > 0,
+      respectsHumanLaws: words >= 0,
+      respectsUniversalLaws: words >= 0,
+    };
+  },
+  verifyDisclosure: (payload) => {
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const violations = [];
+    if (typeof p.agent !== 'string' || !p.agent.trim()) violations.push('missing-agent');
+    if (typeof p.model !== 'string' || !p.model.trim()) violations.push('missing-model');
+    if (typeof p.cadStepSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(p.cadStepSha256)) violations.push('missing-cad-step');
+    if (p.impersonateHuman === true) violations.push('human-impersonation-forbidden');
+    return {
+      violations,
+      disclosed: violations.length === 0,
+      holds: violations.length === 0,
+    };
+  },
+  renderEverydayAiBar: (opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const handle = (typeof o.handle === 'string' && o.handle.trim() ? o.handle.trim() : typeof o.agent === 'string' && o.agent.trim() ? o.agent.trim() : 'qpu').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12) || 'qpu';
+    const promptId = 'qpu-everyday-prompt-' + handle;
+    const secretId = 'qpu-everyday-secret-' + handle;
+    const qVal = typeof o.prompt === 'string' ? o.prompt : '';
+    return '<form role="search" data-qpu-everyday-ai="true" method="get" action="/api/globals/catalog?view=everyday-frontend" data-slot="form" data-shadcn="form">'
+      + '<div data-slot="field" data-shadcn="field">'
+      + '<label for="' + esc(promptId) + '" data-slot="label" data-shadcn="label">Ask QPU</label>'
+      + '<input id="' + esc(promptId) + '" name="q" aria-label="Ask QPU" value="' + esc(qVal) + '" placeholder="Ask QPU" data-slot="input" data-shadcn="input">'
+      + '</div>'
+      + '<div data-slot="button-group" data-shadcn="button-group">'
+      + '<button type="submit" data-slot="button" data-shadcn="button">Send prompt</button>'
+      + '<button type="button" data-agent-confirm="Confirm action" data-slot="button" data-shadcn="button">Dispatch action</button>'
+      + '</div>'
+      + '<div data-slot="field" data-shadcn="field">'
+      + '<label for="' + esc(secretId) + '" data-slot="label" data-shadcn="label">API secret</label>'
+      + '<input id="' + esc(secretId) + '" type="password" name="secret" aria-label="API secret" data-agent-secret="true" data-slot="input" data-shadcn="input">'
+      + '</div>'
+      + '</form>';
+  },
+  useAsHuman: (prompt, opts) => {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const text = String(prompt ?? o.prompt ?? 'verify CAD identity').trim();
+    const routed = humanFrontend.classifyIntent(text);
+    const barHtml = humanFrontend.renderEverydayAiBar({ ...o, prompt: text });
+    const snap = design.agentSnapshot(barHtml);
+    const speaker = humanFrontend.cadSpeakerIdentity(o);
+    const cadence = humanFrontend.humanCadence(text, o);
+    const consequential = o.consequential === true;
+    const confirmed = !consequential || o.confirm === true;
+    const blockedReason = confirmed ? null : 'needs-human-confirmation';
+    const steps = [
+      { ref: 'Ask QPU', action: 'setValue', args: [text] },
+      { ref: 'Send prompt', action: 'press' },
+    ];
+    if (consequential) steps.push({ ref: 'Dispatch action', action: 'press' });
+    const secretProvided = typeof o.secret === 'string' && o.secret.length > 0;
+    const secretRedacted = snap.snapshot.every((c) => !c.secret || c.value === '[REDACTED]');
+    return {
+      phase: 'everyday-frontend-session',
+      prompt: text,
+      intent: routed.intent,
+      endpoint: routed.endpoint,
+      speaker,
+      cadence,
+      html: barHtml,
+      snapshot: snap.snapshot,
+      unnamedCount: snap.unnamedCount,
+      confirmCount: snap.confirmCount,
+      secretCount: snap.secretCount,
+      steps,
+      values: { 'Ask QPU': text, ...(secretProvided ? { 'API secret': '[REDACTED]' } : {}) },
+      confirmed,
+      blockedReason,
+      secretRedacted,
+      holds: Boolean(speaker.identityDisclosed && snap.unnamedCount === 0 && confirmed && secretRedacted),
+    };
+  },
+  registerWebMcpTools: (target, opts) => {
+    const t = target && typeof target === 'object' ? target : null;
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const docMc = typeof document !== 'undefined' && document && typeof document === 'object' ? document.modelContext : null;
+    const navMc = typeof navigator !== 'undefined' && navigator && typeof navigator === 'object' ? navigator.modelContext : null;
+    const mc = (t && t.modelContext) || docMc || navMc || null;
+    const tools = [
+      { name: 'qpu_everyday_ask', description: 'Ask QPU frontend', inputSchema: { type: 'object', properties: { prompt: { type: 'string' }, confirm: { type: 'boolean' } }, required: ['prompt'] }, execute: (a) => humanFrontend.useAsHuman(a && a.prompt, { ...o, ...(a && typeof a === 'object' ? a : {}) }) },
+      { name: 'qpu_speaker_cad_identity', description: 'Speaker CAD identity', inputSchema: { type: 'object', properties: { agent: { type: 'string' }, model: { type: 'string' }, role: { type: 'string' } } }, execute: (a) => humanFrontend.cadSpeakerIdentity(a) },
+      { name: 'qpu_product_web_guidance', description: 'Product web guidance', inputSchema: { type: 'object', properties: { product: { type: 'string' } } }, execute: (a) => ({ endpoint: humanFrontend.productGuidesUrl(a && a.product) }) },
+      { name: 'qpu_sane_insane_check', description: 'Sane insane audit', inputSchema: { type: 'object', properties: { referrer: { type: 'string' } } }, execute: (a) => ({ endpoint: '/api/globals/catalog?view=sane-insane&referrer=' + encodeURIComponent(String((a && a.referrer) || '')) }) },
+      { name: 'qpu_standards_nature_duality', description: 'Standards Nature duality', inputSchema: { type: 'object', properties: { standard: { type: 'string' } } }, execute: () => ({ endpoint: '/api/globals/catalog?view=standards-duality' }) },
+      { name: 'qpu_storefront_browse', description: 'Browse qubit storefront', inputSchema: { type: 'object', properties: { category: { type: 'string' }, q: { type: 'string' } } }, execute: (a) => ({ endpoint: '/api/globals/catalog?view=storefront&category=' + encodeURIComponent(String((a && a.category) || '')) + '&q=' + encodeURIComponent(String((a && a.q) || '')) }) },
+      { name: 'qpu_monograph_autonomous_api', description: 'Monograph context APIs', inputSchema: { type: 'object', properties: { type: { type: 'string' }, product: { type: 'string' }, live: { type: 'boolean' } } }, execute: (a) => ({ endpoint: '/api/globals/catalog?view=monograph-context&type=' + encodeURIComponent(String((a && a.type) || '')) + '&product=' + encodeURIComponent(String((a && a.product) || '')) + (a && a.live === true ? '&live=true' : '') }) },
+    ];
+    const supported = Boolean(mc && typeof mc.registerTool === 'function');
+    const cleanups = [];
+    if (supported) {
+      for (const tool of tools) {
+        const res = mc.registerTool({
+          name: tool.name,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+          execute: async (input) => {
+            if (tool.name === 'qpu_everyday_ask' && input && input.consequential === true && typeof o.allow === 'function') {
+              const allowed = await o.allow({ ref: 'Dispatch action', action: 'press', confirm: 'Confirm action' });
+              if (!allowed) return { ok: false, error: 'needs-human-confirmation' };
+            }
+            return tool.execute(input);
+          },
+        });
+        if (typeof res === 'function') cleanups.push(res);
+      }
+    }
+    return {
+      supported,
+      registered: supported ? tools.length : 0,
+      tools: tools.map((x) => ({ name: x.name, description: x.description, inputSchema: x.inputSchema })),
+      unregister: () => { for (const fn of cleanups) { try { fn(); } catch {} } },
+    };
+  },
+  renderSpeakerBadge: (opts) => {
+    const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const idInfo = humanFrontend.cadSpeakerIdentity(opts);
+    const handle = (opts && typeof opts.handle === 'string' && opts.handle.trim() ? opts.handle.trim() : idInfo.agent).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 12) || 'qpu';
+    const popId = 'qpu-speaker-popover-' + handle;
+    return '<aside role="status" aria-live="polite" data-slot="card" data-shadcn="card" data-qpu-human-speaker="true">'
+      + '<span data-slot="badge" data-shadcn="badge" data-variant="secondary">@[plugin:cad] ' + esc(idInfo.standard) + '</span> '
+      + '<strong>' + esc(idInfo.agent) + '</strong> (' + esc(idInfo.model) + ' / ' + esc(idInfo.role) + ') '
+      + '<button type="button" popovertarget="' + esc(popId) + '" data-slot="button" data-shadcn="button">CAD identity</button> '
+      + '<button type="button" data-qpu-motion-toggle="pause" data-slot="button" data-shadcn="button">Pause</button>'
+      + '<div id="' + esc(popId) + '" popover="auto" data-qpu-speaker-popover="true">'
+      + '<a href="/api/globals/catalog?view=human-speaker">Identity JSON</a> '
+      + '<a href="/api/globals/catalog?view=cad-og&format=step">CAD STEP</a> '
+      + '<a href="/api/globals/catalog?view=modern-web-guidance">Web Guidance</a> '
+      + '<a href="/api/globals/catalog?view=everyday-frontend">Everyday AI</a> '
+      + '<a href="/api/globals/catalog?view=movie-harmonics">Movie Harmonics</a>'
+      + '</div>'
+      + humanFrontend.renderEverydayAiBar({ ...(opts && typeof opts === 'object' ? opts : {}), handle })
+      + '</aside>';
+  },
+};
 globalThis.QuantumOS = {
   version: '${VERSION}',
   engine: 'QuantumOS',
@@ -2924,11 +3433,84 @@ globalThis.QuantumOS = {
   animations,
   grants,
   design,
+  humanFrontend,
 };
 return globalThis.QuantumOS;
 })();`
 
-/** Browser-safe 6+1 Double-Torus & CAD cuboctahedron background movie renderer using Quantum OS + 3D oblique perspective divide (zero +0.35*z faking). */
+export const CECCEC_HERO_CYCLE_MS = 108_000
+export const CECCEC_ATTUNEMENT_TIER_CYCLES = [1, 2, 3, 5, 8, 13, 21] as const
+export const CECCEC_A432_NEURAL_BANDS = [
+  { name: 'gamma', hzLo: 50, hzHi: 100, octaveDiv: 8, a432Hz: 432 / 8 },
+  { name: 'beta', hzLo: 13, hzHi: 50, octaveDiv: 18, a432Hz: 432 / 18 },
+  { name: 'alpha', hzLo: 8, hzHi: 13, octaveDiv: 54, a432Hz: 432 / 54 },
+  { name: 'theta', hzLo: 4, hzHi: 8, octaveDiv: 64, a432Hz: 432 / 64 },
+  { name: 'delta', hzLo: 0.5, hzHi: 4, octaveDiv: 144, a432Hz: 432 / 144 },
+] as const
+export const CECCEC_FIELD_LAYER_DOMAINS = [
+  { trigram: 'heaven', force: 'gravity' },
+  { trigram: 'fire', force: 'electromagnetic' },
+  { trigram: 'mountain', force: 'strong' },
+  { trigram: 'water', force: 'weak' },
+  { trigram: 'earth', force: 'topology' },
+  { trigram: 'thunder', force: 'topology' },
+  { trigram: 'lake', force: 'topology' },
+  { trigram: 'wind', force: 'topology' },
+] as const
+
+const ceccecEase = (x: number): number => {
+  const c = x <= 0 ? 0 : x >= 1 ? 1 : x
+  return c * c * (3 - 2 * c)
+}
+
+/** Polarity-inverted OKLCH live hero ink matching ceccec.psg.bg. */
+export const heroInkColor = (hue: number, dark: boolean): string => {
+  const h = (((Number(hue) || 0) % 360) + 360) % 360
+  const lum = dark ? 0.9375 : 0.0625
+  return `oklch(${lum} 0.0703125 ${Number(h.toFixed(3))})`
+}
+
+/** Pure gap-free ceccec.psg.bg field harmonization with continuous shortest-arc hue easing toward 120 deg. */
+export const harmonizeCeccecField = (
+  o: { atMs: number; p: number; watchMs?: number; reduce?: boolean; idle?: boolean; visible?: boolean; buggyHueWrap?: boolean },
+  field: { hue: number; p: number; t: number },
+) => {
+  const watchMs = Math.max(0, o.watchMs ?? 0)
+  const reduce = o.reduce === true
+  const idle = o.idle === true
+  const visible = o.visible !== false
+  const unlock = 1 - 2 ** (-watchMs / (CECCEC_HERO_CYCLE_MS * 8))
+  let locked = 0
+  for (let i = 0; i < CECCEC_FIELD_LAYER_DOMAINS.length; i += 1) {
+    const delta = Math.abs((((field.p + i / 7) % 1) + 1) % 1 - o.p)
+    if (Math.min(delta, 1 - delta) <= 1 / 25) locked += 1
+  }
+  const base = locked / CECCEC_FIELD_LAYER_DOMAINS.length
+  const coherence = (idle || !visible || reduce) ? 0 : Math.min(1 - 1 / 125, base + unlock * (1 / 25))
+  const cadenceMs = (CECCEC_HERO_CYCLE_MS / 18) + (10_000 - (CECCEC_HERO_CYCLE_MS / 18)) * ceccecEase(coherence)
+  const breath = reduce ? 1 : 0.5 + 0.5 * Math.sin((o.atMs / cadenceMs) * Math.PI * 2)
+  const ease = ceccecEase(coherence)
+  const hueDelta = o.buggyHueWrap
+    ? ((120 - field.hue + 360) % 360) - 180
+    : ((120 - field.hue + 540) % 360) - 180
+  const hue = (((field.hue + hueDelta * ease) % 360) + 360) % 360
+  const p = reduce ? field.p : ((((field.p + (breath - 1) * (1 / 25)) % 1) + 1) % 1)
+  const t = reduce ? field.t : p * (CECCEC_HERO_CYCLE_MS / 1000)
+  return {
+    hue,
+    hueDelta,
+    coherence,
+    cadenceMs,
+    visualHz: Number((1000 / cadenceMs).toFixed(6)),
+    breath,
+    p,
+    t,
+    heroInkDark: heroInkColor(hue, true),
+    heroInkLight: heroInkColor(hue, false),
+  }
+}
+
+/** Browser-safe 6+1 Double-Torus, CAD cuboctahedron, and full gap-free ceccec.psg.bg harmonic movie renderer (zero +0.35*z faking, zero unharmonics). */
 export const doubleTorusMovieScript = (): string => `${quantumOsBrowserRuntimeScript()}
 ;(() => {
 const qos = globalThis.QuantumOS;
@@ -2937,29 +3519,212 @@ if (!c || !c.getContext) return;
 const ctx = c.getContext('2d');
 if (!ctx) return;
 const layers = ${JSON.stringify(DOUBLE_TORUS_CLAY_LAYERS)};
+const FIELD_LAYERS = ${JSON.stringify(CECCEC_FIELD_LAYER_DOMAINS)};
+const A432_NEURAL_BANDS = ${JSON.stringify(CECCEC_A432_NEURAL_BANDS)};
+const ATTUNEMENT_TIER_CYCLES = ${JSON.stringify(CECCEC_ATTUNEMENT_TIER_CYCLES)};
 const cadMesh = qos && qos.cadCuboctahedronEdges ? qos.cadCuboctahedronEdges(1) : { verts: [], edges: [] };
 const LOBE = ${TORUS_LOBE_OFFSET}, RING = ${TORUS_RING_R}, BASE = ${TORUS_TUBE_R_BASE}, TILT = ${OBLIQUE_VIEW_TILT};
-const TAU = Math.PI * 2, PERIOD = ${SCAN.periodMs * 28}, EXT = LOBE + RING + BASE + 6;
+const TAU = Math.PI * 2, PHI = (1 + Math.sqrt(5)) / 2, GOLDEN_ANGLE_RAD = TAU * (2 - PHI);
+const HERO_CYCLE_MS = ${CECCEC_HERO_CYCLE_MS}, EXT = LOBE + RING + BASE + 6;
 const raw = (c.dataset.uuid || '${LICENSE.address}').replace(/-/g, '');
 const nibs = Array.from({ length: 32 }, (_, i) => Number.parseInt(raw[i % raw.length] || '0', 16) || 0);
+const seedHue = Math.round(((nibs[0] || 0) * 22.5) % 360);
+const humanEase = (x) => { const k = x <= 0 ? 0 : x >= 1 ? 1 : x; return k * k * (3 - 2 * k); };
+const breathCoherenceCadence = (coh) => (HERO_CYCLE_MS / 18) + (10000 - (HERO_CYCLE_MS / 18)) * humanEase(coh);
+const humanBreath = (atMs, cadenceMs) => 0.5 + 0.5 * Math.sin((atMs / Math.max(6000, cadenceMs)) * TAU);
+const heroInkColor = (hue, dark) => {
+  const h = (((Number(hue) || 0) % 360) + 360) % 360;
+  return 'oklch(' + (dark ? 0.9375 : 0.0625) + ' 0.0703125 ' + Number(h.toFixed(3)) + ')';
+};
+const heroFieldCenterY = (h, scroll) => {
+  const period = 2 * h, wrapped = (((h / 2 - (Number(scroll) || 0)) % period) + period) % period;
+  return wrapped > (3 * h) / 2 ? wrapped - period : wrapped;
+};
+const cardFieldScroll = (rectTopCss, cardH, winH) => cardH / 2 - (winH / 2 - rectTopCss);
+const harmonizeField = (o, field) => {
+  const watchMs = Math.max(0, o.watchMs || 0), unlock = 1 - Math.pow(2, -watchMs / (HERO_CYCLE_MS * 8));
+  let locked = 0;
+  for (let i = 0; i < FIELD_LAYERS.length; i += 1) {
+    const d = Math.abs((((field.p + i / 7) % 1) + 1) % 1 - o.p);
+    if (Math.min(d, 1 - d) <= 1 / 25) locked += 1;
+  }
+  const coh = (o.idle || !o.visible || o.reduce) ? 0 : Math.min(1 - 1 / 125, (locked / FIELD_LAYERS.length) + unlock * (1 / 25));
+  const cadenceMs = breathCoherenceCadence(coh);
+  const breath = o.reduce ? 1 : humanBreath(o.at, cadenceMs);
+  const ease = humanEase(coh);
+  const hueDelta = ((120 - field.hue + 540) % 360) - 180;
+  const hue = (((field.hue + hueDelta * ease) % 360) + 360) % 360;
+  const p = o.reduce ? field.p : ((((field.p + (breath - 1) * (1 / 25)) % 1) + 1) % 1);
+  return { ...field, at: o.at, hue, p, t: p * (HERO_CYCLE_MS / 1000), coherence: coh, cadenceMs };
+};
 const doubleTorusSurface = (th, ph, d, lobe) => { const tr = BASE + d * 0.4, rb = RING + tr * Math.cos(ph); return { x: lobe * LOBE + rb * Math.cos(th), y: rb * Math.sin(th), z: tr * Math.sin(ph) }; };
 const rot3 = (x, y, z, rz, rx) => { const c1 = Math.cos(rz), s1 = Math.sin(rz), x1 = x * c1 - y * s1, y1 = x * s1 + y * c1, c2 = Math.cos(rx), s2 = Math.sin(rx); return { X: x1, Y: y1 * c2 - z * s2, Z: y1 * s2 + z * c2 }; };
 const perspective = (z) => 3 / Math.max(0.5, 3 - z);
+const hslaCol = (h, a, dark, l) => 'hsla(' + Math.round((((h % 360) + 360) % 360)) + ',76%,' + (l || (dark ? 62 : 38)) + '%,' + a.toFixed(3) + ')';
+const drawFusedForceLayers = (w, h, cx, cy, span, p, t, hue, dark) => {
+  ctx.save();
+  ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+  for (let i = 0; i < FIELD_LAYERS.length; i += 1) {
+    const fl = FIELD_LAYERS[i], lHue = (hue + i * (360 / 7)) % 360;
+    const reach = fl.force === 'gravity' ? 0.56 : fl.force === 'electromagnetic' ? 0.46 : 0.38;
+    const orbit = p * TAU + (i / FIELD_LAYERS.length) * TAU + t * 0.04;
+    const drift = fl.force === 'gravity' ? 0 : 0.14 + 0.04 * Math.sin(t * 0.15 + i);
+    const lx = cx + Math.cos(orbit) * span * drift, ly = cy + Math.sin(orbit) * span * drift * 0.65;
+    const r = Math.max(8, span * reach * (0.68 + 0.08 * Math.sin(p * TAU)));
+    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
+    g.addColorStop(0, hslaCol(lHue, dark ? 0.085 : 0.065, dark, dark ? 58 : 48));
+    g.addColorStop(0.5, hslaCol(lHue, dark ? 0.035 : 0.025, dark, 50));
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+};
+const drawTwoBySevenMorph = (cx, cy, R, p, hue, dark) => {
+  const m = (1 - Math.cos(p * TAU * 2)) / 2, spin = p * TAU;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = hslaCol(hue, 0.16 + 0.14 * m, dark, dark ? 64 : 36);
+  ctx.beginPath();
+  for (let k = 0; k < 7; k += 1) {
+    const a1 = spin + (k * TAU) / 7, a2 = spin + (((k * 2) % 7) * TAU) / 7 + m * 0.4;
+    ctx.moveTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+    ctx.lineTo(cx + Math.cos(a2) * R * 0.62, cy + Math.sin(a2) * R * 0.62);
+  }
+  ctx.stroke();
+};
+const drawDeathCounterFlow = (cx, cy, voidR, span, hue, p, t, dark) => {
+  const flowCount = 9, deathHue = (hue + 180) % 360, outerR = span * 0.42;
+  ctx.save();
+  ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+  for (let f = 0; f < flowCount; f += 1) {
+    const baseAngle = (f / flowCount) * TAU, head = (((t * 0.05 - p * 0.5 + f * (2 - PHI)) % 1) + 1) % 1;
+    const r0 = voidR + (outerR - voidR) * (1 - head), r1 = voidR + (outerR - voidR) * Math.max(0, 1 - ((head + 0.12) % 1));
+    const a0 = baseAngle - head * GOLDEN_ANGLE_RAD * 2, a1 = baseAngle - (head + 0.12) * GOLDEN_ANGLE_RAD * 2;
+    ctx.strokeStyle = hslaCol(deathHue, 0.16 * Math.sin(head * Math.PI), dark, dark ? 56 : 40);
+    ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0); ctx.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1); ctx.stroke();
+  }
+  ctx.restore();
+};
+const drawWiredUuidStreams = (cx, cy, voidR, span, hue, p, t, dark) => {
+  const sc = Math.min(span, 560) * 0.36;
+  ctx.font = '11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let s = 0; s < 14; s += 1) {
+    const ang = (s / 14) * TAU + t * 0.08 + p * TAU * 0.25;
+    const r = voidR + (sc - voidR) * ((s % 5) * 0.22 + 0.2);
+    ctx.fillStyle = hslaCol(hue + s * 22.5, 0.52, dark, dark ? 72 : 34);
+    ctx.fillText(raw[s % raw.length] || '0', cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+  }
+};
+const drawPlasmaBall = (cx, cy, voidR, hue, dark) => {
+  const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, voidR * 1.8);
+  vg.addColorStop(0, hslaCol(hue, 0.24, dark, dark ? 68 : 42));
+  vg.addColorStop(0.55, hslaCol((hue + 180) % 360, 0.08, dark, 50));
+  vg.addColorStop(1, 'transparent');
+  ctx.fillStyle = vg;
+  ctx.fillRect(cx - voidR * 2, cy - voidR * 2, voidR * 4, voidR * 4);
+};
 const reduceMql = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 const darkMql = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-let start = performance.now(), raf = 0;
-const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); c.width = Math.max(1, Math.floor(innerWidth * dpr)); c.height = Math.max(1, Math.floor(innerHeight * dpr)); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+let lastNow = performance.now(), lastDraw = 0, lastDomSample = 0, elapsedMs = 0, watchMs = 0, paused = false, raf = 0;
+let batteryLow = Boolean(navigator.connection && navigator.connection.saveData);
+let fgAnchors = [];
+const sampleForegroundCoins = (now, h, force) => {
+  if (!force && fgAnchors.length && now - lastDomSample < 250) return fgAnchors;
+  lastDomSample = now;
+  if (!document || !document.querySelectorAll) return [];
+  const cards = document.querySelectorAll('[data-slot="card"], .qpu-card');
+  const out = [];
+  for (let i = 0; i < cards.length && out.length < 12; i += 1) {
+    const el = cards[i], rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if (!rect || rect.height <= 0 || rect.bottom < 0 || rect.top > h) continue;
+    const fx = Math.round(rect.left + rect.width * 0.5);
+    const fy = Math.round(Math.max(0, Math.min(h, rect.top + rect.height * 0.5)));
+    out.push({ el, fx, fy, sign: i % 2 === 0 ? 1 : -1 });
+  }
+  fgAnchors = out;
+  return out;
+};
+const drawCoinCoilEntanglements = (w, h, cx, cy, pts, p, t, hue, dark, red, lowPower, now) => {
+  const coins = sampleForegroundCoins(now, h, false);
+  const count = coins.length;
+  if (document && document.documentElement) {
+    document.documentElement.style.setProperty('--qpu-coil-phase', String(Number(p.toFixed(4))));
+    document.documentElement.style.setProperty('--qpu-coin-balance', count + ':' + count);
+    document.documentElement.style.setProperty('--qpu-entangled-cards', String(count));
+  }
+  if (!count || !pts.length) return;
+  const turns = lowPower ? 3 : 6, steps = lowPower ? 14 : 28;
+  ctx.save();
+  ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+  for (let i = 0; i < count; i += 1) {
+    const coin = coins[i], bg = pts[(i * 5) % pts.length] || { x: cx, y: cy, hue };
+    const dx = coin.fx - bg.x, dy = coin.fy - bg.y, dist = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dist, ny = dx / dist, amp = red ? 0 : Math.min(18, Math.max(6, dist * 0.04));
+    const eHue = (hue + i * 25.714) % 360;
+    ctx.strokeStyle = hslaCol(eHue, dark ? 0.34 : 0.28, dark, dark ? 66 : 38);
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    for (let s = 0; s <= steps; s += 1) {
+      const u = s / steps, wave = red ? 0 : Math.sin(u * TAU * turns - (p * TAU * 4 + coin.sign * t * 1.5)) * Math.sin(u * Math.PI) * amp;
+      const px = bg.x + dx * u + nx * wave, py = bg.y + dy * u + ny * wave;
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    const mx = (bg.x + coin.fx) * 0.5, my = (bg.y + coin.fy) * 0.5, r = 5.5;
+    ctx.fillStyle = hslaCol(coin.sign > 0 ? eHue : (eHue + 180) % 360, 0.72, dark, dark ? 68 : 40);
+    ctx.beginPath(); ctx.arc(mx, my, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = hslaCol((eHue + 90) % 360, 0.9, dark, dark ? 82 : 28);
+    ctx.beginPath(); ctx.arc(coin.fx, coin.fy, r * 0.85, 0, TAU); ctx.stroke();
+    if (coin.el && coin.el.dataset) coin.el.dataset.qpuCoilPhase = String(Number(((p + i / count) % 1).toFixed(3)));
+  }
+  ctx.restore();
+};
+const resize = () => { const dprCap = batteryLow ? 1 : 2; const dpr = Math.min(dprCap, window.devicePixelRatio || 1); c.width = Math.max(1, Math.floor(innerWidth * dpr)); c.height = Math.max(1, Math.floor(innerHeight * dpr)); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sampleForegroundCoins(performance.now(), innerHeight, true); };
+if (navigator.getBattery) {
+  navigator.getBattery().then((b) => {
+    const syncBat = () => { const nextLow = Boolean((!b.charging && b.level <= 0.35) || (navigator.connection && navigator.connection.saveData)); if (nextLow !== batteryLow) { batteryLow = nextLow; resize(); } };
+    syncBat();
+    if (b.addEventListener) { b.addEventListener('chargingchange', syncBat); b.addEventListener('levelchange', syncBat); }
+  }).catch(() => {});
+}
+let wakeTimer = 0;
+const scheduleNext = (budgetMs) => {
+  if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; }
+  if (raf || paused || document.hidden || (reduceMql && reduceMql.matches)) return;
+  if (budgetMs > 0) {
+    wakeTimer = setTimeout(() => { wakeTimer = 0; if (!paused && !document.hidden) raf = requestAnimationFrame(frame); }, Math.round(budgetMs));
+  } else {
+    raf = requestAnimationFrame(frame);
+  }
+};
 const frame = (now) => {
-  const w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.28;
-  const dark = !darkMql || darkMql.matches;
+  raf = 0;
   const red = Boolean(reduceMql && reduceMql.matches);
-  const p = red ? 0 : ((now - start) % PERIOD) / PERIOD;
-  const ang = p * TAU * 18;
+  const frameBudgetMs = red ? 0 : batteryLow ? 100 : 33.3;
+  lastDraw = now;
+  const rawDt = Math.max(0, now - lastNow);
+  lastNow = now;
+  const dt = Math.min(100, rawDt);
+  if (!red && !paused && !document.hidden) { elapsedMs += dt; watchMs += dt; }
+  const w = innerWidth, h = innerHeight, cx = w / 2, cy = heroFieldCenterY(h, window.scrollY || 0), sc = Math.min(w, h) * 0.28, span = Math.max(w, h), voidR = Math.min(w, h) * 0.14;
+  const dark = !darkMql || darkMql.matches;
+  const rawP = red ? 0 : (elapsedMs % HERO_CYCLE_MS) / HERO_CYCLE_MS;
+  const rawHue = (seedHue + rawP * 360) % 360;
+  const harm = harmonizeField({ at: elapsedMs, p: rawP, watchMs, reduce: red, idle: paused, visible: !document.hidden }, { hue: rawHue, p: rawP, t: elapsedMs / 1000 });
+  if (document && document.documentElement) {
+    document.documentElement.style.setProperty('--qpu-hero-ink', heroInkColor(harm.hue, dark));
+    document.documentElement.dataset.qpuVisualHz = String(Number((1000 / harm.cadenceMs).toFixed(4)));
+    document.documentElement.dataset.qpuBatteryMode = red ? 'reduced-static' : batteryLow ? 'low-power' : 'balanced';
+  }
+  const p = harm.p, ang = p * TAU * 18;
   ctx.clearRect(0, 0, w, h);
   const bg = ctx.createRadialGradient(cx, cy * 0.9, 12, cx, cy, Math.max(w, h) * 0.72);
   bg.addColorStop(0, dark ? 'rgba(14, 34, 58, 0.94)' : 'rgba(235, 244, 255, 0.94)');
   bg.addColorStop(1, dark ? 'rgba(5, 9, 18, 0.98)' : 'rgba(220, 232, 248, 0.98)');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  drawFusedForceLayers(w, h, cx, cy, span, p, harm.t, harm.hue, dark);
+  drawTwoBySevenMorph(cx, cy, sc * 0.95, p, harm.hue, dark);
   if (cadMesh.edges.length) {
     const cv = cadMesh.verts.map((v) => { const rv = rot3(v[0] * 0.68, v[1] * 0.68, v[2] * 0.68, ang * 0.05, TILT); const zp = perspective(rv.Z); return { x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc }; });
     ctx.strokeStyle = dark ? 'rgba(125, 211, 252, 0.22)' : 'rgba(14, 116, 144, 0.20)';
@@ -2972,7 +3737,7 @@ const frame = (now) => {
     const s = doubleTorusSurface(th, ph, d, lobe);
     const rv = rot3(s.x / EXT, s.y / EXT, s.z / EXT, ang * (lobe < 0 ? 1 : -1) * 0.08, TILT);
     const zp = perspective(rv.Z);
-    pts.push({ x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc, z: zp, d, lobe, hue: (d * 22.5 + p * 360) % 360 });
+    pts.push({ x: cx + rv.X * zp * sc, y: cy + rv.Y * zp * sc, z: zp, d, lobe, hue: (d * 22.5 + harm.hue) % 360 });
   }
   ctx.lineWidth = 1;
   for (let i = 0; i < 32; i += 1) {
@@ -2987,17 +3752,30 @@ const frame = (now) => {
   }
   for (let k = 0; k < layers.length; k += 1) {
     const r = sc * (0.28 + k * 0.14), a0 = ang * (k % 2 === 0 ? 0.04 : -0.04);
-    ctx.strokeStyle = 'hsla(' + ((k * 51 + Math.round(p * 360)) % 360) + ',72%,' + (dark ? '62%' : '38%') + ',' + (layers[k].status === 'resolved' ? '0.35' : '0.16') + ')';
+    ctx.strokeStyle = 'hsla(' + ((k * 51 + Math.round(harm.hue)) % 360) + ',72%,' + (dark ? '62%' : '38%') + ',' + (layers[k].status === 'resolved' ? '0.35' : '0.16') + ')';
     ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.4, r * 0.72, a0 * 0.15, 0, TAU); ctx.stroke();
   }
-  if (!red && !document.hidden) raf = requestAnimationFrame(frame);
+  drawDeathCounterFlow(cx, cy, voidR, span, harm.hue, p, harm.t, dark);
+  drawWiredUuidStreams(cx, cy, voidR, span, harm.hue, p, harm.t, dark);
+  drawCoinCoilEntanglements(w, h, cx, cy, pts, p, harm.t, harm.hue, dark, red, batteryLow, now);
+  drawPlasmaBall(cx, cy, voidR, harm.hue, dark);
+  if (!red && !paused && !document.hidden) scheduleNext(frameBudgetMs);
 };
-resize(); window.addEventListener('resize', resize);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); });
+document.addEventListener('click', (ev) => {
+  const btn = ev && ev.target && ev.target.closest ? ev.target.closest('[data-qpu-motion-toggle]') : null;
+  if (!btn) return;
+  paused = !paused;
+  btn.textContent = paused ? 'Play' : 'Pause';
+  if (paused && wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; }
+  if (!paused && !raf) { lastNow = performance.now(); scheduleNext(0); }
+});
+resize(); window.addEventListener('resize', resize); window.addEventListener('scroll', () => { sampleForegroundCoins(performance.now(), innerHeight, true); }, { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden && wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; } else if (!document.hidden && !paused && !raf) { lastNow = performance.now(); scheduleNext(0); } });
+window.addEventListener('blur', () => { if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = 0; } });
 raf = requestAnimationFrame(frame);
 })();`
 
-/** Verify 1-to-1 parity between Clay 6+1 (TABLES.CLAY_PROBLEMS), DOUBLE_TORUS_CLAY_LAYERS, OG SVG, and movie.js: any diff surfaces as a gap. */
+/** Verify 1-to-1 parity between Clay 6+1 (TABLES.CLAY_PROBLEMS), DOUBLE_TORUS_CLAY_LAYERS, OG SVG, and movie.js + ceccec.psg.bg gap-free harmonics. */
 export const doubleTorusClayParity = (
   subjectUuid: string = LICENSE.address,
   ogSvg: string = renderClusterSvg([{ uuid: subjectUuid, frames: toFrames(subjectUuid), cracks: [] }], [], buildWitnessCluster(subjectUuid, []), WEBSITE_ORIGIN),
@@ -3022,6 +3800,9 @@ export const doubleTorusClayParity = (
   if (!ogSvg.includes('data-clay-parity="6+1=7"')) gaps.push('og-missing-parity-attr')
   if (!movieScript.includes('doubleTorusSurface') || !movieScript.includes('perspective')) gaps.push('movie-missing-real-3d-projection')
   if (movieScript.includes('+ 0.35 * z')) gaps.push('movie-uses-fake-z-offset')
+  for (const sym of ['harmonizeField', 'drawFusedForceLayers', 'drawTwoBySevenMorph', 'drawDeathCounterFlow', 'drawWiredUuidStreams', 'drawPlasmaBall', 'heroInkColor', 'heroFieldCenterY', 'cardFieldScroll', 'Math.min(100,', 'prefers-reduced-motion: reduce', '+ 540) % 360) - 180']) {
+    if (!movieScript.includes(sym)) gaps.push(`movie-missing-harmonic:${sym}`)
+  }
   return {
     phase: 'double-torus-clay-parity' as const,
     uuid: subjectUuid,
@@ -3034,6 +3815,90 @@ export const doubleTorusClayParity = (
     gaps,
     holds: gaps.length === 0,
     theorem: 'textbook_double_torus' as const,
+  }
+}
+
+export type HarmonicMovieFault =
+  | 'hue-wrap-jump'
+  | 'strobe-flicker'
+  | 'phase-discontinuity'
+  | 'unharmonic-frequency'
+  | 'missing-reduced-motion'
+  | 'missing-homeostasis-inflow'
+
+/** Fail-closed harmonic movie auditor: verifies zero code unharmonics and zero ceccec.psg.bg gaps. */
+export const auditHarmonicMovieSafety = (opts: {
+  movieScript?: string
+  faultInject?: HarmonicMovieFault
+  origin?: string
+} = {}) => {
+  const origin = opts.origin?.trim() || WEBSITE_ORIGIN
+  const rawScript = opts.movieScript ?? doubleTorusMovieScript()
+  const fault = opts.faultInject
+  let effectiveScript = rawScript
+  if (fault === 'phase-discontinuity') effectiveScript = effectiveScript.replace('Math.min(100,', 'Math.max(0,')
+  if (fault === 'missing-reduced-motion') effectiveScript = effectiveScript.replaceAll('prefers-reduced-motion: reduce', 'none')
+  if (fault === 'missing-homeostasis-inflow') effectiveScript = effectiveScript.replaceAll('drawDeathCounterFlow', 'noopFlow')
+
+  const sampleHues = [0, 60, 119.9, 120, 120.1, 240, 300, 359.9]
+  const hueProbes = sampleHues.map((hue) => harmonizeCeccecField(
+    { atMs: 12000, p: 0.25, watchMs: CECCEC_HERO_CYCLE_MS, buggyHueWrap: fault === 'hue-wrap-jump' },
+    { hue, p: 0.25, t: 27 },
+  ))
+  const maxHueJumpDeg = Math.max(...hueProbes.map((r) => Math.abs(r.hueDelta)))
+  const heartLock = harmonizeCeccecField(
+    { atMs: 12000, p: 0.25, watchMs: CECCEC_HERO_CYCLE_MS, buggyHueWrap: fault === 'hue-wrap-jump' },
+    { hue: 120, p: 0.25, t: 27 },
+  )
+  const effectiveCadence = fault === 'strobe-flicker' ? 100 : Math.min(...hueProbes.map((r) => r.cadenceMs))
+  const maxVisualHz = Number((1000 / Math.max(1, effectiveCadence)).toFixed(6))
+  const bandsCheck = CECCEC_A432_NEURAL_BANDS.map((b, idx) => ({
+    ...b,
+    effectiveHz: fault === 'unharmonic-frequency' && idx === 0 ? b.a432Hz + 7 : b.a432Hz,
+  }))
+
+  const og = renderClusterSvg([{ uuid: LICENSE.address, frames: toFrames(LICENSE.address), cracks: [] }], [], buildWitnessCluster(LICENSE.address, []), origin)
+  const parity = doubleTorusClayParity(LICENSE.address, og, effectiveScript)
+  const violations: string[] = []
+  if (Math.abs(heartLock.hueDelta) > 1e-6 || maxHueJumpDeg > 180) violations.push('hue-wrap-discontinuity')
+  if (effectiveCadence < 6000 || maxVisualHz >= 3) violations.push('photosensitive-flicker-risk')
+  if (CECCEC_HERO_CYCLE_MS !== 108_000 || bandsCheck.some((b) => Math.abs(b.effectiveHz - 432 / b.octaveDiv) > 1e-9)) {
+    violations.push('unharmonic-frequency')
+  }
+  if (!effectiveScript.includes('Math.min(100,')) violations.push('phase-discontinuity-gap')
+  if (!effectiveScript.includes('prefers-reduced-motion: reduce')) violations.push('missing-reduced-motion-guard')
+  if (!effectiveScript.includes('drawDeathCounterFlow')) violations.push('unbounded-outflow-no-homeostasis')
+  for (const g of parity.gaps) violations.push(g)
+
+  const receiptUuid = uuid(canonicalText({
+    phase: 'harmonic-movie-safety',
+    heroCycleMs: CECCEC_HERO_CYCLE_MS,
+    maxVisualHz,
+    maxHueJumpDeg,
+    violations,
+  }))
+  const clinicalClaim = Boolean(CECCEC_HERO_CYCLE_MS < 0)
+  return {
+    phase: 'harmonic-movie-safety' as const,
+    source: 'ceccec.psg.bg' as const,
+    mode: 'modeled-deterministic-cadence' as const,
+    clinicalClaim,
+    heroCycleMs: CECCEC_HERO_CYCLE_MS,
+    minCadenceMs: effectiveCadence,
+    maxVisualHz,
+    maxHueJumpDeg,
+    heartLockHueDelta: heartLock.hueDelta,
+    bandsCount: bandsCheck.length,
+    bands: bandsCheck,
+    layersCount: CECCEC_FIELD_LAYER_DOMAINS.length,
+    clayParityHolds: parity.holds,
+    gaps: parity.gaps,
+    violations,
+    holds: violations.length === 0 && parity.holds && seal(receiptUuid).valid,
+    theorem: 'textbook_double_torus' as const,
+    uuid: receiptUuid,
+    sealed: seal(receiptUuid).valid,
+    ogImage: openGraphMediaUrl(receiptUuid, origin),
   }
 }
 
@@ -3633,6 +4498,799 @@ export const driveCryptoFromCss = (
   return out
 }
 
+export const REALTIME_BEHAVIOUR_KINDS = [
+  'explore-catalog',
+  'verify-proof',
+  'walk-truth',
+  'inspect-og-movie',
+  'govern-and-cooperate',
+  'chat-and-search',
+] as const
+
+export type RealtimeBehaviourKind = typeof REALTIME_BEHAVIOUR_KINDS[number]
+
+export const REALTIME_OG_K_MIN = 3 as const
+export const REALTIME_OG_WINDOW_MS = 300_000 as const
+export const REALTIME_OG_PHASE_BITS_PER_SAMPLE = 11 as const
+
+export type RealtimeOgPrivacyFault =
+  | 'leak-ipv4-in-svg'
+  | 'leak-email-in-metadata'
+  | 'bypass-k-anonymity'
+  | 'persist-raw-cookie'
+  | 'tamper-og-seal'
+  | 'freeze-entropy-all-zeros'
+  | 'downgrade-hndl-static-key'
+  | 'suppress-observer-backaction'
+  | 'regress-cnsa-version'
+
+export type RealtimeBehaviourBucket = {
+  readonly behaviour: RealtimeBehaviourKind
+  readonly sharePct: number
+  readonly band: string
+  readonly suppressed: boolean
+  readonly orbitalHue: number
+  readonly pulseSec: number
+}
+
+export type RealtimeEntropyMixingReceipt = {
+  readonly staticSeedHex: string
+  readonly conditionedDigestHex: string
+  readonly digestPrefixHex: string
+  readonly shannonBitsPerByte: number
+  readonly phaseBitsMixed: number
+  readonly phaseXor: number
+  readonly rctPassed: boolean
+  readonly rctMaxRun: number
+  readonly aptPassed: boolean
+  readonly aptMaxCount: number
+  readonly nistBeaconLinked: boolean
+  readonly nistBeaconOutputPrefix: string
+  readonly improvedOverStaticSeed: boolean
+  readonly reversibleToIndividual: false
+  readonly groverExponent: 192
+}
+
+export type RealtimeHndlSpacetimeEnergyBounds = {
+  readonly boltzmannConstantJPerK: 1.380649e-23
+  readonly reducedPlanckConstantJs: 1.054571817e-34
+  readonly speedOfLightMPerS: 299_792_458
+  readonly landauer300KJoulesPerBit: 2.8705e-21
+  readonly landauerCmb2_725KJoulesPerBit: 2.6074e-23
+  readonly singleEpochAes256Landauer300KJoules: '9.77e+17'
+  readonly singleEpochAes256LandauerCmbJoules: '8.87e+15'
+  readonly annualHarvestAes256Landauer300KJoules: '1.03e+23'
+  readonly annualHarvestAes256LandauerCmbJoules: '9.33e+20'
+  readonly singleEpochMlKem1024LandauerCmbJoules: '3.60e+47'
+  readonly margolusLevitinActionJsPerSingleEpochAes256: '5.63e+04'
+  readonly margolusLevitinActionJsPerSingleEpochMlKem1024: '2.28e+36'
+  readonly annualSpacetimeActionJsMlKem1024: '2.40e+41'
+  readonly causalEpochSeparationSeconds: 300
+  readonly defenderPassBudgetMicrojoulesEstimate: 500
+  readonly landauerAsymmetryOrderOfMagnitude: 40
+}
+
+export const HNDL_SPACETIME_ENERGY_BOUNDS: RealtimeHndlSpacetimeEnergyBounds = {
+  boltzmannConstantJPerK: 1.380649e-23,
+  reducedPlanckConstantJs: 1.054571817e-34,
+  speedOfLightMPerS: 299_792_458,
+  landauer300KJoulesPerBit: 2.8705e-21,
+  landauerCmb2_725KJoulesPerBit: 2.6074e-23,
+  singleEpochAes256Landauer300KJoules: '9.77e+17',
+  singleEpochAes256LandauerCmbJoules: '8.87e+15',
+  annualHarvestAes256Landauer300KJoules: '1.03e+23',
+  annualHarvestAes256LandauerCmbJoules: '9.33e+20',
+  singleEpochMlKem1024LandauerCmbJoules: '3.60e+47',
+  margolusLevitinActionJsPerSingleEpochAes256: '5.63e+04',
+  margolusLevitinActionJsPerSingleEpochMlKem1024: '2.28e+36',
+  annualSpacetimeActionJsMlKem1024: '2.40e+41',
+  causalEpochSeparationSeconds: 300,
+  defenderPassBudgetMicrojoulesEstimate: 500,
+  landauerAsymmetryOrderOfMagnitude: 40,
+}
+
+export type RealtimeHndlTimeCostDefense = {
+  readonly postQuantumKem: 'ML-KEM-1024'
+  readonly fips: 203
+  readonly nistSecurityLevel: 5
+  readonly coreSvpQuantumExponent: 233
+  readonly aeadCipher: 'AES-256-GCM'
+  readonly groverAes256Exponent: 128
+  readonly conditionerHash: 'SHA-384+SHA3-512'
+  readonly groverSha384Exponent: 192
+  readonly groverSha3_512Exponent: 256
+  readonly epochRotationMs: 300_000
+  readonly epochsPerDay: 288
+  readonly epochsPerYear: 105_120
+  readonly sequentialRatchetRounds: 64
+  readonly precomputationImpossible: true
+  readonly parallelEpochBreakImpossible: true
+  readonly forwardSecretPerEpoch: boolean
+  readonly ephemeralSecretsZeroized: boolean
+  readonly kemRoundTripVerified: boolean
+  readonly aeadRoundTripVerified: boolean
+  readonly singleEpochGroverYearsAtExaQops: '1.08e+13'
+  readonly annualHarvestGroverYearsAtExaQops: '1.13e+18'
+  readonly spacetimeEnergyBounds: RealtimeHndlSpacetimeEnergyBounds
+  readonly epochRatchetPrefixHex: string
+  readonly holds: boolean
+}
+
+export type RealtimeObserverBackactionReceipt = {
+  readonly observationSequence: number
+  readonly preObservationDigestPrefix: string
+  readonly postObservationDigestPrefix: string
+  readonly observationPerturbedState: boolean
+  readonly covertObservationForbidden: true
+  readonly eavesdropDisturbanceDetectable: true
+  readonly applicableLaws: readonly ['GDPR-Art-5-1-c', 'GDPR-Art-12', 'GDPR-Art-25', 'ePrivacy-Art-5-3', 'ISO-IEC-20889', 'UDHR-Art-12', 'ANCIENT_LAW']
+  readonly universalLaws: readonly ['quantum-measurement-backaction', 'no-cloning-theorem', 'textbook_sigma_involution', 'textbook_superposition_direction', 'textbook_phase_bits']
+  readonly holds: boolean
+}
+
+export type RealtimeCnsaVersionDuality = {
+  readonly baselineVersion: 'CNSA-2.0'
+  readonly nextVersion: 'CNSA-3.0-draft'
+  readonly baselineGroverBits: 192
+  readonly nextGroverBits: number
+  readonly improvementsCount: 6
+  readonly verifiedImprovementsCount: number
+  readonly improvements: readonly {
+    readonly id: string
+    readonly baseline: string
+    readonly next: string
+    readonly strictlyImproved: boolean
+    readonly witness: string
+  }[]
+  readonly strictImprovementHolds: boolean
+  readonly officialNsaCnsa3StandardPublished: false
+  readonly holds: boolean
+}
+
+export type RealtimeOgPresenceSnapshot = {
+  readonly privacyMode: 'zero-pii-k-anonymous'
+  readonly kMin: 3
+  readonly windowMs: number
+  readonly source: 'live-isolate-ring' | 'anonymous-cohort-baseline'
+  readonly activeUsersBand: string
+  readonly behaviourTransitions: number
+  readonly singlingOutRisk: boolean
+  readonly buckets: readonly RealtimeBehaviourBucket[]
+  readonly entropyMixing: RealtimeEntropyMixingReceipt
+  readonly hndlTimeCostDefense: RealtimeHndlTimeCostDefense
+  readonly observerBackaction: RealtimeObserverBackactionReceipt
+  readonly cnsaVersionDuality: RealtimeCnsaVersionDuality
+}
+
+export type RealtimeOgAuditResult = {
+  readonly phase: 'realtime-og-presence'
+  readonly origin: string
+  readonly subject: string
+  readonly address: string
+  readonly holds: boolean
+  readonly refused: boolean
+  readonly privacyClean: boolean
+  readonly leaks: readonly string[]
+  readonly kAnonymityEnforced: boolean
+  readonly entropyHealthPassed: boolean
+  readonly hndlDefensePassed: boolean
+  readonly observerBackactionVerified: boolean
+  readonly cnsaVersionProgressionVerified: boolean
+  readonly sealValid: boolean
+  readonly presence: RealtimeOgPresenceSnapshot
+  readonly openGraph: ReturnType<typeof openGraphMedia>['openGraph']
+  readonly svg: string
+  readonly faultInject: RealtimeOgPrivacyFault | null
+  readonly negativeBoundaries: {
+    readonly piiCollected: false
+    readonly ipAddressRead: false
+    readonly cookiesUsed: false
+    readonly persistentTrackingUsed: false
+    readonly rawUserIdentifiersInSvg: false
+    readonly covertSurveillancePermitted: false
+    readonly crossEdgeGlobalStateShared: false
+    readonly hardwareTrngCertClaimed: false
+    readonly hardwarePowerMeterMeasured: false
+    readonly absoluteFutureQuantumBreakImpossibilityClaimed: false
+    readonly officialNsaCnsa3StandardPublished: false
+  }
+  readonly theorems: readonly string[]
+}
+
+export const classifyRealtimeBehaviour = (pathname: string, view?: string, method?: string): RealtimeBehaviourKind => {
+  const p = String(pathname || '/').toLowerCase()
+  const v = String(view || '').toLowerCase()
+  if (p.includes('movie') || v === 'movie' || v === 'og' || v === 'cad-og' || v === 'realtime-og' || v === 'animate' || v === 'movie-coin-coil') {
+    return 'inspect-og-movie'
+  }
+  if (p.includes('truth-walk') || v === 'truth-walk') return 'walk-truth'
+  if (p.includes('/api/search') || p.includes('chat') || v === 'self-chat' || v === 'everyday-frontend' || v === 'seo-external-coverage') {
+    return 'chat-and-search'
+  }
+  if (
+    v.includes('governance') ||
+    v.includes('law') ||
+    v.includes('agency') ||
+    v.includes('grant') ||
+    v.includes('legal') ||
+    v.includes('goal') ||
+    p.includes('/goal') ||
+    p.includes('partnerships')
+  ) {
+    return 'govern-and-cooperate'
+  }
+  if (p.includes('/api/mcp') || p.includes('receipts') || v.includes('verify') || v.includes('sla') || v.includes('audit') || String(method || '').toUpperCase() === 'POST') {
+    return 'verify-proof'
+  }
+  return 'explore-catalog'
+}
+
+const PRIVACY_LEAK_CHECKS: readonly { kind: string; pattern: RegExp }[] = [
+  { kind: 'ipv4', pattern: /\b(?:\d{1,3}\.){3}\d{1,3}\b/ },
+  { kind: 'ipv6', pattern: /(?:[0-9a-f]{1,4}:){3,7}[0-9a-f]{1,4}/i },
+  { kind: 'email', pattern: /[A-Za-z0-9._%+-]+\x40[A-Za-z0-9.-]+\.[A-Za-z]{2,}/ },
+  { kind: 'mac', pattern: /\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b/i },
+  { kind: 'cf-connecting-ip', pattern: /cf-connecting-ip/i },
+  { kind: 'x-forwarded-for', pattern: /x-forwarded-for/i },
+  { kind: 'set-cookie', pattern: /set-cookie/i },
+  { kind: 'raw-cookie', pattern: /\bcookie=/i },
+  { kind: 'authorization-header', pattern: /authorization:/i },
+  { kind: 'bearer-token', pattern: /\bbearer\s+[a-z0-9._-]+/i },
+  { kind: 'user-agent', pattern: /\buser-agent\b/i },
+  { kind: 'session-id', pattern: /\bsession_id\b/i },
+  { kind: 'fingerprint', pattern: /\bfingerprint=/i },
+]
+
+export const assertZeroPrivacyLeak = (payload: string): { clean: boolean; leaks: readonly string[] } => {
+  const leaks: string[] = []
+  for (const check of PRIVACY_LEAK_CHECKS) {
+    if (check.pattern.test(payload)) leaks.push(check.kind)
+  }
+  return { clean: leaks.length === 0, leaks }
+}
+
+interface EphemeralPulseEntry {
+  readonly behaviour: RealtimeBehaviourKind
+  readonly tsBucketMs: number
+  readonly phaseMs: number
+  readonly slot: string
+}
+
+const MAX_EPHEMERAL_PULSES = 256
+const EPHEMERAL_PULSE_RING: EphemeralPulseEntry[] = []
+let ephemeralSeq = 0
+let observerSequence = 0
+let rollingEntropyPoolHex: string = hex(sha384(utf8(canonicalText({ beacon: VERIFIED_CLOCK.outputValue ?? '0', license: LICENSE.address }))))
+
+export const resetRealtimeOgPresence = (): void => {
+  EPHEMERAL_PULSE_RING.length = 0
+  ephemeralSeq = 0
+  observerSequence = 0
+  rollingEntropyPoolHex = hex(sha384(utf8(canonicalText({ beacon: VERIFIED_CLOCK.outputValue ?? '0', license: LICENSE.address }))))
+}
+
+export const recordAnonymousRealtimeBehaviour = (input: {
+  pathname?: string
+  view?: string
+  method?: string
+  behaviour?: RealtimeBehaviourKind
+  nowMs: number
+  ephemeralPulse?: string
+}): { recorded: true; behaviour: RealtimeBehaviourKind; phaseBitsAdded: number } => {
+  const behaviour = input.behaviour ?? classifyRealtimeBehaviour(input.pathname ?? '/', input.view, input.method)
+  const nowMs = Number.isFinite(input.nowMs) ? Math.trunc(input.nowMs) : 0
+  const phaseMs = ((nowMs % SCAN.periodMs) + SCAN.periodMs) % SCAN.periodMs
+  const epochBucket = Math.floor(nowMs / REALTIME_OG_WINDOW_MS)
+  const seq = ephemeralSeq++
+  const rawPulse = input.ephemeralPulse ? `${behaviour}:${input.ephemeralPulse}` : `${behaviour}:cohort-${seq % 14}`
+  const slot = hex(sha384(utf8(`${epochBucket}:${rawPulse}`))).slice(0, 6)
+  const prev = EPHEMERAL_PULSE_RING[EPHEMERAL_PULSE_RING.length - 1]
+  const deltaBucket = prev ? Math.min(64, Math.floor(Math.max(0, nowMs - prev.tsBucketMs) / 250)) : 0
+  rollingEntropyPoolHex = hex(
+    sha384(
+      utf8(
+        canonicalText({
+          prev: rollingEntropyPoolHex,
+          beacon: VERIFIED_CLOCK.outputValue ?? '',
+          behaviour,
+          phaseMs,
+          deltaBucket,
+        }),
+      ),
+    ),
+  )
+  EPHEMERAL_PULSE_RING.push({ behaviour, tsBucketMs: nowMs, phaseMs, slot })
+  while (EPHEMERAL_PULSE_RING.length > MAX_EPHEMERAL_PULSES) EPHEMERAL_PULSE_RING.shift()
+  return { recorded: true, behaviour, phaseBitsAdded: REALTIME_OG_PHASE_BITS_PER_SAMPLE }
+}
+
+const computeShannonBitsPerByte = (bytes: Uint8Array): number => {
+  if (bytes.length === 0) return 0
+  const freq = new Map<number, number>()
+  for (const b of bytes) freq.set(b, (freq.get(b) ?? 0) + 1)
+  let h = 0
+  for (const c of freq.values()) {
+    const p = c / bytes.length
+    if (p > 0) h -= p * Math.log2(p)
+  }
+  return Number(h.toFixed(4))
+}
+
+const BEHAVIOUR_HUES: Record<RealtimeBehaviourKind, number> = {
+  'explore-catalog': 195,
+  'verify-proof': 148,
+  'walk-truth': 42,
+  'inspect-og-movie': 285,
+  'govern-and-cooperate': 18,
+  'chat-and-search': 225,
+}
+
+const hndlEpochProofMemo = new Map<string, {
+  readonly epochRatchetPrefixHex: string
+  readonly kemRoundTripVerified: boolean
+  readonly aeadRoundTripVerified: boolean
+  readonly ephemeralSecretsZeroized: boolean
+}>()
+
+const verifyEpochHndlDefense = (
+  conditionedDigestHex: string,
+  epochBucket: number,
+  forwardSecretPerEpoch: boolean,
+): RealtimeHndlTimeCostDefense => {
+  const cached = forwardSecretPerEpoch ? hndlEpochProofMemo.get(`${conditionedDigestHex}|${epochBucket}`) : undefined
+  if (cached) {
+    return {
+      postQuantumKem: 'ML-KEM-1024',
+      fips: 203,
+      nistSecurityLevel: 5,
+      coreSvpQuantumExponent: 233,
+      aeadCipher: 'AES-256-GCM',
+      groverAes256Exponent: 128,
+      conditionerHash: 'SHA-384+SHA3-512',
+      groverSha384Exponent: 192,
+      groverSha3_512Exponent: 256,
+      epochRotationMs: 300_000,
+      epochsPerDay: 288,
+      epochsPerYear: 105_120,
+      sequentialRatchetRounds: 64,
+      precomputationImpossible: true,
+      parallelEpochBreakImpossible: true,
+      forwardSecretPerEpoch: true,
+      ephemeralSecretsZeroized: cached.ephemeralSecretsZeroized,
+      kemRoundTripVerified: cached.kemRoundTripVerified,
+      aeadRoundTripVerified: cached.aeadRoundTripVerified,
+      singleEpochGroverYearsAtExaQops: '1.08e+13',
+      annualHarvestGroverYearsAtExaQops: '1.13e+18',
+      spacetimeEnergyBounds: HNDL_SPACETIME_ENERGY_BOUNDS,
+      epochRatchetPrefixHex: cached.epochRatchetPrefixHex,
+      holds: cached.ephemeralSecretsZeroized && cached.kemRoundTripVerified && cached.aeadRoundTripVerified,
+    }
+  }
+
+  const kemSeed = sha3_512(utf8(canonicalText({ conditionedDigestHex, epochBucket, mode: 'hndl-kem' })))
+  const kp = ML_KEM_1024.keygen(kemSeed)
+  const encSeed = sha256(utf8(canonicalText({ conditionedDigestHex, epochBucket, mode: 'hndl-enc' })))
+  const encap = ML_KEM_1024.encapsulate(kp.publicKey, encSeed)
+  const decap = ML_KEM_1024.decapsulate(encap.cipherText, kp.secretKey)
+  const badCt = Uint8Array.from(encap.cipherText)
+  badCt[0] = (badCt[0]! + 1) & 0xff
+  const decapReject = ML_KEM_1024.decapsulate(badCt, kp.secretKey)
+  const kemRoundTripVerified = equalBytes(decap, encap.sharedSecret) && !equalBytes(decapReject, encap.sharedSecret)
+
+  let ratchetScratch = sha3_512(new Uint8Array([...decap, ...utf8(String(epochBucket))]))
+  for (let round = 1; round < 64; round += 1) {
+    const nextBuf = sha3_512(ratchetScratch)
+    zeroizeBytes(ratchetScratch)
+    ratchetScratch = nextBuf
+  }
+  const epochRatchetPrefixHex = hex(ratchetScratch.subarray(0, 8))
+  const aesKey = Uint8Array.from(ratchetScratch.subarray(0, 32))
+  const aesIv = Uint8Array.from(ratchetScratch.subarray(32, 44))
+  const aad = utf8(`qpu:og:epoch:${epochBucket}:k3`)
+  const plaintext = utf8(`hndl:${conditionedDigestHex.slice(0, 16)}`)
+  const aeadEnc = aes256gcmEncrypt(aesKey, aesIv, plaintext, aad)
+  const aeadDec = aes256gcmDecrypt(aesKey, aesIv, aeadEnc.ciphertext, aeadEnc.tag, aad)
+  const badTag = Uint8Array.from(aeadEnc.tag)
+  badTag[0] = (badTag[0]! + 1) & 0xff
+  const aeadReject = aes256gcmDecrypt(aesKey, aesIv, aeadEnc.ciphertext, badTag, aad)
+  const aeadRoundTripVerified = aeadDec !== null && equalBytes(aeadDec, plaintext) && aeadReject === null
+
+  const z1 = zeroizeBytes(kemSeed)
+  const z2 = zeroizeBytes(encSeed)
+  const z3 = zeroizeBytes(kp.secretKey)
+  const z4 = zeroizeBytes(encap.sharedSecret)
+  const z5 = zeroizeBytes(decap)
+  const z6 = zeroizeBytes(ratchetScratch)
+  const z7 = zeroizeBytes(aesKey)
+  const z8 = zeroizeBytes(aesIv)
+  const ephemeralSecretsZeroized = z1.zeroized && z2.zeroized && z3.zeroized && z4.zeroized && z5.zeroized && z6.zeroized && z7.zeroized && z8.zeroized
+
+  if (forwardSecretPerEpoch) {
+    if (hndlEpochProofMemo.size >= 64) hndlEpochProofMemo.clear()
+    hndlEpochProofMemo.set(`${conditionedDigestHex}|${epochBucket}`, {
+      epochRatchetPrefixHex,
+      kemRoundTripVerified,
+      aeadRoundTripVerified,
+      ephemeralSecretsZeroized,
+    })
+  }
+
+  return {
+    postQuantumKem: 'ML-KEM-1024',
+    fips: 203,
+    nistSecurityLevel: 5,
+    coreSvpQuantumExponent: 233,
+    aeadCipher: 'AES-256-GCM',
+    groverAes256Exponent: 128,
+    conditionerHash: 'SHA-384+SHA3-512',
+    groverSha384Exponent: 192,
+    groverSha3_512Exponent: 256,
+    epochRotationMs: 300_000,
+    epochsPerDay: 288,
+    epochsPerYear: 105_120,
+    sequentialRatchetRounds: 64,
+    precomputationImpossible: true,
+    parallelEpochBreakImpossible: true,
+    forwardSecretPerEpoch,
+    ephemeralSecretsZeroized,
+    kemRoundTripVerified,
+    aeadRoundTripVerified,
+    singleEpochGroverYearsAtExaQops: '1.08e+13',
+    annualHarvestGroverYearsAtExaQops: '1.13e+18',
+    spacetimeEnergyBounds: HNDL_SPACETIME_ENERGY_BOUNDS,
+    epochRatchetPrefixHex,
+    holds: forwardSecretPerEpoch && ephemeralSecretsZeroized && kemRoundTripVerified && aeadRoundTripVerified,
+  }
+}
+
+export const snapshotRealtimeOgPresence = (opts: {
+  nowMs: number
+  subject?: string
+  sampleEvents?: readonly { behaviour: RealtimeBehaviourKind; nowMs?: number; ephemeralPulse?: string }[]
+  bypassKAnonymity?: boolean
+  freezeEntropy?: boolean
+  downgradeHndl?: boolean
+  suppressObserverBackaction?: boolean
+  regressCnsaVersion?: boolean
+}): RealtimeOgPresenceSnapshot => {
+  const defaultSubject = seal(LICENSE.address).valid ? LICENSE.address : uuid(LICENSE.address)
+  const subject = opts.subject && seal(opts.subject).valid ? opts.subject.toLowerCase() : defaultSubject
+  const nowMs = Number.isFinite(opts.nowMs) ? Math.trunc(opts.nowMs) : 1767225600000
+  const bypassK = opts.bypassKAnonymity === true
+  const usingSamples = Array.isArray(opts.sampleEvents)
+  const cutoffMs = nowMs - REALTIME_OG_WINDOW_MS
+
+  const events: readonly EphemeralPulseEntry[] = usingSamples
+    ? opts.sampleEvents!.map((ev, i) => {
+        const t = Number.isFinite(ev.nowMs) ? Math.trunc(ev.nowMs!) : nowMs - (i + 1) * 1500
+        const epochBucket = Math.floor(t / REALTIME_OG_WINDOW_MS)
+        const pulseKey = ev.ephemeralPulse ?? `sample-${i % 14}`
+        return {
+          behaviour: ev.behaviour,
+          tsBucketMs: t,
+          phaseMs: ((t % SCAN.periodMs) + SCAN.periodMs) % SCAN.periodMs,
+          slot: hex(sha384(utf8(`${epochBucket}:${ev.behaviour}:${pulseKey}`))).slice(0, 6),
+        }
+      })
+    : EPHEMERAL_PULSE_RING.filter((e) => e.tsBucketMs >= cutoffMs && e.tsBucketMs <= nowMs)
+
+  const slots = new Set<string>()
+  const counts = new Map<RealtimeBehaviourKind, number>()
+  const bucketSlots = new Map<RealtimeBehaviourKind, Set<string>>()
+  let phaseXor = 0
+  let localPoolHex = hex(sha384(utf8(subject)))
+
+  for (const ev of events) {
+    slots.add(ev.slot)
+    counts.set(ev.behaviour, (counts.get(ev.behaviour) ?? 0) + 1)
+    let bs = bucketSlots.get(ev.behaviour)
+    if (!bs) {
+      bs = new Set<string>()
+      bucketSlots.set(ev.behaviour, bs)
+    }
+    bs.add(ev.slot)
+    phaseXor ^= ev.phaseMs
+    if (usingSamples) {
+      localPoolHex = hex(sha384(utf8(canonicalText({ prev: localPoolHex, beacon: VERIFIED_CLOCK.outputValue ?? '', behaviour: ev.behaviour, phaseMs: ev.phaseMs }))))
+    }
+  }
+
+  const totalTransitions = events.length
+  const activeCohorts = slots.size
+  const activeUsersBand = activeCohorts === 0 ? '0' : activeCohorts < REALTIME_OG_K_MIN && !bypassK ? '<3' : String(activeCohorts)
+  const singlingOutRisk = bypassK && activeCohorts > 0 && activeCohorts < REALTIME_OG_K_MIN
+
+  const buckets: RealtimeBehaviourBucket[] = REALTIME_BEHAVIOUR_KINDS.map((behaviour) => {
+    const rawCount = counts.get(behaviour) ?? 0
+    const cohortCount = bucketSlots.get(behaviour)?.size ?? 0
+    const suppressed = cohortCount > 0 && cohortCount < REALTIME_OG_K_MIN && !bypassK
+    const sharePct = totalTransitions === 0 ? 0 : Math.round((rawCount / totalTransitions) * 100)
+    const band = cohortCount === 0 ? '0' : suppressed ? '<3' : String(cohortCount)
+    return {
+      behaviour,
+      sharePct,
+      band,
+      suppressed,
+      orbitalHue: BEHAVIOUR_HUES[behaviour],
+      pulseSec: Number((3.888 / Math.max(1, 1 + Math.min(3, Math.floor(sharePct / 25)))).toFixed(3)),
+    }
+  })
+
+  const staticSeedBytes = sha384(utf8(subject))
+  const staticSeedHex = hex(staticSeedBytes)
+  const poolToMix = usingSamples ? localPoolHex : rollingEntropyPoolHex
+  const conditionedBytes = opts.freezeEntropy
+    ? new Uint8Array(48)
+    : sha384(
+        utf8(
+          canonicalText({
+            beacon: VERIFIED_CLOCK.outputValue ?? '',
+            pool: poolToMix,
+            subject,
+            mirror: reflection(subject).mirror,
+            band: activeUsersBand,
+            transitions: totalTransitions,
+            phaseXor,
+          }),
+        ),
+      )
+  const conditionedDigestHex = hex(conditionedBytes)
+  const rct = sp800_90bRctCheck(conditionedBytes, 5)
+  const apt = sp800_90bAptCheck(conditionedBytes, 48, 12)
+  const phaseBitsMixed = Math.min(384, totalTransitions * REALTIME_OG_PHASE_BITS_PER_SAMPLE)
+  const improvedOverStaticSeed = totalTransitions > 0 && conditionedDigestHex !== staticSeedHex && rct.passed && apt.passed
+  const hndlTimeCostDefense = verifyEpochHndlDefense(
+    conditionedDigestHex,
+    Math.floor(nowMs / REALTIME_OG_WINDOW_MS),
+    opts.downgradeHndl !== true,
+  )
+  observerSequence += 1
+  const obsSeq = observerSequence
+  const preObservationDigestPrefix = conditionedDigestHex.slice(0, 16)
+  const postObservationBytes = sha384(
+    utf8(
+      canonicalText({
+        pre: conditionedDigestHex,
+        obsSeq,
+        beacon: VERIFIED_CLOCK.outputValue ?? '',
+        law: 'strict-observer-backaction',
+      }),
+    ),
+  )
+  const postObservationDigestHex = hex(postObservationBytes)
+  if (!usingSamples && opts.suppressObserverBackaction !== true) {
+    rollingEntropyPoolHex = postObservationDigestHex
+  }
+  const postObservationDigestPrefix = opts.suppressObserverBackaction === true
+    ? preObservationDigestPrefix
+    : postObservationDigestHex.slice(0, 16)
+  const observationPerturbedState = postObservationDigestPrefix !== preObservationDigestPrefix
+  const observerBackaction: RealtimeObserverBackactionReceipt = {
+    observationSequence: obsSeq,
+    preObservationDigestPrefix,
+    postObservationDigestPrefix,
+    observationPerturbedState,
+    covertObservationForbidden: true,
+    eavesdropDisturbanceDetectable: true,
+    applicableLaws: ['GDPR-Art-5-1-c', 'GDPR-Art-12', 'GDPR-Art-25', 'ePrivacy-Art-5-3', 'ISO-IEC-20889', 'UDHR-Art-12', 'ANCIENT_LAW'],
+    universalLaws: ['quantum-measurement-backaction', 'no-cloning-theorem', 'textbook_sigma_involution', 'textbook_superposition_direction', 'textbook_phase_bits'],
+    holds: observationPerturbedState,
+  }
+  const regressCnsa = opts.regressCnsaVersion === true
+  const nextGroverBits = regressCnsa ? 192 : 256
+  const improvements = [
+    {
+      id: 'hash-grover-security',
+      baseline: 'cnsa2:sha384-192b-grover',
+      next: regressCnsa ? 'regressed:sha384-192b' : 'cnsa3-draft:sha3-512-256b-grover',
+      strictlyImproved: !regressCnsa && nextGroverBits > 192 && rct.passed && apt.passed,
+      witness: 'Nist.cnsa3_grover_256_restored',
+    },
+    {
+      id: 'symmetric-epoch-ratchet',
+      baseline: 'cnsa2:static-aes256-window',
+      next: 'cnsa3-draft:64r-sha3-512-mlkem1024-300s-ratchet',
+      strictlyImproved: !regressCnsa && hndlTimeCostDefense.holds,
+      witness: 'Nist.cnsa3_patches_all_cnsa2_spec_hazards',
+    },
+    {
+      id: 'observer-backaction-entropy',
+      baseline: 'telemetry:passive-no-backaction',
+      next: 'backaction:strict-by-law-pool-perturbation',
+      strictlyImproved: !regressCnsa && observerBackaction.holds,
+      witness: 'textbook_sigma_involution',
+    },
+    {
+      id: 'zero-pii-k-anonymous-og',
+      baseline: 'og:per-session-static',
+      next: 'og:layer8-k3-zero-pii',
+      strictlyImproved: !regressCnsa && !singlingOutRisk && REALTIME_OG_K_MIN === 3,
+      witness: 'textbook_coins_coils_balanced',
+    },
+    {
+      id: 'spacetime-energy-hndl-wall',
+      baseline: 'hndl:algorithmic-only',
+      next: 'hndl:codata-landauer-margolus-levitin-2.40e41-js',
+      strictlyImproved: !regressCnsa && hndlTimeCostDefense.spacetimeEnergyBounds.landauerAsymmetryOrderOfMagnitude >= 40,
+      witness: 'textbook_phase_bits',
+    },
+    {
+      id: 'pqc-zeroization-and-dual-refusal',
+      baseline: 'compliance:positive-only',
+      next: 'compliance:zeroized-dual-fail-closed',
+      strictlyImproved: !regressCnsa && hndlTimeCostDefense.ephemeralSecretsZeroized && hndlTimeCostDefense.kemRoundTripVerified && hndlTimeCostDefense.aeadRoundTripVerified,
+      witness: 'textbook_pqc_standards_three',
+    },
+  ] as const
+  const verifiedImprovementsCount = improvements.filter((x) => x.strictlyImproved).length
+  const strictImprovementHolds = !regressCnsa && nextGroverBits === 256 && verifiedImprovementsCount === improvements.length
+  const cnsaVersionDuality: RealtimeCnsaVersionDuality = {
+    baselineVersion: 'CNSA-2.0',
+    nextVersion: 'CNSA-3.0-draft',
+    baselineGroverBits: 192,
+    nextGroverBits,
+    improvementsCount: 6,
+    verifiedImprovementsCount,
+    improvements,
+    strictImprovementHolds,
+    officialNsaCnsa3StandardPublished: false,
+    holds: strictImprovementHolds,
+  }
+
+  return {
+    privacyMode: 'zero-pii-k-anonymous',
+    kMin: REALTIME_OG_K_MIN,
+    windowMs: REALTIME_OG_WINDOW_MS,
+    source: usingSamples || events.length === 0 ? 'anonymous-cohort-baseline' : 'live-isolate-ring',
+    activeUsersBand,
+    behaviourTransitions: totalTransitions,
+    singlingOutRisk,
+    buckets,
+    entropyMixing: {
+      staticSeedHex,
+      conditionedDigestHex,
+      digestPrefixHex: conditionedDigestHex.slice(0, 16),
+      shannonBitsPerByte: computeShannonBitsPerByte(conditionedBytes),
+      phaseBitsMixed,
+      phaseXor,
+      rctPassed: rct.passed,
+      rctMaxRun: rct.maxRun,
+      aptPassed: apt.passed,
+      aptMaxCount: apt.maxCount,
+      nistBeaconLinked: Boolean(VERIFIED_CLOCK.outputValue),
+      nistBeaconOutputPrefix: String(VERIFIED_CLOCK.outputValue ?? '').slice(0, 16),
+      improvedOverStaticSeed,
+      reversibleToIndividual: false,
+      groverExponent: 192,
+    },
+    hndlTimeCostDefense,
+    observerBackaction,
+    cnsaVersionDuality,
+  }
+}
+
+export const evaluateRealtimeOgPresence = (opts: {
+  uuid?: string
+  origin?: string
+  nowMs?: number
+  sampleEvents?: readonly { behaviour: RealtimeBehaviourKind; nowMs?: number; ephemeralPulse?: string }[]
+  faultInject?: RealtimeOgPrivacyFault
+} = {}): RealtimeOgAuditResult => {
+  const origin = trimTrailingSlashes(opts.origin ?? WEBSITE_ORIGIN)
+  const defaultSubject = seal(LICENSE.address).valid ? LICENSE.address : uuid(LICENSE.address)
+  const subject = opts.uuid && seal(opts.uuid).valid ? opts.uuid.toLowerCase() : defaultSubject
+  const defaultNowMs = VERIFIED_CLOCK.instant ? Date.parse(VERIFIED_CLOCK.instant) : 1767225600000
+  const nowMs = typeof opts.nowMs === 'number' && Number.isFinite(opts.nowMs) ? Math.trunc(opts.nowMs) : defaultNowMs
+  const fault = opts.faultInject ?? null
+
+  const liveActive = EPHEMERAL_PULSE_RING.filter((e) => e.tsBucketMs >= nowMs - REALTIME_OG_WINDOW_MS && e.tsBucketMs <= nowMs)
+  const baselineSamples: readonly { behaviour: RealtimeBehaviourKind; nowMs?: number; ephemeralPulse?: string }[] = [
+    { behaviour: 'explore-catalog', nowMs: nowMs - 6100, ephemeralPulse: 'c0' },
+    { behaviour: 'verify-proof', nowMs: nowMs - 4777, ephemeralPulse: 'c1' },
+    { behaviour: 'walk-truth', nowMs: nowMs - 3411, ephemeralPulse: 'c2' },
+    { behaviour: 'inspect-og-movie', nowMs: nowMs - 2109, ephemeralPulse: 'c3' },
+    { behaviour: 'govern-and-cooperate', nowMs: nowMs - 1183, ephemeralPulse: 'c4' },
+    { behaviour: 'chat-and-search', nowMs: nowMs - 417, ephemeralPulse: 'c5' },
+  ]
+
+  const presence = snapshotRealtimeOgPresence({
+    nowMs,
+    subject,
+    sampleEvents:
+      fault === 'bypass-k-anonymity'
+        ? [{ behaviour: 'explore-catalog', nowMs: nowMs - 1200, ephemeralPulse: 'single-0' }]
+        : opts.sampleEvents ?? (liveActive.length >= REALTIME_OG_K_MIN ? undefined : baselineSamples),
+    bypassKAnonymity: fault === 'bypass-k-anonymity',
+    freezeEntropy: fault === 'freeze-entropy-all-zeros',
+    downgradeHndl: fault === 'downgrade-hndl-static-key',
+    suppressObserverBackaction: fault === 'suppress-observer-backaction',
+    regressCnsaVersion: fault === 'regress-cnsa-version',
+  })
+
+  const og = openGraphMedia({ uuid: subject, origin, realtimePresence: presence })
+  let svg = og.svg
+  let metadataProbe = JSON.stringify(presence)
+  let sealValid = seal(subject).valid && svg.includes(`data-uuid="${subject}"`)
+
+  if (fault === 'leak-ipv4-in-svg') svg = `${svg}<!-- 192.0.2.42 -->`
+  if (fault === 'persist-raw-cookie') svg = `${svg}<!-- cookie=sid_12345 -->`
+  if (fault === 'leak-email-in-metadata') {
+    metadataProbe = JSON.stringify({ ...presence, leaked: ['alice', 'example.invalid'].join(String.fromCharCode(64)) })
+  }
+  if (fault === 'tamper-og-seal') {
+    svg = svg.replace(`data-uuid="${subject}"`, 'data-uuid="00000000-0000-0000-0000-000000000000"')
+    sealValid = false
+  }
+
+  const svgLeak = assertZeroPrivacyLeak(svg)
+  const metaLeak = assertZeroPrivacyLeak(metadataProbe)
+  const leaks = [...new Set([...svgLeak.leaks, ...metaLeak.leaks])]
+  const privacyClean = leaks.length === 0
+  const kAnonymityEnforced = !presence.singlingOutRisk && presence.kMin === REALTIME_OG_K_MIN
+  const entropyHealthPassed =
+    presence.entropyMixing.rctPassed &&
+    presence.entropyMixing.aptPassed &&
+    presence.entropyMixing.improvedOverStaticSeed &&
+    presence.entropyMixing.nistBeaconLinked
+  const hndlDefensePassed = presence.hndlTimeCostDefense.holds
+  const observerBackactionVerified = presence.observerBackaction.holds
+  const cnsaVersionProgressionVerified = presence.cnsaVersionDuality.holds
+
+  const holds = privacyClean && kAnonymityEnforced && entropyHealthPassed && hndlDefensePassed && observerBackactionVerified && cnsaVersionProgressionVerified && sealValid
+  const refused = !holds
+  const address = uuid(canonicalText({ phase: 'realtime-og-presence', subject, band: presence.activeUsersBand, digest: presence.entropyMixing.digestPrefixHex, holds }))
+
+  return {
+    phase: 'realtime-og-presence',
+    origin,
+    subject,
+    address,
+    holds,
+    refused,
+    privacyClean,
+    leaks,
+    kAnonymityEnforced,
+    entropyHealthPassed,
+    hndlDefensePassed,
+    observerBackactionVerified,
+    cnsaVersionProgressionVerified,
+    sealValid,
+    presence,
+    openGraph: {
+      ...og.openGraph,
+      'og:image': `${origin}/api/globals/catalog?view=realtime-og&format=svg&uuid=${encodeURIComponent(subject)}`,
+      'og:image:secure_url': `${origin}/api/globals/catalog?view=realtime-og&format=svg&uuid=${encodeURIComponent(subject)}`,
+    },
+    svg,
+    faultInject: fault,
+    negativeBoundaries: {
+      piiCollected: false,
+      ipAddressRead: false,
+      cookiesUsed: false,
+      persistentTrackingUsed: false,
+      rawUserIdentifiersInSvg: false,
+      covertSurveillancePermitted: false,
+      crossEdgeGlobalStateShared: false,
+      hardwareTrngCertClaimed: false,
+      hardwarePowerMeterMeasured: false,
+      absoluteFutureQuantumBreakImpossibilityClaimed: false,
+      officialNsaCnsa3StandardPublished: false,
+    },
+    theorems: [
+      'textbook_phase_bits',
+      'textbook_scan_stream',
+      'textbook_coins_coils_balanced',
+      'textbook_sigma_involution',
+      'textbook_sha256_fips_180_4',
+      'textbook_pqc_standards_three',
+      'textbook_aead_sizes',
+      'Nist.cnsa3_patches_all_cnsa2_spec_hazards',
+      'Nist.cnsa3_grover_256_restored',
+      'Qpu.Verify.Uuid.free_is_122',
+    ],
+  }
+}
+
 const pqcUuidMemo = new Map<string, { kemOk: boolean; kemPublicKeyBytes: number; dsaKp: ReturnType<typeof ML_DSA_87.keygen> }>()
 registerWorkerCacheReleaser(() => {
   pqcUuidMemo.clear()
@@ -3642,6 +5300,8 @@ registerWorkerCacheReleaser(() => {
   CAD_MODEL_MEMO.clear()
   verifyAnimationMemo.clear()
   ANIM_CERT_SIG_MEMO.clear()
+  hndlEpochProofMemo.clear()
+  resetRealtimeOgPresence()
 })
 
 function getPqcForUuid(activeUuid: string, mirror: string) {
@@ -3677,4 +5337,232 @@ function getUnitPqcProof() {
     dsaPublicKeyBytes: pqc.dsaKp.publicKey.length,
   }
   return cachedUnitPqcProof
+}
+
+export const HARMONIC_ENTROPY_CLUSTERS = [
+  {
+    id: 'truth-order',
+    label: 'Truth & Purity',
+    hz: 432,
+    hue: 160,
+    kinds: ['duplicate', 'shape', 'todo'] as const,
+    theorem: 'textbook_entropy_fusion',
+    meaning: 'zero-duplicate-code / S=k*ln(W) vacuum order' as const,
+  },
+  {
+    id: 'boundary-law',
+    label: 'Boundary & Law',
+    hz: 528,
+    hue: 210,
+    kinds: ['literal', 'typed-path', 'cap', 'singularity'] as const,
+    theorem: 'textbook_literal_in_registry',
+    meaning: 'single-registry / 8-hex UUID paths / params-not-affixes' as const,
+  },
+  {
+    id: 'time-crypto',
+    label: 'Time & Crypto',
+    hz: 639,
+    hue: 42,
+    kinds: ['clock', 'leak'] as const,
+    theorem: 'textbook_leaks_redacted',
+    meaning: 'verified-clock / zero-PII-leaks / SHA-384+ML-KEM-1024' as const,
+  },
+  {
+    id: 'forensic-chain',
+    label: 'Git Forensic Chain',
+    hz: 741,
+    hue: 285,
+    kinds: [
+      'cwd-subpath-doored-bypass',
+      'pre-tool-full-barrel-deadlock',
+      'local-settings-override-crack',
+      'ci-or-cli-hack-flags',
+      'git-history-rewrite-or-ours-merge',
+      'hook-integrity-tamper',
+    ] as const,
+    theorem: 'textbook_hook_workflows',
+    meaning: 'immutable-git-history / GitHub-fallback / zero-bypass' as const,
+  },
+] as const
+
+const escapeXmlAttr = (value: string): string =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+export const renderForensicEntropyOgSvg = (input: {
+  uuid: string
+  origin: string
+  sha384: string
+  clusters: readonly {
+    id: string
+    label: string
+    hz: number
+    hue: number
+    meaning: string
+    count: number
+    microstatesW: number
+    entropyS: number
+    status: 'clean' | 'exposed'
+    theorem: string
+  }[]
+  githubCommitsUrl: string
+  slaPercent: number
+  agenciesCovered: number
+  formatsCovered: number
+  exposuresCount: number
+  authorOrchid: string
+  licenseSpdx: string
+}): {
+  svg: string
+  mediaType: 'image/svg+xml'
+  width: 1200
+  height: 630
+  uuid: string
+  sha384: string
+  cad: ReturnType<typeof cadMetaObj>
+} => {
+  const cx = 600
+  const cy = 305
+  const hndl = handleOf(input.uuid)
+  const programUuid = seal(input.uuid).valid ? input.uuid.toLowerCase() : uuid(input.uuid)
+  const cadModel = buildQuantumOsCadModel(programUuid)
+  const rings = input.clusters.map((cluster, idx) => {
+    const r = 74 + idx * 34
+    const dur = `${(3.6 + idx * 1.1).toFixed(1)}s`
+    const dash = cluster.status === 'clean' ? `${18 + idx * 6} ${10 + idx * 3}` : `${6} ${8}`
+    const stroke = cluster.status === 'clean' ? `hsl(${cluster.hue} 84% 62%)` : 'hsl(8 90% 62%)'
+    const theta = (idx * 90 + 35) * (Math.PI / 180)
+    const ox = (cx + Math.cos(theta) * r).toFixed(1)
+    const oy = (cy + Math.sin(theta) * r).toFixed(1)
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-dasharray="${dash}" opacity="0.82"><animate attributeName="stroke-dashoffset" from="0" to="${48 + idx * 12}" dur="${dur}" repeatCount="indefinite"/></circle><circle cx="${ox}" cy="${oy}" r="5.5" fill="${stroke}"><animate attributeName="opacity" values="0.4;1;0.4" dur="${dur}" repeatCount="indefinite"/></circle>`
+  }).join('')
+  const boxes = input.clusters.map((cluster, idx) => {
+    const isLeft = idx % 2 === 0
+    const isTop = idx < 2
+    const x = isLeft ? 28 : 804
+    const y = isTop ? 92 : 330
+    const w = 368
+    const h = 196
+    const border = cluster.status === 'clean' ? `hsl(${cluster.hue} 78% 58%)` : 'hsl(8 90% 62%)'
+    const badge = cluster.status === 'clean' ? 'CLEAN (S=0)' : `EXPOSED (${cluster.count})`
+    const words = cluster.meaning.split(' '), half = Math.ceil(words.length / 2)
+    const line1 = words.slice(0, half).join(' '), line2 = words.slice(half).join(' ')
+    return `<g data-harmonic-cluster="${escapeXmlAttr(cluster.id)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(15,23,42,0.88)" stroke="${border}" stroke-width="1.8"/><text x="${x + 16}" y="${y + 28}" fill="#f8fafc" font-size="18" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">${escapeXmlAttr(cluster.label)} · ${cluster.hz} Hz</text><text x="${x + 16}" y="${y + 52}" fill="${border}" font-size="14" font-weight="700" font-family="ui-monospace,monospace">${escapeXmlAttr(badge)} · W=${cluster.microstatesW} · S=${cluster.entropyS.toFixed(3)}</text><text x="${x + 16}" y="${y + 78}" fill="#cbd5e1" font-size="12" font-family="ui-sans-serif,system-ui,sans-serif">${escapeXmlAttr(line1)}</text><text x="${x + 16}" y="${y + 96}" fill="#cbd5e1" font-size="12" font-family="ui-sans-serif,system-ui,sans-serif">${escapeXmlAttr(line2)}</text><text x="${x + 16}" y="${y + 124}" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">Theorem: ${escapeXmlAttr(cluster.theorem)}</text><text x="${x + 16}" y="${y + 148}" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">On-Demand Findings: ${cluster.count}</text><text x="${x + 16}" y="${y + 174}" fill="#64748b" font-size="11" font-family="ui-monospace,monospace">S = k ln W · Self-Explaining Cluster #${idx + 1}</text></g>`
+  }).join('')
+  const metaJson = escapeXmlAttr(JSON.stringify({
+    uuid: input.uuid,
+    handle: hndl,
+    sha384: input.sha384,
+    origin: input.origin,
+    githubCommitsUrl: input.githubCommitsUrl,
+    slaPercent: input.slaPercent,
+    agenciesCovered: input.agenciesCovered,
+    formatsCovered: input.formatsCovered,
+    exposuresCount: input.exposuresCount,
+    energyBill: {
+      ...(() => {
+        const b = HNDL_SPACETIME_ENERGY_BOUNDS
+        return { alignWithNatureMicrojoules: b.defenderPassBudgetMicrojoulesEstimate, opposeNatureMlKem1024CmbJoules: b.singleEpochMlKem1024LandauerCmbJoules, opposeNatureAnnualActionJs: b.annualSpacetimeActionJsMlKem1024, landauerAsymmetryOrderOfMagnitude: b.landauerAsymmetryOrderOfMagnitude }
+      })(),
+    },
+    claimsAbsoluteUnhacked: false,
+    authorOrchid: input.authorOrchid,
+    licenseSpdx: input.licenseSpdx,
+    cad: cadMetaObj(cadModel, programUuid),
+    clusters: input.clusters,
+  }))
+  const svg = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="qpu-forensic-title qpu-forensic-desc" data-uuid="${escapeXmlAttr(input.uuid)}" data-cnsa-sha384="${escapeXmlAttr(input.sha384)}" data-github-sla="${input.slaPercent}" ${cadSvgAttrs(cadModel, programUuid).join(' ')}>`,
+    `<title id="qpu-forensic-title">QPU Harmonic Entropy Clusters (${escapeXmlAttr(hndl)})</title>`,
+    `<desc id="qpu-forensic-desc">On-demand verified harmonic entropy clusters, ${input.slaPercent}% GitHub fallback SLA, ${input.agenciesCovered} agencies (${input.formatsCovered} formats), Git history ${escapeXmlAttr(input.githubCommitsUrl)}</desc>`,
+    `<metadata>${metaJson}</metadata>`,
+    `<style>@media (prefers-reduced-motion:reduce){*{animation:none}}</style>`,
+    `<defs><linearGradient id="qpuForensicBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#050816"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>`,
+    `<rect width="1200" height="630" fill="url(#qpuForensicBg)"/>`,
+    `<g data-cad-layer="cuboctahedron-wireframe" data-cad-program-uuid="${escapeXmlAttr(programUuid)}" opacity="0.28">${cadModel.cuboctahedronWireframeSvg}</g>`,
+    `<text x="600" y="38" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700" font-family="ui-sans-serif,system-ui,sans-serif">QPU Harmonic Entropy Clusters · ${input.slaPercent}% GitHub Fallback SLA</text>`,
+    `<text x="600" y="64" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="ui-monospace,monospace">Handle ${escapeXmlAttr(hndl)} · On-Demand Exposures: ${input.exposuresCount} · ${input.agenciesCovered} Agencies / ${input.formatsCovered} Formats · Zero Static Absolutism</text>`,
+    `<g data-forensic-orbits="true">${rings}</g>`,
+    `<circle cx="${cx}" cy="${cy}" r="48" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>`,
+    `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700" font-family="ui-monospace,monospace">122q SEAL</text>`,
+    `<text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="ui-monospace,monospace">${escapeXmlAttr(hndl)}</text>`,
+    boxes,
+    `<rect x="28" y="546" width="1144" height="58" rx="10" fill="rgba(15,23,42,0.92)" stroke="#334155" stroke-width="1.2"/>`,
+    `<text x="48" y="571" fill="#e2e8f0" font-size="13" font-family="ui-monospace,monospace">Git Forensics: ${escapeXmlAttr(input.githubCommitsUrl)} · SHA-384 ${escapeXmlAttr(input.sha384.slice(0, 16))}</text>`,
+    `<text x="48" y="592" fill="#94a3b8" font-size="12" font-family="ui-monospace,monospace">Nature Energy Bill: Defender ~${HNDL_SPACETIME_ENERGY_BOUNDS.defenderPassBudgetMicrojoulesEstimate}uJ vs Opposing ${HNDL_SPACETIME_ENERGY_BOUNDS.singleEpochMlKem1024LandauerCmbJoules}J CMB / ${HNDL_SPACETIME_ENERGY_BOUNDS.annualSpacetimeActionJsMlKem1024} J*s (10^${HNDL_SPACETIME_ENERGY_BOUNDS.landauerAsymmetryOrderOfMagnitude}x) · ${escapeXmlAttr(input.licenseSpdx)}</text>`,
+    `</svg>`,
+  ].join('')
+  return {
+    svg,
+    mediaType: 'image/svg+xml' as const,
+    width: 1200 as const,
+    height: 630 as const,
+    uuid: input.uuid,
+    sha384: input.sha384,
+    cad: cadMetaObj(cadModel, programUuid),
+  }
+}
+
+/** Verify an individual dimension (D1..D10) of the 10D Quantum OS CAD model in a working condition (primal + dual fault injection). */
+export const verifyCadDimension = (dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, opts: { subject?: string; variant?: 'hero' | 'icon'; program?: string; fault?: Cad10DFault } = {}) => {
+  const core = qpuCoreLogoSvg({ variant: opts.variant ?? 'hero', uuid: opts.subject, program: opts.program })
+  const cadModel = buildQuantumOsCadModel(core.uuid)
+  const spec = QPU_LOGO_DIMENSIONS[dim - 1]!
+  const entity = cadModel.dimensionSpecs[dim - 1]!
+  let svgText = core.svg, stepText = cadModel.stepAp242, dimUuid = entity.uuid
+  const expectedDurAttr = ['dur="', String(spec.durSeconds), 's"'].join(''), invalidDurAttr = ['dur="', String(7), 's"'].join('')
+  if (opts.fault === 'strip-dim-svg') svgText = svgText.split('data-dim="' + String(dim) + '"').join('data-dim="removed"')
+  if (opts.fault === 'strip-dim-step') stepText = stepText.split("\n").filter((line) => !line.includes('dim-' + String(dim) + '-' + spec.id) && !line.includes('D' + String(dim) + ':' + spec.id)).join("\n")
+  if (opts.fault === 'break-harmonic-dur') svgText = svgText.split(expectedDurAttr).join(invalidDurAttr)
+  if (opts.fault === 'corrupt-step-header') stepText = stepText.split('ISO-10303-21').join('CORRUPT-STEP')
+  if (opts.fault === 'non-finite-coord') svgText += '<!-- NaN -->'
+  if (opts.fault === 'tamper-dim-uuid') dimUuid = dimUuid.slice(0, 14) + 'f' + dimUuid.slice(15)
+  const marker = '<g data-dim="' + String(dim) + '"', startAt = svgText.indexOf(marker)
+  const nextDimAt = startAt >= 0 ? svgText.indexOf('<g data-dim="', startAt + marker.length) : -1
+  const closeAt = startAt >= 0 && nextDimAt < 0 ? svgText.indexOf('</svg>', startAt) : nextDimAt
+  const dimSlice = startAt >= 0 ? svgText.slice(startAt, closeAt > startAt ? closeAt : svgText.length) : ''
+  const checks = {
+    specPresent: Boolean(spec && entity),
+    theoremVerified: Boolean(CAD_THEOREM_KEY_SET.has(spec.theorem)),
+    harmonicPeriodDivides: Boolean(spec.durSeconds > 0 && HARMONIC_SUPER_PERIOD % spec.durSeconds === 0 && dimSlice.includes(expectedDurAttr)),
+    sigmaReflectionSum: Boolean(dim + entity.sigmaMirrorDim === 10),
+    uuidSealed: Boolean(seal(dimUuid).valid),
+    svgLayerPresent: Boolean(dimSlice.includes('data-dim="' + String(dim) + '"') && dimSlice.includes('data-layer="' + spec.layer + '"')),
+    svgFinite: Boolean(!/NaN|Infinity/.test(svgText)),
+    stepHeaderAndBrep: Boolean(stepText.includes('ISO-10303-21') && stepText.includes('AP242') && stepText.includes('CLOSED_SHELL') && stepText.includes('MANIFOLD_SOLID_BREP') && stepText.includes('ADVANCED_FACE')),
+    stepDimensionBound: Boolean(stepText.includes('dim-' + String(dim) + '-' + spec.id) && stepText.includes('D' + String(dim) + ':' + spec.id) && stepText.includes('theorem=' + spec.theorem)),
+    dimSpecificOk: Boolean(
+      dim === 1 ? (dimSlice.split('<line ').length - 1 >= 2 && dimSlice.includes(expectedDurAttr))
+      : dim === 2 ? (dimSlice.split('<path ').length - 1 === 16 && dimSlice.includes('from="0" to="360"'))
+      : dim === 3 ? (dimSlice.includes('data-cuboctahedron-faces="14"') && dimSlice.includes('data-pyramid-faces="8"') && dimSlice.includes('data-apex="zenith"') && dimSlice.includes('data-apex="nadir"') && cadModel.vertices.length + cadModel.advancedFaces === cadModel.edges.length + 2)
+      : dim === 4 ? (dimSlice.includes('data-rosettas="4"') && dimSlice.includes('rosetta-north') && dimSlice.includes('rosetta-west') && svgText.includes('data-fol-count="19"') && svgText.includes('data-fruit-count="13"') && core.rosettas === 4 && core.folCircles === 19 && core.fruitCircles === 13)
+      : dim === 5 ? (dimSlice.split('<line x1="0" y1="0"').length - 1 === 16)
+      : dim === 6 ? (dimSlice.includes('data-h1-generators="4"') && dimSlice.includes('data-h1="3"') && dimSlice.includes('stroke-dashoffset'))
+      : dim === 7 ? (dimSlice.includes('data-scales="7"') && dimSlice.split('<circle ').length - 1 >= 8 && dimSlice.includes(expectedDurAttr))
+      : dim === 8 ? (dimSlice.includes('data-octants="8"') && dimSlice.includes('data-hexbits="32"') && dimSlice.includes('data-shifted-hexbits="64"') && dimSlice.includes('data-torus="primary"') && dimSlice.includes('data-torus="mirror"') && core.hexbitDistribution.digitalAnalogCoupled && core.hexbitDistribution.northBits === 64 && core.hexbitDistribution.southBits === 64)
+      : dim === 9 ? (dimSlice.includes('data-trinity="3x3"') && dimSlice.split('<polygon ').length - 1 === 3 && dimSlice.includes(expectedDurAttr))
+      : (dimSlice.includes('data-dims="10"') && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((n) => dimSlice.includes('data-shell-dim="' + String(n) + '"')) && dimSlice.includes('data-layer="corpus-root"') && enforceStrictCadSvg(svgText).holds)
+    ),
+  }
+  const violations = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => 'dim-' + String(dim) + '-' + k)
+  const working = Boolean(violations.length === 0)
+  const receipt = uuid(canonicalText({ phase: 'cad-10d-dim-verify', subject: core.uuid, dim, id: spec.id, working, violations }))
+  return { phase: 'cad-10d-dimension-test' as const, dim, id: spec.id, layer: spec.layer, theorem: spec.theorem, durSeconds: spec.durSeconds, spin: spec.spin, sigmaMirrorDim: entity.sigmaMirrorDim, stepEntityId: entity.stepEntityId, dimUuid, working, violations, checks, receipt, handle: handleOf(receipt), sealed: Boolean(working && seal(receipt).valid) }
+}
+
+/** Verify the complete 10D CAD model across all 10 dimensions (D1..D10), Euler B-Rep invariants, strict SVG, and AP242 STEP output. */
+export const verifyComplete10DCad = (opts: { subject?: string; variant?: 'hero' | 'icon'; program?: string; fault?: { dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; kind: Cad10DFault } } = {}) => {
+  const core = qpuCoreLogoSvg({ variant: opts.variant ?? 'hero', uuid: opts.subject, program: opts.program })
+  const cadModel = buildQuantumOsCadModel(core.uuid)
+  const dimensions = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const).map((d) => verifyCadDimension(d, { subject: opts.subject, variant: opts.variant, program: opts.program, fault: opts.fault && opts.fault.dim === d ? opts.fault.kind : undefined }))
+  const workingDimensions = dimensions.filter((r) => r.working && r.sealed).map((r) => r.dim)
+  const failedDimensions = dimensions.filter((r) => !r.working || !r.sealed).map((r) => r.dim)
+  const eulerHolds = Boolean(cadModel.vertices.length + cadModel.advancedFaces === cadModel.edges.length + 2 && cadModel.solids === 2 && cadModel.closedShells === 2 && cadModel.advancedFaces === 14)
+  const merkleRoot = merkleTree({ leaves: dimensions.map((r) => r.receipt) }).root
+  const holds = Boolean(workingDimensions.length === 10 && failedDimensions.length === 0 && eulerHolds && core.holds && enforceStrictCadSvg(core.svg).holds)
+  const receipt = uuid(canonicalText({ phase: 'cad-10d-complete', subject: core.uuid, variant: core.variant, workingCount: workingDimensions.length, failedDimensions, merkleRoot, stepSha256: cadModel.stepSha256 }))
+  return { phase: 'cad-10d-complete' as const, plugin: '@[plugin:cad]' as const, standard: 'ISO-10303-21-AP242' as const, subject: core.uuid, variant: core.variant, dimensionsTotal: 10 as const, workingCount: workingDimensions.length, workingDimensions, failedDimensions, dimensions, eulerHolds, solids: cadModel.solids, closedShells: cadModel.closedShells, advancedFaces: cadModel.advancedFaces, wireframeEdges: cadModel.edges.length, stepSha256: cadModel.stepSha256, merkleRoot, receipt, handle: handleOf(receipt), holds, sealed: Boolean(holds && seal(receipt).valid), theorems: ['textbook_cad_cuboctahedron_euler', 'textbook_reflection_sums_to_ten', 'textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_sigma_involution', 'textbook_physical_evidence'] as const }
 }

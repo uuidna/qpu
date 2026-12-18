@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ghOperations, issueFeed, listRunnableLeads, runGithub, type Lead } from './index.ts'
+import { ghOperations, issueFeed, LEADS, listRunnableLeads, runGithub, type Lead } from './index.ts'
 
 const lead = (id: string, status: Lead['status'], run?: Lead['run']): Lead => ({ id, source: 'test', statement: id + ' holds', status, ...(run ? { run } : {}) })
 
@@ -49,4 +49,11 @@ test('runGithub reads the held issues back, runs every planned step through gh, 
   assert.ok(!calls.some((c) => c[0] === 'release' && c[1] === 'create'), 'an operation its read finds done runs nothing')
   assert.equal(r.failed, 1, 'a failed step is counted and never stops the rest')
   assert.throws(() => runGithub(() => ({ ok: false, out: 'no token' }), []), /no token/, 'issues that cannot be read back stop the run before anything is opened twice')
+})
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: non-VERIFIED verification leads prepend LEADS and enter issueFeed. */
+test('non-VERIFIED verification leads prepend LEADS and enter issueFeed', () => {
+  const ids = ['verify-nist-cross-coverage', 'verify-cern-cross-coverage', 'verify-mathlib-unbound-symbols', 'verify-iso-17065-accreditation', 'verify-physical-quantum-behaviour', 'verify-clay-millennium-kernel-and-cmi', 'verify-rsa-1000-bit-blind-factoring', 'verify-quantumlib-and-openalex-gaps', 'verify-raid-cnsa3-zero-transmission']
+  assert.deepEqual(LEADS.slice(0, 9).map((l) => l.id), ids)
+  assert.deepEqual(issueFeed([], LEADS, 9).open.map((o) => o.lead), ids)
 })

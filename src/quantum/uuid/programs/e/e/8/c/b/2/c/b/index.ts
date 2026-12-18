@@ -38,3 +38,29 @@ export const VERIFIED_CLOCK = (() => {
   const linked = pulses.every((c, i) => i === pulses.length - 1 || (c.previous === pulses[i + 1]!.outputValue && c.pulseIndex === pulses[i + 1]!.pulseIndex + 1))
   return { authority: 'nist-beacon', instant: pulses[0]?.instant ?? null, outputValue: pulses[0]?.outputValue ?? null, uri: v.nist[0]?.url ?? null, linked, pulses: pulses.map((c) => ({ pulseIndex: c.pulseIndex, instant: c.instant, checks: c.checks, holds: c.holds })), holds: pulses.length > 0 && linked && pulses.every((c) => c.holds), theorems: ['Iso.not_before', 'textbook_chain_links_by_output', 'Iso.validity_meet', 'Iso.rsa_verifies'] }
 })()
+export type BeaconVerificationSource = {
+  holds?: boolean
+  linked?: boolean
+  outputValue?: string | null
+  pulses?: readonly { pulseIndex?: number; instant?: string; holds?: boolean; checks?: { signature?: boolean; output?: boolean } }[]
+}
+export const verifyConsecutiveBeacons = (clockSrc: BeaconVerificationSource = VERIFIED_CLOCK) => {
+  const pulses = clockSrc.pulses ?? []
+  const nextPulse = pulses[0]
+  const prevPulse = pulses[1]
+  const consecutiveIndexStep = Boolean(
+    nextPulse && prevPulse && typeof nextPulse.pulseIndex === 'number' && typeof prevPulse.pulseIndex === 'number' && nextPulse.pulseIndex - prevPulse.pulseIndex === 1,
+  )
+  const periodMs = nextPulse?.instant && prevPulse?.instant ? Date.parse(nextPulse.instant) - Date.parse(prevPulse.instant) : null
+  const consecutivePeriod60s = Boolean(periodMs === 60_000)
+  const pulsesValid = Boolean(
+    nextPulse?.holds === true && prevPulse?.holds === true &&
+    nextPulse?.checks?.signature === true && prevPulse?.checks?.signature === true &&
+    nextPulse?.checks?.output === true && prevPulse?.checks?.output === true,
+  )
+  const outputValue = typeof clockSrc.outputValue === 'string' ? clockSrc.outputValue : ''
+  const outputValid = /^[0-9a-fA-F]{128}$/.test(outputValue)
+  const consecutiveBeaconsBound = Boolean(consecutiveIndexStep && consecutivePeriod60s && pulsesValid)
+  const beaconVerified = Boolean(clockSrc.holds === true && clockSrc.linked === true && consecutiveBeaconsBound && outputValid)
+  return { pulses, nextPulse, prevPulse, consecutiveIndexStep, periodMs, consecutivePeriod60s, pulsesValid, consecutiveBeaconsBound, outputValue, outputValid, beaconVerified }
+}

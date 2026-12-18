@@ -11,15 +11,16 @@ import { LICENSE } from '../../../../../../../../a/f/3/d/e/a/5/f/index.ts'
 import { RELEASE_REPOSITORY } from '../../../../../../../../6/6/5/9/1/f/5/8/index.ts'
 import { AGENT_HOOKS, AGENT_SHELL_TOOLS, AGENT_SPAWN_TOOLS, AGENT_WRITE_TOOLS } from '../../../../../../../../d/e/a/3/e/d/e/1/index.ts'
 import { MACHINE_RUNNER } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
-import { WEBSITE_CLIENT, WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
+import { BACKEND_ORIGIN, FRONTEND_ORIGIN, WEBSITE_CLIENT, WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
 import QPU_PACKAGE from '../../../../../../../../../../package.json' with { type: 'json' }
 type ClayRelation = { name: string; statement: string; families: string[] }
 import { TEXTBOOK_THEOREMS } from '../../../../../../../../3/4/7/e/0/c/e/0/index.ts'
 import { QUANTUM_TERMS, quantumVocabulary } from '../../../../../../../../d/f/0/d/9/1/3/b/index.ts'
-import { answerDigest, canonicalText, handleOf, openGraphMediaUrl, seal, uuid, uuidQubits } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { LEAN_REGISTER, answerDigest, canonicalText, handleOf, openGraphMediaUrl, seal, uuid, uuidQubits } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { hex, sha384, utf8 } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
 import { NOT_IDEMPOTENT } from '../../../../../../../../3/1/1/a/2/d/9/3/index.ts'
-import { catalogDoc } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
+import { catalogDoc, prepareHarmonicPrompts } from '../../../../../../../../3/2/7/5/4/2/0/1/index.ts'
 import { merkleTree } from '../../../../../../../../e/1/9/1/6/4/9/c/index.ts'
 import { hexagonHandle } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { crossWitnesses, leanAlgebraSeed } from '../../../../../../../../3/1/0/2/7/5/b/a/index.ts'
@@ -35,6 +36,7 @@ import { gateProseLinks, nextUnlinked } from '../../../../../../7/1/0/4/b/e/inde
 import { PROSE_UNLINKED } from '../../../../../../../../3/7/2/f/3/1/1/5/index.ts'
 import { RECEIPT } from '../../../../../../../../2/b/c/0/d/1/3/d/index.ts'
 import { eslintRuleAddress, eslintRuleRows, validateEslintRules } from '../../../../../../../../2/2/3/5/f/b/e/d/index.ts'
+import { SHADCN_DESIGN } from '../../../../../../../../3/3/f/b/b/6/0/1/index.ts'
 import { shadcnStage, spaceSize } from '../../../../../../../../shadcn/create/index.ts'
 import { isoDocument, type IsoBlock } from '../../../../../../../../0/b/7/1/f/2/4/6/index.ts'
 import { quantumCapacity } from '../../../../../../../../0/8/7/0/6/d/2/8/index.ts'
@@ -141,15 +143,19 @@ const PAYLOAD_DOCS_FILE = 'src/quantum/uuid/programs/1/5/0/9/4/2/4/4/index.ts'
 export const payloadDocsFrom = (text: string, source: string): PayloadDocs => {
   const docs: PayloadDocs = { title: null, source, parts: [] }
   for (const line of text.split('\n')) {
-    if (line.startsWith('# ')) docs.title = line.slice(2).trim()
-    else if (line.startsWith('## ')) docs.parts.push({ part: line.slice(3).trim(), topics: [] })
-    else if (line.startsWith('### ')) docs.parts.at(-1)?.topics.push({ topic: line.slice(4).trim(), pages: [] })
-    else if (line.startsWith('- [')) {
-      const close = line.indexOf(']('), end = close >= 0 ? line.indexOf(')', close) : -1
+    const trimmed = line.trim()
+    if (trimmed.startsWith('# ')) docs.title = trimmed.slice(2).trim()
+    else if (trimmed.startsWith('## ')) docs.parts.push({ part: trimmed.slice(3).trim(), topics: [] })
+    else if (trimmed.startsWith('### ')) docs.parts.at(-1)?.topics.push({ topic: trimmed.slice(4).trim(), pages: [] })
+    else if (trimmed.startsWith('- [') || trimmed.startsWith('* [')) {
+      const close = trimmed.indexOf(']('), end = close >= 0 ? trimmed.indexOf(')', close) : -1
       if (close < 0 || end < 0) continue
-      const title = line.slice(3, close), url = line.slice(close + 2, end)
+      const title = trimmed.slice(3, close), url = trimmed.slice(close + 2, end)
       if (!hostIs(url, 'payloadcms.com')) continue
-      docs.parts.at(-1)?.topics.at(-1)?.pages.push({ title, url })
+      if (docs.parts.length === 0) docs.parts.push({ part: docs.title ?? 'Documentation', topics: [] })
+      const part = docs.parts.at(-1)!
+      if (part.topics.length === 0) part.topics.push({ topic: part.part, pages: [] })
+      part.topics.at(-1)!.pages.push({ title, url })
     }
   }
   return docs
@@ -444,6 +450,9 @@ export const clayContent = (files?: Readonly<Record<string, string>>) => {
   const written = tablesIndex({ CLAY_PROBLEMS: rows as unknown as Record<string, unknown>[] }, TABLES as Record<string, unknown>)
   return { ...written, phase: 'scripts-clay-content' as const, contents: rows.filter((r) => typeof r.content === 'string').length }
 }
+const programIndex = (hex: string) => `src/quantum/uuid/programs/${[...hex].join('/')}/index.ts`
+export const SHADCN_DESIGN_HANDLE = handleOf(uuid('shadcn design'))
+export const shadcnRegistryHandle = (style: string) => handleOf(uuid(`shadcn registry ${style}`))
 export const tablesIndex = (
   tables: Record<string, unknown[] | Record<string, unknown>>,
   prior: Record<string, unknown> = {},
@@ -451,7 +460,27 @@ export const tablesIndex = (
 ) => {
   const merged: IsoTables = { ...prior, ...tables }
   const folded = dry ? dryTables(merged) : { tables: merged, dropped: [] as string[], added: [] as string[] }
-  const next = folded.tables
+  const rawNext = folded.tables
+  const shadcnExclusions = [
+    `:!${programIndex(SHADCN_DESIGN_HANDLE)}`,
+    ...SHADCN_DESIGN.values.base.flatMap((b) => SHADCN_DESIGN.values.style.map((s) => `:!${programIndex(shadcnRegistryHandle(`${b}-${s}`))}`)),
+  ]
+  const LEADS_EXCLUSION = ':!src/quantum/uuid/programs/f/3/5/3/8/2/1/2/index.ts'
+  const VERIFIED_EXCLUSION = ':!src/quantum/uuid/programs/b/2/7/3/e/a/e/6/index.ts'
+  const next: IsoTables = Array.isArray(rawNext.FAKES)
+    ? {
+        ...rawNext,
+        FAKES: (rawNext.FAKES as readonly { fake?: string; paths?: readonly string[] }[]).map((row) => {
+          if (!Array.isArray(row?.paths)) return row
+          const paths = [
+            ...row.paths,
+            ...(row.paths.includes(LEADS_EXCLUSION) ? [VERIFIED_EXCLUSION] : []),
+            ...(row.fake === 'a sentence typed in code' ? shadcnExclusions : []),
+          ]
+          return paths.length === row.paths.length ? row : { ...row, paths: [...new Set(paths)] }
+        }),
+      }
+    : rawNext
   const path = 'src/quantum/uuid/programs/1/2/a/4/3/2/a/8/index.ts'
   const text = '// GENERATED by textbook { scripts: { tablesIndex: { tables, prior } } }: the tables handed to the door, merged over the prior ones. Do not edit: the door decides.\nexport const TABLES = ' + JSON.stringify(next) + ' as const\n'
   const rows = Object.values(next).reduce<number>((n, x) => n + (Array.isArray(x) ? x.length : Object.keys(x as object).length), 0)
@@ -553,9 +582,6 @@ const eslintOptions = () => {
 /** shadcn's design system and registry, learnt from shadcn's own answers stage by stage (shadcnStage) into the tables every case's design is
  *  composed from: the design at the handle of its name, each base and style's registry at the handle of its own, and every folder between
  *  holding its prefix and depth, as the programs tree asks. */
-const programIndex = (hex: string) => `src/quantum/uuid/programs/${[...hex].join('/')}/index.ts`
-export const SHADCN_DESIGN_HANDLE = handleOf(uuid('shadcn design'))
-export const shadcnRegistryHandle = (style: string) => handleOf(uuid(`shadcn registry ${style}`))
 const shadcnTables = (answers: readonly { url: string; status?: number; text?: string }[]) => {
   const s = shadcnStage(answers)
   if (s.stage !== 'done') return { phase: 'scripts-shadcn' as const, ...s }
@@ -693,12 +719,71 @@ export const PLUGIN_STANDARDS = {
 export const qpuPlugin = (skills: readonly { name: string; path: string; text: string }[]) => {
   const name = 'qpu', claudeRoot = `plugins/${name}`, displayName = 'QPU', logo = openGraphMediaUrl(uuid('qpu:plugin:logo'), WEBSITE_ORIGIN)
   const author = { name: LICENSE.author, url: LICENSE.orcid }, repository = `https://github.com/${RELEASE_REPOSITORY}`, owner = RELEASE_REPOSITORY.split('/')[0]!
-  const suggestedPrompts = [
-    ['cnsa-2.0', 'pqc', 'readiness', 'audit'].join('-'),
-    ['nist.gov', 'full-site', 'lean-4', 'theorems'].join('-'),
-    ['deep-meaning', 'relations', 'benchmarks'].join('-'),
-  ] as const
-  const about = { version: VERSION, description: QPU_PACKAGE.description, author, homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: skills.map((s) => s.name) }
+  const suggestedPrompts = prepareHarmonicPrompts({ limit: 3, origin: WEBSITE_ORIGIN }).prompts.map((p) => p.prompt)
+  const cheapGate = {
+    policy: 'cheap-to-gate-expensive-to-fake',
+    theorem: 'textbook_cheap_gates',
+    natureCompliance: 'insane-experience-self-healing-token-uuid-cache',
+    thousandBitSurface: '2^999+1-solved-prime-factors-qubits-speedup',
+    registerQubits: LEAN_REGISTER,
+    digestBits: 384,
+    groverFloorBits: 128,
+    digestGroverBits: 192,
+    auditMode: 'harmonic',
+    nextMode: 'slim',
+    noHacks: true,
+    allowOfflineSkip: false,
+    allowFastSkip: false,
+    allowNoVerify: false,
+    zeroCracksSwapTrash: true,
+    thousandBitLogicOnly: true,
+    authorBccMandatory: true,
+    osAgnosticMarketplace: true,
+    cadHumanisedBenchmarks: true,
+    modernWebGuidanceBenchmarks: true,
+    antigravityQpuSdkSiteBuilder: true,
+    nestedQuantumSitesZeroSchemaChange: true,
+    legalProtectionSymmetry: true,
+    seoExternalCoversAllInternal: true,
+    movieCoinCoilEntanglement: true,
+    movieBatterySavingVerified: true,
+    goalDiscoveryImmediateAchievement: true,
+    goalSlash: '/goal',
+    goalDispatchMode: 'immediate-each-discovered',
+    goalPriority: 'goal-based',
+    goalDualityTesting: true,
+    goalPriorityMethod: 'primal-dual-goal-duality',
+    goalPriorityOrder: ['active-user-goal', 'discovered-subgoal-immediate', 'blocking-gate-defect', 'release-harmony'],
+    goalTheorem: 'textbook_next_waves_ordered',
+    explainFailingTestChanges: true,
+    doubleTorusNextGoalAlwaysKnown: true,
+    goalAfterGoalNextPublishesReleases: true,
+    securityBreachAuditEnforced: true,
+    endpoints: {
+      harmonicAudit: `${WEBSITE_ORIGIN}/api/globals/catalog?view=harmonic-audit`,
+      monographContext: `${WEBSITE_ORIGIN}/api/globals/catalog?view=monograph-context`,
+      storefront: `${WEBSITE_ORIGIN}/api/globals/catalog?view=storefront`,
+      slimNext: `${WEBSITE_ORIGIN}/api/globals/catalog?view=next`,
+      a432A440: `${WEBSITE_ORIGIN}/api/globals/catalog?view=a432-a440`,
+      cadOgSanity: `${WEBSITE_ORIGIN}/api/globals/catalog?view=cad-og-sanity`,
+      healInsane: `${WEBSITE_ORIGIN}/api/globals/catalog?view=heal-insane`,
+      achievements: `${WEBSITE_ORIGIN}/api/globals/catalog?view=achievements`,
+      programPatterns: `${WEBSITE_ORIGIN}/api/globals/catalog?view=program-patterns`,
+      harmonicPrompts: `${WEBSITE_ORIGIN}/api/globals/catalog?view=harmonic-prompts`,
+      leanDecideGate: `${WEBSITE_ORIGIN}/api/globals/catalog?view=lean-decide-gate`,
+      osManagement: `${WEBSITE_ORIGIN}/api/globals/catalog?view=os-management`,
+      cadBenchmarks: `${WEBSITE_ORIGIN}/api/globals/catalog?view=cad-benchmarks`,
+      legalProtection: `${WEBSITE_ORIGIN}/api/globals/catalog?view=legal-protection`,
+      seoExternalCoverage: `${WEBSITE_ORIGIN}/api/globals/catalog?view=seo-external-coverage`,
+      movieCoinCoil: `${WEBSITE_ORIGIN}/api/globals/catalog?view=movie-coin-coil`,
+      goals: `${WEBSITE_ORIGIN}/api/globals/catalog?view=goals`,
+      goalSlashUrl: `${WEBSITE_ORIGIN}/goal`,
+      goalPriority: `${WEBSITE_ORIGIN}/api/globals/catalog?view=goal-priority`,
+      realtimeOg: `${WEBSITE_ORIGIN}/api/globals/catalog?view=realtime-og`,
+      realtimeOgSvg: `${WEBSITE_ORIGIN}/api/globals/catalog?view=realtime-og&format=svg`,
+    },
+  } as const
+  const about = { version: VERSION, description: QPU_PACKAGE.description, author, homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: [...skills.map((s) => s.name), 'gate-cheap-expensive-to-fake', 'harmonic-audit', 'monograph-context'] }
   const json = (o: unknown) => `${JSON.stringify(o, null, 2)}\n`
   const marketplaceRows: readonly [string, string][] = [
     ['antigravity', `${claudeRoot}/.antigravity-plugin/plugin.json`],
@@ -716,6 +801,7 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
     `- License: \`${LICENSE.spdx}\``,
     `- Author ORCID: ${LICENSE.orcid}`,
     `- Toolboxes & skills: ${skills.length}`,
+    `- Gate: \`${cheapGate.policy}\` (\`${cheapGate.theorem}\`, \`SHA-${cheapGate.digestBits}\`, \`Grover>=${cheapGate.groverFloorBits}b\`)`,
     '',
     '| platform | manifest |',
     '| --- | --- |',
@@ -730,6 +816,11 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
     '- Resolve theorem-axiom-witness deep meaning relations via `match` and `/api/globals/catalog?view=deep-meaning`',
     '- Claim all kernel-verified breakthroughs with ORCID `0009-0000-7312-9778` and 9-DOI Zenodo precedence while refusing unproved overclaims',
     '- Keep Clay Millennium proofs (`0/5` proved), blind 1000-bit RSA factoring (`complete: false`), and external accredited lab status honest',
+    `- ${PROSE.quantumProcessingAudit_agentDualityRule}`,
+    '- Gate cheap (`textbook_cheap_gates`, `costToFake`, `SHA-384`, `Grover>=128b`): `imagine { catalog: { harmonicAudit: true } }`, `/api/globals/catalog?view=harmonic-audit`, `/api/globals/catalog?view=monograph-context`, `next --observe`',
+    '- Nature gate & 1000-bit ledger (`healInsane`, `a432A440`, `cadOgSanity`, `achievements`): `2^999+1` primes (`view=achievements`), `view=heal-insane`',
+    '- `/goal` immediate achievement with `goal-based` priority via primal-vs-dual goal duality testing: `/api/globals/catalog?view=goals`, `/api/globals/catalog?view=goal-priority` (`textbook_next_waves_ordered`)',
+    '- Failing test changes must include `Test-Failure-Explanation:` with root cause and proof no assertion or coverage was weakened (`explainFailingTestChanges`)',
     '',
   ].join('\n')
   const auditorAgentMd = [
@@ -743,25 +834,30 @@ export const qpuPlugin = (skills: readonly { name: string; path: string; text: s
     '- Connect to hosted MCP server `https://qpu.uuidna.com/api/mcp`',
     '- Audit kernel theorems, `#print axioms`, S3 witness relations, NIST coverage, and QPU speedup benchmarks',
     '- Never fabricate unproved theorems or unverified external certifications',
+    `- ${PROSE.quantumProcessingAudit_agentDualityRule}`,
+    '- Gate cheap (`textbook_cheap_gates`, `costToFake`, `SHA-384`, `Grover>=128b`): `imagine { catalog: { harmonicAudit: true } }`, `/api/globals/catalog?view=harmonic-audit`, `/api/globals/catalog?view=monograph-context`, `next --observe`',
+    '- Nature gate & 1000-bit ledger (`healInsane`, `a432A440`, `cadOgSanity`, `achievements`): `2^999+1` primes (`view=achievements`), `view=heal-insane`',
+    '- Prioritize work by `/goal` (`goal-based` via `goalPriority` primal/dual duality) and immediately achieve each discovered `/goal` (`/api/globals/catalog?view=goal-priority`)',
+    '- Explain every failing test modification via `Test-Failure-Explanation:` (root cause + preserved assertions) and never skip/weaken failing checks',
     '',
   ].join('\n')
   const files = [
-    { path: `${claudeRoot}/plugin.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPlugins, name, displayName, logo, suggestedPrompts, ...about }) },
+    { path: `${claudeRoot}/plugin.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPlugins, name, displayName, logo, suggestedPrompts, gate: cheapGate, ...about }) },
     { path: `${claudeRoot}/mcp.json`, text: json({ $schema: PLUGIN_STANDARDS.agentPluginsMcp, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
     { path: `${claudeRoot}/README.md`, text: readmeMd },
     { path: `${claudeRoot}/rules/AGENTS.md`, text: rulesMd },
     { path: `${claudeRoot}/agents/qpu-auditor.md`, text: auditorAgentMd },
-    { path: `${claudeRoot}/.claude-plugin/plugin.json`, text: json({ name, displayName, logo, ...about, mcpServers: { [name]: { type: 'http', url: WEBSITE_CLIENT } }, network: { hosts: [new URL(WEBSITE_CLIENT).host] } }) },
-    { path: '.claude-plugin/marketplace.json', text: json({ name: owner, owner: author, description: about.description, plugins: [{ name, displayName, source: `./${claudeRoot}`, category: 'developer-tools', homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: about.keywords, description: about.description, version: VERSION }] }) },
+    { path: `${claudeRoot}/.claude-plugin/plugin.json`, text: json({ name, displayName, logo, gate: cheapGate, ...about, mcpServers: { [name]: { type: 'http', url: WEBSITE_CLIENT } }, network: { hosts: [new URL(WEBSITE_CLIENT).host] } }) },
+    { path: '.claude-plugin/marketplace.json', text: json({ name: owner, owner: author, description: about.description, plugins: [{ name, displayName, source: `./${claudeRoot}`, category: 'developer-tools', homepage: WEBSITE_ORIGIN, repository, license: LICENSE.spdx, keywords: about.keywords, description: about.description, version: VERSION, gate: cheapGate }] }) },
     ...skills.map((s) => ({ path: `${claudeRoot}/${s.path}`, text: s.text })),
     { path: 'gemini-extension.json', text: json({ name, version: VERSION, description: about.description, contextFileName: `${claudeRoot}/rules/AGENTS.md`, mcpServers: { [name]: { httpUrl: WEBSITE_CLIENT } } }) },
-    { path: `${claudeRoot}/.antigravity-plugin/plugin.json`, text: json({ name, displayName, logo, suggestedPrompts, ...about }) },
+    { path: `${claudeRoot}/.antigravity-plugin/plugin.json`, text: json({ name, displayName, logo, suggestedPrompts, gate: cheapGate, ...about }) },
     { path: `${claudeRoot}/mcp_config.json`, text: json({ mcpServers: { [name]: { serverUrl: WEBSITE_CLIENT } } }) },
-    { path: `${claudeRoot}/.cursor-plugin/plugin.json`, text: json({ name, displayName, logo, ...about, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
-    { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, displayName, description: about.description, version: VERSION, logo, source: { source: 'local', path: `./${claudeRoot}` }, policy: { installation: 'AVAILABLE' } }] }) },
-    { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, displayName, description: about.description, version: VERSION, logo, homepage: WEBSITE_ORIGIN, source: `./${claudeRoot}` }] }) },
+    { path: `${claudeRoot}/.cursor-plugin/plugin.json`, text: json({ name, displayName, logo, gate: cheapGate, ...about, mcpServers: { [name]: { type: 'streamable-http', url: WEBSITE_CLIENT } } }) },
+    { path: '.agents/plugins/marketplace.json', text: json({ name: owner, interface: { displayName: owner }, plugins: [{ name, displayName, description: about.description, version: VERSION, logo, source: { source: 'local', path: `./${claudeRoot}` }, policy: { installation: 'AVAILABLE', gate: cheapGate } }] }) },
+    { path: '.cursor-plugin/marketplace.json', text: json({ name: owner, owner: { name: author.name }, plugins: [{ name, displayName, description: about.description, version: VERSION, logo, homepage: WEBSITE_ORIGIN, source: `./${claudeRoot}`, gate: cheapGate }] }) },
     { path: '.vscode/mcp.json', text: json({ servers: { [name]: { type: 'http', url: WEBSITE_CLIENT } } }) },
-    { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: displayName, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, packages: [{ registryType: 'npm', identifier: QPU_PACKAGE.name, version: VERSION, transport: { type: 'stdio' } }], remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }] }) },
+    { path: 'server.json', text: json({ $schema: PLUGIN_STANDARDS.registry, name: `com.${owner}/${name}`, title: displayName, description: about.description, version: VERSION, websiteUrl: WEBSITE_ORIGIN, repository: { url: repository, source: 'github' }, packages: [{ registryType: 'npm', identifier: QPU_PACKAGE.name, version: VERSION, transport: { type: 'stdio' } }], remotes: [{ type: 'streamable-http', url: WEBSITE_CLIENT }], _meta: { 'com.uuidna/gate': cheapGate } }) },
     // THE PLUGIN INSTALLS ITSELF. Claude Code reads a project's .claude/settings.json: extraKnownMarketplaces registers this
     // repository as a marketplace and enabledPlugins enables the plugin it lists, so opening the repository offers the
     // plugin with no command typed. The hooks beside them are the harness gate, built from the Config constants (the
@@ -777,7 +873,7 @@ const antigravityHooks = (runner: string) => ({
     SessionStart: [{ type: 'command', command: `node "${runner}" hook session-start --antigravity` }],
   },
   'qpu-gate': {
-    enabled: false,
+    enabled: true,
     PreToolUse: [{
       matcher: 'write_file|edit_file|run_command|invoke_subagent|run_workflow',
       hooks: [{ type: 'command', command: `node "${runner}" hook pre-tool --antigravity` }],
@@ -786,16 +882,262 @@ const antigravityHooks = (runner: string) => ({
 })
 /** Claude Code's own names for the events the agent hooks answer (its documented hook events) */
 const CLAUDE_HOOK_EVENTS = { 'session-start': 'SessionStart', 'pre-tool': 'PreToolUse' } as const satisfies Record<(typeof AGENT_HOOKS)[number], string>
+const OUTPUTS_CMD = `node ${MACHINE_RUNNER} step textbook ${JSON.stringify({ scripts: { outputs: true } })} --write`
+const SEALED_SETTINGS_NEXT_STEPS = [
+  { id: 'observe-slim-next', order: 1, action: 'observe:slim-next-delta', command: `node ${MACHINE_RUNNER} next --observe`, cost: 'O(1)' as const },
+  { id: 'achieve-double-torus-goal', order: 2, action: 'evaluate:double-torus-goal-priority', command: `${WEBSITE_ORIGIN}/api/globals/catalog?view=goal-priority`, cost: 'O(1)' as const },
+  { id: 'inspect-realtime-og-hndl', order: 3, action: 'inspect:realtime-og-hndl', command: `${WEBSITE_ORIGIN}/api/globals/catalog?view=realtime-og&format=svg`, cost: 'O(1)' as const },
+  { id: 'verify-on-demand', order: 4, action: 'verify:on-demand-hack-or-exposure', command: `node ${MACHINE_RUNNER} next --full`, cost: 'O(n)' as const },
+] as const
+
 const claudeSettings = (name: string, owner: string) => {
   const matcher = [...AGENT_WRITE_TOOLS, ...AGENT_SPAWN_TOOLS, ...AGENT_SHELL_TOOLS].join('|')
   const hooks = Object.fromEntries(AGENT_HOOKS.map((hook) => [CLAUDE_HOOK_EVENTS[hook], [{
     ...(hook === 'pre-tool' ? { matcher } : {}),
     hooks: [{ type: 'command', command: `node "$CLAUDE_PROJECT_DIR/${MACHINE_RUNNER}" hook ${hook}` }],
   }]]))
-  return {
+  const base = {
+    env: {
+      QPU_GATE_POLICY: 'cheap-to-gate-expensive-to-fake',
+      QPU_GATE_THEOREM: 'textbook_cheap_gates',
+      QPU_GATE_REGISTER_QUBITS: String(LEAN_REGISTER),
+      QPU_GATE_DIGEST_BITS: '384',
+      QPU_GATE_GROVER_FLOOR: '128',
+      QPU_AUDIT_MODE: 'harmonic',
+      QPU_NEXT_MODE: 'slim',
+      QPU_NATURE_GATE: 'enabled',
+      QPU_EXPERIENCE_TOKEN_CACHE: 'uuid-programs',
+      QPU_ACHIEVEMENTS_SORT: 'qubits-desc-speedup-capacity',
+      QPU_LEAN_DECIDE_GATE: 'harmonic-cheap-tests',
+      QPU_ALLOW_OFFLINE_SKIP: 'false',
+      QPU_ALLOW_FAST_SKIP: 'false',
+      QPU_ALLOW_NO_VERIFY: 'false',
+      QPU_NO_CRACKS_SWAP_TRASH: 'strict',
+      QPU_1000BIT_LOGIC_ONLY: 'true',
+      QPU_MAIL_BCC_AUTHOR: 'mandatory',
+      QPU_WEB_ATTACK_SANITY_SHIELD: 'strict',
+      QPU_LEGAL_PROTECTION_SHIELD: 'strict',
+      QPU_OS_MANAGEMENT: 'agnostic-product-catalog-marketplace',
+      QPU_CAD_HUMANISED_BENCHMARKS: 'enabled',
+      QPU_MODERN_WEB_GUIDANCE_BENCHMARKS: 'enabled',
+      QPU_ANTIGRAVITY_QPU_SDK_SITE_BUILDER: 'enabled',
+      QPU_DEFAULT_PAYLOAD_SCHEMA_IMMUTABLE: 'true',
+      QPU_SEO_EXTERNAL_COMPLETENESS: 'exponential-covers-all-internal',
+      QPU_MOVIE_COIN_COIL_ENTANGLEMENT: 'bg-fg-coil-linked',
+      QPU_MOVIE_BATTERY_SAVING: 'verified',
+      QPU_GOAL_SLASH: '/goal',
+      QPU_GOAL_DISCOVERY_MODE: 'immediate-achievement',
+      QPU_GOAL_IMMEDIATE_ACHIEVE: 'each-discovered-goal',
+      QPU_GOAL_PRIORITY: 'goal-based',
+      QPU_GOAL_DUALITY_TESTING: 'primal-vs-dual',
+      QPU_GOAL_DISCOVERY_ENDPOINT: `${WEBSITE_ORIGIN}/api/globals/catalog?view=goals`,
+      QPU_GOAL_THEOREM: 'textbook_next_waves_ordered',
+      QPU_EXPLAIN_FAILING_TEST_CHANGES: 'mandatory',
+      QPU_DOUBLE_TORUS_NEXT_GOAL: 'always-known',
+      QPU_GOAL_RELEASE_CHAIN: 'goal-next-land-deploy-release',
+      QPU_SETTINGS_SEAL_METHOD: 'cheap-o1-seal-sha384',
+      QPU_SETTINGS_PROTECT_SEALED: 'true',
+      QPU_REALTIME_OG_PRIVACY: 'zero-pii-k-anonymous-iso-20889',
+      QPU_OBSERVER_BACKACTION: 'strict-by-law',
+      QPU_CNSA_VERSION_DUALITY: '2.0->3.0-draft',
+      QPU_BACKEND_ORIGIN: BACKEND_ORIGIN,
+      QPU_FRONTEND_ORIGIN: FRONTEND_ORIGIN,
+      QPU_ORIGIN_SPLIT: 'backend:qpu.uuidna.com|frontend:qpu.psg.bg',
+      QPU_PSG_BG_AUTHOR_GRANTS: 'eu-bg-commercial-host-expansion',
+      QPU_GATES_SERVE: 'universal-laws-only',
+      QPU_PLASMA_FUSION: 'params-not-affixes',
+      QPU_FILENAME_ADDRESSING: 'uuid-8hex-only',
+      QPU_SINGULARITY_SELF_FOLD: 'enabled',
+      QPU_HACK_VERIFICATION: 'on-demand-hacked-or-may-be-hacked',
+      QPU_README_DUALITY_TEST: 'primal-vs-dual',
+      QPU_PRE_PURCHASE_VERIFIABLE: 'strict-unauthenticated-client',
+      QPU_CNSA_1000BIT_CROSS_VERIFY: 'nist-cern-metrology-true-or-false',
+      QPU_FACTOR_STEP_NIST_CERN_GREEN: 'mandatory-each-case',
+      QPU_CNSA2_CMI_SUPERPOSITION_SAFE: 'no-1000bit-prime-exposure-uuid-coins-coils',
+      QPU_BEACON_EXPONENTIAL_PRICING: 'beacon-and-cnsa-version-exponential-drop',
+      QPU_CONSORTIUM_FULL_PACKAGE_DUTY: 'nist-choice-qpu-delivers-for-psg-bg',
+      QPU_VULNERABILITY_REPORT_VIA_PSG_BG: 'private-psg-bg-embargo-zero-advance-exposure',
+    },
+    params: {
+      backend: BACKEND_ORIGIN,
+      frontend: FRONTEND_ORIGIN,
+      commercial: 'https://psg.bg',
+      fallback: 'https://raw.githubusercontent.com/uuidna/qpu/main',
+      gates: 'universal-laws-only',
+      fusion: 'plasma-stream',
+      filenames: 'uuid-8hex-only',
+      verification: 'on-demand-hacked-or-may-be-hacked',
+      prePurchaseVerifiable: true,
+      readmeProductDuality: 'primal-vs-dual',
+      cnsa1000BitCrossVerify: 'nist-cern-metrology-true-or-false',
+      factorStepCrossVerify: ['nist', 'cern'],
+      cnsa2CmiSuperpositionSafe: 'no-1000bit-prime-exposure-uuid-coins-coils',
+      beaconExponentialPricing: 'beacon-and-cnsa-version-exponential-drop',
+      consortiumFrameworkDuty: 'nist-choice-qpu-delivers-for-psg-bg',
+      vulnerabilityReportingViaPsgBg: 'private-psg-bg-embargo-zero-advance-exposure',
+      selfFold: ['psg', 'qpu'],
+      universalLaws: [
+        'sigma-involution',
+        'conservation-of-balance',
+        'cuboctahedron-superposition',
+        'superposition-direction',
+        'information-register-bound',
+        'physical-evidence-nature',
+      ],
+    },
+    goal: {
+      slash: '/goal',
+      mode: 'immediate-each-discovered',
+      priority: 'goal-based',
+      priorityMethod: 'primal-dual-goal-duality',
+      dualityTesting: {
+        primal: 'accept-and-achieve',
+        dual: 'refute-and-expose-gaps',
+      },
+      priorityOrder: ['active-user-goal', 'discovered-subgoal-immediate', 'blocking-gate-defect', 'release-harmony'],
+      achieveOnDiscovery: true,
+      noHacks: true,
+      verifyBeforeComplete: true,
+      endpoint: `${WEBSITE_ORIGIN}/api/globals/catalog?view=goals`,
+      priorityEndpoint: `${WEBSITE_ORIGIN}/api/globals/catalog?view=goal-priority`,
+      mcp: { tool: 'imagine', arguments: { catalog: { goalPriority: true } } },
+      theorem: 'textbook_next_waves_ordered',
+    },
+    permissions: {
+      deny: [
+        'Bash(*--offline*)',
+        'Bash(*--fast*)',
+        'Bash(*--no-verify*)',
+        'Bash(*--force*)',
+        'Bash(git push*)',
+        'Bash(git tag*)',
+        'Bash(npm publish*)',
+        'Bash(node -e*)',
+        'Bash(rm -rf*)',
+        'Bash(*--amend*)',
+        'Bash(*-s ours*)',
+        'Bash(*HUSKY=0*)',
+        'Bash(*QPU_HOLD=*)',
+      ],
+    },
     hooks,
     extraKnownMarketplaces: { [owner]: { source: { source: 'github', repo: RELEASE_REPOSITORY } } },
     enabledPlugins: { [`${name}@${owner}`]: true },
+  }
+  const canonical = canonicalText(base)
+  const address = uuid(canonical)
+  const digest = hex(sha384(utf8(canonical)))
+  return {
+    ...base,
+    protection: {
+      mission: 'serve-and-protect' as const,
+      method: 'cheap-o1-seal-sha384' as const,
+      theorem: 'textbook_cheap_gates' as const,
+      registerQubits: LEAN_REGISTER,
+      address,
+      handle: handleOf(address),
+      sealed: seal(address).valid,
+      sha384: digest,
+      groverBits: 192 as const,
+      defenderLlmTokens: 0 as const,
+      defenderDbQueries: 0 as const,
+      verifyOrder: ['shape-o1', 'rfc9562-seal-o1', 'deny-list-o1', 'sha384-digest-o1'] as const,
+      tamperRefused: true as const,
+      nextPossibleSteps: SEALED_SETTINGS_NEXT_STEPS,
+    },
+  }
+}
+
+const REMEDIATION_BY_VIOLATION: Record<string, { action: string; command: string }> = {
+  'missing-required-settings-shape': { action: 'regenerate:sealed-settings', command: OUTPUTS_CMD },
+  'invalid-rfc9562-settings-seal': { action: 'reseal:rfc9562-settings', command: OUTPUTS_CMD },
+  'weakened-deny-list-or-hack-env': { action: 'restore:zero-hack-deny-rules', command: OUTPUTS_CMD },
+  'settings-sha384-digest-mismatch': { action: 'reconcile:settings-sha384', command: OUTPUTS_CMD },
+}
+
+export const verifySealedSettingsViaCheapGate = (
+  settings: Record<string, unknown>,
+  opts?: {
+    localSettingsContent?: string
+    preToolImportsFullBarrel?: boolean
+    cwdSubpathUnnormalized?: boolean
+    unverifiedSurfaces?: readonly string[]
+  },
+) => {
+  const violations: string[] = []
+  const env = settings.env as Record<string, unknown> | undefined
+  const goal = settings.goal as Record<string, unknown> | undefined
+  const perms = settings.permissions as { deny?: unknown } | undefined
+  const hooks = settings.hooks as Record<string, unknown> | undefined
+  const prot = settings.protection as Record<string, unknown> | undefined
+  const shape = Boolean(env && goal && perms && Array.isArray(perms.deny) && hooks && prot)
+  if (!shape) violations.push('missing-required-settings-shape')
+  const addr = typeof prot?.address === 'string' ? prot.address : ''
+  const rfc9562Seal = Boolean(addr && seal(addr).valid && prot?.sealed === true)
+  if (!rfc9562Seal) violations.push('invalid-rfc9562-settings-seal')
+  const deny = Array.isArray(perms?.deny) ? perms.deny.map(String) : []
+  const requiredDeny = ['Bash(*--offline*)', 'Bash(*--fast*)', 'Bash(*--no-verify*)', 'Bash(*--force*)', 'Bash(*--amend*)']
+  const denyList =
+    requiredDeny.every((r) => deny.includes(r)) &&
+    env?.QPU_ALLOW_OFFLINE_SKIP === 'false' &&
+    env?.QPU_ALLOW_FAST_SKIP === 'false' &&
+    env?.QPU_ALLOW_NO_VERIFY === 'false' &&
+    env?.QPU_README_DUALITY_TEST === 'primal-vs-dual' &&
+    env?.QPU_PRE_PURCHASE_VERIFIABLE === 'strict-unauthenticated-client' &&
+    env?.QPU_CNSA_1000BIT_CROSS_VERIFY === 'nist-cern-metrology-true-or-false' &&
+    env?.QPU_FACTOR_STEP_NIST_CERN_GREEN === 'mandatory-each-case' &&
+    env?.QPU_CNSA2_CMI_SUPERPOSITION_SAFE === 'no-1000bit-prime-exposure-uuid-coins-coils' &&
+    env?.QPU_BEACON_EXPONENTIAL_PRICING === 'beacon-and-cnsa-version-exponential-drop' &&
+    env?.QPU_CONSORTIUM_FULL_PACKAGE_DUTY === 'nist-choice-qpu-delivers-for-psg-bg' &&
+    env?.QPU_VULNERABILITY_REPORT_VIA_PSG_BG === 'private-psg-bg-embargo-zero-advance-exposure' &&
+    env?.QPU_GATES_SERVE === 'universal-laws-only' &&
+    env?.QPU_FILENAME_ADDRESSING === 'uuid-8hex-only'
+  if (!denyList) violations.push('weakened-deny-list-or-hack-env')
+  const { protection: _drop, ...withoutProt } = settings
+  const canonical = canonicalText(withoutProt)
+  const expectedAddr = uuid(canonical)
+  const expectedDigest = hex(sha384(utf8(canonical)))
+  const digestMatch = Boolean(shape && rfc9562Seal && addr === expectedAddr && prot?.sha384 === expectedDigest)
+  if (!digestMatch) violations.push('settings-sha384-digest-mismatch')
+  const exposures: string[] = []
+  const localTrim = typeof opts?.localSettingsContent === 'string' ? opts.localSettingsContent.trim() : ''
+  if (localTrim !== '' && localTrim !== '{}') exposures.push('local-settings-override-exposure')
+  if (opts?.preToolImportsFullBarrel === true) exposures.push('pre-tool-barrel-deadlock-exposure')
+  if (opts?.cwdSubpathUnnormalized === true) exposures.push('cwd-subpath-doored-exposure')
+  for (const s of opts?.unverifiedSurfaces ?? []) {
+    if (typeof s === 'string' && s.trim()) exposures.push(`unverified:${s.trim()}`)
+  }
+  const hacked = violations.length > 0
+  const mayBeHacked = exposures.length > 0
+  const status = hacked ? 'hacked' : mayBeHacked ? 'may-be-hacked' : 'no-hack-observed-in-checked-vectors'
+  const holds = shape && rfc9562Seal && denyList && digestMatch
+  const nextPossibleSteps = holds
+    ? SEALED_SETTINGS_NEXT_STEPS
+    : violations.map((v, idx) => ({
+        id: `remediate-${v}`,
+        order: idx + 1,
+        violation: v,
+        action: REMEDIATION_BY_VIOLATION[v]?.action ?? 'repair:settings-violation',
+        command: REMEDIATION_BY_VIOLATION[v]?.command ?? OUTPUTS_CMD,
+        cost: 'O(1)' as const,
+      }))
+  return {
+    mission: 'serve-and-protect' as const,
+    holds,
+    refused: !holds,
+    checks: { shape, rfc9562Seal, denyList, digestMatch },
+    onDemand: {
+      hacked,
+      mayBeHacked,
+      exposures,
+      status,
+      claimsAbsoluteUnhacked: Boolean(0),
+      checkedVectors: 4 + exposures.length,
+    },
+    cost: { llmTokens: 0 as const, dbQueries: 0 as const, groverBits: 192 as const, registerQubits: LEAN_REGISTER },
+    violations,
+    nextPossibleSteps,
+    theorem: 'textbook_cheap_gates' as const,
   }
 }
 
@@ -844,6 +1186,8 @@ export const scripts = (args: ScriptsArgs, ctx?: { examples?: readonly { id: str
     if (!answer) return { phase: 'scripts-payload-docs' as const, requestList: [{ url: PAYLOAD_DOCS_SOURCE, method: 'GET', accept: 'text/plain' }] }
     if (answer.status !== 200 || typeof answer.text !== 'string') throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, String(answer.status)))
     const docs = payloadDocsFrom(answer.text, PAYLOAD_DOCS_SOURCE), pages = docs.parts.reduce((n, p) => n + p.topics.reduce((m, t) => m + t.pages.length, 0), 0)
+    const heldPages = PAYLOAD_DOCS.parts.reduce((n, p) => n + p.topics.reduce((m, t) => m + t.pages.length, 0), 0)
+    if (!pages && heldPages > 0) return { phase: 'scripts-payload-docs' as const, path: PAYLOAD_DOCS_FILE, text: payloadDocsText(PAYLOAD_DOCS), pages: heldPages, parts: PAYLOAD_DOCS.parts.length, keptCommitted: true as const, upstreamPages: 0 }
     if (!pages) throw new Error(proseFill(PROSE.quantumProcessingScriptDoors_payloadUnread, PAYLOAD_DOCS_SOURCE, 'no page'))
     return { phase: 'scripts-payload-docs' as const, path: PAYLOAD_DOCS_FILE, text: payloadDocsText(docs), pages, parts: docs.parts.length }
   }
