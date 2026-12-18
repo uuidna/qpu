@@ -60,6 +60,7 @@ import {
   evaluateMaximumSpeedupSeal,
   isPrivateOrLoopbackHost,
   lexicalToMarkdown,
+  materializeProductUuidRamSpace,
   validateAnalyticsEngineSql,
 } from './index.ts'
 import {
@@ -2476,4 +2477,28 @@ test('psg.bg session learnings and CodeQL sanitizers pass positive and negative 
   assert.equal(primalNextRes.headers.get('x-qpu-uuid-space-sealed'), 'true')
   const dualNextRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=next&lanes=1&cores=8&stepCount=16&sumMs=8000&wallMs=8000'))
   assert.equal(dualNextRes.headers.get('x-qpu-uuid-space-sealed'), 'false')
+
+  const ramPrimal = materializeProductUuidRamSpace({ availableRamBytes: 16 * 1024 * 1024 * 1024, totalRamBytes: 32 * 1024 * 1024 * 1024, swapBytes: 512 * 1024 * 1024 })
+  assert.equal(ramPrimal.summary.productOnlyAllocation, true)
+  assert.equal(ramPrimal.summary.allProductsResident, true)
+  assert.equal(ramPrimal.summary.ramResidentComplete, true)
+  assert.equal(ramPrimal.index.size, THEOREMS.length)
+  const ramSealOk = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, ...ramPrimal.summary })
+  assert.equal(ramSealOk.sealed, true)
+  assert.equal(ramSealOk.ramSpace.ramResidentComplete, true)
+  const ramDualNonProd = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, ...ramPrimal.summary, nonProductEntries: 1 })
+  assert.equal(ramDualNonProd.sealed, false)
+  assert.equal(ramDualNonProd.reason, 'uuid-space-incomplete-non-product-ram')
+  const ramDualPartial = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, ...ramPrimal.summary, catalogProductsResident: 10, catalogProductsTotal: THEOREMS.length })
+  assert.equal(ramDualPartial.sealed, false)
+  assert.equal(ramDualPartial.reason, 'uuid-space-incomplete-products-not-resident-in-ram')
+  const ramDualEvict = evaluateMaximumSpeedupSeal({ lanes: 8, cores: 8, stepCount: 16, sumMs: 8000, wallMs: 1200, ...ramPrimal.summary, uuidSpaceEvictions: 1 })
+  assert.equal(ramDualEvict.sealed, false)
+  assert.equal(ramDualEvict.reason, 'uuid-space-incomplete-ram-pressure')
+  const ramHttpOk = await serveSdk(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=next&lanes=8&cores=8&stepCount=16&sumMs=8000&wallMs=1200&availableRamBytes=${ramPrimal.summary.availableRamBytes}&uuidSpaceRamBytes=${ramPrimal.summary.uuidSpaceRamBytes}&uuidSpaceBudgetBytes=${ramPrimal.summary.uuidSpaceBudgetBytes}&catalogProductsTotal=${ramPrimal.summary.catalogProductsTotal}&catalogProductsResident=${ramPrimal.summary.catalogProductsResident}&nonProductEntries=0&uuidSpaceEvictions=0`))
+  assert.equal(ramHttpOk.headers.get('x-qpu-ram-uuid-resident'), 'true')
+  assert.equal(ramHttpOk.headers.get('x-qpu-uuid-space-sealed'), 'true')
+  const ramHttpBad = await serveSdk(new Request(`https://qpu.uuidna.com/api/globals/catalog?view=next&lanes=8&cores=8&stepCount=16&sumMs=8000&wallMs=1200&availableRamBytes=${ramPrimal.summary.availableRamBytes}&uuidSpaceRamBytes=${ramPrimal.summary.uuidSpaceRamBytes}&uuidSpaceBudgetBytes=${ramPrimal.summary.uuidSpaceBudgetBytes}&catalogProductsTotal=${ramPrimal.summary.catalogProductsTotal}&catalogProductsResident=${ramPrimal.summary.catalogProductsResident}&nonProductEntries=1&uuidSpaceEvictions=0`))
+  assert.equal(ramHttpBad.headers.get('x-qpu-ram-uuid-resident'), 'false')
+  assert.equal(ramHttpBad.headers.get('x-qpu-uuid-space-sealed'), 'false')
 })

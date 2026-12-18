@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { availableParallelism, freemem, homedir, loadavg, tmpdir, totalmem } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
+import { MACHINE_ACTIONS, MACHINE_RUNNER, NEXT_STEPS, analyzeNextObservability, coveredBy, forecastTimes, materializeProductUuidRamSpace, observePresentNext, redact, type NextObservabilityInput, type NextStep, type NextStepHistorySample } from '../../../../../../../../3/3/0/8/2/1/e/a/index.ts'
 import { clock, stamp, tick } from '../../../../../../../../clock/index.ts'
 import { canonicalText, uuid, handleOf, hexTrinity, goalDiscoveryFor, seal, type GoalDiscovery } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import unreal from "../../../../../../../../5/3/9/1/9/c/9/f/index.ts"
@@ -397,10 +397,11 @@ export const validateStepChildArtifacts = (opts: {
 
 export const runStepChild = async (tool: string, argsJson: string, write: boolean, cwd: string, json = false) => {
   const stepStart = clock(), stepBudget = Number(process.env.QPU_STEP_BUDGET_MS) || 0
-  const { call, balancerLoad, balancerSnapshot } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: (name: string, args: unknown, trustedAuth?: TeamFactorAuthInput) => ReturnType<Call>; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[] }
+  const { call, balancerLoad, balancerSnapshot, configureBalancerRamBudget } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as { call: (name: string, args: unknown, trustedAuth?: TeamFactorAuthInput) => ReturnType<Call>; balancerLoad: (b: readonly Block[]) => number; balancerSnapshot: (p: { onlyNew?: boolean }) => Block[]; configureBalancerRamBudget: (availableRamBytes: number | null) => number }
   const releaseAuth = createAuthorizedReleaseTeamContext()
   const callTrusted: Call = (name, a) => call(name, a, releaseAuth)
   const memory = memoryOf(cwd)
+  const availRam = reclaimable(); configureBalancerRamBudget(swapUsageBytes() <= availRam ? availRam : null)
   balancerLoad(memory.read())
   const args = await resolveArgs(JSON.parse(argsJson), cwd, callTrusted)
   // e2e asks each host once before it replays a single example: a host that does not answer tools/list as JSON-RPC is named
@@ -641,7 +642,7 @@ const runReap = async (rest: readonly string[], cwd: string): Promise<number> =>
 
 /** A step's cpuS is the CPU seconds its process spent as POSIX time measured it, null where nothing measured it; run is the address of the
  *  receipt's text, every field but run itself, as the shared store keeps it (uuidna/qpu#251). */
-export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; uuidSpaceComplete?: boolean; sealed?: boolean; run?: string; goal?: GoalDiscovery }
+export type Receipt = { date: string; head: string; runner: string; offline: boolean; fast: boolean; slim?: boolean; observed?: ReturnType<typeof observePresentNext>; observability?: ReturnType<typeof analyzeNextObservability>; lanes: number; steps: { covered?: string[]; name: string; status: 'green' | 'red' | 'skipped'; ms: number; cpuS?: number | null; via: NextStep['via']; tail: string; attempt: number; receipt?: string | null; cached?: boolean; analytics?: { samples: number; forecastMs: number | null; deltaMs: number | null; cacheHitRate: number; trend: 'improved' | 'regressed' | 'steady' | 'baseline' }; goal?: GoalDiscovery }[]; green: number; red: number; skipped: number; wallMs: number; sumMs: number; speedup: number | null; uuidSpaceComplete?: boolean; ramSpace?: ReturnType<typeof materializeProductUuidRamSpace>['summary']; sealed?: boolean; run?: string; goal?: GoalDiscovery }
 /** next: slim present-observed waves of NEXT_STEPS run at the root, each step a child, the receipt returned and printed as the last line. */
 export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolean; generators?: boolean; full?: boolean; slim?: boolean; observeOnly?: boolean; only?: readonly string[]; onLine?: (line: string) => void }): Promise<Receipt> => {
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
@@ -853,6 +854,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const skin = unreal.selectSkin(process.env.QPU_TERMINAL_SKIN)
   const banner = skin.hudBanner(head, steps.length, tty); if (banner) console.log(banner)
   let doneCount = 0, cachedCount = 0, cumSumMs = 0, cumSavedMs = 0
+  const ramStepReceipts = new Map<string, { had: Record<string, unknown>; bytes: number }>()
   const emitStep = (line: { plain: string; rendered: string }) => { const clr = skin.hudClear(tty); if (clr) process.stdout.write(clr); console.log(line.rendered); o.onLine?.(line.plain) }
   const run = async (s: NextStep, attempt: number): Promise<boolean> => {
     const skip = s.needs === 'online' && o.offline ? 'offline' : s.long && o.fast ? 'fast' : null
@@ -863,7 +865,9 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     const stepAnalytics = (msNow: number) => priorStats ? { samples: priorStats.samples, forecastMs: priorStats.forecastMs, deltaMs: priorStats.samples > 0 ? Math.round(msNow - priorStats.forecastMs) : null, cacheHitRate: priorStats.cacheHitRate, trend: priorStats.trend } : undefined
     ranAt.set(s.name, tick)
     if (existsSync(from) && seal(receiptId).valid) {
-      const had = (() => { try { return readJson<any>(from) } catch { return null } })()
+      const ramHit = ramStepReceipts.get(receiptId)
+      const had = ramHit ? ramHit.had : (() => { try { return readJson<any>(from) } catch { return null } })()
+      if (!ramHit && had) ramStepReceipts.set(receiptId, { had, bytes: JSON.stringify(had).length })
       if (had && had.status === "green" && (!had.receipt || had.receipt === receiptId)) {
         const hadMs = Number(had.ms ?? 0), sp = Math.max(1, (cumSumMs + hadMs) / Math.max(1, clock() - wall0))
         doneCount++; cachedCount++; cumSumMs += hadMs; cumSavedMs += hadMs
@@ -895,7 +899,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     doneCount++; cumSumMs += elapsed
     const sp = Math.max(1, cumSumMs / Math.max(1, clock() - wall0))
     receipt.steps.push({ name: s.name, status: ok ? "green" : "red", ms: elapsed, cpuS, via: s.via, tail, attempt, receipt: stepReceipt, cached: false, analytics: stepAnalytics(elapsed), goal: goalDiscoveryFor({ step: s.name, tool: s.tool }) })
-    if (ok && s.needs !== "online" && stepReceipt) { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, JSON.stringify({ name: s.name, status: "green", ms: elapsed, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, receipt: stepReceipt, device: await readDevice(o.cwd) })) }
+    if (ok && s.needs !== "online" && stepReceipt) { const stepDoc = { name: s.name, status: "green", ms: elapsed, cpuS, via: s.via, tail: `${tail}\nkept ${stamp()}`, receipt: stepReceipt, device: await readDevice(o.cwd) }, stepText = JSON.stringify(stepDoc); mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, stepText); ramStepReceipts.set(stepReceipt, { had: stepDoc, bytes: Buffer.byteLength(stepText, "utf8") }) }
     emitStep(skin.hudStepLine({ name: s.name, ok, timedOut: r.timedOut, cached: false, ms: elapsed, receipt: stepReceipt, speedup: sp, savedMs: 0, frame: doneCount, tty }))
     if (!ok) for (const l of tail.split('\n').slice(0, 6)) say(`  ${l}`)
     return ok
@@ -943,6 +947,8 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   receipt.green = last.filter((s) => s.status === 'green').length; receipt.red = last.filter((s) => s.status === 'red').length; receipt.skipped = last.filter((s) => s.status === 'skipped').length
   receipt.wallMs = clock() - wall0; receipt.sumMs = receipt.steps.reduce((n, s) => n + s.ms, 0)
   const effectiveWallMs = execWallMs || receipt.wallMs; receipt.speedup = effectiveWallMs ? Number((receipt.sumMs / effectiveWallMs).toFixed(2)) : null
+  const availRam = reclaimable(), totRam = totalmem(), swapRam = swapUsageBytes()
+  const ramSpace = materializeProductUuidRamSpace({ availableRamBytes: availRam, totalRamBytes: totRam, swapBytes: swapRam, productReceipts: [...ramStepReceipts.entries()].map(([id, v]) => ({ id, uuid: id, bytes: v.bytes })), nonProductEntries: 0 })
   const runHistory: NextStepHistorySample[] = last.map((st) => ({ name: st.name, status: st.status, ms: st.ms, cpuS: st.cpuS, cached: st.cached, attempt: st.attempt }))
   receipt.observability = analyzeNextObservability({
     ...obsHistory.observability,
@@ -954,8 +960,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     stepCount: maxWaveWidth || last.length,
     sumMs: receipt.sumMs,
     wallMs: effectiveWallMs,
+    ...ramSpace.summary,
   }, steps)
   receipt.uuidSpaceComplete = receipt.observability.uuidSpaceComplete
+  receipt.ramSpace = ramSpace.summary
   receipt.sealed = receipt.observability.sealed
   if (!receipt.sealed) say(`✗ uuid-space-incomplete:${receipt.observability.speedupSeal.reason ?? 'suboptimal-speedup'}`)
   if (PROSE.quantumProcessingMachineRun_analytics) say(proseFill(PROSE.quantumProcessingMachineRun_analytics, last.length, Math.round(receipt.observability.cacheHitRatio * 100), receipt.speedup ?? 1, receipt.observability.improvements.length, receipt.observability.handle))
@@ -1228,9 +1236,10 @@ const runHook = async (name: string, rest: readonly string[], cwd: string) => {
     facts.staged = await stagedOf(git, LITERAL_ROOTS)
     // every tool call imprinted: each example and each tool's own call is asked once, the answers that took a second or more are kept under
     // their addresses in the memory of this code, and all are asked again; the slowest read is the time the rule folded reads
-    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[] }
+    const kernel = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts') as unknown as { handle: (m: object, decided?: boolean, trustedAuth?: TeamFactorAuthInput) => unknown; balancerLoad: (b: readonly Block[], costMs?: number) => number; balancerSnapshot: (p: { onlyNew?: boolean; used?: boolean; address?: string }) => Block[]; configureBalancerRamBudget: (availableRamBytes: number | null) => number }
     const releaseAuth = createAuthorizedReleaseTeamContext()
     const { EXAMPLES } = await import('../../../../../../../../9/d/4/f/e/4/4/2/index.ts'), memory = memoryOf(cwd), slow = new Set<string>()
+    const availRam = reclaimable(); kernel.configureBalancerRamBudget(swapUsageBytes() <= availRam ? availRam : null)
     kernel.balancerLoad(memory.read(), 100)
     const tools = ((await kernel.handle(listEnvelope(undefined, 0), false, releaseAuth)) as { result: { tools: { name: string }[] } }).result.tools
     const asked = [...EXAMPLES.map((e) => [e.tool, e.arguments] as const), ...tools.map((t) => [t.name, {}] as const)], pinned = new Map<string, Block>()
@@ -1758,7 +1767,7 @@ if (isCliEntry) {
   else if (action === 'fakes') { const found = await findFakes(process.cwd()); for (const f of found) console.log(f); process.exitCode = found.length ? 1 : 0 }
   // an agent's hook that cannot decide denies: a gate that errors closes, never opens (textbook_google_one_door)
   else if (action === 'hook') { const agent = (AGENT_HOOKS as readonly string[]).includes(rest[0] ?? ''), agy = rest.includes('--antigravity'); try { process.exitCode = agent ? await runAgentHook(rest[0]!, process.cwd(), agy) : await runHook(rest[0] ?? '', rest.slice(1), process.cwd()) } catch (e) { if (!agent) throw e; console.log(JSON.stringify(formatAgentHook(agy, 'PreToolUse', 'deny', e instanceof Error ? e.message : String(e)))); process.exitCode = 0 } }
-  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators'), full: rest.includes('--full'), slim: rest.includes('--slim') ? true : undefined, observeOnly: rest.includes('--observe') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped, slim: r.slim ?? false, lanes: r.lanes, speedup: r.speedup, uuidSpaceComplete: r.uuidSpaceComplete ?? false, sealed: r.sealed ?? false }; process.exitCode = r.red || r.sealed === false ? 1 : 0 }
+  else if (action === 'next') { const r = await runNext({ cwd: process.cwd(), offline: rest.includes('--offline'), fast: rest.includes('--fast'), generators: rest.includes('--generators'), full: rest.includes('--full'), slim: rest.includes('--slim') ? true : undefined, observeOnly: rest.includes('--observe') }); exitExtra = { green: r.green, red: r.red, skipped: r.skipped, slim: r.slim ?? false, lanes: r.lanes, speedup: r.speedup, uuidSpaceComplete: r.uuidSpaceComplete ?? false, ramProducts: r.ramSpace ? `${r.ramSpace.catalogProductsResident}/${r.ramSpace.catalogProductsTotal}` : null, ramResidentComplete: r.ramSpace?.ramResidentComplete ?? false, sealed: r.sealed ?? false }; process.exitCode = r.red || r.sealed === false ? 1 : 0 }
   // the work once done by hand: `settle`, `sync`, `ratchet`, and `intake [dir…]` (the directories QPU_SCRATCH names where none is given)
   else if (action === 'settle') process.exitCode = await runSettle(process.cwd())
   else if (action === 'sync') process.exitCode = await runSync(process.cwd())

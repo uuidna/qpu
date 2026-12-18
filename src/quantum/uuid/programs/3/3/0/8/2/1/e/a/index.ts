@@ -6,7 +6,8 @@
 // tool calls, executes only the argument vector a plan returns; files are staged and committed by their paths, never all at once.
 import { PROSE, proseFill } from '../../../../../../../../5/9/e/4/9/1/a/4/index.ts'
 import { TABLES } from '../../../../../../../../1/2/a/4/3/2/a/8/index.ts'
-import { LEAN_REGISTER, uuid, canonicalText, entryText, goalDiscoveryFor, handleOf, openGraphMediaUrl, seal } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
+import { THEOREMS } from '../../../../../../../../3/f/0/e/7/a/6/f/index.ts'
+import { LEAN_REGISTER, canonicalText, entryText, fullRegisterCapacity, goalDiscoveryFor, handleOf, openGraphMediaUrl, seal, uuid } from '../../../../../../../../2/7/1/a/7/6/4/9/index.ts'
 import { checkWitnesses, superpositionWalk } from '../../../../../../../../d/7/8/3/e/4/6/3/index.ts'
 import { listFactors } from '../../../../../../../../b/1/c/2/3/6/2/1/index.ts'
 import { sha256, utf8, hex } from '../../../../../../../../9/e/8/6/7/0/6/8/index.ts'
@@ -229,6 +230,20 @@ export type NextObservabilityInput = {
   readonly stepCount?: number
   readonly sumMs?: number
   readonly wallMs?: number
+  readonly availableRamBytes?: number
+  readonly totalRamBytes?: number
+  readonly swapBytes?: number
+  readonly uuidSpaceRamBytes?: number
+  readonly uuidSpaceBudgetBytes?: number
+  readonly uuidSpaceEvictions?: number
+  readonly catalogProductsTotal?: number
+  readonly catalogProductsResident?: number
+  readonly productVariantsResident?: number
+  readonly productWitnessesResident?: number
+  readonly productReceiptsResident?: number
+  readonly nonProductEntries?: number
+  readonly registerUsedQubits?: number
+  readonly registerTotalQubits?: number
 }
 
 export type PresentObservation = {
@@ -301,6 +316,49 @@ export const validateAnalyticsEngineSql = (
   return { valid: Boolean(reason === null), reason, dataset }
 }
 
+const formatProductHexUuid = (rawHex: string, fallbackKey: string) => {
+  const h = /^[0-9a-f]{32}$/i.test(rawHex) ? rawHex.toLowerCase() : ''
+  if (!h) return uuid(fallbackKey)
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+/** Allocate the UUID search and product index space in available RAM strictly via catalog products. */
+export const materializeProductUuidRamSpace = (input: {
+  availableRamBytes?: number
+  totalRamBytes?: number
+  swapBytes?: number
+  productReceipts?: readonly { readonly id: string; readonly uuid: string; readonly bytes?: number }[]
+  nonProductEntries?: number
+} = {}) => {
+  const availableRamBytes = typeof input.availableRamBytes === 'number' && Number.isFinite(input.availableRamBytes) && input.availableRamBytes >= 0 ? Math.trunc(input.availableRamBytes) : 0
+  const totalRamBytes = typeof input.totalRamBytes === 'number' && Number.isFinite(input.totalRamBytes) && input.totalRamBytes >= availableRamBytes ? Math.trunc(input.totalRamBytes) : availableRamBytes
+  const swapBytes = typeof input.swapBytes === 'number' && Number.isFinite(input.swapBytes) && input.swapBytes >= 0 ? Math.trunc(input.swapBytes) : 0
+  const bounded = input.availableRamBytes !== undefined
+  const uuidSpaceBudgetBytes = !bounded ? Number.MAX_SAFE_INTEGER : swapBytes > availableRamBytes ? 0 : Math.floor(availableRamBytes * 0.75)
+  const nonProductEntries = typeof input.nonProductEntries === 'number' && Number.isFinite(input.nonProductEntries) && input.nonProductEntries >= 0 ? Math.trunc(input.nonProductEntries) : 0
+  const index = new Map<string, { handle: string; productKey: string; uuid: string; variantCount: number; witnessCount: number; bytes: number }>()
+  let uuidSpaceRamBytes = 0, productVariantsResident = 0, productWitnessesResident = 0
+  for (const t of THEOREMS) {
+    const pu = formatProductHexUuid(t.hex, t.key)
+    const entryBytes = t.key.length + t.statement.length + t.tex.length + t.handle.length + pu.length + 128
+    if (bounded && uuidSpaceRamBytes + entryBytes > uuidSpaceBudgetBytes) break
+    index.set(t.key, { handle: t.handle, productKey: t.key, uuid: pu, variantCount: 5, witnessCount: 14, bytes: entryBytes })
+    uuidSpaceRamBytes += entryBytes; productVariantsResident += 5; productWitnessesResident += 14
+  }
+  let productReceiptsResident = 0
+  for (const r of input.productReceipts ?? []) {
+    const rb = typeof r.bytes === 'number' && Number.isFinite(r.bytes) && r.bytes > 0 ? Math.trunc(r.bytes) : 256
+    if (bounded && uuidSpaceRamBytes + rb > uuidSpaceBudgetBytes) break
+    uuidSpaceRamBytes += rb; productReceiptsResident += 1
+  }
+  const catalogProductsTotal = THEOREMS.length, catalogProductsResident = index.size
+  const register = fullRegisterCapacity(canonicalText({ phase: 'product-ram-uuid-space', catalogProductsTotal, catalogProductsResident, uuidSpaceRamBytes, uuidSpaceBudgetBytes }))
+  const rawUuidSlotsInAvailableRam = Math.floor((bounded ? uuidSpaceBudgetBytes : uuidSpaceRamBytes) / 16)
+  const productOnlyAllocation = Boolean(nonProductEntries === 0)
+  const allProductsResident = Boolean(catalogProductsTotal > 0 && catalogProductsResident === catalogProductsTotal)
+  const ramResidentComplete = Boolean((!bounded || availableRamBytes > 0) && swapBytes <= (bounded ? availableRamBytes : swapBytes) && productOnlyAllocation && allProductsResident && uuidSpaceRamBytes > 0 && uuidSpaceRamBytes <= uuidSpaceBudgetBytes && register.full)
+  return { index, summary: { availableRamBytes, totalRamBytes, swapBytes, uuidSpaceBudgetBytes: bounded ? uuidSpaceBudgetBytes : uuidSpaceRamBytes, uuidSpaceRamBytes, uuidSpaceEvictions: 0, rawUuidSlotsInAvailableRam, catalogProductsTotal, catalogProductsResident, productVariantsResident, productWitnessesResident, productReceiptsResident, nonProductEntries, productOnlyAllocation, allProductsResident, registerTotalQubits: LEAN_REGISTER, registerUsedQubits: register.used, registerFull: register.full, ramResidentComplete, theorem: 'textbook_capacity_conserved' as const } }
+}
+
 /** Enforce maximum speedup invariant: when multi-lane parallelism is available, suboptimal speedup leaves the UUID space incomplete and unsealable. */
 export const evaluateMaximumSpeedupSeal = (input: {
   lanes?: number
@@ -310,6 +368,20 @@ export const evaluateMaximumSpeedupSeal = (input: {
   wallMs?: number
   concurrentRuns?: readonly { readonly wallMs: number; readonly sequentialSumMs: number }[]
   speedupHistory?: readonly number[]
+  availableRamBytes?: number
+  totalRamBytes?: number
+  swapBytes?: number
+  uuidSpaceRamBytes?: number
+  uuidSpaceBudgetBytes?: number
+  uuidSpaceEvictions?: number
+  catalogProductsTotal?: number
+  catalogProductsResident?: number
+  productVariantsResident?: number
+  productWitnessesResident?: number
+  productReceiptsResident?: number
+  nonProductEntries?: number
+  registerUsedQubits?: number
+  registerTotalQubits?: number
 } = {}) => {
   const cores = typeof input.cores === 'number' && Number.isFinite(input.cores) && input.cores >= 1 ? Math.trunc(input.cores) : 1
   const stepCount = typeof input.stepCount === 'number' && Number.isFinite(input.stepCount) && input.stepCount >= 0 ? Math.trunc(input.stepCount) : 0
@@ -328,11 +400,32 @@ export const evaluateMaximumSpeedupSeal = (input: {
           : lanes
   const empiricalSpeedup = Math.round(Math.max(1, rawSpeedup) * 100) / 100
   const multiLaneRequired = maxAchievableLanes > 1 && (stepCount >= 2 || (typeof input.lanes === 'number' && typeof input.cores === 'number'))
-  const maximumSpeedupAchieved = Boolean(!multiLaneRequired || (lanes >= 2 && laneUtilization >= 0.5 && empiricalSpeedup > 1))
+  const parallelSpeedupHolds = Boolean(!multiLaneRequired || (lanes >= 2 && laneUtilization >= 0.5 && empiricalSpeedup > 1))
+  const ramTelemetryProvided = [input.availableRamBytes, input.uuidSpaceRamBytes, input.catalogProductsResident, input.nonProductEntries, input.uuidSpaceEvictions, input.registerUsedQubits].some((v) => typeof v === 'number' && Number.isFinite(v))
+  const availableRamBytes = typeof input.availableRamBytes === 'number' && Number.isFinite(input.availableRamBytes) && input.availableRamBytes >= 0 ? Math.trunc(input.availableRamBytes) : 0
+  const totalRamBytes = typeof input.totalRamBytes === 'number' && Number.isFinite(input.totalRamBytes) && input.totalRamBytes >= availableRamBytes ? Math.trunc(input.totalRamBytes) : availableRamBytes
+  const swapBytes = typeof input.swapBytes === 'number' && Number.isFinite(input.swapBytes) && input.swapBytes >= 0 ? Math.trunc(input.swapBytes) : 0
+  const uuidSpaceBudgetBytes = typeof input.uuidSpaceBudgetBytes === 'number' && Number.isFinite(input.uuidSpaceBudgetBytes) && input.uuidSpaceBudgetBytes >= 0 ? Math.trunc(input.uuidSpaceBudgetBytes) : (swapBytes > availableRamBytes ? 0 : Math.floor(availableRamBytes * 0.75))
+  const uuidSpaceRamBytes = typeof input.uuidSpaceRamBytes === 'number' && Number.isFinite(input.uuidSpaceRamBytes) && input.uuidSpaceRamBytes >= 0 ? Math.trunc(input.uuidSpaceRamBytes) : 0
+  const uuidSpaceEvictions = typeof input.uuidSpaceEvictions === 'number' && Number.isFinite(input.uuidSpaceEvictions) && input.uuidSpaceEvictions >= 0 ? Math.trunc(input.uuidSpaceEvictions) : 0
+  const catalogProductsTotal = typeof input.catalogProductsTotal === 'number' && Number.isFinite(input.catalogProductsTotal) && input.catalogProductsTotal > 0 ? Math.trunc(input.catalogProductsTotal) : THEOREMS.length
+  const catalogProductsResident = typeof input.catalogProductsResident === 'number' && Number.isFinite(input.catalogProductsResident) && input.catalogProductsResident >= 0 ? Math.trunc(input.catalogProductsResident) : 0
+  const productVariantsResident = typeof input.productVariantsResident === 'number' && Number.isFinite(input.productVariantsResident) && input.productVariantsResident >= 0 ? Math.trunc(input.productVariantsResident) : catalogProductsResident * 5
+  const productWitnessesResident = typeof input.productWitnessesResident === 'number' && Number.isFinite(input.productWitnessesResident) && input.productWitnessesResident >= 0 ? Math.trunc(input.productWitnessesResident) : catalogProductsResident * 14
+  const productReceiptsResident = typeof input.productReceiptsResident === 'number' && Number.isFinite(input.productReceiptsResident) && input.productReceiptsResident >= 0 ? Math.trunc(input.productReceiptsResident) : 0
+  const nonProductEntries = typeof input.nonProductEntries === 'number' && Number.isFinite(input.nonProductEntries) && input.nonProductEntries >= 0 ? Math.trunc(input.nonProductEntries) : 0
+  const registerTotalQubits = typeof input.registerTotalQubits === 'number' && Number.isFinite(input.registerTotalQubits) && input.registerTotalQubits > 0 ? Math.trunc(input.registerTotalQubits) : LEAN_REGISTER
+  const registerUsedQubits = typeof input.registerUsedQubits === 'number' && Number.isFinite(input.registerUsedQubits) && input.registerUsedQubits >= 0 ? Math.trunc(input.registerUsedQubits) : registerTotalQubits
+  const rawUuidSlotsInAvailableRam = Math.floor(uuidSpaceBudgetBytes / 16)
+  const productOnlyAllocation = Boolean(!ramTelemetryProvided || nonProductEntries === 0)
+  const allProductsResident = Boolean(!ramTelemetryProvided || (catalogProductsTotal > 0 && catalogProductsResident >= catalogProductsTotal))
+  const ramResidentComplete = Boolean(!ramTelemetryProvided || (availableRamBytes > 0 && swapBytes <= availableRamBytes && uuidSpaceEvictions === 0 && nonProductEntries === 0 && catalogProductsTotal > 0 && catalogProductsResident >= catalogProductsTotal && uuidSpaceRamBytes > 0 && uuidSpaceRamBytes <= uuidSpaceBudgetBytes && registerUsedQubits >= registerTotalQubits))
+  const ramSpace = { availableRamBytes, totalRamBytes, swapBytes, uuidSpaceBudgetBytes, uuidSpaceRamBytes, uuidSpaceEvictions, rawUuidSlotsInAvailableRam, catalogProductsTotal, catalogProductsResident, productVariantsResident, productWitnessesResident, productReceiptsResident, nonProductEntries, productOnlyAllocation, allProductsResident, productCoverageRatio: catalogProductsTotal > 0 ? Math.round((Math.min(catalogProductsResident, catalogProductsTotal) / catalogProductsTotal) * 1000) / 1000 : 0, ramUtilizationRatio: uuidSpaceBudgetBytes > 0 ? Math.round((Math.min(uuidSpaceRamBytes, uuidSpaceBudgetBytes) / uuidSpaceBudgetBytes) * 1000000) / 1000000 : 0, registerTotalQubits, registerUsedQubits, registerFull: Boolean(registerUsedQubits >= registerTotalQubits), ramResidentComplete }
+  const maximumSpeedupAchieved = Boolean(parallelSpeedupHolds && ramResidentComplete)
   const uuidSpaceComplete = maximumSpeedupAchieved
   const canSealUuidSpace = maximumSpeedupAchieved
-  const reason = maximumSpeedupAchieved ? null : 'uuid-space-incomplete-suboptimal-speedup'
-  const address = uuid(canonicalText({ phase: 'max-speedup-uuid-seal', lanes, cores, maxAchievableLanes, laneUtilization, empiricalSpeedup, uuidSpaceComplete }))
+  const reason = maximumSpeedupAchieved ? null : !parallelSpeedupHolds ? 'uuid-space-incomplete-suboptimal-speedup' : nonProductEntries > 0 ? 'uuid-space-incomplete-non-product-ram' : (swapBytes > availableRamBytes || uuidSpaceEvictions > 0) ? 'uuid-space-incomplete-ram-pressure' : registerUsedQubits < registerTotalQubits ? 'uuid-space-incomplete-register-underutilised' : 'uuid-space-incomplete-products-not-resident-in-ram'
+  const address = uuid(canonicalText({ phase: 'max-speedup-uuid-seal', lanes, cores, maxAchievableLanes, laneUtilization, empiricalSpeedup, uuidSpaceComplete, catalogProductsResident, nonProductEntries, uuidSpaceRamBytes, uuidSpaceEvictions }))
   return {
     lanes,
     cores,
@@ -347,6 +440,7 @@ export const evaluateMaximumSpeedupSeal = (input: {
     handle: handleOf(address),
     sealed: Boolean(canSealUuidSpace && seal(address).valid),
     theorem: 'Supremacy.lanes_le_cores' as const,
+    ramSpace,
   }
 }
 
@@ -435,6 +529,20 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
     wallMs: input?.wallMs,
     concurrentRuns: input?.concurrentRuns,
     speedupHistory: input?.speedupHistory,
+    availableRamBytes: input?.availableRamBytes,
+    totalRamBytes: input?.totalRamBytes,
+    swapBytes: input?.swapBytes,
+    uuidSpaceRamBytes: input?.uuidSpaceRamBytes,
+    uuidSpaceBudgetBytes: input?.uuidSpaceBudgetBytes,
+    uuidSpaceEvictions: input?.uuidSpaceEvictions,
+    catalogProductsTotal: input?.catalogProductsTotal,
+    catalogProductsResident: input?.catalogProductsResident,
+    productVariantsResident: input?.productVariantsResident,
+    productWitnessesResident: input?.productWitnessesResident,
+    productReceiptsResident: input?.productReceiptsResident,
+    nonProductEntries: input?.nonProductEntries,
+    registerUsedQubits: input?.registerUsedQubits,
+    registerTotalQubits: input?.registerTotalQubits,
   })
   if (!speedupSeal.maximumSpeedupAchieved) {
     improvements.unshift({
@@ -447,6 +555,7 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
       theorem: 'Supremacy.lanes_le_cores',
     })
   }
+  if (!speedupSeal.ramSpace.ramResidentComplete) improvements.unshift({ id: 'ram-product-uuid-space', priority: 'critical', kind: 'suboptimal-speedup', target: 'ram-uuid-space', metric: `products=${speedupSeal.ramSpace.catalogProductsResident}/${speedupSeal.ramSpace.catalogProductsTotal} nonProduct=${speedupSeal.ramSpace.nonProductEntries} evictions=${speedupSeal.ramSpace.uuidSpaceEvictions}`, action: 'utilize-products-uuid-space-in-ram', theorem: 'textbook_capacity_conserved' })
   const health: 'idle' | 'healthy' | 'degraded' | 'critical' =
     requests === 0 && totalSamples === 0 ? 'idle' : improvements.some((i) => i.priority === 'critical') ? 'critical' : improvements.length > 0 ? 'degraded' : 'healthy'
   const slimObservability = {
@@ -458,6 +567,7 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
     cacheHitRatio,
     avgSpeedup: speedupTelemetry.avgSpeedup,
     uuidSpaceComplete: speedupSeal.uuidSpaceComplete,
+    ramProductComplete: speedupSeal.ramSpace.ramResidentComplete,
     topImprovement: improvements[0]?.action ?? null,
   }
   const priorityByStep: Record<string, number> = {}
@@ -470,7 +580,7 @@ export const analyzeNextObservability = (input: NextObservabilityInput | undefin
   const address = uuid(canonicalText({ phase: 'next-observability-analytics', runsObserved, totalSamples, cacheHitRatio, edgeSlo, lptOrder, improvements }))
   const uuidSpaceComplete = speedupSeal.uuidSpaceComplete
   const canSealUuidSpace = speedupSeal.canSealUuidSpace
-  return { runsObserved, totalSamples, cacheHitRatio, speedupForecast, speedupTelemetry, speedupSeal, uuidSpaceComplete, canSealUuidSpace, health, slimObservability, edgeSlo, byStep, priorityByStep, lptOrder, improvements, address, handle: handleOf(address), sealed: Boolean(seal(address).valid && canSealUuidSpace), sloHolds, lptScheduled: Boolean(lptOrder.length > 0), theorems: ['textbook_observed_errors', 'textbook_eta_from_receipts', 'textbook_next_waves_ordered', 'Supremacy.lanes_le_cores', 'Qpu.Verify.Uuid.free_is_122'] as const }
+  return { runsObserved, totalSamples, cacheHitRatio, speedupForecast, speedupTelemetry, speedupSeal, uuidSpaceComplete, canSealUuidSpace, health, slimObservability, edgeSlo, byStep, priorityByStep, lptOrder, improvements, address, handle: handleOf(address), sealed: Boolean(seal(address).valid && canSealUuidSpace), sloHolds, lptScheduled: Boolean(lptOrder.length > 0), theorems: ['textbook_observed_errors', 'textbook_eta_from_receipts', 'textbook_next_waves_ordered', 'Supremacy.lanes_le_cores', 'Qpu.Verify.Uuid.free_is_122', 'textbook_capacity_conserved'] as const }
 }
 
 const NEXT_VARIANT_TYPES = ['example', 'witness', 'entanglement', 'duality', 'useCase'] as const
