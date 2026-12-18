@@ -24,7 +24,7 @@ import { shadcnSurfaces } from '../shadcn/index.ts'
 import { SHADCN_DESIGN } from '../3/3/f/b/b/6/0/1/index.ts'
 import { HOST_SHADCN_SITES, auditZeroManualOverrides, deriveNaturalHostBrand, observeHostBehavior, renderDesignTemplate, resolveDesignTemplate, resolveHostShadcnCreate, simulateCreateAgent } from '../shadcn/create/index.ts'
 import { OFFICIAL_PAYLOAD_WEBSITE_BLOCKS, OFFICIAL_PAYLOAD_WEBSITE_GLOBALS, PAYLOAD_UI_COMPLETE_ELEMENTS, SHADCN_FOR_PAYLOAD_UI_GAPS_ONLY, renderPayloadWebsiteBlock } from '../shadcn/create/index.ts'
-import { auditAndPurgeCodebaseCad, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad } from '../8/9/f/f/0/b/a/3/index.ts'
+import { QPU_LOGO_DIMENSIONS, auditAndPurgeCodebaseCad, buildQuantumOsCadModel, enforceStrictCadSvg, purgeNonCadSvgs, representCodeAsStrictCad, verifyCadDimension, verifyComplete10DCad, type Cad10DFault, type CadDimensionEntity } from '../8/9/f/f/0/b/a/3/index.ts'
 import { gqaiAppsScript, gqaiChallengeMatrix, verifyCompilationMetrics } from '../gqai/index.ts'
 import { catalogFillGaps, clay1000CmiGoogleProof, clay1000Research } from '../clay/thousand/index.ts'
 import { ecommerceSeoMcp, assessExternalLinkCompleteness, type ExternalUxAnchorSpec } from '../seo/index.ts'
@@ -845,6 +845,12 @@ export {
   enforceStrictCadSvg,
   purgeNonCadSvgs,
   representCodeAsStrictCad,
+  QPU_LOGO_DIMENSIONS,
+  buildQuantumOsCadModel,
+  verifyCadDimension,
+  verifyComplete10DCad,
+  type Cad10DFault,
+  type CadDimensionEntity,
   OFFICIAL_PAYLOAD_WEBSITE_BLOCKS,
   OFFICIAL_PAYLOAD_WEBSITE_GLOBALS,
   PAYLOAD_UI_COMPLETE_ELEMENTS,
@@ -1417,7 +1423,7 @@ export const sdkProductRoutes = (): VitePressRouteDoc<CatalogRouteParams>[] => (
 
 const SDK_COLLECTION_SET: ReadonlySet<string> = new Set(SDK_COLLECTIONS)
 const SDK_GLOBAL_SET: ReadonlySet<string> = new Set(SDK_GLOBALS)
-const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'Link', 'ETag'].join(', ')
+const EXPOSE_HEADERS = ['X-QPU-Layer', 'X-QPU-Storage', 'X-QPU-Suite', 'X-QPU-SHA384', 'X-QPU-Goal', 'X-QPU-Swarm', 'X-QPU-Role', 'X-QPU-Backend-Origin', 'X-QPU-Frontend-Origin', 'X-QPU-Backend-Fallback', 'X-QPU-Shadcn-Gate', 'X-QPU-Payload-UI-Shadcn', 'X-QPU-Nested-Slug', 'X-QPU-Answers-Count', 'X-QPU-Seo-Meaning', 'X-QPU-GH-CF', 'X-QPU-Perspective', 'X-QPU-Entropy-Bill', 'X-QPU-Sanity-MCP', 'X-QPU-Context-Compact', 'X-QPU-Extra-Tokens', 'X-QPU-Surrounding-Superpositions', 'X-QPU-Site-Automation', 'X-QPU-Internal-Links', 'X-QPU-Next-Programs', 'X-QPU-Next-Variants', 'X-QPU-Next-Primes', 'X-QPU-Next-Face', 'X-QPU-Next-Params-UUID', 'X-QPU-Next-SLO', 'X-QPU-Next-Improvements', 'X-QPU-Next-Cache-Hit', 'X-QPU-Speedup', 'X-QPU-Uuid-Space-Sealed', 'X-QPU-RAM-UUID-Products', 'X-QPU-RAM-UUID-Resident', 'X-QPU-RAM-UUID-Bytes', 'X-QPU-Dialect', 'X-Payload-Search-Plugin', 'X-Payload-Beta-Version', 'X-QPU-Security-Level', 'X-QPU-Open-Graph', 'X-QPU-Battery-Anim', 'X-QPU-CAD-SVG', 'X-QPU-CAD-10D-Dimensions', 'X-QPU-CAD-10D-Verified', 'X-QPU-Payload-Website', 'X-QPU-Challenge-Order', 'X-QPU-Commercial-Contract', 'X-QPU-Monetisation-Origin', 'X-QPU-Technical-Origin', 'X-QPU-External-Coverage', 'Link', 'ETag'].join(', ')
 const payloadUiShadcnTag = (clean: boolean) => (clean ? 'natural-extension' : 'rejected-outside-payload-ui')
 const parseNextObservability = (raw: Record<string, unknown>): NextObservabilityInput | undefined => {
   const rawObs = raw.observability
@@ -1457,6 +1463,21 @@ const attachNextHeaders = (out: Response, res: ReturnType<typeof observePresentN
   h.set('x-qpu-ram-uuid-products', `${res.observability.speedupSeal.ramSpace.catalogProductsResident}/${res.observability.speedupSeal.ramSpace.catalogProductsTotal}`); h.set('x-qpu-ram-uuid-resident', String(res.observability.speedupSeal.ramSpace.ramResidentComplete)); h.set('x-qpu-ram-uuid-bytes', String(res.observability.speedupSeal.ramSpace.uuidSpaceRamBytes))
   return new Response(out.body, { status: out.status, headers: h })
 }
+const runCad10dView = (raw: Record<string, unknown>) => {
+  const dimNum = Number(raw.dim)
+  const dimValid = Number.isInteger(dimNum) && dimNum >= 1 && dimNum <= 10 ? (dimNum as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10) : undefined
+  const variant = raw.variant === 'icon' ? ('icon' as const) : ('hero' as const)
+  const subject = typeof raw.uuid === 'string' && raw.uuid.trim() ? raw.uuid.trim() : undefined
+  const program = typeof raw.program === 'string' && raw.program.trim() ? raw.program.trim() : undefined
+  const faultKind = typeof raw.fault === 'string' && raw.fault.trim() ? (raw.fault.trim() as Cad10DFault) : undefined
+  const faultDimRaw = Number(raw.faultDim ?? dimValid ?? 1)
+  const faultDim = (Number.isInteger(faultDimRaw) && faultDimRaw >= 1 && faultDimRaw <= 10 ? faultDimRaw : 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  if (dimValid) { const r = verifyCadDimension(dimValid, { subject, variant, program, fault: faultKind }); const ok = Boolean(r.working && r.sealed); return { result: r, ok, dimensionsHeader: String(dimValid) + ':' + (ok ? '1/1' : '0/1') } }
+  const r = verifyComplete10DCad({ subject, variant, program, fault: faultKind ? { dim: faultDim, kind: faultKind } : undefined })
+  const ok = Boolean(r.holds && r.sealed)
+  return { result: r, ok, dimensionsHeader: String(r.workingCount) + '/10' }
+}
+const respondCad10d = (res: ReturnType<typeof runCad10dView>, role: string, routeTag: string): Response => { const out = withSdkSecurityHeaders(jsonResponse(res.result, res.ok ? 200 : 403), { role, routeTag, noStore: Boolean(1) }); const h = new Headers(out.headers); h.set('x-qpu-cad-10d-dimensions', res.dimensionsHeader); h.set('x-qpu-cad-10d-verified', String(res.ok)); return new Response(out.body, { status: out.status, headers: h }) }
 const strictCadSvgResponse = (svgText: string, headers: Record<string, string>): Response => {
   const check = enforceStrictCadSvg(svgText)
   if (!check.holds) {
@@ -3083,6 +3104,9 @@ export const sdkFindGlobal = (
       const src = params?.get('source') ?? ''
       const pathVal = params?.get('path') ?? '/inline.html'
       return pathVal.endsWith('.svg') ? enforceStrictCadSvg(src) : representCodeAsStrictCad({ path: pathVal, source: src || undefined })
+    }
+    if (view === 'cad-10d') {
+      return runCad10dView(Object.fromEntries(params?.entries() ?? [])).result
     }
     if (view === 'positive-negative') {
       return auditProductVariantsPositiveNegative({
@@ -5673,6 +5697,10 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const ccpOk = 'holds' in ccp ? Boolean(ccp.holds) : Boolean(ccp.representable)
           return withSdkSecurityHeaders(jsonResponse(ccp, ccpOk ? 200 : 403), { role: actorInfo.role, routeTag: `${url.pathname}?view=cad-code-purge`, noStore: true })
         }
+        if (second === 'catalog' && viewParam === 'cad-10d') {
+          const actorInfo = resolveSdkActor(request, env, url.hostname)
+          return respondCad10d(runCad10dView(Object.fromEntries(url.searchParams.entries())), actorInfo.role, url.pathname + '?view=cad-10d')
+        }
         if (second === 'catalog' && viewParam === 'external-coverage-benchmark') {
           const actorInfo = resolveSdkActor(request, env, url.hostname)
           const live = url.searchParams.get('live') === 'true'
@@ -7793,6 +7821,10 @@ const serveSdkCore = async (request: Request, env: Record<string, unknown> = {})
           const ccp = Array.isArray(cp.entries) ? auditAndPurgeCodebaseCad(cp.entries as readonly { path: string; source?: string; programUuid?: string }[]) : pathVal.endsWith('.svg') ? enforceStrictCadSvg(src ?? '') : representCodeAsStrictCad({ path: pathVal, source: src, programUuid: typeof cp.programUuid === 'string' ? cp.programUuid : undefined })
           const ccpOk = 'holds' in ccp ? Boolean(ccp.holds) : Boolean(ccp.representable)
           return withSdkSecurityHeaders(jsonResponse(ccp, ccpOk ? 200 : 403), { role: actorInfo.role, routeTag: `${url.pathname}?v=ccp`, noStore: true })
+        }
+        if (second === 'catalog' && (viewPost === 'cad-10d' || body.cad10d !== undefined)) {
+          const c10 = (typeof body.cad10d === 'object' && body.cad10d !== null ? body.cad10d : body) as Record<string, unknown>
+          return respondCad10d(runCad10dView(c10), actorInfo.role, url.pathname + '?v=c10')
         }
         if (second === 'catalog' && (viewPost === 'external-coverage-benchmark' || body.externalCoverageBenchmark !== undefined)) {
           const exRaw = (typeof body.externalCoverageBenchmark === 'object' && body.externalCoverageBenchmark !== null ? body.externalCoverageBenchmark : body) as Record<string, unknown>

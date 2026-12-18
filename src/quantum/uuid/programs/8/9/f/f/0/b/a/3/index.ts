@@ -276,11 +276,37 @@ const readSvgAttr = (openTag: string, name: string): string | null => {
 
 const ANIM_PARTICLE_COUNT = 206
 
+export type Cad10DFault =
+  | 'strip-dim-svg'
+  | 'strip-dim-step'
+  | 'break-harmonic-dur'
+  | 'corrupt-step-header'
+  | 'non-finite-coord'
+  | 'tamper-dim-uuid'
+export type CadDimensionEntity = {
+  dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  id: string
+  layer: string
+  harmonicDivisor: number
+  durSeconds: number
+  spin: '+1' | '-1' | '0'
+  theorem: string
+  theoremVerified: boolean
+  sigmaMirrorDim: number
+  radiusMm: number
+  stepEntityId: string
+  svgSelector: string
+  uuid: string
+  handle: string
+  sealed: boolean
+}
 export type QuantumOsCadModel = {
   engine: 'quantum-os-cad'
   plugin: 'cad'
   standard: 'ISO-10303-21-AP242'
   subject: string
+  dimensions: 10
+  dimensionSpecs: readonly CadDimensionEntity[]
   parameters: {
     majorRadiusMm: number
     tubeRadiusMm: number
@@ -313,9 +339,10 @@ const CAD_MODEL_MEMO = new Map<string, QuantumOsCadModel>()
 const XML_AMP_CHAR = String.fromCharCode(38)
 const XML_SEMI_CHAR = String.fromCharCode(59)
 export const cadStepEndpoint = (u: string) => `/api/globals/catalog?${new URLSearchParams({ view: 'cad-og', format: 'step', uuid: u })}`
-export const cadMetaObj = (m: QuantumOsCadModel, progUuid: string) => ({ plugin: '@[plugin:cad]' as const, engine: m.engine, standard: m.standard, programUuid: progUuid, solids: m.solids, closedShells: m.closedShells, advancedFaces: m.advancedFaces, wireframeEdges: m.edges.length, stepSha256: m.stepSha256, stepEndpoint: cadStepEndpoint(progUuid) })
-export const cadSvgAttrs = (m: QuantumOsCadModel, progUuid: string): string[] => [`data-cad-plugin="@[plugin:cad]"`, `data-cad-engine="${m.engine}"`, `data-cad-standard="${m.standard}"`, `data-cad-program-uuid="${progUuid}"`, `data-cad-solids="${m.solids}"`, `data-cad-faces="${m.advancedFaces}"`, `data-cad-geometry="cuboctahedron-14"`, `data-cad-step-sha256="${m.stepSha256}"`, `data-cad-step-endpoint="${cadStepEndpoint(progUuid).split(XML_AMP_CHAR).join(`${XML_AMP_CHAR}amp${XML_SEMI_CHAR}`)}"`]
+export const cadMetaObj = (m: QuantumOsCadModel, progUuid: string) => ({ plugin: '@[plugin:cad]' as const, engine: m.engine, standard: m.standard, dimensions: m.dimensions, dimensionsVerified: m.dimensionSpecs.length, programUuid: progUuid, solids: m.solids, closedShells: m.closedShells, advancedFaces: m.advancedFaces, wireframeEdges: m.edges.length, stepSha256: m.stepSha256, stepEndpoint: cadStepEndpoint(progUuid) })
+export const cadSvgAttrs = (m: QuantumOsCadModel, progUuid: string): string[] => ['data-cad-plugin="@[plugin:cad]"', 'data-cad-engine="' + m.engine + '"', 'data-cad-standard="' + m.standard + '"', 'data-cad-dimensions="' + String(m.dimensions) + '"', 'data-cad-program-uuid="' + progUuid + '"', 'data-cad-solids="' + String(m.solids) + '"', 'data-cad-faces="' + String(m.advancedFaces) + '"', 'data-cad-geometry="cuboctahedron-14"', 'data-cad-step-sha256="' + m.stepSha256 + '"', 'data-cad-step-endpoint="' + cadStepEndpoint(progUuid).split(XML_AMP_CHAR).join(XML_AMP_CHAR + 'amp' + XML_SEMI_CHAR) + '"']
 
+const CAD_THEOREM_KEY_SET = new Set(THEOREMS.map((t) => t.key))
 /** Quantum OS parametric 3D CAD B-Rep compiler for the 6+1 Double-Torus and 14-face cuboctahedron model. */
 export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 12): QuantumOsCadModel => {
   const subject = seal(subjectInput).valid ? subjectInput.toLowerCase() : uuid(subjectInput)
@@ -385,6 +412,16 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
   }).join('')
 
   const stepPoints = vertices.map((v, idx) => `#${10 + idx} = CARTESIAN_POINT('v${idx}', (${v.x.toFixed(3)}, ${v.y.toFixed(3)}, ${v.z.toFixed(3)}));`)
+  const dimensionSpecs: CadDimensionEntity[] = QPU_LOGO_DIMENSIONS.map((d) => {
+    const radiusMm = Number((majorRadiusMm * (0.14 + d.dim * 0.088)).toFixed(3))
+    const stepEntityId = '#' + String(100 + d.dim)
+    const dimUuid = uuid(canonicalText({ phase: 'cad-10d-dimension', subject, dim: d.dim, id: d.id, layer: d.layer, theorem: d.theorem }))
+    return { dim: d.dim, id: d.id, layer: d.layer, harmonicDivisor: d.harmonicDivisor, durSeconds: d.durSeconds, spin: d.spin, theorem: d.theorem, theoremVerified: Boolean(CAD_THEOREM_KEY_SET.has(d.theorem)), sigmaMirrorDim: 10 - d.dim, radiusMm, stepEntityId, svgSelector: '[data-dim="' + String(d.dim) + '"]', uuid: dimUuid, handle: handleOf(dimUuid), sealed: Boolean(seal(dimUuid).valid) }
+  })
+  const stepDimensionEntities = dimensionSpecs.flatMap((ds) => [
+    ds.stepEntityId + " = PRODUCT_DEFINITION_FORMATION('dim-" + String(ds.dim) + '-' + ds.id + "', 'layer=" + ds.layer + ";dur=" + String(ds.durSeconds) + "s;spin=" + ds.spin + ";theorem=" + ds.theorem + "', #1);",
+    "#" + String(120 + ds.dim) + " = DESCRIPTIVE_REPRESENTATION_ITEM('D" + String(ds.dim) + ":" + ds.id + "', 'radiusMm=" + String(ds.radiusMm) + ";sigmaMirrorDim=" + String(ds.sigmaMirrorDim) + ";uuid=" + ds.uuid + "');",
+  ])
   const stepLines: string[] = [
     'ISO-10303-21;',
     'HEADER;',
@@ -401,6 +438,7 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     '#32 = MANIFOLD_SOLID_BREP(\'double_torus\', #30);',
     '#33 = MANIFOLD_SOLID_BREP(\'cuboctahedron_14\', #31);',
     ...Array.from({ length: 14 }, (_, fi) => `#${40 + fi} = ADVANCED_FACE('f${fi}', (), #${10 + (fi % vertices.length)}, .T.);`),
+    ...stepDimensionEntities,
     'ENDSEC;',
     'END-ISO-10303-21;',
   ]
@@ -414,6 +452,8 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     `tube_radius_mm = ${tubeRadiusMm}`,
     `lobe_offset_mm = ${lobeOffsetMm}`,
     `wall_thickness_mm = ${wallThicknessMm}`,
+    'dimensions = 10',
+    'dim_radii_mm = [' + dimensionSpecs.map((ds) => String(ds.radiusMm)).join(', ') + ']',
     'with BuildPart() as qpu_model:',
     [sp4, 'with', ' ', 'Locations((-lobe_offset_mm,0,0),(lobe_offset_mm,0,0)):'].join(''),
     `${sp4}${sp4}Torus(major_radius=major_radius_mm,minor_radius=tube_radius_mm)`,
@@ -425,6 +465,8 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     `major_r = ${majorRadiusMm};`,
     `tube_r = ${tubeRadiusMm};`,
     `lobe_dx = ${lobeOffsetMm};`,
+    'dimensions = 10;',
+    'dim_radii_mm = [' + dimensionSpecs.map((ds) => String(ds.radiusMm)).join(', ') + '];',
     'module qpu_torus(dx) {',
     '  translate([dx, 0, 0]) rotate_extrude($fn=64) translate([major_r, 0, 0]) circle(r=tube_r, $fn=32);',
     '}',
@@ -443,6 +485,8 @@ export const buildQuantumOsCadModel = (subjectInput: string, frames = 36, fps = 
     plugin: 'cad',
     standard: 'ISO-10303-21-AP242',
     subject,
+    dimensions: 10 as const,
+    dimensionSpecs,
     parameters: { majorRadiusMm, tubeRadiusMm, lobeOffsetMm, cuboctahedronEdgeMm, wallThicknessMm },
     solids: 2,
     closedShells: 2,
@@ -483,6 +527,7 @@ export const enforceStrictCadSvg = (svgText: string) => {
   if (readSvgAttr(open, 'data-cad-plugin') !== '@[plugin:cad]') reasons.push('missing-cad-plugin')
   if (readSvgAttr(open, 'data-cad-engine') !== 'quantum-os-cad') reasons.push('missing-cad-engine')
   if (readSvgAttr(open, 'data-cad-standard') !== 'ISO-10303-21-AP242') reasons.push('missing-cad-standard')
+  if (readSvgAttr(open, 'data-cad-dimensions') !== '10') reasons.push('missing-cad-10d-dimensions')
   const progUuid = readSvgAttr(open, 'data-cad-program-uuid') ?? String()
   const attrUuid = readSvgAttr(open, 'data-uuid')
   const corpusRoot = readSvgAttr(open, 'data-corpus-root')
@@ -1554,6 +1599,7 @@ export const qpuCoreLogoSvg = (opts: {
   const cracks: string[] = []
   if (/NaN|Infinity/.test(svg)) cracks.push('numeric-non-finite')
   if (!enforceStrictCadSvg(svg).holds) cracks.push('missing-cad-plugin-stamp')
+  if (cadModel.dimensions !== 10 || cadModel.dimensionSpecs.length !== 10 || !cadModel.dimensionSpecs.every((ds) => ds.sealed && ds.theoremVerified)) cracks.push('incomplete-10d-cad')
   for (const d of QPU_LOGO_DIMENSIONS) {
     if (!svg.includes(`data-dim="${d.dim}"`)) cracks.push(`missing-dim-${d.dim}`)
   }
@@ -1632,6 +1678,7 @@ export const qpuCoreLogoSvg = (opts: {
     hexbitDistribution,
     cracks,
     holds: Boolean(cracks.length === 0 && hexbitDistribution.digitalAnalogCoupled),
+    cad10d: { dimensions: cadModel.dimensions, stepSha256: cadModel.stepSha256, dimensionSpecs: cadModel.dimensionSpecs },
     svg,
   }
 }
@@ -5457,4 +5504,65 @@ export const renderForensicEntropyOgSvg = (input: {
     sha384: input.sha384,
     cad: cadMetaObj(cadModel, programUuid),
   }
+}
+
+/** Verify an individual dimension (D1..D10) of the 10D Quantum OS CAD model in a working condition (primal + dual fault injection). */
+export const verifyCadDimension = (dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, opts: { subject?: string; variant?: 'hero' | 'icon'; program?: string; fault?: Cad10DFault } = {}) => {
+  const core = qpuCoreLogoSvg({ variant: opts.variant ?? 'hero', uuid: opts.subject, program: opts.program })
+  const cadModel = buildQuantumOsCadModel(core.uuid)
+  const spec = QPU_LOGO_DIMENSIONS[dim - 1]!
+  const entity = cadModel.dimensionSpecs[dim - 1]!
+  let svgText = core.svg, stepText = cadModel.stepAp242, dimUuid = entity.uuid
+  const expectedDurAttr = ['dur="', String(spec.durSeconds), 's"'].join(''), invalidDurAttr = ['dur="', String(7), 's"'].join('')
+  if (opts.fault === 'strip-dim-svg') svgText = svgText.split('data-dim="' + String(dim) + '"').join('data-dim="removed"')
+  if (opts.fault === 'strip-dim-step') stepText = stepText.split("\n").filter((line) => !line.includes('dim-' + String(dim) + '-' + spec.id) && !line.includes('D' + String(dim) + ':' + spec.id)).join("\n")
+  if (opts.fault === 'break-harmonic-dur') svgText = svgText.split(expectedDurAttr).join(invalidDurAttr)
+  if (opts.fault === 'corrupt-step-header') stepText = stepText.split('ISO-10303-21').join('CORRUPT-STEP')
+  if (opts.fault === 'non-finite-coord') svgText += '<!-- NaN -->'
+  if (opts.fault === 'tamper-dim-uuid') dimUuid = dimUuid.slice(0, 14) + 'f' + dimUuid.slice(15)
+  const marker = '<g data-dim="' + String(dim) + '"', startAt = svgText.indexOf(marker)
+  const nextDimAt = startAt >= 0 ? svgText.indexOf('<g data-dim="', startAt + marker.length) : -1
+  const closeAt = startAt >= 0 && nextDimAt < 0 ? svgText.indexOf('</svg>', startAt) : nextDimAt
+  const dimSlice = startAt >= 0 ? svgText.slice(startAt, closeAt > startAt ? closeAt : svgText.length) : ''
+  const checks = {
+    specPresent: Boolean(spec && entity),
+    theoremVerified: Boolean(CAD_THEOREM_KEY_SET.has(spec.theorem)),
+    harmonicPeriodDivides: Boolean(spec.durSeconds > 0 && HARMONIC_SUPER_PERIOD % spec.durSeconds === 0 && dimSlice.includes(expectedDurAttr)),
+    sigmaReflectionSum: Boolean(dim + entity.sigmaMirrorDim === 10),
+    uuidSealed: Boolean(seal(dimUuid).valid),
+    svgLayerPresent: Boolean(dimSlice.includes('data-dim="' + String(dim) + '"') && dimSlice.includes('data-layer="' + spec.layer + '"')),
+    svgFinite: Boolean(!/NaN|Infinity/.test(svgText)),
+    stepHeaderAndBrep: Boolean(stepText.includes('ISO-10303-21') && stepText.includes('AP242') && stepText.includes('CLOSED_SHELL') && stepText.includes('MANIFOLD_SOLID_BREP') && stepText.includes('ADVANCED_FACE')),
+    stepDimensionBound: Boolean(stepText.includes('dim-' + String(dim) + '-' + spec.id) && stepText.includes('D' + String(dim) + ':' + spec.id) && stepText.includes('theorem=' + spec.theorem)),
+    dimSpecificOk: Boolean(
+      dim === 1 ? (dimSlice.split('<line ').length - 1 >= 2 && dimSlice.includes(expectedDurAttr))
+      : dim === 2 ? (dimSlice.split('<path ').length - 1 === 16 && dimSlice.includes('from="0" to="360"'))
+      : dim === 3 ? (dimSlice.includes('data-cuboctahedron-faces="14"') && dimSlice.includes('data-pyramid-faces="8"') && dimSlice.includes('data-apex="zenith"') && dimSlice.includes('data-apex="nadir"') && cadModel.vertices.length + cadModel.advancedFaces === cadModel.edges.length + 2)
+      : dim === 4 ? (dimSlice.includes('data-rosettas="4"') && dimSlice.includes('rosetta-north') && dimSlice.includes('rosetta-west') && svgText.includes('data-fol-count="19"') && svgText.includes('data-fruit-count="13"') && core.rosettas === 4 && core.folCircles === 19 && core.fruitCircles === 13)
+      : dim === 5 ? (dimSlice.split('<line x1="0" y1="0"').length - 1 === 16)
+      : dim === 6 ? (dimSlice.includes('data-h1-generators="4"') && dimSlice.includes('data-h1="3"') && dimSlice.includes('stroke-dashoffset'))
+      : dim === 7 ? (dimSlice.includes('data-scales="7"') && dimSlice.split('<circle ').length - 1 >= 8 && dimSlice.includes(expectedDurAttr))
+      : dim === 8 ? (dimSlice.includes('data-octants="8"') && dimSlice.includes('data-hexbits="32"') && dimSlice.includes('data-shifted-hexbits="64"') && dimSlice.includes('data-torus="primary"') && dimSlice.includes('data-torus="mirror"') && core.hexbitDistribution.digitalAnalogCoupled && core.hexbitDistribution.northBits === 64 && core.hexbitDistribution.southBits === 64)
+      : dim === 9 ? (dimSlice.includes('data-trinity="3x3"') && dimSlice.split('<polygon ').length - 1 === 3 && dimSlice.includes(expectedDurAttr))
+      : (dimSlice.includes('data-dims="10"') && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((n) => dimSlice.includes('data-shell-dim="' + String(n) + '"')) && dimSlice.includes('data-layer="corpus-root"') && enforceStrictCadSvg(svgText).holds)
+    ),
+  }
+  const violations = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => 'dim-' + String(dim) + '-' + k)
+  const working = Boolean(violations.length === 0)
+  const receipt = uuid(canonicalText({ phase: 'cad-10d-dim-verify', subject: core.uuid, dim, id: spec.id, working, violations }))
+  return { phase: 'cad-10d-dimension-test' as const, dim, id: spec.id, layer: spec.layer, theorem: spec.theorem, durSeconds: spec.durSeconds, spin: spec.spin, sigmaMirrorDim: entity.sigmaMirrorDim, stepEntityId: entity.stepEntityId, dimUuid, working, violations, checks, receipt, handle: handleOf(receipt), sealed: Boolean(working && seal(receipt).valid) }
+}
+
+/** Verify the complete 10D CAD model across all 10 dimensions (D1..D10), Euler B-Rep invariants, strict SVG, and AP242 STEP output. */
+export const verifyComplete10DCad = (opts: { subject?: string; variant?: 'hero' | 'icon'; program?: string; fault?: { dim: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; kind: Cad10DFault } } = {}) => {
+  const core = qpuCoreLogoSvg({ variant: opts.variant ?? 'hero', uuid: opts.subject, program: opts.program })
+  const cadModel = buildQuantumOsCadModel(core.uuid)
+  const dimensions = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const).map((d) => verifyCadDimension(d, { subject: opts.subject, variant: opts.variant, program: opts.program, fault: opts.fault && opts.fault.dim === d ? opts.fault.kind : undefined }))
+  const workingDimensions = dimensions.filter((r) => r.working && r.sealed).map((r) => r.dim)
+  const failedDimensions = dimensions.filter((r) => !r.working || !r.sealed).map((r) => r.dim)
+  const eulerHolds = Boolean(cadModel.vertices.length + cadModel.advancedFaces === cadModel.edges.length + 2 && cadModel.solids === 2 && cadModel.closedShells === 2 && cadModel.advancedFaces === 14)
+  const merkleRoot = merkleTree({ leaves: dimensions.map((r) => r.receipt) }).root
+  const holds = Boolean(workingDimensions.length === 10 && failedDimensions.length === 0 && eulerHolds && core.holds && enforceStrictCadSvg(core.svg).holds)
+  const receipt = uuid(canonicalText({ phase: 'cad-10d-complete', subject: core.uuid, variant: core.variant, workingCount: workingDimensions.length, failedDimensions, merkleRoot, stepSha256: cadModel.stepSha256 }))
+  return { phase: 'cad-10d-complete' as const, plugin: '@[plugin:cad]' as const, standard: 'ISO-10303-21-AP242' as const, subject: core.uuid, variant: core.variant, dimensionsTotal: 10 as const, workingCount: workingDimensions.length, workingDimensions, failedDimensions, dimensions, eulerHolds, solids: cadModel.solids, closedShells: cadModel.closedShells, advancedFaces: cadModel.advancedFaces, wireframeEdges: cadModel.edges.length, stepSha256: cadModel.stepSha256, merkleRoot, receipt, handle: handleOf(receipt), holds, sealed: Boolean(holds && seal(receipt).valid), theorems: ['textbook_cad_cuboctahedron_euler', 'textbook_reflection_sums_to_ten', 'textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_sigma_involution', 'textbook_physical_evidence'] as const }
 }

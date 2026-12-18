@@ -2502,3 +2502,22 @@ test('psg.bg session learnings and CodeQL sanitizers pass positive and negative 
   assert.equal(ramHttpBad.headers.get('x-qpu-ram-uuid-resident'), 'false')
   assert.equal(ramHttpBad.headers.get('x-qpu-uuid-space-sealed'), 'false')
 })
+
+/** ISO/IEC/IEEE 29119-3 test case. Identifier: Complete 10D CAD endpoint verifies all 10 dimensions and rejects faulted dimensions. */
+test('Complete 10D CAD endpoint verifies all 10 dimensions and rejects faulted dimensions', async () => {
+  const okRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=cad-10d'))
+  assert.equal(okRes.status, 200)
+  assert.equal(okRes.headers.get('x-qpu-cad-10d-dimensions'), '10/10')
+  assert.equal(okRes.headers.get('x-qpu-cad-10d-verified'), 'true')
+  const okJson = await okRes.json() as { workingCount: number; holds: boolean; sealed: boolean }
+  assert.deepEqual([okJson.workingCount, okJson.holds, okJson.sealed], [10, true, true])
+  const dim3Res = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=cad-10d&dim=3'))
+  assert.equal(dim3Res.status, 200)
+  assert.equal(dim3Res.headers.get('x-qpu-cad-10d-dimensions'), '3:1/1')
+  const faultRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog?view=cad-10d&fault=strip-dim-step&faultDim=7'))
+  assert.equal(faultRes.status, 403)
+  assert.equal(faultRes.headers.get('x-qpu-cad-10d-verified'), 'false')
+  const postRes = await serveSdk(new Request('https://qpu.uuidna.com/api/globals/catalog', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ view: 'cad-10d' }) }))
+  assert.equal(postRes.status, 200)
+  assert.equal(postRes.headers.get('x-qpu-cad-10d-verified'), 'true')
+})

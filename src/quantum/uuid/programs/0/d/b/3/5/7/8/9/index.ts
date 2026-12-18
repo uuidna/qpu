@@ -648,6 +648,10 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
   const say = (l: string) => { console.log(l); o.onLine?.(l) }
   const wall0 = clock()
   let lanes = lanesNow()
+  const availRam0 = reclaimable(), totRam0 = totalmem(), swapRam0 = swapUsageBytes()
+  const { configureBalancerRamBudget } = await import('../../../../../../../../3/8/5/9/0/2/0/f/index.ts')
+  configureBalancerRamBudget(availRam0)
+  const initialRamSpace = materializeProductUuidRamSpace({ availableRamBytes: availRam0, totalRamBytes: totRam0, swapBytes: swapRam0, nonProductEntries: 0 })
   // a step receipt is addressed by the step and the content of everything the step reads, so one kept in any checkout of this repository
   // answers in every other: a fresh worktree holds none of its own and asks the common checkout before it runs a step a second time, and
   // reads it where it lies rather than keeping a copy of an answer that already has an address
@@ -696,7 +700,7 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
     stagedFiles,
     untrackedFiles,
     redSteps: o.only || o.full || o.generators || o.slim === false ? [] : obsHistory.redSteps,
-    observability: obsHistory.observability,
+    observability: { ...obsHistory.observability, lanes, cores: availableParallelism(), stepCount: 1, ...initialRamSpace.summary },
     offline: o.offline,
     fast: o.fast,
     full: o.full || o.generators || o.slim === false,
@@ -724,12 +728,15 @@ export const runNext = async (o: { cwd: string; offline?: boolean; fast?: boolea
       wallMs: clock() - wall0,
       sumMs: 0,
       speedup: null,
+      uuidSpaceComplete: observation.observability.uuidSpaceComplete,
+      ramSpace: initialRamSpace.summary,
+      sealed: observation.observability.sealed,
     }
     const runs = join(common, '.qpu', 'runs')
-    receipt.run = uuid(JSON.stringify(receipt))
-    receipt.goal = observation.goal
+    receipt.run = receipt.sealed ? uuid(JSON.stringify(receipt)) : undefined
+    receipt.goal = receipt.run ? observation.goal : undefined
     mkdirSync(runs, { recursive: true })
-    writeFileSync(join(runs, `${receipt.run}.json`), JSON.stringify(receipt))
+    writeFileSync(join(runs, `${receipt.run ?? 'incomplete-observe'}.json`), JSON.stringify(receipt))
     console.log(`RECEIPT ${JSON.stringify(receipt)}`)
     return receipt
   }

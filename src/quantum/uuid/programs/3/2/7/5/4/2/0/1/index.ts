@@ -74,7 +74,7 @@ import { APPROVED_HASHES, HmacDrbg, aes256gcmDecrypt, aes256gcmEncrypt, ctEqualB
 import { createNvMonotonicCounter, hssPublicKey, hssSignWithNvCounter, hssVerify, lmsPublicKey, lmsSignWithNvCounter, lmsVerify, type NvCounterBackend } from '../../../../../../../../f/d/5/7/1/c/e/1/index.ts'
 import ACVP from '../../../../../../../../../../../../vectors/nist/acvp.json' with { type: 'json' }
 import { ALGEBRA_TOOLS, fuse, fuseCall, market, orderUsage, plasma } from '../../../../../../../../4/5/8/2/8/f/3/f/index.ts'
-import { CECCEC_A432_NEURAL_BANDS, HARMONIC_ENTROPY_CLUSTERS, HNDL_SPACETIME_ENERGY_BOUNDS, QPU_LOGO_DIMENSIONS, REALTIME_BEHAVIOUR_KINDS, REALTIME_OG_K_MIN, REALTIME_OG_PHASE_BITS_PER_SAMPLE, REALTIME_OG_WINDOW_MS, assertZeroPrivacyLeak, auditHarmonicMovieSafety, cadAnimateOpenGraph, classifyRealtimeBehaviour, cssCryptoStyle, doubleTorusClayParity, driveCryptoFromCss, dualCoinCascadeRoundTrip, evaluateRealtimeOgPresence, harmonizeCeccecField, hypersphereCoordsOf, openGraphMedia, qpuCoreLogoSvg, quantumQrHypersphere, recordAnonymousRealtimeBehaviour, renderForensicEntropyOgSvg, resetRealtimeOgPresence, snapshotRealtimeOgPresence, verifyAnimationCertificate, verifyAnimationStream, witnessRelatedProducts, type HarmonicMovieFault, type RealtimeBehaviourBucket, type RealtimeBehaviourKind, type RealtimeCnsaVersionDuality, type RealtimeEntropyMixingReceipt, type RealtimeHndlSpacetimeEnergyBounds, type RealtimeHndlTimeCostDefense, type RealtimeObserverBackactionReceipt, type RealtimeOgAuditResult, type RealtimeOgPresenceSnapshot, type RealtimeOgPrivacyFault } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
+import { CECCEC_A432_NEURAL_BANDS, HARMONIC_ENTROPY_CLUSTERS, HNDL_SPACETIME_ENERGY_BOUNDS, QPU_LOGO_DIMENSIONS, REALTIME_BEHAVIOUR_KINDS, REALTIME_OG_K_MIN, REALTIME_OG_PHASE_BITS_PER_SAMPLE, REALTIME_OG_WINDOW_MS, assertZeroPrivacyLeak, auditHarmonicMovieSafety, cadAnimateOpenGraph, classifyRealtimeBehaviour, cssCryptoStyle, doubleTorusClayParity, driveCryptoFromCss, dualCoinCascadeRoundTrip, evaluateRealtimeOgPresence, harmonizeCeccecField, hypersphereCoordsOf, openGraphMedia, qpuCoreLogoSvg, quantumQrHypersphere, recordAnonymousRealtimeBehaviour, renderForensicEntropyOgSvg, resetRealtimeOgPresence, snapshotRealtimeOgPresence, verifyAnimationCertificate, verifyAnimationStream, verifyComplete10DCad, witnessRelatedProducts, type HarmonicMovieFault, type RealtimeBehaviourBucket, type RealtimeBehaviourKind, type RealtimeCnsaVersionDuality, type RealtimeEntropyMixingReceipt, type RealtimeHndlSpacetimeEnergyBounds, type RealtimeHndlTimeCostDefense, type RealtimeObserverBackactionReceipt, type RealtimeOgAuditResult, type RealtimeOgPresenceSnapshot, type RealtimeOgPrivacyFault } from '../../../../../../../../8/9/f/f/0/b/a/3/index.ts'
 import { FALLBACKS, FALLBACK_ADAPTERS, QEC_SYNDROMES, auditPageA11y, auditPrograms, auditSecurity, checkAccessibility, getEntropy, handleOrCorrect, listLeaks, qecMajorityVote, repair, scanLexical, uncap, wcagContrastRatio } from '../../../../../../../../5/b/3/0/7/9/e/2/index.ts'
 import { auditStrictShadcnWidgets, hostIs } from '../../../../../../../../3/2/b/b/2/3/c/c/index.ts'
 import { BACKEND_ORIGIN, FRONTEND_ORIGIN, GITHUB_FORENSICS_FALLBACK, PSG_COMMERCIAL_ORIGIN, PSG_VULNERABILITY_REPORTING_ENDPOINT, QPU_SPLIT_ARCHITECTURE, WEBSITE_ORIGIN } from '../../../../../../../../4/a/1/6/6/9/b/c/index.ts'
@@ -18234,6 +18234,7 @@ export const catalogCoreLogo = (opts: {
   }
 
   const merkleRoot = merkleTree({ leaves: b.variants.map((v) => String(v.data.address)) }).root
+  const cad10d = verifyComplete10DCad({ subject: core.uuid, variant: core.variant, program: core.program })
   const receipt = uuid(canonicalText({ phase: 'core-logo', variant: core.variant, program: core.program, merkleRoot, subject: core.uuid, dimensions: core.dimensions }))
 
   return {
@@ -18266,7 +18267,8 @@ export const catalogCoreLogo = (opts: {
     merkleRoot,
     receipt,
     ogImage: openGraphMediaUrl(receipt, origin),
-    holds: Boolean(core.holds && core.hexbitDistribution.digitalAnalogCoupled && b.products.size === 1 && b.variants.length >= 12),
+    cad10d,
+    holds: Boolean(core.holds && cad10d.holds && core.hexbitDistribution.digitalAnalogCoupled && b.products.size === 1 && b.variants.length >= 12),
     theorems: ['textbook_double_torus', 'textbook_cuboctahedron_faces', 'textbook_ui_deterministic', 'textbook_hue_steps', 'textbook_capacity_conserved', 'Advantage.advantage_unbounded', 'textbook_unlimited_qubits', 'textbook_sigma_involution'] as const,
   }
 }
@@ -24765,6 +24767,8 @@ export const cadInspectStep = (stepText: string) => {
     ? ('blatant_defect' as const)
     : (breps === 0 || pts.length < 2 ? ('borderline_nuanced' as const) : ('pass' as const))
   const address = uuid(canonicalText({ phase: 'cad-step-inspect', breps, shells, faces, dx, dy, dz }))
+  const presentDims = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((d) => upper.includes('DIM-' + String(d) + '-') && upper.includes('D' + String(d) + ':'))
+  const missingDims = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((d) => !presentDims.includes(d))
   return {
     phase: 'cad-step-inspect' as const,
     plugin: 'cad' as const,
@@ -24773,6 +24777,7 @@ export const cadInspectStep = (stepText: string) => {
     closedShells: shells,
     advancedFaces: faces,
     pointsCount: pts.length,
+    dimensions10D: { count: presentDims.length, total: 10 as const, present: presentDims, missing: missingDims, complete: Boolean(presentDims.length === 10) },
     bbox: { min: [minX, minY, minZ], max: [maxX, maxY, maxZ], size: [dx, dy, dz], envelopeVolume: Number((dx * dy * dz).toFixed(6)) },
     failure_class: failureClass,
     uuid: address,
